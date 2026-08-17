@@ -1,0 +1,22 @@
+# More Doors
+
+A Fabric mod for Minecraft 1.21.1.
+
+Expands the door types available in Minecraft with new sizes, styles, and interactions.
+
+## Planned features
+
+- Sliding doors
+- 3, 4, and 5 block high doors
+- 2, 3, 4, and 5 block wide doors
+- More door styles and variants
+- Locks and keys
+- Knocking on doors and doorbells
+
+## Development
+
+Gradle + Fabric Loom toolchain with Spotless formatting, JaCoCo coverage, Fabric GameTest, and CI/CD via GitHub Actions, sharing the workflow of [minecraft-dogs-unleashed](https://github.com/grabartley/minecraft-dogs-unleashed).
+
+- `./gradlew check` runs formatting, unit tests, and side-safety verification
+- `./gradlew runClient` launches the dev client
+- `./gradlew runGametest` runs the in-game test suite

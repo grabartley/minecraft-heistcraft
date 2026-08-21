@@ -1,0 +1,22 @@
+# Architecture Decision Records
+
+These records capture **why** More Doors is built the way it is. They are not specifications: what the mod does lives in this repository's issues and epics, which the build workflow reads directly.
+
+A record is historical. When a decision changes, add a new record superseding the old one rather than editing it, so the reasoning behind the original choice is not lost.
+
+Shared engineering standards across all the mods in this family live in [`../standards.md`](../standards.md).
+
+| Record | Decision |
+|---|---|
+| [0001](0001-position-keyed-attachment-store.md) | Behaviour attaches to vanilla doors through a position-keyed store |
+| [0002](0002-doors-detect-their-opening.md) | Doors detect their opening instead of shipping an item per size |
+| [0003](0003-wide-doors-split-by-default.md) | Wide doors split into double doors by default |
+| [0004](0004-access-by-item-not-ownership.md) | Access is proven by an item, not by ownership |
+| [0005](0005-unlocking-and-opening-are-separate.md) | Unlocking and opening are separate steps |
+| [0006](0006-lockpicking-timer-before-minigame.md) | Lockpicking ships as a timer before the minigame |
+
+## Writing A New Record
+
+Cover the context, the decision, and the consequences, including the drawbacks accepted. A record that lists only benefits is not a decision record, it is an advertisement.
+
+Record reasoning that is not obvious from reading the code. If the next person would arrive at the same choice anyway, it does not need a record.

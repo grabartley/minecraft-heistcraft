@@ -22,7 +22,11 @@
     "client": [
       "com.grahambartley.moredoors.MoreDoorsClient"
     ],
-    "fabric-gametest": []
+    "fabric-gametest": [
+      "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",
+      "com.grahambartley.moredoors.gametest.DoorAttachmentsGameTest",
+      "com.grahambartley.moredoors.gametest.DoorAttachmentStoreGameTest"
+    ]
   },
   "mixins": [
     "more-doors.mixins.json",

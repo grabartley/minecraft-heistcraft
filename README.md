@@ -20,6 +20,7 @@ Gradle + Fabric Loom toolchain with Spotless formatting, JaCoCo coverage, Fabric
 - `./gradlew check` runs formatting, unit tests, and side-safety verification
 - `./gradlew runClient` launches the dev client
 - `./gradlew runGametest` runs the in-game test suite
+- `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots
 
 ## Documentation
 

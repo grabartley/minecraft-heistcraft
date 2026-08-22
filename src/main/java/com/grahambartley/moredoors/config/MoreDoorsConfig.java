@@ -1,0 +1,22 @@
+package com.grahambartley.moredoors.config;
+
+public record MoreDoorsConfig(
+    MultiBlockConfig multiBlock,
+    SlidingDoorConfig slidingDoors,
+    LockConfig locks,
+    KnockingConfig knocking) {
+
+  public static final MoreDoorsConfig DEFAULT =
+      new MoreDoorsConfig(
+          MultiBlockConfig.DEFAULT,
+          SlidingDoorConfig.DEFAULT,
+          LockConfig.DEFAULT,
+          KnockingConfig.DEFAULT);
+
+  public MoreDoorsConfig {
+    multiBlock = multiBlock == null ? MultiBlockConfig.DEFAULT : multiBlock;
+    slidingDoors = slidingDoors == null ? SlidingDoorConfig.DEFAULT : slidingDoors;
+    locks = locks == null ? LockConfig.DEFAULT : locks;
+    knocking = knocking == null ? KnockingConfig.DEFAULT : knocking;
+  }
+}

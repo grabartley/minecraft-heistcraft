@@ -5,7 +5,7 @@
   "name": "More Doors",
   "description": "Expands the door types available in Minecraft with new sizes, styles, and interactions.",
   "authors": [
-    "Vitória Vedana",
+    "Vit\u00f3ria Vedana",
     "Graham Bartley"
   ],
   "contact": {
@@ -21,6 +21,15 @@
     ],
     "client": [
       "com.grahambartley.moredoors.MoreDoorsClient"
+    ],
+    "modmenu": [
+      "com.grahambartley.moredoors.MoreDoorsModMenu"
+    ],
+    "jei_mod_plugin": [
+      "com.grahambartley.moredoors.compat.jei.MoreDoorsJeiPlugin"
+    ],
+    "emi": [
+      "com.grahambartley.moredoors.compat.emi.MoreDoorsEmiPlugin"
     ],
     "fabric-gametest": [
       "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",

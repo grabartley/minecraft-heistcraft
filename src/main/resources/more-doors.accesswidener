@@ -1,1 +1,6 @@
 accessWidener v2 named
+
+# Yarn leaves setRegistryKey package-private, and JUnit's classloader enforces that strictly, so
+# Bootstrap.initialize() dies partway through registry setup in a plain unit-test JVM. Loom's remap
+# pipeline widens it implicitly at production runtime; this brings the test classpath in line.
+accessible	method	net/minecraft/registry/entry/RegistryEntry$Reference	setRegistryKey	(Lnet/minecraft/registry/RegistryKey;)V

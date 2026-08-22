@@ -1,0 +1,56 @@
+package com.grahambartley.moredoors.config;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class MoreDoorsConfigTest {
+
+  @Test
+  @DisplayName("the default config is every feature section at its own defaults")
+  void defaultIsComposedOfSectionDefaults() {
+    assertSame(MultiBlockConfig.DEFAULT, MoreDoorsConfig.DEFAULT.multiBlock());
+    assertSame(SlidingDoorConfig.DEFAULT, MoreDoorsConfig.DEFAULT.slidingDoors());
+    assertSame(LockConfig.DEFAULT, MoreDoorsConfig.DEFAULT.locks());
+    assertSame(KnockingConfig.DEFAULT, MoreDoorsConfig.DEFAULT.knocking());
+  }
+
+  @Test
+  @DisplayName("a missing feature section falls back to that section's defaults")
+  void missingSectionsFallBackToDefaults() {
+    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, null, null);
+
+    assertEquals(MoreDoorsConfig.DEFAULT, config);
+  }
+
+  @Test
+  @DisplayName("one missing section does not disturb the sections supplied alongside it")
+  void oneMissingSectionLeavesTheRestAlone() {
+    final LockConfig locks = new LockConfig(false, false);
+
+    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, locks, null);
+
+    assertSame(locks, config.locks());
+    assertSame(MultiBlockConfig.DEFAULT, config.multiBlock());
+    assertSame(SlidingDoorConfig.DEFAULT, config.slidingDoors());
+    assertSame(KnockingConfig.DEFAULT, config.knocking());
+  }
+
+  @Test
+  @DisplayName("sections are kept as supplied when every one is present")
+  void suppliedSectionsAreKept() {
+    final MultiBlockConfig multiBlock = new MultiBlockConfig(3, 2, false);
+    final SlidingDoorConfig slidingDoors = new SlidingDoorConfig(false);
+    final LockConfig locks = new LockConfig(false, true);
+    final KnockingConfig knocking = new KnockingConfig(true, false);
+
+    final MoreDoorsConfig config = new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking);
+
+    assertSame(multiBlock, config.multiBlock());
+    assertSame(slidingDoors, config.slidingDoors());
+    assertSame(locks, config.locks());
+    assertSame(knocking, config.knocking());
+  }
+}

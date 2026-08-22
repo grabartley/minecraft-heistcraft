@@ -1,0 +1,136 @@
+package com.grahambartley.moredoors.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import java.util.Optional;
+
+public final class ConfigSerializer {
+
+  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+  static final String KEY_MULTI_BLOCK = "multiBlock";
+  static final String KEY_SLIDING_DOORS = "slidingDoors";
+  static final String KEY_LOCKS = "locks";
+  static final String KEY_KNOCKING = "knocking";
+
+  static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
+  static final String KEY_MAX_DOOR_WIDTH = "maxDoorWidth";
+  static final String KEY_SPLIT_WIDE_DOORS = "splitWideDoorsIntoDoubleDoors";
+  static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
+  static final String KEY_LOCKS_ENABLED = "locksEnabled";
+  static final String KEY_LOCKPICKING_ENABLED = "lockpickingEnabled";
+  static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
+  static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
+
+  private ConfigSerializer() {}
+
+  public static String toJson(final MoreDoorsConfig config) {
+    final JsonObject multiBlock = new JsonObject();
+    multiBlock.addProperty(KEY_MAX_DOOR_HEIGHT, config.multiBlock().maxDoorHeight());
+    multiBlock.addProperty(KEY_MAX_DOOR_WIDTH, config.multiBlock().maxDoorWidth());
+    multiBlock.addProperty(
+        KEY_SPLIT_WIDE_DOORS, config.multiBlock().splitWideDoorsIntoDoubleDoors());
+
+    final JsonObject slidingDoors = new JsonObject();
+    slidingDoors.addProperty(
+        KEY_SLIDING_DOORS_ENABLED, config.slidingDoors().slidingDoorsEnabled());
+
+    final JsonObject locks = new JsonObject();
+    locks.addProperty(KEY_LOCKS_ENABLED, config.locks().locksEnabled());
+    locks.addProperty(KEY_LOCKPICKING_ENABLED, config.locks().lockpickingEnabled());
+
+    final JsonObject knocking = new JsonObject();
+    knocking.addProperty(KEY_KNOCKING_ENABLED, config.knocking().knockingEnabled());
+    knocking.addProperty(KEY_DOORBELLS_ENABLED, config.knocking().doorbellsEnabled());
+
+    final JsonObject root = new JsonObject();
+    root.add(KEY_MULTI_BLOCK, multiBlock);
+    root.add(KEY_SLIDING_DOORS, slidingDoors);
+    root.add(KEY_LOCKS, locks);
+    root.add(KEY_KNOCKING, knocking);
+    return GSON.toJson(root);
+  }
+
+  public static Optional<MoreDoorsConfig> fromJson(final String json) {
+    final JsonObject root;
+    try {
+      root = GSON.fromJson(json, JsonObject.class);
+    } catch (final JsonParseException ex) {
+      return Optional.empty();
+    }
+    if (root == null) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new MoreDoorsConfig(
+            readMultiBlock(readObject(root, KEY_MULTI_BLOCK)),
+            readSlidingDoors(readObject(root, KEY_SLIDING_DOORS)),
+            readLocks(readObject(root, KEY_LOCKS)),
+            readKnocking(readObject(root, KEY_KNOCKING))));
+  }
+
+  private static MultiBlockConfig readMultiBlock(final JsonObject object) {
+    return new MultiBlockConfig(
+        readInt(object, KEY_MAX_DOOR_HEIGHT, MultiBlockConfig.DEFAULT_MAX_DOOR_HEIGHT),
+        readInt(object, KEY_MAX_DOOR_WIDTH, MultiBlockConfig.DEFAULT_MAX_DOOR_WIDTH),
+        readBoolean(
+            object,
+            KEY_SPLIT_WIDE_DOORS,
+            MultiBlockConfig.DEFAULT_SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS));
+  }
+
+  private static SlidingDoorConfig readSlidingDoors(final JsonObject object) {
+    return new SlidingDoorConfig(
+        readBoolean(
+            object, KEY_SLIDING_DOORS_ENABLED, SlidingDoorConfig.DEFAULT_SLIDING_DOORS_ENABLED));
+  }
+
+  private static LockConfig readLocks(final JsonObject object) {
+    return new LockConfig(
+        readBoolean(object, KEY_LOCKS_ENABLED, LockConfig.DEFAULT_LOCKS_ENABLED),
+        readBoolean(object, KEY_LOCKPICKING_ENABLED, LockConfig.DEFAULT_LOCKPICKING_ENABLED));
+  }
+
+  private static KnockingConfig readKnocking(final JsonObject object) {
+    return new KnockingConfig(
+        readBoolean(object, KEY_KNOCKING_ENABLED, KnockingConfig.DEFAULT_KNOCKING_ENABLED),
+        readBoolean(object, KEY_DOORBELLS_ENABLED, KnockingConfig.DEFAULT_DOORBELLS_ENABLED));
+  }
+
+  private static JsonObject readObject(final JsonObject root, final String key) {
+    final JsonElement element = root.get(key);
+    return element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
+  }
+
+  private static int readInt(final JsonObject object, final String key, final int fallback) {
+    final JsonElement element = primitive(object, key);
+    if (element == null || !element.getAsJsonPrimitive().isNumber()) {
+      return fallback;
+    }
+    try {
+      return element.getAsInt();
+    } catch (final NumberFormatException ex) {
+      return fallback;
+    }
+  }
+
+  private static boolean readBoolean(
+      final JsonObject object, final String key, final boolean fallback) {
+    final JsonElement element = primitive(object, key);
+    if (element == null || !element.getAsJsonPrimitive().isBoolean()) {
+      return fallback;
+    }
+    return element.getAsBoolean();
+  }
+
+  private static JsonElement primitive(final JsonObject object, final String key) {
+    if (object == null) {
+      return null;
+    }
+    final JsonElement element = object.get(key);
+    return element != null && element.isJsonPrimitive() ? element : null;
+  }
+}

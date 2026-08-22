@@ -15,6 +15,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0005](0005-unlocking-and-opening-are-separate.md) | Unlocking and opening are separate steps |
 | [0006](0006-lockpicking-timer-before-minigame.md) | Lockpicking ships as a timer before the minigame |
 | [0007](0007-one-interaction-pipeline-for-doors.md) | Every door interaction resolves through one pipeline |
+| [0008](0008-one-registration-site-per-door-style.md) | A door style is one entry in one list |
 
 ## Writing A New Record
 

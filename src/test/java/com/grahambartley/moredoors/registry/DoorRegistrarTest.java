@@ -1,0 +1,158 @@
+package com.grahambartley.moredoors.registry;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.BlockSetType;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class DoorRegistrarTest {
+
+  private RecordingDoorRegistrations registrations;
+  private DoorRegistrar registrar;
+
+  @BeforeEach
+  void setUp() {
+    registrations = new RecordingDoorRegistrations();
+    registrar = new DoorRegistrar(registrations);
+  }
+
+  private static DoorDefinition named(final String name) {
+    return DoorDefinition.of(name, BlockSetType.OAK, AbstractBlock.Settings::create);
+  }
+
+  @Test
+  @DisplayName("one definition registers a block and an item under the same identifier")
+  void registersBlockAndItemTogether() {
+    final RegisteredDoor door = registrar.register(named("oak_door"));
+    final Identifier id = Identifier.of("more-doors", "oak_door");
+
+    assertSame(door.block(), registrations.blocks().get(id));
+    assertSame(door.item(), registrations.items().get(id));
+  }
+
+  @Test
+  @DisplayName("the registered item places the door block registered beside it")
+  void itemPlacesItsOwnBlock() {
+    final RegisteredDoor door = registrar.register(named("oak_door"));
+
+    assertSame(door.block(), door.item().getDoorBlock());
+  }
+
+  @Test
+  @DisplayName("the block is built from the style's own block set type and pipeline")
+  void blockCarriesTheStyleItWasDefinedWith() {
+    final DoorInteractionPipeline locked = DoorInteractionPipeline.of(context -> ActionResult.FAIL);
+    final DoorDefinition definition =
+        DoorDefinition.of("iron_door", BlockSetType.IRON, AbstractBlock.Settings::create)
+            .with(locked);
+
+    final RegisteredDoor door = registrar.register(definition);
+
+    assertSame(BlockSetType.IRON, door.block().getBlockSetType());
+    assertSame(locked, door.block().getInteractionPipeline());
+  }
+
+  @Test
+  @DisplayName("each door is built from its own settings instance rather than a shared one")
+  void asksForFreshSettingsPerDoor() {
+    final List<AbstractBlock.Settings> supplied = new ArrayList<>();
+    final Supplier<AbstractBlock.Settings> settings =
+        () -> {
+          final AbstractBlock.Settings created = AbstractBlock.Settings.create();
+          supplied.add(created);
+          return created;
+        };
+
+    registrar.register(
+        new DoorDefinition(
+            "oak_door",
+            BlockSetType.OAK,
+            settings,
+            DoorInteractionPipeline.STANDARD,
+            DoorTransparency.CUTOUT));
+    registrar.register(
+        new DoorDefinition(
+            "spruce_door",
+            BlockSetType.SPRUCE,
+            settings,
+            DoorInteractionPipeline.STANDARD,
+            DoorTransparency.CUTOUT));
+
+    assertEquals(2, supplied.size());
+    assertNotSame(supplied.get(0), supplied.get(1));
+  }
+
+  @Test
+  @DisplayName("registering the same name twice fails loudly instead of shadowing the first door")
+  void rejectsDuplicateNames() {
+    registrar.register(named("oak_door"));
+
+    assertThrows(IllegalArgumentException.class, () -> registrar.register(named("oak_door")));
+  }
+
+  @Test
+  @DisplayName("a rejected duplicate leaves the registry exactly as it was")
+  void rejectedDuplicateRegistersNothing() {
+    registrar.register(named("oak_door"));
+
+    assertThrows(IllegalArgumentException.class, () -> registrar.register(named("oak_door")));
+
+    assertEquals(1, registrations.blocks().size());
+    assertEquals(1, registrations.items().size());
+    assertEquals(1, registrar.registered().size());
+  }
+
+  @Test
+  @DisplayName("registering a list keeps the order the styles were declared in")
+  void registerAllKeepsDeclarationOrder() {
+    final List<RegisteredDoor> doors =
+        registrar.registerAll(List.of(named("oak_door"), named("spruce_door"), named("iron_door")));
+
+    assertEquals(
+        List.of("oak_door", "spruce_door", "iron_door"),
+        doors.stream().map(RegisteredDoor::name).toList());
+    assertEquals(doors, registrar.registered());
+  }
+
+  @Test
+  @DisplayName("an empty definition list registers nothing at all")
+  void registerAllHandlesNoStyles() {
+    assertTrue(registrar.registerAll(List.of()).isEmpty());
+    assertTrue(registrations.blocks().isEmpty());
+    assertTrue(registrar.registered().isEmpty());
+  }
+
+  @Test
+  @DisplayName("callers cannot reach in and edit the list of registered doors")
+  void registeredListIsACopy() {
+    registrar.register(named("oak_door"));
+    final List<RegisteredDoor> registered = registrar.registered();
+
+    registrar.register(named("spruce_door"));
+
+    assertEquals(1, registered.size());
+    assertEquals(2, registrar.registered().size());
+  }
+
+  @Test
+  @DisplayName("a registrar with nowhere to register is refused at construction")
+  void refusesToBuildWithoutRegistrations() {
+    assertThrows(IllegalArgumentException.class, () -> new DoorRegistrar(null));
+  }
+}

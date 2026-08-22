@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors;
 
+import com.grahambartley.moredoors.registry.DoorItemGroup;
+import com.grahambartley.moredoors.registry.ModDoors;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +12,8 @@ public class MoreDoors implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    ModDoors.register();
+    DoorItemGroup.register(ModDoors::doors);
     LOGGER.info("More Doors initialized");
   }
 }

@@ -2,7 +2,10 @@
 	"required": true,
 	"package": "com.grahambartley.moredoors.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": [],
+	"mixins": [
+		"DoorRemovalMixin",
+		"PistonMoveMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

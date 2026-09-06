@@ -1,18 +1,21 @@
 package com.grahambartley.moredoors.config;
 
-import java.time.Instant;
+import java.util.function.Consumer;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
-import net.minecraft.world.level.storage.LevelStorage;
 
 public final class ServerConfigLoader {
 
   private ServerConfigLoader() {}
 
-  public static MoreDoorsConfig loadFrom(final LevelStorage.Session session) {
-    return ConfigFile.load(pathsFor(session), Instant.now());
+  public static ConfigPaths pathsFor(final MinecraftServer server) {
+    return new ConfigPaths(server.getSavePath(WorldSavePath.ROOT).normalize());
   }
 
-  public static ConfigPaths pathsFor(final LevelStorage.Session session) {
-    return new ConfigPaths(session.getDirectory(WorldSavePath.ROOT));
+  public static ServerConfigService serviceFor(
+      final MinecraftServer server, final Consumer<MoreDoorsConfig> onChanged) {
+    final ServerConfigService service = new ServerConfigService(pathsFor(server), onChanged);
+    service.load();
+    return service;
   }
 }

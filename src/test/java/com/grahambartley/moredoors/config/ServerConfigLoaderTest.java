@@ -6,8 +6,8 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import java.nio.file.Path;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
-import net.minecraft.world.level.storage.LevelStorage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,10 +18,10 @@ class ServerConfigLoaderTest {
 
   @TempDir Path worldDirectory;
 
-  private LevelStorage.Session sessionFor(final Path directory) {
-    final LevelStorage.Session session = mock(LevelStorage.Session.class);
-    when(session.getDirectory(WorldSavePath.ROOT)).thenReturn(directory);
-    return session;
+  private MinecraftServer serverSavingTo(final Path directory) {
+    final MinecraftServer server = mock(MinecraftServer.class);
+    when(server.getSavePath(WorldSavePath.ROOT)).thenReturn(directory);
+    return server;
   }
 
   @Test
@@ -29,27 +29,30 @@ class ServerConfigLoaderTest {
   void pathsComeFromTheSaveRoot() {
     assertEquals(
         worldDirectory.resolve("more-doors").resolve("server-config.json"),
-        ServerConfigLoader.pathsFor(sessionFor(worldDirectory)).getServerConfigPath());
+        ServerConfigLoader.pathsFor(serverSavingTo(worldDirectory)).getServerConfigPath());
   }
 
   @Test
-  @DisplayName("a world opened for the first time loads the defaults")
-  void firstOpenLoadsDefaults() {
-    assertEquals(MoreDoorsConfig.DEFAULT, ServerConfigLoader.loadFrom(sessionFor(worldDirectory)));
+  @DisplayName("a world opened for the first time starts its service on the defaults")
+  void firstOpenStartsOnDefaults() {
+    assertEquals(
+        MoreDoorsConfig.DEFAULT,
+        ServerConfigLoader.serviceFor(serverSavingTo(worldDirectory), config -> {}).get());
   }
 
   @Test
-  @DisplayName("a saved config is what the next server start loads")
-  void savedConfigIsLoadedOnNextStart() {
+  @DisplayName("a saved config is already loaded by the time the service is handed over")
+  void savedConfigIsLoadedBeforeHandover() {
     final MoreDoorsConfig config =
         new MoreDoorsConfig(
             new MultiBlockConfig(2, 1, false),
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
             KnockingConfig.DEFAULT);
-    ConfigFile.save(ServerConfigLoader.pathsFor(sessionFor(worldDirectory)), config);
+    ConfigFile.save(ServerConfigLoader.pathsFor(serverSavingTo(worldDirectory)), config);
 
-    assertEquals(config, ServerConfigLoader.loadFrom(sessionFor(worldDirectory)));
+    assertEquals(
+        config, ServerConfigLoader.serviceFor(serverSavingTo(worldDirectory), c -> {}).get());
   }
 
   @Test
@@ -57,7 +60,7 @@ class ServerConfigLoaderTest {
   void twoWorldsLoadIndependently() {
     final Path otherWorld = worldDirectory.resolve("other");
     ConfigFile.save(
-        ServerConfigLoader.pathsFor(sessionFor(worldDirectory)),
+        ServerConfigLoader.pathsFor(serverSavingTo(worldDirectory)),
         new MoreDoorsConfig(
             MultiBlockConfig.DEFAULT,
             SlidingDoorConfig.DEFAULT,
@@ -66,6 +69,6 @@ class ServerConfigLoaderTest {
 
     assertEquals(
         MoreDoorsConfig.DEFAULT.locks(),
-        ServerConfigLoader.loadFrom(sessionFor(otherWorld)).locks());
+        ServerConfigLoader.serviceFor(serverSavingTo(otherWorld), config -> {}).get().locks());
   }
 }

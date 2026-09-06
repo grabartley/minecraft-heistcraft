@@ -1,0 +1,73 @@
+package com.grahambartley.moredoors.network;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.config.KnockingConfig;
+import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.config.MultiBlockConfig;
+import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import io.netty.buffer.Unpooled;
+import java.util.stream.Stream;
+import net.minecraft.network.PacketByteBuf;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class SyncServerConfigPayloadTest {
+
+  private static Stream<MoreDoorsConfig> configs() {
+    return Stream.of(
+        MoreDoorsConfig.DEFAULT,
+        new MoreDoorsConfig(
+            new MultiBlockConfig(2, 1, false),
+            new SlidingDoorConfig(false),
+            new LockConfig(false, false),
+            new KnockingConfig(false, false)),
+        new MoreDoorsConfig(
+            new MultiBlockConfig(4, 3, true),
+            new SlidingDoorConfig(true),
+            new LockConfig(true, false),
+            new KnockingConfig(false, true)));
+  }
+
+  private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {
+    final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+    SyncServerConfigPayload.CODEC.encode(buf, new SyncServerConfigPayload(config));
+    return SyncServerConfigPayload.CODEC.decode(buf).config();
+  }
+
+  @ParameterizedTest
+  @MethodSource("configs")
+  @DisplayName("a client reads back exactly the config the server wrote")
+  void configSurvivesTheWire(final MoreDoorsConfig config) {
+    assertEquals(config, roundTrip(config));
+  }
+
+  @Test
+  @DisplayName("the whole payload is consumed, so a following packet is not misread")
+  void payloadLeavesNothingOnTheBuffer() {
+    final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+    SyncServerConfigPayload.CODEC.encode(buf, new SyncServerConfigPayload(MoreDoorsConfig.DEFAULT));
+
+    SyncServerConfigPayload.CODEC.decode(buf);
+
+    assertEquals(0, buf.readableBytes());
+  }
+
+  @Test
+  @DisplayName("a payload with no config carries the defaults rather than nothing")
+  void missingConfigCarriesDefaults() {
+    assertEquals(MoreDoorsConfig.DEFAULT, new SyncServerConfigPayload(null).config());
+  }
+
+  @Test
+  @DisplayName("the payload channel is namespaced to this mod")
+  void payloadChannelIsNamespaced() {
+    assertEquals("more-doors:sync_server_config", SyncServerConfigPayload.ID.id().toString());
+  }
+}

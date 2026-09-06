@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors;
 
+import com.grahambartley.moredoors.network.ModNetworking;
+import com.grahambartley.moredoors.network.ServerConfigSync;
 import com.grahambartley.moredoors.registry.DoorItemGroup;
 import com.grahambartley.moredoors.registry.ModDoors;
 import net.fabricmc.api.ModInitializer;
@@ -14,6 +16,8 @@ public class MoreDoors implements ModInitializer {
   public void onInitialize() {
     ModDoors.register();
     DoorItemGroup.register(ModDoors::doors);
+    ModNetworking.registerPayloads();
+    ServerConfigSync.register();
     LOGGER.info("More Doors initialized");
   }
 }

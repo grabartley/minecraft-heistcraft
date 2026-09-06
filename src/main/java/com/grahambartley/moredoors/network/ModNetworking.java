@@ -1,0 +1,13 @@
+package com.grahambartley.moredoors.network;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+
+public final class ModNetworking {
+
+  private ModNetworking() {}
+
+  public static void registerPayloads() {
+    PayloadTypeRegistry.playS2C()
+        .register(SyncServerConfigPayload.ID, SyncServerConfigPayload.CODEC);
+  }
+}

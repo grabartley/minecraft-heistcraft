@@ -52,16 +52,19 @@ public final class FrameDetector {
 
   private Spread spread(
       final OpeningSpace space, final BlockPos base, final Direction widthDirection) {
-    final int reach = limits.maxDoorWidth() - 1;
     int back = 0;
-    while (back < reach && isWalkable(space, base.offset(widthDirection, -(back + 1)))) {
+    while (back < reach() && isWalkable(space, base.offset(widthDirection, -(back + 1)))) {
       back++;
     }
     int forward = 0;
-    while (forward < reach && isWalkable(space, base.offset(widthDirection, forward + 1))) {
+    while (forward < reach() && isWalkable(space, base.offset(widthDirection, forward + 1))) {
       forward++;
     }
     return new Spread(back, forward);
+  }
+
+  private int reach() {
+    return limits.maxDoorWidth() - 1;
   }
 
   private boolean isWalkable(final OpeningSpace space, final BlockPos bottom) {
@@ -99,13 +102,12 @@ public final class FrameDetector {
       final Direction facing,
       final int clickedColumn,
       final int[] heights) {
-    final int maxWidth = limits.maxDoorWidth();
     Candidate best = Candidate.NONE;
     int bestStart = 0;
 
-    for (int start = Math.max(0, clickedColumn - maxWidth + 1); start <= clickedColumn; start++) {
+    for (int start = Math.max(0, clickedColumn - reach()); start <= clickedColumn; start++) {
       int height = limits.maxDoorHeight();
-      final int lastEnd = Math.min(heights.length - 1, start + maxWidth - 1);
+      final int lastEnd = Math.min(heights.length - 1, start + reach());
       for (int end = start; end <= lastEnd; end++) {
         height = Math.min(height, heights[end]);
         if (height < MultiBlockConfig.MIN_DOOR_HEIGHT) {

@@ -333,6 +333,13 @@ class FrameDetectorTest {
             .openColumn(BASE.down(2), widthDirection, 1, 6);
 
     assertEquals(new Opening(BASE, Direction.NORTH, 1, 3), detected(space, BASE, Direction.NORTH));
+    assertEquals(
+        new Opening(
+            BASE.down(2).offset(widthDirection),
+            Direction.NORTH,
+            1,
+            MultiBlockConfig.MAX_DOOR_HEIGHT),
+        detected(space, BASE.offset(widthDirection), Direction.NORTH));
   }
 
   @Test
@@ -361,7 +368,7 @@ class FrameDetectorTest {
 
     final int floorProbes = MultiBlockConfig.MAX_DOOR_HEIGHT + 1;
     final int widthProbes =
-        2 * MultiBlockConfig.MAX_DOOR_WIDTH * (MultiBlockConfig.MIN_DOOR_HEIGHT + 1);
+        2 * (MultiBlockConfig.MAX_DOOR_WIDTH - 1) * (MultiBlockConfig.MIN_DOOR_HEIGHT + 1);
     final int columnProbes =
         (2 * MultiBlockConfig.MAX_DOOR_WIDTH - 1) * MultiBlockConfig.MAX_DOOR_HEIGHT;
     assertTrue(

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -39,21 +40,29 @@ class ConfigFileTest {
     final MoreDoorsConfig loaded = ConfigFile.load(paths(), WHEN);
 
     assertEquals(3, loaded.multiBlock().minDoorHeight());
-    assertEquals(loaded, ConfigFile.load(paths(), WHEN));
+    final String corrected = Files.readString(paths().getServerConfigPath());
     assertTrue(
-        Files.readString(paths().getServerConfigPath()).contains("\"minDoorHeight\": 3"),
+        corrected.contains("\"minDoorHeight\": 3"),
         "The corrected bound should be visible in the file");
+
+    assertEquals(loaded, ConfigFile.load(paths(), WHEN));
+    assertEquals(
+        corrected,
+        Files.readString(paths().getServerConfigPath()),
+        "The corrected file should already be settled, so a second load changes nothing");
   }
 
   @Test
-  @DisplayName("a file that already says what the server runs is left alone")
+  @DisplayName("a file that already says what the server runs is not touched at all")
   void anUnchangedFileIsNotRewritten() throws IOException {
     ConfigFile.load(paths(), WHEN);
-    final String written = Files.readString(paths().getServerConfigPath());
+    final Path configPath = paths().getServerConfigPath();
+    final FileTime writtenAt = FileTime.fromMillis(0L);
+    Files.setLastModifiedTime(configPath, writtenAt);
 
     ConfigFile.load(paths(), WHEN);
 
-    assertEquals(written, Files.readString(paths().getServerConfigPath()));
+    assertEquals(writtenAt, Files.getLastModifiedTime(configPath));
   }
 
   @Test

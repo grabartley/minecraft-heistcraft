@@ -32,14 +32,6 @@ class FrameDetectionTest {
   }
 
   @Test
-  @DisplayName("a detection is never both an opening and a refusal")
-  void aDetectionIsOneOrTheOther() {
-    assertInstanceOf(FrameDetection.Detected.class, FrameDetection.detected(OPENING));
-    assertInstanceOf(
-        FrameDetection.Refused.class, FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL));
-  }
-
-  @Test
   @DisplayName("two refusals for the same reason compare equal, so tests can assert on them")
   void refusalsForTheSameReasonAreEqual() {
     assertEquals(

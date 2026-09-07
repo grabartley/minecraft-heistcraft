@@ -30,14 +30,14 @@ class FrameDetectorTest {
             facing ->
                 Stream.iterate(MultiBlockConfig.NARROWEST_DOOR_WIDTH, w -> w + 1)
                     .limit(
-                        MultiBlockConfig.WIDEST_DOOR_WIDTH
+                        MultiBlockConfig.DEFAULT.maxDoorWidth()
                             - MultiBlockConfig.NARROWEST_DOOR_WIDTH
                             + 1)
                     .flatMap(
                         width ->
                             Stream.iterate(MultiBlockConfig.LOWEST_DOOR_HEIGHT, h -> h + 1)
                                 .limit(
-                                    MultiBlockConfig.HIGHEST_DOOR_HEIGHT
+                                    MultiBlockConfig.DEFAULT.maxDoorHeight()
                                         - MultiBlockConfig.LOWEST_DOOR_HEIGHT
                                         + 1)
                                 .map(height -> Arguments.of(facing, width, height))));
@@ -304,14 +304,14 @@ class FrameDetectorTest {
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpaceFixture space =
         OpeningSpaceFixture.empty().openColumn(BASE, widthDirection, -1, 2);
-    for (int column = 0; column < MultiBlockConfig.WIDEST_DOOR_WIDTH; column++) {
+    for (int column = 0; column < MultiBlockConfig.DEFAULT.maxDoorWidth(); column++) {
       space.openColumn(BASE, widthDirection, column, 4);
     }
 
     final Opening opening = detected(space, BASE, Direction.NORTH);
 
     assertEquals(
-        new Opening(BASE, Direction.NORTH, MultiBlockConfig.WIDEST_DOOR_WIDTH, 4), opening);
+        new Opening(BASE, Direction.NORTH, MultiBlockConfig.DEFAULT.maxDoorWidth(), 4), opening);
   }
 
   @Test
@@ -368,7 +368,7 @@ class FrameDetectorTest {
             BASE.down(2).offset(widthDirection),
             Direction.NORTH,
             1,
-            MultiBlockConfig.HIGHEST_DOOR_HEIGHT),
+            MultiBlockConfig.DEFAULT.maxDoorHeight()),
         detected(space, BASE.offset(widthDirection), Direction.NORTH));
   }
 
@@ -487,11 +487,14 @@ class FrameDetectorTest {
 
     detect(space, BASE, Direction.NORTH);
 
-    final int floorProbes = MultiBlockConfig.HIGHEST_DOOR_HEIGHT + 1;
+    final int floorProbes = MultiBlockConfig.DEFAULT.maxDoorHeight() + 1;
     final int widthProbes =
-        2 * (MultiBlockConfig.WIDEST_DOOR_WIDTH - 1) * (MultiBlockConfig.LOWEST_DOOR_HEIGHT + 1);
+        2
+            * (MultiBlockConfig.DEFAULT.maxDoorWidth() - 1)
+            * (MultiBlockConfig.LOWEST_DOOR_HEIGHT + 1);
     final int columnProbes =
-        (2 * MultiBlockConfig.WIDEST_DOOR_WIDTH - 1) * MultiBlockConfig.HIGHEST_DOOR_HEIGHT;
+        (2 * MultiBlockConfig.DEFAULT.maxDoorWidth() - 1)
+            * MultiBlockConfig.DEFAULT.maxDoorHeight();
     assertTrue(
         space.questionsAsked() <= floorProbes + widthProbes + columnProbes,
         "Asked " + space.questionsAsked() + " questions about the world");

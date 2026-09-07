@@ -19,9 +19,11 @@ The maximum is enforced by construction rather than by a later check. Detection 
 
 The minimum is a refusal rather than a clamp. An opening smaller than the configured minimum is not rounded up into the wall around it; it is refused, and the refusal carries a reason a player can be shown. Sizing up would mean placing a door through somebody's stonework.
 
-A minimum configured above its maximum is reconciled downward, to the maximum, rather than rejected. A server starts with a workable pair of bounds and a door can still be placed. Reconciling upward would hand out doors larger than the operator asked for, and rejecting would stop a server booting over a typo, which the configuration standard rules out. The reconciled configuration is written back over the file it came from, so the values on disk are always the values the server is running.
+A minimum configured above its maximum is reconciled downward, to the maximum, rather than rejected. A server starts with a workable pair of bounds and a door can still be placed. Reconciling upward would hand out doors larger than the operator asked for, and rejecting would stop a server booting over a typo, which the configuration standard rules out. The configuration is written back over the file it came from whenever the file does not already say exactly what was adopted, so the values on disk are always the values the server is running.
 
 That applies to loading a file, which nobody is watching. A command is the opposite: somebody typed it and is waiting for an answer, so the command tree should refuse an invalid pair outright and say why, rather than silently accepting one thing and doing another. Clamp what arrives from a file, reject what arrives from a person.
+
+Both paths answer to the same numbers. The supported range lives on the configuration record as constants, and the command tree checks against those rather than restating them, so there is one place a bound changes and the record stays the only thing that can silently adjust a value.
 
 ## Consequences
 
@@ -32,5 +34,7 @@ Refusals explain themselves. Every reason carries a translation key with shipped
 Accepted drawback: a click on open ground gives a five by five door where vanilla gives a single one. That follows from the rule and is the intended answer, since there genuinely is that much room, but it will surprise a player who expected a doorway-shaped mod to only work in doorways. Whether placement should additionally require something wall-like around the opening is a separate question, and belongs to the issue that owns placement.
 
 Accepted drawback: reconciling a bad pair of bounds downward is quiet. A server owner who sets a minimum above their maximum gets working doors at the maximum rather than an error; the file is corrected under them and a line is logged, but nothing refuses to start. That is the right trade for an owner who is not watching the console, and it is why the command path is specified to reject instead.
+
+Accepted drawback: the write-back is a normalisation, not a surgical correction. The file is compared as text, so an owner's indentation, key order, and any comments their editor allowed are replaced by the canonical form on the first start after anything changes, including an upgrade that adds a setting. The alternative, tracking which individual values were adjusted, buys tidier diffs for a file that is meant to be edited through commands anyway.
 
 Accepted drawback: reconciliation is destructive to intent. Lowering a maximum drags an equal minimum down with it, and raising the maximum again does not restore the minimum the owner originally set. Keeping the unreachable value would mean the file no longer describes what the server does, which is the property this record is built on.

@@ -18,6 +18,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0008](0008-one-registration-site-per-door-style.md) | A door style is one entry in one list |
 | [0009](0009-attachments-leave-with-their-door.md) | An attachment leaves when its door leaves |
 | [0010](0010-the-server-owns-config-clients-mirror-it.md) | The server owns configuration, clients mirror it |
+| [0011](0011-an-opening-is-the-widest-walkable-run.md) | An opening is the widest walkable run, cut to its shortest column |
 
 ## Writing A New Record
 

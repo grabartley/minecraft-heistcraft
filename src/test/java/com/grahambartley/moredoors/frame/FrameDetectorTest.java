@@ -28,19 +28,24 @@ class FrameDetectorTest {
     return facings()
         .flatMap(
             facing ->
-                Stream.iterate(MultiBlockConfig.NARROWEST_DOOR_WIDTH, w -> w + 1)
+                Stream.iterate(MultiBlockConfig.DEFAULT.minDoorWidth(), w -> w + 1)
                     .limit(
                         MultiBlockConfig.DEFAULT.maxDoorWidth()
-                            - MultiBlockConfig.NARROWEST_DOOR_WIDTH
+                            - MultiBlockConfig.DEFAULT.minDoorWidth()
                             + 1)
                     .flatMap(
                         width ->
-                            Stream.iterate(MultiBlockConfig.LOWEST_DOOR_HEIGHT, h -> h + 1)
+                            Stream.iterate(MultiBlockConfig.DEFAULT.minDoorHeight(), h -> h + 1)
                                 .limit(
                                     MultiBlockConfig.DEFAULT.maxDoorHeight()
-                                        - MultiBlockConfig.LOWEST_DOOR_HEIGHT
+                                        - MultiBlockConfig.DEFAULT.minDoorHeight()
                                         + 1)
                                 .map(height -> Arguments.of(facing, width, height))));
+  }
+
+  private static MultiBlockConfig bounds(
+      final int minHeight, final int maxHeight, final int minWidth, final int maxWidth) {
+    return new MultiBlockConfig(minHeight, maxHeight, minWidth, maxWidth, true);
   }
 
   private static FrameDetection detect(
@@ -169,7 +174,7 @@ class FrameDetectorTest {
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, 1);
 
     assertEquals(
-        FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL),
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
         detect(space, BASE, Direction.NORTH));
   }
 
@@ -177,7 +182,7 @@ class FrameDetectorTest {
   @DisplayName("a solid block is not an opening, so nothing is detected there")
   void aSolidPositionIsNotAnOpening() {
     assertEquals(
-        FrameDetection.refused(RefusalReason.NOT_AN_OPENING),
+        new FrameDetection.Refused(RefusalReason.NOT_AN_OPENING),
         detect(OpeningSpaceFixture.empty(), BASE, Direction.NORTH));
   }
 
@@ -235,7 +240,7 @@ class FrameDetectorTest {
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 1, 9);
 
     assertEquals(
-        FrameDetection.refused(RefusalReason.NO_GROUND_IN_REACH),
+        new FrameDetection.Refused(RefusalReason.NO_GROUND_IN_REACH),
         detect(space, BASE.up(8), Direction.NORTH));
   }
 
@@ -403,7 +408,7 @@ class FrameDetectorTest {
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, available);
 
     assertEquals(
-        FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL),
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
         detect(space, BASE, Direction.NORTH, bounded));
   }
 
@@ -417,14 +422,14 @@ class FrameDetectorTest {
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, available, 3);
 
     assertEquals(
-        FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL),
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
         detect(space, BASE, Direction.NORTH, bounded));
   }
 
   @Test
   @DisplayName("an opening exactly at the configured minimum is accepted, not refused")
   void anOpeningExactlyAtTheMinimumIsAccepted() {
-    final MultiBlockConfig bounded = new MultiBlockConfig(3, 5, 2, 5, true);
+    final MultiBlockConfig bounded = bounds(3, 5, 2, 5);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 3);
@@ -445,14 +450,14 @@ class FrameDetectorTest {
         new Opening(BASE, Direction.NORTH, 1, 2),
         openingOf(detect(space, BASE, Direction.NORTH, MultiBlockConfig.DEFAULT)));
     assertEquals(
-        FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL),
-        detect(space, BASE, Direction.NORTH, new MultiBlockConfig(3, 5, 1, 5, true)));
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
+        detect(space, BASE, Direction.NORTH, bounds(3, 5, 1, 5)));
   }
 
   @Test
   @DisplayName("a minimum configured above the maximum still places at the maximum")
   void aMinimumAboveTheMaximumStillPlaces() {
-    final MultiBlockConfig impossible = new MultiBlockConfig(5, 3, 5, 2, true);
+    final MultiBlockConfig impossible = bounds(5, 3, 5, 2);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 9, 9);
@@ -466,7 +471,7 @@ class FrameDetectorTest {
   @Test
   @DisplayName("a column below the configured minimum height bounds the width")
   void aColumnBelowTheConfiguredMinimumBoundsTheWidth() {
-    final MultiBlockConfig bounded = new MultiBlockConfig(4, 5, 1, 5, true);
+    final MultiBlockConfig bounded = bounds(4, 5, 1, 5);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty()
@@ -491,7 +496,7 @@ class FrameDetectorTest {
     final int widthProbes =
         2
             * (MultiBlockConfig.DEFAULT.maxDoorWidth() - 1)
-            * (MultiBlockConfig.LOWEST_DOOR_HEIGHT + 1);
+            * (MultiBlockConfig.DEFAULT.minDoorHeight() + 1);
     final int columnProbes =
         (2 * MultiBlockConfig.DEFAULT.maxDoorWidth() - 1)
             * MultiBlockConfig.DEFAULT.maxDoorHeight();

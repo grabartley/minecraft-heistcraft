@@ -17,7 +17,7 @@ class FrameDetectionTest {
   @Test
   @DisplayName("a detected opening is carried through as itself")
   void aDetectedOpeningIsCarriedThrough() {
-    final FrameDetection detection = FrameDetection.detected(OPENING);
+    final FrameDetection detection = new FrameDetection.Detected(OPENING);
 
     assertEquals(OPENING, assertInstanceOf(FrameDetection.Detected.class, detection).opening());
   }
@@ -26,7 +26,7 @@ class FrameDetectionTest {
   @EnumSource(RefusalReason.class)
   @DisplayName("a refusal carries the reason it was refused for")
   void aRefusalCarriesItsReason(final RefusalReason reason) {
-    final FrameDetection detection = FrameDetection.refused(reason);
+    final FrameDetection detection = new FrameDetection.Refused(reason);
 
     assertEquals(reason, assertInstanceOf(FrameDetection.Refused.class, detection).reason());
   }
@@ -35,8 +35,8 @@ class FrameDetectionTest {
   @DisplayName("two refusals for the same reason compare equal, so tests can assert on them")
   void refusalsForTheSameReasonAreEqual() {
     assertEquals(
-        FrameDetection.refused(RefusalReason.NOT_AN_OPENING),
-        FrameDetection.refused(RefusalReason.NOT_AN_OPENING));
-    assertEquals(FrameDetection.detected(OPENING), FrameDetection.detected(OPENING));
+        new FrameDetection.Refused(RefusalReason.NOT_AN_OPENING),
+        new FrameDetection.Refused(RefusalReason.NOT_AN_OPENING));
+    assertEquals(new FrameDetection.Detected(OPENING), new FrameDetection.Detected(OPENING));
   }
 }

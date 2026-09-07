@@ -88,7 +88,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
 
     context.assertTrue(
         detect(context, origin, Direction.NORTH)
-            .equals(FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL)),
+            .equals(new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL)),
         "A one block high gap should be refused as too small");
     context.complete();
   }
@@ -170,11 +170,10 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     final Direction facing = Direction.NORTH;
     final BlockPos origin = buildWall(context, facing, 3, 3);
 
-    final FrameDetection detection =
-        detectWith(context, origin, facing, new MultiBlockConfig(4, 5, 1, 5, true));
+    final FrameDetection detection = detectWith(context, origin, facing, bounds(4, 5, 1, 5));
 
     context.assertTrue(
-        detection.equals(FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL)),
+        detection.equals(new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL)),
         "A three tall doorway should be refused when four is the minimum, got " + detection);
     context.complete();
   }
@@ -201,8 +200,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     final Direction facing = Direction.NORTH;
     final BlockPos origin = buildWall(context, facing, 5, 5);
 
-    final FrameDetection detection =
-        detectWith(context, origin, facing, new MultiBlockConfig(5, 3, 5, 2, true));
+    final FrameDetection detection = detectWith(context, origin, facing, bounds(5, 3, 5, 2));
 
     context.assertTrue(
         detection instanceof FrameDetection.Detected,
@@ -223,8 +221,8 @@ public final class FrameDetectionGameTest implements FabricGameTest {
         detect(context, origin, facing) instanceof FrameDetection.Detected,
         "A vanilla sized doorway should place under the default bounds");
     context.assertTrue(
-        detectWith(context, origin, facing, new MultiBlockConfig(3, 5, 1, 5, true))
-            .equals(FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL)),
+        detectWith(context, origin, facing, bounds(3, 5, 1, 5))
+            .equals(new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL)),
         "The same doorway should be refused once the minimum is raised");
     context.complete();
   }
@@ -256,6 +254,11 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     assertOpening(context, detect(context, origin, facing), origin, facing, width, height);
   }
 
+  private static MultiBlockConfig bounds(
+      final int minHeight, final int maxHeight, final int minWidth, final int maxWidth) {
+    return new MultiBlockConfig(minHeight, maxHeight, minWidth, maxWidth, true);
+  }
+
   private static FrameDetection detect(
       final TestContext context, final BlockPos relativeClick, final Direction facing) {
     return detectWith(context, relativeClick, facing, MultiBlockConfig.DEFAULT);
@@ -281,7 +284,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
         new Opening(context.getAbsolutePos(relativeOrigin), facing, width, height);
 
     context.assertTrue(
-        detected.equals(FrameDetection.detected(expected)),
+        detected.equals(new FrameDetection.Detected(expected)),
         "Expected " + expected + " but detected " + detected);
   }
 

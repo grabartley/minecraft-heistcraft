@@ -72,7 +72,16 @@ public final class ConfigFile {
       return true;
     } catch (final IOException ex) {
       MoreDoors.LOGGER.error("Could not write {}", configPath, ex);
+      discard(pendingPath);
       return false;
+    }
+  }
+
+  private static void discard(final Path pendingPath) {
+    try {
+      Files.deleteIfExists(pendingPath);
+    } catch (final IOException ex) {
+      MoreDoors.LOGGER.warn("Could not clean up {}", pendingPath, ex);
     }
   }
 

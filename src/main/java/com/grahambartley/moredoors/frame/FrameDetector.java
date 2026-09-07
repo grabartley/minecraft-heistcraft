@@ -25,12 +25,12 @@ public final class FrameDetector {
       final OpeningSpace space, final BlockPos clicked, final Direction facing) {
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     if (!space.isOpen(clicked)) {
-      return FrameDetection.refused(RefusalReason.NOT_AN_OPENING);
+      return new FrameDetection.Refused(RefusalReason.NOT_AN_OPENING);
     }
 
     final Optional<BlockPos> floor = floorUnder(space, clicked);
     if (floor.isEmpty()) {
-      return FrameDetection.refused(RefusalReason.NO_GROUND_IN_REACH);
+      return new FrameDetection.Refused(RefusalReason.NO_GROUND_IN_REACH);
     }
 
     final BlockPos base = floor.get();
@@ -126,10 +126,10 @@ public final class FrameDetector {
     }
 
     if (best.equals(Candidate.NONE)) {
-      return FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL);
+      return new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL);
     }
     final BlockPos origin = base.offset(widthDirection, bestStart - clickedColumn);
-    return FrameDetection.detected(new Opening(origin, facing, best.width(), best.height()));
+    return new FrameDetection.Detected(new Opening(origin, facing, best.width(), best.height()));
   }
 
   private record Candidate(int width, int height, int offCentre) {

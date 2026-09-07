@@ -20,7 +20,12 @@ class ConfigSerializerTest {
   void roundTripPreservesEverything() {
     final MoreDoorsConfig original =
         new MoreDoorsConfig(
-            new MultiBlockConfig(3, 2, false),
+            new MultiBlockConfig(
+                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                3,
+                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                2,
+                false),
             new SlidingDoorConfig(false),
             new LockConfig(false, true),
             new KnockingConfig(true, false));
@@ -61,6 +66,32 @@ class ConfigSerializerTest {
     final MoreDoorsConfig config = parse("{\"multiBlock\":{\"maxDoorWidth\":2}}");
 
     assertEquals(MultiBlockConfig.DEFAULT_MAX_DOOR_HEIGHT, config.multiBlock().maxDoorHeight());
+    assertEquals(2, config.multiBlock().maxDoorWidth());
+  }
+
+  @Test
+  @DisplayName("a file written before minimums existed loads with the default minimums")
+  void aFileWithoutMinimumsLoadsTheDefaults() {
+    final MoreDoorsConfig config =
+        parse("{\"multiBlock\":{\"maxDoorHeight\":4,\"maxDoorWidth\":3}}");
+
+    assertEquals(MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT, config.multiBlock().minDoorHeight());
+    assertEquals(MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH, config.multiBlock().minDoorWidth());
+    assertEquals(4, config.multiBlock().maxDoorHeight());
+    assertEquals(3, config.multiBlock().maxDoorWidth());
+  }
+
+  @Test
+  @DisplayName("a hand edited minimum above its maximum is reconciled on load")
+  void aMinimumAboveItsMaximumIsReconciledOnLoad() {
+    final MoreDoorsConfig config =
+        parse(
+            "{\"multiBlock\":{\"minDoorHeight\":5,\"maxDoorHeight\":3,"
+                + "\"minDoorWidth\":5,\"maxDoorWidth\":2}}");
+
+    assertEquals(3, config.multiBlock().minDoorHeight());
+    assertEquals(3, config.multiBlock().maxDoorHeight());
+    assertEquals(2, config.multiBlock().minDoorWidth());
     assertEquals(2, config.multiBlock().maxDoorWidth());
   }
 

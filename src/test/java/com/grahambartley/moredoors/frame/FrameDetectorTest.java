@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.config.MultiBlockConfig;
-import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -29,24 +28,32 @@ class FrameDetectorTest {
     return facings()
         .flatMap(
             facing ->
-                Stream.iterate(MultiBlockConfig.MIN_DOOR_WIDTH, w -> w + 1)
-                    .limit(MultiBlockConfig.MAX_DOOR_WIDTH - MultiBlockConfig.MIN_DOOR_WIDTH + 1)
+                Stream.iterate(MultiBlockConfig.DEFAULT.minDoorWidth(), w -> w + 1)
+                    .limit(
+                        MultiBlockConfig.DEFAULT.maxDoorWidth()
+                            - MultiBlockConfig.DEFAULT.minDoorWidth()
+                            + 1)
                     .flatMap(
                         width ->
-                            Stream.iterate(MultiBlockConfig.MIN_DOOR_HEIGHT, h -> h + 1)
+                            Stream.iterate(MultiBlockConfig.DEFAULT.minDoorHeight(), h -> h + 1)
                                 .limit(
-                                    MultiBlockConfig.MAX_DOOR_HEIGHT
-                                        - MultiBlockConfig.MIN_DOOR_HEIGHT
+                                    MultiBlockConfig.DEFAULT.maxDoorHeight()
+                                        - MultiBlockConfig.DEFAULT.minDoorHeight()
                                         + 1)
                                 .map(height -> Arguments.of(facing, width, height))));
   }
 
-  private static Optional<Opening> detect(
+  private static MultiBlockConfig bounds(
+      final int minHeight, final int maxHeight, final int minWidth, final int maxWidth) {
+    return new MultiBlockConfig(minHeight, maxHeight, minWidth, maxWidth, true);
+  }
+
+  private static FrameDetection detect(
       final OpeningSpace space, final BlockPos clicked, final Direction facing) {
     return detect(space, clicked, facing, MultiBlockConfig.DEFAULT);
   }
 
-  private static Optional<Opening> detect(
+  private static FrameDetection detect(
       final OpeningSpace space,
       final BlockPos clicked,
       final Direction facing,
@@ -56,7 +63,14 @@ class FrameDetectorTest {
 
   private static Opening detected(
       final OpeningSpace space, final BlockPos clicked, final Direction facing) {
-    return detect(space, clicked, facing).orElseThrow();
+    return openingOf(detect(space, clicked, facing));
+  }
+
+  private static Opening openingOf(final FrameDetection detection) {
+    if (detection instanceof FrameDetection.Detected found) {
+      return found.opening();
+    }
+    throw new AssertionError("Expected an opening but got " + detection);
   }
 
   @ParameterizedTest
@@ -159,13 +173,17 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, 1);
 
-    assertEquals(Optional.empty(), detect(space, BASE, Direction.NORTH));
+    assertEquals(
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
+        detect(space, BASE, Direction.NORTH));
   }
 
   @Test
   @DisplayName("a solid block is not an opening, so nothing is detected there")
   void aSolidPositionIsNotAnOpening() {
-    assertEquals(Optional.empty(), detect(OpeningSpaceFixture.empty(), BASE, Direction.NORTH));
+    assertEquals(
+        new FrameDetection.Refused(RefusalReason.NOT_AN_OPENING),
+        detect(OpeningSpaceFixture.empty(), BASE, Direction.NORTH));
   }
 
   @Test
@@ -178,7 +196,7 @@ class FrameDetectorTest {
 
     final Opening opening = detected(space, clicked, Direction.NORTH);
 
-    assertEquals(MultiBlockConfig.MAX_DOOR_WIDTH, opening.width());
+    assertEquals(MultiBlockConfig.DEFAULT.maxDoorWidth(), opening.width());
     assertEquals(clicked.offset(widthDirection, -2), opening.origin());
   }
 
@@ -189,19 +207,26 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 9);
 
-    assertEquals(MultiBlockConfig.MAX_DOOR_HEIGHT, detected(space, BASE, Direction.NORTH).height());
+    assertEquals(
+        MultiBlockConfig.DEFAULT.maxDoorHeight(), detected(space, BASE, Direction.NORTH).height());
   }
 
   @ParameterizedTest
   @CsvSource({"2, 2", "3, 3", "4, 4", "5, 5", "2, 5", "5, 2"})
   @DisplayName("a lowered configured maximum is what bounds the opening")
   void configuredMaximumsBoundTheOpening(final int maxWidth, final int maxHeight) {
-    final MultiBlockConfig bounded = new MultiBlockConfig(maxHeight, maxWidth, true);
+    final MultiBlockConfig bounded =
+        new MultiBlockConfig(
+            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            maxHeight,
+            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            maxWidth,
+            true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 9, 9);
 
-    final Opening opening = detect(space, BASE, Direction.NORTH, bounded).orElseThrow();
+    final Opening opening = openingOf(detect(space, BASE, Direction.NORTH, bounded));
 
     assertEquals(maxWidth, opening.width());
     assertEquals(maxHeight, opening.height());
@@ -214,7 +239,9 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 1, 9);
 
-    assertEquals(Optional.empty(), detect(space, BASE.up(8), Direction.NORTH));
+    assertEquals(
+        new FrameDetection.Refused(RefusalReason.NO_GROUND_IN_REACH),
+        detect(space, BASE.up(8), Direction.NORTH));
   }
 
   @Test
@@ -226,7 +253,8 @@ class FrameDetectorTest {
 
     final Opening opening = detected(space, BASE.up(4), Direction.NORTH);
 
-    assertEquals(new Opening(BASE, Direction.NORTH, 1, MultiBlockConfig.MAX_DOOR_HEIGHT), opening);
+    assertEquals(
+        new Opening(BASE, Direction.NORTH, 1, MultiBlockConfig.DEFAULT.maxDoorHeight()), opening);
   }
 
   @Test
@@ -281,19 +309,26 @@ class FrameDetectorTest {
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpaceFixture space =
         OpeningSpaceFixture.empty().openColumn(BASE, widthDirection, -1, 2);
-    for (int column = 0; column < MultiBlockConfig.MAX_DOOR_WIDTH; column++) {
+    for (int column = 0; column < MultiBlockConfig.DEFAULT.maxDoorWidth(); column++) {
       space.openColumn(BASE, widthDirection, column, 4);
     }
 
     final Opening opening = detected(space, BASE, Direction.NORTH);
 
-    assertEquals(new Opening(BASE, Direction.NORTH, MultiBlockConfig.MAX_DOOR_WIDTH, 4), opening);
+    assertEquals(
+        new Opening(BASE, Direction.NORTH, MultiBlockConfig.DEFAULT.maxDoorWidth(), 4), opening);
   }
 
   @Test
   @DisplayName("a lowered maximum width still lands on the doorway rather than the nook")
   void aLoweredMaximumStillPrefersTheDoorway() {
-    final MultiBlockConfig bounded = new MultiBlockConfig(5, 3, true);
+    final MultiBlockConfig bounded =
+        new MultiBlockConfig(
+            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            5,
+            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            3,
+            true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty()
@@ -302,7 +337,7 @@ class FrameDetectorTest {
             .openColumn(BASE, widthDirection, 1, 3)
             .openColumn(BASE, widthDirection, 2, 3);
 
-    final Opening opening = detect(space, BASE, Direction.NORTH, bounded).orElseThrow();
+    final Opening opening = openingOf(detect(space, BASE, Direction.NORTH, bounded));
 
     assertEquals(new Opening(BASE, Direction.NORTH, 3, 3), opening);
   }
@@ -338,23 +373,114 @@ class FrameDetectorTest {
             BASE.down(2).offset(widthDirection),
             Direction.NORTH,
             1,
-            MultiBlockConfig.MAX_DOOR_HEIGHT),
+            MultiBlockConfig.DEFAULT.maxDoorHeight()),
         detected(space, BASE.offset(widthDirection), Direction.NORTH));
   }
 
   @Test
   @DisplayName("an even maximum width puts its extra column on the same side every time")
   void anEvenMaximumWidthIsBiasedConsistently() {
-    final MultiBlockConfig bounded = new MultiBlockConfig(5, 4, true);
+    final MultiBlockConfig bounded =
+        new MultiBlockConfig(
+            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            5,
+            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            4,
+            true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final BlockPos clicked = BASE.offset(widthDirection, 5);
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 11, 3);
 
-    final Opening opening = detect(space, clicked, Direction.NORTH, bounded).orElseThrow();
+    final Opening opening = openingOf(detect(space, clicked, Direction.NORTH, bounded));
 
     assertEquals(4, opening.width());
     assertEquals(clicked.offset(widthDirection, -2), opening.origin());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"3, 2", "4, 3", "5, 4"})
+  @DisplayName("an opening shorter than the configured minimum is refused as too small")
+  void anOpeningBelowTheMinimumHeightIsRefused(final int minHeight, final int available) {
+    final MultiBlockConfig bounded = new MultiBlockConfig(minHeight, 5, 1, 5, true);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, available);
+
+    assertEquals(
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
+        detect(space, BASE, Direction.NORTH, bounded));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"2, 1", "3, 2", "5, 4"})
+  @DisplayName("an opening narrower than the configured minimum is refused as too small")
+  void anOpeningBelowTheMinimumWidthIsRefused(final int minWidth, final int available) {
+    final MultiBlockConfig bounded = new MultiBlockConfig(2, 5, minWidth, 5, true);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, available, 3);
+
+    assertEquals(
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
+        detect(space, BASE, Direction.NORTH, bounded));
+  }
+
+  @Test
+  @DisplayName("an opening exactly at the configured minimum is accepted, not refused")
+  void anOpeningExactlyAtTheMinimumIsAccepted() {
+    final MultiBlockConfig bounded = bounds(3, 5, 2, 5);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 3);
+
+    assertEquals(
+        new Opening(BASE, Direction.NORTH, 2, 3),
+        openingOf(detect(space, BASE, Direction.NORTH, bounded)));
+  }
+
+  @Test
+  @DisplayName("raising the minimum turns a doorway that placed into one that no longer does")
+  void raisingTheMinimumChangesTheAnswerForTheSameDoorway() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 1, 2);
+
+    assertEquals(
+        new Opening(BASE, Direction.NORTH, 1, 2),
+        openingOf(detect(space, BASE, Direction.NORTH, MultiBlockConfig.DEFAULT)));
+    assertEquals(
+        new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL),
+        detect(space, BASE, Direction.NORTH, bounds(3, 5, 1, 5)));
+  }
+
+  @Test
+  @DisplayName("a minimum configured above the maximum still places at the maximum")
+  void aMinimumAboveTheMaximumStillPlaces() {
+    final MultiBlockConfig impossible = bounds(5, 3, 5, 2);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 9, 9);
+
+    final Opening opening = openingOf(detect(space, BASE, Direction.NORTH, impossible));
+
+    assertEquals(2, opening.width());
+    assertEquals(3, opening.height());
+  }
+
+  @Test
+  @DisplayName("a column below the configured minimum height bounds the width")
+  void aColumnBelowTheConfiguredMinimumBoundsTheWidth() {
+    final MultiBlockConfig bounded = bounds(4, 5, 1, 5);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, 0, 4)
+            .openColumn(BASE, widthDirection, 1, 3);
+
+    assertEquals(
+        new Opening(BASE, Direction.NORTH, 1, 4),
+        openingOf(detect(space, BASE, Direction.NORTH, bounded)));
   }
 
   @Test
@@ -366,11 +492,14 @@ class FrameDetectorTest {
 
     detect(space, BASE, Direction.NORTH);
 
-    final int floorProbes = MultiBlockConfig.MAX_DOOR_HEIGHT + 1;
+    final int floorProbes = MultiBlockConfig.DEFAULT.maxDoorHeight() + 1;
     final int widthProbes =
-        2 * (MultiBlockConfig.MAX_DOOR_WIDTH - 1) * (MultiBlockConfig.MIN_DOOR_HEIGHT + 1);
+        2
+            * (MultiBlockConfig.DEFAULT.maxDoorWidth() - 1)
+            * (MultiBlockConfig.DEFAULT.minDoorHeight() + 1);
     final int columnProbes =
-        (2 * MultiBlockConfig.MAX_DOOR_WIDTH - 1) * MultiBlockConfig.MAX_DOOR_HEIGHT;
+        (2 * MultiBlockConfig.DEFAULT.maxDoorWidth() - 1)
+            * MultiBlockConfig.DEFAULT.maxDoorHeight();
     assertTrue(
         space.questionsAsked() <= floorProbes + widthProbes + columnProbes,
         "Asked " + space.questionsAsked() + " questions about the world");

@@ -24,12 +24,17 @@ class SyncServerConfigPayloadTest {
     return Stream.of(
         MoreDoorsConfig.DEFAULT,
         new MoreDoorsConfig(
-            new MultiBlockConfig(2, 1, false),
+            new MultiBlockConfig(
+                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                2,
+                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                1,
+                false),
             new SlidingDoorConfig(false),
             new LockConfig(false, false),
             new KnockingConfig(false, false)),
         new MoreDoorsConfig(
-            new MultiBlockConfig(4, 3, true),
+            new MultiBlockConfig(3, 4, 2, 3, true),
             new SlidingDoorConfig(true),
             new LockConfig(true, false),
             new KnockingConfig(false, true)));

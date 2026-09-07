@@ -41,7 +41,13 @@ class MoreDoorsConfigTest {
   @Test
   @DisplayName("sections are kept as supplied when every one is present")
   void suppliedSectionsAreKept() {
-    final MultiBlockConfig multiBlock = new MultiBlockConfig(3, 2, false);
+    final MultiBlockConfig multiBlock =
+        new MultiBlockConfig(
+            MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+            3,
+            MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+            2,
+            false);
     final SlidingDoorConfig slidingDoors = new SlidingDoorConfig(false);
     final LockConfig locks = new LockConfig(false, true);
     final KnockingConfig knocking = new KnockingConfig(true, false);

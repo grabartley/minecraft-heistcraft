@@ -71,7 +71,12 @@ class ServerConfigHolderTest {
     service.load();
     service.update(
         new MoreDoorsConfig(
-            new MultiBlockConfig(2, 1, false),
+            new MultiBlockConfig(
+                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                2,
+                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                1,
+                false),
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
             KnockingConfig.DEFAULT));

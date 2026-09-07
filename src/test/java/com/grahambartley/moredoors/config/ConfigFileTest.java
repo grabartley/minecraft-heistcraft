@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +29,40 @@ class ConfigFileTest {
     final Path configPath = paths().getServerConfigPath();
     Files.createDirectories(configPath.getParent());
     Files.writeString(configPath, json, StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @DisplayName(
+      "a file the server had to correct is written back, so the owner can see what it runs")
+  void aCorrectedFileIsWrittenBack() throws IOException {
+    writeConfig("{\"multiBlock\":{\"minDoorHeight\":5,\"maxDoorHeight\":3}}");
+
+    final MoreDoorsConfig loaded = ConfigFile.load(paths(), WHEN);
+
+    assertEquals(3, loaded.multiBlock().minDoorHeight());
+    final String corrected = Files.readString(paths().getServerConfigPath());
+    assertTrue(
+        corrected.contains("\"minDoorHeight\": 3"),
+        "The corrected bound should be visible in the file");
+
+    assertEquals(loaded, ConfigFile.load(paths(), WHEN));
+    assertEquals(
+        corrected,
+        Files.readString(paths().getServerConfigPath()),
+        "The corrected file should already be settled, so a second load changes nothing");
+  }
+
+  @Test
+  @DisplayName("a file that already says what the server runs is not touched at all")
+  void anUnchangedFileIsNotRewritten() throws IOException {
+    ConfigFile.load(paths(), WHEN);
+    final Path configPath = paths().getServerConfigPath();
+    final FileTime writtenAt = FileTime.fromMillis(0L);
+    Files.setLastModifiedTime(configPath, writtenAt);
+
+    ConfigFile.load(paths(), WHEN);
+
+    assertEquals(writtenAt, Files.getLastModifiedTime(configPath));
   }
 
   @Test
@@ -52,7 +87,12 @@ class ConfigFileTest {
   void savedConfigSurvivesReload() {
     final MoreDoorsConfig config =
         new MoreDoorsConfig(
-            new MultiBlockConfig(3, 2, false),
+            new MultiBlockConfig(
+                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                3,
+                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                2,
+                false),
             new SlidingDoorConfig(false),
             new LockConfig(false, true),
             new KnockingConfig(true, false));

@@ -13,7 +13,7 @@ Four heights times five widths is twenty size combinations. Multiplied across ev
 
 One item per style. On placement the door detects the opening it was placed into and fills it.
 
-Supported range is height 2 to 5 and width 1 to 5, both bounds configurable. Height 2 by width 1 is a vanilla-sized door, so the mod never refuses to place into an ordinary doorway. An opening larger than the maximum yields a maximum-size door centred on the clicked position rather than a refusal.
+Supported range is height 2 to 5 and width 1 to 5, both bounds configurable. Height 2 by width 1 is a vanilla-sized door, so by default the mod never refuses to place into an ordinary doorway. A server owner who raises the minimum can make it refuse one, which [ADR 0012](0012-door-size-bounds-are-always-enforced.md) covers. An opening larger than the maximum yields a maximum-size door centred on the clicked position rather than a refusal.
 
 ## Consequences
 

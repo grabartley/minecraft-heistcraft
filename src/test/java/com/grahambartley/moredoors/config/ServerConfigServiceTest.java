@@ -94,14 +94,19 @@ class ServerConfigServiceTest {
 
     service.update(
         new MoreDoorsConfig(
-            new MultiBlockConfig(99, 0, true),
+            new MultiBlockConfig(
+                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                99,
+                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                0,
+                true),
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
             KnockingConfig.DEFAULT));
 
     final MultiBlockConfig stored = ConfigFile.load(paths, Instant.EPOCH).multiBlock();
-    assertEquals(MultiBlockConfig.MAX_DOOR_HEIGHT, stored.maxDoorHeight());
-    assertEquals(MultiBlockConfig.MIN_DOOR_WIDTH, stored.maxDoorWidth());
+    assertEquals(MultiBlockConfig.HIGHEST_DOOR_HEIGHT, stored.maxDoorHeight());
+    assertEquals(MultiBlockConfig.NARROWEST_DOOR_WIDTH, stored.maxDoorWidth());
     assertEquals(List.of(service.get()), broadcasts);
   }
 

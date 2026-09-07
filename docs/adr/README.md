@@ -19,6 +19,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0009](0009-attachments-leave-with-their-door.md) | An attachment leaves when its door leaves |
 | [0010](0010-the-server-owns-config-clients-mirror-it.md) | The server owns configuration, clients mirror it |
 | [0011](0011-an-opening-is-the-largest-rectangle-around-the-click.md) | An opening is the largest rectangle around the click |
+| [0012](0012-door-size-bounds-are-always-enforced.md) | Both size bounds are configurable and always enforced |
 
 ## Writing A New Record
 

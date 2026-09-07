@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.frame;
 
 import com.grahambartley.moredoors.config.MultiBlockConfig;
-import java.util.Optional;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -13,7 +12,7 @@ public final class FrameDetector {
     this.limits = limits;
   }
 
-  public static Optional<Opening> detect(
+  public static FrameDetection detect(
       final OpeningSpace space,
       final BlockPos clicked,
       final Direction facing,
@@ -21,33 +20,31 @@ public final class FrameDetector {
     return new FrameDetector(limits).resolve(space, clicked, facing);
   }
 
-  private Optional<Opening> resolve(
+  private FrameDetection resolve(
       final OpeningSpace space, final BlockPos clicked, final Direction facing) {
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     if (!space.isOpen(clicked)) {
-      return Optional.empty();
+      return FrameDetection.refused(RefusalReason.NOT_AN_OPENING);
     }
 
-    final Optional<BlockPos> floor = floorUnder(space, clicked);
-    if (floor.isEmpty()) {
-      return Optional.empty();
+    final BlockPos base = floorUnder(space, clicked);
+    if (base == null) {
+      return FrameDetection.refused(RefusalReason.NO_GROUND_IN_REACH);
     }
-
-    final BlockPos base = floor.get();
     final Spread spread = spread(space, base, widthDirection);
     final int[] heights = columnHeights(space, base, widthDirection, spread);
     return largestRectangle(base, widthDirection, facing, spread.back(), heights);
   }
 
-  private Optional<BlockPos> floorUnder(final OpeningSpace space, final BlockPos clicked) {
+  private BlockPos floorUnder(final OpeningSpace space, final BlockPos clicked) {
     BlockPos base = clicked;
     for (int step = 0; step < limits.maxDoorHeight(); step++) {
       if (!space.isOpen(base.down())) {
-        return Optional.of(base);
+        return base;
       }
       base = base.down();
     }
-    return Optional.empty();
+    return null;
   }
 
   private Spread spread(
@@ -71,7 +68,7 @@ public final class FrameDetector {
     if (space.isOpen(bottom.down())) {
       return false;
     }
-    for (int row = 0; row < MultiBlockConfig.MIN_DOOR_HEIGHT; row++) {
+    for (int row = 0; row < limits.minDoorHeight(); row++) {
       if (!space.isOpen(bottom.up(row))) {
         return false;
       }
@@ -96,7 +93,7 @@ public final class FrameDetector {
     return heights;
   }
 
-  private Optional<Opening> largestRectangle(
+  private FrameDetection largestRectangle(
       final BlockPos base,
       final Direction widthDirection,
       final Direction facing,
@@ -110,10 +107,10 @@ public final class FrameDetector {
       final int lastEnd = Math.min(heights.length - 1, start + reach());
       for (int end = start; end <= lastEnd; end++) {
         height = Math.min(height, heights[end]);
-        if (height < MultiBlockConfig.MIN_DOOR_HEIGHT) {
+        if (height < limits.minDoorHeight()) {
           break;
         }
-        if (end < clickedColumn) {
+        if (end < clickedColumn || end - start + 1 < limits.minDoorWidth()) {
           continue;
         }
         final Candidate candidate =
@@ -126,10 +123,10 @@ public final class FrameDetector {
     }
 
     if (best.equals(Candidate.NONE)) {
-      return Optional.empty();
+      return FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL);
     }
     final BlockPos origin = base.offset(widthDirection, bestStart - clickedColumn);
-    return Optional.of(new Opening(origin, facing, best.width(), best.height()));
+    return FrameDetection.of(new Opening(origin, facing, best.width(), best.height()));
   }
 
   private record Candidate(int width, int height, int offCentre) {

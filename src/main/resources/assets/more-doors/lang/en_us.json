@@ -1,3 +1,6 @@
 {
-  "itemGroup.more-doors.doors": "More Doors"
+  "itemGroup.more-doors.doors": "More Doors",
+  "more-doors.refusal.not_an_opening": "There is no doorway here to fill.",
+  "more-doors.refusal.no_ground_in_reach": "This doorway has no floor within a door's reach. Try clicking lower down.",
+  "more-doors.refusal.opening_too_small": "This doorway is too small for a door."
 }

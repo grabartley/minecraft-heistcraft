@@ -16,7 +16,9 @@ public final class ConfigSerializer {
   static final String KEY_LOCKS = "locks";
   static final String KEY_KNOCKING = "knocking";
 
+  static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
   static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
+  static final String KEY_MIN_DOOR_WIDTH = "minDoorWidth";
   static final String KEY_MAX_DOOR_WIDTH = "maxDoorWidth";
   static final String KEY_SPLIT_WIDE_DOORS = "splitWideDoorsIntoDoubleDoors";
   static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
@@ -29,7 +31,9 @@ public final class ConfigSerializer {
 
   public static String toJson(final MoreDoorsConfig config) {
     final JsonObject multiBlock = new JsonObject();
+    multiBlock.addProperty(KEY_MIN_DOOR_HEIGHT, config.multiBlock().minDoorHeight());
     multiBlock.addProperty(KEY_MAX_DOOR_HEIGHT, config.multiBlock().maxDoorHeight());
+    multiBlock.addProperty(KEY_MIN_DOOR_WIDTH, config.multiBlock().minDoorWidth());
     multiBlock.addProperty(KEY_MAX_DOOR_WIDTH, config.multiBlock().maxDoorWidth());
     multiBlock.addProperty(
         KEY_SPLIT_WIDE_DOORS, config.multiBlock().splitWideDoorsIntoDoubleDoors());
@@ -74,7 +78,9 @@ public final class ConfigSerializer {
 
   private static MultiBlockConfig readMultiBlock(final JsonObject object) {
     return new MultiBlockConfig(
+        readInt(object, KEY_MIN_DOOR_HEIGHT, MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT),
         readInt(object, KEY_MAX_DOOR_HEIGHT, MultiBlockConfig.DEFAULT_MAX_DOOR_HEIGHT),
+        readInt(object, KEY_MIN_DOOR_WIDTH, MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH),
         readInt(object, KEY_MAX_DOOR_WIDTH, MultiBlockConfig.DEFAULT_MAX_DOOR_WIDTH),
         readBoolean(
             object,

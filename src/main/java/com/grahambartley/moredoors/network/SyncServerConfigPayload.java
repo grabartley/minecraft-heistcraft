@@ -20,7 +20,11 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
   private static final PacketCodec<PacketByteBuf, MultiBlockConfig> MULTI_BLOCK =
       PacketCodec.tuple(
           PacketCodecs.VAR_INT,
+          MultiBlockConfig::minDoorHeight,
+          PacketCodecs.VAR_INT,
           MultiBlockConfig::maxDoorHeight,
+          PacketCodecs.VAR_INT,
+          MultiBlockConfig::minDoorWidth,
           PacketCodecs.VAR_INT,
           MultiBlockConfig::maxDoorWidth,
           PacketCodecs.BOOL,

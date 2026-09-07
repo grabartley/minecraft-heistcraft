@@ -52,7 +52,12 @@ class ConfigFileTest {
   void savedConfigSurvivesReload() {
     final MoreDoorsConfig config =
         new MoreDoorsConfig(
-            new MultiBlockConfig(3, 2, false),
+            new MultiBlockConfig(
+                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                3,
+                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                2,
+                false),
             new SlidingDoorConfig(false),
             new LockConfig(false, true),
             new KnockingConfig(true, false));

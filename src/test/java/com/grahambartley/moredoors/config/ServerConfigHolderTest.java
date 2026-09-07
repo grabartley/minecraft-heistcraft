@@ -40,12 +40,7 @@ class ServerConfigHolderTest {
   @DisplayName("an installed service is what callers read the live config from")
   void installedServiceIsRead() {
     service.load();
-    service.update(
-        new MoreDoorsConfig(
-            MultiBlockConfig.DEFAULT,
-            new SlidingDoorConfig(false),
-            LockConfig.DEFAULT,
-            KnockingConfig.DEFAULT));
+    service.update(ConfigFixtures.SLIDING_OFF);
 
     ServerConfigHolder.install(service);
 

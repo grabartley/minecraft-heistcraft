@@ -25,7 +25,7 @@ public final class ServerConfigService {
     config = ConfigFile.load(paths, Instant.now());
   }
 
-  public boolean update(final MoreDoorsConfig updated) {
+  public synchronized boolean update(final MoreDoorsConfig updated) {
     if (updated.equals(config)) {
       return true;
     }

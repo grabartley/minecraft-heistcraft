@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.client.config;
 
+import static com.grahambartley.moredoors.config.ConfigFixtures.LOCKS_OFF;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.config.KnockingConfig;
@@ -11,13 +12,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class SyncedServerConfigTest {
-
-  private static final MoreDoorsConfig LOCKS_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
-          new LockConfig(false, false),
-          KnockingConfig.DEFAULT);
 
   private static final MoreDoorsConfig KNOCKING_OFF =
       new MoreDoorsConfig(

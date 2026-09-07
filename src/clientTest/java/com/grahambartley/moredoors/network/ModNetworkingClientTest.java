@@ -1,29 +1,20 @@
 package com.grahambartley.moredoors.network;
 
+import static com.grahambartley.moredoors.config.ConfigFixtures.LOCKS_OFF;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
-import com.grahambartley.moredoors.config.KnockingConfig;
-import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
-import com.grahambartley.moredoors.config.MultiBlockConfig;
-import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class ModNetworkingClientTest {
-
-  private static final MoreDoorsConfig LOCKS_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
-          new LockConfig(false, false),
-          KnockingConfig.DEFAULT);
 
   private static ClientPlayNetworking.PlayPayloadHandler<SyncServerConfigPayload> receiver;
 
@@ -35,6 +26,11 @@ class ModNetworkingClientTest {
     receiver =
         (ClientPlayNetworking.PlayPayloadHandler<SyncServerConfigPayload>)
             ClientPlayNetworking.unregisterGlobalReceiver(SyncServerConfigPayload.ID.id());
+  }
+
+  @AfterAll
+  static void restoreReceiver() {
+    ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigPayload.ID, receiver);
   }
 
   @BeforeEach

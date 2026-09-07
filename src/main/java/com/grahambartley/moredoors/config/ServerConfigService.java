@@ -26,9 +26,6 @@ public final class ServerConfigService {
   }
 
   public boolean update(final MoreDoorsConfig updated) {
-    if (updated == null) {
-      return false;
-    }
     if (updated.equals(config)) {
       return true;
     }

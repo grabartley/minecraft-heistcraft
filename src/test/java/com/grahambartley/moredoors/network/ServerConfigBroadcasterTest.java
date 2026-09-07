@@ -1,14 +1,11 @@
 package com.grahambartley.moredoors.network;
 
+import static com.grahambartley.moredoors.config.ConfigFixtures.SLIDING_OFF;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
-import com.grahambartley.moredoors.config.KnockingConfig;
-import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
-import com.grahambartley.moredoors.config.MultiBlockConfig;
-import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,13 +17,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ServerConfigBroadcasterTest {
-
-  private static final MoreDoorsConfig SLIDING_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          new SlidingDoorConfig(false),
-          LockConfig.DEFAULT,
-          KnockingConfig.DEFAULT);
 
   private final List<Map.Entry<ServerPlayerEntity, MoreDoorsConfig>> sent = new ArrayList<>();
 

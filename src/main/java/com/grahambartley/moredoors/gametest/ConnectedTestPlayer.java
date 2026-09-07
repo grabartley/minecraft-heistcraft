@@ -16,7 +16,7 @@ import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
 
-public final class ConnectedTestPlayer {
+public final class ConnectedTestPlayer implements AutoCloseable {
 
   private static final String PLAYER_NAME = "sync-test-player";
 
@@ -68,7 +68,8 @@ public final class ConnectedTestPlayer {
     channel.outboundMessages().clear();
   }
 
-  public void disconnect() {
+  @Override
+  public void close() {
     server.getPlayerManager().remove(player);
   }
 }

@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.network;
 
+import static com.grahambartley.moredoors.config.ConfigFixtures.LOCKS_OFF;
+import static com.grahambartley.moredoors.config.ConfigFixtures.SLIDING_OFF;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -7,12 +9,8 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.ConfigSerializer;
-import com.grahambartley.moredoors.config.KnockingConfig;
-import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
-import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
-import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,20 +34,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ServerConfigSyncTest {
-
-  private static final MoreDoorsConfig LOCKS_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
-          new LockConfig(false, false),
-          KnockingConfig.DEFAULT);
-
-  private static final MoreDoorsConfig SLIDING_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          new SlidingDoorConfig(false),
-          LockConfig.DEFAULT,
-          KnockingConfig.DEFAULT);
 
   private static final List<Map.Entry<ServerPlayerEntity, MoreDoorsConfig>> SENT =
       new ArrayList<>();

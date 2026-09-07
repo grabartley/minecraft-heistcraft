@@ -78,14 +78,14 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
 
     try {
       service.update(LOCKS_OFF);
-      final ConnectedTestPlayer player = ConnectedTestPlayer.join(context);
 
-      final List<MoreDoorsConfig> received = player.receivedConfigs();
+      try (ConnectedTestPlayer player = ConnectedTestPlayer.join(context)) {
+        final List<MoreDoorsConfig> received = player.receivedConfigs();
 
-      context.assertTrue(
-          received.equals(List.of(LOCKS_OFF)),
-          "Joining should have sent the world's config exactly once, got " + received);
-      player.disconnect();
+        context.assertTrue(
+            received.equals(List.of(LOCKS_OFF)),
+            "Joining should have sent the world's config exactly once, got " + received);
+      }
     } finally {
       service.update(original);
     }
@@ -97,9 +97,8 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
     final ServerConfigService service = serviceOf(context);
     final MoreDoorsConfig original = service.get();
 
-    try {
-      final ConnectedTestPlayer first = ConnectedTestPlayer.join(context);
-      final ConnectedTestPlayer second = ConnectedTestPlayer.join(context);
+    try (ConnectedTestPlayer first = ConnectedTestPlayer.join(context);
+        ConnectedTestPlayer second = ConnectedTestPlayer.join(context)) {
       first.forgetReceived();
       second.forgetReceived();
 
@@ -112,8 +111,6 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
           second.receivedConfigs().equals(List.of(SLIDING_OFF)),
           "Every connected player should have been sent the change, got "
               + second.receivedConfigs());
-      first.disconnect();
-      second.disconnect();
     } finally {
       service.update(original);
     }
@@ -125,8 +122,7 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
     final ServerConfigService service = serviceOf(context);
     final MoreDoorsConfig original = service.get();
 
-    try {
-      final ConnectedTestPlayer player = ConnectedTestPlayer.join(context);
+    try (ConnectedTestPlayer player = ConnectedTestPlayer.join(context)) {
       player.forgetReceived();
 
       service.update(LOCKS_OFF);
@@ -137,7 +133,6 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
       context.assertTrue(
           received.getFirst().equals(LOCKS_OFF),
           "The config should survive the round trip unchanged, got " + received.getFirst());
-      player.disconnect();
     } finally {
       service.update(original);
     }

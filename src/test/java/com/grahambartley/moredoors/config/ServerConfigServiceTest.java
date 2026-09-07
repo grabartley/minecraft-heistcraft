@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.config;
 
+import static com.grahambartley.moredoors.config.ConfigFixtures.LOCKS_OFF;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,13 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ServerConfigServiceTest {
-
-  private static final MoreDoorsConfig LOCKS_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
-          new LockConfig(false, false),
-          KnockingConfig.DEFAULT);
 
   @TempDir Path worldDirectory;
 
@@ -90,17 +84,6 @@ class ServerConfigServiceTest {
 
     assertTrue(service.update(MoreDoorsConfig.DEFAULT));
 
-    assertEquals(List.of(), broadcasts);
-  }
-
-  @Test
-  @DisplayName("a null update is refused and leaves the current config alone")
-  void nullUpdateIsRefused() {
-    service.load();
-
-    assertFalse(service.update(null));
-
-    assertEquals(MoreDoorsConfig.DEFAULT, service.get());
     assertEquals(List.of(), broadcasts);
   }
 

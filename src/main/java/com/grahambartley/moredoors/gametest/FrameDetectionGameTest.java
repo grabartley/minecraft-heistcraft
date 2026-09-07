@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
@@ -168,8 +169,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
         context -> assertDetects(context, Direction.NORTH, width, height));
   }
 
-  private static TestFunction test(
-      final String name, final java.util.function.Consumer<TestContext> body) {
+  private static TestFunction test(final String name, final Consumer<TestContext> body) {
     return new TestFunction(
         BATCH,
         "framedetectiongametest." + name,

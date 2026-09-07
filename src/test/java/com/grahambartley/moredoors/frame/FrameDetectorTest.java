@@ -308,8 +308,8 @@ class FrameDetectorTest {
   }
 
   @Test
-  @DisplayName("a step in the floor gives each side its own opening, from where it was clicked")
-  void aStepInTheFloorSplitsTheOpening() {
+  @DisplayName("a column with no ground under it is not part of the doorway beside it")
+  void aColumnWithNoGroundIsNotPartOfTheOpening() {
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty()
@@ -317,10 +317,37 @@ class FrameDetectorTest {
             .openColumn(BASE.down(), widthDirection, 1, 4)
             .openColumn(BASE, widthDirection, 2, 3);
 
-    assertEquals(new Opening(BASE, Direction.NORTH, 3, 3), detected(space, BASE, Direction.NORTH));
+    assertEquals(new Opening(BASE, Direction.NORTH, 1, 3), detected(space, BASE, Direction.NORTH));
     assertEquals(
         new Opening(BASE.down().offset(widthDirection), Direction.NORTH, 1, 4),
         detected(space, BASE.offset(widthDirection), Direction.NORTH));
+  }
+
+  @Test
+  @DisplayName("a doorway floating over a drop is not joined to the one standing beside it")
+  void aDoorwayOverADropIsNotJoined() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, 0, 3)
+            .openColumn(BASE.down(2), widthDirection, 1, 6);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 1, 3), detected(space, BASE, Direction.NORTH));
+  }
+
+  @Test
+  @DisplayName("an even maximum width puts its extra column on the same side every time")
+  void anEvenMaximumWidthIsBiasedConsistently() {
+    final MultiBlockConfig bounded = new MultiBlockConfig(5, 4, true);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final BlockPos clicked = BASE.offset(widthDirection, 5);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 11, 3);
+
+    final Opening opening = detect(space, clicked, Direction.NORTH, bounded).orElseThrow();
+
+    assertEquals(4, opening.width());
+    assertEquals(clicked.offset(widthDirection, -2), opening.origin());
   }
 
   @Test
@@ -333,9 +360,10 @@ class FrameDetectorTest {
     detect(space, BASE, Direction.NORTH);
 
     final int floorProbes = MultiBlockConfig.MAX_DOOR_HEIGHT + 1;
-    final int widthProbes = 2 * MultiBlockConfig.MAX_DOOR_WIDTH * MultiBlockConfig.MIN_DOOR_HEIGHT;
+    final int widthProbes =
+        2 * MultiBlockConfig.MAX_DOOR_WIDTH * (MultiBlockConfig.MIN_DOOR_HEIGHT + 1);
     final int columnProbes =
-        (2 * MultiBlockConfig.MAX_DOOR_WIDTH - 1) * (MultiBlockConfig.MAX_DOOR_HEIGHT + 1);
+        (2 * MultiBlockConfig.MAX_DOOR_WIDTH - 1) * MultiBlockConfig.MAX_DOOR_HEIGHT;
     assertTrue(
         space.questionsAsked() <= floorProbes + widthProbes + columnProbes,
         "Asked " + space.questionsAsked() + " questions about the world");

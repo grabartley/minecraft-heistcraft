@@ -20,9 +20,9 @@ Four rules follow from that sentence, and they are the whole mechanic:
 | Rule | Consequence for the player |
 |---|---|
 | The floor is found by looking down from where you clicked | Clicking anywhere up the doorway gives the same door |
-| Only columns you could walk into can join the opening | A one block gap at floor level is a hole in the wall, not part of the doorway |
+| Only columns you could walk into, and stand on ground in, can join the opening | A one block gap at floor level, or a column over a drop, is a hole in the wall rather than part of the doorway |
 | Of every rectangle that covers your column, the biggest wins | A recess beside a doorway never costs you the height of the door |
-| Ties go to the wider rectangle | A door fills the gap rather than climbing it |
+| Ties go to the wider rectangle, then to the one sitting most centrally on your click | A door fills the gap rather than climbing it |
 
 An arch gives a rectangle as wide as the arch and as tall as its lowest point, because that is the biggest rectangle inside it. A tall doorway with a two block recess beside it gives the tall doorway, because a narrow tall rectangle beats a wide short one. A gap shorter than two blocks is not a doorway at all, and nothing is detected.
 
@@ -32,16 +32,16 @@ Detection reads block states and nothing else. A block a door could grow through
 
 The rule fits in one sentence, which was the point. "The biggest door that fits in the hole" is something a player learns once, from one placement, without reading anything, and choosing the largest rectangle rather than the widest run means the mechanic never punishes a player for building a recess.
 
+The search looks a full door's width to either side of the click rather than stopping once it has collected enough columns, because a recess beside a doorway would otherwise use up the budget the doorway itself needed. Only the rectangle is capped at the maximum width, never the ground the search covers.
+
 The search is bounded by construction rather than by a cutoff. It never looks more than the maximum door width to either side, nor more than the maximum height up or down, so the cost of a click does not depend on the size of the building it lands on. An opening larger than the configured maximum is not a special case to detect, it is simply the search running out of budget, which lands on the centred maximum-size door that ADR 0002 already asked for.
 
 Because detection is a pure function of a position, a facing, and a question about blocks, the whole rule is unit tested across every supported size and every approach angle without a running game, and gametests are left to prove that real block states answer that question correctly.
 
 Accepted drawback: the floor has to be within a door's height of where you clicked, or nothing is detected. In an opening taller than the largest door, clicking near the top finds no floor it can stand a door on, and refusing is the only honest answer, because the alternative is a door hanging in mid air. Clicking anywhere in the bottom of such an opening works normally, so the cost is a click that does nothing rather than a door in the wrong place.
 
-Accepted drawback: a doorway with a step in its floor is two openings rather than one, and which one you get depends on which side of the step you clicked. Each is correct for where it was clicked, and the alternative, picking one floor for a run of columns that do not share one, produces a door part-buried in the step.
+Accepted drawback: a doorway with a step in its floor is two openings rather than one, and which one you get depends on which side of the step you clicked. Requiring ground under every column is what makes that true in both directions, and it is what keeps a detected opening one a door can actually be built in, rather than one whose end column hangs over a drop. The alternative, picking one floor for a run of columns that do not share one, produces a door part-buried in the step.
 
 Accepted drawback: the largest rectangle is not always the prettiest one. A five wide arch with a curved top gives a door as tall as its lowest edge, wasting the height in the middle. Filling the curve properly needs a door that is not rectangular, and that is a much larger change than this one.
-
-The search looks a full door's width to either side of the click rather than stopping once it has collected enough columns, because a recess beside a doorway would otherwise use up the budget the doorway itself needed. Only the rectangle is capped at the maximum width, not the ground the search covers, and among equally large rectangles the widest wins, then the one sitting most centrally on the click.
 
 Accepted drawback: a partly built wall is indistinguishable from a wide opening. A player who clicks into a wall they have not finished gets a maximum-size door rather than a warning. Whether that deserves feedback is left to the issue that owns oversized handling, not settled here.

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
@@ -47,7 +48,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
 
   @CustomTestProvider
   public Collection<TestFunction> detectsFromEveryApproachAngle() {
-    return List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST).stream()
+    return Stream.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)
         .map(
             facing ->
                 test(
@@ -98,6 +99,28 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     context.setBlockState(origin.offset(widthDirection, 2), Blocks.SNOW);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, 3, 3);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void waterInTheDoorwayDoesNotBoundTheOpening(TestContext context) {
+    final Direction facing = Direction.NORTH;
+    final Direction widthDirection = DoorOrientation.widthDirection(facing);
+    final BlockPos origin = buildWall(context, facing, 3, 3);
+    context.setBlockState(origin.offset(widthDirection), Blocks.WATER);
+
+    assertOpening(context, detect(context, origin, facing), origin, facing, 3, 3);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aRecessDoesNotStealTheDoorwaysHeight(TestContext context) {
+    final Direction facing = Direction.NORTH;
+    final Direction widthDirection = DoorOrientation.widthDirection(facing);
+    final BlockPos doorway = buildWall(context, facing, 4, 3);
+    carve(context, doorway.offset(widthDirection, -2), facing, 2, 2);
+
+    assertOpening(context, detect(context, doorway, facing), doorway, facing, 4, 3);
     context.complete();
   }
 

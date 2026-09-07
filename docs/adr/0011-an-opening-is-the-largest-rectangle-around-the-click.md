@@ -26,7 +26,7 @@ Four rules follow from that sentence, and they are the whole mechanic:
 
 An arch gives a rectangle as wide as the arch and as tall as its lowest point, because that is the biggest rectangle inside it. A tall doorway with a two block recess beside it gives the tall doorway, because a narrow tall rectangle beats a wide short one. A gap shorter than two blocks is not a doorway at all, and nothing is detected.
 
-Detection reads block states and nothing else. A block a door could grow through, such as air, grass, or snow, is part of the opening. Anything else, including glass and a door already standing there, is the wall.
+Detection reads block states and nothing else. A block a door could grow through is part of the opening, which means air, grass, snow, and also water, matching the blocks vanilla lets a door replace. Anything else, including glass and a door already standing there, is the wall.
 
 ## Consequences
 
@@ -42,6 +42,6 @@ Accepted drawback: a doorway with a step in its floor is two openings rather tha
 
 Accepted drawback: the largest rectangle is not always the prettiest one. A five wide arch with a curved top gives a door as tall as its lowest edge, wasting the height in the middle. Filling the curve properly needs a door that is not rectangular, and that is a much larger change than this one.
 
-Accepted drawback: growth outward is even but not perfectly symmetric. When the maximum width is even, the extra column goes on the side the search reaches first, so a four wide maximum in a wide gap sits one block off centre from the click. The alternative is refusing even maximum widths, which is worse.
+The search looks a full door's width to either side of the click rather than stopping once it has collected enough columns, because a recess beside a doorway would otherwise use up the budget the doorway itself needed. Only the rectangle is capped at the maximum width, not the ground the search covers, and among equally large rectangles the widest wins, then the one sitting most centrally on the click.
 
 Accepted drawback: a partly built wall is indistinguishable from a wide opening. A player who clicks into a wall they have not finished gets a maximum-size door rather than a warning. Whether that deserves feedback is left to the issue that owns oversized handling, not settled here.

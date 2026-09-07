@@ -258,6 +258,56 @@ class FrameDetectorTest {
   }
 
   @Test
+  @DisplayName("a recess never costs the doorway beside it its height, however wide the run")
+  void aRecessDoesNotStealTheDoorwaysHeight() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, -2, 2)
+            .openColumn(BASE, widthDirection, -1, 2)
+            .openColumn(BASE, widthDirection, 0, 3)
+            .openColumn(BASE, widthDirection, 1, 3)
+            .openColumn(BASE, widthDirection, 2, 3)
+            .openColumn(BASE, widthDirection, 3, 3);
+
+    final Opening opening = detected(space, BASE, Direction.NORTH);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 4, 3), opening);
+  }
+
+  @Test
+  @DisplayName("a doorway at the maximum width keeps it when a nook sits beside it")
+  void aNookDoesNotShrinkAMaximumWidthDoorway() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpaceFixture space =
+        OpeningSpaceFixture.empty().openColumn(BASE, widthDirection, -1, 2);
+    for (int column = 0; column < MultiBlockConfig.MAX_DOOR_WIDTH; column++) {
+      space.openColumn(BASE, widthDirection, column, 4);
+    }
+
+    final Opening opening = detected(space, BASE, Direction.NORTH);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, MultiBlockConfig.MAX_DOOR_WIDTH, 4), opening);
+  }
+
+  @Test
+  @DisplayName("a lowered maximum width still lands on the doorway rather than the nook")
+  void aLoweredMaximumStillPrefersTheDoorway() {
+    final MultiBlockConfig bounded = new MultiBlockConfig(5, 3, true);
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, -1, 2)
+            .openColumn(BASE, widthDirection, 0, 3)
+            .openColumn(BASE, widthDirection, 1, 3)
+            .openColumn(BASE, widthDirection, 2, 3);
+
+    final Opening opening = detect(space, BASE, Direction.NORTH, bounded).orElseThrow();
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 3, 3), opening);
+  }
+
+  @Test
   @DisplayName("a step in the floor gives each side its own opening, from where it was clicked")
   void aStepInTheFloorSplitsTheOpening() {
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
@@ -285,7 +335,7 @@ class FrameDetectorTest {
     final int floorProbes = MultiBlockConfig.MAX_DOOR_HEIGHT + 1;
     final int widthProbes = 2 * MultiBlockConfig.MAX_DOOR_WIDTH * MultiBlockConfig.MIN_DOOR_HEIGHT;
     final int columnProbes =
-        MultiBlockConfig.MAX_DOOR_WIDTH * (MultiBlockConfig.MAX_DOOR_HEIGHT + 1);
+        (2 * MultiBlockConfig.MAX_DOOR_WIDTH - 1) * (MultiBlockConfig.MAX_DOOR_HEIGHT + 1);
     assertTrue(
         space.questionsAsked() <= floorProbes + widthProbes + columnProbes,
         "Asked " + space.questionsAsked() + " questions about the world");

@@ -52,23 +52,14 @@ public final class FrameDetector {
 
   private Spread spread(
       final OpeningSpace space, final BlockPos base, final Direction widthDirection) {
-    final int maxWidth = limits.maxDoorWidth();
+    final int reach = limits.maxDoorWidth() - 1;
     int back = 0;
+    while (back < reach && isWalkable(space, base.offset(widthDirection, -(back + 1)))) {
+      back++;
+    }
     int forward = 0;
-    while (back + forward + 1 < maxWidth) {
-      boolean grew = false;
-      if (isWalkable(space, base.offset(widthDirection, -(back + 1)))) {
-        back++;
-        grew = true;
-      }
-      if (back + forward + 1 < maxWidth
-          && isWalkable(space, base.offset(widthDirection, forward + 1))) {
-        forward++;
-        grew = true;
-      }
-      if (!grew) {
-        break;
-      }
+    while (forward < reach && isWalkable(space, base.offset(widthDirection, forward + 1))) {
+      forward++;
     }
     return new Spread(back, forward);
   }
@@ -105,14 +96,17 @@ public final class FrameDetector {
       final Direction facing,
       final int clickedColumn,
       final int[] heights) {
+    final int maxWidth = limits.maxDoorWidth();
     int bestArea = 0;
     int bestWidth = 0;
     int bestHeight = 0;
     int bestStart = 0;
+    int bestOffset = Integer.MAX_VALUE;
 
-    for (int start = 0; start <= clickedColumn; start++) {
+    for (int start = Math.max(0, clickedColumn - maxWidth + 1); start <= clickedColumn; start++) {
       int height = limits.maxDoorHeight();
-      for (int end = start; end < heights.length; end++) {
+      final int lastEnd = Math.min(heights.length - 1, start + maxWidth - 1);
+      for (int end = start; end <= lastEnd; end++) {
         height = Math.min(height, heights[end]);
         if (height < MultiBlockConfig.MIN_DOOR_HEIGHT) {
           break;
@@ -122,11 +116,13 @@ public final class FrameDetector {
         }
         final int width = end - start + 1;
         final int area = width * height;
-        if (area > bestArea || (area == bestArea && width > bestWidth)) {
+        final int offset = Math.abs(2 * clickedColumn - start - end);
+        if (beats(area, width, offset, bestArea, bestWidth, bestOffset)) {
           bestArea = area;
           bestWidth = width;
           bestHeight = height;
           bestStart = start;
+          bestOffset = offset;
         }
       }
     }
@@ -136,6 +132,22 @@ public final class FrameDetector {
     }
     final BlockPos origin = base.offset(widthDirection, bestStart - clickedColumn);
     return Optional.of(new Opening(origin, facing, bestWidth, bestHeight));
+  }
+
+  private static boolean beats(
+      final int area,
+      final int width,
+      final int offset,
+      final int bestArea,
+      final int bestWidth,
+      final int bestOffset) {
+    if (area != bestArea) {
+      return area > bestArea;
+    }
+    if (width != bestWidth) {
+      return width > bestWidth;
+    }
+    return offset < bestOffset;
   }
 
   private record Spread(int back, int forward) {

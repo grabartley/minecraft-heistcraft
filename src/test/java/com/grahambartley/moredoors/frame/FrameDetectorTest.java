@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.frame;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.config.MultiBlockConfig;
@@ -20,8 +21,6 @@ class FrameDetectorTest {
 
   private static final BlockPos BASE = new BlockPos(10, 64, -20);
 
-  private final FrameDetector detector = new FrameDetector(MultiBlockConfig.DEFAULT);
-
   private static Stream<Direction> facings() {
     return Stream.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
   }
@@ -31,16 +30,33 @@ class FrameDetectorTest {
         .flatMap(
             facing ->
                 Stream.iterate(MultiBlockConfig.MIN_DOOR_WIDTH, w -> w + 1)
-                    .limit(MultiBlockConfig.MAX_DOOR_WIDTH)
+                    .limit(MultiBlockConfig.MAX_DOOR_WIDTH - MultiBlockConfig.MIN_DOOR_WIDTH + 1)
                     .flatMap(
                         width ->
                             Stream.iterate(MultiBlockConfig.MIN_DOOR_HEIGHT, h -> h + 1)
-                                .limit(MultiBlockConfig.MAX_DOOR_HEIGHT - 1)
+                                .limit(
+                                    MultiBlockConfig.MAX_DOOR_HEIGHT
+                                        - MultiBlockConfig.MIN_DOOR_HEIGHT
+                                        + 1)
                                 .map(height -> Arguments.of(facing, width, height))));
   }
 
-  private Opening detect(final OpeningSpace space, final BlockPos clicked, final Direction facing) {
-    return detector.detect(space, clicked, facing).orElseThrow();
+  private static Optional<Opening> detect(
+      final OpeningSpace space, final BlockPos clicked, final Direction facing) {
+    return detect(space, clicked, facing, MultiBlockConfig.DEFAULT);
+  }
+
+  private static Optional<Opening> detect(
+      final OpeningSpace space,
+      final BlockPos clicked,
+      final Direction facing,
+      final MultiBlockConfig limits) {
+    return FrameDetector.detect(space, clicked, facing, limits);
+  }
+
+  private static Opening detected(
+      final OpeningSpace space, final BlockPos clicked, final Direction facing) {
+    return detect(space, clicked, facing).orElseThrow();
   }
 
   @ParameterizedTest
@@ -51,7 +67,7 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, width, height);
 
-    final Opening opening = detect(space, BASE, facing);
+    final Opening opening = detected(space, BASE, facing);
 
     assertEquals(new Opening(BASE, facing, width, height), opening);
   }
@@ -64,7 +80,7 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, 2);
 
-    final Opening opening = detect(space, BASE.offset(widthDirection), facing);
+    final Opening opening = detected(space, BASE.offset(widthDirection), facing);
 
     assertEquals(widthDirection.getAxis(), opening.widthDirection().getAxis());
     assertEquals(facing.getAxis(), opening.facing().getAxis());
@@ -80,7 +96,7 @@ class FrameDetectorTest {
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, 3);
 
     final Opening opening =
-        detect(space, BASE.offset(widthDirection, clickedColumn), Direction.NORTH);
+        detected(space, BASE.offset(widthDirection, clickedColumn), Direction.NORTH);
 
     assertEquals(new Opening(BASE, Direction.NORTH, 3, 3), opening);
   }
@@ -92,7 +108,7 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 4);
 
-    final Opening opening = detect(space, BASE.up(3), Direction.NORTH);
+    final Opening opening = detected(space, BASE.up(3), Direction.NORTH);
 
     assertEquals(new Opening(BASE, Direction.NORTH, 2, 4), opening);
   }
@@ -104,7 +120,7 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 1, 2);
 
-    assertEquals(new Opening(BASE, Direction.SOUTH, 1, 2), detect(space, BASE, Direction.SOUTH));
+    assertEquals(new Opening(BASE, Direction.SOUTH, 1, 2), detected(space, BASE, Direction.SOUTH));
   }
 
   @Test
@@ -117,7 +133,7 @@ class FrameDetectorTest {
             .openColumn(BASE, widthDirection, 1, 5)
             .openColumn(BASE, widthDirection, 2, 3);
 
-    final Opening opening = detect(space, BASE, Direction.NORTH);
+    final Opening opening = detected(space, BASE, Direction.NORTH);
 
     assertEquals(new Opening(BASE, Direction.NORTH, 3, 3), opening);
   }
@@ -131,7 +147,7 @@ class FrameDetectorTest {
             .openColumn(BASE, widthDirection, 0, 3)
             .openColumn(BASE, widthDirection, 1, 1);
 
-    final Opening opening = detect(space, BASE, Direction.NORTH);
+    final Opening opening = detected(space, BASE, Direction.NORTH);
 
     assertEquals(new Opening(BASE, Direction.NORTH, 1, 3), opening);
   }
@@ -143,14 +159,13 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 3, 1);
 
-    assertEquals(Optional.empty(), detector.detect(space, BASE, Direction.NORTH));
+    assertEquals(Optional.empty(), detect(space, BASE, Direction.NORTH));
   }
 
   @Test
   @DisplayName("a solid block is not an opening, so nothing is detected there")
   void aSolidPositionIsNotAnOpening() {
-    assertEquals(
-        Optional.empty(), detector.detect(OpeningSpaceFixture.empty(), BASE, Direction.NORTH));
+    assertEquals(Optional.empty(), detect(OpeningSpaceFixture.empty(), BASE, Direction.NORTH));
   }
 
   @Test
@@ -161,7 +176,7 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 11, 5);
 
-    final Opening opening = detect(space, clicked, Direction.NORTH);
+    final Opening opening = detected(space, clicked, Direction.NORTH);
 
     assertEquals(MultiBlockConfig.MAX_DOOR_WIDTH, opening.width());
     assertEquals(clicked.offset(widthDirection, -2), opening.origin());
@@ -174,23 +189,88 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 9);
 
-    assertEquals(MultiBlockConfig.MAX_DOOR_HEIGHT, detect(space, BASE, Direction.NORTH).height());
+    assertEquals(MultiBlockConfig.MAX_DOOR_HEIGHT, detected(space, BASE, Direction.NORTH).height());
   }
 
   @ParameterizedTest
   @CsvSource({"2, 2", "3, 3", "4, 4", "5, 5", "2, 5", "5, 2"})
   @DisplayName("a lowered configured maximum is what bounds the opening")
   void configuredMaximumsBoundTheOpening(final int maxWidth, final int maxHeight) {
-    final FrameDetector bounded =
-        new FrameDetector(new MultiBlockConfig(maxHeight, maxWidth, true));
+    final MultiBlockConfig bounded = new MultiBlockConfig(maxHeight, maxWidth, true);
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 9, 9);
 
-    final Opening opening = bounded.detect(space, BASE, Direction.NORTH).orElseThrow();
+    final Opening opening = detect(space, BASE, Direction.NORTH, bounded).orElseThrow();
 
     assertEquals(maxWidth, opening.width());
     assertEquals(maxHeight, opening.height());
+  }
+
+  @Test
+  @DisplayName("a doorway whose floor is out of reach is refused rather than left floating")
+  void anOpeningWhoseFloorIsOutOfReachIsRefused() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 1, 9);
+
+    assertEquals(Optional.empty(), detect(space, BASE.up(8), Direction.NORTH));
+  }
+
+  @Test
+  @DisplayName("a doorway taller than any door is still found from its floor when clicked low")
+  void aTallOpeningClickedLowIsFoundFromItsFloor() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 1, 9);
+
+    final Opening opening = detected(space, BASE.up(4), Direction.NORTH);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 1, MultiBlockConfig.MAX_DOOR_HEIGHT), opening);
+  }
+
+  @Test
+  @DisplayName("a tall doorway is not lost to a shallow alcove beside it")
+  void aTallDoorwayIsNotLostToAnAlcove() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, 0, 5)
+            .openColumn(BASE, widthDirection, 1, 2);
+
+    final Opening opening = detected(space, BASE, Direction.NORTH);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 1, 5), opening);
+  }
+
+  @Test
+  @DisplayName("the widest rectangle wins when two of them fill the same area")
+  void theWidestRectangleWinsOnATie() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, 0, 4)
+            .openColumn(BASE, widthDirection, 1, 2);
+
+    final Opening opening = detected(space, BASE, Direction.NORTH);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 2, 2), opening);
+  }
+
+  @Test
+  @DisplayName("a step in the floor gives each side its own opening, from where it was clicked")
+  void aStepInTheFloorSplitsTheOpening() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpace space =
+        OpeningSpaceFixture.empty()
+            .openColumn(BASE, widthDirection, 0, 3)
+            .openColumn(BASE.down(), widthDirection, 1, 4)
+            .openColumn(BASE, widthDirection, 2, 3);
+
+    assertEquals(new Opening(BASE, Direction.NORTH, 3, 3), detected(space, BASE, Direction.NORTH));
+    assertEquals(
+        new Opening(BASE.down().offset(widthDirection), Direction.NORTH, 1, 4),
+        detected(space, BASE.offset(widthDirection), Direction.NORTH));
   }
 
   @Test
@@ -198,15 +278,32 @@ class FrameDetectorTest {
   void detectionStaysWithinItsBudget() {
     final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
     final OpeningSpaceFixture space =
-        OpeningSpaceFixture.empty().openRectangle(BASE.down(20), widthDirection, 41, 41);
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 41, 41);
 
-    detector.detect(space, BASE, Direction.NORTH);
+    detect(space, BASE, Direction.NORTH);
 
-    final int columnsReachable = MultiBlockConfig.MAX_DOOR_WIDTH + 2;
-    final int rowsReachable = 2 * MultiBlockConfig.MAX_DOOR_HEIGHT;
+    final int floorProbes = MultiBlockConfig.MAX_DOOR_HEIGHT + 1;
+    final int widthProbes = 2 * MultiBlockConfig.MAX_DOOR_WIDTH * MultiBlockConfig.MIN_DOOR_HEIGHT;
+    final int columnProbes =
+        MultiBlockConfig.MAX_DOOR_WIDTH * (MultiBlockConfig.MAX_DOOR_HEIGHT + 1);
     assertTrue(
-        space.positionsInspected() <= columnsReachable * rowsReachable,
-        "Inspected " + space.positionsInspected() + " positions");
+        space.questionsAsked() <= floorProbes + widthProbes + columnProbes,
+        "Asked " + space.questionsAsked() + " questions about the world");
+  }
+
+  @Test
+  @DisplayName("a click costs the same whether the wall is small or enormous")
+  void costDoesNotGrowWithTheBuilding() {
+    final Direction widthDirection = DoorOrientation.widthDirection(Direction.NORTH);
+    final OpeningSpaceFixture small =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 9, 9);
+    final OpeningSpaceFixture enormous =
+        OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 81, 81);
+
+    detect(small, BASE, Direction.NORTH);
+    detect(enormous, BASE, Direction.NORTH);
+
+    assertEquals(small.questionsAsked(), enormous.questionsAsked());
   }
 
   @ParameterizedTest
@@ -219,7 +316,6 @@ class FrameDetectorTest {
     final OpeningSpace space =
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 2);
 
-    org.junit.jupiter.api.Assertions.assertThrows(
-        IllegalArgumentException.class, () -> detector.detect(space, BASE, facing));
+    assertThrows(IllegalArgumentException.class, () -> detect(space, BASE, facing));
   }
 }

@@ -6,12 +6,13 @@ import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.OpeningSpace;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -25,26 +26,23 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   private static final String BATCH = "frame-detection";
   private static final int TICK_LIMIT = 20;
 
-  private static final BlockPos WALL_CENTRE = new BlockPos(4, 0, 4);
+  private static final BlockPos WALL_CENTRE = new BlockPos(4, 1, 4);
   private static final int WALL_REACH = 4;
   private static final int WALL_HEIGHT = 6;
 
-  private static final FrameDetector DETECTOR = new FrameDetector(MultiBlockConfig.DEFAULT);
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aVanillaSizedDoorwayIsDetectedInARealWall(TestContext context) {
-    assertDetects(context, Direction.NORTH, 1, 2);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void theLargestSupportedOpeningIsDetectedInARealWall(TestContext context) {
-    assertDetects(
-        context,
-        Direction.NORTH,
-        MultiBlockConfig.MAX_DOOR_WIDTH,
-        MultiBlockConfig.MAX_DOOR_HEIGHT);
-    context.complete();
+  @CustomTestProvider
+  public Collection<TestFunction> detectsEverySupportedSize() {
+    final List<TestFunction> tests = new ArrayList<>();
+    for (int width = MultiBlockConfig.MIN_DOOR_WIDTH;
+        width <= MultiBlockConfig.MAX_DOOR_WIDTH;
+        width++) {
+      for (int height = MultiBlockConfig.MIN_DOOR_HEIGHT;
+          height <= MultiBlockConfig.MAX_DOOR_HEIGHT;
+          height++) {
+        tests.add(sizeTest(width, height));
+      }
+    }
+    return tests;
   }
 
   @CustomTestProvider
@@ -52,17 +50,9 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     return List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST).stream()
         .map(
             facing ->
-                new TestFunction(
-                    BATCH,
-                    "framedetectiongametest.detectsfacing." + facing.asString(),
-                    TEMPLATE,
-                    TICK_LIMIT,
-                    0L,
-                    true,
-                    context -> {
-                      assertDetects(context, facing, 3, 3);
-                      context.complete();
-                    }))
+                test(
+                    "detectsfacing." + facing.asString(),
+                    context -> assertDetects(context, facing, 3, 3)))
         .toList();
   }
 
@@ -75,6 +65,17 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     carve(context, origin.offset(widthDirection, 2).up(3), facing, 1, 1);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, 3, 3);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aTallDoorwayIsNotLostToAShallowAlcoveBesideIt(TestContext context) {
+    final Direction facing = Direction.NORTH;
+    final Direction widthDirection = DoorOrientation.widthDirection(facing);
+    final BlockPos origin = buildWall(context, facing, 1, 5);
+    carve(context, origin.offset(widthDirection), facing, 1, 2);
+
+    assertOpening(context, detect(context, origin, facing), origin, facing, 1, 5);
     context.complete();
   }
 
@@ -116,16 +117,47 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     final BlockPos origin = buildWall(context, facing, 3, 3);
-    DoorTestSupport.placeDoor(context, (net.minecraft.block.DoorBlock) Blocks.OAK_DOOR, origin);
+    DoorTestSupport.placeDoor(context, (DoorBlock) Blocks.OAK_DOOR, origin);
+
+    final BlockPos beside = origin.offset(widthDirection);
+    assertOpening(context, detect(context, beside, facing), beside, facing, 2, 3);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anOpeningTallerThanAnyDoorIsFoundFromItsFloor(TestContext context) {
+    final Direction facing = Direction.NORTH;
+    final BlockPos origin = buildWall(context, facing, 1, WALL_HEIGHT);
 
     assertOpening(
         context,
-        detect(context, origin.offset(widthDirection), facing),
-        origin.offset(widthDirection),
+        detect(context, origin.up(1), facing),
+        origin,
         facing,
-        2,
-        3);
+        1,
+        MultiBlockConfig.MAX_DOOR_HEIGHT);
     context.complete();
+  }
+
+  private static TestFunction sizeTest(final int width, final int height) {
+    return test(
+        "detectssize." + width + "x" + height,
+        context -> assertDetects(context, Direction.NORTH, width, height));
+  }
+
+  private static TestFunction test(
+      final String name, final java.util.function.Consumer<TestContext> body) {
+    return new TestFunction(
+        BATCH,
+        "framedetectiongametest." + name,
+        TEMPLATE,
+        TICK_LIMIT,
+        0L,
+        true,
+        context -> {
+          body.accept(context);
+          context.complete();
+        });
   }
 
   private static void assertDetects(
@@ -138,7 +170,8 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   private static Optional<Opening> detect(
       final TestContext context, final BlockPos relativeClick, final Direction facing) {
     final OpeningSpace space = new WorldOpeningSpace(context.getWorld());
-    return DETECTOR.detect(space, context.getAbsolutePos(relativeClick), facing);
+    return FrameDetector.detect(
+        space, context.getAbsolutePos(relativeClick), facing, MultiBlockConfig.DEFAULT);
   }
 
   private static void assertOpening(
@@ -160,9 +193,10 @@ public final class FrameDetectionGameTest implements FabricGameTest {
       final TestContext context, final Direction facing, final int width, final int height) {
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     for (int across = -WALL_REACH; across <= WALL_REACH; across++) {
+      final BlockPos column = WALL_CENTRE.offset(widthDirection, across);
+      context.setBlockState(column.down(), Blocks.STONE);
       for (int row = 0; row < WALL_HEIGHT; row++) {
-        context.setBlockState(
-            WALL_CENTRE.offset(widthDirection, across).up(row), (Block) Blocks.STONE);
+        context.setBlockState(column.up(row), Blocks.STONE);
       }
     }
 
@@ -177,8 +211,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
       final Direction facing,
       final int width,
       final int height) {
-    final Opening area = new Opening(origin, facing, width, height);
-    for (final BlockPos pos : area.positions()) {
+    for (final BlockPos pos : new Opening(origin, facing, width, height).positions()) {
       context.setBlockState(pos, Blocks.AIR);
     }
   }

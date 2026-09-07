@@ -8,7 +8,8 @@ import net.minecraft.util.math.Direction;
 public final class OpeningSpaceFixture implements OpeningSpace {
 
   private final Set<BlockPos> open = new HashSet<>();
-  private final Set<BlockPos> asked = new HashSet<>();
+
+  private int questionsAsked;
 
   public static OpeningSpaceFixture empty() {
     return new OpeningSpaceFixture();
@@ -33,11 +34,11 @@ public final class OpeningSpaceFixture implements OpeningSpace {
 
   @Override
   public boolean isOpen(final BlockPos pos) {
-    asked.add(pos);
+    questionsAsked++;
     return open.contains(pos);
   }
 
-  public int positionsInspected() {
-    return asked.size();
+  public int questionsAsked() {
+    return questionsAsked;
   }
 }

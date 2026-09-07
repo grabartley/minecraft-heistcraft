@@ -11,17 +11,12 @@ import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import java.nio.file.Files;
 import java.time.Instant;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 
-/**
- * A mock server player connects through the real player manager, so creating one runs the join
- * event, the registered payload channel, and the send itself. An unregistered payload or a broken
- * join hook throws inside these tests rather than waiting for a player to find it.
- */
 public final class ServerConfigSyncGameTest implements FabricGameTest {
 
   private static final String BATCH = "server-config-sync";
@@ -68,7 +63,7 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
           ServerConfigHolder.current().equals(SLIDING_OFF),
           "The change should be what every server-side reader now sees");
       context.assertTrue(
-          savedConfig(server).equals(SLIDING_OFF),
+          ConfigFile.load(ServerConfigLoader.pathsFor(server), Instant.EPOCH).equals(SLIDING_OFF),
           "The change should survive being read back from the world save");
     } finally {
       service.update(original);
@@ -77,22 +72,20 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aPlayerJoinsWithTheWorldsConfigRatherThanTheDefaults(TestContext context) {
-    final MinecraftServer server = context.getWorld().getServer();
+  public void joiningSendsTheWorldsConfigDownTheConnection(TestContext context) {
     final ServerConfigService service = serviceOf(context);
     final MoreDoorsConfig original = service.get();
 
     try {
       service.update(LOCKS_OFF);
+      final ConnectedTestPlayer player = ConnectedTestPlayer.join(context);
 
-      final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+      final List<MoreDoorsConfig> received = player.receivedConfigs();
 
       context.assertTrue(
-          server.getPlayerManager().getPlayerList().contains(player),
-          "A connected player should be on the server's player list");
-      context.assertTrue(
-          savedConfig(server).equals(LOCKS_OFF),
-          "The config a joining player is handed should be the world's saved config");
+          received.equals(List.of(LOCKS_OFF)),
+          "Joining should have sent the world's config exactly once, got " + received);
+      player.disconnect();
     } finally {
       service.update(original);
     }
@@ -100,30 +93,55 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aRuntimeChangeIsBroadcastToTheConnectedPlayers(TestContext context) {
-    final MinecraftServer server = context.getWorld().getServer();
+  public void aRuntimeChangeIsSentToAlreadyConnectedPlayers(TestContext context) {
     final ServerConfigService service = serviceOf(context);
     final MoreDoorsConfig original = service.get();
-    context.createMockCreativeServerPlayerInWorld();
 
     try {
-      context.assertTrue(
-          !server.getPlayerManager().getPlayerList().isEmpty(),
-          "The broadcast under test needs at least one connected player to reach");
+      final ConnectedTestPlayer first = ConnectedTestPlayer.join(context);
+      final ConnectedTestPlayer second = ConnectedTestPlayer.join(context);
+      first.forgetReceived();
+      second.forgetReceived();
 
-      context.assertTrue(service.update(SLIDING_OFF), "A valid change should be accepted");
+      service.update(SLIDING_OFF);
 
       context.assertTrue(
-          ServerConfigHolder.current().equals(SLIDING_OFF),
-          "A runtime change should apply without waiting for a restart");
+          first.receivedConfigs().equals(List.of(SLIDING_OFF)),
+          "A connected player should have been sent the change, got " + first.receivedConfigs());
+      context.assertTrue(
+          second.receivedConfigs().equals(List.of(SLIDING_OFF)),
+          "Every connected player should have been sent the change, got "
+              + second.receivedConfigs());
+      first.disconnect();
+      second.disconnect();
     } finally {
       service.update(original);
     }
     context.complete();
   }
 
-  private static MoreDoorsConfig savedConfig(final MinecraftServer server) {
-    return ConfigFile.load(ServerConfigLoader.pathsFor(server), Instant.EPOCH);
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void thePayloadOnTheWireCarriesTheConfigItWasBuiltFrom(TestContext context) {
+    final ServerConfigService service = serviceOf(context);
+    final MoreDoorsConfig original = service.get();
+
+    try {
+      final ConnectedTestPlayer player = ConnectedTestPlayer.join(context);
+      player.forgetReceived();
+
+      service.update(LOCKS_OFF);
+
+      final List<MoreDoorsConfig> received = player.receivedConfigs();
+      context.assertTrue(
+          received.size() == 1, "Exactly one config should have arrived, got " + received);
+      context.assertTrue(
+          received.getFirst().equals(LOCKS_OFF),
+          "The config should survive the round trip unchanged, got " + received.getFirst());
+      player.disconnect();
+    } finally {
+      service.update(original);
+    }
+    context.complete();
   }
 
   private static ServerConfigService serviceOf(final TestContext context) {

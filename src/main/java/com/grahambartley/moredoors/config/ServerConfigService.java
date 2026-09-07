@@ -5,10 +5,12 @@ import java.util.function.Consumer;
 
 public final class ServerConfigService {
 
+  public static final int OP_PERMISSION_LEVEL = 2;
+
   private final ConfigPaths paths;
   private final Consumer<MoreDoorsConfig> onChanged;
 
-  private MoreDoorsConfig config = MoreDoorsConfig.DEFAULT;
+  private volatile MoreDoorsConfig config = MoreDoorsConfig.DEFAULT;
 
   public ServerConfigService(final ConfigPaths paths, final Consumer<MoreDoorsConfig> onChanged) {
     this.paths = paths;
@@ -19,7 +21,7 @@ public final class ServerConfigService {
     return config;
   }
 
-  public void load() {
+  void load() {
     config = ConfigFile.load(paths, Instant.now());
   }
 

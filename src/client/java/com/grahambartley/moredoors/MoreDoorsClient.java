@@ -26,7 +26,7 @@ public class MoreDoorsClient implements ClientModInitializer {
   public void onInitializeClient() {
     clientState = new ClientStateManager(ClientStatePaths.defaultPath());
     clientState.load();
-    ModNetworkingClient.registerReceivers();
+    ModNetworkingClient.register();
     DoorRenderLayers.register(ModDoors.doors());
   }
 }

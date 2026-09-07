@@ -11,7 +11,7 @@ public final class SyncedServerConfig {
   }
 
   public void receive(final MoreDoorsConfig synced) {
-    config = synced == null ? MoreDoorsConfig.DEFAULT : synced;
+    config = synced;
   }
 
   public void clear() {

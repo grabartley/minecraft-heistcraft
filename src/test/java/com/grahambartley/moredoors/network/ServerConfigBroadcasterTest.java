@@ -85,15 +85,4 @@ class ServerConfigBroadcasterTest {
 
     assertEquals(List.of(), sent);
   }
-
-  @Test
-  @DisplayName("nothing is sent when there is no player or no config to send")
-  void missingPlayerOrConfigSendsNothing() {
-    broadcaster.sendTo(null, SLIDING_OFF);
-    broadcaster.sendTo(player(), null);
-    broadcaster.broadcast(null, SLIDING_OFF);
-    broadcaster.broadcast(List.of(player()), null);
-
-    assertEquals(List.of(), sent);
-  }
 }

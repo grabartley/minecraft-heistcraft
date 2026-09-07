@@ -8,13 +8,10 @@ public final class ModNetworkingClient {
 
   private ModNetworkingClient() {}
 
-  public static void registerReceivers() {
+  public static void register() {
     ClientPlayNetworking.registerGlobalReceiver(
         SyncServerConfigPayload.ID,
-        (payload, context) ->
-            context
-                .client()
-                .execute(() -> MoreDoorsClient.serverConfig().receive(payload.config())));
+        (payload, context) -> MoreDoorsClient.serverConfig().receive(payload.config()));
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> MoreDoorsClient.serverConfig().clear());
   }

@@ -61,14 +61,4 @@ class SyncedServerConfigTest {
 
     assertEquals(MoreDoorsConfig.DEFAULT, synced.get());
   }
-
-  @Test
-  @DisplayName("a sync carrying nothing falls back to the defaults rather than staying stale")
-  void nullSyncFallsBackToDefaults() {
-    synced.receive(LOCKS_OFF);
-
-    synced.receive(null);
-
-    assertEquals(MoreDoorsConfig.DEFAULT, synced.get());
-  }
 }

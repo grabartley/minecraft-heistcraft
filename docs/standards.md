@@ -26,7 +26,7 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 
 - Server configuration is an immutable `record`, with a `DEFAULT_` constant and explicit bounds beside each field.
 - It is persisted as JSON in the world save directory, so configuration is per world rather than global.
-- It loads from the `LevelStorage.Session` before the server is constructed, because some values are needed earlier than server start.
+- It loads from the `LevelStorage.Session` before the server is constructed where some values are needed earlier than server start, as biome modification requires in Dogs Unleashed. A mod with no such value loads at server start instead, which is earlier than any player can join; More Doors records that choice in [ADR 0010](adr/0010-the-server-owns-config-clients-mirror-it.md).
 - A missing file yields defaults and writes them out. A malformed file falls back to defaults, logs clearly, and preserves the broken file rather than overwriting it.
 - Out-of-range values are clamped on load rather than rejected, so a bad edit never prevents a server starting.
 - Mutating commands require **OP permission level 2**.

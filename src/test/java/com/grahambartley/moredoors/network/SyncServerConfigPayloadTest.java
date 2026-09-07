@@ -60,12 +60,6 @@ class SyncServerConfigPayloadTest {
   }
 
   @Test
-  @DisplayName("a payload with no config carries the defaults rather than nothing")
-  void missingConfigCarriesDefaults() {
-    assertEquals(MoreDoorsConfig.DEFAULT, new SyncServerConfigPayload(null).config());
-  }
-
-  @Test
   @DisplayName("the payload channel is namespaced to this mod")
   void payloadChannelIsNamespaced() {
     assertEquals("more-doors:sync_server_config", SyncServerConfigPayload.ID.id().toString());

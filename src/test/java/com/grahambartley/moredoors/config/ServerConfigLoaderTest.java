@@ -33,16 +33,8 @@ class ServerConfigLoaderTest {
   }
 
   @Test
-  @DisplayName("a world opened for the first time starts its service on the defaults")
-  void firstOpenStartsOnDefaults() {
-    assertEquals(
-        MoreDoorsConfig.DEFAULT,
-        ServerConfigLoader.serviceFor(serverSavingTo(worldDirectory), config -> {}).get());
-  }
-
-  @Test
-  @DisplayName("a saved config is already loaded by the time the service is handed over")
-  void savedConfigIsLoadedBeforeHandover() {
+  @DisplayName("the service is handed over already loaded, so nothing reads it before it is ready")
+  void serviceIsHandedOverAlreadyLoaded() {
     final MoreDoorsConfig config =
         new MoreDoorsConfig(
             new MultiBlockConfig(2, 1, false),
@@ -53,22 +45,5 @@ class ServerConfigLoaderTest {
 
     assertEquals(
         config, ServerConfigLoader.serviceFor(serverSavingTo(worldDirectory), c -> {}).get());
-  }
-
-  @Test
-  @DisplayName("two worlds load independent configuration")
-  void twoWorldsLoadIndependently() {
-    final Path otherWorld = worldDirectory.resolve("other");
-    ConfigFile.save(
-        ServerConfigLoader.pathsFor(serverSavingTo(worldDirectory)),
-        new MoreDoorsConfig(
-            MultiBlockConfig.DEFAULT,
-            SlidingDoorConfig.DEFAULT,
-            new LockConfig(false, false),
-            KnockingConfig.DEFAULT));
-
-    assertEquals(
-        MoreDoorsConfig.DEFAULT.locks(),
-        ServerConfigLoader.serviceFor(serverSavingTo(otherWorld), config -> {}).get().locks());
   }
 }

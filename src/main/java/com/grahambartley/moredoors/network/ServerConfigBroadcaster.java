@@ -20,17 +20,11 @@ public final class ServerConfigBroadcaster {
   }
 
   public void sendTo(final ServerPlayerEntity player, final MoreDoorsConfig config) {
-    if (player == null || config == null) {
-      return;
-    }
     sender.accept(player, config);
   }
 
   public void broadcast(
       final Collection<ServerPlayerEntity> players, final MoreDoorsConfig config) {
-    if (players == null) {
-      return;
-    }
     for (final ServerPlayerEntity player : players) {
       sendTo(player, config);
     }

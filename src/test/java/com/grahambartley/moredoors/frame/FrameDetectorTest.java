@@ -191,7 +191,7 @@ class FrameDetectorTest {
 
     final Opening opening = detected(space, clicked, Direction.NORTH);
 
-    assertEquals(MultiBlockConfig.WIDEST_DOOR_WIDTH, opening.width());
+    assertEquals(MultiBlockConfig.DEFAULT.maxDoorWidth(), opening.width());
     assertEquals(clicked.offset(widthDirection, -2), opening.origin());
   }
 
@@ -203,7 +203,7 @@ class FrameDetectorTest {
         OpeningSpaceFixture.empty().openRectangle(BASE, widthDirection, 2, 9);
 
     assertEquals(
-        MultiBlockConfig.HIGHEST_DOOR_HEIGHT, detected(space, BASE, Direction.NORTH).height());
+        MultiBlockConfig.DEFAULT.maxDoorHeight(), detected(space, BASE, Direction.NORTH).height());
   }
 
   @ParameterizedTest
@@ -249,7 +249,7 @@ class FrameDetectorTest {
     final Opening opening = detected(space, BASE.up(4), Direction.NORTH);
 
     assertEquals(
-        new Opening(BASE, Direction.NORTH, 1, MultiBlockConfig.HIGHEST_DOOR_HEIGHT), opening);
+        new Opening(BASE, Direction.NORTH, 1, MultiBlockConfig.DEFAULT.maxDoorHeight()), opening);
   }
 
   @Test

@@ -6,7 +6,7 @@ public sealed interface FrameDetection {
 
   record Refused(RefusalReason reason) implements FrameDetection {}
 
-  static FrameDetection of(final Opening opening) {
+  static FrameDetection detected(final Opening opening) {
     return new Detected(opening);
   }
 

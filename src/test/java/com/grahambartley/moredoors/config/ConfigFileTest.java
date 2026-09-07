@@ -31,6 +31,32 @@ class ConfigFileTest {
   }
 
   @Test
+  @DisplayName(
+      "a file the server had to correct is written back, so the owner can see what it runs")
+  void aCorrectedFileIsWrittenBack() throws IOException {
+    writeConfig("{\"multiBlock\":{\"minDoorHeight\":5,\"maxDoorHeight\":3}}");
+
+    final MoreDoorsConfig loaded = ConfigFile.load(paths(), WHEN);
+
+    assertEquals(3, loaded.multiBlock().minDoorHeight());
+    assertEquals(loaded, ConfigFile.load(paths(), WHEN));
+    assertTrue(
+        Files.readString(paths().getServerConfigPath()).contains("\"minDoorHeight\": 3"),
+        "The corrected bound should be visible in the file");
+  }
+
+  @Test
+  @DisplayName("a file that already says what the server runs is left alone")
+  void anUnchangedFileIsNotRewritten() throws IOException {
+    ConfigFile.load(paths(), WHEN);
+    final String written = Files.readString(paths().getServerConfigPath());
+
+    ConfigFile.load(paths(), WHEN);
+
+    assertEquals(written, Files.readString(paths().getServerConfigPath()));
+  }
+
+  @Test
   @DisplayName("a world with no config file gets the defaults written out for it")
   void missingFileWritesDefaults() {
     assertEquals(MoreDoorsConfig.DEFAULT, ConfigFile.load(paths(), WHEN));

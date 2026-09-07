@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.frame;
 
 import com.grahambartley.moredoors.config.MultiBlockConfig;
+import java.util.Optional;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -27,24 +28,26 @@ public final class FrameDetector {
       return FrameDetection.refused(RefusalReason.NOT_AN_OPENING);
     }
 
-    final BlockPos base = floorUnder(space, clicked);
-    if (base == null) {
+    final Optional<BlockPos> floor = floorUnder(space, clicked);
+    if (floor.isEmpty()) {
       return FrameDetection.refused(RefusalReason.NO_GROUND_IN_REACH);
     }
+
+    final BlockPos base = floor.get();
     final Spread spread = spread(space, base, widthDirection);
     final int[] heights = columnHeights(space, base, widthDirection, spread);
     return largestRectangle(base, widthDirection, facing, spread.back(), heights);
   }
 
-  private BlockPos floorUnder(final OpeningSpace space, final BlockPos clicked) {
+  private Optional<BlockPos> floorUnder(final OpeningSpace space, final BlockPos clicked) {
     BlockPos base = clicked;
     for (int step = 0; step < limits.maxDoorHeight(); step++) {
       if (!space.isOpen(base.down())) {
-        return base;
+        return Optional.of(base);
       }
       base = base.down();
     }
-    return null;
+    return Optional.empty();
   }
 
   private Spread spread(
@@ -126,7 +129,7 @@ public final class FrameDetector {
       return FrameDetection.refused(RefusalReason.OPENING_TOO_SMALL);
     }
     final BlockPos origin = base.offset(widthDirection, bestStart - clickedColumn);
-    return FrameDetection.of(new Opening(origin, facing, best.width(), best.height()));
+    return FrameDetection.detected(new Opening(origin, facing, best.width(), best.height()));
   }
 
   private record Candidate(int width, int height, int offCentre) {

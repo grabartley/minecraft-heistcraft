@@ -36,11 +36,11 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   @CustomTestProvider
   public Collection<TestFunction> detectsEverySupportedSize() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = MultiBlockConfig.NARROWEST_DOOR_WIDTH;
-        width <= MultiBlockConfig.WIDEST_DOOR_WIDTH;
+    for (int width = MultiBlockConfig.DEFAULT.minDoorWidth();
+        width <= MultiBlockConfig.DEFAULT.maxDoorWidth();
         width++) {
-      for (int height = MultiBlockConfig.LOWEST_DOOR_HEIGHT;
-          height <= MultiBlockConfig.HIGHEST_DOOR_HEIGHT;
+      for (int height = MultiBlockConfig.DEFAULT.minDoorHeight();
+          height <= MultiBlockConfig.DEFAULT.maxDoorHeight();
           height++) {
         tests.add(sizeTest(width, height));
       }
@@ -161,7 +161,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
         origin,
         facing,
         1,
-        MultiBlockConfig.HIGHEST_DOOR_HEIGHT);
+        MultiBlockConfig.DEFAULT.maxDoorHeight());
     context.complete();
   }
 
@@ -180,7 +180,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anOpeningWiderThanTheMaximumIsCentredOnTheClick(TestContext context) {
+  public void spaceWiderThanTheMaximumIsCentredOnTheClick(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     final BlockPos wide = buildWall(context, facing, 9, 5);
@@ -191,8 +191,8 @@ public final class FrameDetectionGameTest implements FabricGameTest {
         detect(context, clicked, facing),
         clicked.offset(widthDirection, -2),
         facing,
-        MultiBlockConfig.WIDEST_DOOR_WIDTH,
-        MultiBlockConfig.HIGHEST_DOOR_HEIGHT);
+        MultiBlockConfig.DEFAULT.maxDoorWidth(),
+        MultiBlockConfig.DEFAULT.maxDoorHeight());
     context.complete();
   }
 
@@ -281,7 +281,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
         new Opening(context.getAbsolutePos(relativeOrigin), facing, width, height);
 
     context.assertTrue(
-        detected.equals(FrameDetection.of(expected)),
+        detected.equals(FrameDetection.detected(expected)),
         "Expected " + expected + " but detected " + detected);
   }
 

@@ -31,7 +31,13 @@ public final class ConfigFile {
 
     final Optional<MoreDoorsConfig> parsed = ConfigSerializer.fromJson(json);
     if (parsed.isPresent()) {
-      return parsed.get();
+      final MoreDoorsConfig config = parsed.get();
+      if (!json.equals(ConfigSerializer.toJson(config))) {
+        MoreDoors.LOGGER.info(
+            "Rewrote {} as the configuration the server actually adopted", configPath);
+        save(paths, config);
+      }
+      return config;
     }
 
     final Path backupPath = paths.getBrokenBackupPath(configPath, when);

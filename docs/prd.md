@@ -1,0 +1,581 @@
+# More Doors: Product Requirements
+
+## How To Read This Document
+
+This document states **what More Doors is**: the use cases it serves, who is allowed to do what, which side enforces each rule, and what it deliberately does not do. It is the reference for whether a proposed behaviour belongs in the mod.
+
+It holds **no status**. Nothing here says what is built, in progress, or blocked, because progress lives on the project board and a second copy of it would drift within a week. A requirement belongs here whether it shipped months ago or has not been started. If merging a pull request would require editing this document, something in it is status and should be removed.
+
+It holds **no reasoning**. Why the mod is built this way lives in the architecture decision records under [`adr/`](adr/), and the engineering standards it is built to live in [`standards.md`](standards.md). This document changes when requirements change, or when one turns out to be unclear.
+
+Every requirement carries a stable identifier so it can be cited from an issue, a commit, or a review.
+
+## 1. Product Summary
+
+### The Problem
+
+Minecraft ships one door shape. It is one block wide, two blocks high, swings on a hinge, and cannot be locked. A player building a cathedral, a shopfront, a castle gate, or a hangar has to fake the door out of other blocks, or accept a doorway that looks wrong. A player on a shared server has no way to keep anyone out of a room, and no way to tell whether a door is meant to be private.
+
+### What The Mod Is
+
+More Doors makes doors match the buildings players actually build. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, so the player builds the shape and the door conforms to it. It adds styles vanilla lacks, doors that slide instead of swinging, and physical locks and keys that work on **every door in the game**, including the plain oak door a player placed long before installing the mod.
+
+### What Makes It Different
+
+| Claim | Why it holds |
+|---|---|
+| Works on doors the mod did not create | Per-door state lives beside the world, keyed by position, so a locked oak door is still a completely vanilla oak door |
+| One item per style, not one per size | The door detects its opening on placement, so item count equals style count instead of style count times twenty |
+| Access is an object, not a permission | A lock and its key share a UUID. Holding a matching key is the entire access check, so access can be given, copied, hidden, lost, or stolen |
+| Uninstalling leaves an ordinary world | No vanilla block is ever replaced, so removing the mod leaves ordinary doors rather than holes |
+| Configurable without a client | Every option is reachable from an operator command over SSH, with graphical configuration layered on top rather than being the only way in |
+
+### Non-Goals
+
+More Doors is not a protection mod. It has no claims, no regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe.
+
+It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in sizing, locking, and knocking. It does not add door-adjacent furniture.
+
+It does not notify players who are not there. Knocking and doorbells are sound, audible to players in range at the time, and nothing in the mod delivers a message to an offline player.
+
+## 2. Release Scope
+
+The first release is the mod as a complete, usable product: doors that fill their openings, doors that slide as well as swing, styles worth installing it for, locks and keys with a way through for a player without the key, and the social layer of knocking and doorbells. It is configurable end to end by an operator with no client mod.
+
+| The first release accepts | The first release does not accept |
+|---|---|
+| A style list smaller than the eventual one | A style that does not work with sizing, locking, and knocking |
+| Timed lockpicking rather than the interactive minigame | Any picking result a client can declare for itself |
+| Rough edges on uncommon opening shapes | A placement that consumes blocks the player did not intend to lose |
+| Sounds and sprites that improve later | A feature reachable only from a graphical screen |
+| Doors that are unremarkable to look at | An item, block, or option missing from the creative tab, the command tree, or the configuration screen |
+
+An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first release may duplicate an item, destroy one silently, or let a client decide something the server should have decided.
+
+### Deferred
+
+| Deferred | Why |
+|---|---|
+| The interactive lockpicking minigame | Timed picking delivers everything locks depend on, and the minigame's server validation is settled first against the simpler client |
+| Ownership, permissions, and area protection | A different product. Locks are objects, not claims |
+| Keypair cryptography for locks | UUID matching is sufficient for the threat model |
+| Notifying offline players, and messaging beyond sound | Knocking is a sound in the world, not a mail system |
+| Autodetected sizing on vanilla doors | Detection has no meaningful equivalent for a block the mod does not place |
+| Sliding on vanilla doors | A vanilla door's swing is baked into its blockstate model |
+| Non-rectangular doors | Filling a curved arch properly needs a door that is not a rectangle, which is a much larger change |
+| Nested keyrings, and keys in shulker boxes or ender chests | Bounding the access check is what keeps it cheap on an interaction that happens constantly |
+| Mullion posts on odd-width doors | The uneven split fills the whole opening and needs no new model |
+| Pipeline extension by other mods | Handler ordering is fixed at construction |
+
+## 3. Actors
+
+| Actor | What they need |
+|---|---|
+| **The player** | To place a door that fits, open it, and build with styles that suit what they are building |
+| **The keyholder** | To lock and unlock a specific door, and to carry access to many doors without losing their inventory to keys |
+| **The player without the key** | A way through that costs something, and a way to get someone's attention on the other side |
+| **The server operator** | To turn any feature off, tune every value, and do all of it from a command line over SSH with no client mod installed |
+| **The pack author** | To ship a configuration, and to know which values bound the mod's cost |
+| **The vanilla client** | A player with no client mod is an actor, not an edge case. Everything the server decides must work for them, and they must never be required to install anything to be subject to a rule |
+
+## 4. Domain Model
+
+| Term | Definition |
+|---|---|
+| **Door** | Any block the game treats as a door, whether vanilla, added by this mod, or added by another mod |
+| **Style** | One door design. A style is one item and one block, registered under one identifier, independent of size |
+| **Opening** | The largest rectangle of walkable space containing the clicked column, standing on the floor beneath it |
+| **Walkable column** | A column with a non-replaceable block beneath it and at least the minimum door height of replaceable space above it |
+| **Replaceable space** | A block state the game reports as replaceable: air, grass, snow, water, and anything else vanilla lets a door replace. Glass, and a door already standing there, are wall |
+| **Multi-block door** | A door filling an opening wider or taller than one by two, whose parts share one state and operate as one |
+| **Leaf** | One swinging panel. A single-leaf door has one; a double door has two that open outward from the centre |
+| **Attachment** | Per-door state stored beside the world and keyed by block position, rather than in the block. A lock is an attachment |
+| **Lock** | An attachment carrying a UUID and a metal tier, applied to any door, tracking locked or unlocked independently of open or closed |
+| **Key** | An item carrying a UUID. Any key whose UUID matches a lock operates that lock |
+| **Keyring** | A container item holding keys, whose contents grant access exactly as loose keys do |
+| **Lockpick** | An item enabling an attempt to unlock a lock without its key |
+| **Metal tier** | The ordered difficulty axis shared by locks, keys, and picking: gold, copper, iron, diamond, netherite |
+| **Server configuration** | The authoritative option values, stored per world, owned and written only by the server |
+| **Client state** | Per-installation interface preferences, stored in the client's configuration directory and sent nowhere |
+
+### Sizes
+
+Height is measured in blocks from the floor upward. Width is measured perpendicular to the door's facing. A door's width and height are properties of the opening it filled, fixed at placement.
+
+| Bound | Absolute limit | Default |
+|---|---|---|
+| Minimum height | 2 | 2 |
+| Maximum height | 5 | 5 |
+| Minimum width | 1 | 1 |
+| Maximum width | 5 | 5 |
+
+A two by one door is a vanilla-sized door, so at the default bounds the mod never refuses an ordinary doorway.
+
+### What Counts As Part Of An Opening
+
+| In | Out | Why not |
+|---|---|---|
+| Air, grass, snow, water | Glass, doors, and every other non-replaceable block | The opening is space a door could grow into, matching what vanilla lets a door replace |
+| A column with ground beneath it | A column over a drop | A door standing on nothing is not a door in a doorway |
+| A column at least the minimum height clear | A gap shorter than the minimum height | Not a doorway |
+| Columns within the maximum door width of the click | Anything further away | The cost of a click must not depend on the size of the building it lands on |
+
+## 5. Use Cases
+
+### 5.1 Place A Door That Fills The Opening
+
+**Actor:** the player.
+
+The player builds an opening, holds a door item, and clicks into it. The mod resolves the opening from the clicked position, and a door filling it appears, split into two leaves if it is wide enough to need them. The player never chose a size; they built one.
+
+| Requirement | Statement |
+|---|---|
+| SIZE-1 | An opening is the largest rectangle of walkable space containing the clicked column, standing on the floor beneath it |
+| SIZE-2 | The floor is found by looking down from the clicked position, no further than the maximum door height |
+| SIZE-3 | A column joins the opening only if it has ground beneath it and at least the minimum door height of replaceable space above it |
+| SIZE-4 | Of every rectangle covering the clicked column, the one with the largest area wins |
+| SIZE-5 | Ties are broken in favour of the wider rectangle, then the one sitting most centrally on the clicked column |
+| SIZE-6 | Clicking anywhere up a doorway resolves to the same opening |
+| SIZE-7 | The search never looks further than the maximum door width to either side of the click, nor further than the maximum door height up or down, so the cost of a click is independent of the surrounding build |
+| SIZE-8 | The resolved opening never exceeds the configured maximum in either dimension, by construction rather than by a later check |
+| SIZE-9 | An opening larger than the maximum yields a maximum-size door centred on the clicked position, never a refusal |
+| SIZE-10 | Open ground under open sky is an opening with no walls, and yields the largest door the configuration allows, centred on the click |
+| SIZE-11 | An opening smaller than the configured minimum is refused. It is never rounded up into the surrounding blocks |
+| SIZE-12 | Every refusal carries a machine-readable reason with shipped English text |
+| SIZE-13 | The refusal reasons are: the clicked block is not open space, no ground was found within reach, and the opening is smaller than the minimum |
+| SIZE-14 | Detection reads block states and nothing else |
+| SIZE-15 | A bounds change takes effect on the next placement, with no restart |
+| SIZE-16 | Doors already placed are unaffected by a bounds change |
+
+**Not supported:** placing into a non-rectangular opening and getting a non-rectangular door; detection on doors this mod did not place; a door whose floor is more than the maximum door height below the click; a doorway with a step in its floor resolving as one opening rather than two.
+
+**Enforcement:** the server. Detection, refusal, and placement all resolve server-side against the server's configuration.
+
+### 5.2 Get A Double Door Where One Is Needed
+
+**Actor:** the player.
+
+A door two or more blocks wide would sweep its full width perpendicular to the wall on a single hinge, which is impractical and clips through nearby geometry. Wide doors therefore split by default, and a player who wants a single leaf sneaks while placing.
+
+| Opening width | Default result |
+|---|---|
+| 1 | Single leaf, matching vanilla |
+| 2, 4 | Double door, split evenly |
+| 3, 5 | Double door, uneven split, extra column on the hinge side |
+
+| Requirement | Statement |
+|---|---|
+| SPLIT-1 | Doors two or more blocks wide split into double doors by default |
+| SPLIT-2 | Odd widths split unevenly, with the extra column on the hinge side, filling the whole opening |
+| SPLIT-3 | Sneak-placing forces a single leaf at any width |
+| SPLIT-4 | Both leaves of a double door open and close together from one interaction |
+| SPLIT-5 | Hinges mirror so the leaves open outward from the centre and never clip through each other |
+| SPLIT-6 | Splitting is configurable, and disabling it produces a single leaf at every width |
+
+**Not supported:** a central mullion post; a door whose leaves open in opposite directions; splitting into more than two leaves.
+
+**Enforcement:** the server. The split is decided at placement, server-side.
+
+### 5.3 Open And Close A Door
+
+**Actor:** the player.
+
+Right-clicking a door opens or closes it. Every part of a multi-block door moves together, and redstone drives the whole structure rather than a single block.
+
+| Requirement | Statement |
+|---|---|
+| DOOR-1 | Every door interaction resolves through one ordered pipeline, and the first handler to claim the interaction stops the chain |
+| DOOR-2 | The pipeline is the only path to a door interaction, for the mod's own doors and for every other door |
+| DOOR-3 | A door that vanilla does not allow to be opened by hand is not opened by hand by this mod either |
+| DOOR-4 | Every block of a multi-block door opens and closes in sync from a single interaction |
+| DOOR-5 | Redstone applies to a multi-block door as a whole, not to individual blocks |
+| DOOR-6 | Breaking any part of a multi-block door removes the whole door and returns exactly one door item |
+| DOOR-7 | Two players interacting with the same door in the same tick leave it in a coherent state, and both see the same result |
+
+**Not supported:** opening one leaf of a double door independently; opening part of a multi-block door; other mods inserting their own handlers into the pipeline.
+
+**Enforcement:** the server. Door state is server-owned, and the client renders what it is told.
+
+### 5.4 Build With Styles Vanilla Does Not Have
+
+**Actor:** the player.
+
+The player crafts a door in a style vanilla lacks, using the same recipe shape as a vanilla door, and finds it in the creative tab alongside every other style.
+
+| Requirement | Statement |
+|---|---|
+| STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
+| STYLE-2 | Every style works with sizing, splitting, locking, and knocking |
+| STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
+| STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors |
+| STYLE-5 | Every style appears in the mod's creative tab |
+| STYLE-6 | Styles render with the transparency their material needs, so a glazed door is not drawn as a solid one |
+| STYLE-7 | Every style is distinct from what vanilla already provides, rather than a duplicate of it |
+| STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron, and decorative variants |
+
+**Not supported:** an item per style and size combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door.
+
+**Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
+
+### 5.5 Lock A Door And Carry The Key
+
+**Actor:** the keyholder.
+
+The player crafts a lock in a metal, which arrives with one matching key. They apply it to any door, vanilla or not. From then on the door is theirs to lock and unlock, and anyone holding a matching key can do the same.
+
+| Requirement | Statement |
+|---|---|
+| LOCK-1 | A lock applies to any door in the game, and the door remains the block it was |
+| LOCK-2 | A lock and its key share a UUID, and only a matching UUID operates that lock |
+| LOCK-3 | A lock is crafted in a metal tier and ships with one matching key |
+| LOCK-4 | Keys are copied by crafting a key with a metal bar, preserving the UUID and changing only the style |
+| LOCK-5 | Lock state is tracked independently of door state, so a door may be locked while open |
+| LOCK-6 | A key grants access from anywhere in the player's loose inventory, including the hotbar and offhand, without being held |
+| LOCK-7 | A key inside a keyring grants access exactly as a loose key does |
+| LOCK-8 | Keyring capacity is configurable |
+| LOCK-9 | A keyring cannot contain a keyring |
+| LOCK-10 | The access check searches loose inventory and keyrings only, and never any other container |
+| LOCK-11 | The access check short-circuits on the first match |
+| LOCK-12 | Locks can be disabled entirely, with documented behaviour for locks already placed that does not silently unlock every door on the server |
+
+#### Interactions
+
+| Input | Condition | Result |
+|---|---|---|
+| Right-click | Unlocked | Door opens normally |
+| Right-click | Locked | Lock rattle and feedback, **even when the player holds a matching key** |
+| Shift right-click | Matching key available | Toggles locked and unlocked |
+| Shift right-click | No matching key, holding a lockpick | Lockpick attempt |
+
+| Requirement | Statement |
+|---|---|
+| LOCK-13 | Holding a key never opens a door by itself. Unlocking and opening are two deliberate steps |
+| LOCK-14 | A locked door gives rattle feedback rather than opening, including for a player carrying its key |
+| LOCK-15 | Shift right-click operates the lock in every case, so unlocking and picking are one gesture with different requirements |
+
+#### Removing A Lock
+
+| Requirement | Statement |
+|---|---|
+| LOCK-16 | Breaking a door carrying a lock removes the lock and drops it as an item alongside the door |
+| LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
+| LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
+| LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
+| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston |
+| LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
+
+**Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door; a lock surviving its door's removal.
+
+**Enforcement:** the server. Lock state, the access check, and every interaction outcome are decided server-side. A client cannot assert that it holds a key.
+
+### 5.6 Get Through A Locked Door Without The Key
+
+**Actor:** the player without the key.
+
+Holding a lockpick and lacking a matching key, the player shift right-clicks a locked door and holds. A timer runs, scaled by the lock's metal, while a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
+
+| Requirement | Statement |
+|---|---|
+| PICK-1 | Picking difficulty scales across the metal tiers from gold, through copper, iron, and diamond, to netherite |
+| PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
+| PICK-3 | Picking is a held attempt whose duration is set by the lock's metal tier |
+| PICK-4 | The picking player is shown progress for the duration of the attempt |
+| PICK-5 | A failed attempt can break the lockpick, at a configurable chance |
+| PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing |
+| PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
+| PICK-8 | A player disconnecting mid-attempt leaves no residual state |
+| PICK-9 | A picking animation plays for the picking player and for every other player who can see them |
+| PICK-10 | The animation runs for the duration of the attempt and stops when it ends, however it ended |
+| PICK-11 | A client cannot suppress its own picking animation |
+| PICK-12 | Picking can be disabled independently of locks |
+| PICK-13 | The interactive minigame, when it exists, replaces the timer against the same server-side validation |
+| PICK-14 | The server holds the solution and validates every attempt. The client renders and sends input only |
+
+**Not supported:** picking a netherite lock; picking without a lockpick; picking invisibly; a client declaring an attempt successful; picking a door that carries no lock.
+
+**Enforcement:** the server. The attempt, its duration, its outcome, and the animation are all server-driven, because a client that can declare a lock picked is trivially exploitable.
+
+### 5.7 Get Someone's Attention
+
+**Actor:** the player without the key, and any player at a door.
+
+A player taps a door with an empty hand and it knocks, audibly, to everyone nearby. Where a doorbell is fitted beside the entrance, pressing it chimes for everyone in range.
+
+| Requirement | Statement |
+|---|---|
+| KNOCK-1 | Knocking is a tap of an empty-handed attack on the door. Sustained holding breaks the door as normal |
+| KNOCK-2 | The knock input never prevents a player from breaking a door when they intend to |
+| KNOCK-3 | The knock input never interferes with opening, locking, unlocking, or picking |
+| KNOCK-4 | Knocking works on every door: vanilla, the mod's own, multi-block, and locked |
+| KNOCK-5 | Knocking works on a locked door, which is the case where it matters most |
+| KNOCK-6 | The knock sound is chosen by the door's material |
+| KNOCK-7 | The knock is audible to other players within a configured radius, not only to the knocker |
+| KNOCK-8 | A doorbell is a placeable block, positioned independently of any door |
+| KNOCK-9 | Pressing a doorbell chimes for every player within a configured radius |
+| KNOCK-10 | A doorbell has a configurable cooldown |
+| KNOCK-11 | Knocking and doorbells are each disableable independently, taking effect immediately including for doorbells already placed |
+| KNOCK-12 | Radius and volume are configurable for both |
+
+**Not supported:** notifying an offline player; any message beyond sound; knocking on a block that is not a door; a doorbell that identifies who pressed it.
+
+**Enforcement:** the server. The server decides that a knock happened and to whom it is audible, and plays it to them.
+
+### 5.8 Use A Door That Slides
+
+**Actor:** the player.
+
+A sliding door slides into the wall rather than swinging, moving visibly rather than snapping between states.
+
+| Requirement | Statement |
+|---|---|
+| SLIDE-1 | A sliding door visibly slides rather than snapping between open and closed |
+| SLIDE-2 | Collision during the transition is coherent, and a player can never be trapped inside a partially open door |
+| SLIDE-3 | Rapid repeated interaction never desynchronises the animation from the door's state |
+| SLIDE-4 | Two clients observing the same door see the same animation |
+| SLIDE-5 | Animation state is driven by the server, and the client renders it |
+| SLIDE-6 | Sliding works with the mod's sizing, so a wide sliding door behaves correctly |
+| SLIDE-7 | Slide speed is configurable, within a range where the animation reads correctly and collision stays coherent |
+| SLIDE-8 | Sliding doors can be disabled, with documented behaviour for doors already placed |
+
+**Not supported:** sliding on vanilla doors; a sliding door that swings; sliding driven by the client.
+
+**Enforcement:** the server owns animation state and drives it to every client that can see the door.
+
+### 5.9 Configure The Mod As An Operator
+
+**Actor:** the server operator.
+
+An operator on a headless box, over SSH, with no client mod installed, changes any option the mod exposes and sees it take effect immediately on every connected client.
+
+| Requirement | Statement |
+|---|---|
+| CFG-1 | Every option the mod supports is settable from the command line by an operator. Not most options, every option |
+| CFG-2 | Server configuration is stored per world, as JSON, under the world save directory |
+| CFG-3 | A missing configuration file yields the defaults and writes them out |
+| CFG-4 | A malformed configuration file falls back to defaults, logs clearly, and preserves the broken file rather than overwriting it |
+| CFG-5 | Out-of-range values are clamped on load, so a bad edit never prevents a server starting |
+| CFG-6 | A minimum above its maximum is reconciled downward on load, logged, and written back |
+| CFG-7 | The command path rejects an invalid value with a clear message rather than silently clamping it |
+| CFG-8 | Every mutating command node requires operator permission level 2 |
+| CFG-9 | A status command reports current values in readable form |
+| CFG-10 | Changes take effect without a restart |
+| CFG-11 | Changes persist across restart |
+| CFG-12 | Every setting reachable from a configuration screen is also reachable from the command tree, and the two share their validation rather than reimplementing it |
+| CFG-13 | Configuration is validated in one place, so a hand-edited file, a command, and a screen all land on the same values |
+
+#### The Option Surface
+
+| Area | Options |
+|---|---|
+| Sizing | Minimum and maximum door height, minimum and maximum door width, whether wide doors split |
+| Sliding | Sliding enabled, slide speed |
+| Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, pick break chance, whether a broken door drops or destroys its lock, whether the minigame is used |
+| Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, volume, doorbell cooldown |
+
+**Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
+
+**Enforcement:** the server. It is the only writer of configuration, and it gates every mutation behind operator permission level 2.
+
+### 5.10 Configure And Discover From The Client
+
+**Actor:** the player, and the pack author.
+
+A player opens the mod's configuration screen from Mod Menu and sees what the server is actually running. A player with a recipe viewer installed looks up how to craft a lock and finds the same explanation whichever viewer they use.
+
+| Requirement | Statement |
+|---|---|
+| UI-1 | The configuration screen presents every server option and every client state option with its current value |
+| UI-2 | The screen shows what the server is running, not what the client's own file says |
+| UI-3 | A change to a server-owned value is sent to the server rather than applied locally |
+| UI-4 | A non-operator on a dedicated server sees current values, cannot change server-owned ones, and is shown why rather than having input silently discarded |
+| UI-5 | Numeric inputs are constrained to the same ranges the configuration enforces, and a rejected value is reported clearly |
+| UI-6 | Client state applies locally, persists per installation, and is sent nowhere |
+| UI-7 | The mod runs correctly with none of Mod Menu, EMI, or JEI installed, and with any combination of them |
+| UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
+| UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
+| UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values, which in a world they host is ordinarily the case |
+
+**Not supported:** a screen-only option; a client changing a server-owned value; a recipe viewer being required.
+
+**Enforcement:** the server. The screen is a view over the server's values, and its write path is a request the server may refuse.
+
+## 6. Permissions
+
+More Doors has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration.
+
+**The adversary is a modified client.** Every rule that matters is decided on the server. Hiding a control, greying out a field, or omitting a screen is never the enforcement of a rule.
+
+### Capability Matrix
+
+| Capability | Any player | Keyholder | Lockpick holder | Operator |
+|---|---|---|---|---|
+| Open an unlocked door | Yes | Yes | Yes | Yes |
+| Open a locked door | No, rattles | No, rattles | No, rattles | No, rattles |
+| Lock or unlock a door | No | Yes, matching UUID | No | No, unless holding a matching key |
+| Apply a lock to a door | Yes, holding a lock | Yes | Yes | Yes |
+| Unlock without a key | No | n/a | Yes, unless netherite | No, unless holding a lockpick |
+| Break a door and recover its lock | Yes | Yes | Yes | Yes |
+| Knock, and ring a doorbell | Yes | Yes | Yes | Yes |
+| Read configuration | Yes | Yes | Yes | Yes |
+| Change configuration | No | No | No | Yes, level 2 |
+
+Operator permission carries no authority over locks. An operator holds no master key, and opening a locked door they lack a key for means picking it or breaking the door, exactly as for any other player.
+
+| Requirement | Statement |
+|---|---|
+| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else |
+| PERM-2 | There is no ownership, no trust list, and no permission model for doors |
+| PERM-3 | Operator permission governs configuration only, and grants no privileged access to any lock |
+| PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen |
+| PERM-5 | Every access decision is made on the server against server-held state |
+| PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
+| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, or by breaking the door |
+| PERM-8 | Any player holding a lock may apply it to any door, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
+| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, or break the door and take the lock |
+
+## 7. Client And Server
+
+**There is no singleplayer mode in this architecture.** A single-player world is an integrated server with one client, running the same code down the same path as a dedicated server with two hundred. Every requirement in this document is framed around which side decides, never around how many players are present, because a rule written as "check this in multiplayer" is a rule that breaks the moment somebody opens their world to LAN.
+
+### The Boundary
+
+| The server owns | The client does |
+|---|---|
+| Door state, and whether an interaction opens a door | Renders doors and their animations |
+| Opening detection, refusal, and placement | Draws refusal feedback it is sent |
+| Lock state, and every access check | Draws lock feedback it is sent |
+| Picking attempts, their duration, and their outcome | Renders the picking progress and animation it is told about |
+| Which players hear a knock or a chime | Plays the sounds it is sent |
+| Configuration, and every write to it | Mirrors configuration for display and prediction |
+| Sliding animation state | Interpolates and draws the slide |
+
+| Requirement | Statement |
+|---|---|
+| NET-1 | The server's configuration is the configuration. The client's copy is a mirror, and nothing decides anything from it |
+| NET-2 | Exactly one service on the server reads, writes, and announces configuration |
+| NET-3 | Every configuration change fans out to every connected player, not only to the player who caused it |
+| NET-4 | A joining player receives the current values before they can interact with a door |
+| NET-5 | The mirror is cleared when the connection drops, so the next server joined is never read through the last one's values |
+| NET-6 | A client that has not heard from a server reads the shipped defaults |
+| NET-7 | A change that sets a value to what it already was is not broadcast |
+| NET-8 | Client-only code lives in the client source set, and a dedicated server starts without loading a single client class |
+
+### Concurrency
+
+Concurrency exists whatever the player count. A hopper and a hand-opened container race a single player, and two players at one door is the ordinary case, not the exotic one.
+
+| Requirement | Statement |
+|---|---|
+| CONC-1 | Two players interacting with the same door in the same tick leave it in a coherent state |
+| CONC-2 | Two players picking the same lock, or picking and unlocking it, resolve to one coherent outcome |
+| CONC-3 | Rapid repeated interaction with a sliding door never leaves the animation disagreeing with the door's state |
+| CONC-4 | Configuration writes are serialised, so two operators changing values in the same tick cannot interleave into a state neither asked for |
+| CONC-5 | A door moved by a piston has its attachments lifted before any block moves, so a column of blocks moving into each other's positions cannot overwrite an attachment that has not moved yet |
+
+### Per-Player State
+
+| Requirement | Statement |
+|---|---|
+| PLAYER-1 | A picking attempt belongs to one player and does not survive their disconnection |
+| PLAYER-2 | Client state is per installation, stored in the client's configuration directory, and never sent anywhere |
+| PLAYER-3 | Refusal and rattle feedback is delivered to the acting player, while knocks and chimes are delivered to everyone in range |
+
+## 8. Non-Functional Requirements
+
+### Safety
+
+| Requirement | Statement |
+|---|---|
+| SAFE-1 | Placing a door consumes exactly one door item, and replaces only replaceable blocks inside the detected opening |
+| SAFE-2 | Breaking a multi-block door returns exactly one door item, whichever part was broken |
+| SAFE-3 | Breaking a door carrying a lock yields exactly one lock, or none where configured to destroy it, and never more than one |
+| SAFE-4 | Copying a key consumes its metal bar and yields one copy. The original is never consumed |
+| SAFE-5 | Total item count in the world before an operation equals the count after, for every operation that moves or grants items |
+| SAFE-6 | A failed or interrupted picking attempt consumes at most the lockpick it was configured to break |
+
+### Performance
+
+| Requirement | Statement |
+|---|---|
+| PERF-1 | The mod adds no per-tick cost. Its only ambient cost is the per-block-change check in PERF-5 |
+| PERF-2 | Attachment lookup cost is independent of how many attachments the world holds, and never scans |
+| PERF-3 | Opening detection is bounded by the configured maximum size, never by the size of the surrounding build |
+| PERF-4 | The access check is bounded by the player's loose inventory and their keyrings, and short-circuits on the first match |
+| PERF-5 | Attachment cleanup costs a type check and a comparison per block change, and does nothing until an attachment type is registered |
+| PERF-6 | A configuration change costs one small packet per connected player |
+
+### Persistence
+
+Rows are what must survive; columns are the ways a world can interrupt it.
+
+| State | Chunk unload | World reload | Server restart | Player death or disconnect |
+|---|---|---|---|---|
+| Door blocks and their open state | Survives, vanilla | Survives, vanilla | Survives, vanilla | Unaffected |
+| Multi-block structure state | Survives | Survives | Survives | Unaffected |
+| Lock attachment and its UUID | Survives | Survives | Survives | Unaffected |
+| Server configuration | Unaffected | Survives, per world | Survives, per world | Unaffected |
+| Client state | Unaffected | Survives, per installation | Survives | Survives |
+| Picking attempt in progress | Ends cleanly | Ends cleanly | Ends cleanly | Ends cleanly, leaving no residue |
+| Client configuration mirror | Unaffected | Cleared on disconnect | Cleared on disconnect | Cleared |
+
+| Requirement | Statement |
+|---|---|
+| PERSIST-1 | An attachment belongs to the door standing at its position, and leaves when that door leaves |
+| PERSIST-2 | A stale attachment never silently applies to a different block later placed at the same position |
+| PERSIST-3 | A door swinging open is a state change on the same block and keeps everything attached to it |
+| PERSIST-4 | A mover that relocates a door relocates its attachments first, and anything left behind is removed |
+| PERSIST-5 | Attachment removal reports why it happened, so an attachment type can decide whether to drop an item or discard it |
+| PERSIST-6 | Attachments survive a world save and reload, decoding through the world's own registries |
+
+### Accessibility
+
+| Requirement | Statement |
+|---|---|
+| A11Y-1 | No state distinction relies on colour alone. Locked, unlocked, and picking are distinguishable by sound and by shape |
+| A11Y-2 | Every refusal and every rattle is accompanied by an audible cue as well as a visible one |
+| A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
+| A11Y-4 | Every player-facing string is a translation key with shipped English text |
+
+### Compatibility
+
+| Requirement | Statement |
+|---|---|
+| COMPAT-1 | A vanilla door carrying a lock remains a completely vanilla block |
+| COMPAT-2 | The mod never replaces a vanilla block to attach behaviour to it |
+| COMPAT-3 | Uninstalling the mod leaves an ordinary world of ordinary doors |
+| COMPAT-4 | Other mods inspecting vanilla doors continue to work |
+| COMPAT-5 | The mod's surface against vanilla stays minimal, so mods touching doors are not gratuitously conflicted with |
+| COMPAT-6 | Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none installed |
+| COMPAT-7 | No class referencing an optional integration's types loads when that integration is absent |
+| COMPAT-8 | Every declared dependency is genuinely used |
+| COMPAT-9 | Features that cannot apply to vanilla doors say so explicitly rather than leaving it ambiguous |
+
+## 9. Release Criteria
+
+A release ships when these hold, whatever the schedule.
+
+| Requirement | Statement |
+|---|---|
+| REL-1 | Every option the release exposes is settable by an operator from the command line, with no client mod and no file editing |
+| REL-2 | Every feature the release ships works identically on a dedicated server and in a single-player world |
+| REL-3 | No client can change a server-owned value, declare a pick successful, suppress its own picking animation, or claim an item it does not hold |
+| REL-4 | No operation duplicates or silently destroys an item |
+| REL-5 | The mod loads and runs correctly with none of its optional integrations installed, and with any combination of them |
+| REL-6 | A dedicated server starts without loading a single client class |
+| REL-7 | Every feature in the release is documented, including which features apply to vanilla doors and which do not |
+| REL-8 | The lock interaction model is documented as a complete table, being the least guessable part of the mod |
+| REL-9 | Every command node and configuration option is documented with its default and valid range |
+| REL-10 | Every behaviour that only exists in a running world is covered by a test that runs in one |
+| REL-11 | Every operation that moves or grants items is covered by a test asserting conservation |
+
+## 10. References
+
+This document holds no status, no reasoning, and no acceptance criteria. Those live elsewhere, and this section is where to find them.
+
+| For | Go to |
+|---|---|
+| What is built, in progress, or blocked | The project board |
+| Acceptance criteria for a specific piece of work | The issue that owns it |
+| Why the mod is built this way | [`adr/`](adr/) |
+| How the code is expected to be written and tested | [`standards.md`](standards.md) |
+| How to build, run, and test the mod | [`../README.md`](../README.md) |

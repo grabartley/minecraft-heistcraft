@@ -4,7 +4,9 @@ A Fabric mod for Minecraft 1.21.1.
 
 Expands the door types available in Minecraft with new sizes, styles, and interactions.
 
-## Planned features
+## Features
+
+[`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
 - Sliding doors
 - 3, 4, and 5 block high doors
@@ -24,5 +26,6 @@ Gradle + Fabric Loom toolchain with Spotless formatting, JaCoCo coverage, Fabric
 
 ## Documentation
 
+- [`docs/prd.md`](docs/prd.md) states what the mod is: its use cases, permissions, and non-goals
 - [`docs/standards.md`](docs/standards.md) covers the engineering standards shared across these mods
 - [`docs/adr/`](docs/adr/) records the architecture decisions behind this mod and the reasoning for each

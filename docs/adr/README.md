@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-These records capture **why** More Doors is built the way it is. They are not specifications: what the mod does lives in this repository's issues and epics, which the build workflow reads directly.
+These records capture **why** More Doors is built the way it is. They are not specifications: what the mod does lives in [`../prd.md`](../prd.md), and the acceptance criteria for a specific piece of work live on the issue that owns it.
 
 A record is historical. When a decision changes, add a new record superseding the old one rather than editing it, so the reasoning behind the original choice is not lost.
 

@@ -18,10 +18,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 
-/**
- * Attachments outlive the session that made them, and nothing short of a real world save proves it:
- * the file has to land in the world directory and decode back through the world's own registries.
- */
 public final class DoorAttachmentStoreGameTest implements FabricGameTest {
 
   private static final String BATCH = "door-attachment-persistence";

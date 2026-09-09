@@ -11,15 +11,10 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
-/** Shared scaffolding for gametests that need a real door standing in a real world. */
 public final class DoorTestSupport {
 
   private DoorTestSupport() {}
 
-  /**
-   * Places both halves of {@code door} with the lower half at {@code lowerPos}. The upper half goes
-   * in second so the lower half's neighbour update sees a matching door above it and survives.
-   */
   public static void placeDoor(
       final TestContext context, final DoorBlock door, final BlockPos lowerPos) {
     final BlockState lower =

@@ -11,10 +11,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 
-/**
- * Opening is the one handler that mutates real block state, so it can only be proven against a door
- * standing in a loaded world. Unit tests cover the routing decision, not the swing.
- */
 public final class OpenDoorHandlerGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = "more-doors:door_pad";

@@ -13,14 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Attachments are relocated once the push is settled but before any block has moved, so by the time
- * each source position is cleared there is nothing left there for removal to find.
- *
- * <p>The piston's own handler is captured rather than recomputed, because a retracting sticky
- * piston clears its head only after this method starts and a handler built any earlier reads that
- * head as something blocking the pull.
- */
 @Mixin(PistonBlock.class)
 public class PistonMoveMixin {
 

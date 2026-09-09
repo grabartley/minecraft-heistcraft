@@ -11,10 +11,6 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 
-/**
- * Only a running world has a real persistent state manager, so the wiring between an attachment
- * type and the world's saved data is proven here rather than against a mock.
- */
 public final class DoorAttachmentsGameTest implements FabricGameTest {
 
   private static final String BATCH = "door-attachments";

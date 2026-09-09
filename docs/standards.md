@@ -56,4 +56,4 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 
 - Every change updates the documentation it invalidates, in the same pull request.
 - Reasoning behind an architectural decision belongs in an architecture decision record under `docs/adr/`, not in a comment and not in a commit message.
-- Code comments explain **why**, and only when the reason is genuinely surprising. Code that needs a comment to explain what it does should be renamed instead.
+- **Code carries no comments.** Names and structure do the explaining, and code that needs a comment to say what it does is renamed instead. A reason that would have justified one belongs in an architecture decision record.

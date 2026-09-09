@@ -24,10 +24,6 @@ public record DoorAttachmentBinding<A>(
     store.detach(pos).ifPresent(attachment -> listener.onRemoved(world, pos, attachment, cause));
   }
 
-  /**
-   * Every attachment is lifted off before any is put back down, so a column of blocks moving into
-   * each other's positions cannot overwrite an attachment that has not moved yet.
-   */
   public void moveAll(
       final DoorAttachmentStore<A> store,
       final List<BlockPos> positions,

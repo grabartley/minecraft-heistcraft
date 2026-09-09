@@ -8,10 +8,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 
-/**
- * Registration only truly happens against the game's frozen registries, so the claim that a
- * definition ends up resolvable by its identifier can only be settled inside a running game.
- */
 public final class ModDoorsGameTest implements FabricGameTest {
 
   private static final String BATCH = "door-registration";

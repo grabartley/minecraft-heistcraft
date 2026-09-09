@@ -18,10 +18,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-/**
- * A piston is the one mover in vanilla that takes a block somewhere else, and whether an attachment
- * follows it, or is dropped, can only be settled by an actual piston firing in an actual world.
- */
 public final class PistonAttachmentGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = "more-doors:door_pad";

@@ -8,11 +8,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-/**
- * Attachments belong to the door standing at a position, so when a door leaves that position they
- * leave with it. A mover that wants an attachment to travel relocates it first, and whatever it
- * leaves behind is removed rather than left pointing at empty air.
- */
 public final class DoorAttachmentCleanup {
 
   private static final DoorAttachmentCleanup SHARED =

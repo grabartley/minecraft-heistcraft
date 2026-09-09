@@ -11,11 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Every path that takes a door out of the world ends here, including breaking, replacing,
- * explosions, commands, and pistons, which is why cleanup hangs off this one seam rather than off
- * each of them.
- */
 @Mixin(AbstractBlock.class)
 public class DoorRemovalMixin {
 

@@ -17,10 +17,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/**
- * Cleanup only exists because the world changes underneath a position-keyed store, so every case
- * has to be driven through a real door standing in a real world rather than through the store.
- */
 public final class DoorAttachmentCleanupGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = "more-doors:door_pad";

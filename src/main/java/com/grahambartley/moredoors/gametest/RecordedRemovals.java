@@ -8,7 +8,6 @@ import java.util.Optional;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-/** Captures what cleanup did to an attachment type so a gametest can assert on it. */
 public final class RecordedRemovals implements DoorAttachmentListener<String> {
 
   private final Map<BlockPos, DoorRemovalCause> causes = new LinkedHashMap<>();

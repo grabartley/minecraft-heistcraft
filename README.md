@@ -17,9 +17,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 ## Development
 
-Gradle + Fabric Loom toolchain with Spotless formatting, JaCoCo coverage, Fabric GameTest, and CI/CD via GitHub Actions, sharing the workflow of [minecraft-dogs-unleashed](https://github.com/grabartley/minecraft-dogs-unleashed).
+Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo coverage, Fabric GameTest, and CI/CD via GitHub Actions, sharing the workflow of [minecraft-dogs-unleashed](https://github.com/grabartley/minecraft-dogs-unleashed).
 
-- `./gradlew check` runs formatting, unit tests, and side-safety verification
+- `./gradlew check` runs formatting, unit tests, side-safety verification, and the no-comments gate
 - `./gradlew runClient` launches the dev client
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots

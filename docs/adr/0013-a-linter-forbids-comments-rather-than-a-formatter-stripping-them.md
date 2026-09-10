@@ -25,9 +25,11 @@ Checkstyle fails the build on any comment. It never edits source.
 
 The query runs against Checkstyle's real Java AST, so a string literal is never mistaken for a comment and no regular expression is involved anywhere. `SINGLE_LINE_COMMENT` covers `//`, and `BLOCK_COMMENT_BEGIN` covers both `/* */` and `/** */`, so javadoc is not a special case and gets no exemption.
 
-The Gradle `checkstyle` plugin attaches a task per source set, and `check` picks all four up on its own: `checkstyleMain`, `checkstyleClient`, `checkstyleTest`, and `checkstyleClientTest`. CI already runs `./gradlew check`, so no workflow change was needed.
+The Gradle `checkstyle` plugin attaches a task per source set, and `check` picks all four up on its own: `checkstyleMain`, `checkstyleClient`, `checkstyleTest`, and `checkstyleClientTest`. CI already runs `./gradlew check`, so the gate needed no workflow change of its own.
 
-The full argument for a linter over a formatter, including the `TodoComment` alternative that was tried and rejected because Checkstyle hands it the content `"\n"` for a bare `//` and `"\n".split("\n")` in Java returns an empty array, is recorded once for the whole mod family in [`docs/adr/0034-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md`](https://github.com/grabartley/minecraft-too-many-chests/blob/main/docs/adr/0034-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md) in [minecraft-too-many-chests](https://github.com/grabartley/minecraft-too-many-chests). This repository adopts that decision rather than restating it, and the configuration here is byte-identical to the one that record describes, so the family shares one solution instead of five convergent guesses.
+`MatchXpath` was chosen over the built-in `TodoComment` with a catch-all format, which was tried first and rejected. Checkstyle hands `TodoComment` the content `"\n"` for a bare `//`, and `"\n".split("\n")` in Java returns an empty array, so an empty comment matches nothing and passes. `MatchXpath` sees the node itself and does not care what is inside it.
+
+This decision was reached first in [minecraft-too-many-chests](https://github.com/grabartley/minecraft-too-many-chests), which records it as ADR 0034 in its [decision record index](https://github.com/grabartley/minecraft-too-many-chests/blob/main/docs/adr/README.md). The configuration here is byte-identical to that one, so the mod family shares a single solution rather than several convergent guesses. This record stands on its own so that the reasoning survives without reaching across repositories for it.
 
 ## Verifying The Gate
 

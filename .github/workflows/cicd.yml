@@ -61,7 +61,7 @@ jobs:
       - name: Check formatting (Spotless)
         run: ./gradlew spotlessCheck --configuration-cache --build-cache
 
-      - name: Run tests with coverage
+      - name: Run tests and static checks
         run: ./gradlew check --configuration-cache --build-cache
 
       - name: Run gametests

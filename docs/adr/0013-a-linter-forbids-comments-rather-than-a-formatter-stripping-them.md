@@ -29,41 +29,17 @@ The Gradle `checkstyle` plugin attaches a task per source set, and `check` picks
 
 `MatchXpath` was chosen over the built-in `TodoComment` with a catch-all format, which was tried first and rejected. Checkstyle hands `TodoComment` the content `"\n"` for a bare `//`, and `"\n".split("\n")` in Java returns an empty array, so an empty comment matches nothing and passes. `MatchXpath` sees the node itself and does not care what is inside it.
 
-This decision was reached first in [minecraft-too-many-chests](https://github.com/grabartley/minecraft-too-many-chests), which records it as ADR 0034 in its [decision record index](https://github.com/grabartley/minecraft-too-many-chests/blob/main/docs/adr/README.md). The configuration here is byte-identical to that one, so the mod family shares a single solution rather than several convergent guesses. This record stands on its own so that the reasoning survives without reaching across repositories for it.
+This decision was reached first in [minecraft-too-many-chests](https://github.com/grabartley/minecraft-too-many-chests), which will record it as ADR 0034 once [pull request 130](https://github.com/grabartley/minecraft-too-many-chests/pull/130) merges. The configuration and its test are ported from that pull request rather than reinvented, so the mod family shares a single solution instead of several convergent guesses. This record stands on its own so that the reasoning survives without reaching across repositories for it.
 
 ## Verifying The Gate
 
-The failure mode worth guarding against is a gate that silently stops gating: a mistyped query matches nothing, reports zero violations, and reads exactly like a clean tree. Nothing in the build detects that, so re-prove the gate by hand after any edit to the query.
+The failure mode worth guarding against is a gate that silently stops gating: a mistyped query matches nothing, reports zero violations, and reads exactly like a clean tree. Nothing about a passing build distinguishes that from a genuinely clean one, so the gate is tested rather than trusted.
 
-Drop this into any source set and run `./gradlew checkstyleMain`. It must report exactly six violations, on lines 3, 6, 15, 17, 19 and 21, and none on the four string literals:
+`NoCommentsRuleTest` runs Checkstyle in-process against `src/test/resources/comment-gate/CommentGateFixture.java.txt`, using this repository's own `config/checkstyle/checkstyle.xml` rather than a copy, and asserts the exact violation count, the exact lines reported, the exact lines not reported, and that every violation carries the `NoComments` id so CI output stays traceable. The fixture is a `.txt` resource because a `.java` file holding deliberate comments would fail the very gate it exists to prove.
 
-```java
-package com.grahambartley.moredoors;
+The fixture covers every comment form: javadoc on the type, a plain `//`, a trailing `//` after code, a bare `//` with no text, a `/* */` block, and an inline `/* */` after code. It also covers the four literals that defeat naive matching, `"https://example.com/a//b"`, `"/* not a comment */"`, `'"'` and `"a \" // still a string"`, plus a text block containing `//`, `/*` and `*/`.
 
-/** Javadoc on the type. */
-public final class CommentGateFixture {
-
-	// a plain line comment
-	private static final String URL = "https://example.com/a//b";
-
-	private static final String STAR = "/* not a comment */";
-
-	private static final char QUOTE = '"';
-
-	private static final String ESCAPED = "a \" // still a string";
-
-	private static final int TRAILING = 1; // a trailing comment
-
-	//
-
-	/* a block comment */
-	public int value() {
-		return 42; /* an inline block */
-	}
-}
-```
-
-A run that reports five rather than six is the `TodoComment` failure above: the bare `//` on line 17 is the one that gets missed.
+`test` declares the config file as an input, so editing the query re-runs the test instead of serving a cached pass.
 
 ## Consequences
 

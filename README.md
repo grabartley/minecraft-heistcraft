@@ -24,6 +24,8 @@ Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo cove
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots
 
+Textures are authored as palette-mapped text under [`art/`](art/) and generated into PNGs, so an image change reviews as a diff rather than an opaque binary. [`docs/adr/0014`](docs/adr/0014-textures-are-authored-as-palette-mapped-text.md) covers the format and why.
+
 ## Documentation
 
 - [`docs/prd.md`](docs/prd.md) states what the mod is: its use cases, permissions, and non-goals

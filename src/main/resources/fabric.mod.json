@@ -14,7 +14,7 @@
     "issues": "https://github.com/grabartley/minecraft-more-doors/issues"
   },
   "license": "MIT",
-  "icon": "icon.png",
+  "icon": "assets/more-doors/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

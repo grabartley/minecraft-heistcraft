@@ -1,22 +1,25 @@
 package com.grahambartley.moredoors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.grahambartley.moredoors.art.PaletteSprite;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class ModIconTest {
 
@@ -25,106 +28,84 @@ class ModIconTest {
   private static final Path RESOURCE_ROOT = Path.of("src/main/resources");
   private static final String DECLARED_FIELD = "icon";
   private static final int SOURCE_CANVAS = 32;
-  private static final int SHIPPED_CANVAS = 128;
-  private static final int SCALE = SHIPPED_CANVAS / SOURCE_CANVAS;
-  private static final String TRANSPARENT = ". ";
+  private static final int SHIPPED_CANVAS = 512;
 
-  private static Map<Character, Integer> palette;
-  private static List<String> rows;
-  private static int canvas;
+  private static PaletteSprite sprite;
+  private static Path declaredIcon;
+  private static BufferedImage shipped;
 
   @BeforeAll
-  static void parseSource() throws IOException {
-    palette = new HashMap<>();
-    rows = new ArrayList<>();
-    canvas = SOURCE_CANVAS;
-    for (String line : Files.readAllLines(SOURCE, StandardCharsets.UTF_8)) {
-      if (line.startsWith("#")) {
-        String body = line.substring(1).trim();
-        int split = body.indexOf('=');
-        if (split < 0) {
-          continue;
-        }
-        String key = body.substring(0, split).trim();
-        String value = body.substring(split + 1).trim();
-        if (key.equals("canvas")) {
-          canvas = Integer.parseInt(value);
-        } else {
-          palette.put(key.charAt(0), 0xFF000000 | Integer.parseInt(value, 16));
-        }
-        continue;
-      }
-      if (!line.isBlank() || !rows.isEmpty()) {
-        rows.add(line);
-      }
-    }
-    while (!rows.isEmpty() && rows.get(rows.size() - 1).isBlank()) {
-      rows.remove(rows.size() - 1);
+  static void loadIcon() throws IOException {
+    sprite = PaletteSprite.parse(SOURCE);
+    JsonObject manifest =
+        new Gson().fromJson(Files.readString(MANIFEST, StandardCharsets.UTF_8), JsonObject.class);
+    assertTrue(manifest.has(DECLARED_FIELD), MANIFEST + " declares no " + DECLARED_FIELD);
+    declaredIcon = RESOURCE_ROOT.resolve(manifest.get(DECLARED_FIELD).getAsString());
+    if (Files.isRegularFile(declaredIcon)) {
+      shipped = ImageIO.read(declaredIcon.toFile());
     }
   }
 
+  private static List<Arguments> sourceRows() throws IOException {
+    List<Arguments> rows = new ArrayList<>();
+    List<String> art = PaletteSprite.parse(SOURCE).rows();
+    for (int y = 0; y < art.size(); y++) {
+      rows.add(Arguments.of(y, art.get(y)));
+    }
+    return rows;
+  }
+
   @Test
-  void sourceDeclaresTheCanvasTheIconIsAuthoredAt() {
-    assertEquals(SOURCE_CANVAS, canvas, "art/icon.sprite.txt declares an unexpected canvas");
+  void manifestDeclaresAnIconThatExists() {
+    assertTrue(Files.isRegularFile(declaredIcon), declaredIcon + " is declared but has no file");
+  }
+
+  @Test
+  void sourceIsAuthoredAtTheCanvasTheIconIsJudgedAt() {
+    assertEquals(SOURCE_CANVAS, sprite.canvas(), SOURCE + " declares an unexpected canvas");
   }
 
   @Test
   void sourceHasOneRowPerPixelRow() {
-    assertEquals(canvas, rows.size(), "art/icon.sprite.txt has the wrong number of art rows");
+    assertEquals(sprite.canvas(), sprite.rows().size(), SOURCE + " has the wrong number of rows");
   }
 
-  @Test
-  void everyCharacterInTheSourceIsInItsPalette() {
-    for (int y = 0; y < rows.size(); y++) {
-      String row = rows.get(y);
+  @ParameterizedTest(name = "row {0} fits the canvas")
+  @MethodSource("sourceRows")
+  void noRowIsWiderThanTheCanvas(int y, String row) {
+    assertTrue(
+        row.length() <= sprite.canvas(),
+        SOURCE + " row " + y + " is " + row.length() + " wide, canvas is " + sprite.canvas());
+  }
+
+  @ParameterizedTest(name = "row {0} uses only declared colours")
+  @MethodSource("sourceRows")
+  void everyCharacterIsInThePalette(int y, String row) {
+    for (int x = 0; x < row.length(); x++) {
       assertTrue(
-          row.length() <= canvas,
-          "art/icon.sprite.txt row " + y + " is wider than its " + canvas + " pixel canvas");
-      for (int x = 0; x < row.length(); x++) {
-        char key = row.charAt(x);
-        assertTrue(
-            TRANSPARENT.indexOf(key) >= 0 || palette.containsKey(key),
-            "art/icon.sprite.txt row "
-                + y
-                + " column "
-                + x
-                + " uses '"
-                + key
-                + "', not in palette");
-      }
+          sprite.declares(row.charAt(x)),
+          SOURCE + " row " + y + " column " + x + " uses '" + row.charAt(x) + "', not in palette");
     }
   }
 
   @Test
-  void shippedIconMatchesItsTextSourceScaledUp() throws IOException {
-    BufferedImage shipped = ImageIO.read(declaredIconPath().toFile());
-    assertEquals(SHIPPED_CANVAS, shipped.getWidth(), "the shipped icon is not 128 wide");
-    assertEquals(SHIPPED_CANVAS, shipped.getHeight(), "the shipped icon is not 128 tall");
+  void shippedIconIsDecodableAtTheSizeTheFamilyShips() {
+    assertNotNull(shipped, declaredIcon + " could not be decoded as an image");
+    assertEquals(SHIPPED_CANVAS, shipped.getWidth(), declaredIcon + " has an unexpected width");
+    assertEquals(SHIPPED_CANVAS, shipped.getHeight(), declaredIcon + " has an unexpected height");
+  }
+
+  @Test
+  void shippedIconMatchesItsTextSourceScaledUp() {
+    assertNotNull(shipped, declaredIcon + " could not be decoded as an image");
+    int scale = SHIPPED_CANVAS / sprite.canvas();
     for (int y = 0; y < SHIPPED_CANVAS; y++) {
       for (int x = 0; x < SHIPPED_CANVAS; x++) {
         assertEquals(
-            sourcePixel(x / SCALE, y / SCALE),
+            sprite.pixelAt(x / scale, y / scale),
             shipped.getRGB(x, y),
-            "the shipped icon differs from art/icon.sprite.txt at " + x + "," + y);
+            declaredIcon + " differs from " + SOURCE + " at " + x + "," + y);
       }
     }
-  }
-
-  @Test
-  void manifestDeclaresAnIconThatExists() throws IOException {
-    assertTrue(Files.isRegularFile(declaredIconPath()), "the declared icon path has no file");
-  }
-
-  private static Path declaredIconPath() throws IOException {
-    JsonObject manifest =
-        new Gson().fromJson(Files.readString(MANIFEST, StandardCharsets.UTF_8), JsonObject.class);
-    assertTrue(manifest.has(DECLARED_FIELD), "fabric.mod.json declares no icon");
-    return RESOURCE_ROOT.resolve(manifest.get(DECLARED_FIELD).getAsString());
-  }
-
-  private static int sourcePixel(int x, int y) {
-    String row = rows.get(y);
-    char key = x < row.length() ? row.charAt(x) : ' ';
-    return TRANSPARENT.indexOf(key) >= 0 ? 0 : palette.get(key);
   }
 }

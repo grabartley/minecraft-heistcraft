@@ -17,6 +17,7 @@ public final class PaletteSprite {
   private static final int DEFAULT_CANVAS = 16;
   private static final Set<Character> BLANKS = Set.of('.', ' ');
   private static final String CANVAS_KEY = "canvas";
+  private static final String HEX_DIGITS = "0123456789abcdefABCDEF";
 
   private final Map<Character, Integer> palette;
   private final List<String> rows;
@@ -43,9 +44,9 @@ public final class PaletteSprite {
           continue;
         }
         String key = body.substring(0, split).trim();
-        String value = firstWord(body.substring(split + 1).trim());
+        String value = firstWord(stripLeadingHashes(body.substring(split + 1).trim()));
         if (key.equals(CANVAS_KEY)) {
-          canvas = Integer.parseInt(value);
+          canvas = canvasSize(value, source);
         } else {
           palette.put(singleCharacter(key, source), colour(value, key, source));
         }
@@ -67,11 +68,11 @@ public final class PaletteSprite {
     return canvas;
   }
 
-  public List<String> rows() {
+  List<String> rows() {
     return List.copyOf(rows);
   }
 
-  public boolean declares(char key) {
+  boolean declares(char key) {
     return BLANKS.contains(key) || palette.containsKey(key);
   }
 
@@ -83,7 +84,8 @@ public final class PaletteSprite {
     }
     Integer colour = palette.get(key);
     if (colour == null) {
-      throw new IllegalArgumentException(refuse(y, x, "'" + key + "' is not in the palette"));
+      throw new IllegalArgumentException(
+          source + ": row " + y + " column " + x + ": '" + key + "' is not in the palette");
     }
     return colour;
   }
@@ -94,22 +96,14 @@ public final class PaletteSprite {
           source + ": expected " + canvas + " art rows, found " + rows.size());
     }
     for (int y = 0; y < rows.size(); y++) {
-      String row = rows.get(y);
-      if (row.length() > canvas) {
+      if (rows.get(y).length() > canvas) {
         throw new IllegalArgumentException(
-            source + ": row " + y + " is " + row.length() + " wide, canvas is " + canvas);
+            source + ": row " + y + " is " + rows.get(y).length() + " wide, canvas is " + canvas);
       }
-      for (int x = 0; x < row.length(); x++) {
-        if (!declares(row.charAt(x))) {
-          throw new IllegalArgumentException(
-              refuse(y, x, "'" + row.charAt(x) + "' is not in the palette"));
-        }
+      for (int x = 0; x < rows.get(y).length(); x++) {
+        pixelAt(x, y);
       }
     }
-  }
-
-  private String refuse(int y, int x, String detail) {
-    return source + ": row " + y + " column " + x + ": " + detail;
   }
 
   private static String stripLeadingHashes(String line) {
@@ -117,7 +111,7 @@ public final class PaletteSprite {
     while (start < line.length() && line.charAt(start) == '#') {
       start++;
     }
-    return line.substring(start);
+    return line.substring(start).stripLeading();
   }
 
   private static String firstWord(String value) {
@@ -137,14 +131,30 @@ public final class PaletteSprite {
     return key.charAt(0);
   }
 
+  private static int canvasSize(String value, Path source) {
+    int size = digitsOnly(value) ? Integer.parseInt(value) : 0;
+    if (size <= 0) {
+      throw new IllegalArgumentException(
+          source + ": canvas '" + value + "' is not a positive whole number");
+    }
+    return size;
+  }
+
   private static int colour(String value, String key, Path source) {
-    String hex = stripLeadingHashes(value);
-    if (hex.length() != 6 && hex.length() != 8) {
+    if ((value.length() != 6 && value.length() != 8) || !hexOnly(value)) {
       throw new IllegalArgumentException(
           source + ": palette value '" + value + "' for '" + key + "' is not RRGGBB or RRGGBBAA");
     }
-    long packed = Long.parseLong(hex, 16);
-    return hex.length() == 6 ? (int) (0xFF000000L | packed) : rotateAlphaToFront(packed);
+    long packed = Long.parseLong(value, 16);
+    return value.length() == 6 ? (int) (0xFF000000L | packed) : rotateAlphaToFront(packed);
+  }
+
+  private static boolean hexOnly(String value) {
+    return value.chars().allMatch(c -> HEX_DIGITS.indexOf(c) >= 0);
+  }
+
+  private static boolean digitsOnly(String value) {
+    return !value.isEmpty() && value.chars().allMatch(Character::isDigit);
   }
 
   private static int rotateAlphaToFront(long rgba) {

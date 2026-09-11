@@ -61,6 +61,10 @@ class ModIconTest {
   @Test
   void shippedIconMatchesItsTextSourceScaledUp() {
     assertNotNull(shipped, declaredIcon + " could not be decoded as an image");
+    assertEquals(
+        0,
+        SHIPPED_CANVAS % sprite.canvas(),
+        SHIPPED_CANVAS + " is not a whole multiple of the " + sprite.canvas() + " pixel canvas");
     int scale = SHIPPED_CANVAS / sprite.canvas();
     for (int y = 0; y < SHIPPED_CANVAS; y++) {
       for (int x = 0; x < SHIPPED_CANVAS; x++) {

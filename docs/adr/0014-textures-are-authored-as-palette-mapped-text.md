@@ -24,8 +24,9 @@ Every texture this repository authors has a palette-mapped text source under `ar
 | `# k = RRGGBBAA` | The same carrying an explicit alpha |
 | `# anything else` | Ignored, so the file can carry prose |
 | Any other line | One row of art, one character per pixel |
+| A blank line | Dropped before and after the art, kept inside it as a fully transparent row |
 
-`.` and `` (space) are transparent without being declared, and a row shorter than the canvas is transparent past its end. A multi-character key or a value that is not 6 or 8 hex digits is refused rather than coerced, so an asset that is quietly wrong cannot ship looking almost right.
+`.` and `` (space) are transparent without being declared, and a row shorter than the canvas is transparent past its end. Everything else is refused rather than coerced, so an asset that is quietly wrong cannot ship looking almost right: a multi-character key, a value that is not exactly 6 or 8 hex digits, a canvas that is not a positive whole number, a row wider than the canvas, a row count that disagrees with the canvas, and any character in the art with no palette entry.
 
 `art/` sits outside `src/main/resources/` deliberately. Resources are packaged into the jar, and the source text is a development artifact players have no use for. The generated PNG goes to `assets/more-doors/icon.png`, matching where every other mod in this family keeps its icon.
 
@@ -39,7 +40,7 @@ rm icon32.png
 
 `ModIconTest` compares the result byte for byte, so a run that skips the scale or writes to the wrong path fails the build rather than shipping quietly.
 
-The icon is authored on a 32x32 canvas and scaled 16x to the 512x512 that ships. 32 is where the icon is actually judged: it is roughly the size Mod Menu draws in its list, which is where players see it far more often than anywhere else, and authoring there means the pixel grid lands 1:1 on the pixels the player sees. Authoring at 512 and hoping it survives the downscale gets that backwards, and detail that only resolves at 512 is detail nobody sees. Nearest neighbour keeps the grid crisp rather than blurring it, which is both the Minecraft idiom and the only scale that round-trips exactly.
+The icon is authored on a 32x32 canvas and scaled 16x to the 512x512 that ships, rather than the 128x128 [issue #73](https://github.com/grabartley/minecraft-more-doors/issues/73) first proposed. 512 is what the rest of this family ships and what Modrinth wants for a project icon, and because the scale is a whole multiple of the canvas the extra size costs nothing in fidelity. 32 is where the icon is actually judged: it is roughly the size Mod Menu draws in its list, which is where players see it far more often than anywhere else, and authoring there means the pixel grid lands 1:1 on the pixels the player sees. Authoring at 512 and hoping it survives the downscale gets that backwards, and detail that only resolves at 512 is detail nobody sees. Nearest neighbour keeps the grid crisp rather than blurring it, which is both the Minecraft idiom and the only scale that round-trips exactly.
 
 ## Consequences
 

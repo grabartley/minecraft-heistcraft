@@ -107,6 +107,26 @@ class PaletteSpriteTest {
   }
 
   @Test
+  void aSpaceAfterTheValuesHashIsStripped() throws IOException {
+    assertEquals(0xFFFF0000, write("# a = # FF0000", "# canvas = 1", "a").pixelAt(0, 0));
+  }
+
+  @Test
+  void aSignedHexValueIsRefusedRatherThanCoerced() {
+    assertThrows(IllegalArgumentException.class, () -> write("# a = -FFFFF", "# canvas = 1", "a"));
+  }
+
+  @Test
+  void aNonPositiveCanvasIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> write("# a = FF0000", "# canvas = 0"));
+  }
+
+  @Test
+  void aCanvasThatIsNotAWholeNumberIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> write("# a = FF0000", "# canvas = wide"));
+  }
+
+  @Test
   void aMultiCharacterPaletteKeyIsRefused() {
     assertThrows(IllegalArgumentException.class, () -> write("# ab = FF0000", "# canvas = 1", "a"));
   }

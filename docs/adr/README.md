@@ -21,6 +21,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0011](0011-an-opening-is-the-largest-rectangle-around-the-click.md) | An opening is the largest rectangle around the click |
 | [0012](0012-door-size-bounds-are-always-enforced.md) | Both size bounds are configurable and always enforced |
 | [0013](0013-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md) | A linter forbids comments rather than a formatter stripping them |
+| [0014](0014-textures-are-authored-as-palette-mapped-text.md) | Textures are authored as palette-mapped text |
 
 ## Writing A New Record
 

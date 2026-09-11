@@ -21,11 +21,14 @@ public final class PaletteSprite {
   private final Map<Character, Integer> palette;
   private final List<String> rows;
   private final int canvas;
+  private final Path source;
 
-  private PaletteSprite(Map<Character, Integer> palette, List<String> rows, int canvas) {
+  private PaletteSprite(
+      Map<Character, Integer> palette, List<String> rows, int canvas, Path source) {
     this.palette = palette;
     this.rows = rows;
     this.canvas = canvas;
+    this.source = source;
   }
 
   public static PaletteSprite parse(Path source) throws IOException {
@@ -34,7 +37,7 @@ public final class PaletteSprite {
     int canvas = DEFAULT_CANVAS;
     for (String line : Files.readAllLines(source, StandardCharsets.UTF_8)) {
       if (line.startsWith("#")) {
-        String body = line.substring(1).trim();
+        String body = stripLeadingHashes(line).trim();
         int split = body.indexOf('=');
         if (split < 0) {
           continue;
@@ -55,7 +58,9 @@ public final class PaletteSprite {
     while (!rows.isEmpty() && rows.get(rows.size() - 1).isBlank()) {
       rows.remove(rows.size() - 1);
     }
-    return new PaletteSprite(palette, rows, canvas);
+    PaletteSprite sprite = new PaletteSprite(palette, rows, canvas, source);
+    sprite.validate();
+    return sprite;
   }
 
   public int canvas() {
@@ -73,12 +78,55 @@ public final class PaletteSprite {
   public int pixelAt(int x, int y) {
     String row = rows.get(y);
     char key = x < row.length() ? row.charAt(x) : ' ';
-    return BLANKS.contains(key) ? TRANSPARENT : palette.get(key);
+    if (BLANKS.contains(key)) {
+      return TRANSPARENT;
+    }
+    Integer colour = palette.get(key);
+    if (colour == null) {
+      throw new IllegalArgumentException(refuse(y, x, "'" + key + "' is not in the palette"));
+    }
+    return colour;
+  }
+
+  private void validate() {
+    if (rows.size() != canvas) {
+      throw new IllegalArgumentException(
+          source + ": expected " + canvas + " art rows, found " + rows.size());
+    }
+    for (int y = 0; y < rows.size(); y++) {
+      String row = rows.get(y);
+      if (row.length() > canvas) {
+        throw new IllegalArgumentException(
+            source + ": row " + y + " is " + row.length() + " wide, canvas is " + canvas);
+      }
+      for (int x = 0; x < row.length(); x++) {
+        if (!declares(row.charAt(x))) {
+          throw new IllegalArgumentException(
+              refuse(y, x, "'" + row.charAt(x) + "' is not in the palette"));
+        }
+      }
+    }
+  }
+
+  private String refuse(int y, int x, String detail) {
+    return source + ": row " + y + " column " + x + ": " + detail;
+  }
+
+  private static String stripLeadingHashes(String line) {
+    int start = 0;
+    while (start < line.length() && line.charAt(start) == '#') {
+      start++;
+    }
+    return line.substring(start);
   }
 
   private static String firstWord(String value) {
-    int space = value.indexOf(' ');
-    return space < 0 ? value : value.substring(0, space);
+    for (int i = 0; i < value.length(); i++) {
+      if (Character.isWhitespace(value.charAt(i))) {
+        return value.substring(0, i);
+      }
+    }
+    return value;
   }
 
   private static char singleCharacter(String key, Path source) {
@@ -90,7 +138,7 @@ public final class PaletteSprite {
   }
 
   private static int colour(String value, String key, Path source) {
-    String hex = value.startsWith("#") ? value.substring(1) : value;
+    String hex = stripLeadingHashes(value);
     if (hex.length() != 6 && hex.length() != 8) {
       throw new IllegalArgumentException(
           source + ": palette value '" + value + "' for '" + key + "' is not RRGGBB or RRGGBBAA");

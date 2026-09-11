@@ -29,11 +29,15 @@ Every texture this repository authors has a palette-mapped text source under `ar
 
 `art/` sits outside `src/main/resources/` deliberately. Resources are packaged into the jar, and the source text is a development artifact players have no use for. The generated PNG goes to `assets/more-doors/icon.png`, matching where every other mod in this family keeps its icon.
 
-Regenerate it with the `item-sprite` skill's converter, then scale by nearest neighbour:
+Regenerate it with the `item-sprite` skill's converter, then scale by nearest neighbour onto the shipped path:
 
 ```
-python3 <item-sprite skill>/templates/sprite.py build art/icon.sprite.txt /tmp/icon32.png
+python3 <item-sprite skill>/templates/sprite.py build art/icon.sprite.txt icon32.png
+python3 -c "from PIL import Image; Image.open('icon32.png').resize((512, 512), Image.NEAREST).save('src/main/resources/assets/more-doors/icon.png')"
+rm icon32.png
 ```
+
+`ModIconTest` compares the result byte for byte, so a run that skips the scale or writes to the wrong path fails the build rather than shipping quietly.
 
 The icon is authored on a 32x32 canvas and scaled 16x to the 512x512 that ships. 32 is where the icon is actually judged: it is roughly the size Mod Menu draws in its list, which is where players see it far more often than anywhere else, and authoring there means the pixel grid lands 1:1 on the pixels the player sees. Authoring at 512 and hoping it survives the downscale gets that backwards, and detail that only resolves at 512 is detail nobody sees. Nearest neighbour keeps the grid crisp rather than blurring it, which is both the Minecraft idiom and the only scale that round-trips exactly.
 

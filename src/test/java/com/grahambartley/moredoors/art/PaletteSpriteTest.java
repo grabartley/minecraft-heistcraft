@@ -44,7 +44,11 @@ class PaletteSpriteTest {
 
   @Test
   void aSourceWithoutACanvasDirectiveDefaultsToSixteen() throws IOException {
-    assertEquals(16, write("# a = FF0000", "a").canvas());
+    String[] art = blank(16);
+    String[] lines = new String[art.length + 1];
+    lines[0] = "# a = FF0000";
+    System.arraycopy(art, 0, lines, 1, art.length);
+    assertEquals(16, write(lines).canvas());
   }
 
   @Test
@@ -73,6 +77,31 @@ class PaletteSpriteTest {
   }
 
   @Test
+  void aRowCountThatDisagreesWithTheCanvasIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> write("# a = FF0000", "# canvas = 2", "aa"));
+  }
+
+  @Test
+  void aRowWiderThanTheCanvasIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> write("# a = FF0000", "# canvas = 1", "aa"));
+  }
+
+  @Test
+  void anUndeclaredCharacterInTheArtIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> write("# a = FF0000", "# canvas = 1", "z"));
+  }
+
+  @Test
+  void aDoubledHashPrefixIsStripped() throws IOException {
+    assertEquals(0xFFFF0000, write("## a = FF0000", "# canvas = 1", "a").pixelAt(0, 0));
+  }
+
+  @Test
+  void aTabSeparatedReaderNoteIsIgnored() throws IOException {
+    assertEquals(0xFFFF0000, write("# a = FF0000\twarm red", "# canvas = 1", "a").pixelAt(0, 0));
+  }
+
+  @Test
   void trailingBlankLinesAreNotArtRows() throws IOException {
     assertEquals(1, write("# a = FF0000", "# canvas = 1", "a", "", "  ").rows().size());
   }
@@ -85,6 +114,12 @@ class PaletteSpriteTest {
   @Test
   void aPaletteValueOfTheWrongLengthIsRefused() {
     assertThrows(IllegalArgumentException.class, () -> write("# a = FF00", "# canvas = 1", "a"));
+  }
+
+  private static String[] blank(int rows) {
+    String[] art = new String[rows];
+    java.util.Arrays.fill(art, ".");
+    return art;
   }
 
   private PaletteSprite write(String... lines) throws IOException {

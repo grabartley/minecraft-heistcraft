@@ -12,14 +12,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 class ModIconTest {
 
@@ -46,15 +41,6 @@ class ModIconTest {
     }
   }
 
-  private static List<Arguments> sourceRows() throws IOException {
-    List<Arguments> rows = new ArrayList<>();
-    List<String> art = PaletteSprite.parse(SOURCE).rows();
-    for (int y = 0; y < art.size(); y++) {
-      rows.add(Arguments.of(y, art.get(y)));
-    }
-    return rows;
-  }
-
   @Test
   void manifestDeclaresAnIconThatExists() {
     assertTrue(Files.isRegularFile(declaredIcon), declaredIcon + " is declared but has no file");
@@ -63,29 +49,6 @@ class ModIconTest {
   @Test
   void sourceIsAuthoredAtTheCanvasTheIconIsJudgedAt() {
     assertEquals(SOURCE_CANVAS, sprite.canvas(), SOURCE + " declares an unexpected canvas");
-  }
-
-  @Test
-  void sourceHasOneRowPerPixelRow() {
-    assertEquals(sprite.canvas(), sprite.rows().size(), SOURCE + " has the wrong number of rows");
-  }
-
-  @ParameterizedTest(name = "row {0} fits the canvas")
-  @MethodSource("sourceRows")
-  void noRowIsWiderThanTheCanvas(int y, String row) {
-    assertTrue(
-        row.length() <= sprite.canvas(),
-        SOURCE + " row " + y + " is " + row.length() + " wide, canvas is " + sprite.canvas());
-  }
-
-  @ParameterizedTest(name = "row {0} uses only declared colours")
-  @MethodSource("sourceRows")
-  void everyCharacterIsInThePalette(int y, String row) {
-    for (int x = 0; x < row.length(); x++) {
-      assertTrue(
-          sprite.declares(row.charAt(x)),
-          SOURCE + " row " + y + " column " + x + " uses '" + row.charAt(x) + "', not in palette");
-    }
   }
 
   @Test

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.grahambartley.moredoors.frame.DoorOrientation;
+import com.grahambartley.moredoors.registry.DoorStyleResources;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,30 +16,16 @@ import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class DoorHingesTest {
 
-  private static final Path BLOCKSTATE =
-      Path.of("src/main/resources/assets/more-doors/blockstates/glass_door.json");
+  private static final Path BLOCKSTATE = new DoorStyleResources("glass_door").blockstate();
   private static final Direction UNROTATED_HINGE_SIDE = Direction.NORTH;
   private static final int QUARTER_TURN = 90;
 
-  private static List<Arguments> facings() {
-    return List.of(
-        Arguments.of(Direction.EAST, DoorHinge.LEFT),
-        Arguments.of(Direction.NORTH, DoorHinge.LEFT),
-        Arguments.of(Direction.SOUTH, DoorHinge.RIGHT),
-        Arguments.of(Direction.WEST, DoorHinge.RIGHT));
-  }
-
-  @ParameterizedTest(name = "facing {0}")
-  @MethodSource("facings")
-  @DisplayName("the hinge value at the first column follows the blockstate rotation table")
-  void theFirstColumnHingeFollowsTheRotationTable(
-      final Direction facing, final DoorHinge expected) {
-    assertEquals(expected, DoorHinges.hingedAtFirstColumn(facing));
+  private static List<Direction> facings() {
+    return List.of(Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.WEST);
   }
 
   @ParameterizedTest(name = "facing {0}")

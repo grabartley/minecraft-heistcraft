@@ -83,7 +83,7 @@ public class BaseDoorBlock extends DoorBlock {
     return interactionPipeline.resolve(new DoorInteractionContext(world, pos, state, player, hit));
   }
 
-  public static boolean isStackedSegment(
+  private static boolean isStackedSegment(
       final BlockState state, final WorldView world, final BlockPos pos) {
     final DoorSegment segment = state.get(SEGMENT);
     if (segment == DoorSegment.MIDDLE) {
@@ -97,7 +97,7 @@ public class BaseDoorBlock extends DoorBlock {
     return above.isOf(state.getBlock()) && above.get(SEGMENT) == DoorSegment.MIDDLE;
   }
 
-  public static boolean losesItsFooting(final BlockState state, final Direction direction) {
+  private static boolean losesItsFooting(final BlockState state, final Direction direction) {
     return direction == Direction.DOWN && state.get(SEGMENT) == DoorSegment.BOTTOM;
   }
 

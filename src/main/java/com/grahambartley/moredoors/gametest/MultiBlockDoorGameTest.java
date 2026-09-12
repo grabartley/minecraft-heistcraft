@@ -40,6 +40,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -109,7 +110,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     context.setBlockState(origin.offset(opening.widthDirection(), 1).up(1), Blocks.STONE);
 
     final Optional<DoorStructure> placed =
-        DoorStructurePlacer.place(context.getWorld(), block(), opening, true);
+        DoorStructurePlacer.place(context.getWorld(), blockNamed(STYLE), opening, true);
 
     context.assertTrue(placed.isEmpty(), "An obstructed opening should refuse placement");
     for (final BlockPos pos : opening.positions()) {
@@ -174,7 +175,8 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     context.runAtTick(
         context.getTick() + 5,
         () -> {
-          context.assertTrue(countDroppedDoors(context, door) == 1, "Exactly one door should drop");
+          context.assertTrue(
+              countDropped(context, door, blockNamed(STYLE)) == 1, "Exactly one door should drop");
           context.complete();
         });
   }
@@ -194,7 +196,8 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         context.getTick() + 5,
         () -> {
           context.assertTrue(
-              countDroppedDoors(context, door) == 0, "Creative breaking drops nothing");
+              countDropped(context, door, blockNamed(STYLE)) == 0,
+              "Creative breaking drops nothing");
           context.complete();
         });
   }
@@ -232,7 +235,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   public void theDoorItemFillsTheOpeningAndIsConsumedOnce(TestContext context) {
     final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 3, 3);
     final BlockPos absoluteOrigin = context.getAbsolutePos(origin);
-    final ItemStack held = new ItemStack(block().asItem(), 4);
+    final ItemStack held = new ItemStack(blockNamed(STYLE).asItem(), 4);
 
     final ActionResult result = useItemAt(context, held, absoluteOrigin);
 
@@ -250,7 +253,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anOpeningTooSmallRefusesWithoutConsumingTheItem(TestContext context) {
     final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 3, 1);
-    final ItemStack held = new ItemStack(block().asItem(), 2);
+    final ItemStack held = new ItemStack(blockNamed(STYLE).asItem(), 2);
 
     final ActionResult result = useItemAt(context, held, context.getAbsolutePos(origin));
 
@@ -428,7 +431,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
       final TestContext context, final int width, final int height, final boolean splitting) {
     final BlockPos origin = DoorTestSupport.buildWall(context, FACING, width, height);
     final Opening opening = new Opening(context.getAbsolutePos(origin), FACING, width, height);
-    return DoorStructurePlacer.place(context.getWorld(), block(), opening, splitting)
+    return DoorStructurePlacer.place(context.getWorld(), blockNamed(STYLE), opening, splitting)
         .orElseThrow(
             () -> new IllegalStateException("Placement failed for " + width + "x" + height));
   }
@@ -440,12 +443,12 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     player.setStackInHand(Hand.MAIN_HAND, stack);
     final BlockHitResult hit =
         new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
-    return ((BaseDoorItem) block().asItem())
+    return ((BaseDoorItem) blockNamed(STYLE).asItem())
         .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
   }
 
   private static ActionResult interactAt(final TestContext context, final BlockPos absolutePos) {
-    return block()
+    return blockNamed(STYLE)
         .getInteractionPipeline()
         .resolve(
             new DoorInteractionContext(
@@ -465,7 +468,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
             .getWorld()
             .getEntitiesByClass(
                 ItemEntity.class,
-                new net.minecraft.util.math.Box(door.origin()).expand(6.0),
+                new Box(door.origin()).expand(6.0),
                 entity -> entity.getStack().getItem() == of.asItem())) {
       found += item.getStack().getCount();
     }
@@ -478,28 +481,6 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         .findFirst()
         .map(RegisteredDoor::block)
         .orElseThrow(() -> new IllegalStateException(style + " is not registered"));
-  }
-
-  private static int countDroppedDoors(final TestContext context, final DoorStructure door) {
-    int found = 0;
-    for (final ItemEntity item :
-        context
-            .getWorld()
-            .getEntitiesByClass(
-                ItemEntity.class,
-                new net.minecraft.util.math.Box(door.origin()).expand(6.0),
-                entity -> entity.getStack().getItem() == block().asItem())) {
-      found += item.getStack().getCount();
-    }
-    return found;
-  }
-
-  private static BaseDoorBlock block() {
-    return ModDoors.doors().stream()
-        .filter(door -> door.name().equals(STYLE))
-        .findFirst()
-        .map(RegisteredDoor::block)
-        .orElseThrow(() -> new IllegalStateException(STYLE + " is not registered"));
   }
 
   private TestFunction test(final String name, final Consumer<TestContext> body) {

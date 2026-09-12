@@ -6,14 +6,14 @@ import com.grahambartley.moredoors.attachment.DoorAttachmentType;
 import java.util.Optional;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.PersistentState;
 
 public final class DoorStructures {
 
   public static final DoorAttachmentType<DoorStructureLink> TYPE =
       new DoorAttachmentType<>("multi_block_door", DoorStructureLink.CODEC);
 
-  private static final net.minecraft.world.PersistentState.Type<
-          DoorAttachmentStore<DoorStructureLink>>
+  private static final PersistentState.Type<DoorAttachmentStore<DoorStructureLink>>
       PERSISTENT_TYPE = DoorAttachmentStore.persistentStateType(TYPE);
 
   private DoorStructures() {}

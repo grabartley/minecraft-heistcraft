@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
@@ -28,6 +29,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.CustomTestProvider;
@@ -276,6 +278,84 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @CustomTestProvider
+  public Collection<TestFunction> losingItsFloorDropsTheWholeDoor() {
+    final List<TestFunction> tests = new ArrayList<>();
+    for (final int height : List.of(2, 4)) {
+      final int placedHeight = height;
+      tests.add(
+          test(
+              "losesfloor." + height,
+              context -> assertLosingTheFloorRemovesIt(context, placedHeight)));
+    }
+    return tests;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aDoorNeedingAToolYieldsNothingToABareHand(TestContext context) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 2, 2);
+    final Opening opening = new Opening(context.getAbsolutePos(origin), FACING, 2, 2);
+    final BaseDoorBlock metal = blockNamed("netherite_door");
+    final DoorStructure door =
+        DoorStructurePlacer.place(context.getWorld(), metal, opening, true).orElseThrow();
+    final ServerWorld world = context.getWorld();
+    final PlayerEntity barehanded = context.createMockPlayer(GameMode.SURVIVAL);
+
+    world
+        .getBlockState(door.origin())
+        .getBlock()
+        .onBreak(world, door.origin(), world.getBlockState(door.origin()), barehanded);
+
+    context.runAtTick(
+        context.getTick() + 5,
+        () -> {
+          context.assertTrue(
+              countDropped(context, door, metal) == 0,
+              "A door that needs a pickaxe should yield nothing to a bare hand");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aDoorNeedingAToolYieldsOneToTheRightTool(TestContext context) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 2, 2);
+    final Opening opening = new Opening(context.getAbsolutePos(origin), FACING, 2, 2);
+    final BaseDoorBlock metal = blockNamed("netherite_door");
+    final DoorStructure door =
+        DoorStructurePlacer.place(context.getWorld(), metal, opening, true).orElseThrow();
+    final ServerWorld world = context.getWorld();
+    final PlayerEntity miner = context.createMockPlayer(GameMode.SURVIVAL);
+    miner.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.NETHERITE_PICKAXE));
+
+    world
+        .getBlockState(door.origin())
+        .getBlock()
+        .onBreak(world, door.origin(), world.getBlockState(door.origin()), miner);
+
+    context.runAtTick(
+        context.getTick() + 5,
+        () -> {
+          context.assertTrue(
+              countDropped(context, door, metal) == 1,
+              "A netherite pickaxe should return exactly one netherite door");
+          context.complete();
+        });
+  }
+
+  private static void assertLosingTheFloorRemovesIt(final TestContext context, final int height) {
+    final DoorStructure door = place(context, 2, height, true);
+    final ServerWorld world = context.getWorld();
+
+    world.setBlockState(door.origin().down(), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          !(world.getBlockState(pos).getBlock() instanceof DoorBlock),
+          "A door " + height + " tall should fall with its floor, still standing at " + pos);
+    }
+    context.complete();
+  }
+
   private static void assertPlacesWholly(
       final TestContext context, final int width, final int height) {
     final DoorStructure door = place(context, width, height, true);
@@ -375,6 +455,29 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
                 DoorTestSupport.survivalPlayer(context),
                 new BlockHitResult(
                     Vec3d.ofCenter(absolutePos), Direction.NORTH, absolutePos, false)));
+  }
+
+  private static int countDropped(
+      final TestContext context, final DoorStructure door, final BaseDoorBlock of) {
+    int found = 0;
+    for (final ItemEntity item :
+        context
+            .getWorld()
+            .getEntitiesByClass(
+                ItemEntity.class,
+                new net.minecraft.util.math.Box(door.origin()).expand(6.0),
+                entity -> entity.getStack().getItem() == of.asItem())) {
+      found += item.getStack().getCount();
+    }
+    return found;
+  }
+
+  private static BaseDoorBlock blockNamed(final String style) {
+    return ModDoors.doors().stream()
+        .filter(door -> door.name().equals(style))
+        .findFirst()
+        .map(RegisteredDoor::block)
+        .orElseThrow(() -> new IllegalStateException(style + " is not registered"));
   }
 
   private static int countDroppedDoors(final TestContext context, final DoorStructure door) {

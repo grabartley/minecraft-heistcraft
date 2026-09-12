@@ -97,6 +97,10 @@ public class BaseDoorBlock extends DoorBlock {
     return above.isOf(state.getBlock()) && above.get(SEGMENT) == DoorSegment.MIDDLE;
   }
 
+  public static boolean losesItsFooting(final BlockState state, final Direction direction) {
+    return direction == Direction.DOWN && state.get(SEGMENT) == DoorSegment.BOTTOM;
+  }
+
   @Override
   protected BlockState getStateForNeighborUpdate(
       final BlockState state,
@@ -105,7 +109,9 @@ public class BaseDoorBlock extends DoorBlock {
       final WorldAccess world,
       final BlockPos pos,
       final BlockPos neighborPos) {
-    if (direction.getAxis() == Direction.Axis.Y && isStackedSegment(state, world, pos)) {
+    if (direction.getAxis() == Direction.Axis.Y
+        && isStackedSegment(state, world, pos)
+        && !losesItsFooting(state, direction)) {
       return state;
     }
     final BlockState updated =
@@ -128,15 +134,15 @@ public class BaseDoorBlock extends DoorBlock {
       final World world, final BlockPos pos, final BlockState state, final PlayerEntity player) {
     if (world instanceof ServerWorld serverWorld
         && !DoorStructureDismantler.shared().isDismantling()) {
+      final boolean harvested = !player.isCreative() && player.canHarvest(state);
       final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
       if (structure.isPresent()) {
         spawnBreakParticles(world, player, pos, state);
         world.emitGameEvent(player, GameEvent.BLOCK_DESTROY, pos);
-        DoorStructureDismantler.shared()
-            .dismantle(serverWorld, structure.get(), !player.isCreative());
+        DoorStructureDismantler.shared().dismantle(serverWorld, structure.get(), harvested);
         return state;
       }
-      if (!player.isCreative()) {
+      if (harvested) {
         Block.dropStack(serverWorld, pos, new ItemStack(asItem()));
       }
     }

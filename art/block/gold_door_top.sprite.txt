@@ -6,19 +6,19 @@
 # m = E2C036
 # l = F2D962
 # h = FFF0A8
-dddddddddddddddd
+kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
+kldmmmmmmmmmmldO
+kldhmmmmmmmmhldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
 kldhmmmmmmmmhldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
-kldddddddddddldO
-kldllllllllllldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
-kldmmmmmmmmmmldO
-kldhmmmmmmmmhldO
-kldllllllllllldO
-kddddddddddddddO
-dddddddddddddddd

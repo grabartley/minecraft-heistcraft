@@ -33,6 +33,16 @@ The pixel comparison is the same one `ModIconTest` does, lifted into `DoorStyleR
 
 **Generation is still the `item-sprite` skill's `sprite.py`, run by hand.** A Gradle task was considered again and rejected again, for a different reason than last time. `ImageIO` is in the JDK, so the dependency argument from ADR 0014 no longer holds. The argument that does hold is that a build task writing into `src/main/resources` makes `./gradlew build` mutate tracked files, so a clean checkout can come back dirty and CI cannot tell a stale texture from a fresh one. A gate that only reads is the honest shape: it fails, a human regenerates, and the regeneration is a reviewable diff like everything else.
 
+## A door texture is one leaf, cut in half
+
+A door ships as two 16x16 textures, `<style>_top` and `<style>_bottom`, and the obvious way to author them is as two files. That is wrong, and it is wrong in a way that only shows up in the world.
+
+Each half gets its own border, so the finished door carries two complete frames stacked on top of each other with a seam across the middle. It reads as two blocks pretending to be a door rather than as one door occupying two blocks, and no amount of tuning either half separately fixes it, because the defect is the pair.
+
+Every style here is therefore authored as a single 16x32 leaf and sliced: one top rail at the very top, one bottom rail at the very bottom, stiles running the full height, and the panel continuous through the cut. `art/block/<style>_top.sprite.txt` and `..._bottom.sprite.txt` are the two halves of that leaf, and an edit to one that does not respect the other reintroduces the seam. A style that genuinely wants a horizontal division, as the windowed door does, puts it somewhere that is not the halfway line, so it reads as a transom rather than as a join.
+
+The gate cannot catch this. Both halves are individually valid, both match their sources, and the door is still wrong. It took a screenshot of nine doors standing in a row to see it.
+
 ## What the gate covers
 
 Completeness is derived from `ModDoors.DEFINITIONS`, so it grows with the style list rather than beside it. Per style: the blockstate and that all thirty-two of its variants name a model that ships, the eight block models, the item model, the recipe, the recipe-unlock advancement, the loot table, the three text sources and the three PNGs generated from them, a readable name in the language file, membership of `minecraft:doors` as both a block and an item, membership of exactly one `mineable/*` tag, and, for exactly those styles whose block state reports as burnable, membership of the `minecraft:wooden_doors` item tag.

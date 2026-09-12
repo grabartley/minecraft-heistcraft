@@ -6,7 +6,7 @@
 # l = E4CBA4
 # n = 43433FB0
 # N = 6E6E6638
-dddddddddddddddd
+kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
 kldNNNNNNNNNNddO
@@ -19,6 +19,6 @@ kldNNNNNNNNNNddO
 kldNnNnNnNnNnddO
 kldNNNNNNNNNNddO
 kldNnNnNnNnNnddO
-kldddddddddddddO
-kddddddddddddddO
-dddddddddddddddd
+kldNNNNNNNNNNddO
+kldNnNnNnNnNnddO
+kldNNNNNNNNNNddO

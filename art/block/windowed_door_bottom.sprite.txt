@@ -5,9 +5,9 @@
 # d = 8F6A36
 # m = AD8449
 # l = C49C60
-mmmmmmmmmmmmmmmm
-kllllllllllllllO
-kldddddddddddddO
+klddlmmdlmmdlldO
+klddlmmdlmmdlldO
+klddlmmdlmmdlldO
 klddlmmdlmmdlldO
 klddlmmdlmmdlldO
 klddlmmdlmmdlldO

@@ -8,19 +8,19 @@
 # G = D8F0F566
 # s = F5FDFFC4
 # t = 8FC2CC55
-dddddddddddddddd
+kkkkkkkkkkkkkkkk
 kllllllllllllllO
 klttttttttttttdO
-kltggggGgggggtdO
-kltgggGgggggGtdO
-kltggGgggggGgtdO
-kltsGgggggGggtdO
-kltssggggGgggtdO
-kltgssggGggggtdO
-kltggssGgggggtdO
-kltgggssggggGtdO
-kltggGgssggGgtdO
-kltgGgggssGggtdO
-klttttttttttttdO
-kddddddddddddddO
-dddddddddddddddd
+kltggggggsgggtdO
+kltsggggggsggtdO
+kltsGggGggsggtdO
+kltgsggggggsgtdO
+kltgsggggggsgtdO
+kltGgsGggGggstdO
+kltggsggggggstdO
+kltgggsggggggtdO
+kltggGsgGggGgtdO
+kltggggsgggggtdO
+kltggggsgggggtdO
+kltgGggGsgGggtdO
+kltgggggsggggtdO

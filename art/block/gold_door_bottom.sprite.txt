@@ -6,15 +6,15 @@
 # m = E2C036
 # l = F2D962
 # h = FFF0A8
-mmmmmmmmmmmmmmmm
-kllllllllllllllO
-kldddddddddddddO
 kldhmmmmmmmmhldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
-kldddddddddddldO
-kldllllllllllldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
+kldhmmmmmmmmhldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO

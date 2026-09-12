@@ -5,20 +5,19 @@
 # d = CFC6B8
 # m = E6E0D5
 # l = F3F0E9
-# h = FDFCF8
-dddddddddddddddd
+kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
-kldhhllllllllldO
-kldhmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldlmmmmmmmmdldO
-kldldddddddddldO
 kldllllllllllldO
-kddddddddddddddO
-dddddddddddddddd
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO

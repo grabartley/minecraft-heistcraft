@@ -5,12 +5,11 @@
 # d = CFC6B8
 # m = E6E0D5
 # l = F3F0E9
-# h = FDFCF8
-mmmmmmmmmmmmmmmm
-kllllllllllllllO
-kldddddddddddddO
-kldhhllllllllldO
-kldhmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
+kldlmmmmmmmmdldO
 kldlmmmmmmmmdldO
 kldlmmmmmmmmdldO
 kldlmmmmmmmmdldO

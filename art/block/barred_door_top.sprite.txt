@@ -5,7 +5,7 @@
 # d = 5C5C63
 # l = 94949B
 # h = B4B4BA
-dddddddddddddddd
+kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
 kl.hd.hd.hd.hddO
@@ -13,11 +13,11 @@ kl.ld.ld.ld.lddO
 kl.ld.ld.ld.lddO
 kl.ld.ld.ld.lddO
 kl.ld.ld.ld.lddO
+kl.ld.ld.ld.lddO
+kl.ld.ld.ld.lddO
 kl.hd.hd.hd.hddO
 kl.ld.ld.ld.lddO
 kl.ld.ld.ld.lddO
 kl.ld.ld.ld.lddO
 kl.ld.ld.ld.lddO
-kldddddddddddddO
-kddddddddddddddO
-dddddddddddddddd
+kl.ld.ld.ld.lddO

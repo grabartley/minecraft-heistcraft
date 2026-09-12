@@ -6,19 +6,19 @@
 # m = 9C5230
 # l = B5663F
 # h = CE8358
-mmmmmmmmmmmmmmmm
-kllllllllllllllO
-klddddddddddhhdO
-klddmmmdmmmhhddO
-klddmmmdmmhhdldO
-klddmmmdmhhdmldO
-klddmmmdhhddmldO
-klddmmmhhdmdmldO
+klddmmhhdmmdmldO
 klddmmhhdmmdmldO
 klddmhhdmmmdmldO
+klddmhhdmmmdmldO
+klddmhhdmmmdmldO
+klddhhddmmmdmldO
 klddhhddmmmdmldO
 kldhhdmdmmmdmldO
+kldhhdmdmmmdmldO
+kldhhdmdmmmdmldO
 klhhdmmdmmmdmldO
+klhhdmmdmmmdmldO
+klhdmmmdmmmdmldO
 klhdlllllllllldO
 kddddddddddddddO
 OOOOOOOOOOOOOOOO

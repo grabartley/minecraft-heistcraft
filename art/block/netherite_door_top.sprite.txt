@@ -5,19 +5,19 @@
 # d = 3A2F37
 # m = 4E414A
 # l = 63525C
-dddddddddddddddd
+kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
 kldlmmmmmmmmlldO
-kldmmmmmmmmmmldO
+kldmmddddddmmldO
+kldmmddddddmmldO
+kldlmddddddmlldO
+kldmmddddddmmldO
 kldmmddddddmmldO
 kldlmddddddmlldO
 kldmmddddddmmldO
 kldmmddddddmmldO
 kldlmddddddmlldO
 kldmmddddddmmldO
-kldmmmmmmmmmmldO
-kldlmmmmmmmmlldO
-kldllllllllllldO
-kddddddddddddddO
-dddddddddddddddd
+kldmmddddddmmldO
+kldlmddddddmlldO

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "more_doors_door",
+  "pattern": [
+    "GG",
+    "##",
+    "##"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "#": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "id": "more-doors:windowed_door",
+    "count": 3
+  }
+}

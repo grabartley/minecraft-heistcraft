@@ -1,0 +1,24 @@
+# barn door bottom half
+# canvas = 16
+# O = 3F1E11
+# k = 5C2C17
+# d = 7F3F20
+# m = 9C5230
+# l = B5663F
+# h = CE8358
+mmmmmmmmmmmmmmmm
+kllllllllllllllO
+klddddddddddhhdO
+klddmmmdmmmhhddO
+klddmmmdmmhhdldO
+klddmmmdmhhdmldO
+klddmmmdhhddmldO
+klddmmmhhdmdmldO
+klddmmhhdmmdmldO
+klddmhhdmmmdmldO
+klddhhddmmmdmldO
+kldhhdmdmmmdmldO
+klhhdmmdmmmdmldO
+klhdlllllllllldO
+kddddddddddddddO
+OOOOOOOOOOOOOOOO

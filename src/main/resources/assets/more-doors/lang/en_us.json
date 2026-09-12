@@ -1,6 +1,15 @@
 {
+  "block.more-doors.barn_door": "Barn Door",
+  "block.more-doors.barred_door": "Barred Door",
+  "block.more-doors.deepslate_door": "Deepslate Door",
+  "block.more-doors.glass_door": "Glass Door",
+  "block.more-doors.gold_door": "Gold Door",
+  "block.more-doors.netherite_door": "Netherite Door",
+  "block.more-doors.quartz_door": "Quartz Door",
+  "block.more-doors.screen_door": "Screen Door",
+  "block.more-doors.windowed_door": "Windowed Door",
   "itemGroup.more-doors.doors": "More Doors",
-  "more-doors.refusal.not_an_opening": "This is not a doorway a door can fill.",
   "more-doors.refusal.no_ground_in_reach": "This doorway has no floor within a door's height. Try clicking lower down.",
+  "more-doors.refusal.not_an_opening": "This is not a doorway a door can fill.",
   "more-doors.refusal.opening_too_small": "This doorway is too small for a door."
 }

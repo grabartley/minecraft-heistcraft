@@ -207,13 +207,15 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
 | STYLE-2 | Every style works with sizing, splitting, locking, and knocking |
 | STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
-| STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors |
+| STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors. A style made of two materials substitutes the second into that shape rather than inventing a new one, and a style whose material is scarce enough that six of it is absurd is upgraded from an existing door at a smithing table instead |
 | STYLE-5 | Every style appears in the mod's creative tab |
 | STYLE-6 | Styles render with the transparency their material needs, so a glazed door is not drawn as a solid one |
 | STYLE-7 | Every style is distinct from what vanilla already provides, rather than a duplicate of it |
-| STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron, and decorative variants |
+| STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron and copper, stone, and decorative variants |
+| STYLE-9 | The first release ships nine styles: `glass_door`, `windowed_door`, `gold_door`, `netherite_door`, `deepslate_door`, `quartz_door`, `barn_door`, `screen_door`, and `barred_door`. Saloon doors are wanted but need a model and a swing vanilla doors do not have, so they follow the retexture families rather than holding them up |
+| STYLE-10 | A style opens by hand or is left to its redstone according to what its material implies, and which it is, is documented |
 
-**Not supported:** an item per style and size combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door.
+**Not supported:** an item per style and size combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states.
 
 **Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
 

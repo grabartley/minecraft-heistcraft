@@ -22,6 +22,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0012](0012-door-size-bounds-are-always-enforced.md) | Both size bounds are configurable and always enforced |
 | [0013](0013-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md) | A linter forbids comments rather than a formatter stripping them |
 | [0014](0014-textures-are-authored-as-palette-mapped-text.md) | Textures are authored as palette-mapped text |
+| [0015](0015-one-gate-holds-every-texture-to-its-source.md) | One gate holds every texture to its source |
 
 ## Writing A New Record
 

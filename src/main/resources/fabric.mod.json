@@ -40,7 +40,8 @@
       "com.grahambartley.moredoors.gametest.DoorAttachmentCleanupGameTest",
       "com.grahambartley.moredoors.gametest.PistonAttachmentGameTest",
       "com.grahambartley.moredoors.gametest.ServerConfigSyncGameTest",
-      "com.grahambartley.moredoors.gametest.FrameDetectionGameTest"
+      "com.grahambartley.moredoors.gametest.FrameDetectionGameTest",
+      "com.grahambartley.moredoors.gametest.DoorStylesGameTest"
     ]
   },
   "mixins": [

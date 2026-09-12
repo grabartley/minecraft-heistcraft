@@ -1,10 +1,37 @@
 package com.grahambartley.moredoors.registry;
 
 import java.util.List;
+import net.minecraft.block.BlockSetType;
+import net.minecraft.block.MapColor;
 
 public final class ModDoors {
 
-  public static final List<DoorDefinition> DEFINITIONS = List.of();
+  public static final List<DoorDefinition> DEFINITIONS =
+      List.of(
+          DoorDefinition.of("glass_door", BlockSetType.OAK, DoorSettings.glass(MapColor.OAK_TAN))
+              .with(DoorTransparency.TRANSLUCENT),
+          DoorDefinition.of(
+                  "windowed_door",
+                  BlockSetType.OAK,
+                  DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.WOOD_STRENGTH))
+              .with(DoorTransparency.TRANSLUCENT),
+          DoorDefinition.of("gold_door", BlockSetType.IRON, DoorSettings.metal(MapColor.GOLD)),
+          DoorDefinition.of(
+              "netherite_door", BlockSetType.IRON, DoorSettings.metal(MapColor.BLACK)),
+          DoorDefinition.of(
+              "deepslate_door", BlockSetType.STONE, DoorSettings.stone(MapColor.DEEPSLATE_GRAY)),
+          DoorDefinition.of(
+              "quartz_door", BlockSetType.STONE, DoorSettings.stone(MapColor.OFF_WHITE)),
+          DoorDefinition.of(
+              "barn_door",
+              BlockSetType.OAK,
+              DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH)),
+          DoorDefinition.of(
+              "screen_door",
+              BlockSetType.OAK,
+              DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.LIGHT_WOOD_STRENGTH)),
+          DoorDefinition.of(
+              "barred_door", BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY)));
 
   private static List<RegisteredDoor> doors = List.of();
 

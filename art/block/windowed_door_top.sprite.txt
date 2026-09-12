@@ -1,4 +1,4 @@
-# windowed door top half
+# windowed door top segment
 # canvas = 16
 # O = 4A3418
 # k = 6B4C25
@@ -11,16 +11,16 @@
 kkkkkkkkkkkkkkkk
 kllllllllllllllO
 klttttttttttttdO
-kltggggggsgggtdO
-kltsggggggsggtdO
-kltsGggGggsggtdO
-kltgsggggggsgtdO
-kltgsggggggsgtdO
-kltGgsGggGggstdO
-kltggsggggggstdO
-kltgggsggggggtdO
-kltggGsgGggGgtdO
+kltggggGgsgggtdO
+kltgGggggsggGtdO
+kltggggggGsggtdO
+kltgggGgggsggtdO
+kltsgggggggsgtdO
+kltsggggGggsgtdO
+kltgsGggggggstdO
+kltgsgggggGgstdO
+kltggsgGgggggtdO
+kltgGsggggggGtdO
 klttttttttttttdO
 kllllllllllllldO
-kldddddddddddddO
 kldddddddddddddO

@@ -2,18 +2,33 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructureDismantler;
+import com.grahambartley.moredoors.structure.DoorStructureRedstone;
+import com.grahambartley.moredoors.structure.DoorStructures;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class BaseDoorBlock extends DoorBlock {
+
+  public static final EnumProperty<DoorSegment> SEGMENT =
+      EnumProperty.of("segment", DoorSegment.class);
 
   public static final MapCodec<BaseDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -38,6 +53,13 @@ public class BaseDoorBlock extends DoorBlock {
       final DoorInteractionPipeline interactionPipeline) {
     super(blockSetType, settings);
     this.interactionPipeline = interactionPipeline;
+    setDefaultState(getDefaultState().with(SEGMENT, DoorSegment.BOTTOM));
+  }
+
+  @Override
+  protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
+    super.appendProperties(builder);
+    builder.add(SEGMENT);
   }
 
   @Override
@@ -57,5 +79,76 @@ public class BaseDoorBlock extends DoorBlock {
       final PlayerEntity player,
       final BlockHitResult hit) {
     return interactionPipeline.resolve(new DoorInteractionContext(world, pos, state, player, hit));
+  }
+
+  public static boolean isStackedSegment(
+      final BlockState state, final WorldView world, final BlockPos pos) {
+    final DoorSegment segment = state.get(SEGMENT);
+    if (segment == DoorSegment.MIDDLE) {
+      return true;
+    }
+    if (segment == DoorSegment.TOP) {
+      final BlockState below = world.getBlockState(pos.down());
+      return below.isOf(state.getBlock()) && below.get(SEGMENT) == DoorSegment.MIDDLE;
+    }
+    final BlockState above = world.getBlockState(pos.up());
+    return above.isOf(state.getBlock()) && above.get(SEGMENT) == DoorSegment.MIDDLE;
+  }
+
+  @Override
+  protected BlockState getStateForNeighborUpdate(
+      final BlockState state,
+      final Direction direction,
+      final BlockState neighborState,
+      final WorldAccess world,
+      final BlockPos pos,
+      final BlockPos neighborPos) {
+    if (direction.getAxis() == Direction.Axis.Y && isStackedSegment(state, world, pos)) {
+      return state;
+    }
+    final BlockState updated =
+        super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+    return updated.isOf(this) ? updated.with(SEGMENT, state.get(SEGMENT)) : updated;
+  }
+
+  @Override
+  protected boolean canPlaceAt(final BlockState state, final WorldView world, final BlockPos pos) {
+    if (isStackedSegment(state, world, pos)) {
+      return world.getBlockState(pos.down()).isOf(state.getBlock());
+    }
+    return super.canPlaceAt(state, world, pos);
+  }
+
+  @Override
+  public BlockState onBreak(
+      final World world, final BlockPos pos, final BlockState state, final PlayerEntity player) {
+    if (world instanceof ServerWorld serverWorld
+        && !DoorStructureDismantler.shared().isDismantling()) {
+      final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
+      if (structure.isPresent()) {
+        DoorStructureDismantler.shared()
+            .dismantle(serverWorld, structure.get(), !player.isCreative());
+        return state;
+      }
+    }
+    return super.onBreak(world, pos, state, player);
+  }
+
+  @Override
+  protected void neighborUpdate(
+      final BlockState state,
+      final World world,
+      final BlockPos pos,
+      final Block sourceBlock,
+      final BlockPos sourcePos,
+      final boolean notify) {
+    if (world instanceof ServerWorld serverWorld) {
+      final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
+      if (structure.isPresent()) {
+        DoorStructureRedstone.applyPower(serverWorld, structure.get());
+        return;
+      }
+    }
+    super.neighborUpdate(state, world, pos, sourceBlock, sourcePos, notify);
   }
 }

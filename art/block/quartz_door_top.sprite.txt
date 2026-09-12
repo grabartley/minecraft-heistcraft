@@ -1,4 +1,4 @@
-# quartz door top half
+# quartz door top segment
 # canvas = 16
 # O = 918578
 # k = B2A79A
@@ -8,7 +8,7 @@
 kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
-kldllllllllllldO
+kldlmmmmmmmmdldO
 kldlmmmmmmmmdldO
 kldlmmmmmmmmdldO
 kldlmmmmmmmmdldO

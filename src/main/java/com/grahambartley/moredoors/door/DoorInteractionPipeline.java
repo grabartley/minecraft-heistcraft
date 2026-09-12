@@ -5,7 +5,8 @@ import net.minecraft.util.ActionResult;
 
 public final class DoorInteractionPipeline {
 
-  public static final DoorInteractionPipeline STANDARD = of(new OpenDoorHandler());
+  public static final DoorInteractionPipeline STANDARD =
+      of(new MultiBlockOpenHandler(), new OpenDoorHandler());
 
   private final List<DoorInteractionHandler> handlers;
 

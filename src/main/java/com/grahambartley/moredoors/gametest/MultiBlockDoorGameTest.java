@@ -1,0 +1,337 @@
+package com.grahambartley.moredoors.gametest;
+
+import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.DoorSegment;
+import com.grahambartley.moredoors.config.MultiBlockConfig;
+import com.grahambartley.moredoors.door.DoorInteractionContext;
+import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.registry.ModDoors;
+import com.grahambartley.moredoors.registry.RegisteredDoor;
+import com.grahambartley.moredoors.structure.DoorLeafSplit;
+import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.DoorStructures;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.CustomTestProvider;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.test.TestFunction;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+
+public final class MultiBlockDoorGameTest implements FabricGameTest {
+
+  private static final String TEMPLATE = "more-doors:frame_pad";
+  private static final String BATCH = "multi-block-doors";
+  private static final int TICK_LIMIT = 40;
+  private static final Direction FACING = Direction.NORTH;
+  private static final String STYLE = "glass_door";
+
+  @CustomTestProvider
+  public Collection<TestFunction> placesAtEverySupportedSize() {
+    final List<TestFunction> tests = new ArrayList<>();
+    final MultiBlockConfig limits = MultiBlockConfig.DEFAULT;
+    for (int width = limits.minDoorWidth(); width <= limits.maxDoorWidth(); width++) {
+      for (int height = limits.minDoorHeight(); height <= limits.maxDoorHeight(); height++) {
+        final int placedWidth = width;
+        final int placedHeight = height;
+        tests.add(
+            test(
+                "placesatsize." + width + "x" + height,
+                context -> assertPlacesWholly(context, placedWidth, placedHeight)));
+      }
+    }
+    return tests;
+  }
+
+  @CustomTestProvider
+  public Collection<TestFunction> splitsEveryWidthAsDocumented() {
+    final List<TestFunction> tests = new ArrayList<>();
+    for (int width = 1; width <= MultiBlockConfig.DEFAULT.maxDoorWidth(); width++) {
+      final int placedWidth = width;
+      tests.add(
+          test(
+              "splitsatwidth." + width, context -> assertSplitsAsDocumented(context, placedWidth)));
+    }
+    return tests;
+  }
+
+  @CustomTestProvider
+  public Collection<TestFunction> opensFromEveryPart() {
+    final List<TestFunction> tests = new ArrayList<>();
+    for (final String corner : List.of("bottomleft", "topright", "middle")) {
+      final String where = corner;
+      tests.add(test("opensfrom." + where, context -> assertOpensFrom(context, where)));
+    }
+    return tests;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void sneakPlacingForcesASingleLeaf(TestContext context) {
+    final DoorStructure door = place(context, 4, 3, false);
+
+    context.assertTrue(!door.isDouble(), "Sneak placing should refuse to split the door");
+    context.assertTrue(
+        door.hingeForColumn(0) == door.hingeForColumn(3),
+        "A single leaf should hinge every column the same way");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anObstructedOpeningLeavesNoPartialDoor(TestContext context) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 3, 3);
+    final Opening opening = new Opening(context.getAbsolutePos(origin), FACING, 3, 3);
+    context.setBlockState(origin.offset(opening.widthDirection(), 1).up(1), Blocks.STONE);
+
+    final Optional<DoorStructure> placed =
+        DoorStructurePlacer.place(context.getWorld(), block(), opening, true);
+
+    context.assertTrue(placed.isEmpty(), "An obstructed opening should refuse placement");
+    for (final BlockPos pos : opening.positions()) {
+      context.assertTrue(
+          !(context.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock),
+          "A refused placement should leave no door block at " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void everyPartChangesInTheSameTick(TestContext context) {
+    final DoorStructure door = place(context, 4, 3, true);
+    final ServerWorld world = context.getWorld();
+
+    DoorStructureToggle.setOpen(world, door, true, null);
+
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          world.getBlockState(pos).get(DoorBlock.OPEN),
+          "No part should be left closed while the rest is open: " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void twoInteractionsInTheSameTickLeaveOneConsistentState(TestContext context) {
+    final DoorStructure door = place(context, 3, 3, true);
+    final ServerWorld world = context.getWorld();
+
+    interactAt(context, door.posAt(0, 0));
+    interactAt(context, door.posAt(2, 2));
+
+    final boolean open = world.getBlockState(door.origin()).get(DoorBlock.OPEN);
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          world.getBlockState(pos).get(DoorBlock.OPEN) == open,
+          "Simultaneous interaction should leave one consistent state at " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void breakingAnyPartRemovesTheWholeDoorAndDropsExactlyOne(TestContext context) {
+    final DoorStructure door = place(context, 4, 3, true);
+    final ServerWorld world = context.getWorld();
+    final PlayerEntity breaker = context.createMockPlayer(GameMode.SURVIVAL);
+
+    world
+        .getBlockState(door.posAt(2, 1))
+        .getBlock()
+        .onBreak(world, door.posAt(2, 1), world.getBlockState(door.posAt(2, 1)), breaker);
+
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          !(world.getBlockState(pos).getBlock() instanceof DoorBlock),
+          "Breaking one part should remove the whole door, still standing at " + pos);
+    }
+    context.assertTrue(
+        DoorStructures.at(world, door.origin()).isEmpty(),
+        "The structure record should go with the door");
+    context.runAtTick(
+        context.getTick() + 5,
+        () -> {
+          context.assertTrue(countDroppedDoors(context, door) == 1, "Exactly one door should drop");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void breakingInCreativeDropsNothing(TestContext context) {
+    final DoorStructure door = place(context, 3, 2, true);
+    final ServerWorld world = context.getWorld();
+    final PlayerEntity breaker = context.createMockPlayer(GameMode.CREATIVE);
+
+    world
+        .getBlockState(door.origin())
+        .getBlock()
+        .onBreak(world, door.origin(), world.getBlockState(door.origin()), breaker);
+
+    context.runAtTick(
+        context.getTick() + 5,
+        () -> {
+          context.assertTrue(
+              countDroppedDoors(context, door) == 0, "Creative breaking drops nothing");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void poweringAnyPartOpensTheWholeDoorAndRemovingPowerClosesIt(TestContext context) {
+    final DoorStructure door = place(context, 3, 3, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos lever = door.posAt(2, 0).offset(FACING);
+
+    world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState());
+    context.runAtTick(
+        context.getTick() + 3,
+        () -> {
+          for (final BlockPos pos : door.positions()) {
+            context.assertTrue(
+                world.getBlockState(pos).get(DoorBlock.OPEN),
+                "Power on any part should open every part, closed at " + pos);
+          }
+          world.setBlockState(lever, Blocks.AIR.getDefaultState());
+        });
+    context.runAtTick(
+        context.getTick() + 10,
+        () -> {
+          for (final BlockPos pos : door.positions()) {
+            context.assertTrue(
+                !world.getBlockState(pos).get(DoorBlock.OPEN),
+                "Removing power should close every part, open at " + pos);
+          }
+          context.complete();
+        });
+  }
+
+  private static void assertPlacesWholly(
+      final TestContext context, final int width, final int height) {
+    final DoorStructure door = place(context, width, height, true);
+    final ServerWorld world = context.getWorld();
+
+    context.assertTrue(door.size() == width * height, "The door should span the whole opening");
+    for (int column = 0; column < width; column++) {
+      for (int row = 0; row < height; row++) {
+        final BlockPos pos = door.posAt(column, row);
+        final BlockState state = world.getBlockState(pos);
+        context.assertTrue(state.getBlock() instanceof DoorBlock, "No door block at " + pos);
+        context.assertTrue(
+            state.get(BaseDoorBlock.SEGMENT) == DoorSegment.forRow(row, height),
+            "Wrong segment at row "
+                + row
+                + " of "
+                + height
+                + ": got "
+                + state.get(BaseDoorBlock.SEGMENT)
+                + " half "
+                + state.get(DoorBlock.HALF)
+                + " structure "
+                + DoorStructures.at(world, pos).isPresent());
+        context.assertTrue(
+            DoorStructures.at(world, pos).isPresent(), "Every part should resolve its structure");
+      }
+    }
+    context.complete();
+  }
+
+  private static void assertSplitsAsDocumented(final TestContext context, final int width) {
+    final DoorStructure door = place(context, width, 2, true);
+    final int expectedLeft = DoorLeafSplit.leftLeafWidth(width, true);
+
+    context.assertTrue(
+        door.leftLeafWidth() == expectedLeft,
+        "Width " + width + " should split " + expectedLeft + " and " + (width - expectedLeft));
+    for (int column = 0; column < width; column++) {
+      context.assertTrue(
+          context.getWorld().getBlockState(door.posAt(column, 0)).get(DoorBlock.HINGE)
+              == door.hingeForColumn(column),
+          "Column " + column + " carries the hinge its leaf implies");
+    }
+    context.complete();
+  }
+
+  private static void assertOpensFrom(final TestContext context, final String where) {
+    final DoorStructure door = place(context, 3, 3, true);
+    final BlockPos clicked =
+        switch (where) {
+          case "bottomleft" -> door.posAt(0, 0);
+          case "topright" -> door.posAt(2, 2);
+          default -> door.posAt(1, 1);
+        };
+
+    final ActionResult result = interactAt(context, clicked);
+
+    context.assertTrue(
+        result == ActionResult.SUCCESS, "Using " + where + " should claim the interaction");
+
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          context.getWorld().getBlockState(pos).get(DoorBlock.OPEN),
+          "Using " + where + " should open every part, closed at " + pos);
+    }
+    context.complete();
+  }
+
+  private static DoorStructure place(
+      final TestContext context, final int width, final int height, final boolean splitting) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, width, height);
+    final Opening opening = new Opening(context.getAbsolutePos(origin), FACING, width, height);
+    return DoorStructurePlacer.place(context.getWorld(), block(), opening, splitting)
+        .orElseThrow(
+            () -> new IllegalStateException("Placement failed for " + width + "x" + height));
+  }
+
+  private static ActionResult interactAt(final TestContext context, final BlockPos absolutePos) {
+    return block()
+        .getInteractionPipeline()
+        .resolve(
+            new DoorInteractionContext(
+                context.getWorld(),
+                absolutePos,
+                context.getWorld().getBlockState(absolutePos),
+                DoorTestSupport.survivalPlayer(context),
+                new BlockHitResult(
+                    Vec3d.ofCenter(absolutePos), Direction.NORTH, absolutePos, false)));
+  }
+
+  private static int countDroppedDoors(final TestContext context, final DoorStructure door) {
+    int found = 0;
+    for (final ItemEntity item :
+        context
+            .getWorld()
+            .getEntitiesByClass(
+                ItemEntity.class,
+                new net.minecraft.util.math.Box(door.origin()).expand(6.0),
+                entity -> entity.getStack().getItem() == block().asItem())) {
+      found += item.getStack().getCount();
+    }
+    return found;
+  }
+
+  private static BaseDoorBlock block() {
+    return ModDoors.doors().stream()
+        .filter(door -> door.name().equals(STYLE))
+        .findFirst()
+        .map(RegisteredDoor::block)
+        .orElseThrow(() -> new IllegalStateException(STYLE + " is not registered"));
+  }
+
+  private TestFunction test(final String name, final Consumer<TestContext> body) {
+    return new TestFunction(BATCH, BATCH + "." + name, TEMPLATE, TICK_LIMIT, 0L, true, body);
+  }
+}

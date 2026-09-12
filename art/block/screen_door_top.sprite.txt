@@ -1,4 +1,4 @@
-# screen door top half
+# screen door top segment
 # canvas = 16
 # O = 6B5632
 # k = 9C7F4A
@@ -9,16 +9,16 @@
 kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO
 kldNnNnNnNnNnddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO
 kldNnNnNnNnNnddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO
 kldNnNnNnNnNnddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO
 kldNnNnNnNnNnddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO
 kldNnNnNnNnNnddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO
 kldNnNnNnNnNnddO
-kldNNNNNNNNNNddO
+kldnNnNnNnNnNddO

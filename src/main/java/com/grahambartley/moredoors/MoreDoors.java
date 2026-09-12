@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.network.ModNetworking;
 import com.grahambartley.moredoors.network.ServerConfigSync;
 import com.grahambartley.moredoors.registry.DoorItemGroup;
 import com.grahambartley.moredoors.registry.ModDoors;
+import com.grahambartley.moredoors.structure.DoorStructures;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +15,7 @@ public class MoreDoors implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    DoorStructures.register();
     ModDoors.register();
     DoorItemGroup.register(ModDoors::doors);
     ModNetworking.registerPayloads();

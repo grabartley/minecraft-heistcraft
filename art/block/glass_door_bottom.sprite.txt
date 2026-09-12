@@ -1,4 +1,4 @@
-# glass door bottom half
+# glass door bottom segment
 # canvas = 16
 # O = 6B5632
 # k = 9C7F4A
@@ -8,19 +8,19 @@
 # G = D8F0F566
 # s = F5FDFFC4
 # t = 8FC2CC55
-kltggggggsgggtdO
-kltGggGggsggGtdO
-kltsggggggsggtdO
-kltsggggggsggtdO
-kltgsGggGggsgtdO
-kltgsggggggsgtdO
-kltggsggggggstdO
-kltgGsgGggGgstdO
-kltgggsggggggtdO
-kltgggsggggggtdO
-kltGggGsgGggGtdO
-kltggggsgggggtdO
-kltgggggsggggtdO
+kltggggsGggggtdO
+kltggGggsggggtdO
+kltgggggsgGggtdO
+kltggggGgsgggtdO
+kltgGggggsggGtdO
+kltggggggGsggtdO
+kltgggGgggsggtdO
+kltsgggggggsgtdO
+kltsggggGggsgtdO
+kltgsGggggggstdO
+kltgsgggggGgstdO
+kltggsgGgggggtdO
+kltgGsggggggGtdO
 klttttttttttttdO
 kddddddddddddddO
 OOOOOOOOOOOOOOOO

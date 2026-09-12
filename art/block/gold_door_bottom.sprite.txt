@@ -1,4 +1,4 @@
-# gold door bottom half
+# gold door bottom segment
 # canvas = 16
 # O = 6B4E0A
 # k = 8F6A10
@@ -6,7 +6,6 @@
 # m = E2C036
 # l = F2D962
 # h = FFF0A8
-kldhmmmmmmmmhldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
@@ -18,7 +17,8 @@ kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
 kldmmmmmmmmmmldO
-kldhmmmmmmmmhldO
+kldmmmmmmmmmmldO
+kldmmmmmmmmmmldO
 kldllllllllllldO
 kddddddddddddddO
 OOOOOOOOOOOOOOOO

@@ -1,0 +1,6 @@
+{
+  "parent": "more-doors:block/door_middle_right_open",
+  "textures": {
+    "bottom": "more-doors:block/quartz_door_middle"
+  }
+}

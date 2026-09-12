@@ -1,0 +1,35 @@
+# ADR 0017: A multi-block door is one record addressed by a controller
+
+- **Status:** Accepted
+- **Date:** 2026-09-12
+
+## Context
+
+A door filling a five by five opening is twenty-five blocks that have to behave as one thing. Interacting with any of them opens all of them, breaking any of them removes all of them and drops one item, and powering any of them opens the whole door.
+
+The obvious shape is a block entity per position holding the shared state. Twenty-five block entities per door, each ticking and each serialised, for a door that is not animated, is a cost paid on every door forever. [Issue #25](https://github.com/grabartley/minecraft-more-doors/issues/25) says so directly: state must not be duplicated per block, and a block entity on every position is not acceptable if something lighter works.
+
+Something lighter already exists. [ADR 0001](0001-position-keyed-attachment-store.md) established a per-world, position-keyed attachment store precisely so behaviour can hang off a position without a block entity.
+
+## Decision
+
+A multi-block door is one `DoorStructure` record: an origin, a facing, a width, a height, and the width of its left leaf. Everything else is derived from those five numbers, including which positions it covers, which segment each row renders, which hinge each column carries, and which leaf a given position belongs to.
+
+The record is stored once, under an attachment at the structure's origin, which is the controller. Every other position the door covers carries a member attachment naming that controller. Resolving a structure from any position is therefore at most two lookups, and the record exists in exactly one place, so there is nothing to keep in sync.
+
+`DoorStructureLink` is the sealed type that expresses this: `Controller` carries the record, `Member` carries a position. One attachment type, one codec, one store.
+
+**Splitting.** A door wider than one column splits into two leaves by default, per [ADR 0003](0003-wide-doors-split-by-default.md). An odd width gives the extra column to the hinge-side leaf, so five splits three and two. [Issue #27](https://github.com/grabartley/minecraft-more-doors/issues/27) left a central mullion post as the alternative and asked for the decision to be recorded: the mullion is rejected for now because it is a second block with its own model and its own breaking behaviour, which is a feature rather than a tie-break, and an uneven split is invisible at widths three and five in a way a missing post would not be.
+
+**Hinges.** Which `DoorHinge` value puts the hinge at a given end depends on the facing, because the blockstate rotates a single model rather than shipping four. `left` sits at the first column for doors facing east and north, and at the last column for south and west. That is derived in one place and unit tested against the rotation table rather than discovered by placing doors and looking at them.
+
+## Consequences
+
+A door of any size costs one record plus one small attachment per position, and no block entities. Adding a behaviour that needs the whole door needs no new storage, only a resolve.
+
+The drawbacks accepted:
+
+- **The record is server-only.** The client knows a block is part of a vertical run, because [ADR 0016](0016-a-doors-vertical-extent-is-a-segment-not-a-half.md) puts that in the blockstate, but it does not know the door's bounds. Anything the client must know has to reach it as blockstate or as a packet.
+- **Two lookups, and the second can miss.** A member whose controller attachment is gone resolves to nothing. Removal goes through the whole structure at once so this should not happen, but the code treats a dangling member as "no structure" rather than trusting it.
+- **Breaking has to guard against itself.** Dismantling removes blocks, and removing a block is what triggers dismantling, so the dismantler carries a re-entrancy flag. It is a flag on a server-thread-only object rather than anything cleverer, and it is the reason exactly one item drops instead of twenty-five.
+- **The split is decided at placement and stored.** Changing the splitting option later does not re-split doors already standing, which matches how the size bounds behave and is documented rather than left ambiguous.

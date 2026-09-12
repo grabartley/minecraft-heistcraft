@@ -1,6 +1,9 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.frame.DoorOrientation;
+import com.grahambartley.moredoors.frame.Opening;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,7 +16,37 @@ import net.minecraft.world.GameMode;
 
 public final class DoorTestSupport {
 
+  public static final BlockPos WALL_CENTRE = new BlockPos(4, 1, 4);
+  public static final int WALL_REACH = 4;
+  public static final int WALL_HEIGHT = 6;
+
   private DoorTestSupport() {}
+
+  public static BlockPos buildWall(
+      final TestContext context, final Direction facing, final int width, final int height) {
+    final Direction widthDirection = DoorOrientation.widthDirection(facing);
+    for (int across = -WALL_REACH; across <= WALL_REACH; across++) {
+      final BlockPos column = WALL_CENTRE.offset(widthDirection, across);
+      context.setBlockState(column.down(), Blocks.STONE);
+      for (int row = 0; row < WALL_HEIGHT; row++) {
+        context.setBlockState(column.up(row), Blocks.STONE);
+      }
+    }
+    final BlockPos origin = WALL_CENTRE.offset(widthDirection, -((width - 1) / 2));
+    carve(context, origin, facing, width, height);
+    return origin;
+  }
+
+  public static void carve(
+      final TestContext context,
+      final BlockPos origin,
+      final Direction facing,
+      final int width,
+      final int height) {
+    for (final BlockPos pos : new Opening(origin, facing, width, height).positions()) {
+      context.setBlockState(pos, Blocks.AIR);
+    }
+  }
 
   public static void placeDoor(
       final TestContext context, final DoorBlock door, final BlockPos lowerPos) {

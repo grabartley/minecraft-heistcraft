@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:block/door_bottom_left_open",
   "textures": {
-    "bottom": "more-doors:block/gold_door_bottom",
-    "top": "more-doors:block/gold_door_top"
+    "bottom": "more-doors:block/gold_door_bottom"
   }
 }

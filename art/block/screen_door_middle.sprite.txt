@@ -1,0 +1,24 @@
+# screen door middle segment
+# canvas = 16
+# O = 6B5632
+# k = 9C7F4A
+# d = B8996A
+# l = E4CBA4
+# n = 43433FB0
+# N = 6E6E6638
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO
+kldNnNnNnNnNnddO
+kldnNnNnNnNnNddO

@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:block/door_bottom_left",
   "textures": {
-    "bottom": "more-doors:block/netherite_door_bottom",
-    "top": "more-doors:block/netherite_door_top"
+    "bottom": "more-doors:block/netherite_door_bottom"
   }
 }

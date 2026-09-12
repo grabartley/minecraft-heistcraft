@@ -63,9 +63,9 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void anArchedOpeningIsCutToItsShortestColumn(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = buildWall(context, facing, 3, 3);
-    carve(context, origin.offset(widthDirection), facing, 1, 5);
-    carve(context, origin.offset(widthDirection, 2).up(3), facing, 1, 1);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
+    DoorTestSupport.carve(context, origin.offset(widthDirection), facing, 1, 5);
+    DoorTestSupport.carve(context, origin.offset(widthDirection, 2).up(3), facing, 1, 1);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, 3, 3);
     context.complete();
@@ -75,8 +75,8 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void aTallDoorwayIsNotLostToAShallowAlcoveBesideIt(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = buildWall(context, facing, 1, 5);
-    carve(context, origin.offset(widthDirection), facing, 1, 2);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 1, 5);
+    DoorTestSupport.carve(context, origin.offset(widthDirection), facing, 1, 2);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, 1, 5);
     context.complete();
@@ -84,7 +84,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aGapTooShortToWalkThroughIsNotADoorway(TestContext context) {
-    final BlockPos origin = buildWall(context, Direction.NORTH, 3, 1);
+    final BlockPos origin = DoorTestSupport.buildWall(context, Direction.NORTH, 3, 1);
 
     context.assertTrue(
         detect(context, origin, Direction.NORTH)
@@ -97,7 +97,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void plantsInTheDoorwayDoNotBoundTheOpening(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = buildWall(context, facing, 3, 3);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
     context.setBlockState(origin, Blocks.SHORT_GRASS);
     context.setBlockState(origin.offset(widthDirection, 2), Blocks.SNOW);
 
@@ -109,7 +109,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void waterInTheDoorwayDoesNotBoundTheOpening(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = buildWall(context, facing, 3, 3);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
     context.setBlockState(origin.offset(widthDirection), Blocks.WATER);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, 3, 3);
@@ -120,8 +120,8 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void aRecessDoesNotStealTheDoorwaysHeight(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos doorway = buildWall(context, facing, 4, 3);
-    carve(context, doorway.offset(widthDirection, -2), facing, 2, 2);
+    final BlockPos doorway = DoorTestSupport.buildWall(context, facing, 4, 3);
+    DoorTestSupport.carve(context, doorway.offset(widthDirection, -2), facing, 2, 2);
 
     assertOpening(context, detect(context, doorway, facing), doorway, facing, 4, 3);
     context.complete();
@@ -131,7 +131,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void aBlockStandingInTheDoorwayBoundsTheOpening(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = buildWall(context, facing, 3, 3);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
     context.setBlockState(origin.offset(widthDirection, 2), Blocks.GLASS);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, 2, 3);
@@ -142,7 +142,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void aDoorAlreadyStandingInTheOpeningBoundsIt(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = buildWall(context, facing, 3, 3);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
     DoorTestSupport.placeDoor(context, (DoorBlock) Blocks.OAK_DOOR, origin);
 
     final BlockPos beside = origin.offset(widthDirection);
@@ -153,7 +153,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anOpeningTallerThanAnyDoorIsFoundFromItsFloor(TestContext context) {
     final Direction facing = Direction.NORTH;
-    final BlockPos origin = buildWall(context, facing, 1, WALL_HEIGHT);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 1, WALL_HEIGHT);
 
     assertOpening(
         context,
@@ -168,7 +168,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anOpeningBelowTheConfiguredMinimumIsRefused(TestContext context) {
     final Direction facing = Direction.NORTH;
-    final BlockPos origin = buildWall(context, facing, 3, 3);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
 
     final FrameDetection detection = detectWith(context, origin, facing, bounds(4, 5, 1, 5));
 
@@ -182,7 +182,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   public void spaceWiderThanTheMaximumIsCentredOnTheClick(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos wide = buildWall(context, facing, 9, 5);
+    final BlockPos wide = DoorTestSupport.buildWall(context, facing, 9, 5);
     final BlockPos clicked = wide.offset(widthDirection, 4);
 
     assertOpening(
@@ -198,7 +198,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aMinimumConfiguredAboveTheMaximumStillPlacesADoor(TestContext context) {
     final Direction facing = Direction.NORTH;
-    final BlockPos origin = buildWall(context, facing, 5, 5);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 5, 5);
 
     final FrameDetection detection = detectWith(context, origin, facing, bounds(5, 3, 5, 2));
 
@@ -215,7 +215,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void raisingTheMinimumChangesTheAnswerWithoutARestart(TestContext context) {
     final Direction facing = Direction.NORTH;
-    final BlockPos origin = buildWall(context, facing, 1, 2);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 1, 2);
 
     context.assertTrue(
         detect(context, origin, facing) instanceof FrameDetection.Detected,
@@ -249,7 +249,7 @@ public final class FrameDetectionGameTest implements FabricGameTest {
 
   private static void assertDetects(
       final TestContext context, final Direction facing, final int width, final int height) {
-    final BlockPos origin = buildWall(context, facing, width, height);
+    final BlockPos origin = DoorTestSupport.buildWall(context, facing, width, height);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, width, height);
   }
@@ -286,32 +286,5 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     context.assertTrue(
         detected.equals(new FrameDetection.Detected(expected)),
         "Expected " + expected + " but detected " + detected);
-  }
-
-  private static BlockPos buildWall(
-      final TestContext context, final Direction facing, final int width, final int height) {
-    final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    for (int across = -WALL_REACH; across <= WALL_REACH; across++) {
-      final BlockPos column = WALL_CENTRE.offset(widthDirection, across);
-      context.setBlockState(column.down(), Blocks.STONE);
-      for (int row = 0; row < WALL_HEIGHT; row++) {
-        context.setBlockState(column.up(row), Blocks.STONE);
-      }
-    }
-
-    final BlockPos origin = WALL_CENTRE.offset(widthDirection, -((width - 1) / 2));
-    carve(context, origin, facing, width, height);
-    return origin;
-  }
-
-  private static void carve(
-      final TestContext context,
-      final BlockPos origin,
-      final Direction facing,
-      final int width,
-      final int height) {
-    for (final BlockPos pos : new Opening(origin, facing, width, height).positions()) {
-      context.setBlockState(pos, Blocks.AIR);
-    }
   }
 }

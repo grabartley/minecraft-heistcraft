@@ -1,4 +1,4 @@
-# netherite door top half
+# netherite door top segment
 # canvas = 16
 # O = 140F12
 # k = 241D22
@@ -8,16 +8,16 @@
 kkkkkkkkkkkkkkkk
 kllllllllllllllO
 kldddddddddddddO
-kldlmmmmmmmmlldO
+kldlmddddddmlldO
+kldmmddddddmmldO
 kldmmddddddmmldO
 kldmmddddddmmldO
 kldlmddddddmlldO
 kldmmddddddmmldO
 kldmmddddddmmldO
-kldlmddddddmlldO
-kldmmddddddmmldO
 kldmmddddddmmldO
 kldlmddddddmlldO
+kldmmddddddmmldO
 kldmmddddddmmldO
 kldmmddddddmmldO
 kldlmddddddmlldO

@@ -1,4 +1,4 @@
-# barn door top half
+# barn door top segment
 # canvas = 16
 # O = 3F1E11
 # k = 5C2C17
@@ -9,16 +9,16 @@
 kkkkkkkkkkkkkkkk
 kllllllllllllllO
 klddddddddddhhdO
-klddmmmdmmmdhhdO
 klddmmmdmmmhhddO
 klddmmmdmmmhhddO
 klddmmmdmmhhdldO
-klddmmmdmmhhdldO
-klddmmmdmmhhdldO
-klddmmmdmhhdmldO
 klddmmmdmhhdmldO
 klddmmmdhhddmldO
 klddmmmdhhddmldO
-klddmmmdhhddmldO
 klddmmmhhdmdmldO
-klddmmmhhdmdmldO
+klddmmhhdmmdmldO
+klddmhhdmmmdmldO
+klddmhhdmmmdmldO
+klddhhddmmmdmldO
+kldhhdmdmmmdmldO
+klhhdmmdmmmdmldO

@@ -33,6 +33,18 @@ The pixel comparison is the same one `ModIconTest` does, lifted into `DoorStyleR
 
 **Generation is still the `item-sprite` skill's `sprite.py`, run by hand.** A Gradle task was considered again and rejected again, for a different reason than last time. `ImageIO` is in the JDK, so the dependency argument from ADR 0014 no longer holds. The argument that does hold is that a build task writing into `src/main/resources` makes `./gradlew build` mutate tracked files, so a clean checkout can come back dirty and CI cannot tell a stale texture from a fresh one. A gate that only reads is the honest shape: it fails, a human regenerates, and the regeneration is a reviewable diff like everything else.
 
+## What the gate covers
+
+Completeness is derived from `ModDoors.DEFINITIONS`, so it grows with the style list rather than beside it. Per style: the blockstate and that all thirty-two of its variants name a model that ships, the eight block models, the item model, the recipe, the recipe-unlock advancement, the loot table, the three text sources and the three PNGs generated from them, a readable name in the language file, membership of `minecraft:doors` as both a block and an item, and membership of exactly one `mineable/*` tag.
+
+That last one earns its place: a door in neither `mineable/axe` nor `mineable/pickaxe` mines at bare-hand speed, and a door in both is ambiguous. Neither throws, neither logs, and neither is visible in a screenshot.
+
+## Two decisions this records rather than leaves silent
+
+**Recipe-unlock advancements ship.** Without `advancement/recipes/redstone/<style>.json` a recipe never enters a survival player's recipe book, so a style is craftable only by a player who already knows the pattern. The gate requires one per style.
+
+**No style joins `minecraft:wooden_doors`; the hand-openable ones join `minecraft:mob_interactable_doors`.** Those two tags do different jobs. `mob_interactable_doors` is what lets a villager path through a door; `wooden_doors` is additionally what lets a zombie break one down. Vanilla's own copper doors sit in the first and not the second, and these styles follow that precedent: villagers treat them as doors, and none of them is a free entrance on hard difficulty. Gold, netherite, and barred doors are in neither, because a door no player can open by hand is not one a villager should walk through either.
+
 ## Consequences
 
 Adding a style adds one list entry and its files, and the gate tells the author exactly which files are missing. Editing a texture without regenerating fails at the first wrong pixel, naming the file and the coordinate.
@@ -42,3 +54,5 @@ The drawbacks accepted:
 - **Regeneration is still manual, and still depends on tooling outside this repository.** The gate catches a forgotten regeneration, but only after the fact, and only if the tests are run. It cannot regenerate for the author.
 - **The gate knows the resource layout, so a Minecraft version that moves it breaks the test rather than the mod.** `data/<mod>/recipe` and `data/<mod>/loot_table` are 1.21 spellings, and both were renamed from their plural forms within living memory. That coupling is deliberate: a silent move is worse than a loud one.
 - **Completeness is not correctness.** The gate proves a blockstate file exists and that its thirty-two variants name models that exist. It does not prove the door looks right, that the recipe is craftable, or that the texture reads at hotbar size. Those stay with gametests and with a human looking at the screen.
+- **It cannot see vanilla.** A shaped recipe that collides with a vanilla one is undetectable from inside this repository, because the vanilla data is in the game jar rather than on the test classpath. One such collision was caught by hand during review, where `barn_door` had claimed spruce door's exact pattern and ingredient. Nothing stops the next one.
+- **[ADR 0008](0008-one-registration-site-per-door-style.md) says the mod ships no styles.** That was true when it was written and is no longer. The record stays as written, because a decision record is historical; this line is where that status is superseded.

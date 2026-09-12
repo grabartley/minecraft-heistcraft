@@ -4,12 +4,15 @@
   "group": "more_doors_door",
   "pattern": [
     "##",
-    "##",
+    "SS",
     "##"
   ],
   "key": {
     "#": {
       "item": "minecraft:spruce_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
     }
   },
   "result": {

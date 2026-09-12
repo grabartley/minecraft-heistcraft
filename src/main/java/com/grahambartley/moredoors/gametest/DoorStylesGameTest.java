@@ -1,11 +1,14 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.door.DoorInteractionContext;
+import com.grahambartley.moredoors.registry.DoorDefinition;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
@@ -21,35 +24,41 @@ public final class DoorStylesGameTest implements FabricGameTest {
   private static final String BATCH = "door-styles";
   private static final int TICK_LIMIT = 20;
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
+  private static final Set<String> REDSTONE_ONLY =
+      Set.of("gold_door", "netherite_door", "barred_door");
 
   @CustomTestProvider
   public Collection<TestFunction> everyStylePlacesAndRespondsToAHand() {
     final List<TestFunction> functions = new ArrayList<>();
-    for (final RegisteredDoor door : ModDoors.doors()) {
+    for (final DoorDefinition definition : ModDoors.DEFINITIONS) {
       functions.add(
           new TestFunction(
               BATCH,
-              BATCH + "." + door.name(),
+              BATCH + "." + definition.name(),
               TEMPLATE,
               TICK_LIMIT,
               0L,
               true,
-              context -> placeAndInteract(context, door)));
+              context -> placeAndInteract(context, definition.name())));
     }
     return functions;
   }
 
-  private static void placeAndInteract(final TestContext context, final RegisteredDoor door) {
+  private static void placeAndInteract(final TestContext context, final String style) {
+    final Optional<RegisteredDoor> registered =
+        ModDoors.doors().stream().filter(door -> door.name().equals(style)).findFirst();
+    context.assertTrue(registered.isPresent(), style + " is declared but was never registered");
+
+    final RegisteredDoor door = registered.orElseThrow();
     DoorTestSupport.placeDoor(context, door.block(), LOWER_HALF);
 
     context.assertTrue(
         context.getBlockState(LOWER_HALF).isOf(door.block()),
-        door.name() + " should place its lower half");
+        style + " should place its lower half");
     context.assertTrue(
         context.getBlockState(LOWER_HALF.up()).get(DoorBlock.HALF) == DoubleBlockHalf.UPPER,
-        door.name() + " should place its upper half");
+        style + " should place its upper half");
 
-    final boolean openableByHand = door.block().getBlockSetType().canOpenByHand();
     final ActionResult result =
         door.block()
             .getInteractionPipeline()
@@ -61,22 +70,20 @@ public final class DoorStylesGameTest implements FabricGameTest {
                     DoorTestSupport.survivalPlayer(context),
                     DoorTestSupport.hitOn(context, LOWER_HALF)));
 
-    if (openableByHand) {
+    if (REDSTONE_ONLY.contains(style)) {
       context.assertTrue(
-          result == ActionResult.SUCCESS, door.name() + " should claim a hand interaction");
+          result == ActionResult.PASS, style + " is hand proof and should pass the interaction on");
       context.assertTrue(
-          DoorTestSupport.isOpen(context, LOWER_HALF),
-          door.name() + " should open when a player uses it");
-      context.assertTrue(
-          DoorTestSupport.isOpen(context, LOWER_HALF.up()),
-          door.name() + " should carry its upper half open");
+          !DoorTestSupport.isOpen(context, LOWER_HALF), style + " should be left to its redstone");
     } else {
       context.assertTrue(
-          result == ActionResult.PASS,
-          door.name() + " is hand proof and should pass the interaction on");
+          result == ActionResult.SUCCESS, style + " should claim a hand interaction");
       context.assertTrue(
-          !DoorTestSupport.isOpen(context, LOWER_HALF),
-          door.name() + " should be left to its redstone");
+          DoorTestSupport.isOpen(context, LOWER_HALF),
+          style + " should open when a player uses it");
+      context.assertTrue(
+          DoorTestSupport.isOpen(context, LOWER_HALF.up()),
+          style + " should carry its upper half open");
     }
     context.complete();
   }

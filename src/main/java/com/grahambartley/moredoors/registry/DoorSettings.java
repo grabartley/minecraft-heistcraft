@@ -9,6 +9,7 @@ import net.minecraft.sound.BlockSoundGroup;
 public final class DoorSettings {
 
   public static final float WOOD_STRENGTH = 3.0f;
+  public static final float GLASS_STRENGTH = 3.0f;
   public static final float LIGHT_WOOD_STRENGTH = 2.5f;
   public static final float STONE_STRENGTH = 3.5f;
   public static final float METAL_STRENGTH = 5.0f;
@@ -21,7 +22,7 @@ public final class DoorSettings {
   }
 
   public static Supplier<AbstractBlock.Settings> glass(final MapColor mapColor) {
-    return () -> base(mapColor, WOOD_STRENGTH).sounds(BlockSoundGroup.GLASS);
+    return () -> base(mapColor, GLASS_STRENGTH).sounds(BlockSoundGroup.GLASS);
   }
 
   public static Supplier<AbstractBlock.Settings> stone(final MapColor mapColor) {

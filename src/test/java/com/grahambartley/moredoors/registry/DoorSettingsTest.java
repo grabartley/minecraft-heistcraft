@@ -30,7 +30,7 @@ class DoorSettingsTest {
             "glass",
             DoorSettings.glass(MapColor.OAK_TAN),
             BlockSoundGroup.GLASS,
-            DoorSettings.WOOD_STRENGTH,
+            DoorSettings.GLASS_STRENGTH,
             false,
             false),
         Arguments.of(
@@ -79,12 +79,7 @@ class DoorSettingsTest {
   @MethodSource("families")
   @DisplayName("every family is see-through enough to render a door and is destroyed by pistons")
   void everyFamilyIsNonOpaqueAndPistonDestructible(
-      final String family,
-      final Supplier<AbstractBlock.Settings> settings,
-      final BlockSoundGroup sounds,
-      final float strength,
-      final boolean requiresTool,
-      final boolean burnable) {
+      final String family, final Supplier<AbstractBlock.Settings> settings) {
     final BlockState state = new Block(settings.get()).getDefaultState();
 
     assertFalse(state.isOpaque(), family + " must be non-opaque for a door model to render");

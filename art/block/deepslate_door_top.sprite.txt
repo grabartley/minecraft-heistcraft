@@ -1,0 +1,23 @@
+# deepslate door top half
+# canvas = 16
+# O = 15151A
+# k = 232329
+# d = 34343B
+# m = 474750
+# l = 5A5A63
+kkkkkkkkkkkkkkkk
+kllllllllllllllO
+kldddddddddddddO
+kldmlmmmdmmmmldO
+klddmmmmmmlmmldO
+kldmmlmmmdmmmldO
+kldmdmmmmmmlmldO
+kldmmmlmmmdmmldO
+kldmmdmmmmmmlldO
+kldmmmmlmmmdmldO
+kldmmmdmmmmmmldO
+kldmmmmmlmmmdldO
+kldlmmmdmmmmmldO
+kldmmmmmmlmmmldO
+kldmlmmmdmmmmldO
+klddmmmmmmlmmldO

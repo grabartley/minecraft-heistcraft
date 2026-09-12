@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "more-doors:blocks/windowed_door",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "more-doors:windowed_door",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "more-doors:windowed_door",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

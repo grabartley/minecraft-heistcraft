@@ -15,6 +15,26 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 - Locks and keys
 - Knocking on doors and doorbells
 
+## Doors
+
+Nine styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+
+| Door | Recipe | Opens by hand | Mined with |
+|---|---|---|---|
+| Glass Door | 6 glass | Yes | Axe |
+| Windowed Door | 2 glass over 4 oak planks | Yes | Axe |
+| Gold Door | 6 gold ingots | No, redstone only | Pickaxe, iron or better |
+| Netherite Door | An iron door, a netherite ingot, and a netherite upgrade smithing template, at a smithing table | No, redstone only | Pickaxe, diamond or better |
+| Deepslate Door | 6 polished deepslate | Yes | Pickaxe, stone or better |
+| Quartz Door | 6 quartz blocks | Yes | Pickaxe, stone or better |
+| Barn Door | 4 spruce planks with 2 sticks braced through the middle | Yes | Axe |
+| Screen Door | 4 oak planks with 2 string through the middle | Yes | Axe |
+| Barred Door | 6 iron bars | No, redstone only | Pickaxe, stone or better |
+
+Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, and screen doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+
+Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla. Saloon doors are wanted and tracked separately, because they need a model and a both-ways swing rather than a retexture.
+
 ## Development
 
 Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo coverage, Fabric GameTest, and CI/CD via GitHub Actions, sharing the workflow of [minecraft-dogs-unleashed](https://github.com/grabartley/minecraft-dogs-unleashed).

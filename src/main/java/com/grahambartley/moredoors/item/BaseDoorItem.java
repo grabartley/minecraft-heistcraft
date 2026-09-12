@@ -6,13 +6,21 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.FrameDetection;
 import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
+import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import net.minecraft.advancement.criterion.Criteria;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.TallBlockItem;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorItem extends TallBlockItem {
 
@@ -29,12 +37,15 @@ public class BaseDoorItem extends TallBlockItem {
     if (!(context.getWorld() instanceof ServerWorld world)) {
       return ActionResult.SUCCESS;
     }
+    if (!context.canPlace()) {
+      return ActionResult.FAIL;
+    }
     final MultiBlockConfig limits = ServerConfigHolder.current().multiBlock();
     final FrameDetection detection =
         FrameDetector.detect(
             new WorldOpeningSpace(world),
             context.getBlockPos(),
-            context.getHorizontalPlayerFacing().getOpposite(),
+            context.getHorizontalPlayerFacing(),
             limits);
 
     if (detection instanceof FrameDetection.Refused refused) {
@@ -46,16 +57,33 @@ public class BaseDoorItem extends TallBlockItem {
         limits.splitWideDoorsIntoDoubleDoors() && !isSneaking(context.getPlayer());
     return DoorStructurePlacer.place(
             world, getDoorBlock(), ((FrameDetection.Detected) detection).opening(), splitting)
-        .map(structure -> consume(context))
+        .map(structure -> settle(world, context, structure))
         .orElse(ActionResult.FAIL);
   }
 
-  private ActionResult consume(final ItemPlacementContext context) {
+  private ActionResult settle(
+      final ServerWorld world, final ItemPlacementContext context, final DoorStructure structure) {
+    final BlockPos origin = structure.origin();
+    final BlockState placed = world.getBlockState(origin);
     final PlayerEntity player = context.getPlayer();
+
+    if (player instanceof ServerPlayerEntity serverPlayer) {
+      Criteria.PLACED_BLOCK.trigger(serverPlayer, origin, context.getStack());
+    }
+    final BlockSoundGroup sounds = placed.getSoundGroup();
+    world.playSound(
+        player,
+        origin,
+        sounds.getPlaceSound(),
+        SoundCategory.BLOCKS,
+        (sounds.getVolume() + 1.0f) / 2.0f,
+        sounds.getPitch() * 0.8f);
+    world.emitGameEvent(GameEvent.BLOCK_PLACE, origin, GameEvent.Emitter.of(player, placed));
+
     if (player == null || !player.isCreative()) {
       context.getStack().decrement(1);
     }
-    return ActionResult.CONSUME;
+    return ActionResult.SUCCESS;
   }
 
   private static boolean isSneaking(final PlayerEntity player) {

@@ -29,10 +29,6 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   private static final String BATCH = "frame-detection";
   private static final int TICK_LIMIT = 20;
 
-  private static final BlockPos WALL_CENTRE = new BlockPos(4, 1, 4);
-  private static final int WALL_REACH = 4;
-  private static final int WALL_HEIGHT = 6;
-
   @CustomTestProvider
   public Collection<TestFunction> detectsEverySupportedSize() {
     final List<TestFunction> tests = new ArrayList<>();
@@ -153,7 +149,8 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anOpeningTallerThanAnyDoorIsFoundFromItsFloor(TestContext context) {
     final Direction facing = Direction.NORTH;
-    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 1, WALL_HEIGHT);
+    final BlockPos origin =
+        DoorTestSupport.buildWall(context, facing, 1, DoorTestSupport.WALL_HEIGHT);
 
     assertOpening(
         context,

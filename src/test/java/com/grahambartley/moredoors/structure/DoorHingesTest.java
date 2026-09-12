@@ -13,6 +13,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class DoorHingesTest {
 
+  private static final Direction UNROTATED_LEFT_HINGE_SIDE = Direction.NORTH;
+
   private static List<Arguments> facings() {
     return List.of(
         Arguments.of(Direction.EAST, DoorHinge.LEFT),
@@ -32,7 +34,7 @@ class DoorHingesTest {
   @ParameterizedTest(name = "facing {0}")
   @MethodSource("facings")
   @DisplayName("the two ends of a double door hinge on opposite sides so the leaves part")
-  void theTwoEndsHingeOnOppositeSides(final Direction facing, final DoorHinge expected) {
+  void theTwoEndsHingeOnOppositeSides(final Direction facing) {
     assertNotEquals(DoorHinges.hingedAtFirstColumn(facing), DoorHinges.hingedAtLastColumn(facing));
   }
 }

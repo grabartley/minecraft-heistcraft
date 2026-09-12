@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.structure;
 import com.grahambartley.moredoors.attachment.DoorAttachmentRegistry;
 import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
 import com.grahambartley.moredoors.attachment.DoorAttachmentType;
-import com.grahambartley.moredoors.attachment.DoorAttachments;
 import java.util.Optional;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -13,6 +12,10 @@ public final class DoorStructures {
   public static final DoorAttachmentType<DoorStructureLink> TYPE =
       new DoorAttachmentType<>("multi_block_door", DoorStructureLink.CODEC);
 
+  private static final net.minecraft.world.PersistentState.Type<
+          DoorAttachmentStore<DoorStructureLink>>
+      PERSISTENT_TYPE = DoorAttachmentStore.persistentStateType(TYPE);
+
   private DoorStructures() {}
 
   public static void register() {
@@ -20,7 +23,7 @@ public final class DoorStructures {
   }
 
   public static DoorAttachmentStore<DoorStructureLink> store(final ServerWorld world) {
-    return DoorAttachments.of(world, TYPE);
+    return world.getPersistentStateManager().getOrCreate(PERSISTENT_TYPE, TYPE.savedDataId());
   }
 
   public static Optional<DoorStructure> at(final ServerWorld world, final BlockPos pos) {

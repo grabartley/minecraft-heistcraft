@@ -1,14 +1,17 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.DoorSegment;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import com.grahambartley.moredoors.structure.DoorLeafSplit;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructureLink;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
@@ -23,12 +26,16 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -219,6 +226,56 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void theDoorItemFillsTheOpeningAndIsConsumedOnce(TestContext context) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 3, 3);
+    final BlockPos absoluteOrigin = context.getAbsolutePos(origin);
+    final ItemStack held = new ItemStack(block().asItem(), 4);
+
+    final ActionResult result = useItemAt(context, held, absoluteOrigin);
+
+    context.assertTrue(result == ActionResult.SUCCESS, "Placing should claim the interaction");
+    context.assertTrue(held.getCount() == 3, "Exactly one item should be consumed, got " + held);
+    final Optional<DoorStructure> placed = DoorStructures.at(context.getWorld(), absoluteOrigin);
+    context.assertTrue(placed.isPresent(), "The item should have built a structure");
+    context.assertTrue(placed.orElseThrow().width() == 3, "The door should fill the opening");
+    context.assertTrue(
+        context.getWorld().getBlockState(absoluteOrigin).get(DoorBlock.FACING) == FACING,
+        "The door should face the way a vanilla door placed the same way would");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anOpeningTooSmallRefusesWithoutConsumingTheItem(TestContext context) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 3, 1);
+    final ItemStack held = new ItemStack(block().asItem(), 2);
+
+    final ActionResult result = useItemAt(context, held, context.getAbsolutePos(origin));
+
+    context.assertTrue(result == ActionResult.FAIL, "A doorway too small should be refused");
+    context.assertTrue(held.getCount() == 2, "A refusal should not consume the item");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aStructureSurvivesTheRoundTripThroughTheWorldSave(TestContext context) {
+    final DoorStructure door = place(context, 4, 3, true);
+    final ServerWorld world = context.getWorld();
+
+    final NbtCompound written =
+        DoorStructures.store(world).writeNbt(new NbtCompound(), world.getRegistryManager());
+    final DoorAttachmentStore<DoorStructureLink> reloaded =
+        DoorAttachmentStore.fromNbt(DoorStructures.TYPE, written, world.getRegistryManager());
+
+    for (final BlockPos pos : door.positions()) {
+      final Optional<DoorStructure> resolved = DoorStructures.resolve(reloaded, pos);
+      context.assertTrue(resolved.isPresent(), "Every part should resolve after a reload: " + pos);
+      context.assertTrue(
+          resolved.orElseThrow().equals(door), "The reloaded structure should be unchanged");
+    }
+    context.complete();
+  }
+
   private static void assertPlacesWholly(
       final TestContext context, final int width, final int height) {
     final DoorStructure door = place(context, width, height, true);
@@ -294,6 +351,17 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     return DoorStructurePlacer.place(context.getWorld(), block(), opening, splitting)
         .orElseThrow(
             () -> new IllegalStateException("Placement failed for " + width + "x" + height));
+  }
+
+  private static ActionResult useItemAt(
+      final TestContext context, final ItemStack stack, final BlockPos absolutePos) {
+    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+    player.setYaw(FACING.asRotation());
+    player.setStackInHand(Hand.MAIN_HAND, stack);
+    final BlockHitResult hit =
+        new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
+    return ((BaseDoorItem) block().asItem())
+        .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
   }
 
   private static ActionResult interactAt(final TestContext context, final BlockPos absolutePos) {

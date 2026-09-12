@@ -8,11 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-- Sliding doors
-- Doors from 1 to 5 blocks wide and 2 to 5 blocks high, from one item
-- More door styles and variants
-- Locks and keys
-- Knocking on doors and doorbells
+Shipped so far: doors from 1 to 5 blocks wide and 2 to 5 blocks high placed from one item, and the door styles below.
+
+Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
 
 ## Sizing
 
@@ -27,7 +25,7 @@ A door item is one item whatever size the door ends up. Place it into a doorway 
 
 Anything two columns wide or more splits into a double door, because a single leaf four blocks wide sweeps four blocks into the room. An odd width gives the extra column to the hinge side. Sneak while placing to force a single leaf instead.
 
-However many blocks a door occupies, it behaves as one door. Using any part opens all of it, breaking any part removes all of it and returns exactly one item, and a redstone signal reaching any part opens the whole thing. Both bounds are configurable per world.
+However many blocks a door occupies, it behaves as one door. Using any part opens all of it, breaking any part removes all of it and returns exactly one item, and a redstone signal reaching any part opens the whole thing. The minimum and maximum width, the minimum and maximum height, and whether wide doors split at all are configurable per world.
 
 ## Doors
 

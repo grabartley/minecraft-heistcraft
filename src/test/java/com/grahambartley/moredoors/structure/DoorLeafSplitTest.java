@@ -29,15 +29,13 @@ class DoorLeafSplitTest {
     final int left = DoorLeafSplit.leftLeafWidth(width, true);
 
     assertEquals(expectedLeft, left, "left leaf width for " + width);
-    assertEquals(width - expectedLeft, width - left, "right leaf width for " + width);
     assertTrue(left >= width - left, "the hinge side is never the narrower leaf");
   }
 
   @ParameterizedTest(name = "width {0}")
   @MethodSource("widths")
   @DisplayName("splitting turned off yields one leaf at every width")
-  void splittingTurnedOffYieldsOneLeaf(
-      final int width, final int expectedLeft, final boolean expectedDouble) {
+  void splittingTurnedOffYieldsOneLeaf(final int width) {
     assertEquals(width, DoorLeafSplit.leftLeafWidth(width, false));
     assertFalse(DoorLeafSplit.isDouble(width, width));
   }

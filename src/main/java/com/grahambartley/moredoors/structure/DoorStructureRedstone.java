@@ -19,8 +19,9 @@ public final class DoorStructureRedstone {
   }
 
   public static void applyPower(final ServerWorld world, final DoorStructure structure) {
+    final boolean recorded = isRecordedPowered(world, structure);
     final boolean powered = isAnyPartPowered(world, structure);
-    if (isRecordedPowered(world, structure) == powered) {
+    if (recorded == powered) {
       return;
     }
     for (final BlockPos pos : structure.positions()) {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -27,11 +28,11 @@ class DoorSegmentTest {
     assertEquals(expected, DoorSegment.forRow(row, height));
   }
 
-  @ParameterizedTest(name = "row {0} of {1} is {2}")
-  @MethodSource("rows")
-  @DisplayName("a segment serialises to the name the blockstate file uses")
-  void aSegmentSerialisesToItsBlockstateName(
-      final int row, final int height, final DoorSegment expected) {
-    assertEquals(expected.name().toLowerCase(java.util.Locale.ROOT), expected.asString());
+  @Test
+  @DisplayName("each segment serialises to the name the blockstate variants are keyed on")
+  void eachSegmentSerialisesToItsBlockstateName() {
+    assertEquals("bottom", DoorSegment.BOTTOM.asString());
+    assertEquals("middle", DoorSegment.MIDDLE.asString());
+    assertEquals("top", DoorSegment.TOP.asString());
   }
 }

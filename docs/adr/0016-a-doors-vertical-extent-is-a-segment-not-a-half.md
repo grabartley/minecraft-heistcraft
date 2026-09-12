@@ -23,11 +23,11 @@ A style therefore ships three block textures rather than two, authored as a sing
 
 | Override | Why |
 |---|---|
-| `getStateForNeighborUpdate` | Returns the state unchanged when the block is part of a vertical run, so a stack of `upper` blocks survives |
-| `canPlaceAt` | Accepts a block whose support is another block of the same door rather than only a `lower` half |
-| Both, on the way out | Restores `segment` after vanilla's own update, which returns *the neighbour's* state with `half` flipped and would otherwise hand a block its neighbour's segment |
+| `getStateForNeighborUpdate`, first | Returns the state unchanged when the block is part of a vertical run, so a stack of `upper` blocks survives |
+| `getStateForNeighborUpdate`, on the way out | Restores `segment` after vanilla's own update, which returns *the neighbour's* state with `half` flipped and would otherwise hand a block its neighbour's segment |
+| `canPlaceAt` | A `middle` or `top` block is supported by the door below it rather than by the floor. A `bottom` block always falls through to vanilla, so mining the floor out from under a tall door drops it exactly as it drops a vanilla one |
 
-That last row is the one that cost a debugging round. Vanilla does not return "your state, adjusted"; it returns the neighbour's state with `half` corrected, so every property the neighbour carries is copied wholesale onto the block being updated. A two-tall door placed correctly came back with its bottom block claiming `segment=top`, which the texture gate cannot see because both textures are valid files and only the world shows it.
+The second row is the one that cost a debugging round. Vanilla does not return "your state, adjusted"; it returns the neighbour's state with `half` corrected, so every property the neighbour carries is copied wholesale onto the block being updated. A two-tall door placed correctly came back with its bottom block claiming `segment=top`, which the texture gate cannot see because both textures are valid files and only the world shows it.
 
 Whether a block is part of a vertical run is derived from block states alone, never from the structure record: `middle` always is, and `bottom` or `top` is when the block adjacent to it is the same door's `middle`. The client evaluates neighbour updates too, and it has no access to the server's structure store, so a rule that needed one would delete blocks client-side until the next resync.
 
@@ -40,3 +40,4 @@ The drawbacks accepted:
 - **Three textures per style instead of two**, and the middle one has to tile against itself. Any motif with a vertical period that does not divide sixteen bands visibly, which constrains what a style can be. The barn door's brace became a repeating chevron rather than one diagonal for exactly this reason.
 - **`half` and `segment` both describe vertical position** and can disagree. Nothing but this mod's own placement path sets `segment`, so a door placed by `/setblock` or a structure block gets the default and renders its bottom texture wherever it lands.
 - **The blockstate no longer mentions `half`.** That is deliberate and legal, but it means a reader cannot tell from the blockstate file that the property exists.
+- **`canPlaceAt` has to branch on the block's own segment, not on whether it sits in a run.** A `bottom` block whose neighbour above is `middle` is part of a run, but its support is still the floor. Gating on the run rather than on the segment inverts the rule for the bottom row of every door taller than two, and the symptom is a tall door floating where a short one falls.

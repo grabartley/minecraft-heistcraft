@@ -1,7 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "#bottom"
+    "particle": "#middle"
   },
   "elements": [
     {
@@ -23,7 +23,7 @@
             0,
             16
           ],
-          "texture": "#bottom",
+          "texture": "#middle",
           "cullface": "north"
         },
         "south": {
@@ -33,7 +33,7 @@
             3,
             16
           ],
-          "texture": "#bottom",
+          "texture": "#middle",
           "cullface": "south"
         },
         "west": {
@@ -43,7 +43,7 @@
             0,
             16
           ],
-          "texture": "#bottom",
+          "texture": "#middle",
           "cullface": "west"
         },
         "east": {
@@ -53,9 +53,10 @@
             16,
             16
           ],
-          "texture": "#bottom"
+          "texture": "#middle"
         }
       }
     }
-  ]
+  ],
+  "parent": "minecraft:block/block"
 }

@@ -1,6 +1,6 @@
 {
   "parent": "more-doors:block/door_middle_left",
   "textures": {
-    "bottom": "more-doors:block/windowed_door_middle"
+    "middle": "more-doors:block/windowed_door_middle"
   }
 }

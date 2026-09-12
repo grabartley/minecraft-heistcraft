@@ -92,26 +92,9 @@ public record DoorStructure(
     return DoorSegment.forRow(row(pos), height);
   }
 
-  public DoorHinge hingeAt(final BlockPos pos) {
-    return hingeForColumn(column(pos));
-  }
-
   public DoorHinge hingeForColumn(final int column) {
     return column < leftLeafWidth
         ? DoorHinges.hingedAtFirstColumn(facing)
         : DoorHinges.hingedAtLastColumn(facing);
-  }
-
-  public List<BlockPos> leafContaining(final BlockPos pos) {
-    final int column = column(pos);
-    final int first = column < leftLeafWidth ? 0 : leftLeafWidth;
-    final int last = column < leftLeafWidth ? leftLeafWidth - 1 : width - 1;
-    final List<BlockPos> leaf = new ArrayList<>();
-    for (int c = first; c <= last; c++) {
-      for (int row = 0; row < height; row++) {
-        leaf.add(posAt(c, row));
-      }
-    }
-    return leaf;
   }
 }

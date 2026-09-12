@@ -14,6 +14,7 @@ import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
@@ -24,6 +25,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorBlock extends DoorBlock {
 
@@ -113,10 +115,12 @@ public class BaseDoorBlock extends DoorBlock {
 
   @Override
   protected boolean canPlaceAt(final BlockState state, final WorldView world, final BlockPos pos) {
-    if (isStackedSegment(state, world, pos)) {
-      return world.getBlockState(pos.down()).isOf(state.getBlock());
+    if (state.get(SEGMENT) == DoorSegment.BOTTOM) {
+      return super.canPlaceAt(state, world, pos);
     }
-    return super.canPlaceAt(state, world, pos);
+    return isStackedSegment(state, world, pos)
+        ? world.getBlockState(pos.down()).isOf(state.getBlock())
+        : super.canPlaceAt(state, world, pos);
   }
 
   @Override
@@ -126,9 +130,14 @@ public class BaseDoorBlock extends DoorBlock {
         && !DoorStructureDismantler.shared().isDismantling()) {
       final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
       if (structure.isPresent()) {
+        spawnBreakParticles(world, player, pos, state);
+        world.emitGameEvent(player, GameEvent.BLOCK_DESTROY, pos);
         DoorStructureDismantler.shared()
             .dismantle(serverWorld, structure.get(), !player.isCreative());
         return state;
+      }
+      if (!player.isCreative()) {
+        Block.dropStack(serverWorld, pos, new ItemStack(asItem()));
       }
     }
     return super.onBreak(world, pos, state, player);

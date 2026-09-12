@@ -1,6 +1,6 @@
 {
   "parent": "more-doors:block/door_middle_right_open",
   "textures": {
-    "bottom": "more-doors:block/netherite_door_middle"
+    "middle": "more-doors:block/netherite_door_middle"
   }
 }

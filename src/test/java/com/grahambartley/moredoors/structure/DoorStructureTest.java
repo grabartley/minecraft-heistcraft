@@ -95,16 +95,6 @@ class DoorStructureTest {
   }
 
   @Test
-  @DisplayName("a leaf lookup returns only the columns of the leaf the position sits in")
-  void aLeafLookupReturnsOnlyItsOwnColumns() {
-    final DoorStructure door = structure(Direction.NORTH, 5, 2);
-
-    assertEquals(3 * 2, door.leafContaining(door.posAt(0, 0)).size());
-    assertEquals(2 * 2, door.leafContaining(door.posAt(4, 0)).size());
-    assertFalse(door.leafContaining(door.posAt(0, 0)).contains(door.posAt(4, 0)));
-  }
-
-  @Test
   @DisplayName("a structure that cannot exist is refused rather than built wrong")
   void anImpossibleStructureIsRefused() {
     assertThrows(

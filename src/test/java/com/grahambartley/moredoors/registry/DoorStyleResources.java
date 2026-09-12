@@ -1,11 +1,7 @@
 package com.grahambartley.moredoors.registry;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.art.ShippedSprite;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,7 +15,6 @@ public record DoorStyleResources(String style) {
 
   private static final Path ASSETS = RESOURCE_ROOT.resolve("assets").resolve(MoreDoors.MOD_ID);
   private static final Path DATA = RESOURCE_ROOT.resolve("data").resolve(MoreDoors.MOD_ID);
-  private static final Path VANILLA_TAGS = RESOURCE_ROOT.resolve("data/minecraft/tags");
   private static final List<String> HALVES = List.of("bottom", "top");
   private static final List<String> HINGES = List.of("left", "right");
   private static final List<String> SWINGS = List.of("", "_open");
@@ -100,24 +95,5 @@ public record DoorStyleResources(String style) {
 
   public List<Path> missingFiles() {
     return requiredFiles().stream().filter(path -> !Files.isRegularFile(path)).toList();
-  }
-
-  public static Path blockTag(final String name) {
-    return VANILLA_TAGS.resolve("block").resolve(name + ".json");
-  }
-
-  public static Path itemTag(final String name) {
-    return VANILLA_TAGS.resolve("item").resolve(name + ".json");
-  }
-
-  public static List<String> tagValues(final Path tag) throws IOException {
-    if (!Files.isRegularFile(tag)) {
-      return List.of();
-    }
-    final JsonObject parsed =
-        new Gson().fromJson(Files.readString(tag, StandardCharsets.UTF_8), JsonObject.class);
-    return parsed.getAsJsonArray("values").asList().stream()
-        .map(entry -> entry.getAsString())
-        .toList();
   }
 }

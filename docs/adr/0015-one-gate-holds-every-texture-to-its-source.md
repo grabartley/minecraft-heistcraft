@@ -35,15 +35,31 @@ The pixel comparison is the same one `ModIconTest` does, lifted into `DoorStyleR
 
 ## What the gate covers
 
-Completeness is derived from `ModDoors.DEFINITIONS`, so it grows with the style list rather than beside it. Per style: the blockstate and that all thirty-two of its variants name a model that ships, the eight block models, the item model, the recipe, the recipe-unlock advancement, the loot table, the three text sources and the three PNGs generated from them, a readable name in the language file, membership of `minecraft:doors` as both a block and an item, and membership of exactly one `mineable/*` tag.
+Completeness is derived from `ModDoors.DEFINITIONS`, so it grows with the style list rather than beside it. Per style: the blockstate and that all thirty-two of its variants name a model that ships, the eight block models, the item model, the recipe, the recipe-unlock advancement, the loot table, the three text sources and the three PNGs generated from them, a readable name in the language file, membership of `minecraft:doors` as both a block and an item, membership of exactly one `mineable/*` tag, and, for exactly those styles whose block state reports as burnable, membership of the `minecraft:wooden_doors` item tag.
 
-That last one earns its place: a door in neither `mineable/axe` nor `mineable/pickaxe` mines at bare-hand speed, and a door in both is ambiguous. Neither throws, neither logs, and neither is visible in a screenshot.
+Those last two earn their place. A door in neither `mineable/axe` nor `mineable/pickaxe` mines at bare-hand speed, and a door in both is ambiguous. A burnable door missing from the item `wooden_doors` tag is the only wooden door in the game that will not smelt. None of the three throws, none logs, and none is visible in a screenshot.
+
+The burnable rule is derived from the block's own settings rather than from a second list of names, so a style that changes material cannot drift away from its tag.
 
 ## Two decisions this records rather than leaves silent
 
 **Recipe-unlock advancements ship.** Without `advancement/recipes/redstone/<style>.json` a recipe never enters a survival player's recipe book, so a style is craftable only by a player who already knows the pattern. The gate requires one per style.
 
-**No style joins `minecraft:wooden_doors`; the hand-openable ones join `minecraft:mob_interactable_doors`.** Those two tags do different jobs. `mob_interactable_doors` is what lets a villager path through a door; `wooden_doors` is additionally what lets a zombie break one down. Vanilla's own copper doors sit in the first and not the second, and these styles follow that precedent: villagers treat them as doors, and none of them is a free entrance on hard difficulty. Gold, netherite, and barred doors are in neither, because a door no player can open by hand is not one a villager should walk through either.
+**The hand-openable styles join `minecraft:mob_interactable_doors`. The block tag `minecraft:wooden_doors` is left alone, and the item tag is not.**
+
+These three tags are easy to assume are variations of one another. They are not, and in 1.21.1 one of them does nothing at all:
+
+| Tag | Read at runtime by | Effect |
+|---|---|---|
+| `#minecraft:mob_interactable_doors` (block) | `OpenDoorsTask` | A villager will open and close it along a path |
+| `#minecraft:wooden_doors` (block) | Nothing | Inert. Its only readers are the vanilla datagen providers |
+| `#minecraft:wooden_doors` (item) | `AbstractFurnaceBlockEntity.createFuelTimeMap` | The item is furnace fuel for 200 ticks |
+
+So the block tag is not what makes a door zombie-breakable, which is the natural assumption and is wrong. `BreakDoorGoal` inherits from `DoorInteractGoal`, which gates on `DoorBlock.canOpenByHand` and therefore on the style's `BlockSetType`. Every style that a player can open by hand is already breakable by a zombie on hard difficulty, tag or no tag, and that includes the stone ones: a zombie smashes a polished deepslate door exactly as fast as an oak one. That is accepted rather than overlooked. A door is a door, and a style that looked heavy but was not would be a worse lie than one that behaves like its neighbours.
+
+The item tag does have an effect, and the three styles built on `DoorSettings.wood` are in it. They are `.burnable()`, so fire spreads to them like any wooden door; leaving them out of the item tag would have made them the only wooden doors in the game that burn in the world but not in a furnace. `glass_door` is deliberately not in it: its settings are `DoorSettings.glass`, it does not burn, and neither should it smelt.
+
+Gold, netherite, and barred doors are in none of the three. A door no player can open by hand is not one a villager should be walking through either.
 
 ## Consequences
 

@@ -31,7 +31,7 @@ Nine styles, none of them a door vanilla already ships. Every one of them is cra
 | Screen Door | 4 oak planks with 2 string through the middle | Yes | Axe |
 | Barred Door | 6 iron bars | No, redstone only | Pickaxe, stone or better |
 
-Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers can path through.
+Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, and screen doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla. Saloon doors are wanted and tracked separately, because they need a model and a both-ways swing rather than a retexture.
 

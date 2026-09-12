@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.block.Block;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,6 +28,7 @@ class DoorStyleResourcesTest {
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/more-doors/lang/en_us.json");
   private static final int VARIANTS_PER_DOOR = 32;
   private static final List<String> MINEABLE_TAGS = List.of("mineable/axe", "mineable/pickaxe");
+  private static final String MODEL_PREFIX = "more-doors:block/";
 
   private static List<String> styles() {
     return ModDoors.DEFINITIONS.stream().map(DoorDefinition::name).toList();
@@ -71,10 +73,10 @@ class DoorStyleResourcesTest {
     final DoorStyleResources resources = new DoorStyleResources(style);
 
     assertTrue(
-        DoorStyleResources.tagValues(DoorStyleResources.blockTag("doors")).contains(resources.id()),
+        VanillaTagFile.block("doors").contains(resources.id()),
         style + " is missing from the block doors tag");
     assertTrue(
-        DoorStyleResources.tagValues(DoorStyleResources.itemTag("doors")).contains(resources.id()),
+        VanillaTagFile.item("doors").contains(resources.id()),
         style + " is missing from the item doors tag");
   }
 
@@ -85,12 +87,31 @@ class DoorStyleResourcesTest {
     final String id = new DoorStyleResources(style).id();
     final List<String> claiming = new ArrayList<>();
     for (final String tag : MINEABLE_TAGS) {
-      if (DoorStyleResources.tagValues(DoorStyleResources.blockTag(tag)).contains(id)) {
+      if (VanillaTagFile.block(tag).contains(id)) {
         claiming.add(tag);
       }
     }
 
     assertEquals(1, claiming.size(), style + " is claimed by " + claiming);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("styles")
+  @DisplayName("a style that burns is furnace fuel like every other wooden door")
+  void aStyleThatBurnsIsFurnaceFuel(final String style) throws IOException {
+    final DoorDefinition definition =
+        ModDoors.DEFINITIONS.stream()
+            .filter(entry -> entry.name().equals(style))
+            .findFirst()
+            .orElseThrow();
+    final boolean burnable =
+        new Block(definition.blockSettings().get()).getDefaultState().isBurnable();
+
+    assertEquals(
+        burnable,
+        VanillaTagFile.item("wooden_doors").contains(new DoorStyleResources(style).id()),
+        style
+            + (burnable ? " burns but is not furnace fuel" : " does not burn but is furnace fuel"));
   }
 
   @ParameterizedTest(name = "{0}")
@@ -108,8 +129,11 @@ class DoorStyleResourcesTest {
         VARIANTS_PER_DOOR, variants.size(), style + " should cover facing, half, hinge, and open");
     for (final String key : variants.keySet()) {
       final String model = variants.getAsJsonObject(key).get("model").getAsString();
-      final Path path = resources.blockModel(model.substring(model.lastIndexOf('/') + 1));
 
+      assertTrue(
+          model.startsWith(MODEL_PREFIX),
+          style + " variant " + key + " points outside this mod's block models: " + model);
+      final Path path = resources.blockModel(model.substring(MODEL_PREFIX.length()));
       assertTrue(Files.isRegularFile(path), style + " variant " + key + " wants " + path);
     }
   }

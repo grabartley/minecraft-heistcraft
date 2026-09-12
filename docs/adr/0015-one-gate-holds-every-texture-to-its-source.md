@@ -41,6 +41,8 @@ Those last two earn their place. A door in neither `mineable/axe` nor `mineable/
 
 The burnable rule is derived from the block's own settings rather than from a second list of names, so a style that changes material cannot drift away from its tag.
 
+It is an equivalence rather than a one-way implication, and that holds only while every wooden style is overworld wood. Vanilla's `crimson_door` and `warped_door` are furnace fuel without being burnable, because nether wood does not catch fire. A nether-wood style here would be pushed out of the item tag by this rule and would diverge from vanilla, so the rule needs widening before that style lands, not after.
+
 ## Two decisions this records rather than leaves silent
 
 **Recipe-unlock advancements ship.** Without `advancement/recipes/redstone/<style>.json` a recipe never enters a survival player's recipe book, so a style is craftable only by a player who already knows the pattern. The gate requires one per style.
@@ -52,10 +54,12 @@ These three tags are easy to assume are variations of one another. They are not,
 | Tag | Read at runtime by | Effect |
 |---|---|---|
 | `#minecraft:mob_interactable_doors` (block) | `OpenDoorsTask` | A villager will open and close it along a path |
-| `#minecraft:wooden_doors` (block) | Nothing | Inert. Its only readers are the vanilla datagen providers |
+| `#minecraft:wooden_doors` (block) | No Java reader | Vanilla includes it inside `doors`, `mineable/axe` and `mob_interactable_doors`, so joining it is shorthand for those three |
 | `#minecraft:wooden_doors` (item) | `AbstractFurnaceBlockEntity.createFuelTimeMap` | The item is furnace fuel for 200 ticks |
 
-So the block tag is not what makes a door zombie-breakable, which is the natural assumption and is wrong. `BreakDoorGoal` inherits from `DoorInteractGoal`, which gates on `DoorBlock.canOpenByHand` and therefore on the style's `BlockSetType`. Every style that a player can open by hand is already breakable by a zombie on hard difficulty, tag or no tag, and that includes the stone ones: a zombie smashes a polished deepslate door exactly as fast as an oak one. That is accepted rather than overlooked. A door is a door, and a style that looked heavy but was not would be a worse lie than one that behaves like its neighbours.
+That second row is the one worth being precise about. Joining the block tag would have been a legitimate one-line shorthand for three of the memberships this mod declares by hand, and it is not chosen because a shorthand that grants `mineable/axe` is wrong for a door this mod might later build out of something that is not wood. Each membership is declared where it is meant, and the gate checks each one.
+
+What the block tag is not is what makes a door zombie-breakable, which is the natural assumption and is wrong. `BreakDoorGoal` inherits from `DoorInteractGoal`, which gates on `DoorBlock.canOpenByHand` and therefore on the style's `BlockSetType`. Every style that a player can open by hand is already breakable by a zombie on hard difficulty, tag or no tag, and that includes the stone ones: a zombie smashes a polished deepslate door exactly as fast as an oak one. That is accepted rather than overlooked. A door is a door, and a style that looked heavy but was not would be a worse lie than one that behaves like its neighbours.
 
 The item tag does have an effect, and the three styles built on `DoorSettings.wood` are in it. They are `.burnable()`, so fire spreads to them like any wooden door; leaving them out of the item tag would have made them the only wooden doors in the game that burn in the world but not in a furnace. `glass_door` is deliberately not in it: its settings are `DoorSettings.glass`, it does not burn, and neither should it smelt.
 

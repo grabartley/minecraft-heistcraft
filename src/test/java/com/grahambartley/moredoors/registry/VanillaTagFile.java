@@ -12,8 +12,7 @@ import java.util.List;
 
 public record VanillaTagFile(Path root, String kind, String name) {
 
-  public static final Path DEFAULT_ROOT =
-      DoorStyleResources.RESOURCE_ROOT.resolve("data/minecraft/tags");
+  public static final Path DEFAULT_ROOT = Path.of("src/main/resources/data/minecraft/tags");
 
   public static VanillaTagFile block(final String name) {
     return new VanillaTagFile(DEFAULT_ROOT, "block", name);

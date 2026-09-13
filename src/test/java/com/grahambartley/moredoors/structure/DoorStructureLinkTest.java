@@ -21,7 +21,7 @@ class DoorStructureLinkTest {
   private static List<DoorStructureLink> links() {
     return List.of(
         new DoorStructureLink.Controller(
-            new DoorStructure(new BlockPos(4, -60, -7), Direction.NORTH, 5, 5, 3)),
+            new DoorStructure(new BlockPos(4, -60, -7), Direction.NORTH, 4, 5, 2)),
         new DoorStructureLink.Controller(
             new DoorStructure(new BlockPos(0, 0, 0), Direction.WEST, 1, 2, 1)),
         new DoorStructureLink.Member(new BlockPos(-30000000, 319, 30000000)));

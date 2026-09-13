@@ -139,6 +139,12 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
           world.getBlockState(pos).getBlock() instanceof DoorBlock,
           "The leaf should occupy the space it swung into: " + pos);
     }
+    final java.util.Set<BlockPos> stillHeld = java.util.Set.copyOf(door.openPositions());
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          stillHeld.contains(pos) || world.getBlockState(pos).isAir(),
+          "The leaf should have left the doorway behind it: " + pos);
+    }
     context.complete();
   }
 
@@ -148,9 +154,10 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
 
     interactAt(context, door.posAt(0, 0));
-    interactAt(context, door.posAt(2, 2));
+    interactAt(context, door.openPosAt(2, 2));
 
     final boolean open = world.getBlockState(door.origin()).get(DoorBlock.OPEN);
+    context.assertTrue(!open, "A second interaction on the swung leaf should bring it back");
     for (final BlockPos pos : door.positionsWhen(open)) {
       context.assertTrue(
           world.getBlockState(pos).getBlock() instanceof DoorBlock
@@ -364,6 +371,51 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
       context.assertTrue(
           !(world.getBlockState(pos).getBlock() instanceof DoorBlock),
           "A door " + height + " tall should fall with its floor, still standing at " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aDoorWithNoRoomToSwingRefusesToOpen(TestContext context) {
+    final DoorStructure door = place(context, 3, 2, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos blocked = door.swingOnlyPositions().get(0);
+
+    world.setBlockState(blocked, Blocks.OBSIDIAN.getDefaultState(), Block.NOTIFY_ALL);
+    final boolean swung = DoorStructureToggle.setOpen(world, door, true, null);
+
+    context.assertTrue(!swung, "A leaf with nowhere to go should refuse to swing");
+    context.assertTrue(
+        world.getBlockState(blocked).isOf(Blocks.OBSIDIAN),
+        "Refusing to swing should leave what is in the way alone");
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          world.getBlockState(pos).getBlock() instanceof DoorBlock
+              && !world.getBlockState(pos).get(DoorBlock.OPEN),
+          "A refused swing should leave the door shut and whole at " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anOpeningWithNoRoomToSwingRefusesToPlace(TestContext context) {
+    final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 3, 2);
+    final Opening opening = new Opening(context.getAbsolutePos(origin), FACING, 3, 2);
+    final DoorStructure would =
+        new DoorStructure(opening.origin(), FACING, 3, 2, DoorLeafSplit.leftLeafWidth(3, true));
+    context
+        .getWorld()
+        .setBlockState(
+            would.swingOnlyPositions().get(0), Blocks.OBSIDIAN.getDefaultState(), Block.NOTIFY_ALL);
+
+    final Optional<DoorStructure> placed =
+        DoorStructurePlacer.place(context.getWorld(), blockNamed(STYLE), opening, true);
+
+    context.assertTrue(placed.isEmpty(), "A door with nowhere to swing should refuse to place");
+    for (final BlockPos pos : opening.positions()) {
+      context.assertTrue(
+          !(context.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock),
+          "A refused placement should leave no door block at " + pos);
     }
     context.complete();
   }

@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.DoorColumn;
-import com.grahambartley.moredoors.block.DoorSegment;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -61,7 +60,7 @@ public record DoorStructure(
   }
 
   public Direction swingDirection() {
-    return DoorSwing.direction(facing);
+    return facing;
   }
 
   public int leafOf(final int column) {
@@ -123,30 +122,6 @@ public record DoorStructure(
       }
     }
     return positions;
-  }
-
-  public boolean contains(final BlockPos pos) {
-    return column(pos) >= 0 && row(pos) >= 0;
-  }
-
-  public int column(final BlockPos pos) {
-    final Direction across = widthDirection();
-    final int along =
-        (pos.getX() - origin.getX()) * across.getOffsetX()
-            + (pos.getZ() - origin.getZ()) * across.getOffsetZ();
-    final boolean onLine =
-        pos.getX() - origin.getX() == along * across.getOffsetX()
-            && pos.getZ() - origin.getZ() == along * across.getOffsetZ();
-    return onLine && along >= 0 && along < width ? along : -1;
-  }
-
-  public int row(final BlockPos pos) {
-    final int row = pos.getY() - origin.getY();
-    return row >= 0 && row < height ? row : -1;
-  }
-
-  public DoorSegment segmentAt(final BlockPos pos) {
-    return DoorSegment.forRow(row(pos), height);
   }
 
   public DoorHinge hingeForColumn(final int column) {

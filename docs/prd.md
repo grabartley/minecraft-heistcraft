@@ -102,12 +102,14 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 
 Height is measured in blocks from the floor upward. Width is measured perpendicular to the door's facing. A door's width and height are properties of the opening it filled, fixed at placement.
 
-| Bound | Absolute limit | Default |
+| Bound | Floor | Default |
 |---|---|---|
 | Minimum height | 2 | 2 |
-| Maximum height | 5 | 5 |
+| Maximum height | 2 | 5 |
 | Minimum width | 1 | 1 |
-| Maximum width | 5 | 5 |
+| Maximum width | 1 | 5 |
+
+The floors are physical: a door shorter than two blocks is not a doorway, and one narrower than a block cannot exist. There is no ceiling. The maximums are whatever an operator configures, and detection cost scales with the largest they allow, so the number they pick is the number the mod has to search to.
 
 A two by one door is a vanilla-sized door, so at the default bounds the mod never refuses an ordinary doorway.
 
@@ -499,7 +501,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 
 | Requirement | Statement |
 |---|---|
-| PERF-1 | The mod adds no per-tick cost. Its only ambient cost is the per-block-change check in PERF-5 |
+| PERF-1 | The mod adds no per-tick cost for a door standing closed. An open multi-block door schedules one block tick on its controller every four ticks, and stops when it closes, because a door that moves stops neighbouring the redstone that opened it. Its only other ambient cost is the per-block-change check in PERF-5 |
 | PERF-2 | Attachment lookup cost is independent of how many attachments the world holds, and never scans |
 | PERF-3 | Opening detection is bounded by the configured maximum size, never by the size of the surrounding build |
 | PERF-4 | The access check is bounded by the player's loose inventory and their keyrings, and short-circuits on the first match |

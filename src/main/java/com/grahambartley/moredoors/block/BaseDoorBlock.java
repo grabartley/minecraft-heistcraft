@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
+import com.grahambartley.moredoors.structure.DoorStructureEdits;
 import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
@@ -139,8 +140,7 @@ public class BaseDoorBlock extends DoorBlock {
   @Override
   public BlockState onBreak(
       final World world, final BlockPos pos, final BlockState state, final PlayerEntity player) {
-    if (world instanceof ServerWorld serverWorld
-        && !DoorStructureDismantler.shared().isDismantling()) {
+    if (world instanceof ServerWorld serverWorld && !DoorStructureEdits.inProgress()) {
       final boolean harvested = !player.isCreative() && player.canHarvest(state);
       final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
       if (structure.isPresent()) {

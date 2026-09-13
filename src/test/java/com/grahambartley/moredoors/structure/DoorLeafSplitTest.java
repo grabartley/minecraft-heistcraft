@@ -30,10 +30,11 @@ class DoorLeafSplitTest {
     final int left = DoorLeafSplit.leftLeafWidth(width, true);
 
     assertEquals(expectedLeft, left, "left leaf width for " + width);
-    assertEquals(
-        expectedDouble ? left : 0,
-        expectedDouble ? width - left : 0,
-        "a split is always even, so neither leaf is wider than the other");
+    if (expectedDouble) {
+      assertEquals(left, width - left, "a split is always even, so the leaves match");
+    } else {
+      assertEquals(width, left, "an unsplit width is one leaf across the whole opening");
+    }
   }
 
   @ParameterizedTest(name = "width {0}")

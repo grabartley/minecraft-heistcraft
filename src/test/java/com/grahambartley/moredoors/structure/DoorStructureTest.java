@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.moredoors.block.DoorSegment;
+import com.grahambartley.moredoors.block.DoorColumn;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.util.math.BlockPos;
@@ -46,30 +46,52 @@ class DoorStructureTest {
     assertEquals(positions.size(), Set.copyOf(positions).size(), "no position is listed twice");
   }
 
-  @ParameterizedTest(name = "{1}x{2} facing {0}")
-  @MethodSource("sizes")
-  @DisplayName("every position a structure covers is recognised as part of it")
-  void everyCoveredPositionIsRecognised(final Direction facing, final int width, final int height) {
-    final DoorStructure door = structure(facing, width, height);
+  @Test
+  @DisplayName("each leaf of a double door swings from its own end into the space in front of it")
+  void eachLeafSwingsFromItsOwnEnd() {
+    final DoorStructure door = new DoorStructure(ORIGIN, Direction.NORTH, 4, 2, 2);
 
-    for (final BlockPos pos : door.positions()) {
-      assertTrue(door.contains(pos), pos + " should belong to the door");
-    }
-    assertFalse(door.contains(ORIGIN.down()), "the block under the door is not part of it");
-    assertFalse(door.contains(ORIGIN.up(height)), "the block above the door is not part of it");
+    assertEquals(new BlockPos(10, 64, 20), door.openPosAt(0, 0), "the left hinge stays put");
+    assertEquals(new BlockPos(10, 64, 19), door.openPosAt(1, 0), "the left leaf swings forward");
+    assertEquals(new BlockPos(13, 64, 20), door.openPosAt(3, 0), "the right hinge stays put");
+    assertEquals(
+        new BlockPos(13, 64, 19),
+        door.openPosAt(2, 0),
+        "the right leaf counts back from its own hinge");
   }
 
-  @ParameterizedTest(name = "{1}x{2} facing {0}")
-  @MethodSource("sizes")
-  @DisplayName("the bottom row is bottom, the top row is top, and anything between is middle")
-  void segmentsFollowTheRow(final Direction facing, final int width, final int height) {
-    final DoorStructure door = structure(facing, width, height);
+  @Test
+  @DisplayName("a single leaf swings its whole width forward from one hinge")
+  void aSingleLeafSwingsItsWholeWidthForward() {
+    final DoorStructure door = new DoorStructure(ORIGIN, Direction.NORTH, 5, 2, 5);
 
-    assertEquals(DoorSegment.BOTTOM, door.segmentAt(door.posAt(0, 0)));
-    assertEquals(DoorSegment.TOP, door.segmentAt(door.posAt(0, height - 1)));
-    for (int row = 1; row < height - 1; row++) {
-      assertEquals(DoorSegment.MIDDLE, door.segmentAt(door.posAt(0, row)), "row " + row);
-    }
+    assertEquals(new BlockPos(10, 64, 20), door.openPosAt(0, 0));
+    assertEquals(new BlockPos(10, 64, 16), door.openPosAt(4, 0), "five wide sweeps four forward");
+    assertEquals(4 * 2, door.swingOnlyPositions().size(), "four new columns, two rows each");
+  }
+
+  @Test
+  @DisplayName("a one wide door needs no room to swing beyond the cell it already fills")
+  void aOneWideDoorNeedsNoExtraRoom() {
+    final DoorStructure door = new DoorStructure(ORIGIN, Direction.NORTH, 1, 2, 1);
+
+    assertTrue(door.swingOnlyPositions().isEmpty());
+    assertEquals(door.positions().size(), door.reservedPositions().size());
+  }
+
+  @Test
+  @DisplayName("each leaf frames itself, so an interior column carries no stile")
+  void eachLeafFramesItself() {
+    final DoorStructure single = new DoorStructure(ORIGIN, Direction.NORTH, 3, 2, 3);
+
+    assertEquals(DoorColumn.FIRST, single.columnAt(0));
+    assertEquals(DoorColumn.INNER, single.columnAt(1));
+    assertEquals(DoorColumn.LAST, single.columnAt(2));
+
+    final DoorStructure paired = new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 1);
+
+    assertEquals(DoorColumn.ONLY, paired.columnAt(0), "a one wide leaf frames all round");
+    assertEquals(DoorColumn.ONLY, paired.columnAt(1), "and so does the other one");
   }
 
   @Test

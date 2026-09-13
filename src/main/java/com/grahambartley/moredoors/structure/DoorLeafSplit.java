@@ -2,12 +2,10 @@ package com.grahambartley.moredoors.structure;
 
 public final class DoorLeafSplit {
 
-  public static final int NARROWEST_SPLITTABLE_WIDTH = 2;
-
   private DoorLeafSplit() {}
 
   public static int leftLeafWidth(final int width, final boolean splitting) {
-    if (!splitting || width < NARROWEST_SPLITTABLE_WIDTH || width % 2 != 0) {
+    if (!splitting || width % 2 != 0) {
       return width;
     }
     return width / 2;

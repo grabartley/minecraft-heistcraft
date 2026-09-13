@@ -84,8 +84,19 @@ public record DoorStyleResources(String style) {
     return sprites;
   }
 
+  public static List<Path> sharedBlockModels() {
+    final List<Path> shared = new ArrayList<>();
+    for (final String hinge : HINGES) {
+      for (final String swing : SWINGS) {
+        shared.add(
+            ASSETS.resolve("models/block").resolve("door_middle_" + hinge + swing + ".json"));
+      }
+    }
+    return shared;
+  }
+
   public List<Path> requiredFiles() {
-    final List<Path> files = new ArrayList<>();
+    final List<Path> files = new ArrayList<>(sharedBlockModels());
     files.add(blockstate());
     files.addAll(blockModels());
     files.add(itemModel());

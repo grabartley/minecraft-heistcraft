@@ -1,5 +1,9 @@
 package com.grahambartley.moredoors.structure;
 
+import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
+import com.grahambartley.moredoors.block.BaseDoorBlock;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -12,19 +16,13 @@ public final class DoorStructureDismantler {
 
   private static final DoorStructureDismantler SHARED = new DoorStructureDismantler();
 
-  private boolean dismantling;
-
   public static DoorStructureDismantler shared() {
     return SHARED;
   }
 
-  public boolean isDismantling() {
-    return dismantling;
-  }
-
   public void dismantleFrom(
       final ServerWorld world, final BlockPos pos, final DoorStructureLink link) {
-    if (dismantling) {
+    if (DoorStructureEdits.inProgress()) {
       return;
     }
     final Optional<DoorStructure> structure =
@@ -34,24 +32,31 @@ public final class DoorStructureDismantler {
 
   public void dismantle(
       final ServerWorld world, final DoorStructure structure, final boolean dropItem) {
-    if (dismantling) {
-      return;
-    }
-    dismantling = true;
-    try {
-      final ItemStack drop = dropItem ? oneDoorItem(world, structure) : ItemStack.EMPTY;
-      DoorStructures.detach(world, structure);
-      for (final BlockPos pos : structure.reservedPositions()) {
-        if (world.getBlockState(pos).getBlock() instanceof net.minecraft.block.DoorBlock) {
-          world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
-        }
+    DoorStructureEdits.run(
+        () -> {
+          final List<BlockPos> owned = ownedPositions(world, structure);
+          final ItemStack drop = dropItem ? oneDoorItem(world, owned) : ItemStack.EMPTY;
+          DoorStructures.detach(world, structure);
+          for (final BlockPos pos : owned) {
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+          }
+          if (!drop.isEmpty()) {
+            Block.dropStack(world, structure.origin(), drop);
+          }
+        });
+  }
+
+  private static List<BlockPos> ownedPositions(
+      final ServerWorld world, final DoorStructure structure) {
+    final DoorAttachmentStore<DoorStructureLink> store = DoorStructures.store(world);
+    final List<BlockPos> owned = new ArrayList<>();
+    for (final BlockPos pos : structure.reservedPositions()) {
+      if (world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
+          && DoorStructures.resolve(store, pos).map(structure::equals).orElse(true)) {
+        owned.add(pos);
       }
-      if (!drop.isEmpty()) {
-        Block.dropStack(world, structure.origin(), drop);
-      }
-    } finally {
-      dismantling = false;
     }
+    return owned;
   }
 
   private static Optional<DoorStructure> structureOf(
@@ -63,10 +68,10 @@ public final class DoorStructureDismantler {
     };
   }
 
-  private static ItemStack oneDoorItem(final ServerWorld world, final DoorStructure structure) {
-    for (final BlockPos pos : structure.reservedPositions()) {
+  private static ItemStack oneDoorItem(final ServerWorld world, final List<BlockPos> owned) {
+    for (final BlockPos pos : owned) {
       final BlockState state = world.getBlockState(pos);
-      if (state.getBlock() instanceof net.minecraft.block.DoorBlock) {
+      if (state.getBlock() instanceof BaseDoorBlock) {
         return new ItemStack(state.getBlock().asItem());
       }
     }

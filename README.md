@@ -8,13 +8,13 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors from 1 to 5 blocks wide and 2 to 5 blocks high placed from one item, and the door styles below.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, and the door styles below. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can raise them.
 
 Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
 
 ## Sizing
 
-A door item is one item whatever size the door ends up. Place it into a doorway and it fills the doorway: the mod reads the opening around the clicked position and builds a door to match, from a vanilla-sized one block by two up to five by five.
+A door item is one item whatever size the door ends up. Place it into a doorway and it fills the doorway: the mod reads the opening around the clicked position and builds a door to match, from a vanilla-sized one block by two up to whatever the server allows.
 
 | Opening | What you get |
 |---|---|

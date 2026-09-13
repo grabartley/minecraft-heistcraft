@@ -1,8 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -25,19 +24,29 @@ public final class DoorStructureToggle {
     return state.getBlock() instanceof DoorBlock && state.get(DoorBlock.OPEN);
   }
 
+  public static boolean hasRoomToSwing(
+      final ServerWorld world, final DoorStructure structure, final boolean open) {
+    final Set<BlockPos> leaving = Set.copyOf(structure.positionsWhen(!open));
+    for (final BlockPos pos : structure.positionsWhen(open)) {
+      if (!leaving.contains(pos) && !world.getBlockState(pos).isReplaceable()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public static boolean setOpen(
       final ServerWorld world,
       final DoorStructure structure,
       final boolean open,
       final Entity opener) {
-    if (isOpen(world, structure) == open) {
+    final BlockState origin = world.getBlockState(structure.origin());
+    if (!(origin.getBlock() instanceof BaseDoorBlock block)
+        || origin.get(DoorBlock.OPEN) == open
+        || !hasRoomToSwing(world, structure, open)) {
       return false;
     }
-    final BaseDoorBlock block = doorOf(world, structure);
-    if (block == null) {
-      return false;
-    }
-    final boolean powered = world.getBlockState(structure.origin()).get(DoorBlock.POWERED);
+    final boolean powered = origin.get(DoorBlock.POWERED);
     if (!DoorStructureEdits.run(() -> relocate(world, structure, block, open, powered))) {
       return false;
     }
@@ -64,7 +73,7 @@ public final class DoorStructureToggle {
       final boolean open,
       final boolean powered) {
     for (final BlockPos pos : structure.positionsWhen(!open)) {
-      if (world.getBlockState(pos).getBlock() instanceof DoorBlock) {
+      if (world.getBlockState(pos).isOf(block)) {
         world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
       }
     }
@@ -80,22 +89,5 @@ public final class DoorStructureToggle {
       }
     }
     DoorStructures.attachAt(world, structure, structure.positionsWhen(open));
-  }
-
-  public static List<BlockPos> occupied(final ServerWorld world, final DoorStructure structure) {
-    final List<BlockPos> occupied = new ArrayList<>();
-    for (final BlockPos pos : structure.positionsWhen(isOpen(world, structure))) {
-      occupied.add(pos);
-    }
-    return occupied;
-  }
-
-  private static BaseDoorBlock doorOf(final ServerWorld world, final DoorStructure structure) {
-    for (final BlockPos pos : structure.reservedPositions()) {
-      if (world.getBlockState(pos).getBlock() instanceof BaseDoorBlock door) {
-        return door;
-      }
-    }
-    return null;
   }
 }

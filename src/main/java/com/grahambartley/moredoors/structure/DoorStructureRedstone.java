@@ -11,7 +11,7 @@ public final class DoorStructureRedstone {
   private DoorStructureRedstone() {}
 
   public static boolean isAnyPartPowered(final ServerWorld world, final DoorStructure structure) {
-    for (final BlockPos pos : structure.positions()) {
+    for (final BlockPos pos : structure.reservedPositions()) {
       if (world.isReceivingRedstonePower(pos)) {
         return true;
       }

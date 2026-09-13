@@ -55,6 +55,8 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 40;
   private static final Direction FACING = Direction.NORTH;
   private static final String STYLE = "glass_door";
+  private static final int REDSTONE_CYCLE_TICK_LIMIT = 80;
+  private static final List<Integer> STRUCTURAL_HEIGHTS = List.of(2, 3);
 
   @CustomTestProvider
   public Collection<TestFunction> placesAtEverySupportedSize() {
@@ -99,17 +101,13 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   public Collection<TestFunction> everySizeSurvivesARedstoneCycle() {
     final List<TestFunction> tests = new ArrayList<>();
     for (int width = 1; width <= MultiBlockConfig.DEFAULT.maxDoorWidth(); width++) {
-      for (final int height : List.of(2, 3)) {
+      for (final int height : STRUCTURAL_HEIGHTS) {
         final int cycledWidth = width;
         final int cycledHeight = height;
         tests.add(
-            new TestFunction(
-                BATCH,
-                BATCH + ".redstonecycle." + width + "x" + height,
-                TEMPLATE,
-                80,
-                0L,
-                true,
+            test(
+                "redstonecycle." + width + "x" + height,
+                REDSTONE_CYCLE_TICK_LIMIT,
                 context -> assertSurvivesARedstoneCycle(context, cycledWidth, cycledHeight)));
       }
     }
@@ -705,6 +703,11 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   }
 
   private TestFunction test(final String name, final Consumer<TestContext> body) {
-    return new TestFunction(BATCH, BATCH + "." + name, TEMPLATE, TICK_LIMIT, 0L, true, body);
+    return test(name, TICK_LIMIT, body);
+  }
+
+  private TestFunction test(
+      final String name, final int tickLimit, final Consumer<TestContext> body) {
+    return new TestFunction(BATCH, BATCH + "." + name, TEMPLATE, tickLimit, 0L, true, body);
   }
 }

@@ -16,6 +16,7 @@ import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -91,7 +92,7 @@ public class BaseDoorBlock extends DoorBlock {
   }
 
   private static boolean losesItsFooting(final BlockState state, final Direction direction) {
-    return direction == Direction.DOWN && state.get(SEGMENT) == DoorSegment.BOTTOM;
+    return direction == Direction.DOWN && state.get(HALF) == DoubleBlockHalf.LOWER;
   }
 
   @Override

@@ -19,7 +19,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final List<String> SWINGS = List.of("", "_open");
   private static final List<String> SALOON_SEGMENTS = List.of("bottom", "top");
   private static final List<String> SALOON_SWINGS = List.of("", "_forward", "_back");
-  private static final String ONLY_COLUMN = "only";
+  private static final List<String> SALOON_COLUMNS = List.of("only");
 
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
@@ -129,7 +129,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private List<String> textureColumns() {
     return switch (kind) {
       case MULTI_BLOCK -> COLUMNS;
-      case SALOON -> List.of(ONLY_COLUMN);
+      case SALOON -> SALOON_COLUMNS;
     };
   }
 

@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.block.DoorSegment;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -94,6 +95,58 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     return tests;
   }
 
+  @CustomTestProvider
+  public Collection<TestFunction> everySizeSurvivesARedstoneCycle() {
+    final List<TestFunction> tests = new ArrayList<>();
+    for (int width = 1; width <= MultiBlockConfig.DEFAULT.maxDoorWidth(); width++) {
+      for (final int height : List.of(2, 3)) {
+        final int cycledWidth = width;
+        final int cycledHeight = height;
+        tests.add(
+            new TestFunction(
+                BATCH,
+                BATCH + ".redstonecycle." + width + "x" + height,
+                TEMPLATE,
+                80,
+                0L,
+                true,
+                context -> assertSurvivesARedstoneCycle(context, cycledWidth, cycledHeight)));
+      }
+    }
+    return tests;
+  }
+
+  private static void assertSurvivesARedstoneCycle(
+      final TestContext context, final int width, final int height) {
+    final DoorStructure door = place(context, width, height, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos lever = door.posAt(width - 1, 0).offset(FACING.getOpposite());
+    world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
+
+    context.runAtTick(
+        context.getTick() + 10,
+        () -> {
+          for (final BlockPos pos : door.openPositions()) {
+            context.assertTrue(
+                world.getBlockState(pos).getBlock() instanceof DoorBlock
+                    && world.getBlockState(pos).get(DoorBlock.OPEN),
+                width + "x" + height + " should have swung whole, missing at " + pos);
+          }
+          world.setBlockState(lever, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+        });
+    context.runAtTick(
+        context.getTick() + 30,
+        () -> {
+          for (final BlockPos pos : door.positions()) {
+            context.assertTrue(
+                world.getBlockState(pos).getBlock() instanceof DoorBlock
+                    && !world.getBlockState(pos).get(DoorBlock.OPEN),
+                width + "x" + height + " should have come back whole, missing at " + pos);
+          }
+          context.complete();
+        });
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void sneakPlacingForcesASingleLeaf(TestContext context) {
     final DoorStructure door = place(context, 4, 3, false);
@@ -115,6 +168,10 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         DoorStructurePlacer.place(context.getWorld(), blockNamed(STYLE), opening, true);
 
     context.assertTrue(placed.isEmpty(), "An obstructed opening should refuse placement");
+    context.assertTrue(
+        DoorStructurePlacer.refusalFor(context.getWorld(), opening, true).orElseThrow()
+            == RefusalReason.DOORWAY_OBSTRUCTED,
+        "A blocked doorway should say so rather than claiming the opening is too small");
     for (final BlockPos pos : opening.positions()) {
       context.assertTrue(
           !(context.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock),
@@ -414,6 +471,10 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         DoorStructurePlacer.place(context.getWorld(), blockNamed(STYLE), opening, true);
 
     context.assertTrue(placed.isEmpty(), "A door with nowhere to swing should refuse to place");
+    context.assertTrue(
+        DoorStructurePlacer.refusalFor(context.getWorld(), opening, true).orElseThrow()
+            == RefusalReason.NO_ROOM_TO_SWING,
+        "A blocked arc should name itself rather than any other refusal");
     for (final BlockPos pos : opening.positions()) {
       context.assertTrue(
           !(context.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock),
@@ -509,29 +570,6 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
           context.assertTrue(
               !world.getBlockState(door.origin()).get(DoorBlock.POWERED),
               "A door that closed over a broken signal must not record itself as still powered");
-          context.complete();
-        });
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aLeafSurvivesTheNeighbourUpdatesItsOwnMoveLeavesBehind(TestContext context) {
-    final DoorStructure door = place(context, 3, 2, true);
-    final ServerWorld world = context.getWorld();
-    final BlockPos lever = door.posAt(2, 0).offset(FACING.getOpposite());
-
-    world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
-
-    context.runAtTick(
-        context.getTick() + 6,
-        () -> {
-          context.assertTrue(
-              world.getBlockState(door.origin()).getBlock() instanceof DoorBlock,
-              "A leaf must survive the stale neighbour updates its own move leaves queued, origin="
-                  + world.getBlockState(door.origin())
-                  + " arc="
-                  + door.swingOnlyPositions().stream()
-                      .map(at -> world.getBlockState(at).getBlock().toString())
-                      .toList());
           context.complete();
         });
   }

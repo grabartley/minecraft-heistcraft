@@ -47,8 +47,11 @@ public final class DoorStructureToggle {
     if (!open) {
       reclaimDoorway(world, structure);
       origin = world.getBlockState(structure.origin());
-      if (!(origin.getBlock() instanceof BaseDoorBlock) || origin.get(DoorBlock.OPEN) == open) {
+      if (!(origin.getBlock() instanceof BaseDoorBlock)) {
         return false;
+      }
+      if (origin.get(DoorBlock.OPEN) == open) {
+        return true;
       }
     }
     final boolean powered = origin.get(DoorBlock.POWERED);
@@ -78,9 +81,10 @@ public final class DoorStructureToggle {
         return;
       }
       final BlockState standing = world.getBlockState(pos);
-      if (!held.contains(pos)
-          && !standing.isReplaceable()
-          && !(standing.getBlock() instanceof BaseDoorBlock)) {
+      final boolean ours =
+          standing.getBlock() instanceof BaseDoorBlock
+              && DoorStructures.at(world, pos).filter(structure::equals).isPresent();
+      if (!held.contains(pos) && !standing.isReplaceable() && !ours) {
         world.breakBlock(pos, true);
       }
     }

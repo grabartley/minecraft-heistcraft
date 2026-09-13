@@ -14,6 +14,7 @@ import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -27,7 +28,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorBlock extends DoorBlock {
@@ -90,10 +90,6 @@ public class BaseDoorBlock extends DoorBlock {
     return interactionPipeline.resolve(new DoorInteractionContext(world, pos, state, player, hit));
   }
 
-  public static boolean isPartOfALeaf(final BlockState state) {
-    return state.get(SEGMENT) == DoorSegment.MIDDLE || state.get(COLUMN) != DoorColumn.ONLY;
-  }
-
   private static boolean losesItsFooting(final BlockState state, final Direction direction) {
     return direction == Direction.DOWN && state.get(SEGMENT) == DoorSegment.BOTTOM;
   }
@@ -106,22 +102,14 @@ public class BaseDoorBlock extends DoorBlock {
       final WorldAccess world,
       final BlockPos pos,
       final BlockPos neighborPos) {
-    if (isPartOfALeaf(state) && !losesItsFooting(state, direction)) {
-      return state;
-    }
     final BlockState updated =
         super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
-    return updated.isOf(this)
-        ? updated.with(SEGMENT, state.get(SEGMENT)).with(COLUMN, state.get(COLUMN))
-        : updated;
-  }
-
-  @Override
-  protected boolean canPlaceAt(final BlockState state, final WorldView world, final BlockPos pos) {
-    if (state.get(SEGMENT) == DoorSegment.BOTTOM || !isPartOfALeaf(state)) {
-      return super.canPlaceAt(state, world, pos);
+    if (updated.isOf(this)) {
+      return updated.with(SEGMENT, state.get(SEGMENT)).with(COLUMN, state.get(COLUMN));
     }
-    return world.getBlockState(pos.down()).isOf(state.getBlock());
+    return losesItsFooting(state, direction) && !state.canPlaceAt(world, pos)
+        ? Blocks.AIR.getDefaultState()
+        : state;
   }
 
   @Override

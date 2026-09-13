@@ -28,7 +28,9 @@ The reflex is that this needs a block entity renderer, because a rigid leaf ends
 
 Since 1.21 neighbour updates are deferred through `ChainRestrictedNeighborUpdater` rather than applied inline. A door that relocates mid-queue therefore leaves updates behind that were computed for where it used to be, and vanilla's `DoorBlock.getStateForNeighborUpdate` answers one of them by deleting the block: a two-tall leaf placed and powered in the same tick vanished entirely, while the same leaf three tall survived because its middle segment was already protected.
 
-The guard is therefore not "is this block in a vertical run" but "is this block part of a leaf", answered from the blockstate alone so the client agrees: a `middle` segment, or any `column` other than `only`. A one-wide, two-tall door is exactly the vanilla shape and keeps vanilla's rules; anything larger owns its own life, and only genuinely losing its footing takes it down.
+The fix is not a better discriminator but the absence of one. Two were tried and both were wrong: "is this block in a vertical run" re-read the world and so could not answer a stale update, and "is this block part of a leaf, by segment or column" classified a one-wide leaf, and both halves of a split two-wide door, as vanilla shapes that then got eaten. Every door this mod places is relocated by the mod and removed by the dismantler, so vanilla's pair-the-halves rule has no business running on any of them.
+
+`getStateForNeighborUpdate` therefore keeps the state in every case but one: a bottom half told about the block beneath it, which has actually lost its floor. That is the single vanilla rule worth honouring, because it is what makes a door fall when you mine the ground out from under it. The `canPlaceAt` override went with the discriminator; every branch of it returned what vanilla already returns.
 
 ## The consequence that is not obvious
 

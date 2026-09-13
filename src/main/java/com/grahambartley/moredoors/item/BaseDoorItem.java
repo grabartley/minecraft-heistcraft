@@ -5,6 +5,8 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.FrameDetection;
 import com.grahambartley.moredoors.frame.FrameDetector;
+import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
@@ -49,16 +51,16 @@ public class BaseDoorItem extends TallBlockItem {
             limits);
 
     if (detection instanceof FrameDetection.Refused refused) {
-      tell(context.getPlayer(), refused);
+      tell(context.getPlayer(), refused.reason());
       return ActionResult.FAIL;
     }
 
     final boolean splitting =
         limits.splitWideDoorsIntoDoubleDoors() && !isSneaking(context.getPlayer());
-    return DoorStructurePlacer.place(
-            world, getDoorBlock(), ((FrameDetection.Detected) detection).opening(), splitting)
+    final Opening opening = ((FrameDetection.Detected) detection).opening();
+    return DoorStructurePlacer.place(world, getDoorBlock(), opening, splitting)
         .map(structure -> settle(world, context, structure))
-        .orElse(ActionResult.FAIL);
+        .orElseGet(() -> refuse(world, context, opening, splitting));
   }
 
   private ActionResult settle(
@@ -86,13 +88,23 @@ public class BaseDoorItem extends TallBlockItem {
     return ActionResult.SUCCESS;
   }
 
+  private ActionResult refuse(
+      final ServerWorld world,
+      final ItemPlacementContext context,
+      final Opening opening,
+      final boolean splitting) {
+    DoorStructurePlacer.refusalFor(world, opening, splitting)
+        .ifPresent(reason -> tell(context.getPlayer(), reason));
+    return ActionResult.FAIL;
+  }
+
   private static boolean isSneaking(final PlayerEntity player) {
     return player != null && player.isSneaking();
   }
 
-  private static void tell(final PlayerEntity player, final FrameDetection.Refused refused) {
+  private static void tell(final PlayerEntity player, final RefusalReason reason) {
     if (player != null) {
-      player.sendMessage(Text.translatable(refused.reason().translationKey()), true);
+      player.sendMessage(Text.translatable(reason.translationKey()), true);
     }
   }
 }

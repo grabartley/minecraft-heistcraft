@@ -28,6 +28,11 @@ public final class DoorStructureRedstone {
     if (recorded == powered) {
       return;
     }
+    if (powered
+        && !DoorStructureToggle.isOpen(world, structure)
+        && !DoorStructureToggle.hasRoomToSwing(world, structure)) {
+      return;
+    }
     for (final BlockPos pos :
         structure.positionsWhen(DoorStructureToggle.isOpen(world, structure))) {
       final BlockState state = world.getBlockState(pos);

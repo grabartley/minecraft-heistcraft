@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.structure;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.DoorSegment;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalReason;
 import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -21,17 +22,9 @@ public final class DoorStructurePlacer {
       final BaseDoorBlock block,
       final Opening opening,
       final boolean splitting) {
-    final int leftLeafWidth = DoorLeafSplit.leftLeafWidth(opening.width(), splitting);
-    final DoorStructure structure =
-        new DoorStructure(
-            opening.origin(), opening.facing(), opening.width(), opening.height(), leftLeafWidth);
+    final DoorStructure structure = structureFor(opening, splitting);
 
-    for (final BlockPos pos : structure.reservedPositions()) {
-      if (!world.getBlockState(pos).isReplaceable()) {
-        return Optional.empty();
-      }
-    }
-    if (!hasFloorUnderItsSwing(world, structure)) {
+    if (refusalFor(world, structure).isPresent()) {
       return Optional.empty();
     }
 
@@ -44,6 +37,37 @@ public final class DoorStructurePlacer {
 
     DoorStructures.attach(world, structure);
     return Optional.of(structure);
+  }
+
+  public static Optional<RefusalReason> refusalFor(
+      final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.positions()) {
+      if (!world.getBlockState(pos).isReplaceable()) {
+        return Optional.of(RefusalReason.OPENING_TOO_SMALL);
+      }
+    }
+    for (final BlockPos pos : structure.swingOnlyPositions()) {
+      if (!world.getBlockState(pos).isReplaceable()) {
+        return Optional.of(RefusalReason.NO_ROOM_TO_SWING);
+      }
+    }
+    return hasFloorUnderItsSwing(world, structure)
+        ? Optional.empty()
+        : Optional.of(RefusalReason.NO_FLOOR_TO_SWING_OVER);
+  }
+
+  public static Optional<RefusalReason> refusalFor(
+      final ServerWorld world, final Opening opening, final boolean splitting) {
+    return refusalFor(world, structureFor(opening, splitting));
+  }
+
+  public static DoorStructure structureFor(final Opening opening, final boolean splitting) {
+    return new DoorStructure(
+        opening.origin(),
+        opening.facing(),
+        opening.width(),
+        opening.height(),
+        DoorLeafSplit.leftLeafWidth(opening.width(), splitting));
   }
 
   public static boolean hasFloorUnderItsSwing(

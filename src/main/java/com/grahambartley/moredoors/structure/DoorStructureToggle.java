@@ -24,11 +24,9 @@ public final class DoorStructureToggle {
     return state.getBlock() instanceof DoorBlock && state.get(DoorBlock.OPEN);
   }
 
-  public static boolean hasRoomToSwing(
-      final ServerWorld world, final DoorStructure structure, final boolean open) {
-    final Set<BlockPos> leaving = Set.copyOf(structure.positionsWhen(!open));
-    for (final BlockPos pos : structure.positionsWhen(open)) {
-      if (!leaving.contains(pos) && !world.getBlockState(pos).isReplaceable()) {
+  public static boolean hasRoomToSwing(final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.swingOnlyPositions()) {
+      if (!world.getBlockState(pos).isReplaceable()) {
         return false;
       }
     }
@@ -43,8 +41,11 @@ public final class DoorStructureToggle {
     final BlockState origin = world.getBlockState(structure.origin());
     if (!(origin.getBlock() instanceof BaseDoorBlock block)
         || origin.get(DoorBlock.OPEN) == open
-        || !hasRoomToSwing(world, structure, open)) {
+        || (open && !hasRoomToSwing(world, structure))) {
       return false;
+    }
+    if (!open) {
+      reclaimDoorway(world, structure);
     }
     final boolean powered = origin.get(DoorBlock.POWERED);
     if (!DoorStructureEdits.run(() -> relocate(world, structure, block, open, powered))) {
@@ -64,6 +65,15 @@ public final class DoorStructureToggle {
     world.emitGameEvent(
         opener, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, structure.origin());
     return true;
+  }
+
+  private static void reclaimDoorway(final ServerWorld world, final DoorStructure structure) {
+    final Set<BlockPos> held = Set.copyOf(structure.openPositions());
+    for (final BlockPos pos : structure.positions()) {
+      if (!held.contains(pos) && !world.getBlockState(pos).isReplaceable()) {
+        world.breakBlock(pos, true);
+      }
+    }
   }
 
   private static void relocate(

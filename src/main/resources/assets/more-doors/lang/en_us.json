@@ -9,7 +9,9 @@
   "block.more-doors.screen_door": "Screen Door",
   "block.more-doors.windowed_door": "Windowed Door",
   "itemGroup.more-doors.doors": "More Doors",
+  "more-doors.refusal.no_floor_to_swing_over": "This door has no floor to swing over. Lay one in front of it.",
   "more-doors.refusal.no_ground_in_reach": "This doorway has no floor within a door's height. Try clicking lower down.",
+  "more-doors.refusal.no_room_to_swing": "This door has nowhere to swing. Clear the space in front of it.",
   "more-doors.refusal.not_an_opening": "This is not a doorway a door can fill.",
   "more-doors.refusal.opening_too_small": "This doorway is too small for a door."
 }

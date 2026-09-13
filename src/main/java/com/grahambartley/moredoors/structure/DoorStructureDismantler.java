@@ -52,11 +52,24 @@ public final class DoorStructureDismantler {
     final List<BlockPos> owned = new ArrayList<>();
     for (final BlockPos pos : structure.reservedPositions()) {
       if (world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
-          && DoorStructures.resolve(store, pos).map(structure::equals).orElse(true)) {
+          && namesStructure(store.get(pos), structure)) {
         owned.add(pos);
       }
     }
     return owned;
+  }
+
+  private static boolean namesStructure(
+      final Optional<DoorStructureLink> link, final DoorStructure structure) {
+    return link.map(
+            found ->
+                switch (found) {
+                  case DoorStructureLink.Controller controller ->
+                      controller.structure().equals(structure);
+                  case DoorStructureLink.Member member ->
+                      member.controller().equals(structure.origin());
+                })
+        .orElse(false);
   }
 
   private static Optional<DoorStructure> structureOf(

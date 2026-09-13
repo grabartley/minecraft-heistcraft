@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -27,6 +28,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -139,7 +141,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
           world.getBlockState(pos).getBlock() instanceof DoorBlock,
           "The leaf should occupy the space it swung into: " + pos);
     }
-    final java.util.Set<BlockPos> stillHeld = java.util.Set.copyOf(door.openPositions());
+    final Set<BlockPos> stillHeld = Set.copyOf(door.openPositions());
     for (final BlockPos pos : door.positions()) {
       context.assertTrue(
           stillHeld.contains(pos) || world.getBlockState(pos).isAir(),
@@ -420,6 +422,57 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void closingReclaimsADoorwayThatWasBuiltIntoWhileOpen(TestContext context) {
+    final DoorStructure door = place(context, 3, 2, true);
+    final ServerWorld world = context.getWorld();
+    DoorStructureToggle.setOpen(world, door, true, null);
+    final BlockPos intruder = door.posAt(2, 0);
+    world.setBlockState(intruder, Blocks.OBSIDIAN.getDefaultState(), Block.NOTIFY_ALL);
+
+    final boolean closed = DoorStructureToggle.setOpen(world, door, false, null);
+
+    context.assertTrue(closed, "A door must always be able to come back to its own doorway");
+    for (final BlockPos pos : door.positions()) {
+      context.assertTrue(
+          world.getBlockState(pos).getBlock() instanceof DoorBlock,
+          "Closing should reclaim the whole doorway, missing at " + pos);
+    }
+    context.runAtTick(
+        context.getTick() + 5,
+        () -> {
+          context.assertTrue(
+              countDropped(context, door, Blocks.OBSIDIAN.asItem()) == 1,
+              "What was in the doorway should be returned rather than deleted");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aBlockedArcRefusesThePowerWithoutRecordingIt(TestContext context) {
+    final DoorStructure door = place(context, 3, 2, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos blocked = door.swingOnlyPositions().get(0);
+    final BlockPos lever = door.posAt(2, 0).offset(FACING.getOpposite());
+    world.setBlockState(blocked, Blocks.OBSIDIAN.getDefaultState(), Block.NOTIFY_ALL);
+    world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
+
+    context.runAtTick(
+        context.getTick() + 6,
+        () -> {
+          context.assertTrue(
+              !DoorStructureToggle.isOpen(world, door), "A blocked arc should refuse the power");
+          context.assertTrue(
+              world.getBlockState(door.origin()).getBlock() instanceof DoorBlock
+                  && !world.getBlockState(door.origin()).get(DoorBlock.POWERED),
+              "A refused swing must not record itself as powered, or the door is stranded shut");
+          context.assertTrue(
+              world.getBlockState(blocked).isOf(Blocks.OBSIDIAN),
+              "Refusing should leave what is in the arc alone");
+          context.complete();
+        });
+  }
+
   private static void assertPlacesWholly(
       final TestContext context, final int width, final int height) {
     final DoorStructure door = place(context, width, height, true);
@@ -524,6 +577,11 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
 
   private static int countDropped(
       final TestContext context, final DoorStructure door, final BaseDoorBlock of) {
+    return countDropped(context, door, of.asItem());
+  }
+
+  private static int countDropped(
+      final TestContext context, final DoorStructure door, final Item of) {
     int found = 0;
     for (final ItemEntity item :
         context
@@ -531,7 +589,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
             .getEntitiesByClass(
                 ItemEntity.class,
                 new Box(door.origin()).expand(6.0),
-                entity -> entity.getStack().getItem() == of.asItem())) {
+                entity -> entity.getStack().getItem() == of)) {
       found += item.getStack().getCount();
     }
     return found;

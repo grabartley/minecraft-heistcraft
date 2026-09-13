@@ -24,6 +24,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -158,10 +159,7 @@ public class BaseDoorBlock extends DoorBlock {
 
   @Override
   protected void scheduledTick(
-      final BlockState state,
-      final ServerWorld world,
-      final BlockPos pos,
-      final net.minecraft.util.math.random.Random random) {
+      final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
     final Optional<DoorStructure> structure = DoorStructures.at(world, pos);
     if (structure.isEmpty()) {
       return;

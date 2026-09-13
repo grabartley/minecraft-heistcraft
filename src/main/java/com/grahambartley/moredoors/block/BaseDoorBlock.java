@@ -90,18 +90,8 @@ public class BaseDoorBlock extends DoorBlock {
     return interactionPipeline.resolve(new DoorInteractionContext(world, pos, state, player, hit));
   }
 
-  private static boolean isStackedSegment(
-      final BlockState state, final WorldView world, final BlockPos pos) {
-    final DoorSegment segment = state.get(SEGMENT);
-    if (segment == DoorSegment.MIDDLE) {
-      return true;
-    }
-    if (segment == DoorSegment.TOP) {
-      final BlockState below = world.getBlockState(pos.down());
-      return below.isOf(state.getBlock()) && below.get(SEGMENT) == DoorSegment.MIDDLE;
-    }
-    final BlockState above = world.getBlockState(pos.up());
-    return above.isOf(state.getBlock()) && above.get(SEGMENT) == DoorSegment.MIDDLE;
+  public static boolean isPartOfALeaf(final BlockState state) {
+    return state.get(SEGMENT) == DoorSegment.MIDDLE || state.get(COLUMN) != DoorColumn.ONLY;
   }
 
   private static boolean losesItsFooting(final BlockState state, final Direction direction) {
@@ -116,9 +106,7 @@ public class BaseDoorBlock extends DoorBlock {
       final WorldAccess world,
       final BlockPos pos,
       final BlockPos neighborPos) {
-    if (direction.getAxis() == Direction.Axis.Y
-        && isStackedSegment(state, world, pos)
-        && !losesItsFooting(state, direction)) {
+    if (isPartOfALeaf(state) && !losesItsFooting(state, direction)) {
       return state;
     }
     final BlockState updated =
@@ -130,12 +118,10 @@ public class BaseDoorBlock extends DoorBlock {
 
   @Override
   protected boolean canPlaceAt(final BlockState state, final WorldView world, final BlockPos pos) {
-    if (state.get(SEGMENT) == DoorSegment.BOTTOM) {
+    if (state.get(SEGMENT) == DoorSegment.BOTTOM || !isPartOfALeaf(state)) {
       return super.canPlaceAt(state, world, pos);
     }
-    return isStackedSegment(state, world, pos)
-        ? world.getBlockState(pos.down()).isOf(state.getBlock())
-        : super.canPlaceAt(state, world, pos);
+    return world.getBlockState(pos.down()).isOf(state.getBlock());
   }
 
   @Override

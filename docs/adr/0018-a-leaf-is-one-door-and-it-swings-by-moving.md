@@ -24,6 +24,12 @@ The reflex is that this needs a block entity renderer, because a rigid leaf ends
 
 **A leaf is split only when its width is even.** An odd width places one leaf across the whole opening. The alternatives for an odd width are an uneven pair, which reads as a mistake at a glance, and a central mullion post, which is a second block with its own model and its own rules. A single leaf is neither, and now that a leaf carries one frame it looks like a deliberate grand door rather than a door that could not divide.
 
+## A moving door outruns the update queue
+
+Since 1.21 neighbour updates are deferred through `ChainRestrictedNeighborUpdater` rather than applied inline. A door that relocates mid-queue therefore leaves updates behind that were computed for where it used to be, and vanilla's `DoorBlock.getStateForNeighborUpdate` answers one of them by deleting the block: a two-tall leaf placed and powered in the same tick vanished entirely, while the same leaf three tall survived because its middle segment was already protected.
+
+The guard is therefore not "is this block in a vertical run" but "is this block part of a leaf", answered from the blockstate alone so the client agrees: a `middle` segment, or any `column` other than `only`. A one-wide, two-tall door is exactly the vanilla shape and keeps vanilla's rules; anything larger owns its own life, and only genuinely losing its footing takes it down.
+
 ## The consequence that is not obvious
 
 **A moving door breaks the one assumption redstone makes.** A block is told about a redstone change only when it neighbours the change. A door that vacates a cell stops neighbouring anything next to that cell, so a lever beside a column the leaf has swung away from can open the door and then never close it: the removal notifies air.

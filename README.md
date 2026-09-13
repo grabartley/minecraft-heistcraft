@@ -25,7 +25,7 @@ A door item is one item whatever size the door ends up. Place it into a doorway 
 
 A door of even width splits into a double door, because a single leaf sweeps as many blocks into the room as it is wide, and halving it halves the sweep. An odd width stays one leaf across the whole opening. Sneak while placing to force a single leaf at any width.
 
-Whatever it ends up as, a leaf is one door. It carries a single frame around the whole thing rather than a frame per block, and it swings as one rigid panel, so a three wide leaf needs three blocks of clear floor in front of it. That space is reserved when the door is placed, and a door will refuse to place if it has nowhere to swing.
+Whatever it ends up as, a leaf is one door. It carries a single frame around the whole thing rather than a frame per block, and it swings as one rigid panel, so a three wide leaf needs three blocks of clear floor in front of it. That space is checked when the door is placed and again each time it opens, and the door says so rather than forcing its way through. Closing is the exception: the doorway belongs to the door, so anything built there while the door stood open is broken and returned to the ground when it shuts.
 
 However many blocks a door occupies, it behaves as one door. Using any part opens all of it, breaking any part removes all of it and returns exactly one item, and a redstone signal reaching any part opens the whole thing. The minimum and maximum width, the minimum and maximum height, and whether wide doors split at all are configurable per world.
 

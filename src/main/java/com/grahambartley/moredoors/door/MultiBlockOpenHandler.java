@@ -34,7 +34,9 @@ public final class MultiBlockOpenHandler implements DoorInteractionHandler {
       final ServerWorld world,
       final DoorStructure structure,
       final DoorInteractionContext context) {
-    if (context.player() != null && !DoorStructureToggle.hasRoomToSwing(world, structure)) {
+    if (context.player() != null
+        && !DoorStructureToggle.isOpen(world, structure)
+        && !DoorStructureToggle.hasRoomToSwing(world, structure)) {
       context
           .player()
           .sendMessage(Text.translatable(RefusalReason.NO_ROOM_TO_SWING.translationKey()), true);

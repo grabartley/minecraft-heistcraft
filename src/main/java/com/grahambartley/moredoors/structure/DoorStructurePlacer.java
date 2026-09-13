@@ -43,7 +43,7 @@ public final class DoorStructurePlacer {
       final ServerWorld world, final DoorStructure structure) {
     for (final BlockPos pos : structure.positions()) {
       if (!world.getBlockState(pos).isReplaceable()) {
-        return Optional.of(RefusalReason.OPENING_TOO_SMALL);
+        return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
       }
     }
     for (final BlockPos pos : structure.swingOnlyPositions()) {

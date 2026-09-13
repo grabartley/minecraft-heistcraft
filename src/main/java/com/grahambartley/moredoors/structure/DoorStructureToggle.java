@@ -38,7 +38,7 @@ public final class DoorStructureToggle {
       final DoorStructure structure,
       final boolean open,
       final Entity opener) {
-    final BlockState origin = world.getBlockState(structure.origin());
+    BlockState origin = world.getBlockState(structure.origin());
     if (!(origin.getBlock() instanceof BaseDoorBlock block)
         || origin.get(DoorBlock.OPEN) == open
         || (open && !hasRoomToSwing(world, structure))) {
@@ -46,6 +46,10 @@ public final class DoorStructureToggle {
     }
     if (!open) {
       reclaimDoorway(world, structure);
+      origin = world.getBlockState(structure.origin());
+      if (!(origin.getBlock() instanceof BaseDoorBlock) || origin.get(DoorBlock.OPEN) == open) {
+        return false;
+      }
     }
     final boolean powered = origin.get(DoorBlock.POWERED);
     if (!DoorStructureEdits.run(() -> relocate(world, structure, block, open, powered))) {
@@ -70,7 +74,13 @@ public final class DoorStructureToggle {
   private static void reclaimDoorway(final ServerWorld world, final DoorStructure structure) {
     final Set<BlockPos> held = Set.copyOf(structure.openPositions());
     for (final BlockPos pos : structure.positions()) {
-      if (!held.contains(pos) && !world.getBlockState(pos).isReplaceable()) {
+      if (!isOpen(world, structure)) {
+        return;
+      }
+      final BlockState standing = world.getBlockState(pos);
+      if (!held.contains(pos)
+          && !standing.isReplaceable()
+          && !(standing.getBlock() instanceof BaseDoorBlock)) {
         world.breakBlock(pos, true);
       }
     }

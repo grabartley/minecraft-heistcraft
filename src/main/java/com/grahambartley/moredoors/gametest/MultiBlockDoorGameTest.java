@@ -473,6 +473,69 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void closingOverALiveSignalLeavesTheDoorTellingTheTruth(TestContext context) {
+    final DoorStructure door = place(context, 3, 3, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos lever = door.posAt(2, 0).offset(FACING.getOpposite());
+    world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
+
+    context.runAtTick(
+        context.getTick() + 6,
+        () -> {
+          context.assertTrue(
+              DoorStructureToggle.isOpen(world, door),
+              "Power should open it first: origin="
+                  + world.getBlockState(door.origin())
+                  + " lever="
+                  + world.getBlockState(lever)
+                  + " arc="
+                  + door.swingOnlyPositions().stream()
+                      .map(at -> world.getBlockState(at).getBlock().toString())
+                      .toList());
+          world.setBlockState(
+              door.posAt(1, 0), Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
+          world.setBlockState(lever, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+          DoorStructureToggle.setOpen(world, door, false, null);
+        });
+    context.runAtTick(
+        context.getTick() + 16,
+        () -> {
+          for (final BlockPos pos : door.positions()) {
+            context.assertTrue(
+                world.getBlockState(pos).getBlock() instanceof DoorBlock,
+                "The door should have reclaimed its whole doorway, missing at " + pos);
+          }
+          context.assertTrue(
+              !world.getBlockState(door.origin()).get(DoorBlock.POWERED),
+              "A door that closed over a broken signal must not record itself as still powered");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLeafSurvivesTheNeighbourUpdatesItsOwnMoveLeavesBehind(TestContext context) {
+    final DoorStructure door = place(context, 3, 2, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos lever = door.posAt(2, 0).offset(FACING.getOpposite());
+
+    world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
+
+    context.runAtTick(
+        context.getTick() + 6,
+        () -> {
+          context.assertTrue(
+              world.getBlockState(door.origin()).getBlock() instanceof DoorBlock,
+              "A leaf must survive the stale neighbour updates its own move leaves queued, origin="
+                  + world.getBlockState(door.origin())
+                  + " arc="
+                  + door.swingOnlyPositions().stream()
+                      .map(at -> world.getBlockState(at).getBlock().toString())
+                      .toList());
+          context.complete();
+        });
+  }
+
   private static void assertPlacesWholly(
       final TestContext context, final int width, final int height) {
     final DoorStructure door = place(context, width, height, true);

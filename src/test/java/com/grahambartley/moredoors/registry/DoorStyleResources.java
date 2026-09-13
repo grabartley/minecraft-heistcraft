@@ -21,6 +21,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final List<String> SWINGS = List.of("", "_open");
   private static final List<String> SALOON_SEGMENTS = List.of("bottom", "top");
   private static final List<String> SALOON_SWINGS = List.of("", "_forward", "_back");
+  private static final String ONLY_COLUMN = "only";
 
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
@@ -103,8 +104,8 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   public List<ShippedSprite> sprites() {
     final List<ShippedSprite> sprites = new ArrayList<>();
-    for (final String segment : kind == DoorKind.SALOON ? SALOON_SEGMENTS : SEGMENTS) {
-      for (final String column : kind == DoorKind.SALOON ? List.of("only") : COLUMNS) {
+    for (final String segment : spriteSegments()) {
+      for (final String column : spriteColumns()) {
         final String name = style + "_" + segment + "_" + column;
         sprites.add(
             new ShippedSprite(
@@ -119,6 +120,27 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return sprites;
   }
 
+  private List<String> spriteSegments() {
+    return switch (kind) {
+      case MULTI_BLOCK -> SEGMENTS;
+      case SALOON -> SALOON_SEGMENTS;
+    };
+  }
+
+  private List<String> spriteColumns() {
+    return switch (kind) {
+      case MULTI_BLOCK -> COLUMNS;
+      case SALOON -> List.of(ONLY_COLUMN);
+    };
+  }
+
+  private List<Path> requiredSharedModels() {
+    return switch (kind) {
+      case MULTI_BLOCK -> sharedBlockModels();
+      case SALOON -> List.of();
+    };
+  }
+
   public static List<Path> sharedBlockModels() {
     final List<Path> shared = new ArrayList<>();
     for (final String hinge : HINGES) {
@@ -131,8 +153,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   }
 
   public List<Path> requiredFiles() {
-    final List<Path> files =
-        new ArrayList<>(kind == DoorKind.SALOON ? List.<Path>of() : sharedBlockModels());
+    final List<Path> files = new ArrayList<>(requiredSharedModels());
     files.add(blockstate());
     files.addAll(blockModels());
     files.add(itemModel());

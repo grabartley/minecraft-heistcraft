@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.door.DoorInteractionContext;
+import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
@@ -15,6 +17,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.BlockMirror;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -44,13 +47,24 @@ public class SaloonDoorBlock extends DoorBlock {
                       createSettingsCodec())
                   .apply(instance, SaloonDoorBlock::new));
 
+  private static final int SETTLE_FLAGS = Block.NOTIFY_LISTENERS | Block.REDRAW_ON_MAIN_THREAD;
   private static final VoxelShape LOWER_LEAF =
       Block.createCuboidShape(0.0, LEAF_BOTTOM_EDGE, 0.0, 16.0, 16.0, 16.0);
   private static final VoxelShape UPPER_LEAF =
       Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, LEAF_TOP_EDGE, 16.0);
 
+  private final DoorInteractionPipeline interactionPipeline;
+
   public SaloonDoorBlock(final BlockSetType blockSetType, final Settings settings) {
+    this(blockSetType, settings, DoorInteractionPipeline.SALOON);
+  }
+
+  public SaloonDoorBlock(
+      final BlockSetType blockSetType,
+      final Settings settings,
+      final DoorInteractionPipeline interactionPipeline) {
     super(blockSetType, settings);
+    this.interactionPipeline = interactionPipeline;
     setDefaultState(getDefaultState().with(SWING, SaloonSwing.RESTING));
   }
 
@@ -65,6 +79,10 @@ public class SaloonDoorBlock extends DoorBlock {
     return CODEC;
   }
 
+  public DoorInteractionPipeline getInteractionPipeline() {
+    return interactionPipeline;
+  }
+
   @Override
   protected ActionResult onUse(
       final BlockState state,
@@ -72,21 +90,33 @@ public class SaloonDoorBlock extends DoorBlock {
       final BlockPos pos,
       final PlayerEntity player,
       final BlockHitResult hit) {
-    if (!DoorBlock.canOpenByHand(state)) {
-      return ActionResult.PASS;
-    }
-    swingTo(world, pos, state, nextSwingFor(state, pos, player), player);
-    return ActionResult.SUCCESS;
+    return interactionPipeline.resolve(new DoorInteractionContext(world, pos, state, player, hit));
   }
 
   public static SaloonSwing nextSwingFor(
-      final BlockState state, final BlockPos pos, final PlayerEntity pusher) {
-    if (state.get(SWING).isOpen()) {
-      return SaloonSwing.RESTING;
-    }
+      final BlockState state, final BlockPos pos, final Entity pusher) {
+    return state.get(SWING).isOpen() ? SaloonSwing.RESTING : swingAwayFrom(state, pos, pusher);
+  }
+
+  private static SaloonSwing swingAwayFrom(
+      final BlockState state, final BlockPos pos, final Entity pusher) {
     return pusher == null
         ? SaloonSwing.FORWARD
         : SaloonSwing.awayFrom(state.get(FACING), pusher.getPos(), pos);
+  }
+
+  @Override
+  public void setOpen(
+      final Entity opener,
+      final World world,
+      final BlockState state,
+      final BlockPos pos,
+      final boolean open) {
+    if (!state.isOf(this)) {
+      return;
+    }
+    swingTo(
+        world, pos, state, open ? swingAwayFrom(state, pos, opener) : SaloonSwing.RESTING, opener);
   }
 
   public void swingTo(
@@ -98,20 +128,36 @@ public class SaloonDoorBlock extends DoorBlock {
     if (state.get(SWING) == swing) {
       return;
     }
+    final BlockPos lower = lowerHalf(pos, state);
     settle(world, pos, swing);
     settle(world, otherHalf(pos, state), swing);
-    playSwingSound(world, pos, swing.isOpen());
+    playSwingSound(world, pos, swing.isOpen(), pusher);
     world.emitGameEvent(pusher, swing.isOpen() ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+    if (world instanceof ServerWorld serverWorld) {
+      armRest(serverWorld, lower, swing);
+    }
+  }
+
+  private void armRest(final ServerWorld world, final BlockPos lower, final SaloonSwing swing) {
     if (swing.isOpen()) {
-      world.scheduleBlockTick(lowerHalf(pos, state), this, RETURN_TO_REST_TICKS);
+      SaloonRests.restAt(world, lower, world.getTime() + RETURN_TO_REST_TICKS);
+      world.scheduleBlockTick(lower, this, SaloonRests.CHECK_TICKS);
+    } else {
+      SaloonRests.settled(world, lower);
     }
   }
 
   @Override
   protected void scheduledTick(
       final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
-    if (state.get(SWING).isOpen() && !state.get(POWERED)) {
+    if (!state.get(SWING).isOpen() || state.get(POWERED)) {
+      return;
+    }
+    final BlockPos lower = lowerHalf(pos, state);
+    if (SaloonRests.isDue(world, lower)) {
       swingTo(world, pos, state, SaloonSwing.RESTING, null);
+    } else {
+      world.scheduleBlockTick(lower, this, SaloonRests.CHECK_TICKS);
     }
   }
 
@@ -140,26 +186,38 @@ public class SaloonDoorBlock extends DoorBlock {
   }
 
   @Override
+  protected BlockState mirror(final BlockState state, final BlockMirror mirror) {
+    final BlockState mirrored = super.mirror(state, mirror);
+    return mirrored.get(HINGE) == state.get(HINGE)
+        ? mirrored
+        : mirrored.with(SWING, mirroredSwing(state.get(SWING)));
+  }
+
+  private static SaloonSwing mirroredSwing(final SaloonSwing swing) {
+    return switch (swing) {
+      case RESTING -> SaloonSwing.RESTING;
+      case FORWARD -> SaloonSwing.BACK;
+      case BACK -> SaloonSwing.FORWARD;
+    };
+  }
+
+  @Override
   protected VoxelShape getOutlineShape(
       final BlockState state,
       final BlockView world,
       final BlockPos pos,
       final ShapeContext context) {
-    return leafOnly(super.getOutlineShape(state, world, pos, context), state);
+    return VoxelShapes.combine(
+        super.getOutlineShape(state, world, pos, context),
+        state.get(HALF) == DoubleBlockHalf.LOWER ? LOWER_LEAF : UPPER_LEAF,
+        BooleanBiFunction.AND);
   }
 
-  private static VoxelShape leafOnly(final VoxelShape wholeDoor, final BlockState state) {
-    return VoxelShapes.combine(wholeDoor, leafBandFor(state), BooleanBiFunction.AND);
-  }
-
-  private static VoxelShape leafBandFor(final BlockState state) {
-    return state.get(HALF) == DoubleBlockHalf.LOWER ? LOWER_LEAF : UPPER_LEAF;
-  }
-
-  private void playSwingSound(final World world, final BlockPos pos, final boolean open) {
+  private void playSwingSound(
+      final World world, final BlockPos pos, final boolean open, final Entity pusher) {
     final BlockSetType sounds = getBlockSetType();
     world.playSound(
-        null,
+        pusher instanceof PlayerEntity player ? player : null,
         pos,
         open ? sounds.doorOpen() : sounds.doorClose(),
         SoundCategory.BLOCKS,
@@ -171,14 +229,14 @@ public class SaloonDoorBlock extends DoorBlock {
     final BlockState standing = world.getBlockState(pos);
     if (standing.isOf(this)) {
       world.setBlockState(
-          pos, standing.with(SWING, swing).with(OPEN, swing.isOpen()), Block.NOTIFY_LISTENERS);
+          pos, standing.with(SWING, swing).with(OPEN, swing.isOpen()), SETTLE_FLAGS);
     }
   }
 
   private void settlePower(final World world, final BlockPos pos, final boolean powered) {
     final BlockState standing = world.getBlockState(pos);
     if (standing.isOf(this)) {
-      world.setBlockState(pos, standing.with(POWERED, powered), Block.NOTIFY_LISTENERS);
+      world.setBlockState(pos, standing.with(POWERED, powered), SETTLE_FLAGS);
     }
   }
 

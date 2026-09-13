@@ -69,7 +69,7 @@ class RecipeViewerInfoTest {
   @Test
   @DisplayName("a door that fills its doorway says so, since that is the mod's whole premise")
   void aDoorThatFillsItsDoorwaySaysSo() {
-    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(TestDoors.both())) {
+    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(TestDoors.multiBlock())) {
       assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)));
       assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)));
       assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SWING_KEY)));
@@ -103,7 +103,7 @@ class RecipeViewerInfoTest {
   @Test
   @DisplayName("two doors get two distinct entry ids, so neither viewer drops one of them")
   void twoDoorsGetDistinctIds() {
-    final List<RecipeViewerInfo> entries = RecipeViewerInfo.forDoors(TestDoors.both());
+    final List<RecipeViewerInfo> entries = RecipeViewerInfo.forDoors(TestDoors.multiBlock());
 
     assertNotEquals(entries.get(0).id(), entries.get(1).id());
   }
@@ -111,7 +111,8 @@ class RecipeViewerInfoTest {
   @Test
   @DisplayName("one entry is produced per door, so no door is described twice or not at all")
   void oneEntryIsProducedPerDoor() {
-    assertEquals(TestDoors.both().size(), RecipeViewerInfo.forDoors(TestDoors.both()).size());
+    assertEquals(
+        TestDoors.multiBlock().size(), RecipeViewerInfo.forDoors(TestDoors.multiBlock()).size());
   }
 
   @Test

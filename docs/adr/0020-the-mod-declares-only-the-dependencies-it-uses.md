@@ -20,7 +20,7 @@ The audit found one dependency and one omission.
 
 **GeckoLib was declared in four places and used in none.** `modImplementation` in `build.gradle`, a hard `depends` entry, `required.project` in the Modrinth block, and its own Maven repository. There is no `GeoItem`, no `GeoBlockEntity`, no renderer, no `software.bernie` import, and no `.geo.json` or `.animation.json` asset anywhere in the repository.
 
-**Mod Menu was the opposite.** Its entrypoint is declared, its integration shipped, and it was absent from `suggests`, so a player was never told the mod has a settings screen they could reach.
+**Mod Menu was the opposite.** Its entrypoint is declared and it was absent from `suggests`, so a player was never told the mod integrates with it at all. The screen that entrypoint will host is not built yet, so Mod Menu currently buys a player the mod's listing and nothing more. It is suggested anyway, because the entrypoint is declared and the screen lands against it rather than alongside a second declaration.
 
 ## Decision
 

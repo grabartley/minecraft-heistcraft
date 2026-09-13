@@ -19,9 +19,9 @@ Install [Fabric API](https://modrinth.com/mod/fabric-api). That is the only mod 
 | Mod | Required | Needed on | Why |
 |---|---|---|---|
 | [Fabric API](https://modrinth.com/mod/fabric-api) | Yes | Client and server | Commands, networking, the creative tab, and the render layers the glass doors need |
-| [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Adds a settings screen showing what the server is running |
-| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, and an info entry per door explaining how it sizes itself |
-| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, and an info entry per door explaining how it sizes itself |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Lists the mod with its details. The settings screen it will host is not built yet |
+| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, and an info entry per door |
+| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, and an info entry per door |
 
 Everything below Fabric API is optional and the mod runs correctly with none of them installed. JEI and EMI do the same job, so there is no reason to install both. A dedicated server needs none of the three: they are client-side only, and a server running this mod is happy without them.
 

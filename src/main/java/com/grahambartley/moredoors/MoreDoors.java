@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors;
 
+import com.grahambartley.moredoors.block.SaloonRests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.network.ModNetworking;
 import com.grahambartley.moredoors.network.ServerConfigSync;
@@ -17,6 +18,7 @@ public class MoreDoors implements ModInitializer {
   @Override
   public void onInitialize() {
     DoorStructures.register();
+    SaloonRests.register();
     ModDoors.register();
     DoorItemGroup.register(ModDoors::doors);
     ModNetworking.registerPayloads();

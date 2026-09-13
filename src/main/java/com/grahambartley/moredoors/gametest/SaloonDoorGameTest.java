@@ -4,12 +4,15 @@ import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SaloonSwing;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -21,6 +24,7 @@ public final class SaloonDoorGameTest implements FabricGameTest {
   private static final String BATCH = "saloon-doors";
   private static final int TICK_LIMIT = 20;
   private static final int REST_TICK_LIMIT = SaloonDoorBlock.RETURN_TO_REST_TICKS + 40;
+  private static final int RESWING_TICK_LIMIT = SaloonDoorBlock.RETURN_TO_REST_TICKS * 3;
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   private static final Direction FACING = Direction.NORTH;
   private static final double A_BLOCK_AWAY = 1.5;
@@ -91,6 +95,109 @@ public final class SaloonDoorGameTest implements FabricGameTest {
         swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
         "pushing an already swung leaf should settle it rather than swing it further");
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = RESWING_TICK_LIMIT)
+  public void pushingALeafAgainGivesItAFullRestWindow(final TestContext context) {
+    placeLeaf(context);
+    pushFrom(context, FACING);
+    pushFrom(context, FACING);
+
+    context.runAtTick(
+        SaloonDoorBlock.RETURN_TO_REST_TICKS - 10L,
+        () -> {
+          pushFrom(context, FACING.getOpposite());
+          context.assertTrue(
+              swingAt(context, LOWER_HALF).isOpen(), "the third push should have swung the leaf");
+        });
+    context.runAtTick(
+        SaloonDoorBlock.RETURN_TO_REST_TICKS + 5L,
+        () ->
+            context.assertTrue(
+                swingAt(context, LOWER_HALF).isOpen(),
+                "a leaf pushed again should get a full rest window, not the first push's"));
+    context.runAtTick(
+        SaloonDoorBlock.RETURN_TO_REST_TICKS * 2L + 10L,
+        () -> {
+          context.assertTrue(
+              swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
+              "the leaf should still come back to rest once its window passes");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = REST_TICK_LIMIT)
+  public void aPoweredLeafStaysSwungUntilTheSignalDrops(final TestContext context) {
+    placeLeaf(context);
+    context.setBlockState(LOWER_HALF.north(), Blocks.REDSTONE_BLOCK);
+
+    context.runAtTick(
+        2L,
+        () ->
+            context.assertTrue(
+                swingAt(context, LOWER_HALF).isOpen(), "redstone should swing a saloon leaf"));
+    context.runAtTick(
+        SaloonDoorBlock.RETURN_TO_REST_TICKS + 10L,
+        () -> {
+          context.assertTrue(
+              swingAt(context, LOWER_HALF).isOpen(),
+              "a powered leaf should stay swung rather than resting on its timer");
+          context.assertTrue(
+              swingAt(context, LOWER_HALF.up()).isOpen(),
+              "both halves of a powered leaf should stay swung");
+          context.setBlockState(LOWER_HALF.north(), Blocks.AIR);
+        });
+    context.runAtTick(
+        SaloonDoorBlock.RETURN_TO_REST_TICKS + 15L,
+        () -> {
+          context.assertTrue(
+              swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
+              "a leaf should rest as soon as its redstone signal drops");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aVillagerOpeningTheLeafSwingsItRatherThanDesyncingIt(final TestContext context) {
+    placeLeaf(context);
+    final BlockState placed = context.getBlockState(LOWER_HALF);
+
+    ((SaloonDoorBlock) placed.getBlock())
+        .setOpen(null, context.getWorld(), placed, context.getAbsolutePos(LOWER_HALF), true);
+
+    context.assertTrue(
+        swingAt(context, LOWER_HALF).isOpen(),
+        "anything opening the door through the vanilla path should swing the leaf");
+    context.assertTrue(
+        DoorTestSupport.isOpen(context, LOWER_HALF),
+        "a swung leaf should read as open to vanilla pathfinding");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aMinedLeafReturnsExactlyOneItem(final TestContext context) {
+    placeLeaf(context);
+
+    context.getWorld().breakBlock(context.getAbsolutePos(LOWER_HALF), true);
+
+    context.runAtTick(
+        2L,
+        () -> {
+          final int dropped =
+              context
+                  .getWorld()
+                  .getEntitiesByClass(
+                      ItemEntity.class,
+                      new Box(context.getAbsolutePos(LOWER_HALF)).expand(4.0),
+                      item -> item.getStack().isOf(DoorTestSupport.doorNamed(STYLE).asItem()))
+                  .stream()
+                  .mapToInt(item -> item.getStack().getCount())
+                  .sum();
+
+          context.assertTrue(
+              dropped == 1, "a mined saloon door should return one item, got " + dropped);
+          context.complete();
+        });
   }
 
   private static void placeLeaf(final TestContext context) {

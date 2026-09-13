@@ -56,7 +56,10 @@ public final class DoorRegistrar {
       }
       case SALOON -> {
         final SaloonDoorBlock block =
-            new SaloonDoorBlock(definition.blockSetType(), definition.blockSettings().get());
+            new SaloonDoorBlock(
+                definition.blockSetType(),
+                definition.blockSettings().get(),
+                definition.interactionPipeline());
         yield new RegisteredDoor(definition, block, new TallBlockItem(block, new Item.Settings()));
       }
     };

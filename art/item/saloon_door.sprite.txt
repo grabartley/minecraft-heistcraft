@@ -5,7 +5,6 @@
 # d = 5C3A20   shadow
 # m = 7A4E2A   base
 # l = 96633A   light
-# h = B08050   highlight, a few pixels only
 ................
 ................
 ..kkkkk..kkkkk..

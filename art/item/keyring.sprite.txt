@@ -3,15 +3,11 @@
 # O = 3A3A3E   steel ring, outline, shadow side: down and right edges
 # k = 55555A   steel ring, outline, light side: up and left edges
 # d = 8A8A90   steel ring, shadow
-# m = B8B8BE   steel ring, base
 # l = D8D8DE   steel ring, light
-# h = F0F0F4   steel ring, highlight, a few pixels only
 # P = 5A3D07   brass keys, outline, shadow side: down and right edges
 # K = 7A5A0E   brass keys, outline, light side: up and left edges
 # D = B8890F   brass keys, shadow
 # M = E8C22E   brass keys, base
-# L = F7DE6B   brass keys, light
-# H = FFF3B0   brass keys, highlight, a few pixels only
 ................
 .....kkkkkO.....
 ....kl....dO....

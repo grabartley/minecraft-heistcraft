@@ -3,9 +3,7 @@
 # O = 3A3A3E   steel pick, outline, shadow side: down and right edges
 # k = 55555A   steel pick, outline, light side: up and left edges
 # d = 8A8A90   steel pick, shadow
-# m = B8B8BE   steel pick, base
 # l = D8D8DE   steel pick, light
-# h = F0F0F4   steel pick, highlight, a few pixels only
 # G = 2E2015   leather grip, shadow side
 # g = 4A3524   leather grip, base
 # w = 6B4E35   leather grip, light

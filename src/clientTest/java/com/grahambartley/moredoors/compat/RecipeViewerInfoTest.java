@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -48,8 +49,8 @@ class RecipeViewerInfoTest {
     assertTrue(
         info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)),
         "a hand-opened door does not say it opens by hand");
-    assertTrue(
-        !info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)),
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)),
         "a hand-opened door claims to be redstone only");
   }
 
@@ -61,8 +62,8 @@ class RecipeViewerInfoTest {
     assertTrue(
         info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)),
         "a redstone-only door does not say so");
-    assertTrue(
-        !info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)),
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)),
         "a redstone-only door claims to open by hand");
   }
 
@@ -82,11 +83,11 @@ class RecipeViewerInfoTest {
   void aSaloonDoorNeverClaimsToFillADoorway() {
     final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.saloon());
 
-    assertTrue(
-        !info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)),
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)),
         "a saloon door claims to fill its doorway");
-    assertTrue(
-        !info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)),
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)),
         "a saloon door claims to split into a double door");
     assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SHORT_LEAF_KEY)));
     assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.BOTH_WAYS_KEY)));

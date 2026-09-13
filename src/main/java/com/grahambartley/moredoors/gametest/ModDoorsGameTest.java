@@ -31,7 +31,7 @@ public final class ModDoorsGameTest implements FabricGameTest {
           Registries.ITEM.get(door.id()) == door.item(),
           "Item " + door.id() + " should resolve to the door item that was registered");
       context.assertTrue(
-          door.item().getDoorBlock() == door.block(),
+          door.item().getBlock() == door.block(),
           "Item " + door.id() + " should place the block it was registered alongside");
     }
     context.complete();

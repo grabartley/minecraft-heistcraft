@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Identifier;
 
-public record DoorStyleResources(String style) {
+public record DoorStyleResources(String style, DoorKind kind) {
 
   public static final Path RESOURCE_ROOT = Path.of("src/main/resources");
   public static final Path ART_ROOT = Path.of("art");
@@ -19,6 +19,23 @@ public record DoorStyleResources(String style) {
   private static final List<String> COLUMNS = List.of("only", "first", "inner", "last");
   private static final List<String> HINGES = List.of("left", "right");
   private static final List<String> SWINGS = List.of("", "_open");
+  private static final List<String> SALOON_SEGMENTS = List.of("bottom", "top");
+  private static final List<String> SALOON_SWINGS = List.of("", "_forward", "_back");
+  private static final String ONLY_COLUMN = "only";
+
+  public static final int MULTI_BLOCK_VARIANTS = 192;
+  public static final int SALOON_VARIANTS = 48;
+
+  public static DoorStyleResources forDefinition(final DoorDefinition definition) {
+    return new DoorStyleResources(definition.name(), definition.kind());
+  }
+
+  public int variantCount() {
+    return switch (kind) {
+      case MULTI_BLOCK -> MULTI_BLOCK_VARIANTS;
+      case SALOON -> SALOON_VARIANTS;
+    };
+  }
 
   public String id() {
     return Identifier.of(MoreDoors.MOD_ID, style).toString();
@@ -33,6 +50,25 @@ public record DoorStyleResources(String style) {
   }
 
   public List<Path> blockModels() {
+    return switch (kind) {
+      case MULTI_BLOCK -> multiBlockModels();
+      case SALOON -> saloonModels();
+    };
+  }
+
+  private List<Path> saloonModels() {
+    final List<Path> models = new ArrayList<>();
+    for (final String segment : SALOON_SEGMENTS) {
+      for (final String hinge : HINGES) {
+        for (final String swing : SALOON_SWINGS) {
+          models.add(blockModel(style + "_" + segment + "_" + hinge + swing));
+        }
+      }
+    }
+    return models;
+  }
+
+  private List<Path> multiBlockModels() {
     final List<Path> models = new ArrayList<>();
     for (final String segment : SEGMENTS) {
       for (final String column : COLUMNS) {
@@ -68,8 +104,8 @@ public record DoorStyleResources(String style) {
 
   public List<ShippedSprite> sprites() {
     final List<ShippedSprite> sprites = new ArrayList<>();
-    for (final String segment : SEGMENTS) {
-      for (final String column : COLUMNS) {
+    for (final String segment : spriteSegments()) {
+      for (final String column : spriteColumns()) {
         final String name = style + "_" + segment + "_" + column;
         sprites.add(
             new ShippedSprite(
@@ -84,6 +120,27 @@ public record DoorStyleResources(String style) {
     return sprites;
   }
 
+  private List<String> spriteSegments() {
+    return switch (kind) {
+      case MULTI_BLOCK -> SEGMENTS;
+      case SALOON -> SALOON_SEGMENTS;
+    };
+  }
+
+  private List<String> spriteColumns() {
+    return switch (kind) {
+      case MULTI_BLOCK -> COLUMNS;
+      case SALOON -> List.of(ONLY_COLUMN);
+    };
+  }
+
+  private List<Path> requiredSharedModels() {
+    return switch (kind) {
+      case MULTI_BLOCK -> sharedBlockModels();
+      case SALOON -> List.of();
+    };
+  }
+
   public static List<Path> sharedBlockModels() {
     final List<Path> shared = new ArrayList<>();
     for (final String hinge : HINGES) {
@@ -96,7 +153,7 @@ public record DoorStyleResources(String style) {
   }
 
   public List<Path> requiredFiles() {
-    final List<Path> files = new ArrayList<>(sharedBlockModels());
+    final List<Path> files = new ArrayList<>(requiredSharedModels());
     files.add(blockstate());
     files.addAll(blockModels());
     files.add(itemModel());
@@ -108,6 +165,11 @@ public record DoorStyleResources(String style) {
       files.add(sprite.shipped());
     }
     return files;
+  }
+
+  @Override
+  public String toString() {
+    return style;
   }
 
   public List<Path> missingFiles() {

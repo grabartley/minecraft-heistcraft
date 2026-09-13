@@ -1,0 +1,136 @@
+package com.grahambartley.moredoors.compat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.EnglishText;
+import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.registry.RegisteredDoor;
+import java.util.List;
+import net.minecraft.text.Text;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class RecipeViewerInfoTest {
+
+  private static List<String> everyKey() {
+    return List.of(
+        RecipeViewerInfo.SIZING_KEY,
+        RecipeViewerInfo.SPLITTING_KEY,
+        RecipeViewerInfo.SWING_KEY,
+        RecipeViewerInfo.ONE_ITEM_KEY,
+        RecipeViewerInfo.OPENS_BY_HAND_KEY,
+        RecipeViewerInfo.REDSTONE_ONLY_KEY,
+        RecipeViewerInfo.SHORT_LEAF_KEY,
+        RecipeViewerInfo.BOTH_WAYS_KEY,
+        RecipeViewerInfo.RETURNS_TO_REST_KEY);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("everyKey")
+  @DisplayName("every line a recipe viewer can show resolves through the language file")
+  void everyLineResolvesThroughTheLanguageFile(final String key) {
+    assertTrue(EnglishText.hasTextFor(key), "the language file has no " + key);
+  }
+
+  @Test
+  @DisplayName("a door a player can open by hand says so, rather than saying redstone only")
+  void aHandOpenedDoorSaysItOpensByHand() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.handOpened());
+
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)),
+        "a hand-opened door does not say it opens by hand");
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)),
+        "a hand-opened door claims to be redstone only");
+  }
+
+  @Test
+  @DisplayName("a door that only answers to redstone says so, rather than inviting a right click")
+  void aRedstoneOnlyDoorSaysItOpensToRedstoneOnly() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.redstoneOnly());
+
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)),
+        "a redstone-only door does not say so");
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)),
+        "a redstone-only door claims to open by hand");
+  }
+
+  @Test
+  @DisplayName("a door that fills its doorway says so, since that is the mod's whole premise")
+  void aDoorThatFillsItsDoorwaySaysSo() {
+    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(TestDoors.multiBlock())) {
+      assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)));
+      assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)));
+      assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SWING_KEY)));
+      assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.ONE_ITEM_KEY)));
+    }
+  }
+
+  @Test
+  @DisplayName("a saloon door never claims to fill a doorway, because it deliberately does not")
+  void aSaloonDoorNeverClaimsToFillADoorway() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.saloon());
+
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)),
+        "a saloon door claims to fill its doorway");
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)),
+        "a saloon door claims to split into a double door");
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SHORT_LEAF_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.BOTH_WAYS_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.RETURNS_TO_REST_KEY)));
+  }
+
+  @Test
+  @DisplayName("an entry is namespaced to the mod, so a viewer cannot collide it with another mod")
+  void anEntryIsNamespacedToTheMod() {
+    assertEquals(
+        MoreDoors.MOD_ID, RecipeViewerInfo.forDoor(TestDoors.handOpened()).id().getNamespace());
+  }
+
+  @Test
+  @DisplayName("two doors get two distinct entry ids, so neither viewer drops one of them")
+  void twoDoorsGetDistinctIds() {
+    final List<RecipeViewerInfo> entries = RecipeViewerInfo.forDoors(TestDoors.multiBlock());
+
+    assertNotEquals(entries.get(0).id(), entries.get(1).id());
+  }
+
+  @Test
+  @DisplayName("one entry is produced per door, so no door is described twice or not at all")
+  void oneEntryIsProducedPerDoor() {
+    assertEquals(
+        TestDoors.multiBlock().size(), RecipeViewerInfo.forDoors(TestDoors.multiBlock()).size());
+  }
+
+  @Test
+  @DisplayName("an entry that says nothing is rejected rather than shown as a blank panel")
+  void anEntryThatSaysNothingIsRejected() {
+    final RegisteredDoor door = TestDoors.handOpened();
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new RecipeViewerInfo(door.name(), door.item(), List.of()));
+  }
+
+  @Test
+  @DisplayName("an entry with no item is rejected rather than attached to nothing")
+  void anEntryWithNoItemIsRejected() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new RecipeViewerInfo("a_door", null, List.of(Text.literal("something"))));
+  }
+}

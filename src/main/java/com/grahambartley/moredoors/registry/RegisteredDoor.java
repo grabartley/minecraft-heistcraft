@@ -1,10 +1,10 @@
 package com.grahambartley.moredoors.registry;
 
-import com.grahambartley.moredoors.block.BaseDoorBlock;
-import com.grahambartley.moredoors.item.BaseDoorItem;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.item.BlockItem;
 import net.minecraft.util.Identifier;
 
-public record RegisteredDoor(DoorDefinition definition, BaseDoorBlock block, BaseDoorItem item) {
+public record RegisteredDoor(DoorDefinition definition, DoorBlock block, BlockItem item) {
 
   public RegisteredDoor {
     if (definition == null || block == null || item == null) {

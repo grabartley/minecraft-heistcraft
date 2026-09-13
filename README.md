@@ -12,9 +12,24 @@ Shipped so far: doors placed from one item that fill whatever doorway they are p
 
 Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
 
+## Dependencies
+
+Install [Fabric API](https://modrinth.com/mod/fabric-api). That is the only mod this one cannot run without, and it is needed on the client and on the server.
+
+| Mod | Required | Needed on | Why |
+|---|---|---|---|
+| [Fabric API](https://modrinth.com/mod/fabric-api) | Yes | Client and server | Commands, networking, the creative tab, and the render layers the glass doors need |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Lists the mod with its details. The settings screen it will host is not built yet |
+| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, and an info entry per door |
+| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, and an info entry per door |
+
+Everything below Fabric API is optional and the mod runs correctly with none of them installed. JEI and EMI do the same job, so there is no reason to install both. A dedicated server needs none of the three: they are client-side only, and a server running this mod is happy without them.
+
+[`docs/adr/0020`](docs/adr/0020-the-mod-declares-only-the-dependencies-it-uses.md) covers why the list is this short.
+
 ## Sizing
 
-A door item is one item whatever size the door ends up. Place it into a doorway and it fills the doorway: the mod reads the opening around the clicked position and builds a door to match, from a vanilla-sized one block by two up to whatever the server allows.
+A door item is one item whatever size the door ends up. Place it into a doorway and it fills the doorway: the mod reads the opening around the clicked position and builds a door to match, from a vanilla-sized one block by two up to whatever the server allows. The saloon door is the exception and is always one block wide by two high.
 
 | Opening | What you get |
 |---|---|
@@ -31,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Nine styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Ten styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -44,10 +59,13 @@ Nine styles, none of them a door vanilla already ships. Every one of them is cra
 | Barn Door | 4 spruce planks with 2 sticks braced through the middle | Yes | Axe |
 | Screen Door | 4 oak planks with 2 string through the middle | Yes | Axe |
 | Barred Door | 6 iron bars | No, redstone only | Pickaxe, stone or better |
+| Saloon Door | 4 spruce planks with 2 sticks up the hinge side | Yes, from either side | Axe |
 
 Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, and screen doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
-Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla. Saloon doors are wanted and tracked separately, because they need a model and a both-ways swing rather than a retexture.
+Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla.
+
+The saloon door is the one style that is not a retexture. Its leaf is short, leaving a gap over the floor and under the lintel that you can see and shoot through, and it swings whichever way takes it away from whoever pushed it rather than always the same way. It does not stay open: it comes back to rest about two seconds later, because a saloon door that stays open is just a short door. It is also the one style that does not fill its doorway, since not filling the doorway is the style. Place two side by side for the pair, the same way vanilla makes a double door. [`docs/adr/0021`](docs/adr/0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md) covers the design, including why the leaf stops at forty-five degrees.
 
 ## Configuration
 

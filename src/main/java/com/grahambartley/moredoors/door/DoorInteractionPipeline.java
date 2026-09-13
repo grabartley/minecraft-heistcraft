@@ -8,6 +8,8 @@ public final class DoorInteractionPipeline {
   public static final DoorInteractionPipeline STANDARD =
       of(new MultiBlockOpenHandler(), new OpenDoorHandler());
 
+  public static final DoorInteractionPipeline SALOON = of(new SaloonSwingHandler());
+
   private final List<DoorInteractionHandler> handlers;
 
   private DoorInteractionPipeline(final List<DoorInteractionHandler> handlers) {

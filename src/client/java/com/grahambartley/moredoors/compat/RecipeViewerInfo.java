@@ -1,0 +1,72 @@
+package com.grahambartley.moredoors.compat;
+
+import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.registry.DoorKind;
+import com.grahambartley.moredoors.registry.RegisteredDoor;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.item.Item;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
+
+  public static final String KEY_PREFIX = "more-doors.info.door.";
+  public static final String SIZING_KEY = KEY_PREFIX + "sizing";
+  public static final String SPLITTING_KEY = KEY_PREFIX + "splitting";
+  public static final String SWING_KEY = KEY_PREFIX + "swing";
+  public static final String ONE_ITEM_KEY = KEY_PREFIX + "one_item";
+  public static final String OPENS_BY_HAND_KEY = KEY_PREFIX + "opens_by_hand";
+  public static final String REDSTONE_ONLY_KEY = KEY_PREFIX + "redstone_only";
+  public static final String SHORT_LEAF_KEY = KEY_PREFIX + "short_leaf";
+  public static final String BOTH_WAYS_KEY = KEY_PREFIX + "both_ways";
+  public static final String RETURNS_TO_REST_KEY = KEY_PREFIX + "returns_to_rest";
+
+  private static final List<String> MULTI_BLOCK_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
+  private static final List<String> SALOON_LINES =
+      List.of(SHORT_LEAF_KEY, BOTH_WAYS_KEY, RETURNS_TO_REST_KEY);
+  private static final String ID_PREFIX = "info/";
+
+  public RecipeViewerInfo {
+    if (name == null || name.isBlank()) {
+      throw new IllegalArgumentException("A recipe viewer entry needs the name of what it covers");
+    }
+    if (item == null) {
+      throw new IllegalArgumentException("A recipe viewer entry for " + name + " needs an item");
+    }
+    if (lines == null || lines.isEmpty()) {
+      throw new IllegalArgumentException("A recipe viewer entry for " + name + " says nothing");
+    }
+    lines = List.copyOf(lines);
+  }
+
+  public static List<RecipeViewerInfo> forDoors(final List<RegisteredDoor> doors) {
+    return doors.stream().map(RecipeViewerInfo::forDoor).toList();
+  }
+
+  public static RecipeViewerInfo forDoor(final RegisteredDoor door) {
+    final List<Text> lines =
+        new ArrayList<>(shapeLinesFor(door).stream().map(Text::translatable).toList());
+    lines.add(Text.translatable(openingKeyFor(door)));
+    if (door.definition().kind() == DoorKind.MULTI_BLOCK) {
+      lines.add(Text.translatable(ONE_ITEM_KEY));
+    }
+    return new RecipeViewerInfo(door.name(), door.item(), lines);
+  }
+
+  public static List<String> shapeLinesFor(final RegisteredDoor door) {
+    return switch (door.definition().kind()) {
+      case MULTI_BLOCK -> MULTI_BLOCK_LINES;
+      case SALOON -> SALOON_LINES;
+    };
+  }
+
+  public static String openingKeyFor(final RegisteredDoor door) {
+    return door.block().getBlockSetType().canOpenByHand() ? OPENS_BY_HAND_KEY : REDSTONE_ONLY_KEY;
+  }
+
+  public Identifier id() {
+    return Identifier.of(MoreDoors.MOD_ID, ID_PREFIX + name);
+  }
+}

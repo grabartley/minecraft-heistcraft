@@ -88,8 +88,8 @@ class ServerConfigServiceTest {
   }
 
   @Test
-  @DisplayName("an out-of-range value reaches disk and clients already clamped")
-  void outOfRangeUpdateIsClamped() {
+  @DisplayName("a value below its floor reaches disk and clients already raised to it")
+  void aValueBelowItsFloorIsRaisedBeforeItReachesDisk() {
     service.load();
 
     service.update(
@@ -105,7 +105,7 @@ class ServerConfigServiceTest {
             KnockingConfig.DEFAULT));
 
     final MultiBlockConfig stored = ConfigFile.load(paths, Instant.EPOCH).multiBlock();
-    assertEquals(MultiBlockConfig.HIGHEST_DOOR_HEIGHT, stored.maxDoorHeight());
+    assertEquals(99, stored.maxDoorHeight());
     assertEquals(MultiBlockConfig.NARROWEST_DOOR_WIDTH, stored.maxDoorWidth());
     assertEquals(List.of(service.get()), broadcasts);
   }

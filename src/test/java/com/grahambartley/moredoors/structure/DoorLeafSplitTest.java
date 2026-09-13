@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -16,20 +15,25 @@ class DoorLeafSplitTest {
     return List.of(
         Arguments.of(1, 1, false),
         Arguments.of(2, 1, true),
-        Arguments.of(3, 2, true),
+        Arguments.of(3, 3, false),
         Arguments.of(4, 2, true),
-        Arguments.of(5, 3, true));
+        Arguments.of(5, 5, false),
+        Arguments.of(6, 3, true),
+        Arguments.of(7, 7, false));
   }
 
   @ParameterizedTest(name = "width {0} splits {1} and {2}")
   @MethodSource("widths")
-  @DisplayName("a split puts any odd column on the hinge side")
-  void aSplitPutsTheOddColumnOnTheHingeSide(
+  @DisplayName("an even width splits down the middle and an odd width stays one leaf")
+  void anEvenWidthSplitsDownTheMiddle(
       final int width, final int expectedLeft, final boolean expectedDouble) {
     final int left = DoorLeafSplit.leftLeafWidth(width, true);
 
     assertEquals(expectedLeft, left, "left leaf width for " + width);
-    assertTrue(left >= width - left, "the hinge side is never the narrower leaf");
+    assertEquals(
+        expectedDouble ? left : 0,
+        expectedDouble ? width - left : 0,
+        "a split is always even, so neither leaf is wider than the other");
   }
 
   @ParameterizedTest(name = "width {0}")

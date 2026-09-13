@@ -1,11 +1,13 @@
 package com.grahambartley.moredoors.structure;
 
+import com.grahambartley.moredoors.block.DoorColumn;
 import com.grahambartley.moredoors.block.DoorSegment;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -56,6 +58,61 @@ public record DoorStructure(
 
   public BlockPos posAt(final int column, final int row) {
     return origin.offset(widthDirection(), column).up(row);
+  }
+
+  public Direction swingDirection() {
+    return DoorSwing.direction(facing);
+  }
+
+  public int leafOf(final int column) {
+    return column < leftLeafWidth ? 0 : 1;
+  }
+
+  public int leafWidth(final int leaf) {
+    return leaf == 0 ? leftLeafWidth : rightLeafWidth();
+  }
+
+  public int hingeColumn(final int leaf) {
+    return leaf == 0 ? 0 : width - 1;
+  }
+
+  public int leafLocalIndex(final int column) {
+    final int leaf = leafOf(column);
+    return leaf == 0 ? column : hingeColumn(1) - column;
+  }
+
+  public DoorColumn columnAt(final int column) {
+    return DoorColumn.forColumn(leafLocalIndex(column), leafWidth(leafOf(column)));
+  }
+
+  public BlockPos openPosAt(final int column, final int row) {
+    final int leaf = leafOf(column);
+    return posAt(hingeColumn(leaf), row).offset(swingDirection(), leafLocalIndex(column));
+  }
+
+  public List<BlockPos> openPositions() {
+    final List<BlockPos> positions = new ArrayList<>(size());
+    for (int column = 0; column < width; column++) {
+      for (int row = 0; row < height; row++) {
+        positions.add(openPosAt(column, row));
+      }
+    }
+    return positions;
+  }
+
+  public List<BlockPos> swingOnlyPositions() {
+    final Set<BlockPos> closed = Set.copyOf(positions());
+    return openPositions().stream().filter(pos -> !closed.contains(pos)).toList();
+  }
+
+  public List<BlockPos> reservedPositions() {
+    final List<BlockPos> reserved = new ArrayList<>(positions());
+    reserved.addAll(swingOnlyPositions());
+    return reserved;
+  }
+
+  public List<BlockPos> positionsWhen(final boolean open) {
+    return open ? openPositions() : positions();
   }
 
   public List<BlockPos> positions() {

@@ -58,7 +58,11 @@ class DoorHingesTest {
             .fromJson(Files.readString(BLOCKSTATE, StandardCharsets.UTF_8), JsonObject.class)
             .getAsJsonObject("variants");
     final String key =
-        "facing=" + facing.asString() + ",hinge=" + hinge.asString() + ",open=false,segment=bottom";
+        "column=only,facing="
+            + facing.asString()
+            + ",hinge="
+            + hinge.asString()
+            + ",open=false,segment=bottom";
     final JsonObject variant = variants.getAsJsonObject(key);
     final int rotation = variant.has("y") ? variant.get("y").getAsInt() : 0;
 

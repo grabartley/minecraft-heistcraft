@@ -1,0 +1,24 @@
+# barn door bottom segment, only column
+# canvas = 16
+# O = 3F1E11
+# k = 5C2C17
+# d = 7F3F20
+# m = 9C5230
+# l = B5663F
+# h = CE8358
+kldmmdmmmdmmmldO
+kldmmdmmmdmmmhdO
+kldmmdmmmdmmhhdO
+kldmmdmmmdmhhddO
+kldmmdmmmdhhdldO
+kldmmdmmmhhdmldO
+kldmmdmmhhdmmldO
+kldmmdmhhdmmmldO
+kldmmdhhddmmmldO
+kldmmhhdmdmmmldO
+kldmhhdmmdmmmldO
+kldhhdmmmdmmmldO
+klhhddmmmdmmmldO
+klhdlllllllllldO
+kddddddddddddddO
+OOOOOOOOOOOOOOOO

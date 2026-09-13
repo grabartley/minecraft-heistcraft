@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
 import com.grahambartley.moredoors.structure.DoorStructureRedstone;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -32,6 +33,8 @@ public class BaseDoorBlock extends DoorBlock {
   public static final EnumProperty<DoorSegment> SEGMENT =
       EnumProperty.of("segment", DoorSegment.class);
 
+  public static final EnumProperty<DoorColumn> COLUMN = EnumProperty.of("column", DoorColumn.class);
+
   public static final MapCodec<BaseDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
           instance ->
@@ -55,13 +58,15 @@ public class BaseDoorBlock extends DoorBlock {
       final DoorInteractionPipeline interactionPipeline) {
     super(blockSetType, settings);
     this.interactionPipeline = interactionPipeline;
-    setDefaultState(getDefaultState().with(SEGMENT, DoorSegment.BOTTOM));
+    setDefaultState(
+        getDefaultState().with(SEGMENT, DoorSegment.BOTTOM).with(COLUMN, DoorColumn.ONLY));
   }
 
   @Override
   protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
     super.appendProperties(builder);
     builder.add(SEGMENT);
+    builder.add(COLUMN);
   }
 
   @Override
@@ -116,7 +121,9 @@ public class BaseDoorBlock extends DoorBlock {
     }
     final BlockState updated =
         super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
-    return updated.isOf(this) ? updated.with(SEGMENT, state.get(SEGMENT)) : updated;
+    return updated.isOf(this)
+        ? updated.with(SEGMENT, state.get(SEGMENT)).with(COLUMN, state.get(COLUMN))
+        : updated;
   }
 
   @Override
@@ -147,6 +154,22 @@ public class BaseDoorBlock extends DoorBlock {
       }
     }
     return super.onBreak(world, pos, state, player);
+  }
+
+  @Override
+  protected void scheduledTick(
+      final BlockState state,
+      final ServerWorld world,
+      final BlockPos pos,
+      final net.minecraft.util.math.random.Random random) {
+    final Optional<DoorStructure> structure = DoorStructures.at(world, pos);
+    if (structure.isEmpty()) {
+      return;
+    }
+    DoorStructureRedstone.applyPower(world, structure.get());
+    if (DoorStructureToggle.isOpen(world, structure.get())) {
+      world.scheduleBlockTick(pos, this, DoorStructureToggle.POWER_RECHECK_TICKS);
+    }
   }
 
   @Override

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-22
+- **Superseded in part by [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md):** the split table below is no longer what ships. An odd width now places a single leaf rather than an uneven pair.
 
 ## Context
 

@@ -1,0 +1,21 @@
+# barn door middle segment, inner column
+# canvas = 16
+# d = 7F3F20
+# m = 9C5230
+# h = CE8358
+mdmmmdmmmdmmmdhh
+mdmmmdmmmdmmmhhd
+mdmmmdmmmdmmhhdm
+mdmmmdmmmdmhhdmm
+mdmmmdmmmdhhddmm
+mdmmmdmmmhhdmdmm
+mdmmmdmmhhdmmdmm
+mdmmmdmhhdmmmdmm
+mdmmmdhhddmmmdmm
+mdmmmhhdmdmmmdmm
+mdmmhhdmmdmmmdmm
+mdmhhdmmmdmmmdmm
+mdhhddmmmdmmmdmm
+mhhdmdmmmdmmmdmm
+hhdmmdmmmdmmmdmm
+hdmmmdmmmdmmmdmm

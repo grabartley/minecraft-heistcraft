@@ -28,12 +28,15 @@ public final class DoorStructurePlacer {
             opening.origin(), opening.facing(), opening.width(), opening.height(), leftLeafWidth);
 
     final Map<BlockPos, BlockState> previous = new LinkedHashMap<>();
-    for (final BlockPos pos : structure.positions()) {
+    for (final BlockPos pos : structure.reservedPositions()) {
       final BlockState existing = world.getBlockState(pos);
       if (!existing.isReplaceable()) {
         return Optional.empty();
       }
       previous.put(pos, existing);
+    }
+    if (!hasFloorUnderItsSwing(world, structure)) {
+      return Optional.empty();
     }
 
     try {
@@ -52,6 +55,19 @@ public final class DoorStructurePlacer {
     return Optional.of(structure);
   }
 
+  public static boolean hasFloorUnderItsSwing(
+      final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.swingOnlyPositions()) {
+      if (pos.getY() == structure.origin().getY()
+          && !world
+              .getBlockState(pos.down())
+              .isSideSolidFullSquare(world, pos.down(), net.minecraft.util.math.Direction.UP)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public static BlockState stateFor(
       final BaseDoorBlock block, final DoorStructure structure, final int column, final int row) {
     return block
@@ -61,6 +77,7 @@ public final class DoorStructurePlacer {
         .with(DoorBlock.POWERED, false)
         .with(DoorBlock.HINGE, structure.hingeForColumn(column))
         .with(DoorBlock.HALF, row == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
-        .with(BaseDoorBlock.SEGMENT, DoorSegment.forRow(row, structure.height()));
+        .with(BaseDoorBlock.SEGMENT, DoorSegment.forRow(row, structure.height()))
+        .with(BaseDoorBlock.COLUMN, structure.columnAt(column));
   }
 }

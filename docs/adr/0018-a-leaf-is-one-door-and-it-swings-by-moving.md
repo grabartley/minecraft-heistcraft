@@ -1,0 +1,40 @@
+# ADR 0018: A leaf is one door, and it swings by moving
+
+- **Status:** Accepted
+- **Date:** 2026-09-13
+- **Supersedes:** the split table in [ADR 0003](0003-wide-doors-split-by-default.md), and the rendering half of [ADR 0016](0016-a-doors-vertical-extent-is-a-segment-not-a-half.md)
+
+## Context
+
+A multi-block door built the obvious way is a grid of vanilla door blocks. Each one carries its own frame and each one rotates about its own hinge when opened. Standing in front of a five wide door, that is not a door: closed, it is a wall of panels with a stile between every column; open, it is five separate panels pivoting in place rather than one leaf swinging clear.
+
+What a wide door should do is what a normal door does, scaled up. A six wide opening should read as two three wide doors, each with one frame around the whole leaf, and each should swing three blocks into the room the way a one wide door swings one.
+
+The reflex is that this needs a block entity renderer, because a rigid leaf ends up occupying cells its blocks do not start in, and a block model cannot draw outside its own block. That reflex is wrong, and the cheaper answer is better.
+
+## Decision
+
+**A leaf carries one frame, using a `column` property alongside `segment`.** `segment` slices a door vertically into `bottom`, `middle` and `top`; `column` slices it horizontally into `only`, `first`, `inner` and `last`. A style therefore ships twelve block textures rather than three, and the stiles and rails land only on the leaf's outer edge. An interior block has no frame at all, so a three by four leaf reads as one door rather than twelve.
+
+**A leaf swings by moving its blocks.** Opening does not leave the blocks where they are; it relocates them into the cells the leaf swings into, which is the hinge column plus as many cells in front as the leaf is wide. Vanilla's own open models already rotate the panel ninety degrees within its block, so a relocated block lands correctly oriented with no new model and no renderer. The leaf is rigid because every block of it moved together.
+
+**The swing space is reserved at placement.** A structure owns the union of its closed cells and its swing cells. Placement requires all of them clear and the swing's bottom row supported, so a door refuses to place where it has nowhere to go rather than clipping through whatever is there. Nothing can be built into the arc afterwards, because those cells belong to the door.
+
+**A leaf is split only when its width is even.** An odd width places one leaf across the whole opening. The alternatives for an odd width are an uneven pair, which reads as a mistake at a glance, and a central mullion post, which is a second block with its own model and its own rules. A single leaf is neither, and now that a leaf carries one frame it looks like a deliberate grand door rather than a door that could not divide.
+
+## The consequence that is not obvious
+
+**A moving door breaks the one assumption redstone makes.** A block is told about a redstone change only when it neighbours the change. A door that vacates a cell stops neighbouring anything next to that cell, so a lever beside a column the leaf has swung away from can open the door and then never close it: the removal notifies air.
+
+Power is therefore read over the door's whole reserved footprint, so a lever anywhere around it holds it open whichever state it is in, and an open door schedules a block tick on its controller to re-read power until it closes. That is polling, and polling is the thing to avoid; it is here because the alternative is a door that can be opened by redstone and not closed by it, and because the cost is one block tick per open door rather than per door.
+
+## Consequences
+
+A wide door looks and behaves like a door. The texture work grew from three tiles per style to twelve, and the blockstate from 48 variants to 192, both generated.
+
+The drawbacks accepted:
+
+- **A wide door needs floor in front of it.** A three wide leaf will not place without three blocks of clear, supported floor to swing over. That is a real restriction in a cramped build, and the refusal has to explain itself or it reads as a bug.
+- **Opening writes blocks.** A five wide leaf rewrites ten cells per toggle rather than flipping a property on five. It is the same order of work a piston does, and it is the price of the leaf being rigid.
+- **Redstone polls while open.** Four ticks, on the controller only, and only while the door is open.
+- **`half` is now the third thing describing position**, after `segment` and `column`, and it exists only because vanilla code paths read it.

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "more-doors:block/quartz_door_bottom_only"
+  }
+}

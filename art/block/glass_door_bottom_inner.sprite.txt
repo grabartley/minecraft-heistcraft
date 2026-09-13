@@ -1,0 +1,24 @@
+# glass door bottom segment, inner column
+# canvas = 16
+# O = 6B5632
+# d = B8996A
+# g = BFE4EA55
+# G = D8F0F566
+# s = F5FDFFC4
+# t = 8FC2CC55
+GgggggsgGgggggsg
+gggggGgsgggggGgs
+ggGggggsggGggggs
+sggggggGsggggggG
+sgggGgggsgggGggg
+gsgggggggsgggggg
+gsggggGggsggggGg
+ggsGggggggsGgggg
+GgsgggggGgsggggg
+gggsgGgggggsgGgg
+ggGsggggggGsgggg
+ggggsggGggggsggG
+ggggsgggggggsggg
+tttttttttttttttt
+dddddddddddddddd
+OOOOOOOOOOOOOOOO

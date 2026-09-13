@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.structure;
 import com.grahambartley.moredoors.attachment.DoorAttachmentRegistry;
 import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
 import com.grahambartley.moredoors.attachment.DoorAttachmentType;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -52,10 +53,18 @@ public final class DoorStructures {
   }
 
   public static void attach(final ServerWorld world, final DoorStructure structure) {
+    attachAt(world, structure, structure.positions());
+  }
+
+  public static void attachAt(
+      final ServerWorld world, final DoorStructure structure, final List<BlockPos> positions) {
     final DoorAttachmentStore<DoorStructureLink> store = store(world);
     final BlockPos controller = structure.origin();
+    for (final BlockPos pos : structure.reservedPositions()) {
+      store.detach(pos);
+    }
     store.attach(controller, new DoorStructureLink.Controller(structure));
-    for (final BlockPos pos : structure.positions()) {
+    for (final BlockPos pos : positions) {
       if (!pos.equals(controller)) {
         store.attach(pos, new DoorStructureLink.Member(controller));
       }
@@ -64,7 +73,7 @@ public final class DoorStructures {
 
   public static void detach(final ServerWorld world, final DoorStructure structure) {
     final DoorAttachmentStore<DoorStructureLink> store = store(world);
-    for (final BlockPos pos : structure.positions()) {
+    for (final BlockPos pos : structure.reservedPositions()) {
       store.detach(pos);
     }
   }

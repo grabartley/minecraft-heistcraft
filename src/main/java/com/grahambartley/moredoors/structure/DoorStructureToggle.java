@@ -1,8 +1,12 @@
 package com.grahambartley.moredoors.structure;
 
+import com.grahambartley.moredoors.block.BaseDoorBlock;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
@@ -11,6 +15,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.event.GameEvent;
 
 public final class DoorStructureToggle {
+
+  public static final int POWER_RECHECK_TICKS = 4;
 
   private DoorStructureToggle() {}
 
@@ -27,20 +33,18 @@ public final class DoorStructureToggle {
     if (isOpen(world, structure) == open) {
       return false;
     }
-    BlockSetType sounds = null;
-    for (final BlockPos pos : structure.positions()) {
-      final BlockState state = world.getBlockState(pos);
-      if (!(state.getBlock() instanceof DoorBlock door)) {
-        continue;
-      }
-      sounds = door.getBlockSetType();
-      if (state.get(DoorBlock.OPEN) != open) {
-        world.setBlockState(pos, state.with(DoorBlock.OPEN, open), Block.NOTIFY_LISTENERS);
-      }
-    }
-    if (sounds == null) {
+    final BaseDoorBlock block = doorOf(world, structure);
+    if (block == null) {
       return false;
     }
+    final boolean powered = world.getBlockState(structure.origin()).get(DoorBlock.POWERED);
+    if (!DoorStructureEdits.run(() -> relocate(world, structure, block, open, powered))) {
+      return false;
+    }
+    if (open) {
+      world.scheduleBlockTick(structure.origin(), block, POWER_RECHECK_TICKS);
+    }
+    final BlockSetType sounds = block.getBlockSetType();
     world.playSound(
         null,
         structure.origin(),
@@ -51,5 +55,47 @@ public final class DoorStructureToggle {
     world.emitGameEvent(
         opener, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, structure.origin());
     return true;
+  }
+
+  private static void relocate(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final BaseDoorBlock block,
+      final boolean open,
+      final boolean powered) {
+    for (final BlockPos pos : structure.positionsWhen(!open)) {
+      if (world.getBlockState(pos).getBlock() instanceof DoorBlock) {
+        world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+      }
+    }
+    for (int column = 0; column < structure.width(); column++) {
+      for (int row = 0; row < structure.height(); row++) {
+        final BlockPos pos = open ? structure.openPosAt(column, row) : structure.posAt(column, row);
+        world.setBlockState(
+            pos,
+            DoorStructurePlacer.stateFor(block, structure, column, row)
+                .with(DoorBlock.OPEN, open)
+                .with(DoorBlock.POWERED, powered),
+            Block.NOTIFY_LISTENERS);
+      }
+    }
+    DoorStructures.attachAt(world, structure, structure.positionsWhen(open));
+  }
+
+  public static List<BlockPos> occupied(final ServerWorld world, final DoorStructure structure) {
+    final List<BlockPos> occupied = new ArrayList<>();
+    for (final BlockPos pos : structure.positionsWhen(isOpen(world, structure))) {
+      occupied.add(pos);
+    }
+    return occupied;
+  }
+
+  private static BaseDoorBlock doorOf(final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.reservedPositions()) {
+      if (world.getBlockState(pos).getBlock() instanceof BaseDoorBlock door) {
+        return door;
+      }
+    }
+    return null;
   }
 }

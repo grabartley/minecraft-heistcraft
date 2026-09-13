@@ -16,6 +16,7 @@ public record DoorStyleResources(String style) {
   private static final Path ASSETS = RESOURCE_ROOT.resolve("assets").resolve(MoreDoors.MOD_ID);
   private static final Path DATA = RESOURCE_ROOT.resolve("data").resolve(MoreDoors.MOD_ID);
   private static final List<String> SEGMENTS = List.of("bottom", "middle", "top");
+  private static final List<String> COLUMNS = List.of("only", "first", "inner", "last");
   private static final List<String> HINGES = List.of("left", "right");
   private static final List<String> SWINGS = List.of("", "_open");
 
@@ -34,9 +35,11 @@ public record DoorStyleResources(String style) {
   public List<Path> blockModels() {
     final List<Path> models = new ArrayList<>();
     for (final String segment : SEGMENTS) {
-      for (final String hinge : HINGES) {
-        for (final String swing : SWINGS) {
-          models.add(blockModel(style + "_" + segment + "_" + hinge + swing));
+      for (final String column : COLUMNS) {
+        for (final String hinge : HINGES) {
+          for (final String swing : SWINGS) {
+            models.add(blockModel(style + "_" + segment + "_" + column + "_" + hinge + swing));
+          }
         }
       }
     }
@@ -66,10 +69,13 @@ public record DoorStyleResources(String style) {
   public List<ShippedSprite> sprites() {
     final List<ShippedSprite> sprites = new ArrayList<>();
     for (final String segment : SEGMENTS) {
-      sprites.add(
-          new ShippedSprite(
-              ART_ROOT.resolve("block").resolve(style + "_" + segment + ".sprite.txt"),
-              ASSETS.resolve("textures/block").resolve(style + "_" + segment + ".png")));
+      for (final String column : COLUMNS) {
+        final String name = style + "_" + segment + "_" + column;
+        sprites.add(
+            new ShippedSprite(
+                ART_ROOT.resolve("block").resolve(name + ".sprite.txt"),
+                ASSETS.resolve("textures/block").resolve(name + ".png")));
+      }
     }
     sprites.add(
         new ShippedSprite(

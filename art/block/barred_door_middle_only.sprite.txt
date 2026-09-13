@@ -1,0 +1,23 @@
+# barred door middle segment, only column
+# canvas = 16
+# O = 2E2E33
+# k = 434349
+# d = 5C5C63
+# l = 94949B
+# h = B4B4BA
+kld.ld.ld.ld.ldO
+kld.hd.hd.hd.hdO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.hd.hd.hd.hdO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO
+kld.ld.ld.ld.ldO

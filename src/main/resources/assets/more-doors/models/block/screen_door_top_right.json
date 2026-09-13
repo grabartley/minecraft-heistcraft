@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/door_top_right",
-  "textures": {
-    "top": "more-doors:block/screen_door_top"
-  }
-}

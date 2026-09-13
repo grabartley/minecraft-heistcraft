@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-12
+- **Extended by [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md):** `segment` slices a door vertically and is still correct. A `column` property slices it horizontally, so the frame lands on the leaf's outer edge rather than on every block.
 
 ## Context
 

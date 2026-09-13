@@ -1,0 +1,23 @@
+# windowed door bottom segment, first column
+# canvas = 16
+# O = 4A3418
+# k = 6B4C25
+# d = 8F6A36
+# m = AD8449
+# l = C49C60
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldmmdlmmdlmmdlm
+kldlllllllllllll
+kddddddddddddddd
+OOOOOOOOOOOOOOOO

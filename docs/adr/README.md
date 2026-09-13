@@ -25,6 +25,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0015](0015-one-gate-holds-every-texture-to-its-source.md) | One gate holds every texture to its source |
 | [0016](0016-a-doors-vertical-extent-is-a-segment-not-a-half.md) | A door's vertical extent is a segment, not a half |
 | [0017](0017-a-multi-block-door-is-one-record-with-a-controller.md) | A multi-block door is one record addressed by a controller |
+| [0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md) | A leaf is one door, and it swings by moving |
 
 ## Writing A New Record
 

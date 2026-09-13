@@ -1,0 +1,22 @@
+# quartz door middle segment, first column
+# canvas = 16
+# k = B2A79A
+# d = CFC6B8
+# m = E6E0D5
+# l = F3F0E9
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm

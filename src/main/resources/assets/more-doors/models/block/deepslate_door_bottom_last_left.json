@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "more-doors:block/deepslate_door_bottom_last"
+  }
+}

@@ -128,10 +128,16 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
 
     DoorStructureToggle.setOpen(world, door, true, null);
 
-    for (final BlockPos pos : door.positions()) {
+    for (final BlockPos pos : door.openPositions()) {
       context.assertTrue(
-          world.getBlockState(pos).get(DoorBlock.OPEN),
-          "No part should be left closed while the rest is open: " + pos);
+          world.getBlockState(pos).getBlock() instanceof DoorBlock
+              && world.getBlockState(pos).get(DoorBlock.OPEN),
+          "The whole leaf should have swung, missing at " + pos);
+    }
+    for (final BlockPos pos : door.swingOnlyPositions()) {
+      context.assertTrue(
+          world.getBlockState(pos).getBlock() instanceof DoorBlock,
+          "The leaf should occupy the space it swung into: " + pos);
     }
     context.complete();
   }
@@ -145,9 +151,10 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     interactAt(context, door.posAt(2, 2));
 
     final boolean open = world.getBlockState(door.origin()).get(DoorBlock.OPEN);
-    for (final BlockPos pos : door.positions()) {
+    for (final BlockPos pos : door.positionsWhen(open)) {
       context.assertTrue(
-          world.getBlockState(pos).get(DoorBlock.OPEN) == open,
+          world.getBlockState(pos).getBlock() instanceof DoorBlock
+              && world.getBlockState(pos).get(DoorBlock.OPEN) == open,
           "Simultaneous interaction should leave one consistent state at " + pos);
     }
     context.complete();
@@ -206,16 +213,17 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   public void poweringAnyPartOpensTheWholeDoorAndRemovingPowerClosesIt(TestContext context) {
     final DoorStructure door = place(context, 3, 3, true);
     final ServerWorld world = context.getWorld();
-    final BlockPos lever = door.posAt(2, 0).offset(FACING);
+    final BlockPos lever = door.posAt(2, 0).offset(FACING.getOpposite());
 
     world.setBlockState(lever, Blocks.REDSTONE_BLOCK.getDefaultState());
     context.runAtTick(
         context.getTick() + 3,
         () -> {
-          for (final BlockPos pos : door.positions()) {
+          for (final BlockPos pos : door.openPositions()) {
             context.assertTrue(
-                world.getBlockState(pos).get(DoorBlock.OPEN),
-                "Power on any part should open every part, closed at " + pos);
+                world.getBlockState(pos).getBlock() instanceof DoorBlock
+                    && world.getBlockState(pos).get(DoorBlock.OPEN),
+                "Power on any part should swing the whole leaf, missing at " + pos);
           }
           world.setBlockState(lever, Blocks.AIR.getDefaultState());
         });
@@ -224,8 +232,9 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
         () -> {
           for (final BlockPos pos : door.positions()) {
             context.assertTrue(
-                !world.getBlockState(pos).get(DoorBlock.OPEN),
-                "Removing power should close every part, open at " + pos);
+                world.getBlockState(pos).getBlock() instanceof DoorBlock
+                    && !world.getBlockState(pos).get(DoorBlock.OPEN),
+                "Removing power should bring the leaf back, missing at " + pos);
           }
           context.complete();
         });
@@ -419,10 +428,11 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
     context.assertTrue(
         result == ActionResult.SUCCESS, "Using " + where + " should claim the interaction");
 
-    for (final BlockPos pos : door.positions()) {
+    for (final BlockPos pos : door.openPositions()) {
       context.assertTrue(
-          context.getWorld().getBlockState(pos).get(DoorBlock.OPEN),
-          "Using " + where + " should open every part, closed at " + pos);
+          context.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock
+              && context.getWorld().getBlockState(pos).get(DoorBlock.OPEN),
+          "Using " + where + " should swing the whole leaf, missing at " + pos);
     }
     context.complete();
   }

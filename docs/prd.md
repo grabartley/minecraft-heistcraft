@@ -64,7 +64,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | Sliding on vanilla doors | A vanilla door's swing is baked into its blockstate model |
 | Non-rectangular doors | Filling a curved arch properly needs a door that is not a rectangle, which is a much larger change |
 | Nested keyrings, and keys in shulker boxes or ender chests | Bounding the access check is what keeps it cheap on an interaction that happens constantly |
-| Mullion posts on odd-width doors | The uneven split fills the whole opening and needs no new model |
+| Mullion posts on odd-width doors | An odd width places one leaf, so there is nothing to divide |
 | Pipeline extension by other mods | Handler ordering is fixed at construction |
 
 ## 3. Actors
@@ -155,24 +155,24 @@ The player builds an opening, holds a door item, and clicks into it. The mod res
 
 **Actor:** the player.
 
-A door two or more blocks wide would sweep its full width perpendicular to the wall on a single hinge, which is impractical and clips through nearby geometry. Wide doors therefore split by default, and a player who wants a single leaf sneaks while placing.
+A door sweeps its full width perpendicular to the wall on a single hinge, so a wide leaf needs as much clear floor in front of it as it is wide. Even widths therefore split by default, halving the sweep, and a player who wants a single leaf sneaks while placing. Odd widths stay whole, because the only ways to split them are an uneven pair or a mullion post, and a single leaf beats both.
 
 | Opening width | Default result |
 |---|---|
 | 1 | Single leaf, matching vanilla |
-| 2, 4 | Double door, split evenly |
-| 3, 5 | Double door, uneven split, extra column on the hinge side |
+| Any even width | Double door, split evenly down the middle |
+| Any odd width | A single leaf filling the whole opening |
 
 | Requirement | Statement |
 |---|---|
-| SPLIT-1 | Doors two or more blocks wide split into double doors by default |
-| SPLIT-2 | Odd widths split unevenly, with the extra column on the hinge side, filling the whole opening |
+| SPLIT-1 | Doors of even width, two blocks and over, split into double doors by default |
+| SPLIT-2 | Odd widths do not split. They place one leaf across the whole opening, because an even split is impossible and an uneven one reads as a mistake |
 | SPLIT-3 | Sneak-placing forces a single leaf at any width |
 | SPLIT-4 | Both leaves of a double door open and close together from one interaction |
 | SPLIT-5 | Hinges mirror so the leaves open outward from the centre and never clip through each other |
 | SPLIT-6 | Splitting is configurable, and disabling it produces a single leaf at every width |
 
-**Not supported:** a central mullion post; a door whose leaves open in opposite directions; splitting into more than two leaves.
+**Not supported:** a central mullion post; an uneven split; a door whose leaves open in opposite directions; splitting into more than two leaves.
 
 **Enforcement:** the server. The split is decided at placement, server-side.
 

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-12
+- **Amended by [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md):** the structure now also reserves the cells its leaves swing into, and the split rule recorded below has changed.
 
 ## Context
 

@@ -41,7 +41,7 @@ public final class DoorStructureDismantler {
     try {
       final ItemStack drop = dropItem ? oneDoorItem(world, structure) : ItemStack.EMPTY;
       DoorStructures.detach(world, structure);
-      for (final BlockPos pos : structure.positions()) {
+      for (final BlockPos pos : structure.reservedPositions()) {
         if (world.getBlockState(pos).getBlock() instanceof net.minecraft.block.DoorBlock) {
           world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
         }
@@ -64,7 +64,7 @@ public final class DoorStructureDismantler {
   }
 
   private static ItemStack oneDoorItem(final ServerWorld world, final DoorStructure structure) {
-    for (final BlockPos pos : structure.positions()) {
+    for (final BlockPos pos : structure.reservedPositions()) {
       final BlockState state = world.getBlockState(pos);
       if (state.getBlock() instanceof net.minecraft.block.DoorBlock) {
         return new ItemStack(state.getBlock().asItem());

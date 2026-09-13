@@ -96,13 +96,13 @@ class ConfigSerializerTest {
   }
 
   @Test
-  @DisplayName("an out of range number in the file is clamped on load")
-  void outOfRangeValuesAreClamped() {
+  @DisplayName("a number below its floor is raised on load, and a large one is taken as given")
+  void valuesBelowTheirFloorAreRaisedOnLoad() {
     final MoreDoorsConfig config =
         parse("{\"multiBlock\":{\"maxDoorHeight\":99,\"maxDoorWidth\":0}}");
 
-    assertEquals(5, config.multiBlock().maxDoorHeight());
-    assertEquals(1, config.multiBlock().maxDoorWidth());
+    assertEquals(99, config.multiBlock().maxDoorHeight(), "a large height is the operator's call");
+    assertEquals(1, config.multiBlock().maxDoorWidth(), "a width below the floor is raised to it");
   }
 
   @ParameterizedTest

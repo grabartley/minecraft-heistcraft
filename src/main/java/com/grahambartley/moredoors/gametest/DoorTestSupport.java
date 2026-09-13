@@ -19,6 +19,7 @@ public final class DoorTestSupport {
   public static final BlockPos WALL_CENTRE = new BlockPos(4, 1, 4);
   public static final int WALL_REACH = 4;
   public static final int WALL_HEIGHT = 6;
+  public static final int FLOOR_REACH = 4;
 
   private DoorTestSupport() {}
 
@@ -27,7 +28,9 @@ public final class DoorTestSupport {
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     for (int across = -WALL_REACH; across <= WALL_REACH; across++) {
       final BlockPos column = WALL_CENTRE.offset(widthDirection, across);
-      context.setBlockState(column.down(), Blocks.STONE);
+      for (int depth = -FLOOR_REACH; depth <= FLOOR_REACH; depth++) {
+        context.setBlockState(column.offset(facing, depth).down(), Blocks.STONE);
+      }
       for (int row = 0; row < WALL_HEIGHT; row++) {
         context.setBlockState(column.up(row), Blocks.STONE);
       }

@@ -7,14 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
-import com.grahambartley.moredoors.art.ShippedSprite;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.block.Block;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,17 +38,6 @@ class DoorStyleResourcesTest {
     final List<Path> missing = resources.missingFiles();
 
     assertTrue(missing.isEmpty(), resources.style() + " is missing " + missing);
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("styles")
-  @DisplayName("a shipped texture still matches the text source it was generated from")
-  void aShippedTextureStillMatchesItsSource(final DoorStyleResources resources) throws IOException {
-    for (final ShippedSprite sprite : resources.sprites()) {
-      final Optional<String> mismatch = sprite.firstMismatch();
-
-      assertTrue(mismatch.isEmpty(), mismatch.orElse(""));
-    }
   }
 
   @ParameterizedTest(name = "{0}")

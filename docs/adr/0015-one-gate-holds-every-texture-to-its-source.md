@@ -1,6 +1,6 @@
 # ADR 0015: One gate holds every texture to its source
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md)
 - **Date:** 2026-09-12
 
 ## Context

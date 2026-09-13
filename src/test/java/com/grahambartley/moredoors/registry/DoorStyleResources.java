@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.art.ShippedSprite;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -11,7 +10,6 @@ import net.minecraft.util.Identifier;
 public record DoorStyleResources(String style, DoorKind kind) {
 
   public static final Path RESOURCE_ROOT = Path.of("src/main/resources");
-  public static final Path ART_ROOT = Path.of("art");
 
   private static final Path ASSETS = RESOURCE_ROOT.resolve("assets").resolve(MoreDoors.MOD_ID);
   private static final Path DATA = RESOURCE_ROOT.resolve("data").resolve(MoreDoors.MOD_ID);
@@ -102,32 +100,29 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return DATA.resolve("loot_table/blocks").resolve(style + ".json");
   }
 
-  public List<ShippedSprite> sprites() {
-    final List<ShippedSprite> sprites = new ArrayList<>();
-    for (final String segment : spriteSegments()) {
-      for (final String column : spriteColumns()) {
-        final String name = style + "_" + segment + "_" + column;
-        sprites.add(
-            new ShippedSprite(
-                ART_ROOT.resolve("block").resolve(name + ".sprite.txt"),
-                ASSETS.resolve("textures/block").resolve(name + ".png")));
+  public List<Path> textures() {
+    final List<Path> textures = new ArrayList<>();
+    for (final String segment : textureSegments()) {
+      for (final String column : textureColumns()) {
+        textures.add(blockTexture(style + "_" + segment + "_" + column));
       }
     }
-    sprites.add(
-        new ShippedSprite(
-            ART_ROOT.resolve("item").resolve(style + ".sprite.txt"),
-            ASSETS.resolve("textures/item").resolve(style + ".png")));
-    return sprites;
+    textures.add(ASSETS.resolve("textures/item").resolve(style + ".png"));
+    return textures;
   }
 
-  private List<String> spriteSegments() {
+  private Path blockTexture(final String name) {
+    return ASSETS.resolve("textures/block").resolve(name + ".png");
+  }
+
+  private List<String> textureSegments() {
     return switch (kind) {
       case MULTI_BLOCK -> SEGMENTS;
       case SALOON -> SALOON_SEGMENTS;
     };
   }
 
-  private List<String> spriteColumns() {
+  private List<String> textureColumns() {
     return switch (kind) {
       case MULTI_BLOCK -> COLUMNS;
       case SALOON -> List.of(ONLY_COLUMN);
@@ -160,10 +155,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
     files.add(recipe());
     files.add(recipeAdvancement());
     files.add(lootTable());
-    for (final ShippedSprite sprite : sprites()) {
-      files.add(sprite.source());
-      files.add(sprite.shipped());
-    }
+    files.addAll(textures());
     return files;
   }
 

@@ -1,6 +1,6 @@
 # ADR 0014: Textures are authored as palette-mapped text
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md)
 - **Date:** 2026-09-11
 
 ## Context

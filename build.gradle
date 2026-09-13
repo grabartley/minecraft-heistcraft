@@ -123,10 +123,6 @@ test {
 		.file(rootProject.file("config/checkstyle/checkstyle.xml"))
 		.withPropertyName("noCommentsGateConfig")
 		.withPathSensitivity(PathSensitivity.RELATIVE)
-	inputs
-		.dir(rootProject.file("art"))
-		.withPropertyName("textureSources")
-		.withPathSensitivity(PathSensitivity.RELATIVE)
 	testLogging {
 		events "passed", "skipped", "failed"
 		exceptionFormat "full"

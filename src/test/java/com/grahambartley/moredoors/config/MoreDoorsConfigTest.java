@@ -59,4 +59,23 @@ class MoreDoorsConfigTest {
     assertSame(locks, config.locks());
     assertSame(knocking, config.knocking());
   }
+
+  @Test
+  @DisplayName("replacing the sizing section leaves every other section as it was")
+  void replacingTheSizingSectionLeavesTheRestAlone() {
+    final MoreDoorsConfig original =
+        new MoreDoorsConfig(
+            MultiBlockConfig.DEFAULT,
+            new SlidingDoorConfig(false),
+            new LockConfig(false, true),
+            new KnockingConfig(true, false));
+    final MultiBlockConfig replacement = new MultiBlockConfig(3, 4, 2, 4, false);
+
+    final MoreDoorsConfig updated = original.withMultiBlock(replacement);
+
+    assertSame(replacement, updated.multiBlock());
+    assertSame(original.slidingDoors(), updated.slidingDoors());
+    assertSame(original.locks(), updated.locks());
+    assertSame(original.knocking(), updated.knocking());
+  }
 }

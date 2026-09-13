@@ -1,13 +1,21 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.item.BaseDoorItem;
+import com.grahambartley.moredoors.registry.ModDoors;
+import com.grahambartley.moredoors.registry.RegisteredDoor;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -73,5 +81,28 @@ public final class DoorTestSupport {
   public static BlockHitResult hitOn(final TestContext context, final BlockPos relativePos) {
     final BlockPos absolutePos = context.getAbsolutePos(relativePos);
     return new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.NORTH, absolutePos, false);
+  }
+
+  public static BaseDoorBlock doorNamed(final String style) {
+    return ModDoors.doors().stream()
+        .filter(door -> door.name().equals(style))
+        .findFirst()
+        .map(RegisteredDoor::block)
+        .orElseThrow(() -> new IllegalStateException(style + " is not registered"));
+  }
+
+  public static ActionResult placeDoorItem(
+      final TestContext context,
+      final BaseDoorBlock door,
+      final ItemStack stack,
+      final BlockPos absolutePos,
+      final Direction facing) {
+    final PlayerEntity player = survivalPlayer(context);
+    player.setYaw(facing.asRotation());
+    player.setStackInHand(Hand.MAIN_HAND, stack);
+    final BlockHitResult hit =
+        new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
+    return ((BaseDoorItem) door.asItem())
+        .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
   }
 }

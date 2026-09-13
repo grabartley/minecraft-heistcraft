@@ -5,7 +5,7 @@
   "name": "More Doors",
   "description": "Expands the door types available in Minecraft with new sizes, styles, and interactions.",
   "authors": [
-    "Vit\u00f3ria Vedana",
+    "Vitória Vedana",
     "Graham Bartley"
   ],
   "contact": {
@@ -42,7 +42,8 @@
       "com.grahambartley.moredoors.gametest.ServerConfigSyncGameTest",
       "com.grahambartley.moredoors.gametest.FrameDetectionGameTest",
       "com.grahambartley.moredoors.gametest.DoorStylesGameTest",
-      "com.grahambartley.moredoors.gametest.MultiBlockDoorGameTest"
+      "com.grahambartley.moredoors.gametest.MultiBlockDoorGameTest",
+      "com.grahambartley.moredoors.gametest.MoreDoorsCommandsGameTest"
     ]
   },
   "mixins": [

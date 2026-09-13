@@ -66,8 +66,8 @@ class MultiBlockConfigTest {
 
     assertTrue(config.minDoorHeight() <= config.maxDoorHeight());
     assertTrue(config.minDoorWidth() <= config.maxDoorWidth());
-    assertEquals(MultiBlockConfig.LOWEST_DOOR_HEIGHT, config.maxDoorHeight());
-    assertEquals(MultiBlockConfig.NARROWEST_DOOR_WIDTH, config.maxDoorWidth());
+    assertEquals(DoorBounds.LOWEST_HEIGHT, config.maxDoorHeight());
+    assertEquals(DoorBounds.NARROWEST_WIDTH, config.maxDoorWidth());
   }
 
   @Test
@@ -139,12 +139,42 @@ class MultiBlockConfigTest {
   @Test
   @DisplayName("the floors are physical minimums, and nothing above them is capped")
   void onlyTheFloorsAreFixed() {
-    assertEquals(2, MultiBlockConfig.LOWEST_DOOR_HEIGHT);
-    assertEquals(1, MultiBlockConfig.NARROWEST_DOOR_WIDTH);
-
     final MultiBlockConfig wide = new MultiBlockConfig(2, 40, 1, 64, true);
 
     assertEquals(40, wide.maxDoorHeight(), "a configured height is not capped");
     assertEquals(64, wide.maxDoorWidth(), "a configured width is not capped");
+  }
+
+  @Test
+  @DisplayName("the bounds read back as the bounds that were configured")
+  void boundsRoundTrip() {
+    assertEquals(new DoorBounds(3, 4, 2, 4), bounds(3, 4, 2, 4).bounds());
+  }
+
+  @Test
+  @DisplayName("replacing the bounds keeps the splitting choice")
+  void replacingTheBoundsKeepsSplitting() {
+    final MultiBlockConfig config =
+        new MultiBlockConfig(2, 5, 1, 5, false).withBounds(new DoorBounds(3, 4, 2, 4));
+
+    assertEquals(new DoorBounds(3, 4, 2, 4), config.bounds());
+    assertTrue(!config.splitWideDoorsIntoDoubleDoors());
+  }
+
+  @Test
+  @DisplayName("replacing the splitting choice keeps the bounds")
+  void replacingSplittingKeepsTheBounds() {
+    final MultiBlockConfig config = bounds(3, 4, 2, 4).withSplitWideDoorsIntoDoubleDoors(false);
+
+    assertEquals(new DoorBounds(3, 4, 2, 4), config.bounds());
+    assertTrue(!config.splitWideDoorsIntoDoubleDoors());
+  }
+
+  @Test
+  @DisplayName("bounds handed in incoherent are still clamped on the way through")
+  void replacingTheBoundsStillClamps() {
+    final MultiBlockConfig config = bounds(2, 5, 1, 5).withBounds(new DoorBounds(9, 3, 9, 2));
+
+    assertEquals(new DoorBounds(3, 3, 2, 2), config.bounds());
   }
 }

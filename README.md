@@ -8,7 +8,7 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, and the door styles below. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can raise them.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, and an operator command tree covering every option the mod exposes. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
 Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
 
@@ -27,7 +27,7 @@ A door of even width splits into a double door, because a single leaf sweeps as 
 
 Whatever it ends up as, a leaf is one door. It carries a single frame around the whole thing rather than a frame per block, and it swings as one rigid panel, so a three wide leaf needs three blocks of clear floor in front of it. That space is checked when the door is placed and again each time it opens, and the door says so rather than forcing its way through. Closing is the exception: the doorway belongs to the door, so a block built there while the door stood open is broken and returned to the ground when it shuts. Grass, snow and water are simply overwritten, as they would be by any placement.
 
-However many blocks a door occupies, it behaves as one door. Using any part opens all of it, breaking any part removes all of it and returns exactly one item, and a redstone signal reaching any part opens the whole thing. The minimum and maximum width, the minimum and maximum height, and whether wide doors split at all are configurable per world.
+However many blocks a door occupies, it behaves as one door. Using any part opens all of it, breaking any part removes all of it and returns exactly one item, and a redstone signal reaching any part opens the whole thing. The minimum and maximum width, the minimum and maximum height, and whether wide doors split at all are configurable per world, and changeable at runtime under [Configuration](#configuration).
 
 ## Doors
 
@@ -48,6 +48,29 @@ Nine styles, none of them a door vanilla already ships. Every one of them is cra
 Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, and screen doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla. Saloon doors are wanted and tracked separately, because they need a model and a both-ways swing rather than a retexture.
+
+## Configuration
+
+Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.
+
+Everything is reachable from the command line, so a headless server over SSH needs no client mod and no file editing.
+
+| Command | Default | Valid range |
+|---|---|---|
+| `/moredoors status` | | Readable by anybody, operator or not |
+| `/moredoors size minDoorHeight <n>` | 2 | 2 or above, and not above `maxDoorHeight` |
+| `/moredoors size maxDoorHeight <n>` | 5 | 2 or above, and not below `minDoorHeight` |
+| `/moredoors size minDoorWidth <n>` | 1 | 1 or above, and not above `maxDoorWidth` |
+| `/moredoors size maxDoorWidth <n>` | 5 | 1 or above, and not below `minDoorWidth` |
+| `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
+
+Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.
+
+There is no ceiling above the floors of two high and one wide. A maximum is whatever an operator asks for, and detection cost scales with it, so the number they pick is the number the mod has to search to.
+
+A change takes effect immediately and survives a restart. It applies to the next door placed: a door already standing keeps the size it was built at, so lowering the maximum never reshapes or breaks somebody's existing gate.
+
+Invalid input is refused rather than quietly adjusted. Setting a minimum above its maximum is rejected with the rule it broke, and nothing is written. A hand-edited file is treated the other way round, because nobody is waiting on an answer: out-of-range values are clamped on load, logged, and written back, so a typo can never stop a server booting. [`docs/adr/0012`](docs/adr/0012-door-size-bounds-are-always-enforced.md) covers why the two paths differ.
 
 ## Development
 

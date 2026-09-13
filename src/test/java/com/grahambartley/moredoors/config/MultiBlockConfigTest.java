@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -158,7 +159,7 @@ class MultiBlockConfigTest {
         new MultiBlockConfig(2, 5, 1, 5, false).withBounds(new DoorBounds(3, 4, 2, 4));
 
     assertEquals(new DoorBounds(3, 4, 2, 4), config.bounds());
-    assertTrue(!config.splitWideDoorsIntoDoubleDoors());
+    assertFalse(config.splitWideDoorsIntoDoubleDoors());
   }
 
   @Test
@@ -167,7 +168,7 @@ class MultiBlockConfigTest {
     final MultiBlockConfig config = bounds(3, 4, 2, 4).withSplitWideDoorsIntoDoubleDoors(false);
 
     assertEquals(new DoorBounds(3, 4, 2, 4), config.bounds());
-    assertTrue(!config.splitWideDoorsIntoDoubleDoors());
+    assertFalse(config.splitWideDoorsIntoDoubleDoors());
   }
 
   @Test

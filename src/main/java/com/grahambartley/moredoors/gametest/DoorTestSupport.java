@@ -14,6 +14,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -81,6 +82,10 @@ public final class DoorTestSupport {
   public static BlockHitResult hitOn(final TestContext context, final BlockPos relativePos) {
     final BlockPos absolutePos = context.getAbsolutePos(relativePos);
     return new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.NORTH, absolutePos, false);
+  }
+
+  public static String english(final String translationKey) {
+    return Text.translatable(translationKey).getString();
   }
 
   public static BaseDoorBlock doorNamed(final String style) {

@@ -31,7 +31,6 @@ import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -150,7 +149,9 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
 
           context.assertTrue(!run.succeeded(), "The pair is incoherent and must be refused");
           context.assertTrue(
-              run.said(english(BoundsViolation.MIN_HEIGHT_ABOVE_MAX_HEIGHT.translationKey())),
+              run.said(
+                  DoorTestSupport.english(
+                      BoundsViolation.MIN_HEIGHT_ABOVE_MAX_HEIGHT.translationKey())),
               "The refusal should say which rule was broken, got " + run);
           context.assertTrue(
               currentBounds().minHeight() == 4 && currentBounds().maxHeight() == 5,
@@ -262,7 +263,8 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
 
           context.assertTrue(run.succeeded(), "Anybody may read the status, got " + run);
           context.assertTrue(
-              run.said(english(StatusCommand.HEADER_KEY)), "Status should name itself, got " + run);
+              run.said(DoorTestSupport.english(StatusCommand.HEADER_KEY)),
+              "Status should name itself, got " + run);
         });
     context.complete();
   }
@@ -356,7 +358,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
 
           context.assertTrue(!run.succeeded(), "An incoherent pair must be refused, got " + run);
           context.assertTrue(
-              run.said(english(expected.translationKey())),
+              run.said(DoorTestSupport.english(expected.translationKey())),
               "The refusal should say which rule was broken, got " + run);
           context.assertTrue(
               currentBounds().equals(MultiBlockConfig.DEFAULT.bounds()),
@@ -385,10 +387,6 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
   private static MoreDoorsConfig storedConfig(final TestContext context) {
     return ConfigFile.load(
         ServerConfigLoader.pathsFor(context.getWorld().getServer()), Instant.EPOCH);
-  }
-
-  private static String english(final String translationKey) {
-    return Text.translatable(translationKey).getString();
   }
 
   private static DoorBounds currentBounds() {

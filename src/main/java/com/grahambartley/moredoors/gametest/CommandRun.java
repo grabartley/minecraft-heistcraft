@@ -8,17 +8,17 @@ public final class CommandRun {
 
   private final String command;
   private final int result;
-  private final List<String> messages;
+  private final RecordingCommandSource source;
   private final CommandSyntaxException refusal;
 
   private CommandRun(
       final String command,
       final int result,
-      final List<String> messages,
+      final RecordingCommandSource source,
       final CommandSyntaxException refusal) {
     this.command = command;
     this.result = result;
-    this.messages = messages;
+    this.source = source;
     this.refusal = refusal;
   }
 
@@ -34,9 +34,9 @@ public final class CommandRun {
               .getCommandManager()
               .getDispatcher()
               .execute(command, source.source());
-      return new CommandRun(command, result, source.messages(), null);
+      return new CommandRun(command, result, source, null);
     } catch (final CommandSyntaxException refusal) {
-      return new CommandRun(command, 0, source.messages(), refusal);
+      return new CommandRun(command, 0, source, refusal);
     }
   }
 
@@ -49,11 +49,11 @@ public final class CommandRun {
   }
 
   public List<String> messages() {
-    return messages;
+    return source.messages();
   }
 
   public boolean said(final String fragment) {
-    return messages.stream().anyMatch(message -> message.contains(fragment));
+    return source.said(fragment);
   }
 
   @Override
@@ -64,6 +64,6 @@ public final class CommandRun {
         + result
         + (refusal == null ? "" : ", refused with " + refusal.getMessage())
         + ", said "
-        + messages;
+        + messages();
   }
 }

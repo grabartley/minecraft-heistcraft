@@ -40,7 +40,7 @@ public final class ConfigCommandExecutorGameTest implements FabricGameTest {
 
     context.assertTrue(result == 0, "A change with nowhere to go should be refused");
     context.assertTrue(
-        source.said(english(ConfigCommandExecutor.UNAVAILABLE_KEY)),
+        source.said(DoorTestSupport.english(ConfigCommandExecutor.UNAVAILABLE_KEY)),
         "The refusal should say the configuration is not loaded, got " + source.messages());
     context.complete();
   }
@@ -55,7 +55,7 @@ public final class ConfigCommandExecutorGameTest implements FabricGameTest {
     context.assertTrue(result == 0, "There is nothing to report, so reporting should be refused");
     context.assertTrue(read.get() == null, "Nothing should have been handed to the reader");
     context.assertTrue(
-        source.said(english(ConfigCommandExecutor.UNAVAILABLE_KEY)),
+        source.said(DoorTestSupport.english(ConfigCommandExecutor.UNAVAILABLE_KEY)),
         "Status should admit it does not know rather than printing defaults, got "
             + source.messages());
     context.complete();
@@ -72,7 +72,7 @@ public final class ConfigCommandExecutorGameTest implements FabricGameTest {
 
     context.assertTrue(result == 0, "A change that could not be written should be refused");
     context.assertTrue(
-        source.said(english(ConfigCommandExecutor.NOT_SAVED_KEY)),
+        source.said(DoorTestSupport.english(ConfigCommandExecutor.NOT_SAVED_KEY)),
         "The refusal should say the write failed, got " + source.messages());
     context.assertTrue(
         service.get().equals(MoreDoorsConfig.DEFAULT),
@@ -121,30 +121,29 @@ public final class ConfigCommandExecutorGameTest implements FabricGameTest {
   }
 
   private static ServerConfigService serviceThatCannotWrite() {
-    return new ServerConfigService(new ConfigPaths(temporaryFile()), config -> {});
+    final Path worldDirectory = scratchDirectory("more-doors-unwritable");
+    final Path blocked = new ConfigPaths(worldDirectory).getModDirectory();
+    try {
+      Files.createFile(blocked);
+    } catch (final IOException ex) {
+      throw new IllegalStateException("Could not block " + blocked + " with a file", ex);
+    }
+    blocked.toFile().deleteOnExit();
+    return new ServerConfigService(new ConfigPaths(worldDirectory), config -> {});
   }
 
   private static ServerConfigService serviceThatCanWrite() {
-    return new ServerConfigService(new ConfigPaths(temporaryDirectory()), config -> {});
+    return new ServerConfigService(
+        new ConfigPaths(scratchDirectory("more-doors-writable")), config -> {});
   }
 
-  private static Path temporaryFile() {
+  private static Path scratchDirectory(final String prefix) {
     try {
-      return Files.createTempFile("more-doors-unwritable", ".json");
+      final Path directory = Files.createTempDirectory(prefix);
+      directory.toFile().deleteOnExit();
+      return directory;
     } catch (final IOException ex) {
-      throw new IllegalStateException("Could not create a file to write under", ex);
+      throw new IllegalStateException("Could not create a scratch directory", ex);
     }
-  }
-
-  private static Path temporaryDirectory() {
-    try {
-      return Files.createTempDirectory("more-doors-writable");
-    } catch (final IOException ex) {
-      throw new IllegalStateException("Could not create a directory to write into", ex);
-    }
-  }
-
-  private static String english(final String translationKey) {
-    return Text.translatable(translationKey).getString();
   }
 }

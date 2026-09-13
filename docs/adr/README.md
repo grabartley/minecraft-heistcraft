@@ -21,8 +21,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0011](0011-an-opening-is-the-largest-rectangle-around-the-click.md) | An opening is the largest rectangle around the click |
 | [0012](0012-door-size-bounds-are-always-enforced.md) | Both size bounds are configurable and always enforced |
 | [0013](0013-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md) | A linter forbids comments rather than a formatter stripping them |
-| [0014](0014-textures-are-authored-as-palette-mapped-text.md) | Textures are authored as palette-mapped text, superseded by 0022 |
-| [0015](0015-one-gate-holds-every-texture-to-its-source.md) | One gate holds every texture to its source, superseded by 0022 |
+| [0014](0014-textures-are-authored-as-palette-mapped-text.md) | Textures are authored as palette-mapped text |
+| [0015](0015-one-gate-holds-every-texture-to-its-source.md) | One gate holds every texture to its source |
 | [0016](0016-a-doors-vertical-extent-is-a-segment-not-a-half.md) | A door's vertical extent is a segment, not a half |
 | [0017](0017-a-multi-block-door-is-one-record-with-a-controller.md) | A multi-block door is one record addressed by a controller |
 | [0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md) | A leaf is one door, and it swings by moving |

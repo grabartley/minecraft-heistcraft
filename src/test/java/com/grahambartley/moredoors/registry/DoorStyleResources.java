@@ -100,19 +100,23 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return DATA.resolve("loot_table/blocks").resolve(style + ".json");
   }
 
-  public List<Path> textures() {
+  private List<Path> textures() {
     final List<Path> textures = new ArrayList<>();
     for (final String segment : textureSegments()) {
       for (final String column : textureColumns()) {
         textures.add(blockTexture(style + "_" + segment + "_" + column));
       }
     }
-    textures.add(ASSETS.resolve("textures/item").resolve(style + ".png"));
+    textures.add(itemTexture());
     return textures;
   }
 
   private Path blockTexture(final String name) {
     return ASSETS.resolve("textures/block").resolve(name + ".png");
+  }
+
+  private Path itemTexture() {
+    return ASSETS.resolve("textures/item").resolve(style + ".png");
   }
 
   private List<String> textureSegments() {

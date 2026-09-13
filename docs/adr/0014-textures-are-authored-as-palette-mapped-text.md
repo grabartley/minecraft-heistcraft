@@ -1,7 +1,8 @@
 # ADR 0014: Textures are authored as palette-mapped text
 
-- **Status:** Superseded by [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md)
+- **Status:** Accepted
 - **Date:** 2026-09-11
+- **Superseded by [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md):** every texture this repository ships is a PNG and has no text source.
 
 ## Context
 

@@ -2,8 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-13
-
-Supersedes [ADR 0014](0014-textures-are-authored-as-palette-mapped-text.md) and [ADR 0015](0015-one-gate-holds-every-texture-to-its-source.md).
+- **Supersedes:** [ADR 0014](0014-textures-are-authored-as-palette-mapped-text.md) in full, and the source-comparison half of [ADR 0015](0015-one-gate-holds-every-texture-to-its-source.md)
 
 ## Context
 
@@ -36,6 +35,7 @@ One artifact describes each image, and it is the one the game loads. A texture c
 The drawbacks accepted:
 
 - **A texture change reviews as an image, not as a diff.** This is exactly what ADR 0014 set out to avoid, and the objections it raised are all still true: GitHub shows the new state rather than the change, `git log -p` is unreadable, and two edits to one texture do not merge. What has changed is the assessment of how much that costs against maintaining a hundred and thirty-three duplicate files by hand.
-- **Nothing now checks that a texture is correct, only that it exists.** The gate never checked correctness, but comparing against a source did catch a forgotten regeneration, which was a real class of mistake. That class of mistake no longer exists, because there is nothing to regenerate; what replaces it is the ordinary risk of a wrong image being committed, caught by looking at it.
+- **Nothing checks that a texture is correct, only that a declared style ships one.** The gate never checked correctness, but comparing against a source did catch a forgotten regeneration, which was a real class of mistake. That class of mistake no longer exists, because there is nothing to regenerate; what replaces it is the ordinary risk of a wrong image being committed, caught by looking at it.
+- **The twelve lock, key, keyring and lockpick textures are ungated until their items register.** Completeness is derived from `ModDoors.DEFINITIONS`, so it reaches exactly the door styles. Those twelve item textures ship ahead of the items that will use them and are referenced by no model, no registration, and no test, so deleting one is silent. They are deliberately not held by a hand-written list of expected names: that list would be the same second source of truth this record deletes, kept in step by the same manual discipline, for assets that get a real gate the moment [ADR 0008](0008-one-registration-site-per-door-style.md)'s one registration site names them.
 - **The sliced-leaf rule from ADR 0015 loses its written home in the texture files.** A style is still one 16x32 leaf cut into segments, and an edit to one slice that ignores the others still reintroduces the seam. That constraint now lives in this record and in review, not in adjacent text files a reviewer might notice.
 - **Reintroducing text sources later means writing the generator into the repository.** Reversing this is not a matter of restoring `art/` from history, because the sources would be stale the moment any texture changed. That is the honest price of the reversal and is preferable to keeping the scheme alive on the chance it is wanted.

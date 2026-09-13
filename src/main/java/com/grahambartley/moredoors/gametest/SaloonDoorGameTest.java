@@ -9,6 +9,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -196,6 +197,42 @@ public final class SaloonDoorGameTest implements FabricGameTest {
 
           context.assertTrue(
               dropped == 1, "a mined saloon door should return one item, got " + dropped);
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = REST_TICK_LIMIT)
+  public void aLeafPlacedIntoALiveSignalIsSwungRatherThanSecretlyOpen(final TestContext context) {
+    context.setBlockState(LOWER_HALF.down(), Blocks.STONE);
+    context.setBlockState(LOWER_HALF.north(), Blocks.REDSTONE_BLOCK);
+
+    DoorTestSupport.placeDoorItem(
+        context,
+        new ItemStack(DoorTestSupport.doorNamed(STYLE).asItem()),
+        context.getAbsolutePos(LOWER_HALF),
+        FACING);
+
+    context.assertTrue(
+        swingAt(context, LOWER_HALF).isOpen(),
+        "a leaf placed into a live signal should be swung, not resting while reading as open");
+    context.assertTrue(
+        swingAt(context, LOWER_HALF) == swingAt(context, LOWER_HALF.up()),
+        "both halves of a leaf placed into a live signal should agree");
+    context.assertTrue(
+        DoorTestSupport.isOpen(context, LOWER_HALF),
+        "a swung leaf should read as open to everything that keys off the vanilla property");
+
+    context.runAtTick(
+        2L,
+        () -> {
+          context.setBlockState(LOWER_HALF.north(), Blocks.AIR);
+        });
+    context.runAtTick(
+        8L,
+        () -> {
+          context.assertTrue(
+              swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
+              "a leaf should rest once the signal it was placed into drops");
           context.complete();
         });
   }

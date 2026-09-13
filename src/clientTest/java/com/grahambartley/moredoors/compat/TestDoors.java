@@ -15,9 +15,9 @@ import net.minecraft.util.Identifier;
 
 public final class TestDoors {
 
-  public static final String HAND_OPENED = "spruce_test_door";
-  public static final String REDSTONE_ONLY = "brass_test_door";
-  public static final String SALOON = "swinging_test_door";
+  private static final String HAND_OPENED = "spruce_test_door";
+  private static final String REDSTONE_ONLY = "brass_test_door";
+  private static final String SALOON = "swinging_test_door";
 
   private static final DoorRegistrations UNREGISTERED =
       new DoorRegistrations() {

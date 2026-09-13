@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
-import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import net.minecraft.block.BlockState;
@@ -11,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.test.TestContext;
@@ -114,7 +114,7 @@ public final class DoorTestSupport {
     player.setStackInHand(Hand.MAIN_HAND, stack);
     final BlockHitResult hit =
         new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
-    return ((BaseDoorItem) stack.getItem())
+    return ((BlockItem) stack.getItem())
         .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
   }
 }

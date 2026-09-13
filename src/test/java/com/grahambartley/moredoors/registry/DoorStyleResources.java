@@ -167,6 +167,11 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return files;
   }
 
+  @Override
+  public String toString() {
+    return style;
+  }
+
   public List<Path> missingFiles() {
     return requiredFiles().stream().filter(path -> !Files.isRegularFile(path)).toList();
   }

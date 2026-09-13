@@ -68,7 +68,13 @@ public record DoorDefinition(
 
   public DoorDefinition with(final DoorKind newKind) {
     return new DoorDefinition(
-        name, blockSetType, blockSettings, newKind.defaultPipeline(), transparency, newKind);
+        name, blockSetType, blockSettings, pipelineUnder(newKind), transparency, newKind);
+  }
+
+  private DoorInteractionPipeline pipelineUnder(final DoorKind newKind) {
+    return interactionPipeline == kind.defaultPipeline()
+        ? newKind.defaultPipeline()
+        : interactionPipeline;
   }
 
   public Identifier id() {

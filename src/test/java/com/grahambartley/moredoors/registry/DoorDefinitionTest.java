@@ -94,6 +94,23 @@ class DoorDefinitionTest {
   }
 
   @Test
+  @DisplayName("a kind carries its own pipeline, so a saloon door never gets the multi-block one")
+  void aKindCarriesItsOwnPipeline() {
+    assertSame(
+        DoorKind.SALOON.defaultPipeline(),
+        named("oak_door").with(DoorKind.SALOON).interactionPipeline());
+  }
+
+  @Test
+  @DisplayName("a pipeline chosen by hand survives a kind, whichever order the two are given in")
+  void aPipelineChosenByHandSurvivesAKind() {
+    final DoorInteractionPipeline locked = DoorInteractionPipeline.of(context -> ActionResult.FAIL);
+
+    assertSame(locked, named("oak_door").with(locked).with(DoorKind.SALOON).interactionPipeline());
+    assertSame(locked, named("oak_door").with(DoorKind.SALOON).with(locked).interactionPipeline());
+  }
+
+  @Test
   @DisplayName("choosing a pipeline leaves everything else about the style alone")
   void pipelineOverrideKeepsTheRestOfTheStyle() {
     final DoorDefinition base = named("iron_door");

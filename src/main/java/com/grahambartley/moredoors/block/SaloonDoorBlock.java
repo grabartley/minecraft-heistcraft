@@ -12,12 +12,12 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.BlockMirror;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -79,8 +79,14 @@ public class SaloonDoorBlock extends DoorBlock {
     return CODEC;
   }
 
-  public DoorInteractionPipeline getInteractionPipeline() {
-    return interactionPipeline;
+  @Override
+  public BlockState getPlacementState(final ItemPlacementContext context) {
+    final BlockState placed = super.getPlacementState(context);
+    return placed == null ? null : placed.with(SWING, swingMatching(placed.get(OPEN)));
+  }
+
+  private static SaloonSwing swingMatching(final boolean open) {
+    return open ? SaloonSwing.FORWARD : SaloonSwing.RESTING;
   }
 
   @Override
@@ -183,22 +189,6 @@ public class SaloonDoorBlock extends DoorBlock {
         world.getBlockState(pos),
         powered ? SaloonSwing.FORWARD : SaloonSwing.RESTING,
         null);
-  }
-
-  @Override
-  protected BlockState mirror(final BlockState state, final BlockMirror mirror) {
-    final BlockState mirrored = super.mirror(state, mirror);
-    return mirrored.get(HINGE) == state.get(HINGE)
-        ? mirrored
-        : mirrored.with(SWING, mirroredSwing(state.get(SWING)));
-  }
-
-  private static SaloonSwing mirroredSwing(final SaloonSwing swing) {
-    return switch (swing) {
-      case RESTING -> SaloonSwing.RESTING;
-      case FORWARD -> SaloonSwing.BACK;
-      case BACK -> SaloonSwing.FORWARD;
-    };
   }
 
   @Override

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.door;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.registry.DoorSettings;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -37,9 +38,8 @@ class SaloonSwingHandlerTest {
   @Test
   @DisplayName("a saloon leaf no hand can open is passed on rather than swung by a bare hand")
   void aHandProofSaloonLeafIsPassedOn() {
-    final com.grahambartley.moredoors.block.SaloonDoorBlock handProof =
-        new com.grahambartley.moredoors.block.SaloonDoorBlock(
-            BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
+    final SaloonDoorBlock handProof =
+        new SaloonDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
 
     assertEquals(ActionResult.PASS, handle(handProof.getDefaultState()));
   }

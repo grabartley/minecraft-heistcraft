@@ -106,7 +106,7 @@ class ServerConfigServiceTest {
 
     final MultiBlockConfig stored = ConfigFile.load(paths, Instant.EPOCH).multiBlock();
     assertEquals(99, stored.maxDoorHeight());
-    assertEquals(MultiBlockConfig.NARROWEST_DOOR_WIDTH, stored.maxDoorWidth());
+    assertEquals(DoorBounds.NARROWEST_WIDTH, stored.maxDoorWidth());
     assertEquals(List.of(service.get()), broadcasts);
   }
 

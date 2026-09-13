@@ -26,6 +26,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0016](0016-a-doors-vertical-extent-is-a-segment-not-a-half.md) | A door's vertical extent is a segment, not a half |
 | [0017](0017-a-multi-block-door-is-one-record-with-a-controller.md) | A multi-block door is one record addressed by a controller |
 | [0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md) | A leaf is one door, and it swings by moving |
+| [0019](0019-the-command-tree-is-composed-of-per-feature-sections.md) | The command tree is composed of per-feature sections |
 
 ## Writing A New Record
 

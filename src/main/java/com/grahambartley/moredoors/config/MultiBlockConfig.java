@@ -7,12 +7,9 @@ public record MultiBlockConfig(
     int maxDoorWidth,
     boolean splitWideDoorsIntoDoubleDoors) {
 
-  public static final int LOWEST_DOOR_HEIGHT = 2;
-  public static final int NARROWEST_DOOR_WIDTH = 1;
-
-  public static final int DEFAULT_MIN_DOOR_HEIGHT = LOWEST_DOOR_HEIGHT;
+  public static final int DEFAULT_MIN_DOOR_HEIGHT = DoorBounds.LOWEST_HEIGHT;
   public static final int DEFAULT_MAX_DOOR_HEIGHT = 5;
-  public static final int DEFAULT_MIN_DOOR_WIDTH = NARROWEST_DOOR_WIDTH;
+  public static final int DEFAULT_MIN_DOOR_WIDTH = DoorBounds.NARROWEST_WIDTH;
   public static final int DEFAULT_MAX_DOOR_WIDTH = 5;
   public static final boolean DEFAULT_SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS = true;
 
@@ -25,11 +22,29 @@ public record MultiBlockConfig(
           DEFAULT_SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS);
 
   public MultiBlockConfig {
-    minDoorHeight = Math.max(minDoorHeight, LOWEST_DOOR_HEIGHT);
-    maxDoorHeight = Math.max(maxDoorHeight, LOWEST_DOOR_HEIGHT);
-    minDoorWidth = Math.max(minDoorWidth, NARROWEST_DOOR_WIDTH);
-    maxDoorWidth = Math.max(maxDoorWidth, NARROWEST_DOOR_WIDTH);
-    minDoorHeight = Math.min(minDoorHeight, maxDoorHeight);
-    minDoorWidth = Math.min(minDoorWidth, maxDoorWidth);
+    final DoorBounds adopted =
+        new DoorBounds(minDoorHeight, maxDoorHeight, minDoorWidth, maxDoorWidth).clamped();
+    minDoorHeight = adopted.minHeight();
+    maxDoorHeight = adopted.maxHeight();
+    minDoorWidth = adopted.minWidth();
+    maxDoorWidth = adopted.maxWidth();
+  }
+
+  public DoorBounds bounds() {
+    return new DoorBounds(minDoorHeight, maxDoorHeight, minDoorWidth, maxDoorWidth);
+  }
+
+  public MultiBlockConfig withBounds(final DoorBounds bounds) {
+    return new MultiBlockConfig(
+        bounds.minHeight(),
+        bounds.maxHeight(),
+        bounds.minWidth(),
+        bounds.maxWidth(),
+        splitWideDoorsIntoDoubleDoors);
+  }
+
+  public MultiBlockConfig withSplitWideDoorsIntoDoubleDoors(final boolean splitting) {
+    return new MultiBlockConfig(
+        minDoorHeight, maxDoorHeight, minDoorWidth, maxDoorWidth, splitting);
   }
 }

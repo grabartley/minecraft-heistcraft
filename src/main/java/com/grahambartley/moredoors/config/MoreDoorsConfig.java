@@ -19,4 +19,8 @@ public record MoreDoorsConfig(
     locks = locks == null ? LockConfig.DEFAULT : locks;
     knocking = knocking == null ? KnockingConfig.DEFAULT : knocking;
   }
+
+  public MoreDoorsConfig withMultiBlock(final MultiBlockConfig updated) {
+    return new MoreDoorsConfig(updated, slidingDoors, locks, knocking);
+  }
 }

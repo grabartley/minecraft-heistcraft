@@ -7,9 +7,6 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
-import com.grahambartley.moredoors.item.BaseDoorItem;
-import com.grahambartley.moredoors.registry.ModDoors;
-import com.grahambartley.moredoors.registry.RegisteredDoor;
 import com.grahambartley.moredoors.structure.DoorLeafSplit;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureLink;
@@ -30,7 +27,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -652,13 +648,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
 
   private static ActionResult useItemAt(
       final TestContext context, final ItemStack stack, final BlockPos absolutePos) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player.setYaw(FACING.asRotation());
-    player.setStackInHand(Hand.MAIN_HAND, stack);
-    final BlockHitResult hit =
-        new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
-    return ((BaseDoorItem) blockNamed(STYLE).asItem())
-        .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
+    return DoorTestSupport.placeDoorItem(context, stack, absolutePos, FACING);
   }
 
   private static ActionResult interactAt(final TestContext context, final BlockPos absolutePos) {
@@ -695,11 +685,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   }
 
   private static BaseDoorBlock blockNamed(final String style) {
-    return ModDoors.doors().stream()
-        .filter(door -> door.name().equals(style))
-        .findFirst()
-        .map(RegisteredDoor::block)
-        .orElseThrow(() -> new IllegalStateException(style + " is not registered"));
+    return DoorTestSupport.doorNamed(style);
   }
 
   private TestFunction test(final String name, final Consumer<TestContext> body) {

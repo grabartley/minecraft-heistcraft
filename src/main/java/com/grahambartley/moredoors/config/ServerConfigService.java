@@ -5,8 +5,6 @@ import java.util.function.Consumer;
 
 public final class ServerConfigService {
 
-  public static final int OP_PERMISSION_LEVEL = 2;
-
   private final ConfigPaths paths;
   private final Consumer<MoreDoorsConfig> onChanged;
 

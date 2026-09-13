@@ -685,7 +685,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   }
 
   private static BaseDoorBlock blockNamed(final String style) {
-    return DoorTestSupport.doorNamed(style);
+    return DoorTestSupport.multiBlockDoorNamed(style);
   }
 
   private TestFunction test(final String name, final Consumer<TestContext> body) {

@@ -1,11 +1,11 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.item.BaseDoorItem;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -36,11 +36,11 @@ public final class DoorItemGroup {
             .build());
   }
 
-  public static List<BaseDoorItem> entries(final List<RegisteredDoor> doors) {
+  public static List<BlockItem> entries(final List<RegisteredDoor> doors) {
     return doors.stream().map(RegisteredDoor::item).toList();
   }
 
-  public static Optional<BaseDoorItem> firstDoorItem(final List<RegisteredDoor> doors) {
+  public static Optional<BlockItem> firstDoorItem(final List<RegisteredDoor> doors) {
     return doors.stream().findFirst().map(RegisteredDoor::item);
   }
 

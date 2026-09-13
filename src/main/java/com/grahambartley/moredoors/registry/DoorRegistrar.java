@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -8,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.item.Item;
+import net.minecraft.item.TallBlockItem;
 
 public final class DoorRegistrar {
 
@@ -27,17 +29,9 @@ public final class DoorRegistrar {
       throw new IllegalArgumentException("Door " + definition.name() + " is already registered");
     }
 
-    final BaseDoorBlock block =
-        new BaseDoorBlock(
-            definition.blockSetType(),
-            definition.blockSettings().get(),
-            definition.interactionPipeline());
-    final BaseDoorItem item = new BaseDoorItem(block, new Item.Settings());
-
-    registrations.registerBlock(definition.id(), block);
-    registrations.registerItem(definition.id(), item);
-
-    final RegisteredDoor door = new RegisteredDoor(definition, block, item);
+    final RegisteredDoor door = build(definition);
+    registrations.registerBlock(definition.id(), door.block());
+    registrations.registerItem(definition.id(), door.item());
     registered.add(door);
     return door;
   }
@@ -48,5 +42,23 @@ public final class DoorRegistrar {
 
   public List<RegisteredDoor> registered() {
     return List.copyOf(registered);
+  }
+
+  private static RegisteredDoor build(final DoorDefinition definition) {
+    return switch (definition.kind()) {
+      case MULTI_BLOCK -> {
+        final BaseDoorBlock block =
+            new BaseDoorBlock(
+                definition.blockSetType(),
+                definition.blockSettings().get(),
+                definition.interactionPipeline());
+        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
+      }
+      case SALOON -> {
+        final SaloonDoorBlock block =
+            new SaloonDoorBlock(definition.blockSetType(), definition.blockSettings().get());
+        yield new RegisteredDoor(definition, block, new TallBlockItem(block, new Item.Settings()));
+      }
+    };
   }
 }

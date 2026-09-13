@@ -408,7 +408,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
   }
 
   private static BaseDoorBlock door() {
-    return DoorTestSupport.doorNamed(STYLE);
+    return DoorTestSupport.multiBlockDoorNamed(STYLE);
   }
 
   private static ActionResult placeDoorAt(final TestContext context, final BlockPos absolutePos) {

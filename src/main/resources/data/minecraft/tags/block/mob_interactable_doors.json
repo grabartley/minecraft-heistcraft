@@ -1,10 +1,11 @@
 {
   "values": [
-    "more-doors:glass_door",
-    "more-doors:windowed_door",
-    "more-doors:deepslate_door",
-    "more-doors:quartz_door",
     "more-doors:barn_door",
-    "more-doors:screen_door"
+    "more-doors:deepslate_door",
+    "more-doors:glass_door",
+    "more-doors:quartz_door",
+    "more-doors:saloon_door",
+    "more-doors:screen_door",
+    "more-doors:windowed_door"
   ]
 }

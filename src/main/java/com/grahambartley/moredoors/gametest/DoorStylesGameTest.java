@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.registry.DoorDefinition;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -60,15 +59,12 @@ public final class DoorStylesGameTest implements FabricGameTest {
         style + " should place its upper half");
 
     final ActionResult result =
-        door.block()
-            .getInteractionPipeline()
-            .resolve(
-                new DoorInteractionContext(
-                    context.getWorld(),
-                    context.getAbsolutePos(LOWER_HALF),
-                    context.getBlockState(LOWER_HALF),
-                    DoorTestSupport.survivalPlayer(context),
-                    DoorTestSupport.hitOn(context, LOWER_HALF)));
+        context
+            .getBlockState(LOWER_HALF)
+            .onUse(
+                context.getWorld(),
+                DoorTestSupport.survivalPlayer(context),
+                DoorTestSupport.hitOn(context, LOWER_HALF));
 
     if (REDSTONE_ONLY.contains(style)) {
       context.assertTrue(

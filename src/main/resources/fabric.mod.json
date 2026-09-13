@@ -44,7 +44,8 @@
       "com.grahambartley.moredoors.gametest.DoorStylesGameTest",
       "com.grahambartley.moredoors.gametest.MultiBlockDoorGameTest",
       "com.grahambartley.moredoors.gametest.MoreDoorsCommandsGameTest",
-      "com.grahambartley.moredoors.gametest.ConfigCommandExecutorGameTest"
+      "com.grahambartley.moredoors.gametest.ConfigCommandExecutorGameTest",
+      "com.grahambartley.moredoors.gametest.SaloonDoorGameTest"
     ]
   },
   "mixins": [
@@ -59,10 +60,10 @@
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": ">=0.107.0+1.21.1",
-    "geckolib": ">=4.7"
+    "fabric-api": ">=0.107.0+1.21.1"
   },
   "suggests": {
+    "modmenu": "*",
     "jei": "*",
     "emi": "*"
   }

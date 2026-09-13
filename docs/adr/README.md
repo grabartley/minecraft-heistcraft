@@ -27,6 +27,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0017](0017-a-multi-block-door-is-one-record-with-a-controller.md) | A multi-block door is one record addressed by a controller |
 | [0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md) | A leaf is one door, and it swings by moving |
 | [0019](0019-the-command-tree-is-composed-of-per-feature-sections.md) | The command tree is composed of per-feature sections |
+| [0020](0020-the-mod-declares-only-the-dependencies-it-uses.md) | The mod declares only the dependencies it uses |
+| [0021](0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md) | A saloon door is a short leaf that swings both ways and comes back |
 
 ## Writing A New Record
 

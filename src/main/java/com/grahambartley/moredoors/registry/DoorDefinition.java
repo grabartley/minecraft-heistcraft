@@ -13,7 +13,8 @@ public record DoorDefinition(
     BlockSetType blockSetType,
     Supplier<AbstractBlock.Settings> blockSettings,
     DoorInteractionPipeline interactionPipeline,
-    DoorTransparency transparency) {
+    DoorTransparency transparency,
+    DoorKind kind) {
 
   private static final Pattern NAME_PATTERN = Pattern.compile("[a-z0-9_]+");
   private static final String NAME_SUFFIX = "_door";
@@ -38,6 +39,9 @@ public record DoorDefinition(
     if (transparency == null) {
       throw new IllegalArgumentException("Door " + name + " needs a transparency");
     }
+    if (kind == null) {
+      throw new IllegalArgumentException("Door " + name + " needs a kind");
+    }
   }
 
   public static DoorDefinition of(
@@ -49,16 +53,22 @@ public record DoorDefinition(
         blockSetType,
         blockSettings,
         DoorInteractionPipeline.STANDARD,
-        DoorTransparency.CUTOUT);
+        DoorTransparency.CUTOUT,
+        DoorKind.MULTI_BLOCK);
   }
 
   public DoorDefinition with(final DoorTransparency newTransparency) {
     return new DoorDefinition(
-        name, blockSetType, blockSettings, interactionPipeline, newTransparency);
+        name, blockSetType, blockSettings, interactionPipeline, newTransparency, kind);
   }
 
   public DoorDefinition with(final DoorInteractionPipeline newPipeline) {
-    return new DoorDefinition(name, blockSetType, blockSettings, newPipeline, transparency);
+    return new DoorDefinition(name, blockSetType, blockSettings, newPipeline, transparency, kind);
+  }
+
+  public DoorDefinition with(final DoorKind newKind) {
+    return new DoorDefinition(
+        name, blockSetType, blockSettings, interactionPipeline, transparency, newKind);
   }
 
   public Identifier id() {

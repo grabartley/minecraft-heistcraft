@@ -26,28 +26,27 @@ class DoorStyleResourcesTest {
 
   private static final Path LANG =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/more-doors/lang/en_us.json");
-  private static final int VARIANTS_PER_DOOR = 192;
   private static final List<String> MINEABLE_TAGS = List.of("mineable/axe", "mineable/pickaxe");
   private static final String MODEL_PREFIX = "more-doors:block/";
 
-  private static List<String> styles() {
-    return ModDoors.DEFINITIONS.stream().map(DoorDefinition::name).toList();
+  private static List<DoorStyleResources> styles() {
+    return ModDoors.DEFINITIONS.stream().map(DoorStyleResources::forDefinition).toList();
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("a declared style ships every resource it needs to appear in the world")
-  void aDeclaredStyleShipsEveryResourceItNeeds(final String style) {
-    final List<Path> missing = new DoorStyleResources(style).missingFiles();
+  void aDeclaredStyleShipsEveryResourceItNeeds(final DoorStyleResources resources) {
+    final List<Path> missing = resources.missingFiles();
 
-    assertTrue(missing.isEmpty(), style + " is missing " + missing);
+    assertTrue(missing.isEmpty(), resources.style() + " is missing " + missing);
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("a shipped texture still matches the text source it was generated from")
-  void aShippedTextureStillMatchesItsSource(final String style) throws IOException {
-    for (final ShippedSprite sprite : new DoorStyleResources(style).sprites()) {
+  void aShippedTextureStillMatchesItsSource(final DoorStyleResources resources) throws IOException {
+    for (final ShippedSprite sprite : resources.sprites()) {
       final Optional<String> mismatch = sprite.firstMismatch();
 
       assertTrue(mismatch.isEmpty(), mismatch.orElse(""));
@@ -57,10 +56,10 @@ class DoorStyleResourcesTest {
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("a declared style has a name a player can read")
-  void aDeclaredStyleHasATranslatedName(final String style) throws IOException {
+  void aDeclaredStyleHasATranslatedName(final DoorStyleResources resources) throws IOException {
     final JsonObject lang =
         new Gson().fromJson(Files.readString(LANG, StandardCharsets.UTF_8), JsonObject.class);
-    final String key = new DoorStyleResources(style).translationKey();
+    final String key = resources.translationKey();
 
     assertTrue(lang.has(key), LANG + " has no " + key);
     assertFalse(lang.get(key).getAsString().isBlank(), key + " is blank");
@@ -69,22 +68,21 @@ class DoorStyleResourcesTest {
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("a declared style is a door to the game, as a block and as an item")
-  void aDeclaredStyleIsTaggedAsADoor(final String style) throws IOException {
-    final DoorStyleResources resources = new DoorStyleResources(style);
-
+  void aDeclaredStyleIsTaggedAsADoor(final DoorStyleResources resources) throws IOException {
     assertTrue(
         VanillaTagFile.block("doors").contains(resources.id()),
-        style + " is missing from the block doors tag");
+        resources.style() + " is missing from the block doors tag");
     assertTrue(
         VanillaTagFile.item("doors").contains(resources.id()),
-        style + " is missing from the item doors tag");
+        resources.style() + " is missing from the item doors tag");
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("a declared style is mined with exactly one tool, so it never mines at hand speed")
-  void aDeclaredStyleIsMinedWithExactlyOneTool(final String style) throws IOException {
-    final String id = new DoorStyleResources(style).id();
+  void aDeclaredStyleIsMinedWithExactlyOneTool(final DoorStyleResources resources)
+      throws IOException {
+    final String id = resources.id();
     final List<String> claiming = new ArrayList<>();
     for (final String tag : MINEABLE_TAGS) {
       if (VanillaTagFile.block(tag).contains(id)) {
@@ -92,16 +90,16 @@ class DoorStyleResourcesTest {
       }
     }
 
-    assertEquals(1, claiming.size(), style + " is claimed by " + claiming);
+    assertEquals(1, claiming.size(), resources.style() + " is claimed by " + claiming);
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("a style that burns is furnace fuel like every other wooden door")
-  void aStyleThatBurnsIsFurnaceFuel(final String style) throws IOException {
+  void aStyleThatBurnsIsFurnaceFuel(final DoorStyleResources resources) throws IOException {
     final DoorDefinition definition =
         ModDoors.DEFINITIONS.stream()
-            .filter(entry -> entry.name().equals(style))
+            .filter(entry -> entry.name().equals(resources.style()))
             .findFirst()
             .orElseThrow();
     final boolean burnable =
@@ -109,16 +107,16 @@ class DoorStyleResourcesTest {
 
     assertEquals(
         burnable,
-        VanillaTagFile.item("wooden_doors").contains(new DoorStyleResources(style).id()),
-        style
+        VanillaTagFile.item("wooden_doors").contains(resources.id()),
+        resources.style()
             + (burnable ? " burns but is not furnace fuel" : " does not burn but is furnace fuel"));
   }
 
   @ParameterizedTest(name = "{0}")
   @MethodSource("styles")
   @DisplayName("every blockstate variant a door can reach names a model that ships")
-  void everyBlockstateVariantNamesAModelThatShips(final String style) throws IOException {
-    final DoorStyleResources resources = new DoorStyleResources(style);
+  void everyBlockstateVariantNamesAModelThatShips(final DoorStyleResources resources)
+      throws IOException {
     final JsonObject variants =
         new Gson()
             .fromJson(
@@ -126,17 +124,22 @@ class DoorStyleResourcesTest {
             .getAsJsonObject("variants");
 
     assertEquals(
-        VARIANTS_PER_DOOR,
+        resources.variantCount(),
         variants.size(),
-        style + " should cover facing, segment, column, hinge, and open");
+        resources.style() + " should cover every state it can reach");
     for (final String key : variants.keySet()) {
       final String model = variants.getAsJsonObject(key).get("model").getAsString();
 
       assertTrue(
           model.startsWith(MODEL_PREFIX),
-          style + " variant " + key + " points outside this mod's block models: " + model);
+          resources.style()
+              + " variant "
+              + key
+              + " points outside this mod's block models: "
+              + model);
       final Path path = resources.blockModel(model.substring(MODEL_PREFIX.length()));
-      assertTrue(Files.isRegularFile(path), style + " variant " + key + " wants " + path);
+      assertTrue(
+          Files.isRegularFile(path), resources.style() + " variant " + key + " wants " + path);
     }
   }
 }

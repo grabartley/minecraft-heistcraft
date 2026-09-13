@@ -88,12 +88,20 @@ public final class DoorTestSupport {
     return Text.translatable(translationKey).getString();
   }
 
-  public static BaseDoorBlock doorNamed(final String style) {
+  public static DoorBlock doorNamed(final String style) {
     return ModDoors.doors().stream()
         .filter(door -> door.name().equals(style))
         .findFirst()
         .map(RegisteredDoor::block)
         .orElseThrow(() -> new IllegalStateException(style + " is not registered"));
+  }
+
+  public static BaseDoorBlock multiBlockDoorNamed(final String style) {
+    final DoorBlock door = doorNamed(style);
+    if (door instanceof BaseDoorBlock multiBlock) {
+      return multiBlock;
+    }
+    throw new IllegalStateException(style + " is not a multi-block door");
   }
 
   public static ActionResult placeDoorItem(

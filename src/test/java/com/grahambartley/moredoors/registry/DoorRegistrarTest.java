@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +52,7 @@ class DoorRegistrarTest {
   void itemPlacesItsOwnBlock() {
     final RegisteredDoor door = registrar.register(named("oak_door"));
 
-    assertSame(door.block(), door.item().getDoorBlock());
+    assertSame(door.block(), door.item().getBlock());
   }
 
   @Test
@@ -65,7 +66,7 @@ class DoorRegistrarTest {
     final RegisteredDoor door = registrar.register(definition);
 
     assertSame(BlockSetType.IRON, door.block().getBlockSetType());
-    assertSame(locked, door.block().getInteractionPipeline());
+    assertSame(locked, ((BaseDoorBlock) door.block()).getInteractionPipeline());
   }
 
   @Test
@@ -85,14 +86,16 @@ class DoorRegistrarTest {
             BlockSetType.OAK,
             settings,
             DoorInteractionPipeline.STANDARD,
-            DoorTransparency.CUTOUT));
+            DoorTransparency.CUTOUT,
+            DoorKind.MULTI_BLOCK));
     registrar.register(
         new DoorDefinition(
             "spruce_door",
             BlockSetType.SPRUCE,
             settings,
             DoorInteractionPipeline.STANDARD,
-            DoorTransparency.CUTOUT));
+            DoorTransparency.CUTOUT,
+            DoorKind.MULTI_BLOCK));
 
     assertEquals(2, supplied.size());
     assertNotSame(supplied.get(0), supplied.get(1));

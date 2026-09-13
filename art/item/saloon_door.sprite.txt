@@ -1,0 +1,24 @@
+# saloon door item sprite, a pair of short louvred leaves
+#
+# O = 2E1B0F   outline, shadow side: down and right edges
+# k = 4A2E18   outline, light side: up and left edges
+# d = 5C3A20   shadow
+# m = 7A4E2A   base
+# l = 96633A   light
+# h = B08050   highlight, a few pixels only
+................
+................
+..kkkkk..kkkkk..
+..klmmO..klmmO..
+..kOOOO..kOOOO..
+..kllmO..kllmO..
+..kmmdO..kmmdO..
+..kOOOO..kOOOO..
+..kllmO..kllmO..
+..kmmdO..kmmdO..
+..kOOOO..kOOOO..
+..kllmO..kllmO..
+..kdddO..kdddO..
+..OOOOO..OOOOO..
+................
+................

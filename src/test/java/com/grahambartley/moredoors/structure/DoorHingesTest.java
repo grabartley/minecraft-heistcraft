@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.grahambartley.moredoors.frame.DoorOrientation;
+import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.DoorStyleResources;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class DoorHingesTest {
 
-  private static final Path BLOCKSTATE = new DoorStyleResources("glass_door").blockstate();
+  private static final Path BLOCKSTATE =
+      new DoorStyleResources("glass_door", DoorKind.MULTI_BLOCK).blockstate();
   private static final Direction UNROTATED_HINGE_SIDE = Direction.NORTH;
   private static final int QUARTER_TURN = 90;
 

@@ -1,13 +1,14 @@
 package com.grahambartley.moredoors.command;
 
-import com.grahambartley.moredoors.config.ServerConfigService;
 import net.minecraft.server.command.ServerCommandSource;
 
 public final class OperatorGate {
 
+  public static final int OP_PERMISSION_LEVEL = 2;
+
   private OperatorGate() {}
 
   public static boolean allows(final ServerCommandSource source) {
-    return source.hasPermissionLevel(ServerConfigService.OP_PERMISSION_LEVEL);
+    return source.hasPermissionLevel(OP_PERMISSION_LEVEL);
   }
 }

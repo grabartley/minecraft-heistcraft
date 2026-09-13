@@ -93,7 +93,6 @@ public final class DoorTestSupport {
 
   public static ActionResult placeDoorItem(
       final TestContext context,
-      final BaseDoorBlock door,
       final ItemStack stack,
       final BlockPos absolutePos,
       final Direction facing) {
@@ -102,7 +101,7 @@ public final class DoorTestSupport {
     player.setStackInHand(Hand.MAIN_HAND, stack);
     final BlockHitResult hit =
         new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
-    return ((BaseDoorItem) door.asItem())
+    return ((BaseDoorItem) stack.getItem())
         .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
   }
 }

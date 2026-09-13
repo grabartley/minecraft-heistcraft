@@ -1,13 +1,8 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.CommandOutput;
-import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.test.TestContext;
-import net.minecraft.text.Text;
 
 public final class CommandRun {
 
@@ -23,26 +18,25 @@ public final class CommandRun {
       final CommandSyntaxException refusal) {
     this.command = command;
     this.result = result;
-    this.messages = List.copyOf(messages);
+    this.messages = messages;
     this.refusal = refusal;
   }
 
   public static CommandRun execute(
       final TestContext context, final int permissionLevel, final String command) {
-    final MinecraftServer server = context.getWorld().getServer();
-    final Recorder recorder = new Recorder();
-    final ServerCommandSource source =
-        server
-            .getCommandSource()
-            .withWorld(context.getWorld())
-            .withOutput(recorder)
-            .withLevel(permissionLevel);
+    final RecordingCommandSource source = RecordingCommandSource.at(context, permissionLevel);
 
     try {
-      final int result = server.getCommandManager().getDispatcher().execute(command, source);
-      return new CommandRun(command, result, recorder.messages, null);
+      final int result =
+          context
+              .getWorld()
+              .getServer()
+              .getCommandManager()
+              .getDispatcher()
+              .execute(command, source.source());
+      return new CommandRun(command, result, source.messages(), null);
     } catch (final CommandSyntaxException refusal) {
-      return new CommandRun(command, 0, recorder.messages, refusal);
+      return new CommandRun(command, 0, source.messages(), refusal);
     }
   }
 
@@ -71,30 +65,5 @@ public final class CommandRun {
         + (refusal == null ? "" : ", refused with " + refusal.getMessage())
         + ", said "
         + messages;
-  }
-
-  private static final class Recorder implements CommandOutput {
-
-    private final List<String> messages = new ArrayList<>();
-
-    @Override
-    public void sendMessage(final Text message) {
-      messages.add(message.getString());
-    }
-
-    @Override
-    public boolean shouldReceiveFeedback() {
-      return true;
-    }
-
-    @Override
-    public boolean shouldTrackOutput() {
-      return true;
-    }
-
-    @Override
-    public boolean shouldBroadcastConsoleToOps() {
-      return false;
-    }
   }
 }

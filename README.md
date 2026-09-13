@@ -8,7 +8,7 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, and an operator command tree covering every option the mod exposes. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
 Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
 
@@ -53,7 +53,7 @@ Copper is deliberately absent: Minecraft 1.21 already ships copper doors with th
 
 Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.
 
-Everything is reachable from the command line, so a headless server over SSH needs no client mod and no file editing.
+Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries toggles for sliding doors, locks, and knocking; those features are not built yet, and each brings its own command nodes and status lines when it lands.
 
 | Command | Default | Valid range |
 |---|---|---|

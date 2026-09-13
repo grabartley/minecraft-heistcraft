@@ -17,18 +17,15 @@ public final class MoreDoorsCommands {
         (dispatcher, registryAccess, environment) -> dispatcher.register(tree()));
   }
 
-  public static LiteralArgumentBuilder<ServerCommandSource> tree() {
-    final List<ConfigCommandSection> sections = sections();
+  private static LiteralArgumentBuilder<ServerCommandSource> tree() {
+    final ConfigCommandExecutor executor = ConfigCommandExecutor.installed();
+    final List<ConfigCommandSection> sections = List.of(new SizeCommands(executor));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
-    root.then(new StatusCommand(sections).node());
+    root.then(new StatusCommand(executor, sections).node());
     for (final ConfigCommandSection section : sections) {
       root.then(section.node());
     }
     return root;
-  }
-
-  public static List<ConfigCommandSection> sections() {
-    return List.of(new SizeCommands());
   }
 }

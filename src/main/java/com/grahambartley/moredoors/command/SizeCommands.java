@@ -20,9 +20,15 @@ public final class SizeCommands implements ConfigCommandSection {
   public static final String NODE = "size";
   public static final String SPLIT_OPTION = "splitWideDoorsIntoDoubleDoors";
 
-  static final String STATUS_KEY = "more-doors.command.status.size";
+  public static final String STATUS_KEY = "more-doors.command.status.size";
 
   private static final String VALUE = "value";
+
+  private final ConfigCommandExecutor executor;
+
+  public SizeCommands(final ConfigCommandExecutor executor) {
+    this.executor = executor;
+  }
 
   @Override
   public LiteralArgumentBuilder<ServerCommandSource> node() {
@@ -41,7 +47,7 @@ public final class SizeCommands implements ConfigCommandSection {
         CommandManager.literal(SPLIT_OPTION)
             .then(
                 CommandManager.argument(VALUE, BoolArgumentType.bool())
-                    .executes(SizeCommands::setSplitting)));
+                    .executes(this::setSplitting)));
     return size;
   }
 
@@ -58,19 +64,18 @@ public final class SizeCommands implements ConfigCommandSection {
             multiBlock.splitWideDoorsIntoDoubleDoors()));
   }
 
-  private static int setBound(
-      final CommandContext<ServerCommandSource> context, final SizeBound bound) {
+  private int setBound(final CommandContext<ServerCommandSource> context, final SizeBound bound) {
     final int value = IntegerArgumentType.getInteger(context, VALUE);
-    return ConfigCommandExecutor.change(
+    return executor.change(
         context.getSource(),
         bound.optionName(),
         Integer.toString(value),
         config -> proposeBound(config, bound, value));
   }
 
-  private static int setSplitting(final CommandContext<ServerCommandSource> context) {
+  private int setSplitting(final CommandContext<ServerCommandSource> context) {
     final boolean splitting = BoolArgumentType.getBool(context, VALUE);
-    return ConfigCommandExecutor.change(
+    return executor.change(
         context.getSource(),
         SPLIT_OPTION,
         Boolean.toString(splitting),

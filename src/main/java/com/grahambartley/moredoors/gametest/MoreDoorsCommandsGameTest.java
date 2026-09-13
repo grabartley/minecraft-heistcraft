@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
+import com.grahambartley.moredoors.command.OperatorGate;
 import com.grahambartley.moredoors.command.SizeCommands;
 import com.grahambartley.moredoors.command.StatusCommand;
 import com.grahambartley.moredoors.config.BoundsViolation;
@@ -41,7 +42,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
   private static final String TEMPLATE = "more-doors:frame_pad";
   private static final int TICK_LIMIT = 40;
 
-  private static final int OPERATOR = ServerConfigService.OP_PERMISSION_LEVEL;
+  private static final int OPERATOR = OperatorGate.OP_PERMISSION_LEVEL;
   private static final int ORDINARY_PLAYER = 0;
 
   private static final String STYLE = "glass_door";
@@ -310,8 +311,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
           final BlockPos origin = DoorTestSupport.buildWall(context, FACING, 1, 2);
           final ItemStack held = new ItemStack(door().asItem(), 2);
           final ActionResult result =
-              DoorTestSupport.placeDoorItem(
-                  context, door(), held, context.getAbsolutePos(origin), FACING);
+              DoorTestSupport.placeDoorItem(context, held, context.getAbsolutePos(origin), FACING);
 
           context.assertTrue(
               result == ActionResult.FAIL, "A doorway below the new minimum is refused");
@@ -366,7 +366,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
   }
 
   private static void withDefaults(final TestContext context, final Runnable body) {
-    final ServerConfigService service = serviceOf(context);
+    final ServerConfigService service = installedService();
     final MoreDoorsConfig original = service.get();
     try {
       service.update(MoreDoorsConfig.DEFAULT);
@@ -376,7 +376,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
     }
   }
 
-  private static ServerConfigService serviceOf(final TestContext context) {
+  private static ServerConfigService installedService() {
     return ServerConfigHolder.service()
         .orElseThrow(
             () -> new IllegalStateException("A started server should have a config service"));
@@ -401,7 +401,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
 
   private static ActionResult placeDoorAt(final TestContext context, final BlockPos absolutePos) {
     return DoorTestSupport.placeDoorItem(
-        context, door(), new ItemStack(door().asItem(), 1), absolutePos, FACING);
+        context, new ItemStack(door().asItem(), 1), absolutePos, FACING);
   }
 
   private static DoorStructure structureAt(final TestContext context, final BlockPos absolutePos) {
@@ -437,11 +437,10 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
   private Collection<TestFunction> perBound(final String name, final PerBoundBody body) {
     final List<TestFunction> tests = new ArrayList<>();
     for (final SizeBound bound : SizeBound.values()) {
-      final SizeBound tested = bound;
       tests.add(
           test(
               name + "." + bound.optionName().toLowerCase(Locale.ROOT),
-              context -> body.run(context, tested)));
+              context -> body.run(context, bound)));
     }
     return tests;
   }

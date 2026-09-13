@@ -648,7 +648,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
 
   private static ActionResult useItemAt(
       final TestContext context, final ItemStack stack, final BlockPos absolutePos) {
-    return DoorTestSupport.placeDoorItem(context, blockNamed(STYLE), stack, absolutePos, FACING);
+    return DoorTestSupport.placeDoorItem(context, stack, absolutePos, FACING);
   }
 
   private static ActionResult interactAt(final TestContext context, final BlockPos absolutePos) {

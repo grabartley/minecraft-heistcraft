@@ -61,7 +61,7 @@ public final class SizeCommands implements ConfigCommandSection {
             multiBlock.maxDoorHeight(),
             multiBlock.minDoorWidth(),
             multiBlock.maxDoorWidth(),
-            multiBlock.splitWideDoorsIntoDoubleDoors()));
+            Boolean.toString(multiBlock.splitWideDoorsIntoDoubleDoors())));
   }
 
   private int setBound(final CommandContext<ServerCommandSource> context, final SizeBound bound) {

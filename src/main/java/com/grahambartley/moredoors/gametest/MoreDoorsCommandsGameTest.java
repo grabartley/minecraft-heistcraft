@@ -31,6 +31,7 @@ import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -278,9 +279,22 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
 
           final CommandRun run = CommandRun.execute(context, OPERATOR, status());
 
-          context.assertTrue(run.said("3"), "Status should report the bound just set, got " + run);
+          context.assertTrue(
+              run.said(expectedSizeLine(ServerConfigHolder.current().multiBlock())),
+              "Status should report the bounds in force, got " + run);
         });
     context.complete();
+  }
+
+  private static String expectedSizeLine(final MultiBlockConfig multiBlock) {
+    return Text.translatable(
+            SizeCommands.STATUS_KEY,
+            multiBlock.minDoorHeight(),
+            multiBlock.maxDoorHeight(),
+            multiBlock.minDoorWidth(),
+            multiBlock.maxDoorWidth(),
+            Boolean.toString(multiBlock.splitWideDoorsIntoDoubleDoors()))
+        .getString();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

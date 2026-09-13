@@ -1,0 +1,23 @@
+# quartz door top segment, last column
+# canvas = 16
+# O = 918578
+# k = B2A79A
+# d = CFC6B8
+# m = E6E0D5
+# l = F3F0E9
+kkkkkkkkkkkkkkkk
+lllllllllllllllO
+dddddddddddddddO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO
+mmmmmmmmmmmmmldO

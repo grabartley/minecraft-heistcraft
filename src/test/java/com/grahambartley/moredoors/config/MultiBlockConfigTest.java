@@ -27,14 +27,14 @@ class MultiBlockConfigTest {
 
   @ParameterizedTest
   @CsvSource({"2,2", "3,3", "5,5", "1,2", "0,2", "-7,2", "99,5"})
-  @DisplayName("a minimum height outside the supported range is clamped rather than rejected")
+  @DisplayName("a minimum height below the floor is raised, and one above the maximum comes down")
   void minimumHeightIsClamped(final int configured, final int expected) {
     assertEquals(expected, bounds(configured, 5, 1, 5).minDoorHeight());
   }
 
   @ParameterizedTest
   @CsvSource({"1,1", "3,3", "5,5", "0,1", "-7,1", "99,5"})
-  @DisplayName("a minimum width outside the supported range is clamped rather than rejected")
+  @DisplayName("a minimum width below the floor is raised, and one above the maximum comes down")
   void minimumWidthIsClamped(final int configured, final int expected) {
     assertEquals(expected, bounds(2, 5, configured, 5).minDoorWidth());
   }
@@ -80,9 +80,21 @@ class MultiBlockConfigTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"2,2", "3,3", "4,4", "5,5", "1,2", "0,2", "-7,2", "6,5", "99,5", "2147483647,5"})
-  @DisplayName("a height outside the supported range is clamped rather than rejected")
-  void heightIsClamped(final int configured, final int expected) {
+  @CsvSource({
+    "2,2",
+    "3,3",
+    "4,4",
+    "5,5",
+    "1,2",
+    "0,2",
+    "-7,2",
+    "6,6",
+    "99,99",
+    "2147483647,2147483647"
+  })
+  @DisplayName(
+      "a maximum height below the floor is raised, and anything above it is taken as given")
+  void heightIsHeldAboveItsFloor(final int configured, final int expected) {
     assertEquals(
         expected,
         new MultiBlockConfig(
@@ -95,9 +107,9 @@ class MultiBlockConfigTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"1,1", "2,2", "5,5", "0,1", "-7,1", "6,5", "99,5", "-2147483648,1"})
-  @DisplayName("a width outside the supported range is clamped rather than rejected")
-  void widthIsClamped(final int configured, final int expected) {
+  @CsvSource({"1,1", "2,2", "5,5", "0,1", "-7,1", "6,6", "99,99", "-2147483648,1"})
+  @DisplayName("a maximum width below the floor is raised, and anything above it is taken as given")
+  void widthIsHeldAboveItsFloor(final int configured, final int expected) {
     assertEquals(
         expected,
         new MultiBlockConfig(
@@ -120,16 +132,19 @@ class MultiBlockConfigTest {
             1,
             false);
 
-    assertEquals(5, config.maxDoorHeight());
+    assertEquals(99, config.maxDoorHeight());
     assertEquals(1, config.maxDoorWidth());
   }
 
   @Test
-  @DisplayName("the supported bounds match the sizes the mod advertises")
-  void boundsMatchTheAdvertisedRange() {
+  @DisplayName("the floors are physical minimums, and nothing above them is capped")
+  void onlyTheFloorsAreFixed() {
     assertEquals(2, MultiBlockConfig.LOWEST_DOOR_HEIGHT);
-    assertEquals(5, MultiBlockConfig.HIGHEST_DOOR_HEIGHT);
     assertEquals(1, MultiBlockConfig.NARROWEST_DOOR_WIDTH);
-    assertEquals(5, MultiBlockConfig.WIDEST_DOOR_WIDTH);
+
+    final MultiBlockConfig wide = new MultiBlockConfig(2, 40, 1, 64, true);
+
+    assertEquals(40, wide.maxDoorHeight(), "a configured height is not capped");
+    assertEquals(64, wide.maxDoorWidth(), "a configured width is not capped");
   }
 }

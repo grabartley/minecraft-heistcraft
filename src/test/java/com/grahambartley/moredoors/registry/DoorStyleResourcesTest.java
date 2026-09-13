@@ -26,7 +26,7 @@ class DoorStyleResourcesTest {
 
   private static final Path LANG =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/more-doors/lang/en_us.json");
-  private static final int VARIANTS_PER_DOOR = 32;
+  private static final int VARIANTS_PER_DOOR = 192;
   private static final List<String> MINEABLE_TAGS = List.of("mineable/axe", "mineable/pickaxe");
   private static final String MODEL_PREFIX = "more-doors:block/";
 
@@ -126,7 +126,9 @@ class DoorStyleResourcesTest {
             .getAsJsonObject("variants");
 
     assertEquals(
-        VARIANTS_PER_DOOR, variants.size(), style + " should cover facing, half, hinge, and open");
+        VARIANTS_PER_DOOR,
+        variants.size(),
+        style + " should cover facing, segment, column, hinge, and open");
     for (final String key : variants.keySet()) {
       final String model = variants.getAsJsonObject(key).get("model").getAsString();
 

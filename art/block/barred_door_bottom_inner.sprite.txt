@@ -1,0 +1,22 @@
+# barred door bottom segment, inner column
+# canvas = 16
+# O = 2E2E33
+# d = 5C5C63
+# l = 94949B
+# h = B4B4BA
+.ld.ld.ld.ld.ld.
+.hd.hd.hd.hd.hd.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.hd.hd.hd.hd.hd.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+.ld.ld.ld.ld.ld.
+dddddddddddddddd
+dddddddddddddddd
+OOOOOOOOOOOOOOOO

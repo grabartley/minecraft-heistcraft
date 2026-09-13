@@ -1,0 +1,22 @@
+# deepslate door bottom segment, last column
+# canvas = 16
+# O = 15151A
+# d = 34343B
+# m = 474750
+# l = 5A5A63
+dmmmmmmlmmmdmldO
+mmlmmmdmmmmmmldO
+mdmmmmmmlmmmdldO
+mmmlmmmdmmmmmldO
+mmdmmmmmmlmmmldO
+mmmmlmmmdmmmmldO
+mmmdmmmmmmlmmldO
+mmmmmlmmmdmmmldO
+lmmmdmmmmmmlmldO
+mmmmmmlmmmdmmldO
+mlmmmdmmmmmmlldO
+dmmmmmmlmmmdmldO
+mmlmmmdmmmmmmldO
+lllllllllllllldO
+dddddddddddddddO
+OOOOOOOOOOOOOOOO

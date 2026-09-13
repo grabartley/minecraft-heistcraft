@@ -1,0 +1,24 @@
+# windowed door top segment, inner column
+# canvas = 16
+# k = 6B4C25
+# l = C49C60
+# g = BFE4EA55
+# G = D8F0F566
+# s = F5FDFFC4
+# t = 8FC2CC55
+kkkkkkkkkkkkkkkk
+llllllllllllllll
+tttttttttttttttt
+sggggggGsggggggG
+sgggGgggsgggGggg
+gsgggggggsgggggg
+gsggggGggsggggGg
+ggsGggggggsGgggg
+GgsgggggGgsggggg
+gggsgGgggggsgGgg
+ggGsggggggGsgggg
+ggggsggGggggsggG
+ggggsgggggggsggg
+gGgggsgggGgggsgg
+gggggsGggggggsGg
+gggGggsggggGggsg

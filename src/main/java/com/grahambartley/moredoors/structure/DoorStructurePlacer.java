@@ -1,0 +1,98 @@
+package com.grahambartley.moredoors.structure;
+
+import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.DoorSegment;
+import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalReason;
+import java.util.Optional;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+
+public final class DoorStructurePlacer {
+
+  private DoorStructurePlacer() {}
+
+  public static Optional<DoorStructure> place(
+      final ServerWorld world,
+      final BaseDoorBlock block,
+      final Opening opening,
+      final boolean splitting) {
+    final DoorStructure structure = structureFor(opening, splitting);
+
+    if (refusalFor(world, structure).isPresent()) {
+      return Optional.empty();
+    }
+
+    for (int column = 0; column < structure.width(); column++) {
+      for (int row = 0; row < structure.height(); row++) {
+        final BlockPos pos = structure.posAt(column, row);
+        world.setBlockState(pos, stateFor(block, structure, column, row), Block.NOTIFY_ALL);
+      }
+    }
+
+    DoorStructures.attach(world, structure);
+    return Optional.of(structure);
+  }
+
+  public static Optional<RefusalReason> refusalFor(
+      final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.positions()) {
+      if (!world.getBlockState(pos).isReplaceable()) {
+        return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
+      }
+    }
+    for (final BlockPos pos : structure.swingOnlyPositions()) {
+      if (!world.getBlockState(pos).isReplaceable()) {
+        return Optional.of(RefusalReason.NO_ROOM_TO_SWING);
+      }
+    }
+    return hasFloorUnderItsSwing(world, structure)
+        ? Optional.empty()
+        : Optional.of(RefusalReason.NO_FLOOR_TO_SWING_OVER);
+  }
+
+  public static Optional<RefusalReason> refusalFor(
+      final ServerWorld world, final Opening opening, final boolean splitting) {
+    return refusalFor(world, structureFor(opening, splitting));
+  }
+
+  public static DoorStructure structureFor(final Opening opening, final boolean splitting) {
+    return new DoorStructure(
+        opening.origin(),
+        opening.facing(),
+        opening.width(),
+        opening.height(),
+        DoorLeafSplit.leftLeafWidth(opening.width(), splitting));
+  }
+
+  public static boolean hasFloorUnderItsSwing(
+      final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.swingOnlyPositions()) {
+      if (pos.getY() == structure.origin().getY()
+          && !world
+              .getBlockState(pos.down())
+              .isSideSolidFullSquare(world, pos.down(), Direction.UP)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  public static BlockState stateFor(
+      final BaseDoorBlock block, final DoorStructure structure, final int column, final int row) {
+    return block
+        .getDefaultState()
+        .with(DoorBlock.FACING, structure.facing())
+        .with(DoorBlock.OPEN, false)
+        .with(DoorBlock.POWERED, false)
+        .with(DoorBlock.HINGE, structure.hingeForColumn(column))
+        .with(DoorBlock.HALF, row == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+        .with(BaseDoorBlock.SEGMENT, DoorSegment.forRow(row, structure.height()))
+        .with(BaseDoorBlock.COLUMN, structure.columnAt(column));
+  }
+}

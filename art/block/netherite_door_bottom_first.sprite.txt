@@ -1,0 +1,23 @@
+# netherite door bottom segment, first column
+# canvas = 16
+# O = 140F12
+# k = 241D22
+# d = 3A2F37
+# m = 4E414A
+# l = 63525C
+kldmddddmmmmdddd
+kldmddddmmlmdddd
+kldmddddmmmmdddd
+kldmddddmmmmdddd
+kldmddddmmmmdddd
+kldmddddmmlmdddd
+kldmddddmmmmdddd
+kldmddddmmmmdddd
+kldmddddmmmmdddd
+kldmddddmmlmdddd
+kldmddddmmmmdddd
+kldmddddmmmmdddd
+kldmddddmmmmdddd
+kldlllllllllllll
+kddddddddddddddd
+OOOOOOOOOOOOOOOO

@@ -1,0 +1,23 @@
+# screen door top segment, inner column
+# canvas = 16
+# k = 9C7F4A
+# d = B8996A
+# l = E4CBA4
+# n = 43433FB0
+# N = 6E6E6638
+kkkkkkkkkkkkkkkk
+llllllllllllllll
+dddddddddddddddd
+NnNnNnNnNnNnNnNn
+nNnNnNnNnNnNnNnN
+NnNnNnNnNnNnNnNn
+nNnNnNnNnNnNnNnN
+NnNnNnNnNnNnNnNn
+nNnNnNnNnNnNnNnN
+NnNnNnNnNnNnNnNn
+nNnNnNnNnNnNnNnN
+NnNnNnNnNnNnNnNn
+nNnNnNnNnNnNnNnN
+NnNnNnNnNnNnNnNn
+nNnNnNnNnNnNnNnN
+NnNnNnNnNnNnNnNn

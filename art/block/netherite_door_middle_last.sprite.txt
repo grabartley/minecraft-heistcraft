@@ -1,0 +1,22 @@
+# netherite door middle segment, last column
+# canvas = 16
+# O = 140F12
+# d = 3A2F37
+# m = 4E414A
+# l = 63525C
+mmmmddddmmmmdldO
+mmlmddddmmlmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO
+mmlmddddmmlmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO
+mmlmddddmmlmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO
+mmlmddddmmlmdldO
+mmmmddddmmmmdldO
+mmmmddddmmmmdldO

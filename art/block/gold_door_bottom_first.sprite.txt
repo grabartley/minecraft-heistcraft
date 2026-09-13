@@ -1,0 +1,24 @@
+# gold door bottom segment, first column
+# canvas = 16
+# O = 6B4E0A
+# k = 8F6A10
+# d = C09A20
+# m = E2C036
+# l = F2D962
+# h = FFF0A8
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldhmmmmmmmhmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldmmmmmmmmmmmmm
+kldhmmmmmmmhmmmm
+kldmmmmmmmmmmmmm
+kldlllllllllllll
+kddddddddddddddd
+OOOOOOOOOOOOOOOO

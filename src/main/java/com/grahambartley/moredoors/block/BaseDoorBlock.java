@@ -2,18 +2,41 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructureDismantler;
+import com.grahambartley.moredoors.structure.DoorStructureEdits;
+import com.grahambartley.moredoors.structure.DoorStructureRedstone;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.DoorStructures;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorBlock extends DoorBlock {
+
+  public static final EnumProperty<DoorSegment> SEGMENT =
+      EnumProperty.of("segment", DoorSegment.class);
+
+  public static final EnumProperty<DoorColumn> COLUMN = EnumProperty.of("column", DoorColumn.class);
 
   public static final MapCodec<BaseDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -38,6 +61,15 @@ public class BaseDoorBlock extends DoorBlock {
       final DoorInteractionPipeline interactionPipeline) {
     super(blockSetType, settings);
     this.interactionPipeline = interactionPipeline;
+    setDefaultState(
+        getDefaultState().with(SEGMENT, DoorSegment.BOTTOM).with(COLUMN, DoorColumn.ONLY));
+  }
+
+  @Override
+  protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
+    super.appendProperties(builder);
+    builder.add(SEGMENT);
+    builder.add(COLUMN);
   }
 
   @Override
@@ -57,5 +89,77 @@ public class BaseDoorBlock extends DoorBlock {
       final PlayerEntity player,
       final BlockHitResult hit) {
     return interactionPipeline.resolve(new DoorInteractionContext(world, pos, state, player, hit));
+  }
+
+  private static boolean losesItsFooting(final BlockState state, final Direction direction) {
+    return direction == Direction.DOWN && state.get(HALF) == DoubleBlockHalf.LOWER;
+  }
+
+  @Override
+  protected BlockState getStateForNeighborUpdate(
+      final BlockState state,
+      final Direction direction,
+      final BlockState neighborState,
+      final WorldAccess world,
+      final BlockPos pos,
+      final BlockPos neighborPos) {
+    final BlockState updated =
+        super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+    if (updated.isOf(this)) {
+      return updated.with(SEGMENT, state.get(SEGMENT)).with(COLUMN, state.get(COLUMN));
+    }
+    return losesItsFooting(state, direction) && !state.canPlaceAt(world, pos)
+        ? Blocks.AIR.getDefaultState()
+        : state;
+  }
+
+  @Override
+  public BlockState onBreak(
+      final World world, final BlockPos pos, final BlockState state, final PlayerEntity player) {
+    if (world instanceof ServerWorld serverWorld && !DoorStructureEdits.inProgress()) {
+      final boolean harvested = !player.isCreative() && player.canHarvest(state);
+      final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
+      if (structure.isPresent()) {
+        spawnBreakParticles(world, player, pos, state);
+        world.emitGameEvent(player, GameEvent.BLOCK_DESTROY, pos);
+        DoorStructureDismantler.shared().dismantle(serverWorld, structure.get(), harvested);
+        return state;
+      }
+      if (harvested) {
+        Block.dropStack(serverWorld, pos, new ItemStack(asItem()));
+      }
+    }
+    return super.onBreak(world, pos, state, player);
+  }
+
+  @Override
+  protected void scheduledTick(
+      final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
+    final Optional<DoorStructure> structure = DoorStructures.at(world, pos);
+    if (structure.isEmpty()) {
+      return;
+    }
+    DoorStructureRedstone.applyPower(world, structure.get());
+    if (DoorStructureToggle.isOpen(world, structure.get())) {
+      world.scheduleBlockTick(pos, this, DoorStructureToggle.POWER_RECHECK_TICKS);
+    }
+  }
+
+  @Override
+  protected void neighborUpdate(
+      final BlockState state,
+      final World world,
+      final BlockPos pos,
+      final Block sourceBlock,
+      final BlockPos sourcePos,
+      final boolean notify) {
+    if (world instanceof ServerWorld serverWorld) {
+      final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
+      if (structure.isPresent()) {
+        DoorStructureRedstone.applyPower(serverWorld, structure.get());
+        return;
+      }
+    }
+    super.neighborUpdate(state, world, pos, sourceBlock, sourcePos, notify);
   }
 }

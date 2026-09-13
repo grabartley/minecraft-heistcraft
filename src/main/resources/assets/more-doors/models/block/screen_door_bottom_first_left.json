@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "more-doors:block/screen_door_bottom_first"
+  }
+}

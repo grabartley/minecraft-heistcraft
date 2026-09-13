@@ -8,12 +8,26 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-- Sliding doors
-- 3, 4, and 5 block high doors
-- 2, 3, 4, and 5 block wide doors
-- More door styles and variants
-- Locks and keys
-- Knocking on doors and doorbells
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, and the door styles below. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can raise them.
+
+Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
+
+## Sizing
+
+A door item is one item whatever size the door ends up. Place it into a doorway and it fills the doorway: the mod reads the opening around the clicked position and builds a door to match, from a vanilla-sized one block by two up to whatever the server allows.
+
+| Opening | What you get |
+|---|---|
+| Within range | A door filling it exactly |
+| Wider or taller than the maximum | A maximum-size door, centred on where you clicked |
+| Too small to walk through | Refused, with a message saying why, and the item is not consumed |
+| Obstructed partway | Refused, leaving no partial door behind |
+
+A door of even width splits into a double door, because a single leaf sweeps as many blocks into the room as it is wide, and halving it halves the sweep. An odd width stays one leaf across the whole opening. Sneak while placing to force a single leaf at any width.
+
+Whatever it ends up as, a leaf is one door. It carries a single frame around the whole thing rather than a frame per block, and it swings as one rigid panel, so a three wide leaf needs three blocks of clear floor in front of it. That space is checked when the door is placed and again each time it opens, and the door says so rather than forcing its way through. Closing is the exception: the doorway belongs to the door, so a block built there while the door stood open is broken and returned to the ground when it shuts. Grass, snow and water are simply overwritten, as they would be by any placement.
+
+However many blocks a door occupies, it behaves as one door. Using any part opens all of it, breaking any part removes all of it and returns exactly one item, and a redstone signal reaching any part opens the whole thing. The minimum and maximum width, the minimum and maximum height, and whether wide doors split at all are configurable per world.
 
 ## Doors
 

@@ -1,0 +1,22 @@
+# quartz door bottom segment, inner column
+# canvas = 16
+# O = 918578
+# d = CFC6B8
+# m = E6E0D5
+# l = F3F0E9
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+llllllllllllllll
+dddddddddddddddd
+OOOOOOOOOOOOOOOO

@@ -1,0 +1,22 @@
+# deepslate door middle segment, first column
+# canvas = 16
+# k = 232329
+# d = 34343B
+# m = 474750
+# l = 5A5A63
+kldmmmmlmmmdmmmm
+kldmmmdmmmmmmlmm
+kldmmmmmlmmmdmmm
+kldlmmmdmmmmmmlm
+kldmmmmmmlmmmdmm
+kldmlmmmdmmmmmml
+klddmmmmmmlmmmdm
+kldmmlmmmdmmmmmm
+kldmdmmmmmmlmmmd
+kldmmmlmmmdmmmmm
+kldmmdmmmmmmlmmm
+kldmmmmlmmmdmmmm
+kldmmmdmmmmmmlmm
+kldmmmmmlmmmdmmm
+kldlmmmdmmmmmmlm
+kldmmmmmmlmmmdmm

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "top": "more-doors:block/quartz_door_top_inner"
+  }
+}

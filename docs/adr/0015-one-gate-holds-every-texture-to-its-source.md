@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-12
+- **Superseded by [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md):** the source-to-PNG comparison described below no longer exists. The completeness half of the gate stays as written.
 
 ## Context
 

@@ -29,6 +29,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0019](0019-the-command-tree-is-composed-of-per-feature-sections.md) | The command tree is composed of per-feature sections |
 | [0020](0020-the-mod-declares-only-the-dependencies-it-uses.md) | The mod declares only the dependencies it uses |
 | [0021](0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md) | A saloon door is a short leaf that swings both ways and comes back |
+| [0022](0022-a-texture-is-a-png-and-nothing-else.md) | A texture is a PNG and nothing else |
 
 ## Writing A New Record
 

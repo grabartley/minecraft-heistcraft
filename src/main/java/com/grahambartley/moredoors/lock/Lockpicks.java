@@ -16,6 +16,10 @@ public final class Lockpicks {
     if (player == null || player.isCreative()) {
       return false;
     }
+    if (isLockpick(player.getMainHandStack())) {
+      player.getMainHandStack().decrement(1);
+      return true;
+    }
     final PlayerInventory inventory = player.getInventory();
     for (int slot = 0; slot < inventory.size(); slot++) {
       final ItemStack stack = inventory.getStack(slot);

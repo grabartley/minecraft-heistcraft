@@ -40,7 +40,7 @@ public final class LockFeedback {
       case UNLOCKED, PICKED -> Optional.of(LockSounds.unlock());
       case REFUSED, NO_KEY, PICK_UNPICKABLE, PICK_BROKEN, PICK_GIVEN_UP ->
           Optional.of(LockSounds.rattle());
-      case PASS, ALREADY_FITTED, DISABLED, PICKING -> Optional.empty();
+      case PASS, BUSY, ALREADY_FITTED, DISABLED, PICKING -> Optional.empty();
     };
   }
 }

@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.util.Optional;
+import java.util.function.Function;
 
 public final class ConfigSerializer {
 
@@ -143,24 +144,24 @@ public final class ConfigSerializer {
   }
 
   private static int readInt(final JsonObject object, final String key, final int fallback) {
-    final JsonElement element = primitive(object, key);
-    if (element == null || !element.getAsJsonPrimitive().isNumber()) {
-      return fallback;
-    }
-    try {
-      return element.getAsInt();
-    } catch (final NumberFormatException ex) {
-      return fallback;
-    }
+    return readNumber(object, key, fallback, JsonElement::getAsInt);
   }
 
   private static float readFloat(final JsonObject object, final String key, final float fallback) {
+    return readNumber(object, key, fallback, JsonElement::getAsFloat);
+  }
+
+  private static <T> T readNumber(
+      final JsonObject object,
+      final String key,
+      final T fallback,
+      final Function<JsonElement, T> reader) {
     final JsonElement element = primitive(object, key);
     if (element == null || !element.getAsJsonPrimitive().isNumber()) {
       return fallback;
     }
     try {
-      return element.getAsFloat();
+      return reader.apply(element);
     } catch (final NumberFormatException ex) {
       return fallback;
     }

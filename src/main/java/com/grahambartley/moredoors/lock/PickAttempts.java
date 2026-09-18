@@ -85,7 +85,9 @@ public final class PickAttempts {
     final PickAttempt advanced = attempt.advanced();
     if (!advanced.isComplete()) {
       attempts.put(player.getUuid(), advanced);
-      LockFeedback.progress(player, advanced.percent());
+      if (advanced.percent() != attempt.percent()) {
+        LockFeedback.progress(player, advanced.percent());
+      }
       return;
     }
 

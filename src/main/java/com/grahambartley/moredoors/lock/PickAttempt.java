@@ -11,8 +11,7 @@ public record PickAttempt(
 
   public PickAttempt {
     if (lockId == null || anchor == null || origin == null) {
-      throw new IllegalArgumentException(
-          "A pick attempt needs a lock, a door, and a player stood" + " somewhere");
+      throw new IllegalArgumentException("A pick attempt needs a lock, a door, and a player");
     }
     if (totalTicks < 1) {
       throw new IllegalArgumentException("A pick attempt cannot be shorter than a tick");

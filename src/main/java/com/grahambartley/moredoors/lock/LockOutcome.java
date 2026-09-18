@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 public enum LockOutcome {
   PASS(null),
+  BUSY(null),
   FITTED("more-doors.lock.feedback.fitted"),
   ALREADY_FITTED("more-doors.lock.feedback.already_fitted"),
   DISABLED("more-doors.lock.feedback.disabled"),

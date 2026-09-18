@@ -22,6 +22,7 @@ import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
@@ -115,6 +116,34 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               !lockOn(context).orElseThrow().locked(),
               "A " + metal.metal() + " lock should have been picked open by now");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void holdingTheUseKeyDoesNotRestartOrRattleOverTheAttempt(TestContext context) {
+    final ServerPlayerEntity player = picker(context);
+    lockedDoor(context, LockMetal.DIAMOND, true);
+
+    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(
+        START_TICK + 1,
+        () -> {
+          final int spent = PickAttempts.shared().of(player.getUuid()).orElseThrow().elapsedTicks();
+          context.assertTrue(
+              use(context, player) == ActionResult.SUCCESS,
+              "A repeated use while picking should be swallowed rather than passed on");
+          context.assertEquals(
+              spent,
+              PickAttempts.shared().of(player.getUuid()).orElseThrow().elapsedTicks(),
+              "A repeated use should not restart the attempt already running");
+        });
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertTrue(
+              !lockOn(context).orElseThrow().locked(),
+              "Holding the use key should carry the attempt through to the lock turning");
           context.complete();
         });
   }
@@ -300,6 +329,7 @@ public final class LockPickingGameTest implements FabricGameTest {
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void disconnectingMidAttemptLeavesNothingBehind(TestContext context) {
     final ConnectedTestPlayer joined = joinAt(context);
+    context.addFinalTask(joined::close);
     final ServerPlayerEntity player = readyToPick(context, joined.player());
     lockedDoor(context, LockMetal.DIAMOND, true);
 
@@ -375,8 +405,8 @@ public final class LockPickingGameTest implements FabricGameTest {
         .get(context.getAbsolutePos(LockTestSupport.LOWER_HALF));
   }
 
-  private static void use(final TestContext context, final ServerPlayerEntity player) {
-    UseBlockCallback.EVENT
+  private static ActionResult use(final TestContext context, final ServerPlayerEntity player) {
+    return UseBlockCallback.EVENT
         .invoker()
         .interact(
             player,

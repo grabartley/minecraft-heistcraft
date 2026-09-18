@@ -49,7 +49,7 @@ class LockFeedbackTest {
   @ParameterizedTest
   @EnumSource(
       value = LockOutcome.class,
-      names = {"PASS", "ALREADY_FITTED", "DISABLED", "PICKING"})
+      names = {"PASS", "BUSY", "ALREADY_FITTED", "DISABLED", "PICKING"})
   @DisplayName("an outcome that changes nothing about the door makes no sound")
   void outcomesThatChangeNothingAreSilent(final LockOutcome outcome) {
     assertTrue(LockFeedback.soundFor(outcome).isEmpty());

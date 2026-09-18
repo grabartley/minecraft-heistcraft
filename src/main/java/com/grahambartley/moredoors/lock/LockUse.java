@@ -90,7 +90,7 @@ public final class LockUse {
     }
     return PickAttempts.shared().start(player, anchor, lock, locks.pickDurations())
         ? LockOutcome.PICKING
-        : LockOutcome.PASS;
+        : LockOutcome.BUSY;
   }
 
   private static ActionResult act(

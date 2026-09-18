@@ -1,0 +1,52 @@
+# ADR 0023: A lock anchors to one cell, and every refusal runs through one gate
+
+- **Status:** Accepted
+- **Date:** 2026-09-18
+
+## Context
+
+[ADR 0001](0001-position-keyed-attachment-store.md) put per-door state in a position-keyed store so that a vanilla door can carry behaviour without becoming a modded block. [ADR 0005](0005-unlocking-and-opening-are-separate.md) fixed the interaction model a locked door has to honour. [ADR 0009](0009-attachments-leave-with-their-door.md) made an attachment leave when its door leaves, and said the policy for what a removal *does* belongs to the attachment type rather than to the mechanism.
+
+Fitting a real lock to a real door ([issue #47](https://github.com/grabartley/minecraft-more-doors/issues/47)) is where those three meet, and it raises two questions none of them answered: **which** of a door's cells holds the lock, and **who** gets told the door will not open.
+
+## A lock anchors to one cell, and every part of a door resolves to it
+
+A `DoorLock` record carries the lock's id, its metal, and whether it is latched. One door is one entry in the store, and `LockAnchor` is the only thing that decides which position that entry sits at: a multi-block door anchors to its structure origin, a plain door to its lower half.
+
+Every consequence the issues asked for falls out of that rather than being arranged separately. Clicking any part of a wide door finds the same lock. Breaking any part gives back exactly one lock rather than one per block. The upper half of a vanilla door and its lower half are the same lock, because they are the same anchor.
+
+**The anchor has to be a cell the door never vacates.** A multi-block leaf swings by moving its blocks ([ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md)), and cleanup fires on block replacement, so an anchor that empties mid-swing is an anchor whose lock the door throws away by opening. The hinge column's bottom cell is the one the leaf never leaves, and it is already the structure origin.
+
+That was true of the geometry and not of the code: the swing cleared every closed-footprint cell and then re-placed the open footprint, so cells common to both looked briefly empty. `DoorStructureToggle` now leaves the shared cells alone and writes the new state straight over them, so a swing never reads as a removal. Every attachment type gains that, not just locks.
+
+## Every refusal runs through one gate
+
+A locked door is refused by `DoorOperationGates`, a list of `DoorOperationGate` in the `door` package that the lock system registers itself into at startup.
+
+The alternative was to check the lock at each place a door can open, and there are more of those than there look to be: the hand, redstone through vanilla's `neighborUpdate`, villagers pathing through `setOpen`, and the multi-block toggle. Four checks is four chances for the next opener to be the one nobody guarded. One gate in front of `setOpen` and `neighborUpdate` covers the vanilla paths, and the multi-block toggle asks the same gate.
+
+The gate refuses **opening** only. A latched door that happens to stand open can still be shut, because trapping a door open is not what locking it was meant to do.
+
+Keeping the gate in the `door` package rather than the `lock` package means knocking and sliding doors can refuse an opening later without the door code learning what a lock is.
+
+## Breaking the door is how a lock comes off
+
+There is no removal tool and no unfitting interaction ([issue #55](https://github.com/grabartley/minecraft-more-doors/issues/55)). A lock comes back when its door is broken, with its id intact, so its old keys still work on the next door it goes on.
+
+This is honest about what a lock ever protected. Any player could already break any vanilla door, so making destruction the removal path takes nothing away, and it is the escape hatch for a netherite lock whose key is gone: netherite is the tier lockpicking will not open.
+
+Player breaking is handled before the block goes, on `PlayerBlockBreakEvents.BEFORE`, because that is the only point where the breaker is still known and creative mode can drop nothing the way vanilla does. Every other route, explosions, replacement, and anything calling `setBlockState`, lands on the attachment listener from ADR 0009 and drops there.
+
+`dropLockOnBreak false` makes breaking a **latched** door destroy its lock, for a server that wants lock removal to cost something. A door left unlocked gives its lock back either way, because destroying it there punishes tidying up rather than forcing a door.
+
+## Switching the system off keeps the locks
+
+`locksEnabled false` stops locks being fitted and stops existing ones being enforced. It does **not** clear the store: re-enabling brings every lock back as it was, latched doors still latched.
+
+Clearing would turn one mistyped command into an irreversible unlocking of every door on a server. A server moving to a claim mod wants its locks to stop getting in the way, not to lose them.
+
+## Consequences
+
+- A vanilla door gains no block entity, no block state, and no tick cost from being locked. The cost is one map lookup per door interaction.
+- The client is told which doors carry locks so it can draw them: a snapshot on join and on changing dimension, and a delta whenever a lock is fitted, latched, or lost. Doors nobody has locked cost nothing to sync.
+- The lockpick row of ADR 0005's table is still unimplemented, because the lockpick item does not exist yet. Sneaking at a locked door without a key reports that, rather than silently doing nothing.

@@ -1,6 +1,9 @@
 package com.grahambartley.moredoors.lock;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import java.util.List;
+import java.util.Optional;
 
 public enum LockMetal {
   GOLD("gold"),
@@ -8,6 +11,14 @@ public enum LockMetal {
   IRON("iron"),
   DIAMOND("diamond"),
   NETHERITE("netherite");
+
+  public static final Codec<LockMetal> CODEC =
+      Codec.STRING.comapFlatMap(
+          name ->
+              byMetal(name)
+                  .map(DataResult::success)
+                  .orElseGet(() -> DataResult.error(() -> "Unknown lock metal: " + name)),
+          LockMetal::metal);
 
   private static final String LOCK_SUFFIX = "_lock";
   private static final String KEY_SUFFIX = "_key";
@@ -32,5 +43,14 @@ public enum LockMetal {
 
   public static List<LockMetal> softestFirst() {
     return List.of(values());
+  }
+
+  public static Optional<LockMetal> byMetal(final String name) {
+    for (final LockMetal candidate : values()) {
+      if (candidate.metal.equals(name)) {
+        return Optional.of(candidate);
+      }
+    }
+    return Optional.empty();
   }
 }

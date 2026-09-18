@@ -1,0 +1,34 @@
+package com.grahambartley.moredoors.lock;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.EnglishText;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+class LockOutcomeTest {
+
+  @ParameterizedTest
+  @EnumSource(
+      value = LockOutcome.class,
+      names = {"PASS"},
+      mode = EnumSource.Mode.EXCLUDE)
+  @DisplayName("every outcome the player is told about has English text to tell them")
+  void everySpokenOutcomeHasEnglishText(final LockOutcome outcome) {
+    assertTrue(outcome.speaks(), outcome + " should speak to the player");
+    assertTrue(
+        EnglishText.hasTextFor(outcome.translationKey()),
+        "No shipped text for " + outcome.translationKey());
+  }
+
+  @Test
+  @DisplayName("passing the interaction on says nothing to the player")
+  void passingSaysNothing() {
+    assertFalse(LockOutcome.PASS.speaks());
+    assertThrows(IllegalStateException.class, LockOutcome.PASS::translationKey);
+  }
+}

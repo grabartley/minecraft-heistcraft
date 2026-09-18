@@ -15,18 +15,27 @@ class LockConfigTest {
   void documentedDefaults() {
     assertTrue(LockConfig.DEFAULT.locksEnabled());
     assertTrue(LockConfig.DEFAULT.lockpickingEnabled());
+    assertTrue(LockConfig.DEFAULT.dropLockOnBreak());
     assertEquals(LockConfig.DEFAULT_KEYRING_CAPACITY, LockConfig.DEFAULT.keyringCapacity());
   }
 
   @ParameterizedTest
-  @CsvSource({"true,true", "true,false", "false,true", "false,false"})
-  @DisplayName("lockpicking is configured independently of locks")
-  void settingsAreIndependent(final boolean locks, final boolean lockpicking) {
+  @CsvSource({
+    "true,true,true",
+    "true,false,true",
+    "false,true,false",
+    "false,false,true",
+    "true,true,false"
+  })
+  @DisplayName("every lock option is configured independently of the others")
+  void settingsAreIndependent(
+      final boolean locks, final boolean lockpicking, final boolean dropping) {
     final LockConfig config =
-        new LockConfig(locks, lockpicking, LockConfig.DEFAULT_KEYRING_CAPACITY);
+        new LockConfig(locks, lockpicking, LockConfig.DEFAULT_KEYRING_CAPACITY, dropping);
 
     assertEquals(locks, config.locksEnabled());
     assertEquals(lockpicking, config.lockpickingEnabled());
+    assertEquals(dropping, config.dropLockOnBreak());
   }
 
   @ParameterizedTest
@@ -46,10 +55,44 @@ class LockConfigTest {
   @Test
   @DisplayName("changing the keyring capacity leaves the other lock options alone")
   void changesOnlyTheCapacity() {
-    final LockConfig config = new LockConfig(false, false, 4).withKeyringCapacity(20);
+    final LockConfig config = new LockConfig(false, false, 4, false).withKeyringCapacity(20);
 
     assertEquals(false, config.locksEnabled());
     assertEquals(false, config.lockpickingEnabled());
+    assertEquals(false, config.dropLockOnBreak());
     assertEquals(20, config.keyringCapacity());
+  }
+
+  @Test
+  @DisplayName("switching the lock system off leaves every other lock option untouched")
+  void changesOnlyTheMasterToggle() {
+    final LockConfig config = new LockConfig(true, true, 9, true).withLocksEnabled(false);
+
+    assertEquals(false, config.locksEnabled());
+    assertEquals(true, config.lockpickingEnabled());
+    assertEquals(true, config.dropLockOnBreak());
+    assertEquals(9, config.keyringCapacity());
+  }
+
+  @Test
+  @DisplayName("switching lockpicking off leaves every other lock option untouched")
+  void changesOnlyTheLockpickingToggle() {
+    final LockConfig config = new LockConfig(true, true, 9, true).withLockpickingEnabled(false);
+
+    assertEquals(true, config.locksEnabled());
+    assertEquals(false, config.lockpickingEnabled());
+    assertEquals(true, config.dropLockOnBreak());
+    assertEquals(9, config.keyringCapacity());
+  }
+
+  @Test
+  @DisplayName("switching lock dropping off leaves every other lock option untouched")
+  void changesOnlyTheDropToggle() {
+    final LockConfig config = new LockConfig(true, true, 9, true).withDropLockOnBreak(false);
+
+    assertEquals(true, config.locksEnabled());
+    assertEquals(true, config.lockpickingEnabled());
+    assertEquals(false, config.dropLockOnBreak());
+    assertEquals(9, config.keyringCapacity());
   }
 }

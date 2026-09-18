@@ -1,0 +1,61 @@
+package com.grahambartley.moredoors.lock;
+
+import com.grahambartley.moredoors.network.DoorLockSyncPayload;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+public final class DoorLockBroadcaster {
+
+  private static volatile DoorLockBroadcaster shared = playNetworking();
+
+  private final BiConsumer<ServerPlayerEntity, DoorLockSyncPayload> sender;
+
+  public DoorLockBroadcaster(final BiConsumer<ServerPlayerEntity, DoorLockSyncPayload> sender) {
+    this.sender = sender;
+  }
+
+  public static DoorLockBroadcaster playNetworking() {
+    return new DoorLockBroadcaster(
+        (player, payload) -> {
+          if (ServerPlayNetworking.canSend(player, DoorLockSyncPayload.ID)) {
+            ServerPlayNetworking.send(player, payload);
+          }
+        });
+  }
+
+  public static DoorLockBroadcaster shared() {
+    return shared;
+  }
+
+  public static void install(final DoorLockBroadcaster broadcaster) {
+    shared = broadcaster;
+  }
+
+  public void lockChanged(
+      final ServerWorld world, final BlockPos anchor, final Optional<DoorLock> lock) {
+    final DoorLockSyncPayload payload =
+        DoorLockSyncPayload.delta(new DoorLockEntry(anchor, lock.orElse(null)));
+    for (final ServerPlayerEntity player : world.getPlayers()) {
+      sender.accept(player, payload);
+    }
+  }
+
+  public void sendSnapshot(final ServerPlayerEntity player) {
+    if (!(player.getWorld() instanceof ServerWorld world)) {
+      return;
+    }
+    sender.accept(player, DoorLockSyncPayload.snapshot(entriesOf(DoorLocks.all(world))));
+  }
+
+  static List<DoorLockEntry> entriesOf(final Map<BlockPos, DoorLock> locks) {
+    return locks.entrySet().stream()
+        .map(entry -> new DoorLockEntry(entry.getKey(), entry.getValue()))
+        .toList();
+  }
+}

@@ -31,12 +31,12 @@ class SyncServerConfigPayloadTest {
                 1,
                 false),
             new SlidingDoorConfig(false),
-            new LockConfig(false, false, 3),
+            new LockConfig(false, false, 3, false),
             new KnockingConfig(false, false)),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
             new SlidingDoorConfig(true),
-            new LockConfig(true, false, 40),
+            new LockConfig(true, false, 40, true),
             new KnockingConfig(false, true)));
   }
 

@@ -1,0 +1,23 @@
+{
+  "block.door.lock": {
+    "category": "block",
+    "subtitle": "more-doors.subtitles.door.lock",
+    "sounds": [
+      "more-doors:block/door/lock"
+    ]
+  },
+  "block.door.rattle": {
+    "category": "block",
+    "subtitle": "more-doors.subtitles.door.rattle",
+    "sounds": [
+      "more-doors:block/door/rattle"
+    ]
+  },
+  "block.door.unlock": {
+    "category": "block",
+    "subtitle": "more-doors.subtitles.door.unlock",
+    "sounds": [
+      "more-doors:block/door/unlock"
+    ]
+  }
+}

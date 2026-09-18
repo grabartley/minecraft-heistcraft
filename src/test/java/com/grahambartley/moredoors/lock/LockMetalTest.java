@@ -1,8 +1,10 @@
 package com.grahambartley.moredoors.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,6 +24,20 @@ class LockMetalTest {
   void namesItsItems(final LockMetal metal, final String lock, final String key) {
     assertEquals(lock, metal.lockName());
     assertEquals(key, metal.keyName());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"gold,GOLD", "copper,COPPER", "iron,IRON", "diamond,DIAMOND", "netherite,NETHERITE"})
+  @DisplayName("a metal is found again by the name it serialises under")
+  void isFoundByItsName(final String name, final LockMetal expected) {
+    assertEquals(Optional.of(expected), LockMetal.byMetal(name));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"bronze", "GOLD", "''", "gold_lock"})
+  @DisplayName("a name no metal answers to finds nothing")
+  void findsNothingForAnUnknownName(final String name) {
+    assertTrue(LockMetal.byMetal(name).isEmpty());
   }
 
   @Test

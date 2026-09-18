@@ -9,5 +9,6 @@ public final class ModNetworking {
   public static void registerPayloads() {
     PayloadTypeRegistry.playS2C()
         .register(SyncServerConfigPayload.ID, SyncServerConfigPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(DoorLockSyncPayload.ID, DoorLockSyncPayload.CODEC);
   }
 }

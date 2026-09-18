@@ -41,9 +41,7 @@ public final class DoorItemGroup {
   }
 
   public static List<Item> entries(final List<RegisteredDoor> doors, final List<Item> extras) {
-    return Stream.concat(doors.stream().map(RegisteredDoor::item), extras.stream())
-        .map(Item.class::cast)
-        .toList();
+    return Stream.<Item>concat(doors.stream().map(RegisteredDoor::item), extras.stream()).toList();
   }
 
   public static Optional<BlockItem> firstDoorItem(final List<RegisteredDoor> doors) {

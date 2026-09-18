@@ -47,7 +47,8 @@ public class KeyringItem extends Item {
     if (!slot.canTakePartial(player) || !accepts(keyring, clicked)) {
       return false;
     }
-    return put(keyring, slot.takeStack(1), player);
+    add(keyring, slot.takeStack(1), player);
+    return true;
   }
 
   @Override
@@ -67,7 +68,8 @@ public class KeyringItem extends Item {
     if (!accepts(keyring, cursor)) {
       return false;
     }
-    return put(keyring, cursor.split(1), player);
+    add(keyring, cursor.split(1), player);
+    return true;
   }
 
   @Override
@@ -109,15 +111,9 @@ public class KeyringItem extends Item {
     return KeyringContents.of(keyring).accepts(candidate, capacity());
   }
 
-  private static boolean put(
-      final ItemStack keyring, final ItemStack key, final PlayerEntity player) {
-    final KeyringContents contents = KeyringContents.of(keyring);
-    if (!contents.accepts(key, capacity())) {
-      return false;
-    }
-    contents.with(key).applyTo(keyring);
+  private static void add(final ItemStack keyring, final ItemStack key, final PlayerEntity player) {
+    KeyringContents.of(keyring).with(key).applyTo(keyring);
     player.playSound(SoundEvents.ITEM_BUNDLE_INSERT, VOLUME, PITCH);
-    return true;
   }
 
   private static boolean takeOut(

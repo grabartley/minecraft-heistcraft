@@ -44,9 +44,14 @@ public class KeyCopyingRecipeSerializer implements RecipeSerializer<KeyCopyingRe
           KeyCopyingRecipe::getCategory,
           Ingredient.PACKET_CODEC,
           KeyCopyingRecipe::metal,
-          PacketCodecs.registryValue(RegistryKeys.ITEM).xmap(KeyItem.class::cast, item -> item),
+          PacketCodecs.registryValue(RegistryKeys.ITEM)
+              .xmap(KeyCopyingRecipeSerializer::keyOrThrow, item -> item),
           KeyCopyingRecipe::result,
           KeyCopyingRecipe::new);
+
+  private static KeyItem keyOrThrow(final Item item) {
+    return asKey(item).getOrThrow(IllegalArgumentException::new);
+  }
 
   private static DataResult<KeyItem> asKey(final Item item) {
     return item instanceof KeyItem key

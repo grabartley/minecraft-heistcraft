@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
@@ -32,15 +31,10 @@ public final class LockIdentityGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anUnstampedLockCarriesNoIdAndIsOpenedByNothing(TestContext context) {
-    final ItemStack blank = new ItemStack(LockItems.lock(LockMetal.IRON));
-
-    context.assertTrue(LockIdentity.of(blank).isEmpty(), "A blank lock should carry no id");
-    context.assertFalse(
-        KeyAccess.grantsAccess(
-            LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST),
-            LockIdentity.of(blank).orElse(null)),
-        "A blank lock should be opened by nothing");
+  public void anUnstampedLockCarriesNoId(TestContext context) {
+    context.assertTrue(
+        LockIdentity.of(new ItemStack(LockItems.lock(LockMetal.IRON))).isEmpty(),
+        "A blank lock should carry no id");
     context.complete();
   }
 

@@ -22,7 +22,7 @@ public final class KeyringItemGameTest implements FabricGameTest {
 
   private static final String BATCH = "keyring";
   private static final int TICK_LIMIT = 40;
-  private static final int CAPACITY = 3;
+  private static final int SMALL_RING = 3;
   private static final BlockPos RING_POS = new BlockPos(0, 1, 0);
 
   private static Slot slotHolding(final ItemStack stack) {
@@ -61,13 +61,13 @@ public final class KeyringItemGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aFullRingTakesNoMoreKeys(TestContext context) {
     KeyringContents contents = KeyringContents.EMPTY;
-    for (int key = 0; key < CAPACITY; key++) {
+    for (int key = 0; key < SMALL_RING; key++) {
       contents = contents.with(LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
     }
 
-    context.assertTrue(contents.isFull(CAPACITY), "A ring at capacity should read as full");
+    context.assertTrue(contents.isFull(SMALL_RING), "A ring at capacity should read as full");
     context.assertFalse(
-        contents.accepts(LockTestSupport.key(LockMetal.IRON, LockTestSupport.SECOND), CAPACITY),
+        contents.accepts(LockTestSupport.key(LockMetal.IRON, LockTestSupport.SECOND), SMALL_RING),
         "A full ring should refuse another key");
     context.complete();
   }
@@ -77,7 +77,7 @@ public final class KeyringItemGameTest implements FabricGameTest {
     final ItemStack ring = new ItemStack(LockItems.keyring());
 
     context.assertFalse(
-        KeyringContents.EMPTY.accepts(ring, CAPACITY), "A ring should refuse another ring");
+        KeyringContents.EMPTY.accepts(ring, SMALL_RING), "A ring should refuse another ring");
     context.assertTrue(
         KeyringContents.EMPTY.with(ring).isEmpty(), "A refused ring should not land on the ring");
     context.complete();
@@ -86,13 +86,13 @@ public final class KeyringItemGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anythingThatIsNotAKeyIsRefused(TestContext context) {
     context.assertFalse(
-        KeyringContents.EMPTY.accepts(new ItemStack(Items.STICK), CAPACITY),
+        KeyringContents.EMPTY.accepts(new ItemStack(Items.STICK), SMALL_RING),
         "A ring should refuse an unrelated item");
     context.assertFalse(
-        KeyringContents.EMPTY.accepts(new ItemStack(LockItems.lock(LockMetal.IRON)), CAPACITY),
+        KeyringContents.EMPTY.accepts(new ItemStack(LockItems.lock(LockMetal.IRON)), SMALL_RING),
         "A ring should refuse a lock");
     context.assertFalse(
-        KeyringContents.EMPTY.accepts(ItemStack.EMPTY, CAPACITY),
+        KeyringContents.EMPTY.accepts(ItemStack.EMPTY, SMALL_RING),
         "A ring should refuse an empty stack");
     context.complete();
   }

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.network.DoorLockSyncPayload;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,12 @@ public final class DoorLockBroadcaster {
   }
 
   static List<DoorLockEntry> entriesOf(final Map<BlockPos, DoorLock> locks) {
+    if (locks.size() > MOST_ENTRIES_IN_ONE_PACKET) {
+      MoreDoors.LOGGER.warn(
+          "This world holds {} locks, so only the first {} are drawn for players",
+          locks.size(),
+          MOST_ENTRIES_IN_ONE_PACKET);
+    }
     return locks.entrySet().stream()
         .map(entry -> new DoorLockEntry(entry.getKey(), entry.getValue()))
         .limit(MOST_ENTRIES_IN_ONE_PACKET)

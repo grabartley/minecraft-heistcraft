@@ -1,0 +1,37 @@
+package com.grahambartley.moredoors.door;
+
+import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructureRedstone;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.DoorStructures;
+import java.util.Optional;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+public final class DoorPowerSettling {
+
+  private DoorPowerSettling() {}
+
+  public static void settle(final ServerWorld world, final BlockPos anchor) {
+    final Optional<DoorStructure> structure = DoorStructures.at(world, anchor);
+    if (structure.isPresent()) {
+      DoorStructureToggle.setOpen(
+          world,
+          structure.get(),
+          DoorStructureRedstone.isAnyPartPowered(world, structure.get()),
+          null);
+      return;
+    }
+    final BlockState state = world.getBlockState(anchor);
+    if (state.getBlock() instanceof DoorBlock door
+        && state.get(DoorBlock.OPEN) != isPowered(world, anchor)) {
+      door.setOpen(null, world, state, anchor, !state.get(DoorBlock.OPEN));
+    }
+  }
+
+  private static boolean isPowered(final ServerWorld world, final BlockPos anchor) {
+    return world.isReceivingRedstonePower(anchor) || world.isReceivingRedstonePower(anchor.up());
+  }
+}

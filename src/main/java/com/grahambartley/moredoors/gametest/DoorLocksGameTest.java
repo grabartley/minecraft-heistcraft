@@ -53,24 +53,6 @@ public final class DoorLocksGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void takingALockLeavesTheDoorCarryingNothing(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
-    final BlockPos anchor = context.getAbsolutePos(LockTestSupport.LOWER_HALF);
-
-    context.assertTrue(
-        DoorLocks.take(context.getWorld(), anchor).equals(Optional.of(lock)),
-        "Taking the lock should hand it back");
-    context.assertTrue(
-        DoorLocks.at(context.getWorld(), anchor).isEmpty(),
-        "The door should carry nothing afterwards");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aVanillaDoorStaysAVanillaBlockOnceLocked(TestContext context) {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);

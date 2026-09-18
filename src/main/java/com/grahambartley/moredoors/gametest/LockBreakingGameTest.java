@@ -239,6 +239,7 @@ public final class LockBreakingGameTest implements FabricGameTest {
     PlayerBlockBreakEvents.BEFORE
         .invoker()
         .beforeBlockBreak(world, player, pos, world.getBlockState(pos), world.getBlockEntity(pos));
+
     world.breakBlock(pos, !player.isCreative(), player);
     PlayerBlockBreakEvents.AFTER
         .invoker()

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.door.DoorPowerSettling;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.entity.player.PlayerEntity;
@@ -39,7 +40,10 @@ public final class LockUse {
       final ItemStack held) {
     final boolean enabled = ServerConfigHolder.current().locks().locksEnabled();
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
-    final LockOutcome application = LockApplication.decide(held, fitted);
+    final LockOutcome application =
+        player.isSneaking() && fitted.isPresent()
+            ? LockOutcome.PASS
+            : LockApplication.decide(held, fitted);
 
     if (application != LockOutcome.PASS) {
       return act(
@@ -58,6 +62,9 @@ public final class LockUse {
             fitted.get(), player.isSneaking(), KeyAccess.hasAccess(player, fitted.get().id()));
     if (outcome == LockOutcome.UNLOCKED || outcome == LockOutcome.LOCKED) {
       DoorLocks.put(world, anchor, fitted.get().toggled());
+    }
+    if (outcome == LockOutcome.UNLOCKED) {
+      DoorPowerSettling.settle(world, anchor);
     }
     return act(world, anchor, player, outcome);
   }

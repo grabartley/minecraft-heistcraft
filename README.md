@@ -110,7 +110,7 @@ Holding the key never opens a door on its own. You unlock, then you open, and th
 
 Lock state is separate from door state, so a door can be locked while it stands open. A locked door can still be **shut**; locking it only stops it opening.
 
-**Redstone does not open a locked door either**, and neither do villagers. Gold, netherite, and barred doors are redstone-only, so a lock on one of those makes it inert until it is unlocked by hand. That is the same rule applied consistently rather than a special case.
+**Redstone does not open a locked door either**, and neither do villagers. A door that is already open stays open when you lock it: locking only stops a door opening, so a signal arriving at a locked door leaves it exactly as it was. Unlock a door while its signal is still on and it opens straight away, without the redstone needing to be cycled. Gold, netherite, and barred doors are redstone-only, so a lock on one of those makes it inert until it is unlocked by hand. That is the same rule applied consistently rather than a special case.
 
 ### Getting A Lock Back
 

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.server.world.ServerWorld;
 
 public final class LockBreaking {
 
@@ -9,7 +10,9 @@ public final class LockBreaking {
   public static void register() {
     PlayerBlockBreakEvents.BEFORE.register(
         (world, player, pos, state, blockEntity) -> {
-          LockBreakers.starts(player);
+          if (world instanceof ServerWorld serverWorld) {
+            LockBreakers.starts(serverWorld, player, pos);
+          }
           return true;
         });
     PlayerBlockBreakEvents.AFTER.register(

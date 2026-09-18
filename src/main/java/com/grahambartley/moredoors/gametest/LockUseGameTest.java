@@ -19,15 +19,17 @@ import net.minecraft.util.math.BlockPos;
 
 public final class LockUseGameTest implements FabricGameTest {
 
-  private static final String TEMPLATE = "more-doors:door_pad";
   private static final String BATCH = "lock-use";
-  private static final int TICK_LIMIT = 40;
-  private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
+  private static final int SIGNAL_SETTLE_TICKS = 10;
+  private static final int POCKET_SLOT = 8;
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void usingALockOnAVanillaDoorFitsIt(TestContext context) {
     final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
 
     final ActionResult result = use(context, player);
 
@@ -40,10 +42,13 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aFittedLockStartsUnlocked(TestContext context) {
     final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
 
     use(context, player);
 
@@ -53,10 +58,13 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aSecondLockIsRefused(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    final DoorLock first = LockTestSupport.fit(context, LOWER_HALF, false);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock first = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
     final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.GOLD)));
 
     use(context, player);
@@ -70,11 +78,14 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void sneakingWithTheMatchingKeyLocksAnUnlockedDoor(TestContext context) {
     final PlayerEntity player = sneakingWithKey(context);
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, false);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
     use(context, player);
 
@@ -84,11 +95,80 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void holdingASpareLockDoesNotStopTheKeyFromWorking(TestContext context) {
+    final PlayerEntity player = sneakingWithKey(context);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lock(LockMetal.GOLD)));
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
+
+    use(context, player);
+
+    context.assertTrue(
+        !DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
+        "A spare lock in hand should not shadow the key that fits this door");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void unlockingUnderAStandingSignalOpensTheDoorStraightAway(TestContext context) {
+    final PlayerEntity player = sneakingWithKey(context);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
+    context.setBlockState(LockTestSupport.LOWER_HALF.west(), Blocks.REDSTONE_BLOCK);
+
+    context.runAtTick(
+        SIGNAL_SETTLE_TICKS,
+        () -> {
+          context.assertTrue(
+              !DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
+              "A locked door should ignore the signal while it stays locked");
+          use(context, player);
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
+              "Unlocking under a standing signal should not need the signal cycling again");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void lockingADoorThatStandsOpenLeavesItOpen(TestContext context) {
+    final PlayerEntity player = sneakingWithKey(context);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
+    context.setBlockState(LockTestSupport.LOWER_HALF.west(), Blocks.REDSTONE_BLOCK);
+
+    context.runAtTick(
+        SIGNAL_SETTLE_TICKS,
+        () -> {
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
+              "An unlocked door should answer the signal");
+          use(context, player);
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
+              "Locking a door that stands open should not slam it shut");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void sneakingWithTheMatchingKeyUnlocksALockedDoor(TestContext context) {
     final PlayerEntity player = sneakingWithKey(context);
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     use(context, player);
 
@@ -98,12 +178,15 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void sneakingWithoutAKeyChangesNothing(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
     player.setSneaking(true);
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     final ActionResult result = use(context, player);
 
@@ -114,27 +197,33 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aLockedDoorRefusesToOpenEvenForTheKeyHolder(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
     player.getInventory().setStack(0, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     final ActionResult result = use(context, player);
 
     context.assertTrue(result == ActionResult.SUCCESS, "The rattle should consume the use");
     context.assertTrue(
-        !DoorTestSupport.isOpen(context, LOWER_HALF),
+        !DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
         "Holding the key must not open a locked door in one action");
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void anUnlockedDoorIsLeftToOpenNormally(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, false);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
     context.assertTrue(
         use(context, player) == ActionResult.PASS,
@@ -142,31 +231,40 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aDoorWithNoLockIsLeftAlone(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
 
     context.assertTrue(
         use(context, player) == ActionResult.PASS, "An unfitted door should be left alone");
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aBlockThatIsNotADoorIsLeftAlone(TestContext context) {
     final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
-    context.setBlockState(LOWER_HALF, Blocks.STONE);
+    context.setBlockState(LockTestSupport.LOWER_HALF, Blocks.STONE);
 
     context.assertTrue(
         use(context, player) == ActionResult.PASS, "A lock belongs on a door, nowhere else");
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void withTheSystemOffAnExistingLockStopsBeingEnforced(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     LockTestSupport.withLockConfig(
         locks -> locks.withLocksEnabled(false),
@@ -177,10 +275,13 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void withTheSystemOffAnExistingLockIsStillRemembered(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     LockTestSupport.withLockConfig(
         locks -> locks.withLocksEnabled(false),
@@ -191,10 +292,13 @@ public final class LockUseGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void withTheSystemOffNoNewLockCanBeFitted(TestContext context) {
     final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
 
     LockTestSupport.withLockConfig(
         locks -> locks.withLocksEnabled(false),
@@ -208,7 +312,7 @@ public final class LockUseGameTest implements FabricGameTest {
   }
 
   private static BlockPos absoluteDoor(final TestContext context) {
-    return context.getAbsolutePos(LOWER_HALF);
+    return context.getAbsolutePos(LockTestSupport.LOWER_HALF);
   }
 
   private static PlayerEntity holding(final TestContext context, final ItemStack stack) {
@@ -219,7 +323,9 @@ public final class LockUseGameTest implements FabricGameTest {
 
   private static PlayerEntity sneakingWithKey(final TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player.getInventory().setStack(0, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
+    player
+        .getInventory()
+        .setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
     player.setSneaking(true);
     return player;
   }
@@ -228,6 +334,10 @@ public final class LockUseGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     return UseBlockCallback.EVENT
         .invoker()
-        .interact(player, world, Hand.MAIN_HAND, DoorTestSupport.hitOn(context, LOWER_HALF));
+        .interact(
+            player,
+            world,
+            Hand.MAIN_HAND,
+            DoorTestSupport.hitOn(context, LockTestSupport.LOWER_HALF));
   }
 }

@@ -37,13 +37,15 @@ public final class DoorLockRenderer {
     WorldRenderEvents.AFTER_TRANSLUCENT.register(
         context -> {
           final ClientWorld world = MinecraftClient.getInstance().world;
-          if (world != null && context.consumers() != null) {
+          if (world != null
+              && context.consumers() != null
+              && MoreDoorsClient.serverConfig().get().locks().locksEnabled()) {
             renderAll(world, context.matrixStack(), context.consumers(), context.camera().getPos());
           }
         });
   }
 
-  static void renderAll(
+  private static void renderAll(
       final ClientWorld world,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
@@ -56,11 +58,11 @@ public final class DoorLockRenderer {
     }
   }
 
-  static boolean isInRange(final BlockPos pos, final Vec3d camera) {
+  private static boolean isInRange(final BlockPos pos, final Vec3d camera) {
     return pos.getSquaredDistance(camera) <= VISIBLE_RANGE * VISIBLE_RANGE;
   }
 
-  static ItemStack drawnFor(final LockMetal metal) {
+  private static ItemStack drawnFor(final LockMetal metal) {
     return DRAWN.computeIfAbsent(metal, absent -> new ItemStack(LockItems.lock(absent)));
   }
 

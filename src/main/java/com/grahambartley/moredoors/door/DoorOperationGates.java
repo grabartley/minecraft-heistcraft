@@ -1,8 +1,8 @@
 package com.grahambartley.moredoors.door;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -10,7 +10,7 @@ public final class DoorOperationGates {
 
   private static final DoorOperationGates SHARED = new DoorOperationGates();
 
-  private final List<DoorOperationGate> gates = new ArrayList<>();
+  private final List<DoorOperationGate> gates = new CopyOnWriteArrayList<>();
 
   public static DoorOperationGates shared() {
     return SHARED;

@@ -6,9 +6,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,7 +27,7 @@ public class DoorOpeningMixin {
       final BlockPos pos,
       final boolean open,
       final CallbackInfo info) {
-    if (open && moreDoors$isShut(world, pos)) {
+    if (open && moreDoors$refusesToOpen(world, pos)) {
       info.cancel();
     }
   }
@@ -43,7 +45,7 @@ public class DoorOpeningMixin {
       final BlockState powered,
       final int flags,
       final Operation<Boolean> original) {
-    if (powered.get(DoorBlock.OPEN) && moreDoors$isShut(world, pos)) {
+    if (moreDoors$wouldOpen(world, pos, powered.get(DoorBlock.OPEN))) {
       return original.call(world, pos, powered.with(DoorBlock.OPEN, false), flags);
     }
     return original.call(world, pos, powered, flags);
@@ -63,13 +65,37 @@ public class DoorOpeningMixin {
       final BlockPos pos,
       final boolean open,
       final Operation<Void> original) {
-    if (open && moreDoors$isShut(world, pos)) {
-      return;
+    if (!moreDoors$wouldOpen(world, pos, open)) {
+      original.call(door, entity, world, pos, open);
     }
-    original.call(door, entity, world, pos, open);
   }
 
-  private static boolean moreDoors$isShut(final World world, final BlockPos pos) {
+  @WrapOperation(
+      method = "neighborUpdate",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/world/World;emitGameEvent(Lnet/minecraft/entity/Entity;Lnet/minecraft/registry/entry/RegistryEntry;Lnet/minecraft/util/math/BlockPos;)V"))
+  private void moreDoors$announceNoOpeningThatDidNotHappen(
+      final World world,
+      final Entity entity,
+      final RegistryEntry<GameEvent> event,
+      final BlockPos pos,
+      final Operation<Void> original) {
+    if (!moreDoors$wouldOpen(world, pos, GameEvent.BLOCK_OPEN.equals(event))) {
+      original.call(world, entity, event, pos);
+    }
+  }
+
+  private static boolean moreDoors$wouldOpen(
+      final World world, final BlockPos pos, final boolean opening) {
+    return opening
+        && !world.getBlockState(pos).get(DoorBlock.OPEN)
+        && moreDoors$refusesToOpen(world, pos);
+  }
+
+  private static boolean moreDoors$refusesToOpen(final World world, final BlockPos pos) {
     return world instanceof ServerWorld serverWorld
         && !DoorOperationGates.shared().allowsOpening(serverWorld, pos);
   }

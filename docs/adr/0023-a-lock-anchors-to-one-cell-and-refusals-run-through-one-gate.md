@@ -25,9 +25,11 @@ A locked door is refused by `DoorOperationGates`, a list of `DoorOperationGate` 
 
 The alternative was to check the lock at each place a door can open, and there are more of those than there look to be: the hand, redstone through vanilla's `neighborUpdate`, villagers pathing through `setOpen`, and the multi-block toggle. Four checks is four chances for the next opener to be the one nobody guarded. One gate in front of `setOpen` and `neighborUpdate` covers the vanilla paths, and the multi-block toggle asks the same gate.
 
-Vanilla's redstone path writes `POWERED` and `OPEN` in a single `setBlockState`, so the gate cannot simply cancel it: cancelling would strand `POWERED` out of step with the signal, and the door would need a whole extra power cycle after unlocking before redstone worked again. The gate strips the `OPEN` half of that write and leaves `POWERED` to vanilla, and suppresses the open sound that would otherwise play for a door that did not open.
+Vanilla's redstone path writes `POWERED` and `OPEN` in a single `setBlockState`, so the gate cannot simply cancel it: cancelling would strand `POWERED` out of step with the signal and leave the block state lying about the signal reaching it. The gate strips the `OPEN` half of that write and leaves `POWERED` to vanilla, and suppresses the open sound and the `BLOCK_OPEN` game event that would otherwise announce a door that did not open.
 
-The gate refuses **opening** only. A latched door that happens to stand open can still be shut, because trapping a door open is not what locking it was meant to do.
+Because `POWERED` stays true under the refusal, a door unlocked while the signal is still standing has nothing left to react to: vanilla's update and the multi-block one both early-return when the recorded power already matches the signal. Unlatching therefore settles the door against the signal itself rather than waiting for the next edge, so unlocking under a live signal opens the door there and then instead of needing the redstone cycled again.
+
+The gate refuses **opening** only, and the refusal is conditioned on the door being shut at that moment rather than on the write wanting `OPEN` to be true. A latched door that happens to stand open can still be shut, and is never slammed shut by a signal arriving at it, because trapping or forcing a door was not what locking it was meant to do.
 
 Keeping the gate in the `door` package rather than the `lock` package means knocking and sliding doors can refuse an opening later without the door code learning what a lock is.
 

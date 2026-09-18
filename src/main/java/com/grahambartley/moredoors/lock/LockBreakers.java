@@ -27,7 +27,11 @@ public final class LockBreakers {
     creative = false;
   }
 
-  public static boolean isCreativeAt(final ServerWorld world, final BlockPos pos) {
-    return creative && world.getRegistryKey().equals(dimension) && pos.equals(anchor);
+  public static boolean consumeCreativeAt(final ServerWorld world, final BlockPos pos) {
+    if (!creative || !world.getRegistryKey().equals(dimension) || !pos.equals(anchor)) {
+      return false;
+    }
+    finishes();
+    return true;
   }
 }

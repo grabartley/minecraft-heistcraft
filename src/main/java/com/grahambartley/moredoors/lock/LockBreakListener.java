@@ -19,7 +19,7 @@ public final class LockBreakListener implements DoorAttachmentListener<DoorLock>
     DoorLockBroadcaster.shared().lockChanged(world, pos, Optional.empty());
     if (LockRemoval.dropsItem(
         cause,
-        LockBreakers.isCreativeAt(world, pos),
+        LockBreakers.consumeCreativeAt(world, pos),
         ServerConfigHolder.current().locks().dropLockOnBreak(),
         lock.locked())) {
       Block.dropStack(world, pos, lock.asItem());

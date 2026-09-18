@@ -1,0 +1,43 @@
+package com.grahambartley.moredoors.lock;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class LockFeedbackTest {
+
+  @BeforeAll
+  static void registerLockSounds() {
+    LockSounds.register();
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "LOCKED,block.door.lock",
+    "FITTED,block.door.lock",
+    "UNLOCKED,block.door.unlock",
+    "REFUSED,block.door.rattle",
+    "NO_KEY,block.door.rattle"
+  })
+  @DisplayName("every outcome the door reacts to picks the sound that describes it")
+  void everyAudibleOutcomeHasItsSound(final LockOutcome outcome, final String expected) {
+    assertEquals(expected, LockFeedback.soundFor(outcome).orElseThrow().getId().getPath());
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = LockOutcome.class,
+      names = {"PASS", "ALREADY_FITTED", "DISABLED"})
+  @DisplayName("an outcome that changes nothing about the door makes no sound")
+  void outcomesThatChangeNothingAreSilent(final LockOutcome outcome) {
+    assertTrue(LockFeedback.soundFor(outcome).isEmpty());
+  }
+}

@@ -116,7 +116,7 @@ Lock state is separate from door state, so a door can be locked while it stands 
 
 There is no removal tool. **Breaking the door gives the lock back**, as an item, with its id intact, so every key already cut for it still works once it goes on another door.
 
-Locks were never protection against destruction, since anybody could already break a vanilla door, so making destruction the removal path takes nothing away and it is the only way back into a netherite lock whose key has been lost. Breaking any part of a wide door returns exactly one lock, not one per block. Explosions and pistons behave the same as breaking it by hand. Breaking a door in creative drops nothing, matching vanilla.
+Locks were never protection against destruction, since anybody could already break a vanilla door, so making destruction the removal path takes nothing away and it is the only way back into a netherite lock whose key has been lost. Breaking any part of a wide door returns exactly one lock, not one per block. An explosion, a piston, or another block replacing the door all give the lock back the same way. Breaking a door in creative drops nothing, matching vanilla.
 
 A server that wants lock removal to cost something sets `dropLockOnBreak` to `false`. Then breaking a door that was **locked** destroys its lock, while a door left unlocked still gives it back.
 

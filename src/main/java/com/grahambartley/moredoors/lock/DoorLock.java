@@ -25,7 +25,7 @@ public record DoorLock(UUID id, LockMetal metal, boolean locked) {
       PacketCodec.tuple(
           Uuids.PACKET_CODEC,
           DoorLock::id,
-          PacketCodecs.STRING.xmap(DoorLock::metalNamed, LockMetal::metal),
+          LockMetal.PACKET_CODEC,
           DoorLock::metal,
           PacketCodecs.BOOL,
           DoorLock::locked,
@@ -52,10 +52,5 @@ public record DoorLock(UUID id, LockMetal metal, boolean locked) {
     final ItemStack stack = new ItemStack(LockItems.lock(metal));
     LockIdentity.stamp(stack, id);
     return stack;
-  }
-
-  private static LockMetal metalNamed(final String name) {
-    return LockMetal.byMetal(name)
-        .orElseThrow(() -> new IllegalArgumentException("Unknown lock metal: " + name));
   }
 }

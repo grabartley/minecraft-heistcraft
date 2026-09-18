@@ -2,45 +2,44 @@ package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLockEntry;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.util.math.BlockPos;
 
 public final class ClientDoorLocks {
 
-  private final Long2ObjectMap<DoorLock> byPackedPos = new Long2ObjectOpenHashMap<>();
+  private volatile Map<BlockPos, DoorLock> byPos = Map.of();
 
   public synchronized void receive(
       final boolean replacesEverything, final List<DoorLockEntry> entries) {
-    if (replacesEverything) {
-      byPackedPos.clear();
-    }
+    final Map<BlockPos, DoorLock> updated =
+        replacesEverything ? new LinkedHashMap<>() : new LinkedHashMap<>(byPos);
     for (final DoorLockEntry entry : entries) {
       if (entry.isRemoval()) {
-        byPackedPos.remove(entry.pos().asLong());
+        updated.remove(entry.pos());
       } else {
-        byPackedPos.put(entry.pos().asLong(), entry.lock());
+        updated.put(entry.pos(), entry.lock());
       }
     }
+    byPos = Collections.unmodifiableMap(updated);
   }
 
-  public synchronized Optional<DoorLock> at(final BlockPos pos) {
-    return Optional.ofNullable(byPackedPos.get(pos.asLong()));
+  public Map<BlockPos, DoorLock> drawable() {
+    return byPos;
   }
 
-  public synchronized List<DoorLockEntry> snapshot() {
-    return byPackedPos.long2ObjectEntrySet().stream()
-        .map(entry -> new DoorLockEntry(BlockPos.fromLong(entry.getLongKey()), entry.getValue()))
-        .toList();
+  public Optional<DoorLock> at(final BlockPos pos) {
+    return Optional.ofNullable(byPos.get(pos));
   }
 
-  public synchronized int size() {
-    return byPackedPos.size();
+  public int size() {
+    return byPos.size();
   }
 
   public synchronized void clear() {
-    byPackedPos.clear();
+    byPos = Map.of();
   }
 }

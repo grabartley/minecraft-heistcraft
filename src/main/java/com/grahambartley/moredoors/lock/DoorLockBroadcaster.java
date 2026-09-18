@@ -12,7 +12,9 @@ import net.minecraft.util.math.BlockPos;
 
 public final class DoorLockBroadcaster {
 
-  private static volatile DoorLockBroadcaster shared = playNetworking();
+  public static final int MOST_ENTRIES_IN_ONE_PACKET = 4096;
+
+  private static final DoorLockBroadcaster SHARED = playNetworking();
 
   private final BiConsumer<ServerPlayerEntity, DoorLockSyncPayload> sender;
 
@@ -30,11 +32,7 @@ public final class DoorLockBroadcaster {
   }
 
   public static DoorLockBroadcaster shared() {
-    return shared;
-  }
-
-  public static void install(final DoorLockBroadcaster broadcaster) {
-    shared = broadcaster;
+    return SHARED;
   }
 
   public void lockChanged(
@@ -56,6 +54,7 @@ public final class DoorLockBroadcaster {
   static List<DoorLockEntry> entriesOf(final Map<BlockPos, DoorLock> locks) {
     return locks.entrySet().stream()
         .map(entry -> new DoorLockEntry(entry.getKey(), entry.getValue()))
+        .limit(MOST_ENTRIES_IN_ONE_PACKET)
         .toList();
   }
 }

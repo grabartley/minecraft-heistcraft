@@ -1,7 +1,8 @@
 package com.grahambartley.moredoors.mixin;
 
 import com.grahambartley.moredoors.door.DoorOperationGates;
-import net.minecraft.block.Block;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
@@ -24,26 +25,52 @@ public class DoorOpeningMixin {
       final BlockPos pos,
       final boolean open,
       final CallbackInfo info) {
-    if (open
-        && world instanceof ServerWorld serverWorld
-        && !DoorOperationGates.shared().allowsOpening(serverWorld, pos)) {
+    if (open && moreDoors$isShut(world, pos)) {
       info.cancel();
     }
   }
 
-  @Inject(method = "neighborUpdate", at = @At("HEAD"), cancellable = true)
-  private void moreDoors$refusePoweringALockedDoorOpen(
-      final BlockState state,
+  @WrapOperation(
+      method = "neighborUpdate",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/world/World;setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/BlockState;I)Z"))
+  private boolean moreDoors$powerALockedDoorWithoutOpeningIt(
       final World world,
       final BlockPos pos,
-      final Block sourceBlock,
-      final BlockPos sourcePos,
-      final boolean notify,
-      final CallbackInfo info) {
-    if (!state.get(DoorBlock.OPEN)
-        && world instanceof ServerWorld serverWorld
-        && !DoorOperationGates.shared().allowsOpening(serverWorld, pos)) {
-      info.cancel();
+      final BlockState powered,
+      final int flags,
+      final Operation<Boolean> original) {
+    if (powered.get(DoorBlock.OPEN) && moreDoors$isShut(world, pos)) {
+      return original.call(world, pos, powered.with(DoorBlock.OPEN, false), flags);
     }
+    return original.call(world, pos, powered, flags);
+  }
+
+  @WrapOperation(
+      method = "neighborUpdate",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/block/DoorBlock;playOpenCloseSound(Lnet/minecraft/entity/Entity;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Z)V"))
+  private void moreDoors$keepALockedDoorQuiet(
+      final DoorBlock door,
+      final Entity entity,
+      final World world,
+      final BlockPos pos,
+      final boolean open,
+      final Operation<Void> original) {
+    if (open && moreDoors$isShut(world, pos)) {
+      return;
+    }
+    original.call(door, entity, world, pos, open);
+  }
+
+  private static boolean moreDoors$isShut(final World world, final BlockPos pos) {
+    return world instanceof ServerWorld serverWorld
+        && !DoorOperationGates.shared().allowsOpening(serverWorld, pos);
   }
 }

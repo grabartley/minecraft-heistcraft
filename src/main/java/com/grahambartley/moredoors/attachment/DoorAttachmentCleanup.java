@@ -63,6 +63,6 @@ public final class DoorAttachmentCleanup {
       final ServerWorld world,
       final List<BlockPos> positions,
       final Direction direction) {
-    binding.moveAll(DoorAttachments.of(world, binding.type()), positions, direction);
+    binding.moveAll(DoorAttachments.of(world, binding.type()), world, positions, direction);
   }
 }

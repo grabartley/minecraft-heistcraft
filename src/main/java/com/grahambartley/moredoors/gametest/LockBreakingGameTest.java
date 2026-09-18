@@ -1,18 +1,18 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.block.BaseDoorBlock;
-import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItem;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.structure.DoorStructure;
-import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FacingBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -22,20 +22,27 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 
 public final class LockBreakingGameTest implements FabricGameTest {
 
-  private static final String TEMPLATE = "more-doors:door_pad";
-  private static final String FRAME_TEMPLATE = "more-doors:frame_pad";
   private static final String BATCH = "lock-breaking";
-  private static final int TICK_LIMIT = 40;
-  private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   private static final double DROP_REACH = 4.0;
+  private static final float EXPLOSION_POWER = 4.0f;
+  private static final BlockPos POWER = new BlockPos(0, 1, 2);
+  private static final BlockPos PISTON = new BlockPos(1, 1, 2);
+  private static final BlockPos PUSHED = new BlockPos(2, 1, 2);
+  private static final int PISTON_TICK_LIMIT = 80;
+  private static final int PISTON_SETTLE_TICK = 30;
+  private static final long POWERED_TICKS = 10L;
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void breakingALockedDoorHandsTheLockBack(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     breakDoor(context, DoorTestSupport.survivalPlayer(context));
 
@@ -45,10 +52,13 @@ public final class LockBreakingGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aRecoveredLockKeepsTheIdItsKeysWereCutFor(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LOWER_HALF, false);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
     breakDoor(context, DoorTestSupport.survivalPlayer(context));
 
@@ -58,23 +68,30 @@ public final class LockBreakingGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void breakingALockedDoorLeavesNoAttachmentBehind(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     breakDoor(context, DoorTestSupport.survivalPlayer(context));
 
     context.assertTrue(
-        !DoorLocks.store(context.getWorld()).has(context.getAbsolutePos(LOWER_HALF)),
+        !DoorLocks.store(context.getWorld())
+            .has(context.getAbsolutePos(LockTestSupport.LOWER_HALF)),
         "No lock entry should outlive the door it was fitted to");
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void breakingALockedDoorInCreativeDropsNothing(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     breakDoor(context, context.createMockPlayer(GameMode.CREATIVE));
 
@@ -84,10 +101,58 @@ public final class LockBreakingGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void aDoorBlownUpHandsItsLockBackToo(TestContext context) {
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
+    final BlockPos anchor = context.getAbsolutePos(LockTestSupport.LOWER_HALF);
+
+    context
+        .getWorld()
+        .createExplosion(
+            null,
+            anchor.getX() + 0.5,
+            anchor.getY() + 0.5,
+            anchor.getZ() + 0.5,
+            EXPLOSION_POWER,
+            World.ExplosionSourceType.TNT);
+
+    context.assertTrue(
+        droppedLockIds(context).contains(lock.id()),
+        "An explosion should hand the lock back like any other removal");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void aDoorReplacedByAnotherBlockHandsItsLockBack(TestContext context) {
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
+
+    context.setBlockState(LockTestSupport.LOWER_HALF, Blocks.STONE);
+
+    context.assertTrue(
+        droppedLockIds(context).contains(lock.id()),
+        "A door replaced outright should still give its lock back");
+    context.assertTrue(
+        !DoorLocks.store(context.getWorld())
+            .has(context.getAbsolutePos(LockTestSupport.LOWER_HALF)),
+        "No lock entry should outlive the door it was fitted to");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void withDroppingOffBreakingALockedDoorDestroysItsLock(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    LockTestSupport.fit(context, LOWER_HALF, true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
     LockTestSupport.withLockConfig(
         locks -> locks.withDropLockOnBreak(false),
@@ -100,10 +165,13 @@ public final class LockBreakingGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void withDroppingOffAnUnlockedLockStillComesBack(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LOWER_HALF, false);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
     LockTestSupport.withLockConfig(
         locks -> locks.withDropLockOnBreak(false),
@@ -111,21 +179,23 @@ public final class LockBreakingGameTest implements FabricGameTest {
           breakDoor(context, DoorTestSupport.survivalPlayer(context));
           context.assertTrue(
               droppedLockIds(context).contains(lock.id()),
-              "Destroying the lock is the price of breaking a door that was locked, not one left open");
+              "Destroying the lock is the price of forcing a locked door, not of tidying up an open one");
         });
     context.complete();
   }
 
-  @GameTest(templateName = FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  @GameTest(
+      templateName = LockTestSupport.FRAME_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void breakingAMultiBlockDoorDropsExactlyOneLock(TestContext context) {
-    final DoorStructure structure = wideDoor(context);
+    final DoorStructure structure = LockTestSupport.wideDoor(context);
     DoorLocks.put(
         context.getWorld(),
         structure.origin(),
         new DoorLock(LockTestSupport.FIRST, LockMetal.GOLD, true));
 
-    final BlockPos struck = structure.posAt(2, 2);
-    breakAt(context, struck, DoorTestSupport.survivalPlayer(context));
+    breakAt(context, structure.posAt(2, 2), DoorTestSupport.survivalPlayer(context));
 
     context.assertTrue(
         droppedLockIdsNear(context, structure.origin()).size() == 1,
@@ -133,8 +203,34 @@ public final class LockBreakingGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = PISTON_TICK_LIMIT)
+  public void aPistonDestroyingALockedDoorHandsItsLockBack(TestContext context) {
+    context.setBlockState(
+        PISTON, Blocks.PISTON.getDefaultState().with(FacingBlock.FACING, Direction.EAST));
+    LockTestSupport.placeVanillaDoor(context, PUSHED);
+    final BlockPos from = context.getAbsolutePos(PUSHED);
+    final DoorLock lock = LockTestSupport.fit(context, PUSHED, true);
+
+    context.putAndRemoveRedstoneBlock(POWER, POWERED_TICKS);
+
+    context.runAtTick(
+        PISTON_SETTLE_TICK,
+        () -> {
+          context.assertTrue(
+              droppedLockIdsNear(context, from).contains(lock.id()),
+              "A piston destroys a door rather than carrying it, so the lock should come back");
+          context.assertTrue(
+              !DoorLocks.store(context.getWorld()).has(from),
+              "No lock entry should outlive the door it was fitted to");
+          context.complete();
+        });
+  }
+
   private static void breakDoor(final TestContext context, final PlayerEntity player) {
-    breakAt(context, context.getAbsolutePos(LOWER_HALF), player);
+    breakAt(context, context.getAbsolutePos(LockTestSupport.LOWER_HALF), player);
   }
 
   private static void breakAt(
@@ -144,10 +240,13 @@ public final class LockBreakingGameTest implements FabricGameTest {
         .invoker()
         .beforeBlockBreak(world, player, pos, world.getBlockState(pos), world.getBlockEntity(pos));
     world.breakBlock(pos, !player.isCreative(), player);
+    PlayerBlockBreakEvents.AFTER
+        .invoker()
+        .afterBlockBreak(world, player, pos, world.getBlockState(pos), null);
   }
 
   private static List<UUID> droppedLockIds(final TestContext context) {
-    return droppedLockIdsNear(context, context.getAbsolutePos(LOWER_HALF));
+    return droppedLockIdsNear(context, context.getAbsolutePos(LockTestSupport.LOWER_HALF));
   }
 
   private static List<UUID> droppedLockIdsNear(final TestContext context, final BlockPos pos) {
@@ -159,18 +258,7 @@ public final class LockBreakingGameTest implements FabricGameTest {
         .map(ItemEntity::getStack)
         .filter(stack -> stack.getItem() instanceof LockItem)
         .map(LockIdentity::of)
-        .flatMap(java.util.Optional::stream)
+        .flatMap(Optional::stream)
         .toList();
-  }
-
-  private static DoorStructure wideDoor(final TestContext context) {
-    final BlockPos origin = DoorTestSupport.buildWall(context, Direction.NORTH, 3, 3);
-    final BaseDoorBlock door = DoorTestSupport.multiBlockDoorNamed("glass_door");
-    return DoorStructurePlacer.place(
-            context.getWorld(),
-            door,
-            new Opening(context.getAbsolutePos(origin), Direction.NORTH, 3, 3),
-            false)
-        .orElseThrow(() -> new IllegalStateException("The wide door should have been placed"));
   }
 }

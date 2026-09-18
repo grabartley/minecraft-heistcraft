@@ -46,7 +46,9 @@ public final class LockUse {
           world,
           anchor,
           player,
-          enabled ? LockApplication.apply(world, anchor, player, held) : LockOutcome.DISABLED);
+          enabled
+              ? LockApplication.apply(world, anchor, player, held, application)
+              : LockOutcome.DISABLED);
     }
     if (!enabled || fitted.isEmpty()) {
       return ActionResult.PASS;

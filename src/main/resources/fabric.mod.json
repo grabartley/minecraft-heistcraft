@@ -55,7 +55,8 @@
       "com.grahambartley.moredoors.gametest.DoorLocksGameTest",
       "com.grahambartley.moredoors.gametest.LockUseGameTest",
       "com.grahambartley.moredoors.gametest.LockBreakingGameTest",
-      "com.grahambartley.moredoors.gametest.LockOpeningGateGameTest"
+      "com.grahambartley.moredoors.gametest.LockOpeningGateGameTest",
+      "com.grahambartley.moredoors.gametest.LockApplicationGameTest"
     ]
   },
   "mixins": [

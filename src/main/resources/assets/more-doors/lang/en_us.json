@@ -28,7 +28,7 @@
   "more-doors.command.not_saved": "More Doors could not write that change to the world save, so nothing was changed.",
   "more-doors.command.set": "Set %s to %s.",
   "more-doors.command.status.header": "More Doors configuration",
-  "more-doors.command.status.locks": "Locks: enabled %s, lockpicking %s, keyring capacity %s, broken doors drop their lock %s",
+  "more-doors.command.status.locks": "Locks: locks enabled %s, lockpicking enabled %s, keyring capacity %s, lock drops on break %s",
   "more-doors.command.status.size": "Sizing: height %s to %s, width %s to %s, wide doors split into double doors: %s",
   "more-doors.command.unavailable": "More Doors configuration is not loaded on this server.",
   "more-doors.info.door.both_ways": "Swings whichever way takes it away from whoever pushed it, so it opens from either side.",

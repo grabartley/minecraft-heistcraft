@@ -86,15 +86,30 @@ class ClientDoorLocksTest {
     locks.clear();
 
     assertEquals(0, locks.size());
-    assertTrue(locks.snapshot().isEmpty());
+    assertTrue(locks.drawable().isEmpty());
   }
 
   @Test
-  @DisplayName("the snapshot the renderer walks lists every door the client knows a lock for")
-  void snapshotListsEveryKnownLock() {
+  @DisplayName("the map the renderer walks lists every door the client knows a lock for")
+  void theDrawableMapListsEveryKnownLock() {
     final ClientDoorLocks locks = new ClientDoorLocks();
     locks.receive(true, List.of(fitted(FIRST, true), fitted(SECOND, false)));
 
-    assertEquals(2, locks.snapshot().size());
+    assertEquals(2, locks.drawable().size());
+    assertTrue(locks.drawable().containsKey(FIRST));
+    assertTrue(locks.drawable().containsKey(SECOND));
+  }
+
+  @Test
+  @DisplayName("the map the renderer walks is never changed under it by an arriving packet")
+  void theDrawableMapIsNotMutatedByALaterPacket() {
+    final ClientDoorLocks locks = new ClientDoorLocks();
+    locks.receive(true, List.of(fitted(FIRST, true)));
+    final var beingDrawn = locks.drawable();
+
+    locks.receive(false, List.of(fitted(SECOND, true), new DoorLockEntry(FIRST, null)));
+
+    assertEquals(1, beingDrawn.size());
+    assertTrue(beingDrawn.containsKey(FIRST));
   }
 }

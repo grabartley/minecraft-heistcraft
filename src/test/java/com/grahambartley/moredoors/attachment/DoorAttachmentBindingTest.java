@@ -29,12 +29,30 @@ class DoorAttachmentBindingTest {
   private final ServerWorld world = mock(ServerWorld.class);
   private final DoorAttachmentStore<String> store = new DoorAttachmentStore<>(LOCKS);
   private final List<String> removals = new ArrayList<>();
+  private final List<String> moves = new ArrayList<>();
   private final DoorAttachmentBinding<String> binding =
       new DoorAttachmentBinding<>(
           LOCKS,
-          (removedWorld, pos, attachment, cause) -> {
-            assertSame(world, removedWorld);
-            removals.add(attachment + "@" + pos.toShortString() + ":" + cause);
+          new DoorAttachmentListener<String>() {
+            @Override
+            public void onRemoved(
+                final ServerWorld removedWorld,
+                final BlockPos pos,
+                final String attachment,
+                final DoorRemovalCause cause) {
+              assertSame(world, removedWorld);
+              removals.add(attachment + "@" + pos.toShortString() + ":" + cause);
+            }
+
+            @Override
+            public void onMoved(
+                final ServerWorld movedWorld,
+                final BlockPos from,
+                final BlockPos to,
+                final String attachment) {
+              assertSame(world, movedWorld);
+              moves.add(attachment + ":" + from.toShortString() + "->" + to.toShortString());
+            }
           });
 
   @Test
@@ -46,6 +64,25 @@ class DoorAttachmentBindingTest {
 
     assertEquals(Optional.empty(), store.get(POS));
     assertEquals(List.of("iron lock@12, 70, -34:BROKEN"), removals);
+  }
+
+  @Test
+  @DisplayName("an attachment carried to a new position tells the listener where it went")
+  void moveAllNotifiesWhereEachAttachmentLanded() {
+    store.attach(POS, "iron lock");
+
+    binding.moveAll(store, world, List.of(POS), Direction.EAST);
+
+    assertEquals(List.of("iron lock:12, 70, -34->13, 70, -34"), moves);
+    assertEquals(List.of(), removals);
+  }
+
+  @Test
+  @DisplayName("a position with nothing to carry tells the listener nothing")
+  void moveAllSaysNothingAboutAnEmptyPosition() {
+    binding.moveAll(store, world, List.of(POS), Direction.EAST);
+
+    assertEquals(List.of(), moves);
   }
 
   @Test
@@ -73,7 +110,7 @@ class DoorAttachmentBindingTest {
   void moveAllShiftsAttachments() {
     store.attach(POS, "iron lock");
 
-    binding.moveAll(store, List.of(POS), Direction.EAST);
+    binding.moveAll(store, world, List.of(POS), Direction.EAST);
 
     assertEquals(Optional.empty(), store.get(POS));
     assertEquals(Optional.of("iron lock"), store.get(POS.east()));
@@ -87,7 +124,7 @@ class DoorAttachmentBindingTest {
     store.attach(POS.east(), "second");
     store.attach(POS.east().east(), "third");
 
-    binding.moveAll(store, List.of(POS, POS.east(), POS.east().east()), Direction.EAST);
+    binding.moveAll(store, world, List.of(POS, POS.east(), POS.east().east()), Direction.EAST);
 
     assertEquals(
         Map.of(
@@ -103,7 +140,7 @@ class DoorAttachmentBindingTest {
     store.attach(POS, "first");
     store.attach(POS.east(), "second");
 
-    binding.moveAll(store, List.of(POS.east(), POS), Direction.EAST);
+    binding.moveAll(store, world, List.of(POS.east(), POS), Direction.EAST);
 
     assertEquals(Map.of(POS.east(), "first", POS.east().east(), "second"), store.snapshot());
   }
@@ -111,7 +148,7 @@ class DoorAttachmentBindingTest {
   @Test
   @DisplayName("moving positions that carry nothing does not invent attachments")
   void moveAllIgnoresEmptyPositions() {
-    binding.moveAll(store, List.of(POS, POS.east()), Direction.EAST);
+    binding.moveAll(store, world, List.of(POS, POS.east()), Direction.EAST);
 
     assertTrue(store.snapshot().isEmpty());
   }
@@ -122,7 +159,7 @@ class DoorAttachmentBindingTest {
     store.attach(POS, "moving");
     store.attach(POS.north().north(), "staying");
 
-    binding.moveAll(store, List.of(POS), Direction.EAST);
+    binding.moveAll(store, world, List.of(POS), Direction.EAST);
 
     assertEquals(Optional.of("staying"), store.get(POS.north().north()));
   }

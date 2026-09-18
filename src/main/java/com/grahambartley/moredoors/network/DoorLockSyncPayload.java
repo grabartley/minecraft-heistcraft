@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.lock.DoorLockBroadcaster;
 import com.grahambartley.moredoors.lock.DoorLockEntry;
 import java.util.List;
 import net.minecraft.network.PacketByteBuf;
@@ -19,11 +20,15 @@ public record DoorLockSyncPayload(boolean replacesEverything, List<DoorLockEntry
       PacketCodec.tuple(
           PacketCodecs.BOOL,
           DoorLockSyncPayload::replacesEverything,
-          DoorLockEntry.PACKET_CODEC.collect(PacketCodecs.toList()),
+          DoorLockEntry.PACKET_CODEC.collect(
+              PacketCodecs.toList(DoorLockBroadcaster.MOST_ENTRIES_IN_ONE_PACKET)),
           DoorLockSyncPayload::entries,
           DoorLockSyncPayload::new);
 
   public DoorLockSyncPayload {
+    if (entries == null) {
+      throw new IllegalArgumentException("A lock sync needs a list of entries, even an empty one");
+    }
     entries = List.copyOf(entries);
   }
 

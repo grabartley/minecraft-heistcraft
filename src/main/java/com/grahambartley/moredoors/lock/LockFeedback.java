@@ -27,7 +27,7 @@ public final class LockFeedback {
     }
   }
 
-  private static Optional<SoundEvent> soundFor(final LockOutcome outcome) {
+  static Optional<SoundEvent> soundFor(final LockOutcome outcome) {
     return switch (outcome) {
       case LOCKED, FITTED -> Optional.of(LockSounds.lock());
       case UNLOCKED -> Optional.of(LockSounds.unlock());

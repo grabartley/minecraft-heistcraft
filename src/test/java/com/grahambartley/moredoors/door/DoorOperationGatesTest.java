@@ -1,50 +1,50 @@
 package com.grahambartley.moredoors.door;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class DoorOperationGatesTest {
 
-  @AfterEach
-  void forgetTestGates() {
-    DoorOperationGates.shared().clear();
-  }
-
   @Test
   @DisplayName("a door with no gate registered against it opens")
   void opensWithNoGates() {
-    assertTrue(DoorOperationGates.shared().allowsOpening(null, null));
+    assertTrue(new DoorOperationGates().allowsOpening(null, null));
   }
 
   @Test
   @DisplayName("a door every gate allows opens")
   void opensWhenEveryGateAgrees() {
-    DoorOperationGates.shared().register((world, pos) -> true);
-    DoorOperationGates.shared().register((world, pos) -> true);
+    final DoorOperationGates gates = new DoorOperationGates();
+    gates.register((world, pos) -> true);
+    gates.register((world, pos) -> true);
 
-    assertTrue(DoorOperationGates.shared().allowsOpening(null, null));
+    assertTrue(gates.allowsOpening(null, null));
   }
 
   @Test
   @DisplayName("a single refusing gate keeps the door shut however many others allow it")
   void oneRefusalIsEnough() {
-    DoorOperationGates.shared().register((world, pos) -> true);
-    DoorOperationGates.shared().register((world, pos) -> false);
-    DoorOperationGates.shared().register((world, pos) -> true);
+    final DoorOperationGates gates = new DoorOperationGates();
+    gates.register((world, pos) -> true);
+    gates.register((world, pos) -> false);
+    gates.register((world, pos) -> true);
 
-    assertFalse(DoorOperationGates.shared().allowsOpening(null, null));
+    assertFalse(gates.allowsOpening(null, null));
   }
 
   @Test
-  @DisplayName("clearing the gates puts the door back to opening freely")
-  void clearingRemovesEveryGate() {
-    DoorOperationGates.shared().register((world, pos) -> false);
-    DoorOperationGates.shared().clear();
+  @DisplayName("the gates every door asks are one shared list, not a fresh one per caller")
+  void theSharedGatesAreShared() {
+    assertTrue(DoorOperationGates.shared() == DoorOperationGates.shared());
+  }
 
-    assertTrue(DoorOperationGates.shared().allowsOpening(null, null));
+  @Test
+  @DisplayName("a gate that is not there cannot refuse anything, so it is refused up front")
+  void refusesToRegisterNothing() {
+    assertThrows(NullPointerException.class, () -> new DoorOperationGates().register(null));
   }
 }

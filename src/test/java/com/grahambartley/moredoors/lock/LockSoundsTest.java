@@ -12,7 +12,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -34,7 +33,7 @@ class LockSoundsTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"block.door.lock", "block.door.unlock", "block.door.rattle"})
+  @ValueSource(strings = {LockSounds.LOCK_NAME, LockSounds.UNLOCK_NAME, LockSounds.RATTLE_NAME})
   @DisplayName("every lock sound the mod plays is defined and ships an audio file to play")
   void everySoundIsDefinedAndShipped(final String name) {
     final JsonObject definitions = shippedSounds();
@@ -50,18 +49,10 @@ class LockSoundsTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"block.door.lock", "block.door.unlock", "block.door.rattle"})
+  @ValueSource(strings = {LockSounds.LOCK_NAME, LockSounds.UNLOCK_NAME, LockSounds.RATTLE_NAME})
   @DisplayName("every lock sound has an English subtitle for players who read them")
   void everySoundHasAnEnglishSubtitle(final String name) {
     final String subtitle = shippedSounds().getAsJsonObject(name).get("subtitle").getAsString();
     assertTrue(EnglishText.hasTextFor(subtitle), "No shipped text for " + subtitle);
-  }
-
-  @Test
-  @DisplayName("the sound names the mod registers are the names the definitions file declares")
-  void theNamesMatchTheDefinitions() {
-    assertEquals("block.door.lock", LockSounds.LOCK_NAME);
-    assertEquals("block.door.unlock", LockSounds.UNLOCK_NAME);
-    assertEquals("block.door.rattle", LockSounds.RATTLE_NAME);
   }
 }

@@ -24,7 +24,7 @@ public final class LockAnchor {
         .or(() -> Optional.of(lowerHalfOf(world, pos)));
   }
 
-  public static BlockPos lowerHalfOf(final ServerWorld world, final BlockPos pos) {
+  private static BlockPos lowerHalfOf(final ServerWorld world, final BlockPos pos) {
     final BlockState state = world.getBlockState(pos);
     return state.contains(DoorBlock.HALF) && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER
         ? pos.down()

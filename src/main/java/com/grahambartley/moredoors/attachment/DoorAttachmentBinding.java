@@ -26,12 +26,22 @@ public record DoorAttachmentBinding<A>(
 
   public void moveAll(
       final DoorAttachmentStore<A> store,
+      final ServerWorld world,
       final List<BlockPos> positions,
       final Direction direction) {
+    final Map<BlockPos, BlockPos> travelled = new LinkedHashMap<>();
     final Map<BlockPos, A> inFlight = new LinkedHashMap<>();
     for (final BlockPos pos : positions) {
-      store.detach(pos).ifPresent(attachment -> inFlight.put(pos.offset(direction), attachment));
+      store
+          .detach(pos)
+          .ifPresent(
+              attachment -> {
+                final BlockPos landing = pos.offset(direction);
+                travelled.put(pos, landing);
+                inFlight.put(landing, attachment);
+              });
     }
     inFlight.forEach(store::attach);
+    travelled.forEach((from, to) -> listener.onMoved(world, from, to, inFlight.get(to)));
   }
 }

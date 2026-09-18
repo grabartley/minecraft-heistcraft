@@ -25,6 +25,8 @@ A locked door is refused by `DoorOperationGates`, a list of `DoorOperationGate` 
 
 The alternative was to check the lock at each place a door can open, and there are more of those than there look to be: the hand, redstone through vanilla's `neighborUpdate`, villagers pathing through `setOpen`, and the multi-block toggle. Four checks is four chances for the next opener to be the one nobody guarded. One gate in front of `setOpen` and `neighborUpdate` covers the vanilla paths, and the multi-block toggle asks the same gate.
 
+Vanilla's redstone path writes `POWERED` and `OPEN` in a single `setBlockState`, so the gate cannot simply cancel it: cancelling would strand `POWERED` out of step with the signal, and the door would need a whole extra power cycle after unlocking before redstone worked again. The gate strips the `OPEN` half of that write and leaves `POWERED` to vanilla, and suppresses the open sound that would otherwise play for a door that did not open.
+
 The gate refuses **opening** only. A latched door that happens to stand open can still be shut, because trapping a door open is not what locking it was meant to do.
 
 Keeping the gate in the `door` package rather than the `lock` package means knocking and sliding doors can refuse an opening later without the door code learning what a lock is.
@@ -35,7 +37,7 @@ There is no removal tool and no unfitting interaction ([issue #55](https://githu
 
 This is honest about what a lock ever protected. Any player could already break any vanilla door, so making destruction the removal path takes nothing away, and it is the escape hatch for a netherite lock whose key is gone: netherite is the tier lockpicking will not open.
 
-Player breaking is handled before the block goes, on `PlayerBlockBreakEvents.BEFORE`, because that is the only point where the breaker is still known and creative mode can drop nothing the way vanilla does. Every other route, explosions, replacement, and anything calling `setBlockState`, lands on the attachment listener from ADR 0009 and drops there.
+There is one drop point, the attachment listener from [ADR 0009](0009-attachments-leave-with-their-door.md), and every route reaches it: a player breaking the door, an explosion, a piston pushing into it, another block replacing it, and anything calling `setBlockState` directly. `PlayerBlockBreakEvents` is used only to record who is breaking, because the listener has no other way to know the breaker is in creative and should get nothing, the way vanilla gives nothing.
 
 `dropLockOnBreak false` makes breaking a **latched** door destroy its lock, for a server that wants lock removal to cost something. A door left unlocked gives its lock back either way, because destroying it there punishes tidying up rather than forcing a door.
 
@@ -48,5 +50,6 @@ Clearing would turn one mistyped command into an irreversible unlocking of every
 ## Consequences
 
 - A vanilla door gains no block entity, no block state, and no tick cost from being locked. The cost is one map lookup per door interaction.
-- The client is told which doors carry locks so it can draw them: a snapshot on join and on changing dimension, and a delta whenever a lock is fitted, latched, or lost. Doors nobody has locked cost nothing to sync.
+- The client is told which doors carry locks so it can draw them: a snapshot on join and on changing dimension, and a delta whenever a lock is fitted, latched, lost, or carried elsewhere. Doors nobody has locked cost nothing to sync, and the drawable set is replaced wholesale rather than mutated, so the render thread never reads a half-applied packet.
+- Relocation gained a listener hook of its own. An attachment that a piston carries is not a removal, and an attachment type that mirrors itself to clients has to hear about the move; without that hook the mirror would go stale silently. Vanilla pistons destroy doors rather than carrying them, so today no lock takes that path, but the hook is what stops the next mover from being the one nobody guarded.
 - The lockpick row of ADR 0005's table is still unimplemented, because the lockpick item does not exist yet. Sneaking at a locked door without a key reports that, rather than silently doing nothing.

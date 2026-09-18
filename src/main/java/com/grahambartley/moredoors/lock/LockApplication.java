@@ -21,15 +21,15 @@ public final class LockApplication {
       final ServerWorld world,
       final BlockPos anchor,
       final PlayerEntity player,
-      final ItemStack held) {
-    final LockOutcome outcome = decide(held, DoorLocks.store(world).get(anchor));
-    if (outcome != LockOutcome.FITTED) {
-      return outcome;
+      final ItemStack held,
+      final LockOutcome decided) {
+    if (decided != LockOutcome.FITTED) {
+      return decided;
     }
     DoorLocks.put(world, anchor, DoorLock.unlockedFrom(held));
     if (player == null || !player.isCreative()) {
       held.decrement(1);
     }
-    return outcome;
+    return decided;
   }
 }

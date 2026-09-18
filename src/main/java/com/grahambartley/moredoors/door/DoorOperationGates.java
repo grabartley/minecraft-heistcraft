@@ -20,10 +20,6 @@ public final class DoorOperationGates {
     gates.add(Objects.requireNonNull(gate, "gate"));
   }
 
-  public void clear() {
-    gates.clear();
-  }
-
   public boolean allowsOpening(final ServerWorld world, final BlockPos pos) {
     for (final DoorOperationGate gate : gates) {
       if (!gate.allowsOpening(world, pos)) {

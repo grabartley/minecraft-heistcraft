@@ -9,7 +9,8 @@ public final class LockOpeningGate implements DoorOperationGate {
 
   @Override
   public boolean allowsOpening(final ServerWorld world, final BlockPos pos) {
-    if (!ServerConfigHolder.current().locks().locksEnabled()) {
+    if (DoorLocks.store(world).size() == 0
+        || !ServerConfigHolder.current().locks().locksEnabled()) {
       return true;
     }
     return DoorLocks.at(world, pos).map(lock -> !lock.locked()).orElse(true);

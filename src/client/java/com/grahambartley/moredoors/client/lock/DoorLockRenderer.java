@@ -2,7 +2,10 @@ package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.lock.DoorLock;
-import com.grahambartley.moredoors.lock.DoorLockEntry;
+import com.grahambartley.moredoors.lock.LockItems;
+import com.grahambartley.moredoors.lock.LockMetal;
+import java.util.EnumMap;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -13,6 +16,7 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
@@ -24,6 +28,8 @@ public final class DoorLockRenderer {
   public static final float HANDLE_HEIGHT = 1.0f;
   public static final float FACE_OFFSET = 0.54f;
   public static final float SCALE = 0.4f;
+
+  private static final Map<LockMetal, ItemStack> DRAWN = new EnumMap<>(LockMetal.class);
 
   private DoorLockRenderer() {}
 
@@ -42,15 +48,20 @@ public final class DoorLockRenderer {
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
       final Vec3d camera) {
-    for (final DoorLockEntry entry : MoreDoorsClient.doorLocks().snapshot()) {
-      if (isInRange(entry.pos(), camera)) {
-        renderOne(world, matrices, consumers, camera, entry.pos(), entry.lock());
+    for (final Map.Entry<BlockPos, DoorLock> entry :
+        MoreDoorsClient.doorLocks().drawable().entrySet()) {
+      if (isInRange(entry.getKey(), camera)) {
+        renderOne(world, matrices, consumers, camera, entry.getKey(), entry.getValue());
       }
     }
   }
 
   static boolean isInRange(final BlockPos pos, final Vec3d camera) {
     return pos.getSquaredDistance(camera) <= VISIBLE_RANGE * VISIBLE_RANGE;
+  }
+
+  static ItemStack drawnFor(final LockMetal metal) {
+    return DRAWN.computeIfAbsent(metal, absent -> new ItemStack(LockItems.lock(absent)));
   }
 
   private static void renderOne(
@@ -75,7 +86,7 @@ public final class DoorLockRenderer {
     MinecraftClient.getInstance()
         .getItemRenderer()
         .renderItem(
-            lock.asItem(),
+            drawnFor(lock.metal()),
             ModelTransformationMode.FIXED,
             WorldRenderer.getLightmapCoordinates(world, pos.offset(facing)),
             OverlayTexture.DEFAULT_UV,

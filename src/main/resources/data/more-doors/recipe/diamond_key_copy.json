@@ -1,0 +1,8 @@
+{
+  "type": "more-doors:key_copying",
+  "category": "misc",
+  "metal": {
+    "item": "minecraft:diamond"
+  },
+  "result": "more-doors:diamond_key"
+}

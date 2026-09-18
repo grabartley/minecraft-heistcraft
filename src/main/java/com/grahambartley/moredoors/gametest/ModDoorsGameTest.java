@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.registry.DoorItemGroup;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -43,8 +44,9 @@ public final class ModDoorsGameTest implements FabricGameTest {
         Registries.ITEM_GROUP.get(DoorItemGroup.ID) != null,
         "The More Doors creative tab should be registered");
     context.assertTrue(
-        DoorItemGroup.entries(ModDoors.doors()).size() == ModDoors.doors().size(),
-        "The creative tab should list one entry per registered door");
+        DoorItemGroup.entries(ModDoors.doors(), LockItems.all()).size()
+            == ModDoors.doors().size() + LockItems.all().size(),
+        "The creative tab should list every registered door and lock item");
     context.complete();
   }
 }

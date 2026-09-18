@@ -1,0 +1,8 @@
+{
+  "type": "more-doors:key_copying",
+  "category": "misc",
+  "metal": {
+    "item": "minecraft:copper_ingot"
+  },
+  "result": "more-doors:copper_key"
+}

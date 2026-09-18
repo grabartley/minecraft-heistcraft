@@ -34,7 +34,7 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
       new MoreDoorsConfig(
           MultiBlockConfig.DEFAULT,
           SlidingDoorConfig.DEFAULT,
-          new LockConfig(false, false),
+          new LockConfig(false, false, LockConfig.DEFAULT_KEYRING_CAPACITY),
           KnockingConfig.DEFAULT);
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

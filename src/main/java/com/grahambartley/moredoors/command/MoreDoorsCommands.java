@@ -19,7 +19,8 @@ public final class MoreDoorsCommands {
 
   private static LiteralArgumentBuilder<ServerCommandSource> tree() {
     final ConfigCommandExecutor executor = ConfigCommandExecutor.installed();
-    final List<ConfigCommandSection> sections = List.of(new SizeCommands(executor));
+    final List<ConfigCommandSection> sections =
+        List.of(new SizeCommands(executor), new LockCommands(executor));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

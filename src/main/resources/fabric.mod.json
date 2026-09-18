@@ -45,7 +45,12 @@
       "com.grahambartley.moredoors.gametest.MultiBlockDoorGameTest",
       "com.grahambartley.moredoors.gametest.MoreDoorsCommandsGameTest",
       "com.grahambartley.moredoors.gametest.ConfigCommandExecutorGameTest",
-      "com.grahambartley.moredoors.gametest.SaloonDoorGameTest"
+      "com.grahambartley.moredoors.gametest.SaloonDoorGameTest",
+      "com.grahambartley.moredoors.gametest.LockIdentityGameTest",
+      "com.grahambartley.moredoors.gametest.LockCraftingGameTest",
+      "com.grahambartley.moredoors.gametest.LockRecipeGameTest",
+      "com.grahambartley.moredoors.gametest.KeyAccessGameTest",
+      "com.grahambartley.moredoors.gametest.KeyringItemGameTest"
     ]
   },
   "mixins": [

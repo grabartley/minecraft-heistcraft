@@ -24,6 +24,7 @@ public final class ConfigSerializer {
   static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
   static final String KEY_LOCKS_ENABLED = "locksEnabled";
   static final String KEY_LOCKPICKING_ENABLED = "lockpickingEnabled";
+  static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
   static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
   static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
 
@@ -45,6 +46,7 @@ public final class ConfigSerializer {
     final JsonObject locks = new JsonObject();
     locks.addProperty(KEY_LOCKS_ENABLED, config.locks().locksEnabled());
     locks.addProperty(KEY_LOCKPICKING_ENABLED, config.locks().lockpickingEnabled());
+    locks.addProperty(KEY_KEYRING_CAPACITY, config.locks().keyringCapacity());
 
     final JsonObject knocking = new JsonObject();
     knocking.addProperty(KEY_KNOCKING_ENABLED, config.knocking().knockingEnabled());
@@ -97,7 +99,8 @@ public final class ConfigSerializer {
   private static LockConfig readLocks(final JsonObject object) {
     return new LockConfig(
         readBoolean(object, KEY_LOCKS_ENABLED, LockConfig.DEFAULT_LOCKS_ENABLED),
-        readBoolean(object, KEY_LOCKPICKING_ENABLED, LockConfig.DEFAULT_LOCKPICKING_ENABLED));
+        readBoolean(object, KEY_LOCKPICKING_ENABLED, LockConfig.DEFAULT_LOCKPICKING_ENABLED),
+        readInt(object, KEY_KEYRING_CAPACITY, LockConfig.DEFAULT_KEYRING_CAPACITY));
   }
 
   private static KnockingConfig readKnocking(final JsonObject object) {

@@ -41,13 +41,27 @@ class DoorItemGroupTest {
     final List<RegisteredDoor> doors =
         List.of(doorNamed("oak_door"), doorNamed("spruce_door"), doorNamed("iron_door"));
 
-    assertEquals(doors.stream().map(RegisteredDoor::item).toList(), DoorItemGroup.entries(doors));
+    assertEquals(
+        doors.stream().map(RegisteredDoor::item).toList(), DoorItemGroup.entries(doors, List.of()));
   }
 
   @Test
   @DisplayName("a tab with no doors yet is empty rather than showing a placeholder entry")
   void listsNothingWhenNoStylesAreRegistered() {
-    assertTrue(DoorItemGroup.entries(List.of()).isEmpty());
+    assertTrue(DoorItemGroup.entries(List.of(), List.of()).isEmpty());
+  }
+
+  @Test
+  @DisplayName("items that are not doors are listed after every door")
+  void listsExtraItemsAfterTheDoors() {
+    final List<RegisteredDoor> doors = List.of(doorNamed("oak_door"));
+    final Item keyring = new Item(new Item.Settings());
+
+    final List<Item> entries = DoorItemGroup.entries(doors, List.of(keyring));
+
+    assertEquals(2, entries.size());
+    assertSame(doors.get(0).item(), entries.get(0));
+    assertSame(keyring, entries.get(1));
   }
 
   @Test

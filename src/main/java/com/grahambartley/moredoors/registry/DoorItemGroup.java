@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.MoreDoors;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -25,19 +26,24 @@ public final class DoorItemGroup {
 
   private DoorItemGroup() {}
 
-  public static void register(final Supplier<List<RegisteredDoor>> doors) {
+  public static void register(
+      final Supplier<List<RegisteredDoor>> doors, final Supplier<List<Item>> extras) {
     Registry.register(
         Registries.ITEM_GROUP,
         ID,
         FabricItemGroup.builder()
             .icon(() -> new ItemStack(icon(doors.get())))
             .displayName(Text.translatable(TRANSLATION_KEY))
-            .entries((displayContext, entries) -> entries(doors.get()).forEach(entries::add))
+            .entries(
+                (displayContext, entries) ->
+                    entries(doors.get(), extras.get()).forEach(entries::add))
             .build());
   }
 
-  public static List<BlockItem> entries(final List<RegisteredDoor> doors) {
-    return doors.stream().map(RegisteredDoor::item).toList();
+  public static List<Item> entries(final List<RegisteredDoor> doors, final List<Item> extras) {
+    final List<Item> items = new ArrayList<Item>(doors.stream().map(RegisteredDoor::item).toList());
+    items.addAll(extras);
+    return List.copyOf(items);
   }
 
   public static Optional<BlockItem> firstDoorItem(final List<RegisteredDoor> doors) {

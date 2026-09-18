@@ -1,0 +1,94 @@
+package com.grahambartley.moredoors.lock;
+
+import com.grahambartley.moredoors.MoreDoors;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.item.Item;
+import net.minecraft.util.Identifier;
+
+public final class LockItems {
+
+  public static final String KEYRING_NAME = "keyring";
+  public static final int LOCK_STACK_SIZE = 1;
+  public static final int KEYRING_STACK_SIZE = 1;
+
+  private static final Map<LockMetal, LockItem> LOCKS = new EnumMap<>(LockMetal.class);
+  private static final Map<LockMetal, KeyItem> KEYS = new EnumMap<>(LockMetal.class);
+
+  private static KeyringItem keyring;
+
+  private LockItems() {}
+
+  public static void register() {
+    register(new MinecraftLockRegistrations());
+  }
+
+  public static synchronized void register(final LockRegistrations registrations) {
+    if (registrations == null) {
+      throw new IllegalArgumentException("A lock catalogue needs somewhere to register its items");
+    }
+    LOCKS.clear();
+    KEYS.clear();
+    for (final LockMetal metal : LockMetal.softestFirst()) {
+      LOCKS.put(
+          metal,
+          registered(
+              registrations,
+              metal.lockName(),
+              new LockItem(metal, new Item.Settings().maxCount(LOCK_STACK_SIZE))));
+      KEYS.put(
+          metal,
+          registered(registrations, metal.keyName(), new KeyItem(metal, new Item.Settings())));
+    }
+    keyring =
+        registered(
+            registrations,
+            KEYRING_NAME,
+            new KeyringItem(new Item.Settings().maxCount(KEYRING_STACK_SIZE)));
+  }
+
+  public static LockItem lock(final LockMetal metal) {
+    return require(LOCKS.get(metal), "lock");
+  }
+
+  public static KeyItem key(final LockMetal metal) {
+    return require(KEYS.get(metal), "key");
+  }
+
+  public static KeyringItem keyring() {
+    return require(keyring, KEYRING_NAME);
+  }
+
+  public static List<KeyItem> keys() {
+    return LockMetal.softestFirst().stream().map(LockItems::key).toList();
+  }
+
+  public static List<LockItem> locks() {
+    return LockMetal.softestFirst().stream().map(LockItems::lock).toList();
+  }
+
+  public static List<Item> all() {
+    final List<Item> items = new ArrayList<>();
+    for (final LockMetal metal : LockMetal.softestFirst()) {
+      items.add(lock(metal));
+      items.add(key(metal));
+    }
+    items.add(keyring());
+    return List.copyOf(items);
+  }
+
+  private static <T extends Item> T registered(
+      final LockRegistrations registrations, final String name, final T item) {
+    registrations.registerItem(Identifier.of(MoreDoors.MOD_ID, name), item);
+    return item;
+  }
+
+  private static <T> T require(final T item, final String what) {
+    if (item == null) {
+      throw new IllegalStateException("The " + what + " items are not registered yet");
+    }
+    return item;
+  }
+}

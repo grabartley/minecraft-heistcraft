@@ -41,6 +41,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           LockConfig::locksEnabled,
           PacketCodecs.BOOL,
           LockConfig::lockpickingEnabled,
+          PacketCodecs.VAR_INT,
+          LockConfig::keyringCapacity,
           LockConfig::new);
 
   private static final PacketCodec<PacketByteBuf, KnockingConfig> KNOCKING =

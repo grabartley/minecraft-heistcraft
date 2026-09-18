@@ -8,9 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys with keyrings and key copying, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
-Still to come: sliding doors, locks and keys, and knocking on doors and doorbells.
+Still to come: applying a lock to a door and the interaction model around it, lockpicking, sliding doors, and knocking on doors and doorbells.
 
 ## Dependencies
 
@@ -67,11 +67,33 @@ Copper is deliberately absent: Minecraft 1.21 already ships copper doors with th
 
 The saloon door is the one style that is not a retexture. Its leaf is short, leaving a gap over the floor and under the lintel that you can see and shoot through, and it swings whichever way takes it away from whoever pushed it rather than always the same way. It does not stay open: it comes back to rest about two seconds later, because a saloon door that stays open is just a short door. It is also the one style that does not fill its doorway, since not filling the doorway is the style. Place two side by side for the pair, the same way vanilla makes a double door. [`docs/adr/0021`](docs/adr/0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md) covers the design, including why the leaf stops at forty-five degrees.
 
+## Locks And Keys
+
+A lock and its key share an id, and that id is the whole access model. There is no ownership and no permissions: any key whose id matches a lock operates that lock, and nothing else does.
+
+Locks come in five metals, softest to hardest: gold, copper, iron, diamond, netherite. The metal is what will decide how hard a lock is to pick once lockpicking lands. On a key the metal is purely cosmetic, so a gold copy of an iron key opens exactly the same lock.
+
+| Item | Recipe |
+|---|---|
+| Gold, Copper, Iron, Diamond Lock | 6 of that metal in a padlock shape |
+| Netherite Lock | An iron lock, a netherite ingot, and a netherite upgrade smithing template, at a smithing table |
+| Key | Comes with the lock it was crafted alongside |
+| Key copy | An existing key plus one bar of any lock metal |
+| Keyring | 4 iron nuggets in a ring |
+
+Crafting a lock mints a fresh id and hands over one matching key in the same metal. Every lock ever crafted has an id of its own, minted on the server, so no two locks can be confused. A netherite lock is upgraded from an iron one rather than crafted from scratch, which keeps the id it already had, so the keys already cut for it keep working.
+
+Key copying is deliberately unrestricted. Anyone holding a key can copy it, which is how physical keys work, and it means lending a key is a real decision. The copy takes the style of the metal used, keeps the id, and the original key is handed back rather than consumed.
+
+A key grants access from anywhere in the player's inventory, held or not, and a key on a keyring grants access exactly as a loose one does. Keys inside shulker boxes, ender chests, or any other container do not, which is what keeps the check cheap enough to run on every interaction. A keyring cannot go inside a keyring, so the search never looks more than one level deep. Destroying a keyring drops the keys it held rather than voiding them.
+
+The lock item itself does nothing to a door yet. Applying a lock, the locked-door interaction model, and lockpicking are still to come.
+
 ## Configuration
 
 Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.
 
-Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries toggles for sliding doors, locks, and knocking; those features are not built yet, and each brings its own command nodes and status lines when it lands.
+Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries toggles for sliding doors, lockpicking, and knocking; those features are not built yet, and each brings its own command nodes and status lines when it lands.
 
 | Command | Default | Valid range |
 |---|---|---|
@@ -81,6 +103,7 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors size minDoorWidth <n>` | 1 | 1 or above, and not above `maxDoorWidth` |
 | `/moredoors size maxDoorWidth <n>` | 5 | 1 or above, and not below `minDoorWidth` |
 | `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
+| `/moredoors locks keyringCapacity <n>` | 12 | 1 to 64 |
 
 Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.
 

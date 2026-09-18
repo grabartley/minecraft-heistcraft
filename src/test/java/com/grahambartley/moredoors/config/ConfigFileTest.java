@@ -94,7 +94,7 @@ class ConfigFileTest {
                 2,
                 false),
             new SlidingDoorConfig(false),
-            new LockConfig(false, true),
+            new LockConfig(false, true, 9),
             new KnockingConfig(true, false));
 
     assertTrue(ConfigFile.save(paths(), config));

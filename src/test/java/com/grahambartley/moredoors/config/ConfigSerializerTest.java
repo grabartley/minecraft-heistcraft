@@ -27,7 +27,7 @@ class ConfigSerializerTest {
                 2,
                 false),
             new SlidingDoorConfig(false),
-            new LockConfig(false, true),
+            new LockConfig(false, true, 5),
             new KnockingConfig(true, false));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));

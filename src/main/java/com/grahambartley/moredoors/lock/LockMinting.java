@@ -1,0 +1,24 @@
+package com.grahambartley.moredoors.lock;
+
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.item.ItemStack;
+
+public final class LockMinting {
+
+  private LockMinting() {}
+
+  public static UUID mint(final ItemStack lock) {
+    return mint(lock, UUID::randomUUID);
+  }
+
+  public static UUID mint(final ItemStack lock, final Supplier<UUID> fresh) {
+    return LockIdentity.of(lock)
+        .orElseGet(
+            () -> {
+              final UUID minted = fresh.get();
+              LockIdentity.stamp(lock, minted);
+              return minted;
+            });
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "more-doors:key_copying",
+  "category": "misc",
+  "metal": {
+    "item": "minecraft:gold_ingot"
+  },
+  "result": "more-doors:gold_key"
+}

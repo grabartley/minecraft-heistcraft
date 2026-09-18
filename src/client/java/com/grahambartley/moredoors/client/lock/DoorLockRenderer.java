@@ -25,8 +25,8 @@ import net.minecraft.util.math.Vec3d;
 public final class DoorLockRenderer {
 
   public static final double VISIBLE_RANGE = 32.0;
-  public static final float HANDLE_HEIGHT = 1.0f;
-  public static final float FACE_OFFSET = 0.54f;
+  public static final float HANDLE_HEIGHT = 1.35f;
+  public static final float FACE_OFFSET = 0.56f;
   public static final float SCALE = 0.4f;
 
   private static final Map<LockMetal, ItemStack> DRAWN = new EnumMap<>(LockMetal.class);
@@ -89,7 +89,7 @@ public final class DoorLockRenderer {
         .getItemRenderer()
         .renderItem(
             drawnFor(lock.metal()),
-            ModelTransformationMode.FIXED,
+            ModelTransformationMode.NONE,
             WorldRenderer.getLightmapCoordinates(world, pos.offset(facing)),
             OverlayTexture.DEFAULT_UV,
             matrices,

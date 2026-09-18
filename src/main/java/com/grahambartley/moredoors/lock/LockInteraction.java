@@ -13,7 +13,7 @@ public final class LockInteraction {
       return lock.locked() ? LockOutcome.REFUSED : LockOutcome.PASS;
     }
     if (!hasMatchingKey) {
-      return LockOutcome.NO_KEY;
+      return lock.locked() ? LockOutcome.NO_KEY : LockOutcome.PASS;
     }
     return lock.locked() ? LockOutcome.UNLOCKED : LockOutcome.LOCKED;
   }

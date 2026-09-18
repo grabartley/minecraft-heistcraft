@@ -204,6 +204,22 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
+  public void sneakingAtAnUnlockedDoorWithoutAKeyIsLeftAlone(TestContext context) {
+    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+    player.setSneaking(true);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
+
+    context.assertTrue(
+        use(context, player) == ActionResult.PASS,
+        "A door left unlocked should not swallow a sneaking player's interaction");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void sneakingWithoutAKeyChangesNothing(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
     player.setSneaking(true);

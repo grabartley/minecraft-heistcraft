@@ -25,7 +25,7 @@ class LockInteractionTest {
     "true,true,true,UNLOCKED",
     "false,true,true,LOCKED",
     "true,true,false,NO_KEY",
-    "false,true,false,NO_KEY"
+    "false,true,false,PASS"
   })
   @DisplayName("every row of the lock interaction table resolves to its documented outcome")
   void theInteractionTable(
@@ -34,6 +34,13 @@ class LockInteractionTest {
       final boolean hasKey,
       final LockOutcome expected) {
     assertEquals(expected, LockInteraction.decide(lock(locked), sneaking, hasKey));
+  }
+
+  @Test
+  @DisplayName("a door left unlocked is nobody's business but the door's, key or no key")
+  void anUnlockedDoorIsLeftAloneWithoutAKey() {
+    assertEquals(LockOutcome.PASS, LockInteraction.decide(lock(false), true, false));
+    assertEquals(LockOutcome.PASS, LockInteraction.decide(lock(false), false, false));
   }
 
   @Test

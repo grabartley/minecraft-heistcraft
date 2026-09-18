@@ -104,7 +104,8 @@ This is the least guessable part of the mod, so it is worth reading once.
 | Use | Door is unlocked | The door opens normally |
 | Use | Door is locked | It rattles and refuses, **even when you are holding its key** |
 | Sneak + use | You have the matching key, loose or on a ring | Toggles locked and unlocked, with a sound either way |
-| Sneak + use | No matching key | It rattles and tells you the door is locked |
+| Sneak + use | Door is locked, no matching key | It rattles and tells you the door is locked |
+| Sneak + use | Door is unlocked, no matching key | Nothing. An unlocked door is left entirely alone |
 
 Holding the key never opens a door on its own. You unlock, then you open, and they are two deliberate actions. That is not an oversight: a door that unlocks itself for whoever is carrying the key has no locked state worth having, and you could never leave your own front door unlocked for someone else. The rattle you get while holding the key is the lock telling you it is there. [`docs/adr/0005`](docs/adr/0005-unlocking-and-opening-are-separate.md) covers the reasoning.
 

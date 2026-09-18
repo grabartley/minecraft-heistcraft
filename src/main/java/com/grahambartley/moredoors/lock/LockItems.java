@@ -65,10 +65,6 @@ public final class LockItems {
     return LockMetal.softestFirst().stream().map(LockItems::key).toList();
   }
 
-  public static List<LockItem> locks() {
-    return LockMetal.softestFirst().stream().map(LockItems::lock).toList();
-  }
-
   public static List<Item> all() {
     final List<Item> items = new ArrayList<>();
     for (final LockMetal metal : LockMetal.softestFirst()) {

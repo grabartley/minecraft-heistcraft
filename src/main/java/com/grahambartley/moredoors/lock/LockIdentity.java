@@ -25,8 +25,4 @@ public final class LockIdentity {
   public static boolean matches(final ItemStack stack, final UUID lockId) {
     return lockId != null && of(stack).filter(lockId::equals).isPresent();
   }
-
-  public static boolean opens(final ItemStack key, final ItemStack lock) {
-    return of(lock).filter(id -> matches(key, id)).isPresent();
-  }
 }

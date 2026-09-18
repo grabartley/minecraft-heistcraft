@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
 import java.util.List;
-import java.util.Optional;
 
 public enum LockMetal {
   GOLD("gold"),
@@ -33,9 +32,5 @@ public enum LockMetal {
 
   public static List<LockMetal> softestFirst() {
     return List.of(values());
-  }
-
-  public static Optional<LockMetal> named(final String name) {
-    return softestFirst().stream().filter(metal -> metal.metal().equals(name)).findFirst();
   }
 }

@@ -72,10 +72,9 @@ class LockItemsTest {
   }
 
   @Test
-  @DisplayName("the catalogue lists the locks softest first, then the keys, then the keyring")
+  @DisplayName("the catalogue lists every key and ends with the keyring")
   void listsTheCatalogueInOrder() {
     assertEquals(LockMetal.values().length, LockItems.keys().size());
-    assertEquals(LockMetal.values().length, LockItems.locks().size());
     assertInstanceOf(KeyringItem.class, LockItems.all().get(LockItems.all().size() - 1));
     assertTrue(LockItems.all().containsAll(LockItems.keys()));
   }

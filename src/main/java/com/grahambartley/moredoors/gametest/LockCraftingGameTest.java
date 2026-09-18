@@ -1,11 +1,16 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.lock.KeyItem;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.SmithingRecipe;
+import net.minecraft.recipe.input.SmithingRecipeInput;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -83,6 +88,38 @@ public final class LockCraftingGameTest implements FabricGameTest {
     context.assertTrue(
         LockIdentity.matches(lock, LockTestSupport.FIRST),
         "A keyed lock should keep its id, so its existing keys keep working");
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void upgradingAnIronLockToNetheriteKeepsItsIdAndCutsNoSecondKey(TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    player.getInventory().clear();
+    final SmithingRecipeInput bench =
+        new SmithingRecipeInput(
+            new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+            LockTestSupport.lock(LockMetal.IRON, LockTestSupport.FIRST),
+            new ItemStack(Items.NETHERITE_INGOT));
+    final SmithingRecipe recipe =
+        context
+            .getWorld()
+            .getRecipeManager()
+            .getFirstMatch(RecipeType.SMITHING, bench, context.getWorld())
+            .orElseThrow(() -> new AssertionError("An iron lock should upgrade to a netherite one"))
+            .value();
+
+    final ItemStack upgraded = recipe.craft(bench, context.getWorld().getRegistryManager());
+    upgraded.getItem().onCraftByPlayer(upgraded, context.getWorld(), player);
+
+    context.assertTrue(
+        upgraded.getItem() == LockItems.lock(LockMetal.NETHERITE),
+        "The upgrade should yield a netherite lock");
+    context.assertTrue(
+        LockIdentity.matches(upgraded, LockTestSupport.FIRST),
+        "An upgraded lock should keep its id, so its existing keys keep working");
+    context.assertFalse(
+        player.getInventory().contains(stack -> stack.getItem() instanceof KeyItem),
+        "An upgraded lock should not cut a second key for a lock that already has one");
     context.complete();
   }
 

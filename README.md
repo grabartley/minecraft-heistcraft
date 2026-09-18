@@ -78,10 +78,10 @@ Locks come in five metals, softest to hardest: gold, copper, iron, diamond, neth
 | Gold, Copper, Iron, Diamond Lock | 6 of that metal in a padlock shape |
 | Netherite Lock | An iron lock, a netherite ingot, and a netherite upgrade smithing template, at a smithing table |
 | Key | Comes with the lock it was crafted alongside |
-| Key copy | An existing key plus one bar of any lock metal |
+| Key copy | Any cut key plus one bar of any lock metal |
 | Keyring | 4 iron nuggets in a ring |
 
-Crafting a lock mints a fresh id and hands over one matching key in the same metal. Every lock ever crafted has an id of its own, minted on the server, so no two locks can be confused. A netherite lock is upgraded from an iron one rather than crafted from scratch, which keeps the id it already had, so the keys already cut for it keep working.
+Every lock leaving a bench is minted with an id of its own, on the server, so no two locks can be confused. Crafting one by hand also hands the player a matching key in the same metal; a lock pulled out of an automated crafter is minted but comes with no key, since there is nobody standing there to hand one to. A netherite lock is upgraded from an iron one rather than crafted from scratch, so it keeps the id it already had and the keys already cut for it keep working, and it cuts no new key.
 
 Key copying is deliberately unrestricted. Anyone holding a key can copy it, which is how physical keys work, and it means lending a key is a real decision. The copy takes the style of the metal used, keeps the id, and the original key is handed back rather than consumed.
 

@@ -1,14 +1,12 @@
 package com.grahambartley.moredoors.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class LockMetalTest {
 
@@ -37,18 +35,5 @@ class LockMetalTest {
             LockMetal.DIAMOND,
             LockMetal.NETHERITE),
         LockMetal.softestFirst());
-  }
-
-  @ParameterizedTest
-  @EnumSource(LockMetal.class)
-  @DisplayName("every metal is found again by its own name")
-  void isFoundByName(final LockMetal metal) {
-    assertEquals(metal, LockMetal.named(metal.metal()).orElseThrow());
-  }
-
-  @Test
-  @DisplayName("an unknown metal is not found")
-  void refusesAnUnknownName() {
-    assertTrue(LockMetal.named("cardboard").isEmpty());
   }
 }

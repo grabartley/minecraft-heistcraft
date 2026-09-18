@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.config.ServerConfigHolder;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -43,7 +44,7 @@ public class KeyringItem extends Item {
     if (clicked.isEmpty()) {
       return takeOut(keyring, key -> slot.insertStack(key).isEmpty(), player);
     }
-    if (!KeyringContents.isKey(clicked) || !slot.canTakePartial(player)) {
+    if (!slot.canTakePartial(player) || !accepts(keyring, clicked)) {
       return false;
     }
     return put(keyring, slot.takeStack(1), player);
@@ -63,15 +64,10 @@ public class KeyringItem extends Item {
     if (cursor.isEmpty()) {
       return takeOut(keyring, cursorReference::set, player);
     }
-    if (!KeyringContents.isKey(cursor)) {
+    if (!accepts(keyring, cursor)) {
       return false;
     }
-    final ItemStack taken = cursor.split(1);
-    if (put(keyring, taken, player)) {
-      return true;
-    }
-    cursor.increment(taken.getCount());
-    return false;
+    return put(keyring, cursor.split(1), player);
   }
 
   @Override
@@ -85,9 +81,7 @@ public class KeyringItem extends Item {
       lines.add(Text.translatable(EMPTY_KEY).formatted(Formatting.GRAY));
       return;
     }
-    lines.add(
-        Text.translatable(COUNT_KEY, contents.size(), KeyringCapacity.current())
-            .formatted(Formatting.GRAY));
+    lines.add(Text.translatable(COUNT_KEY, contents.size(), capacity()).formatted(Formatting.GRAY));
     for (final ItemStack key : contents.keys()) {
       lines.add(
           Text.literal(" ")
@@ -111,10 +105,14 @@ public class KeyringItem extends Item {
     }
   }
 
+  private static boolean accepts(final ItemStack keyring, final ItemStack candidate) {
+    return KeyringContents.of(keyring).accepts(candidate, capacity());
+  }
+
   private static boolean put(
       final ItemStack keyring, final ItemStack key, final PlayerEntity player) {
     final KeyringContents contents = KeyringContents.of(keyring);
-    if (!contents.accepts(key, KeyringCapacity.current())) {
+    if (!contents.accepts(key, capacity())) {
       return false;
     }
     contents.with(key).applyTo(keyring);
@@ -132,5 +130,9 @@ public class KeyringItem extends Item {
     contents.withoutLast().applyTo(keyring);
     player.playSound(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, VOLUME, PITCH);
     return true;
+  }
+
+  private static int capacity() {
+    return ServerConfigHolder.current().locks().keyringCapacity();
   }
 }

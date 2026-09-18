@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
@@ -36,20 +37,23 @@ public final class LockIdentityGameTest implements FabricGameTest {
 
     context.assertTrue(LockIdentity.of(blank).isEmpty(), "A blank lock should carry no id");
     context.assertFalse(
-        LockIdentity.opens(LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST), blank),
+        KeyAccess.grantsAccess(
+            LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST),
+            LockIdentity.of(blank).orElse(null)),
         "A blank lock should be opened by nothing");
     context.complete();
   }
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aKeyOpensOnlyTheLockItSharesAnIdWith(TestContext context) {
-    final ItemStack lock = LockTestSupport.lock(LockMetal.NETHERITE, LockTestSupport.FIRST);
-
     context.assertTrue(
-        LockIdentity.opens(LockTestSupport.key(LockMetal.GOLD, LockTestSupport.FIRST), lock),
+        LockIdentity.matches(
+            LockTestSupport.key(LockMetal.GOLD, LockTestSupport.FIRST), LockTestSupport.FIRST),
         "A key sharing the lock's id should open it whatever metal either is");
     context.assertFalse(
-        LockIdentity.opens(LockTestSupport.key(LockMetal.NETHERITE, LockTestSupport.SECOND), lock),
+        LockIdentity.matches(
+            LockTestSupport.key(LockMetal.NETHERITE, LockTestSupport.SECOND),
+            LockTestSupport.FIRST),
         "A key for another lock should never open this one");
     context.complete();
   }

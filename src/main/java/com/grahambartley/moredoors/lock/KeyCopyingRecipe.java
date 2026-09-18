@@ -18,27 +18,24 @@ public class KeyCopyingRecipe implements CraftingRecipe {
 
   private final CraftingRecipeCategory category;
   private final Ingredient metal;
-  private final KeyItem copy;
+  private final KeyItem result;
 
   public KeyCopyingRecipe(
-      final CraftingRecipeCategory category, final Ingredient metal, final Item copy) {
-    if (category == null || metal == null || copy == null) {
+      final CraftingRecipeCategory category, final Ingredient metal, final KeyItem result) {
+    if (category == null || metal == null || result == null) {
       throw new IllegalArgumentException("Key copying needs a category, a metal, and a key to cut");
-    }
-    if (!(copy instanceof KeyItem cut)) {
-      throw new IllegalArgumentException("Key copying can only produce a key, not " + copy);
     }
     this.category = category;
     this.metal = metal;
-    this.copy = cut;
+    this.result = result;
   }
 
   public Ingredient metal() {
     return metal;
   }
 
-  public KeyItem copy() {
-    return copy;
+  public KeyItem result() {
+    return result;
   }
 
   @Override
@@ -56,7 +53,7 @@ public class KeyCopyingRecipe implements CraftingRecipe {
       final CraftingRecipeInput input, final RegistryWrapper.WrapperLookup lookup) {
     return original(input)
         .flatMap(LockIdentity::of)
-        .map(id -> MatchingKey.cut(copy.metal(), id))
+        .map(id -> MatchingKey.cut(result.metal(), id))
         .orElse(ItemStack.EMPTY);
   }
 
@@ -89,7 +86,7 @@ public class KeyCopyingRecipe implements CraftingRecipe {
 
   @Override
   public ItemStack getResult(final RegistryWrapper.WrapperLookup lookup) {
-    return new ItemStack(copy);
+    return new ItemStack(result);
   }
 
   @Override

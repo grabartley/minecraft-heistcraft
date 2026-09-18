@@ -41,8 +41,11 @@ public class LockItem extends Item {
     if (world == null || world.isClient() || player == null) {
       return;
     }
+    final boolean unkeyed = LockIdentity.of(stack).isEmpty();
     LockMinting.mint(stack);
-    give(player, MatchingKey.forLock(stack));
+    if (unkeyed) {
+      give(player, MatchingKey.forLock(stack));
+    }
   }
 
   @Override

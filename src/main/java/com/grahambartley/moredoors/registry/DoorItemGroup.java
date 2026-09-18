@@ -1,10 +1,10 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.MoreDoors;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -41,9 +41,9 @@ public final class DoorItemGroup {
   }
 
   public static List<Item> entries(final List<RegisteredDoor> doors, final List<Item> extras) {
-    final List<Item> items = new ArrayList<Item>(doors.stream().map(RegisteredDoor::item).toList());
-    items.addAll(extras);
-    return List.copyOf(items);
+    return Stream.concat(doors.stream().map(RegisteredDoor::item), extras.stream())
+        .map(Item.class::cast)
+        .toList();
   }
 
   public static Optional<BlockItem> firstDoorItem(final List<RegisteredDoor> doors) {

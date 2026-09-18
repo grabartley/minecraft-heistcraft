@@ -17,17 +17,21 @@ public final class DoorPowerSettling {
   public static void settle(final ServerWorld world, final BlockPos anchor) {
     final Optional<DoorStructure> structure = DoorStructures.at(world, anchor);
     if (structure.isPresent()) {
-      DoorStructureToggle.setOpen(
-          world,
-          structure.get(),
-          DoorStructureRedstone.isAnyPartPowered(world, structure.get()),
-          null);
+      settleStructure(world, structure.get());
       return;
     }
     final BlockState state = world.getBlockState(anchor);
     if (state.getBlock() instanceof DoorBlock door
-        && state.get(DoorBlock.OPEN) != isPowered(world, anchor)) {
-      door.setOpen(null, world, state, anchor, !state.get(DoorBlock.OPEN));
+        && !state.get(DoorBlock.OPEN)
+        && isPowered(world, anchor)) {
+      door.setOpen(null, world, state, anchor, true);
+    }
+  }
+
+  private static void settleStructure(final ServerWorld world, final DoorStructure structure) {
+    if (!DoorStructureToggle.isOpen(world, structure)
+        && DoorStructureRedstone.isAnyPartPowered(world, structure)) {
+      DoorStructureToggle.setOpen(world, structure, true, null);
     }
   }
 

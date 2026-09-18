@@ -27,9 +27,12 @@ public final class LockBreakListener implements DoorAttachmentListener<DoorLock>
   }
 
   @Override
-  public void onMoved(
-      final ServerWorld world, final BlockPos from, final BlockPos to, final DoorLock lock) {
+  public void onVacated(final ServerWorld world, final BlockPos from) {
     DoorLockBroadcaster.shared().lockChanged(world, from, Optional.empty());
+  }
+
+  @Override
+  public void onLanded(final ServerWorld world, final BlockPos to, final DoorLock lock) {
     DoorLockBroadcaster.shared().lockChanged(world, to, Optional.of(lock));
   }
 }

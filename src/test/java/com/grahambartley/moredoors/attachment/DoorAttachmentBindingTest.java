@@ -45,13 +45,16 @@ class DoorAttachmentBindingTest {
             }
 
             @Override
-            public void onMoved(
-                final ServerWorld movedWorld,
-                final BlockPos from,
-                final BlockPos to,
-                final String attachment) {
+            public void onVacated(final ServerWorld movedWorld, final BlockPos from) {
               assertSame(world, movedWorld);
-              moves.add(attachment + ":" + from.toShortString() + "->" + to.toShortString());
+              moves.add("vacated " + from.toShortString());
+            }
+
+            @Override
+            public void onLanded(
+                final ServerWorld movedWorld, final BlockPos to, final String attachment) {
+              assertSame(world, movedWorld);
+              moves.add("landed " + attachment + " " + to.toShortString());
             }
           });
 
@@ -73,8 +76,24 @@ class DoorAttachmentBindingTest {
 
     binding.moveAll(store, world, List.of(POS), Direction.EAST);
 
-    assertEquals(List.of("iron lock:12, 70, -34->13, 70, -34"), moves);
+    assertEquals(List.of("vacated 12, 70, -34", "landed iron lock 13, 70, -34"), moves);
     assertEquals(List.of(), removals);
+  }
+
+  @Test
+  @DisplayName("a chain of attachments is vacated in full before any of them lands")
+  void moveAllVacatesTheWholeChainBeforeAnythingLands() {
+    store.attach(POS, "first lock");
+    store.attach(POS.east(), "second lock");
+
+    binding.moveAll(store, world, List.of(POS, POS.east()), Direction.EAST);
+
+    assertEquals(
+        List.of(
+            "vacated 12, 70, -34",
+            "landed first lock 13, 70, -34",
+            "landed second lock 14, 70, -34"),
+        moves);
   }
 
   @Test

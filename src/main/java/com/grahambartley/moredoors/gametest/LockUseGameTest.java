@@ -8,6 +8,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -159,6 +160,27 @@ public final class LockUseGameTest implements FabricGameTest {
               "Locking a door that stands open should not slam it shut");
           context.complete();
         });
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void unlockingADoorThatStandsOpenLeavesItOpen(TestContext context) {
+    final PlayerEntity player = sneakingWithKey(context);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
+    for (final BlockPos half :
+        new BlockPos[] {LockTestSupport.LOWER_HALF, LockTestSupport.LOWER_HALF.up()}) {
+      context.setBlockState(half, context.getBlockState(half).with(DoorBlock.OPEN, true));
+    }
+
+    use(context, player);
+
+    context.assertTrue(
+        DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
+        "Unlocking a door that stands open should leave it standing open");
+    context.complete();
   }
 
   @GameTest(

@@ -83,7 +83,7 @@ public class DoorOpeningMixin {
       final RegistryEntry<GameEvent> event,
       final BlockPos pos,
       final Operation<Void> original) {
-    if (!moreDoors$wouldOpen(world, pos, GameEvent.BLOCK_OPEN.equals(event))) {
+    if (!moreDoors$wouldOpen(world, pos, event == GameEvent.BLOCK_OPEN)) {
       original.call(world, entity, event, pos);
     }
   }

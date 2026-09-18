@@ -26,6 +26,8 @@ public final class ConfigSerializer {
   static final String KEY_LOCKPICKING_ENABLED = "lockpickingEnabled";
   static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
   static final String KEY_DROP_LOCK_ON_BREAK = "dropLockOnBreak";
+  static final String KEY_PICK_DURATIONS = "pickDurations";
+  static final String KEY_PICK_BREAK_CHANCE = "pickBreakChance";
   static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
   static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
 
@@ -49,6 +51,8 @@ public final class ConfigSerializer {
     locks.addProperty(KEY_LOCKPICKING_ENABLED, config.locks().lockpickingEnabled());
     locks.addProperty(KEY_KEYRING_CAPACITY, config.locks().keyringCapacity());
     locks.addProperty(KEY_DROP_LOCK_ON_BREAK, config.locks().dropLockOnBreak());
+    locks.addProperty(KEY_PICK_BREAK_CHANCE, config.locks().pickBreakChance());
+    locks.add(KEY_PICK_DURATIONS, pickDurationsOf(config.locks().pickDurations()));
 
     final JsonObject knocking = new JsonObject();
     knocking.addProperty(KEY_KNOCKING_ENABLED, config.knocking().knockingEnabled());
@@ -103,7 +107,25 @@ public final class ConfigSerializer {
         readBoolean(object, KEY_LOCKS_ENABLED, LockConfig.DEFAULT_LOCKS_ENABLED),
         readBoolean(object, KEY_LOCKPICKING_ENABLED, LockConfig.DEFAULT_LOCKPICKING_ENABLED),
         readInt(object, KEY_KEYRING_CAPACITY, LockConfig.DEFAULT_KEYRING_CAPACITY),
-        readBoolean(object, KEY_DROP_LOCK_ON_BREAK, LockConfig.DEFAULT_DROP_LOCK_ON_BREAK));
+        readBoolean(object, KEY_DROP_LOCK_ON_BREAK, LockConfig.DEFAULT_DROP_LOCK_ON_BREAK),
+        readPickDurations(readObject(object, KEY_PICK_DURATIONS)),
+        readFloat(object, KEY_PICK_BREAK_CHANCE, LockConfig.DEFAULT_PICK_BREAK_CHANCE));
+  }
+
+  private static JsonObject pickDurationsOf(final PickDurations durations) {
+    final JsonObject object = new JsonObject();
+    for (final PickTier tier : PickTier.values()) {
+      object.addProperty(tier.optionName(), durations.ticksFor(tier));
+    }
+    return object;
+  }
+
+  private static PickDurations readPickDurations(final JsonObject object) {
+    PickDurations durations = PickDurations.DEFAULT;
+    for (final PickTier tier : PickTier.values()) {
+      durations = tier.setOn(durations, readInt(object, tier.optionName(), tier.defaultTicks()));
+    }
+    return durations;
   }
 
   private static KnockingConfig readKnocking(final JsonObject object) {
@@ -113,6 +135,9 @@ public final class ConfigSerializer {
   }
 
   private static JsonObject readObject(final JsonObject root, final String key) {
+    if (root == null) {
+      return null;
+    }
     final JsonElement element = root.get(key);
     return element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
   }
@@ -124,6 +149,18 @@ public final class ConfigSerializer {
     }
     try {
       return element.getAsInt();
+    } catch (final NumberFormatException ex) {
+      return fallback;
+    }
+  }
+
+  private static float readFloat(final JsonObject object, final String key, final float fallback) {
+    final JsonElement element = primitive(object, key);
+    if (element == null || !element.getAsJsonPrimitive().isNumber()) {
+      return fallback;
+    }
+    try {
+      return element.getAsFloat();
     } catch (final NumberFormatException ex) {
       return fallback;
     }

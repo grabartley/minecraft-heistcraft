@@ -1,0 +1,113 @@
+package com.grahambartley.moredoors.lock;
+
+import com.grahambartley.moredoors.config.PickDurations;
+import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.door.DoorPowerSettling;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+public final class PickAttempts {
+
+  public static final double STRAY_ALLOWANCE = 2.0;
+
+  private static final PickAttempts SHARED = new PickAttempts();
+
+  private final Map<UUID, PickAttempt> attempts = new ConcurrentHashMap<>();
+
+  public static PickAttempts shared() {
+    return SHARED;
+  }
+
+  public Optional<PickAttempt> of(final UUID playerId) {
+    return playerId == null ? Optional.empty() : Optional.ofNullable(attempts.get(playerId));
+  }
+
+  public int size() {
+    return attempts.size();
+  }
+
+  public void clear() {
+    attempts.clear();
+  }
+
+  public boolean start(
+      final PlayerEntity player,
+      final BlockPos anchor,
+      final DoorLock lock,
+      final PickDurations durations) {
+    final Optional<PickTier> tier = PickTiers.of(lock.metal());
+    if (player == null || tier.isEmpty() || attempts.containsKey(player.getUuid())) {
+      return false;
+    }
+    attempts.put(
+        player.getUuid(),
+        PickAttempt.starting(lock.id(), anchor, player.getPos(), durations.ticksFor(tier.get())));
+    return true;
+  }
+
+  public void tick(final MinecraftServer server) {
+    if (attempts.isEmpty()) {
+      return;
+    }
+    final Set<UUID> connected = new HashSet<>();
+    for (final ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+      connected.add(player.getUuid());
+      advance(player);
+    }
+    attempts.keySet().retainAll(connected);
+  }
+
+  void advance(final ServerPlayerEntity player) {
+    final PickAttempt attempt = attempts.get(player.getUuid());
+    if (attempt == null || !(player.getWorld() instanceof ServerWorld world)) {
+      return;
+    }
+
+    final Optional<DoorLock> fitted = DoorLocks.store(world).get(attempt.anchor());
+    if (PickInterruption.interrupted(
+        Lockpicks.isLockpick(player.getMainHandStack()),
+        fitted,
+        attempt.lockId(),
+        attempt.strayedFrom(player.getPos(), STRAY_ALLOWANCE))) {
+      giveUp(world, player, attempt);
+      return;
+    }
+
+    final PickAttempt advanced = attempt.advanced();
+    if (!advanced.isComplete()) {
+      attempts.put(player.getUuid(), advanced);
+      LockFeedback.progress(player, advanced.percent());
+      return;
+    }
+
+    attempts.remove(player.getUuid());
+    DoorLocks.put(world, attempt.anchor(), fitted.orElseThrow().toggled());
+    DoorPowerSettling.settle(world, attempt.anchor());
+    LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
+  }
+
+  private void giveUp(
+      final ServerWorld world, final ServerPlayerEntity player, final PickAttempt attempt) {
+    attempts.remove(player.getUuid());
+    final boolean broke =
+        PickBreakage.breaks(
+                ServerConfigHolder.current().locks().pickBreakChance(),
+                world.getRandom().nextDouble())
+            && Lockpicks.breakOne(player);
+    LockFeedback.give(
+        world,
+        attempt.anchor(),
+        player,
+        broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
+  }
+}

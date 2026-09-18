@@ -8,9 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on any door in the game including vanilla ones, keyrings and key copying, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on any door in the game including vanilla ones, keyrings and key copying, timed lockpicking that scales with the lock's metal, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
-Still to come: lockpicking, sliding doors, and knocking on doors and doorbells.
+Still to come: the interactive lockpicking minigame, sliding doors, and knocking on doors and doorbells.
 
 ## Dependencies
 
@@ -71,7 +71,7 @@ The saloon door is the one style that is not a retexture. Its leaf is short, lea
 
 A lock and its key share an id, and that id is the whole access model. There is no ownership and no permissions: any key whose id matches a lock operates that lock, and nothing else does.
 
-Locks come in five metals, softest to hardest: gold, copper, iron, diamond, netherite. The metal is what will decide how hard a lock is to pick once lockpicking lands. On a key the metal is purely cosmetic, so a gold copy of an iron key opens exactly the same lock.
+Locks come in five metals, softest to hardest: gold, copper, iron, diamond, netherite. The metal decides how long the lock takes to pick, and netherite cannot be picked at all. On a key the metal is purely cosmetic, so a gold copy of an iron key opens exactly the same lock.
 
 | Item | Recipe |
 |---|---|
@@ -80,6 +80,7 @@ Locks come in five metals, softest to hardest: gold, copper, iron, diamond, neth
 | Key | Comes with the lock it was crafted alongside |
 | Key copy | Any cut key plus one bar of any lock metal |
 | Keyring | 4 iron nuggets in a ring |
+| Lockpick | An iron nugget and a stick, shapeless, for 2 picks |
 
 Every lock leaving a bench is minted with an id of its own, on the server, so no two locks can be confused. Crafting one by hand also hands the player a matching key in the same metal; a lock pulled out of an automated crafter is minted but comes with no key, since there is nobody standing there to hand one to. A netherite lock is upgraded from an iron one rather than crafted from scratch, so it keeps the id it already had and the keys already cut for it keep working, and it cuts no new key.
 
@@ -105,6 +106,8 @@ This is the least guessable part of the mod, so it is worth reading once.
 | Use | Door is locked | It rattles and refuses, **even when you are holding its key** |
 | Sneak + use | You have the matching key, loose or on a ring | Toggles locked and unlocked, with a sound either way |
 | Sneak + use | Door is locked, no matching key | It rattles and tells you the door is locked |
+| Sneak + use | Door is locked, no key, holding a lockpick | A pick attempt starts |
+| Sneak + use | Door is locked, netherite, holding a lockpick | Refused at once. No pick turns netherite |
 | Sneak + use | Door is unlocked, no matching key | Nothing. An unlocked door is left entirely alone |
 
 Holding the key never opens a door on its own. You unlock, then you open, and they are two deliberate actions. That is not an oversight: a door that unlocks itself for whoever is carrying the key has no locked state worth having, and you could never leave your own front door unlocked for someone else. The rattle you get while holding the key is the lock telling you it is there. [`docs/adr/0005`](docs/adr/0005-unlocking-and-opening-are-separate.md) covers the reasoning.
@@ -121,11 +124,41 @@ Locks were never protection against destruction, since anybody could already bre
 
 A server that wants lock removal to cost something sets `dropLockOnBreak` to `false`. Then breaking a door that was **locked** destroys its lock, while a door left unlocked still gives it back.
 
+### Lockpicking
+
+A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs.
+
+How long that takes is set by the lock's metal, and the defaults get slower as the metal gets harder.
+
+| Metal | Default | Picks in |
+|---|---|---|
+| Gold | 40 ticks | 2 seconds |
+| Copper | 60 ticks | 3 seconds |
+| Iron | 100 ticks | 5 seconds |
+| Diamond | 160 ticks | 8 seconds |
+| Netherite | Never | Its key, or breaking the door |
+
+Netherite fails immediately with a message rather than running a timer that could never finish, so a player is never left holding a pick against a lock that was never going to turn.
+
+A successful pick leaves the lock on the door and simply sets it unlocked, exactly as its key would. It is not consumed, the lock is not consumed, and nothing is destroyed. Anyone can lock the door again afterwards with its key.
+
+An attempt ends the moment any of these happen:
+
+- The player walks more than two blocks from where they started.
+- The pick leaves their main hand.
+- The door is broken out from under them.
+- Somebody else unlocks the door first, or a different lock lands on it.
+- The player disconnects, which leaves nothing behind on the server.
+
+Abandoning an attempt is the failure case, and failure is what can snap a pick. The chance is `pickBreakChance`, `0.25` by default, rolled once when the attempt is abandoned; a pick that turned its lock never breaks, and a disconnect never costs one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
+
+The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it, so a client cannot declare a lock picked.
+
+`lockpickingEnabled false` switches picking off entirely, and a pick then does nothing at a locked door. Locks and keys carry on working as before.
+
 ### Turning The System Off
 
 `locksEnabled false` stops new locks being fitted and stops existing ones being enforced, so every door opens as it normally would. Locks already fitted are **kept, not cleared**: turning the system back on restores every one of them exactly as it was, locked doors still locked. A server switching to a claim mod loses nothing by trying this.
-
-Lockpicking is still to come. Sneaking at a locked door with no key currently tells you that you have no key, rather than starting a pick attempt.
 
 ## Configuration
 
@@ -143,8 +176,13 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
 | `/moredoors locks keyringCapacity <n>` | 12 | 1 to 64 |
 | `/moredoors locks locksEnabled <true\|false>` | `true` | |
-| `/moredoors locks lockpickingEnabled <true\|false>` | `true` | Reserved for lockpicking, which is not built yet |
+| `/moredoors locks lockpickingEnabled <true\|false>` | `true` | `false` makes a lockpick do nothing at a locked door |
 | `/moredoors locks dropLockOnBreak <true\|false>` | `true` | `false` destroys a locked door's lock instead |
+| `/moredoors locks pickDuration gold <ticks>` | 40 | 1 or above, and not above `copper` |
+| `/moredoors locks pickDuration copper <ticks>` | 60 | Not below `gold`, not above `iron` |
+| `/moredoors locks pickDuration iron <ticks>` | 100 | Not below `copper`, not above `diamond` |
+| `/moredoors locks pickDuration diamond <ticks>` | 160 | Not below `iron` |
+| `/moredoors locks pickBreakChance <0.0-1.0>` | 0.25 | 0.0 to 1.0 |
 
 Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.
 
@@ -152,7 +190,7 @@ There is no ceiling above the floors of two high and one wide. A maximum is what
 
 A change takes effect immediately and survives a restart. It applies to the next door placed: a door already standing keeps the size it was built at, so lowering the maximum never reshapes or breaks somebody's existing gate.
 
-Invalid input is refused rather than quietly adjusted. Setting a minimum above its maximum is rejected with the rule it broke, and nothing is written. A hand-edited file is treated the other way round, because nobody is waiting on an answer: out-of-range values are clamped on load, logged, and written back, so a typo can never stop a server booting. [`docs/adr/0012`](docs/adr/0012-door-size-bounds-are-always-enforced.md) covers why the two paths differ.
+Invalid input is refused rather than quietly adjusted. Setting a minimum above its maximum is rejected with the rule it broke, and so is a pick duration that would make a harder metal quicker to pick than a softer one, and nothing is written. A hand-edited file is treated the other way round, because nobody is waiting on an answer: out-of-range values are clamped on load, logged, and written back, so a typo can never stop a server booting. [`docs/adr/0012`](docs/adr/0012-door-size-bounds-are-always-enforced.md) covers why the two paths differ.
 
 ## Development
 

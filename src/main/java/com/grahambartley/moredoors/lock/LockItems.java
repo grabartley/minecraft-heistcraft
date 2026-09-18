@@ -11,6 +11,7 @@ import net.minecraft.util.Identifier;
 public final class LockItems {
 
   public static final String KEYRING_NAME = "keyring";
+  public static final String LOCKPICK_NAME = "lockpick";
   public static final int LOCK_STACK_SIZE = 1;
   public static final int KEYRING_STACK_SIZE = 1;
 
@@ -18,6 +19,7 @@ public final class LockItems {
   private static final Map<LockMetal, KeyItem> KEYS = new EnumMap<>(LockMetal.class);
 
   private static KeyringItem keyring;
+  private static LockpickItem lockpick;
 
   private LockItems() {}
 
@@ -47,6 +49,7 @@ public final class LockItems {
             registrations,
             KEYRING_NAME,
             new KeyringItem(new Item.Settings().maxCount(KEYRING_STACK_SIZE)));
+    lockpick = registered(registrations, LOCKPICK_NAME, new LockpickItem(new Item.Settings()));
   }
 
   public static LockItem lock(final LockMetal metal) {
@@ -61,6 +64,10 @@ public final class LockItems {
     return require(keyring, KEYRING_NAME);
   }
 
+  public static LockpickItem lockpick() {
+    return require(lockpick, LOCKPICK_NAME);
+  }
+
   public static List<KeyItem> keys() {
     return LockMetal.softestFirst().stream().map(LockItems::key).toList();
   }
@@ -72,6 +79,7 @@ public final class LockItems {
       items.add(key(metal));
     }
     items.add(keyring());
+    items.add(lockpick());
     return List.copyOf(items);
   }
 

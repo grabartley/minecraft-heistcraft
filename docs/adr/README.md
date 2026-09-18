@@ -31,6 +31,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0021](0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md) | A saloon door is a short leaf that swings both ways and comes back |
 | [0022](0022-a-texture-is-a-png-and-nothing-else.md) | A texture is a PNG and nothing else |
 | [0023](0023-a-lock-anchors-to-one-cell-and-refusals-run-through-one-gate.md) | A lock anchors to one cell, and every refusal runs through one gate |
+| [0024](0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) | Abandoning a pick attempt is the failure that breaks a pick |
 
 ## Writing A New Record
 

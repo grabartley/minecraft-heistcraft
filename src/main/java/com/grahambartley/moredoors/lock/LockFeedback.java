@@ -12,6 +12,7 @@ public final class LockFeedback {
 
   public static final float VOLUME = 0.7f;
   public static final float PITCH = 1.0f;
+  public static final String PROGRESS_KEY = "more-doors.lock.feedback.pick_progress";
 
   private LockFeedback() {}
 
@@ -27,12 +28,19 @@ public final class LockFeedback {
     }
   }
 
+  public static void progress(final PlayerEntity player, final int percent) {
+    if (player != null) {
+      player.sendMessage(Text.translatable(PROGRESS_KEY, percent), true);
+    }
+  }
+
   static Optional<SoundEvent> soundFor(final LockOutcome outcome) {
     return switch (outcome) {
       case LOCKED, FITTED -> Optional.of(LockSounds.lock());
-      case UNLOCKED -> Optional.of(LockSounds.unlock());
-      case REFUSED, NO_KEY -> Optional.of(LockSounds.rattle());
-      case PASS, ALREADY_FITTED, DISABLED -> Optional.empty();
+      case UNLOCKED, PICKED -> Optional.of(LockSounds.unlock());
+      case REFUSED, NO_KEY, PICK_UNPICKABLE, PICK_BROKEN, PICK_GIVEN_UP ->
+          Optional.of(LockSounds.rattle());
+      case PASS, ALREADY_FITTED, DISABLED, PICKING -> Optional.empty();
     };
   }
 }

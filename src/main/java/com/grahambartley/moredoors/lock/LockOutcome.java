@@ -8,7 +8,12 @@ public enum LockOutcome {
   LOCKED("more-doors.lock.feedback.locked"),
   UNLOCKED("more-doors.lock.feedback.unlocked"),
   REFUSED("more-doors.lock.feedback.refused"),
-  NO_KEY("more-doors.lock.feedback.no_key");
+  NO_KEY("more-doors.lock.feedback.no_key"),
+  PICKING("more-doors.lock.feedback.picking"),
+  PICK_UNPICKABLE("more-doors.lock.feedback.pick_unpickable"),
+  PICKED("more-doors.lock.feedback.picked"),
+  PICK_BROKEN("more-doors.lock.feedback.pick_broken"),
+  PICK_GIVEN_UP("more-doors.lock.feedback.pick_given_up");
 
   private final String translationKey;
 

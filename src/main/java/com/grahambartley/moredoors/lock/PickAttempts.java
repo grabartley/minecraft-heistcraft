@@ -1,10 +1,10 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorPowerSettling;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -32,10 +32,6 @@ public final class PickAttempts {
     return playerId == null ? Optional.empty() : Optional.ofNullable(attempts.get(playerId));
   }
 
-  public int size() {
-    return attempts.size();
-  }
-
   public void clear() {
     attempts.clear();
   }
@@ -56,15 +52,14 @@ public final class PickAttempts {
   }
 
   public void tick(final MinecraftServer server) {
-    if (attempts.isEmpty()) {
-      return;
+    for (final UUID playerId : Set.copyOf(attempts.keySet())) {
+      final ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+      if (player == null) {
+        attempts.remove(playerId);
+      } else {
+        advance(player);
+      }
     }
-    final Set<UUID> connected = new HashSet<>();
-    for (final ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-      connected.add(player.getUuid());
-      advance(player);
-    }
-    attempts.keySet().retainAll(connected);
   }
 
   void advance(final ServerPlayerEntity player) {
@@ -73,13 +68,17 @@ public final class PickAttempts {
       return;
     }
 
+    final LockConfig locks = ServerConfigHolder.current().locks();
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(attempt.anchor());
-    if (PickInterruption.interrupted(
-        Lockpicks.isLockpick(player.getMainHandStack()),
-        fitted,
-        attempt.lockId(),
-        attempt.strayedFrom(player.getPos(), STRAY_ALLOWANCE))) {
-      giveUp(world, player, attempt);
+    final PickEnding ending =
+        PickInterruption.of(
+            Lockpicks.isLockpick(player.getMainHandStack()),
+            attempt.strayedFrom(player.getPos(), STRAY_ALLOWANCE),
+            locks.locksEnabled() && locks.lockpickingEnabled(),
+            fitted,
+            attempt.lockId());
+    if (ending != PickEnding.CARRY_ON) {
+      giveUp(world, player, attempt, ending, locks.pickBreakChance());
       return;
     }
 
@@ -97,12 +96,15 @@ public final class PickAttempts {
   }
 
   private void giveUp(
-      final ServerWorld world, final ServerPlayerEntity player, final PickAttempt attempt) {
+      final ServerWorld world,
+      final ServerPlayerEntity player,
+      final PickAttempt attempt,
+      final PickEnding ending,
+      final float breakChance) {
     attempts.remove(player.getUuid());
     final boolean broke =
-        PickBreakage.breaks(
-                ServerConfigHolder.current().locks().pickBreakChance(),
-                world.getRandom().nextDouble())
+        ending == PickEnding.ABANDONED
+            && PickBreakage.breaks(breakChance, world.getRandom().nextDouble())
             && Lockpicks.breakOne(player);
     LockFeedback.give(
         world,

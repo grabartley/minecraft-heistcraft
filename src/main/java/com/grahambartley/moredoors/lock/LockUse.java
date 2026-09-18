@@ -63,7 +63,7 @@ public final class LockUse {
         LockInteraction.decide(
             fitted.get(), player.isSneaking(), KeyAccess.hasAccess(player, fitted.get().id()));
     if (outcome == LockOutcome.NO_KEY) {
-      final LockOutcome picking = beginPicking(anchor, player, held, fitted.get(), locks);
+      final LockOutcome picking = beginPicking(anchor, player, fitted.get(), locks);
       if (picking != LockOutcome.PASS) {
         return act(world, anchor, player, picking);
       }
@@ -80,11 +80,11 @@ public final class LockUse {
   private static LockOutcome beginPicking(
       final BlockPos anchor,
       final PlayerEntity player,
-      final ItemStack held,
       final DoorLock lock,
       final LockConfig locks) {
     final LockOutcome decided =
-        PickDecision.decide(Lockpicks.isLockpick(held), lock, locks.lockpickingEnabled());
+        PickDecision.decide(
+            Lockpicks.isLockpick(player.getMainHandStack()), lock, locks.lockpickingEnabled());
     if (decided != LockOutcome.PICKING) {
       return decided;
     }

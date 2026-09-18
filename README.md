@@ -142,19 +142,22 @@ Netherite fails immediately with a message rather than running a timer that coul
 
 A successful pick leaves the lock on the door and simply sets it unlocked, exactly as its key would. It is not consumed, the lock is not consumed, and nothing is destroyed. Anyone can lock the door again afterwards with its key.
 
-An attempt ends the moment any of these happen:
+An attempt ends the moment any of these happen, and only the first two cost the player anything.
 
-- The player walks more than two blocks from where they started.
-- The pick leaves their main hand.
-- The door is broken out from under them.
-- Somebody else unlocks the door first, or a different lock lands on it.
-- The player disconnects, which leaves nothing behind on the server.
+| How it ends | Can it snap the pick |
+|---|---|
+| The player walks more than two blocks from where they started | Yes |
+| The pick leaves their main hand | Yes |
+| The door is broken out from under them | No |
+| Somebody else unlocks the door first, or a different lock lands on it | No |
+| Lockpicking or the lock system is switched off mid-attempt | No |
+| The player disconnects | No, and nothing is left behind on the server |
 
-Abandoning an attempt is the failure case, and failure is what can snap a pick. The chance is `pickBreakChance`, `0.25` by default, rolled once when the attempt is abandoned; a pick that turned its lock never breaks, and a disconnect never costs one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
+Abandoning an attempt is the failure case, and failure is what can snap a pick. The chance is `pickBreakChance`, `0.25` by default, rolled once and only when the player themselves let go. A pick that turned its lock never breaks, and nothing outside the player's control ever costs them one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
 The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it, so a client cannot declare a lock picked.
 
-`lockpickingEnabled false` switches picking off entirely, and a pick then does nothing at a locked door. Locks and keys carry on working as before.
+`lockpickingEnabled false` switches picking off entirely: a pick does nothing at a locked door, and any attempt already running ends without costing the player a pick. Locks and keys carry on working as before.
 
 ### Turning The System Off
 

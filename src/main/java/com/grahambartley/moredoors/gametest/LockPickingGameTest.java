@@ -234,6 +234,32 @@ public final class LockPickingGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = SNAPPING_BATCH,
       tickLimit = TICK_LIMIT)
+  public void anAttemptTakenAwayNeverSnapsThePick(TestContext context) {
+    final ServerPlayerEntity player = picker(context);
+    lockedDoor(context, LockMetal.DIAMOND, true);
+
+    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(
+        START_TICK + 1,
+        () ->
+            context
+                .getWorld()
+                .breakBlock(context.getAbsolutePos(LockTestSupport.LOWER_HALF), false));
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertEquals(
+              PICKS_CARRIED,
+              player.getMainHandStack().getCount(),
+              "A door broken out from under a player should never cost them a pick");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SNAPPING_BATCH,
+      tickLimit = TICK_LIMIT)
   public void aCertainBreakChanceSnapsThePickOnAnAbandonedAttempt(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     lockedDoor(context, LockMetal.DIAMOND, true);

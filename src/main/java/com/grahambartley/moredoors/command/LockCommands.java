@@ -92,8 +92,7 @@ public final class LockCommands implements ConfigCommandSection {
       duration.then(
           CommandManager.literal(tier.optionName())
               .then(
-                  CommandManager.argument(
-                          VALUE, IntegerArgumentType.integer(PickDurations.FEWEST_TICKS))
+                  CommandManager.argument(VALUE, IntegerArgumentType.integer())
                       .executes(context -> setPickDuration(context, tier))));
     }
     return duration;

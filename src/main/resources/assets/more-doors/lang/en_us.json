@@ -52,7 +52,7 @@
   "more-doors.lock.feedback.locked": "Locked.",
   "more-doors.lock.feedback.no_key": "This door is locked and you have no key for it.",
   "more-doors.lock.feedback.pick_broken": "Your lockpick snaps in the lock.",
-  "more-doors.lock.feedback.pick_given_up": "You lose the lock and give up on it.",
+  "more-doors.lock.feedback.pick_given_up": "You lose your grip on the lock and give up on it.",
   "more-doors.lock.feedback.pick_progress": "Picking: %s%%",
   "more-doors.lock.feedback.pick_unpickable": "No pick will turn a netherite lock. Find its key, or break the door.",
   "more-doors.lock.feedback.picked": "The lock turns. Picked.",

@@ -13,11 +13,19 @@ The second open question was where an attempt lives. An attempt spans many ticks
 
 ## Abandoning the attempt is the failure
 
-An attempt ends early when the player strays more than two blocks from where they started, when the pick leaves their main hand, when the lock stops being the locked lock the attempt began against, or when the player disconnects. Every one of those is a failure, and the break chance is rolled once against it. A pick that turned its lock is never rolled for at all.
+An attempt ends early for several reasons, and they are not all the player's doing. Only the ones that are roll the break chance:
+
+| Ending | Cause | Rolled |
+|---|---|---|
+| The player strays more than two blocks | The player let go | Yes |
+| The pick leaves their main hand | The player let go | Yes |
+| The lock stops being the locked lock the attempt began against | Somebody else, or the world | No |
+| Picking or the lock system is switched off | The operator | No |
+| The player disconnects | Nobody | No |
 
 The alternative was to roll on success, which reads as a tax on winning rather than a cost of failing, or to invent a fail state inside the timer, which is a coin flip dressed as a mechanic and makes the timer feel worse than it needs to. Tying breakage to abandonment means the player always knows why they lost the pick: they let go.
 
-The one exception is a disconnect. Nothing is rolled and nothing is broken, because the player is not there to be told, and a dropped connection is not a decision.
+Charging for the other endings would break that. A player whose door is smashed by somebody else, or whose server operator switched picking off under them, did not make a decision, and a dropped connection is not one either. `PickInterruption` therefore reports *why* an attempt ended rather than merely that it did, and only an abandonment reaches the roll.
 
 Disabling the cost entirely is one command away, and a server that wants picking to be free sets `pickBreakChance` to `0`. The default of `0.25` against a recipe that yields two picks makes an abandoned attempt sting without being a trip back to the crafting bench.
 
@@ -34,5 +42,7 @@ The whole attempt is resolved on the server. The client sends the interaction th
 ## Consequences
 
 Interruption is now a single decision, `PickInterruption`, taking plain values rather than a world, so every rule it enforces is a unit test rather than a game test. The tier durations and the break chance validate the same way door size bounds do: a command that would make a harder metal quicker to pick than a softer one is rejected with the rule it broke, while a hand-edited file is reconciled on load rather than stopping the server booting ([ADR 0012](0012-door-size-bounds-are-always-enforced.md)).
+
+The lock configuration is re-read every tick an attempt advances, so switching picking off takes effect on attempts already in flight rather than only on the next one.
 
 Accepted drawback: a player whose game stutters at the wrong moment can stray far enough to lose an attempt, and a pick with it. The two-block allowance is generous enough that ordinary standing still never trips it, and the cost of being wrong is one of two picks from a nugget and a stick.

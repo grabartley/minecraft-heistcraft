@@ -3,9 +3,11 @@ package com.grahambartley.moredoors.lock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -34,6 +36,14 @@ class LockFeedbackTest {
   @DisplayName("every outcome the door reacts to picks the sound that describes it")
   void everyAudibleOutcomeHasItsSound(final LockOutcome outcome, final String expected) {
     assertEquals(expected, LockFeedback.soundFor(outcome).orElseThrow().getId().getPath());
+  }
+
+  @Test
+  @DisplayName("the picking progress the action bar shows has English text to show")
+  void theProgressLineHasEnglishText() {
+    assertTrue(
+        EnglishText.hasTextFor(LockFeedback.PROGRESS_KEY),
+        "No shipped text for " + LockFeedback.PROGRESS_KEY);
   }
 
   @ParameterizedTest

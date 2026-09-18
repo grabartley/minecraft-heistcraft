@@ -28,7 +28,7 @@
   "more-doors.command.not_saved": "More Doors could not write that change to the world save, so nothing was changed.",
   "more-doors.command.set": "Set %s to %s.",
   "more-doors.command.status.header": "More Doors configuration",
-  "more-doors.command.status.locks": "Locks: keyring capacity %s",
+  "more-doors.command.status.locks": "Locks: locks enabled %s, lockpicking enabled %s, keyring capacity %s, lock drops on break %s",
   "more-doors.command.status.size": "Sizing: height %s to %s, width %s to %s, wide doors split into double doors: %s",
   "more-doors.command.unavailable": "More Doors configuration is not loaded on this server.",
   "more-doors.info.door.both_ways": "Swings whichever way takes it away from whoever pushed it, so it opens from either side.",
@@ -44,6 +44,13 @@
   "more-doors.key.tooltip.uncut": "Not cut to any lock",
   "more-doors.keyring.tooltip.count": "%s of %s keys",
   "more-doors.keyring.tooltip.empty": "Holds no keys",
+  "more-doors.lock.feedback.already_fitted": "This door already carries a lock.",
+  "more-doors.lock.feedback.disabled": "Locks are switched off on this server.",
+  "more-doors.lock.feedback.fitted": "Lock fitted. Sneak and use it with its key to lock and unlock this door.",
+  "more-doors.lock.feedback.locked": "Locked.",
+  "more-doors.lock.feedback.no_key": "This door is locked and you have no key for it.",
+  "more-doors.lock.feedback.refused": "This door is locked. Sneak and use it with its key to unlock it first.",
+  "more-doors.lock.feedback.unlocked": "Unlocked.",
   "more-doors.lock.tooltip.identified": "Lock %s",
   "more-doors.lock.tooltip.unkeyed": "Not yet keyed",
   "more-doors.refusal.doorway_obstructed": "Something is standing in this doorway.",
@@ -51,5 +58,8 @@
   "more-doors.refusal.no_ground_in_reach": "This doorway has no floor within a door's height. Try clicking lower down.",
   "more-doors.refusal.no_room_to_swing": "This door has nowhere to swing. Clear the space in front of it.",
   "more-doors.refusal.not_an_opening": "This is not a doorway a door can fill.",
-  "more-doors.refusal.opening_too_small": "This doorway is too small for a door."
+  "more-doors.refusal.opening_too_small": "This doorway is too small for a door.",
+  "more-doors.subtitles.door.lock": "Door locks",
+  "more-doors.subtitles.door.rattle": "Door rattles",
+  "more-doors.subtitles.door.unlock": "Door unlocks"
 }

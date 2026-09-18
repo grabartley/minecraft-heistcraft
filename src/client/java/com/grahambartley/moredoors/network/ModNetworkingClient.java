@@ -12,7 +12,14 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.registerGlobalReceiver(
         SyncServerConfigPayload.ID,
         (payload, context) -> MoreDoorsClient.serverConfig().receive(payload.config()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        DoorLockSyncPayload.ID,
+        (payload, context) ->
+            MoreDoorsClient.doorLocks().receive(payload.replacesEverything(), payload.entries()));
     ClientPlayConnectionEvents.DISCONNECT.register(
-        (handler, client) -> MoreDoorsClient.serverConfig().clear());
+        (handler, client) -> {
+          MoreDoorsClient.serverConfig().clear();
+          MoreDoorsClient.doorLocks().clear();
+        });
   }
 }

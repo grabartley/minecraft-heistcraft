@@ -50,7 +50,14 @@
       "com.grahambartley.moredoors.gametest.LockCraftingGameTest",
       "com.grahambartley.moredoors.gametest.LockRecipeGameTest",
       "com.grahambartley.moredoors.gametest.KeyAccessGameTest",
-      "com.grahambartley.moredoors.gametest.KeyringItemGameTest"
+      "com.grahambartley.moredoors.gametest.KeyringItemGameTest",
+      "com.grahambartley.moredoors.gametest.LockAnchorGameTest",
+      "com.grahambartley.moredoors.gametest.DoorLocksGameTest",
+      "com.grahambartley.moredoors.gametest.LockUseGameTest",
+      "com.grahambartley.moredoors.gametest.LockBreakingGameTest",
+      "com.grahambartley.moredoors.gametest.LockOpeningGateGameTest",
+      "com.grahambartley.moredoors.gametest.LockApplicationGameTest",
+      "com.grahambartley.moredoors.gametest.DoorPowerSettlingGameTest"
     ]
   },
   "mixins": [

@@ -1,0 +1,83 @@
+package com.grahambartley.moredoors.lock;
+
+import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.door.DoorPowerSettling;
+import java.util.Optional;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public final class LockUse {
+
+  private LockUse() {}
+
+  public static void register() {
+    UseBlockCallback.EVENT.register(LockUse::onUseBlock);
+  }
+
+  static ActionResult onUseBlock(
+      final PlayerEntity player, final World world, final Hand hand, final BlockHitResult hit) {
+    if (!(world instanceof ServerWorld serverWorld)) {
+      return ActionResult.PASS;
+    }
+    final Optional<BlockPos> anchor = LockAnchor.of(serverWorld, hit.getBlockPos());
+    if (anchor.isEmpty()) {
+      return ActionResult.PASS;
+    }
+    return resolve(serverWorld, anchor.get(), player, player.getStackInHand(hand));
+  }
+
+  private static ActionResult resolve(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final PlayerEntity player,
+      final ItemStack held) {
+    final boolean enabled = ServerConfigHolder.current().locks().locksEnabled();
+    final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
+    final LockOutcome application =
+        player.isSneaking() && fitted.isPresent()
+            ? LockOutcome.PASS
+            : LockApplication.decide(held, fitted);
+
+    if (application != LockOutcome.PASS) {
+      return act(
+          world,
+          anchor,
+          player,
+          enabled
+              ? LockApplication.apply(world, anchor, player, held, application)
+              : LockOutcome.DISABLED);
+    }
+    if (!enabled || fitted.isEmpty()) {
+      return ActionResult.PASS;
+    }
+    final LockOutcome outcome =
+        LockInteraction.decide(
+            fitted.get(), player.isSneaking(), KeyAccess.hasAccess(player, fitted.get().id()));
+    if (outcome == LockOutcome.UNLOCKED || outcome == LockOutcome.LOCKED) {
+      DoorLocks.put(world, anchor, fitted.get().toggled());
+    }
+    if (outcome == LockOutcome.UNLOCKED) {
+      DoorPowerSettling.settle(world, anchor);
+    }
+    return act(world, anchor, player, outcome);
+  }
+
+  private static ActionResult act(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final PlayerEntity player,
+      final LockOutcome outcome) {
+    if (outcome == LockOutcome.PASS) {
+      return ActionResult.PASS;
+    }
+    LockFeedback.give(world, anchor, player, outcome);
+    return ActionResult.SUCCESS;
+  }
+}

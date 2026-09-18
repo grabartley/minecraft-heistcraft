@@ -19,25 +19,35 @@ class LockCommandsTest {
 
   private static final LockCommands COMMANDS = new LockCommands(null);
 
-  @Test
-  @DisplayName("the lock status line reports the keyring capacity in force")
-  void reportsTheKeyringCapacity() {
-    final MoreDoorsConfig config =
-        MoreDoorsConfig.DEFAULT.withLocks(LockConfig.DEFAULT.withKeyringCapacity(7));
-
+  private static TranslatableTextContent statusOf(final MoreDoorsConfig config) {
     final List<Text> lines = COMMANDS.statusLines(config);
-
     assertEquals(1, lines.size());
-    final TranslatableTextContent line = (TranslatableTextContent) lines.get(0).getContent();
-    assertEquals(LockCommands.STATUS_KEY, line.getKey());
-    assertEquals(7, line.getArgs()[0]);
+    return (TranslatableTextContent) lines.get(0).getContent();
   }
 
   @Test
-  @DisplayName("the lock node and its option are named the way the config file names them")
-  void namesItsOptionAfterTheConfig() {
+  @DisplayName("the lock status line reports every lock option in force")
+  void reportsEveryOption() {
+    final MoreDoorsConfig config =
+        MoreDoorsConfig.DEFAULT.withLocks(new LockConfig(true, false, 7, false));
+
+    final TranslatableTextContent line = statusOf(config);
+
+    assertEquals(LockCommands.STATUS_KEY, line.getKey());
+    assertEquals("true", line.getArgs()[0]);
+    assertEquals("false", line.getArgs()[1]);
+    assertEquals(7, line.getArgs()[2]);
+    assertEquals("false", line.getArgs()[3]);
+  }
+
+  @Test
+  @DisplayName("the lock node and its options are named the way the config file names them")
+  void namesItsOptionsAfterTheConfig() {
     assertEquals("locks", LockCommands.NODE);
     assertEquals("keyringCapacity", LockCommands.KEYRING_CAPACITY_OPTION);
+    assertEquals("locksEnabled", LockCommands.LOCKS_ENABLED_OPTION);
+    assertEquals("lockpickingEnabled", LockCommands.LOCKPICKING_ENABLED_OPTION);
+    assertEquals("dropLockOnBreak", LockCommands.DROP_LOCK_ON_BREAK_OPTION);
   }
 
   @Test

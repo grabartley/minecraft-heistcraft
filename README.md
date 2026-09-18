@@ -8,9 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys with keyrings and key copying, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on any door in the game including vanilla ones, keyrings and key copying, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
-Still to come: applying a lock to a door and the interaction model around it, lockpicking, sliding doors, and knocking on doors and doorbells.
+Still to come: lockpicking, sliding doors, and knocking on doors and doorbells.
 
 ## Dependencies
 
@@ -87,13 +87,51 @@ Key copying is deliberately unrestricted. Anyone holding a key can copy it, whic
 
 A key grants access from anywhere in the player's inventory, held or not, and a key on a keyring grants access exactly as a loose one does. Keys inside shulker boxes, ender chests, or any other container do not, which is what keeps the check cheap enough to run on every interaction. A keyring cannot go inside a keyring, so the search never looks more than one level deep. Destroying a keyring drops the keys it held rather than voiding them.
 
-The lock item itself does nothing to a door yet. Applying a lock, the locked-door interaction model, and lockpicking are still to come.
+### Fitting A Lock
+
+Use a lock on any door and it goes on that door. **Any** door: an oak door with a lock on it is still a plain `minecraft:oak_door`, with no block entity and no extra block state, because the lock is held alongside the world rather than inside the block. Modded doors from other mods work the same way, and so do this mod's own doors.
+
+A door carries one lock however many blocks it occupies. Fitting a lock to any part of a five-wide door locks the whole door, and a door that already carries one refuses a second and tells you so. A fitted lock is visible on the closed door, so you can tell a locked door from an ordinary one before trying it. The lock survives a restart and a chunk reload.
+
+A freshly fitted lock starts **unlocked**. Fitting is not locking.
+
+### The Interaction Table
+
+This is the least guessable part of the mod, so it is worth reading once.
+
+| Input | Condition | What happens |
+|---|---|---|
+| Use | Door is unlocked | The door opens normally |
+| Use | Door is locked | It rattles and refuses, **even when you are holding its key** |
+| Sneak + use | You have the matching key, loose or on a ring | Toggles locked and unlocked, with a sound either way |
+| Sneak + use | Door is locked, no matching key | It rattles and tells you the door is locked |
+| Sneak + use | Door is unlocked, no matching key | Nothing. An unlocked door is left entirely alone |
+
+Holding the key never opens a door on its own. You unlock, then you open, and they are two deliberate actions. That is not an oversight: a door that unlocks itself for whoever is carrying the key has no locked state worth having, and you could never leave your own front door unlocked for someone else. The rattle you get while holding the key is the lock telling you it is there. [`docs/adr/0005`](docs/adr/0005-unlocking-and-opening-are-separate.md) covers the reasoning.
+
+Lock state is separate from door state, so a door can be locked while it stands open. A locked door can still be **shut**; locking it only stops it opening.
+
+**Redstone does not open a locked door either**, and neither do villagers. A door that is already open stays open when you lock it: locking only stops a door opening, so a signal arriving at a locked door leaves it exactly as it was. Unlock a door while its signal is still on and it opens straight away, without the redstone needing to be cycled. Gold, netherite, and barred doors are redstone-only, so a lock on one of those makes it inert until it is unlocked by hand. That is the same rule applied consistently rather than a special case.
+
+### Getting A Lock Back
+
+There is no removal tool. **Breaking the door gives the lock back**, as an item, with its id intact, so every key already cut for it still works once it goes on another door.
+
+Locks were never protection against destruction, since anybody could already break a vanilla door, so making destruction the removal path takes nothing away and it is the only way back into a netherite lock whose key has been lost. Breaking any part of a wide door returns exactly one lock, not one per block. An explosion, a piston, or another block replacing the door all give the lock back the same way. Breaking a door in creative drops nothing, matching vanilla.
+
+A server that wants lock removal to cost something sets `dropLockOnBreak` to `false`. Then breaking a door that was **locked** destroys its lock, while a door left unlocked still gives it back.
+
+### Turning The System Off
+
+`locksEnabled false` stops new locks being fitted and stops existing ones being enforced, so every door opens as it normally would. Locks already fitted are **kept, not cleared**: turning the system back on restores every one of them exactly as it was, locked doors still locked. A server switching to a claim mod loses nothing by trying this.
+
+Lockpicking is still to come. Sneaking at a locked door with no key currently tells you that you have no key, rather than starting a pick attempt.
 
 ## Configuration
 
 Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.
 
-Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries toggles for sliding doors, lockpicking, and knocking; those features are not built yet, and each brings its own command nodes and status lines when it lands.
+Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries toggles for sliding doors and knocking; those features are not built yet, and each brings its own command nodes and status lines when it lands.
 
 | Command | Default | Valid range |
 |---|---|---|
@@ -104,6 +142,9 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors size maxDoorWidth <n>` | 5 | 1 or above, and not below `minDoorWidth` |
 | `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
 | `/moredoors locks keyringCapacity <n>` | 12 | 1 to 64 |
+| `/moredoors locks locksEnabled <true\|false>` | `true` | |
+| `/moredoors locks lockpickingEnabled <true\|false>` | `true` | Reserved for lockpicking, which is not built yet |
+| `/moredoors locks dropLockOnBreak <true\|false>` | `true` | `false` destroys a locked door's lock instead |
 
 Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.
 
@@ -121,6 +162,8 @@ Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo cove
 - `./gradlew runClient` launches the dev client
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots
+
+Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, released under CC0, and are shipped here downmixed to mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds.
 
 Textures are the PNGs under [`src/main/resources/assets/more-doors/textures/`](src/main/resources/assets/more-doors/textures/), with no second representation of any image in the repository. The unit suite still fails when a declared door style is missing a texture it ships. [`docs/adr/0022`](docs/adr/0022-a-texture-is-a-png-and-nothing-else.md) covers why an earlier text-source scheme was dropped.
 

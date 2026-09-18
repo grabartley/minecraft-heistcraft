@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.attachment;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,12 +27,26 @@ public record DoorAttachmentBinding<A>(
 
   public void moveAll(
       final DoorAttachmentStore<A> store,
+      final ServerWorld world,
       final List<BlockPos> positions,
       final Direction direction) {
+    final List<BlockPos> vacated = new ArrayList<>();
     final Map<BlockPos, A> inFlight = new LinkedHashMap<>();
     for (final BlockPos pos : positions) {
-      store.detach(pos).ifPresent(attachment -> inFlight.put(pos.offset(direction), attachment));
+      store
+          .detach(pos)
+          .ifPresent(
+              attachment -> {
+                vacated.add(pos);
+                inFlight.put(pos.offset(direction), attachment);
+              });
     }
     inFlight.forEach(store::attach);
+    for (final BlockPos from : vacated) {
+      if (!inFlight.containsKey(from)) {
+        listener.onVacated(world, from);
+      }
+    }
+    inFlight.forEach((to, attachment) -> listener.onLanded(world, to, attachment));
   }
 }

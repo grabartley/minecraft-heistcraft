@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.door.DoorOperationGates;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
@@ -41,7 +42,8 @@ public final class DoorStructureToggle {
     BlockState origin = world.getBlockState(structure.origin());
     if (!(origin.getBlock() instanceof BaseDoorBlock block)
         || origin.get(DoorBlock.OPEN) == open
-        || (open && !hasRoomToSwing(world, structure))) {
+        || (open && !hasRoomToSwing(world, structure))
+        || (open && !DoorOperationGates.shared().allowsOpening(world, structure.origin()))) {
       return false;
     }
     if (!open) {
@@ -96,8 +98,9 @@ public final class DoorStructureToggle {
       final BaseDoorBlock block,
       final boolean open,
       final boolean powered) {
+    final Set<BlockPos> kept = Set.copyOf(structure.positionsWhen(open));
     for (final BlockPos pos : structure.positionsWhen(!open)) {
-      if (world.getBlockState(pos).isOf(block)) {
+      if (!kept.contains(pos) && world.getBlockState(pos).isOf(block)) {
         world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
       }
     }

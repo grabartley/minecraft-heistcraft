@@ -60,7 +60,9 @@
       "com.grahambartley.moredoors.gametest.DoorPowerSettlingGameTest",
       "com.grahambartley.moredoors.gametest.LockLeafGameTest",
       "com.grahambartley.moredoors.gametest.LockPlacementGameTest",
-      "com.grahambartley.moredoors.gametest.LockPickingGameTest"
+      "com.grahambartley.moredoors.gametest.LockPickingGameTest",
+      "com.grahambartley.moredoors.gametest.PickingVisibilityGameTest",
+      "com.grahambartley.moredoors.gametest.LockpickingMinigameGameTest"
     ]
   },
   "mixins": [

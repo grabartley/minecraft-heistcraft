@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
+import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -48,6 +49,16 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           PickDurations::diamondTicks,
           PickDurations::new);
 
+  private static final PacketCodec<PacketByteBuf, PickingConfig> PICKING =
+      PacketCodec.tuple(
+          PICK_DURATIONS,
+          PickingConfig::durations,
+          PacketCodecs.FLOAT,
+          PickingConfig::breakChance,
+          PacketCodecs.BOOL,
+          PickingConfig::minigameEnabled,
+          PickingConfig::new);
+
   private static final PacketCodec<PacketByteBuf, LockConfig> LOCKS =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -58,10 +69,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           LockConfig::keyringCapacity,
           PacketCodecs.BOOL,
           LockConfig::dropLockOnBreak,
-          PICK_DURATIONS,
-          LockConfig::pickDurations,
-          PacketCodecs.FLOAT,
-          LockConfig::pickBreakChance,
+          PICKING,
+          LockConfig::picking,
           LockConfig::new);
 
   private static final PacketCodec<PacketByteBuf, KnockingConfig> KNOCKING =

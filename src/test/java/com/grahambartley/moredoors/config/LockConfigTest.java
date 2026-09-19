@@ -19,8 +19,8 @@ class LockConfigTest {
   private static final LockConfig FIDDLED =
       LockConfig.DEFAULT
           .withKeyringCapacity(9)
-          .withPickDurations(new PickDurations(20, 30, 40, 50))
-          .withPickBreakChance(0.75f);
+          .withPicking(picking -> picking.withDurations(new PickDurations(20, 30, 40, 50)))
+          .withPicking(picking -> picking.withBreakChance(0.75f));
 
   @Test
   @DisplayName("locks and lockpicking are both on by default, with room on a ring for a dozen keys")
@@ -29,8 +29,8 @@ class LockConfigTest {
     assertTrue(LockConfig.DEFAULT.lockpickingEnabled());
     assertTrue(LockConfig.DEFAULT.dropLockOnBreak());
     assertEquals(LockConfig.DEFAULT_KEYRING_CAPACITY, LockConfig.DEFAULT.keyringCapacity());
-    assertEquals(PickDurations.DEFAULT, LockConfig.DEFAULT.pickDurations());
-    assertEquals(LockConfig.DEFAULT_PICK_BREAK_CHANCE, LockConfig.DEFAULT.pickBreakChance());
+    assertEquals(PickDurations.DEFAULT, LockConfig.DEFAULT.picking().durations());
+    assertEquals(PickingConfig.DEFAULT_BREAK_CHANCE, LockConfig.DEFAULT.picking().breakChance());
   }
 
   @ParameterizedTest
@@ -70,35 +70,6 @@ class LockConfigTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0.0,0.0", "0.25,0.25", "1.0,1.0"})
-  @DisplayName("a break chance inside the allowed range is kept as it was given")
-  void keepsAnAllowedBreakChance(final float requested, final float expected) {
-    assertEquals(expected, LockConfig.DEFAULT.withPickBreakChance(requested).pickBreakChance());
-  }
-
-  @ParameterizedTest
-  @CsvSource({"-0.5,0.0", "1.5,1.0", "-100.0,0.0", "100.0,1.0"})
-  @DisplayName("a break chance outside the allowed range is pulled back into it")
-  void clampsAnImpossibleBreakChance(final float requested, final float expected) {
-    assertEquals(expected, LockConfig.DEFAULT.withPickBreakChance(requested).pickBreakChance());
-  }
-
-  @Test
-  @DisplayName("durations where a harder metal picks faster are reconciled rather than kept")
-  void clampsIncoherentDurations() {
-    final PickDurations requested = new PickDurations(160, 100, 60, 40);
-
-    assertEquals(
-        requested.clamped(), LockConfig.DEFAULT.withPickDurations(requested).pickDurations());
-  }
-
-  @Test
-  @DisplayName("no durations at all fall back to the shipped defaults")
-  void fallsBackToDefaultDurations() {
-    assertEquals(PickDurations.DEFAULT, LockConfig.DEFAULT.withPickDurations(null).pickDurations());
-  }
-
-  @ParameterizedTest
   @MethodSource("changes")
   @DisplayName("changing one lock option leaves every other lock option exactly as it was")
   void eachChangeTouchesNothingElse(final String option, final UnaryOperator<LockConfig> change) {
@@ -114,8 +85,15 @@ class LockConfigTest {
         change("locksEnabled", locks -> locks.withLocksEnabled(false)),
         change("lockpickingEnabled", locks -> locks.withLockpickingEnabled(false)),
         change("dropLockOnBreak", locks -> locks.withDropLockOnBreak(false)),
-        change("pickDurations", locks -> locks.withPickDurations(new PickDurations(5, 10, 15, 20))),
-        change("pickBreakChance", locks -> locks.withPickBreakChance(0.1f)));
+        change(
+            "pickDurations",
+            locks ->
+                locks.withPicking(locks.picking().withDurations(new PickDurations(5, 10, 15, 20)))),
+        change(
+            "pickBreakChance", locks -> locks.withPicking(locks.picking().withBreakChance(0.1f))),
+        change(
+            "minigameEnabled",
+            locks -> locks.withPicking(locks.picking().withMinigameEnabled(false))));
   }
 
   private static Arguments change(final String option, final UnaryOperator<LockConfig> change) {
@@ -128,7 +106,8 @@ class LockConfigTest {
         .withLocksEnabled(FIDDLED.locksEnabled())
         .withLockpickingEnabled(FIDDLED.lockpickingEnabled())
         .withDropLockOnBreak(FIDDLED.dropLockOnBreak())
-        .withPickDurations(FIDDLED.pickDurations())
-        .withPickBreakChance(FIDDLED.pickBreakChance());
+        .withPicking(picking -> picking.withDurations(FIDDLED.picking().durations()))
+        .withPicking(picking -> picking.withBreakChance(FIDDLED.picking().breakChance()))
+        .withPicking(picking -> picking.withMinigameEnabled(FIDDLED.picking().minigameEnabled()));
   }
 }

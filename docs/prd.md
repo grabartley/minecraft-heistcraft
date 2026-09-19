@@ -45,7 +45,7 @@ The first release is the mod as a complete, usable product: doors that fill thei
 | The first release accepts | The first release does not accept |
 |---|---|
 | A style list smaller than the eventual one | A style that does not work with sizing, locking, and knocking |
-| Timed lockpicking rather than the interactive minigame | Any picking result a client can declare for itself |
+| Either picking mode as the default, minigame or timer | Any picking result a client can declare for itself |
 | Rough edges on uncommon opening shapes | A placement that consumes blocks the player did not intend to lose |
 | Sounds and sprites that improve later | A feature reachable only from a graphical screen |
 | Doors that are unremarkable to look at | An item, block, or option missing from the creative tab, the command tree, or the configuration screen |
@@ -56,7 +56,6 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 
 | Deferred | Why |
 |---|---|
-| The interactive lockpicking minigame | Timed picking delivers everything locks depend on, and the minigame's server validation is settled first against the simpler client. Its interface art ships ahead of the feature, so the sheet in `textures/gui/` is deliberately drawn by nothing |
 | Ownership, permissions, and area protection | A different product. Locks are objects, not claims |
 | Keypair cryptography for locks | UUID matching is sufficient for the threat model |
 | Notifying offline players, and messaging beyond sound | Knocking is a sound in the world, not a mail system |
@@ -292,7 +291,7 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 | PICK-10 | The animation runs for the duration of the attempt and stops when it ends, however it ended |
 | PICK-11 | A client cannot suppress its own picking animation |
 | PICK-12 | Picking can be disabled independently of locks |
-| PICK-13 | The interactive minigame, when it exists, replaces the timer against the same server-side validation |
+| PICK-13 | The interactive minigame replaces the timer against the same server-side validation, and a server can fall back to the timer |
 | PICK-14 | The server holds the solution and validates every attempt. The client renders and sends input only |
 
 **Not supported:** picking a netherite lock; picking without a lockpick; picking invisibly; a client declaring an attempt successful; picking a door that carries no lock.

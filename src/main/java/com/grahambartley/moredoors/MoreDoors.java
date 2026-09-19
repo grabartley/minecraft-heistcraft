@@ -13,6 +13,9 @@ import com.grahambartley.moredoors.lock.LockPicking;
 import com.grahambartley.moredoors.lock.LockRecipes;
 import com.grahambartley.moredoors.lock.LockSounds;
 import com.grahambartley.moredoors.lock.LockUse;
+import com.grahambartley.moredoors.lock.PickingSync;
+import com.grahambartley.moredoors.lock.PuzzlePicking;
+import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworking;
 import com.grahambartley.moredoors.network.ServerConfigSync;
 import com.grahambartley.moredoors.registry.DoorItemGroup;
@@ -28,6 +31,7 @@ public class MoreDoors implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    ModNetworking.registerPayloads();
     DoorStructures.register();
     DoorLocks.register();
     SaloonRests.register();
@@ -40,10 +44,12 @@ public class MoreDoors implements ModInitializer {
     LockUse.register();
     LockBreaking.register();
     LockPicking.register();
+    PuzzlePicking.register();
+    ModScreenHandlers.register();
     DoorItemGroup.register(ModDoors::doors, LockItems::all);
-    ModNetworking.registerPayloads();
     ServerConfigSync.register();
     DoorLockSync.register();
+    PickingSync.register();
     MoreDoorsCommands.register();
     LOGGER.info("More Doors initialized");
   }

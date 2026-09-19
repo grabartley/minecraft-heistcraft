@@ -94,7 +94,12 @@ class ConfigFileTest {
                 2,
                 false),
             new SlidingDoorConfig(false),
-            new LockConfig(false, true, 9, false, new PickDurations(11, 22, 33, 44), 0.6f),
+            new LockConfig(
+                false,
+                true,
+                9,
+                false,
+                new PickingConfig(new PickDurations(11, 22, 33, 44), 0.6f, true)),
             new KnockingConfig(true, false));
 
     assertTrue(ConfigFile.save(paths(), config));

@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -75,8 +76,12 @@ public final class LockPickingGameTest implements FabricGameTest {
     LockTestSupport.applyLockConfig(
         locks ->
             locks
-                .withPickDurations(LockTestSupport.FAST_PICKS)
-                .withPickBreakChance(breakChance)
+                .withPicking(
+                    locks
+                        .picking()
+                        .withDurations(LockTestSupport.FAST_PICKS)
+                        .withBreakChance(breakChance)
+                        .withMinigameEnabled(false))
                 .withLockpickingEnabled(pickingEnabled));
   }
 
@@ -85,8 +90,7 @@ public final class LockPickingGameTest implements FabricGameTest {
     LockTestSupport.applyLockConfig(
         locks ->
             locks
-                .withPickDurations(LockConfig.DEFAULT.pickDurations())
-                .withPickBreakChance(LockConfig.DEFAULT_PICK_BREAK_CHANCE)
+                .withPicking(PickingConfig.DEFAULT)
                 .withLockpickingEnabled(LockConfig.DEFAULT_LOCKPICKING_ENABLED));
   }
 

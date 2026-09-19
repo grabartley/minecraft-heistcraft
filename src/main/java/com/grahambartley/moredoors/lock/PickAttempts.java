@@ -37,6 +37,10 @@ public final class PickAttempts {
     return playerId == null ? Optional.empty() : Optional.ofNullable(attempts.get(playerId));
   }
 
+  public Set<UUID> pickers() {
+    return Set.copyOf(attempts.keySet());
+  }
+
   public void clear() {
     attempts.clear();
   }
@@ -85,7 +89,7 @@ public final class PickAttempts {
             locks.locksEnabled() && locks.lockpickingEnabled(),
             carrying.isPresent());
     if (ending != PickEnding.CARRY_ON) {
-      giveUp(world, player, attempt, ending, locks.pickBreakChance());
+      giveUp(world, player, attempt, ending, locks.picking().breakChance());
       return;
     }
 

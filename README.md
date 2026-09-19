@@ -8,9 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, timed lockpicking that scales with the lock's metal, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
-Still to come: the interactive lockpicking minigame, sliding doors, and knocking on doors and doorbells.
+Still to come: sliding doors, and knocking on doors and doorbells.
 
 ## Dependencies
 
@@ -130,9 +130,21 @@ A server that wants lock removal to cost something sets `dropLockOnBreak` to `fa
 
 ### Lockpicking
 
-A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs, and the lock scrapes as it is worked so anyone nearby can hear it. A pick that snaps says so with a sound of its own.
+A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts. What happens next depends on `minigameEnabled`, which is on by default.
 
-How long that takes is set by the lock's metal, and the defaults get slower as the metal gets harder.
+**The minigame.** A pin-and-tension screen opens. Move the pick along the keyway, click where you believe the pin sets, and work the pins in order from the first. A pin found inside its tolerance sets and stays set; a pin missed binds, and a bind is where a pick can snap. The lock's metal decides how many pins there are and how wide their tolerance is, so a gold lock forgives a rough guess where a diamond one does not. Netherite never opens the screen at all.
+
+| Metal | Pins | Tolerance |
+|---|---|---|
+| Gold | 3 | 14 |
+| Copper | 4 | 11 |
+| Iron | 5 | 8 |
+| Diamond | 5 | 5 |
+| Netherite | Never | Its key, or breaking the door |
+
+The screen draws the lock and sends where the player clicked. It is told nothing else. The server generates the pins when the attempt starts, keeps them, and decides on every submission whether that pin set, so a client that never solved the lock cannot report that it did. Submissions are also spaced by a short cooldown, so the puzzle cannot be swept by a packet flood.
+
+**The timer.** With `minigameEnabled false` picking falls back to the timed hold: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs. How long that takes is set by the lock's metal, and the defaults get slower as the metal gets harder.
 
 | Metal | Default | Picks in |
 |---|---|---|
@@ -159,7 +171,11 @@ An attempt ends the moment any of these happen, and only the first two cost the 
 
 Abandoning an attempt is the failure case, and failure is what can snap a pick. The chance is `pickBreakChance`, `0.25` by default, rolled once and only when the player themselves let go. A pick that turned its lock never breaks, and nothing outside the player's control ever costs them one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
-The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it, so a client cannot declare a lock picked.
+Either way the lock scrapes as it is worked so anyone nearby can hear it, and a pick that snaps says so with a sound of its own.
+
+**Picking is visible.** A player working a lock plays a picking animation, hands at the lock and head down, that every other player who can see them sees too. The server decides who is picking and tells every nearby client, so a modified client cannot pick invisibly: the one thing it controls is whether it draws the pose on its own screen, which is no help to a burglar. The animation runs for the whole attempt and stops however the attempt ends, so nobody is left frozen mid-pick.
+
+The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it and, in the minigame, where it clicked, so a client cannot declare a lock picked.
 
 `lockpickingEnabled false` switches picking off entirely: a pick does nothing at a locked door, and any attempt already running ends without costing the player a pick. Locks and keys carry on working as before.
 
@@ -190,6 +206,7 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors locks pickDuration iron <ticks>` | 100 | Not below `copper`, not above `diamond` |
 | `/moredoors locks pickDuration diamond <ticks>` | 160 | Not below `iron` |
 | `/moredoors locks pickBreakChance <0.0-1.0>` | 0.25 | 0.0 to 1.0 |
+| `/moredoors locks minigameEnabled <true\|false>` | `true` | `false` falls back to the timed hold |
 
 Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.
 

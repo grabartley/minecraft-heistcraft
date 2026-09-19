@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.PickDurations;
+import com.grahambartley.moredoors.config.PickingConfig;
 import java.util.List;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
@@ -62,9 +63,10 @@ class LockCommandsTest {
   void reportsEveryPickingOption() {
     final MoreDoorsConfig config =
         MoreDoorsConfig.DEFAULT.withLocks(
-            LockConfig.DEFAULT
-                .withPickDurations(new PickDurations(20, 30, 40, 50))
-                .withPickBreakChance(0.5f));
+            LockConfig.DEFAULT.withPicking(
+                PickingConfig.DEFAULT
+                    .withDurations(new PickDurations(20, 30, 40, 50))
+                    .withBreakChance(0.5f)));
 
     final TranslatableTextContent line = statusOf(config, 1);
 

@@ -27,7 +27,12 @@ class ConfigSerializerTest {
                 2,
                 false),
             new SlidingDoorConfig(false),
-            new LockConfig(false, true, 5, false, new PickDurations(10, 20, 30, 40), 0.75f),
+            new LockConfig(
+                false,
+                true,
+                5,
+                false,
+                new PickingConfig(new PickDurations(10, 20, 30, 40), 0.75f, false)),
             new KnockingConfig(true, false));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
@@ -65,8 +70,8 @@ class ConfigSerializerTest {
   void aFileWithoutPickingLoadsTheDefaults() {
     final MoreDoorsConfig config = parse("{\"locks\":{\"keyringCapacity\":5}}");
 
-    assertEquals(PickDurations.DEFAULT, config.locks().pickDurations());
-    assertEquals(LockConfig.DEFAULT_PICK_BREAK_CHANCE, config.locks().pickBreakChance());
+    assertEquals(PickDurations.DEFAULT, config.locks().picking().durations());
+    assertEquals(PickingConfig.DEFAULT_BREAK_CHANCE, config.locks().picking().breakChance());
     assertEquals(5, config.locks().keyringCapacity());
   }
 
@@ -78,14 +83,16 @@ class ConfigSerializerTest {
             "{\"locks\":{\"pickDurations\":{\"gold\":160,\"copper\":100,"
                 + "\"iron\":60,\"diamond\":40}}}");
 
-    assertEquals(new PickDurations(160, 160, 160, 160), config.locks().pickDurations());
+    assertEquals(new PickDurations(160, 160, 160, 160), config.locks().picking().durations());
   }
 
   @Test
   @DisplayName("a hand edited break chance outside its range is pulled back in on load")
   void aBreakChanceOutOfRangeIsClampedOnLoad() {
-    assertEquals(1.0f, parse("{\"locks\":{\"pickBreakChance\":4.0}}").locks().pickBreakChance());
-    assertEquals(0.0f, parse("{\"locks\":{\"pickBreakChance\":-4.0}}").locks().pickBreakChance());
+    assertEquals(
+        1.0f, parse("{\"locks\":{\"pickBreakChance\":4.0}}").locks().picking().breakChance());
+    assertEquals(
+        0.0f, parse("{\"locks\":{\"pickBreakChance\":-4.0}}").locks().picking().breakChance());
   }
 
   @Test

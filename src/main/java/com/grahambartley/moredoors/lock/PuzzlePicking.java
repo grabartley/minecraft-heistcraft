@@ -108,7 +108,8 @@ public final class PuzzlePicking {
       return;
     }
     final PuzzleAttempt attempt = open.get();
-    if (!attempt.isIn(world)) {
+    if (!attempt.isIn(world)
+        || !(player.currentScreenHandler instanceof LockpickingScreenHandler)) {
       PuzzleAttempts.shared().close(player.getUuid());
       player.closeHandledScreen();
       return;

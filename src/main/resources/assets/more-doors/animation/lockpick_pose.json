@@ -9,17 +9,17 @@
         "roll": 0.0
       },
       "head": {
-        "pitch": 22.0,
+        "pitch": 32.0,
         "yaw": -4.0,
         "roll": 0.0
       },
       "left_arm": {
-        "pitch": -72.0,
+        "pitch": -46.0,
         "yaw": 12.0,
         "roll": 4.0
       },
       "right_arm": {
-        "pitch": -78.0,
+        "pitch": -48.0,
         "yaw": -10.0,
         "roll": 0.0
       }
@@ -32,17 +32,17 @@
         "roll": 1.0
       },
       "head": {
-        "pitch": 23.0,
+        "pitch": 33.0,
         "yaw": -5.0,
         "roll": 0.0
       },
       "left_arm": {
-        "pitch": -71.0,
+        "pitch": -45.0,
         "yaw": 12.0,
         "roll": 4.0
       },
       "right_arm": {
-        "pitch": -90.0,
+        "pitch": -60.0,
         "yaw": -5.0,
         "roll": 8.0
       }
@@ -55,17 +55,17 @@
         "roll": 0.0
       },
       "head": {
-        "pitch": 24.0,
+        "pitch": 34.0,
         "yaw": -4.0,
         "roll": 0.0
       },
       "left_arm": {
-        "pitch": -70.0,
+        "pitch": -44.0,
         "yaw": 13.0,
         "roll": 4.0
       },
       "right_arm": {
-        "pitch": -72.0,
+        "pitch": -42.0,
         "yaw": -15.0,
         "roll": -6.0
       }
@@ -78,17 +78,17 @@
         "roll": 1.0
       },
       "head": {
-        "pitch": 21.0,
+        "pitch": 31.0,
         "yaw": -3.0,
         "roll": 0.0
       },
       "left_arm": {
-        "pitch": -71.0,
+        "pitch": -45.0,
         "yaw": 12.0,
         "roll": 5.0
       },
       "right_arm": {
-        "pitch": -92.0,
+        "pitch": -62.0,
         "yaw": -3.0,
         "roll": 10.0
       }
@@ -101,17 +101,17 @@
         "roll": 0.0
       },
       "head": {
-        "pitch": 22.0,
+        "pitch": 32.0,
         "yaw": -4.0,
         "roll": 0.0
       },
       "left_arm": {
-        "pitch": -72.0,
+        "pitch": -46.0,
         "yaw": 12.0,
         "roll": 4.0
       },
       "right_arm": {
-        "pitch": -74.0,
+        "pitch": -44.0,
         "yaw": -13.0,
         "roll": -4.0
       }
@@ -124,17 +124,17 @@
         "roll": 0.0
       },
       "head": {
-        "pitch": 22.0,
+        "pitch": 32.0,
         "yaw": -4.0,
         "roll": 0.0
       },
       "left_arm": {
-        "pitch": -72.0,
+        "pitch": -46.0,
         "yaw": 12.0,
         "roll": 4.0
       },
       "right_arm": {
-        "pitch": -78.0,
+        "pitch": -48.0,
         "yaw": -10.0,
         "roll": 0.0
       }

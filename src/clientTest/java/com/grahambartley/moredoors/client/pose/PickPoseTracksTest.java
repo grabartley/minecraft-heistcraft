@@ -54,9 +54,13 @@ class PickPoseTracksTest {
     final PickPoseTrack track = PickPoseTracks.lockpickPose();
     for (int tick = 0; tick <= track.loopTicks(); tick++) {
       final PickPoseFrame frame = track.poseAt(tick);
-      assertTrue(frame.rightArm().pitch() < -60.0f, "right arm dropped at tick " + tick);
-      assertTrue(frame.leftArm().pitch() < -60.0f, "left arm dropped at tick " + tick);
-      assertTrue(frame.head().pitch() > 15.0f, "head looked away from the lock at tick " + tick);
+      assertTrue(frame.rightArm().pitch() < -35.0f, "right arm dropped at tick " + tick);
+      assertTrue(
+          frame.rightArm().pitch() > -75.0f, "right arm reached above the lock at tick " + tick);
+      assertTrue(frame.leftArm().pitch() < -35.0f, "left arm dropped at tick " + tick);
+      assertTrue(
+          frame.leftArm().pitch() > -75.0f, "left arm reached above the lock at tick " + tick);
+      assertTrue(frame.head().pitch() > 25.0f, "head looked away from the lock at tick " + tick);
     }
   }
 

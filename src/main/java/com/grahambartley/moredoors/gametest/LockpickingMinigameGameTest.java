@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickAttempts;
+import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PuzzleAttempt;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
@@ -253,6 +254,33 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               1,
               PuzzleAttempts.shared().of(player.getUuid()).orElseThrow().pinsSet(),
               "Only the first submission of a tick should count");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anAttemptWithNoScreenBehindItEndsRatherThanPosingForever(TestContext context) {
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
+
+    context.runAtTick(
+        START_TICK,
+        () ->
+            PuzzleAttempts.shared()
+                .open(
+                    player.getUuid(),
+                    PuzzleAttempt.starting(
+                        MinigameTestSupport.lockOn(context).orElseThrow().id(),
+                        player.getServerWorld().getRegistryKey(),
+                        context.getAbsolutePos(LockTestSupport.LOWER_HALF),
+                        player.getPos(),
+                        new PickPuzzle(java.util.List.of(20, 50), 5))));
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
+              "An attempt that outlived its screen, as a respawn leaves it, should end itself");
           context.complete();
         });
   }

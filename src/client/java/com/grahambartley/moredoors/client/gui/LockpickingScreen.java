@@ -11,8 +11,6 @@ import net.minecraft.text.Text;
 
 public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
-  private int pickPosition;
-
   public LockpickingScreen(
       final LockpickingScreenHandler handler, final PlayerInventory inventory, final Text title) {
     super(handler, inventory, title);
@@ -35,7 +33,6 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   @Override
   protected void drawBackground(
       final DrawContext context, final float delta, final int mouseX, final int mouseY) {
-    pickPosition = PickTrack.KEYWAY.positionAt(mouseX, x);
     draw(context, LockpickingSheet.PANEL, x, y);
     draw(
         context,
@@ -58,7 +55,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     draw(
         context,
         LockpickingSheet.PICK,
-        PickTrack.KEYWAY.pixelFor(pickPosition, x),
+        PickTrack.KEYWAY.pixelFor(PickTrack.KEYWAY.positionAt(mouseX, x), x),
         y + LockpickingLayout.PICK_Y);
   }
 
@@ -69,7 +66,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   @Override
   public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-    if (button == 0) {
+    if (button == 0 && PickTrack.KEYWAY.holds(mouseX, x)) {
       ClientPlayNetworking.send(
           new PickPinPayload(
               handler.syncId, handler.pinsSet(), PickTrack.KEYWAY.positionAt(mouseX, x)));

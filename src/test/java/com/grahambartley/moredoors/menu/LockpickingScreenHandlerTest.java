@@ -15,7 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class LockpickingScreenHandlerTest {
 
-  private static final LockpickingScreenData DATA = new LockpickingScreenData(LockMetal.IRON, 5, 8);
+  private static final LockpickingScreenData DATA = new LockpickingScreenData(LockMetal.IRON, 5);
 
   private static LockpickingScreenHandler handler() {
     return new LockpickingScreenHandler(3, null, DATA);

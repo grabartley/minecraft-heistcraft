@@ -17,10 +17,6 @@ public final class PickingRoster {
     return Optional.of(current);
   }
 
-  public Set<UUID> sent() {
-    return sent;
-  }
-
   public void forget() {
     sent = Set.of();
   }

@@ -12,6 +12,11 @@ public final class Lockpicks {
     return stack != null && !stack.isEmpty() && stack.getItem() instanceof LockpickItem;
   }
 
+  public static boolean snapOne(
+      final PlayerEntity player, final float breakChance, final double roll) {
+    return PickBreakage.breaks(breakChance, roll) && breakOne(player);
+  }
+
   public static boolean breakOne(final PlayerEntity player) {
     if (player == null || player.isCreative()) {
       return false;

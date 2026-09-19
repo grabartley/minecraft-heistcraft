@@ -16,10 +16,6 @@ public final class ClientPicking {
     return playerId != null && pickers.contains(playerId);
   }
 
-  public Set<UUID> pickers() {
-    return pickers;
-  }
-
   public void clear() {
     pickers = Set.of();
   }

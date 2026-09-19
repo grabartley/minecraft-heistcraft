@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +21,14 @@ class PickPinPayloadTest {
     PickPinPayload.CODEC.encode(buf, sent);
 
     assertEquals(sent, PickPinPayload.CODEC.decode(buf));
+  }
+
+  @Test
+  @DisplayName("a position from a hostile client is pulled onto the track before it is judged")
+  void clampsAPositionOffTheTrack() {
+    assertEquals(0, new PickPinPayload(1, 0, Integer.MIN_VALUE).position());
+    assertEquals(
+        PuzzleDifficulty.TRACK_LENGTH, new PickPinPayload(1, 0, Integer.MAX_VALUE).position());
   }
 
   @Test

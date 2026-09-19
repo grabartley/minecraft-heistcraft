@@ -63,7 +63,6 @@ class PickingRosterTest {
     roster.changedTo(Set.of(BURGLAR));
     roster.forget();
 
-    assertEquals(Set.of(), roster.sent());
     assertEquals(Optional.of(Set.of(BURGLAR)), roster.changedTo(Set.of(BURGLAR)));
   }
 }

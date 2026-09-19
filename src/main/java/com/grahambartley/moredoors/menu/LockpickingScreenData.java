@@ -6,7 +6,7 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 
-public record LockpickingScreenData(LockMetal metal, int pins, int tolerance) {
+public record LockpickingScreenData(LockMetal metal, int pins) {
 
   public static final PacketCodec<RegistryByteBuf, LockpickingScreenData> CODEC =
       PacketCodec.tuple(
@@ -14,8 +14,6 @@ public record LockpickingScreenData(LockMetal metal, int pins, int tolerance) {
           LockpickingScreenData::metal,
           PacketCodecs.VAR_INT,
           LockpickingScreenData::pins,
-          PacketCodecs.VAR_INT,
-          LockpickingScreenData::tolerance,
           LockpickingScreenData::new);
 
   public LockpickingScreenData {
@@ -23,12 +21,9 @@ public record LockpickingScreenData(LockMetal metal, int pins, int tolerance) {
       throw new IllegalArgumentException("A lockpicking screen belongs to a metal");
     }
     pins = Math.clamp((long) pins, PuzzleDifficulty.FEWEST_PINS, PuzzleDifficulty.MOST_PINS);
-    tolerance =
-        Math.clamp(
-            (long) tolerance, PuzzleDifficulty.TIGHTEST_TOLERANCE, PuzzleDifficulty.TRACK_LENGTH);
   }
 
   public static LockpickingScreenData of(final LockMetal metal, final PuzzleDifficulty difficulty) {
-    return new LockpickingScreenData(metal, difficulty.pins(), difficulty.tolerance());
+    return new LockpickingScreenData(metal, difficulty.pins());
   }
 }

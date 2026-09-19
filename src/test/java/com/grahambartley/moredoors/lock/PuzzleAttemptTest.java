@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,8 +20,10 @@ class PuzzleAttemptTest {
   private static final BlockPos DOOR = new BlockPos(4, 65, 9);
   private static final PickPuzzle PUZZLE = new PickPuzzle(List.of(20, 55), 5);
 
+  private static final Vec3d STOOD = new Vec3d(4.5, 65.0, 10.5);
+
   private static PuzzleAttempt starting() {
-    return PuzzleAttempt.starting(LOCK, DOOR, PUZZLE);
+    return PuzzleAttempt.starting(LOCK, DOOR, STOOD, PUZZLE);
   }
 
   @ParameterizedTest
@@ -41,8 +44,7 @@ class PuzzleAttemptTest {
   void countsThePinsItHasSet() {
     assertEquals(0, starting().pinsSet());
     assertEquals(1, starting().advanced().pinsSet());
-    assertTrue(starting().advanced().advanced().isSolved());
-    assertFalse(starting().advanced().isSolved());
+    assertEquals(PUZZLE.pins(), starting().advanced().advanced().pinsSet());
   }
 
   @Test
@@ -68,10 +70,28 @@ class PuzzleAttemptTest {
   }
 
   @Test
+  @DisplayName("an attempt knows when the player has wandered away from where they started")
+  void noticesAPlayerStraying() {
+    assertFalse(starting().strayedFrom(STOOD.add(1.0, 0.0, 0.0), 2.0));
+    assertTrue(starting().strayedFrom(STOOD.add(8.0, 0.0, 0.0), 2.0));
+    assertTrue(starting().strayedFrom(null, 2.0));
+  }
+
+  @Test
+  @DisplayName("an attempt without a player is refused")
+  void refusesAnAttemptWithoutAPlayer() {
+    assertThrows(
+        IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, DOOR, null, PUZZLE, 0, 0));
+  }
+
+  @Test
   @DisplayName("an attempt without a lock, a door, or a puzzle is refused")
   void refusesAnIncompleteAttempt() {
-    assertThrows(IllegalArgumentException.class, () -> new PuzzleAttempt(null, DOOR, PUZZLE, 0, 0));
-    assertThrows(IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, null, PUZZLE, 0, 0));
-    assertThrows(IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, DOOR, null, 0, 0));
+    assertThrows(
+        IllegalArgumentException.class, () -> new PuzzleAttempt(null, DOOR, STOOD, PUZZLE, 0, 0));
+    assertThrows(
+        IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, null, STOOD, PUZZLE, 0, 0));
+    assertThrows(
+        IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, DOOR, STOOD, null, 0, 0));
   }
 }

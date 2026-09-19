@@ -21,6 +21,11 @@ public record PickTrack(int left, int width) {
     return (int) Math.round(Math.clamp(fraction, 0.0, 1.0) * PuzzleDifficulty.TRACK_LENGTH);
   }
 
+  public boolean holds(final double mouseX, final int panelLeft) {
+    final double travelled = mouseX - panelLeft - left;
+    return travelled >= 0.0 && travelled < width;
+  }
+
   public int pixelFor(final int position, final int panelLeft) {
     final int clamped = Math.clamp((long) position, 0, PuzzleDifficulty.TRACK_LENGTH);
     return panelLeft

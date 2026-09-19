@@ -20,6 +20,8 @@ import net.minecraft.util.math.BlockPos;
 
 public final class PuzzlePicking {
 
+  public static final double STRAY_ALLOWANCE = PickAttempts.STRAY_ALLOWANCE;
+
   private PuzzlePicking() {}
 
   public static void register() {
@@ -35,34 +37,31 @@ public final class PuzzlePicking {
       final BlockPos anchor,
       final DoorLock lock,
       final PickTier tier) {
-    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
-    final PuzzleAttempt attempt =
-        PuzzleAttempt.starting(
-            lock.id(), anchor, PickPuzzles.generate(difficulty, player.getRandom()));
-    if (!PuzzleAttempts.shared().open(player.getUuid(), attempt)) {
+    if (PuzzleAttempts.shared().of(player.getUuid()).isPresent()) {
       return false;
     }
+    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
     player.openHandledScreen(
         new LockpickingScreenFactory(LockpickingScreenData.of(lock.metal(), difficulty)));
-    return true;
+    return PuzzleAttempts.shared()
+        .open(
+            player.getUuid(),
+            PuzzleAttempt.starting(
+                lock.id(),
+                anchor,
+                player.getPos(),
+                PickPuzzles.generate(difficulty, player.getRandom())));
   }
 
   public static void abandoned(final ServerPlayerEntity player) {
     final Optional<PuzzleAttempt> attempt = PuzzleAttempts.shared().of(player.getUuid());
-    if (attempt.isEmpty() || !(player.getWorld() instanceof ServerWorld world)) {
+    if (attempt.isEmpty()
+        || player.isRemoved()
+        || !(player.getWorld() instanceof ServerWorld world)) {
       return;
     }
     PuzzleAttempts.shared().close(player.getUuid());
-    final boolean broke =
-        PickBreakage.breaks(
-                ServerConfigHolder.current().locks().picking().breakChance(),
-                world.getRandom().nextDouble())
-            && Lockpicks.breakOne(player);
-    LockFeedback.give(
-        world,
-        attempt.get().anchor(),
-        player,
-        broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
+    PuzzleResolution.gaveUp(world, player, attempt.get(), PickEnding.ABANDONED);
   }
 
   public static void submit(final ServerPlayerEntity player, final PickPinPayload payload) {
@@ -74,54 +73,14 @@ public final class PuzzlePicking {
       return;
     }
     final PuzzleAttempt attempt = open.get().submittedAt(world.getTime());
-    final Optional<DoorLock> lock = lockUnder(world, attempt);
+    final Optional<DoorLock> lock =
+        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
     if (lock.isEmpty()) {
-      giveUp(world, player, attempt, LockOutcome.PICK_GIVEN_UP);
+      end(world, player, attempt, PickEnding.TAKEN_AWAY);
       return;
     }
-    resolve(world, player, attempt, lock.get(), attempt.judge(payload.pin(), payload.position()));
-  }
-
-  private static void resolve(
-      final ServerWorld world,
-      final ServerPlayerEntity player,
-      final PuzzleAttempt attempt,
-      final DoorLock lock,
-      final PinOutcome outcome) {
-    switch (outcome) {
-      case SET -> {
-        PuzzleAttempts.shared().replace(player.getUuid(), attempt.advanced());
-        PuzzleProgress.report(player, attempt.advanced().pinsSet(), PinOutcome.SET);
-        LockFeedback.scrape(world, attempt.anchor());
-      }
-      case SOLVED -> {
-        PuzzleAttempts.shared().close(player.getUuid());
-        PuzzleProgress.report(player, attempt.puzzle().pins(), PinOutcome.SOLVED);
-        player.closeHandledScreen();
-        DoorLocks.put(world, attempt.anchor(), lock.toggled());
-        com.grahambartley.moredoors.door.DoorPowerSettling.settle(world, attempt.anchor());
-        LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
-      }
-      case BINDING -> binding(world, player, attempt);
-    }
-  }
-
-  private static void binding(
-      final ServerWorld world, final ServerPlayerEntity player, final PuzzleAttempt attempt) {
-    final LockConfig locks = ServerConfigHolder.current().locks();
-    final boolean broke =
-        PickBreakage.breaks(locks.picking().breakChance(), world.getRandom().nextDouble())
-            && Lockpicks.breakOne(player);
-    if (broke) {
-      PuzzleAttempts.shared().close(player.getUuid());
-      PuzzleProgress.report(player, attempt.pinsSet(), PinOutcome.BINDING);
-      player.closeHandledScreen();
-      LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
-      return;
-    }
-    PuzzleAttempts.shared().replace(player.getUuid(), attempt);
-    PuzzleProgress.report(player, attempt.pinsSet(), PinOutcome.BINDING);
-    LockFeedback.scrape(world, attempt.anchor());
+    PuzzleResolution.resolve(
+        world, player, attempt, lock.get(), attempt.judge(payload.pin(), payload.position()));
   }
 
   static void tick(final MinecraftServer server) {
@@ -145,30 +104,22 @@ public final class PuzzlePicking {
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
-            false,
+            attempt.strayedFrom(player.getPos(), STRAY_ALLOWANCE),
             locks.locksEnabled() && locks.lockpickingEnabled() && locks.picking().minigameEnabled(),
-            lockUnder(world, attempt).isPresent());
-    if (ending == PickEnding.CARRY_ON) {
-      return;
+            DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId()).isPresent());
+    if (ending != PickEnding.CARRY_ON) {
+      end(world, player, attempt, ending);
     }
-    giveUp(world, player, attempt, LockOutcome.PICK_GIVEN_UP);
   }
 
-  private static void giveUp(
+  private static void end(
       final ServerWorld world,
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
-      final LockOutcome outcome) {
+      final PickEnding ending) {
     PuzzleAttempts.shared().close(player.getUuid());
     player.closeHandledScreen();
-    LockFeedback.give(world, attempt.anchor(), player, outcome);
-  }
-
-  private static Optional<DoorLock> lockUnder(
-      final ServerWorld world, final PuzzleAttempt attempt) {
-    return DoorLocks.store(world)
-        .get(attempt.anchor())
-        .filter(lock -> lock.id().equals(attempt.lockId()) && lock.locked());
+    PuzzleResolution.gaveUp(world, player, attempt, ending);
   }
 
   private static boolean isOwnScreen(

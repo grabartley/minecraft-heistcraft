@@ -65,7 +65,11 @@ public final class LockCommands implements ConfigCommandSection {
         .then(toggle(LOCKS_ENABLED_OPTION, LockConfig::withLocksEnabled))
         .then(toggle(LOCKPICKING_ENABLED_OPTION, LockConfig::withLockpickingEnabled))
         .then(toggle(DROP_LOCK_ON_BREAK_OPTION, LockConfig::withDropLockOnBreak))
-        .then(minigameToggle());
+        .then(
+            toggle(
+                MINIGAME_ENABLED_OPTION,
+                (locks, enabled) ->
+                    locks.withPicking(picking -> picking.withMinigameEnabled(enabled))));
   }
 
   @Override
@@ -136,30 +140,6 @@ public final class LockCommands implements ConfigCommandSection {
             () ->
                 ConfigChange.accepted(
                     config.withLocks(locks.withPicking(locks.picking().withDurations(requested)))));
-  }
-
-  private LiteralArgumentBuilder<ServerCommandSource> minigameToggle() {
-    return CommandManager.literal(MINIGAME_ENABLED_OPTION)
-        .then(
-            CommandManager.argument(VALUE, BoolArgumentType.bool())
-                .executes(
-                    context -> {
-                      final boolean enabled = BoolArgumentType.getBool(context, VALUE);
-                      return executor.change(
-                          context.getSource(),
-                          MINIGAME_ENABLED_OPTION,
-                          Boolean.toString(enabled),
-                          config ->
-                              ConfigChange.accepted(
-                                  config.withLocks(
-                                      config
-                                          .locks()
-                                          .withPicking(
-                                              config
-                                                  .locks()
-                                                  .picking()
-                                                  .withMinigameEnabled(enabled)))));
-                    }));
   }
 
   private LiteralArgumentBuilder<ServerCommandSource> toggle(

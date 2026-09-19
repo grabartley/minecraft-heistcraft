@@ -39,6 +39,13 @@ class PickPuzzleTest {
     assertFalse(PUZZLE.accepts(pin, position));
   }
 
+  @ParameterizedTest
+  @CsvSource({"-2147483648", "-1", "101", "2147483647"})
+  @DisplayName("a position off the track never sets a pin, however extreme the number")
+  void refusesAPositionOffTheTrack(final int position) {
+    assertFalse(PUZZLE.accepts(0, position));
+  }
+
   @Test
   @DisplayName("the puzzle knows how many pins it holds")
   void countsItsPins() {

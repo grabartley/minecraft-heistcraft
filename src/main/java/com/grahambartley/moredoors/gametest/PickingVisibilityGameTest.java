@@ -1,14 +1,11 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickAttempts;
 import com.grahambartley.moredoors.lock.Pickers;
 import com.grahambartley.moredoors.lock.PickingBroadcaster;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -18,7 +15,6 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameMode;
 
 public final class PickingVisibilityGameTest implements FabricGameTest {
 
@@ -55,10 +51,10 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
       batchId = TIMED_BATCH,
       tickLimit = TICK_LIMIT)
   public void aTimedAttemptPutsThePlayerOnThePickingRoster(TestContext context) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.DIAMOND);
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.DIAMOND);
 
-    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(
         START_TICK + 1,
         () -> {
@@ -77,10 +73,10 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
       batchId = TIMED_BATCH,
       tickLimit = TICK_LIMIT)
   public void theRosterClearsWhenTheLockTurns(TestContext context) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.GOLD);
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
 
-    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(
         SETTLED_TICK,
         () -> {
@@ -128,10 +124,10 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
       batchId = MINIGAME_BATCH,
       tickLimit = TICK_LIMIT)
   public void aPlayerInTheMinigameIsOnTheRosterToo(TestContext context) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.IRON);
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.IRON);
 
-    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(
         START_TICK + 1,
         () -> {
@@ -154,10 +150,10 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
   }
 
   private void endsTheRoster(final TestContext context, final Interruption interruption) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.DIAMOND);
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.DIAMOND);
 
-    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(START_TICK + 1, () -> interruption.apply(player));
     context.runAtTick(
         SETTLED_TICK,
@@ -167,36 +163,6 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
               "An interrupted attempt should leave nobody posed");
           context.complete();
         });
-  }
-
-  private static void lockedDoor(final TestContext context, final LockMetal metal) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, metal, true);
-  }
-
-  private ServerPlayerEntity picker(final TestContext context) {
-    context.setBlockState(STAND.down(), Blocks.STONE);
-    context.setBlockState(STAND, Blocks.AIR);
-    final ConnectedTestPlayer joined = ConnectedTestPlayer.join(context);
-    context.addFinalTask(joined::close);
-    final ServerPlayerEntity player = joined.player();
-    final BlockPos stand = context.getAbsolutePos(STAND);
-    player.changeGameMode(GameMode.SURVIVAL);
-    player.setNoGravity(true);
-    player.refreshPositionAndAngles(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick(), 2));
-    player.setSneaking(true);
-    return player;
-  }
-
-  private static void use(final TestContext context, final ServerPlayerEntity player) {
-    UseBlockCallback.EVENT
-        .invoker()
-        .interact(
-            player,
-            context.getWorld(),
-            Hand.MAIN_HAND,
-            DoorTestSupport.hitOn(context, LockTestSupport.LOWER_HALF));
   }
 
   @FunctionalInterface

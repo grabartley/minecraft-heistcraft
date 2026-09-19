@@ -21,24 +21,20 @@ class LockpickingScreenDataTest {
     final LockpickingScreenData data = LockpickingScreenData.of(LockMetal.IRON, difficulty);
 
     assertEquals(difficulty.pins(), data.pins());
-    assertEquals(difficulty.tolerance(), data.tolerance());
     assertEquals(LockMetal.IRON, data.metal());
   }
 
   @Test
   @DisplayName("a screen without a metal is refused")
   void refusesAScreenWithoutAMetal() {
-    assertThrows(IllegalArgumentException.class, () -> new LockpickingScreenData(null, 3, 5));
+    assertThrows(IllegalArgumentException.class, () -> new LockpickingScreenData(null, 3));
   }
 
   @Test
-  @DisplayName("pins and tolerance from a hostile packet are pulled into the possible range")
+  @DisplayName("a pin count from a hostile packet is pulled into the possible range")
   void clampsAnImpossibleScreen() {
-    final LockpickingScreenData data = new LockpickingScreenData(LockMetal.GOLD, 900, 900);
-
-    assertEquals(PuzzleDifficulty.MOST_PINS, data.pins());
-    assertEquals(PuzzleDifficulty.TRACK_LENGTH, data.tolerance());
+    assertEquals(PuzzleDifficulty.MOST_PINS, new LockpickingScreenData(LockMetal.GOLD, 900).pins());
     assertEquals(
-        PuzzleDifficulty.FEWEST_PINS, new LockpickingScreenData(LockMetal.GOLD, -4, -4).pins());
+        PuzzleDifficulty.FEWEST_PINS, new LockpickingScreenData(LockMetal.GOLD, -4).pins());
   }
 }

@@ -79,9 +79,7 @@ public final class PickAttempts {
 
     final LockConfig locks = ServerConfigHolder.current().locks();
     final Optional<DoorLock> carrying =
-        DoorLocks.store(world)
-            .get(attempt.anchor())
-            .filter(lock -> lock.id().equals(attempt.lockId()) && lock.locked());
+        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
@@ -120,8 +118,7 @@ public final class PickAttempts {
     attempts.remove(player.getUuid());
     final boolean broke =
         ending == PickEnding.ABANDONED
-            && PickBreakage.breaks(breakChance, world.getRandom().nextDouble())
-            && Lockpicks.breakOne(player);
+            && Lockpicks.snapOne(player, breakChance, world.getRandom().nextDouble());
     LockFeedback.give(
         world,
         attempt.anchor(),

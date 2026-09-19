@@ -169,7 +169,7 @@ An attempt ends the moment any of these happen, and only the first two cost the 
 | Lockpicking or the lock system is switched off mid-attempt | No |
 | The player disconnects | No, and nothing is left behind on the server |
 
-Abandoning an attempt is the failure case, and failure is what can snap a pick. The chance is `pickBreakChance`, `0.25` by default, rolled once and only when the player themselves let go. A pick that turned its lock never breaks, and nothing outside the player's control ever costs them one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
+Failure is what can snap a pick, and the chance is `pickBreakChance`, `0.25` by default. On the timer that failure is abandoning the attempt, rolled once and only when the player themselves let go. In the minigame it is a pin that binds, rolled once per bind, so a run of bad guesses can cost a pick without the player ever walking away. Closing the screen is abandoning the attempt and rolls once like the timer does. A pick that turned its lock never breaks, and nothing outside the player's control ever costs them one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
 Either way the lock scrapes as it is worked so anyone nearby can hear it, and a pick that snaps says so with a sound of its own.
 

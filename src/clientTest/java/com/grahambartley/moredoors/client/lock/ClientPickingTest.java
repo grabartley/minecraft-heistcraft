@@ -57,7 +57,7 @@ class ClientPickingTest {
     picking.receive(List.of(BURGLAR));
     picking.clear();
 
-    assertTrue(picking.pickers().isEmpty());
+    assertFalse(picking.isPicking(BURGLAR));
   }
 
   @Test

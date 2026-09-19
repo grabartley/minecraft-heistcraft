@@ -37,14 +37,12 @@ public final class DoorLockRenderer {
   public static void register() {
     WorldRenderEvents.AFTER_ENTITIES.register(
         context -> {
-          final ClientWorld world = MinecraftClient.getInstance().world;
+          final ClientWorld world = context.world();
           if (world != null
+              && context.matrixStack() != null
               && context.consumers() != null
               && MoreDoorsClient.serverConfig().get().locks().locksEnabled()) {
             renderAll(world, context.matrixStack(), context.consumers(), context.camera().getPos());
-            if (context.consumers() instanceof VertexConsumerProvider.Immediate immediate) {
-              immediate.draw();
-            }
           }
         });
   }

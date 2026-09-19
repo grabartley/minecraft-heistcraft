@@ -88,16 +88,24 @@ class LockPlacementTest {
   @EnumSource(
       value = Direction.class,
       names = {"NORTH", "SOUTH", "EAST", "WEST"})
-  @DisplayName("a lock stands just proud of the face the door is fitted on")
-  void theLockStandsProudOfTheDoorFace(final Direction facing) {
+  @DisplayName("a lock stands just clear of the leaf's front face, not out in the doorway")
+  void theLockStandsProudOfTheLeafFace(final Direction facing) {
     final Vec3d offset = LockPlacement.offsetFrom(facing, DoorHinge.LEFT, 1);
-    final double outward =
-        (offset.getX() - 0.5) * facing.getOffsetX() + (offset.getZ() - 0.5) * facing.getOffsetZ();
+    final double fromTheBackOfTheBlock =
+        0.5
+            + (offset.getX() - 0.5) * facing.getOffsetX()
+            + (offset.getZ() - 0.5) * facing.getOffsetZ();
 
-    assertEquals(LockPlacement.FACE_CLEARANCE, outward, TOLERANCE);
+    assertEquals(
+        LockPlacement.LEAF_THICKNESS + LockPlacement.FACE_CLEARANCE,
+        fromTheBackOfTheBlock,
+        TOLERANCE,
+        facing + " put the lock off the leaf rather than just clear of it");
     assertTrue(
-        LockPlacement.FACE_CLEARANCE > 0.5,
-        "a lock flush with the block edge would sink into the door");
+        fromTheBackOfTheBlock > LockPlacement.LEAF_THICKNESS,
+        "a lock inside the leaf would be buried in the door");
+    assertTrue(
+        fromTheBackOfTheBlock < 0.5, "a lock past the middle of the block hangs in the doorway");
   }
 
   @ParameterizedTest

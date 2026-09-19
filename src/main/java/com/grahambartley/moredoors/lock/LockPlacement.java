@@ -10,7 +10,8 @@ public final class LockPlacement {
 
   public static final double HANDLE_HEIGHT = 1.0;
   public static final double EDGE_INSET = 0.22;
-  public static final double FACE_CLEARANCE = 0.53;
+  public static final double LEAF_THICKNESS = 3.0 / 16.0;
+  public static final double FACE_CLEARANCE = 0.03;
 
   private LockPlacement() {}
 
@@ -26,9 +27,10 @@ public final class LockPlacement {
     }
     final Direction opening = openingDirection(facing, hinge);
     final double along = leafWidth - 0.5 - EDGE_INSET;
+    final double proud = LEAF_THICKNESS + FACE_CLEARANCE - 0.5;
     return new Vec3d(
-        0.5 + opening.getOffsetX() * along + facing.getOffsetX() * FACE_CLEARANCE,
+        0.5 + opening.getOffsetX() * along + facing.getOffsetX() * proud,
         HANDLE_HEIGHT,
-        0.5 + opening.getOffsetZ() * along + facing.getOffsetZ() * FACE_CLEARANCE);
+        0.5 + opening.getOffsetZ() * along + facing.getOffsetZ() * proud);
   }
 }

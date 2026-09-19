@@ -19,6 +19,7 @@ public final class PuzzleResolution {
       case SET -> set(world, player, attempt);
       case SOLVED -> solved(world, player, attempt, lock);
       case BINDING -> binding(world, player, attempt);
+      case STALE -> PuzzleAttempts.shared().replace(player.getUuid(), attempt);
     }
   }
 

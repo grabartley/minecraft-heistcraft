@@ -10,7 +10,6 @@ import com.grahambartley.moredoors.lock.PuzzlePicking;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickPinPayload;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -19,7 +18,6 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 
 public final class LockpickingMinigameGameTest implements FabricGameTest {
 
@@ -199,6 +197,42 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SNAPPING_BATCH,
+      tickLimit = TICK_LIMIT)
+  public void aLateClickForAPinAlreadySetCostsNothing(TestContext context) {
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
+
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(
+        FIRST_SUBMIT_TICK,
+        () -> {
+          final PuzzleAttempt attempt = PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
+          submit(player, 0, attempt.puzzle().setPoints().get(0));
+        });
+    context.runAtTick(
+        FIRST_SUBMIT_TICK + SUBMIT_SPACING,
+        () -> {
+          final PuzzleAttempt attempt = PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
+          submit(player, 0, attempt.puzzle().setPoints().get(0));
+        });
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertEquals(
+              MinigameTestSupport.PICKS_CARRIED,
+              player.getMainHandStack().getCount(),
+              "A click that arrived late for a pin already set must never cost a pick");
+          context.assertEquals(
+              1,
+              PuzzleAttempts.shared().of(player.getUuid()).orElseThrow().pinsSet(),
+              "A late click should leave the progress exactly as it was");
+          context.complete();
+        });
+  }
+
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSecondSubmissionInTheSameTickIsIgnored(TestContext context) {
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
@@ -331,9 +365,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
       batchId = SNAPPING_BATCH,
       tickLimit = TICK_LIMIT)
   public void disconnectingMidPuzzleCostsNothingAndLeavesNothingBehind(TestContext context) {
-    context.setBlockState(new BlockPos(2, 0, 3), Blocks.STONE);
-    context.setBlockState(new BlockPos(2, 1, 3), Blocks.AIR);
-    final ConnectedTestPlayer joined = ConnectedTestPlayer.join(context);
+    final ConnectedTestPlayer joined = MinigameTestSupport.joinAt(context);
     context.addFinalTask(joined::close);
     final ServerPlayerEntity player = MinigameTestSupport.readyToPick(context, joined.player());
     MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);

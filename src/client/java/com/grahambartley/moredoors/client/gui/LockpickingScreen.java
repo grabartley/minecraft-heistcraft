@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.client.gui;
 import com.grahambartley.moredoors.lock.PinOutcome;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickPinPayload;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -45,7 +46,10 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
         LockpickingSheet.frameFor(handler.data().metal()),
         x + LockpickingLayout.FRAME_X,
         y + LockpickingLayout.FRAME_Y);
-    draw(context, badge(), x + LockpickingLayout.BADGE_X, y + LockpickingLayout.BADGE_Y);
+    badge()
+        .ifPresent(
+            badge ->
+                draw(context, badge, x + LockpickingLayout.BADGE_X, y + LockpickingLayout.BADGE_Y));
     draw(
         context,
         handler.pinsSet() > 0 ? LockpickingSheet.WRENCH_APPLIED : LockpickingSheet.WRENCH_SLACK,
@@ -116,13 +120,16 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     }
   }
 
-  private LockpickingSheet badge() {
-    return handler
-        .lastOutcome()
-        .map(
-            outcome ->
-                outcome == PinOutcome.BINDING ? LockpickingSheet.FAILED : LockpickingSheet.SET)
-        .orElse(LockpickingSheet.BINDING);
+  private Optional<LockpickingSheet> badge() {
+    return handler.lastOutcome().flatMap(LockpickingScreen::badgeFor);
+  }
+
+  private static Optional<LockpickingSheet> badgeFor(final PinOutcome outcome) {
+    return switch (outcome) {
+      case SET, SOLVED -> Optional.of(LockpickingSheet.SET);
+      case BINDING -> Optional.of(LockpickingSheet.BINDING);
+      case STALE -> Optional.empty();
+    };
   }
 
   private void draw(

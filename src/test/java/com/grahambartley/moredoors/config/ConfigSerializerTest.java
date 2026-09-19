@@ -73,6 +73,8 @@ class ConfigSerializerTest {
     assertEquals(PickDurations.DEFAULT, config.locks().picking().durations());
     assertEquals(PickingConfig.DEFAULT_BREAK_CHANCE, config.locks().picking().breakChance());
     assertEquals(5, config.locks().keyringCapacity());
+    assertEquals(
+        PickingConfig.DEFAULT_MINIGAME_ENABLED, config.locks().picking().minigameEnabled());
   }
 
   @Test

@@ -35,6 +35,13 @@ class PuzzleAttemptTest {
   }
 
   @Test
+  @DisplayName("a click for a pin already set is stale rather than a bind, so lag costs nothing")
+  void treatsALateClickAsStale() {
+    assertEquals(PinOutcome.STALE, starting().advanced().judge(0, 20));
+    assertEquals(PinOutcome.STALE, starting().advanced().judge(0, 99));
+  }
+
+  @Test
   @DisplayName("setting the last pin solves the lock rather than merely setting a pin")
   void solvesOnTheLastPin() {
     assertEquals(PinOutcome.SOLVED, starting().advanced().judge(1, 55));

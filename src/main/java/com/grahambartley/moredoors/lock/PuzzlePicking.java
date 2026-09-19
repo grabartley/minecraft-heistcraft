@@ -39,8 +39,12 @@ public final class PuzzlePicking {
       return false;
     }
     final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
-    player.openHandledScreen(
-        new LockpickingScreenFactory(LockpickingScreenData.of(lock.metal(), difficulty)));
+    if (player
+        .openHandledScreen(
+            new LockpickingScreenFactory(LockpickingScreenData.of(lock.metal(), difficulty)))
+        .isEmpty()) {
+      return false;
+    }
     return PuzzleAttempts.shared()
         .open(
             player.getUuid(),
@@ -72,10 +76,13 @@ public final class PuzzlePicking {
       return;
     }
     final PuzzleAttempt attempt = open.get().submittedAt(world.getTime());
+    if (!attempt.isIn(world)) {
+      PuzzleAttempts.shared().close(player.getUuid());
+      player.closeHandledScreen();
+      return;
+    }
     final Optional<DoorLock> lock =
-        attempt.isIn(world)
-            ? DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId())
-            : Optional.empty();
+        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
     if (lock.isEmpty()) {
       end(world, player, attempt, PickEnding.TAKEN_AWAY);
       return;
@@ -102,7 +109,8 @@ public final class PuzzlePicking {
     }
     final PuzzleAttempt attempt = open.get();
     if (!attempt.isIn(world)) {
-      end(world, player, attempt, PickEnding.TAKEN_AWAY);
+      PuzzleAttempts.shared().close(player.getUuid());
+      player.closeHandledScreen();
       return;
     }
     final LockConfig locks = ServerConfigHolder.current().locks();

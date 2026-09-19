@@ -168,12 +168,13 @@ An attempt ends the moment any of these happen, and only the first two cost the 
 | Somebody else unlocks the door first, or a different lock lands on it | No |
 | Lockpicking or the lock system is switched off mid-attempt | No |
 | The player disconnects | No, and nothing is left behind on the server |
+| The player changes dimension | No, and the attempt ends silently in the world it started in |
 
 Failure is what can snap a pick, and the chance is `pickBreakChance`, `0.25` by default. On the timer that failure is abandoning the attempt, rolled once and only when the player themselves let go. In the minigame it is a pin that binds, rolled once per bind, so a run of bad guesses can cost a pick without the player ever walking away. Closing the screen is abandoning the attempt and rolls once like the timer does. A pick that turned its lock never breaks, and nothing outside the player's control ever costs them one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
 Either way the lock scrapes as it is worked so anyone nearby can hear it, and a pick that snaps says so with a sound of its own.
 
-**Picking is visible.** A player working a lock plays a picking animation, hands at the lock and head down, that every other player who can see them sees too. The server decides who is picking and tells every nearby client, so a modified client cannot pick invisibly: the one thing it controls is whether it draws the pose on its own screen, which is no help to a burglar. The animation runs for the whole attempt and stops however the attempt ends, so nobody is left frozen mid-pick.
+**Picking is visible.** A player working a lock plays a picking animation, hands at the lock and head down, that every other player who can see them sees too. The server decides who is picking and tells every connected client, so a modified client cannot pick invisibly: the one thing it controls is whether it draws the pose on its own screen, which is no help to a burglar. The animation runs for the whole attempt and stops however the attempt ends, so nobody is left frozen mid-pick.
 
 The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it and, in the minigame, where it clicked, so a client cannot declare a lock picked.
 

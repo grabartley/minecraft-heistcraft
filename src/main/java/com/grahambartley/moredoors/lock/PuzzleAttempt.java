@@ -52,6 +52,9 @@ public record PuzzleAttempt(
   }
 
   public PinOutcome judge(final int pin, final int position) {
+    if (pin < pinsSet) {
+      return PinOutcome.STALE;
+    }
     if (pin != pinsSet || !puzzle.accepts(pin, position)) {
       return PinOutcome.BINDING;
     }

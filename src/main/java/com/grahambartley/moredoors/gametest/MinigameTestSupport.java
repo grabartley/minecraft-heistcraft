@@ -26,11 +26,15 @@ public final class MinigameTestSupport {
   private MinigameTestSupport() {}
 
   public static ServerPlayerEntity picker(final TestContext context) {
-    context.setBlockState(STAND.down(), Blocks.STONE);
-    context.setBlockState(STAND, Blocks.AIR);
-    final ConnectedTestPlayer joined = ConnectedTestPlayer.join(context);
+    final ConnectedTestPlayer joined = joinAt(context);
     context.addFinalTask(joined::close);
     return readyToPick(context, joined.player());
+  }
+
+  public static ConnectedTestPlayer joinAt(final TestContext context) {
+    context.setBlockState(STAND.down(), Blocks.STONE);
+    context.setBlockState(STAND, Blocks.AIR);
+    return ConnectedTestPlayer.join(context);
   }
 
   public static ServerPlayerEntity readyToPick(

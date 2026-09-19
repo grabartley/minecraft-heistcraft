@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.client.pose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,8 +21,11 @@ class PickPoseTracksTest {
   }
 
   @Test
-  void theShippedPoseStartsAndEndsAtRestingNeutral() {
-    assertEquals(PickPoseFrame.REST, PickPoseTracks.lockpickPose().rest());
+  void theShippedPoseBlendsOutOfTheVanillaStance() {
+    final PickPoseTrack track = PickPoseTracks.lockpickPose();
+
+    assertEquals(PickPoseFrame.REST, track.rest());
+    assertNotEquals(PickPoseFrame.REST, track.poseAt(0.0f));
   }
 
   @Test
@@ -120,5 +124,23 @@ class PickPoseTracksTest {
   void refusesASourceThatIsNotAnObject() {
     assertThrows(
         IllegalArgumentException.class, () -> PickPoseTracks.parse(new StringReader("[]")));
+  }
+
+  @Test
+  void refusesASourceWhoseFieldIsNotANumber() {
+    final IllegalArgumentException failure =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                PickPoseTracks.parse(
+                    new StringReader("{ \"loop_ticks\": {}, \"keyframes\": [] }")));
+
+    assertTrue(failure.getMessage().contains("number"), failure.getMessage());
+  }
+
+  @Test
+  void refusesASourceThatIsNotJson() {
+    assertThrows(
+        IllegalArgumentException.class, () -> PickPoseTracks.parse(new StringReader("{ oh dear")));
   }
 }

@@ -17,7 +17,7 @@ What the animation actually needs to say is small: four bones, three angles each
 
 **The picking animation ships as keyframe data applied to the vanilla player model's own parts, not as a rigged model.**
 
-`assets/more-doors/animation/lockpick_pose.json` holds the loop: its length in ticks, a resting frame, and keyframes giving pitch, yaw and roll in degrees for the body, head, left arm and right arm. `PickPoseTracks` parses it, `PickPoseTrack` interpolates between keyframes and wraps at the loop, and the renderer that issue [#53](https://github.com/grabartley/minecraft-more-doors/issues/53) adds writes the resulting angles onto the model parts vanilla already built.
+`assets/more-doors/animation/lockpick_pose.json` holds the loop: its length in ticks and keyframes giving pitch, yaw and roll in degrees for the body, head, left arm and right arm. `PickPoseTracks` parses it, `PickPoseTrack` interpolates between keyframes and wraps at the loop, and the renderer that issue [#53](https://github.com/grabartley/minecraft-more-doors/issues/53) adds writes the resulting angles onto the model parts vanilla already built. A track also carries a resting frame to blend in and out of, which the shipped pose leaves at the vanilla stance so a player entering or leaving the pose eases out of whatever they were already doing.
 
 The seam is an invariant, not a review note. `PickPoseTrack` refuses a track whose first keyframe is not on tick 0, whose last keyframe does not land on the loop tick, or whose last pose differs from its first, so a loop that would visibly jump fails at load rather than in front of a player.
 

@@ -55,16 +55,14 @@ public final class PickPoseTrack {
 
   public PickPoseFrame poseAt(final float tick) {
     final float wrapped = wrap(tick);
-    for (int index = 1; index < keyframes.size(); index++) {
-      final PickPoseKeyframe next = keyframes.get(index);
-      if (wrapped <= next.tick()) {
-        final PickPoseKeyframe previous = keyframes.get(index - 1);
-        final float span = next.tick() - previous.tick();
-        final float progress = span == 0.0f ? 0.0f : (wrapped - previous.tick()) / span;
-        return previous.pose().lerpTo(next.pose(), progress);
-      }
+    int index = 1;
+    while (keyframes.get(index).tick() < wrapped) {
+      index++;
     }
-    return keyframes.get(keyframes.size() - 1).pose();
+    final PickPoseKeyframe next = keyframes.get(index);
+    final PickPoseKeyframe previous = keyframes.get(index - 1);
+    final float span = next.tick() - previous.tick();
+    return previous.pose().lerpTo(next.pose(), (wrapped - previous.tick()) / span);
   }
 
   private float wrap(final float tick) {

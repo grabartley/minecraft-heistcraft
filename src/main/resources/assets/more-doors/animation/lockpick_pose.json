@@ -1,27 +1,5 @@
 {
   "loop_ticks": 32,
-  "rest": {
-    "body": {
-      "pitch": 0.0,
-      "yaw": 0.0,
-      "roll": 0.0
-    },
-    "head": {
-      "pitch": 0.0,
-      "yaw": 0.0,
-      "roll": 0.0
-    },
-    "left_arm": {
-      "pitch": 0.0,
-      "yaw": 0.0,
-      "roll": 0.0
-    },
-    "right_arm": {
-      "pitch": 0.0,
-      "yaw": 0.0,
-      "roll": 0.0
-    }
-  },
   "keyframes": [
     {
       "tick": 0,

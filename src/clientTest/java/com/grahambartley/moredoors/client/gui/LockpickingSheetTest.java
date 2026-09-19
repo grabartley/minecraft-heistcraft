@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.gui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,6 +61,57 @@ class LockpickingSheetTest {
       assertTrue(
           tones.size() >= 3, "region " + region + " carries only " + tones.size() + " tones");
     }
+  }
+
+  @Test
+  void tierFramesRankTheMetalsTheWayPickingDoes() throws IOException {
+    final BufferedImage sheet = read();
+
+    assertEquals(1, notches(sheet, LockpickingSheet.GOLD_FRAME));
+    assertEquals(2, notches(sheet, LockpickingSheet.COPPER_FRAME));
+    assertEquals(3, notches(sheet, LockpickingSheet.IRON_FRAME));
+    assertEquals(4, notches(sheet, LockpickingSheet.DIAMOND_FRAME));
+    assertEquals(5, notches(sheet, LockpickingSheet.NETHERITE_FRAME));
+  }
+
+  @Test
+  void theFeedbackBadgesDifferInShapeAndNotOnlyInColour() throws IOException {
+    final BufferedImage sheet = read();
+    final Set<Integer> binding = glyph(sheet, LockpickingSheet.BINDING);
+    final Set<Integer> set = glyph(sheet, LockpickingSheet.SET);
+    final Set<Integer> failed = glyph(sheet, LockpickingSheet.FAILED);
+
+    assertNotEquals(binding, set);
+    assertNotEquals(set, failed);
+    assertNotEquals(binding, failed);
+  }
+
+  private int notches(final BufferedImage sheet, final SheetRegion frame) {
+    final int row = frame.y() + frame.height() / 2;
+    final int well = sheet.getRGB(frame.x() + 6, row);
+    int runs = 0;
+    boolean inside = false;
+    for (int x = frame.x() + 6; x < frame.right() - 6; x++) {
+      final boolean lit = sheet.getRGB(x, row) != well;
+      if (lit && !inside) {
+        runs++;
+      }
+      inside = lit;
+    }
+    return runs;
+  }
+
+  private Set<Integer> glyph(final BufferedImage sheet, final SheetRegion badge) {
+    final int ground = sheet.getRGB(badge.x() + 3, badge.y() + 3);
+    final Set<Integer> lit = new HashSet<>();
+    for (int y = 0; y < badge.height(); y++) {
+      for (int x = 0; x < badge.width(); x++) {
+        if (sheet.getRGB(badge.x() + x, badge.y() + y) != ground) {
+          lit.add(y * badge.width() + x);
+        }
+      }
+    }
+    return lit;
   }
 
   private BufferedImage read() throws IOException {

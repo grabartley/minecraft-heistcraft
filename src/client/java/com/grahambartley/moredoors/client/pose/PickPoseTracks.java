@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import com.grahambartley.moredoors.MoreDoors;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,13 +44,13 @@ public final class PickPoseTracks {
     }
     try (Reader reader = new InputStreamReader(source, StandardCharsets.UTF_8)) {
       return parse(reader);
-    } catch (final IOException failure) {
+    } catch (final IOException | IllegalArgumentException failure) {
       throw new IllegalStateException("the pose asset is unreadable: " + path, failure);
     }
   }
 
   public static PickPoseTrack parse(final Reader reader) {
-    final JsonObject root = object(JsonParser.parseReader(reader), "the pose source");
+    final JsonObject root = object(parsed(reader), "the pose source");
     final PickPoseFrame rest =
         root.has("rest") ? frame(object(root.get("rest"), "rest")) : PickPoseFrame.REST;
     final JsonElement keyframeSource = required(root, "keyframes");
@@ -82,6 +83,14 @@ public final class PickPoseTracks {
         decimal(bone, "pitch", name), decimal(bone, "yaw", name), decimal(bone, "roll", name));
   }
 
+  private static JsonElement parsed(final Reader reader) {
+    try {
+      return JsonParser.parseReader(reader);
+    } catch (final JsonSyntaxException failure) {
+      throw new IllegalArgumentException("the pose source is not valid json", failure);
+    }
+  }
+
   private static JsonObject object(final JsonElement element, final String what) {
     if (element == null || !element.isJsonObject()) {
       throw new IllegalArgumentException(what + " must be an object");
@@ -98,13 +107,20 @@ public final class PickPoseTracks {
   }
 
   private static int integer(final JsonObject source, final String name) {
-    return required(source, name).getAsInt();
+    return (int) number(required(source, name), name);
   }
 
   private static float decimal(final JsonObject source, final String name, final String bone) {
     final JsonElement value = source.get(name);
     if (value == null) {
       throw new IllegalArgumentException(bone + " is missing " + name);
+    }
+    return number(value, bone + " " + name);
+  }
+
+  private static float number(final JsonElement value, final String what) {
+    if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+      throw new IllegalArgumentException(what + " must be a number");
     }
     return value.getAsFloat();
   }

@@ -58,6 +58,8 @@
       "com.grahambartley.moredoors.gametest.LockOpeningGateGameTest",
       "com.grahambartley.moredoors.gametest.LockApplicationGameTest",
       "com.grahambartley.moredoors.gametest.DoorPowerSettlingGameTest",
+      "com.grahambartley.moredoors.gametest.LockLeafGameTest",
+      "com.grahambartley.moredoors.gametest.LockPlacementGameTest",
       "com.grahambartley.moredoors.gametest.LockPickingGameTest"
     ]
   },

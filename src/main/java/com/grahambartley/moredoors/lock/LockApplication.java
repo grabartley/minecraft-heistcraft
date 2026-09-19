@@ -10,9 +10,13 @@ public final class LockApplication {
 
   private LockApplication() {}
 
-  public static LockOutcome decide(final ItemStack held, final Optional<DoorLock> fitted) {
+  public static LockOutcome decide(
+      final ItemStack held, final Optional<DoorLock> fitted, final boolean lockable) {
     if (held == null || held.isEmpty() || !(held.getItem() instanceof LockItem)) {
       return LockOutcome.PASS;
+    }
+    if (!lockable) {
+      return LockOutcome.NOT_LOCKABLE;
     }
     return fitted.isPresent() ? LockOutcome.ALREADY_FITTED : LockOutcome.FITTED;
   }

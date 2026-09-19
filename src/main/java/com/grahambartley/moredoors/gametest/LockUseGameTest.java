@@ -47,6 +47,27 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
+  public void aSaloonDoorRefusesALockAndKeepsTheItem(TestContext context) {
+    final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
+    DoorTestSupport.placeDoor(
+        context, DoorTestSupport.doorNamed("saloon_door"), LockTestSupport.LOWER_HALF);
+
+    final ActionResult result = use(context, player);
+
+    context.assertTrue(result == ActionResult.SUCCESS, "The refusal should consume the use");
+    context.assertTrue(
+        DoorLocks.at(context.getWorld(), absoluteDoor(context)).isEmpty(),
+        "A saloon door should never end up carrying a lock");
+    context.assertTrue(
+        !player.getStackInHand(Hand.MAIN_HAND).isEmpty(),
+        "A refused lock should stay in the player's hand");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aFittedLockStartsUnlocked(TestContext context) {
     final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);

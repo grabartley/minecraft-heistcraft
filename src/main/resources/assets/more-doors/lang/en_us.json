@@ -51,6 +51,7 @@
   "more-doors.lock.feedback.fitted": "Lock fitted. Sneak and use it with its key to lock and unlock this door.",
   "more-doors.lock.feedback.locked": "Locked.",
   "more-doors.lock.feedback.no_key": "This door is locked and you have no key for it.",
+  "more-doors.lock.feedback.not_lockable": "A saloon door swings both ways and comes back to rest, so it will not hold a lock.",
   "more-doors.lock.feedback.pick_broken": "Your lockpick snaps in the lock.",
   "more-doors.lock.feedback.pick_given_up": "You lose your grip on the lock and give up on it.",
   "more-doors.lock.feedback.pick_progress": "Picking: %s%%",

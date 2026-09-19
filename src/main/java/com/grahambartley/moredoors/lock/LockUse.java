@@ -45,7 +45,8 @@ public final class LockUse {
     final LockOutcome application =
         player.isSneaking() && fitted.isPresent()
             ? LockOutcome.PASS
-            : LockApplication.decide(held, fitted);
+            : LockApplication.decide(
+                held, fitted, LockableDoors.isLockable(world.getBlockState(anchor)));
 
     if (application != LockOutcome.PASS) {
       return act(

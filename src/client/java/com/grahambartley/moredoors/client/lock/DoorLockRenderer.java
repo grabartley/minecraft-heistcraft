@@ -3,7 +3,10 @@ package com.grahambartley.moredoors.client.lock;
 import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockItems;
+import com.grahambartley.moredoors.lock.LockLeaf;
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.lock.LockPlacement;
+import com.grahambartley.moredoors.lock.LockableDoors;
 import java.util.EnumMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -25,19 +28,18 @@ import net.minecraft.util.math.Vec3d;
 public final class DoorLockRenderer {
 
   public static final double VISIBLE_RANGE = 32.0;
-  public static final float HANDLE_HEIGHT = 1.35f;
-  public static final float FACE_OFFSET = 0.56f;
-  public static final float SCALE = 0.4f;
+  public static final float SCALE = 0.22f;
 
   private static final Map<LockMetal, ItemStack> DRAWN = new EnumMap<>(LockMetal.class);
 
   private DoorLockRenderer() {}
 
   public static void register() {
-    WorldRenderEvents.AFTER_TRANSLUCENT.register(
+    WorldRenderEvents.AFTER_ENTITIES.register(
         context -> {
-          final ClientWorld world = MinecraftClient.getInstance().world;
+          final ClientWorld world = context.world();
           if (world != null
+              && context.matrixStack() != null
               && context.consumers() != null
               && MoreDoorsClient.serverConfig().get().locks().locksEnabled()) {
             renderAll(world, context.matrixStack(), context.consumers(), context.camera().getPos());
@@ -74,15 +76,17 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
-    if (!(state.getBlock() instanceof DoorBlock) || state.get(DoorBlock.OPEN)) {
+    if (!LockableDoors.isLockable(state) || state.get(DoorBlock.OPEN)) {
       return;
     }
     final Direction facing = state.get(DoorBlock.FACING);
+    final Vec3d offset =
+        LockPlacement.offsetFrom(facing, state.get(DoorBlock.HINGE), LockLeaf.widthAt(world, pos));
     matrices.push();
     matrices.translate(
-        pos.getX() + 0.5 + facing.getOffsetX() * FACE_OFFSET - camera.getX(),
-        pos.getY() + HANDLE_HEIGHT - camera.getY(),
-        pos.getZ() + 0.5 + facing.getOffsetZ() * FACE_OFFSET - camera.getZ());
+        pos.getX() + offset.getX() - camera.getX(),
+        pos.getY() + offset.getY() - camera.getY(),
+        pos.getZ() + offset.getZ() - camera.getZ());
     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
     matrices.scale(SCALE, SCALE, SCALE);
     MinecraftClient.getInstance()

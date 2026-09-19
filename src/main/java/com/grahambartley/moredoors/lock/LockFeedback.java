@@ -38,7 +38,7 @@ public final class LockFeedback {
     return switch (outcome) {
       case LOCKED, FITTED -> Optional.of(LockSounds.lock());
       case UNLOCKED, PICKED -> Optional.of(LockSounds.unlock());
-      case REFUSED, NO_KEY, PICK_UNPICKABLE, PICK_BROKEN, PICK_GIVEN_UP ->
+      case REFUSED, NO_KEY, NOT_LOCKABLE, PICK_UNPICKABLE, PICK_BROKEN, PICK_GIVEN_UP ->
           Optional.of(LockSounds.rattle());
       case PASS, BUSY, ALREADY_FITTED, DISABLED, PICKING -> Optional.empty();
     };

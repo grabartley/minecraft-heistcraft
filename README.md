@@ -8,7 +8,7 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on any door in the game including vanilla ones, keyrings and key copying, timed lockpicking that scales with the lock's metal, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, timed lockpicking that scales with the lock's metal, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
 Still to come: the interactive lockpicking minigame, sliding doors, and knocking on doors and doorbells.
 
@@ -90,9 +90,13 @@ A key grants access from anywhere in the player's inventory, held or not, and a 
 
 ### Fitting A Lock
 
-Use a lock on any door and it goes on that door. **Any** door: an oak door with a lock on it is still a plain `minecraft:oak_door`, with no block entity and no extra block state, because the lock is held alongside the world rather than inside the block. Modded doors from other mods work the same way, and so do this mod's own doors.
+Use a lock on a door and it goes on that door. Almost **any** door: an oak door with a lock on it is still a plain `minecraft:oak_door`, with no block entity and no extra block state, because the lock is held alongside the world rather than inside the block. Modded doors from other mods work the same way, and so do this mod's own doors.
 
-A door carries one lock however many blocks it occupies. Fitting a lock to any part of a five-wide door locks the whole door, and a door that already carries one refuses a second and tells you so. A fitted lock is visible on the closed door, so you can tell a locked door from an ordinary one before trying it. The lock survives a restart and a chunk reload.
+The saloon door is the one exception, and it refuses a lock outright with a message saying why. A saloon door swings whichever way it is pushed and comes back to rest on its own, so there is no shut position for a lock to hold and no latch for it to hang on.
+
+A door carries one lock however many blocks it occupies. Fitting a lock to any part of a five-wide door locks the whole door, and a door that already carries one refuses a second and tells you so. The lock survives a restart and a chunk reload.
+
+A fitted lock is visible on the closed door, so you can tell a locked door from an ordinary one before trying it. It hangs where a padlock would: on the leaf's opening edge, away from the hinge, at handle height. A wide leaf carries it out at the edge that swings, a double door carries it where the two leaves meet, and a taller door does not carry it any higher, because a handle sits where a hand reaches whatever the door is.
 
 A freshly fitted lock starts **unlocked**. Fitting is not locking.
 

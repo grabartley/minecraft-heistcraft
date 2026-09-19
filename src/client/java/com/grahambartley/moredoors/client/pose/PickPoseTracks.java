@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.grahambartley.moredoors.MoreDoors;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -14,34 +15,54 @@ import java.util.List;
 
 public final class PickPoseTracks {
 
-  public static final String LOCKPICK_POSE_PATH = "/assets/more-doors/animation/lockpick_pose.json";
+  public static final String LOCKPICK_POSE_PATH =
+      "/assets/" + MoreDoors.MOD_ID + "/animation/lockpick_pose.json";
+
+  private static volatile PickPoseTrack lockpickPose;
 
   private PickPoseTracks() {}
 
   public static PickPoseTrack lockpickPose() {
-    final InputStream source = PickPoseTracks.class.getResourceAsStream(LOCKPICK_POSE_PATH);
+    PickPoseTrack loaded = lockpickPose;
+    if (loaded == null) {
+      synchronized (PickPoseTracks.class) {
+        loaded = lockpickPose;
+        if (loaded == null) {
+          loaded = read(LOCKPICK_POSE_PATH);
+          lockpickPose = loaded;
+        }
+      }
+    }
+    return loaded;
+  }
+
+  private static PickPoseTrack read(final String path) {
+    final InputStream source = PickPoseTracks.class.getResourceAsStream(path);
     if (source == null) {
-      throw new IllegalStateException("the lockpick pose asset is missing");
+      throw new IllegalStateException("the pose asset is missing: " + path);
     }
     try (Reader reader = new InputStreamReader(source, StandardCharsets.UTF_8)) {
       return parse(reader);
     } catch (final IOException failure) {
-      throw new IllegalStateException("the lockpick pose asset is unreadable", failure);
+      throw new IllegalStateException("the pose asset is unreadable: " + path, failure);
     }
   }
 
   public static PickPoseTrack parse(final Reader reader) {
-    final JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-    final int loopTicks = root.get("loop_ticks").getAsInt();
+    final JsonObject root = object(JsonParser.parseReader(reader), "the pose source");
     final PickPoseFrame rest =
-        root.has("rest") ? frame(root.getAsJsonObject("rest")) : PickPoseFrame.REST;
-    final JsonArray entries = root.getAsJsonArray("keyframes");
+        root.has("rest") ? frame(object(root.get("rest"), "rest")) : PickPoseFrame.REST;
+    final JsonElement keyframeSource = required(root, "keyframes");
+    if (!keyframeSource.isJsonArray()) {
+      throw new IllegalArgumentException("keyframes must be an array");
+    }
+    final JsonArray entries = keyframeSource.getAsJsonArray();
     final List<PickPoseKeyframe> keyframes = new ArrayList<>(entries.size());
     for (final JsonElement entry : entries) {
-      final JsonObject keyframe = entry.getAsJsonObject();
-      keyframes.add(new PickPoseKeyframe(keyframe.get("tick").getAsInt(), frame(keyframe)));
+      final JsonObject keyframe = object(entry, "a keyframe");
+      keyframes.add(new PickPoseKeyframe(integer(keyframe, "tick"), frame(keyframe)));
     }
-    return new PickPoseTrack(loopTicks, rest, keyframes);
+    return new PickPoseTrack(integer(root, "loop_ticks"), rest, keyframes);
   }
 
   private static PickPoseFrame frame(final JsonObject source) {
@@ -56,10 +77,35 @@ public final class PickPoseTracks {
     if (!source.has(name)) {
       return BonePose.NEUTRAL;
     }
-    final JsonObject bone = source.getAsJsonObject(name);
+    final JsonObject bone = object(source.get(name), name);
     return new BonePose(
-        bone.get("pitch").getAsFloat(),
-        bone.get("yaw").getAsFloat(),
-        bone.get("roll").getAsFloat());
+        decimal(bone, "pitch", name), decimal(bone, "yaw", name), decimal(bone, "roll", name));
+  }
+
+  private static JsonObject object(final JsonElement element, final String what) {
+    if (element == null || !element.isJsonObject()) {
+      throw new IllegalArgumentException(what + " must be an object");
+    }
+    return element.getAsJsonObject();
+  }
+
+  private static JsonElement required(final JsonObject source, final String name) {
+    final JsonElement value = source.get(name);
+    if (value == null) {
+      throw new IllegalArgumentException("the pose source is missing " + name);
+    }
+    return value;
+  }
+
+  private static int integer(final JsonObject source, final String name) {
+    return required(source, name).getAsInt();
+  }
+
+  private static float decimal(final JsonObject source, final String name, final String bone) {
+    final JsonElement value = source.get(name);
+    if (value == null) {
+      throw new IllegalArgumentException(bone + " is missing " + name);
+    }
+    return value.getAsFloat();
   }
 }

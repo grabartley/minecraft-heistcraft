@@ -5,18 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.StringReader;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class PickPoseTracksTest {
 
-  private static final float SWING_A_DISTANT_PLAYER_CAN_READ = 8.0f;
+  private static final float SMALLEST_SWING_THE_POSE_IS_DESIGNED_AROUND = 18.0f;
 
   @Test
   void theShippedPoseLoopsSeamlessly() {
-    final PickPoseTrack track = PickPoseTracks.lockpickPose();
+    final List<PickPoseKeyframe> keyframes = PickPoseTracks.lockpickPose().keyframes();
 
-    assertEquals(track.poseAt(0.0f), track.poseAt(track.loopTicks()));
-    assertEquals(track.poseAt(0.5f), track.poseAt(track.loopTicks() + 0.5f));
+    assertEquals(keyframes.get(0).pose(), keyframes.get(keyframes.size() - 1).pose());
   }
 
   @Test
@@ -36,7 +36,7 @@ class PickPoseTracksTest {
     }
 
     assertTrue(
-        highest - lowest >= SWING_A_DISTANT_PLAYER_CAN_READ,
+        highest - lowest >= SMALLEST_SWING_THE_POSE_IS_DESIGNED_AROUND,
         "the picking arm only swings " + (highest - lowest) + " degrees across the loop");
   }
 
@@ -86,5 +86,39 @@ class PickPoseTracksTest {
                       ]
                     }
                     """)));
+  }
+
+  @Test
+  void namesTheFieldASourceLeavesOut() {
+    final IllegalArgumentException failure =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> PickPoseTracks.parse(new StringReader("{ \"loop_ticks\": 4 }")));
+
+    assertTrue(failure.getMessage().contains("keyframes"), failure.getMessage());
+  }
+
+  @Test
+  void namesTheBoneAngleASourceLeavesOut() {
+    final IllegalArgumentException failure =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                PickPoseTracks.parse(
+                    new StringReader(
+                        """
+                        {
+                          "loop_ticks": 4,
+                          "keyframes": [ { "tick": 0, "body": { "pitch": 1.0 } } ]
+                        }
+                        """)));
+
+    assertTrue(failure.getMessage().contains("yaw"), failure.getMessage());
+  }
+
+  @Test
+  void refusesASourceThatIsNotAnObject() {
+    assertThrows(
+        IllegalArgumentException.class, () -> PickPoseTracks.parse(new StringReader("[]")));
   }
 }

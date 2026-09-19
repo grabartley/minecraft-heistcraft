@@ -56,7 +56,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 
 | Deferred | Why |
 |---|---|
-| The interactive lockpicking minigame | Timed picking delivers everything locks depend on, and the minigame's server validation is settled first against the simpler client |
+| The interactive lockpicking minigame | Timed picking delivers everything locks depend on, and the minigame's server validation is settled first against the simpler client. Its interface art ships ahead of the feature, so the sheet in `textures/gui/` is deliberately drawn by nothing |
 | Ownership, permissions, and area protection | A different product. Locks are objects, not claims |
 | Keypair cryptography for locks | UUID matching is sufficient for the threat model |
 | Notifying offline players, and messaging beyond sound | Knocking is a sound in the world, not a mail system |

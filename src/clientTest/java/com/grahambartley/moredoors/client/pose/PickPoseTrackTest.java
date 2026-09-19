@@ -106,6 +106,21 @@ class PickPoseTrackTest {
   }
 
   @Test
+  void rejectsTwoKeyframesOnTheSameTick() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new PickPoseTrack(
+                10,
+                PickPoseFrame.REST,
+                List.of(
+                    new PickPoseKeyframe(0, LIFTED),
+                    new PickPoseKeyframe(5, MIDDLE),
+                    new PickPoseKeyframe(5, LIFTED),
+                    new PickPoseKeyframe(10, LIFTED))));
+  }
+
+  @Test
   void aMissingRestPoseFallsBackToNeutral() {
     assertEquals(PickPoseFrame.REST, new PickPoseTrack(10, null, track().keyframes()).rest());
   }

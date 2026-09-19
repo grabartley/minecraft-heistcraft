@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashSet;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
@@ -43,18 +45,20 @@ class LockpickingSheetTest {
   }
 
   @Test
-  void everyRegionHoldsArtRatherThanEmptyCanvas() throws IOException {
+  void everyRegionIsShadedRatherThanAFlatFill() throws IOException {
     final BufferedImage sheet = read();
     for (final SheetRegion region : LockpickingSheet.REGIONS) {
-      int opaque = 0;
+      final Set<Integer> tones = new HashSet<>();
       for (int y = region.y(); y < region.bottom(); y++) {
         for (int x = region.x(); x < region.right(); x++) {
-          if ((sheet.getRGB(x, y) >>> 24) > 0) {
-            opaque++;
+          final int pixel = sheet.getRGB(x, y);
+          if ((pixel >>> 24) > 0) {
+            tones.add(pixel);
           }
         }
       }
-      assertTrue(opaque > 0, "region " + region + " is empty");
+      assertTrue(
+          tones.size() >= 3, "region " + region + " carries only " + tones.size() + " tones");
     }
   }
 

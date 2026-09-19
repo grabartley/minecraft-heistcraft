@@ -23,11 +23,12 @@ The seam is an invariant, not a review note. `PickPoseTrack` refuses a track who
 
 ## Consequences
 
-No new dependency, no second player model, and no ownership of the vanilla player render path beyond the angles this mod writes. The pose composes with whatever vanilla did first rather than replacing it, and a resource pack can retune the animation by editing one JSON file.
+No new dependency, no second player model, and no ownership of the vanilla player render path beyond the angles this mod writes. The pose composes with whatever vanilla did first rather than replacing it, and retuning the animation is an edit to one file of angles rather than a trip through a model editor.
 
 The drawbacks accepted:
 
 - **Four bones is the whole vocabulary.** Fingers, a separate pick prop, or anything that is not a rotation of a part the vanilla model already has cannot be expressed. If the pose later needs more than the player model can say, this record is the thing to supersede.
 - **Linear interpolation only.** There is no easing, and a pose that needs a snap followed by a settle has to spend keyframes on it. The picking loop is small enough that this is cheap; a longer or more theatrical animation would feel mechanical.
 - **Degrees in a file are hard to judge without rendering them.** The tests hold the loop to what makes it legible, that the picking arm stays forward, that the head stays down, and that the arm swings far enough across the loop to read at a distance, but the final call on whether it looks right is a screenshot from the game, which arrives with the renderer in issue [#53](https://github.com/grabartley/minecraft-more-doors/issues/53).
+- **The track is read from the mod jar, not through the resource manager.** The loader takes the asset off the classpath and memoizes it, so a resource pack cannot override the animation the way it overrides a texture. Serving it through `ResourceManager` means a client reload listener, which belongs with the renderer in [#53](https://github.com/grabartley/minecraft-more-doors/issues/53) rather than ahead of it.
 - **Nothing in this repository reads the asset yet.** The data, its parser and its tests ship ahead of the renderer, so until issue [#53](https://github.com/grabartley/minecraft-more-doors/issues/53) lands the only thing exercising them is the test source set.

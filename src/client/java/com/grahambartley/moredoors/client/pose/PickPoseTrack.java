@@ -19,6 +19,11 @@ public final class PickPoseTrack {
     }
     final List<PickPoseKeyframe> sorted = new ArrayList<>(keyframes);
     sorted.sort(PickPoseKeyframe::compareTo);
+    for (int index = 1; index < sorted.size(); index++) {
+      if (sorted.get(index).tick() == sorted.get(index - 1).tick()) {
+        throw new IllegalArgumentException("two keyframes share tick " + sorted.get(index).tick());
+      }
+    }
     final PickPoseKeyframe first = sorted.get(0);
     final PickPoseKeyframe last = sorted.get(sorted.size() - 1);
     if (first.tick() != 0) {

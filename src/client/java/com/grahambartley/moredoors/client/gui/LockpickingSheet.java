@@ -1,13 +1,15 @@
 package com.grahambartley.moredoors.client.gui;
 
+import com.grahambartley.moredoors.MoreDoors;
 import java.util.List;
 import net.minecraft.util.Identifier;
 
 public final class LockpickingSheet {
 
   public static final Identifier TEXTURE =
-      Identifier.of("more-doors", "textures/gui/lockpicking.png");
-  public static final String RESOURCE_PATH = "/assets/more-doors/textures/gui/lockpicking.png";
+      Identifier.of(MoreDoors.MOD_ID, "textures/gui/lockpicking.png");
+  public static final String RESOURCE_PATH =
+      "/assets/" + TEXTURE.getNamespace() + "/" + TEXTURE.getPath();
   public static final int SHEET_SIZE = 256;
 
   public static final SheetRegion PANEL = new SheetRegion(0, 0, 176, 166);
@@ -19,12 +21,12 @@ public final class LockpickingSheet {
   public static final SheetRegion WRENCH_SLACK = new SheetRegion(176, 128, 40, 48);
   public static final SheetRegion WRENCH_APPLIED = new SheetRegion(216, 128, 40, 48);
   public static final SheetRegion TOLERANCE_TRACK = new SheetRegion(0, 168, 152, 10);
-  public static final SheetRegion TOLERANCE_FILL = new SheetRegion(0, 180, 152, 10);
-  public static final SheetRegion COPPER_FRAME = new SheetRegion(0, 192, 32, 24);
-  public static final SheetRegion IRON_FRAME = new SheetRegion(32, 192, 32, 24);
-  public static final SheetRegion GOLD_FRAME = new SheetRegion(64, 192, 32, 24);
-  public static final SheetRegion DIAMOND_FRAME = new SheetRegion(96, 192, 32, 24);
-  public static final SheetRegion NETHERITE_FRAME = new SheetRegion(128, 192, 32, 24);
+  public static final SheetRegion TOLERANCE_FILL = new SheetRegion(0, 184, 152, 10);
+  public static final SheetRegion COPPER_FRAME = new SheetRegion(0, 200, 32, 24);
+  public static final SheetRegion IRON_FRAME = new SheetRegion(32, 200, 32, 24);
+  public static final SheetRegion GOLD_FRAME = new SheetRegion(64, 200, 32, 24);
+  public static final SheetRegion DIAMOND_FRAME = new SheetRegion(96, 200, 32, 24);
+  public static final SheetRegion NETHERITE_FRAME = new SheetRegion(128, 200, 32, 24);
   public static final SheetRegion BINDING = new SheetRegion(0, 224, 24, 24);
   public static final SheetRegion SET = new SheetRegion(24, 224, 24, 24);
   public static final SheetRegion FAILED = new SheetRegion(48, 224, 24, 24);

@@ -24,6 +24,26 @@ class LockpickingLayoutTest {
     assertEquals(expected, LockpickingLayout.fillWidth(pinsSet, pins));
   }
 
+  @ParameterizedTest
+  @CsvSource({"100, 100", "150, 134", "255, 239", "400, 244", "0, 100"})
+  @DisplayName("the pick is centred on the click and never drawn off the panel")
+  void keepsThePickOnThePanel(final int pixel, final int expected) {
+    assertEquals(expected, LockpickingLayout.pickLeft(pixel, 100, 32));
+  }
+
+  @Test
+  @DisplayName("the pick never runs past either edge of the panel, wherever the click lands")
+  void clampsThePickToBothEdges() {
+    final int width = LockpickingSheet.PICK.region().width();
+    for (int pixel = -50; pixel < 400; pixel++) {
+      final int left = LockpickingLayout.pickLeft(pixel, 100, width);
+      assertTrue(left >= 100, "the pick ran off the left edge at " + pixel);
+      assertTrue(
+          left + width <= 100 + LockpickingLayout.PANEL_WIDTH,
+          "the pick ran off the right edge at " + pixel);
+    }
+  }
+
   @Test
   @DisplayName("a lock with no pins fills nothing rather than dividing by zero")
   void fillsNothingForAPinlessLock() {

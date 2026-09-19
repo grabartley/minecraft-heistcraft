@@ -56,7 +56,12 @@ public final class PickAttempts {
     }
     attempts.put(
         player.getUuid(),
-        PickAttempt.starting(lock.id(), anchor, player.getPos(), durations.ticksFor(tier.get())));
+        PickAttempt.starting(
+            lock.id(),
+            player.getWorld().getRegistryKey(),
+            anchor,
+            player.getPos(),
+            durations.ticksFor(tier.get())));
     return true;
   }
 
@@ -77,6 +82,10 @@ public final class PickAttempts {
       return;
     }
 
+    if (!attempt.isIn(world)) {
+      attempts.remove(player.getUuid());
+      return;
+    }
     final LockConfig locks = ServerConfigHolder.current().locks();
     final Optional<DoorLock> carrying =
         DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());

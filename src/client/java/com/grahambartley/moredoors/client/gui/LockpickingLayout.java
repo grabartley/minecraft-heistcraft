@@ -25,6 +25,11 @@ public final class LockpickingLayout {
     return FIRST_PIN_X + pin * PIN_SPACING;
   }
 
+  public static int pickLeft(final int pixel, final int panelLeft, final int pickWidth) {
+    final int centred = pixel - pickWidth / 2;
+    return Math.clamp((long) centred, panelLeft, panelLeft + PANEL_WIDTH - pickWidth);
+  }
+
   public static int fillWidth(final int pinsSet, final int pins) {
     if (pins <= 0) {
       return 0;

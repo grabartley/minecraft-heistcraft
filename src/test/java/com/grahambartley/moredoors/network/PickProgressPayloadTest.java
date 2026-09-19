@@ -42,7 +42,7 @@ class PickProgressPayloadTest {
   @Test
   @DisplayName("an outcome the client does not know is refused rather than guessed")
   void refusesAnUnknownOutcome() {
-    assertThrows(IllegalArgumentException.class, () -> PickProgressPayload.outcomeOf(9));
-    assertThrows(IllegalArgumentException.class, () -> PickProgressPayload.outcomeOf(-1));
+    assertThrows(IllegalArgumentException.class, () -> PickProgressPayload.outcomeOf("PICKED"));
+    assertThrows(IllegalArgumentException.class, () -> PickProgressPayload.outcomeOf(""));
   }
 }

@@ -22,7 +22,6 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   protected void init() {
     super.init();
     this.titleY = 4;
-    this.playerInventoryTitleY = this.backgroundHeight;
   }
 
   @Override
@@ -49,13 +48,16 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     draw(context, badge(), x + LockpickingLayout.BADGE_X, y + LockpickingLayout.BADGE_Y);
     draw(
         context,
-        LockpickingSheet.WRENCH_APPLIED,
+        handler.pinsSet() > 0 ? LockpickingSheet.WRENCH_APPLIED : LockpickingSheet.WRENCH_SLACK,
         x + LockpickingLayout.WRENCH_X,
         y + LockpickingLayout.WRENCH_Y);
     draw(
         context,
         LockpickingSheet.PICK,
-        PickTrack.KEYWAY.pixelFor(PickTrack.KEYWAY.positionAt(mouseX, x), x),
+        LockpickingLayout.pickLeft(
+            PickTrack.KEYWAY.pixelFor(PickTrack.KEYWAY.positionAt(mouseX, x), x),
+            x,
+            LockpickingSheet.PICK.region().width()),
         y + LockpickingLayout.PICK_Y);
   }
 
@@ -66,13 +68,22 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   @Override
   public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
-    if (button == 0 && PickTrack.KEYWAY.holds(mouseX, x)) {
+    if (button == 0 && PickTrack.KEYWAY.holds(mouseX, x) && overTheKeyway(mouseY)) {
       ClientPlayNetworking.send(
           new PickPinPayload(
               handler.syncId, handler.pinsSet(), PickTrack.KEYWAY.positionAt(mouseX, x)));
       return true;
     }
     return super.mouseClicked(mouseX, mouseY, button);
+  }
+
+  private boolean overTheKeyway(final double mouseY) {
+    final double top = y + LockpickingLayout.KEYWAY_Y;
+    return mouseY >= top
+        && mouseY
+            < top
+                + LockpickingSheet.KEYWAY.region().height()
+                + LockpickingSheet.PICK.region().height();
   }
 
   private void drawPins(final DrawContext context) {

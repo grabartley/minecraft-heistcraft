@@ -20,8 +20,6 @@ import net.minecraft.util.math.BlockPos;
 
 public final class PuzzlePicking {
 
-  public static final double STRAY_ALLOWANCE = PickAttempts.STRAY_ALLOWANCE;
-
   private PuzzlePicking() {}
 
   public static void register() {
@@ -48,6 +46,7 @@ public final class PuzzlePicking {
             player.getUuid(),
             PuzzleAttempt.starting(
                 lock.id(),
+                player.getServerWorld().getRegistryKey(),
                 anchor,
                 player.getPos(),
                 PickPuzzles.generate(difficulty, player.getRandom())));
@@ -74,7 +73,9 @@ public final class PuzzlePicking {
     }
     final PuzzleAttempt attempt = open.get().submittedAt(world.getTime());
     final Optional<DoorLock> lock =
-        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
+        attempt.isIn(world)
+            ? DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId())
+            : Optional.empty();
     if (lock.isEmpty()) {
       end(world, player, attempt, PickEnding.TAKEN_AWAY);
       return;
@@ -100,11 +101,15 @@ public final class PuzzlePicking {
       return;
     }
     final PuzzleAttempt attempt = open.get();
+    if (!attempt.isIn(world)) {
+      end(world, player, attempt, PickEnding.TAKEN_AWAY);
+      return;
+    }
     final LockConfig locks = ServerConfigHolder.current().locks();
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
-            attempt.strayedFrom(player.getPos(), STRAY_ALLOWANCE),
+            attempt.strayedFrom(player.getPos(), PickAttempts.STRAY_ALLOWANCE),
             locks.locksEnabled() && locks.lockpickingEnabled() && locks.picking().minigameEnabled(),
             DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId()).isPresent());
     if (ending != PickEnding.CARRY_ON) {

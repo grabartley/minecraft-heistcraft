@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,7 +21,7 @@ class PickAttemptTest {
   private static final Vec3d ORIGIN = new Vec3d(4.5, 64.0, 10.5);
 
   private static PickAttempt starting(final int totalTicks) {
-    return PickAttempt.starting(LOCK, ANCHOR, ORIGIN, totalTicks);
+    return PickAttempt.starting(LOCK, World.OVERWORLD, ANCHOR, ORIGIN, totalTicks);
   }
 
   @Test
@@ -37,11 +38,14 @@ class PickAttemptTest {
   @DisplayName("an attempt needs a lock, a door, and a player stood somewhere")
   void anAttemptNeedsItsSubject() {
     assertThrows(
-        IllegalArgumentException.class, () -> PickAttempt.starting(null, ANCHOR, ORIGIN, 40));
+        IllegalArgumentException.class,
+        () -> PickAttempt.starting(null, World.OVERWORLD, ANCHOR, ORIGIN, 40));
     assertThrows(
-        IllegalArgumentException.class, () -> PickAttempt.starting(LOCK, null, ORIGIN, 40));
+        IllegalArgumentException.class,
+        () -> PickAttempt.starting(LOCK, World.OVERWORLD, null, ORIGIN, 40));
     assertThrows(
-        IllegalArgumentException.class, () -> PickAttempt.starting(LOCK, ANCHOR, null, 40));
+        IllegalArgumentException.class,
+        () -> PickAttempt.starting(LOCK, World.OVERWORLD, ANCHOR, null, 40));
   }
 
   @ParameterizedTest
@@ -80,7 +84,8 @@ class PickAttemptTest {
   void percentIsTheShareOfTicksSpent(
       final int totalTicks, final int elapsed, final int expectedPercent) {
     assertEquals(
-        expectedPercent, new PickAttempt(LOCK, ANCHOR, ORIGIN, totalTicks, elapsed).percent());
+        expectedPercent,
+        new PickAttempt(LOCK, World.OVERWORLD, ANCHOR, ORIGIN, totalTicks, elapsed).percent());
   }
 
   @ParameterizedTest
@@ -102,5 +107,12 @@ class PickAttemptTest {
   @DisplayName("a player nowhere at all counts as having strayed")
   void nowhereCountsAsStrayed() {
     assertTrue(starting(40).strayedFrom(null, 2.0));
+  }
+
+  @Test
+  @DisplayName("an attempt without a world is refused, so a door in another dimension is not read")
+  void refusesAnAttemptWithoutAWorld() {
+    assertThrows(
+        IllegalArgumentException.class, () -> PickAttempt.starting(LOCK, null, ANCHOR, ORIGIN, 10));
   }
 }

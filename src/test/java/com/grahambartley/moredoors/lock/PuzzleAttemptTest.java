@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,7 +24,7 @@ class PuzzleAttemptTest {
   private static final Vec3d STOOD = new Vec3d(4.5, 65.0, 10.5);
 
   private static PuzzleAttempt starting() {
-    return PuzzleAttempt.starting(LOCK, DOOR, STOOD, PUZZLE);
+    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE);
   }
 
   @ParameterizedTest
@@ -78,20 +79,33 @@ class PuzzleAttemptTest {
   }
 
   @Test
+  @DisplayName("an attempt without a world is refused, so a door in another dimension is not read")
+  void refusesAnAttemptWithoutAWorld() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new PuzzleAttempt(LOCK, null, DOOR, STOOD, PUZZLE, 0, 0));
+    assertFalse(starting().isIn(null));
+  }
+
+  @Test
   @DisplayName("an attempt without a player is refused")
   void refusesAnAttemptWithoutAPlayer() {
     assertThrows(
-        IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, DOOR, null, PUZZLE, 0, 0));
+        IllegalArgumentException.class,
+        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, null, PUZZLE, 0, 0));
   }
 
   @Test
   @DisplayName("an attempt without a lock, a door, or a puzzle is refused")
   void refusesAnIncompleteAttempt() {
     assertThrows(
-        IllegalArgumentException.class, () -> new PuzzleAttempt(null, DOOR, STOOD, PUZZLE, 0, 0));
+        IllegalArgumentException.class,
+        () -> new PuzzleAttempt(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, 0, 0));
     assertThrows(
-        IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, null, STOOD, PUZZLE, 0, 0));
+        IllegalArgumentException.class,
+        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, null, STOOD, PUZZLE, 0, 0));
     assertThrows(
-        IllegalArgumentException.class, () -> new PuzzleAttempt(LOCK, DOOR, STOOD, null, 0, 0));
+        IllegalArgumentException.class,
+        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, null, 0, 0));
   }
 }

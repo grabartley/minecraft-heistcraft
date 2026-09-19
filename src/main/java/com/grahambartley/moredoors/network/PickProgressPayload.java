@@ -17,7 +17,7 @@ public record PickProgressPayload(int pinsSet, PinOutcome outcome) implements Cu
       PacketCodec.tuple(
           PacketCodecs.VAR_INT,
           PickProgressPayload::pinsSet,
-          PacketCodecs.VAR_INT.xmap(PickProgressPayload::outcomeOf, PinOutcome::ordinal),
+          PacketCodecs.STRING.xmap(PickProgressPayload::outcomeOf, PinOutcome::name),
           PickProgressPayload::outcome,
           PickProgressPayload::new);
 
@@ -28,12 +28,13 @@ public record PickProgressPayload(int pinsSet, PinOutcome outcome) implements Cu
     pinsSet = Math.max(pinsSet, 0);
   }
 
-  static PinOutcome outcomeOf(final int ordinal) {
-    final PinOutcome[] outcomes = PinOutcome.values();
-    if (ordinal < 0 || ordinal >= outcomes.length) {
-      throw new IllegalArgumentException("Unknown pin outcome: " + ordinal);
+  static PinOutcome outcomeOf(final String name) {
+    for (final PinOutcome outcome : PinOutcome.values()) {
+      if (outcome.name().equals(name)) {
+        return outcome;
+      }
     }
-    return outcomes[ordinal];
+    throw new IllegalArgumentException("Unknown pin outcome: " + name);
   }
 
   @Override

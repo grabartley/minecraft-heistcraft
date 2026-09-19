@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.lock.PuzzlePicking;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickPinPayload;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -18,6 +19,7 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
 
 public final class LockpickingMinigameGameTest implements FabricGameTest {
 
@@ -320,6 +322,44 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               MinigameTestSupport.PICKS_CARRIED - 1,
               player.getInventory().getStack(8).getCount(),
               "Letting go of the attempt should cost the player a pick");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SNAPPING_BATCH,
+      tickLimit = TICK_LIMIT)
+  public void disconnectingMidPuzzleCostsNothingAndLeavesNothingBehind(TestContext context) {
+    context.setBlockState(new BlockPos(2, 0, 3), Blocks.STONE);
+    context.setBlockState(new BlockPos(2, 1, 3), Blocks.AIR);
+    final ConnectedTestPlayer joined = ConnectedTestPlayer.join(context);
+    context.addFinalTask(joined::close);
+    final ServerPlayerEntity player = MinigameTestSupport.readyToPick(context, joined.player());
+    MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
+
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(
+        START_TICK + 2,
+        () -> {
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isPresent(),
+              "The puzzle should be open before the player drops out");
+          joined.close();
+        });
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
+              "A player who drops out mid-puzzle should leave no attempt behind");
+          context.assertEquals(
+              MinigameTestSupport.PICKS_CARRIED,
+              player.getMainHandStack().getCount(),
+              "Dropping out is outside the player's control and must never cost a pick");
+          context.assertTrue(
+              MinigameTestSupport.lockOn(context).orElseThrow().locked(),
+              "A door must not fall open because the picker dropped out");
           context.complete();
         });
   }

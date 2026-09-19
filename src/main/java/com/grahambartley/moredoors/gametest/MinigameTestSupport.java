@@ -30,7 +30,11 @@ public final class MinigameTestSupport {
     context.setBlockState(STAND, Blocks.AIR);
     final ConnectedTestPlayer joined = ConnectedTestPlayer.join(context);
     context.addFinalTask(joined::close);
-    final ServerPlayerEntity player = joined.player();
+    return readyToPick(context, joined.player());
+  }
+
+  public static ServerPlayerEntity readyToPick(
+      final TestContext context, final ServerPlayerEntity player) {
     final BlockPos stand = context.getAbsolutePos(STAND);
     player.changeGameMode(GameMode.SURVIVAL);
     player.setNoGravity(true);

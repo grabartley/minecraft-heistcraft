@@ -107,7 +107,11 @@ public final class PickPoseTracks {
   }
 
   private static int integer(final JsonObject source, final String name) {
-    return (int) number(required(source, name), name);
+    final float value = number(required(source, name), name);
+    if (value != Math.round(value)) {
+      throw new IllegalArgumentException(name + " must be a whole number of ticks: " + value);
+    }
+    return Math.round(value);
   }
 
   private static float decimal(final JsonObject source, final String name, final String bone) {

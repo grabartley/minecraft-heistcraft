@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.pose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -29,6 +30,7 @@ class BonePoseTest {
   }
 
   @Test
+  @DisplayName("the neutral pose leaves every angle alone")
   void neutralIsAllZero() {
     assertEquals(new BonePose(0.0f, 0.0f, 0.0f), BonePose.NEUTRAL);
   }

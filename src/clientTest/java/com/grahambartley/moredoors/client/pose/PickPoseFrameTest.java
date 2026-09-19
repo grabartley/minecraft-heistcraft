@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.pose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PickPoseFrameTest {
@@ -14,6 +15,7 @@ class PickPoseFrameTest {
           new BonePose(-80.0f, -10.0f, 0.0f));
 
   @Test
+  @DisplayName("a frame missing a bone leaves that bone alone")
   void missingBonesFallBackToNeutral() {
     final PickPoseFrame frame = new PickPoseFrame(null, null, null, null);
 
@@ -21,6 +23,7 @@ class PickPoseFrameTest {
   }
 
   @Test
+  @DisplayName("a frame lerps every bone together")
   void lerpsEveryBoneTogether() {
     final PickPoseFrame result = START.lerpTo(PickPoseFrame.REST, 0.5f);
 
@@ -31,6 +34,7 @@ class PickPoseFrameTest {
   }
 
   @Test
+  @DisplayName("a full lerp lands on the target frame")
   void aFullLerpLandsOnTheTarget() {
     assertEquals(PickPoseFrame.REST, START.lerpTo(PickPoseFrame.REST, 1.0f));
   }

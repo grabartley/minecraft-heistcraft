@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -44,17 +45,20 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("a track holds its keyframes in tick order")
   void sortsKeyframesByTick() {
     assertEquals(
         List.of(0, 5, 10), track().keyframes().stream().map(PickPoseKeyframe::tick).toList());
   }
 
   @Test
+  @DisplayName("a tick that is not a number falls back to the loop start")
   void aNonFiniteTickFallsBackToTheLoopStart() {
     assertEquals(10.0f, track().poseAt(Float.NaN).body().pitch(), 0.001f);
   }
 
   @Test
+  @DisplayName("a loop that spans no ticks is refused")
   void rejectsALoopThatSpansNoTicks() {
     assertThrows(
         IllegalArgumentException.class,
@@ -66,6 +70,7 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("a track of one keyframe is refused")
   void rejectsASingleKeyframe() {
     assertThrows(
         IllegalArgumentException.class,
@@ -73,6 +78,7 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("a track that does not start on tick zero is refused")
   void rejectsATrackThatDoesNotStartAtTickZero() {
     assertThrows(
         IllegalArgumentException.class,
@@ -84,6 +90,7 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("a track that does not close on the loop tick is refused")
   void rejectsATrackThatDoesNotCloseOnTheLoopTick() {
     assertThrows(
         IllegalArgumentException.class,
@@ -95,6 +102,7 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("a loop whose ends differ is refused")
   void rejectsASeamWhereTheLoopJumps() {
     assertThrows(
         IllegalArgumentException.class,
@@ -106,6 +114,7 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("two keyframes on one tick are refused")
   void rejectsTwoKeyframesOnTheSameTick() {
     assertThrows(
         IllegalArgumentException.class,
@@ -121,6 +130,7 @@ class PickPoseTrackTest {
   }
 
   @Test
+  @DisplayName("a track with no resting pose rests at the vanilla stance")
   void aMissingRestPoseFallsBackToNeutral() {
     assertEquals(PickPoseFrame.REST, new PickPoseTrack(10, null, track().keyframes()).rest());
   }

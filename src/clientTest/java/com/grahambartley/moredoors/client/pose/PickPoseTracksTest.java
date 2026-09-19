@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.StringReader;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PickPoseTracksTest {
@@ -14,6 +15,7 @@ class PickPoseTracksTest {
   private static final float SMALLEST_SWING_THE_POSE_IS_DESIGNED_AROUND = 18.0f;
 
   @Test
+  @DisplayName("the shipped pose loops without a seam")
   void theShippedPoseLoopsSeamlessly() {
     final List<PickPoseKeyframe> keyframes = PickPoseTracks.lockpickPose().keyframes();
 
@@ -21,6 +23,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("the shipped pose rests at the vanilla stance and works away from it")
   void theShippedPoseBlendsOutOfTheVanillaStance() {
     final PickPoseTrack track = PickPoseTracks.lockpickPose();
 
@@ -29,6 +32,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("the shipped picking arm swings far enough to read at a distance")
   void theShippedPickingArmMovesEnoughToReadAtADistance() {
     final PickPoseTrack track = PickPoseTracks.lockpickPose();
     float lowest = Float.MAX_VALUE;
@@ -45,6 +49,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("the shipped pose keeps both arms on the lock and the head down")
   void theShippedPoseKeepsThePickingArmForwardThroughout() {
     final PickPoseTrack track = PickPoseTracks.lockpickPose();
     for (int tick = 0; tick <= track.loopTicks(); tick++) {
@@ -56,6 +61,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("a bone the source leaves out is left alone")
   void parsesBonesThatTheSourceLeavesOut() {
     final PickPoseTrack track =
         PickPoseTracks.parse(
@@ -75,6 +81,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("a source whose loop seams is refused")
   void refusesASourceWhoseLoopSeams() {
     assertThrows(
         IllegalArgumentException.class,
@@ -93,6 +100,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("a missing field is named in the refusal")
   void namesTheFieldASourceLeavesOut() {
     final IllegalArgumentException failure =
         assertThrows(
@@ -103,6 +111,7 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("a missing bone angle is named in the refusal")
   void namesTheBoneAngleASourceLeavesOut() {
     final IllegalArgumentException failure =
         assertThrows(
@@ -121,12 +130,14 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("a source that is not an object is refused")
   void refusesASourceThatIsNotAnObject() {
     assertThrows(
         IllegalArgumentException.class, () -> PickPoseTracks.parse(new StringReader("[]")));
   }
 
   @Test
+  @DisplayName("a field that is not a number is refused")
   void refusesASourceWhoseFieldIsNotANumber() {
     final IllegalArgumentException failure =
         assertThrows(
@@ -139,8 +150,22 @@ class PickPoseTracksTest {
   }
 
   @Test
+  @DisplayName("a source that is not json is refused")
   void refusesASourceThatIsNotJson() {
     assertThrows(
         IllegalArgumentException.class, () -> PickPoseTracks.parse(new StringReader("{ oh dear")));
+  }
+
+  @Test
+  @DisplayName("a tick between two ticks is refused rather than truncated")
+  void refusesAFractionalTick() {
+    final IllegalArgumentException failure =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                PickPoseTracks.parse(
+                    new StringReader("{ \"loop_ticks\": 32.9, \"keyframes\": [] }")));
+
+    assertTrue(failure.getMessage().contains("whole number"), failure.getMessage());
   }
 }

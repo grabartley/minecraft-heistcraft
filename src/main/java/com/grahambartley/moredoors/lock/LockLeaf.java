@@ -8,7 +8,7 @@ import net.minecraft.world.BlockView;
 
 public final class LockLeaf {
 
-  public static final int WIDEST_LEAF = 16;
+  public static final int LONGEST_SCAN = 64;
 
   private LockLeaf() {}
 
@@ -23,7 +23,7 @@ public final class LockLeaf {
     final Direction opening =
         LockPlacement.openingDirection(state.get(DoorBlock.FACING), state.get(DoorBlock.HINGE));
     int width = 1;
-    while (width < WIDEST_LEAF
+    while (width < LONGEST_SCAN
         && continuesLeaf(state, world.getBlockState(anchor.offset(opening, width)))) {
       width++;
     }

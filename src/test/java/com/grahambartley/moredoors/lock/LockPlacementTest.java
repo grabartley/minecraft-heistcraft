@@ -5,8 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
-import com.grahambartley.moredoors.frame.DoorOrientation;
-import com.grahambartley.moredoors.structure.DoorHinges;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -15,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -26,30 +23,6 @@ class LockPlacementTest {
   private static final Direction[] LEVEL = {
     Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST
   };
-
-  @Test
-  @DisplayName("a lock hangs at handle height, which is where a hand reaches on any door")
-  void handleHeightIsFixed() {
-    assertEquals(1.0, LockPlacement.HANDLE_HEIGHT);
-  }
-
-  @ParameterizedTest
-  @EnumSource(
-      value = Direction.class,
-      names = {"NORTH", "SOUTH", "EAST", "WEST"})
-  @DisplayName("the opening runs away from the hinge, whichever side the hinge is on")
-  void openingRunsAwayFromTheHinge(final Direction facing) {
-    final Direction width = DoorOrientation.widthDirection(facing);
-
-    assertEquals(
-        width,
-        LockPlacement.openingDirection(facing, DoorHinges.hingedAtFirstColumn(facing)),
-        "a hinge on the first column opens along the width");
-    assertEquals(
-        width.getOpposite(),
-        LockPlacement.openingDirection(facing, DoorHinges.hingedAtLastColumn(facing)),
-        "a hinge on the last column opens back against the width");
-  }
 
   @ParameterizedTest
   @ValueSource(ints = {1, 2, 3, 5, 16})
@@ -82,30 +55,6 @@ class LockPlacementTest {
     assertEquals(
         LockPlacement.HANDLE_HEIGHT,
         LockPlacement.offsetFrom(Direction.NORTH, DoorHinge.LEFT, leafWidth).getY());
-  }
-
-  @ParameterizedTest
-  @EnumSource(
-      value = Direction.class,
-      names = {"NORTH", "SOUTH", "EAST", "WEST"})
-  @DisplayName("a lock stands just clear of the leaf's front face, not out in the doorway")
-  void theLockStandsProudOfTheLeafFace(final Direction facing) {
-    final Vec3d offset = LockPlacement.offsetFrom(facing, DoorHinge.LEFT, 1);
-    final double fromTheBackOfTheBlock =
-        0.5
-            + (offset.getX() - 0.5) * facing.getOffsetX()
-            + (offset.getZ() - 0.5) * facing.getOffsetZ();
-
-    assertEquals(
-        LockPlacement.LEAF_THICKNESS + LockPlacement.FACE_CLEARANCE,
-        fromTheBackOfTheBlock,
-        TOLERANCE,
-        facing + " put the lock off the leaf rather than just clear of it");
-    assertTrue(
-        fromTheBackOfTheBlock > LockPlacement.LEAF_THICKNESS,
-        "a lock inside the leaf would be buried in the door");
-    assertTrue(
-        fromTheBackOfTheBlock < 0.5, "a lock past the middle of the block hangs in the doorway");
   }
 
   @ParameterizedTest

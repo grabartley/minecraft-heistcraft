@@ -25,7 +25,8 @@ class LockFeedbackTest {
     "FITTED,block.door.lock",
     "UNLOCKED,block.door.unlock",
     "REFUSED,block.door.rattle",
-    "NO_KEY,block.door.rattle"
+    "NO_KEY,block.door.rattle",
+    "NOT_LOCKABLE,block.door.rattle"
   })
   @DisplayName("every outcome the door reacts to picks the sound that describes it")
   void everyAudibleOutcomeHasItsSound(final LockOutcome outcome, final String expected) {
@@ -35,7 +36,8 @@ class LockFeedbackTest {
   @ParameterizedTest
   @EnumSource(
       value = LockOutcome.class,
-      names = {"PASS", "ALREADY_FITTED", "DISABLED"})
+      names = {"LOCKED", "FITTED", "UNLOCKED", "REFUSED", "NO_KEY", "NOT_LOCKABLE"},
+      mode = EnumSource.Mode.EXCLUDE)
   @DisplayName("an outcome that changes nothing about the door makes no sound")
   void outcomesThatChangeNothingAreSilent(final LockOutcome outcome) {
     assertTrue(LockFeedback.soundFor(outcome).isEmpty());

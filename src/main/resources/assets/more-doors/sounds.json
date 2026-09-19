@@ -6,6 +6,20 @@
       "more-doors:block/door/lock"
     ]
   },
+  "block.door.pick": {
+    "category": "block",
+    "subtitle": "more-doors.subtitles.door.pick",
+    "sounds": [
+      "more-doors:block/door/pick"
+    ]
+  },
+  "block.door.pick_break": {
+    "category": "block",
+    "subtitle": "more-doors.subtitles.door.pick_break",
+    "sounds": [
+      "more-doors:block/door/pick_break"
+    ]
+  },
   "block.door.rattle": {
     "category": "block",
     "subtitle": "more-doors.subtitles.door.rattle",

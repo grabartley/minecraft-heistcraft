@@ -71,6 +71,8 @@
   "more-doors.refusal.not_an_opening": "This is not a doorway a door can fill.",
   "more-doors.refusal.opening_too_small": "This doorway is too small for a door.",
   "more-doors.subtitles.door.lock": "Door locks",
+  "more-doors.subtitles.door.pick": "Lock scrapes",
+  "more-doors.subtitles.door.pick_break": "Lockpick snaps",
   "more-doors.subtitles.door.rattle": "Door rattles",
   "more-doors.subtitles.door.unlock": "Door unlocks"
 }

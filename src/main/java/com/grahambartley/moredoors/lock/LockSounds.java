@@ -11,10 +11,14 @@ public final class LockSounds {
   public static final String LOCK_NAME = "block.door.lock";
   public static final String UNLOCK_NAME = "block.door.unlock";
   public static final String RATTLE_NAME = "block.door.rattle";
+  public static final String PICK_NAME = "block.door.pick";
+  public static final String PICK_BREAK_NAME = "block.door.pick_break";
 
   private static volatile SoundEvent lock;
   private static volatile SoundEvent unlock;
   private static volatile SoundEvent rattle;
+  private static volatile SoundEvent pick;
+  private static volatile SoundEvent pickBreak;
 
   private LockSounds() {}
 
@@ -25,6 +29,8 @@ public final class LockSounds {
     lock = registered(LOCK_NAME);
     unlock = registered(UNLOCK_NAME);
     rattle = registered(RATTLE_NAME);
+    pick = registered(PICK_NAME);
+    pickBreak = registered(PICK_BREAK_NAME);
   }
 
   public static SoundEvent lock() {
@@ -37,6 +43,14 @@ public final class LockSounds {
 
   public static SoundEvent rattle() {
     return require(rattle, RATTLE_NAME);
+  }
+
+  public static SoundEvent pick() {
+    return require(pick, PICK_NAME);
+  }
+
+  public static SoundEvent pickBreak() {
+    return require(pickBreak, PICK_BREAK_NAME);
   }
 
   private static SoundEvent registered(final String name) {

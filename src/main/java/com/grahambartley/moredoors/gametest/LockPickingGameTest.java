@@ -37,6 +37,7 @@ public final class LockPickingGameTest implements FabricGameTest {
   private static final int SETTLED_TICK = 40;
   private static final BlockPos STAND = new BlockPos(2, 1, 3);
   private static final int PICKS_CARRIED = 2;
+  private static final int POCKET_SLOT = 8;
   private static final double FAR_AWAY = 8.0;
 
   @BeforeBatch(batchId = BATCH)
@@ -257,6 +258,55 @@ public final class LockPickingGameTest implements FabricGameTest {
         context,
         (player, world) ->
             world.breakBlock(context.getAbsolutePos(LockTestSupport.LOWER_HALF), false));
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SNAPPING_BATCH,
+      tickLimit = TICK_LIMIT)
+  public void aPickPutBackInTheBagStillSnaps(TestContext context) {
+    final ServerPlayerEntity player = picker(context);
+    lockedDoor(context, LockMetal.DIAMOND, true);
+
+    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(
+        START_TICK + 1,
+        () -> {
+          player.getInventory().setStack(POCKET_SLOT, player.getMainHandStack().copy());
+          player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        });
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertEquals(
+              PICKS_CARRIED - 1,
+              player.getInventory().getStack(POCKET_SLOT).getCount(),
+              "Stowing the pick mid-attempt should still cost one from the bag");
+          context.complete();
+        });
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SNAPPING_BATCH,
+      tickLimit = TICK_LIMIT)
+  public void aPlayerWithNoPickLeftIsToldTheyGaveUp(TestContext context) {
+    final ServerPlayerEntity player = picker(context);
+    lockedDoor(context, LockMetal.DIAMOND, true);
+
+    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(START_TICK + 1, () -> player.getInventory().clear());
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertTrue(
+              PickAttempts.shared().of(player.getUuid()).isEmpty(),
+              "Losing the pick entirely should end the attempt");
+          context.assertTrue(
+              player.getInventory().isEmpty(),
+              "There was no pick left to break, so nothing should have been taken");
+          context.complete();
+        });
   }
 
   @GameTest(

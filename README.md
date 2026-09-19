@@ -130,7 +130,7 @@ A server that wants lock removal to cost something sets `dropLockOnBreak` to `fa
 
 ### Lockpicking
 
-A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs.
+A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs, and the lock scrapes as it is worked so anyone nearby can hear it. A pick that snaps says so with a sound of its own.
 
 How long that takes is set by the lock's metal, and the defaults get slower as the metal gets harder.
 
@@ -208,7 +208,7 @@ Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo cove
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots
 
-Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, released under CC0, and are shipped here downmixed to mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds.
+Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, and the pick scrape and pick snap are cut from [Lockpicking Sound](https://opengameart.org/content/lockpicking-sound) by Tegurd. Both are released under CC0, and everything is shipped here downmixed to mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds.
 
 Textures are the PNGs under [`src/main/resources/assets/more-doors/textures/`](src/main/resources/assets/more-doors/textures/), with no second representation of any image in the repository. The unit suite still fails when a declared door style is missing a texture it ships. [`docs/adr/0022`](docs/adr/0022-a-texture-is-a-png-and-nothing-else.md) covers why an earlier text-source scheme was dropped.
 

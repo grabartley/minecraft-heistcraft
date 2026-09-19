@@ -31,7 +31,8 @@ class LockFeedbackTest {
     "NOT_LOCKABLE,block.door.rattle",
     "PICKED,block.door.unlock",
     "PICK_UNPICKABLE,block.door.rattle",
-    "PICK_BROKEN,block.door.rattle",
+    "PICK_BROKEN,block.door.pick_break",
+    "PICKING,block.door.pick",
     "PICK_GIVEN_UP,block.door.rattle"
   })
   @DisplayName("every outcome the door reacts to picks the sound that describes it")
@@ -58,6 +59,7 @@ class LockFeedbackTest {
         "NO_KEY",
         "NOT_LOCKABLE",
         "PICKED",
+        "PICKING",
         "PICK_UNPICKABLE",
         "PICK_BROKEN",
         "PICK_GIVEN_UP"

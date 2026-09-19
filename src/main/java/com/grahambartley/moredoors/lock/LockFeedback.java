@@ -28,6 +28,10 @@ public final class LockFeedback {
     }
   }
 
+  public static void scrape(final ServerWorld world, final BlockPos pos) {
+    world.playSound(null, pos, LockSounds.pick(), SoundCategory.BLOCKS, VOLUME, PITCH);
+  }
+
   public static void progress(final PlayerEntity player, final int percent) {
     if (player != null) {
       player.sendMessage(Text.translatable(PROGRESS_KEY, percent), true);
@@ -38,9 +42,11 @@ public final class LockFeedback {
     return switch (outcome) {
       case LOCKED, FITTED -> Optional.of(LockSounds.lock());
       case UNLOCKED, PICKED -> Optional.of(LockSounds.unlock());
-      case REFUSED, NO_KEY, NOT_LOCKABLE, PICK_UNPICKABLE, PICK_BROKEN, PICK_GIVEN_UP ->
+      case REFUSED, NO_KEY, NOT_LOCKABLE, PICK_UNPICKABLE, PICK_GIVEN_UP ->
           Optional.of(LockSounds.rattle());
-      case PASS, BUSY, ALREADY_FITTED, DISABLED, PICKING -> Optional.empty();
+      case PICKING -> Optional.of(LockSounds.pick());
+      case PICK_BROKEN -> Optional.of(LockSounds.pickBreak());
+      case PASS, BUSY, ALREADY_FITTED, DISABLED -> Optional.empty();
     };
   }
 }

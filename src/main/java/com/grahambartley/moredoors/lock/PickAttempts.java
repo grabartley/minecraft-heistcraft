@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 public final class PickAttempts {
 
   public static final double STRAY_ALLOWANCE = 2.0;
+  public static final int SCRAPE_EVERY_TICKS = 11;
 
   private static final PickAttempts SHARED = new PickAttempts();
 
@@ -93,6 +94,9 @@ public final class PickAttempts {
       attempts.put(player.getUuid(), advanced);
       if (advanced.percent() != attempt.percent()) {
         LockFeedback.progress(player, advanced.percent());
+      }
+      if (advanced.elapsedTicks() % SCRAPE_EVERY_TICKS == 0) {
+        LockFeedback.scrape(world, attempt.anchor());
       }
       return;
     }

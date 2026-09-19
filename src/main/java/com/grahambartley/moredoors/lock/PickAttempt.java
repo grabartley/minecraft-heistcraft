@@ -33,7 +33,7 @@ public record PickAttempt(
   }
 
   public int percent() {
-    return elapsedTicks * PERCENT / totalTicks;
+    return (int) ((long) elapsedTicks * PERCENT / totalTicks);
   }
 
   public boolean strayedFrom(final Vec3d where, final double allowance) {

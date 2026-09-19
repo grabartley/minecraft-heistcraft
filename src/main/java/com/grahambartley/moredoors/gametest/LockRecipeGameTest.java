@@ -25,7 +25,7 @@ public final class LockRecipeGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyLockKeyringAndCopyingRecipeLoads(TestContext context) {
+  public void everyLockKeyringPickAndCopyingRecipeLoads(TestContext context) {
     final RecipeManager recipes = context.getWorld().getRecipeManager();
 
     for (final LockMetal metal : LockMetal.softestFirst()) {
@@ -33,6 +33,7 @@ public final class LockRecipeGameTest implements FabricGameTest {
       assertLoaded(context, recipes, metal.metal() + "_key_copy");
     }
     assertLoaded(context, recipes, LockItems.KEYRING_NAME);
+    assertLoaded(context, recipes, LockItems.LOCKPICK_NAME);
     context.complete();
   }
 

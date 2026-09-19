@@ -121,7 +121,7 @@ public final class LockPickingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void holdingTheUseKeyDoesNotRestartOrRattleOverTheAttempt(TestContext context) {
+  public void holdingTheUseKeyIsSwallowedAndDoesNotRestartTheAttempt(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     lockedDoor(context, LockMetal.DIAMOND, true);
 
@@ -257,6 +257,29 @@ public final class LockPickingGameTest implements FabricGameTest {
         context,
         (player, world) ->
             world.breakBlock(context.getAbsolutePos(LockTestSupport.LOWER_HALF), false));
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SNAPPING_BATCH,
+      tickLimit = TICK_LIMIT)
+  public void creativeNeverCostsThePlayerAPick(TestContext context) {
+    final ServerPlayerEntity player = picker(context);
+    player.changeGameMode(GameMode.CREATIVE);
+    lockedDoor(context, LockMetal.DIAMOND, true);
+
+    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(
+        START_TICK + 1, () -> player.setPosition(player.getPos().add(FAR_AWAY, 0, 0)));
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertEquals(
+              PICKS_CARRIED,
+              player.getMainHandStack().getCount(),
+              "A creative player should never lose a pick, whatever the break chance");
+          context.complete();
+        });
   }
 
   @GameTest(

@@ -1,12 +1,18 @@
 package com.grahambartley.moredoors.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class LockConfigTest {
 
@@ -92,72 +98,37 @@ class LockConfigTest {
     assertEquals(PickDurations.DEFAULT, LockConfig.DEFAULT.withPickDurations(null).pickDurations());
   }
 
-  @Test
-  @DisplayName("changing the keyring capacity leaves the other lock options alone")
-  void changesOnlyTheCapacity() {
-    assertOnlyChange(FIDDLED.withKeyringCapacity(20), FIDDLED, 20, FIDDLED.pickBreakChance());
+  @ParameterizedTest
+  @MethodSource("changes")
+  @DisplayName("changing one lock option leaves every other lock option exactly as it was")
+  void eachChangeTouchesNothingElse(final String option, final UnaryOperator<LockConfig> change) {
+    final LockConfig changed = change.apply(FIDDLED);
+
+    assertNotEquals(FIDDLED, changed, option + " should have changed something");
+    assertEquals(FIDDLED, undo(changed), option + " changed more than the option it names");
   }
 
-  @Test
-  @DisplayName("switching the lock system off leaves every other lock option untouched")
-  void changesOnlyTheMasterToggle() {
-    final LockConfig config = FIDDLED.withLocksEnabled(false);
-
-    assertEquals(false, config.locksEnabled());
-    assertOnlyChange(config, FIDDLED, FIDDLED.keyringCapacity(), FIDDLED.pickBreakChance());
-    assertEquals(true, config.lockpickingEnabled());
-    assertEquals(true, config.dropLockOnBreak());
+  private static Stream<Arguments> changes() {
+    return Stream.of(
+        change("keyringCapacity", locks -> locks.withKeyringCapacity(20)),
+        change("locksEnabled", locks -> locks.withLocksEnabled(false)),
+        change("lockpickingEnabled", locks -> locks.withLockpickingEnabled(false)),
+        change("dropLockOnBreak", locks -> locks.withDropLockOnBreak(false)),
+        change("pickDurations", locks -> locks.withPickDurations(new PickDurations(5, 10, 15, 20))),
+        change("pickBreakChance", locks -> locks.withPickBreakChance(0.1f)));
   }
 
-  @Test
-  @DisplayName("switching lockpicking off leaves every other lock option untouched")
-  void changesOnlyTheLockpickingToggle() {
-    final LockConfig config = FIDDLED.withLockpickingEnabled(false);
-
-    assertEquals(false, config.lockpickingEnabled());
-    assertEquals(true, config.locksEnabled());
-    assertEquals(true, config.dropLockOnBreak());
-    assertOnlyChange(config, FIDDLED, FIDDLED.keyringCapacity(), FIDDLED.pickBreakChance());
+  private static Arguments change(final String option, final UnaryOperator<LockConfig> change) {
+    return arguments(option, change);
   }
 
-  @Test
-  @DisplayName("switching lock dropping off leaves every other lock option untouched")
-  void changesOnlyTheDropToggle() {
-    final LockConfig config = FIDDLED.withDropLockOnBreak(false);
-
-    assertEquals(false, config.dropLockOnBreak());
-    assertEquals(true, config.locksEnabled());
-    assertEquals(true, config.lockpickingEnabled());
-    assertOnlyChange(config, FIDDLED, FIDDLED.keyringCapacity(), FIDDLED.pickBreakChance());
-  }
-
-  @Test
-  @DisplayName("changing the pick durations leaves every other lock option untouched")
-  void changesOnlyTheDurations() {
-    final PickDurations replaced = new PickDurations(5, 10, 15, 20);
-    final LockConfig config = FIDDLED.withPickDurations(replaced);
-
-    assertEquals(replaced, config.pickDurations());
-    assertEquals(FIDDLED.keyringCapacity(), config.keyringCapacity());
-    assertEquals(FIDDLED.pickBreakChance(), config.pickBreakChance());
-    assertEquals(FIDDLED.locksEnabled(), config.locksEnabled());
-    assertEquals(FIDDLED.lockpickingEnabled(), config.lockpickingEnabled());
-    assertEquals(FIDDLED.dropLockOnBreak(), config.dropLockOnBreak());
-  }
-
-  @Test
-  @DisplayName("changing the break chance leaves every other lock option untouched")
-  void changesOnlyTheBreakChance() {
-    assertOnlyChange(FIDDLED.withPickBreakChance(0.1f), FIDDLED, FIDDLED.keyringCapacity(), 0.1f);
-  }
-
-  private static void assertOnlyChange(
-      final LockConfig config,
-      final LockConfig original,
-      final int expectedCapacity,
-      final float expectedBreakChance) {
-    assertEquals(expectedCapacity, config.keyringCapacity());
-    assertEquals(expectedBreakChance, config.pickBreakChance());
-    assertEquals(original.pickDurations(), config.pickDurations());
+  private static LockConfig undo(final LockConfig changed) {
+    return changed
+        .withKeyringCapacity(FIDDLED.keyringCapacity())
+        .withLocksEnabled(FIDDLED.locksEnabled())
+        .withLockpickingEnabled(FIDDLED.lockpickingEnabled())
+        .withDropLockOnBreak(FIDDLED.dropLockOnBreak())
+        .withPickDurations(FIDDLED.pickDurations())
+        .withPickBreakChance(FIDDLED.pickBreakChance());
   }
 }

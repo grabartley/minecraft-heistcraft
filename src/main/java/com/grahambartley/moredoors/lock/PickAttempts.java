@@ -28,6 +28,10 @@ public final class PickAttempts {
     return SHARED;
   }
 
+  public boolean isPickingAt(final UUID playerId, final BlockPos anchor) {
+    return of(playerId).filter(attempt -> attempt.anchor().equals(anchor)).isPresent();
+  }
+
   public Optional<PickAttempt> of(final UUID playerId) {
     return playerId == null ? Optional.empty() : Optional.ofNullable(attempts.get(playerId));
   }
@@ -69,14 +73,16 @@ public final class PickAttempts {
     }
 
     final LockConfig locks = ServerConfigHolder.current().locks();
-    final Optional<DoorLock> fitted = DoorLocks.store(world).get(attempt.anchor());
+    final Optional<DoorLock> carrying =
+        DoorLocks.store(world)
+            .get(attempt.anchor())
+            .filter(lock -> lock.id().equals(attempt.lockId()) && lock.locked());
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
             attempt.strayedFrom(player.getPos(), STRAY_ALLOWANCE),
             locks.locksEnabled() && locks.lockpickingEnabled(),
-            fitted,
-            attempt.lockId());
+            carrying.isPresent());
     if (ending != PickEnding.CARRY_ON) {
       giveUp(world, player, attempt, ending, locks.pickBreakChance());
       return;
@@ -92,7 +98,7 @@ public final class PickAttempts {
     }
 
     attempts.remove(player.getUuid());
-    DoorLocks.put(world, attempt.anchor(), fitted.orElseThrow().toggled());
+    DoorLocks.put(world, attempt.anchor(), carrying.orElseThrow().toggled());
     DoorPowerSettling.settle(world, attempt.anchor());
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
   }

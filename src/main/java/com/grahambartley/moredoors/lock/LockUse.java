@@ -88,9 +88,12 @@ public final class LockUse {
     if (decided != LockOutcome.PICKING) {
       return decided;
     }
-    return PickAttempts.shared().start(player, anchor, lock, locks.pickDurations())
-        ? LockOutcome.PICKING
-        : LockOutcome.BUSY;
+    if (PickAttempts.shared().start(player, anchor, lock, locks.pickDurations())) {
+      return LockOutcome.PICKING;
+    }
+    return PickAttempts.shared().isPickingAt(player.getUuid(), anchor)
+        ? LockOutcome.BUSY
+        : LockOutcome.PASS;
   }
 
   private static ActionResult act(

@@ -50,9 +50,17 @@ class LockItemsTest {
   }
 
   @Test
-  @DisplayName("registration covers a lock and key per metal plus the keyring, and nothing else")
+  @DisplayName("the lockpick is registered once")
+  void registersTheLockpick() {
+    assertSame(
+        LockItems.lockpick(),
+        registrations.items().get(Identifier.of(MoreDoors.MOD_ID, LockItems.LOCKPICK_NAME)));
+  }
+
+  @Test
+  @DisplayName("registration covers a lock and key per metal, the keyring, the pick, and no more")
   void registersExactlyTheLockSystem() {
-    assertEquals(LockMetal.values().length * 2 + 1, registrations.items().size());
+    assertEquals(LockMetal.values().length * 2 + 2, registrations.items().size());
     assertEquals(registrations.items().size(), LockItems.all().size());
   }
 
@@ -72,11 +80,18 @@ class LockItemsTest {
   }
 
   @Test
-  @DisplayName("the catalogue lists every key and ends with the keyring")
+  @DisplayName("the catalogue lists every key and ends with the keyring then the pick")
   void listsTheCatalogueInOrder() {
     assertEquals(LockMetal.values().length, LockItems.keys().size());
-    assertInstanceOf(KeyringItem.class, LockItems.all().get(LockItems.all().size() - 1));
+    assertInstanceOf(LockpickItem.class, LockItems.all().get(LockItems.all().size() - 1));
+    assertInstanceOf(KeyringItem.class, LockItems.all().get(LockItems.all().size() - 2));
     assertTrue(LockItems.all().containsAll(LockItems.keys()));
+  }
+
+  @Test
+  @DisplayName("a lockpick stacks, because it is a consumable a player carries several of")
+  void keepsLockpicksStackable() {
+    assertTrue(LockItems.lockpick().getMaxCount() > 1);
   }
 
   @Test

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.frame.Opening;
@@ -35,6 +36,8 @@ public final class LockTestSupport {
   public static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   public static final String WIDE_DOOR_STYLE = "glass_door";
   public static final int WIDE_DOOR_SIZE = 3;
+
+  public static final PickDurations FAST_PICKS = new PickDurations(2, 3, 4, 5);
 
   public static final UUID FIRST = UUID.fromString("11111111-2222-3333-4444-555555555555");
   public static final UUID SECOND = UUID.fromString("66666666-7777-8888-9999-aaaaaaaaaaaa");
@@ -80,11 +83,27 @@ public final class LockTestSupport {
 
   public static DoorLock fit(
       final TestContext context, final BlockPos relativePos, final boolean locked) {
+    return fit(context, relativePos, LockMetal.IRON, locked);
+  }
+
+  public static DoorLock fit(
+      final TestContext context,
+      final BlockPos relativePos,
+      final LockMetal metal,
+      final boolean locked) {
     final ServerWorld world = context.getWorld();
     final BlockPos anchor = context.getAbsolutePos(relativePos);
-    final DoorLock lock = new DoorLock(FIRST, LockMetal.IRON, locked);
+    final DoorLock lock = new DoorLock(FIRST, metal, locked);
     DoorLocks.put(world, anchor, lock);
     return lock;
+  }
+
+  public static void applyLockConfig(final UnaryOperator<LockConfig> change) {
+    final ServerConfigService service =
+        ServerConfigHolder.service()
+            .orElseThrow(
+                () -> new IllegalStateException("A started server should have a config service"));
+    service.update(service.get().withLocks(change.apply(service.get().locks())));
   }
 
   public static DoorStructure wideDoor(final TestContext context) {

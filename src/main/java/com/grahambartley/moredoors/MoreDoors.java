@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.lock.LockBreaking;
 import com.grahambartley.moredoors.lock.LockComponents;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockOpeningGate;
+import com.grahambartley.moredoors.lock.LockPicking;
 import com.grahambartley.moredoors.lock.LockRecipes;
 import com.grahambartley.moredoors.lock.LockSounds;
 import com.grahambartley.moredoors.lock.LockUse;
@@ -38,6 +39,7 @@ public class MoreDoors implements ModInitializer {
     DoorOperationGates.shared().register(new LockOpeningGate());
     LockUse.register();
     LockBreaking.register();
+    LockPicking.register();
     DoorItemGroup.register(ModDoors::doors, LockItems::all);
     ModNetworking.registerPayloads();
     ServerConfigSync.register();

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorPowerSettling;
 import java.util.Optional;
@@ -38,7 +39,8 @@ public final class LockUse {
       final BlockPos anchor,
       final PlayerEntity player,
       final ItemStack held) {
-    final boolean enabled = ServerConfigHolder.current().locks().locksEnabled();
+    final LockConfig locks = ServerConfigHolder.current().locks();
+    final boolean enabled = locks.locksEnabled();
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
     final LockOutcome application =
         player.isSneaking() && fitted.isPresent()
@@ -61,6 +63,12 @@ public final class LockUse {
     final LockOutcome outcome =
         LockInteraction.decide(
             fitted.get(), player.isSneaking(), KeyAccess.hasAccess(player, fitted.get().id()));
+    if (outcome == LockOutcome.NO_KEY) {
+      final LockOutcome picking = beginPicking(anchor, player, fitted.get(), locks);
+      if (picking != LockOutcome.PASS) {
+        return act(world, anchor, player, picking);
+      }
+    }
     if (outcome == LockOutcome.UNLOCKED || outcome == LockOutcome.LOCKED) {
       DoorLocks.put(world, anchor, fitted.get().toggled());
     }
@@ -68,6 +76,25 @@ public final class LockUse {
       DoorPowerSettling.settle(world, anchor);
     }
     return act(world, anchor, player, outcome);
+  }
+
+  private static LockOutcome beginPicking(
+      final BlockPos anchor,
+      final PlayerEntity player,
+      final DoorLock lock,
+      final LockConfig locks) {
+    final LockOutcome decided =
+        PickDecision.decide(
+            Lockpicks.isLockpick(player.getMainHandStack()), lock, locks.lockpickingEnabled());
+    if (decided != LockOutcome.PICKING) {
+      return decided;
+    }
+    if (PickAttempts.shared().start(player, anchor, lock, locks.pickDurations())) {
+      return LockOutcome.PICKING;
+    }
+    return PickAttempts.shared().isPickingAt(player.getUuid(), anchor)
+        ? LockOutcome.BUSY
+        : LockOutcome.PASS;
   }
 
   private static ActionResult act(

@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.EnglishText;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -15,7 +14,7 @@ class LockOutcomeTest {
   @ParameterizedTest
   @EnumSource(
       value = LockOutcome.class,
-      names = {"PASS"},
+      names = {"PASS", "BUSY"},
       mode = EnumSource.Mode.EXCLUDE)
   @DisplayName("every outcome the player is told about has English text to tell them")
   void everySpokenOutcomeHasEnglishText(final LockOutcome outcome) {
@@ -25,10 +24,13 @@ class LockOutcomeTest {
         "No shipped text for " + outcome.translationKey());
   }
 
-  @Test
-  @DisplayName("passing the interaction on says nothing to the player")
-  void passingSaysNothing() {
-    assertFalse(LockOutcome.PASS.speaks());
-    assertThrows(IllegalStateException.class, LockOutcome.PASS::translationKey);
+  @ParameterizedTest
+  @EnumSource(
+      value = LockOutcome.class,
+      names = {"PASS", "BUSY"})
+  @DisplayName("an outcome the player has already been told about says nothing again")
+  void silentOutcomesSayNothing(final LockOutcome outcome) {
+    assertFalse(outcome.speaks());
+    assertThrows(IllegalStateException.class, outcome::translationKey);
   }
 }

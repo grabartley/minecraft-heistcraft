@@ -33,7 +33,14 @@ class LockSoundsTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {LockSounds.LOCK_NAME, LockSounds.UNLOCK_NAME, LockSounds.RATTLE_NAME})
+  @ValueSource(
+      strings = {
+        LockSounds.LOCK_NAME,
+        LockSounds.UNLOCK_NAME,
+        LockSounds.RATTLE_NAME,
+        LockSounds.PICK_NAME,
+        LockSounds.PICK_BREAK_NAME
+      })
   @DisplayName("every lock sound the mod plays is defined and ships an audio file to play")
   void everySoundIsDefinedAndShipped(final String name) {
     final JsonObject definitions = shippedSounds();
@@ -49,7 +56,14 @@ class LockSoundsTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {LockSounds.LOCK_NAME, LockSounds.UNLOCK_NAME, LockSounds.RATTLE_NAME})
+  @ValueSource(
+      strings = {
+        LockSounds.LOCK_NAME,
+        LockSounds.UNLOCK_NAME,
+        LockSounds.RATTLE_NAME,
+        LockSounds.PICK_NAME,
+        LockSounds.PICK_BREAK_NAME
+      })
   @DisplayName("every lock sound has an English subtitle for players who read them")
   void everySoundHasAnEnglishSubtitle(final String name) {
     final String subtitle = shippedSounds().getAsJsonObject(name).get("subtitle").getAsString();

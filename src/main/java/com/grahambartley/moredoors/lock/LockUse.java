@@ -26,7 +26,7 @@ public final class LockUse {
 
   static ActionResult onUseBlock(
       final PlayerEntity player, final World world, final Hand hand, final BlockHitResult hit) {
-    if (!(world instanceof ServerWorld serverWorld)) {
+    if (hand != Hand.MAIN_HAND || !(world instanceof ServerWorld serverWorld)) {
       return ActionResult.PASS;
     }
     final Optional<BlockPos> anchor = LockAnchor.of(serverWorld, hit.getBlockPos());

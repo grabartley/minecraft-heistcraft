@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -95,5 +97,24 @@ class LockSwingTest {
     final double dx = point.getX() - pivot.getX();
     final double dz = point.getZ() - pivot.getZ();
     return Math.sqrt(dx * dx + dz * dz);
+  }
+
+  @Test
+  @DisplayName("the lock model turns the same way its position swings, by vanilla's own rotation")
+  void theModelTurnsWithTheLeaf() {
+    for (final Direction facing : LEVEL) {
+      for (final DoorHinge hinge : DoorHinge.values()) {
+        final Vec3d pivot = LockSwing.hingePost(facing, hinge);
+        final Vec3d swung =
+            LockSwing.swing(pivot.add(1.0, 0.0, 0.0), facing, hinge).subtract(pivot);
+        final Vector3f turned =
+            RotationAxis.POSITIVE_Y
+                .rotationDegrees(LockSwing.turnDegrees(true, facing, hinge))
+                .transform(new Vector3f(1.0f, 0.0f, 0.0f));
+
+        assertEquals(turned.x(), swung.getX(), TOLERANCE, facing + " " + hinge + " x");
+        assertEquals(turned.z(), swung.getZ(), TOLERANCE, facing + " " + hinge + " z");
+      }
+    }
   }
 }

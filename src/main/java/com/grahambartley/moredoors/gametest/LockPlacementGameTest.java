@@ -1,6 +1,10 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockPlacement;
+import com.grahambartley.moredoors.lock.LockSwing;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -71,6 +75,84 @@ public final class LockPlacementGameTest implements FabricGameTest {
               + lock);
     }
     context.complete();
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anOpenDoorCarriesALockJustClearOfEachFaceOfTheLeafVanillaDraws(TestContext context) {
+    for (final Direction facing : LEVEL) {
+      for (final DoorHinge hinge : DoorHinge.values()) {
+        final Box leaf = openLeafOf(context, facing, hinge);
+        final boolean thinAlongX = leaf.maxX - leaf.minX < leaf.maxZ - leaf.minZ;
+        final List<Double> faces = new ArrayList<>();
+        for (final LockFace face : LockFace.values()) {
+          final Vec3d lock =
+              LockSwing.swing(LockPlacement.offsetFrom(facing, hinge, 1, face), facing, hinge);
+          final double across = thinAlongX ? lock.getX() : lock.getZ();
+          final double along = thinAlongX ? lock.getZ() : lock.getX();
+          final double alongMin = thinAlongX ? leaf.minZ : leaf.minX;
+          final double alongMax = thinAlongX ? leaf.maxZ : leaf.maxX;
+
+          context.assertTrue(
+              along > alongMin && along < alongMax,
+              "An open "
+                  + facing
+                  + " "
+                  + hinge
+                  + " door put its "
+                  + face
+                  + " lock at "
+                  + along
+                  + ", off the leaf that spans "
+                  + alongMin
+                  + " to "
+                  + alongMax);
+          faces.add(across);
+        }
+        final double lower = (thinAlongX ? leaf.minX : leaf.minZ) - LockPlacement.FACE_CLEARANCE;
+        final double upper = (thinAlongX ? leaf.maxX : leaf.maxZ) + LockPlacement.FACE_CLEARANCE;
+        final double first = Math.min(faces.get(0), faces.get(1));
+        final double second = Math.max(faces.get(0), faces.get(1));
+
+        context.assertTrue(
+            Math.abs(first - lower) < TOLERANCE && Math.abs(second - upper) < TOLERANCE,
+            "An open "
+                + facing
+                + " "
+                + hinge
+                + " leaf is drawn between "
+                + (lower + LockPlacement.FACE_CLEARANCE)
+                + " and "
+                + (upper - LockPlacement.FACE_CLEARANCE)
+                + ", so its locks belong at "
+                + lower
+                + " and "
+                + upper
+                + ", but they were placed at "
+                + first
+                + " and "
+                + second);
+      }
+    }
+    context.complete();
+  }
+
+  private static Box openLeafOf(
+      final TestContext context, final Direction facing, final DoorHinge hinge) {
+    final BlockState open =
+        Blocks.OAK_DOOR
+            .getDefaultState()
+            .with(DoorBlock.FACING, facing)
+            .with(DoorBlock.HINGE, hinge)
+            .with(DoorBlock.HALF, DoubleBlockHalf.LOWER)
+            .with(DoorBlock.OPEN, true);
+    context.setBlockState(LockTestSupport.LOWER_HALF, open);
+
+    final BlockPos absolute = context.getAbsolutePos(LockTestSupport.LOWER_HALF);
+    return context
+        .getWorld()
+        .getBlockState(absolute)
+        .getOutlineShape(context.getWorld(), absolute)
+        .getBoundingBox();
   }
 
   private static Box closedLeafOf(final TestContext context, final Direction facing) {

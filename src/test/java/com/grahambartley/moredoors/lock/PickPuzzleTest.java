@@ -1,9 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -18,32 +16,34 @@ class PickPuzzleTest {
 
   @ParameterizedTest
   @CsvSource({
-    "0, 20, true",
-    "0, 25, true",
-    "0, 15, true",
-    "0, 26, false",
-    "0, 14, false",
-    "1, 55, true",
-    "2, 80, true",
-    "2, 20, false"
+    "0, 20, BINDING",
+    "0, 25, BINDING",
+    "0, 15, BINDING",
+    "0, 26, WARM",
+    "0, 14, WARM",
+    "0, 35, WARM",
+    "0, 36, COLD",
+    "1, 55, BINDING",
+    "2, 80, BINDING",
+    "2, 20, COLD"
   })
-  @DisplayName("a pin sets only within its own tolerance")
-  void acceptsOnlyWithinTolerance(final int pin, final int position, final boolean accepted) {
-    assertEquals(accepted, PUZZLE.accepts(pin, position));
+  @DisplayName("a pin binds within its own tolerance and warms within reach of it")
+  void feelsEachPinByDistance(final int pin, final int position, final PinFeel expected) {
+    assertEquals(expected, PUZZLE.feelAt(pin, position));
   }
 
   @ParameterizedTest
   @CsvSource({"-1, 20", "3, 80", "99, 50"})
-  @DisplayName("a pin the lock does not have never sets")
+  @DisplayName("a pin the lock does not have always feels cold")
   void refusesAPinThatDoesNotExist(final int pin, final int position) {
-    assertFalse(PUZZLE.accepts(pin, position));
+    assertEquals(PinFeel.COLD, PUZZLE.feelAt(pin, position));
   }
 
   @ParameterizedTest
   @CsvSource({"-2147483648", "-1", "101", "2147483647"})
-  @DisplayName("a position off the track never sets a pin, however extreme the number")
+  @DisplayName("a position off the track always feels cold, however extreme the number")
   void refusesAPositionOffTheTrack(final int position) {
-    assertFalse(PUZZLE.accepts(0, position));
+    assertEquals(PinFeel.COLD, PUZZLE.feelAt(0, position));
   }
 
   @Test
@@ -72,6 +72,6 @@ class PickPuzzleTest {
   @DisplayName("the set points cannot be changed after the server generated them")
   void holdsItsSetPointsImmutably() {
     assertThrows(UnsupportedOperationException.class, () -> PUZZLE.setPoints().set(0, 0));
-    assertTrue(PUZZLE.accepts(0, 20));
+    assertEquals(PinFeel.BINDING, PUZZLE.feelAt(0, 20));
   }
 }

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-19
+- **Amended by [ADR 0027](0027-the-lock-is-felt-rather-than-guessed.md):** a pick is no longer lost to a break chance. It wears as a tool, abandoning an attempt costs four points of its condition, and it snaps at zero. Abandonment is still the failure that costs a pick.
 
 ## Context
 

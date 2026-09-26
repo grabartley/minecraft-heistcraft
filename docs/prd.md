@@ -281,9 +281,9 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 |---|---|
 | PICK-1 | Picking difficulty scales across the metal tiers from gold, through copper, iron, and diamond, to netherite |
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
-| PICK-3 | Picking is a held attempt whose duration is set by the lock's metal tier |
-| PICK-4 | The picking player is shown progress for the duration of the attempt |
-| PICK-5 | A failed attempt can break the lockpick, at a configurable chance |
+| PICK-3 | Picking is either the interactive minigame, whose pins and tolerance are set by the lock's metal tier, or, with the minigame off, a held attempt whose duration is set by the tier |
+| PICK-4 | The picking player is shown progress for the duration of the attempt: the pins set and the hold building in the minigame, or the action bar on the timer |
+| PICK-5 | A lockpick wears as a tool: a slip in the minigame costs one to three points by metal, abandoning an attempt costs four, and at zero the pick snaps. A creative player's pick never wears |
 | PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
 | PICK-8 | A player disconnecting mid-attempt leaves no residual state |
@@ -372,7 +372,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 |---|---|
 | Sizing | Minimum and maximum door height, minimum and maximum door width, whether wide doors split |
 | Sliding | Sliding enabled, slide speed |
-| Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, pick break chance, whether a broken door drops or destroys its lock, whether the minigame is used |
+| Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
 | Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, volume, doorbell cooldown |
 
 **Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.

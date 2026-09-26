@@ -120,7 +120,7 @@ public final class DoorLockRenderer {
         .renderItem(
             drawnFor(lock.metal()),
             ModelTransformationMode.NONE,
-            WorldRenderer.getLightmapCoordinates(world, pos.offset(facing)),
+            WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))),
             OverlayTexture.DEFAULT_UV,
             matrices,
             consumers,

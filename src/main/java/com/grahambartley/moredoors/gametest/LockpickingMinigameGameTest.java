@@ -5,6 +5,8 @@ import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickAttempts;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PickTension;
+import com.grahambartley.moredoors.lock.PickWear;
+import com.grahambartley.moredoors.lock.PinFeel;
 import com.grahambartley.moredoors.lock.PuzzleAttempt;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
@@ -160,6 +162,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
 
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(START_TICK + 1, () -> farFromTheEnds(player));
     context.runAtTick(FIRST_HOLD_TICK, () -> tension(player, Integer.MIN_VALUE, true));
     context.runAtTick(
         SETTLED_TICK,
@@ -167,6 +170,12 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "A position no pick could reach must never turn the lock");
+          context.assertEquals(
+              0, attemptOf(player).pinsSet(), "A position no pick could reach must set no pin");
+          context.assertEquals(
+              0,
+              attemptOf(player).tension().position(),
+              "A position below the track should be pulled back to its start");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -270,6 +279,27 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aSlipWearsThePickByItsMetalAndTheAttemptCarriesOn(TestContext context) {
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.IRON);
+
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(FIRST_HOLD_TICK, () -> tension(player, awayFrom(player), true));
+    context.runAtTick(
+        FIRST_HOLD_TICK + PickTension.TICKS_TO_STRAIN + PickTension.TICKS_TO_STRAIN / 2,
+        () -> {
+          context.assertEquals(
+              PickWear.strainOn(PickTier.IRON),
+              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              "One slip on an iron lock should cost the iron slip's wear once, then ease");
+          context.assertTrue(
+              player.currentScreenHandler instanceof LockpickingScreenHandler,
+              "A pick with condition left should stay on the screen");
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void closingTheScreenEndsTheAttempt(TestContext context) {
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
@@ -285,6 +315,10 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "An abandoned lock should stay shut");
+          context.assertEquals(
+              PickWear.LETTING_GO,
+              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              "Walking away from the screen should wear the pick like any abandoned attempt");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -425,6 +459,21 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     return PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
   }
 
+  private static void farFromTheEnds(final ServerPlayerEntity player) {
+    final PuzzleAttempt attempt = attemptOf(player);
+    PuzzleAttempts.shared()
+        .replace(
+            player.getUuid(),
+            new PuzzleAttempt(
+                attempt.lockId(),
+                attempt.world(),
+                attempt.anchor(),
+                attempt.origin(),
+                new PickPuzzle(List.of(50, 55, 60), attempt.puzzle().tolerance()),
+                0,
+                attempt.tension()));
+  }
+
   private static int nudgedFrom(final int setPoint) {
     return setPoint < PuzzleDifficulty.TRACK_LENGTH ? setPoint + 1 : setPoint - 1;
   }
@@ -436,7 +485,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   private static int awayFrom(final ServerPlayerEntity player) {
     final PuzzleAttempt attempt = attemptOf(player);
     final int setPoint = attempt.puzzle().setPoints().get(attempt.pinsSet());
-    final int reach = (int) Math.ceil(attempt.puzzle().tolerance() * PinFeelReach.WARM) + 2;
+    final int reach = (int) Math.ceil(attempt.puzzle().tolerance() * PinFeel.WARM_REACH) + 2;
     return setPoint + reach <= PuzzleDifficulty.TRACK_LENGTH ? setPoint + reach : setPoint - reach;
   }
 
@@ -444,11 +493,5 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
       final ServerPlayerEntity player, final int position, final boolean held) {
     PuzzlePicking.feel(
         player, new PickTensionPayload(player.currentScreenHandler.syncId, position, held));
-  }
-
-  private static final class PinFeelReach {
-    private static final double WARM = com.grahambartley.moredoors.lock.PinFeel.WARM_REACH;
-
-    private PinFeelReach() {}
   }
 }

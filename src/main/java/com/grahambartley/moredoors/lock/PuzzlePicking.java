@@ -107,18 +107,18 @@ public final class PuzzlePicking {
       return;
     }
     final LockConfig locks = ServerConfigHolder.current().locks();
+    final Optional<DoorLock> lock =
+        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
             attempt.strayedFrom(player.getPos(), PickAttempts.STRAY_ALLOWANCE),
             locks.locksEnabled() && locks.lockpickingEnabled() && locks.picking().minigameEnabled(),
-            DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId()).isPresent());
+            lock.isPresent());
     if (ending != PickEnding.CARRY_ON) {
       end(world, player, attempt, ending);
       return;
     }
-    final Optional<DoorLock> lock =
-        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
     final Optional<PickTier> tier = lock.flatMap(fitted -> PickTiers.of(fitted.metal()));
     if (lock.isEmpty() || tier.isEmpty()) {
       end(world, player, attempt, PickEnding.TAKEN_AWAY);

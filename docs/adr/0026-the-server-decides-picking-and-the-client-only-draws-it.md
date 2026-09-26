@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-19
+- **Amended by [ADR 0027](0027-the-lock-is-felt-rather-than-guessed.md):** the client no longer submits a pin and a clicked position, and there is no submission cooldown. It streams where the pick sits and whether tension is held, and the server answers each tick with a coarse feel. The server still owns the puzzle and is still the only thing that sets a pin.
 
 ## Context
 

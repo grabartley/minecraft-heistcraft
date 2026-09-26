@@ -1,11 +1,13 @@
 package com.grahambartley.moredoors.lock;
 
+import net.minecraft.util.math.Direction;
+
 public enum LockFace {
   FRONT,
   BACK;
 
-  public double proudSign() {
-    return this == FRONT ? 1.0 : -1.0;
+  public Direction litFrom(final Direction facing) {
+    return this == FRONT ? facing : facing.getOpposite();
   }
 
   public float turnDegrees() {

@@ -15,7 +15,7 @@ public record PickTension(int position, boolean held, int settling, int strainin
 
   public PickTension movedTo(final int where, final boolean nowHeld) {
     final boolean steady = nowHeld && where == position;
-    return new PickTension(where, nowHeld, steady ? settling : 0, steady ? straining : 0);
+    return new PickTension(where, nowHeld, steady ? settling : 0, nowHeld ? straining : 0);
   }
 
   public PickTension worked(final PinFeel feel) {

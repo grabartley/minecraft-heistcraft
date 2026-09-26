@@ -81,4 +81,24 @@ class PickTensionTest {
     assertEquals(0, strained.eased().straining());
     assertTrue(strained.eased().held());
   }
+
+  @Test
+  @DisplayName("sweeping the pick with tension held keeps straining it, so a search is never free")
+  void sweepingWithTensionStillStrains() {
+    PickTension tension = heldAt(10);
+    for (int tick = 0; tick < PickTension.TICKS_TO_STRAIN; tick++) {
+      tension = tension.movedTo(10 + tick, true).worked(PinFeel.COLD);
+    }
+
+    assertTrue(tension.hasStrained());
+  }
+
+  @Test
+  @DisplayName("letting go of the tension clears the strain, which is how a pick is saved")
+  void lettingGoClearsTheStrain() {
+    final PickTension strained = heldAt(10).worked(PinFeel.COLD).worked(PinFeel.COLD);
+
+    assertEquals(0, strained.movedTo(10, false).straining());
+    assertEquals(0, strained.movedTo(10, false).movedTo(12, true).straining());
+  }
 }

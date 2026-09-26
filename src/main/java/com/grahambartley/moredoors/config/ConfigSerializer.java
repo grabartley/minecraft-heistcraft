@@ -148,10 +148,6 @@ public final class ConfigSerializer {
     return readNumber(object, key, fallback, JsonElement::getAsInt);
   }
 
-  private static float readFloat(final JsonObject object, final String key, final float fallback) {
-    return readNumber(object, key, fallback, JsonElement::getAsFloat);
-  }
-
   private static <T> T readNumber(
       final JsonObject object,
       final String key,

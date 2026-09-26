@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-26
-- **Amends:** [ADR 0024](0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md), which is superseded on how a pick is lost
+- **Amends:** [ADR 0024](0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) on how a pick is lost, and [ADR 0026](0026-the-server-decides-picking-and-the-client-only-draws-it.md) on what the client sends
 
 ## Context
 
@@ -18,7 +18,7 @@ Real lockpicking games solve this with feel. The lock answers continuously while
 
 The screen sends two things: where the pick sits, and whether tension is held. Each tick the server reads the distance between the pick and the pin it is on, and answers with one of three coarse bands: cold, warm, binding. The client draws that as the tension wrench barely turning, turning noticeably, or swung hard over, and it draws the pin rising as the hold builds.
 
-Holding steady on a binding pin for half a second sets it. Sliding the pick or releasing tension starts the hold again. Leaning on anything but the pin for three quarters of a second strains the pick instead.
+Holding steady on a binding pin for half a second sets it. Sliding the pick or releasing tension starts the hold again. Three quarters of a second of tension anywhere but the pin, whether the pick is still or sliding, is a slip that strains the pick. Only letting go clears the strain, so a search made under tension is never free, and easing off is how a player saves a pick at the cost of losing the feel while it is slack.
 
 **The risk is condition, not a coin flip.** A lockpick is a damageable tool with twenty four points. A slip costs one to three depending on the metal, abandoning an attempt costs four whether it was timed or played on the screen, and at zero the pick snaps. The bar is on the item and on the screen, so the player watches the cost accumulate and decides whether to keep going. `pickBreakChance` is gone, and with it the invisible roll.
 

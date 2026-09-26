@@ -132,9 +132,9 @@ A server that wants lock removal to cost something sets `dropLockOnBreak` to `fa
 
 A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts. What happens next depends on `minigameEnabled`, which is on by default.
 
-**The minigame.** A pin-and-tension screen opens, and it is played by feel rather than by guessing. Slide the pick along the keyway, hold the mouse button to apply tension, and the lock tells you how close you are: the tension wrench barely moves where the pin is nowhere near, turns noticeably as you warm up, and swings hard over when the pick is on the pin. Hold it there and the pin sets. Slide the pick or let go of the tension and the hold starts again.
+**The minigame.** A pin-and-tension screen opens, and it is played by feel rather than by guessing. Slide the pick along the keyway, hold the mouse button to apply tension, and the lock tells you how close you are: the tension wrench barely moves where the pin is nowhere near, turns noticeably as you warm up, and swings hard over when the pick is on the pin. Hold it there and the pin sets. Slide the pick or let go of the tension and the hold starts again. The keyboard works too: A and D or the arrow keys nudge the pick, Shift makes the step bigger, and Space holds the tension.
 
-Lean on the wrong spot and the pick takes the strain instead, wearing it down a little at a time. Pins are worked in order, the lock's metal decides how many there are and how wide their tolerance is, and netherite never opens the screen at all.
+Tension anywhere but on the pin strains the pick, and sliding it does not help: three quarters of a second of tension off the pin, still or moving, is a slip that wears it down. Letting go of the tension clears the strain, so easing off is how a pick is saved, at the cost of losing the feel while it is slack. Pins are worked in order, the lock's metal decides how many there are and how wide their tolerance is, and netherite never opens the screen at all.
 
 | Metal | Pins | Tolerance | Wear per slip |
 |---|---|---|---|
@@ -160,12 +160,13 @@ Netherite fails immediately with a message rather than running a timer that coul
 
 A successful pick leaves the lock on the door and simply sets it unlocked, exactly as its key would. It is not consumed, the lock is not consumed, and nothing is destroyed. Anyone can lock the door again afterwards with its key.
 
-An attempt ends the moment any of these happen, and only the first two cost the player anything.
+An attempt ends the moment any of these happen, and only the first three cost the player anything.
 
 | How it ends | Does it wear the pick |
 |---|---|
 | The player walks more than two blocks from where they started | Yes, four points |
 | The pick leaves their main hand | Yes, four points |
+| They close the minigame screen | Yes, four points |
 | The door is broken out from under them | No |
 | Somebody else unlocks the door first, or a different lock lands on it | No |
 | Lockpicking or the lock system is switched off mid-attempt | No |
@@ -178,7 +179,7 @@ Either way the lock scrapes as it is worked so anyone nearby can hear it, and a 
 
 **Picking is visible.** A player working a lock plays a picking animation, hands at the lock and head down, that every other player who can see them sees too. The server decides who is picking and tells every connected client, so a modified client cannot pick invisibly: the one thing it controls is whether it draws the pose on its own screen, which is no help to a burglar. The animation runs for the whole attempt and stops however the attempt ends, so nobody is left frozen mid-pick.
 
-The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it and, in the minigame, where it clicked, so a client cannot declare a lock picked.
+The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it and, in the minigame, where the pick sits and whether tension is held, so a client cannot declare a lock picked.
 
 `lockpickingEnabled false` switches picking off entirely: a pick does nothing at a locked door, and any attempt already running ends without costing the player a pick. Locks and keys carry on working as before.
 

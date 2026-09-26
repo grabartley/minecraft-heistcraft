@@ -3,6 +3,8 @@ package com.grahambartley.moredoors.lock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.stat.Stats;
 
 public final class Lockpicks {
 
@@ -13,31 +15,22 @@ public final class Lockpicks {
   }
 
   public static boolean chip(final PlayerEntity player, final int wear) {
-    if (player == null || player.isCreative() || wear <= 0) {
+    if (!(player instanceof ServerPlayerEntity picker) || wear <= 0) {
       return false;
     }
-    final ItemStack pick = heldPick(player);
+    final ItemStack pick = heldPick(picker);
     if (pick.isEmpty()) {
       return false;
     }
-    final int worn = pick.getDamage() + wear;
-    if (worn >= pick.getMaxDamage()) {
-      pick.decrement(1);
-      return true;
-    }
-    pick.setDamage(worn);
-    return false;
+    pick.damage(
+        wear,
+        picker.getServerWorld(),
+        picker,
+        item -> picker.incrementStat(Stats.BROKEN.getOrCreateStat(item)));
+    return pick.isEmpty();
   }
 
-  public static float condition(final PlayerEntity player) {
-    final ItemStack pick = player == null ? ItemStack.EMPTY : heldPick(player);
-    if (pick.isEmpty() || pick.getMaxDamage() <= 0) {
-      return 0.0f;
-    }
-    return 1.0f - (float) pick.getDamage() / pick.getMaxDamage();
-  }
-
-  static ItemStack heldPick(final PlayerEntity player) {
+  public static ItemStack heldPick(final PlayerEntity player) {
     if (isLockpick(player.getMainHandStack())) {
       return player.getMainHandStack();
     }

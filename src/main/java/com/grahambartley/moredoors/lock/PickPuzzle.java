@@ -29,11 +29,4 @@ public record PickPuzzle(List<Integer> setPoints, int tolerance) {
     }
     return PinFeel.at(Math.abs(position - setPoints.get(pin)), tolerance);
   }
-
-  public boolean accepts(final int pin, final int position) {
-    if (pin < 0 || pin >= pins() || position < 0 || position > PuzzleDifficulty.TRACK_LENGTH) {
-      return false;
-    }
-    return Math.abs(position - setPoints.get(pin)) <= tolerance;
-  }
 }

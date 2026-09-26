@@ -43,13 +43,6 @@ class PickTrackTest {
     }
   }
 
-  @ParameterizedTest
-  @CsvSource({"120, true", "170, true", "220, true", "119, false", "221, false", "0, false"})
-  @DisplayName("only a click on the keyway itself counts as working the lock")
-  void holdsOnlyTheKeyway(final double mouseX, final boolean held) {
-    assertEquals(held, TRACK.holds(mouseX, PANEL_LEFT));
-  }
-
   @Test
   @DisplayName("a track with no travel in it is refused")
   void refusesATrackWithNoTravel() {

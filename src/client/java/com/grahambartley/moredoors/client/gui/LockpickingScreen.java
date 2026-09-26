@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.LockpickItem;
+import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PinFeel;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickTensionPayload;
@@ -45,6 +45,10 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   @Override
   protected void drawBackground(
       final DrawContext context, final float delta, final int mouseX, final int mouseY) {
+    if (tensioned && this.client != null && !this.client.isWindowFocused()) {
+      tensioned = false;
+      send(position());
+    }
     final int position = steered >= 0 ? steered : PickTrack.KEYWAY.positionAt(mouseX, x);
     tell(position);
     draw(context, LockpickingSheet.PANEL, x, y);
@@ -98,8 +102,10 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
       return true;
     }
     if (keyCode == GLFW.GLFW_KEY_SPACE) {
-      tensioned = true;
-      send(position());
+      if (!tensioned) {
+        tensioned = true;
+        send(position());
+      }
       return true;
     }
     return super.keyPressed(keyCode, scanCode, modifiers);
@@ -216,13 +222,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     if (this.client == null || this.client.player == null) {
       return ItemStack.EMPTY;
     }
-    for (int slot = 0; slot < this.client.player.getInventory().size(); slot++) {
-      final ItemStack stack = this.client.player.getInventory().getStack(slot);
-      if (stack.getItem() instanceof LockpickItem) {
-        return stack;
-      }
-    }
-    return ItemStack.EMPTY;
+    return Lockpicks.heldPick(this.client.player);
   }
 
   private PinFeel feelShown() {

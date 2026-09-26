@@ -172,7 +172,7 @@ An attempt ends the moment any of these happen, and only the first two cost the 
 | The player disconnects | No, and nothing is left behind on the server |
 | The player changes dimension | No, and the attempt ends silently in the world it started in |
 
-A pick wears rather than snapping out of nowhere. It carries 24 points of condition, shown on the item like any tool's durability and again on the picking screen, and every failure takes a bite out of it: a slip in the minigame costs the wear its metal charges, and letting go of a timed attempt costs four. At zero the pick snaps, with the sound it always had. A pick that turned its lock loses nothing, nothing outside the player's control ever costs them condition, and a creative player never wears one down at all. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
+A pick wears rather than snapping out of nowhere. It carries 24 points of condition, shown on the item like any tool's durability and again on the picking screen, and every failure takes a bite out of it: a slip in the minigame costs the wear its metal charges, and abandoning an attempt, timed or on the screen, costs four. At zero the pick snaps, with the sound it always had. A pick that turned its lock loses nothing, nothing outside the player's control ever costs them condition, and a creative player never wears one down at all. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
 Either way the lock scrapes as it is worked so anyone nearby can hear it, and a pick that snaps says so with a sound of its own.
 

@@ -20,7 +20,7 @@ The screen sends two things: where the pick sits, and whether tension is held. E
 
 Holding steady on a binding pin for half a second sets it. Sliding the pick or releasing tension starts the hold again. Leaning on anything but the pin for three quarters of a second strains the pick instead.
 
-**The risk is condition, not a coin flip.** A lockpick is a damageable tool with twenty four points. A slip costs one to three depending on the metal, letting go of a timed attempt costs four, and at zero the pick snaps. The bar is on the item and on the screen, so the player watches the cost accumulate and decides whether to keep going. `pickBreakChance` is gone, and with it the invisible roll.
+**The risk is condition, not a coin flip.** A lockpick is a damageable tool with twenty four points. A slip costs one to three depending on the metal, abandoning an attempt costs four whether it was timed or played on the screen, and at zero the pick snaps. The bar is on the item and on the screen, so the player watches the cost accumulate and decides whether to keep going. `pickBreakChance` is gone, and with it the invisible roll.
 
 ## Consequences
 
@@ -33,3 +33,4 @@ The drawbacks accepted:
 - **Picks no longer stack.** Durability makes the lockpick a tool, so a burglar carrying spares now carries slots rather than a stack, and the recipe drops from two picks to one.
 - **Creative still wears nothing.** Vanilla does not damage a creative player's tools and this does not fight that, so the risk half of the design is invisible in creative. Anyone evaluating the feel of the minigame has to do it in survival.
 - **Two numbers now decide difficulty rather than one.** Tolerance sets how wide the binding band is and wear sets what a slip costs, so a tier that reads as fair on one axis can be brutal on the other. They are tuned together per metal and both live in `PuzzleDifficulty` and `PickWear`.
+- **It is readable, not yet fun.** A live playtest confirmed the loop works and teaches itself, and also that it is a search followed by holding still, with no decision in between. Making it a skill worth playing is tracked in [#104](https://github.com/grabartley/minecraft-more-doors/issues/104) and will amend this record.

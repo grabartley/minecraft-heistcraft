@@ -28,11 +28,7 @@ class ConfigSerializerTest {
                 false),
             new SlidingDoorConfig(false),
             new LockConfig(
-                false,
-                true,
-                5,
-                false,
-                new PickingConfig(new PickDurations(10, 20, 30, 40), 0.75f, false)),
+                false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
             new KnockingConfig(true, false));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
@@ -71,7 +67,7 @@ class ConfigSerializerTest {
     final MoreDoorsConfig config = parse("{\"locks\":{\"keyringCapacity\":5}}");
 
     assertEquals(PickDurations.DEFAULT, config.locks().picking().durations());
-    assertEquals(PickingConfig.DEFAULT_BREAK_CHANCE, config.locks().picking().breakChance());
+    assertEquals(PickDurations.DEFAULT, config.locks().picking().durations());
     assertEquals(5, config.locks().keyringCapacity());
     assertEquals(
         PickingConfig.DEFAULT_MINIGAME_ENABLED, config.locks().picking().minigameEnabled());
@@ -89,12 +85,13 @@ class ConfigSerializerTest {
   }
 
   @Test
-  @DisplayName("a hand edited break chance outside its range is pulled back in on load")
-  void aBreakChanceOutOfRangeIsClampedOnLoad() {
-    assertEquals(
-        1.0f, parse("{\"locks\":{\"pickBreakChance\":4.0}}").locks().picking().breakChance());
-    assertEquals(
-        0.0f, parse("{\"locks\":{\"pickBreakChance\":-4.0}}").locks().picking().breakChance());
+  @DisplayName("a file written when picks broke on a roll still loads, minus the option that went")
+  void aFileFromTheBreakChanceDaysStillLoads() {
+    final MoreDoorsConfig config =
+        parse("{\"locks\":{\"pickBreakChance\":4.0,\"keyringCapacity\":7}}");
+
+    assertEquals(7, config.locks().keyringCapacity());
+    assertEquals(PickDurations.DEFAULT, config.locks().picking().durations());
   }
 
   @Test

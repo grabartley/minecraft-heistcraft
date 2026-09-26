@@ -20,7 +20,7 @@ class LockConfigTest {
       LockConfig.DEFAULT
           .withKeyringCapacity(9)
           .withPicking(picking -> picking.withDurations(new PickDurations(20, 30, 40, 50)))
-          .withPicking(picking -> picking.withBreakChance(0.75f));
+          .withPicking(picking -> picking);
 
   @Test
   @DisplayName("locks and lockpicking are both on by default, with room on a ring for a dozen keys")
@@ -30,7 +30,7 @@ class LockConfigTest {
     assertTrue(LockConfig.DEFAULT.dropLockOnBreak());
     assertEquals(LockConfig.DEFAULT_KEYRING_CAPACITY, LockConfig.DEFAULT.keyringCapacity());
     assertEquals(PickDurations.DEFAULT, LockConfig.DEFAULT.picking().durations());
-    assertEquals(PickingConfig.DEFAULT_BREAK_CHANCE, LockConfig.DEFAULT.picking().breakChance());
+    assertEquals(PickDurations.DEFAULT, LockConfig.DEFAULT.picking().durations());
   }
 
   @ParameterizedTest
@@ -90,8 +90,6 @@ class LockConfigTest {
             locks ->
                 locks.withPicking(locks.picking().withDurations(new PickDurations(5, 10, 15, 20)))),
         change(
-            "pickBreakChance", locks -> locks.withPicking(locks.picking().withBreakChance(0.1f))),
-        change(
             "minigameEnabled",
             locks -> locks.withPicking(locks.picking().withMinigameEnabled(false))));
   }
@@ -107,7 +105,6 @@ class LockConfigTest {
         .withLockpickingEnabled(FIDDLED.lockpickingEnabled())
         .withDropLockOnBreak(FIDDLED.dropLockOnBreak())
         .withPicking(picking -> picking.withDurations(FIDDLED.picking().durations()))
-        .withPicking(picking -> picking.withBreakChance(FIDDLED.picking().breakChance()))
         .withPicking(picking -> picking.withMinigameEnabled(FIDDLED.picking().minigameEnabled()));
   }
 }

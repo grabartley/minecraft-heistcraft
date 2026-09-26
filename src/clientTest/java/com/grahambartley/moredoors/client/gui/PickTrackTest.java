@@ -55,4 +55,11 @@ class PickTrackTest {
   void refusesATrackWithNoTravel() {
     assertThrows(IllegalArgumentException.class, () -> new PickTrack(20, 1));
   }
+
+  @ParameterizedTest
+  @CsvSource({"50, 1, 51", "50, -1, 49", "50, 5, 55", "0, -5, 0", "100, 5, 100", "98, 5, 100"})
+  @DisplayName("steering nudges the pick along the track and stops at either end")
+  void steersAlongTheTrack(final int from, final int by, final int expected) {
+    assertEquals(expected, TRACK.steered(from, by));
+  }
 }

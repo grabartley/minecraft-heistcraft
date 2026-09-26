@@ -6,7 +6,8 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.menu.LockpickingScreenData;
 import com.grahambartley.moredoors.menu.LockpickingScreenFactory;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
-import com.grahambartley.moredoors.network.PickPinPayload;
+import com.grahambartley.moredoors.network.PickFeelPayload;
+import com.grahambartley.moredoors.network.PickTensionPayload;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -24,8 +25,8 @@ public final class PuzzlePicking {
 
   public static void register() {
     ServerPlayNetworking.registerGlobalReceiver(
-        PickPinPayload.ID,
-        (payload, context) -> context.server().execute(() -> submit(context.player(), payload)));
+        PickTensionPayload.ID,
+        (payload, context) -> context.server().execute(() -> feel(context.player(), payload)));
     ServerTickEvents.END_SERVER_TICK.register(PuzzlePicking::tick);
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> PuzzleAttempts.shared().clear());
   }
@@ -67,28 +68,19 @@ public final class PuzzlePicking {
     PuzzleResolution.gaveUp(world, player, attempt.get(), PickEnding.ABANDONED);
   }
 
-  public static void submit(final ServerPlayerEntity player, final PickPinPayload payload) {
-    if (!(player.getWorld() instanceof ServerWorld world) || !isOwnScreen(player, payload)) {
+  public static void feel(final ServerPlayerEntity player, final PickTensionPayload payload) {
+    if (!isOwnScreen(player, payload.syncId())) {
       return;
     }
-    final Optional<PuzzleAttempt> open = PuzzleAttempts.shared().of(player.getUuid());
-    if (open.isEmpty() || !open.get().canSubmitAt(world.getTime())) {
-      return;
-    }
-    final PuzzleAttempt attempt = open.get().submittedAt(world.getTime());
-    if (!attempt.isIn(world)) {
-      PuzzleAttempts.shared().close(player.getUuid());
-      player.closeHandledScreen();
-      return;
-    }
-    final Optional<DoorLock> lock =
-        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
-    if (lock.isEmpty()) {
-      end(world, player, attempt, PickEnding.TAKEN_AWAY);
-      return;
-    }
-    PuzzleResolution.resolve(
-        world, player, attempt, lock.get(), attempt.judge(payload.pin(), payload.position()));
+    PuzzleAttempts.shared()
+        .of(player.getUuid())
+        .ifPresent(
+            attempt ->
+                PuzzleAttempts.shared()
+                    .replace(
+                        player.getUuid(),
+                        attempt.with(
+                            attempt.tension().movedTo(payload.position(), payload.held()))));
   }
 
   static void tick(final MinecraftServer server) {
@@ -123,6 +115,29 @@ public final class PuzzlePicking {
             DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId()).isPresent());
     if (ending != PickEnding.CARRY_ON) {
       end(world, player, attempt, ending);
+      return;
+    }
+    final Optional<DoorLock> lock =
+        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
+    final Optional<PickTier> tier = lock.flatMap(fitted -> PickTiers.of(fitted.metal()));
+    if (lock.isEmpty() || tier.isEmpty()) {
+      end(world, player, attempt, PickEnding.TAKEN_AWAY);
+      return;
+    }
+    final PuzzleAttempt worked =
+        PuzzleResolution.work(world, player, attempt, lock.get(), tier.get());
+    report(player, worked);
+  }
+
+  private static void report(final ServerPlayerEntity player, final PuzzleAttempt attempt) {
+    if (PuzzleAttempts.shared().of(player.getUuid()).isPresent()
+        && ServerPlayNetworking.canSend(player, PickFeelPayload.ID)) {
+      ServerPlayNetworking.send(
+          player,
+          new PickFeelPayload(
+              attempt.tension().held() ? attempt.feel() : PinFeel.COLD,
+              attempt.tension().settleProgress(),
+              attempt.pinsSet()));
     }
   }
 
@@ -136,9 +151,8 @@ public final class PuzzlePicking {
     PuzzleResolution.gaveUp(world, player, attempt, ending);
   }
 
-  private static boolean isOwnScreen(
-      final ServerPlayerEntity player, final PickPinPayload payload) {
+  private static boolean isOwnScreen(final ServerPlayerEntity player, final int syncId) {
     return player.currentScreenHandler instanceof LockpickingScreenHandler handler
-        && handler.syncId == payload.syncId();
+        && handler.syncId == syncId;
   }
 }

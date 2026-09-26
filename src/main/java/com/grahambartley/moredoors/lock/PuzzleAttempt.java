@@ -14,9 +14,7 @@ public record PuzzleAttempt(
     Vec3d origin,
     PickPuzzle puzzle,
     int pinsSet,
-    long lastSubmitTick) {
-
-  public static final long COOLDOWN_TICKS = 4;
+    PickTension tension) {
 
   public PuzzleAttempt {
     if (lockId == null || world == null || anchor == null || origin == null || puzzle == null) {
@@ -24,6 +22,7 @@ public record PuzzleAttempt(
           "A puzzle attempt needs a lock, a world, a door, a player, and a puzzle");
     }
     pinsSet = Math.clamp((long) pinsSet, 0, puzzle.pins());
+    tension = tension == null ? PickTension.SLACK : tension;
   }
 
   public static PuzzleAttempt starting(
@@ -32,7 +31,7 @@ public record PuzzleAttempt(
       final BlockPos anchor,
       final Vec3d origin,
       final PickPuzzle puzzle) {
-    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, 0, Long.MIN_VALUE);
+    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, 0, PickTension.SLACK);
   }
 
   public boolean isIn(final ServerWorld candidate) {
@@ -43,25 +42,19 @@ public record PuzzleAttempt(
     return where == null || origin.squaredDistanceTo(where) > allowance * allowance;
   }
 
-  public boolean canSubmitAt(final long tick) {
-    return lastSubmitTick == Long.MIN_VALUE || tick - lastSubmitTick >= COOLDOWN_TICKS;
+  public PuzzleAttempt with(final PickTension replacement) {
+    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, pinsSet, replacement);
   }
 
-  public PuzzleAttempt submittedAt(final long tick) {
-    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, pinsSet, tick);
+  public PinFeel feel() {
+    return puzzle.feelAt(pinsSet, tension.position());
   }
 
-  public PinOutcome judge(final int pin, final int position) {
-    if (pin < pinsSet) {
-      return PinOutcome.STALE;
-    }
-    if (pin != pinsSet || !puzzle.accepts(pin, position)) {
-      return PinOutcome.BINDING;
-    }
-    return pinsSet + 1 >= puzzle.pins() ? PinOutcome.SOLVED : PinOutcome.SET;
+  public boolean isSolved() {
+    return pinsSet >= puzzle.pins();
   }
 
   public PuzzleAttempt advanced() {
-    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, pinsSet + 1, lastSubmitTick);
+    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, pinsSet + 1, tension.eased());
   }
 }

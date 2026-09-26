@@ -21,6 +21,30 @@ public final class LockpickingLayout {
 
   private LockpickingLayout() {}
 
+  public static final int CONDITION_X = 148;
+  public static final int CONDITION_Y = 142;
+  public static final int PIN_TRAVEL = 6;
+  public static final float COLD_TURN = 4.0f;
+  public static final float WARM_TURN = 18.0f;
+  public static final float BINDING_TURN = 42.0f;
+
+  public static int pinRise(final float settle) {
+    return Math.round(Math.clamp(settle, 0.0f, 1.0f) * PIN_TRAVEL);
+  }
+
+  public static float wrenchTurn(final com.grahambartley.moredoors.lock.PinFeel feel) {
+    return switch (feel) {
+      case COLD -> COLD_TURN;
+      case WARM -> WARM_TURN;
+      case BINDING -> BINDING_TURN;
+    };
+  }
+
+  public static int holdWidth(final float settle) {
+    return Math.round(
+        Math.clamp(settle, 0.0f, 1.0f) * LockpickingSheet.TOLERANCE_FILL.region().width());
+  }
+
   public static int pinX(final int pin) {
     return FIRST_PIN_X + pin * PIN_SPACING;
   }

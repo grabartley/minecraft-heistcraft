@@ -55,18 +55,16 @@ class LockCommandsTest {
     assertEquals("lockpickingEnabled", LockCommands.LOCKPICKING_ENABLED_OPTION);
     assertEquals("dropLockOnBreak", LockCommands.DROP_LOCK_ON_BREAK_OPTION);
     assertEquals("pickDuration", LockCommands.PICK_DURATION_OPTION);
-    assertEquals("pickBreakChance", LockCommands.PICK_BREAK_CHANCE_OPTION);
+    assertEquals("minigameEnabled", LockCommands.MINIGAME_ENABLED_OPTION);
   }
 
   @Test
-  @DisplayName("the picking status line reports every tier duration and the break chance")
+  @DisplayName("the picking status line reports every tier duration and the minigame switch")
   void reportsEveryPickingOption() {
     final MoreDoorsConfig config =
         MoreDoorsConfig.DEFAULT.withLocks(
             LockConfig.DEFAULT.withPicking(
-                PickingConfig.DEFAULT
-                    .withDurations(new PickDurations(20, 30, 40, 50))
-                    .withBreakChance(0.5f)));
+                PickingConfig.DEFAULT.withDurations(new PickDurations(20, 30, 40, 50))));
 
     final TranslatableTextContent line = statusOf(config, 1);
 
@@ -75,7 +73,7 @@ class LockCommandsTest {
     assertEquals(30, line.getArgs()[1]);
     assertEquals(40, line.getArgs()[2]);
     assertEquals(50, line.getArgs()[3]);
-    assertEquals(0.5f, line.getArgs()[4]);
+    assertEquals("true", line.getArgs()[4]);
   }
 
   @Test

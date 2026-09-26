@@ -21,10 +21,10 @@ public final class ModNetworkingClient {
         PickingSyncPayload.ID,
         (payload, context) -> MoreDoorsClient.picking().receive(payload.pickers()));
     ClientPlayNetworking.registerGlobalReceiver(
-        PickProgressPayload.ID,
+        PickFeelPayload.ID,
         (payload, context) -> {
           if (context.player().currentScreenHandler instanceof LockpickingScreenHandler handler) {
-            handler.reportProgress(payload.pinsSet(), payload.outcome());
+            handler.reportFeel(payload.feel(), payload.settle(), payload.pinsSet());
           }
         });
     ClientPlayConnectionEvents.DISCONNECT.register(

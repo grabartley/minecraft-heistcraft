@@ -28,7 +28,6 @@ public final class ConfigSerializer {
   static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
   static final String KEY_DROP_LOCK_ON_BREAK = "dropLockOnBreak";
   static final String KEY_PICK_DURATIONS = "pickDurations";
-  static final String KEY_PICK_BREAK_CHANCE = "pickBreakChance";
   static final String KEY_MINIGAME_ENABLED = "minigameEnabled";
   static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
   static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
@@ -53,7 +52,6 @@ public final class ConfigSerializer {
     locks.addProperty(KEY_LOCKPICKING_ENABLED, config.locks().lockpickingEnabled());
     locks.addProperty(KEY_KEYRING_CAPACITY, config.locks().keyringCapacity());
     locks.addProperty(KEY_DROP_LOCK_ON_BREAK, config.locks().dropLockOnBreak());
-    locks.addProperty(KEY_PICK_BREAK_CHANCE, config.locks().picking().breakChance());
     locks.addProperty(KEY_MINIGAME_ENABLED, config.locks().picking().minigameEnabled());
     locks.add(KEY_PICK_DURATIONS, pickDurationsOf(config.locks().picking().durations()));
 
@@ -113,7 +111,6 @@ public final class ConfigSerializer {
         readBoolean(object, KEY_DROP_LOCK_ON_BREAK, LockConfig.DEFAULT_DROP_LOCK_ON_BREAK),
         new PickingConfig(
             readPickDurations(readObject(object, KEY_PICK_DURATIONS)),
-            readFloat(object, KEY_PICK_BREAK_CHANCE, PickingConfig.DEFAULT_BREAK_CHANCE),
             readBoolean(object, KEY_MINIGAME_ENABLED, PickingConfig.DEFAULT_MINIGAME_ENABLED)));
   }
 

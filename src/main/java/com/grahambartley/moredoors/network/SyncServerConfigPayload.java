@@ -53,8 +53,6 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
       PacketCodec.tuple(
           PICK_DURATIONS,
           PickingConfig::durations,
-          PacketCodecs.FLOAT,
-          PickingConfig::breakChance,
           PacketCodecs.BOOL,
           PickingConfig::minigameEnabled,
           PickingConfig::new);

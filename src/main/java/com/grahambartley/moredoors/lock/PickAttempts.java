@@ -96,7 +96,7 @@ public final class PickAttempts {
             locks.locksEnabled() && locks.lockpickingEnabled(),
             carrying.isPresent());
     if (ending != PickEnding.CARRY_ON) {
-      giveUp(world, player, attempt, ending, locks.picking().breakChance());
+      giveUp(world, player, attempt, ending);
       return;
     }
 
@@ -122,12 +122,10 @@ public final class PickAttempts {
       final ServerWorld world,
       final ServerPlayerEntity player,
       final PickAttempt attempt,
-      final PickEnding ending,
-      final float breakChance) {
+      final PickEnding ending) {
     attempts.remove(player.getUuid());
     final boolean broke =
-        ending == PickEnding.ABANDONED
-            && Lockpicks.snapOne(player, breakChance, world.getRandom().nextDouble());
+        ending == PickEnding.ABANDONED && Lockpicks.chip(player, PickWear.LETTING_GO);
     LockFeedback.give(
         world,
         attempt.anchor(),

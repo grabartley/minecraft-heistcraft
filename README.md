@@ -80,7 +80,7 @@ Locks come in five metals, softest to hardest: gold, copper, iron, diamond, neth
 | Key | Comes with the lock it was crafted alongside |
 | Key copy | Any cut key plus one bar of any lock metal |
 | Keyring | 4 iron nuggets in a ring |
-| Lockpick | An iron nugget and a stick, shapeless, for 2 picks |
+| Lockpick | An iron nugget and a stick, shapeless |
 
 Every lock leaving a bench is minted with an id of its own, on the server, so no two locks can be confused. Crafting one by hand also hands the player a matching key in the same metal; a lock pulled out of an automated crafter is minted but comes with no key, since there is nobody standing there to hand one to. A netherite lock is upgraded from an iron one rather than crafted from scratch, so it keeps the id it already had and the keys already cut for it keep working, and it cuts no new key.
 
@@ -132,17 +132,19 @@ A server that wants lock removal to cost something sets `dropLockOnBreak` to `fa
 
 A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts. What happens next depends on `minigameEnabled`, which is on by default.
 
-**The minigame.** A pin-and-tension screen opens. Move the pick along the keyway, click where you believe the pin sets, and work the pins in order from the first. A pin found inside its tolerance sets and stays set; a pin missed binds, and a bind is where a pick can snap. The lock's metal decides how many pins there are and how wide their tolerance is, so a gold lock forgives a rough guess where a diamond one does not. Netherite never opens the screen at all.
+**The minigame.** A pin-and-tension screen opens, and it is played by feel rather than by guessing. Slide the pick along the keyway, hold the mouse button to apply tension, and the lock tells you how close you are: the tension wrench barely moves where the pin is nowhere near, turns noticeably as you warm up, and swings hard over when the pick is on the pin. Hold it there and the pin sets. Slide the pick or let go of the tension and the hold starts again.
 
-| Metal | Pins | Tolerance |
-|---|---|---|
-| Gold | 3 | 14 |
-| Copper | 4 | 11 |
-| Iron | 5 | 8 |
-| Diamond | 5 | 5 |
-| Netherite | Never | Its key, or breaking the door |
+Lean on the wrong spot and the pick takes the strain instead, wearing it down a little at a time. Pins are worked in order, the lock's metal decides how many there are and how wide their tolerance is, and netherite never opens the screen at all.
 
-The screen draws the lock and sends where the player clicked. It is told nothing else. The server generates the pins when the attempt starts, keeps them, and decides on every submission whether that pin set, so a client that never solved the lock cannot report that it did. Submissions are also spaced by a short cooldown, so the puzzle cannot be swept by a packet flood.
+| Metal | Pins | Tolerance | Wear per slip |
+|---|---|---|---|
+| Gold | 3 | 14 | 1 |
+| Copper | 4 | 11 | 1 |
+| Iron | 5 | 8 | 2 |
+| Diamond | 5 | 5 | 3 |
+| Netherite | Never | Never | Its key, or breaking the door |
+
+The screen draws the lock and sends where the pick is and whether tension is held. It is told nothing else. The server generates the pins when the attempt starts, keeps them, decides how the lock feels each tick, and is the only thing that ever sets a pin, so a client that never worked the lock cannot report that it did. The feel it sends back is three coarse bands rather than a distance, so it guides a player without handing over the answer.
 
 **The timer.** With `minigameEnabled false` picking falls back to the timed hold: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs. How long that takes is set by the lock's metal, and the defaults get slower as the metal gets harder.
 
@@ -160,17 +162,17 @@ A successful pick leaves the lock on the door and simply sets it unlocked, exact
 
 An attempt ends the moment any of these happen, and only the first two cost the player anything.
 
-| How it ends | Can it snap the pick |
+| How it ends | Does it wear the pick |
 |---|---|
-| The player walks more than two blocks from where they started | Yes |
-| The pick leaves their main hand | Yes |
+| The player walks more than two blocks from where they started | Yes, four points |
+| The pick leaves their main hand | Yes, four points |
 | The door is broken out from under them | No |
 | Somebody else unlocks the door first, or a different lock lands on it | No |
 | Lockpicking or the lock system is switched off mid-attempt | No |
 | The player disconnects | No, and nothing is left behind on the server |
 | The player changes dimension | No, and the attempt ends silently in the world it started in |
 
-Failure is what can snap a pick, and the chance is `pickBreakChance`, `0.25` by default. On the timer that failure is abandoning the attempt, rolled once and only when the player themselves let go. In the minigame it is a pin that binds, rolled once per bind, so a run of bad guesses can cost a pick without the player ever walking away. Closing the screen is abandoning the attempt and rolls once like the timer does. A pick that turned its lock never breaks, and nothing outside the player's control ever costs them one. Picks are cheap and craft two at a time for exactly this reason. Breaking a pick costs a player nothing in creative. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
+A pick wears rather than snapping out of nowhere. It carries 24 points of condition, shown on the item like any tool's durability and again on the picking screen, and every failure takes a bite out of it: a slip in the minigame costs the wear its metal charges, and letting go of a timed attempt costs four. At zero the pick snaps, with the sound it always had. A pick that turned its lock loses nothing, nothing outside the player's control ever costs them condition, and a creative player never wears one down at all. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
 Either way the lock scrapes as it is worked so anyone nearby can hear it, and a pick that snaps says so with a sound of its own.
 
@@ -206,7 +208,6 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors locks pickDuration copper <ticks>` | 60 | Not below `gold`, not above `iron` |
 | `/moredoors locks pickDuration iron <ticks>` | 100 | Not below `copper`, not above `diamond` |
 | `/moredoors locks pickDuration diamond <ticks>` | 160 | Not below `iron` |
-| `/moredoors locks pickBreakChance <0.0-1.0>` | 0.25 | 0.0 to 1.0 |
 | `/moredoors locks minigameEnabled <true\|false>` | `true` | `false` falls back to the timed hold |
 
 Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.

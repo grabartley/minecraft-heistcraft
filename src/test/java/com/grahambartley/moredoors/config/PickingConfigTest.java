@@ -6,31 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 class PickingConfigTest {
 
   @Test
-  @DisplayName("picking ships with the shipped durations, a quarter break chance, and the minigame")
+  @DisplayName("picking ships with the shipped durations and the minigame switched on")
   void documentedDefaults() {
     assertEquals(PickDurations.DEFAULT, PickingConfig.DEFAULT.durations());
-    assertEquals(PickingConfig.DEFAULT_BREAK_CHANCE, PickingConfig.DEFAULT.breakChance());
     assertTrue(PickingConfig.DEFAULT.minigameEnabled());
-  }
-
-  @ParameterizedTest
-  @CsvSource({"0.0,0.0", "0.25,0.25", "1.0,1.0"})
-  @DisplayName("a break chance inside the allowed range is kept as it was given")
-  void keepsAnAllowedBreakChance(final float requested, final float expected) {
-    assertEquals(expected, PickingConfig.DEFAULT.withBreakChance(requested).breakChance());
-  }
-
-  @ParameterizedTest
-  @CsvSource({"-0.5,0.0", "1.5,1.0", "-100.0,0.0", "100.0,1.0"})
-  @DisplayName("a break chance outside the allowed range is pulled back into it")
-  void clampsAnImpossibleBreakChance(final float requested, final float expected) {
-    assertEquals(expected, PickingConfig.DEFAULT.withBreakChance(requested).breakChance());
   }
 
   @Test
@@ -54,6 +37,5 @@ class PickingConfigTest {
 
     assertFalse(timed.minigameEnabled());
     assertEquals(PickingConfig.DEFAULT.durations(), timed.durations());
-    assertEquals(PickingConfig.DEFAULT.breakChance(), timed.breakChance());
   }
 }

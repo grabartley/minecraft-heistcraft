@@ -4,10 +4,8 @@ import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickTier;
-import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.PickingViolation;
 import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -26,7 +24,6 @@ public final class LockCommands implements ConfigCommandSection {
   public static final String LOCKPICKING_ENABLED_OPTION = "lockpickingEnabled";
   public static final String DROP_LOCK_ON_BREAK_OPTION = "dropLockOnBreak";
   public static final String PICK_DURATION_OPTION = "pickDuration";
-  public static final String PICK_BREAK_CHANCE_OPTION = "pickBreakChance";
   public static final String MINIGAME_ENABLED_OPTION = "minigameEnabled";
   public static final String STATUS_KEY = "more-doors.command.status.locks";
   public static final String PICKING_STATUS_KEY = "more-doors.command.status.picking";
@@ -53,15 +50,6 @@ public final class LockCommands implements ConfigCommandSection {
                                 LockConfig.LARGEST_KEYRING_CAPACITY))
                         .executes(this::setKeyringCapacity)))
         .then(pickDurationNode())
-        .then(
-            CommandManager.literal(PICK_BREAK_CHANCE_OPTION)
-                .then(
-                    CommandManager.argument(
-                            VALUE,
-                            FloatArgumentType.floatArg(
-                                PickingConfig.LOWEST_BREAK_CHANCE,
-                                PickingConfig.HIGHEST_BREAK_CHANCE))
-                        .executes(this::setPickBreakChance)))
         .then(toggle(LOCKS_ENABLED_OPTION, LockConfig::withLocksEnabled))
         .then(toggle(LOCKPICKING_ENABLED_OPTION, LockConfig::withLockpickingEnabled))
         .then(toggle(DROP_LOCK_ON_BREAK_OPTION, LockConfig::withDropLockOnBreak))
@@ -89,7 +77,6 @@ public final class LockCommands implements ConfigCommandSection {
             durations.copperTicks(),
             durations.ironTicks(),
             durations.diamondTicks(),
-            locks.picking().breakChance(),
             Boolean.toString(locks.picking().minigameEnabled())));
   }
 
@@ -114,18 +101,6 @@ public final class LockCommands implements ConfigCommandSection {
         PICK_DURATION_OPTION + " " + tier.optionName(),
         Integer.toString(ticks),
         config -> proposeDuration(config, tier, ticks));
-  }
-
-  private int setPickBreakChance(final CommandContext<ServerCommandSource> context) {
-    final float chance = FloatArgumentType.getFloat(context, VALUE);
-    return executor.change(
-        context.getSource(),
-        PICK_BREAK_CHANCE_OPTION,
-        Float.toString(chance),
-        config ->
-            ConfigChange.accepted(
-                config.withLocks(
-                    config.locks().withPicking(config.locks().picking().withBreakChance(chance)))));
   }
 
   private static ConfigChange proposeDuration(

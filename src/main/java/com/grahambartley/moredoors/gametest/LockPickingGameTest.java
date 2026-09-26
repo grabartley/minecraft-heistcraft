@@ -43,7 +43,7 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void pickQuicklyAndNeverSnapByAccident(ServerWorld world) {
-    pickFast(0.0f, true);
+    pickFast(true);
   }
 
   @AfterBatch(batchId = BATCH)
@@ -53,7 +53,7 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = PICKING_OFF_BATCH)
   public void switchLockpickingOff(ServerWorld world) {
-    pickFast(0.0f, false);
+    pickFast(false);
   }
 
   @AfterBatch(batchId = PICKING_OFF_BATCH)
@@ -63,7 +63,7 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = SNAPPING_BATCH)
   public void makeEverySnapCertain(ServerWorld world) {
-    pickFast(1.0f, true);
+    pickFast(true);
   }
 
   @AfterBatch(batchId = SNAPPING_BATCH)
@@ -71,7 +71,7 @@ public final class LockPickingGameTest implements FabricGameTest {
     restorePickingDefaults();
   }
 
-  private static void pickFast(final float breakChance, final boolean pickingEnabled) {
+  private static void pickFast(final boolean pickingEnabled) {
     PickAttempts.shared().clear();
     LockTestSupport.applyLockConfig(
         locks ->
@@ -80,7 +80,6 @@ public final class LockPickingGameTest implements FabricGameTest {
                     locks
                         .picking()
                         .withDurations(LockTestSupport.FAST_PICKS)
-                        .withBreakChance(breakChance)
                         .withMinigameEnabled(false))
                 .withLockpickingEnabled(pickingEnabled));
   }

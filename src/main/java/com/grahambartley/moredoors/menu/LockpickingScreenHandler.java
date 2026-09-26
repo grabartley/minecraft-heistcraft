@@ -1,8 +1,7 @@
 package com.grahambartley.moredoors.menu;
 
-import com.grahambartley.moredoors.lock.PinOutcome;
+import com.grahambartley.moredoors.lock.PinFeel;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
-import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -13,8 +12,9 @@ public class LockpickingScreenHandler extends ScreenHandler {
 
   private final LockpickingScreenData data;
 
+  private PinFeel feel = PinFeel.COLD;
+  private float settle;
   private int pinsSet;
-  private PinOutcome lastOutcome;
 
   public LockpickingScreenHandler(
       final int syncId, final PlayerInventory inventory, final LockpickingScreenData data) {
@@ -26,17 +26,23 @@ public class LockpickingScreenHandler extends ScreenHandler {
     return data;
   }
 
+  public PinFeel feel() {
+    return feel;
+  }
+
+  public float settle() {
+    return settle;
+  }
+
   public int pinsSet() {
     return pinsSet;
   }
 
-  public Optional<PinOutcome> lastOutcome() {
-    return Optional.ofNullable(lastOutcome);
-  }
-
-  public void reportProgress(final int reportedPinsSet, final PinOutcome outcome) {
-    pinsSet = Math.clamp((long) reportedPinsSet, 0, data.pins());
-    lastOutcome = outcome;
+  public void reportFeel(
+      final PinFeel reported, final float reportedSettle, final int reportedPins) {
+    feel = reported == null ? PinFeel.COLD : reported;
+    settle = Math.clamp(reportedSettle, 0.0f, 1.0f);
+    pinsSet = Math.clamp((long) reportedPins, 0, data.pins());
   }
 
   @Override

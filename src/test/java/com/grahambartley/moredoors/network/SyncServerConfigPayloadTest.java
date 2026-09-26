@@ -34,11 +34,7 @@ class SyncServerConfigPayloadTest {
                 false),
             new SlidingDoorConfig(false),
             new LockConfig(
-                false,
-                false,
-                3,
-                false,
-                new PickingConfig(new PickDurations(1, 2, 3, 4), 0.0f, true)),
+                false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
             new KnockingConfig(false, false)),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
@@ -48,7 +44,7 @@ class SyncServerConfigPayloadTest {
                 false,
                 40,
                 true,
-                new PickingConfig(new PickDurations(80, 90, 100, 110), 1.0f, true)),
+                new PickingConfig(new PickDurations(80, 90, 100, 110), true)),
             new KnockingConfig(false, true)));
   }
 

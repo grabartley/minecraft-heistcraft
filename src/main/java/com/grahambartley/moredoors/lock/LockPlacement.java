@@ -22,15 +22,24 @@ public final class LockPlacement {
 
   public static Vec3d offsetFrom(
       final Direction facing, final DoorHinge hinge, final int leafWidth) {
+    return offsetFrom(facing, hinge, leafWidth, LockFace.FRONT);
+  }
+
+  public static Vec3d offsetFrom(
+      final Direction facing, final DoorHinge hinge, final int leafWidth, final LockFace face) {
     if (leafWidth < 1) {
       throw new IllegalArgumentException("A leaf carrying a lock is at least one block wide");
     }
     final Direction opening = openingDirection(facing, hinge);
     final double along = leafWidth - 0.5 - EDGE_INSET;
-    final double proud = LEAF_THICKNESS + FACE_CLEARANCE - 0.5;
+    final double proud = proudFor(face);
     return new Vec3d(
         0.5 + opening.getOffsetX() * along + facing.getOffsetX() * proud,
         HANDLE_HEIGHT,
         0.5 + opening.getOffsetZ() * along + facing.getOffsetZ() * proud);
+  }
+
+  static double proudFor(final LockFace face) {
+    return face == LockFace.FRONT ? LEAF_THICKNESS + FACE_CLEARANCE - 0.5 : -(0.5 + FACE_CLEARANCE);
   }
 }

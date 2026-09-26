@@ -11,7 +11,7 @@ public final class ModNetworking {
         .register(SyncServerConfigPayload.ID, SyncServerConfigPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(DoorLockSyncPayload.ID, DoorLockSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(PickingSyncPayload.ID, PickingSyncPayload.CODEC);
-    PayloadTypeRegistry.playS2C().register(PickProgressPayload.ID, PickProgressPayload.CODEC);
-    PayloadTypeRegistry.playC2S().register(PickPinPayload.ID, PickPinPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(PickFeelPayload.ID, PickFeelPayload.CODEC);
+    PayloadTypeRegistry.playC2S().register(PickTensionPayload.ID, PickTensionPayload.CODEC);
   }
 }

@@ -12,8 +12,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 class PuzzleAttemptTest {
 
@@ -25,26 +23,6 @@ class PuzzleAttemptTest {
 
   private static PuzzleAttempt starting() {
     return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE);
-  }
-
-  @ParameterizedTest
-  @CsvSource({"0, 20, SET", "0, 24, SET", "0, 40, BINDING", "1, 55, BINDING", "2, 20, BINDING"})
-  @DisplayName("only the pin the player is actually on, at its own set point, sets")
-  void judgesEachSubmission(final int pin, final int position, final PinOutcome expected) {
-    assertEquals(expected, starting().judge(pin, position));
-  }
-
-  @Test
-  @DisplayName("a click for a pin already set is stale rather than a bind, so lag costs nothing")
-  void treatsALateClickAsStale() {
-    assertEquals(PinOutcome.STALE, starting().advanced().judge(0, 20));
-    assertEquals(PinOutcome.STALE, starting().advanced().judge(0, 99));
-  }
-
-  @Test
-  @DisplayName("setting the last pin solves the lock rather than merely setting a pin")
-  void solvesOnTheLastPin() {
-    assertEquals(PinOutcome.SOLVED, starting().advanced().judge(1, 55));
   }
 
   @Test
@@ -62,22 +40,6 @@ class PuzzleAttemptTest {
   }
 
   @Test
-  @DisplayName("a submission is refused until the cooldown since the last one has passed")
-  void holdsOffASecondSubmission() {
-    final PuzzleAttempt submitted = starting().submittedAt(100L);
-
-    assertTrue(starting().canSubmitAt(0L));
-    assertFalse(submitted.canSubmitAt(100L + PuzzleAttempt.COOLDOWN_TICKS - 1));
-    assertTrue(submitted.canSubmitAt(100L + PuzzleAttempt.COOLDOWN_TICKS));
-  }
-
-  @Test
-  @DisplayName("setting a pin keeps the cooldown the submission started")
-  void carriesTheCooldownForward() {
-    assertEquals(100L, starting().submittedAt(100L).advanced().lastSubmitTick());
-  }
-
-  @Test
   @DisplayName("an attempt knows when the player has wandered away from where they started")
   void noticesAPlayerStraying() {
     assertFalse(starting().strayedFrom(STOOD.add(1.0, 0.0, 0.0), 2.0));
@@ -90,7 +52,7 @@ class PuzzleAttemptTest {
   void refusesAnAttemptWithoutAWorld() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, null, DOOR, STOOD, PUZZLE, 0, 0));
+        () -> new PuzzleAttempt(LOCK, null, DOOR, STOOD, PUZZLE, 0, PickTension.SLACK));
     assertFalse(starting().isIn(null));
   }
 
@@ -99,7 +61,7 @@ class PuzzleAttemptTest {
   void refusesAnAttemptWithoutAPlayer() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, null, PUZZLE, 0, 0));
+        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, null, PUZZLE, 0, PickTension.SLACK));
   }
 
   @Test
@@ -107,12 +69,38 @@ class PuzzleAttemptTest {
   void refusesAnIncompleteAttempt() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PuzzleAttempt(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, 0, 0));
+        () -> new PuzzleAttempt(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, 0, PickTension.SLACK));
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, null, STOOD, PUZZLE, 0, 0));
+        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, null, STOOD, PUZZLE, 0, PickTension.SLACK));
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, null, 0, 0));
+        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, null, 0, PickTension.SLACK));
+  }
+
+  @Test
+  @DisplayName("an attempt feels for the pin it is on, not for one already set")
+  void feelsForThePinItIsOn() {
+    final PuzzleAttempt attempt = starting().with(PickTension.SLACK.movedTo(20, true));
+
+    assertEquals(PinFeel.BINDING, attempt.feel());
+    assertEquals(PinFeel.COLD, attempt.advanced().with(attempt.tension()).feel());
+  }
+
+  @Test
+  @DisplayName("setting the last pin solves the lock")
+  void solvesOnTheLastPin() {
+    assertFalse(starting().isSolved());
+    assertFalse(starting().advanced().isSolved());
+    assertTrue(starting().advanced().advanced().isSolved());
+  }
+
+  @Test
+  @DisplayName("setting a pin lets go of the hold that set it")
+  void easesTheHoldOnceThePinSets() {
+    final PuzzleAttempt held =
+        starting().with(PickTension.SLACK.movedTo(20, true).worked(PinFeel.BINDING));
+
+    assertEquals(0.0f, held.advanced().tension().settleProgress());
   }
 }

@@ -29,8 +29,7 @@ class MoreDoorsConfigTest {
   @DisplayName("one missing section does not disturb the sections supplied alongside it")
   void oneMissingSectionLeavesTheRestAlone() {
     final LockConfig locks =
-        new LockConfig(
-            false, false, 7, false, new PickingConfig(PickDurations.DEFAULT, 0.5f, true));
+        new LockConfig(false, false, 7, false, new PickingConfig(PickDurations.DEFAULT, true));
 
     final MoreDoorsConfig config = new MoreDoorsConfig(null, null, locks, null);
 
@@ -52,7 +51,7 @@ class MoreDoorsConfigTest {
             false);
     final SlidingDoorConfig slidingDoors = new SlidingDoorConfig(false);
     final LockConfig locks =
-        new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, 0.5f, true));
+        new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true));
     final KnockingConfig knocking = new KnockingConfig(true, false);
 
     final MoreDoorsConfig config = new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking);
@@ -70,8 +69,7 @@ class MoreDoorsConfigTest {
         new MoreDoorsConfig(
             MultiBlockConfig.DEFAULT,
             new SlidingDoorConfig(false),
-            new LockConfig(
-                false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, 0.5f, true)),
+            new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
             new KnockingConfig(true, false));
     final MultiBlockConfig replacement = new MultiBlockConfig(3, 4, 2, 4, false);
 

@@ -1,0 +1,46 @@
+package com.grahambartley.moredoors.lock;
+
+import net.minecraft.block.enums.DoorHinge;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+
+public final class LockSwing {
+
+  public static final float QUARTER_TURN = 90.0f;
+
+  private LockSwing() {}
+
+  public static float turnDegrees(
+      final boolean open, final Direction facing, final DoorHinge hinge) {
+    if (!open) {
+      return 0.0f;
+    }
+    return LockPlacement.openingDirection(facing, hinge) == turnedTowards(facing)
+        ? -QUARTER_TURN
+        : QUARTER_TURN;
+  }
+
+  public static Vec3d swing(final Vec3d offset, final Direction facing, final DoorHinge hinge) {
+    final Vec3d pivot = hingePost(facing, hinge);
+    final double alongX = offset.getX() - pivot.getX();
+    final double alongZ = offset.getZ() - pivot.getZ();
+    final boolean clockwise =
+        LockPlacement.openingDirection(facing, hinge) == turnedTowards(facing);
+    final double turnedX = clockwise ? alongZ : -alongZ;
+    final double turnedZ = clockwise ? -alongX : alongX;
+    return new Vec3d(pivot.getX() + turnedX, offset.getY(), pivot.getZ() + turnedZ);
+  }
+
+  static Vec3d hingePost(final Direction facing, final DoorHinge hinge) {
+    final Direction opening = LockPlacement.openingDirection(facing, hinge);
+    final double faceInset = -0.5 + LockPlacement.LEAF_THICKNESS / 2.0;
+    return new Vec3d(
+        0.5 - opening.getOffsetX() * 0.5 + facing.getOffsetX() * faceInset,
+        0.0,
+        0.5 - opening.getOffsetZ() * 0.5 + facing.getOffsetZ() * faceInset);
+  }
+
+  private static Direction turnedTowards(final Direction facing) {
+    return facing.rotateYClockwise();
+  }
+}

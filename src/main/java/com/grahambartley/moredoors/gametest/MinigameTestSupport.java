@@ -68,7 +68,7 @@ public final class MinigameTestSupport {
             DoorTestSupport.hitOn(context, LockTestSupport.LOWER_HALF));
   }
 
-  public static void picking(final boolean minigameEnabled, final float breakChance) {
+  public static void picking(final boolean minigameEnabled) {
     PickAttempts.shared().clear();
     PuzzleAttempts.shared().clear();
     LockTestSupport.applyLockConfig(
@@ -77,7 +77,6 @@ public final class MinigameTestSupport {
                 locks
                     .picking()
                     .withDurations(LockTestSupport.FAST_PICKS)
-                    .withBreakChance(breakChance)
                     .withMinigameEnabled(minigameEnabled)));
   }
 

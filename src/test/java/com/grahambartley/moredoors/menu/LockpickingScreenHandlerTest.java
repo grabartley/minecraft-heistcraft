@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.PinOutcome;
+import com.grahambartley.moredoors.lock.PinFeel;
 import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,8 @@ class LockpickingScreenHandlerTest {
     final LockpickingScreenHandler handler = handler();
 
     assertEquals(0, handler.pinsSet());
-    assertTrue(handler.lastOutcome().isEmpty());
+    assertEquals(PinFeel.COLD, handler.feel());
+    assertEquals(0.0f, handler.settle());
     assertSame(DATA, handler.data());
   }
 
@@ -35,21 +36,25 @@ class LockpickingScreenHandlerTest {
   @DisplayName("progress from the server is what the screen draws")
   void takesItsProgressFromTheServer() {
     final LockpickingScreenHandler handler = handler();
-    handler.reportProgress(2, PinOutcome.SET);
+    handler.reportFeel(PinFeel.BINDING, 0.5f, 2);
 
     assertEquals(2, handler.pinsSet());
-    assertEquals(PinOutcome.SET, handler.lastOutcome().orElseThrow());
+    assertEquals(PinFeel.BINDING, handler.feel());
+    assertEquals(0.5f, handler.settle());
   }
 
   @Test
   @DisplayName("progress beyond the pins the lock has is pulled back to the lock's own count")
   void clampsProgressToTheLock() {
     final LockpickingScreenHandler handler = handler();
-    handler.reportProgress(99, PinOutcome.SOLVED);
+    handler.reportFeel(PinFeel.BINDING, 4.0f, 99);
 
     assertEquals(DATA.pins(), handler.pinsSet());
-    handler.reportProgress(-4, PinOutcome.BINDING);
+    assertEquals(1.0f, handler.settle());
+    handler.reportFeel(null, -1.0f, -4);
     assertEquals(0, handler.pinsSet());
+    assertEquals(0.0f, handler.settle());
+    assertEquals(PinFeel.COLD, handler.feel());
   }
 
   @Test

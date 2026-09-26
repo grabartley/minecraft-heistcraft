@@ -37,6 +37,10 @@ public final class PickAttempts {
     return playerId == null ? Optional.empty() : Optional.ofNullable(attempts.get(playerId));
   }
 
+  public Set<UUID> pickers() {
+    return Set.copyOf(attempts.keySet());
+  }
+
   public void clear() {
     attempts.clear();
   }
@@ -52,7 +56,12 @@ public final class PickAttempts {
     }
     attempts.put(
         player.getUuid(),
-        PickAttempt.starting(lock.id(), anchor, player.getPos(), durations.ticksFor(tier.get())));
+        PickAttempt.starting(
+            lock.id(),
+            player.getWorld().getRegistryKey(),
+            anchor,
+            player.getPos(),
+            durations.ticksFor(tier.get())));
     return true;
   }
 
@@ -73,11 +82,13 @@ public final class PickAttempts {
       return;
     }
 
+    if (!attempt.isIn(world)) {
+      attempts.remove(player.getUuid());
+      return;
+    }
     final LockConfig locks = ServerConfigHolder.current().locks();
     final Optional<DoorLock> carrying =
-        DoorLocks.store(world)
-            .get(attempt.anchor())
-            .filter(lock -> lock.id().equals(attempt.lockId()) && lock.locked());
+        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
@@ -85,7 +96,7 @@ public final class PickAttempts {
             locks.locksEnabled() && locks.lockpickingEnabled(),
             carrying.isPresent());
     if (ending != PickEnding.CARRY_ON) {
-      giveUp(world, player, attempt, ending, locks.pickBreakChance());
+      giveUp(world, player, attempt, ending);
       return;
     }
 
@@ -111,13 +122,10 @@ public final class PickAttempts {
       final ServerWorld world,
       final ServerPlayerEntity player,
       final PickAttempt attempt,
-      final PickEnding ending,
-      final float breakChance) {
+      final PickEnding ending) {
     attempts.remove(player.getUuid());
     final boolean broke =
-        ending == PickEnding.ABANDONED
-            && PickBreakage.breaks(breakChance, world.getRandom().nextDouble())
-            && Lockpicks.breakOne(player);
+        ending == PickEnding.ABANDONED && Lockpicks.chip(player, PickWear.LETTING_GO);
     LockFeedback.give(
         world,
         attempt.anchor(),

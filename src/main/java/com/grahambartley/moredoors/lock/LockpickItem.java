@@ -4,7 +4,9 @@ import net.minecraft.item.Item;
 
 public final class LockpickItem extends Item {
 
+  public static final int PICKS_BEFORE_IT_SNAPS = 24;
+
   public LockpickItem(final Settings settings) {
-    super(settings);
+    super(settings.maxDamage(PICKS_BEFORE_IT_SNAPS));
   }
 }

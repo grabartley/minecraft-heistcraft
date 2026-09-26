@@ -1,12 +1,14 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorPowerSettling;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -24,7 +26,7 @@ public final class LockUse {
 
   static ActionResult onUseBlock(
       final PlayerEntity player, final World world, final Hand hand, final BlockHitResult hit) {
-    if (!(world instanceof ServerWorld serverWorld)) {
+    if (hand != Hand.MAIN_HAND || !(world instanceof ServerWorld serverWorld)) {
       return ActionResult.PASS;
     }
     final Optional<BlockPos> anchor = LockAnchor.of(serverWorld, hit.getBlockPos());
@@ -89,7 +91,16 @@ public final class LockUse {
     if (decided != LockOutcome.PICKING) {
       return decided;
     }
-    if (PickAttempts.shared().start(player, anchor, lock, locks.pickDurations())) {
+    if (locks.picking().minigameEnabled() && player instanceof ServerPlayerEntity server) {
+      final Optional<PickTier> tier = PickTiers.of(lock.metal());
+      if (tier.isPresent() && PuzzlePicking.open(server, anchor, lock, tier.get())) {
+        return LockOutcome.PICKING;
+      }
+      return PuzzleAttempts.shared().isPickingAt(player.getUuid(), anchor)
+          ? LockOutcome.BUSY
+          : LockOutcome.PASS;
+    }
+    if (PickAttempts.shared().start(player, anchor, lock, locks.picking().durations())) {
       return LockOutcome.PICKING;
     }
     return PickAttempts.shared().isPickingAt(player.getUuid(), anchor)

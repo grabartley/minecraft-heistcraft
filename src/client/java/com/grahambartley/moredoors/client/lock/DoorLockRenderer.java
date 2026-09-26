@@ -2,10 +2,12 @@ package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.lock.DoorLock;
+import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockLeaf;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.LockPlacement;
+import com.grahambartley.moredoors.lock.LockSwing;
 import com.grahambartley.moredoors.lock.LockableDoors;
 import java.util.EnumMap;
 import java.util.Map;
@@ -76,25 +78,49 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
-    if (!LockableDoors.isLockable(state) || state.get(DoorBlock.OPEN)) {
+    if (!LockableDoors.isLockable(state)) {
       return;
     }
+    for (final LockFace face : LockFace.values()) {
+      renderFace(world, matrices, consumers, camera, pos, lock, state, face);
+    }
+  }
+
+  private static void renderFace(
+      final ClientWorld world,
+      final MatrixStack matrices,
+      final VertexConsumerProvider consumers,
+      final Vec3d camera,
+      final BlockPos pos,
+      final DoorLock lock,
+      final BlockState state,
+      final LockFace face) {
     final Direction facing = state.get(DoorBlock.FACING);
     final Vec3d offset =
-        LockPlacement.offsetFrom(facing, state.get(DoorBlock.HINGE), LockLeaf.widthAt(world, pos));
+        LockPlacement.offsetFrom(
+            facing, state.get(DoorBlock.HINGE), LockLeaf.widthAt(world, pos), face);
+    final Vec3d swung =
+        state.get(DoorBlock.OPEN)
+            ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))
+            : offset;
     matrices.push();
     matrices.translate(
-        pos.getX() + offset.getX() - camera.getX(),
-        pos.getY() + offset.getY() - camera.getY(),
-        pos.getZ() + offset.getZ() - camera.getZ());
-    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
+        pos.getX() + swung.getX() - camera.getX(),
+        pos.getY() + swung.getY() - camera.getY(),
+        pos.getZ() + swung.getZ() - camera.getZ());
+    matrices.multiply(
+        RotationAxis.POSITIVE_Y.rotationDegrees(
+            -facing.asRotation()
+                + face.turnDegrees()
+                + LockSwing.turnDegrees(
+                    state.get(DoorBlock.OPEN), facing, state.get(DoorBlock.HINGE))));
     matrices.scale(SCALE, SCALE, SCALE);
     MinecraftClient.getInstance()
         .getItemRenderer()
         .renderItem(
             drawnFor(lock.metal()),
             ModelTransformationMode.NONE,
-            WorldRenderer.getLightmapCoordinates(world, pos.offset(facing)),
+            WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))),
             OverlayTexture.DEFAULT_UV,
             matrices,
             consumers,

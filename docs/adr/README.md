@@ -33,6 +33,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0023](0023-a-lock-anchors-to-one-cell-and-refusals-run-through-one-gate.md) | A lock anchors to one cell, and every refusal runs through one gate |
 | [0024](0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) | Abandoning an attempt is the failure that breaks a pick |
 | [0025](0025-the-picking-pose-is-keyframe-data-on-the-vanilla-model.md) | The picking pose is keyframe data on the vanilla player model |
+| [0026](0026-the-server-decides-picking-and-the-client-only-draws-it.md) | The server decides picking, and the client only draws it |
+| [0027](0027-the-lock-is-felt-rather-than-guessed.md) | The lock is felt rather than guessed |
 
 ## Writing A New Record
 

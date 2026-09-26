@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
+import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import io.netty.buffer.Unpooled;
 import java.util.stream.Stream;
@@ -32,12 +33,18 @@ class SyncServerConfigPayloadTest {
                 1,
                 false),
             new SlidingDoorConfig(false),
-            new LockConfig(false, false, 3, false, new PickDurations(1, 2, 3, 4), 0.0f),
+            new LockConfig(
+                false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
             new KnockingConfig(false, false)),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
             new SlidingDoorConfig(true),
-            new LockConfig(true, false, 40, true, new PickDurations(80, 90, 100, 110), 1.0f),
+            new LockConfig(
+                true,
+                false,
+                40,
+                true,
+                new PickingConfig(new PickDurations(80, 90, 100, 110), true)),
             new KnockingConfig(false, true)));
   }
 

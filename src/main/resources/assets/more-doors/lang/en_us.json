@@ -1,4 +1,5 @@
 {
+  "more-doors.screen.lockpicking": "Lockpicking",
   "block.more-doors.barn_door": "Barn Door",
   "block.more-doors.barred_door": "Barred Door",
   "block.more-doors.deepslate_door": "Deepslate Door",
@@ -30,7 +31,7 @@
   "more-doors.command.set": "Set %s to %s.",
   "more-doors.command.status.header": "More Doors configuration",
   "more-doors.command.status.locks": "Locks: locks enabled %s, lockpicking enabled %s, keyring capacity %s, lock drops on break %s",
-  "more-doors.command.status.picking": "Picking: gold %s ticks, copper %s ticks, iron %s ticks, diamond %s ticks, pick break chance %s",
+  "more-doors.command.status.picking": "Picking: gold %s ticks, copper %s ticks, iron %s ticks, diamond %s ticks, minigame %s",
   "more-doors.command.status.size": "Sizing: height %s to %s, width %s to %s, wide doors split into double doors: %s",
   "more-doors.command.unavailable": "More Doors configuration is not loaded on this server.",
   "more-doors.info.door.both_ways": "Swings whichever way takes it away from whoever pushed it, so it opens from either side.",

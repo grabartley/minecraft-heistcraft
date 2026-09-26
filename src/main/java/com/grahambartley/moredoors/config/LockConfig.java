@@ -1,12 +1,13 @@
 package com.grahambartley.moredoors.config;
 
+import java.util.function.UnaryOperator;
+
 public record LockConfig(
     boolean locksEnabled,
     boolean lockpickingEnabled,
     int keyringCapacity,
     boolean dropLockOnBreak,
-    PickDurations pickDurations,
-    float pickBreakChance) {
+    PickingConfig picking) {
 
   public static final boolean DEFAULT_LOCKS_ENABLED = true;
   public static final boolean DEFAULT_LOCKPICKING_ENABLED = true;
@@ -14,9 +15,6 @@ public record LockConfig(
   public static final int SMALLEST_KEYRING_CAPACITY = 1;
   public static final int LARGEST_KEYRING_CAPACITY = 64;
   public static final boolean DEFAULT_DROP_LOCK_ON_BREAK = true;
-  public static final float DEFAULT_PICK_BREAK_CHANCE = 0.25f;
-  public static final float LOWEST_PICK_BREAK_CHANCE = 0.0f;
-  public static final float HIGHEST_PICK_BREAK_CHANCE = 1.0f;
 
   public static final LockConfig DEFAULT =
       new LockConfig(
@@ -24,64 +22,36 @@ public record LockConfig(
           DEFAULT_LOCKPICKING_ENABLED,
           DEFAULT_KEYRING_CAPACITY,
           DEFAULT_DROP_LOCK_ON_BREAK,
-          PickDurations.DEFAULT,
-          DEFAULT_PICK_BREAK_CHANCE);
+          PickingConfig.DEFAULT);
 
   public LockConfig {
     keyringCapacity =
         Math.clamp((long) keyringCapacity, SMALLEST_KEYRING_CAPACITY, LARGEST_KEYRING_CAPACITY);
-    pickDurations = (pickDurations == null ? PickDurations.DEFAULT : pickDurations).clamped();
-    pickBreakChance =
-        Math.clamp(pickBreakChance, LOWEST_PICK_BREAK_CHANCE, HIGHEST_PICK_BREAK_CHANCE);
+    picking = picking == null ? PickingConfig.DEFAULT : picking;
   }
 
   public LockConfig withKeyringCapacity(final int capacity) {
-    return new LockConfig(
-        locksEnabled,
-        lockpickingEnabled,
-        capacity,
-        dropLockOnBreak,
-        pickDurations,
-        pickBreakChance);
+    return new LockConfig(locksEnabled, lockpickingEnabled, capacity, dropLockOnBreak, picking);
   }
 
   public LockConfig withLocksEnabled(final boolean enabled) {
-    return new LockConfig(
-        enabled,
-        lockpickingEnabled,
-        keyringCapacity,
-        dropLockOnBreak,
-        pickDurations,
-        pickBreakChance);
+    return new LockConfig(enabled, lockpickingEnabled, keyringCapacity, dropLockOnBreak, picking);
   }
 
   public LockConfig withLockpickingEnabled(final boolean enabled) {
-    return new LockConfig(
-        locksEnabled, enabled, keyringCapacity, dropLockOnBreak, pickDurations, pickBreakChance);
+    return new LockConfig(locksEnabled, enabled, keyringCapacity, dropLockOnBreak, picking);
   }
 
   public LockConfig withDropLockOnBreak(final boolean dropping) {
-    return new LockConfig(
-        locksEnabled,
-        lockpickingEnabled,
-        keyringCapacity,
-        dropping,
-        pickDurations,
-        pickBreakChance);
+    return new LockConfig(locksEnabled, lockpickingEnabled, keyringCapacity, dropping, picking);
   }
 
-  public LockConfig withPickDurations(final PickDurations durations) {
-    return new LockConfig(
-        locksEnabled,
-        lockpickingEnabled,
-        keyringCapacity,
-        dropLockOnBreak,
-        durations,
-        pickBreakChance);
+  public LockConfig withPicking(final UnaryOperator<PickingConfig> change) {
+    return withPicking(change.apply(picking));
   }
 
-  public LockConfig withPickBreakChance(final float chance) {
+  public LockConfig withPicking(final PickingConfig replacement) {
     return new LockConfig(
-        locksEnabled, lockpickingEnabled, keyringCapacity, dropLockOnBreak, pickDurations, chance);
+        locksEnabled, lockpickingEnabled, keyringCapacity, dropLockOnBreak, replacement);
   }
 }

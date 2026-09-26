@@ -28,7 +28,7 @@ public final class ConfigSerializer {
   static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
   static final String KEY_DROP_LOCK_ON_BREAK = "dropLockOnBreak";
   static final String KEY_PICK_DURATIONS = "pickDurations";
-  static final String KEY_PICK_BREAK_CHANCE = "pickBreakChance";
+  static final String KEY_MINIGAME_ENABLED = "minigameEnabled";
   static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
   static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
 
@@ -52,8 +52,8 @@ public final class ConfigSerializer {
     locks.addProperty(KEY_LOCKPICKING_ENABLED, config.locks().lockpickingEnabled());
     locks.addProperty(KEY_KEYRING_CAPACITY, config.locks().keyringCapacity());
     locks.addProperty(KEY_DROP_LOCK_ON_BREAK, config.locks().dropLockOnBreak());
-    locks.addProperty(KEY_PICK_BREAK_CHANCE, config.locks().pickBreakChance());
-    locks.add(KEY_PICK_DURATIONS, pickDurationsOf(config.locks().pickDurations()));
+    locks.addProperty(KEY_MINIGAME_ENABLED, config.locks().picking().minigameEnabled());
+    locks.add(KEY_PICK_DURATIONS, pickDurationsOf(config.locks().picking().durations()));
 
     final JsonObject knocking = new JsonObject();
     knocking.addProperty(KEY_KNOCKING_ENABLED, config.knocking().knockingEnabled());
@@ -109,8 +109,9 @@ public final class ConfigSerializer {
         readBoolean(object, KEY_LOCKPICKING_ENABLED, LockConfig.DEFAULT_LOCKPICKING_ENABLED),
         readInt(object, KEY_KEYRING_CAPACITY, LockConfig.DEFAULT_KEYRING_CAPACITY),
         readBoolean(object, KEY_DROP_LOCK_ON_BREAK, LockConfig.DEFAULT_DROP_LOCK_ON_BREAK),
-        readPickDurations(readObject(object, KEY_PICK_DURATIONS)),
-        readFloat(object, KEY_PICK_BREAK_CHANCE, LockConfig.DEFAULT_PICK_BREAK_CHANCE));
+        new PickingConfig(
+            readPickDurations(readObject(object, KEY_PICK_DURATIONS)),
+            readBoolean(object, KEY_MINIGAME_ENABLED, PickingConfig.DEFAULT_MINIGAME_ENABLED)));
   }
 
   private static JsonObject pickDurationsOf(final PickDurations durations) {
@@ -145,10 +146,6 @@ public final class ConfigSerializer {
 
   private static int readInt(final JsonObject object, final String key, final int fallback) {
     return readNumber(object, key, fallback, JsonElement::getAsInt);
-  }
-
-  private static float readFloat(final JsonObject object, final String key, final float fallback) {
-    return readNumber(object, key, fallback, JsonElement::getAsFloat);
   }
 
   private static <T> T readNumber(

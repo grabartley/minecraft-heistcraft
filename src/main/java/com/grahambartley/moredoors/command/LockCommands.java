@@ -6,7 +6,6 @@ import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.PickingViolation;
 import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -25,7 +24,7 @@ public final class LockCommands implements ConfigCommandSection {
   public static final String LOCKPICKING_ENABLED_OPTION = "lockpickingEnabled";
   public static final String DROP_LOCK_ON_BREAK_OPTION = "dropLockOnBreak";
   public static final String PICK_DURATION_OPTION = "pickDuration";
-  public static final String PICK_BREAK_CHANCE_OPTION = "pickBreakChance";
+  public static final String MINIGAME_ENABLED_OPTION = "minigameEnabled";
   public static final String STATUS_KEY = "more-doors.command.status.locks";
   public static final String PICKING_STATUS_KEY = "more-doors.command.status.picking";
 
@@ -51,24 +50,20 @@ public final class LockCommands implements ConfigCommandSection {
                                 LockConfig.LARGEST_KEYRING_CAPACITY))
                         .executes(this::setKeyringCapacity)))
         .then(pickDurationNode())
-        .then(
-            CommandManager.literal(PICK_BREAK_CHANCE_OPTION)
-                .then(
-                    CommandManager.argument(
-                            VALUE,
-                            FloatArgumentType.floatArg(
-                                LockConfig.LOWEST_PICK_BREAK_CHANCE,
-                                LockConfig.HIGHEST_PICK_BREAK_CHANCE))
-                        .executes(this::setPickBreakChance)))
         .then(toggle(LOCKS_ENABLED_OPTION, LockConfig::withLocksEnabled))
         .then(toggle(LOCKPICKING_ENABLED_OPTION, LockConfig::withLockpickingEnabled))
-        .then(toggle(DROP_LOCK_ON_BREAK_OPTION, LockConfig::withDropLockOnBreak));
+        .then(toggle(DROP_LOCK_ON_BREAK_OPTION, LockConfig::withDropLockOnBreak))
+        .then(
+            toggle(
+                MINIGAME_ENABLED_OPTION,
+                (locks, enabled) ->
+                    locks.withPicking(picking -> picking.withMinigameEnabled(enabled))));
   }
 
   @Override
   public List<Text> statusLines(final MoreDoorsConfig config) {
     final LockConfig locks = config.locks();
-    final PickDurations durations = locks.pickDurations();
+    final PickDurations durations = locks.picking().durations();
     return List.of(
         Text.translatable(
             STATUS_KEY,
@@ -82,7 +77,7 @@ public final class LockCommands implements ConfigCommandSection {
             durations.copperTicks(),
             durations.ironTicks(),
             durations.diamondTicks(),
-            locks.pickBreakChance()));
+            Boolean.toString(locks.picking().minigameEnabled())));
   }
 
   private LiteralArgumentBuilder<ServerCommandSource> pickDurationNode() {
@@ -108,26 +103,18 @@ public final class LockCommands implements ConfigCommandSection {
         config -> proposeDuration(config, tier, ticks));
   }
 
-  private int setPickBreakChance(final CommandContext<ServerCommandSource> context) {
-    final float chance = FloatArgumentType.getFloat(context, VALUE);
-    return executor.change(
-        context.getSource(),
-        PICK_BREAK_CHANCE_OPTION,
-        Float.toString(chance),
-        config ->
-            ConfigChange.accepted(config.withLocks(config.locks().withPickBreakChance(chance))));
-  }
-
   private static ConfigChange proposeDuration(
       final MoreDoorsConfig config, final PickTier tier, final int ticks) {
     final LockConfig locks = config.locks();
-    final PickDurations requested = tier.setOn(locks.pickDurations(), ticks);
+    final PickDurations requested = tier.setOn(locks.picking().durations(), ticks);
     final Optional<PickingViolation> violation = requested.violation();
     return violation
         .<ConfigChange>map(
             reason -> ConfigChange.rejected(Text.translatable(reason.translationKey())))
         .orElseGet(
-            () -> ConfigChange.accepted(config.withLocks(locks.withPickDurations(requested))));
+            () ->
+                ConfigChange.accepted(
+                    config.withLocks(locks.withPicking(locks.picking().withDurations(requested)))));
   }
 
   private LiteralArgumentBuilder<ServerCommandSource> toggle(

@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.attachment.DoorAttachmentType;
 import com.grahambartley.moredoors.attachment.DoorAttachments;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -30,6 +31,11 @@ public final class DoorLocks {
 
   public static Map<BlockPos, DoorLock> all(final ServerWorld world) {
     return store(world).snapshot();
+  }
+
+  public static Optional<DoorLock> stillLocked(
+      final ServerWorld world, final BlockPos anchor, final UUID lockId) {
+    return store(world).get(anchor).filter(lock -> lock.id().equals(lockId) && lock.locked());
   }
 
   public static void put(final ServerWorld world, final BlockPos anchor, final DoorLock lock) {

@@ -74,4 +74,51 @@ class LockPlacementTest {
     assertEquals(0.5 + (1 - 0.5 - LockPlacement.EDGE_INSET), offset.getX(), TOLERANCE);
     assertTrue(offset.getX() > 0.5, "the lock belongs on the opening half of the door");
   }
+
+  @Test
+  @DisplayName("the two faces sit on opposite sides of the leaf, the same clearance off each")
+  void bothFacesSitJustProudOfTheirOwnSide() {
+    for (final Direction facing : LEVEL) {
+      for (final DoorHinge hinge : DoorHinge.values()) {
+        final Vec3d front = LockPlacement.offsetFrom(facing, hinge, 1, LockFace.FRONT);
+        final Vec3d back = LockPlacement.offsetFrom(facing, hinge, 1, LockFace.BACK);
+        final double across =
+            facing.getOffsetX() != 0
+                ? (front.getX() - back.getX()) * facing.getOffsetX()
+                : (front.getZ() - back.getZ()) * facing.getOffsetZ();
+
+        assertEquals(
+            LockPlacement.LEAF_THICKNESS + LockPlacement.FACE_CLEARANCE * 2.0,
+            across,
+            TOLERANCE,
+            facing + " " + hinge + " did not straddle the leaf");
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("both faces sit at the same height and the same step in from the opening edge")
+  void bothFacesAgreeOnEverythingButTheirSide() {
+    for (final Direction facing : LEVEL) {
+      for (final DoorHinge hinge : DoorHinge.values()) {
+        final Vec3d front = LockPlacement.offsetFrom(facing, hinge, 3, LockFace.FRONT);
+        final Vec3d back = LockPlacement.offsetFrom(facing, hinge, 3, LockFace.BACK);
+        final Direction opening = LockPlacement.openingDirection(facing, hinge);
+
+        assertEquals(front.getY(), back.getY(), TOLERANCE, "the faces should hang level");
+        assertEquals(
+            opening.getOffsetX() != 0 ? front.getX() : front.getZ(),
+            opening.getOffsetX() != 0 ? back.getX() : back.getZ(),
+            TOLERANCE,
+            facing + " " + hinge + " put the faces at different points along the leaf");
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("the back face is turned to look out the other way")
+  void theBackFaceLooksTheOtherWay() {
+    assertEquals(0.0f, LockFace.FRONT.turnDegrees(), TOLERANCE);
+    assertEquals(180.0f, LockFace.BACK.turnDegrees(), TOLERANCE);
+  }
 }

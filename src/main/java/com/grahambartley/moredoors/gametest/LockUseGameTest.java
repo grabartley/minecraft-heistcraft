@@ -104,6 +104,24 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
+  public void theOffHandFollowUpLeavesTheLockAloneSoOneUseIsOneToggle(TestContext context) {
+    final PlayerEntity player = sneakingWithKey(context);
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
+
+    use(context, player);
+    useOffHand(context, player);
+
+    context.assertTrue(
+        DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
+        "The off hand a client sends after the main hand must not undo the toggle");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
   public void sneakingWithTheMatchingKeyLocksAnUnlockedDoor(TestContext context) {
     final PlayerEntity player = sneakingWithKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
@@ -368,6 +386,16 @@ public final class LockUseGameTest implements FabricGameTest {
               "With locks off no new lock should be fitted");
         });
     context.complete();
+  }
+
+  private static ActionResult useOffHand(final TestContext context, final PlayerEntity player) {
+    return UseBlockCallback.EVENT
+        .invoker()
+        .interact(
+            player,
+            context.getWorld(),
+            Hand.OFF_HAND,
+            DoorTestSupport.hitOn(context, LockTestSupport.LOWER_HALF));
   }
 
   private static BlockPos absoluteDoor(final TestContext context) {

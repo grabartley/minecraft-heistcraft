@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
+import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
@@ -16,10 +17,21 @@ public final class ModNetworkingClient {
         DoorLockSyncPayload.ID,
         (payload, context) ->
             MoreDoorsClient.doorLocks().receive(payload.replacesEverything(), payload.entries()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PickingSyncPayload.ID,
+        (payload, context) -> MoreDoorsClient.picking().receive(payload.pickers()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PickFeelPayload.ID,
+        (payload, context) -> {
+          if (context.player().currentScreenHandler instanceof LockpickingScreenHandler handler) {
+            handler.reportFeel(payload.feel(), payload.settle(), payload.pinsSet());
+          }
+        });
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
           MoreDoorsClient.serverConfig().clear();
           MoreDoorsClient.doorLocks().clear();
+          MoreDoorsClient.picking().clear();
         });
   }
 }

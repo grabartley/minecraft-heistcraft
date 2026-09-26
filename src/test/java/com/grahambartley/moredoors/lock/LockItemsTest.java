@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
 import java.util.Map;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeEach;
@@ -89,9 +90,12 @@ class LockItemsTest {
   }
 
   @Test
-  @DisplayName("a lockpick stacks, because it is a consumable a player carries several of")
-  void keepsLockpicksStackable() {
-    assertTrue(LockItems.lockpick().getMaxCount() > 1);
+  @DisplayName("a lockpick wears out rather than stacking, so its condition is visible")
+  void keepsLockpicksDamageable() {
+    assertEquals(
+        LockpickItem.PICKS_BEFORE_IT_SNAPS,
+        LockItems.lockpick().getComponents().get(DataComponentTypes.MAX_DAMAGE));
+    assertEquals(1, LockItems.lockpick().getMaxCount());
   }
 
   @Test

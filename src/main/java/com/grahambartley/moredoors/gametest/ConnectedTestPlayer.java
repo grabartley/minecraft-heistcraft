@@ -12,6 +12,7 @@ import net.minecraft.network.NetworkSide;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
@@ -68,8 +69,19 @@ public final class ConnectedTestPlayer implements AutoCloseable {
     channel.outboundMessages().clear();
   }
 
+  public static void finish(final TestContext context, final ServerPlayerEntity player) {
+    leave(context.getWorld().getServer().getPlayerManager(), player);
+    context.complete();
+  }
+
   @Override
   public void close() {
-    server.getPlayerManager().remove(player);
+    leave(server.getPlayerManager(), player);
+  }
+
+  private static void leave(final PlayerManager players, final ServerPlayerEntity player) {
+    if (players.getPlayer(player.getUuid()) == player) {
+      players.remove(player);
+    }
   }
 }

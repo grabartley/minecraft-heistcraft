@@ -49,23 +49,4 @@ public final class Lockpicks {
     }
     return ItemStack.EMPTY;
   }
-
-  public static boolean breakOne(final PlayerEntity player) {
-    if (player == null || player.isCreative()) {
-      return false;
-    }
-    if (isLockpick(player.getMainHandStack())) {
-      player.getMainHandStack().decrement(1);
-      return true;
-    }
-    final PlayerInventory inventory = player.getInventory();
-    for (int slot = 0; slot < inventory.size(); slot++) {
-      final ItemStack stack = inventory.getStack(slot);
-      if (isLockpick(stack)) {
-        stack.decrement(1);
-        return true;
-      }
-    }
-    return false;
-  }
 }

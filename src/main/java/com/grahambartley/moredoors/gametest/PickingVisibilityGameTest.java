@@ -64,7 +64,7 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
           context.assertTrue(
               PickingBroadcaster.payloadFor(Pickers.current()).pickers().contains(player.getUuid()),
               "The payload other clients receive should name the picker");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -86,7 +86,7 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
           context.assertFalse(
               Pickers.current().contains(player.getUuid()),
               "A picked lock should take the player off the roster");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -145,7 +145,7 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
           context.assertFalse(
               Pickers.current().contains(player.getUuid()),
               "Closing the minigame should take the player off the roster");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -161,7 +161,7 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
           context.assertFalse(
               Pickers.current().contains(player.getUuid()),
               "An interrupted attempt should leave nobody posed");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 

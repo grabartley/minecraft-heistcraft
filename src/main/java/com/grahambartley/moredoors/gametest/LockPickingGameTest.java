@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickAttempts;
+import com.grahambartley.moredoors.lock.PickWear;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -32,12 +33,10 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   private static final String BATCH = "lock-picking";
   private static final String PICKING_OFF_BATCH = "lock-picking-off";
-  private static final String SNAPPING_BATCH = "lock-picking-snapping";
   private static final int TICK_LIMIT = 80;
   private static final int START_TICK = 4;
   private static final int SETTLED_TICK = 40;
   private static final BlockPos STAND = new BlockPos(2, 1, 3);
-  private static final int PICKS_CARRIED = 2;
   private static final int POCKET_SLOT = 8;
   private static final double FAR_AWAY = 8.0;
 
@@ -58,16 +57,6 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = PICKING_OFF_BATCH)
   public void switchLockpickingBackOn(ServerWorld world) {
-    restorePickingDefaults();
-  }
-
-  @BeforeBatch(batchId = SNAPPING_BATCH)
-  public void makeEverySnapCertain(ServerWorld world) {
-    pickFast(true);
-  }
-
-  @AfterBatch(batchId = SNAPPING_BATCH)
-  public void putTheBreakChanceBack(ServerWorld world) {
     restorePickingDefaults();
   }
 
@@ -120,7 +109,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               !lockOn(context).orElseThrow().locked(),
               "A " + metal.metal() + " lock should have been picked open by now");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -148,7 +137,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               !lockOn(context).orElseThrow().locked(),
               "Holding the use key should carry the attempt through to the lock turning");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -164,7 +153,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               lockOn(context).isPresent(),
               "Picking a lock open should not take the lock off the door");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -178,10 +167,10 @@ public final class LockPickingGameTest implements FabricGameTest {
         SETTLED_TICK,
         () -> {
           context.assertEquals(
-              PICKS_CARRIED,
-              player.getMainHandStack().getCount(),
-              "A pick that turned the lock should survive the attempt");
-          context.complete();
+              0,
+              player.getMainHandStack().getDamage(),
+              "A pick that turned the lock should come away unworn");
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -197,7 +186,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               lockOn(context).orElseThrow().locked(),
               "A diamond lock should still be shut when a gold one would already be open");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -219,7 +208,7 @@ public final class LockPickingGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               lockOn(context).orElseThrow().locked(), "No pick should ever turn netherite");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -241,7 +230,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               lockOn(context).orElseThrow().locked(),
               "With lockpicking switched off the door should stay shut");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -263,11 +252,8 @@ public final class LockPickingGameTest implements FabricGameTest {
             world.breakBlock(context.getAbsolutePos(LockTestSupport.LOWER_HALF), false));
   }
 
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = SNAPPING_BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aPickPutBackInTheBagStillSnaps(TestContext context) {
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aPickPutBackInTheBagStillWears(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     lockedDoor(context, LockMetal.DIAMOND, true);
 
@@ -282,17 +268,14 @@ public final class LockPickingGameTest implements FabricGameTest {
         SETTLED_TICK,
         () -> {
           context.assertEquals(
-              PICKS_CARRIED - 1,
-              player.getInventory().getStack(POCKET_SLOT).getCount(),
-              "Stowing the pick mid-attempt should still cost one from the bag");
-          context.complete();
+              PickWear.LETTING_GO,
+              player.getInventory().getStack(POCKET_SLOT).getDamage(),
+              "Stowing the pick mid-attempt should still wear the pick in the bag");
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = SNAPPING_BATCH,
-      tickLimit = TICK_LIMIT)
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aPlayerWithNoPickLeftIsToldTheyGaveUp(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     lockedDoor(context, LockMetal.DIAMOND, true);
@@ -308,15 +291,12 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               player.getInventory().isEmpty(),
               "There was no pick left to break, so nothing should have been taken");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = SNAPPING_BATCH,
-      tickLimit = TICK_LIMIT)
-  public void creativeNeverCostsThePlayerAPick(TestContext context) {
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void creativeNeverWearsThePick(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     player.changeGameMode(GameMode.CREATIVE);
     lockedDoor(context, LockMetal.DIAMOND, true);
@@ -328,18 +308,15 @@ public final class LockPickingGameTest implements FabricGameTest {
         SETTLED_TICK,
         () -> {
           context.assertEquals(
-              PICKS_CARRIED,
-              player.getMainHandStack().getCount(),
-              "A creative player should never lose a pick, whatever the break chance");
-          context.complete();
+              0,
+              player.getMainHandStack().getDamage(),
+              "A creative player's pick should never wear");
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = SNAPPING_BATCH,
-      tickLimit = TICK_LIMIT)
-  public void anAttemptTakenAwayNeverSnapsThePick(TestContext context) {
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anAttemptTakenAwayNeverWearsThePick(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     lockedDoor(context, LockMetal.DIAMOND, true);
 
@@ -354,37 +331,15 @@ public final class LockPickingGameTest implements FabricGameTest {
         SETTLED_TICK,
         () -> {
           context.assertEquals(
-              PICKS_CARRIED,
-              player.getMainHandStack().getCount(),
-              "A door broken out from under a player should never cost them a pick");
-          context.complete();
-        });
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = SNAPPING_BATCH,
-      tickLimit = TICK_LIMIT)
-  public void aCertainBreakChanceSnapsThePickOnAnAbandonedAttempt(TestContext context) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.DIAMOND, true);
-
-    context.runAtTick(START_TICK, () -> use(context, player));
-    context.runAtTick(
-        START_TICK + 1, () -> player.setPosition(player.getPos().add(FAR_AWAY, 0, 0)));
-    context.runAtTick(
-        SETTLED_TICK,
-        () -> {
-          context.assertEquals(
-              PICKS_CARRIED - 1,
-              player.getMainHandStack().getCount(),
-              "An abandoned attempt at a certain break chance should cost the player a pick");
-          context.complete();
+              0,
+              player.getMainHandStack().getDamage(),
+              "A door broken out from under a player should never wear their pick");
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aZeroBreakChanceKeepsThePickOnAnAbandonedAttempt(TestContext context) {
+  public void abandoningAnAttemptWearsThePick(TestContext context) {
     final ServerPlayerEntity player = picker(context);
     lockedDoor(context, LockMetal.DIAMOND, true);
 
@@ -395,17 +350,37 @@ public final class LockPickingGameTest implements FabricGameTest {
         SETTLED_TICK,
         () -> {
           context.assertEquals(
-              PICKS_CARRIED,
-              player.getMainHandStack().getCount(),
-              "With no break chance an abandoned attempt should cost the player nothing");
-          context.complete();
+              PickWear.LETTING_GO,
+              player.getMainHandStack().getDamage(),
+              "Letting go of an attempt should wear the pick");
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void abandoningWithAWornOutPickSnapsIt(TestContext context) {
+    final ServerPlayerEntity player = picker(context);
+    player
+        .getMainHandStack()
+        .setDamage(player.getMainHandStack().getMaxDamage() - PickWear.LETTING_GO);
+    lockedDoor(context, LockMetal.DIAMOND, true);
+
+    context.runAtTick(START_TICK, () -> use(context, player));
+    context.runAtTick(
+        START_TICK + 1, () -> player.setPosition(player.getPos().add(FAR_AWAY, 0, 0)));
+    context.runAtTick(
+        SETTLED_TICK,
+        () -> {
+          context.assertTrue(
+              player.getMainHandStack().isEmpty(),
+              "A pick with no wear left should snap when the attempt is let go");
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void disconnectingMidAttemptLeavesNothingBehind(TestContext context) {
     final ConnectedTestPlayer joined = joinAt(context);
-    context.addFinalTask(joined::close);
     final ServerPlayerEntity player = readyToPick(context, joined.player());
     lockedDoor(context, LockMetal.DIAMOND, true);
 
@@ -427,7 +402,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               lockOn(context).orElseThrow().locked(),
               "A door must not fall open because the picker dropped out");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -443,7 +418,7 @@ public final class LockPickingGameTest implements FabricGameTest {
           context.assertTrue(
               PickAttempts.shared().of(player.getUuid()).isEmpty(),
               "An interrupted attempt should not be left running");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -455,7 +430,6 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   private ServerPlayerEntity picker(final TestContext context) {
     final ConnectedTestPlayer joined = joinAt(context);
-    context.addFinalTask(joined::close);
     return readyToPick(context, joined.player());
   }
 
@@ -471,7 +445,7 @@ public final class LockPickingGameTest implements FabricGameTest {
     player.changeGameMode(GameMode.SURVIVAL);
     player.setNoGravity(true);
     player.refreshPositionAndAngles(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick(), PICKS_CARRIED));
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
     player.setSneaking(true);
     return player;
   }

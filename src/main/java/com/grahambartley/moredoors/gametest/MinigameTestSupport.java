@@ -19,15 +19,12 @@ import net.minecraft.world.GameMode;
 
 public final class MinigameTestSupport {
 
-  public static final int PICKS_CARRIED = 2;
-
   private static final BlockPos STAND = new BlockPos(2, 1, 3);
 
   private MinigameTestSupport() {}
 
   public static ServerPlayerEntity picker(final TestContext context) {
     final ConnectedTestPlayer joined = joinAt(context);
-    context.addFinalTask(joined::close);
     return readyToPick(context, joined.player());
   }
 
@@ -43,7 +40,7 @@ public final class MinigameTestSupport {
     player.changeGameMode(GameMode.SURVIVAL);
     player.setNoGravity(true);
     player.refreshPositionAndAngles(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick(), PICKS_CARRIED));
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
     player.setSneaking(true);
     return player;
   }

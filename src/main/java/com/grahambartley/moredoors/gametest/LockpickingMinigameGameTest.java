@@ -70,7 +70,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PickAttempts.shared().of(player.getUuid()).isEmpty(),
               "The minigame replaces the timer rather than running alongside it");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -89,7 +89,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "Netherite should leave no attempt behind");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -111,7 +111,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               expected.tolerance(),
               attempt.puzzle().tolerance(),
               "A diamond lock should have its own tolerance");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -131,7 +131,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "A turned lock should leave no attempt behind");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -150,7 +150,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               "Leaning on the wrong spot must never turn the lock");
           context.assertEquals(
               0, attemptOf(player).pinsSet(), "Leaning on the wrong spot must never set a pin");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -167,7 +167,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "A position no pick could reach must never turn the lock");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -191,7 +191,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               0,
               attemptOf(player).pinsSet(),
               "Tension quoting somebody else's screen should move nothing");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -204,7 +204,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     context.runAtTick(FIRST_HOLD_TICK, () -> tension(player, setPointOf(player, 0), true));
     context.runAtTick(
         FIRST_HOLD_TICK + PickTension.TICKS_TO_SET - 2,
-        () -> tension(player, setPointOf(player, 0), true));
+        () -> tension(player, nudgedFrom(setPointOf(player, 0)), true));
     context.runAtTick(
         FIRST_HOLD_TICK + PickTension.TICKS_TO_SET + 1,
         () ->
@@ -213,13 +213,13 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
                 attemptOf(player).pinsSet(),
                 "Sliding the pick should start the hold again rather than carry it over"));
     context.runAtTick(
-        SETTLED_TICK,
+        FIRST_HOLD_TICK + PickTension.TICKS_TO_SET * 2 - 1,
         () -> {
           context.assertEquals(
               1,
               attemptOf(player).pinsSet(),
               "Holding on after the slide should still set the pin");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -240,7 +240,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               0,
               attemptOf(player).pinsSet(),
               "A pin should not set itself once the player has let go");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -262,11 +262,10 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertFalse(
               player.currentScreenHandler instanceof LockpickingScreenHandler,
               "A pick worn through should close the screen");
-          context.assertEquals(
-              MinigameTestSupport.PICKS_CARRIED - 1,
-              player.getStackInHand(Hand.MAIN_HAND).getCount(),
+          context.assertTrue(
+              player.getStackInHand(Hand.MAIN_HAND).isEmpty(),
               "The spent pick itself should be gone");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -286,7 +285,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "An abandoned lock should stay shut");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -311,7 +310,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertFalse(
               player.currentScreenHandler instanceof LockpickingScreenHandler,
               "A door broken out from under the player should close the screen");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -328,7 +327,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "A player carried away from the door should not keep picking it");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -355,14 +354,13 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "An attempt that outlived its screen, as a respawn leaves it, should end itself");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void disconnectingMidPuzzleCostsNothingAndLeavesNothingBehind(TestContext context) {
     final ConnectedTestPlayer joined = MinigameTestSupport.joinAt(context);
-    context.addFinalTask(joined::close);
     final ServerPlayerEntity player = MinigameTestSupport.readyToPick(context, joined.player());
     MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
 
@@ -388,7 +386,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "A door must not fall open because the picker dropped out");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -410,7 +408,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PickAttempts.shared().of(player.getUuid()).isPresent(),
               "With the minigame off the timer should carry the attempt");
-          context.complete();
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 
@@ -425,6 +423,10 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   private static PuzzleAttempt attemptOf(final ServerPlayerEntity player) {
     return PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
+  }
+
+  private static int nudgedFrom(final int setPoint) {
+    return setPoint < PuzzleDifficulty.TRACK_LENGTH ? setPoint + 1 : setPoint - 1;
   }
 
   private static int setPointOf(final ServerPlayerEntity player, final int pin) {

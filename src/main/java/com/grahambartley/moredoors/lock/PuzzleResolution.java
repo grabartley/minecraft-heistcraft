@@ -23,6 +23,7 @@ public final class PuzzleResolution {
     if (worked.hasStrained()) {
       return strained(world, player, working, tier);
     }
+    PuzzleAttempts.shared().replace(player.getUuid(), working);
     return working;
   }
 

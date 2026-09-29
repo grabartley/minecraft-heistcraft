@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.config.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.EnglishText;
@@ -39,6 +40,25 @@ class ServerConfigOptionsTest {
     for (final ConfigOption<MoreDoorsConfig> option : ServerConfigOptions.all()) {
       assertEquals(Optional.of(option), ServerConfigOptions.named(option.id()));
     }
+  }
+
+  @Test
+  @DisplayName("every option names the section it was declared in")
+  void findsEachOptionsSection() {
+    for (final ConfigSection<MoreDoorsConfig> section : ServerConfigOptions.sections()) {
+      for (final ConfigOption<MoreDoorsConfig> option : section.options()) {
+        assertEquals(section, ServerConfigOptions.sectionOf(option));
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("an option from no section is refused rather than guessed at")
+  void refusesAnOptionFromNoSection() {
+    final ConfigOption<MoreDoorsConfig> stray =
+        new BooleanOption<>("stray.flag", config -> true, (config, value) -> config);
+
+    assertThrows(IllegalArgumentException.class, () -> ServerConfigOptions.sectionOf(stray));
   }
 
   @ParameterizedTest

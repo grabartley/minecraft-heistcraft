@@ -41,7 +41,7 @@ public final class MoreDoorsConfigScreen extends Screen {
   private final ConfigDraft<ClientState> clientDraft;
 
   private ServerConfigAccess access;
-  private ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
+  @Nullable private ThreePartsLayoutWidget layout;
   private ConfigDraft<MoreDoorsConfig> serverDraft;
   @Nullable private ConfigOptionListWidget list;
   @Nullable private ButtonWidget done;
@@ -191,6 +191,9 @@ public final class MoreDoorsConfigScreen extends Screen {
 
   @Override
   protected void initTabNavigation() {
+    if (layout == null) {
+      return;
+    }
     layout.refreshPositions();
     if (list != null) {
       list.position(width, layout);

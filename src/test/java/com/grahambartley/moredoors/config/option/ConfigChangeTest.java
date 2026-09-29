@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.config.option;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.util.Optional;
@@ -36,6 +37,6 @@ class ConfigChangeTest {
     assertEquals(
         "more-doors.bounds.height_below_floor",
         assertInstanceOf(TranslatableTextContent.class, reason.getContent()).getKey());
-    assertEquals(false, built.get());
+    assertFalse(built.get());
   }
 }

@@ -21,6 +21,14 @@ public final class ServerConfigOptions {
     return ALL;
   }
 
+  public static ConfigSection<MoreDoorsConfig> sectionOf(
+      final ConfigOption<MoreDoorsConfig> option) {
+    return SECTIONS.stream()
+        .filter(section -> section.options().contains(option))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException(option.id() + " is in no section"));
+  }
+
   public static Optional<ConfigOption<MoreDoorsConfig>> named(final String id) {
     return ALL.stream().filter(option -> option.id().equals(id)).findFirst();
   }

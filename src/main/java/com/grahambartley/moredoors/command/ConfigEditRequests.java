@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.command;
 
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.option.ConfigOption;
-import com.grahambartley.moredoors.config.option.OptionIds;
 import com.grahambartley.moredoors.config.option.ServerConfigOptions;
 import com.grahambartley.moredoors.config.option.Settlement;
 import com.grahambartley.moredoors.network.ConfigEditPayload;
@@ -66,15 +65,14 @@ public final class ConfigEditRequests {
         config -> Settlement.of(config, inputs).asChange());
   }
 
-  private static String commandName(final ConfigOption<MoreDoorsConfig> option) {
-    final String id = option.id();
-    final String section = id.substring(0, id.indexOf(OptionIds.SEPARATOR));
-    return String.join(" ", OptionIds.segmentsAfter(section, id));
-  }
-
   private static String summarise(final Map<ConfigOption<MoreDoorsConfig>, String> inputs) {
     return inputs.entrySet().stream()
-        .map(input -> commandName(input.getKey()) + " " + input.getValue())
+        .map(
+            input ->
+                OptionCommandNodes.commandName(
+                        ServerConfigOptions.sectionOf(input.getKey()), input.getKey())
+                    + " "
+                    + input.getValue())
         .collect(Collectors.joining(", "));
   }
 }

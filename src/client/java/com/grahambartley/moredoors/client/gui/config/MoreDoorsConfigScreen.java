@@ -15,6 +15,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.toast.SystemToast;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.jetbrains.annotations.Nullable;
@@ -125,10 +126,7 @@ public final class MoreDoorsConfigScreen extends Screen {
   public void tick() {
     final ServerConfigAccess latestAccess = ServerConfigAccess.of(client);
     final MoreDoorsConfig latestConfig = MoreDoorsClient.serverConfig().get();
-    final boolean accessChanged = latestAccess != access;
-    final boolean configMoved =
-        !serverDraft.isDirty() && !latestConfig.equals(serverDraft.original());
-    if (accessChanged || configMoved) {
+    if (latestAccess != access || serverDraft.isStaleAgainst(latestConfig)) {
       access = latestAccess;
       serverDraft = new ConfigDraft<>(latestConfig);
       clearAndInit();
@@ -174,20 +172,17 @@ public final class MoreDoorsConfigScreen extends Screen {
     if (problem().isPresent()) {
       return;
     }
-    if (clientDraft.isDirty()
-        && !MoreDoorsClient.clientState().update(state -> clientDraft.current())) {
-      warn();
-      return;
-    }
     if (access.editable() && serverDraft.isDirty()) {
       ClientPlayNetworking.send(new ConfigEditPayload(serverDraft.changes()));
     }
-    close();
-  }
-
-  private void warn() {
-    if (client != null && client.player != null) {
-      client.player.sendMessage(Text.translatable(SAVE_FAILED_KEY), false);
+    if (clientDraft.isDirty()
+        && !MoreDoorsClient.clientState().update(state -> clientDraft.current())
+        && client != null) {
+      SystemToast.show(
+          client.getToastManager(),
+          SystemToast.Type.PERIODIC_NOTIFICATION,
+          title,
+          Text.translatable(SAVE_FAILED_KEY));
     }
     close();
   }

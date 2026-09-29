@@ -115,6 +115,25 @@ class ConfigDraftTest {
   }
 
   @Test
+  @DisplayName("a clean draft is stale once the server's values move away from it")
+  void aCleanDraftGoesStale() {
+    final ConfigDraft<MoreDoorsConfig> draft = new ConfigDraft<>(MoreDoorsConfig.DEFAULT);
+
+    assertFalse(draft.isStaleAgainst(MoreDoorsConfig.DEFAULT));
+    assertTrue(draft.isStaleAgainst(TALL));
+  }
+
+  @Test
+  @DisplayName("a draft holding edits is never stale, so a sync never throws away typing")
+  void anEditedDraftIsNeverStale() {
+    final ConfigDraft<MoreDoorsConfig> draft = new ConfigDraft<>(MoreDoorsConfig.DEFAULT);
+
+    draft.set(option("locks.keyringCapacity"), "20");
+
+    assertFalse(draft.isStaleAgainst(TALL));
+  }
+
+  @Test
   @DisplayName("a draft of nothing cannot be built")
   void refusesANullOriginal() {
     assertThrows(NullPointerException.class, () -> new ConfigDraft<MoreDoorsConfig>(null));

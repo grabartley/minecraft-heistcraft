@@ -7,10 +7,8 @@ import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.PickingViolation;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
-import net.minecraft.text.Text;
 
 public final class LockOptions {
 
@@ -19,8 +17,9 @@ public final class LockOptions {
   public static final String LOCKPICKING_ENABLED = OptionIds.of(SECTION, "lockpickingEnabled");
   public static final String KEYRING_CAPACITY = OptionIds.of(SECTION, "keyringCapacity");
   public static final String DROP_LOCK_ON_BREAK = OptionIds.of(SECTION, "dropLockOnBreak");
-  public static final String PICK_DURATION = "pickDuration";
   public static final String MINIGAME_ENABLED = OptionIds.of(SECTION, "minigameEnabled");
+
+  private static final String PICK_DURATION_SEGMENT = "pickDuration";
 
   private static final List<ConfigOption<MoreDoorsConfig>> OPTIONS = buildOptions();
   private static final ConfigSection<MoreDoorsConfig> LOCK_SECTION =
@@ -37,7 +36,7 @@ public final class LockOptions {
   }
 
   public static String pickDurationIdOf(final PickTier tier) {
-    return OptionIds.of(SECTION, PICK_DURATION, tier.optionName());
+    return OptionIds.of(SECTION, PICK_DURATION_SEGMENT, tier.optionName());
   }
 
   private static List<ConfigOption<MoreDoorsConfig>> buildOptions() {
@@ -91,11 +90,8 @@ public final class LockOptions {
       final MoreDoorsConfig config, final PickTier tier, final int ticks) {
     final LockConfig locks = config.locks();
     final PickDurations requested = tier.setOn(locks.picking().durations(), ticks);
-    final Optional<PickingViolation> violation = requested.violation();
-    if (violation.isPresent()) {
-      return ConfigChange.rejected(Text.translatable(violation.get().translationKey()));
-    }
-    return ConfigChange.accepted(
-        config.withLocks(locks.withPicking(locks.picking().withDurations(requested))));
+    return ConfigChange.unless(
+        requested.violation().map(PickingViolation::translationKey),
+        () -> config.withLocks(locks.withPicking(locks.picking().withDurations(requested))));
   }
 }

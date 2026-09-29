@@ -6,8 +6,6 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.SizeBound;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import net.minecraft.text.Text;
 
 public final class SizeOptions {
 
@@ -57,10 +55,8 @@ public final class SizeOptions {
   private static ConfigChange<MoreDoorsConfig> bound(
       final MoreDoorsConfig config, final SizeBound bound, final int value) {
     final DoorBounds requested = bound.setOn(config.multiBlock().bounds(), value);
-    final Optional<BoundsViolation> violation = requested.violation();
-    if (violation.isPresent()) {
-      return ConfigChange.rejected(Text.translatable(violation.get().translationKey()));
-    }
-    return ConfigChange.accepted(config.withMultiBlock(config.multiBlock().withBounds(requested)));
+    return ConfigChange.unless(
+        requested.violation().map(BoundsViolation::translationKey),
+        () -> config.withMultiBlock(config.multiBlock().withBounds(requested)));
   }
 }

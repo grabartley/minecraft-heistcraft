@@ -9,7 +9,7 @@ public record ConfigSection<S>(String id, List<ConfigOption<S>> options) {
     OptionIds.require(id);
     options = List.copyOf(options);
     for (final ConfigOption<S> option : options) {
-      OptionIds.segmentsAfter(id, option.id());
+      OptionIds.requireBelongsTo(id, option.id());
     }
   }
 

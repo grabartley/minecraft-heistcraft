@@ -19,12 +19,15 @@ public final class OptionIds {
     return String.join(SEPARATOR, sectionId, String.join(SEPARATOR, segments));
   }
 
-  public static List<String> segmentsAfter(final String sectionId, final String optionId) {
-    final String prefix = sectionId + SEPARATOR;
-    if (!optionId.startsWith(prefix)) {
+  public static void requireBelongsTo(final String sectionId, final String optionId) {
+    if (!optionId.startsWith(sectionId + SEPARATOR)) {
       throw new IllegalArgumentException(
           "Option " + optionId + " does not belong to section " + sectionId);
     }
-    return List.of(optionId.substring(prefix.length()).split("\\" + SEPARATOR));
+  }
+
+  public static List<String> segmentsAfter(final String sectionId, final String optionId) {
+    requireBelongsTo(sectionId, optionId);
+    return List.of(optionId.substring((sectionId + SEPARATOR).length()).split("\\" + SEPARATOR));
   }
 }

@@ -62,6 +62,10 @@ public final class ConfigDraft<S> {
     return !changes().isEmpty();
   }
 
+  public boolean isStaleAgainst(final S latest) {
+    return !isDirty() && !latest.equals(original);
+  }
+
   public Map<String, String> changes() {
     final Map<String, String> changes = new LinkedHashMap<>();
     inputs.forEach(

@@ -41,6 +41,20 @@ class OptionIdsTest {
   }
 
   @Test
+  @DisplayName("an option named under its section belongs to it")
+  void acceptsAnOwnOption() {
+    OptionIds.requireBelongsTo("locks", "locks.keyringCapacity");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"size.minDoorHeight", "locksmith.keyringCapacity", "locks"})
+  @DisplayName("an option named under anything else does not belong to the section")
+  void refusesAnOptionFromElsewhere(final String optionId) {
+    assertThrows(
+        IllegalArgumentException.class, () -> OptionIds.requireBelongsTo("locks", optionId));
+  }
+
+  @Test
   @DisplayName("an option outside a section cannot be split against it")
   void refusesAForeignOption() {
     assertThrows(

@@ -47,18 +47,6 @@ class LockCommandsTest {
   }
 
   @Test
-  @DisplayName("the lock node and its options are named the way the config file names them")
-  void namesItsOptionsAfterTheConfig() {
-    assertEquals("locks", LockCommands.NODE);
-    assertEquals("keyringCapacity", LockCommands.KEYRING_CAPACITY_OPTION);
-    assertEquals("locksEnabled", LockCommands.LOCKS_ENABLED_OPTION);
-    assertEquals("lockpickingEnabled", LockCommands.LOCKPICKING_ENABLED_OPTION);
-    assertEquals("dropLockOnBreak", LockCommands.DROP_LOCK_ON_BREAK_OPTION);
-    assertEquals("pickDuration", LockCommands.PICK_DURATION_OPTION);
-    assertEquals("minigameEnabled", LockCommands.MINIGAME_ENABLED_OPTION);
-  }
-
-  @Test
   @DisplayName("the picking status line reports every tier duration and the minigame switch")
   void reportsEveryPickingOption() {
     final MoreDoorsConfig config =

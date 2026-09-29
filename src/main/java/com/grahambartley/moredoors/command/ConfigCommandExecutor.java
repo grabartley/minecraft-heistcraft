@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.command;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
+import com.grahambartley.moredoors.config.option.ConfigChange;
 import com.mojang.brigadier.Command;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -33,7 +34,14 @@ public final class ConfigCommandExecutor {
       final ServerCommandSource source,
       final String option,
       final String value,
-      final Function<MoreDoorsConfig, ConfigChange> proposal) {
+      final Function<MoreDoorsConfig, ConfigChange<MoreDoorsConfig>> proposal) {
+    return change(source, Text.translatable(SET_KEY, option, value), proposal);
+  }
+
+  public int change(
+      final ServerCommandSource source,
+      final Text announcement,
+      final Function<MoreDoorsConfig, ConfigChange<MoreDoorsConfig>> proposal) {
     final Optional<ServerConfigService> found = services.get();
     if (found.isEmpty()) {
       source.sendError(Text.translatable(UNAVAILABLE_KEY));
@@ -42,11 +50,12 @@ public final class ConfigCommandExecutor {
 
     final ServerConfigService service = found.get();
     return switch (proposal.apply(service.get())) {
-      case ConfigChange.Rejected rejected -> {
+      case ConfigChange.Rejected<MoreDoorsConfig> rejected -> {
         source.sendError(rejected.reason());
         yield REFUSED;
       }
-      case ConfigChange.Accepted accepted -> apply(source, service, option, value, accepted);
+      case ConfigChange.Accepted<MoreDoorsConfig> accepted ->
+          apply(source, service, announcement, accepted);
     };
   }
 
@@ -64,15 +73,14 @@ public final class ConfigCommandExecutor {
   private static int apply(
       final ServerCommandSource source,
       final ServerConfigService service,
-      final String option,
-      final String value,
-      final ConfigChange.Accepted accepted) {
-    if (!service.update(accepted.config())) {
+      final Text announcement,
+      final ConfigChange.Accepted<MoreDoorsConfig> accepted) {
+    if (!service.update(accepted.value())) {
       source.sendError(Text.translatable(NOT_SAVED_KEY));
       return REFUSED;
     }
 
-    source.sendFeedback(() -> Text.translatable(SET_KEY, option, value), true);
+    source.sendFeedback(() -> announcement, true);
     return Command.SINGLE_SUCCESS;
   }
 }

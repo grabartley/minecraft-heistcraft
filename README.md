@@ -19,7 +19,7 @@ Install [Fabric API](https://modrinth.com/mod/fabric-api). That is the only mod 
 | Mod | Required | Needed on | Why |
 |---|---|---|---|
 | [Fabric API](https://modrinth.com/mod/fabric-api) | Yes | Client and server | Commands, networking, the creative tab, and the render layers the glass doors need |
-| [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Lists the mod with its details. The settings screen it will host is not built yet |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Lists the mod and opens its settings screen |
 | [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, and an info entry per door |
 | [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, and an info entry per door |
 
@@ -222,6 +222,15 @@ There is no ceiling above the floors of two high and one wide. A maximum is what
 A change takes effect immediately and survives a restart. It applies to the next door placed: a door already standing keeps the size it was built at, so lowering the maximum never reshapes or breaks somebody's existing gate.
 
 Invalid input is refused rather than quietly adjusted. Setting a minimum above its maximum is rejected with the rule it broke, and so is a pick duration that would make a harder metal quicker to pick than a softer one, and nothing is written. A hand-edited file is treated the other way round, because nobody is waiting on an answer: out-of-range values are clamped on load, logged, and written back, so a typo can never stop a server booting. [`docs/adr/0012`](docs/adr/0012-door-size-bounds-are-always-enforced.md) covers why the two paths differ.
+
+### Settings Screen
+
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes** and **Locks** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity is a slider, and the open-ended numbers are typed.
+
+- **Server options** show what the server is running. Saving sends the changed options to the server, which checks them against the same rules as the commands and then tells every connected player. Nothing is changed locally.
+- **Operators only.** Editing needs operator permission level 2, the same as the commands, including in a single player world without cheats. Anybody else sees the values greyed out with a note saying why. Outside a world the server sections are hidden.
+- **Refused values** are held where you typed them, the option turns red, the reason shows above the buttons, and Done stays disabled until it is fixed. Options are checked together, so raising both height bounds past the old maximum works in either order.
+- **Client Settings** has one option: the settings hint. The first time you join a world with Mod Menu installed, a chat message points you at this screen. Turning the option back on shows it again on your next join.
 
 ## Development
 

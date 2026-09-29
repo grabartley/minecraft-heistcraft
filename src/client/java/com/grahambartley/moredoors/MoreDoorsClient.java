@@ -2,6 +2,7 @@ package com.grahambartley.moredoors;
 
 import com.grahambartley.moredoors.client.config.ClientStateManager;
 import com.grahambartley.moredoors.client.config.ClientStatePaths;
+import com.grahambartley.moredoors.client.config.SettingsHint;
 import com.grahambartley.moredoors.client.config.SyncedServerConfig;
 import com.grahambartley.moredoors.client.gui.LockpickingScreen;
 import com.grahambartley.moredoors.client.lock.ClientDoorLocks;
@@ -44,6 +45,7 @@ public class MoreDoorsClient implements ClientModInitializer {
   public void onInitializeClient() {
     clientState = new ClientStateManager(ClientStatePaths.defaultPath());
     clientState.load();
+    SettingsHint.register(clientState);
     ModNetworkingClient.register();
     DoorRenderLayers.register(ModDoors.doors());
     DoorLockRenderer.register();

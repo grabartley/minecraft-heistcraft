@@ -29,12 +29,18 @@ class DoorLockSyncPayloadTest {
         DoorLockSyncPayload.snapshot(List.of()),
         DoorLockSyncPayload.snapshot(
             List.of(
-                new DoorLockEntry(new BlockPos(1, 2, 3), new DoorLock(ID, LockMetal.GOLD, true)),
-                new DoorLockEntry(
-                    new BlockPos(-40, 70, 900), new DoorLock(ID, LockMetal.NETHERITE, false)))),
+                DoorLockEntry.fitted(
+                    new BlockPos(1, 2, 3),
+                    new DoorLock(ID, LockMetal.GOLD, true),
+                    List.of(new BlockPos(1, 2, 3), new BlockPos(1, 3, 3))),
+                DoorLockEntry.fitted(
+                    new BlockPos(-40, 70, 900),
+                    new DoorLock(ID, LockMetal.NETHERITE, false),
+                    List.of()))),
         DoorLockSyncPayload.delta(
-            new DoorLockEntry(new BlockPos(0, 0, 0), new DoorLock(ID, LockMetal.IRON, false))),
-        DoorLockSyncPayload.delta(new DoorLockEntry(new BlockPos(7, 8, 9), null)));
+            DoorLockEntry.fitted(
+                new BlockPos(0, 0, 0), new DoorLock(ID, LockMetal.IRON, false), List.of())),
+        DoorLockSyncPayload.delta(DoorLockEntry.removed(new BlockPos(7, 8, 9))));
   }
 
   @ParameterizedTest
@@ -53,7 +59,7 @@ class DoorLockSyncPayloadTest {
     assertTrue(DoorLockSyncPayload.snapshot(List.of()).replacesEverything());
     assertEquals(
         false,
-        DoorLockSyncPayload.delta(new DoorLockEntry(new BlockPos(0, 0, 0), null))
+        DoorLockSyncPayload.delta(DoorLockEntry.removed(new BlockPos(0, 0, 0)))
             .replacesEverything());
   }
 }

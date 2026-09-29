@@ -1,5 +1,13 @@
 {
   "more-doors.screen.lockpicking": "Lockpicking",
+  "more-doors.screen.lockpicking.tension": "Tension %s/%s",
+  "more-doors.screen.lockpicking.pins": "Pins %s/%s",
+  "more-doors.screen.lockpicking.hint": "Scroll or R/F: tension. Drag up or W/S: lift. A/D: pin.",
+  "more-doors.screen.lockpicking.feel.springy": "Springy",
+  "more-doors.screen.lockpicking.feel.binding": "Binding",
+  "more-doors.screen.lockpicking.feel.seized": "Seized, less tension",
+  "more-doors.screen.lockpicking.feel.set": "Set",
+  "more-doors.screen.lockpicking.feel.overset": "Overset, drop tension",
   "block.more-doors.barn_door": "Barn Door",
   "block.more-doors.barred_door": "Barred Door",
   "block.more-doors.deepslate_door": "Deepslate Door",

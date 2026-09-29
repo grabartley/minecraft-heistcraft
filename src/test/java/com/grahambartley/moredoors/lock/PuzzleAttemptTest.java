@@ -12,31 +12,156 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class PuzzleAttemptTest {
 
   private static final UUID LOCK = UUID.fromString("11111111-2222-3333-4444-555555555555");
   private static final BlockPos DOOR = new BlockPos(4, 65, 9);
-  private static final PickPuzzle PUZZLE = new PickPuzzle(List.of(20, 55), 5);
-
   private static final Vec3d STOOD = new Vec3d(4.5, 65.0, 10.5);
+  private static final int FIRST = 1;
+  private static final int SECOND = 0;
+  private static final PickPuzzle PUZZLE =
+      new PickPuzzle(
+          List.of(new LockPin(10, 2, 3), new LockPin(8, 1, 2)), List.of(FIRST, SECOND), 2);
 
   private static PuzzleAttempt starting() {
     return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE);
   }
 
-  @Test
-  @DisplayName("an attempt counts the pins it has set")
-  void countsThePinsItHasSet() {
-    assertEquals(0, starting().pinsSet());
-    assertEquals(1, starting().advanced().pinsSet());
-    assertEquals(PUZZLE.pins(), starting().advanced().advanced().pinsSet());
+  private static PuzzleAttempt steered(final PuzzleAttempt from, final int... controls) {
+    PuzzleAttempt attempt = from;
+    for (int index = 0; index < controls.length; index += 3) {
+      attempt =
+          attempt
+              .steer(new PickControl(controls[index], controls[index + 1], controls[index + 2]))
+              .attempt();
+    }
+    return attempt;
+  }
+
+  private static PuzzleAttempt forcing(final int ticks) {
+    PuzzleAttempt attempt = steered(starting(), FIRST, 5, 3);
+    for (int tick = 0; tick < ticks; tick++) {
+      attempt = attempt.worked();
+    }
+    return attempt;
+  }
+
+  @ParameterizedTest
+  @CsvSource({"7,NONE,0", "8,SET,1", "9,SET,1", "10,OVERSET,0", "20,OVERSET,0"})
+  @DisplayName("a binding pin sets inside its window and oversets past it")
+  void liftingTheBindingPin(final int lift, final PickEvent expected, final int pinsSet) {
+    final PuzzleStep step = starting().steer(new PickControl(FIRST, 1, lift));
+
+    assertEquals(expected, step.event());
+    assertEquals(pinsSet, step.attempt().pinsSet());
+    assertEquals(expected == PickEvent.OVERSET, step.attempt().overset());
   }
 
   @Test
-  @DisplayName("an attempt cannot set more pins than the lock has")
-  void neverSetsMorePinsThanTheLockHas() {
-    assertEquals(PUZZLE.pins(), starting().advanced().advanced().advanced().pinsSet());
+  @DisplayName("once a pin sets, the next pin in the order is the one that binds")
+  void theNextPinBindsOnceOneSets() {
+    final PuzzleAttempt oneSet = steered(starting(), FIRST, 1, 8);
+
+    assertEquals(PinFeel.SET, oneSet.feel());
+    assertEquals(PinFeel.BINDING, steered(oneSet, SECOND, 2, 0).feel());
+  }
+
+  @Test
+  @DisplayName("setting the last pin in the order solves the lock")
+  void solvesOnTheLastPin() {
+    final PuzzleAttempt oneSet = steered(starting(), FIRST, 1, 8);
+
+    assertFalse(oneSet.isSolved());
+    assertTrue(steered(oneSet, SECOND, 2, 0, SECOND, 2, 10).isSolved());
+  }
+
+  @Test
+  @DisplayName("a pin lifted out of turn neither sets nor oversets")
+  void aPinOutOfTurnDoesNothing() {
+    final PuzzleStep step = starting().steer(new PickControl(SECOND, 2, 20));
+
+    assertEquals(PickEvent.NONE, step.event());
+    assertEquals(PinFeel.SPRINGY, step.attempt().feel());
+  }
+
+  @Test
+  @DisplayName("an overset pin will not set, however carefully it is lifted, until tension drops")
+  void anOversetPinWaitsForTheTensionToDrop() {
+    final PuzzleAttempt overset = steered(starting(), FIRST, 1, 12);
+
+    assertEquals(0, steered(overset, FIRST, 1, 0, FIRST, 1, 8).pinsSet());
+    final PuzzleStep dropped = overset.steer(new PickControl(FIRST, 0, 0));
+    assertEquals(PickEvent.DROPPED, dropped.event());
+    assertFalse(dropped.attempt().overset());
+    assertEquals(1, steered(dropped.attempt(), FIRST, 1, 8).pinsSet());
+  }
+
+  @Test
+  @DisplayName("letting the tension go drops every pin that was set")
+  void slackDropsEverySetPin() {
+    final PuzzleStep dropped =
+        steered(starting(), FIRST, 1, 8).steer(new PickControl(SECOND, 0, 0));
+
+    assertEquals(PickEvent.DROPPED, dropped.event());
+    assertEquals(0, dropped.attempt().pinsSet());
+  }
+
+  @Test
+  @DisplayName("slack tension with nothing set drops nothing")
+  void slackWithNothingSetIsQuiet() {
+    assertEquals(PickEvent.NONE, starting().steer(PickControl.RESTING).event());
+  }
+
+  @Test
+  @DisplayName("forcing a seized pin builds strain until it slips")
+  void forcingASeizedPinStrains() {
+    assertEquals(PinFeel.SEIZED, forcing(0).feel());
+    assertFalse(forcing(PuzzleAttempt.TICKS_TO_STRAIN - 1).hasStrained());
+    assertTrue(forcing(PuzzleAttempt.TICKS_TO_STRAIN).hasStrained());
+    assertEquals(1.0f, forcing(PuzzleAttempt.TICKS_TO_STRAIN * 2).strainProgress());
+  }
+
+  @Test
+  @DisplayName("easing off a seized pin lets the strain go faster than it built")
+  void easingOffLetsStrainGo() {
+    PuzzleAttempt eased = steered(forcing(10), FIRST, 5, 0);
+    eased = eased.worked();
+
+    assertEquals(10 - PuzzleAttempt.EASING_PER_TICK, eased.strain());
+    assertEquals(0, forcing(10).eased().strain());
+  }
+
+  @Test
+  @DisplayName("probing a springy or binding pin never strains the pick")
+  void onlyForcingStrains() {
+    assertEquals(0, steered(starting(), SECOND, 2, 20).worked().strain());
+    assertEquals(0, steered(starting(), FIRST, 1, 5).worked().strain());
+  }
+
+  @Test
+  @DisplayName("the pin rises only as far as the lock lets it")
+  void showsTheLiftTheLockAllows() {
+    assertEquals(5, steered(starting(), FIRST, 1, 5).liftShown());
+    assertEquals(0, steered(starting(), FIRST, 5, 5).liftShown());
+    assertEquals(PuzzleDifficulty.LIFT_TOP, steered(starting(), FIRST, 1, 12).liftShown());
+    assertEquals(0, steered(starting(), FIRST, 1, 8).liftShown());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0,0.0", "2,0.0", "5,0.5", "7,0.8333333"})
+  @DisplayName("a binding pin feels closer the nearer it is lifted to its shear line")
+  void closenessGrowsTowardTheShearLine(final int lift, final float expected) {
+    assertEquals(expected, steered(starting(), FIRST, 1, lift).closeness(), 1.0e-5f);
+  }
+
+  @Test
+  @DisplayName("a pin that is not binding gives nothing away about its shear line")
+  void onlyABindingPinFeelsClose() {
+    assertEquals(0.0f, steered(starting(), SECOND, 2, 7).closeness());
+    assertEquals(0.0f, steered(starting(), FIRST, 5, 7).closeness());
   }
 
   @Test
@@ -48,59 +173,34 @@ class PuzzleAttemptTest {
   }
 
   @Test
-  @DisplayName("an attempt without a world is refused, so a door in another dimension is not read")
-  void refusesAnAttemptWithoutAWorld() {
+  @DisplayName("an attempt without a lock, a world, a door, a player, or a puzzle is refused")
+  void refusesAnIncompleteAttempt() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, null, DOOR, STOOD, PUZZLE, 0, PickTension.SLACK));
+        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> PuzzleAttempt.starting(LOCK, null, DOOR, STOOD, PUZZLE));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, null, STOOD, PUZZLE));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, null, PUZZLE));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null));
     assertFalse(starting().isIn(null));
   }
 
   @Test
-  @DisplayName("an attempt without a player is refused")
-  void refusesAnAttemptWithoutAPlayer() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, null, PUZZLE, 0, PickTension.SLACK));
-  }
+  @DisplayName("an attempt never counts more pins set than the lock has")
+  void clampsThePinsSet() {
+    final PuzzleAttempt attempt =
+        new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, 9, false, null, -4);
 
-  @Test
-  @DisplayName("an attempt without a lock, a door, or a puzzle is refused")
-  void refusesAnIncompleteAttempt() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new PuzzleAttempt(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, 0, PickTension.SLACK));
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, null, STOOD, PUZZLE, 0, PickTension.SLACK));
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, null, 0, PickTension.SLACK));
-  }
-
-  @Test
-  @DisplayName("an attempt feels for the pin it is on, not for one already set")
-  void feelsForThePinItIsOn() {
-    final PuzzleAttempt attempt = starting().with(PickTension.SLACK.movedTo(20, true));
-
-    assertEquals(PinFeel.BINDING, attempt.feel());
-    assertEquals(PinFeel.COLD, attempt.advanced().with(attempt.tension()).feel());
-  }
-
-  @Test
-  @DisplayName("setting the last pin solves the lock")
-  void solvesOnTheLastPin() {
-    assertFalse(starting().isSolved());
-    assertFalse(starting().advanced().isSolved());
-    assertTrue(starting().advanced().advanced().isSolved());
-  }
-
-  @Test
-  @DisplayName("setting a pin lets go of the hold that set it")
-  void easesTheHoldOnceThePinSets() {
-    final PuzzleAttempt held =
-        starting().with(PickTension.SLACK.movedTo(20, true).worked(PinFeel.BINDING));
-
-    assertEquals(0.0f, held.advanced().tension().settleProgress());
+    assertEquals(PUZZLE.size(), attempt.pinsSet());
+    assertEquals(PickControl.RESTING, attempt.control());
+    assertEquals(0, attempt.strain());
   }
 }

@@ -1,6 +1,6 @@
 # ADR 0027: The lock is felt rather than guessed
 
-- **Status:** Accepted
+- **Status:** Superseded in its rules of play by [ADR 0028](0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md)
 - **Date:** 2026-09-26
 - **Amends:** [ADR 0024](0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) on how a pick is lost, and [ADR 0026](0026-the-server-decides-picking-and-the-client-only-draws-it.md) on what the client sends
 

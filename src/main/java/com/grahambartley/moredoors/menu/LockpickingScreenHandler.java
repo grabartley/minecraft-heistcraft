@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.menu;
 
 import com.grahambartley.moredoors.lock.PinFeel;
+import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -12,9 +13,11 @@ public class LockpickingScreenHandler extends ScreenHandler {
 
   private final LockpickingScreenData data;
 
-  private PinFeel feel = PinFeel.COLD;
-  private float settle;
-  private int pinsSet;
+  private PinFeel feel = PinFeel.SPRINGY;
+  private int lift;
+  private float closeness;
+  private float strain;
+  private int setMask;
 
   public LockpickingScreenHandler(
       final int syncId, final PlayerInventory inventory, final LockpickingScreenData data) {
@@ -30,19 +33,37 @@ public class LockpickingScreenHandler extends ScreenHandler {
     return feel;
   }
 
-  public float settle() {
-    return settle;
+  public int lift() {
+    return lift;
+  }
+
+  public float closeness() {
+    return closeness;
+  }
+
+  public float strain() {
+    return strain;
+  }
+
+  public boolean isSet(final int pin) {
+    return pin >= 0 && pin < data.pins() && (setMask & (1 << pin)) != 0;
   }
 
   public int pinsSet() {
-    return pinsSet;
+    return Integer.bitCount(setMask);
   }
 
   public void reportFeel(
-      final PinFeel reported, final float reportedSettle, final int reportedPins) {
-    feel = reported == null ? PinFeel.COLD : reported;
-    settle = Math.clamp(reportedSettle, 0.0f, 1.0f);
-    pinsSet = Math.clamp((long) reportedPins, 0, data.pins());
+      final PinFeel reported,
+      final int reportedLift,
+      final float reportedCloseness,
+      final float reportedStrain,
+      final int reportedSetMask) {
+    feel = reported == null ? PinFeel.SPRINGY : reported;
+    lift = Math.clamp((long) reportedLift, 0, PuzzleDifficulty.LIFT_TOP);
+    closeness = Math.clamp(reportedCloseness, 0.0f, 1.0f);
+    strain = Math.clamp(reportedStrain, 0.0f, 1.0f);
+    setMask = reportedSetMask & ((1 << data.pins()) - 1);
   }
 
   @Override

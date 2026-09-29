@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +19,8 @@ class DoorLockEntryTest {
   @Test
   @DisplayName("an entry carrying a lock describes a door that has one")
   void anEntryWithALockIsNotARemoval() {
-    final DoorLockEntry entry = new DoorLockEntry(POS, new DoorLock(ID, LockMetal.GOLD, true));
+    final DoorLockEntry entry =
+        DoorLockEntry.fitted(POS, new DoorLock(ID, LockMetal.GOLD, true), List.of(POS));
 
     assertFalse(entry.isRemoval());
     assertEquals(POS, entry.pos());
@@ -27,12 +29,34 @@ class DoorLockEntryTest {
   @Test
   @DisplayName("an entry with no lock tells the client to forget that door")
   void anEntryWithoutALockIsARemoval() {
-    assertTrue(new DoorLockEntry(POS, null).isRemoval());
+    assertTrue(DoorLockEntry.removed(POS).isRemoval());
   }
 
   @Test
   @DisplayName("an entry always needs the position it is talking about")
   void refusesToExistWithoutAPosition() {
-    assertThrows(IllegalArgumentException.class, () -> new DoorLockEntry(null, null));
+    assertThrows(IllegalArgumentException.class, () -> DoorLockEntry.removed(null));
+  }
+
+  @Test
+  @DisplayName("a fitted entry keeps the cells its lock guards")
+  void aFittedEntryKeepsItsGuardedCells() {
+    final List<BlockPos> cells = List.of(POS, POS.up());
+
+    assertEquals(
+        cells, DoorLockEntry.fitted(POS, new DoorLock(ID, LockMetal.GOLD, true), cells).guards());
+  }
+
+  @Test
+  @DisplayName("a removal guards nothing, whatever it was built with")
+  void aRemovalGuardsNothing() {
+    assertEquals(List.of(), new DoorLockEntry(POS, null, List.of(POS, POS.up())).guards());
+  }
+
+  @Test
+  @DisplayName("a fitted entry always carries the lock that was fitted")
+  void aFittedEntryNeedsALock() {
+    assertThrows(
+        IllegalArgumentException.class, () -> DoorLockEntry.fitted(POS, null, List.of(POS)));
   }
 }

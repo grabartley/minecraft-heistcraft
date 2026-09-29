@@ -15,7 +15,7 @@ class LockpickingScreenDataTest {
 
   @ParameterizedTest
   @EnumSource(PickTier.class)
-  @DisplayName("the screen is told the pins and tolerance its tier calls for")
+  @DisplayName("the screen is told the pins its tier calls for")
   void carriesTheTiersDifficulty(final PickTier tier) {
     final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
     final LockpickingScreenData data = LockpickingScreenData.of(LockMetal.IRON, difficulty);

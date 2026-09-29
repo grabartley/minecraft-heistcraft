@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.PinFeel;
+import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 
 public final class LockpickingLayout {
 
@@ -8,49 +8,89 @@ public final class LockpickingLayout {
   public static final int PANEL_HEIGHT = 166;
   public static final int KEYWAY_X = 56;
   public static final int KEYWAY_Y = 26;
-  public static final int FIRST_PIN_X = 62;
-  public static final int PIN_SPACING = 11;
+  public static final int KEYWAY_MARGIN = 2;
+  public static final int WIDEST_PIN_SPACING = 11;
   public static final int PIN_Y = 32;
   public static final int TRACK_X = 12;
   public static final int TRACK_Y = 97;
-  public static final int PICK_Y = 34;
+  public static final int PICK_TIP_X = 29;
+  public static final int PICK_TIP_Y = 4;
   public static final int WRENCH_X = 124;
   public static final int WRENCH_Y = 38;
   public static final int FRAME_X = 14;
   public static final int FRAME_Y = 117;
+  public static final int FEEL_X = 52;
+  public static final int FEEL_Y = 115;
+  public static final int READOUT_X = 80;
+  public static final int READOUT_Y = 118;
+  public static final int READOUT_LINE = 10;
+  public static final int HINT_Y = PANEL_HEIGHT + 4;
 
   public static final int CONDITION_X = 148;
   public static final int CONDITION_Y = 142;
   public static final int PIN_TRAVEL = 6;
-  public static final float COLD_TURN = 4.0f;
-  public static final float WARM_TURN = 18.0f;
-  public static final float BINDING_TURN = 42.0f;
+  public static final float JITTER_FROM = 0.5f;
+  public static final float TURN_PER_TENSION = 8.0f;
+  public static final float SEIZED_SHUDDER = 2.0f;
+  public static final float MOST_BEND = 12.0f;
 
   private LockpickingLayout() {}
 
-  public static int pinRise(final float settle) {
-    return Math.round(Math.clamp(settle, 0.0f, 1.0f) * PIN_TRAVEL);
+  public static int pinSpacing(final int pins) {
+    if (pins <= 1) {
+      return WIDEST_PIN_SPACING;
+    }
+    final int room =
+        LockpickingSheet.KEYWAY.region().width()
+            - KEYWAY_MARGIN * 2
+            - LockpickingSheet.PIN_UP.region().width();
+    return Math.min(WIDEST_PIN_SPACING, room / (pins - 1));
   }
 
-  public static float wrenchTurn(final PinFeel feel) {
-    return switch (feel) {
-      case COLD -> COLD_TURN;
-      case WARM -> WARM_TURN;
-      case BINDING -> BINDING_TURN;
-    };
+  public static int pinX(final int pin, final int pins) {
+    final int span =
+        pinSpacing(pins) * Math.max(pins - 1, 0) + LockpickingSheet.PIN_UP.region().width();
+    final int first = KEYWAY_X + (LockpickingSheet.KEYWAY.region().width() - span) / 2;
+    return first + pin * pinSpacing(pins);
   }
 
-  public static int holdWidth(final float settle) {
+  public static int pinAt(final double localX, final int pins) {
+    final double halfPin = LockpickingSheet.PIN_UP.region().width() / 2.0;
+    final double fromFirst = localX - pinX(0, pins) - halfPin;
+    return (int) Math.clamp(Math.round(fromFirst / pinSpacing(pins)), 0, Math.max(pins - 1, 0));
+  }
+
+  public static int pinRise(final int lift) {
+    final int clamped = (int) Math.clamp((long) lift, 0, PuzzleDifficulty.LIFT_TOP);
+    return Math.round((float) clamped * PIN_TRAVEL / PuzzleDifficulty.LIFT_TOP);
+  }
+
+  public static int jitter(final float closeness, final int tick) {
+    if (closeness < JITTER_FROM) {
+      return 0;
+    }
+    return (tick & 1) == 0 ? 1 : -1;
+  }
+
+  public static float wrenchTurn(final int tension, final boolean seized, final int tick) {
+    final float shudder = seized ? ((tick & 1) == 0 ? SEIZED_SHUDDER : -SEIZED_SHUDDER) : 0.0f;
+    return Math.clamp(tension, 0, PuzzleDifficulty.MOST_TENSION) * TURN_PER_TENSION + shudder;
+  }
+
+  public static int strainWidth(final float strain) {
     return Math.round(
-        Math.clamp(settle, 0.0f, 1.0f) * LockpickingSheet.TOLERANCE_FILL.region().width());
+        Math.clamp(strain, 0.0f, 1.0f) * LockpickingSheet.TOLERANCE_FILL.region().width());
   }
 
-  public static int pinX(final int pin) {
-    return FIRST_PIN_X + pin * PIN_SPACING;
+  public static float pickBend(final float strain) {
+    return -Math.clamp(strain, 0.0f, 1.0f) * MOST_BEND;
   }
 
-  public static int pickLeft(final int pixel, final int panelLeft, final int pickWidth) {
-    final int centred = pixel - pickWidth / 2;
-    return Math.clamp((long) centred, panelLeft, panelLeft + PANEL_WIDTH - pickWidth);
+  public static int pickLeft(final int pin, final int pins) {
+    return pinX(pin, pins) + LockpickingSheet.PIN_UP.region().width() / 2 - PICK_TIP_X;
+  }
+
+  public static int pickTop(final int lift) {
+    return PIN_Y + LockpickingSheet.PIN_UP.region().height() - pinRise(lift) - PICK_TIP_Y;
   }
 }

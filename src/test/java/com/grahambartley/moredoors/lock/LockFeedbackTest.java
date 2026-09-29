@@ -69,4 +69,25 @@ class LockFeedbackTest {
   void outcomesThatChangeNothingAreSilent(final LockOutcome outcome) {
     assertTrue(LockFeedback.soundFor(outcome).isEmpty());
   }
+
+  @ParameterizedTest
+  @CsvSource({"SET,block.door.pick", "OVERSET,block.door.rattle", "DROPPED,block.door.rattle"})
+  @DisplayName("every pin that moves in the lock makes the sound that describes it")
+  void everyPinEventHasItsSound(final PickEvent event, final String expected) {
+    assertEquals(expected, LockFeedback.pinSound(event).orElseThrow().sound().getId().getPath());
+  }
+
+  @Test
+  @DisplayName("overset and dropped pins sound different, so the player can tell them apart")
+  void oversetAndDroppedAreDistinct() {
+    assertTrue(
+        LockFeedback.pinSound(PickEvent.OVERSET).orElseThrow().pitch()
+            != LockFeedback.pinSound(PickEvent.DROPPED).orElseThrow().pitch());
+  }
+
+  @Test
+  @DisplayName("a control that moved nothing makes no sound")
+  void nothingMovedIsSilent() {
+    assertTrue(LockFeedback.pinSound(PickEvent.NONE).isEmpty());
+  }
 }

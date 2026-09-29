@@ -97,7 +97,7 @@ class ConfigEditRequestsTest {
     final TranslatableTextContent content =
         assertInstanceOf(TranslatableTextContent.class, feedback.getValue().get().getContent());
     assertEquals(ConfigEditRequests.EDITED_KEY, content.getKey());
-    assertEquals("locks.locksEnabled false, locks.keyringCapacity 20", content.getArgs()[0]);
+    assertEquals("locksEnabled false, keyringCapacity 20", content.getArgs()[0]);
   }
 
   @Test

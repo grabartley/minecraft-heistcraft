@@ -9,7 +9,6 @@ import com.grahambartley.moredoors.network.ConfigEditPayload;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
@@ -34,16 +33,19 @@ public final class MoreDoorsConfigScreen extends Screen {
   private static final int BUTTON_HEIGHT = 20;
   private static final int FOOTER_SPACING = 8;
   private static final int HEADER_SPACING = 4;
-  private static final int PROBLEM_GAP = 10;
+  private static final int FOOTER_HEIGHT = 52;
+  private static final int FOOTER_ROW_SPACING = 6;
+  private static final int PROBLEM_LINE_HEIGHT = 9;
 
   @Nullable private final Screen parent;
   private final ConfigDraft<ClientState> clientDraft;
-  private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
   private ServerConfigAccess access;
+  private ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
   private ConfigDraft<MoreDoorsConfig> serverDraft;
   @Nullable private ConfigOptionListWidget list;
   @Nullable private ButtonWidget done;
+  @Nullable private TextWidget problemLine;
 
   public MoreDoorsConfigScreen(
       @Nullable final Screen parent,
@@ -72,6 +74,7 @@ public final class MoreDoorsConfigScreen extends Screen {
 
   @Override
   protected void init() {
+    layout = new ThreePartsLayoutWidget(this);
     layout.setHeaderHeight(access.messageKey().isEmpty() ? HEADER_HEIGHT : NOTICE_HEADER_HEIGHT);
     layout.addHeader(buildHeader());
 
@@ -86,6 +89,7 @@ public final class MoreDoorsConfigScreen extends Screen {
     }
     list.addSection(ClientStateOptions.section(), clientDraft, true);
 
+    layout.setFooterHeight(FOOTER_HEIGHT);
     layout.addFooter(buildFooter());
     layout.forEachChild(this::addDrawableChild);
     initTabNavigation();
@@ -108,11 +112,20 @@ public final class MoreDoorsConfigScreen extends Screen {
   }
 
   private DirectionalLayoutWidget buildFooter() {
-    final DirectionalLayoutWidget footer =
+    final DirectionalLayoutWidget buttons =
         DirectionalLayoutWidget.horizontal().spacing(FOOTER_SPACING);
-    footer.add(button(Text.translatable(RESET_KEY), this::resetToDefaults));
-    footer.add(button(Text.translatable(CANCEL_KEY), this::close));
-    done = footer.add(button(Text.translatable(DONE_KEY), this::saveAndClose));
+    buttons.add(button(Text.translatable(RESET_KEY), this::resetToDefaults));
+    buttons.add(button(Text.translatable(CANCEL_KEY), this::close));
+    done = buttons.add(button(Text.translatable(DONE_KEY), this::saveAndClose));
+
+    final DirectionalLayoutWidget footer =
+        DirectionalLayoutWidget.vertical().spacing(FOOTER_ROW_SPACING);
+    footer.getMainPositioner().alignHorizontalCenter();
+    problemLine =
+        footer.add(
+            new TextWidget(width, PROBLEM_LINE_HEIGHT, Text.empty(), textRenderer)
+                .setTextColor(ConfigRowText.PROBLEM_COLOUR));
+    footer.add(buttons);
     return footer;
   }
 
@@ -135,28 +148,17 @@ public final class MoreDoorsConfigScreen extends Screen {
     refreshDone();
   }
 
-  @Override
-  public void render(
-      final DrawContext context, final int mouseX, final int mouseY, final float delta) {
-    super.render(context, mouseX, mouseY, delta);
-    problem()
-        .ifPresent(
-            problem ->
-                context.drawCenteredTextWithShadow(
-                    textRenderer,
-                    problem,
-                    width / 2,
-                    height - layout.getFooterHeight() - PROBLEM_GAP,
-                    ConfigRowText.PROBLEM_COLOUR));
-  }
-
   private Optional<Text> problem() {
     return serverDraft.firstProblem().or(clientDraft::firstProblem);
   }
 
   private void refreshDone() {
+    final Optional<Text> problem = problem();
     if (done != null) {
-      done.active = problem().isEmpty();
+      done.active = problem.isEmpty();
+    }
+    if (problemLine != null) {
+      problemLine.setMessage(problem.orElse(Text.empty()));
     }
   }
 

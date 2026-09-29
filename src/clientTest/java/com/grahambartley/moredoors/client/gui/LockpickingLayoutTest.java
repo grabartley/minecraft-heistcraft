@@ -78,7 +78,14 @@ class LockpickingLayoutTest {
   @DisplayName("the wrench turns further with more tension and shudders on a seized pin")
   void theWrenchShowsTheTension() {
     assertEquals(0.0f, LockpickingLayout.wrenchTurn(0, false, 0));
-    assertEquals(3 * LockpickingLayout.TURN_PER_TENSION, LockpickingLayout.wrenchTurn(3, false, 0));
+    assertTrue(
+        LockpickingLayout.wrenchTurn(3, false, 0) > LockpickingLayout.wrenchTurn(2, false, 0));
+    assertEquals(
+        LockpickingLayout.MOST_TURN,
+        LockpickingLayout.wrenchTurn(PuzzleDifficulty.MOST_TENSION, false, 0));
+    assertEquals(
+        LockpickingLayout.MOST_TURN,
+        LockpickingLayout.wrenchTurn(PuzzleDifficulty.MOST_TENSION + 4, false, 0));
     assertTrue(
         LockpickingLayout.wrenchTurn(3, true, 0) != LockpickingLayout.wrenchTurn(3, true, 1));
   }

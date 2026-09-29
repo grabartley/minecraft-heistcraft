@@ -30,7 +30,7 @@ public final class LockpickingLayout {
   public static final int CONDITION_Y = 142;
   public static final int PIN_TRAVEL = 6;
   public static final float JITTER_FROM = 0.5f;
-  public static final float TURN_PER_TENSION = 8.0f;
+  public static final float MOST_TURN = 42.0f;
   public static final float SEIZED_SHUDDER = 2.0f;
   public static final float MOST_BEND = 12.0f;
 
@@ -74,7 +74,10 @@ public final class LockpickingLayout {
 
   public static float wrenchTurn(final int tension, final boolean seized, final int tick) {
     final float shudder = seized ? ((tick & 1) == 0 ? SEIZED_SHUDDER : -SEIZED_SHUDDER) : 0.0f;
-    return Math.clamp(tension, 0, PuzzleDifficulty.MOST_TENSION) * TURN_PER_TENSION + shudder;
+    return Math.clamp(tension, 0, PuzzleDifficulty.MOST_TENSION)
+            * MOST_TURN
+            / PuzzleDifficulty.MOST_TENSION
+        + shudder;
   }
 
   public static int strainWidth(final float strain) {

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors;
 
 import com.grahambartley.moredoors.block.SaloonRests;
+import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.lock.DoorLockSync;
@@ -51,6 +52,7 @@ public class MoreDoors implements ModInitializer {
     DoorLockSync.register();
     PickingSync.register();
     MoreDoorsCommands.register();
+    ConfigEditRequests.register();
     LOGGER.info("More Doors initialized");
   }
 }

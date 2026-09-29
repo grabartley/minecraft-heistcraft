@@ -1,12 +1,12 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.command.ConfigChange;
 import com.grahambartley.moredoors.command.ConfigCommandExecutor;
 import com.grahambartley.moredoors.command.OperatorGate;
 import com.grahambartley.moredoors.config.ConfigPaths;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigService;
+import com.grahambartley.moredoors.config.option.ConfigChange;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

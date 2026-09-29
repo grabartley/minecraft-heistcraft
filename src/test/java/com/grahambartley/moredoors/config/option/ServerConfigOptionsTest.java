@@ -1,0 +1,85 @@
+package com.grahambartley.moredoors.config.option;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.EnglishText;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ServerConfigOptionsTest {
+
+  @Test
+  @DisplayName("the server's sections are sizes and then locks")
+  void listsItsSections() {
+    assertEquals(
+        List.of(SizeOptions.section(), LockOptions.section()), ServerConfigOptions.sections());
+  }
+
+  @Test
+  @DisplayName("every option of every section is listed once, in section order")
+  void listsEveryOptionOnce() {
+    final List<ConfigOption<MoreDoorsConfig>> all = ServerConfigOptions.all();
+
+    assertEquals(SizeOptions.options().size() + LockOptions.options().size(), all.size());
+    assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
+    assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
+  }
+
+  @Test
+  @DisplayName("every option is found again by the id an edit sends it under")
+  void findsEveryOptionById() {
+    for (final ConfigOption<MoreDoorsConfig> option : ServerConfigOptions.all()) {
+      assertEquals(Optional.of(option), ServerConfigOptions.named(option.id()));
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"slideSpeed", "sliding.slideSpeed", ""})
+  @DisplayName("an id no option carries finds nothing")
+  void findsNothingForAnUnknownId(final String id) {
+    assertEquals(Optional.empty(), ServerConfigOptions.named(id));
+  }
+
+  @Test
+  @DisplayName("the option ids are exactly the ones the command tree has always offered")
+  void idsMatchTheCommandSurface() {
+    assertEquals(
+        Set.of(
+            "size.minDoorHeight",
+            "size.maxDoorHeight",
+            "size.minDoorWidth",
+            "size.maxDoorWidth",
+            "size.splitWideDoorsIntoDoubleDoors",
+            "locks.locksEnabled",
+            "locks.lockpickingEnabled",
+            "locks.keyringCapacity",
+            "locks.dropLockOnBreak",
+            "locks.pickDuration.gold",
+            "locks.pickDuration.copper",
+            "locks.pickDuration.iron",
+            "locks.pickDuration.diamond",
+            "locks.minigameEnabled"),
+        ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
+  }
+
+  @Test
+  @DisplayName("every rejection an option gives has English text to give it with")
+  void everyRejectionHasEnglishText() {
+    for (final String key :
+        List.of(
+            BooleanOption.NOT_A_FLAG_KEY,
+            IntOption.NOT_A_NUMBER_KEY,
+            IntOption.AT_LEAST_KEY,
+            IntOption.BETWEEN_KEY)) {
+      assertTrue(EnglishText.hasTextFor(key), "No shipped text for " + key);
+    }
+  }
+}

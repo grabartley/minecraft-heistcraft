@@ -437,7 +437,7 @@ public final class MoreDoorsCommandsGameTest implements FabricGameTest {
         + " "
         + SizeCommands.NODE
         + " "
-        + SizeCommands.SPLIT_OPTION
+        + "splitWideDoorsIntoDoubleDoors"
         + " "
         + splitting;
   }

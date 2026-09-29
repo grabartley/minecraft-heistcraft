@@ -37,6 +37,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0027](0027-the-lock-is-felt-rather-than-guessed.md) | The lock is felt rather than guessed |
 | [0028](0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md) | A lock is a row of pins that bind in turn |
 | [0029](0029-the-client-withholds-its-prediction-at-a-locked-door.md) | The client withholds its prediction at a locked door |
+| [0030](0030-options-are-typed-sections-and-an-edit-is-settled.md) | Options are typed sections, and an edit is settled rather than replayed |
 
 ## Writing A New Record
 

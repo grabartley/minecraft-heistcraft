@@ -24,7 +24,12 @@ public final class ModNetworkingClient {
         PickFeelPayload.ID,
         (payload, context) -> {
           if (context.player().currentScreenHandler instanceof LockpickingScreenHandler handler) {
-            handler.reportFeel(payload.feel(), payload.settle(), payload.pinsSet());
+            handler.reportFeel(
+                payload.feel(),
+                payload.lift(),
+                payload.closeness(),
+                payload.strain(),
+                payload.setMask());
           }
         });
     ClientPlayConnectionEvents.DISCONNECT.register(

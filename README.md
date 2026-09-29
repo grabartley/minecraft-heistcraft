@@ -132,19 +132,23 @@ A server that wants lock removal to cost something sets `dropLockOnBreak` to `fa
 
 A lockpick gets you through a door whose key you do not have. Sneak and use a locked door while holding a pick and the attempt starts. What happens next depends on `minigameEnabled`, which is on by default.
 
-**The minigame.** A pin-and-tension screen opens, and it is played by feel rather than by guessing. Slide the pick along the keyway, hold the mouse button to apply tension, and the lock tells you how close you are: the tension wrench barely moves where the pin is nowhere near, turns noticeably as you warm up, and swings hard over when the pick is on the pin. Hold it there and the pin sets. Slide the pick or let go of the tension and the hold starts again. The keyboard works too: A and D or the arrow keys nudge the pick, Shift makes the step bigger, and Space holds the tension.
+**The minigame.** A pin-and-tension screen opens, and it is worked like a real pin tumbler lock. The pins sit in a row. Point at one to put the pick under it, set the tension with the scroll wheel, and drag up to lift the pin.
 
-Tension anywhere but on the pin strains the pick, and sliding it does not help: three quarters of a second of tension off the pin, still or moving, is a slip that wears it down. Letting go of the tension clears the strain, so easing off is how a pick is saved, at the cost of losing the feel while it is slack. Pins are worked in order, the lock's metal decides how many there are and how wide their tolerance is, and netherite never opens the screen at all.
+Only one pin binds at a time, the next in an order the lock keeps hidden. Every other pin is springy: it lifts freely and sets nothing. Each pin also wants its own tension, and on iron and diamond it is rarely the same from one pin to the next. Too little and even the binding pin feels springy. Too much and it seizes and will not lift. Get both right and the pin binds, and as you lift it toward its shear line it shivers and its scrape rises in pitch. Reach the line and it sets with a click. Lift past it and it oversets and jams, and the only way out is to drop the tension to zero, which drops every pin you had set. The screen names what the pin under the pick is doing, so the lock reads as springy, binding, seized, set, or overset.
 
-| Metal | Pins | Tolerance | Wear per slip |
-|---|---|---|---|
-| Gold | 3 | 14 | 1 |
-| Copper | 4 | 11 | 1 |
-| Iron | 5 | 8 | 2 |
-| Diamond | 5 | 5 | 3 |
-| Netherite | Never | Never | Its key, or breaking the door |
+Forcing a seized or jammed pin strains the pick: it bends, the strain bar fills, and it creaks. Ease off and the strain drains quickly. Keep forcing for a full second and the pick slips and wears. Probing springy and binding pins costs nothing. The keyboard works too: A and D or the arrow keys move between pins, W and S lift one step at a time, and R and F set the tension.
 
-The screen draws the lock and sends where the pick is and whether tension is held. It is told nothing else. The server generates the pins when the attempt starts, keeps them, decides how the lock feels each tick, and is the only thing that ever sets a pin, so a client that never worked the lock cannot report that it did. The feel it sends back is three coarse bands rather than a distance, so it guides a player without handing over the answer.
+The lock's metal decides how many pins there are, how wide each pin's tension sweet spot is, and how wide the window past its shear line is before it oversets. Netherite never opens the screen at all.
+
+| Metal | Pins | Tension sweet spot | Set window | Wear per slip |
+|---|---|---|---|---|
+| Gold | 3 | 3 of 7 levels | 4 | 1 |
+| Copper | 4 | 3 of 7 levels | 3 | 1 |
+| Iron | 5 | 2 of 7 levels | 2 | 2 |
+| Diamond | 6 | 2 of 7 levels | 1 | 3 |
+| Netherite | Never | Never | Never | Its key, or breaking the door |
+
+The screen draws the lock and sends the pin under the pick, the tension, and the lift. It is told nothing else. The server generates the pins, their binding order, and their sweet spots when the attempt starts, keeps them, judges every control the moment it arrives, and is the only thing that ever sets a pin, so a client that never worked the lock cannot report that it did. [`docs/adr/0028`](docs/adr/0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md) covers the rules and the trade-offs.
 
 **The timer.** With `minigameEnabled false` picking falls back to the timed hold: stand still, keep the pick in hand, and the lock turns on its own. Progress is shown on the action bar while it runs. How long that takes is set by the lock's metal, and the defaults get slower as the metal gets harder.
 
@@ -173,13 +177,13 @@ An attempt ends the moment any of these happen, and only the first three cost th
 | The player disconnects | No, and nothing is left behind on the server |
 | The player changes dimension | No, and the attempt ends silently in the world it started in |
 
-A pick wears rather than snapping out of nowhere. It carries 24 points of condition, shown on the item like any tool's durability and again on the picking screen, and every failure takes a bite out of it: a slip in the minigame costs the wear its metal charges, and abandoning an attempt, timed or on the screen, costs four. At zero the pick snaps, with the sound it always had. A pick that turned its lock loses nothing, nothing outside the player's control ever costs them condition, and a creative player never wears one down at all. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
+A pick wears rather than snapping out of nowhere. It carries 24 points of condition, shown on the item like any tool's durability and again on the picking screen, and every failure takes a bite out of it: a slip from forcing a pin in the minigame costs the wear its metal charges, and abandoning an attempt, timed or on the screen, costs four. At zero the pick snaps, with the sound it always had. A pick that turned its lock loses nothing, nothing outside the player's control ever costs them condition, and a creative player never wears one down at all. [`docs/adr/0024`](docs/adr/0024-abandoning-an-attempt-is-the-failure-that-breaks-a-pick.md) covers why abandonment is the failure a timer never had.
 
 Either way the lock scrapes as it is worked so anyone nearby can hear it, and a pick that snaps says so with a sound of its own.
 
 **Picking is visible.** A player working a lock plays a picking animation, hands at the lock and head down, that every other player who can see them sees too. The server decides who is picking and tells every connected client, so a modified client cannot pick invisibly: the one thing it controls is whether it draws the pose on its own screen, which is no help to a burglar. The animation runs for the whole attempt and stops however the attempt ends, so nobody is left frozen mid-pick.
 
-The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it and, in the minigame, where the pick sits and whether tension is held, so a client cannot declare a lock picked.
+The whole attempt is resolved on the server. The client sends nothing but the interaction that starts it and, in the minigame, the pin under the pick, the tension, and the lift, so a client cannot declare a lock picked.
 
 `lockpickingEnabled false` switches picking off entirely: a pick does nothing at a locked door, and any attempt already running ends without costing the player a pick. Locks and keys carry on working as before.
 

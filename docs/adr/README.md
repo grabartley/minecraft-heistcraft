@@ -35,6 +35,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0025](0025-the-picking-pose-is-keyframe-data-on-the-vanilla-model.md) | The picking pose is keyframe data on the vanilla player model |
 | [0026](0026-the-server-decides-picking-and-the-client-only-draws-it.md) | The server decides picking, and the client only draws it |
 | [0027](0027-the-lock-is-felt-rather-than-guessed.md) | The lock is felt rather than guessed |
+| [0028](0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md) | A lock is a row of pins that bind in turn |
+| [0029](0029-the-client-withholds-its-prediction-at-a-locked-door.md) | The client withholds its prediction at a locked door |
 
 ## Writing A New Record
 

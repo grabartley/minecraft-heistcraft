@@ -99,7 +99,9 @@ class ModNetworkingClientTest {
   void syncedLockLandsInTheCache() {
     lockReceiver.receive(
         DoorLockSyncPayload.snapshot(
-            List.of(new DoorLockEntry(DOOR, new DoorLock(LOCK_ID, LockMetal.IRON, true)))),
+            List.of(
+                DoorLockEntry.fitted(
+                    DOOR, new DoorLock(LOCK_ID, LockMetal.IRON, true), List.of(DOOR)))),
         null);
 
     assertEquals(true, MoreDoorsClient.doorLocks().at(DOOR).orElseThrow().locked());
@@ -110,7 +112,9 @@ class ModNetworkingClientTest {
   void leavingAServerDropsItsLocks() {
     lockReceiver.receive(
         DoorLockSyncPayload.snapshot(
-            List.of(new DoorLockEntry(DOOR, new DoorLock(LOCK_ID, LockMetal.IRON, true)))),
+            List.of(
+                DoorLockEntry.fitted(
+                    DOOR, new DoorLock(LOCK_ID, LockMetal.IRON, true), List.of(DOOR)))),
         null);
 
     ClientPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(null, null);

@@ -1,12 +1,14 @@
 package com.grahambartley.moredoors.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PinFeel;
+import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,39 +24,46 @@ class LockpickingScreenHandlerTest {
   }
 
   @Test
-  @DisplayName("a fresh screen has nothing set and nothing to say about the last pin")
+  @DisplayName("a fresh screen has nothing set, nothing lifted, and no strain")
   void startsWithNothingSet() {
     final LockpickingScreenHandler handler = handler();
 
     assertEquals(0, handler.pinsSet());
-    assertEquals(PinFeel.COLD, handler.feel());
-    assertEquals(0.0f, handler.settle());
+    assertEquals(PinFeel.SPRINGY, handler.feel());
+    assertEquals(0, handler.lift());
+    assertEquals(0.0f, handler.strain());
     assertSame(DATA, handler.data());
   }
 
   @Test
-  @DisplayName("progress from the server is what the screen draws")
-  void takesItsProgressFromTheServer() {
+  @DisplayName("what the server reports is what the screen draws")
+  void takesItsStateFromTheServer() {
     final LockpickingScreenHandler handler = handler();
-    handler.reportFeel(PinFeel.BINDING, 0.5f, 2);
+    handler.reportFeel(PinFeel.BINDING, 6, 0.5f, 0.25f, 0b10010);
 
-    assertEquals(2, handler.pinsSet());
     assertEquals(PinFeel.BINDING, handler.feel());
-    assertEquals(0.5f, handler.settle());
+    assertEquals(6, handler.lift());
+    assertEquals(0.5f, handler.closeness());
+    assertEquals(0.25f, handler.strain());
+    assertEquals(2, handler.pinsSet());
+    assertTrue(handler.isSet(1));
+    assertTrue(handler.isSet(4));
+    assertFalse(handler.isSet(0));
   }
 
   @Test
-  @DisplayName("progress beyond the pins the lock has is pulled back to the lock's own count")
-  void clampsProgressToTheLock() {
+  @DisplayName("a report beyond the lock is pulled back to what the lock can show")
+  void clampsWhatItIsTold() {
     final LockpickingScreenHandler handler = handler();
-    handler.reportFeel(PinFeel.BINDING, 4.0f, 99);
+    handler.reportFeel(null, 99, 4.0f, -1.0f, -1);
 
+    assertEquals(PinFeel.SPRINGY, handler.feel());
+    assertEquals(PuzzleDifficulty.LIFT_TOP, handler.lift());
+    assertEquals(1.0f, handler.closeness());
+    assertEquals(0.0f, handler.strain());
     assertEquals(DATA.pins(), handler.pinsSet());
-    assertEquals(1.0f, handler.settle());
-    handler.reportFeel(null, -1.0f, -4);
-    assertEquals(0, handler.pinsSet());
-    assertEquals(0.0f, handler.settle());
-    assertEquals(PinFeel.COLD, handler.feel());
+    assertFalse(handler.isSet(DATA.pins()));
+    assertFalse(handler.isSet(-1));
   }
 
   @Test

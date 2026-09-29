@@ -17,16 +17,18 @@ class DoorLockBroadcasterTest {
   @Test
   @DisplayName("an empty world sends an empty snapshot rather than nothing at all")
   void turnsNoLocksIntoNoEntries() {
-    assertTrue(DoorLockBroadcaster.entriesOf(Map.of()).isEmpty());
+    assertTrue(DoorLockBroadcaster.entriesOf(Map.of(), anchor -> List.of(anchor)).isEmpty());
   }
 
   @Test
-  @DisplayName("every stored lock becomes one entry keyed by the door it sits on")
+  @DisplayName(
+      "every stored lock becomes one entry keyed by its door, carrying the cells it guards")
   void turnsEveryStoredLockIntoAnEntry() {
     final BlockPos pos = new BlockPos(3, 64, 9);
     final DoorLock lock = new DoorLock(ID, LockMetal.COPPER, true);
 
     assertEquals(
-        List.of(new DoorLockEntry(pos, lock)), DoorLockBroadcaster.entriesOf(Map.of(pos, lock)));
+        List.of(DoorLockEntry.fitted(pos, lock, List.of(pos, pos.up()))),
+        DoorLockBroadcaster.entriesOf(Map.of(pos, lock), anchor -> List.of(anchor, anchor.up())));
   }
 }

@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -22,6 +23,15 @@ public final class LockAnchor {
     return DoorStructures.at(world, pos)
         .map(DoorStructure::origin)
         .or(() -> Optional.of(lowerHalfOf(world, pos)));
+  }
+
+  public static List<BlockPos> cellsOf(final ServerWorld world, final BlockPos anchor) {
+    if (world == null || anchor == null) {
+      return List.of();
+    }
+    return DoorStructures.at(world, anchor)
+        .map(DoorStructure::reservedPositions)
+        .orElseGet(() -> List.of(anchor, anchor.up()));
   }
 
   private static BlockPos lowerHalfOf(final ServerWorld world, final BlockPos pos) {

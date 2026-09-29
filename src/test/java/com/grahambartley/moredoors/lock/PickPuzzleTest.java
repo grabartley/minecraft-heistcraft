@@ -1,9 +1,10 @@
 package com.grahambartley.moredoors.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,66 +13,71 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class PickPuzzleTest {
 
-  private static final PickPuzzle PUZZLE = new PickPuzzle(List.of(20, 55, 80), 5);
+  static final PickPuzzle LOCK =
+      new PickPuzzle(
+          List.of(new LockPin(10, 2, 3), new LockPin(8, 1, 2), new LockPin(12, 3, 4)),
+          List.of(1, 0, 2),
+          2);
 
   @ParameterizedTest
   @CsvSource({
-    "0, 20, BINDING",
-    "0, 25, BINDING",
-    "0, 15, BINDING",
-    "0, 26, WARM",
-    "0, 14, WARM",
-    "0, 35, WARM",
-    "0, 36, COLD",
-    "1, 55, BINDING",
-    "2, 80, BINDING",
-    "2, 20, COLD"
+    "1,1,0,false,BINDING",
+    "1,2,0,false,BINDING",
+    "1,3,0,false,SEIZED",
+    "1,0,0,false,SPRINGY",
+    "0,2,0,false,SPRINGY",
+    "2,3,0,false,SPRINGY",
+    "1,1,1,false,SET",
+    "0,2,1,false,BINDING",
+    "0,1,1,false,SPRINGY",
+    "0,4,1,false,SEIZED",
+    "0,2,1,true,OVERSET",
+    "2,2,1,true,SPRINGY",
+    "2,4,2,false,BINDING",
+    "2,4,3,false,SET",
+    "7,3,0,false,SPRINGY",
+    "-1,3,0,false,SPRINGY"
   })
-  @DisplayName("a pin binds within its own tolerance and warms within reach of it")
-  void feelsEachPinByDistance(final int pin, final int position, final PinFeel expected) {
-    assertEquals(expected, PUZZLE.feelAt(pin, position));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"-1, 20", "3, 80", "99, 50"})
-  @DisplayName("a pin the lock does not have always feels cold")
-  void refusesAPinThatDoesNotExist(final int pin, final int position) {
-    assertEquals(PinFeel.COLD, PUZZLE.feelAt(pin, position));
-  }
-
-  @ParameterizedTest
-  @CsvSource({"-2147483648", "-1", "101", "2147483647"})
-  @DisplayName("a position off the track always feels cold, however extreme the number")
-  void refusesAPositionOffTheTrack(final int position) {
-    assertEquals(PinFeel.COLD, PUZZLE.feelAt(0, position));
+  @DisplayName("a pin feels the way its turn, the tension, and any overset say it should")
+  void theFeelTable(
+      final int pin,
+      final int tension,
+      final int pinsSet,
+      final boolean overset,
+      final PinFeel expected) {
+    assertEquals(expected, LOCK.feelOf(pin, tension, pinsSet, overset));
   }
 
   @Test
-  @DisplayName("the puzzle knows how many pins it holds")
-  void countsItsPins() {
-    assertEquals(3, PUZZLE.pins());
+  @DisplayName("the pins set are the first ones in binding order, not the leftmost")
+  void setPinsFollowTheBindingOrder() {
+    assertTrue(LOCK.isSet(1, 1));
+    assertFalse(LOCK.isSet(0, 1));
+    assertEquals(0b010, LOCK.setMask(1));
+    assertEquals(0b011, LOCK.setMask(2));
+    assertEquals(0b111, LOCK.setMask(9));
+    assertEquals(0, LOCK.setMask(0));
   }
 
   @Test
-  @DisplayName("a lock with no pins is refused")
-  void refusesAPinlessLock() {
-    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(List.of(), 5));
-    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(null, 5));
+  @DisplayName("a lock whose binding order skips or repeats a pin is refused")
+  void refusesABrokenBindingOrder() {
+    final List<LockPin> pins = List.of(new LockPin(10, 1, 2), new LockPin(10, 1, 2));
+
+    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(pins, List.of(0, 0), 2));
+    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(pins, List.of(0), 2));
+    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(pins, List.of(0, 2), 2));
   }
 
   @Test
-  @DisplayName("a set point off the track or a tolerance of nothing is refused")
-  void refusesAnUnreachablePin() {
-    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(List.of(120), 5));
+  @DisplayName("a lock with no pins, or a window past the top of a pin's travel, is refused")
+  void refusesAnUnpickableLock() {
+    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(List.of(), List.of(), 2));
     assertThrows(
-        IllegalArgumentException.class, () -> new PickPuzzle(Arrays.asList((Integer) null), 5));
-    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(List.of(20), 0));
-  }
-
-  @Test
-  @DisplayName("the set points cannot be changed after the server generated them")
-  void holdsItsSetPointsImmutably() {
-    assertThrows(UnsupportedOperationException.class, () -> PUZZLE.setPoints().set(0, 0));
-    assertEquals(PinFeel.BINDING, PUZZLE.feelAt(0, 20));
+        IllegalArgumentException.class,
+        () -> new PickPuzzle(List.of(new LockPin(13, 1, 2)), List.of(0), 8));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new PickPuzzle(List.of(new LockPin(13, 1, 2)), List.of(0), 0));
   }
 }

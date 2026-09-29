@@ -4,45 +4,43 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.config.PickTier;
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class PuzzleDifficultyTest {
 
-  @ParameterizedTest
-  @EnumSource(PickTier.class)
-  @DisplayName("every pickable tier has a difficulty a player can actually solve")
-  void everyTierIsSolvable(final PickTier tier) {
-    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
-
-    assertTrue(difficulty.pins() >= PuzzleDifficulty.FEWEST_PINS);
-    assertTrue(difficulty.tolerance() >= PuzzleDifficulty.TIGHTEST_TOLERANCE);
-  }
-
   @Test
-  @DisplayName("a harder metal is never easier to pick than a softer one")
-  void hardensAcrossTheTiers() {
-    final List<PuzzleDifficulty> difficulties =
-        PickTier.values() == null
-            ? List.of()
-            : java.util.Arrays.stream(PickTier.values()).map(PuzzleDifficulty::of).toList();
-    for (int index = 1; index < difficulties.size(); index++) {
-      final PuzzleDifficulty softer = difficulties.get(index - 1);
-      final PuzzleDifficulty harder = difficulties.get(index);
-      assertTrue(
-          harder.tolerance() <= softer.tolerance() && harder.pins() >= softer.pins(),
-          harder + " is easier than " + softer);
+  @DisplayName("a harder metal never has fewer pins, a wider sweet spot, or a wider window")
+  void harderMetalsAreNeverEasier() {
+    final PickTier[] tiers = PickTier.values();
+    for (int index = 1; index < tiers.length; index++) {
+      final PuzzleDifficulty softer = PuzzleDifficulty.of(tiers[index - 1]);
+      final PuzzleDifficulty harder = PuzzleDifficulty.of(tiers[index]);
+
+      assertTrue(harder.pins() >= softer.pins(), tiers[index] + " has fewer pins");
+      assertTrue(harder.sweetSpot() <= softer.sweetSpot(), tiers[index] + " is more forgiving");
+      assertTrue(harder.window() <= softer.window(), tiers[index] + " has a wider window");
     }
   }
 
+  @Test
+  @DisplayName("the hardest tier is strictly harder than the softest on every axis")
+  void theTiersSpanARealRange() {
+    final PuzzleDifficulty gold = PuzzleDifficulty.of(PickTier.GOLD);
+    final PuzzleDifficulty diamond = PuzzleDifficulty.of(PickTier.DIAMOND);
+
+    assertTrue(diamond.pins() > gold.pins());
+    assertTrue(diamond.sweetSpot() < gold.sweetSpot());
+    assertTrue(diamond.window() < gold.window());
+  }
+
   @ParameterizedTest
-  @CsvSource({"0, 10", "9, 10", "3, 0", "3, 50", "3, 80"})
-  @DisplayName("a difficulty that cannot be picked or cannot be failed is refused")
-  void refusesAnImpossibleDifficulty(final int pins, final int tolerance) {
-    assertThrows(IllegalArgumentException.class, () -> new PuzzleDifficulty(pins, tolerance));
+  @CsvSource({"0,2,2", "9,2,2", "3,0,2", "3,8,2", "3,2,0", "3,2,8"})
+  @DisplayName("a difficulty no lock could be built to is refused")
+  void refusesAnImpossibleDifficulty(final int pins, final int sweetSpot, final int window) {
+    assertThrows(
+        IllegalArgumentException.class, () -> new PuzzleDifficulty(pins, sweetSpot, window));
   }
 }

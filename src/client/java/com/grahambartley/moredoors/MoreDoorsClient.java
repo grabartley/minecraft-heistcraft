@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.client.config.ClientStatePaths;
 import com.grahambartley.moredoors.client.config.SyncedServerConfig;
 import com.grahambartley.moredoors.client.gui.LockpickingScreen;
 import com.grahambartley.moredoors.client.lock.ClientDoorLocks;
+import com.grahambartley.moredoors.client.lock.ClientLockUse;
 import com.grahambartley.moredoors.client.lock.ClientPicking;
 import com.grahambartley.moredoors.client.lock.DoorLockRenderer;
 import com.grahambartley.moredoors.client.registry.DoorRenderLayers;
@@ -12,6 +13,7 @@ import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworkingClient;
 import com.grahambartley.moredoors.registry.ModDoors;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 
 public class MoreDoorsClient implements ClientModInitializer {
@@ -45,6 +47,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     ModNetworkingClient.register();
     DoorRenderLayers.register(ModDoors.doors());
     DoorLockRenderer.register();
+    UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, () -> serverConfig.get().locks()));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
   }
 }

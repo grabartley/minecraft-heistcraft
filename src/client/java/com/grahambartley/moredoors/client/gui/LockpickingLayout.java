@@ -24,7 +24,13 @@ public final class LockpickingLayout {
   public static final int READOUT_X = 80;
   public static final int READOUT_Y = 118;
   public static final int READOUT_LINE = 10;
-  public static final int HINT_Y = PANEL_HEIGHT + 4;
+  public static final int PINS_X = 13;
+  public static final int PINS_Y = 147;
+  public static final int HINT_Y = -12;
+  public static final int WINDOW_LEFT = 7;
+  public static final int WINDOW_TOP = 21;
+  public static final int WINDOW_RIGHT = 167;
+  public static final int WINDOW_BOTTOM = 87;
 
   public static final int CONDITION_X = 148;
   public static final int CONDITION_Y = 142;

@@ -103,15 +103,19 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     context.drawText(
         this.textRenderer,
         Text.translatable(
-                PickReadout.TENSION_KEY, input.control().tension(), PuzzleDifficulty.MOST_TENSION)
-            .append(" ")
-            .append(
-                Text.translatable(PickReadout.PINS_KEY, handler.pinsSet(), handler.data().pins())),
+            PickReadout.TENSION_KEY, input.control().tension(), PuzzleDifficulty.MOST_TENSION),
         LockpickingLayout.READOUT_X,
         LockpickingLayout.READOUT_Y + LockpickingLayout.READOUT_LINE,
         READOUT_COLOUR,
         false);
-    final Text hint = Text.translatable(PickReadout.HINT_KEY);
+    context.drawText(
+        this.textRenderer,
+        Text.translatable(PickReadout.PINS_KEY, handler.pinsSet(), handler.data().pins()),
+        LockpickingLayout.PINS_X,
+        LockpickingLayout.PINS_Y,
+        TITLE_COLOUR,
+        false);
+    final Text hint = Text.translatable(PickReadout.hintKey(handler.feel()));
     context.drawText(
         this.textRenderer,
         hint,
@@ -267,6 +271,11 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   private void drawPick(final DrawContext context) {
     final SheetRegion pick = LockpickingSheet.PICK.region();
     final int pins = handler.data().pins();
+    context.enableScissor(
+        x + LockpickingLayout.WINDOW_LEFT,
+        y + LockpickingLayout.WINDOW_TOP,
+        x + LockpickingLayout.WINDOW_RIGHT,
+        y + LockpickingLayout.WINDOW_BOTTOM);
     final MatrixStack matrices = context.getMatrices();
     matrices.push();
     matrices.translate(
@@ -279,6 +288,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     context.drawTexture(
         LockpickingSheet.TEXTURE, 0, 0, pick.x(), pick.y(), pick.width(), pick.height());
     matrices.pop();
+    context.disableScissor();
   }
 
   private void drawPickCondition(final DrawContext context) {

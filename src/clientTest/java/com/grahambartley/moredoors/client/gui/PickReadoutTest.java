@@ -22,7 +22,14 @@ class PickReadoutTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {PickReadout.TENSION_KEY, PickReadout.PINS_KEY, PickReadout.HINT_KEY})
+  @ValueSource(
+      strings = {
+        PickReadout.TENSION_KEY,
+        PickReadout.PINS_KEY,
+        PickReadout.HINT_KEY,
+        PickReadout.SEIZED_HINT_KEY,
+        PickReadout.OVERSET_HINT_KEY
+      })
   @DisplayName("every line of the readout has English text to show")
   void everyReadoutLineHasEnglishText(final String key) {
     assertTrue(EnglishText.hasTextFor(key), "No text for " + key);
@@ -40,5 +47,18 @@ class PickReadoutTest {
   @DisplayName("a springy pin shows no icon, since most pins feel that way")
   void aSpringyPinShowsNothing(final PinFeel feel) {
     assertEquals(Optional.empty(), PickReadout.feelIcon(feel));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "SPRINGY,more-doors.screen.lockpicking.hint",
+    "BINDING,more-doors.screen.lockpicking.hint",
+    "SET,more-doors.screen.lockpicking.hint",
+    "SEIZED,more-doors.screen.lockpicking.hint.seized",
+    "OVERSET,more-doors.screen.lockpicking.hint.overset"
+  })
+  @DisplayName("a pin that needs the player to back off says how, and any other shows the controls")
+  void theHintTeachesTheWayOut(final PinFeel feel, final String expected) {
+    assertEquals(expected, PickReadout.hintKey(feel));
   }
 }

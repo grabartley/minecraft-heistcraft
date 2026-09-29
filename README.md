@@ -136,16 +136,16 @@ A lockpick gets you through a door whose key you do not have. Sneak and use a lo
 
 Only one pin binds at a time, the next in an order the lock keeps hidden. Every other pin is springy: it lifts freely and sets nothing. Each pin also wants its own tension. Too little and even the binding pin feels springy. Too much and it seizes and will not lift. Get both right and the pin binds, and as you lift it toward its shear line it shivers and its scrape rises in pitch. Reach the line and it sets with a click. Lift past it and it oversets and jams, and the only way out is to drop the tension to zero, which drops every pin you had set. The screen names what the pin under the pick is doing, so the lock reads as springy, binding, seized, set, or overset.
 
-Forcing a seized or jammed pin strains the pick: it bends, the strain bar fills, and it creaks. Ease off and the strain drains quickly. Keep forcing for a full second and the pick slips and wears. Probing springy and binding pins costs nothing. The keyboard works too: A and D or the arrow keys move between pins, W and S lift (Shift for bigger steps), and R and F set the tension.
+Forcing a seized or jammed pin strains the pick: it bends, the strain bar fills, and it creaks. Ease off and the strain drains quickly. Keep forcing for a full second and the pick slips and wears. Probing springy and binding pins costs nothing. The keyboard works too: A and D or the arrow keys move between pins, W and S lift one step at a time, and R and F set the tension.
 
 The lock's metal decides how many pins there are, how wide each pin's tension sweet spot is, and how wide the window past its shear line is before it oversets. Netherite never opens the screen at all.
 
 | Metal | Pins | Tension sweet spot | Set window | Wear per slip |
 |---|---|---|---|---|
-| Gold | 3 | 3 of 5 levels | 4 | 1 |
-| Copper | 4 | 3 of 5 levels | 3 | 1 |
-| Iron | 5 | 2 of 5 levels | 2 | 2 |
-| Diamond | 6 | 2 of 5 levels | 1 | 3 |
+| Gold | 3 | 3 of 7 levels | 4 | 1 |
+| Copper | 4 | 3 of 7 levels | 3 | 1 |
+| Iron | 5 | 2 of 7 levels | 2 | 2 |
+| Diamond | 6 | 2 of 7 levels | 1 | 3 |
 | Netherite | Never | Never | Never | Its key, or breaking the door |
 
 The screen draws the lock and sends the pin under the pick, the tension, and the lift. It is told nothing else. The server generates the pins, their binding order, and their sweet spots when the attempt starts, keeps them, judges every control the moment it arrives, and is the only thing that ever sets a pin, so a client that never worked the lock cannot report that it did. [`docs/adr/0028`](docs/adr/0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md) covers the rules and the trade-offs.

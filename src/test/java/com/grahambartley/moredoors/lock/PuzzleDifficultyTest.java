@@ -37,7 +37,7 @@ class PuzzleDifficultyTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0,2,2", "9,2,2", "3,0,2", "3,6,2", "3,2,0", "3,2,8"})
+  @CsvSource({"0,2,2", "9,2,2", "3,0,2", "3,8,2", "3,2,0", "3,2,8"})
   @DisplayName("a difficulty no lock could be built to is refused")
   void refusesAnImpossibleDifficulty(final int pins, final int sweetSpot, final int window) {
     assertThrows(

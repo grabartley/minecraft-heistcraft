@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class PickControlTest {
 
   @ParameterizedTest
-  @CsvSource({"-3,-1,-9,0,0,0", "2,3,11,2,3,11", "99,99,99,7,5,20"})
+  @CsvSource({"-3,-1,-9,0,0,0", "2,3,11,2,3,11", "99,99,99,7,7,20"})
   @DisplayName("whatever a client sends is pulled back inside the lock")
   void clampsEveryValue(
       final int pin,

@@ -38,6 +38,23 @@ class PickPuzzlesTest {
     }
   }
 
+  @ParameterizedTest
+  @EnumSource(PickTier.class)
+  @DisplayName("no one tension level binds every pin a tier can generate, so tension is a choice")
+  void noTensionFitsEveryPin(final PickTier tier) {
+    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
+    int lightestOfAll = 1;
+    int heaviestOfAll = PuzzleDifficulty.MOST_TENSION;
+    for (int seed = 0; seed < 200; seed++) {
+      for (final LockPin pin : PickPuzzles.generate(difficulty, Random.create(seed)).pins()) {
+        lightestOfAll = Math.max(lightestOfAll, pin.lightest());
+        heaviestOfAll = Math.min(heaviestOfAll, pin.heaviest());
+      }
+    }
+
+    assertTrue(lightestOfAll > heaviestOfAll, tier + " pins all bind at one tension");
+  }
+
   @Test
   @DisplayName("pins do not always bind left to right, so the order has to be found")
   void theBindingOrderIsShuffled() {

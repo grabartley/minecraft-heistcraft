@@ -10,7 +10,6 @@ import com.grahambartley.moredoors.network.PickControlPayload;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.math.MatrixStack;
@@ -23,7 +22,6 @@ import org.lwjgl.glfw.GLFW;
 public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   public static final int NUDGE = 1;
-  public static final int STRIDE = 3;
   public static final int TITLE_COLOUR = 0x404040;
   public static final int READOUT_COLOUR = 0xE0E0E0;
   public static final int HINT_COLOUR = 0xFFFFFF;
@@ -70,7 +68,6 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   @Override
   protected void drawBackground(
       final DrawContext context, final float delta, final int mouseX, final int mouseY) {
-    send(input.hover(LockpickingLayout.pinAt(mouseX - x, handler.data().pins())));
     draw(context, LockpickingSheet.PANEL, x, y);
     draw(
         context,
@@ -125,6 +122,12 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   }
 
   @Override
+  public void mouseMoved(final double mouseX, final double mouseY) {
+    send(input.hover(LockpickingLayout.pinAt(mouseX - x, handler.data().pins())));
+    super.mouseMoved(mouseX, mouseY);
+  }
+
+  @Override
   public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
     if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
       send(input.press(mouseY));
@@ -171,13 +174,12 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   @Override
   public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
-    final int step = Screen.hasShiftDown() ? STRIDE : NUDGE;
     final Optional<PickControl> steered =
         switch (keyCode) {
           case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> Optional.of(input.stepPin(-NUDGE));
           case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> Optional.of(input.stepPin(NUDGE));
-          case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> Optional.of(input.stepLift(step));
-          case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> Optional.of(input.stepLift(-step));
+          case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> Optional.of(input.stepLift(NUDGE));
+          case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> Optional.of(input.stepLift(-NUDGE));
           case GLFW.GLFW_KEY_R -> Optional.of(input.stepTension(NUDGE));
           case GLFW.GLFW_KEY_F -> Optional.of(input.stepTension(-NUDGE));
           default -> Optional.empty();

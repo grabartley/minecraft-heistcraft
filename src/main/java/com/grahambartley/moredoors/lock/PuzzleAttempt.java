@@ -64,7 +64,7 @@ public record PuzzleAttempt(
       return new PuzzleStep(with(steered, 0, false), PickEvent.DROPPED);
     }
     final PuzzleAttempt moved = with(steered, pinsSet, overset);
-    if (moved.feel() != PinFeel.BINDING) {
+    if (!liftsTheBindingPin(steered) || moved.feel() != PinFeel.BINDING) {
       return new PuzzleStep(moved, PickEvent.NONE);
     }
     final int shearLine = puzzle.pin(steered.pin()).shearLine();
@@ -75,6 +75,10 @@ public record PuzzleAttempt(
       return new PuzzleStep(with(steered, pinsSet + 1, false), PickEvent.SET);
     }
     return new PuzzleStep(moved, PickEvent.NONE);
+  }
+
+  private boolean liftsTheBindingPin(final PickControl next) {
+    return next.pin() == control.pin() && next.lift() > control.lift() && feel() == PinFeel.BINDING;
   }
 
   public PuzzleAttempt worked() {

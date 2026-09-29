@@ -2,11 +2,14 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.LockAnchor;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -93,11 +96,26 @@ public final class LockAnchorGameTest implements FabricGameTest {
       tickLimit = LockTestSupport.TICK_LIMIT)
   public void aMultiBlockDoorsLockGuardsEveryCellItOpensOrClosesInto(TestContext context) {
     final DoorStructure structure = LockTestSupport.wideDoor(context);
+    final Set<BlockPos> occupied = new HashSet<>(doorCellsIn(context));
+    context.assertTrue(
+        DoorStructureToggle.setOpen(context.getWorld(), structure, true, null),
+        "The wide door should swing open to show the cells it opens into");
+    occupied.addAll(doorCellsIn(context));
 
     context.assertTrue(
-        Set.copyOf(LockAnchor.cellsOf(context.getWorld(), structure.origin()))
-            .equals(Set.copyOf(structure.reservedPositions())),
-        "A wide door's lock should guard every cell of the door, shut or swung open");
+        Set.copyOf(LockAnchor.cellsOf(context.getWorld(), structure.origin())).equals(occupied),
+        "A wide door's lock should guard exactly the cells the door fills, shut or swung open");
     context.complete();
+  }
+
+  private static Set<BlockPos> doorCellsIn(final TestContext context) {
+    final Set<BlockPos> cells = new HashSet<>();
+    context.forEachRelativePos(
+        relative -> {
+          if (context.getBlockState(relative).getBlock() instanceof DoorBlock) {
+            cells.add(context.getAbsolutePos(relative).toImmutable());
+          }
+        });
+    return cells;
   }
 }

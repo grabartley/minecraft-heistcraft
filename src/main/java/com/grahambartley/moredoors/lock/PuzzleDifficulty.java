@@ -6,7 +6,7 @@ public record PuzzleDifficulty(int pins, int sweetSpot, int window) {
 
   public static final int FEWEST_PINS = 1;
   public static final int MOST_PINS = 8;
-  public static final int MOST_TENSION = 5;
+  public static final int MOST_TENSION = 7;
   public static final int LIFT_TOP = 20;
   public static final int SHEAR_LOWEST = 7;
   public static final int SHEAR_HIGHEST = 13;

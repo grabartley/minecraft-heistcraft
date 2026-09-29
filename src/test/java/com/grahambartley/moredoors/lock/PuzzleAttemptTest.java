@@ -41,8 +41,17 @@ class PuzzleAttemptTest {
     return attempt;
   }
 
+  private static PuzzleAttempt seated(final int pin, final int tension) {
+    return steered(starting(), pin, tension, 0);
+  }
+
+  private static PuzzleAttempt lifted(
+      final PuzzleAttempt from, final int pin, final int tension, final int lift) {
+    return steered(from, pin, tension, 0, pin, tension, lift);
+  }
+
   private static PuzzleAttempt forcing(final int ticks) {
-    PuzzleAttempt attempt = steered(starting(), FIRST, 5, 3);
+    PuzzleAttempt attempt = lifted(starting(), FIRST, 5, 3);
     for (int tick = 0; tick < ticks; tick++) {
       attempt = attempt.worked();
     }
@@ -53,7 +62,7 @@ class PuzzleAttemptTest {
   @CsvSource({"7,NONE,0", "8,SET,1", "9,SET,1", "10,OVERSET,0", "20,OVERSET,0"})
   @DisplayName("a binding pin sets inside its window and oversets past it")
   void liftingTheBindingPin(final int lift, final PickEvent expected, final int pinsSet) {
-    final PuzzleStep step = starting().steer(new PickControl(FIRST, 1, lift));
+    final PuzzleStep step = seated(FIRST, 1).steer(new PickControl(FIRST, 1, lift));
 
     assertEquals(expected, step.event());
     assertEquals(pinsSet, step.attempt().pinsSet());
@@ -63,7 +72,7 @@ class PuzzleAttemptTest {
   @Test
   @DisplayName("once a pin sets, the next pin in the order is the one that binds")
   void theNextPinBindsOnceOneSets() {
-    final PuzzleAttempt oneSet = steered(starting(), FIRST, 1, 8);
+    final PuzzleAttempt oneSet = lifted(starting(), FIRST, 1, 8);
 
     assertEquals(PinFeel.SET, oneSet.feel());
     assertEquals(PinFeel.BINDING, steered(oneSet, SECOND, 2, 0).feel());
@@ -72,16 +81,16 @@ class PuzzleAttemptTest {
   @Test
   @DisplayName("setting the last pin in the order solves the lock")
   void solvesOnTheLastPin() {
-    final PuzzleAttempt oneSet = steered(starting(), FIRST, 1, 8);
+    final PuzzleAttempt oneSet = lifted(starting(), FIRST, 1, 8);
 
     assertFalse(oneSet.isSolved());
-    assertTrue(steered(oneSet, SECOND, 2, 0, SECOND, 2, 10).isSolved());
+    assertTrue(lifted(oneSet, SECOND, 2, 10).isSolved());
   }
 
   @Test
   @DisplayName("a pin lifted out of turn neither sets nor oversets")
   void aPinOutOfTurnDoesNothing() {
-    final PuzzleStep step = starting().steer(new PickControl(SECOND, 2, 20));
+    final PuzzleStep step = seated(SECOND, 2).steer(new PickControl(SECOND, 2, 20));
 
     assertEquals(PickEvent.NONE, step.event());
     assertEquals(PinFeel.SPRINGY, step.attempt().feel());
@@ -90,20 +99,19 @@ class PuzzleAttemptTest {
   @Test
   @DisplayName("an overset pin will not set, however carefully it is lifted, until tension drops")
   void anOversetPinWaitsForTheTensionToDrop() {
-    final PuzzleAttempt overset = steered(starting(), FIRST, 1, 12);
+    final PuzzleAttempt overset = lifted(starting(), FIRST, 1, 12);
 
-    assertEquals(0, steered(overset, FIRST, 1, 0, FIRST, 1, 8).pinsSet());
+    assertEquals(0, lifted(overset, FIRST, 1, 8).pinsSet());
     final PuzzleStep dropped = overset.steer(new PickControl(FIRST, 0, 0));
     assertEquals(PickEvent.DROPPED, dropped.event());
     assertFalse(dropped.attempt().overset());
-    assertEquals(1, steered(dropped.attempt(), FIRST, 1, 8).pinsSet());
+    assertEquals(1, lifted(dropped.attempt(), FIRST, 1, 8).pinsSet());
   }
 
   @Test
   @DisplayName("letting the tension go drops every pin that was set")
   void slackDropsEverySetPin() {
-    final PuzzleStep dropped =
-        steered(starting(), FIRST, 1, 8).steer(new PickControl(SECOND, 0, 0));
+    final PuzzleStep dropped = lifted(starting(), FIRST, 1, 8).steer(new PickControl(SECOND, 0, 0));
 
     assertEquals(PickEvent.DROPPED, dropped.event());
     assertEquals(0, dropped.attempt().pinsSet());
@@ -137,17 +145,17 @@ class PuzzleAttemptTest {
   @Test
   @DisplayName("probing a springy or binding pin never strains the pick")
   void onlyForcingStrains() {
-    assertEquals(0, steered(starting(), SECOND, 2, 20).worked().strain());
-    assertEquals(0, steered(starting(), FIRST, 1, 5).worked().strain());
+    assertEquals(0, lifted(starting(), SECOND, 2, 20).worked().strain());
+    assertEquals(0, lifted(starting(), FIRST, 1, 5).worked().strain());
   }
 
   @Test
   @DisplayName("the pin rises only as far as the lock lets it")
   void showsTheLiftTheLockAllows() {
-    assertEquals(5, steered(starting(), FIRST, 1, 5).liftShown());
-    assertEquals(0, steered(starting(), FIRST, 5, 5).liftShown());
-    assertEquals(PuzzleDifficulty.LIFT_TOP, steered(starting(), FIRST, 1, 12).liftShown());
-    assertEquals(0, steered(starting(), FIRST, 1, 8).liftShown());
+    assertEquals(5, lifted(starting(), FIRST, 1, 5).liftShown());
+    assertEquals(0, lifted(starting(), FIRST, 5, 5).liftShown());
+    assertEquals(PuzzleDifficulty.LIFT_TOP, lifted(starting(), FIRST, 1, 12).liftShown());
+    assertEquals(0, lifted(starting(), FIRST, 1, 8).liftShown());
   }
 
   @ParameterizedTest
@@ -160,8 +168,8 @@ class PuzzleAttemptTest {
   @Test
   @DisplayName("a pin that is not binding gives nothing away about its shear line")
   void onlyABindingPinFeelsClose() {
-    assertEquals(0.0f, steered(starting(), SECOND, 2, 7).closeness());
-    assertEquals(0.0f, steered(starting(), FIRST, 5, 7).closeness());
+    assertEquals(0.0f, lifted(starting(), SECOND, 2, 7).closeness());
+    assertEquals(0.0f, lifted(starting(), FIRST, 5, 7).closeness());
   }
 
   @Test
@@ -202,5 +210,31 @@ class PuzzleAttemptTest {
     assertEquals(PUZZLE.size(), attempt.pinsSet());
     assertEquals(PickControl.RESTING, attempt.control());
     assertEquals(0, attempt.strain());
+  }
+
+  @Test
+  @DisplayName("a pin lifted in one go from another pin is not judged until it rises again")
+  void aLiftCarriedFromAnotherPinIsNotJudged() {
+    final PuzzleStep step = seated(SECOND, 1).steer(new PickControl(FIRST, 1, 8));
+
+    assertEquals(PickEvent.NONE, step.event());
+    assertEquals(PickEvent.SET, step.attempt().steer(new PickControl(FIRST, 1, 9)).event());
+  }
+
+  @Test
+  @DisplayName("easing a seized pin into its band under a raised lift sets nothing")
+  void aHiddenLiftNeverSetsOnATensionChange() {
+    final PuzzleStep eased = lifted(starting(), FIRST, 5, 9).steer(new PickControl(FIRST, 1, 9));
+
+    assertEquals(PickEvent.NONE, eased.event());
+    assertEquals(0, eased.attempt().pinsSet());
+  }
+
+  @Test
+  @DisplayName("lowering a binding pin is never judged, only lifting it")
+  void loweringIsNeverJudged() {
+    final PuzzleAttempt raised = lifted(starting(), FIRST, 1, 6);
+
+    assertEquals(PickEvent.NONE, raised.steer(new PickControl(FIRST, 1, 2)).event());
   }
 }

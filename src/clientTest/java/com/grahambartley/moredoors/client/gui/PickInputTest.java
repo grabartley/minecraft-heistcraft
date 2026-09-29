@@ -99,4 +99,15 @@ class PickInputTest {
 
     assertEquals(new PickControl(0, 0, 3), input.hover(2));
   }
+
+  @Test
+  @DisplayName("a pin chosen with the keys stays chosen until the mouse points at another pin")
+  void aKeyStepSurvivesAStillMouse() {
+    final PickInput input = new PickInput(4);
+    input.hover(1);
+    input.stepPin(2);
+
+    assertEquals(3, input.hover(1).pin());
+    assertEquals(2, input.hover(2).pin());
+  }
 }

@@ -20,7 +20,7 @@ class LockPinTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"6,1,2", "14,1,2", "10,0,2", "10,3,2", "10,1,6"})
+  @CsvSource({"6,1,2", "14,1,2", "10,0,2", "10,3,2", "10,1,8"})
   @DisplayName("a pin whose shear line or sweet spot the lock cannot reach is refused")
   void refusesAPinNobodyCouldSet(final int shearLine, final int lightest, final int heaviest) {
     assertThrows(IllegalArgumentException.class, () -> new LockPin(shearLine, lightest, heaviest));

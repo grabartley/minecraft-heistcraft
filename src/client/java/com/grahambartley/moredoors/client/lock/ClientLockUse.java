@@ -7,6 +7,8 @@ import com.grahambartley.moredoors.lock.LockOutcome;
 import com.grahambartley.moredoors.lock.LockUseDecision;
 import com.grahambartley.moredoors.lock.LockableDoors;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
@@ -21,10 +23,19 @@ public final class ClientLockUse implements UseBlockCallback {
 
   private final ClientDoorLocks locks;
   private final Supplier<LockConfig> config;
+  private final BiPredicate<PlayerEntity, UUID> keyAccess;
 
   public ClientLockUse(final ClientDoorLocks locks, final Supplier<LockConfig> config) {
+    this(locks, config, KeyAccess::hasAccess);
+  }
+
+  public ClientLockUse(
+      final ClientDoorLocks locks,
+      final Supplier<LockConfig> config,
+      final BiPredicate<PlayerEntity, UUID> keyAccess) {
     this.locks = locks;
     this.config = config;
+    this.keyAccess = keyAccess;
   }
 
   @Override
@@ -44,7 +55,7 @@ public final class ClientLockUse implements UseBlockCallback {
             fitted,
             LockableDoors.isLockable(state),
             player.isSneaking(),
-            fitted.filter(lock -> KeyAccess.hasAccess(player, lock.id())).isPresent(),
+            fitted.filter(lock -> keyAccess.test(player, lock.id())).isPresent(),
             config.get());
     return expected == LockOutcome.PASS ? ActionResult.PASS : ActionResult.SUCCESS;
   }

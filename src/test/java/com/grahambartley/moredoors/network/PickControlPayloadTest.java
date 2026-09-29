@@ -33,7 +33,7 @@ class PickControlPayloadTest {
     buf.writeVarInt(400);
     buf.writeVarInt(-1);
 
-    assertEquals(new PickControl(0, 5, 0), PickControlPayload.CODEC.decode(buf).control());
+    assertEquals(new PickControl(0, 7, 0), PickControlPayload.CODEC.decode(buf).control());
   }
 
   @Test

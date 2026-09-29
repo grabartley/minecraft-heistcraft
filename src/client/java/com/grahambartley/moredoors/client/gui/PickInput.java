@@ -10,6 +10,7 @@ public final class PickInput {
   private final int pins;
   private PickControl control = PickControl.RESTING;
   private double pressedAt = Double.NaN;
+  private int pointedAt = -1;
 
   public PickInput(final int pins) {
     this.pins = Math.clamp(pins, PuzzleDifficulty.FEWEST_PINS, PuzzleDifficulty.MOST_PINS);
@@ -24,10 +25,12 @@ public final class PickInput {
   }
 
   public PickControl hover(final int pin) {
-    if (isDragging() || control.isLifting()) {
+    final int pointed = onPin(pin);
+    if (pointed == pointedAt || isDragging() || control.isLifting()) {
       return control;
     }
-    return change(onPin(pin), control.tension(), 0);
+    pointedAt = pointed;
+    return change(pointed, control.tension(), 0);
   }
 
   public PickControl press(final double mouseY) {

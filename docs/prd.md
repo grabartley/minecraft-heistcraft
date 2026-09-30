@@ -280,7 +280,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | Requirement | Statement |
 |---|---|
 | STYLE-12 | A dyed door is crafted undyed and takes a colour by crafting it with one dye, which replaces any colour it had. The colour travels with the door: from the item onto the placed door, and back onto the item when broken |
-| STYLE-13 | An undyed stained glass door has clear leaded glass, and an undyed curtain is natural undyed wool, drawn distinctly from white |
+| STYLE-13 | An undyed stained glass door has clear leaded glass, and an undyed curtain is white |
 | STYLE-14 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
 | STYLE-15 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy |
 | STYLE-16 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
@@ -289,7 +289,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-19 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
-| STYLE-22 | Villagers path through styles that open by hand and swing or slide, opening them fully. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door |
+| STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door |
 
 **Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door.
 
@@ -416,7 +416,7 @@ A sliding door moves along the wall rather than swinging, visibly rather than sn
 | SLIDE-8 | Sliding doors can be disabled, with documented behaviour for doors already placed. The toggle covers every door whose motion is slide, part, or rise: the shoji door, curtain, automatic door, portcullis, and roller shutter. With sliding disabled an automatic door does not open on approach either |
 | SLIDE-9 | A sliding door moves sideways, apart from the middle, or upward, as its style's motion says. Every rule in this section applies to all three |
 | SLIDE-10 | An open door that rises is stowed as a thin band at the top of its opening, has no collision, and leaves the opening's full height walkable |
-| SLIDE-11 | A sliding door closing onto an entity, sideways or downward, stops and returns to open. It never damages, pushes, or traps the entity. It closes again on the next interaction, or for a redstone door on the next change of signal |
+| SLIDE-11 | A sliding door closing onto an entity, sideways or downward, stops and returns to open. It never damages, pushes, or traps the entity. It closes again on the next interaction, for a redstone door on the next change of signal, and for an automatic door once no player has been in range for one second, as AUTO-1 says |
 | SLIDE-12 | A portcullis is drawn as a grid that can be seen and shot through when closed, and blocks movement like any closed door |
 
 **Not supported:** sliding on vanilla doors; a sliding door that swings; sliding driven by the client; a door that slides downward to open; a portcullis or shutter that damages what it lands on.
@@ -498,7 +498,7 @@ A drawbridge stands closed in its opening like a door. Opened, it falls outward 
 |---|---|
 | BRIDGE-1 | A drawbridge hinges along the bottom edge of its opening and lowers outward, toward the side the placing player stood on |
 | BRIDGE-2 | Lowered, the drawbridge lies flat in the row of blocks level with the door's bottom row, reaching outward from the doorway, as wide as the door and as long as the door is tall. Entities can walk on it |
-| BRIDGE-3 | A drawbridge lowers only if every block of the space it would lie in is air or water. Otherwise it stays closed, and the acting player is told why. A deck lowered into water is waterlogged, and the water remains when it rises |
+| BRIDGE-3 | A drawbridge lowers only if every block of the space it would lie in is air or water. Otherwise it stays closed, and the acting player is told why. Only source water counts as water here, and flowing water counts as air. A deck lowered into source water is waterlogged, and the source remains when it rises |
 | BRIDGE-4 | A lowered drawbridge occupies its deck as part of the door, and releases it when it rises |
 | BRIDGE-5 | A drawbridge rising with an entity on its deck leaves that entity where it stood, falling if nothing is beneath it. It never carries, pushes, or traps an entity |
 | BRIDGE-6 | Lowering and raising are animated and driven by the server |

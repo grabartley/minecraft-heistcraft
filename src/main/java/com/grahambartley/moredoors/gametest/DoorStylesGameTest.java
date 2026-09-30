@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.registry.DoorDefinition;
+import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.ArrayList;
@@ -9,13 +10,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.item.ItemStack;
 import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class DoorStylesGameTest implements FabricGameTest {
 
@@ -30,17 +35,44 @@ public final class DoorStylesGameTest implements FabricGameTest {
   public Collection<TestFunction> everyStylePlacesAndRespondsToAHand() {
     final List<TestFunction> functions = new ArrayList<>();
     for (final DoorDefinition definition : ModDoors.DEFINITIONS) {
+      final boolean slides = definition.kind() == DoorKind.SLIDING;
       functions.add(
           new TestFunction(
               BATCH,
               BATCH + "." + definition.name(),
-              TEMPLATE,
+              slides ? SlidingTestSupport.TEMPLATE : TEMPLATE,
               TICK_LIMIT,
               0L,
               true,
-              context -> placeAndInteract(context, definition.name())));
+              slides
+                  ? context -> placeIntoADoorwayAndInteract(context, definition.name())
+                  : context -> placeAndInteract(context, definition.name())));
     }
     return functions;
+  }
+
+  private static void placeIntoADoorwayAndInteract(final TestContext context, final String style) {
+    final DoorBlock door = DoorTestSupport.doorNamed(style);
+    final BlockPos origin =
+        context.getAbsolutePos(SlidingTestSupport.buildPocketedWall(context, 1, 2));
+
+    final ActionResult placed =
+        DoorTestSupport.placeDoorItem(
+            context, new ItemStack(door), origin, SlidingTestSupport.FACING);
+    context.assertTrue(placed == ActionResult.SUCCESS, style + " should place into a doorway");
+
+    final BlockState state = context.getWorld().getBlockState(origin);
+    final ActionResult result =
+        state.onUse(
+            context.getWorld(),
+            DoorTestSupport.survivalPlayer(context),
+            new BlockHitResult(Vec3d.ofCenter(origin), SlidingTestSupport.FACING, origin, false));
+
+    context.assertTrue(result == ActionResult.SUCCESS, style + " should claim a hand interaction");
+    context.assertTrue(
+        context.getWorld().getBlockState(origin).get(DoorBlock.OPEN),
+        style + " should open when a player uses it");
+    context.complete();
   }
 
   private static void placeAndInteract(final TestContext context, final String style) {

@@ -26,7 +26,7 @@ class ConfigSerializerTest {
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 2,
                 false),
-            new SlidingDoorConfig(false),
+            new SlidingDoorConfig(false, 20),
             new LockConfig(
                 false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
             new KnockingConfig(

@@ -1,10 +1,14 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
 import com.grahambartley.moredoors.structure.DoorStructureEdits;
+import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
@@ -17,6 +21,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -79,6 +84,28 @@ public class BaseDoorBlock extends DoorBlock {
 
   public DoorInteractionPipeline getInteractionPipeline() {
     return interactionPipeline;
+  }
+
+  public DoorStructure planStructure(
+      final ServerWorld world,
+      final Opening opening,
+      final boolean splitting,
+      final BlockPos clicked) {
+    return DoorStructurePlacer.structureFor(opening, splitting);
+  }
+
+  public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {}
+
+  public boolean setStructureOpen(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final boolean open,
+      final Entity opener) {
+    return DoorStructureToggle.swing(world, structure, open, opener);
+  }
+
+  public Optional<RefusalReason> refusalUnder(final MoreDoorsConfig config) {
+    return Optional.empty();
   }
 
   @Override

@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 
 public enum DoorKind {
   MULTI_BLOCK(DoorInteractionPipeline.STANDARD),
+  SLIDING(DoorInteractionPipeline.STANDARD),
   SALOON(DoorInteractionPipeline.SALOON);
 
   private final DoorInteractionPipeline defaultPipeline;

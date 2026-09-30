@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
+import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,6 +50,14 @@ public final class DoorRegistrar {
       case MULTI_BLOCK -> {
         final BaseDoorBlock block =
             new BaseDoorBlock(
+                definition.blockSetType(),
+                definition.blockSettings().get(),
+                definition.interactionPipeline());
+        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
+      }
+      case SLIDING -> {
+        final SlidingDoorBlock block =
+            new SlidingDoorBlock(
                 definition.blockSetType(),
                 definition.blockSettings().get(),
                 definition.interactionPipeline());

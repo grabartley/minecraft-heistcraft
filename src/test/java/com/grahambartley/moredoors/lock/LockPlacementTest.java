@@ -121,4 +121,55 @@ class LockPlacementTest {
     assertEquals(0.0f, LockFace.FRONT.turnDegrees(), TOLERANCE);
     assertEquals(180.0f, LockFace.BACK.turnDegrees(), TOLERANCE);
   }
+
+  @Test
+  @DisplayName(
+      "a sliding panel is centred in the jamb, so its two locks sit either side of the middle")
+  void aSlidingPanelsLocksStraddleTheMiddle() {
+    for (final Direction facing : LEVEL) {
+      final Vec3d front =
+          LockPlacement.offsetOnSlidingPanel(facing, DoorHinge.LEFT, 1, LockFace.FRONT);
+      final Vec3d back =
+          LockPlacement.offsetOnSlidingPanel(facing, DoorHinge.LEFT, 1, LockFace.BACK);
+      final double frontDepth =
+          (front.getX() - 0.5) * facing.getOffsetX() + (front.getZ() - 0.5) * facing.getOffsetZ();
+      final double backDepth =
+          (back.getX() - 0.5) * facing.getOffsetX() + (back.getZ() - 0.5) * facing.getOffsetZ();
+
+      assertEquals(
+          1.5 / 16.0 + LockPlacement.FACE_CLEARANCE, frontDepth, TOLERANCE, facing + " front");
+      assertEquals(-frontDepth, backDepth, TOLERANCE, facing + " back");
+    }
+  }
+
+  @Test
+  @DisplayName("a sliding panel's lock sits in the middle of the edge left showing when it is open")
+  void aSlidingPanelsLockSitsOnTheEdgeLeftShowing() {
+    final Vec3d lock =
+        LockPlacement.offsetOnSlidingPanel(Direction.NORTH, DoorHinge.LEFT, 1, LockFace.FRONT);
+    final Direction opening = LockPlacement.openingDirection(Direction.NORTH, DoorHinge.LEFT);
+    final double fromLeadingEdge =
+        0.5
+            - ((lock.getX() - 0.5) * opening.getOffsetX()
+                + (lock.getZ() - 0.5) * opening.getOffsetZ());
+
+    assertEquals(0.125, fromLeadingEdge, TOLERANCE);
+  }
+
+  @Test
+  @DisplayName("the plain placement is the one for a vanilla leaf against the back of its cell")
+  void thePlainPlacementIsTheVanillaLeaf() {
+    for (final LockFace face : LockFace.values()) {
+      assertEquals(
+          LockPlacement.offsetFrom(Direction.NORTH, DoorHinge.RIGHT, 2, face),
+          LockPlacement.offsetFrom(
+              Direction.NORTH,
+              DoorHinge.RIGHT,
+              2,
+              face,
+              LockPlacement.EDGE_INSET,
+              LockPlacement.LEAF_FRONT_DEPTH,
+              LockPlacement.LEAF_BACK_DEPTH));
+    }
+  }
 }

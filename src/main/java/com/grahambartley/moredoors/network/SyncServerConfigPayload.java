@@ -37,7 +37,11 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
 
   private static final PacketCodec<PacketByteBuf, SlidingDoorConfig> SLIDING_DOORS =
       PacketCodec.tuple(
-          PacketCodecs.BOOL, SlidingDoorConfig::slidingDoorsEnabled, SlidingDoorConfig::new);
+          PacketCodecs.BOOL,
+          SlidingDoorConfig::slidingDoorsEnabled,
+          PacketCodecs.VAR_INT,
+          SlidingDoorConfig::slideTicksPerBlock,
+          SlidingDoorConfig::new);
 
   private static final PacketCodec<PacketByteBuf, PickDurations> PICK_DURATIONS =
       PacketCodec.tuple(

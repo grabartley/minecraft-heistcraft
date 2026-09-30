@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.block.DoorColumn;
+import com.grahambartley.moredoors.block.SlidingPockets;
+import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
@@ -131,5 +134,116 @@ class DoorStructureTest {
         IllegalArgumentException.class,
         () -> new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 3),
         "a leaf cannot be wider than the door");
+  }
+
+  private static DoorStructure sliding(final DoorMotion motion, final int width) {
+    return new DoorStructure(ORIGIN, Direction.NORTH, width, 2, width, motion);
+  }
+
+  @Test
+  @DisplayName("a door built the old way swings, so saved doors from before sliding load unchanged")
+  void anOldStructureSwings() {
+    assertEquals(DoorMotion.SWING, new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 1).motion());
+  }
+
+  @Test
+  @DisplayName("a sliding door stays inside its doorway when open, so it reserves nothing else")
+  void aSlidingDoorReservesOnlyItsDoorway() {
+    final DoorStructure door = sliding(DoorMotion.SLIDE_TOWARD_FIRST, 3);
+
+    assertEquals(door.positions(), door.openPositions());
+    assertTrue(door.swingOnlyPositions().isEmpty());
+    assertEquals(door.positions(), door.reservedPositions());
+  }
+
+  @Test
+  @DisplayName("a door sliding toward its first column pockets into the wall before that column")
+  void slidingTowardTheFirstColumnPocketsBeforeIt() {
+    final DoorStructure door = sliding(DoorMotion.SLIDE_TOWARD_FIRST, 2);
+
+    assertEquals(Direction.WEST, door.pocketDirection());
+    assertEquals(
+        Set.of(ORIGIN.west(), ORIGIN.west().up(), ORIGIN.west(2), ORIGIN.west(2).up()),
+        Set.copyOf(door.pocketPositions()));
+    assertEquals(0, door.columnFromPocket(0));
+    assertEquals(1, door.columnFromPocket(1));
+  }
+
+  @Test
+  @DisplayName("a door sliding toward its last column pockets into the wall past that column")
+  void slidingTowardTheLastColumnPocketsPastIt() {
+    final DoorStructure door = sliding(DoorMotion.SLIDE_TOWARD_LAST, 2);
+
+    assertEquals(Direction.EAST, door.pocketDirection());
+    assertEquals(
+        Set.of(ORIGIN.east(2), ORIGIN.east(2).up(), ORIGIN.east(3), ORIGIN.east(3).up()),
+        Set.copyOf(door.pocketPositions()));
+    assertEquals(1, door.columnFromPocket(0));
+    assertEquals(0, door.columnFromPocket(1));
+  }
+
+  @Test
+  @DisplayName("every column of a sliding door names the pocket side as its hinge")
+  void aSlidingDoorHingesOnItsPocketSide() {
+    for (final DoorMotion motion :
+        List.of(DoorMotion.SLIDE_TOWARD_FIRST, DoorMotion.SLIDE_TOWARD_LAST)) {
+      final DoorStructure door = sliding(motion, 3);
+      final DoorHinge expected =
+          motion == DoorMotion.SLIDE_TOWARD_LAST
+              ? DoorHinges.hingedAtLastColumn(Direction.NORTH)
+              : DoorHinges.hingedAtFirstColumn(Direction.NORTH);
+      for (int column = 0; column < 3; column++) {
+        assertEquals(expected, door.hingeForColumn(column), motion + " column " + column);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName(
+      "the hinge a sliding door writes into its cells points at the same pocket it slides into")
+  void theHingeInTheBlockstateAgreesWithThePocket() {
+    for (final Direction facing :
+        List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
+      for (final DoorMotion motion :
+          List.of(DoorMotion.SLIDE_TOWARD_FIRST, DoorMotion.SLIDE_TOWARD_LAST)) {
+        final DoorStructure door = new DoorStructure(ORIGIN, facing, 3, 2, 3, motion);
+        for (int column = 0; column < 3; column++) {
+          assertEquals(
+              door.pocketDirection(),
+              SlidingPockets.pocketDirection(facing, door.hingeForColumn(column)),
+              facing + " " + motion + " column " + column);
+        }
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a swinging door has no pocket to slide into")
+  void aSwingingDoorHasNoPocket() {
+    assertThrows(
+        IllegalStateException.class,
+        () -> new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 2).pocketDirection());
+  }
+
+  @Test
+  @DisplayName("a sliding door is one panel, so a split one is refused")
+  void aSplitSlidingDoorIsRefused() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new DoorStructure(ORIGIN, Direction.NORTH, 4, 2, 2, DoorMotion.SLIDE_TOWARD_FIRST));
+  }
+
+  @Test
+  @DisplayName("a sliding door keeps its motion through saving and loading")
+  void aSlidingDoorRoundTrips() {
+    final DoorStructure door = sliding(DoorMotion.SLIDE_TOWARD_LAST, 3);
+
+    assertEquals(
+        door,
+        DoorStructure.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                DoorStructure.CODEC.encodeStart(JsonOps.INSTANCE, door).getOrThrow())
+            .getOrThrow());
   }
 }

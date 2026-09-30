@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.item;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.FrameDetection;
@@ -12,6 +13,7 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import java.util.Optional;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
@@ -43,7 +45,13 @@ public class BaseDoorItem extends TallBlockItem {
     if (!context.canPlace()) {
       return ActionResult.FAIL;
     }
-    final MultiBlockConfig limits = ServerConfigHolder.current().multiBlock();
+    final MoreDoorsConfig config = ServerConfigHolder.current();
+    final Optional<RefusalReason> unwelcome = getDoorBlock().refusalUnder(config);
+    if (unwelcome.isPresent()) {
+      tell(context.getPlayer(), unwelcome.get());
+      return ActionResult.FAIL;
+    }
+    final MultiBlockConfig limits = config.multiBlock();
     final FrameDetection detection =
         FrameDetector.detect(
             new WorldOpeningSpace(world),
@@ -59,9 +67,11 @@ public class BaseDoorItem extends TallBlockItem {
     final boolean splitting =
         limits.splitWideDoorsIntoDoubleDoors() && !isSneaking(context.getPlayer());
     final Opening opening = ((FrameDetection.Detected) detection).opening();
-    return DoorStructurePlacer.place(world, getDoorBlock(), opening, splitting)
+    final DoorStructure planned =
+        getDoorBlock().planStructure(world, opening, splitting, context.getBlockPos());
+    return DoorStructurePlacer.place(world, getDoorBlock(), planned)
         .map(structure -> settle(world, context, structure))
-        .orElseGet(() -> refuse(world, context, opening, splitting));
+        .orElseGet(() -> refuse(world, context, planned));
   }
 
   private ActionResult settle(
@@ -92,11 +102,8 @@ public class BaseDoorItem extends TallBlockItem {
   }
 
   private ActionResult refuse(
-      final ServerWorld world,
-      final ItemPlacementContext context,
-      final Opening opening,
-      final boolean splitting) {
-    DoorStructurePlacer.refusalFor(world, opening, splitting)
+      final ServerWorld world, final ItemPlacementContext context, final DoorStructure planned) {
+    DoorStructurePlacer.refusalFor(world, planned)
         .ifPresent(reason -> tell(context.getPlayer(), reason));
     return ActionResult.FAIL;
   }

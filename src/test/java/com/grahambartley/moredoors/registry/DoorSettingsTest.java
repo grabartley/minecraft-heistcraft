@@ -41,6 +41,13 @@ class DoorSettingsTest {
             false,
             true),
         Arguments.of(
+            "cherry",
+            DoorSettings.cherry(MapColor.TERRACOTTA_WHITE, DoorSettings.LIGHT_WOOD_STRENGTH),
+            BlockSoundGroup.CHERRY_WOOD,
+            DoorSettings.LIGHT_WOOD_STRENGTH,
+            false,
+            true),
+        Arguments.of(
             "stone",
             DoorSettings.stone(MapColor.DEEPSLATE_GRAY),
             BlockSoundGroup.STONE,

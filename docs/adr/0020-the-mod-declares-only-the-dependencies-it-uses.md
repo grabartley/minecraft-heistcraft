@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-13
+- **Amended by [ADR 0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md):** the sliding door shipped without GeckoLib, so the library did not come back with it.
 
 ## Context
 

@@ -6,7 +6,9 @@ public enum RefusalReason {
   OPENING_TOO_SMALL("more-doors.refusal.opening_too_small"),
   DOORWAY_OBSTRUCTED("more-doors.refusal.doorway_obstructed"),
   NO_ROOM_TO_SWING("more-doors.refusal.no_room_to_swing"),
-  NO_FLOOR_TO_SWING_OVER("more-doors.refusal.no_floor_to_swing_over");
+  NO_FLOOR_TO_SWING_OVER("more-doors.refusal.no_floor_to_swing_over"),
+  NO_WALL_TO_SLIDE_INTO("more-doors.refusal.no_wall_to_slide_into"),
+  SLIDING_DOORS_DISABLED("more-doors.refusal.sliding_doors_disabled");
 
   private final String translationKey;
 

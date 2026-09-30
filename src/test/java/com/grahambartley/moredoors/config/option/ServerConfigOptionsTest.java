@@ -18,10 +18,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ServerConfigOptionsTest {
 
   @Test
-  @DisplayName("the server's sections are sizes, then locks, then knocking")
+  @DisplayName("the server's sections are sizes, then sliding, then locks, then knocking")
   void listsItsSections() {
     assertEquals(
-        List.of(SizeOptions.section(), LockOptions.section(), KnockingOptions.section()),
+        List.of(
+            SizeOptions.section(),
+            SlidingOptions.section(),
+            LockOptions.section(),
+            KnockingOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -32,6 +36,7 @@ class ServerConfigOptionsTest {
 
     assertEquals(
         SizeOptions.options().size()
+            + SlidingOptions.options().size()
             + LockOptions.options().size()
             + KnockingOptions.options().size(),
         all.size());
@@ -83,6 +88,8 @@ class ServerConfigOptionsTest {
             "size.minDoorWidth",
             "size.maxDoorWidth",
             "size.splitWideDoorsIntoDoubleDoors",
+            "sliding.slidingDoorsEnabled",
+            "sliding.slideTicksPerBlock",
             "locks.locksEnabled",
             "locks.lockpickingEnabled",
             "locks.keyringCapacity",

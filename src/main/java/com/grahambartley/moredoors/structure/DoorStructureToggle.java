@@ -40,6 +40,16 @@ public final class DoorStructureToggle {
       final DoorStructure structure,
       final boolean open,
       final Entity opener) {
+    final BlockState origin = world.getBlockState(structure.origin());
+    return origin.getBlock() instanceof BaseDoorBlock block
+        && block.setStructureOpen(world, structure, open, opener);
+  }
+
+  public static boolean swing(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final boolean open,
+      final Entity opener) {
     BlockState origin = world.getBlockState(structure.origin());
     if (!(origin.getBlock() instanceof BaseDoorBlock block)
         || origin.get(DoorBlock.OPEN) == open
@@ -64,6 +74,16 @@ public final class DoorStructureToggle {
     if (open) {
       world.scheduleBlockTick(structure.origin(), block, POWER_RECHECK_TICKS);
     }
+    announce(world, structure, block, open, opener);
+    return true;
+  }
+
+  public static void announce(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final BaseDoorBlock block,
+      final boolean open,
+      final Entity opener) {
     final BlockSetType sounds = block.getBlockSetType();
     SoundPlayer.shared()
         .atBlock(
@@ -75,7 +95,6 @@ public final class DoorStructureToggle {
                 world.getRandom().nextFloat() * 0.1f + 0.9f));
     world.emitGameEvent(
         opener, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, structure.origin());
-    return true;
   }
 
   private static void reclaimDoorway(final ServerWorld world, final DoorStructure structure) {

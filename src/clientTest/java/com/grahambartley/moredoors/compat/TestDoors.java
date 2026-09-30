@@ -18,6 +18,7 @@ public final class TestDoors {
   private static final String HAND_OPENED = "spruce_test_door";
   private static final String REDSTONE_ONLY = "brass_test_door";
   private static final String SALOON = "swinging_test_door";
+  private static final String SLIDING = "sliding_test_door";
 
   private static final DoorRegistrations UNREGISTERED =
       new DoorRegistrations() {
@@ -40,6 +41,10 @@ public final class TestDoors {
 
   public static RegisteredDoor saloon() {
     return built(definition(SALOON, BlockSetType.OAK, DoorKind.SALOON));
+  }
+
+  public static RegisteredDoor sliding() {
+    return built(definition(SLIDING, BlockSetType.OAK, DoorKind.SLIDING));
   }
 
   public static List<RegisteredDoor> multiBlock() {

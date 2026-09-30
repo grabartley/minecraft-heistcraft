@@ -24,6 +24,10 @@ public record MoreDoorsConfig(
     return new MoreDoorsConfig(updated, slidingDoors, locks, knocking);
   }
 
+  public MoreDoorsConfig withSlidingDoors(final SlidingDoorConfig updated) {
+    return new MoreDoorsConfig(multiBlock, updated, locks, knocking);
+  }
+
   public MoreDoorsConfig withLocks(final LockConfig updated) {
     return new MoreDoorsConfig(multiBlock, slidingDoors, updated, knocking);
   }

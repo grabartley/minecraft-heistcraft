@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
+import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -44,7 +46,12 @@ public final class DoorLockRenderer {
               && context.matrixStack() != null
               && context.consumers() != null
               && MoreDoorsClient.serverConfig().get().locks().locksEnabled()) {
-            renderAll(world, context.matrixStack(), context.consumers(), context.camera().getPos());
+            renderAll(
+                world,
+                context.matrixStack(),
+                context.consumers(),
+                context.camera().getPos(),
+                world.getTime() + context.tickCounter().getTickDelta(false));
           }
         });
   }
@@ -53,11 +60,12 @@ public final class DoorLockRenderer {
       final ClientWorld world,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
-      final Vec3d camera) {
+      final Vec3d camera,
+      final double tick) {
     for (final Map.Entry<BlockPos, DoorLock> entry :
         MoreDoorsClient.doorLocks().drawable().entrySet()) {
       if (isInRange(entry.getKey(), camera)) {
-        renderOne(world, matrices, consumers, camera, entry.getKey(), entry.getValue());
+        renderOne(world, matrices, consumers, camera, tick, entry.getKey(), entry.getValue());
       }
     }
   }
@@ -75,6 +83,7 @@ public final class DoorLockRenderer {
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
       final Vec3d camera,
+      final double tick,
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
@@ -82,7 +91,7 @@ public final class DoorLockRenderer {
       return;
     }
     for (final LockFace face : LockFace.values()) {
-      renderFace(world, matrices, consumers, camera, pos, lock, state, face);
+      renderFace(world, matrices, consumers, camera, tick, pos, lock, state, face);
     }
   }
 
@@ -91,18 +100,24 @@ public final class DoorLockRenderer {
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
       final Vec3d camera,
+      final double tick,
       final BlockPos pos,
       final DoorLock lock,
       final BlockState state,
       final LockFace face) {
     final Direction facing = state.get(DoorBlock.FACING);
+    final boolean slides = state.getBlock() instanceof SlidingDoorBlock;
+    final boolean swings = state.get(DoorBlock.OPEN) && !slides;
+    final int leafWidth = LockLeaf.widthAt(world, pos);
     final Vec3d offset =
-        LockPlacement.offsetFrom(
-            facing, state.get(DoorBlock.HINGE), LockLeaf.widthAt(world, pos), face);
+        slides
+            ? LockPlacement.offsetOnSlidingPanel(
+                facing, state.get(DoorBlock.HINGE), leafWidth, face)
+            : LockPlacement.offsetFrom(facing, state.get(DoorBlock.HINGE), leafWidth, face);
     final Vec3d swung =
-        state.get(DoorBlock.OPEN)
+        swings
             ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))
-            : offset;
+            : offset.add(SlidingPanelOffsets.at(world, pos, tick));
     matrices.push();
     matrices.translate(
         pos.getX() + swung.getX() - camera.getX(),
@@ -112,8 +127,7 @@ public final class DoorLockRenderer {
         RotationAxis.POSITIVE_Y.rotationDegrees(
             -facing.asRotation()
                 + face.turnDegrees()
-                + LockSwing.turnDegrees(
-                    state.get(DoorBlock.OPEN), facing, state.get(DoorBlock.HINGE))));
+                + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE))));
     matrices.scale(SCALE, SCALE, SCALE);
     MinecraftClient.getInstance()
         .getItemRenderer()

@@ -12,7 +12,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public record DoorStructure(
-    BlockPos origin, Direction facing, int width, int height, int leftLeafWidth) {
+    BlockPos origin,
+    Direction facing,
+    int width,
+    int height,
+    int leftLeafWidth,
+    DoorMotion motion) {
 
   public static final Codec<DoorStructure> CODEC =
       RecordCodecBuilder.create(
@@ -23,7 +28,10 @@ public record DoorStructure(
                       Direction.CODEC.fieldOf("facing").forGetter(DoorStructure::facing),
                       Codec.INT.fieldOf("width").forGetter(DoorStructure::width),
                       Codec.INT.fieldOf("height").forGetter(DoorStructure::height),
-                      Codec.INT.fieldOf("left_leaf_width").forGetter(DoorStructure::leftLeafWidth))
+                      Codec.INT.fieldOf("left_leaf_width").forGetter(DoorStructure::leftLeafWidth),
+                      DoorMotion.CODEC
+                          .optionalFieldOf("motion", DoorMotion.SWING)
+                          .forGetter(DoorStructure::motion))
                   .apply(instance, DoorStructure::new));
 
   public DoorStructure {
@@ -37,6 +45,21 @@ public record DoorStructure(
       throw new IllegalArgumentException(
           "A left leaf of " + leftLeafWidth + " does not fit a door " + width + " wide");
     }
+    if (motion == null) {
+      throw new IllegalArgumentException("A door structure needs a motion");
+    }
+    if (motion.slides() && leftLeafWidth != width) {
+      throw new IllegalArgumentException("A sliding door moves as one panel and never splits");
+    }
+  }
+
+  public DoorStructure(
+      final BlockPos origin,
+      final Direction facing,
+      final int width,
+      final int height,
+      final int leftLeafWidth) {
+    this(origin, facing, width, height, leftLeafWidth, DoorMotion.SWING);
   }
 
   public Direction widthDirection() {
@@ -85,6 +108,9 @@ public record DoorStructure(
   }
 
   public BlockPos openPosAt(final int column, final int row) {
+    if (motion.slides()) {
+      return posAt(column, row);
+    }
     final int leaf = leafOf(column);
     return posAt(hingeColumn(leaf), row).offset(swingDirection(), leafLocalIndex(column));
   }
@@ -124,7 +150,35 @@ public record DoorStructure(
     return positions;
   }
 
+  public Direction pocketDirection() {
+    return switch (motion) {
+      case SLIDE_TOWARD_FIRST -> widthDirection().getOpposite();
+      case SLIDE_TOWARD_LAST -> widthDirection();
+      case SWING -> throw new IllegalStateException("A swinging door has no pocket");
+    };
+  }
+
+  public int columnFromPocket(final int column) {
+    return motion == DoorMotion.SLIDE_TOWARD_LAST ? width - 1 - column : column;
+  }
+
+  public List<BlockPos> pocketPositions() {
+    final Direction pocket = pocketDirection();
+    final BlockPos pocketEdge =
+        motion == DoorMotion.SLIDE_TOWARD_LAST ? posAt(width - 1, 0) : origin;
+    final List<BlockPos> positions = new ArrayList<>(size());
+    for (int depth = 1; depth <= width; depth++) {
+      for (int row = 0; row < height; row++) {
+        positions.add(pocketEdge.offset(pocket, depth).up(row));
+      }
+    }
+    return positions;
+  }
+
   public DoorHinge hingeForColumn(final int column) {
+    if (motion == DoorMotion.SLIDE_TOWARD_LAST) {
+      return DoorHinges.hingedAtLastColumn(facing);
+    }
     return column < leftLeafWidth
         ? DoorHinges.hingedAtFirstColumn(facing)
         : DoorHinges.hingedAtLastColumn(facing);

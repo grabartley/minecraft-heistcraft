@@ -41,6 +41,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0031](0031-a-knock-is-the-first-hit-of-an-empty-hand.md) | A knock is the first hit of an empty hand |
 | [0032](0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) | Every sound goes through one player that decides who hears it |
 | [0033](0033-a-doorbell-gives-no-redstone-signal.md) | A doorbell gives no redstone signal |
+| [0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) | A sliding door is drawn by one block entity and felt in quarters |
 
 ## Writing A New Record
 

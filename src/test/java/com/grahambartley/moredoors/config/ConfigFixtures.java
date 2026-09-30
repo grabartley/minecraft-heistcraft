@@ -15,7 +15,7 @@ public final class ConfigFixtures {
   public static final MoreDoorsConfig SLIDING_OFF =
       new MoreDoorsConfig(
           MultiBlockConfig.DEFAULT,
-          new SlidingDoorConfig(false),
+          new SlidingDoorConfig(false, 20),
           LockConfig.DEFAULT,
           KnockingConfig.DEFAULT);
 

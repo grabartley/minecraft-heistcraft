@@ -22,8 +22,11 @@ public final class DoorStructurePlacer {
       final BaseDoorBlock block,
       final Opening opening,
       final boolean splitting) {
-    final DoorStructure structure = structureFor(opening, splitting);
+    return place(world, block, structureFor(opening, splitting));
+  }
 
+  public static Optional<DoorStructure> place(
+      final ServerWorld world, final BaseDoorBlock block, final DoorStructure structure) {
     if (refusalFor(world, structure).isPresent()) {
       return Optional.empty();
     }
@@ -36,6 +39,7 @@ public final class DoorStructurePlacer {
     }
 
     DoorStructures.attach(world, structure);
+    block.onStructurePlaced(world, structure);
     return Optional.of(structure);
   }
 
@@ -45,6 +49,11 @@ public final class DoorStructurePlacer {
       if (!world.getBlockState(pos).isReplaceable()) {
         return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
       }
+    }
+    if (structure.motion().slides()) {
+      return SlidingDoorLayout.hasWallFor(world, structure)
+          ? Optional.empty()
+          : Optional.of(RefusalReason.NO_WALL_TO_SLIDE_INTO);
     }
     for (final BlockPos pos : structure.swingOnlyPositions()) {
       if (!world.getBlockState(pos).isReplaceable()) {

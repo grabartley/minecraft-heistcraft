@@ -156,5 +156,5 @@
   "more-doors.config.option.knocking.doorbellVolume": "Doorbell volume",
   "more-doors.config.option.knocking.doorbellVolume.description": "How loud the chime is right beside the doorbell, as a percentage.",
   "more-doors.config.option.knocking.doorbellCooldown": "Doorbell cooldown",
-  "more-doors.config.option.knocking.doorbellCooldown.description": "Ticks a doorbell stays pressed after it chimes before it can chime again. 20 ticks is one second."
+  "more-doors.config.option.knocking.doorbellCooldown.description": "Ticks a rung doorbell stays down before it can chime again. 20 ticks is one second."
 }

@@ -201,7 +201,7 @@ Knocking only happens with an empty hand and in survival. A tool in hand means y
 
 The knock sounds like the door. Wooden doors knock like wood, iron, gold, netherite, copper, and barred doors like metal, the glass door like glass, and deepslate and quartz doors like stone. Each material has three takes, so repeated knocking does not sound like a loop.
 
-A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears by default. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. While it is pressed it gives a redstone pulse like a stone button, so a doorbell can also drive a contraption.
+A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears by default. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. While it is pressed it powers redstone right beside it, so a doorbell can also drive a contraption. Unlike a button, it never powers the block it hangs on, so ringing the bell never opens the door next to it.
 
 If an operator turns doorbells off, placed doorbells stay where they are and still press and pulse, but make no chime, and the player who pressed one is told why.
 

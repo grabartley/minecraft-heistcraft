@@ -82,8 +82,24 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
 
     context.assertTrue(bell(context).get(ButtonBlock.POWERED), "A pressed doorbell is powered");
     context.assertTrue(
-        context.getWorld().isReceivingRedstonePower(context.getAbsolutePos(WALL)),
-        "The wall a doorbell hangs on should be powered, like a button's");
+        context.getWorld().isReceivingRedstonePower(context.getAbsolutePos(BELL.east())),
+        "Redstone right beside a pressed doorbell should be powered");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void pressingADoorbellNeverOpensTheDoorBesideIt(TestContext context) {
+    hangBell(context);
+    LockTestSupport.placeVanillaDoor(context, WALL.east());
+
+    context.useBlock(BELL, presser(context));
+
+    context.assertTrue(
+        context.getWorld().getReceivedStrongRedstonePower(context.getAbsolutePos(WALL)) == 0,
+        "The wall a doorbell hangs on should not be strongly powered, so it passes nothing on");
+    context.assertFalse(
+        DoorTestSupport.isOpen(context, WALL.east()),
+        "Ringing the doorbell must not open the door beside it");
     context.complete();
   }
 

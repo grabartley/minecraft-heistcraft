@@ -2,6 +2,8 @@
   "values": [
     "more-doors:deepslate_door",
     "more-doors:quartz_door",
-    "more-doors:barred_door"
+    "more-doors:barred_door",
+    "more-doors:portcullis_door",
+    "more-doors:roller_shutter_door"
   ]
 }

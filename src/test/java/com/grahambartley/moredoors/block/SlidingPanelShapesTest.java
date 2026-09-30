@@ -21,7 +21,9 @@ class SlidingPanelShapesTest {
         Arguments.of(Direction.NORTH, Direction.WEST, new Box(0, 0, 6.5 / 16, 0.5, 1, 9.5 / 16)),
         Arguments.of(Direction.NORTH, Direction.EAST, new Box(0.5, 0, 6.5 / 16, 1, 1, 9.5 / 16)),
         Arguments.of(Direction.EAST, Direction.NORTH, new Box(6.5 / 16, 0, 0, 9.5 / 16, 1, 0.5)),
-        Arguments.of(Direction.WEST, Direction.SOUTH, new Box(6.5 / 16, 0, 0.5, 9.5 / 16, 1, 1)));
+        Arguments.of(Direction.WEST, Direction.SOUTH, new Box(6.5 / 16, 0, 0.5, 9.5 / 16, 1, 1)),
+        Arguments.of(Direction.NORTH, Direction.UP, new Box(0, 0.5, 6.5 / 16, 1, 1, 9.5 / 16)),
+        Arguments.of(Direction.EAST, Direction.UP, new Box(6.5 / 16, 0.5, 0, 9.5 / 16, 1, 1)));
   }
 
   private static void assertBox(final Box expected, final Box actual) {

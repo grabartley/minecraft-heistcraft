@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.registry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonPrimitive;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
@@ -40,10 +41,23 @@ class ModBlockSetTypesTest {
     assertFalse(doorbell.canButtonBeActivatedByArrows());
   }
 
+  @Test
+  @DisplayName("the roller shutter set sounds like iron but opens by hand and ignores wind charges")
+  void rollerShutterSoundsLikeIronAndOpensByHand() {
+    final BlockSetType shutter = ModBlockSetTypes.ROLLER_SHUTTER;
+
+    assertEquals(BlockSoundGroup.METAL, shutter.soundType());
+    assertEquals(BlockSetType.IRON.doorOpen(), shutter.doorOpen());
+    assertEquals(BlockSetType.IRON.doorClose(), shutter.doorClose());
+    assertTrue(shutter.canOpenByHand());
+    assertFalse(shutter.canOpenByWindCharge());
+  }
+
   private static Stream<Arguments> named() {
     return Stream.of(
         Arguments.of("more-doors:glass_door", ModBlockSetTypes.GLASS_DOOR),
-        Arguments.of("more-doors:doorbell", ModBlockSetTypes.DOORBELL));
+        Arguments.of("more-doors:doorbell", ModBlockSetTypes.DOORBELL),
+        Arguments.of("more-doors:roller_shutter", ModBlockSetTypes.ROLLER_SHUTTER));
   }
 
   @ParameterizedTest

@@ -172,4 +172,46 @@ class LockPlacementTest {
               LockPlacement.LEAF_BACK_DEPTH));
     }
   }
+
+  @ParameterizedTest
+  @ValueSource(ints = {1, 2, 3, 5})
+  @DisplayName("a rising panel carries its lock in the middle of the doorway, in its bottom band")
+  void aRisingPanelsLockSitsInTheMiddleOfItsBottomBand(final int width) {
+    for (final Direction facing : LEVEL) {
+      for (final DoorHinge hinge : DoorHinge.values()) {
+        final Vec3d offset =
+            LockPlacement.offsetOnRisingPanel(facing, hinge, width, LockFace.FRONT);
+        final Direction opening = LockPlacement.openingDirection(facing, hinge);
+        final int sign = opening.getOffsetX() != 0 ? opening.getOffsetX() : opening.getOffsetZ();
+        final double across = opening.getOffsetX() != 0 ? offset.getX() : offset.getZ();
+
+        assertEquals(
+            width / 2.0,
+            (across - (sign > 0 ? 0.0 : 1.0)) * sign,
+            TOLERANCE,
+            facing + " " + hinge + " at width " + width + " is off the middle");
+        assertEquals(1.0 / 8.0, offset.getY(), TOLERANCE);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a rising panel's lock sits as proud of the panel as a sliding panel's does")
+  void aRisingPanelsLockSitsAtTheSameDepthAsASlidingOne() {
+    for (final Direction facing : LEVEL) {
+      for (final LockFace face : LockFace.values()) {
+        final Vec3d rising = LockPlacement.offsetOnRisingPanel(facing, DoorHinge.LEFT, 1, face);
+        final Vec3d sliding = LockPlacement.offsetOnSlidingPanel(facing, DoorHinge.LEFT, 1, face);
+
+        assertEquals(
+            sliding.getX() * Math.abs(facing.getOffsetX()),
+            rising.getX() * Math.abs(facing.getOffsetX()),
+            TOLERANCE);
+        assertEquals(
+            sliding.getZ() * Math.abs(facing.getOffsetZ()),
+            rising.getZ() * Math.abs(facing.getOffsetZ()),
+            TOLERANCE);
+      }
+    }
+  }
 }

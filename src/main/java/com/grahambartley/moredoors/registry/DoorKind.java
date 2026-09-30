@@ -5,12 +5,18 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 public enum DoorKind {
   MULTI_BLOCK(DoorInteractionPipeline.STANDARD),
   SLIDING(DoorInteractionPipeline.STANDARD),
+  PORTCULLIS(DoorInteractionPipeline.STANDARD),
+  ROLLER_SHUTTER(DoorInteractionPipeline.STANDARD),
   SALOON(DoorInteractionPipeline.SALOON);
 
   private final DoorInteractionPipeline defaultPipeline;
 
   DoorKind(final DoorInteractionPipeline defaultPipeline) {
     this.defaultPipeline = defaultPipeline;
+  }
+
+  public boolean rises() {
+    return this == PORTCULLIS || this == ROLLER_SHUTTER;
   }
 
   public DoorInteractionPipeline defaultPipeline() {

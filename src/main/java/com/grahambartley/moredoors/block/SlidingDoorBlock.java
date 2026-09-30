@@ -88,7 +88,16 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
       final BlockView world,
       final BlockPos pos,
       final ShapeContext context) {
-    return SlidingPanelShapes.shapeFor(state);
+    return panelShape(state);
+  }
+
+  public VoxelShape panelShape(final BlockState state) {
+    return SlidingPanelShapes.shapeFor(
+        state.get(FACING), pocketOf(state), state.get(SlidingDoorBlock.COVER));
+  }
+
+  public Direction pocketOf(final BlockState state) {
+    return SlidingPockets.pocketDirection(state);
   }
 
   @Override

@@ -154,15 +154,23 @@ public record DoorStructure(
     return switch (motion) {
       case SLIDE_TOWARD_FIRST -> widthDirection().getOpposite();
       case SLIDE_TOWARD_LAST -> widthDirection();
+      case RISE -> Direction.UP;
       case SWING -> throw new IllegalStateException("A swinging door has no pocket");
     };
   }
 
-  public int columnFromPocket(final int column) {
-    return motion == DoorMotion.SLIDE_TOWARD_LAST ? width - 1 - column : column;
+  public int cellFromPocket(final int column, final int row) {
+    return switch (motion) {
+      case SLIDE_TOWARD_LAST -> width - 1 - column;
+      case RISE -> height - 1 - row;
+      case SWING, SLIDE_TOWARD_FIRST -> column;
+    };
   }
 
   public List<BlockPos> pocketPositions() {
+    if (!motion.slidesSideways()) {
+      throw new IllegalStateException("Only a door that slides sideways has a pocket in the wall");
+    }
     final Direction pocket = pocketDirection();
     final BlockPos pocketEdge =
         motion == DoorMotion.SLIDE_TOWARD_LAST ? posAt(width - 1, 0) : origin;

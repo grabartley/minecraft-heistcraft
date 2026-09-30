@@ -70,7 +70,8 @@
       "com.grahambartley.moredoors.gametest.LockFeedbackGameTest",
       "com.grahambartley.moredoors.gametest.KnockingCommandsGameTest",
       "com.grahambartley.moredoors.gametest.SlidingDoorGameTest",
-      "com.grahambartley.moredoors.gametest.SlidingCommandsGameTest"
+      "com.grahambartley.moredoors.gametest.SlidingCommandsGameTest",
+      "com.grahambartley.moredoors.gametest.RisingDoorGameTest"
     ]
   },
   "mixins": [

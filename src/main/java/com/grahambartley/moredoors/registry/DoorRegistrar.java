@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.PortcullisDoorBlock;
+import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.item.BaseDoorItem;
@@ -58,6 +60,22 @@ public final class DoorRegistrar {
       case SLIDING -> {
         final SlidingDoorBlock block =
             new SlidingDoorBlock(
+                definition.blockSetType(),
+                definition.blockSettings().get(),
+                definition.interactionPipeline());
+        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
+      }
+      case PORTCULLIS -> {
+        final PortcullisDoorBlock block =
+            new PortcullisDoorBlock(
+                definition.blockSetType(),
+                definition.blockSettings().get(),
+                definition.interactionPipeline());
+        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
+      }
+      case ROLLER_SHUTTER -> {
+        final RollerShutterDoorBlock block =
+            new RollerShutterDoorBlock(
                 definition.blockSetType(),
                 definition.blockSettings().get(),
                 definition.interactionPipeline());

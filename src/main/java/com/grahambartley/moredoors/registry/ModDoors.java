@@ -42,7 +42,15 @@ public final class ModDoors {
                   "shoji_door",
                   BlockSetType.CHERRY,
                   DoorSettings.cherry(MapColor.TERRACOTTA_WHITE, DoorSettings.LIGHT_WOOD_STRENGTH))
-              .with(DoorKind.SLIDING));
+              .with(DoorKind.SLIDING),
+          DoorDefinition.of(
+                  "portcullis_door", BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY))
+              .with(DoorKind.PORTCULLIS),
+          DoorDefinition.of(
+                  "roller_shutter_door",
+                  ModBlockSetTypes.ROLLER_SHUTTER,
+                  DoorSettings.metal(MapColor.IRON_GRAY))
+              .with(DoorKind.ROLLER_SHUTTER));
 
   private static List<RegisteredDoor> doors = List.of();
 

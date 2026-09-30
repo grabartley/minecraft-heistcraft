@@ -1,9 +1,13 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.block.RisingDoorBlock;
+import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.block.SlidingPanelShapes;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.structure.DoorHinges;
 import com.grahambartley.moredoors.structure.SlidingPanel;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -13,6 +17,7 @@ public final class LockPlacement {
   public static final double HANDLE_HEIGHT = 1.0;
   public static final double EDGE_INSET = 0.22;
   public static final double SLIDING_EDGE_INSET = SlidingPanel.EDGE_LEFT_SHOWING / 2.0;
+  public static final double RISING_LOCK_HEIGHT = SlidingPanel.EDGE_LEFT_SHOWING / 2.0;
   public static final double LEAF_THICKNESS = 3.0 / 16.0;
   public static final double FACE_CLEARANCE = 0.03;
   public static final double LEAF_FRONT_DEPTH = 1.0 - LEAF_THICKNESS;
@@ -36,6 +41,18 @@ public final class LockPlacement {
         facing, hinge, leafWidth, face, EDGE_INSET, LEAF_FRONT_DEPTH, LEAF_BACK_DEPTH);
   }
 
+  public static Vec3d offsetFor(final BlockState state, final int leafWidth, final LockFace face) {
+    final Direction facing = state.get(DoorBlock.FACING);
+    final DoorHinge hinge = state.get(DoorBlock.HINGE);
+    if (state.getBlock() instanceof RisingDoorBlock) {
+      return offsetOnRisingPanel(facing, hinge, leafWidth, face);
+    }
+    if (state.getBlock() instanceof SlidingDoorBlock) {
+      return offsetOnSlidingPanel(facing, hinge, leafWidth, face);
+    }
+    return offsetFrom(facing, hinge, leafWidth, face);
+  }
+
   public static Vec3d offsetOnSlidingPanel(
       final Direction facing, final DoorHinge hinge, final int leafWidth, final LockFace face) {
     return offsetFrom(
@@ -48,6 +65,17 @@ public final class LockPlacement {
         SlidingPanelShapes.PANEL_FAR);
   }
 
+  public static Vec3d offsetOnRisingPanel(
+      final Direction facing, final DoorHinge hinge, final int leafWidth, final LockFace face) {
+    requireLeaf(leafWidth);
+    return placed(
+        facing,
+        hinge,
+        (leafWidth - 1) / 2.0,
+        RISING_LOCK_HEIGHT,
+        proudFor(face, SlidingPanelShapes.PANEL_NEAR, SlidingPanelShapes.PANEL_FAR));
+  }
+
   public static Vec3d offsetFrom(
       final Direction facing,
       final DoorHinge hinge,
@@ -56,15 +84,31 @@ public final class LockPlacement {
       final double edgeInset,
       final double frontDepth,
       final double backDepth) {
+    requireLeaf(leafWidth);
+    return placed(
+        facing,
+        hinge,
+        leafWidth - 0.5 - edgeInset,
+        HANDLE_HEIGHT,
+        proudFor(face, frontDepth, backDepth));
+  }
+
+  private static void requireLeaf(final int leafWidth) {
     if (leafWidth < 1) {
       throw new IllegalArgumentException("A leaf carrying a lock is at least one block wide");
     }
+  }
+
+  private static Vec3d placed(
+      final Direction facing,
+      final DoorHinge hinge,
+      final double along,
+      final double height,
+      final double proud) {
     final Direction opening = openingDirection(facing, hinge);
-    final double along = leafWidth - 0.5 - edgeInset;
-    final double proud = proudFor(face, frontDepth, backDepth);
     return new Vec3d(
         0.5 + opening.getOffsetX() * along + facing.getOffsetX() * proud,
-        HANDLE_HEIGHT,
+        height,
         0.5 + opening.getOffsetZ() * along + facing.getOffsetZ() * proud);
   }
 

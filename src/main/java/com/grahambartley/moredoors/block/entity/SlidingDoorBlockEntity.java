@@ -32,7 +32,7 @@ public class SlidingDoorBlockEntity extends BlockEntity {
   }
 
   private Optional<SlidingPanel> panel() {
-    return structure().map(found -> new SlidingPanel(found.width()));
+    return structure().map(SlidingPanel::of);
   }
 
   public SlideMotion motion() {

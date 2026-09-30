@@ -25,6 +25,24 @@ public final class ModBlockSetTypes {
               BlockSetType.OAK.buttonClickOff(),
               BlockSetType.OAK.buttonClickOn()));
 
+  public static final BlockSetType ROLLER_SHUTTER =
+      BlockSetType.register(
+          new BlockSetType(
+              MoreDoors.MOD_ID + ":roller_shutter",
+              true,
+              false,
+              false,
+              BlockSetType.ActivationRule.MOBS,
+              BlockSoundGroup.METAL,
+              SoundEvents.BLOCK_IRON_DOOR_CLOSE,
+              SoundEvents.BLOCK_IRON_DOOR_OPEN,
+              SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE,
+              SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN,
+              SoundEvents.BLOCK_METAL_PRESSURE_PLATE_CLICK_OFF,
+              SoundEvents.BLOCK_METAL_PRESSURE_PLATE_CLICK_ON,
+              SoundEvents.BLOCK_STONE_BUTTON_CLICK_OFF,
+              SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON));
+
   public static final BlockSetType DOORBELL =
       BlockSetType.register(
           new BlockSetType(

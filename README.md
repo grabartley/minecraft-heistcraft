@@ -8,7 +8,7 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a shoji door that slides into the wall, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a shoji door that slides into the wall, a portcullis and a roller shutter that rise into the top of the doorway, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
 Still to come: the rest of the new styles and motions the PRD lists.
 
@@ -46,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Eleven styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Thirteen styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -61,8 +61,10 @@ Eleven styles, none of them a door vanilla already ships. Every one of them is c
 | Barred Door | 6 iron bars | No, redstone only | Pickaxe, stone or better |
 | Saloon Door | 4 spruce planks with 2 sticks up the hinge side | Yes, from either side | Axe |
 | Shoji Door | 4 cherry planks with 2 paper through the middle | Yes | Axe |
+| Portcullis | 4 iron bars with 2 dark oak planks through the middle | No, redstone only | Pickaxe, stone or better |
+| Roller Shutter | 4 iron ingots with 2 chains through the middle | Yes, but villagers never raise it | Pickaxe, stone or better |
 
-Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, screen, and shoji doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, and barred doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, and shoji doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla.
 
@@ -81,6 +83,19 @@ The shoji door slides instead of swinging. It fills its doorway like any other s
 - **Turning sliding doors off** with `slidingDoorsEnabled false` stops new ones being placed, with a message saying so. Doors already standing keep working, so nobody is shut in or out, but they open and shut at once instead of sliding. Turning it back on brings the slide back.
 
 [`docs/adr/0034`](docs/adr/0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) covers the design.
+
+### Rising Doors
+
+The portcullis and the roller shutter rise instead of swinging. They fill the doorway like any other style, always as one panel, at any width, and they never split. They follow every sliding door rule above except the wall: the panel goes up into the top of the doorway, not into the wall beside it, so a rising door needs nothing around the doorway but its frame.
+
+- **Open, it is out of the way.** The panel is stowed as a thin band at the top of the doorway. That band has no collision, so the doorway's full height can be walked through. The portcullis leaves the tips of its bars showing. The roller shutter's slats roll up under its housing, which stays where it is.
+- **It never comes down on anyone.** Closing onto a player, mob, or other solid entity, it stops and goes back up without hurting them. Click it again once the way is clear. A redstone portcullis comes down the next time its signal goes off.
+- **The portcullis is a grid.** Shut, it blocks anyone walking into it, but you can see through it and shoot arrows and other projectiles through it.
+- **Villagers never raise either one.**
+- **A lock sits in the middle of the panel's bottom edge**, so it rides up with the panel and stays in view in the band when the door is open.
+- The same `slidingDoorsEnabled` and `slideTicksPerBlock` options cover rising doors.
+
+[`docs/adr/0035`](docs/adr/0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) covers the design.
 
 ## Locks And Keys
 
@@ -233,7 +248,7 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors size minDoorWidth <n>` | 1 | 1 or above, and not above `maxDoorWidth` |
 | `/moredoors size maxDoorWidth <n>` | 5 | 1 or above, and not below `minDoorWidth` |
 | `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
-| `/moredoors sliding slidingDoorsEnabled <true\|false>` | `true` | `false` stops new sliding doors being placed, and placed ones open and shut at once |
+| `/moredoors sliding slidingDoorsEnabled <true\|false>` | `true` | `false` stops new sliding and rising doors being placed, and placed ones open and shut at once |
 | `/moredoors sliding slideTicksPerBlock <ticks>` | 10 | 4 to 40. Ticks the panel takes to move one block |
 | `/moredoors locks keyringCapacity <n>` | 12 | 1 to 64 |
 | `/moredoors locks locksEnabled <true\|false>` | `true` | |

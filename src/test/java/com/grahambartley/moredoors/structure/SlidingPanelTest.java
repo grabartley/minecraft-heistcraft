@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.stream.Stream;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -75,6 +77,45 @@ class SlidingPanelTest {
     assertEquals(0.0, panel.offset(-1.0));
     assertEquals(0.875, panel.offset(0.5), 1.0e-9);
     assertEquals(1.75, panel.offset(2.0), 1.0e-9);
+  }
+
+  private static Stream<Arguments> coverOfAThreeHighRisingPanel() {
+    return Stream.of(
+        Arguments.of(0.0, new int[] {4, 4, 4}),
+        Arguments.of(0.5, new int[] {4, 3, 0}),
+        Arguments.of(0.9, new int[] {3, 0, 0}),
+        Arguments.of(1.0, new int[] {0, 0, 0}));
+  }
+
+  @ParameterizedTest(name = "progress {0}")
+  @MethodSource("coverOfAThreeHighRisingPanel")
+  @DisplayName("a rising panel is felt like a sliding one until it is stowed, then not at all")
+  void aStowedRisingPanelIsNotFelt(final double progress, final int[] expected) {
+    final SlidingPanel panel = new SlidingPanel(3, true);
+    for (int fromTop = 0; fromTop < expected.length; fromTop++) {
+      assertEquals(expected[fromTop], panel.coverAt(fromTop, progress), "row " + fromTop);
+    }
+  }
+
+  @Test
+  @DisplayName("a rising panel still leaves its edge showing, it just cannot be walked into")
+  void aRisingPanelLeavesItsEdgeShowing() {
+    final SlidingPanel panel = new SlidingPanel(3, true);
+
+    assertEquals(2.75, panel.travel(), 1.0e-9);
+    assertEquals(2.75, panel.offset(1.0), 1.0e-9);
+  }
+
+  @Test
+  @DisplayName("a rising door's panel runs its height, and a sliding door's runs its width")
+  void aPanelRunsTheWayItMoves() {
+    final DoorStructure rising =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 4, 2, DoorMotion.RISE);
+    final DoorStructure sliding =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 4, 2, DoorMotion.SLIDE_TOWARD_FIRST);
+
+    assertEquals(new SlidingPanel(4, true), SlidingPanel.of(rising));
+    assertEquals(new SlidingPanel(2, false), SlidingPanel.of(sliding));
   }
 
   @Test

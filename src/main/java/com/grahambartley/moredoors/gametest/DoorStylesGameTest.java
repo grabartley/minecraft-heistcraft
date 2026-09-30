@@ -29,32 +29,39 @@ public final class DoorStylesGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   private static final Set<String> REDSTONE_ONLY =
-      Set.of("gold_door", "netherite_door", "barred_door");
+      Set.of("gold_door", "netherite_door", "barred_door", "portcullis_door");
 
   @CustomTestProvider
   public Collection<TestFunction> everyStylePlacesAndRespondsToAHand() {
     final List<TestFunction> functions = new ArrayList<>();
     for (final DoorDefinition definition : ModDoors.DEFINITIONS) {
       final boolean slides = definition.kind() == DoorKind.SLIDING;
+      final boolean rises = definition.kind().rises();
       functions.add(
           new TestFunction(
               BATCH,
               BATCH + "." + definition.name(),
-              slides ? SlidingTestSupport.TEMPLATE : TEMPLATE,
+              slides || rises ? SlidingTestSupport.TEMPLATE : TEMPLATE,
               TICK_LIMIT,
               0L,
               true,
-              slides
-                  ? context -> placeIntoADoorwayAndInteract(context, definition.name())
+              slides || rises
+                  ? context ->
+                      placeIntoADoorwayAndInteract(
+                          context,
+                          definition.name(),
+                          slides
+                              ? SlidingTestSupport.buildPocketedWall(context, 1, 2)
+                              : DoorTestSupport.buildWall(context, SlidingTestSupport.FACING, 1, 2))
                   : context -> placeAndInteract(context, definition.name())));
     }
     return functions;
   }
 
-  private static void placeIntoADoorwayAndInteract(final TestContext context, final String style) {
+  private static void placeIntoADoorwayAndInteract(
+      final TestContext context, final String style, final BlockPos doorway) {
     final DoorBlock door = DoorTestSupport.doorNamed(style);
-    final BlockPos origin =
-        context.getAbsolutePos(SlidingTestSupport.buildPocketedWall(context, 1, 2));
+    final BlockPos origin = context.getAbsolutePos(doorway);
 
     final ActionResult placed =
         DoorTestSupport.placeDoorItem(
@@ -68,10 +75,19 @@ public final class DoorStylesGameTest implements FabricGameTest {
             DoorTestSupport.survivalPlayer(context),
             new BlockHitResult(Vec3d.ofCenter(origin), SlidingTestSupport.FACING, origin, false));
 
-    context.assertTrue(result == ActionResult.SUCCESS, style + " should claim a hand interaction");
-    context.assertTrue(
-        context.getWorld().getBlockState(origin).get(DoorBlock.OPEN),
-        style + " should open when a player uses it");
+    if (REDSTONE_ONLY.contains(style)) {
+      context.assertTrue(
+          result == ActionResult.PASS, style + " is hand proof and should pass the interaction on");
+      context.assertFalse(
+          context.getWorld().getBlockState(origin).get(DoorBlock.OPEN),
+          style + " should be left to its redstone");
+    } else {
+      context.assertTrue(
+          result == ActionResult.SUCCESS, style + " should claim a hand interaction");
+      context.assertTrue(
+          context.getWorld().getBlockState(origin).get(DoorBlock.OPEN),
+          style + " should open when a player uses it");
+    }
     context.complete();
   }
 

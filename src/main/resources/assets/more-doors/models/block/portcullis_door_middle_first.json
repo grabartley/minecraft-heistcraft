@@ -1,0 +1,7 @@
+{
+  "parent": "more-doors:block/sliding_panel",
+  "textures": {
+    "panel": "more-doors:block/portcullis_door_middle_first",
+    "particle": "more-doors:block/portcullis_door_middle_first"
+  }
+}

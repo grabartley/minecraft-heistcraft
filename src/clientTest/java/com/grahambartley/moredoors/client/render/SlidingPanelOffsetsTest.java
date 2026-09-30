@@ -35,6 +35,15 @@ class SlidingPanelOffsetsTest {
   }
 
   @Test
+  @DisplayName("a rising panel is drawn moved straight up by its offset")
+  void aRisingPanelMovesUp() {
+    final DoorStructure structure =
+        new DoorStructure(BlockPos.ORIGIN, Direction.SOUTH, 3, 2, 3, DoorMotion.RISE);
+
+    assertEquals(new Vec3d(0, 1.5, 0), SlidingPanelOffsets.slide(structure, 1.5));
+  }
+
+  @Test
   @DisplayName("with no world to read, a lock is drawn where it would be on a shut door")
   void noWorldMeansNoSlide() {
     assertEquals(Vec3d.ZERO, SlidingPanelOffsets.at(null, BlockPos.ORIGIN, 0.0));

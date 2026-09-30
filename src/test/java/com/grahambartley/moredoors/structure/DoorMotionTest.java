@@ -16,12 +16,30 @@ class DoorMotionTest {
     return Stream.of(
         Arguments.of(DoorMotion.SWING, false),
         Arguments.of(DoorMotion.SLIDE_TOWARD_FIRST, true),
-        Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true));
+        Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true),
+        Arguments.of(DoorMotion.RISE, true));
+  }
+
+  private static Stream<Arguments> directions() {
+    return Stream.of(
+        Arguments.of(DoorMotion.SWING, false, false),
+        Arguments.of(DoorMotion.SLIDE_TOWARD_FIRST, true, false),
+        Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true, false),
+        Arguments.of(DoorMotion.RISE, false, true));
+  }
+
+  @ParameterizedTest
+  @MethodSource("directions")
+  @DisplayName("a motion that moves as a panel goes either sideways or up, never both")
+  void aPanelGoesSidewaysOrUp(
+      final DoorMotion motion, final boolean sideways, final boolean rises) {
+    assertEquals(sideways, motion.slidesSideways());
+    assertEquals(rises, motion.rises());
   }
 
   @ParameterizedTest
   @MethodSource("slides")
-  @DisplayName("only the two slide motions count as sliding")
+  @DisplayName("every motion but a swing moves as one animated panel")
   void onlySlideMotionsSlide(final DoorMotion motion, final boolean slides) {
     assertEquals(slides, motion.slides());
   }

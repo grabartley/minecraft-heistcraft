@@ -23,12 +23,15 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String RETURNS_TO_REST_KEY = KEY_PREFIX + "returns_to_rest";
   public static final String SLIDES_KEY = KEY_PREFIX + "slides";
   public static final String NEEDS_WALL_KEY = KEY_PREFIX + "needs_wall";
+  public static final String RISES_KEY = KEY_PREFIX + "rises";
+  public static final String OPENS_BY_HAND_ONLY_KEY = KEY_PREFIX + "opens_by_hand_only";
 
   private static final List<String> MULTI_BLOCK_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
   private static final List<String> SALOON_LINES =
       List.of(SHORT_LEAF_KEY, BOTH_WAYS_KEY, RETURNS_TO_REST_KEY);
   private static final List<String> SLIDING_LINES = List.of(SIZING_KEY, SLIDES_KEY, NEEDS_WALL_KEY);
+  private static final List<String> RISING_LINES = List.of(SIZING_KEY, RISES_KEY);
   private static final String ID_PREFIX = "info/";
 
   public RecipeViewerInfo {
@@ -62,12 +65,16 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
     return switch (door.definition().kind()) {
       case MULTI_BLOCK -> MULTI_BLOCK_LINES;
       case SLIDING -> SLIDING_LINES;
+      case PORTCULLIS, ROLLER_SHUTTER -> RISING_LINES;
       case SALOON -> SALOON_LINES;
     };
   }
 
   public static String openingKeyFor(final RegisteredDoor door) {
-    return door.block().getBlockSetType().canOpenByHand() ? OPENS_BY_HAND_KEY : REDSTONE_ONLY_KEY;
+    if (!door.block().getBlockSetType().canOpenByHand()) {
+      return REDSTONE_ONLY_KEY;
+    }
+    return door.definition().kind().rises() ? OPENS_BY_HAND_ONLY_KEY : OPENS_BY_HAND_KEY;
   }
 
   public Identifier id() {

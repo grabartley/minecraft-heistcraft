@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.client.render;
 
+import com.grahambartley.moredoors.block.RisingDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.moredoors.structure.DoorStructure;
@@ -12,9 +13,9 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlockEntity> {
@@ -34,29 +35,36 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
       return;
     }
     final DoorStructure structure = entity.structure().get();
-    final Vec3d slide =
-        SlidingPanelOffsets.slide(structure, entity.offsetAt(world.getTime() + tickDelta));
+    final boolean fixedHead =
+        world.getBlockState(entity.getPos()).getBlock() instanceof RisingDoorBlock rising
+            && rising.hasFixedHead();
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     final BlockPos controller = entity.getPos();
-    for (final BlockPos pos : structure.positions()) {
-      final BlockState state = world.getBlockState(pos);
+    for (final PanelPiece piece :
+        PanelPieces.of(structure, entity.offsetAt(world.getTime() + tickDelta), fixedHead)) {
+      final BlockState state = world.getBlockState(piece.pos());
       if (state.getBlock() instanceof SlidingDoorBlock) {
+        final BakedModel whole = blocks.getModel(state);
+        final BakedModel model =
+            piece.isWholeCell()
+                ? whole
+                : new ClippedModel(whole, (float) piece.low(), (float) piece.high());
         matrices.push();
         matrices.translate(
-            pos.getX() - controller.getX() + slide.getX(),
-            pos.getY() - controller.getY(),
-            pos.getZ() - controller.getZ() + slide.getZ());
+            piece.pos().getX() - controller.getX() + piece.shift().getX(),
+            piece.pos().getY() - controller.getY() + piece.shift().getY(),
+            piece.pos().getZ() - controller.getZ() + piece.shift().getZ());
         blocks
             .getModelRenderer()
             .render(
                 matrices.peek(),
                 consumers.getBuffer(RenderLayers.getEntityBlockLayer(state, false)),
                 state,
-                blocks.getModel(state),
+                model,
                 1.0f,
                 1.0f,
                 1.0f,
-                WorldRenderer.getLightmapCoordinates(world, pos),
+                WorldRenderer.getLightmapCoordinates(world, piece.pos()),
                 OverlayTexture.DEFAULT_UV);
         matrices.pop();
       }

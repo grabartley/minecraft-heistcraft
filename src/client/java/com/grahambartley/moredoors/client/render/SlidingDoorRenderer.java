@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 
 public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlockEntity> {
 
-  public static final int CUT_MODELS_KEPT = 256;
+  private static final int CUT_MODELS_KEPT = 256;
 
   private final ClippedModels clippedModels = new ClippedModels(CUT_MODELS_KEPT);
 

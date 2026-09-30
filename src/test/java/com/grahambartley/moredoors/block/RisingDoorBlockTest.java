@@ -73,7 +73,6 @@ class RisingDoorBlockTest {
   private static Stream<Arguments> bands() {
     return Stream.of(
         Arguments.of(true, DoorSegment.TOP, 1, true),
-        Arguments.of(true, DoorSegment.TOP, 0, true),
         Arguments.of(true, DoorSegment.TOP, 2, false),
         Arguments.of(false, DoorSegment.TOP, 1, false),
         Arguments.of(true, DoorSegment.MIDDLE, 1, false),

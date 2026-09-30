@@ -35,7 +35,6 @@ The drawbacks accepted:
 
 - **A cut is closed off with the model's own end face.** The cap reuses the texture of the panel's top or bottom face rather than showing what is really inside the cut. At three pixels thick, that reads as the edge of the panel.
 - **A moving door cuts new models every frame.** While the panel moves, the cut line moves, so each frame cuts fresh quads for the cells crossing it. The cache of cut models is bounded, so a moving door cannot grow it without limit.
-- **Opening, the band stops being felt a moment early.** The top row's last quarter loses its collision as soon as the door is open and down to its band, not when the drawn panel gets there. Opening only ever removes collision, so this cannot trap anyone.
 - **The band is not felt once the door is up.** A player standing in the doorway can have their head drawn inside the band by up to a twentieth of a block. That matches the rule that an open rising door leaves the full height walkable.
 - **The portcullis needs a mixin for arrows.** The arrow's stuck-in-a-block check is vanilla code with no hook, so letting arrows through the grid reliably means changing that one call.
 - **A door coming down stops at the first sign of anyone below it.** The top row is covered first, so an entity tall enough to reach the top of the doorway stops the door at once. That is the rule, not a side effect.

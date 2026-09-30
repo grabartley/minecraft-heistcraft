@@ -31,7 +31,7 @@ public abstract class RisingDoorBlock extends SlidingDoorBlock {
   public static boolean isStowedBand(final BlockState state) {
     return state.get(OPEN)
         && state.get(SEGMENT) == DoorSegment.TOP
-        && state.get(COVER) <= STOWED_BAND_COVER;
+        && state.get(COVER) == STOWED_BAND_COVER;
   }
 
   @Override

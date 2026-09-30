@@ -34,7 +34,7 @@ More Doors makes doors match the buildings players actually build. A single door
 
 More Doors is not a protection mod. It has no claims, no regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe.
 
-It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in sizing, locking, and knocking. It does not add door-adjacent furniture.
+It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in locking and knocking, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture.
 
 It does not notify players who are not there. Knocking and doorbells are sound, audible to players in range at the time, and nothing in the mod delivers a message to an offline player.
 
@@ -44,7 +44,7 @@ The first release is the mod as a complete, usable product: doors that fill thei
 
 | The first release accepts | The first release does not accept |
 |---|---|
-| A style list smaller than the eventual one | A style that does not work with sizing, locking, and knocking |
+| A style list smaller than the eventual one | A style that does not work with locking and knocking, or that ignores sizing without a rule of its own saying so |
 | Either picking mode as the default, minigame or timer | Any picking result a client can declare for itself |
 | Rough edges on uncommon opening shapes | A placement that consumes blocks the player did not intend to lose |
 | Sounds and sprites that improve later | A feature reachable only from a graphical screen |
@@ -66,11 +66,11 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | Mullion posts on odd-width doors | An odd width places one leaf, so there is nothing to divide |
 | Pipeline extension by other mods | Handler ordering is fixed at construction |
 | Revolving doors | A revolving door turns continuously and has no closed or open state for locks and redstone to act on |
-| Doors that give off light | No door emits light, including the prismarine door's sea lantern window, which is drawn rather than lit |
+| Doors that give off light, including the prismarine door's window | Light from a door changes when it moves, which is a lighting update on every swing |
 | Ice doors that melt | A door that removes itself would break the one-item-back guarantee on breaking |
 | Automatic doors that open for mobs | An automatic door that opens for a zombie is a hole in the wall |
 | Pet doors for untamed animals | An open flap for any animal is a door that lets everything in |
-| A drawbridge that lowers onto blocks | A lowering drawbridge never replaces or moves a block in its path |
+| A drawbridge that lowers onto blocks | Deciding what happens to a block in the deck's path is a griefing question the mod has no ownership model to answer |
 | Stained glass patterns and banners on doors | One colour per door keeps the dye rule to a single value |
 
 ## 3. Actors
@@ -95,8 +95,8 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Replaceable space** | A block state the game reports as replaceable: air, grass, snow, water, and anything else vanilla lets a door replace. Glass, and a door already standing there, are wall |
 | **Multi-block door** | A door filling an opening wider or taller than one by two, whose parts share one state and operate as one |
 | **Leaf** | One swinging panel. A single-leaf door has one; a double door has two that open outward from the centre |
-| **Motion** | How a style moves between closed and open: swinging on a side hinge, sliding sideways, rising upward, parting from the middle, or lowering on a floor hinge. Every style has exactly one motion |
-| **Dyed door** | A style whose colour is chosen by dyeing the item. The colour is one of the sixteen vanilla dye colours, or none, and belongs to the placed door |
+| **Motion** | How a style moves between closed and open. There are five: **swing** on a side hinge, **slide** sideways as one panel, **part** from the middle to both sides, **rise** upward, and **lower** outward on a floor hinge. Every style has exactly one |
+| **Dyed door** | A style whose colour is chosen by dyeing the item. The colour is one of the sixteen vanilla dye colours, or none |
 | **Tamed pet** | An entity the game reports as tamed by a player, whatever mod added it |
 | **Attachment** | Per-door state stored beside the world and keyed by block position, rather than in the block. A lock is an attachment |
 | **Lock** | An attachment carrying a UUID and a metal tier, applied to any door, tracking locked or unlocked independently of open or closed |
@@ -182,10 +182,12 @@ A door sweeps its full width perpendicular to the wall on a single hinge, so a w
 | SPLIT-4 | Both leaves of a double door open and close together from one interaction |
 | SPLIT-5 | Hinges mirror so the leaves open outward from the centre and never clip through each other |
 | SPLIT-6 | Splitting is configurable, and disabling it produces a single leaf at every width |
-| SPLIT-7 | Splitting applies to doors that swing. A door that rises or lowers never splits, at any width |
-| SPLIT-8 | A curtain parts from the middle at every width, including width one and odd widths, and sneak-placing does not change that |
+| SPLIT-7 | SPLIT-1 to SPLIT-6 apply to doors that swing, and sneak-placing affects no other motion |
+| SPLIT-8 | A door that slides moves as one panel at every width |
+| SPLIT-9 | A door that parts divides at its centre line at every width, including width one and odd widths |
+| SPLIT-10 | A door that rises or lowers never splits, at any width |
 
-**Not supported:** a central mullion post; an uneven split; a door whose leaves open in opposite directions; splitting into more than two leaves; a split portcullis, roller shutter, or drawbridge.
+**Not supported:** a central mullion post; an uneven split; a door whose leaves open in opposite directions; splitting into more than two leaves; a split portcullis, roller shutter, or drawbridge; a shoji door in two panels.
 
 **Enforcement:** the server. The split is decided at placement, server-side.
 
@@ -218,7 +220,7 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | Requirement | Statement |
 |---|---|
 | STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
-| STYLE-2 | Every style works with sizing, locking, and knocking, and with splitting as far as its motion allows (SPLIT-7, SPLIT-8) |
+| STYLE-2 | Every style works with locking and knocking. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
 | STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
 | STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors. A style made of two materials substitutes the second into that shape rather than inventing a new one, and a style whose material is scarce enough that six of it is absurd is upgraded from an existing door at a smithing table instead |
 | STYLE-5 | Every style appears in the mod's creative tab |
@@ -231,7 +233,7 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 
 #### Catalogue
 
-Materials follow STYLE-4. Where two are listed, the second substitutes into the vanilla door shape; where a smithing upgrade is listed, the door is made from the named door at a smithing table.
+Materials follow STYLE-4. Where two are listed, the second substitutes into the vanilla door shape; where an upgrade is listed, the door is made from the named door at a smithing table.
 
 | Identifier | Name | Material | Motion | Opens by |
 |---|---|---|---|---|
@@ -244,7 +246,7 @@ Materials follow STYLE-4. Where two are listed, the second substitutes into the 
 | `barn_door` | Barn Door | Spruce planks, sticks | Swing | Hand |
 | `screen_door` | Screen Door | Oak planks, string | Swing | Hand |
 | `barred_door` | Barred Door | Iron bars | Swing | Redstone only |
-| `saloon_door` | Saloon Door | Spruce planks, sticks | Swing both ways and return | Hand |
+| `saloon_door` | Saloon Door | Spruce planks, sticks | Swing | Hand |
 | `stained_glass_door` | Stained Glass Door | Glass panes, iron nuggets. Dyed door | Swing | Hand |
 | `keep_door` | Keep Door | Dark oak planks, iron ingots | Swing | Hand |
 | `tuff_brick_door` | Tuff Brick Door | Tuff bricks, copper ingots | Swing | Hand |
@@ -261,15 +263,15 @@ Materials follow STYLE-4. Where two are listed, the second substitutes into the 
 | `porthole_door` | Porthole Door | Spruce planks, copper ingot | Swing | Hand |
 | `burrow_door` | Burrow Door | Oak planks, green dye | Swing | Hand |
 | `wrought_iron_door` | Wrought Iron Door | Iron bars, gold nuggets | Swing | Redstone only |
-| `dutch_door` | Dutch Door | Oak planks, oak trapdoor | Swing, in two parts | Hand |
-| `vault_door` | Vault Door | Iron door, upgraded with an iron block | Swing, slowly | Hand |
+| `dutch_door` | Dutch Door | Oak planks, oak trapdoor | Swing | Hand |
+| `vault_door` | Vault Door | Iron ingots, iron block | Swing | Hand |
 | `pet_door` | Pet Door | Oak planks, leather | Swing | Hand |
-| `shoji_door` | Shoji Door | Cherry planks, paper | Slide sideways | Hand |
-| `curtain_door` | Curtain | White wool, gold nugget. Dyed door | Part from the middle | Hand |
-| `automatic_door` | Automatic Door | Glass door, upgraded with a sculk sensor | Slide apart from the middle | Itself |
+| `shoji_door` | Shoji Door | Cherry planks, paper | Slide | Hand |
+| `curtain_door` | Curtain | White wool, gold nugget. Dyed door | Part | Hand |
+| `automatic_door` | Automatic Door | Glass, sculk sensor | Part | Itself |
 | `portcullis_door` | Portcullis | Iron bars, dark oak planks | Rise | Redstone only |
-| `roller_shutter_door` | Roller Shutter | Iron ingots, chains | Rise, rolling into the top of the opening | Hand |
-| `drawbridge_door` | Drawbridge | Spruce planks, chains | Lower on a floor hinge | Hand |
+| `roller_shutter_door` | Roller Shutter | Iron ingots, chains | Rise | Hand |
+| `drawbridge_door` | Drawbridge | Spruce planks, chains | Lower | Hand |
 
 A name drops the word "Door" where the thing is not called a door in English. The identifier keeps it, per STYLE-3.
 
@@ -277,16 +279,17 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 
 | Requirement | Statement |
 |---|---|
-| STYLE-12 | A dyed door is crafted undyed and takes a colour by crafting it with one dye, which replaces any colour it had. The colour is the item's, carried onto the door when placed and back onto the item when broken |
-| STYLE-13 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
-| STYLE-14 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy, so a resource pack that changes bookshelves changes it too |
-| STYLE-15 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
-| STYLE-16 | The burrow door is round only in its texture. The block and its collision are rectangular, and at larger sizes the curve is carried by the corner pieces of the texture, so a wide or tall burrow door reads as a rounded arch |
-| STYLE-17 | The amethyst door chimes when it opens and when it closes, and knocks with an amethyst sound |
-| STYLE-18 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
-| STYLE-19 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
-| STYLE-20 | The ice door never melts, whatever the light level |
-| STYLE-21 | The prismarine door's window is drawn, and emits no light |
+| STYLE-12 | A dyed door is crafted undyed and takes a colour by crafting it with one dye, which replaces any colour it had. The colour travels with the door: from the item onto the placed door, and back onto the item when broken |
+| STYLE-13 | An undyed stained glass door has clear leaded glass, and an undyed curtain is natural undyed wool, drawn distinctly from white |
+| STYLE-14 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
+| STYLE-15 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy |
+| STYLE-16 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
+| STYLE-17 | The burrow door is round only in its texture. The block and its collision are rectangular, and at larger sizes the curve is carried by the corner pieces of the texture, so a wide or tall burrow door reads as a rounded arch |
+| STYLE-18 | The amethyst door chimes when it opens and when it closes, and knocks with an amethyst sound |
+| STYLE-19 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
+| STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
+| STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
+| STYLE-22 | Villagers path through styles that open by hand and swing or slide, opening them fully. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door |
 
 **Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door.
 
@@ -410,10 +413,10 @@ A sliding door moves along the wall rather than swinging, visibly rather than sn
 | SLIDE-5 | Animation state is driven by the server, and the client renders it |
 | SLIDE-6 | Sliding works with the mod's sizing, so a wide sliding door behaves correctly |
 | SLIDE-7 | Slide speed is configurable, within a range where the animation reads correctly and collision stays coherent |
-| SLIDE-8 | Sliding doors can be disabled, with documented behaviour for doors already placed |
+| SLIDE-8 | Sliding doors can be disabled, with documented behaviour for doors already placed. The toggle covers every door whose motion is slide, part, or rise: the shoji door, curtain, automatic door, portcullis, and roller shutter. With sliding disabled an automatic door does not open on approach either |
 | SLIDE-9 | A sliding door moves sideways, apart from the middle, or upward, as its style's motion says. Every rule in this section applies to all three |
 | SLIDE-10 | An open door that rises is stowed as a thin band at the top of its opening, has no collision, and leaves the opening's full height walkable |
-| SLIDE-11 | A door coming down onto an entity stops and returns to open. It never damages, pushes, or traps what is beneath it |
+| SLIDE-11 | A sliding door closing onto an entity, sideways or downward, stops and returns to open. It never damages, pushes, or traps the entity. It closes again on the next interaction, or for a redstone door on the next change of signal |
 | SLIDE-12 | A portcullis is drawn as a grid that can be seen and shot through when closed, and blocks movement like any closed door |
 
 **Not supported:** sliding on vanilla doors; a sliding door that swings; sliding driven by the client; a door that slides downward to open; a portcullis or shutter that damages what it lands on.
@@ -440,10 +443,10 @@ A Dutch door is cut across the middle. The player opens the top half to lean ove
 | DUTCH-2 | A Dutch door is only ever closed, open at the top, or open fully. It is never open at the bottom with the top shut |
 | DUTCH-3 | Interaction follows the table above, from whichever block of the part was clicked |
 | DUTCH-4 | Redstone opens and closes both parts together |
-| DUTCH-5 | A wide Dutch door splits into leaves as SPLIT-1 says, and the matching parts of both leaves move together |
+| DUTCH-5 | A wide Dutch door splits into leaves as the SPLIT rules say, and the matching parts of both leaves move together |
 | DUTCH-6 | A lock locks both parts, and a locked Dutch door rattles whichever part is clicked |
 
-**Not supported:** a lower part that opens on its own; a split at any row other than the middle; one leaf's upper part opening without the other's.
+**Not supported:** a lower part that opens on its own; a split at any row other than the one DUTCH-1 defines; one leaf's upper part opening without the other's.
 
 **Enforcement:** the server decides which part moved.
 
@@ -455,12 +458,12 @@ A player walks up to an automatic door and it slides open. When the last player 
 
 | Requirement | Statement |
 |---|---|
-| AUTO-1 | An automatic door opens when a player is within a configured distance of either face of its opening, and closes once no player has been in range for a short delay |
+| AUTO-1 | An automatic door opens when a player is within a configured distance of either face of its opening, and closes once no player has been in range for one second |
 | AUTO-2 | Only players open an automatic door. Mobs, items, projectiles, and spectators do not |
-| AUTO-3 | A locked automatic door stays shut for every player, including one carrying its key. It is unlocked by the same shift right-click as any door, and opening stays a separate step, as LOCK-13 requires |
-| AUTO-4 | A locked automatic door gives no rattle to a player who merely walks up to it. Rattle feedback is for a deliberate interaction |
+| AUTO-3 | A locked automatic door stays shut for every player, including one carrying its key. It is unlocked by the same shift right-click as any door. A keyholder who unlocks it while in range sees it open at once, because being in range is what opens it |
+| AUTO-4 | A locked automatic door gives no rattle to a player who merely walks up to it |
 | AUTO-5 | Redstone power holds an automatic door open. Removing power returns it to opening on approach |
-| AUTO-6 | Right-clicking an automatic door does nothing beyond the lock gestures and knocking |
+| AUTO-6 | Right-clicking an unlocked automatic door does nothing. Right-clicking a locked one rattles as LOCK-14 says, and shift right-click operates the lock as on any door |
 | AUTO-7 | The detection distance is configurable, and automatic opening can be disabled, leaving automatic doors that open by hand |
 | AUTO-8 | An automatic door closing onto a player follows SLIDE-11 |
 
@@ -470,7 +473,7 @@ A player walks up to an automatic door and it slides open. When the last player 
 
 ### 5.11 Open A Heavy Door
 
-**Actor:** the player, and the keyholder.
+**Actor:** the player.
 
 A vault door takes its time. It swings open slowly, visibly, and can be seen coming.
 
@@ -494,8 +497,8 @@ A drawbridge stands closed in its opening like a door. Opened, it falls outward 
 | Requirement | Statement |
 |---|---|
 | BRIDGE-1 | A drawbridge hinges along the bottom edge of its opening and lowers outward, toward the side the placing player stood on |
-| BRIDGE-2 | Lowered, the drawbridge lies flat at the floor level of its opening, as wide as the door and as long as the door is tall, and entities can walk on it |
-| BRIDGE-3 | A drawbridge lowers only if every block of the space it would lie in is air or water. Otherwise it stays closed, and the acting player is told why |
+| BRIDGE-2 | Lowered, the drawbridge lies flat in the row of blocks level with the door's bottom row, reaching outward from the doorway, as wide as the door and as long as the door is tall. Entities can walk on it |
+| BRIDGE-3 | A drawbridge lowers only if every block of the space it would lie in is air or water. Otherwise it stays closed, and the acting player is told why. A deck lowered into water is waterlogged, and the water remains when it rises |
 | BRIDGE-4 | A lowered drawbridge occupies its deck as part of the door, and releases it when it rises |
 | BRIDGE-5 | A drawbridge rising with an entity on its deck leaves that entity where it stood, falling if nothing is beneath it. It never carries, pushes, or traps an entity |
 | BRIDGE-6 | Lowering and raising are animated and driven by the server |
@@ -508,13 +511,13 @@ A drawbridge stands closed in its opening like a door. Opened, it falls outward 
 
 ### 5.13 Let A Pet Through
 
-**Actor:** the player with tamed animals.
+**Actor:** the player.
 
 A pet door has a small flap at its foot. With the door shut, the player's cat or dog walks through the flap, and nothing else can.
 
 | Requirement | Statement |
 |---|---|
-| PET-1 | A pet door has one flap, at the bottom of its centre column, whatever its size |
+| PET-1 | A pet door has one flap, whatever its size. At odd widths it sits at the bottom of the centre column. At even widths it sits at the bottom of the column just left of the centre line, as seen by the placing player, on whichever leaf holds that column |
 | PET-2 | A closed, unlocked pet door lets a tamed pet no taller and no wider than one block pass through its flap. Players, hostile mobs, untamed animals, and anything larger collide with it as with any closed door |
 | PET-3 | A tamed pet following its owner paths through a closed pet door as it would through open space |
 | PET-4 | A locked pet door blocks pets too |
@@ -635,7 +638,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Picking attempts, their duration, and their outcome | Renders the picking progress and animation it is told about |
 | Which players hear a knock or a chime | Plays the sounds it is sent |
 | Configuration, and every write to it | Mirrors configuration for display and prediction |
-| Sliding, rising, swinging, and lowering animation state | Interpolates and draws the motion |
+| Animation state for doors whose motion is animated: slide, part, rise, lower, and the vault door's swing | Interpolates and draws the motion |
 | Which players are in range of an automatic door | Draws the door opening |
 | Which entities pass through a pet door, and whether a drawbridge may lower | Draws the flap and the deck |
 

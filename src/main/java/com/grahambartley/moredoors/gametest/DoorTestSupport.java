@@ -34,6 +34,14 @@ public final class DoorTestSupport {
 
   public static BlockPos buildWall(
       final TestContext context, final Direction facing, final int width, final int height) {
+    buildSolidWall(context, facing);
+    final Direction widthDirection = DoorOrientation.widthDirection(facing);
+    final BlockPos origin = WALL_CENTRE.offset(widthDirection, -((width - 1) / 2));
+    carve(context, origin, facing, width, height);
+    return origin;
+  }
+
+  public static void buildSolidWall(final TestContext context, final Direction facing) {
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
     for (int across = -WALL_REACH; across <= WALL_REACH; across++) {
       final BlockPos column = WALL_CENTRE.offset(widthDirection, across);
@@ -44,9 +52,6 @@ public final class DoorTestSupport {
         context.setBlockState(column.up(row), Blocks.STONE);
       }
     }
-    final BlockPos origin = WALL_CENTRE.offset(widthDirection, -((width - 1) / 2));
-    carve(context, origin, facing, width, height);
-    return origin;
   }
 
   public static void carve(

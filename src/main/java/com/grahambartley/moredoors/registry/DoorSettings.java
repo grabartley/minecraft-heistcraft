@@ -21,6 +21,11 @@ public final class DoorSettings {
     return () -> base(mapColor, strength).sounds(BlockSoundGroup.WOOD).burnable();
   }
 
+  public static Supplier<AbstractBlock.Settings> cherry(
+      final MapColor mapColor, final float strength) {
+    return () -> base(mapColor, strength).sounds(BlockSoundGroup.CHERRY_WOOD).burnable();
+  }
+
   public static Supplier<AbstractBlock.Settings> glass(final MapColor mapColor) {
     return () -> base(mapColor, GLASS_STRENGTH).sounds(BlockSoundGroup.GLASS);
   }

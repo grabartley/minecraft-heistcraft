@@ -31,7 +31,9 @@ class RecipeViewerInfoTest {
         RecipeViewerInfo.REDSTONE_ONLY_KEY,
         RecipeViewerInfo.SHORT_LEAF_KEY,
         RecipeViewerInfo.BOTH_WAYS_KEY,
-        RecipeViewerInfo.RETURNS_TO_REST_KEY);
+        RecipeViewerInfo.RETURNS_TO_REST_KEY,
+        RecipeViewerInfo.SLIDES_KEY,
+        RecipeViewerInfo.NEEDS_WALL_KEY);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -92,6 +94,24 @@ class RecipeViewerInfoTest {
     assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SHORT_LEAF_KEY)));
     assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.BOTH_WAYS_KEY)));
     assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.RETURNS_TO_REST_KEY)));
+  }
+
+  @Test
+  @DisplayName(
+      "a sliding door fills its doorway and says it slides into the wall, not that it swings")
+  void aSlidingDoorSaysItSlides() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.sliding());
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SLIDES_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.NEEDS_WALL_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.ONE_ITEM_KEY)));
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.SWING_KEY)),
+        "a sliding door claims to swing");
+    assertFalse(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)),
+        "a sliding door claims to split into a double door");
   }
 
   @Test

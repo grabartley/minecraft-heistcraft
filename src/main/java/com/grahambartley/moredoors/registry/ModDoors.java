@@ -37,7 +37,12 @@ public final class ModDoors {
                   "saloon_door",
                   BlockSetType.OAK,
                   DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.LIGHT_WOOD_STRENGTH))
-              .with(DoorKind.SALOON));
+              .with(DoorKind.SALOON),
+          DoorDefinition.of(
+                  "shoji_door",
+                  BlockSetType.CHERRY,
+                  DoorSettings.cherry(MapColor.TERRACOTTA_WHITE, DoorSettings.LIGHT_WOOD_STRENGTH))
+              .with(DoorKind.SLIDING));
 
   private static List<RegisteredDoor> doors = List.of();
 

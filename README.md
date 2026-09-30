@@ -8,9 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a shoji door that slides into the wall, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
-Still to come: sliding doors.
+Still to come: the rest of the new styles and motions the PRD lists.
 
 ## Dependencies
 
@@ -46,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Ten styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Eleven styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -60,12 +60,27 @@ Ten styles, none of them a door vanilla already ships. Every one of them is craf
 | Screen Door | 4 oak planks with 2 string through the middle | Yes | Axe |
 | Barred Door | 6 iron bars | No, redstone only | Pickaxe, stone or better |
 | Saloon Door | 4 spruce planks with 2 sticks up the hinge side | Yes, from either side | Axe |
+| Shoji Door | 4 cherry planks with 2 paper through the middle | Yes | Axe |
 
-Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, and screen doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, and barred doors are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style is a door villagers will open along a path. The windowed, barn, screen, and shoji doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla.
 
 The saloon door is the one style that is not a retexture. Its leaf is short, leaving a gap over the floor and under the lintel that you can see and shoot through, and it swings whichever way takes it away from whoever pushed it rather than always the same way. It does not stay open: it comes back to rest about two seconds later, because a saloon door that stays open is just a short door. It is also the one style that does not fill its doorway, since not filling the doorway is the style. Place two side by side for the pair, the same way vanilla makes a double door. [`docs/adr/0021`](docs/adr/0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md) covers the design, including why the leaf stops at forty-five degrees.
+
+### Sliding Doors
+
+The shoji door slides instead of swinging. It fills its doorway like any other style, but it is always one panel, at any width, and it never splits. When it opens, the panel slides sideways into the wall beside the doorway. It stops a quarter of a block short, so its edge stays in the doorway for you to click to shut it again.
+
+- **It needs wall to slide into.** Beside the doorway there has to be solid wall as wide as the doorway and as tall, so a three wide door needs three blocks of wall on one side. The door slides toward the side of the doorway you clicked if that side has room, and otherwise toward the other side. If neither side has room, it will not place, and it tells you why.
+- **It moves visibly.** The panel takes half a second to slide one block by default. Two players watching the same door see the same slide, and a player who arrives while it is moving sees it part way across rather than frozen at one end.
+- **You can walk through only what it has left.** While it moves, the door blocks exactly the part of the doorway the panel is in, to the nearest quarter block. Opening can never trap anybody.
+- **It never closes on anyone.** If a player, mob, or other solid entity is in the way while it closes, it stops and slides back open without hurting or pushing them. Click it again once the way is clear. A redstone door tries again on the next change of signal.
+- **Clicking it mid-slide turns it round** from wherever the panel is, however fast you click.
+- It works with redstone, villagers, locks, and knocking like any other door. A lock rides along on the panel.
+- **Turning sliding doors off** with `slidingDoorsEnabled false` stops new ones being placed, with a message saying so. Doors already standing keep working, so nobody is shut in or out, but they open and shut at once instead of sliding. Turning it back on brings the slide back.
+
+[`docs/adr/0034`](docs/adr/0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) covers the design.
 
 ## Locks And Keys
 
@@ -208,7 +223,7 @@ If an operator turns doorbells off, placed doorbells stay where they are and sti
 
 Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.
 
-Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries a toggle for sliding doors; that feature is not built yet, and it brings its own command nodes and status lines when it lands.
+Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing.
 
 | Command | Default | Valid range |
 |---|---|---|
@@ -218,6 +233,8 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors size minDoorWidth <n>` | 1 | 1 or above, and not above `maxDoorWidth` |
 | `/moredoors size maxDoorWidth <n>` | 5 | 1 or above, and not below `minDoorWidth` |
 | `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
+| `/moredoors sliding slidingDoorsEnabled <true\|false>` | `true` | `false` stops new sliding doors being placed, and placed ones open and shut at once |
+| `/moredoors sliding slideTicksPerBlock <ticks>` | 10 | 4 to 40. Ticks the panel takes to move one block |
 | `/moredoors locks keyringCapacity <n>` | 12 | 1 to 64 |
 | `/moredoors locks locksEnabled <true\|false>` | `true` | |
 | `/moredoors locks lockpickingEnabled <true\|false>` | `true` | `false` makes a lockpick do nothing at a locked door |
@@ -247,7 +264,7 @@ Invalid input is refused rather than quietly adjusted. Setting a minimum above i
 
 ### Settings Screen
 
-With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes**, **Locks**, and **Knocking and Doorbells** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity and the knocking numbers are sliders, and the open-ended numbers are typed.
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes**, **Sliding Doors**, **Locks**, and **Knocking and Doorbells** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity, the slide time, and the knocking numbers are sliders, and the open-ended numbers are typed.
 
 - **Server options** show what the server is running. Saving sends the changed options to the server, which checks them against the same rules as the commands and then tells every connected player. Nothing is changed locally.
 - **Operators only.** Editing needs operator permission level 2, the same as the commands, including in a single player world without cheats. Anybody else sees the values greyed out with a note saying why. Outside a world the server sections are hidden.

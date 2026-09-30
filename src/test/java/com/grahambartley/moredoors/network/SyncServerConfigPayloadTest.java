@@ -34,14 +34,14 @@ class SyncServerConfigPayloadTest {
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 1,
                 false),
-            new SlidingDoorConfig(false),
+            new SlidingDoorConfig(false, 20),
             new LockConfig(
                 false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
             new KnockingConfig(
                 KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false))),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
-            new SlidingDoorConfig(true),
+            new SlidingDoorConfig(true, 7),
             new LockConfig(
                 true,
                 false,

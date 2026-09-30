@@ -26,7 +26,7 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
   private static final MoreDoorsConfig SLIDING_OFF =
       new MoreDoorsConfig(
           MultiBlockConfig.DEFAULT,
-          new SlidingDoorConfig(false),
+          new SlidingDoorConfig(false, 20),
           LockConfig.DEFAULT,
           KnockingConfig.DEFAULT);
 

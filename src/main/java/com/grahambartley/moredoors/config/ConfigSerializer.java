@@ -23,6 +23,7 @@ public final class ConfigSerializer {
   static final String KEY_MAX_DOOR_WIDTH = "maxDoorWidth";
   static final String KEY_SPLIT_WIDE_DOORS = "splitWideDoorsIntoDoubleDoors";
   static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
+  static final String KEY_SLIDE_TICKS_PER_BLOCK = "slideTicksPerBlock";
   static final String KEY_LOCKS_ENABLED = "locksEnabled";
   static final String KEY_LOCKPICKING_ENABLED = "lockpickingEnabled";
   static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
@@ -51,6 +52,7 @@ public final class ConfigSerializer {
     final JsonObject slidingDoors = new JsonObject();
     slidingDoors.addProperty(
         KEY_SLIDING_DOORS_ENABLED, config.slidingDoors().slidingDoorsEnabled());
+    slidingDoors.addProperty(KEY_SLIDE_TICKS_PER_BLOCK, config.slidingDoors().slideTicksPerBlock());
 
     final JsonObject locks = new JsonObject();
     locks.addProperty(KEY_LOCKS_ENABLED, config.locks().locksEnabled());
@@ -112,7 +114,9 @@ public final class ConfigSerializer {
   private static SlidingDoorConfig readSlidingDoors(final JsonObject object) {
     return new SlidingDoorConfig(
         readBoolean(
-            object, KEY_SLIDING_DOORS_ENABLED, SlidingDoorConfig.DEFAULT_SLIDING_DOORS_ENABLED));
+            object, KEY_SLIDING_DOORS_ENABLED, SlidingDoorConfig.DEFAULT_SLIDING_DOORS_ENABLED),
+        readInt(
+            object, KEY_SLIDE_TICKS_PER_BLOCK, SlidingDoorConfig.DEFAULT_SLIDE_TICKS_PER_BLOCK));
   }
 
   private static LockConfig readLocks(final JsonObject object) {

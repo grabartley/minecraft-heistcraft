@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors;
 
 import com.grahambartley.moredoors.block.SaloonRests;
+import com.grahambartley.moredoors.block.entity.ModBlockEntities;
 import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
@@ -41,6 +42,7 @@ public class MoreDoors implements ModInitializer {
     DoorLocks.register();
     SaloonRests.register();
     ModDoors.register();
+    ModBlockEntities.register(ModDoors.doors());
     LockComponents.register();
     LockItems.register();
     LockRecipes.register();

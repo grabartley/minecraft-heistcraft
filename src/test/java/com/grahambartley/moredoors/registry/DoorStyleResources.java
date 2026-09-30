@@ -21,8 +21,10 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final List<String> SALOON_SWINGS = List.of("", "_forward", "_back");
   private static final List<String> SALOON_COLUMNS = List.of("only");
 
+  public static final String SLIDING_PANEL_MODEL = "sliding_panel";
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
+  public static final int SLIDING_VARIANTS = 48;
 
   public static DoorStyleResources forDefinition(final DoorDefinition definition) {
     return new DoorStyleResources(definition.name(), definition.kind());
@@ -31,6 +33,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public int variantCount() {
     return switch (kind) {
       case MULTI_BLOCK -> MULTI_BLOCK_VARIANTS;
+      case SLIDING -> SLIDING_VARIANTS;
       case SALOON -> SALOON_VARIANTS;
     };
   }
@@ -50,6 +53,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public List<Path> blockModels() {
     return switch (kind) {
       case MULTI_BLOCK -> multiBlockModels();
+      case SLIDING -> slidingModels();
       case SALOON -> saloonModels();
     };
   }
@@ -61,6 +65,16 @@ public record DoorStyleResources(String style, DoorKind kind) {
         for (final String swing : SALOON_SWINGS) {
           models.add(blockModel(style + "_" + segment + "_" + hinge + swing));
         }
+      }
+    }
+    return models;
+  }
+
+  private List<Path> slidingModels() {
+    final List<Path> models = new ArrayList<>();
+    for (final String segment : SEGMENTS) {
+      for (final String column : COLUMNS) {
+        models.add(blockModel(style + "_" + segment + "_" + column));
       }
     }
     return models;
@@ -121,14 +135,14 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   private List<String> textureSegments() {
     return switch (kind) {
-      case MULTI_BLOCK -> SEGMENTS;
+      case MULTI_BLOCK, SLIDING -> SEGMENTS;
       case SALOON -> SALOON_SEGMENTS;
     };
   }
 
   private List<String> textureColumns() {
     return switch (kind) {
-      case MULTI_BLOCK -> COLUMNS;
+      case MULTI_BLOCK, SLIDING -> COLUMNS;
       case SALOON -> SALOON_COLUMNS;
     };
   }
@@ -136,6 +150,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private List<Path> requiredSharedModels() {
     return switch (kind) {
       case MULTI_BLOCK -> sharedBlockModels();
+      case SLIDING -> List.of(blockModel(SLIDING_PANEL_MODEL));
       case SALOON -> List.of();
     };
   }

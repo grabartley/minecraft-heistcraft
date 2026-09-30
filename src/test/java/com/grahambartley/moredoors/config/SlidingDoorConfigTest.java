@@ -3,23 +3,69 @@ package com.grahambartley.moredoors.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class SlidingDoorConfigTest {
 
+  private static Stream<Arguments> clampedSpeeds() {
+    return Stream.of(
+        Arguments.of(0, SlidingDoorConfig.FASTEST_SLIDE_TICKS_PER_BLOCK),
+        Arguments.of(-5, SlidingDoorConfig.FASTEST_SLIDE_TICKS_PER_BLOCK),
+        Arguments.of(
+            SlidingDoorConfig.FASTEST_SLIDE_TICKS_PER_BLOCK,
+            SlidingDoorConfig.FASTEST_SLIDE_TICKS_PER_BLOCK),
+        Arguments.of(12, 12),
+        Arguments.of(
+            SlidingDoorConfig.SLOWEST_SLIDE_TICKS_PER_BLOCK,
+            SlidingDoorConfig.SLOWEST_SLIDE_TICKS_PER_BLOCK),
+        Arguments.of(1000, SlidingDoorConfig.SLOWEST_SLIDE_TICKS_PER_BLOCK));
+  }
+
   @Test
-  @DisplayName("sliding doors are on by default")
+  @DisplayName("sliding doors are on by default and slide a block in half a second")
   void documentedDefaults() {
     assertTrue(SlidingDoorConfig.DEFAULT.slidingDoorsEnabled());
+    assertEquals(10, SlidingDoorConfig.DEFAULT.slideTicksPerBlock());
   }
 
   @ParameterizedTest
   @ValueSource(booleans = {true, false})
-  @DisplayName("the configured value is kept as given")
-  void valueIsKept(final boolean enabled) {
-    assertEquals(enabled, new SlidingDoorConfig(enabled).slidingDoorsEnabled());
+  @DisplayName("the enabled switch is kept as given")
+  void enabledIsKept(final boolean enabled) {
+    assertEquals(enabled, new SlidingDoorConfig(enabled, 10).slidingDoorsEnabled());
+  }
+
+  @ParameterizedTest(name = "{0} becomes {1}")
+  @MethodSource("clampedSpeeds")
+  @DisplayName("slide time is held inside the range where the slide reads and collision keeps up")
+  void slideTimeIsClamped(final int given, final int kept) {
+    assertEquals(kept, new SlidingDoorConfig(true, given).slideTicksPerBlock());
+  }
+
+  @Test
+  @DisplayName("each wither changes only its own value")
+  void withersChangeOnlyTheirOwnValue() {
+    final SlidingDoorConfig start = new SlidingDoorConfig(true, 12);
+
+    assertEquals(new SlidingDoorConfig(false, 12), start.withSlidingDoorsEnabled(false));
+    assertEquals(new SlidingDoorConfig(true, 30), start.withSlideTicksPerBlock(30));
+  }
+
+  @Test
+  @DisplayName("a full slide takes the slide time for every block the panel travels")
+  void aFullSlideScalesWithTravel() {
+    assertEquals(27.5, new SlidingDoorConfig(true, 10).fullTravelTicks(2.75), 1.0e-9);
+  }
+
+  @Test
+  @DisplayName("with sliding turned off a door moves at once")
+  void aDisabledSlideTakesNoTime() {
+    assertEquals(0.0, new SlidingDoorConfig(false, 10).fullTravelTicks(2.75));
   }
 }

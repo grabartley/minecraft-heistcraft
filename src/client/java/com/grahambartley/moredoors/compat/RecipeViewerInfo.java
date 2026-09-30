@@ -21,11 +21,14 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String SHORT_LEAF_KEY = KEY_PREFIX + "short_leaf";
   public static final String BOTH_WAYS_KEY = KEY_PREFIX + "both_ways";
   public static final String RETURNS_TO_REST_KEY = KEY_PREFIX + "returns_to_rest";
+  public static final String SLIDES_KEY = KEY_PREFIX + "slides";
+  public static final String NEEDS_WALL_KEY = KEY_PREFIX + "needs_wall";
 
   private static final List<String> MULTI_BLOCK_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
   private static final List<String> SALOON_LINES =
       List.of(SHORT_LEAF_KEY, BOTH_WAYS_KEY, RETURNS_TO_REST_KEY);
+  private static final List<String> SLIDING_LINES = List.of(SIZING_KEY, SLIDES_KEY, NEEDS_WALL_KEY);
   private static final String ID_PREFIX = "info/";
 
   public RecipeViewerInfo {
@@ -49,7 +52,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
     final List<Text> lines =
         new ArrayList<>(shapeLinesFor(door).stream().map(Text::translatable).toList());
     lines.add(Text.translatable(openingKeyFor(door)));
-    if (door.definition().kind() == DoorKind.MULTI_BLOCK) {
+    if (door.definition().kind() != DoorKind.SALOON) {
       lines.add(Text.translatable(ONE_ITEM_KEY));
     }
     return new RecipeViewerInfo(door.name(), door.item(), lines);
@@ -58,6 +61,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static List<String> shapeLinesFor(final RegisteredDoor door) {
     return switch (door.definition().kind()) {
       case MULTI_BLOCK -> MULTI_BLOCK_LINES;
+      case SLIDING -> SLIDING_LINES;
       case SALOON -> SALOON_LINES;
     };
   }

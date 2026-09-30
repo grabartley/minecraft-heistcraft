@@ -8,7 +8,8 @@ public final class ModDoors {
 
   public static final List<DoorDefinition> DEFINITIONS =
       List.of(
-          DoorDefinition.of("glass_door", BlockSetType.OAK, DoorSettings.glass(MapColor.OAK_TAN))
+          DoorDefinition.of(
+                  "glass_door", ModBlockSetTypes.GLASS_DOOR, DoorSettings.glass(MapColor.OAK_TAN))
               .with(DoorTransparency.TRANSLUCENT),
           DoorDefinition.of(
                   "windowed_door",

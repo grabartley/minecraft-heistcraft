@@ -52,7 +52,9 @@ class MoreDoorsConfigTest {
     final SlidingDoorConfig slidingDoors = new SlidingDoorConfig(false);
     final LockConfig locks =
         new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true));
-    final KnockingConfig knocking = new KnockingConfig(true, false);
+    final KnockingConfig knocking =
+        new KnockingConfig(
+            KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false));
 
     final MoreDoorsConfig config = new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking);
 
@@ -70,7 +72,8 @@ class MoreDoorsConfigTest {
             MultiBlockConfig.DEFAULT,
             new SlidingDoorConfig(false),
             new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
-            new KnockingConfig(true, false));
+            new KnockingConfig(
+                KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false)));
     final MultiBlockConfig replacement = new MultiBlockConfig(3, 4, 2, 4, false);
 
     final MoreDoorsConfig updated = original.withMultiBlock(replacement);
@@ -79,5 +82,25 @@ class MoreDoorsConfigTest {
     assertSame(original.slidingDoors(), updated.slidingDoors());
     assertSame(original.locks(), updated.locks());
     assertSame(original.knocking(), updated.knocking());
+  }
+
+  @Test
+  @DisplayName("replacing the knocking section leaves every other section as it was")
+  void replacingTheKnockingSectionLeavesTheRestAlone() {
+    final MoreDoorsConfig original =
+        new MoreDoorsConfig(
+            new MultiBlockConfig(3, 4, 2, 4, false),
+            new SlidingDoorConfig(false),
+            new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
+            KnockingConfig.DEFAULT);
+    final KnockingConfig replacement =
+        new KnockingConfig(new KnockConfig(false, 5, 50), DoorbellConfig.DEFAULT);
+
+    final MoreDoorsConfig updated = original.withKnocking(replacement);
+
+    assertSame(replacement, updated.knocking());
+    assertSame(original.multiBlock(), updated.multiBlock());
+    assertSame(original.slidingDoors(), updated.slidingDoors());
+    assertSame(original.locks(), updated.locks());
   }
 }

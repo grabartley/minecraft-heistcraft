@@ -1,37 +1,70 @@
 {
   "block.door.lock": {
-    "category": "block",
     "subtitle": "more-doors.subtitles.door.lock",
     "sounds": [
       "more-doors:block/door/lock"
     ]
   },
   "block.door.pick": {
-    "category": "block",
     "subtitle": "more-doors.subtitles.door.pick",
     "sounds": [
       "more-doors:block/door/pick"
     ]
   },
   "block.door.pick_break": {
-    "category": "block",
     "subtitle": "more-doors.subtitles.door.pick_break",
     "sounds": [
       "more-doors:block/door/pick_break"
     ]
   },
   "block.door.rattle": {
-    "category": "block",
     "subtitle": "more-doors.subtitles.door.rattle",
     "sounds": [
       "more-doors:block/door/rattle"
     ]
   },
   "block.door.unlock": {
-    "category": "block",
     "subtitle": "more-doors.subtitles.door.unlock",
     "sounds": [
       "more-doors:block/door/unlock"
+    ]
+  },
+  "block.door.knock.wood": {
+    "subtitle": "more-doors.subtitles.door.knock",
+    "sounds": [
+      "more-doors:block/door/knock/wood1",
+      "more-doors:block/door/knock/wood2",
+      "more-doors:block/door/knock/wood3"
+    ]
+  },
+  "block.door.knock.metal": {
+    "subtitle": "more-doors.subtitles.door.knock",
+    "sounds": [
+      "more-doors:block/door/knock/metal1",
+      "more-doors:block/door/knock/metal2",
+      "more-doors:block/door/knock/metal3"
+    ]
+  },
+  "block.door.knock.glass": {
+    "subtitle": "more-doors.subtitles.door.knock",
+    "sounds": [
+      "more-doors:block/door/knock/glass1",
+      "more-doors:block/door/knock/glass2",
+      "more-doors:block/door/knock/glass3"
+    ]
+  },
+  "block.door.knock.stone": {
+    "subtitle": "more-doors.subtitles.door.knock",
+    "sounds": [
+      "more-doors:block/door/knock/stone1",
+      "more-doors:block/door/knock/stone2",
+      "more-doors:block/door/knock/stone3"
+    ]
+  },
+  "block.doorbell.chime": {
+    "subtitle": "more-doors.subtitles.doorbell.chime",
+    "sounds": [
+      "more-doors:block/doorbell/chime"
     ]
   }
 }

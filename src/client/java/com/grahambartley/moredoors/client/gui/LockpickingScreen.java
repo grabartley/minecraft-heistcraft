@@ -1,17 +1,17 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.LockSounds;
+import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
 import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PinFeel;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickControlPayload;
+import com.grahambartley.moredoors.sound.ModSounds;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -205,9 +205,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   private void play(final PickCues.Cue cue) {
     if (this.client != null) {
-      this.client
-          .getSoundManager()
-          .play(PositionedSoundInstance.master(LockSounds.pick(), cue.pitch(), cue.volume()));
+      ClientSoundPlayer.of(this.client).playInterface(ModSounds.pick(), cue.pitch(), cue.volume());
     }
   }
 

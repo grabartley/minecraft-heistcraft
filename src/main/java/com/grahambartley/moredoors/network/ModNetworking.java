@@ -12,6 +12,7 @@ public final class ModNetworking {
     PayloadTypeRegistry.playS2C().register(DoorLockSyncPayload.ID, DoorLockSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(PickingSyncPayload.ID, PickingSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(PickFeelPayload.ID, PickFeelPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(RangedSoundPayload.ID, RangedSoundPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(PickControlPayload.ID, PickControlPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ConfigEditPayload.ID, ConfigEditPayload.CODEC);
   }

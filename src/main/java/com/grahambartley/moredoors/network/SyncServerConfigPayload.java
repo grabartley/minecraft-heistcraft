@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
@@ -71,12 +73,34 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           LockConfig::picking,
           LockConfig::new);
 
-  private static final PacketCodec<PacketByteBuf, KnockingConfig> KNOCKING =
+  private static final PacketCodec<PacketByteBuf, KnockConfig> KNOCKS =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
-          KnockingConfig::knockingEnabled,
+          KnockConfig::enabled,
+          PacketCodecs.VAR_INT,
+          KnockConfig::radius,
+          PacketCodecs.VAR_INT,
+          KnockConfig::volume,
+          KnockConfig::new);
+
+  private static final PacketCodec<PacketByteBuf, DoorbellConfig> DOORBELLS =
+      PacketCodec.tuple(
           PacketCodecs.BOOL,
-          KnockingConfig::doorbellsEnabled,
+          DoorbellConfig::enabled,
+          PacketCodecs.VAR_INT,
+          DoorbellConfig::radius,
+          PacketCodecs.VAR_INT,
+          DoorbellConfig::volume,
+          PacketCodecs.VAR_INT,
+          DoorbellConfig::cooldownTicks,
+          DoorbellConfig::new);
+
+  private static final PacketCodec<PacketByteBuf, KnockingConfig> KNOCKING =
+      PacketCodec.tuple(
+          KNOCKS,
+          KnockingConfig::knocks,
+          DOORBELLS,
+          KnockingConfig::doorbells,
           KnockingConfig::new);
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =

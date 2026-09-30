@@ -28,6 +28,7 @@ class ModNetworkingClientTest {
 
   private static ClientPlayNetworking.PlayPayloadHandler<SyncServerConfigPayload> receiver;
   private static ClientPlayNetworking.PlayPayloadHandler<DoorLockSyncPayload> lockReceiver;
+  private static ClientPlayNetworking.PlayPayloadHandler<RangedSoundPayload> soundReceiver;
 
   @BeforeAll
   @SuppressWarnings("unchecked")
@@ -40,12 +41,16 @@ class ModNetworkingClientTest {
     lockReceiver =
         (ClientPlayNetworking.PlayPayloadHandler<DoorLockSyncPayload>)
             ClientPlayNetworking.unregisterGlobalReceiver(DoorLockSyncPayload.ID.id());
+    soundReceiver =
+        (ClientPlayNetworking.PlayPayloadHandler<RangedSoundPayload>)
+            ClientPlayNetworking.unregisterGlobalReceiver(RangedSoundPayload.ID.id());
   }
 
   @AfterAll
   static void restoreReceiver() {
     ClientPlayNetworking.registerGlobalReceiver(SyncServerConfigPayload.ID, receiver);
     ClientPlayNetworking.registerGlobalReceiver(DoorLockSyncPayload.ID, lockReceiver);
+    ClientPlayNetworking.registerGlobalReceiver(RangedSoundPayload.ID, soundReceiver);
   }
 
   @BeforeEach
@@ -58,6 +63,12 @@ class ModNetworkingClientTest {
   @DisplayName("the sync channel is wired to a receiver, not left unhandled")
   void syncChannelIsWired() {
     assertNotNull(receiver);
+  }
+
+  @Test
+  @DisplayName("the ranged sound channel is wired to a receiver, so knocks and chimes play")
+  void rangedSoundChannelIsWired() {
+    assertNotNull(soundReceiver);
   }
 
   @Test

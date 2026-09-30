@@ -8,9 +8,9 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
-Still to come: sliding doors, and knocking on doors and doorbells.
+Still to come: sliding doors.
 
 ## Dependencies
 
@@ -191,11 +191,24 @@ The whole attempt is resolved on the server. The client sends nothing but the in
 
 `locksEnabled false` stops new locks being fitted and stops existing ones being enforced, so every door opens as it normally would. Locks already fitted are **kept, not cleared**: turning the system back on restores every one of them exactly as it was, locked doors still locked. A server switching to a claim mod loses nothing by trying this.
 
-## Configuration
+## Knocking And Doorbells
+
+Hit a door with an empty hand and it knocks. Everyone within 16 blocks hears it, on both sides of the door, so knocking works as a way to get someone's attention. It works on every door: vanilla doors, this mod's doors, wide doors from any cell, and locked doors, which is where it matters most.
+
+A tap knocks and does nothing else. Holding the hit breaks the door at the normal speed, with one knock at the start, so knocking never gets in the way of breaking your own door. Right-click and sneak right-click are untouched: opening, locking, unlocking, and picking work exactly as before. A player can knock about five times a second at most, however fast they click.
+
+Knocking only happens with an empty hand and in survival. A tool in hand means you are breaking the door. In creative a hit breaks the door at once, and in adventure the game never sends the hit, so neither can knock. [`docs/adr/0031`](docs/adr/0031-a-knock-is-the-first-hit-of-an-empty-hand.md) covers why the hit was chosen.
+
+The knock sounds like the door. Wooden doors knock like wood, iron, gold, copper, and barred doors like metal, the glass door like glass, and deepslate and quartz doors like stone. Each material has three takes, so repeated knocking does not sound like a loop.
+
+A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. While it is pressed it gives a redstone pulse like a stone button, so a doorbell can also drive a contraption.
+
+If an operator turns doorbells off, placed doorbells stay where they are and still press and pulse, but make no chime, and the player who pressed one is told why.
+
 
 Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.
 
-Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries toggles for sliding doors and knocking; those features are not built yet, and each brings its own command nodes and status lines when it lands.
+Every option a shipped feature exposes is reachable from the command line, so a headless server over SSH needs no client mod and no file editing. The file also carries a toggle for sliding doors; that feature is not built yet, and it brings its own command nodes and status lines when it lands.
 
 | Command | Default | Valid range |
 |---|---|---|
@@ -214,8 +227,17 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors locks pickDuration iron <ticks>` | 100 | Not below `copper`, not above `diamond` |
 | `/moredoors locks pickDuration diamond <ticks>` | 160 | Not below `iron` |
 | `/moredoors locks minigameEnabled <true\|false>` | `true` | `false` falls back to the timed hold |
+| `/moredoors knocking knockingEnabled <true\|false>` | `true` | `false` makes a hit on a door silent |
+| `/moredoors knocking knockRadius <blocks>` | 16 | 1 to 64 |
+| `/moredoors knocking knockVolume <percent>` | 100 | 1 to 100 |
+| `/moredoors knocking doorbellsEnabled <true\|false>` | `true` | `false` silences every doorbell, placed ones included |
+| `/moredoors knocking doorbellRadius <blocks>` | 24 | 1 to 64 |
+| `/moredoors knocking doorbellVolume <percent>` | 80 | 1 to 100 |
+| `/moredoors knocking doorbellCooldown <ticks>` | 40 | 0 to 1200. A rung doorbell stays pressed this long, or one second, whichever is longer |
 
 Every command that changes a value needs operator permission level 2. `/moredoors status` does not, because reading what a server is running is not a privileged act.
+
+Radius and volume are separate. The radius is how far away a player can hear the sound at all, and the volume is how loud it is right beside the door. The sound fades evenly from one to the other.
 
 There is no ceiling above the floors of two high and one wide. A maximum is whatever an operator asks for, and detection cost scales with it, so the number they pick is the number the mod has to search to.
 
@@ -225,7 +247,7 @@ Invalid input is refused rather than quietly adjusted. Setting a minimum above i
 
 ### Settings Screen
 
-With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes** and **Locks** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity is a slider, and the open-ended numbers are typed.
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes**, **Locks**, and **Knocking and Doorbells** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity and the knocking numbers are sliders, and the open-ended numbers are typed.
 
 - **Server options** show what the server is running. Saving sends the changed options to the server, which checks them against the same rules as the commands and then tells every connected player. Nothing is changed locally.
 - **Operators only.** Editing needs operator permission level 2, the same as the commands, including in a single player world without cheats. Anybody else sees the values greyed out with a note saying why. Outside a world the server sections are hidden.
@@ -241,7 +263,7 @@ Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo cove
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots
 
-Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, and the pick scrape and pick snap are cut from [Lockpicking Sound](https://opengameart.org/content/lockpicking-sound) by Tegurd. Both are released under CC0, and everything is shipped here downmixed to mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds.
+Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, and the pick scrape and pick snap are cut from [Lockpicking Sound](https://opengameart.org/content/lockpicking-sound) by Tegurd. Both are released under CC0. The knocks and the doorbell chime were synthesised for this mod. Everything is shipped as mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds. Every sound the mod plays goes through one server-side player that decides who hears it; [`docs/adr/0032`](docs/adr/0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) covers why.
 
 Textures are the PNGs under [`src/main/resources/assets/more-doors/textures/`](src/main/resources/assets/more-doors/textures/), with no second representation of any image in the repository. The unit suite still fails when a declared door style is missing a texture it ships. [`docs/adr/0022`](docs/adr/0022-a-texture-is-a-png-and-nothing-else.md) covers why an earlier text-source scheme was dropped.
 

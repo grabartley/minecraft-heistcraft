@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.sound.SoundCue;
+import net.minecraft.sound.SoundCategory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,8 +20,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 class LockFeedbackTest {
 
   @BeforeAll
-  static void registerLockSounds() {
-    LockSounds.register();
+  static void registerSounds() {
+    ModSounds.register();
   }
 
   @ParameterizedTest
@@ -75,6 +78,15 @@ class LockFeedbackTest {
   @DisplayName("every pin that moves in the lock makes the sound that describes it")
   void everyPinEventHasItsSound(final PickEvent event, final String expected) {
     assertEquals(expected, LockFeedback.pinSound(event).orElseThrow().sound().getId().getPath());
+  }
+
+  @Test
+  @DisplayName("pin sounds play in the blocks mixer across a vanilla block sound's reach")
+  void pinSoundsAreBlockSounds() {
+    final SoundCue set = LockFeedback.pinSound(PickEvent.SET).orElseThrow();
+
+    assertEquals(SoundCategory.BLOCKS, set.category());
+    assertEquals(SoundCue.DEFAULT_RADIUS, set.radius());
   }
 
   @Test

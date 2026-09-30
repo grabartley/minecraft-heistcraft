@@ -7,7 +7,7 @@ import java.util.Optional;
 public final class ServerConfigOptions {
 
   private static final List<ConfigSection<MoreDoorsConfig>> SECTIONS =
-      List.of(SizeOptions.section(), LockOptions.section());
+      List.of(SizeOptions.section(), LockOptions.section(), KnockingOptions.section());
   private static final List<ConfigOption<MoreDoorsConfig>> ALL =
       SECTIONS.stream().flatMap(section -> section.options().stream()).toList();
 

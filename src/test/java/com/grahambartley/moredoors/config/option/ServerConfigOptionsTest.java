@@ -18,10 +18,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ServerConfigOptionsTest {
 
   @Test
-  @DisplayName("the server's sections are sizes and then locks")
+  @DisplayName("the server's sections are sizes, then locks, then knocking")
   void listsItsSections() {
     assertEquals(
-        List.of(SizeOptions.section(), LockOptions.section()), ServerConfigOptions.sections());
+        List.of(SizeOptions.section(), LockOptions.section(), KnockingOptions.section()),
+        ServerConfigOptions.sections());
   }
 
   @Test
@@ -29,7 +30,11 @@ class ServerConfigOptionsTest {
   void listsEveryOptionOnce() {
     final List<ConfigOption<MoreDoorsConfig>> all = ServerConfigOptions.all();
 
-    assertEquals(SizeOptions.options().size() + LockOptions.options().size(), all.size());
+    assertEquals(
+        SizeOptions.options().size()
+            + LockOptions.options().size()
+            + KnockingOptions.options().size(),
+        all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
   }
@@ -69,7 +74,7 @@ class ServerConfigOptionsTest {
   }
 
   @Test
-  @DisplayName("the option ids are exactly the ones the command tree has always offered")
+  @DisplayName("the option ids are exactly the ones the command tree offers")
   void idsMatchTheCommandSurface() {
     assertEquals(
         Set.of(
@@ -86,7 +91,14 @@ class ServerConfigOptionsTest {
             "locks.pickDuration.copper",
             "locks.pickDuration.iron",
             "locks.pickDuration.diamond",
-            "locks.minigameEnabled"),
+            "locks.minigameEnabled",
+            "knocking.knockingEnabled",
+            "knocking.knockRadius",
+            "knocking.knockVolume",
+            "knocking.doorbellsEnabled",
+            "knocking.doorbellRadius",
+            "knocking.doorbellVolume",
+            "knocking.doorbellCooldown"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

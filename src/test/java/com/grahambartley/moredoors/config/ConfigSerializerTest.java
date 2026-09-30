@@ -29,9 +29,38 @@ class ConfigSerializerTest {
             new SlidingDoorConfig(false),
             new LockConfig(
                 false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
-            new KnockingConfig(true, false));
+            new KnockingConfig(
+                new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
+  }
+
+  @Test
+  @DisplayName("a file written before knock radius and volume existed keeps its toggles")
+  void aFileWithOnlyKnockingTogglesLoadsTheShippedReach() {
+    final MoreDoorsConfig config =
+        parse("{\"knocking\":{\"knockingEnabled\":false,\"doorbellsEnabled\":false}}");
+
+    assertEquals(
+        new KnockingConfig(
+            KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
+        config.knocking());
+  }
+
+  @Test
+  @DisplayName("a hand edited knock radius, volume, or cooldown out of range is clamped on load")
+  void outOfRangeKnockingValuesAreClampedOnLoad() {
+    final MoreDoorsConfig config =
+        parse(
+            "{\"knocking\":{\"knockRadius\":999,\"knockVolume\":0,"
+                + "\"doorbellRadius\":-4,\"doorbellVolume\":500,\"doorbellCooldown\":99999}}");
+
+    assertEquals(SoundReach.LARGEST_RADIUS, config.knocking().knocks().radius());
+    assertEquals(SoundReach.QUIETEST_VOLUME, config.knocking().knocks().volume());
+    assertEquals(SoundReach.SMALLEST_RADIUS, config.knocking().doorbells().radius());
+    assertEquals(SoundReach.LOUDEST_VOLUME, config.knocking().doorbells().volume());
+    assertEquals(
+        DoorbellConfig.LONGEST_COOLDOWN_TICKS, config.knocking().doorbells().cooldownTicks());
   }
 
   @Test

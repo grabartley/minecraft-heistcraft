@@ -8,6 +8,8 @@ import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import net.minecraft.advancement.criterion.Criteria;
@@ -18,7 +20,6 @@ import net.minecraft.item.TallBlockItem;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
@@ -73,13 +74,15 @@ public class BaseDoorItem extends TallBlockItem {
       Criteria.PLACED_BLOCK.trigger(serverPlayer, origin, context.getStack());
     }
     final BlockSoundGroup sounds = placed.getSoundGroup();
-    world.playSound(
-        player,
-        origin,
-        sounds.getPlaceSound(),
-        SoundCategory.BLOCKS,
-        (sounds.getVolume() + 1.0f) / 2.0f,
-        sounds.getPitch() * 0.8f);
+    SoundPlayer.shared()
+        .atBlockFor(
+            world,
+            player,
+            origin,
+            SoundCue.block(
+                sounds.getPlaceSound(),
+                (sounds.getVolume() + 1.0f) / 2.0f,
+                sounds.getPitch() * 0.8f));
     world.emitGameEvent(GameEvent.BLOCK_PLACE, origin, GameEvent.Emitter.of(player, placed));
 
     if (player == null || !player.isCreative()) {

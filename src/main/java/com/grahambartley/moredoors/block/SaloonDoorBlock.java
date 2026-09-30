@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
@@ -14,7 +16,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.ActionResult;
@@ -206,13 +207,15 @@ public class SaloonDoorBlock extends DoorBlock {
   private void playSwingSound(
       final World world, final BlockPos pos, final boolean open, final Entity pusher) {
     final BlockSetType sounds = getBlockSetType();
-    world.playSound(
-        pusher instanceof PlayerEntity player ? player : null,
-        pos,
-        open ? sounds.doorOpen() : sounds.doorClose(),
-        SoundCategory.BLOCKS,
-        1.0f,
-        world.getRandom().nextFloat() * 0.1f + 0.9f);
+    SoundPlayer.shared()
+        .atBlockFor(
+            world,
+            pusher instanceof PlayerEntity player ? player : null,
+            pos,
+            SoundCue.block(
+                open ? sounds.doorOpen() : sounds.doorClose(),
+                1.0f,
+                world.getRandom().nextFloat() * 0.1f + 0.9f));
   }
 
   private void settle(final World world, final BlockPos pos, final SaloonSwing swing) {

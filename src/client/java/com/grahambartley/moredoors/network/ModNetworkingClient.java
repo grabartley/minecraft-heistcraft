@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
+import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -32,6 +33,9 @@ public final class ModNetworkingClient {
                 payload.setMask());
           }
         });
+    ClientPlayNetworking.registerGlobalReceiver(
+        RangedSoundPayload.ID,
+        (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));
     ClientPlayConnectionEvents.DISCONNECT.register(
         (handler, client) -> {
           MoreDoorsClient.serverConfig().clear();

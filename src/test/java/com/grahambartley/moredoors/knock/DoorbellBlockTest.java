@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -48,6 +49,17 @@ class DoorbellBlockTest {
   @DisplayName("a doorbell is built from copper, and sounds like it when placed or broken")
   void soundsLikeCopper() {
     assertEquals(BlockSoundGroup.COPPER, DOORBELL.getDefaultState().getSoundGroup());
+  }
+
+  @ParameterizedTest
+  @EnumSource(Direction.class)
+  @DisplayName("a pressed doorbell gives no redstone signal on any side, so it never opens a door")
+  void aPressedDoorbellGivesNoSignal(final Direction side) {
+    final BlockState pressed = DOORBELL.getDefaultState().with(ButtonBlock.POWERED, true);
+
+    assertFalse(pressed.emitsRedstonePower());
+    assertEquals(0, pressed.getWeakRedstonePower(null, BlockPos.ORIGIN, side));
+    assertEquals(0, pressed.getStrongRedstonePower(null, BlockPos.ORIGIN, side));
   }
 
   @ParameterizedTest(name = "{0} facing {1}, pressed {2}")

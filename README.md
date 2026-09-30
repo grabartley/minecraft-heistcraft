@@ -201,9 +201,9 @@ Knocking only happens with an empty hand and in survival. A tool in hand means y
 
 The knock sounds like the door. Wooden doors knock like wood, iron, gold, netherite, copper, and barred doors like metal, the glass door like glass, and deepslate and quartz doors like stone. Each material has three takes, so repeated knocking does not sound like a loop.
 
-A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears by default. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. While it is pressed it powers redstone right beside it, so a doorbell can also drive a contraption. Unlike a button, it never powers the block it hangs on and never powers a door it touches, so ringing the bell never opens the door next to it.
+A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears by default. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. Unlike a button it gives no redstone signal, so ringing the bell can never open a door, including the one right beside it. [`docs/adr/0033`](docs/adr/0033-a-doorbell-gives-no-redstone-signal.md) covers why.
 
-If an operator turns doorbells off, placed doorbells stay where they are and still press and pulse, but make no chime, and the player who pressed one is told why.
+If an operator turns doorbells off, placed doorbells stay where they are and still press, but make no chime, and the player who pressed one is told why.
 
 
 Configuration belongs to the world, not to the client. It is stored as JSON at `<world>/more-doors/server-config.json`, and the server is the only thing that writes it: changes are sent to every connected player as they happen, so a graphical screen shows what the server is actually running rather than what a local file says.

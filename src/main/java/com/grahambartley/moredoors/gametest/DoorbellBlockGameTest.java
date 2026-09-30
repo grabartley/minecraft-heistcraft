@@ -75,15 +75,17 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aPressedDoorbellGivesARedstonePulse(TestContext context) {
+  public void aPressedDoorbellPowersNothingAroundIt(TestContext context) {
     hangBell(context);
 
     context.useBlock(BELL, presser(context));
 
-    context.assertTrue(bell(context).get(ButtonBlock.POWERED), "A pressed doorbell is powered");
-    context.assertTrue(
-        context.getWorld().isReceivingRedstonePower(context.getAbsolutePos(BELL.east())),
-        "Redstone right beside a pressed doorbell should be powered");
+    context.assertTrue(bell(context).get(ButtonBlock.POWERED), "The doorbell should be pressed");
+    for (final Direction side : Direction.values()) {
+      context.assertFalse(
+          context.getWorld().isReceivingRedstonePower(context.getAbsolutePos(BELL.offset(side))),
+          "A doorbell gives no redstone signal, yet the " + side + " side is powered");
+    }
     context.complete();
   }
 
@@ -161,7 +163,7 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aSilencedDoorbellStillPressesAndPulses(TestContext context) {
+  public void aSilencedDoorbellStillPresses(TestContext context) {
     hangBell(context);
     final ConnectedTestPlayer listener = KnockTestSupport.listener(context, BELL.south(2));
 

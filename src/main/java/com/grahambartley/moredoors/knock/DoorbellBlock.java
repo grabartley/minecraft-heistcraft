@@ -5,7 +5,6 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ButtonBlock;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -54,15 +53,17 @@ public class DoorbellBlock extends ButtonBlock {
   }
 
   @Override
+  protected boolean emitsRedstonePower(final BlockState state) {
+    return false;
+  }
+
+  @Override
   protected int getWeakRedstonePower(
       final BlockState state,
       final BlockView world,
       final BlockPos pos,
       final Direction direction) {
-    if (world.getBlockState(pos.offset(direction.getOpposite())).getBlock() instanceof DoorBlock) {
-      return 0;
-    }
-    return super.getWeakRedstonePower(state, world, pos, direction);
+    return 0;
   }
 
   @Override

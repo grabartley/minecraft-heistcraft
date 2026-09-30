@@ -150,7 +150,7 @@
   "more-doors.config.option.knocking.knockVolume": "Knock volume",
   "more-doors.config.option.knocking.knockVolume.description": "How loud a knock is right beside the door, as a percentage.",
   "more-doors.config.option.knocking.doorbellsEnabled": "Doorbells enabled",
-  "more-doors.config.option.knocking.doorbellsEnabled.description": "Whether pressing a doorbell chimes. A silent doorbell still gives a redstone pulse.",
+  "more-doors.config.option.knocking.doorbellsEnabled.description": "Whether pressing a doorbell chimes. A silent doorbell still presses.",
   "more-doors.config.option.knocking.doorbellRadius": "Doorbell radius",
   "more-doors.config.option.knocking.doorbellRadius.description": "How many blocks away a doorbell can be heard.",
   "more-doors.config.option.knocking.doorbellVolume": "Doorbell volume",

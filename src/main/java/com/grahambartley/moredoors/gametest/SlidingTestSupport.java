@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.SlidingDoorLayout;
@@ -27,6 +28,8 @@ public final class SlidingTestSupport {
   public static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
   public static final String STYLE = "shoji_door";
   public static final Direction FACING = Direction.NORTH;
+  public static final int SHUT_COVER = 4;
+  public static final int EDGE_LEFT_SHOWING_COVER = 1;
 
   private SlidingTestSupport() {}
 
@@ -99,7 +102,11 @@ public final class SlidingTestSupport {
   }
 
   public static int settledCover(final DoorStructure door, final int column, final boolean open) {
-    return new SlidingPanel(door.width()).coverAt(door.columnFromPocket(column), open ? 1.0 : 0.0);
+    if (!open) {
+      return SHUT_COVER;
+    }
+    final int pocketSide = door.motion() == DoorMotion.SLIDE_TOWARD_FIRST ? 0 : door.width() - 1;
+    return column == pocketSide ? EDGE_LEFT_SHOWING_COVER : 0;
   }
 
   public static boolean isSettled(

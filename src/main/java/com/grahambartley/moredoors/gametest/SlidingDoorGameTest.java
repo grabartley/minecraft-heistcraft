@@ -51,6 +51,12 @@ public final class SlidingDoorGameTest implements FabricGameTest {
     {4, 2, 0}, {4, 2, 0}, {4, 1, 0}, {4, 1, 0}, {4, 0, 0}, {4, 0, 0}, {4, 0, 0}, {3, 0, 0},
     {3, 0, 0}, {2, 0, 0}, {2, 0, 0}, {2, 0, 0}, {1, 0, 0}, {1, 0, 0}
   };
+  private static final int[][] CLOSING_COVER = {
+    {2, 0, 0}, {2, 0, 0}, {3, 0, 0}, {3, 0, 0}, {3, 0, 0}, {4, 0, 0}, {4, 0, 0}, {4, 1, 0},
+    {4, 1, 0}, {4, 1, 0}, {4, 2, 0}, {4, 2, 0}, {4, 3, 0}, {4, 3, 0}, {4, 3, 0}, {4, 4, 0},
+    {4, 4, 0}, {4, 4, 1}, {4, 4, 1}, {4, 4, 1}, {4, 4, 2}, {4, 4, 2}, {4, 4, 3}, {4, 4, 3},
+    {4, 4, 3}, {4, 4, 4}, {4, 4, 4}, {4, 4, 4}, {4, 4, 4}, {4, 4, 4}
+  };
 
   @CustomTestProvider
   public Collection<TestFunction> placesAtEveryWidthItHasAWallFor() {
@@ -153,18 +159,39 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void collisionFollowsThePanelEveryTickOfTheSlide(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
+    assertCoverFollows(context, door, true, OPENING_COVER);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void collisionStaysAheadOfAClosingPanelEveryTick(TestContext context) {
+    final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
+    SlidingTestSupport.withSliding(
+        sliding -> sliding.withSlidingDoorsEnabled(false),
+        () -> SlidingTestSupport.interact(context, door.origin()));
+    assertCoverFollows(context, door, false, CLOSING_COVER);
+  }
+
+  private static void assertCoverFollows(
+      final TestContext context,
+      final DoorStructure door,
+      final boolean open,
+      final int[][] table) {
     final long[] clicked = new long[1];
     SlidingTestSupport.withSliding(
-        sliding -> sliding.withSlideTicksPerBlock(TEN_TICKS_PER_BLOCK),
+        sliding ->
+            sliding.withSlidingDoorsEnabled(true).withSlideTicksPerBlock(TEN_TICKS_PER_BLOCK),
         () -> {
           clicked[0] = context.getWorld().getTime();
           SlidingTestSupport.interact(context, door.origin());
         });
+    context.assertTrue(
+        SlidingTestSupport.isOpen(context, door.origin()) == open,
+        "The click should have set the door " + (open ? "opening" : "closing"));
 
     context.runAtEveryTick(
         () -> {
           final int elapsed = (int) (context.getWorld().getTime() - clicked[0]);
-          final int[] expected = OPENING_COVER[Math.min(elapsed, OPENING_COVER.length - 1)];
+          final int[] expected = table[Math.min(elapsed, table.length - 1)];
           for (int column = 0; column < door.width(); column++) {
             for (int row = 0; row < door.height(); row++) {
               final int felt = SlidingTestSupport.coverAt(context, door.posAt(column, row));
@@ -179,9 +206,33 @@ public final class SlidingDoorGameTest implements FabricGameTest {
                       + felt);
             }
           }
-          if (elapsed >= OPENING_COVER.length) {
+          if (elapsed >= table.length) {
             context.complete();
           }
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aCopiedBlockEntityDrawsNothingRatherThanASecondPanel(TestContext context) {
+    final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
+    final SlidingDoorBlockEntity entity = SlidingTestSupport.entityOf(context, door);
+    SlidingTestSupport.interact(context, door.origin());
+
+    context.runAtTick(
+        5,
+        () -> {
+          final ServerWorld world = context.getWorld();
+          final BlockPos elsewhere = door.origin().up(DoorTestSupport.WALL_HEIGHT);
+          final SlidingDoorBlockEntity copy =
+              new SlidingDoorBlockEntity(elsewhere, world.getBlockState(door.origin()));
+          copy.read(
+              entity.toInitialChunkDataNbt(world.getRegistryManager()), world.getRegistryManager());
+
+          context.assertTrue(
+              copy.structure().isEmpty(), "A copy away from its door should know no door to draw");
+          context.assertTrue(
+              copy.offsetAt(world.getTime()) == 0.0, "A copy away from its door should not slide");
+          context.complete();
         });
   }
 

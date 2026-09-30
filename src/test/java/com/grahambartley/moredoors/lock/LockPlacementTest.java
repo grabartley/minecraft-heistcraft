@@ -143,6 +143,20 @@ class LockPlacementTest {
   }
 
   @Test
+  @DisplayName("a sliding panel's lock sits in the middle of the edge left showing when it is open")
+  void aSlidingPanelsLockSitsOnTheEdgeLeftShowing() {
+    final Vec3d lock =
+        LockPlacement.offsetOnSlidingPanel(Direction.NORTH, DoorHinge.LEFT, 1, LockFace.FRONT);
+    final Direction opening = LockPlacement.openingDirection(Direction.NORTH, DoorHinge.LEFT);
+    final double fromLeadingEdge =
+        0.5
+            - ((lock.getX() - 0.5) * opening.getOffsetX()
+                + (lock.getZ() - 0.5) * opening.getOffsetZ());
+
+    assertEquals(0.125, fromLeadingEdge, TOLERANCE);
+  }
+
+  @Test
   @DisplayName("the plain placement is the one for a vanilla leaf against the back of its cell")
   void thePlainPlacementIsTheVanillaLeaf() {
     for (final LockFace face : LockFace.values()) {
@@ -153,6 +167,7 @@ class LockPlacementTest {
               DoorHinge.RIGHT,
               2,
               face,
+              LockPlacement.EDGE_INSET,
               LockPlacement.LEAF_FRONT_DEPTH,
               LockPlacement.LEAF_BACK_DEPTH));
     }

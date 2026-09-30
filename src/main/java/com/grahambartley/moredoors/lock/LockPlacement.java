@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.lock;
 import com.grahambartley.moredoors.block.SlidingPanelShapes;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.structure.DoorHinges;
+import com.grahambartley.moredoors.structure.SlidingPanel;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -11,6 +12,7 @@ public final class LockPlacement {
 
   public static final double HANDLE_HEIGHT = 1.0;
   public static final double EDGE_INSET = 0.22;
+  public static final double SLIDING_EDGE_INSET = SlidingPanel.EDGE_LEFT_SHOWING / 2.0;
   public static final double LEAF_THICKNESS = 3.0 / 16.0;
   public static final double FACE_CLEARANCE = 0.03;
   public static final double LEAF_FRONT_DEPTH = 1.0 - LEAF_THICKNESS;
@@ -30,7 +32,8 @@ public final class LockPlacement {
 
   public static Vec3d offsetFrom(
       final Direction facing, final DoorHinge hinge, final int leafWidth, final LockFace face) {
-    return offsetFrom(facing, hinge, leafWidth, face, LEAF_FRONT_DEPTH, LEAF_BACK_DEPTH);
+    return offsetFrom(
+        facing, hinge, leafWidth, face, EDGE_INSET, LEAF_FRONT_DEPTH, LEAF_BACK_DEPTH);
   }
 
   public static Vec3d offsetOnSlidingPanel(
@@ -40,6 +43,7 @@ public final class LockPlacement {
         hinge,
         leafWidth,
         face,
+        SLIDING_EDGE_INSET,
         SlidingPanelShapes.PANEL_NEAR,
         SlidingPanelShapes.PANEL_FAR);
   }
@@ -49,13 +53,14 @@ public final class LockPlacement {
       final DoorHinge hinge,
       final int leafWidth,
       final LockFace face,
+      final double edgeInset,
       final double frontDepth,
       final double backDepth) {
     if (leafWidth < 1) {
       throw new IllegalArgumentException("A leaf carrying a lock is at least one block wide");
     }
     final Direction opening = openingDirection(facing, hinge);
-    final double along = leafWidth - 0.5 - EDGE_INSET;
+    final double along = leafWidth - 0.5 - edgeInset;
     final double proud = proudFor(face, frontDepth, backDepth);
     return new Vec3d(
         0.5 + opening.getOffsetX() * along + facing.getOffsetX() * proud,

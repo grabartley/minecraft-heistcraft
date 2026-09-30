@@ -44,6 +44,15 @@ public final class QuadClip {
     return Optional.of(clipped);
   }
 
+  public static int[] movedTo(final int[] vertexData, final float y) {
+    final int stride = vertexData.length / VERTICES;
+    final int[] moved = vertexData.clone();
+    for (int vertex = 0; vertex < VERTICES; vertex++) {
+      write(moved, stride, vertex, Y, y);
+    }
+    return moved;
+  }
+
   private static void moveAlongEdge(
       final int[] source,
       final int[] target,

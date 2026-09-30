@@ -84,26 +84,17 @@ class SlidingPanelTest {
         Arguments.of(0.0, new int[] {4, 4, 4}),
         Arguments.of(0.5, new int[] {4, 3, 0}),
         Arguments.of(0.9, new int[] {3, 0, 0}),
-        Arguments.of(1.0, new int[] {0, 0, 0}));
+        Arguments.of(1.0, new int[] {1, 0, 0}));
   }
 
   @ParameterizedTest(name = "progress {0}")
   @MethodSource("coverOfAThreeHighRisingPanel")
-  @DisplayName("a rising panel is felt like a sliding one until it is stowed, then not at all")
-  void aStowedRisingPanelIsNotFelt(final double progress, final int[] expected) {
-    final SlidingPanel panel = new SlidingPanel(3, true);
+  @DisplayName("a rising panel is covered from the top down, leaving its band in the top row")
+  void aRisingPanelIsCoveredFromTheTop(final double progress, final int[] expected) {
+    final SlidingPanel panel = new SlidingPanel(3);
     for (int fromTop = 0; fromTop < expected.length; fromTop++) {
       assertEquals(expected[fromTop], panel.coverAt(fromTop, progress), "row " + fromTop);
     }
-  }
-
-  @Test
-  @DisplayName("a rising panel still leaves its edge showing, it just cannot be walked into")
-  void aRisingPanelLeavesItsEdgeShowing() {
-    final SlidingPanel panel = new SlidingPanel(3, true);
-
-    assertEquals(2.75, panel.travel(), 1.0e-9);
-    assertEquals(2.75, panel.offset(1.0), 1.0e-9);
   }
 
   @Test
@@ -114,8 +105,8 @@ class SlidingPanelTest {
     final DoorStructure sliding =
         new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 4, 2, DoorMotion.SLIDE_TOWARD_FIRST);
 
-    assertEquals(new SlidingPanel(4, true), SlidingPanel.of(rising));
-    assertEquals(new SlidingPanel(2, false), SlidingPanel.of(sliding));
+    assertEquals(new SlidingPanel(4), SlidingPanel.of(rising));
+    assertEquals(new SlidingPanel(2), SlidingPanel.of(sliding));
   }
 
   @Test

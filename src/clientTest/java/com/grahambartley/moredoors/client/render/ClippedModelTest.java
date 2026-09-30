@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -28,19 +29,59 @@ class ClippedModelTest {
     return new BakedQuad(data, 7, side, null, true);
   }
 
-  @Test
-  @DisplayName("a clipped model keeps the faces inside its range and cuts the ones crossing it")
-  void aClippedModelCutsItsFaces() {
+  private static BakedModel cuboid() {
     final BakedModel whole = mock(BakedModel.class);
     when(whole.getQuads(any(), any(), any()))
-        .thenReturn(List.of(face(Direction.SOUTH, 0f, 1f), face(Direction.UP, 1f, 1f)));
+        .thenReturn(
+            List.of(
+                face(Direction.SOUTH, 0f, 1f),
+                face(Direction.UP, 1f, 1f),
+                face(Direction.DOWN, 0f, 0f)));
+    return whole;
+  }
 
-    final List<BakedQuad> quads = new ClippedModel(whole, 0f, 0.5f).getQuads(null, null, null);
+  private static float heightOf(final BakedQuad quad) {
+    return Float.intBitsToFloat(quad.getVertexData()[1]);
+  }
 
-    assertEquals(1, quads.size());
+  @Test
+  @DisplayName("a model cut from above keeps its side cut short and caps it with its top face")
+  void aModelCutFromAboveIsCapped() {
+    final List<BakedQuad> quads = new ClippedModel(cuboid(), 0f, 0.5f).getQuads(null, null, null);
+
+    assertEquals(3, quads.size());
     assertEquals(Direction.SOUTH, quads.get(0).getFace());
     assertEquals(7, quads.get(0).getColorIndex());
-    assertEquals(0.5f, Float.intBitsToFloat(quads.get(0).getVertexData()[1]));
+    assertEquals(0.5f, heightOf(quads.get(0)));
+    assertEquals(Direction.UP, quads.get(1).getFace());
+    assertEquals(0.5f, heightOf(quads.get(1)));
+    assertEquals(Direction.DOWN, quads.get(2).getFace());
+    assertEquals(0f, heightOf(quads.get(2)));
+  }
+
+  @Test
+  @DisplayName("a model cut from below, like a shutter's housing, is closed off underneath")
+  void aModelCutFromBelowIsCapped() {
+    final List<BakedQuad> quads = new ClippedModel(cuboid(), 0.75f, 1f).getQuads(null, null, null);
+
+    assertEquals(3, quads.size());
+    assertEquals(Direction.DOWN, quads.get(2).getFace());
+    assertEquals(0.75f, heightOf(quads.get(2)));
+    assertEquals(1f, heightOf(quads.get(1)));
+  }
+
+  @Test
+  @DisplayName("a model is cut once, and every later frame draws the same quads")
+  void aModelIsCutOnce() {
+    final ClippedModel clipped = new ClippedModel(cuboid(), 0f, 0.5f);
+
+    assertSame(clipped.getQuads(null, null, null), clipped.getQuads(null, null, null));
+  }
+
+  @Test
+  @DisplayName("a cut that keeps nothing of the model is refused")
+  void aCutThatKeepsNothingIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> new ClippedModel(cuboid(), 0.5f, 0.5f));
   }
 
   @Test

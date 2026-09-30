@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.structure.DoorMotion;
+import com.grahambartley.moredoors.structure.DoorStructure;
 import net.minecraft.block.enums.DoorHinge;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
@@ -178,20 +181,21 @@ class LockPlacementTest {
   @DisplayName("a rising panel carries its lock in the middle of the doorway, in its bottom band")
   void aRisingPanelsLockSitsInTheMiddleOfItsBottomBand(final int width) {
     for (final Direction facing : LEVEL) {
-      for (final DoorHinge hinge : DoorHinge.values()) {
-        final Vec3d offset =
-            LockPlacement.offsetOnRisingPanel(facing, hinge, width, LockFace.FRONT);
-        final Direction opening = LockPlacement.openingDirection(facing, hinge);
-        final int sign = opening.getOffsetX() != 0 ? opening.getOffsetX() : opening.getOffsetZ();
-        final double across = opening.getOffsetX() != 0 ? offset.getX() : offset.getZ();
+      final DoorStructure door =
+          new DoorStructure(BlockPos.ORIGIN, facing, width, 2, width, DoorMotion.RISE);
+      final Vec3d lock =
+          LockPlacement.offsetOnRisingPanel(facing, door.hingeForColumn(0), width, LockFace.FRONT);
+      final Vec3d doorwayCentre =
+          Vec3d.ofBottomCenter(door.posAt(0, 0))
+              .add(Vec3d.ofBottomCenter(door.posAt(width - 1, 0)))
+              .multiply(0.5);
+      final double along =
+          facing.getAxis() == Direction.Axis.Z
+              ? lock.getX() - doorwayCentre.getX()
+              : lock.getZ() - doorwayCentre.getZ();
 
-        assertEquals(
-            width / 2.0,
-            (across - (sign > 0 ? 0.0 : 1.0)) * sign,
-            TOLERANCE,
-            facing + " " + hinge + " at width " + width + " is off the middle");
-        assertEquals(1.0 / 8.0, offset.getY(), TOLERANCE);
-      }
+      assertEquals(0.0, along, TOLERANCE, facing + " at width " + width + " is off the middle");
+      assertEquals(1.0 / 8.0, lock.getY(), TOLERANCE);
     }
   }
 

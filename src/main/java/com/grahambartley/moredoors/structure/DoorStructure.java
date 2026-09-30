@@ -163,7 +163,8 @@ public record DoorStructure(
     return switch (motion) {
       case SLIDE_TOWARD_LAST -> width - 1 - column;
       case RISE -> height - 1 - row;
-      case SWING, SLIDE_TOWARD_FIRST -> column;
+      case SLIDE_TOWARD_FIRST -> column;
+      case SWING -> throw new IllegalStateException("A swinging door has no pocket");
     };
   }
 

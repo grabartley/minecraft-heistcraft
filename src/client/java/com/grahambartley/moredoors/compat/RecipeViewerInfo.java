@@ -24,7 +24,8 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String SLIDES_KEY = KEY_PREFIX + "slides";
   public static final String NEEDS_WALL_KEY = KEY_PREFIX + "needs_wall";
   public static final String RISES_KEY = KEY_PREFIX + "rises";
-  public static final String OPENS_BY_HAND_ONLY_KEY = KEY_PREFIX + "opens_by_hand_only";
+  public static final String OPENS_BY_HAND_NOT_VILLAGERS_KEY =
+      KEY_PREFIX + "opens_by_hand_not_villagers";
 
   private static final List<String> MULTI_BLOCK_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
@@ -74,7 +75,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
     if (!door.block().getBlockSetType().canOpenByHand()) {
       return REDSTONE_ONLY_KEY;
     }
-    return door.definition().kind().rises() ? OPENS_BY_HAND_ONLY_KEY : OPENS_BY_HAND_KEY;
+    return door.definition().kind().rises() ? OPENS_BY_HAND_NOT_VILLAGERS_KEY : OPENS_BY_HAND_KEY;
   }
 
   public Identifier id() {

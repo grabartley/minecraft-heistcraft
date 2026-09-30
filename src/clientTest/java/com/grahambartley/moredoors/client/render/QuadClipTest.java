@@ -110,4 +110,18 @@ class QuadClipTest {
     assertArrayEquals(top, QuadClip.clip(top, 0f, 1f).orElseThrow());
     assertTrue(QuadClip.clip(top, 0f, 0.75f).isEmpty());
   }
+
+  @Test
+  @DisplayName("a face moved to a height keeps its outline and texture, at that height")
+  void aMovedFaceKeepsEverythingButItsHeight() {
+    final int[] face = southFace();
+    final int[] moved = QuadClip.movedTo(face, 0.75f);
+
+    for (int vertex = 0; vertex < QuadClip.VERTICES; vertex++) {
+      assertEquals(0.75f, at(moved, vertex, QuadClip.Y), EPSILON);
+      assertEquals(at(face, vertex, QuadClip.X), at(moved, vertex, QuadClip.X), EPSILON);
+      assertEquals(at(face, vertex, QuadClip.V), at(moved, vertex, QuadClip.V), EPSILON);
+    }
+    assertEquals(1f, at(face, 0, QuadClip.Y), EPSILON);
+  }
 }

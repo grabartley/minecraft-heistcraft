@@ -23,6 +23,7 @@ public final class RisingTestSupport {
   public static final String ROLLER_SHUTTER = "roller_shutter_door";
   public static final Direction FACING = Direction.NORTH;
   public static final int SHUT_COVER = SlidingPanel.FULL_COVER;
+  public static final int STOWED_BAND_COVER = 1;
 
   private RisingTestSupport() {}
 
@@ -68,12 +69,23 @@ public final class RisingTestSupport {
 
   public static boolean isSettled(
       final TestContext context, final DoorStructure door, final boolean open) {
-    for (final BlockPos pos : door.positions()) {
-      if (coverAt(context, pos) != (open ? 0 : SHUT_COVER) || isOpen(context, pos) != open) {
-        return false;
+    for (int column = 0; column < door.width(); column++) {
+      for (int row = 0; row < door.height(); row++) {
+        final BlockPos pos = door.posAt(column, row);
+        if (coverAt(context, pos) != settledCover(door, row, open)
+            || isOpen(context, pos) != open) {
+          return false;
+        }
       }
     }
     return true;
+  }
+
+  public static int settledCover(final DoorStructure door, final int row, final boolean open) {
+    if (!open) {
+      return SHUT_COVER;
+    }
+    return row == door.height() - 1 ? STOWED_BAND_COVER : 0;
   }
 
   public static String coversOf(final TestContext context, final DoorStructure door) {

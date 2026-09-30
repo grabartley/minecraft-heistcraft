@@ -291,4 +291,12 @@ class DoorStructureTest {
         IllegalArgumentException.class,
         () -> new DoorStructure(ORIGIN, Direction.NORTH, 4, 2, 2, DoorMotion.RISE));
   }
+
+  @Test
+  @DisplayName("a swinging door has no cells counted from a pocket")
+  void aSwingingDoorCountsNoCellsFromAPocket() {
+    assertThrows(
+        IllegalStateException.class,
+        () -> new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 2).cellFromPocket(0, 0));
+  }
 }

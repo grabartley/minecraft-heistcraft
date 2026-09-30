@@ -11,8 +11,4 @@ public record PanelPiece(BlockPos pos, Vec3d shift, double low, double high) {
           "A piece of a cell runs from " + low + " to " + high + ", which is not inside it");
     }
   }
-
-  public boolean isWholeCell() {
-    return low == 0.0 && high == 1.0;
-  }
 }

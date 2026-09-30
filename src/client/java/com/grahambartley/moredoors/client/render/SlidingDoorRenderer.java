@@ -20,6 +20,10 @@ import net.minecraft.world.World;
 
 public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlockEntity> {
 
+  public static final int CUT_MODELS_KEPT = 256;
+
+  private final ClippedModels clippedModels = new ClippedModels(CUT_MODELS_KEPT);
+
   public SlidingDoorRenderer(final BlockEntityRendererFactory.Context context) {}
 
   @Override
@@ -36,7 +40,7 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
     }
     final DoorStructure structure = entity.structure().get();
     final boolean fixedHead =
-        world.getBlockState(entity.getPos()).getBlock() instanceof RisingDoorBlock rising
+        entity.getCachedState().getBlock() instanceof RisingDoorBlock rising
             && rising.hasFixedHead();
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     final BlockPos controller = entity.getPos();
@@ -44,11 +48,8 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
         PanelPieces.of(structure, entity.offsetAt(world.getTime() + tickDelta), fixedHead)) {
       final BlockState state = world.getBlockState(piece.pos());
       if (state.getBlock() instanceof SlidingDoorBlock) {
-        final BakedModel whole = blocks.getModel(state);
         final BakedModel model =
-            piece.isWholeCell()
-                ? whole
-                : new ClippedModel(whole, (float) piece.low(), (float) piece.high());
+            clippedModels.cut(blocks.getModel(state), (float) piece.low(), (float) piece.high());
         matrices.push();
         matrices.translate(
             piece.pos().getX() - controller.getX() + piece.shift().getX(),

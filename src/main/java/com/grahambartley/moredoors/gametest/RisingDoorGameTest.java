@@ -14,6 +14,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.test.CustomTestProvider;
@@ -21,8 +22,11 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 
 public final class RisingDoorGameTest implements FabricGameTest {
 
@@ -114,12 +118,92 @@ public final class RisingDoorGameTest implements FabricGameTest {
                 state.getCollisionShape(context.getWorld(), pos, ShapeContext.absent()).isEmpty(),
                 "An open rising door should have no collision at " + pos);
           }
+          final BlockPos band = door.posAt(0, door.height() - 1);
+          context.assertFalse(
+              context
+                  .getWorld()
+                  .getBlockState(band)
+                  .getOutlineShape(context.getWorld(), band)
+                  .isEmpty(),
+              "The stowed band should still be there to aim at");
           final SlidingDoorBlockEntity entity =
               (SlidingDoorBlockEntity) context.getWorld().getBlockEntity(door.origin());
           final double stowed = entity.offsetAt(context.getWorld().getTime());
           context.assertTrue(
               Math.abs(stowed - (door.height() - SlidingPanel.EDGE_LEFT_SHOWING)) < 1.0e-9,
               "The panel should be stowed as a band at the top, got an offset of " + stowed);
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aPlayerAimingAtTheBandOfAnOpenShutterPullsItDown(TestContext context) {
+    final DoorStructure door = RisingTestSupport.place(context, SHUTTER, 1, 2);
+    final int rise = RisingTestSupport.fullRiseTicks(door);
+    RisingTestSupport.interact(context, SHUTTER, door.origin());
+
+    context.runAtTick(
+        rise + 2,
+        () -> {
+          final BlockPos band = door.posAt(0, door.height() - 1);
+          final Vec3d aim =
+              Vec3d.ofCenter(band).add(0, 0.5 - SlidingPanel.EDGE_LEFT_SHOWING / 2, 0);
+          final Vec3d from = aim.offset(RisingTestSupport.FACING, 2.0);
+          final Vec3d to = aim.offset(RisingTestSupport.FACING.getOpposite(), 2.0);
+          final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+          final BlockHitResult hit =
+              context
+                  .getWorld()
+                  .raycast(
+                      new RaycastContext(
+                          from,
+                          to,
+                          RaycastContext.ShapeType.OUTLINE,
+                          RaycastContext.FluidHandling.NONE,
+                          player));
+          context.assertTrue(
+              hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(band),
+              "Aiming at the band of an open shutter should find it, got "
+                  + hit.getType()
+                  + " at "
+                  + hit.getBlockPos());
+          final ActionResult used =
+              context.getWorld().getBlockState(band).onUse(context.getWorld(), player, hit);
+          context.assertTrue(
+              used == ActionResult.SUCCESS, "Using the band should pull it down, got " + used);
+          context.runAtTick(
+              2L * rise + 4,
+              () -> {
+                context.assertTrue(
+                    RisingTestSupport.isSettled(context, door, false),
+                    "The shutter should have come down, but it covers "
+                        + RisingTestSupport.coversOf(context, door));
+                context.complete();
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anArrowFliesThroughAShutPortcullis(TestContext context) {
+    final DoorStructure door = RisingTestSupport.place(context, PORTCULLIS, 1, 2);
+    final Vec3d panel =
+        Vec3d.ofCenter(RisingTestSupport.relative(context, door.origin())).add(0, 0.5, 0);
+    final Vec3d start = panel.offset(RisingTestSupport.FACING, 1.25);
+    final ArrowEntity arrow = context.spawnEntity(EntityType.ARROW, start);
+    arrow.setNoGravity(true);
+    final Vec3d heading = Vec3d.of(RisingTestSupport.FACING.getOpposite().getVector());
+    arrow.setVelocity(heading.multiply(0.1));
+
+    context.runAtTick(
+        60,
+        () -> {
+          final double past =
+              context.getRelative(arrow.getPos()).subtract(panel).dotProduct(heading);
+          context.assertTrue(
+              past > 0.5,
+              "An arrow should fly on through a shut portcullis, but it is "
+                  + past
+                  + " past the panel");
           context.complete();
         });
   }

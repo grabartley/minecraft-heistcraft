@@ -5,12 +5,15 @@ import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.BlockSetType;
 import net.minecraft.item.Item;
 import net.minecraft.item.TallBlockItem;
 
@@ -49,38 +52,10 @@ public final class DoorRegistrar {
 
   private static RegisteredDoor build(final DoorDefinition definition) {
     return switch (definition.kind()) {
-      case MULTI_BLOCK -> {
-        final BaseDoorBlock block =
-            new BaseDoorBlock(
-                definition.blockSetType(),
-                definition.blockSettings().get(),
-                definition.interactionPipeline());
-        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
-      }
-      case SLIDING -> {
-        final SlidingDoorBlock block =
-            new SlidingDoorBlock(
-                definition.blockSetType(),
-                definition.blockSettings().get(),
-                definition.interactionPipeline());
-        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
-      }
-      case PORTCULLIS -> {
-        final PortcullisDoorBlock block =
-            new PortcullisDoorBlock(
-                definition.blockSetType(),
-                definition.blockSettings().get(),
-                definition.interactionPipeline());
-        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
-      }
-      case ROLLER_SHUTTER -> {
-        final RollerShutterDoorBlock block =
-            new RollerShutterDoorBlock(
-                definition.blockSetType(),
-                definition.blockSettings().get(),
-                definition.interactionPipeline());
-        yield new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
-      }
+      case MULTI_BLOCK -> withDoorItem(definition, BaseDoorBlock::new);
+      case SLIDING -> withDoorItem(definition, SlidingDoorBlock::new);
+      case PORTCULLIS -> withDoorItem(definition, PortcullisDoorBlock::new);
+      case ROLLER_SHUTTER -> withDoorItem(definition, RollerShutterDoorBlock::new);
       case SALOON -> {
         final SaloonDoorBlock block =
             new SaloonDoorBlock(
@@ -90,5 +65,23 @@ public final class DoorRegistrar {
         yield new RegisteredDoor(definition, block, new TallBlockItem(block, new Item.Settings()));
       }
     };
+  }
+
+  private static RegisteredDoor withDoorItem(
+      final DoorDefinition definition, final DoorBlockFactory factory) {
+    final BaseDoorBlock block =
+        factory.create(
+            definition.blockSetType(),
+            definition.blockSettings().get(),
+            definition.interactionPipeline());
+    return new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
+  }
+
+  @FunctionalInterface
+  private interface DoorBlockFactory {
+    BaseDoorBlock create(
+        BlockSetType blockSetType,
+        AbstractBlock.Settings settings,
+        DoorInteractionPipeline interactionPipeline);
   }
 }

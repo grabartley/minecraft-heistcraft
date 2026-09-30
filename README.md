@@ -88,11 +88,11 @@ The shoji door slides instead of swinging. It fills its doorway like any other s
 
 The portcullis and the roller shutter rise instead of swinging. They fill the doorway like any other style, always as one panel, at any width, and they never split. They follow every sliding door rule above except the wall: the panel goes up into the top of the doorway, not into the wall beside it, so a rising door needs nothing around the doorway but its frame.
 
-- **Open, it is out of the way.** The panel is stowed as a thin band at the top of the doorway. That band has no collision, so the doorway's full height can be walked through. The portcullis leaves the tips of its bars showing. The roller shutter's slats roll up under its housing, which stays where it is.
+- **Open, it is out of the way.** The panel is stowed as a thin band at the top of the doorway. You can aim at the band to close the door, but it has no collision, so the doorway's full height can be walked through. The portcullis leaves the tips of its bars showing. The roller shutter's slats roll up under its housing, which stays where it is.
 - **It never comes down on anyone.** Closing onto a player, mob, or other solid entity, it stops and goes back up without hurting them. Click it again once the way is clear. A redstone portcullis comes down the next time its signal goes off.
 - **The portcullis is a grid.** Shut, it blocks anyone walking into it, but you can see through it and shoot arrows and other projectiles through it.
 - **Villagers never raise either one.**
-- **A lock sits in the middle of the panel's bottom edge**, so it rides up with the panel and stays in view in the band when the door is open.
+- **A lock sits in the middle of the panel's bottom edge.** It rides up with the panel and stays in view in the band when the door is open. On the roller shutter it ends up on the housing.
 - The same `slidingDoorsEnabled` and `slideTicksPerBlock` options cover rising doors.
 
 [`docs/adr/0035`](docs/adr/0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) covers the design.

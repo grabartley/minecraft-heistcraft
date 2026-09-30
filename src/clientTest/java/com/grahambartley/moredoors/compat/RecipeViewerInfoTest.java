@@ -35,7 +35,7 @@ class RecipeViewerInfoTest {
         RecipeViewerInfo.SLIDES_KEY,
         RecipeViewerInfo.NEEDS_WALL_KEY,
         RecipeViewerInfo.RISES_KEY,
-        RecipeViewerInfo.OPENS_BY_HAND_ONLY_KEY);
+        RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -90,7 +90,8 @@ class RecipeViewerInfoTest {
     final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.rollerShutter());
 
     assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.RISES_KEY)));
-    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_ONLY_KEY)));
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
     assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
   }
 

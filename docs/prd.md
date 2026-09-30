@@ -18,7 +18,7 @@ Minecraft ships one door shape. It is one block wide, two blocks high, swings on
 
 ### What The Mod Is
 
-More Doors makes doors match the buildings players actually build. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, so the player builds the shape and the door conforms to it. It adds styles vanilla lacks, doors that slide instead of swinging, and physical locks and keys that work on **every door in the game**, including the plain oak door a player placed long before installing the mod.
+More Doors makes doors match the buildings players actually build. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, so the player builds the shape and the door conforms to it. It adds styles vanilla lacks, doors that move in ways vanilla's cannot (sliding aside, rising into the ceiling, lowering into a bridge, opening in halves, or opening by themselves), and physical locks and keys that work on **every door in the game**, including the plain oak door a player placed long before installing the mod.
 
 ### What Makes It Different
 
@@ -40,7 +40,7 @@ It does not notify players who are not there. Knocking and doorbells are sound, 
 
 ## 2. Release Scope
 
-The first release is the mod as a complete, usable product: doors that fill their openings, doors that slide as well as swing, styles worth installing it for, locks and keys with a way through for a player without the key, and the social layer of knocking and doorbells. It is configurable end to end by an operator with no client mod.
+The first release is the mod as a complete, usable product: doors that fill their openings, doors that slide, rise, lower, and open themselves as well as swing, styles worth installing it for, locks and keys with a way through for a player without the key, and the social layer of knocking and doorbells. It is configurable end to end by an operator with no client mod.
 
 | The first release accepts | The first release does not accept |
 |---|---|
@@ -65,6 +65,13 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | Nested keyrings, and keys in shulker boxes or ender chests | Bounding the access check is what keeps it cheap on an interaction that happens constantly |
 | Mullion posts on odd-width doors | An odd width places one leaf, so there is nothing to divide |
 | Pipeline extension by other mods | Handler ordering is fixed at construction |
+| Revolving doors | A revolving door turns continuously and has no closed or open state for locks and redstone to act on |
+| Doors that give off light | No door emits light, including the prismarine door's sea lantern window, which is drawn rather than lit |
+| Ice doors that melt | A door that removes itself would break the one-item-back guarantee on breaking |
+| Automatic doors that open for mobs | An automatic door that opens for a zombie is a hole in the wall |
+| Pet doors for untamed animals | An open flap for any animal is a door that lets everything in |
+| A drawbridge that lowers onto blocks | A lowering drawbridge never replaces or moves a block in its path |
+| Stained glass patterns and banners on doors | One colour per door keeps the dye rule to a single value |
 
 ## 3. Actors
 
@@ -88,6 +95,9 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Replaceable space** | A block state the game reports as replaceable: air, grass, snow, water, and anything else vanilla lets a door replace. Glass, and a door already standing there, are wall |
 | **Multi-block door** | A door filling an opening wider or taller than one by two, whose parts share one state and operate as one |
 | **Leaf** | One swinging panel. A single-leaf door has one; a double door has two that open outward from the centre |
+| **Motion** | How a style moves between closed and open: swinging on a side hinge, sliding sideways, rising upward, parting from the middle, or lowering on a floor hinge. Every style has exactly one motion |
+| **Dyed door** | A style whose colour is chosen by dyeing the item. The colour is one of the sixteen vanilla dye colours, or none, and belongs to the placed door |
+| **Tamed pet** | An entity the game reports as tamed by a player, whatever mod added it |
 | **Attachment** | Per-door state stored beside the world and keyed by block position, rather than in the block. A lock is an attachment |
 | **Lock** | An attachment carrying a UUID and a metal tier, applied to any door, tracking locked or unlocked independently of open or closed |
 | **Key** | An item carrying a UUID. Any key whose UUID matches a lock operates that lock |
@@ -172,8 +182,10 @@ A door sweeps its full width perpendicular to the wall on a single hinge, so a w
 | SPLIT-4 | Both leaves of a double door open and close together from one interaction |
 | SPLIT-5 | Hinges mirror so the leaves open outward from the centre and never clip through each other |
 | SPLIT-6 | Splitting is configurable, and disabling it produces a single leaf at every width |
+| SPLIT-7 | Splitting applies to doors that swing. A door that rises or lowers never splits, at any width |
+| SPLIT-8 | A curtain parts from the middle at every width, including width one and odd widths, and sneak-placing does not change that |
 
-**Not supported:** a central mullion post; an uneven split; a door whose leaves open in opposite directions; splitting into more than two leaves.
+**Not supported:** a central mullion post; an uneven split; a door whose leaves open in opposite directions; splitting into more than two leaves; a split portcullis, roller shutter, or drawbridge.
 
 **Enforcement:** the server. The split is decided at placement, server-side.
 
@@ -188,12 +200,12 @@ Right-clicking a door opens or closes it. Every part of a multi-block door moves
 | DOOR-1 | Every door interaction resolves through one ordered pipeline, and the first handler to claim the interaction stops the chain |
 | DOOR-2 | The pipeline is the only path to a door interaction, for the mod's own doors and for every other door |
 | DOOR-3 | A door that vanilla does not allow to be opened by hand is not opened by hand by this mod either |
-| DOOR-4 | Every block of a multi-block door opens and closes in sync from a single interaction |
+| DOOR-4 | Every block of a multi-block door opens and closes in sync from a single interaction. The Dutch door is the one exception, and its two parts follow the DUTCH rules |
 | DOOR-5 | Redstone applies to a multi-block door as a whole, not to individual blocks |
 | DOOR-6 | Breaking any part of a multi-block door removes the whole door and returns exactly one door item |
 | DOOR-7 | Two players interacting with the same door in the same tick leave it in a coherent state, and both see the same result |
 
-**Not supported:** opening one leaf of a double door independently; opening part of a multi-block door; other mods inserting their own handlers into the pipeline.
+**Not supported:** opening one leaf of a double door independently; opening part of a multi-block door, other than the upper part of a Dutch door; other mods inserting their own handlers into the pipeline.
 
 **Enforcement:** the server. Door state is server-owned, and the client renders what it is told.
 
@@ -206,17 +218,77 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | Requirement | Statement |
 |---|---|
 | STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
-| STYLE-2 | Every style works with sizing, splitting, locking, and knocking |
+| STYLE-2 | Every style works with sizing, locking, and knocking, and with splitting as far as its motion allows (SPLIT-7, SPLIT-8) |
 | STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
 | STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors. A style made of two materials substitutes the second into that shape rather than inventing a new one, and a style whose material is scarce enough that six of it is absurd is upgraded from an existing door at a smithing table instead |
 | STYLE-5 | Every style appears in the mod's creative tab |
 | STYLE-6 | Styles render with the transparency their material needs, so a glazed door is not drawn as a solid one |
 | STYLE-7 | Every style is distinct from what vanilla already provides, rather than a duplicate of it |
-| STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron and copper, stone, and decorative variants |
-| STYLE-9 | The first release ships nine styles: `glass_door`, `windowed_door`, `gold_door`, `netherite_door`, `deepslate_door`, `quartz_door`, `barn_door`, `screen_door`, and `barred_door`. Saloon doors are wanted but need a model and a swing vanilla doors do not have, so they follow the retexture families rather than holding them up |
-| STYLE-10 | A style opens by hand or is left to its redstone according to what its material implies, and which it is, is documented |
+| STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron and copper, stone, the building blocks of vanilla's biomes and structures that have no door of their own, decorative variants, and doors that move in ways a vanilla door cannot |
+| STYLE-9 | The first release ships the thirty-five styles in the catalogue below, and no others |
+| STYLE-10 | A style opens by hand, by redstone only, or by itself, as the catalogue states, and which it is, is documented |
+| STYLE-11 | Every style has exactly one motion, and the catalogue states it |
 
-**Not supported:** an item per style and size combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states.
+#### Catalogue
+
+Materials follow STYLE-4. Where two are listed, the second substitutes into the vanilla door shape; where a smithing upgrade is listed, the door is made from the named door at a smithing table.
+
+| Identifier | Name | Material | Motion | Opens by |
+|---|---|---|---|---|
+| `glass_door` | Glass Door | Glass | Swing | Hand |
+| `windowed_door` | Windowed Door | Oak planks, glass | Swing | Hand |
+| `gold_door` | Gold Door | Gold ingots | Swing | Redstone only |
+| `netherite_door` | Netherite Door | Iron door, upgraded with a netherite ingot | Swing | Redstone only |
+| `deepslate_door` | Deepslate Door | Polished deepslate | Swing | Hand |
+| `quartz_door` | Quartz Door | Quartz blocks | Swing | Hand |
+| `barn_door` | Barn Door | Spruce planks, sticks | Swing | Hand |
+| `screen_door` | Screen Door | Oak planks, string | Swing | Hand |
+| `barred_door` | Barred Door | Iron bars | Swing | Redstone only |
+| `saloon_door` | Saloon Door | Spruce planks, sticks | Swing both ways and return | Hand |
+| `stained_glass_door` | Stained Glass Door | Glass panes, iron nuggets. Dyed door | Swing | Hand |
+| `keep_door` | Keep Door | Dark oak planks, iron ingots | Swing | Hand |
+| `tuff_brick_door` | Tuff Brick Door | Tuff bricks, copper ingots | Swing | Hand |
+| `sandstone_door` | Sandstone Door | Chiseled sandstone | Swing | Hand |
+| `prismarine_door` | Prismarine Door | Prismarine, sea lantern | Swing | Hand |
+| `purpur_door` | Purpur Door | Purpur blocks, end rod | Swing | Hand |
+| `gilded_blackstone_door` | Gilded Blackstone Door | Polished blackstone bricks, gold ingot | Swing | Hand |
+| `amethyst_door` | Amethyst Door | Amethyst shards, calcite | Swing | Hand |
+| `ice_door` | Ice Door | Packed ice | Swing | Hand |
+| `mushroom_door` | Mushroom Door | Red mushroom blocks, mushroom stem | Swing | Hand |
+| `bone_door` | Bone Door | Bone blocks | Swing | Hand |
+| `sculk_door` | Sculk Door | Sculk, polished deepslate | Swing | Hand |
+| `bookshelf_door` | Bookshelf Door | Bookshelves | Swing | Hand |
+| `porthole_door` | Porthole Door | Spruce planks, copper ingot | Swing | Hand |
+| `burrow_door` | Burrow Door | Oak planks, green dye | Swing | Hand |
+| `wrought_iron_door` | Wrought Iron Door | Iron bars, gold nuggets | Swing | Redstone only |
+| `dutch_door` | Dutch Door | Oak planks, oak trapdoor | Swing, in two parts | Hand |
+| `vault_door` | Vault Door | Iron door, upgraded with an iron block | Swing, slowly | Hand |
+| `pet_door` | Pet Door | Oak planks, leather | Swing | Hand |
+| `shoji_door` | Shoji Door | Cherry planks, paper | Slide sideways | Hand |
+| `curtain_door` | Curtain | White wool, gold nugget. Dyed door | Part from the middle | Hand |
+| `automatic_door` | Automatic Door | Glass door, upgraded with a sculk sensor | Slide apart from the middle | Itself |
+| `portcullis_door` | Portcullis | Iron bars, dark oak planks | Rise | Redstone only |
+| `roller_shutter_door` | Roller Shutter | Iron ingots, chains | Rise, rolling into the top of the opening | Hand |
+| `drawbridge_door` | Drawbridge | Spruce planks, chains | Lower on a floor hinge | Hand |
+
+A name drops the word "Door" where the thing is not called a door in English. The identifier keeps it, per STYLE-3.
+
+#### Styles With Their Own Rules
+
+| Requirement | Statement |
+|---|---|
+| STYLE-12 | A dyed door is crafted undyed and takes a colour by crafting it with one dye, which replaces any colour it had. The colour is the item's, carried onto the door when placed and back onto the item when broken |
+| STYLE-13 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
+| STYLE-14 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy, so a resource pack that changes bookshelves changes it too |
+| STYLE-15 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
+| STYLE-16 | The burrow door is round only in its texture. The block and its collision are rectangular, and at larger sizes the curve is carried by the corner pieces of the texture, so a wide or tall burrow door reads as a rounded arch |
+| STYLE-17 | The amethyst door chimes when it opens and when it closes, and knocks with an amethyst sound |
+| STYLE-18 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
+| STYLE-19 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
+| STYLE-20 | The ice door never melts, whatever the light level |
+| STYLE-21 | The prismarine door's window is drawn, and emits no light |
+
+**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door.
 
 **Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
 
@@ -323,11 +395,11 @@ A player taps a door with an empty hand and it knocks, audibly, to everyone near
 
 **Enforcement:** the server. The server decides that a knock happened and to whom it is audible, and plays it to them.
 
-### 5.8 Use A Door That Slides
+### 5.8 Use A Door That Slides, Rises, Or Parts
 
 **Actor:** the player.
 
-A sliding door slides into the wall rather than swinging, moving visibly rather than snapping between states.
+A sliding door moves along the wall rather than swinging, visibly rather than snapping between states. The shoji door slides sideways into the wall. The curtain parts from the middle to both sides. The automatic door slides apart from the middle. The portcullis rises straight up, and the roller shutter rolls up into the top of the opening.
 
 | Requirement | Statement |
 |---|---|
@@ -339,12 +411,122 @@ A sliding door slides into the wall rather than swinging, moving visibly rather 
 | SLIDE-6 | Sliding works with the mod's sizing, so a wide sliding door behaves correctly |
 | SLIDE-7 | Slide speed is configurable, within a range where the animation reads correctly and collision stays coherent |
 | SLIDE-8 | Sliding doors can be disabled, with documented behaviour for doors already placed |
+| SLIDE-9 | A sliding door moves sideways, apart from the middle, or upward, as its style's motion says. Every rule in this section applies to all three |
+| SLIDE-10 | An open door that rises is stowed as a thin band at the top of its opening, has no collision, and leaves the opening's full height walkable |
+| SLIDE-11 | A door coming down onto an entity stops and returns to open. It never damages, pushes, or traps what is beneath it |
+| SLIDE-12 | A portcullis is drawn as a grid that can be seen and shot through when closed, and blocks movement like any closed door |
 
-**Not supported:** sliding on vanilla doors; a sliding door that swings; sliding driven by the client.
+**Not supported:** sliding on vanilla doors; a sliding door that swings; sliding driven by the client; a door that slides downward to open; a portcullis or shutter that damages what it lands on.
 
 **Enforcement:** the server owns animation state and drives it to every client that can see the door.
 
-### 5.9 Configure The Mod As An Operator
+### 5.9 Use A Dutch Door
+
+**Actor:** the player.
+
+A Dutch door is cut across the middle. The player opens the top half to lean over it, talk to a villager, or let air in while pets stay inside, and opens the whole door to walk through.
+
+| Part clicked | Door state | Result |
+|---|---|---|
+| Upper | Closed | Upper part opens, lower stays shut |
+| Upper | Upper open | Upper part closes |
+| Upper | Both open | Both close |
+| Lower | Closed, or upper open | Both open |
+| Lower | Both open | Both close |
+
+| Requirement | Statement |
+|---|---|
+| DUTCH-1 | A Dutch door is split across its height into an upper part and a lower part. The upper part is the top half, rounded down, and never less than one block |
+| DUTCH-2 | A Dutch door is only ever closed, open at the top, or open fully. It is never open at the bottom with the top shut |
+| DUTCH-3 | Interaction follows the table above, from whichever block of the part was clicked |
+| DUTCH-4 | Redstone opens and closes both parts together |
+| DUTCH-5 | A wide Dutch door splits into leaves as SPLIT-1 says, and the matching parts of both leaves move together |
+| DUTCH-6 | A lock locks both parts, and a locked Dutch door rattles whichever part is clicked |
+
+**Not supported:** a lower part that opens on its own; a split at any row other than the middle; one leaf's upper part opening without the other's.
+
+**Enforcement:** the server decides which part moved.
+
+### 5.10 Walk Through A Door That Opens Itself
+
+**Actor:** the player.
+
+A player walks up to an automatic door and it slides open. When the last player walks away, it closes behind them.
+
+| Requirement | Statement |
+|---|---|
+| AUTO-1 | An automatic door opens when a player is within a configured distance of either face of its opening, and closes once no player has been in range for a short delay |
+| AUTO-2 | Only players open an automatic door. Mobs, items, projectiles, and spectators do not |
+| AUTO-3 | A locked automatic door stays shut for every player, including one carrying its key. It is unlocked by the same shift right-click as any door, and opening stays a separate step, as LOCK-13 requires |
+| AUTO-4 | A locked automatic door gives no rattle to a player who merely walks up to it. Rattle feedback is for a deliberate interaction |
+| AUTO-5 | Redstone power holds an automatic door open. Removing power returns it to opening on approach |
+| AUTO-6 | Right-clicking an automatic door does nothing beyond the lock gestures and knocking |
+| AUTO-7 | The detection distance is configurable, and automatic opening can be disabled, leaving automatic doors that open by hand |
+| AUTO-8 | An automatic door closing onto a player follows SLIDE-11 |
+
+**Not supported:** opening for mobs; opening for a named player only; opening at a distance beyond the configured maximum; an automatic door that swings.
+
+**Enforcement:** the server detects players in range and drives the door. A client cannot report its own position to open a door.
+
+### 5.11 Open A Heavy Door
+
+**Actor:** the player, and the keyholder.
+
+A vault door takes its time. It swings open slowly, visibly, and can be seen coming.
+
+| Requirement | Statement |
+|---|---|
+| VAULT-1 | A vault door takes two seconds to swing fully open or fully closed, animating the whole way |
+| VAULT-2 | Interacting with a vault door mid-swing reverses it from where it is |
+| VAULT-3 | Collision during the swing is coherent, and a player can never be trapped inside a vault door as it moves |
+| VAULT-4 | Two clients observing the same vault door see the same swing, driven by the server |
+
+**Not supported:** a vault door that snaps open; a swing speed set per door.
+
+**Enforcement:** the server owns the swing and drives it to every client that can see the door.
+
+### 5.12 Lower A Drawbridge
+
+**Actor:** the player.
+
+A drawbridge stands closed in its opening like a door. Opened, it falls outward on a hinge along its bottom edge and lies flat, and the player walks across it over a moat or a ravine. Closed again, it rises back into the opening.
+
+| Requirement | Statement |
+|---|---|
+| BRIDGE-1 | A drawbridge hinges along the bottom edge of its opening and lowers outward, toward the side the placing player stood on |
+| BRIDGE-2 | Lowered, the drawbridge lies flat at the floor level of its opening, as wide as the door and as long as the door is tall, and entities can walk on it |
+| BRIDGE-3 | A drawbridge lowers only if every block of the space it would lie in is air or water. Otherwise it stays closed, and the acting player is told why |
+| BRIDGE-4 | A lowered drawbridge occupies its deck as part of the door, and releases it when it rises |
+| BRIDGE-5 | A drawbridge rising with an entity on its deck leaves that entity where it stood, falling if nothing is beneath it. It never carries, pushes, or traps an entity |
+| BRIDGE-6 | Lowering and raising are animated and driven by the server |
+| BRIDGE-7 | A locked drawbridge stays as it is, lowered or raised, until unlocked |
+| BRIDGE-8 | Breaking any part of a drawbridge, including its lowered deck, removes the whole door and returns exactly one item and at most one lock |
+
+**Not supported:** a drawbridge that lowers onto or moves blocks; a drawbridge that lowers inward over its own floor; a deck longer than the door is tall; a split drawbridge.
+
+**Enforcement:** the server checks the deck space, moves the door, and owns the deck.
+
+### 5.13 Let A Pet Through
+
+**Actor:** the player with tamed animals.
+
+A pet door has a small flap at its foot. With the door shut, the player's cat or dog walks through the flap, and nothing else can.
+
+| Requirement | Statement |
+|---|---|
+| PET-1 | A pet door has one flap, at the bottom of its centre column, whatever its size |
+| PET-2 | A closed, unlocked pet door lets a tamed pet no taller and no wider than one block pass through its flap. Players, hostile mobs, untamed animals, and anything larger collide with it as with any closed door |
+| PET-3 | A tamed pet following its owner paths through a closed pet door as it would through open space |
+| PET-4 | A locked pet door blocks pets too |
+| PET-5 | A tamed pet from another mod passes exactly as a vanilla one does, when the game reports it as tamed |
+| PET-6 | The flap swings visibly as a pet passes, for every client that can see it |
+| PET-7 | Opened by hand, a pet door is an ordinary open door |
+
+**Not supported:** letting untamed animals through; a flap that lets a player through; restricting the flap to one owner's pets; more than one flap.
+
+**Enforcement:** the server decides which entities pass, through the collision it reports for each entity. A client cannot walk its player through a flap.
+
+### 5.14 Configure The Mod As An Operator
 
 **Actor:** the server operator.
 
@@ -372,6 +554,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 |---|---|
 | Sizing | Minimum and maximum door height, minimum and maximum door width, whether wide doors split |
 | Sliding | Sliding enabled, slide speed |
+| Automatic doors | Automatic opening enabled, detection distance |
 | Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
 | Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, volume, doorbell cooldown |
 
@@ -379,7 +562,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 **Enforcement:** the server. It is the only writer of configuration, and it gates every mutation behind operator permission level 2.
 
-### 5.10 Configure And Discover From The Client
+### 5.15 Configure And Discover From The Client
 
 **Actor:** the player, and the pack author.
 
@@ -419,6 +602,8 @@ More Doors has no ownership model and no permission system for doors. Access to 
 | Unlock without a key | No | n/a | Yes, unless netherite | No, unless holding a lockpick |
 | Break a door and recover its lock | Yes | Yes | Yes | Yes |
 | Knock, and ring a doorbell | Yes | Yes | Yes | Yes |
+| Open an automatic door by walking up to it | Yes, unlocked | Yes, unlocked | Yes, unlocked | Yes, unlocked |
+| Pass through a closed pet door | No, pets only | No | No | No |
 | Read configuration | Yes | Yes | Yes | Yes |
 | Change configuration | No | No | No | Yes, level 2 |
 
@@ -450,7 +635,9 @@ Operator permission carries no authority over locks. An operator holds no master
 | Picking attempts, their duration, and their outcome | Renders the picking progress and animation it is told about |
 | Which players hear a knock or a chime | Plays the sounds it is sent |
 | Configuration, and every write to it | Mirrors configuration for display and prediction |
-| Sliding animation state | Interpolates and draws the slide |
+| Sliding, rising, swinging, and lowering animation state | Interpolates and draws the motion |
+| Which players are in range of an automatic door | Draws the door opening |
+| Which entities pass through a pet door, and whether a drawbridge may lower | Draws the flap and the deck |
 
 | Requirement | Statement |
 |---|---|
@@ -474,6 +661,8 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | CONC-3 | Rapid repeated interaction with a sliding door never leaves the animation disagreeing with the door's state |
 | CONC-4 | Configuration writes are serialised, so two operators changing values in the same tick cannot interleave into a state neither asked for |
 | CONC-5 | A door moved by a piston has its attachments lifted before any block moves, so a column of blocks moving into each other's positions cannot overwrite an attachment that has not moved yet |
+| CONC-6 | Two players at a Dutch door, one clicking each part in the same tick, leave it in one of its three allowed states |
+| CONC-7 | An automatic door approached by one player while another unlocks or locks it resolves to one coherent state |
 
 ### Per-Player State
 
@@ -495,17 +684,22 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | SAFE-4 | Copying a key consumes its metal bar and yields one copy. The original is never consumed |
 | SAFE-5 | Total item count in the world before an operation equals the count after, for every operation that moves or grants items |
 | SAFE-6 | A failed or interrupted picking attempt consumes at most the lockpick it was configured to break |
+| SAFE-7 | Dyeing a door consumes one dye and yields the one door it was given |
+| SAFE-8 | A lowering drawbridge never replaces or destroys a block, and breaking it from any of its blocks returns exactly one item |
 
 ### Performance
 
 | Requirement | Statement |
 |---|---|
-| PERF-1 | The mod adds no per-tick cost for a door standing closed. An open multi-block door schedules one block tick on its controller every four ticks, and stops when it closes, because a door that moves stops neighbouring the redstone that opened it. Its only other ambient cost is the per-block-change check in PERF-5 |
+| PERF-1 | The mod adds no per-tick cost for a door standing closed. An open multi-block door schedules one block tick on its controller every four ticks, and stops when it closes, because a door that moves stops neighbouring the redstone that opened it. Its only other ambient cost is the per-block-change check in PERF-5. The exceptions are PERF-7 and PERF-8 |
 | PERF-2 | Attachment lookup cost is independent of how many attachments the world holds, and never scans |
 | PERF-3 | Opening detection is bounded by the configured maximum size, never by the size of the surrounding build |
 | PERF-4 | The access check is bounded by the player's loose inventory and their keyrings, and short-circuits on the first match |
 | PERF-5 | Attachment cleanup costs a type check and a comparison per block change, and does nothing until an attachment type is registered |
 | PERF-6 | A configuration change costs one small packet per connected player |
+| PERF-7 | An automatic door costs one player search, bounded by its detection distance, every ten ticks while it is inside a player's simulation distance, and nothing otherwise |
+| PERF-8 | A door with an animated motion costs ticks only while it is moving, and nothing once it comes to rest |
+| PERF-9 | Deciding whether an entity passes a pet door costs one tamed check against the colliding entity, and never a search |
 
 ### Persistence
 
@@ -515,6 +709,9 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 |---|---|---|---|---|
 | Door blocks and their open state | Survives, vanilla | Survives, vanilla | Survives, vanilla | Unaffected |
 | Multi-block structure state | Survives | Survives | Survives | Unaffected |
+| A dyed door's colour | Survives | Survives | Survives | Unaffected |
+| A Dutch door's part state, and a lowered drawbridge's deck | Survives | Survives | Survives | Unaffected |
+| A door partway through its motion | Settles into the state it was moving toward | Settles | Settles | Unaffected |
 | Lock attachment and its UUID | Survives | Survives | Survives | Unaffected |
 | Server configuration | Unaffected | Survives, per world | Survives, per world | Unaffected |
 | Client state | Unaffected | Survives, per installation | Survives | Survives |
@@ -538,6 +735,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-2 | Every refusal and every rattle is accompanied by an audible cue as well as a visible one |
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
+| A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
 
 ### Compatibility
 
@@ -552,6 +750,8 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-7 | No class referencing an optional integration's types loads when that integration is absent |
 | COMPAT-8 | Every declared dependency is genuinely used |
 | COMPAT-9 | Features that cannot apply to vanilla doors say so explicitly rather than leaving it ambiguous |
+| COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies |
+| COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list |
 
 ## 9. Release Criteria
 

@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.client.render;
 
-import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import net.minecraft.util.math.BlockPos;
@@ -19,7 +18,6 @@ public final class SlidingPanelOffsets {
 
   public static Vec3d at(final World world, final BlockPos controller, final double tick) {
     if (world == null
-        || !(world.getBlockState(controller).getBlock() instanceof SlidingDoorBlock)
         || !(world.getBlockEntity(controller) instanceof SlidingDoorBlockEntity entity)) {
       return Vec3d.ZERO;
     }

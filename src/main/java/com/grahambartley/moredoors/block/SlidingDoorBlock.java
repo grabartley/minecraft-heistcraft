@@ -113,6 +113,15 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
   }
 
   @Override
+  public boolean setStructureOpen(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final boolean open,
+      final Entity opener) {
+    return SlidingDoorToggle.setOpen(world, structure, open, opener);
+  }
+
+  @Override
   public Optional<RefusalReason> refusalUnder(final MoreDoorsConfig config) {
     return config.slidingDoors().slidingDoorsEnabled()
         ? Optional.empty()

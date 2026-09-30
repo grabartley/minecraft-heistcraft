@@ -50,10 +50,13 @@ public final class SlidingDoorToggle {
     final long now = world.getTime();
     final SlidingPanel panel = new SlidingPanel(structure.width());
     final double progress = entity.motion().progressAt(now);
+    final double nextProgress = entity.motion().progressAt(now + STEP_TICKS);
     final Map<BlockPos, Integer> covers = new LinkedHashMap<>();
     boolean obstructed = false;
     for (int column = 0; column < structure.width(); column++) {
-      final int cover = panel.coverAt(structure.columnFromPocket(column), progress);
+      final int fromPocket = structure.columnFromPocket(column);
+      final int cover =
+          Math.max(panel.coverAt(fromPocket, progress), panel.coverAt(fromPocket, nextProgress));
       for (int row = 0; row < structure.height(); row++) {
         final BlockPos pos = structure.posAt(column, row);
         final BlockState state = world.getBlockState(pos);
@@ -72,6 +75,9 @@ public final class SlidingDoorToggle {
     }
     if (obstructed && !entity.motion().open()) {
       head(world, structure, entity, true);
+      if (world.getBlockState(structure.origin()).getBlock() instanceof SlidingDoorBlock block) {
+        DoorStructureToggle.announce(world, structure, block, true, null);
+      }
       covers
           .entrySet()
           .removeIf(change -> closesFurther(world, change.getKey(), change.getValue()));

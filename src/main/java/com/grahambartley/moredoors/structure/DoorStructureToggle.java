@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
-import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
@@ -41,10 +40,17 @@ public final class DoorStructureToggle {
       final DoorStructure structure,
       final boolean open,
       final Entity opener) {
+    final BlockState origin = world.getBlockState(structure.origin());
+    return origin.getBlock() instanceof BaseDoorBlock block
+        && block.setStructureOpen(world, structure, open, opener);
+  }
+
+  public static boolean swing(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final boolean open,
+      final Entity opener) {
     BlockState origin = world.getBlockState(structure.origin());
-    if (origin.getBlock() instanceof SlidingDoorBlock) {
-      return SlidingDoorToggle.setOpen(world, structure, open, opener);
-    }
     if (!(origin.getBlock() instanceof BaseDoorBlock block)
         || origin.get(DoorBlock.OPEN) == open
         || (open && !hasRoomToSwing(world, structure))

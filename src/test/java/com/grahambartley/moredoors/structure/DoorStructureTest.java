@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.block.DoorColumn;
+import com.grahambartley.moredoors.block.SlidingPockets;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Set;
@@ -193,6 +194,25 @@ class DoorStructureTest {
               : DoorHinges.hingedAtFirstColumn(Direction.NORTH);
       for (int column = 0; column < 3; column++) {
         assertEquals(expected, door.hingeForColumn(column), motion + " column " + column);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName(
+      "the hinge a sliding door writes into its cells points at the same pocket it slides into")
+  void theHingeInTheBlockstateAgreesWithThePocket() {
+    for (final Direction facing :
+        List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
+      for (final DoorMotion motion :
+          List.of(DoorMotion.SLIDE_TOWARD_FIRST, DoorMotion.SLIDE_TOWARD_LAST)) {
+        final DoorStructure door = new DoorStructure(ORIGIN, facing, 3, 2, 3, motion);
+        for (int column = 0; column < 3; column++) {
+          assertEquals(
+              door.pocketDirection(),
+              SlidingPockets.pocketDirection(facing, door.hingeForColumn(column)),
+              facing + " " + motion + " column " + column);
+        }
       }
     }
   }

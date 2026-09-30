@@ -72,9 +72,9 @@ The saloon door is the one style that is not a retexture. Its leaf is short, lea
 
 The shoji door slides instead of swinging. It fills its doorway like any other style, but it is always one panel, at any width, and it never splits. When it opens, the panel slides sideways into the wall beside the doorway. It stops a quarter of a block short, so its edge stays in the doorway for you to click to shut it again.
 
-- **It needs wall to slide into.** Beside the doorway there has to be solid wall as wide as the doorway and as tall, so a three wide door needs three blocks of wall on one side. The door slides toward the side of the doorway you clicked if that side has room, and otherwise toward the other side. If neither side has room, it will not place, and it tells you why.
+- **It needs wall to slide into.** Beside the doorway there has to be solid wall as wide as the doorway and as tall, made of full solid blocks rather than glass, fences, or slabs, so a three wide door needs three blocks of wall on one side. The door slides toward the side of the doorway you clicked if that side has room, and otherwise toward the other side. If neither side has room, it will not place, and it tells you why.
 - **It moves visibly.** The panel takes half a second to slide one block by default. Two players watching the same door see the same slide, and a player who arrives while it is moving sees it part way across rather than frozen at one end.
-- **You can walk through only what it has left.** While it moves, the door blocks exactly the part of the doorway the panel is in, to the nearest quarter block. Opening can never trap anybody.
+- **You can walk through only what it has left.** While it moves, the door blocks the part of the doorway the panel is in, rounded up to the next quarter block. Opening can never trap anybody.
 - **It never closes on anyone.** If a player, mob, or other solid entity is in the way while it closes, it stops and slides back open without hurting or pushing them. Click it again once the way is clear. A redstone door tries again on the next change of signal.
 - **Clicking it mid-slide turns it round** from wherever the panel is, however fast you click.
 - It works with redstone, villagers, locks, and knocking like any other door. A lock rides along on the panel.

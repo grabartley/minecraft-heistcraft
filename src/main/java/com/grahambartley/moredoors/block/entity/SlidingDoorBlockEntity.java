@@ -28,10 +28,10 @@ public class SlidingDoorBlockEntity extends BlockEntity {
   }
 
   public Optional<DoorStructure> structure() {
-    return Optional.ofNullable(structure);
+    return Optional.ofNullable(structure).filter(found -> found.origin().equals(pos));
   }
 
-  public Optional<SlidingPanel> panel() {
+  private Optional<SlidingPanel> panel() {
     return structure().map(found -> new SlidingPanel(found.width()));
   }
 

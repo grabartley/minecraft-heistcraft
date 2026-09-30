@@ -44,6 +44,13 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   private static final int HEIGHT = 2;
   private static final int MAX_POCKETED_WIDTH = 4;
   private static final List<Integer> HEIGHTS = List.of(2, 3);
+  private static final int TEN_TICKS_PER_BLOCK = 10;
+  private static final int[][] OPENING_COVER = {
+    {4, 4, 4}, {4, 4, 4}, {4, 4, 4}, {4, 4, 3}, {4, 4, 3}, {4, 4, 2}, {4, 4, 2}, {4, 4, 2},
+    {4, 4, 1}, {4, 4, 1}, {4, 4, 0}, {4, 4, 0}, {4, 4, 0}, {4, 3, 0}, {4, 3, 0}, {4, 2, 0},
+    {4, 2, 0}, {4, 2, 0}, {4, 1, 0}, {4, 1, 0}, {4, 0, 0}, {4, 0, 0}, {4, 0, 0}, {3, 0, 0},
+    {3, 0, 0}, {2, 0, 0}, {2, 0, 0}, {2, 0, 0}, {1, 0, 0}, {1, 0, 0}
+  };
 
   @CustomTestProvider
   public Collection<TestFunction> placesAtEveryWidthItHasAWallFor() {
@@ -146,36 +153,36 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void collisionFollowsThePanelEveryTickOfTheSlide(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
-    final SlidingDoorBlockEntity entity = SlidingTestSupport.entityOf(context, door);
-    final SlidingPanel panel = new SlidingPanel(door.width());
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
-    SlidingTestSupport.interact(context, door.origin());
+    final long[] clicked = new long[1];
+    SlidingTestSupport.withSliding(
+        sliding -> sliding.withSlideTicksPerBlock(TEN_TICKS_PER_BLOCK),
+        () -> {
+          clicked[0] = context.getWorld().getTime();
+          SlidingTestSupport.interact(context, door.origin());
+        });
 
-    for (int tick = 1; tick <= slide + 1; tick++) {
-      final int at = tick;
-      context.runAtTick(
-          tick,
-          () -> {
-            final double progress = entity.motion().progressAt(context.getWorld().getTime());
-            for (int column = 0; column < door.width(); column++) {
-              final int drawn = panel.coverAt(door.columnFromPocket(column), progress);
-              for (int row = 0; row < door.height(); row++) {
-                final int felt = SlidingTestSupport.coverAt(context, door.posAt(column, row));
-                context.assertTrue(
-                    felt >= drawn && felt - drawn <= 1,
-                    "At tick "
-                        + at
-                        + " column "
-                        + column
-                        + " is drawn at "
-                        + drawn
-                        + " quarters but collides at "
-                        + felt);
-              }
+    context.runAtEveryTick(
+        () -> {
+          final int elapsed = (int) (context.getWorld().getTime() - clicked[0]);
+          final int[] expected = OPENING_COVER[Math.min(elapsed, OPENING_COVER.length - 1)];
+          for (int column = 0; column < door.width(); column++) {
+            for (int row = 0; row < door.height(); row++) {
+              final int felt = SlidingTestSupport.coverAt(context, door.posAt(column, row));
+              context.assertTrue(
+                  felt == expected[column],
+                  elapsed
+                      + " ticks into the slide, column "
+                      + column
+                      + " should be "
+                      + expected[column]
+                      + " quarters covered but is "
+                      + felt);
             }
-          });
-    }
-    context.runAtTick(slide + 2, context::complete);
+          }
+          if (elapsed >= OPENING_COVER.length) {
+            context.complete();
+          }
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -421,6 +428,27 @@ public final class SlidingDoorGameTest implements FabricGameTest {
             .filter(RefusalReason.NO_WALL_TO_SLIDE_INTO::equals)
             .isPresent(),
         "The refusal should say there is no wall to slide into");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aGlassWallIsNoPocketToSlideInto(TestContext context) {
+    final BlockPos origin = SlidingTestSupport.buildPocketedWall(context, WIDTH, HEIGHT);
+    final Direction across = Direction.EAST;
+    for (int depth = 1; depth <= WIDTH; depth++) {
+      for (int row = 0; row < HEIGHT; row++) {
+        context.setBlockState(origin.offset(across, -depth).up(row), Blocks.GLASS);
+        context.setBlockState(origin.offset(across, WIDTH - 1 + depth).up(row), Blocks.GLASS);
+      }
+    }
+    final Opening opening =
+        new Opening(context.getAbsolutePos(origin), SlidingTestSupport.FACING, WIDTH, HEIGHT);
+
+    context.assertFalse(
+        SlidingDoorLayout.hasWallFor(
+            context.getWorld(),
+            SlidingDoorLayout.plan(context.getWorld(), opening, opening.origin())),
+        "Glass would show the panel through it, so it is no wall to slide into");
     context.complete();
   }
 

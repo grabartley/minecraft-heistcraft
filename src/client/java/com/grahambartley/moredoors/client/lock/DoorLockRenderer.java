@@ -108,9 +108,12 @@ public final class DoorLockRenderer {
     final Direction facing = state.get(DoorBlock.FACING);
     final boolean slides = state.getBlock() instanceof SlidingDoorBlock;
     final boolean swings = state.get(DoorBlock.OPEN) && !slides;
+    final int leafWidth = LockLeaf.widthAt(world, pos);
     final Vec3d offset =
-        LockPlacement.offsetFrom(
-            facing, state.get(DoorBlock.HINGE), LockLeaf.widthAt(world, pos), face);
+        slides
+            ? LockPlacement.offsetOnSlidingPanel(
+                facing, state.get(DoorBlock.HINGE), leafWidth, face)
+            : LockPlacement.offsetFrom(facing, state.get(DoorBlock.HINGE), leafWidth, face);
     final Vec3d swung =
         swings
             ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))

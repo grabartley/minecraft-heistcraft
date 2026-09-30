@@ -44,7 +44,7 @@ public final class SlidingDoorLayout {
   public static boolean hasWallFor(final ServerWorld world, final DoorStructure structure) {
     for (final BlockPos pos : structure.pocketPositions()) {
       final BlockState state = world.getBlockState(pos);
-      if (state.isReplaceable() || state.getBlock() instanceof DoorBlock) {
+      if (!state.isSolidBlock(world, pos) || state.getBlock() instanceof DoorBlock) {
         return false;
       }
     }

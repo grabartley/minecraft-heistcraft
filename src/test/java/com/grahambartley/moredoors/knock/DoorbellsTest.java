@@ -47,7 +47,7 @@ class DoorbellsTest {
         ASSETS.resolve("textures/item/doorbell.png"),
         DATA.resolve("loot_table/blocks/doorbell.json"),
         DATA.resolve("recipe/doorbell.json"),
-        DATA.resolve("advancement/recipes/redstone/doorbell.json"));
+        DATA.resolve("advancement/recipes/misc/doorbell.json"));
   }
 
   @ParameterizedTest
@@ -114,7 +114,7 @@ class DoorbellsTest {
             .getAsString());
     assertEquals(
         "more-doors:doorbell",
-        json(DATA.resolve("advancement/recipes/redstone/doorbell.json"))
+        json(DATA.resolve("advancement/recipes/misc/doorbell.json"))
             .getAsJsonObject("rewards")
             .getAsJsonArray("recipes")
             .get(0)

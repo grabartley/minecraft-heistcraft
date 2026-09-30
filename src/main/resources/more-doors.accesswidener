@@ -4,3 +4,4 @@ accessWidener v2 named
 # Bootstrap.initialize() dies partway through registry setup in a plain unit-test JVM. Loom's remap
 # pipeline widens it implicitly at production runtime; this brings the test classpath in line.
 accessible	method	net/minecraft/registry/entry/RegistryEntry$Reference	setRegistryKey	(Lnet/minecraft/registry/RegistryKey;)V
+accessible	method	net/minecraft/block/BlockSetType	register	(Lnet/minecraft/block/BlockSetType;)Lnet/minecraft/block/BlockSetType;

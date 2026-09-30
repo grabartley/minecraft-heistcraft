@@ -3,6 +3,8 @@ package com.grahambartley.moredoors.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
@@ -35,7 +37,8 @@ class SyncServerConfigPayloadTest {
             new SlidingDoorConfig(false),
             new LockConfig(
                 false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
-            new KnockingConfig(false, false)),
+            new KnockingConfig(
+                KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false))),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
             new SlidingDoorConfig(true),
@@ -45,7 +48,8 @@ class SyncServerConfigPayloadTest {
                 40,
                 true,
                 new PickingConfig(new PickDurations(80, 90, 100, 110), true)),
-            new KnockingConfig(false, true)));
+            new KnockingConfig(
+                new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0))));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

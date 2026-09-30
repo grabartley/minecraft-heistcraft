@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.network.RangedSoundPayload;
 import com.grahambartley.moredoors.network.SyncServerConfigPayload;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -16,6 +17,9 @@ import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public final class ConnectedTestPlayer implements AutoCloseable {
 
@@ -63,6 +67,31 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return configs;
+  }
+
+  public List<RangedSoundPayload> receivedSounds() {
+    channel.flushOutbound();
+    final List<RangedSoundPayload> sounds = new ArrayList<>();
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof CustomPayloadS2CPacket packet
+          && packet.payload() instanceof RangedSoundPayload payload) {
+        sounds.add(payload);
+      }
+    }
+    return sounds;
+  }
+
+  public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {
+    final Vec3d feet = Vec3d.ofBottomCenter(context.getAbsolutePos(relativePos));
+    player.refreshPositionAndAngles(feet.x, feet.y, feet.z, 0.0f, 0.0f);
+    player.setVelocity(Vec3d.ZERO);
+    player.setOnGround(true);
+    return this;
+  }
+
+  public ConnectedTestPlayer inSurvival() {
+    player.changeGameMode(GameMode.SURVIVAL);
+    return this;
   }
 
   public void forgetReceived() {

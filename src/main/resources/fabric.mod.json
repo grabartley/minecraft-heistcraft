@@ -63,7 +63,12 @@
       "com.grahambartley.moredoors.gametest.LockPlacementGameTest",
       "com.grahambartley.moredoors.gametest.LockPickingGameTest",
       "com.grahambartley.moredoors.gametest.PickingVisibilityGameTest",
-      "com.grahambartley.moredoors.gametest.LockpickingMinigameGameTest"
+      "com.grahambartley.moredoors.gametest.LockpickingMinigameGameTest",
+      "com.grahambartley.moredoors.gametest.DoorKnockingGameTest",
+      "com.grahambartley.moredoors.gametest.DoorbellBlockGameTest",
+      "com.grahambartley.moredoors.gametest.SoundPlayerGameTest",
+      "com.grahambartley.moredoors.gametest.LockFeedbackGameTest",
+      "com.grahambartley.moredoors.gametest.KnockingCommandsGameTest"
     ]
   },
   "mixins": [

@@ -30,7 +30,12 @@ public final class ConfigSerializer {
   static final String KEY_PICK_DURATIONS = "pickDurations";
   static final String KEY_MINIGAME_ENABLED = "minigameEnabled";
   static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
+  static final String KEY_KNOCK_RADIUS = "knockRadius";
+  static final String KEY_KNOCK_VOLUME = "knockVolume";
   static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
+  static final String KEY_DOORBELL_RADIUS = "doorbellRadius";
+  static final String KEY_DOORBELL_VOLUME = "doorbellVolume";
+  static final String KEY_DOORBELL_COOLDOWN = "doorbellCooldown";
 
   private ConfigSerializer() {}
 
@@ -56,8 +61,15 @@ public final class ConfigSerializer {
     locks.add(KEY_PICK_DURATIONS, pickDurationsOf(config.locks().picking().durations()));
 
     final JsonObject knocking = new JsonObject();
-    knocking.addProperty(KEY_KNOCKING_ENABLED, config.knocking().knockingEnabled());
-    knocking.addProperty(KEY_DOORBELLS_ENABLED, config.knocking().doorbellsEnabled());
+    final KnockConfig knocks = config.knocking().knocks();
+    final DoorbellConfig doorbells = config.knocking().doorbells();
+    knocking.addProperty(KEY_KNOCKING_ENABLED, knocks.enabled());
+    knocking.addProperty(KEY_KNOCK_RADIUS, knocks.radius());
+    knocking.addProperty(KEY_KNOCK_VOLUME, knocks.volume());
+    knocking.addProperty(KEY_DOORBELLS_ENABLED, doorbells.enabled());
+    knocking.addProperty(KEY_DOORBELL_RADIUS, doorbells.radius());
+    knocking.addProperty(KEY_DOORBELL_VOLUME, doorbells.volume());
+    knocking.addProperty(KEY_DOORBELL_COOLDOWN, doorbells.cooldownTicks());
 
     final JsonObject root = new JsonObject();
     root.add(KEY_MULTI_BLOCK, multiBlock);
@@ -132,8 +144,15 @@ public final class ConfigSerializer {
 
   private static KnockingConfig readKnocking(final JsonObject object) {
     return new KnockingConfig(
-        readBoolean(object, KEY_KNOCKING_ENABLED, KnockingConfig.DEFAULT_KNOCKING_ENABLED),
-        readBoolean(object, KEY_DOORBELLS_ENABLED, KnockingConfig.DEFAULT_DOORBELLS_ENABLED));
+        new KnockConfig(
+            readBoolean(object, KEY_KNOCKING_ENABLED, KnockConfig.DEFAULT_ENABLED),
+            readInt(object, KEY_KNOCK_RADIUS, KnockConfig.DEFAULT_RADIUS),
+            readInt(object, KEY_KNOCK_VOLUME, KnockConfig.DEFAULT_VOLUME)),
+        new DoorbellConfig(
+            readBoolean(object, KEY_DOORBELLS_ENABLED, DoorbellConfig.DEFAULT_ENABLED),
+            readInt(object, KEY_DOORBELL_RADIUS, DoorbellConfig.DEFAULT_RADIUS),
+            readInt(object, KEY_DOORBELL_VOLUME, DoorbellConfig.DEFAULT_VOLUME),
+            readInt(object, KEY_DOORBELL_COOLDOWN, DoorbellConfig.DEFAULT_COOLDOWN_TICKS)));
   }
 
   private static JsonObject readObject(final JsonObject root, final String key) {

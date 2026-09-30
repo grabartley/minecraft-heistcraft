@@ -38,6 +38,9 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0028](0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md) | A lock is a row of pins that bind in turn |
 | [0029](0029-the-client-withholds-its-prediction-at-a-locked-door.md) | The client withholds its prediction at a locked door |
 | [0030](0030-options-are-typed-sections-and-an-edit-is-settled.md) | Options are typed sections, and an edit is settled rather than replayed |
+| [0031](0031-a-knock-is-the-first-hit-of-an-empty-hand.md) | A knock is the first hit of an empty hand |
+| [0032](0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) | Every sound goes through one player that decides who hears it |
+| [0033](0033-a-doorbell-gives-no-redstone-signal.md) | A doorbell gives no redstone signal |
 
 ## Writing A New Record
 

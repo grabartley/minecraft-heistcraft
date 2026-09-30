@@ -317,11 +317,13 @@ A player taps a door with an empty hand and it knocks, audibly, to everyone near
 | KNOCK-9 | Pressing a doorbell chimes for every player within a configured radius |
 | KNOCK-10 | A doorbell has a configurable cooldown |
 | KNOCK-11 | Knocking and doorbells are each disableable independently, taking effect immediately including for doorbells already placed |
-| KNOCK-12 | Radius and volume are configurable for both |
+| KNOCK-12 | Radius and volume are configurable for both, independently of each other |
+| KNOCK-13 | A doorbell stays pressed until it can chime again, and gives no redstone signal, so it can never open a door |
+| KNOCK-14 | A doorbell on a server that turned doorbells off still presses, silently |
 
-**Not supported:** notifying an offline player; any message beyond sound; knocking on a block that is not a door; a doorbell that identifies who pressed it.
+**Not supported:** notifying an offline player; any message beyond sound; knocking on a block that is not a door; knocking with an item in hand; knocking in creative, where a hit breaks the door at once, or in adventure, where an honest client never sends the hit and the server refuses one that does; a doorbell that identifies who pressed it.
 
-**Enforcement:** the server. The server decides that a knock happened and to whom it is audible, and plays it to them.
+**Enforcement:** the server. The server decides that a knock happened and to whom it is audible, and plays it to them. Every sound the mod plays goes through the same server-side player, so reach and volume work the same way for all of them.
 
 ### 5.8 Use A Door That Slides
 
@@ -373,7 +375,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | Sizing | Minimum and maximum door height, minimum and maximum door width, whether wide doors split |
 | Sliding | Sliding enabled, slide speed |
 | Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
-| Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, volume, doorbell cooldown |
+| Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, knock volume, doorbell volume, doorbell cooldown |
 
 **Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
 

@@ -59,7 +59,8 @@ class ServerConfigHolderTest {
             MultiBlockConfig.DEFAULT,
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
-            new KnockingConfig(false, false));
+            new KnockingConfig(
+                KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)));
     assertTrue(service.update(updated));
 
     assertEquals(updated, ServerConfigHolder.current());

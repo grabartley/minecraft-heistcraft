@@ -96,7 +96,8 @@ class ConfigFileTest {
             new SlidingDoorConfig(false),
             new LockConfig(
                 false, true, 9, false, new PickingConfig(new PickDurations(11, 22, 33, 44), true)),
-            new KnockingConfig(true, false));
+            new KnockingConfig(
+                KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false)));
 
     assertTrue(ConfigFile.save(paths(), config));
 

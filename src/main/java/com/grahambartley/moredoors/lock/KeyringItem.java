@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -14,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ClickType;
@@ -111,9 +114,13 @@ public class KeyringItem extends Item {
     return KeyringContents.of(keyring).accepts(candidate, capacity());
   }
 
+  private static SoundCue cue(final SoundEvent sound, final PlayerEntity player) {
+    return SoundCue.block(sound, VOLUME, PITCH).in(player.getSoundCategory());
+  }
+
   private static void add(final ItemStack keyring, final ItemStack key, final PlayerEntity player) {
     KeyringContents.of(keyring).with(key).applyTo(keyring);
-    player.playSound(SoundEvents.ITEM_BUNDLE_INSERT, VOLUME, PITCH);
+    SoundPlayer.shared().atEntity(player, cue(SoundEvents.ITEM_BUNDLE_INSERT, player));
   }
 
   private static boolean takeOut(
@@ -124,7 +131,7 @@ public class KeyringItem extends Item {
       return false;
     }
     contents.withoutLast().applyTo(keyring);
-    player.playSound(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, VOLUME, PITCH);
+    SoundPlayer.shared().atEntity(player, cue(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, player));
     return true;
   }
 

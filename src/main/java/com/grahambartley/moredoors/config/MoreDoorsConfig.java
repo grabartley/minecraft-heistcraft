@@ -27,4 +27,8 @@ public record MoreDoorsConfig(
   public MoreDoorsConfig withLocks(final LockConfig updated) {
     return new MoreDoorsConfig(multiBlock, slidingDoors, updated, knocking);
   }
+
+  public MoreDoorsConfig withKnocking(final KnockingConfig updated) {
+    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, updated);
+  }
 }

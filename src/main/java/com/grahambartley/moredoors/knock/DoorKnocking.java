@@ -1,0 +1,81 @@
+package com.grahambartley.moredoors.knock;
+
+import com.grahambartley.moredoors.config.KnockConfig;
+import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.config.SoundReach;
+import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+
+public final class DoorKnocking {
+
+  public static final int TICKS_BETWEEN_KNOCKS = 4;
+  public static final float LOWEST_PITCH = 0.9f;
+  public static final float PITCH_SPREAD = 0.2f;
+
+  private static final TickCooldowns<UUID> KNOCKERS = new TickCooldowns<>();
+
+  private DoorKnocking() {}
+
+  public static void register() {
+    AttackBlockCallback.EVENT.register(DoorKnocking::onAttack);
+  }
+
+  static ActionResult onAttack(
+      final PlayerEntity player,
+      final World world,
+      final Hand hand,
+      final BlockPos pos,
+      final Direction direction) {
+    if (world instanceof ServerWorld server && player instanceof ServerPlayerEntity knocker) {
+      knockIfAllowed(server, knocker, pos);
+    }
+    return ActionResult.PASS;
+  }
+
+  public static boolean knockIfAllowed(
+      final ServerWorld world, final ServerPlayerEntity player, final BlockPos pos) {
+    if (!canTouch(world, player, pos)) {
+      return false;
+    }
+    final BlockState state = world.getBlockState(pos);
+    final KnockConfig knocks = ServerConfigHolder.current().knocking().knocks();
+    if (!KnockDecision.knocks(
+            state.getBlock() instanceof DoorBlock,
+            player.getMainHandStack().isEmpty(),
+            player.isCreative(),
+            player.isSpectator(),
+            knocks.enabled())
+        || !KNOCKERS.tryStart(player.getUuid(), world.getTime(), TICKS_BETWEEN_KNOCKS)) {
+      return false;
+    }
+    SoundPlayer.shared()
+        .atBlock(
+            world,
+            pos,
+            SoundCue.block(
+                    ModSounds.knock(KnockMaterial.of(state.getSoundGroup())),
+                    SoundReach.gainOf(knocks.volume()),
+                    LOWEST_PITCH + world.getRandom().nextFloat() * PITCH_SPREAD)
+                .reaching(knocks.radius()));
+    return true;
+  }
+
+  private static boolean canTouch(
+      final ServerWorld world, final ServerPlayerEntity player, final BlockPos pos) {
+    return player.canInteractWithBlockAt(pos, 1.0)
+        && !player.isBlockBreakingRestricted(world, pos, player.interactionManager.getGameMode());
+  }
+}

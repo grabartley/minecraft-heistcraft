@@ -1,0 +1,68 @@
+package com.grahambartley.moredoors.sound;
+
+import com.grahambartley.moredoors.network.RangedSoundPayload;
+import java.util.function.BiConsumer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+
+public final class SoundPlayer {
+
+  private static final SoundPlayer SHARED = playNetworking();
+
+  private final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender;
+
+  public SoundPlayer(final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender) {
+    this.sender = sender;
+  }
+
+  public static SoundPlayer playNetworking() {
+    return new SoundPlayer(ServerPlayNetworking::send);
+  }
+
+  public static SoundPlayer shared() {
+    return SHARED;
+  }
+
+  public static boolean hears(final Vec3d listener, final Vec3d source, final int radius) {
+    return listener.squaredDistanceTo(source) <= (double) radius * radius;
+  }
+
+  public int atBlock(final WorldAccess world, final BlockPos pos, final SoundCue cue) {
+    return at(world, null, Vec3d.ofCenter(pos), cue);
+  }
+
+  public int atBlockFor(
+      final WorldAccess world, final PlayerEntity actor, final BlockPos pos, final SoundCue cue) {
+    return at(world, actor, Vec3d.ofCenter(pos), cue);
+  }
+
+  public int atEntity(final PlayerEntity actor, final SoundCue cue) {
+    return at(actor.getWorld(), actor, actor.getPos(), cue);
+  }
+
+  private int at(
+      final WorldAccess world, final PlayerEntity actor, final Vec3d pos, final SoundCue cue) {
+    if (!(world instanceof ServerWorld server)) {
+      if (actor != null && world instanceof World local) {
+        local.playSound(
+            actor, pos.x, pos.y, pos.z, cue.sound(), cue.category(), cue.volume(), cue.pitch());
+      }
+      return 0;
+    }
+    final RangedSoundPayload payload = RangedSoundPayload.of(cue, pos);
+    int reached = 0;
+    for (final ServerPlayerEntity listener : server.getPlayers()) {
+      if (listener != actor && hears(listener.getEyePos(), pos, cue.radius())) {
+        sender.accept(listener, payload);
+        reached++;
+      }
+    }
+    return reached;
+  }
+}

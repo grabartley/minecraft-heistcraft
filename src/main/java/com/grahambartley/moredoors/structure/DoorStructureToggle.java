@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
@@ -10,7 +12,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.event.GameEvent;
 
@@ -64,13 +65,14 @@ public final class DoorStructureToggle {
       world.scheduleBlockTick(structure.origin(), block, POWER_RECHECK_TICKS);
     }
     final BlockSetType sounds = block.getBlockSetType();
-    world.playSound(
-        null,
-        structure.origin(),
-        open ? sounds.doorOpen() : sounds.doorClose(),
-        SoundCategory.BLOCKS,
-        1.0f,
-        world.getRandom().nextFloat() * 0.1f + 0.9f);
+    SoundPlayer.shared()
+        .atBlock(
+            world,
+            structure.origin(),
+            SoundCue.block(
+                open ? sounds.doorOpen() : sounds.doorClose(),
+                1.0f,
+                world.getRandom().nextFloat() * 0.1f + 0.9f));
     world.emitGameEvent(
         opener, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, structure.origin());
     return true;

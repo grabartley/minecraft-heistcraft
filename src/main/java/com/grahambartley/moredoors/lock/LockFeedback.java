@@ -1,9 +1,11 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -26,34 +28,30 @@ public final class LockFeedback {
       final PlayerEntity player,
       final LockOutcome outcome) {
     soundFor(outcome)
-        .ifPresent(sound -> world.playSound(null, pos, sound, SoundCategory.BLOCKS, VOLUME, PITCH));
+        .ifPresent(
+            sound ->
+                SoundPlayer.shared().atBlock(world, pos, SoundCue.block(sound, VOLUME, PITCH)));
     if (player != null && outcome.speaks()) {
       player.sendMessage(Text.translatable(outcome.translationKey()), true);
     }
   }
 
   public static void scrape(final ServerWorld world, final BlockPos pos) {
-    world.playSound(null, pos, LockSounds.pick(), SoundCategory.BLOCKS, VOLUME, PITCH);
+    SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
   }
 
   public static void pinMoved(final ServerWorld world, final BlockPos pos, final PickEvent event) {
-    pinSound(event)
-        .ifPresent(
-            cue ->
-                world.playSound(
-                    null, pos, cue.sound(), SoundCategory.BLOCKS, cue.volume(), cue.pitch()));
+    pinSound(event).ifPresent(cue -> SoundPlayer.shared().atBlock(world, pos, cue));
   }
 
-  static Optional<Cue> pinSound(final PickEvent event) {
+  static Optional<SoundCue> pinSound(final PickEvent event) {
     return switch (event) {
-      case SET -> Optional.of(new Cue(LockSounds.pick(), VOLUME, SET_PITCH));
-      case OVERSET -> Optional.of(new Cue(LockSounds.rattle(), JOLT_VOLUME, OVERSET_PITCH));
-      case DROPPED -> Optional.of(new Cue(LockSounds.rattle(), JOLT_VOLUME, DROPPED_PITCH));
+      case SET -> Optional.of(SoundCue.block(ModSounds.pick(), VOLUME, SET_PITCH));
+      case OVERSET -> Optional.of(SoundCue.block(ModSounds.rattle(), JOLT_VOLUME, OVERSET_PITCH));
+      case DROPPED -> Optional.of(SoundCue.block(ModSounds.rattle(), JOLT_VOLUME, DROPPED_PITCH));
       case NONE -> Optional.empty();
     };
   }
-
-  record Cue(SoundEvent sound, float volume, float pitch) {}
 
   public static void progress(final PlayerEntity player, final int percent) {
     if (player != null) {
@@ -63,12 +61,12 @@ public final class LockFeedback {
 
   static Optional<SoundEvent> soundFor(final LockOutcome outcome) {
     return switch (outcome) {
-      case LOCKED, FITTED -> Optional.of(LockSounds.lock());
-      case UNLOCKED, PICKED -> Optional.of(LockSounds.unlock());
+      case LOCKED, FITTED -> Optional.of(ModSounds.lock());
+      case UNLOCKED, PICKED -> Optional.of(ModSounds.unlock());
       case REFUSED, NO_KEY, NOT_LOCKABLE, PICK_UNPICKABLE, PICK_GIVEN_UP ->
-          Optional.of(LockSounds.rattle());
-      case PICKING -> Optional.of(LockSounds.pick());
-      case PICK_BROKEN -> Optional.of(LockSounds.pickBreak());
+          Optional.of(ModSounds.rattle());
+      case PICKING -> Optional.of(ModSounds.pick());
+      case PICK_BROKEN -> Optional.of(ModSounds.pickBreak());
       case PASS, BUSY, ALREADY_FITTED, DISABLED -> Optional.empty();
     };
   }

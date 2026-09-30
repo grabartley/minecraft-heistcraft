@@ -104,6 +104,20 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aDoorRightBesideTheDoorbellStaysShut(TestContext context) {
+    hangBell(context);
+    LockTestSupport.placeVanillaDoor(context, BELL.east());
+
+    context.useBlock(BELL, presser(context));
+
+    context.assertTrue(bell(context).get(ButtonBlock.POWERED), "The doorbell should be pressed");
+    context.assertFalse(
+        DoorTestSupport.isOpen(context, BELL.east()),
+        "Ringing the doorbell must not open a door that touches it");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aRungDoorbellStaysDownUntilItCanRingAgain(TestContext context) {
     context.assertTrue(
         ServerConfigHolder.current().knocking().doorbells().cooldownTicks()

@@ -201,12 +201,18 @@ public final class DoorKnockingGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aCreativeHitDoesNotKnock(TestContext context) {
     LockTestSupport.placeVanillaDoor(context, DOOR);
-    final ServerPlayerEntity creative = context.createMockCreativeServerPlayerInWorld();
+    final ConnectedTestPlayer knocker = knocker(context);
+    final ConnectedTestPlayer listener = KnockTestSupport.listener(context, DOOR.north());
+    knocker.player().changeGameMode(GameMode.CREATIVE);
 
     final boolean knocked =
-        DoorKnocking.knockIfAllowed(context.getWorld(), creative, context.getAbsolutePos(DOOR));
+        DoorKnocking.knockIfAllowed(
+            context.getWorld(), knocker.player(), context.getAbsolutePos(DOOR));
 
     context.assertFalse(knocked, "A creative hit breaks the door at once, so it should not knock");
+    context.assertTrue(
+        KnockTestSupport.heardAt(context, listener, DOOR).isEmpty(), "Nobody should hear a knock");
+    leave(knocker, listener);
     context.complete();
   }
 

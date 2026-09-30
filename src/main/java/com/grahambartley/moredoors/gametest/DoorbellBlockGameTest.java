@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.sound.ModSounds;
@@ -88,6 +89,10 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aRungDoorbellStaysDownUntilItCanRingAgain(TestContext context) {
+    context.assertTrue(
+        ServerConfigHolder.current().knocking().doorbells().cooldownTicks()
+            == DoorbellConfig.DEFAULT_COOLDOWN_TICKS,
+        "This test expects the shipped doorbell cooldown to be in force");
     hangBell(context);
 
     context.useBlock(BELL, presser(context));

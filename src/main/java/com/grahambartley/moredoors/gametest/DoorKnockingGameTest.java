@@ -33,6 +33,7 @@ public final class DoorKnockingGameTest implements FabricGameTest {
   private static final int BREAKING_TICK_LIMIT = 160;
   private static final int HOLD_TICKS = 100;
   private static final int SETTLE_TICKS = 2;
+  private static final int OUT_OF_REACH = 8;
   private static final String WOOD = "more-doors:block.door.knock.wood";
   private static final String METAL = "more-doors:block.door.knock.metal";
   private static final String GLASS = "more-doors:block.door.knock.glass";
@@ -225,6 +226,36 @@ public final class DoorKnockingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aHitFromBeyondReachDoesNotKnock(TestContext context) {
+    LockTestSupport.placeVanillaDoor(context, DOOR);
+    final ConnectedTestPlayer knocker = knocker(context, DOOR.south(OUT_OF_REACH));
+    final ConnectedTestPlayer listener = KnockTestSupport.listener(context, DOOR.south());
+
+    startHitting(context, knocker.player(), DOOR);
+
+    context.assertTrue(
+        KnockTestSupport.heardAt(context, listener, DOOR).isEmpty(),
+        "A client claiming a hit it could not reach should not knock");
+    leave(knocker, listener);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anAdventurePlayerCannotKnock(TestContext context) {
+    LockTestSupport.placeVanillaDoor(context, DOOR);
+    final ConnectedTestPlayer knocker = knocker(context);
+    knocker.player().changeGameMode(GameMode.ADVENTURE);
+
+    startHitting(context, knocker.player(), DOOR);
+
+    context.assertTrue(
+        KnockTestSupport.heardAt(context, knocker, DOOR).isEmpty(),
+        "An adventure player may not hit a door, so a claimed hit should not knock");
+    leave(knocker);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aHitOnAWallDoesNotKnock(TestContext context) {
     context.setBlockState(DOOR, Blocks.OAK_PLANKS);
     final ConnectedTestPlayer knocker = knocker(context);
@@ -312,7 +343,9 @@ public final class DoorKnockingGameTest implements FabricGameTest {
         knocking -> knocking.withKnocks(knocks -> knocks.withRadius(12).withVolume(40)),
         () -> startHitting(context, knocker.player(), DOOR));
 
-    final var heard = KnockTestSupport.heardAt(context, knocker, DOOR).get(0);
+    final var knocks = KnockTestSupport.heardAt(context, knocker, DOOR);
+    context.assertTrue(knocks.size() == 1, "The knock should be heard, got " + knocks);
+    final var heard = knocks.get(0);
     context.assertTrue(heard.radius() == 12, "The knock should reach 12 blocks, got " + heard);
     context.assertTrue(
         heard.volume() == SoundReach.gainOf(40), "The knock should play at 40%, got " + heard);

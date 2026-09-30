@@ -25,7 +25,7 @@ class TickCooldownsTest {
   @DisplayName("the time left counts down from the start and stops at zero")
   void remainingCountsDown(final long now, final long left) {
     final TickCooldowns<String> cooldowns = new TickCooldowns<>();
-    cooldowns.start("bell", 100);
+    cooldowns.start("bell", 100, 40);
 
     assertEquals(left, cooldowns.remaining("bell", now, 40));
   }
@@ -44,7 +44,7 @@ class TickCooldownsTest {
   @DisplayName("each key keeps its own clock")
   void keysAreIndependent() {
     final TickCooldowns<String> cooldowns = new TickCooldowns<>();
-    cooldowns.start("front", 10);
+    cooldowns.start("front", 10, 40);
 
     assertTrue(cooldowns.tryStart("back", 11, 40));
     assertFalse(cooldowns.tryStart("front", 11, 40));
@@ -54,19 +54,31 @@ class TickCooldownsTest {
   @DisplayName("a clock that runs backwards, as in a freshly loaded world, never locks a key out")
   void aClockRunningBackwardsFreesTheKey() {
     final TickCooldowns<String> cooldowns = new TickCooldowns<>();
-    cooldowns.start("bell", 10_000);
+    cooldowns.start("bell", 10_000, 40);
 
     assertEquals(0, cooldowns.remaining("bell", 5, 40));
   }
 
   @Test
-  @DisplayName("clearing forgets every running clock")
-  void clearingForgetsEverything() {
+  @DisplayName("starting a clock forgets every clock that has run out, so nothing piles up")
+  void startingForgetsFinishedClocks() {
     final TickCooldowns<String> cooldowns = new TickCooldowns<>();
-    cooldowns.start("bell", 10);
+    cooldowns.start("left the server", 10, 4);
+    cooldowns.start("broken doorbell", 11, 4);
 
-    cooldowns.clear();
+    cooldowns.start("still here", 20, 4);
 
-    assertEquals(0, cooldowns.remaining("bell", 11, 40));
+    assertEquals(1, cooldowns.running());
+  }
+
+  @Test
+  @DisplayName("a clock still running survives someone else starting theirs")
+  void runningClocksAreKept() {
+    final TickCooldowns<String> cooldowns = new TickCooldowns<>();
+    cooldowns.start("front", 10, 40);
+
+    cooldowns.start("back", 20, 40);
+
+    assertEquals(2, cooldowns.running());
   }
 }

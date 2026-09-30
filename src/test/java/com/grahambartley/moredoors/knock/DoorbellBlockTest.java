@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.knock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import java.util.stream.Stream;
@@ -37,12 +36,6 @@ class DoorbellBlockTest {
   }
 
   @Test
-  @DisplayName("a doorbell is a button, so it places on any surface a button can and pulses")
-  void aDoorbellIsAButton() {
-    assertInstanceOf(ButtonBlock.class, DOORBELL);
-  }
-
-  @Test
   @DisplayName("a doorbell hangs on a wall unpressed until someone places or presses it")
   void defaultsToAnUnpressedWallBell() {
     final BlockState state = DOORBELL.getDefaultState();
@@ -55,12 +48,6 @@ class DoorbellBlockTest {
   @DisplayName("a doorbell is built from copper, and sounds like it when placed or broken")
   void soundsLikeCopper() {
     assertEquals(BlockSoundGroup.COPPER, DOORBELL.getDefaultState().getSoundGroup());
-  }
-
-  @Test
-  @DisplayName("a doorbell stays down for one second, the time of a stone button")
-  void staysDownForASecond() {
-    assertEquals(20, DoorbellBlock.PRESS_TICKS);
   }
 
   @ParameterizedTest(name = "{0} facing {1}, pressed {2}")

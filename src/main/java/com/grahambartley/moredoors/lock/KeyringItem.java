@@ -115,7 +115,7 @@ public class KeyringItem extends Item {
   }
 
   private static SoundCue cue(final SoundEvent sound, final PlayerEntity player) {
-    return new SoundCue(sound, player.getSoundCategory(), VOLUME, PITCH, SoundCue.DEFAULT_RADIUS);
+    return SoundCue.block(sound, VOLUME, PITCH).in(player.getSoundCategory());
   }
 
   private static void add(final ItemStack keyring, final ItemStack key, final PlayerEntity player) {

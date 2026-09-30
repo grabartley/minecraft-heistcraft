@@ -21,8 +21,8 @@ public final class SoundPlayerGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSoundReachesEveryPlayerInsideItsRadiusAndNoOneOutside(TestContext context) {
     final ConnectedTestPlayer near = KnockTestSupport.listener(context, SOURCE.south(2));
-    final ConnectedTestPlayer edge = KnockTestSupport.listener(context, SOURCE.east(3));
-    final ConnectedTestPlayer far = KnockTestSupport.listener(context, SOURCE.west(9));
+    final ConnectedTestPlayer edge = KnockTestSupport.listener(context, SOURCE.east(4));
+    final ConnectedTestPlayer far = KnockTestSupport.listener(context, SOURCE.west(5));
 
     SoundPlayer.shared()
         .atBlock(
@@ -35,7 +35,8 @@ public final class SoundPlayerGameTest implements FabricGameTest {
     context.assertTrue(
         KnockTestSupport.heardAt(context, edge, SOURCE).size() == 1, "Edge should hear it");
     context.assertTrue(
-        KnockTestSupport.heardAt(context, far, SOURCE).isEmpty(), "Far should not hear it");
+        KnockTestSupport.heardAt(context, far, SOURCE).isEmpty(),
+        "Just past the edge should not hear it");
     near.close();
     edge.close();
     far.close();

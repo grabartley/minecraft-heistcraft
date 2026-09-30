@@ -45,14 +45,14 @@ public enum KnockMaterial {
           BlockSoundGroup.GILDED_BLACKSTONE,
           BlockSoundGroup.BONE);
 
-  private final String optionName;
+  private final String soundSuffix;
 
-  KnockMaterial(final String optionName) {
-    this.optionName = optionName;
+  KnockMaterial(final String soundSuffix) {
+    this.soundSuffix = soundSuffix;
   }
 
   public String soundName() {
-    return SOUND_PREFIX + optionName;
+    return SOUND_PREFIX + soundSuffix;
   }
 
   public static KnockMaterial of(final BlockSoundGroup sounds) {

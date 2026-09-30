@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -32,24 +33,23 @@ public final class DoorKnocking {
     AttackBlockCallback.EVENT.register(DoorKnocking::onAttack);
   }
 
-  public static void forgetKnockers() {
-    KNOCKERS.clear();
-  }
-
   static ActionResult onAttack(
       final PlayerEntity player,
       final World world,
       final Hand hand,
       final BlockPos pos,
       final Direction direction) {
-    if (world instanceof ServerWorld server) {
-      knockIfAllowed(server, player, pos);
+    if (world instanceof ServerWorld server && player instanceof ServerPlayerEntity knocker) {
+      knockIfAllowed(server, knocker, pos);
     }
     return ActionResult.PASS;
   }
 
   public static boolean knockIfAllowed(
-      final ServerWorld world, final PlayerEntity player, final BlockPos pos) {
+      final ServerWorld world, final ServerPlayerEntity player, final BlockPos pos) {
+    if (!canTouch(world, player, pos)) {
+      return false;
+    }
     final BlockState state = world.getBlockState(pos);
     final KnockConfig knocks = ServerConfigHolder.current().knocking().knocks();
     if (!KnockDecision.knocks(
@@ -71,5 +71,11 @@ public final class DoorKnocking {
                     LOWEST_PITCH + world.getRandom().nextFloat() * PITCH_SPREAD)
                 .reaching(knocks.radius()));
     return true;
+  }
+
+  private static boolean canTouch(
+      final ServerWorld world, final ServerPlayerEntity player, final BlockPos pos) {
+    return player.canInteractWithBlockAt(pos, 1.0)
+        && !player.isBlockBreakingRestricted(world, pos, player.interactionManager.getGameMode());
   }
 }

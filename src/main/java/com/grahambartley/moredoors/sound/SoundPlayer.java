@@ -8,6 +8,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public final class SoundPlayer {
@@ -48,9 +49,9 @@ public final class SoundPlayer {
   private int at(
       final WorldAccess world, final PlayerEntity actor, final Vec3d pos, final SoundCue cue) {
     if (!(world instanceof ServerWorld server)) {
-      if (actor != null) {
-        world.playSound(
-            actor, BlockPos.ofFloored(pos), cue.sound(), cue.category(), cue.volume(), cue.pitch());
+      if (actor != null && world instanceof World local) {
+        local.playSound(
+            actor, pos.x, pos.y, pos.z, cue.sound(), cue.category(), cue.volume(), cue.pitch());
       }
       return 0;
     }

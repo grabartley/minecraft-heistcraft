@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.sound.ModSounds;
@@ -89,9 +90,7 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
   public void aRungDoorbellStaysDownUntilItCanRingAgain(TestContext context) {
     hangBell(context);
 
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withDoorbells(doorbells -> doorbells.withCooldownTicks(40)),
-        () -> context.useBlock(BELL, presser(context)));
+    context.useBlock(BELL, presser(context));
 
     context.runAtTick(
         DoorbellBlock.PRESS_TICKS + 5,
@@ -100,7 +99,7 @@ public final class DoorbellBlockGameTest implements FabricGameTest {
                 bell(context).get(ButtonBlock.POWERED),
                 "A doorbell still ringing should stay down past a button's press time"));
     context.runAtTick(
-        45,
+        DoorbellConfig.DEFAULT_COOLDOWN_TICKS + 5,
         () -> {
           context.assertFalse(
               bell(context).get(ButtonBlock.POWERED),

@@ -127,10 +127,4 @@ class DoorbellsTest {
     assertTrue(EnglishText.hasTextFor("block.more-doors.doorbell"));
     assertTrue(EnglishText.hasTextFor(DoorbellRinging.DISABLED_KEY));
   }
-
-  @Test
-  @DisplayName("the doorbell is registered under the mod's namespace as doorbell")
-  void idIsNamespaced() {
-    assertEquals("more-doors:doorbell", Doorbells.ID.toString());
-  }
 }

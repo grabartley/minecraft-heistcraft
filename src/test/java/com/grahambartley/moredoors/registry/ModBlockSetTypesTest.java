@@ -7,13 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.google.gson.JsonPrimitive;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.mojang.serialization.JsonOps;
+import java.util.stream.Stream;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.sound.BlockSoundGroup;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ModBlockSetTypesTest {
@@ -38,13 +40,16 @@ class ModBlockSetTypesTest {
     assertFalse(doorbell.canButtonBeActivatedByArrows());
   }
 
-  @ParameterizedTest
-  @ValueSource(strings = {"more-doors:glass_door", "more-doors:doorbell"})
-  @DisplayName("each set type resolves by name, so a block codec can read it back")
-  void eachSetTypeResolvesByName(final String name) {
-    final BlockSetType expected =
-        name.endsWith("glass_door") ? ModBlockSetTypes.GLASS_DOOR : ModBlockSetTypes.DOORBELL;
+  private static Stream<Arguments> named() {
+    return Stream.of(
+        Arguments.of("more-doors:glass_door", ModBlockSetTypes.GLASS_DOOR),
+        Arguments.of("more-doors:doorbell", ModBlockSetTypes.DOORBELL));
+  }
 
+  @ParameterizedTest
+  @MethodSource("named")
+  @DisplayName("each set type resolves by name, so a block codec can read it back")
+  void eachSetTypeResolvesByName(final String name, final BlockSetType expected) {
     assertSame(
         expected, BlockSetType.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive(name)).getOrThrow());
   }

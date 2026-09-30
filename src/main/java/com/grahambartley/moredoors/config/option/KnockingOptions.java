@@ -2,10 +2,12 @@ package com.grahambartley.moredoors.config.option;
 
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
+import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.SoundReach;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
 
@@ -80,13 +82,7 @@ public final class KnockingOptions {
       final int max,
       final ToIntFunction<KnockConfig> reader,
       final BiFunction<KnockConfig, Integer, KnockConfig> writer) {
-    return new IntOption<>(
-        id,
-        min,
-        max,
-        config -> reader.applyAsInt(config.knocking().knocks()),
-        (config, value) ->
-            ConfigChange.accepted(knocks(config, knocks -> writer.apply(knocks, value))));
+    return number(id, min, max, KnockingConfig::knocks, KnockingConfig::withKnocks, reader, writer);
   }
 
   private static IntOption<MoreDoorsConfig> doorbellNumber(
@@ -95,13 +91,27 @@ public final class KnockingOptions {
       final int max,
       final ToIntFunction<DoorbellConfig> reader,
       final BiFunction<DoorbellConfig, Integer, DoorbellConfig> writer) {
+    return number(
+        id, min, max, KnockingConfig::doorbells, KnockingConfig::withDoorbells, reader, writer);
+  }
+
+  private static <T> IntOption<MoreDoorsConfig> number(
+      final String id,
+      final int min,
+      final int max,
+      final Function<KnockingConfig, T> part,
+      final BiFunction<KnockingConfig, UnaryOperator<T>, KnockingConfig> change,
+      final ToIntFunction<T> reader,
+      final BiFunction<T, Integer, T> writer) {
     return new IntOption<>(
         id,
         min,
         max,
-        config -> reader.applyAsInt(config.knocking().doorbells()),
+        config -> reader.applyAsInt(part.apply(config.knocking())),
         (config, value) ->
-            ConfigChange.accepted(doorbells(config, doorbells -> writer.apply(doorbells, value))));
+            ConfigChange.accepted(
+                config.withKnocking(
+                    change.apply(config.knocking(), current -> writer.apply(current, value)))));
   }
 
   private static MoreDoorsConfig knocks(

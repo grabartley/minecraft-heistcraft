@@ -21,23 +21,22 @@ public final class DoorbellRinging {
 
   private DoorbellRinging() {}
 
-  public static boolean ring(
-      final ServerWorld world, final BlockPos pos, final PlayerEntity presser) {
+  public static void ring(final ServerWorld world, final BlockPos pos, final PlayerEntity presser) {
     final DoorbellConfig doorbells = ServerConfigHolder.current().knocking().doorbells();
     if (!doorbells.enabled()) {
       if (presser != null) {
         presser.sendMessage(Text.translatable(DISABLED_KEY), true);
       }
-      return false;
+      return;
     }
-    RINGING.start(GlobalPos.create(world.getRegistryKey(), pos), world.getTime());
+    RINGING.start(
+        GlobalPos.create(world.getRegistryKey(), pos), world.getTime(), doorbells.cooldownTicks());
     SoundPlayer.shared()
         .atBlock(
             world,
             pos,
             SoundCue.block(ModSounds.chime(), SoundReach.gainOf(doorbells.volume()), PITCH)
                 .reaching(doorbells.radius()));
-    return true;
   }
 
   public static long ticksUntilReady(final ServerWorld world, final BlockPos pos) {

@@ -193,15 +193,15 @@ The whole attempt is resolved on the server. The client sends nothing but the in
 
 ## Knocking And Doorbells
 
-Hit a door with an empty hand and it knocks. Everyone within 16 blocks hears it, on both sides of the door, so knocking works as a way to get someone's attention. It works on every door: vanilla doors, this mod's doors, wide doors from any cell, and locked doors, which is where it matters most.
+Hit a door with an empty hand and it knocks. Everyone within 16 blocks hears it by default, on both sides of the door, so knocking works as a way to get someone's attention. It works on every door: vanilla doors, this mod's doors, wide doors from any cell, and locked doors, which is where it matters most.
 
 A tap knocks and does nothing else. Holding the hit breaks the door at the normal speed, with one knock at the start, so knocking never gets in the way of breaking your own door. Right-click and sneak right-click are untouched: opening, locking, unlocking, and picking work exactly as before. A player can knock about five times a second at most, however fast they click.
 
-Knocking only happens with an empty hand and in survival. A tool in hand means you are breaking the door. In creative a hit breaks the door at once, and in adventure the game never sends the hit, so neither can knock. [`docs/adr/0031`](docs/adr/0031-a-knock-is-the-first-hit-of-an-empty-hand.md) covers why the hit was chosen.
+Knocking only happens with an empty hand and in survival. A tool in hand means you are breaking the door. In creative a hit breaks the door at once, and adventure players may not hit blocks at all, so neither can knock. The server checks reach and game mode itself, so a modified client cannot knock from across the map. [`docs/adr/0031`](docs/adr/0031-a-knock-is-the-first-hit-of-an-empty-hand.md) covers why the hit was chosen.
 
-The knock sounds like the door. Wooden doors knock like wood, iron, gold, copper, and barred doors like metal, the glass door like glass, and deepslate and quartz doors like stone. Each material has three takes, so repeated knocking does not sound like a loop.
+The knock sounds like the door. Wooden doors knock like wood, iron, gold, netherite, copper, and barred doors like metal, the glass door like glass, and deepslate and quartz doors like stone. Each material has three takes, so repeated knocking does not sound like a loop.
 
-A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. While it is pressed it gives a redstone pulse like a stone button, so a doorbell can also drive a contraption.
+A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears by default. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. While it is pressed it gives a redstone pulse like a stone button, so a doorbell can also drive a contraption.
 
 If an operator turns doorbells off, placed doorbells stay where they are and still press and pulse, but make no chime, and the player who pressed one is told why.
 

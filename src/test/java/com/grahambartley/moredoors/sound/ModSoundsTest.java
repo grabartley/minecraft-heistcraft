@@ -126,14 +126,13 @@ class ModSoundsTest {
         "more-doors:" + material.soundName(), ModSounds.knock(material).getId().toString());
   }
 
-  @Test
+  @ParameterizedTest
+  @EnumSource(KnockMaterial.class)
   @DisplayName("each material knocks with several takes, so repeated knocking does not loop")
-  void eachMaterialHasSeveralTakes() {
-    for (final KnockMaterial material : KnockMaterial.values()) {
-      assertTrue(
-          filesOf(material.soundName()).size() >= FEWEST_KNOCK_TAKES,
-          material + " needs at least " + FEWEST_KNOCK_TAKES + " takes");
-    }
+  void eachMaterialHasSeveralTakes(final KnockMaterial material) {
+    assertTrue(
+        filesOf(material.soundName()).size() >= FEWEST_KNOCK_TAKES,
+        material + " needs at least " + FEWEST_KNOCK_TAKES + " takes");
   }
 
   @Test

@@ -57,10 +57,6 @@ public final class ModDoors {
               BlockSetType.SPRUCE,
               DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH)),
           DoorDefinition.of(
-              "burrow_door",
-              BlockSetType.OAK,
-              DoorSettings.wood(MapColor.GREEN, DoorSettings.WOOD_STRENGTH)),
-          DoorDefinition.of(
               "mushroom_door",
               ModBlockSetTypes.MUSHROOM_DOOR,
               DoorSettings.wood(MapColor.RED, DoorSettings.LIGHT_WOOD_STRENGTH)),

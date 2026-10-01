@@ -67,7 +67,6 @@ public final class DoorKnockingGameTest implements FabricGameTest {
             () -> DoorTestSupport.doorNamed("gilded_blackstone_door"),
             STONE),
         new Style("porthole_door", () -> DoorTestSupport.doorNamed("porthole_door"), WOOD),
-        new Style("burrow_door", () -> DoorTestSupport.doorNamed("burrow_door"), WOOD),
         new Style("bone_door", () -> DoorTestSupport.doorNamed("bone_door"), STONE),
         new Style("keep_door", () -> DoorTestSupport.doorNamed("keep_door"), WOOD),
         new Style("mushroom_door", () -> DoorTestSupport.doorNamed("mushroom_door"), WOOD),

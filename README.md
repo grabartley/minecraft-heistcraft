@@ -46,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Twenty-seven styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Twenty-six styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -70,7 +70,6 @@ Twenty-seven styles, none of them a door vanilla already ships. Every one of the
 | Gilded Blackstone Door | 5 polished blackstone bricks with a gold ingot in the middle | Yes | Pickaxe, stone or better |
 | Keep Door | 4 dark oak planks with 2 iron ingots through the middle | Yes | Axe |
 | Porthole Door | 5 spruce planks with a copper ingot in the middle | Yes | Axe |
-| Burrow Door | 5 oak planks with a green dye in the middle | Yes | Axe |
 | Mushroom Door | 5 red mushroom blocks with a mushroom stem in the middle | Yes | Axe |
 | Bone Door | 6 bone blocks | Yes | Pickaxe, stone or better |
 | Wrought Iron Door | 4 iron bars with 2 gold nuggets through the middle | No, redstone only | Pickaxe, stone or better |
@@ -78,7 +77,7 @@ Twenty-seven styles, none of them a door vanilla already ships. Every one of the
 | Amethyst Door | 4 amethyst shards with 2 calcite through the middle | Yes | Pickaxe, stone or better |
 | Sculk Door | 4 sculk with 2 polished deepslate through the middle | Yes | Pickaxe, stone or better |
 
-Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, burrow, and mushroom doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, and mushroom doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, since crimson is a fungus too, and the stone styles thud like an iron door.
 
@@ -88,7 +87,8 @@ A few styles have a rule of their own:
 - **Sculk Door.** It opens and closes without a sound and without a vibration, by hand or by redstone, so a sculk sensor, a shrieker, or a warden never notices it. Knocking on it is still heard, as a muffled knock, and a locked one still rattles.
 - **Ice Door.** It is see-through like the glass door, and it never melts, whatever the light or the biome.
 - **Wrought Iron Door.** The gaps in its ironwork are open, so you can see through it.
-- **Burrow Door.** It is round only in its picture. The block is an ordinary rectangle, and a wide or tall burrow door draws one rounded arch across its top.
+
+A bigger door is drawn the way a real one would be. The frame runs round the whole door, and the material, bands, and courses carry on across it. Details a door has once stay single: the handle or knocker sits on the edge away from the hinges, and a centre detail such as the porthole, the prismarine window, the sandstone carving, or the bone clasp sits in the middle of a three wide door.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla.
 

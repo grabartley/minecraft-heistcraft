@@ -227,7 +227,7 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | STYLE-6 | Styles render with the transparency their material needs, so a glazed door is not drawn as a solid one |
 | STYLE-7 | Every style is distinct from what vanilla already provides, rather than a duplicate of it |
 | STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron and copper, stone, the building blocks of vanilla's biomes and structures that have no door of their own, decorative variants, and doors that move in ways a vanilla door cannot |
-| STYLE-9 | The first release ships the thirty-five styles in the catalogue below, and no others |
+| STYLE-9 | The first release ships the thirty-four styles in the catalogue below, and no others |
 | STYLE-10 | A style opens by hand, by redstone only, or by itself, as the catalogue states, and which it is, is documented |
 | STYLE-11 | Every style has exactly one motion, and the catalogue states it |
 
@@ -261,7 +261,6 @@ Materials follow STYLE-4. Where two are listed, the second substitutes into the 
 | `sculk_door` | Sculk Door | Sculk, polished deepslate | Swing | Hand |
 | `bookshelf_door` | Bookshelf Door | Bookshelves | Swing | Hand |
 | `porthole_door` | Porthole Door | Spruce planks, copper ingot | Swing | Hand |
-| `burrow_door` | Burrow Door | Oak planks, green dye | Swing | Hand |
 | `wrought_iron_door` | Wrought Iron Door | Iron bars, gold nuggets | Swing | Redstone only |
 | `dutch_door` | Dutch Door | Oak planks, oak trapdoor | Swing | Hand |
 | `vault_door` | Vault Door | Iron ingots, iron block | Swing | Hand |
@@ -284,14 +283,13 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-14 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
 | STYLE-15 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy |
 | STYLE-16 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
-| STYLE-17 | The burrow door is round only in its texture. The block and its collision are rectangular, and at larger sizes the curve is carried by the corner pieces of the texture, so a wide or tall burrow door reads as a rounded arch |
 | STYLE-18 | The amethyst door chimes when it opens and when it closes, and knocks with an amethyst sound |
 | STYLE-19 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
 | STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door |
 
-**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door.
+**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
 
 **Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
 

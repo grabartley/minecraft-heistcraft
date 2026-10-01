@@ -289,6 +289,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
 | STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door |
+| STYLE-23 | A door larger than one block is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
 
 **Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
 

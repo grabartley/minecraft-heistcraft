@@ -173,9 +173,7 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSensorStaysStillWhileALooseSculkDoorIsOpened(TestContext context) {
-    final BlockPos door = DoorTestSupport.WALL_CENTRE;
-    DoorTestSupport.buildWall(context, FACING, 1, 2);
-    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("sculk_door"), door);
+    final BlockPos door = placeLoose(context, "sculk_door");
     final AtomicInteger loudest = watchSensor(context);
 
     context.runAtTick(SETTLE_TICKS, () -> useByHand(context, door));
@@ -194,9 +192,7 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSensorStaysStillWhileALooseSculkDoorSwingsUnderRedstone(TestContext context) {
-    final BlockPos door = DoorTestSupport.WALL_CENTRE;
-    DoorTestSupport.buildWall(context, FACING, 1, 2);
-    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("sculk_door"), door);
+    final BlockPos door = placeLoose(context, "sculk_door");
     final AtomicInteger loudest = watchSensor(context);
 
     context.runAtTick(
@@ -224,9 +220,7 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSensorWakesWhenALooseQuartzDoorIsOpenedByHand(TestContext context) {
-    final BlockPos door = DoorTestSupport.WALL_CENTRE;
-    DoorTestSupport.buildWall(context, FACING, 1, 2);
-    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("quartz_door"), door);
+    final BlockPos door = placeLoose(context, "quartz_door");
     final AtomicInteger loudest = watchSensor(context);
 
     context.runAtTick(SETTLE_TICKS, () -> useByHand(context, door));
@@ -243,9 +237,7 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSensorWakesWhenALooseQuartzDoorIsPowered(TestContext context) {
-    final BlockPos door = DoorTestSupport.WALL_CENTRE;
-    DoorTestSupport.buildWall(context, FACING, 1, 2);
-    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("quartz_door"), door);
+    final BlockPos door = placeLoose(context, "quartz_door");
     final AtomicInteger loudest = watchSensor(context);
 
     context.runAtTick(
@@ -315,6 +307,12 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
             FACING);
     context.assertTrue(placed == ActionResult.SUCCESS, style + " should place into a doorway");
     return doorway;
+  }
+
+  private static BlockPos placeLoose(final TestContext context, final String style) {
+    final BlockPos door = DoorTestSupport.buildWall(context, FACING, 1, 2);
+    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed(style), door);
+    return door;
   }
 
   private static void useByHand(final TestContext context, final BlockPos door) {

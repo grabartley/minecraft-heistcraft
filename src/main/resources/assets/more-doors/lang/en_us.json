@@ -131,7 +131,7 @@
   "more-doors.config.option.size.splitWideDoorsIntoDoubleDoors": "Split wide doors",
   "more-doors.config.option.size.splitWideDoorsIntoDoubleDoors.description": "Wide doors open as a pair of leaves from the middle.",
   "more-doors.config.section.sliding": "Sliding Doors",
-  "more-doors.config.section.sliding.description": "Whether doors that slide into the wall can be placed on this world, and how fast they move.",
+  "more-doors.config.section.sliding.description": "Whether doors that slide, part, or rise can be placed on this world, how fast they move, and when automatic doors open.",
   "more-doors.config.option.sliding.slidingDoorsEnabled": "Sliding doors enabled",
   "more-doors.config.option.sliding.slidingDoorsEnabled.description": "Whether sliding doors can be placed. Turning this off leaves placed sliding doors working, but they open and close at once instead of sliding.",
   "more-doors.config.option.sliding.slideTicksPerBlock": "Slide time per block",
@@ -200,5 +200,14 @@
   "more-doors.info.door.flush": "Closed, it fills its whole block, so it sits flush with bookshelves around it. It uses your resource pack's bookshelf.",
   "more-doors.info.door.dyed": "Craft it with any dye to colour it. Crafting it again with another dye changes the colour.",
   "more-doors.info.door.dutch_halves": "Use the top half to open only the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.",
-  "more-doors.info.door.pet_flap": "Tamed cats, dogs and other small pets walk through the flap at its foot while it is shut. Nothing else does, and a locked door keeps pets in too."
+  "more-doors.info.door.pet_flap": "Tamed cats, dogs and other small pets walk through the flap at its foot while it is shut. Nothing else does, and a locked door keeps pets in too.",
+  "block.more-doors.curtain_door": "Curtain",
+  "block.more-doors.automatic_door": "Automatic Door",
+  "more-doors.command.status.automatic": "Automatic doors: open on approach %s, within %s blocks",
+  "more-doors.config.option.sliding.automaticOpeningEnabled": "Automatic opening enabled",
+  "more-doors.config.option.sliding.automaticOpeningEnabled.description": "Whether automatic doors open when a player walks up to them. Turned off, or with sliding doors turned off, automatic doors open by hand instead.",
+  "more-doors.config.option.sliding.automaticDetectionDistance": "Automatic door distance",
+  "more-doors.config.option.sliding.automaticDetectionDistance.description": "How many blocks in front of either side of an automatic door a player has to be for it to open.",
+  "more-doors.info.door.parts": "It parts from the middle into two halves that slide apart, however wide it is, and leaves a thin band at each side to pull it shut. Open, the bands are not in the way.",
+  "more-doors.info.door.opens_itself": "Opens by itself when a player walks up to either side, and closes a second after the last one leaves. Mobs and villagers never open it, and redstone holds it open."
 }

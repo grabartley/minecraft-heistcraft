@@ -21,17 +21,16 @@ public final class ClippedModels {
         };
   }
 
-  public BakedModel cut(final BakedModel model, final float low, final float high) {
-    if (low == 0.0f && high == 1.0f) {
+  public BakedModel cut(final BakedModel model, final CellCut cellCut) {
+    if (cellCut.isWhole()) {
       return model;
     }
-    return kept.computeIfAbsent(
-        new Cut(model, low, high), cut -> new ClippedModel(model, low, high));
+    return kept.computeIfAbsent(new Cut(model, cellCut), cut -> new ClippedModel(model, cellCut));
   }
 
   public int size() {
     return kept.size();
   }
 
-  private record Cut(BakedModel model, float low, float high) {}
+  private record Cut(BakedModel model, CellCut cellCut) {}
 }

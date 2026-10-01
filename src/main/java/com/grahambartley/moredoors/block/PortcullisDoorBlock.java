@@ -64,11 +64,6 @@ public class PortcullisDoorBlock extends RisingDoorBlock {
   }
 
   @Override
-  public boolean hasFixedHead() {
-    return false;
-  }
-
-  @Override
   protected VoxelShape getCollisionShape(
       final BlockState state,
       final BlockView world,

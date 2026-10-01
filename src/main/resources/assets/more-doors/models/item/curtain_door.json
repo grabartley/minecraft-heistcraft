@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "more-doors:item/curtain_door",
+    "layer1": "more-doors:item/curtain_door_drape"
+  }
+}

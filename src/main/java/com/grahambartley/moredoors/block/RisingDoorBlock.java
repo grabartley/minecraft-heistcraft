@@ -26,8 +26,6 @@ public abstract class RisingDoorBlock extends SlidingDoorBlock {
     super(blockSetType, settings, interactionPipeline);
   }
 
-  public abstract boolean hasFixedHead();
-
   public static boolean isStowedBand(final BlockState state) {
     return state.get(OPEN)
         && state.get(SEGMENT) == DoorSegment.TOP

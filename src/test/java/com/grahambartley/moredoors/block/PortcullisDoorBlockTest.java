@@ -31,7 +31,7 @@ class PortcullisDoorBlockTest {
   @Test
   @DisplayName("a portcullis leaves the whole panel showing as it rises, with no housing over it")
   void aPortcullisHasNoHousing() {
-    assertFalse(PORTCULLIS.hasFixedHead());
+    assertEquals(0.0, PORTCULLIS.headDepth());
   }
 
   @Test

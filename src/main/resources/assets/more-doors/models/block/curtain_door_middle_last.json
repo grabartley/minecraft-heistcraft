@@ -1,0 +1,7 @@
+{
+  "parent": "more-doors:block/curtain_panel",
+  "textures": {
+    "panel": "more-doors:block/curtain_door_middle_last",
+    "particle": "more-doors:block/curtain_door_middle_last"
+  }
+}

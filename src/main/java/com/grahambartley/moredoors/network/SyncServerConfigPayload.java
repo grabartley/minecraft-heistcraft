@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
@@ -35,12 +36,22 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           MultiBlockConfig::splitWideDoorsIntoDoubleDoors,
           MultiBlockConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, AutomaticDoorConfig> AUTOMATIC =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          AutomaticDoorConfig::enabled,
+          PacketCodecs.VAR_INT,
+          AutomaticDoorConfig::detectionDistance,
+          AutomaticDoorConfig::new);
+
   private static final PacketCodec<PacketByteBuf, SlidingDoorConfig> SLIDING_DOORS =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
           SlidingDoorConfig::slidingDoorsEnabled,
           PacketCodecs.VAR_INT,
           SlidingDoorConfig::slideTicksPerBlock,
+          AUTOMATIC,
+          SlidingDoorConfig::automatic,
           SlidingDoorConfig::new);
 
   private static final PacketCodec<PacketByteBuf, PickDurations> PICK_DURATIONS =

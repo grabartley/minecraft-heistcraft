@@ -24,6 +24,8 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String SLIDES_KEY = KEY_PREFIX + "slides";
   public static final String NEEDS_WALL_KEY = KEY_PREFIX + "needs_wall";
   public static final String RISES_KEY = KEY_PREFIX + "rises";
+  public static final String PARTS_KEY = KEY_PREFIX + "parts";
+  public static final String OPENS_ITSELF_KEY = KEY_PREFIX + "opens_itself";
   public static final String FLUSH_KEY = KEY_PREFIX + "flush";
   public static final String DYED_KEY = KEY_PREFIX + "dyed";
   public static final String DUTCH_HALVES_KEY = KEY_PREFIX + "dutch_halves";
@@ -45,6 +47,8 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
       List.of(SHORT_LEAF_KEY, BOTH_WAYS_KEY, RETURNS_TO_REST_KEY);
   private static final List<String> SLIDING_LINES = List.of(SIZING_KEY, SLIDES_KEY, NEEDS_WALL_KEY);
   private static final List<String> RISING_LINES = List.of(SIZING_KEY, RISES_KEY);
+  private static final List<String> CURTAIN_LINES = List.of(SIZING_KEY, PARTS_KEY, DYED_KEY);
+  private static final List<String> AUTOMATIC_LINES = List.of(SIZING_KEY, PARTS_KEY);
   private static final String ID_PREFIX = "info/";
 
   public RecipeViewerInfo {
@@ -83,11 +87,16 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
       case PET -> PET_LINES;
       case SLIDING -> SLIDING_LINES;
       case PORTCULLIS, ROLLER_SHUTTER -> RISING_LINES;
+      case CURTAIN -> CURTAIN_LINES;
+      case AUTOMATIC -> AUTOMATIC_LINES;
       case SALOON -> SALOON_LINES;
     };
   }
 
   public static String openingKeyFor(final RegisteredDoor door) {
+    if (door.definition().kind() == DoorKind.AUTOMATIC) {
+      return OPENS_ITSELF_KEY;
+    }
     if (!door.block().getBlockSetType().canOpenByHand()) {
       return REDSTONE_ONLY_KEY;
     }

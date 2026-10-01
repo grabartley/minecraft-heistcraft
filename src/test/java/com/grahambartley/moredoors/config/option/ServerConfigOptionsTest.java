@@ -90,6 +90,8 @@ class ServerConfigOptionsTest {
             "size.splitWideDoorsIntoDoubleDoors",
             "sliding.slidingDoorsEnabled",
             "sliding.slideTicksPerBlock",
+            "sliding.automaticOpeningEnabled",
+            "sliding.automaticDetectionDistance",
             "locks.locksEnabled",
             "locks.lockpickingEnabled",
             "locks.keyringCapacity",

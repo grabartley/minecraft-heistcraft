@@ -1,21 +1,34 @@
 package com.grahambartley.moredoors.client.render;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
 
 class PanelPieceTest {
 
-  @ParameterizedTest
-  @CsvSource({"-0.1, 1.0", "0.0, 1.1", "0.5, 0.5", "0.7, 0.2"})
-  @DisplayName("a piece must lie inside its cell and have some height")
-  void aPieceLiesInsideItsCell(final double low, final double high) {
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> new PanelPiece(BlockPos.ORIGIN, Vec3d.ZERO, low, high));
+  @Test
+  @DisplayName("a moving piece carries its shift and is drawn in the door's colour")
+  void aMovingPieceIsNotFixed() {
+    final PanelPiece piece =
+        PanelPiece.moving(BlockPos.ORIGIN, new Vec3d(0.5, 0, 0), CellCut.rows(0.0, 0.5));
+
+    assertFalse(piece.fixed());
+    assertEquals(new Vec3d(0.5, 0, 0), piece.shift());
+    assertEquals(CellCut.rows(0.0, 0.5), piece.cut());
+  }
+
+  @Test
+  @DisplayName("a head stays where it stands and covers the top of its cell")
+  void aHeadStaysAtTheTopOfItsCell() {
+    final PanelPiece head = PanelPiece.head(BlockPos.ORIGIN, 0.25);
+
+    assertTrue(head.fixed());
+    assertEquals(Vec3d.ZERO, head.shift());
+    assertEquals(CellCut.rows(0.75, 1.0), head.cut());
   }
 }

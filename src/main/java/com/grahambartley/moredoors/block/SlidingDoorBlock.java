@@ -97,6 +97,10 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
         state.get(FACING), pocketOf(state), state.get(SlidingDoorBlock.COVER));
   }
 
+  public double headDepth() {
+    return 0.0;
+  }
+
   public Optional<PanelSoundSet> panelSounds() {
     return Optional.empty();
   }

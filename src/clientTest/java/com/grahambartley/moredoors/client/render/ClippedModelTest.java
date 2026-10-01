@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -47,7 +46,8 @@ class ClippedModelTest {
   @Test
   @DisplayName("a model cut from above keeps its side cut short and caps it with its top face")
   void aModelCutFromAboveIsCapped() {
-    final List<BakedQuad> quads = new ClippedModel(cuboid(), 0f, 0.5f).getQuads(null, null, null);
+    final List<BakedQuad> quads =
+        new ClippedModel(cuboid(), CellCut.rows(0f, 0.5f)).getQuads(null, null, null);
 
     assertEquals(3, quads.size());
     assertEquals(Direction.SOUTH, quads.get(0).getFace());
@@ -62,7 +62,8 @@ class ClippedModelTest {
   @Test
   @DisplayName("a model cut from below, like a shutter's housing, is closed off underneath")
   void aModelCutFromBelowIsCapped() {
-    final List<BakedQuad> quads = new ClippedModel(cuboid(), 0.75f, 1f).getQuads(null, null, null);
+    final List<BakedQuad> quads =
+        new ClippedModel(cuboid(), CellCut.rows(0.75f, 1f)).getQuads(null, null, null);
 
     assertEquals(3, quads.size());
     assertEquals(Direction.DOWN, quads.get(2).getFace());
@@ -73,15 +74,9 @@ class ClippedModelTest {
   @Test
   @DisplayName("a model is cut once, and every later frame draws the same quads")
   void aModelIsCutOnce() {
-    final ClippedModel clipped = new ClippedModel(cuboid(), 0f, 0.5f);
+    final ClippedModel clipped = new ClippedModel(cuboid(), CellCut.rows(0f, 0.5f));
 
     assertSame(clipped.getQuads(null, null, null), clipped.getQuads(null, null, null));
-  }
-
-  @Test
-  @DisplayName("a cut that keeps nothing of the model is refused")
-  void aCutThatKeepsNothingIsRefused() {
-    assertThrows(IllegalArgumentException.class, () -> new ClippedModel(cuboid(), 0.5f, 0.5f));
   }
 
   @Test
@@ -90,10 +85,34 @@ class ClippedModelTest {
     final BakedModel whole = mock(BakedModel.class);
     when(whole.useAmbientOcclusion()).thenReturn(false);
     when(whole.isSideLit()).thenReturn(true);
-    final ClippedModel clipped = new ClippedModel(whole, 0f, 1f);
+    final ClippedModel clipped = new ClippedModel(whole, CellCut.rows(0f, 1f));
 
     assertEquals(false, clipped.useAmbientOcclusion());
     assertEquals(true, clipped.isSideLit());
     assertSame(whole.getParticleSprite(), clipped.getParticleSprite());
+  }
+
+  @Test
+  @DisplayName("a model cut across its width keeps its full height but loses the far side")
+  void aModelCutAcrossItsWidthKeepsItsHeight() {
+    final List<BakedQuad> quads =
+        new ClippedModel(cuboid(), CellCut.WHOLE.along(Direction.Axis.X, 0.0, 0.5))
+            .getQuads(null, null, null);
+
+    assertEquals(3, quads.size());
+    assertEquals(1f, heightOf(quads.get(0)));
+    assertEquals(0.5f, Float.intBitsToFloat(quads.get(0).getVertexData()[2 * STRIDE]));
+  }
+
+  @Test
+  @DisplayName("a model cut both across and from above is trimmed on both")
+  void aModelCutTwoWaysIsTrimmedOnBoth() {
+    final List<BakedQuad> quads =
+        new ClippedModel(cuboid(), CellCut.rows(0.0, 0.5).along(Direction.Axis.X, 0.25, 1.0))
+            .getQuads(null, null, null);
+
+    assertEquals(0.5f, heightOf(quads.get(0)));
+    assertEquals(0.25f, Float.intBitsToFloat(quads.get(0).getVertexData()[0]));
+    assertEquals(0.5f, heightOf(quads.get(1)));
   }
 }

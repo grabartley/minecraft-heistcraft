@@ -7,7 +7,8 @@ public enum DoorMotion implements StringIdentifiable {
   SWING("swing"),
   SLIDE_TOWARD_FIRST("slide_toward_first"),
   SLIDE_TOWARD_LAST("slide_toward_last"),
-  RISE("rise");
+  RISE("rise"),
+  PART("part");
 
   public static final Codec<DoorMotion> CODEC = StringIdentifiable.createCodec(DoorMotion::values);
 
@@ -27,6 +28,10 @@ public enum DoorMotion implements StringIdentifiable {
 
   public boolean rises() {
     return this == RISE;
+  }
+
+  public boolean parts() {
+    return this == PART;
   }
 
   @Override

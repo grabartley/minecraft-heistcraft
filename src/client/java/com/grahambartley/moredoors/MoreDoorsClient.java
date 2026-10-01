@@ -57,6 +57,10 @@ public class MoreDoorsClient implements ClientModInitializer {
     DyedDoorModels.register(ModDoors.doors());
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
+    BlockEntityRendererFactories.register(
+        ModBlockEntities.dyedSlidingDoor(), SlidingDoorRenderer::new);
+    BlockEntityRendererFactories.register(
+        ModBlockEntities.automaticDoor(), SlidingDoorRenderer::new);
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, () -> serverConfig.get().locks()));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
   }

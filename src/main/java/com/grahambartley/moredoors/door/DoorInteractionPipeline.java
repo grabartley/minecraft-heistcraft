@@ -13,6 +13,8 @@ public final class DoorInteractionPipeline {
 
   public static final DoorInteractionPipeline SALOON = of(new SaloonSwingHandler());
 
+  public static final DoorInteractionPipeline AUTOMATIC = of(new AutomaticDoorHandler());
+
   private final List<DoorInteractionHandler> handlers;
 
   private DoorInteractionPipeline(final List<DoorInteractionHandler> handlers) {

@@ -1,7 +1,9 @@
 package com.grahambartley.moredoors.registry;
 
+import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
+import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DutchDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.PetDoorBlock;
@@ -66,6 +68,8 @@ public final class DoorRegistrar {
       case SLIDING -> withDoorItem(definition, SlidingDoorBlock::new);
       case PORTCULLIS -> withDoorItem(definition, PortcullisDoorBlock::new);
       case ROLLER_SHUTTER -> withDoorItem(definition, RollerShutterDoorBlock::new);
+      case CURTAIN -> withDoorItem(definition, CurtainDoorBlock::new, DyedDoorItem::new);
+      case AUTOMATIC -> withDoorItem(definition, AutomaticDoorBlock::new);
       case SALOON -> {
         final SaloonDoorBlock block =
             new SaloonDoorBlock(

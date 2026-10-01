@@ -56,9 +56,10 @@ public final class SlidingDoorToggle {
     boolean obstructed = false;
     for (int column = 0; column < structure.width(); column++) {
       for (int row = 0; row < structure.height(); row++) {
-        final int fromPocket = structure.cellFromPocket(column, row);
         final int cover =
-            Math.max(panel.coverAt(fromPocket, progress), panel.coverAt(fromPocket, nextProgress));
+            Math.max(
+                panel.cellCover(structure, column, row, progress),
+                panel.cellCover(structure, column, row, nextProgress));
         final BlockPos pos = structure.posAt(column, row);
         final BlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof SlidingDoorBlock)

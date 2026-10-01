@@ -158,8 +158,25 @@ public record DoorStructure(
       case SLIDE_TOWARD_FIRST -> widthDirection().getOpposite();
       case SLIDE_TOWARD_LAST -> widthDirection();
       case RISE -> Direction.UP;
+      case PART ->
+          throw new IllegalStateException("A parting door has a pocket on each side of it");
       case SWING -> throw new IllegalStateException("A swinging door has no pocket");
     };
+  }
+
+  public Direction pocketDirectionAt(final int column) {
+    if (!motion.parts()) {
+      return pocketDirection();
+    }
+    return partsTowardLast(column) ? widthDirection() : widthDirection().getOpposite();
+  }
+
+  public boolean partsTowardLast(final int column) {
+    return motion.parts() && column * 2 > width - 1;
+  }
+
+  public boolean isMiddleColumn(final int column) {
+    return motion.parts() && column * 2 == width - 1;
   }
 
   public int cellFromPocket(final int column, final int row) {
@@ -167,6 +184,7 @@ public record DoorStructure(
       case SLIDE_TOWARD_LAST -> width - 1 - column;
       case RISE -> height - 1 - row;
       case SLIDE_TOWARD_FIRST -> column;
+      case PART -> partsTowardLast(column) ? width - 1 - column : column;
       case SWING -> throw new IllegalStateException("A swinging door has no pocket");
     };
   }
@@ -188,7 +206,7 @@ public record DoorStructure(
   }
 
   public DoorHinge hingeForColumn(final int column) {
-    if (motion == DoorMotion.SLIDE_TOWARD_LAST) {
+    if (motion == DoorMotion.SLIDE_TOWARD_LAST || partsTowardLast(column)) {
       return DoorHinges.hingedAtLastColumn(facing);
     }
     return column < leftLeafWidth

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.config.option;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import java.util.List;
@@ -17,7 +18,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class SlidingOptionsTest {
 
   private static final MoreDoorsConfig CUSTOM =
-      MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false, 17));
+      MoreDoorsConfig.DEFAULT.withSlidingDoors(
+          new SlidingDoorConfig(false, 17, new AutomaticDoorConfig(false, 5)));
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return SlidingOptions.section().option(id).orElseThrow();
@@ -26,14 +28,19 @@ class SlidingOptionsTest {
   private static Stream<Arguments> readings() {
     return Stream.of(
         Arguments.of(SlidingOptions.SLIDING_DOORS_ENABLED, "false"),
-        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "17"));
+        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "17"),
+        Arguments.of(SlidingOptions.AUTOMATIC_OPENING_ENABLED, "false"),
+        Arguments.of(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE, "5"));
   }
 
   private static Stream<Arguments> changes() {
     return Stream.of(
         Arguments.of(SlidingOptions.SLIDING_DOORS_ENABLED, "true"),
         Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "4"),
-        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "40"));
+        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "40"),
+        Arguments.of(SlidingOptions.AUTOMATIC_OPENING_ENABLED, "true"),
+        Arguments.of(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE, "1"),
+        Arguments.of(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE, "8"));
   }
 
   @ParameterizedTest
@@ -72,6 +79,25 @@ class SlidingOptionsTest {
         option(SlidingOptions.SLIDE_TICKS_PER_BLOCK).propose(CUSTOM, value));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"0", "9", "-1"})
+  @DisplayName("a detection distance outside the range the config allows is rejected")
+  void anOutOfRangeDetectionDistanceIsRejected(final String value) {
+    assertInstanceOf(
+        ConfigChange.Rejected.class,
+        option(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE).propose(CUSTOM, value));
+  }
+
+  @Test
+  @DisplayName("the detection distance option advertises the same range the config holds it to")
+  void theDetectionRangeMatchesTheConfig() {
+    final IntOption<MoreDoorsConfig> distance =
+        assertInstanceOf(IntOption.class, option(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE));
+
+    assertEquals(AutomaticDoorConfig.NEAREST_DETECTION_DISTANCE, distance.min());
+    assertEquals(AutomaticDoorConfig.FARTHEST_DETECTION_DISTANCE, distance.max());
+  }
+
   @Test
   @DisplayName("the slide time option advertises the same range the config holds it to")
   void theRangeMatchesTheConfig() {
@@ -83,11 +109,15 @@ class SlidingOptionsTest {
   }
 
   @Test
-  @DisplayName("the section is called sliding and holds exactly its two options")
+  @DisplayName("the section is called sliding and holds exactly its four options")
   void theSectionHoldsItsOptions() {
     assertEquals("sliding", SlidingOptions.section().id());
     assertEquals(
-        List.of(SlidingOptions.SLIDING_DOORS_ENABLED, SlidingOptions.SLIDE_TICKS_PER_BLOCK),
+        List.of(
+            SlidingOptions.SLIDING_DOORS_ENABLED,
+            SlidingOptions.SLIDE_TICKS_PER_BLOCK,
+            SlidingOptions.AUTOMATIC_OPENING_ENABLED,
+            SlidingOptions.AUTOMATIC_DETECTION_DISTANCE),
         SlidingOptions.options().stream().map(ConfigOption::id).toList());
   }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "more-doors:block/sliding_panel",
+  "textures": {
+    "panel": "more-doors:block/automatic_door_bottom_inner",
+    "particle": "more-doors:block/automatic_door_bottom_inner"
+  }
+}

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -46,19 +47,19 @@ class QuadClipTest {
   void aFaceInsideIsKept() {
     final int[] face = southFace();
 
-    assertSame(face, QuadClip.clip(face, 0f, 1f).orElseThrow());
+    assertSame(face, QuadClip.clip(face, Direction.Axis.Y, 0f, 1f).orElseThrow());
   }
 
   @Test
   @DisplayName("a face wholly above the range is dropped")
   void aFaceAboveIsDropped() {
-    assertTrue(QuadClip.clip(southFace(), -1f, 0f).isEmpty());
+    assertTrue(QuadClip.clip(southFace(), Direction.Axis.Y, -1f, 0f).isEmpty());
   }
 
   @Test
   @DisplayName("a face cut at a quarter keeps its bottom three quarters and the matching texture")
   void aFaceCutFromAboveKeepsItsBottom() {
-    final int[] clipped = QuadClip.clip(southFace(), 0f, 0.75f).orElseThrow();
+    final int[] clipped = QuadClip.clip(southFace(), Direction.Axis.Y, 0f, 0.75f).orElseThrow();
 
     assertEquals(0.75f, at(clipped, 0, QuadClip.Y), EPSILON);
     assertEquals(0.25f, at(clipped, 0, QuadClip.V), EPSILON);
@@ -71,7 +72,7 @@ class QuadClipTest {
   @Test
   @DisplayName("a face cut to its top quarter keeps only the strip the housing is drawn from")
   void aFaceCutFromBelowKeepsItsTop() {
-    final int[] clipped = QuadClip.clip(southFace(), 0.75f, 1f).orElseThrow();
+    final int[] clipped = QuadClip.clip(southFace(), Direction.Axis.Y, 0.75f, 1f).orElseThrow();
 
     assertEquals(1f, at(clipped, 0, QuadClip.Y), EPSILON);
     assertEquals(0f, at(clipped, 0, QuadClip.V), EPSILON);
@@ -85,7 +86,7 @@ class QuadClipTest {
   @DisplayName("cutting a face never moves it sideways or changes its colour")
   void aCutFaceStaysInPlace() {
     final int[] face = southFace();
-    final int[] clipped = QuadClip.clip(face, 0.25f, 0.5f).orElseThrow();
+    final int[] clipped = QuadClip.clip(face, Direction.Axis.Y, 0.25f, 0.5f).orElseThrow();
 
     for (int vertex = 0; vertex < QuadClip.VERTICES; vertex++) {
       assertEquals(at(face, vertex, QuadClip.X), at(clipped, vertex, QuadClip.X), EPSILON);
@@ -107,15 +108,15 @@ class QuadClipTest {
               {1f, 1f, 0.6f, 1f, 1f}, {1f, 1f, 0.4f, 1f, 0f}
             });
 
-    assertArrayEquals(top, QuadClip.clip(top, 0f, 1f).orElseThrow());
-    assertTrue(QuadClip.clip(top, 0f, 0.75f).isEmpty());
+    assertArrayEquals(top, QuadClip.clip(top, Direction.Axis.Y, 0f, 1f).orElseThrow());
+    assertTrue(QuadClip.clip(top, Direction.Axis.Y, 0f, 0.75f).isEmpty());
   }
 
   @Test
   @DisplayName("a face moved to a height keeps its outline and texture, at that height")
   void aMovedFaceKeepsEverythingButItsHeight() {
     final int[] face = southFace();
-    final int[] moved = QuadClip.movedTo(face, 0.75f);
+    final int[] moved = QuadClip.movedTo(face, Direction.Axis.Y, 0.75f);
 
     for (int vertex = 0; vertex < QuadClip.VERTICES; vertex++) {
       assertEquals(0.75f, at(moved, vertex, QuadClip.Y), EPSILON);
@@ -123,5 +124,25 @@ class QuadClipTest {
       assertEquals(at(face, vertex, QuadClip.V), at(moved, vertex, QuadClip.V), EPSILON);
     }
     assertEquals(1f, at(face, 0, QuadClip.Y), EPSILON);
+  }
+
+  @Test
+  @DisplayName("a face cut across its width keeps its height and moves its texture with the cut")
+  void aFaceCutAcrossItsWidthMovesItsTexture() {
+    final int[] clipped = QuadClip.clip(southFace(), Direction.Axis.X, 0.25f, 1f).orElseThrow();
+
+    assertEquals(0.25f, at(clipped, 0, QuadClip.X), EPSILON);
+    assertEquals(0.25f, at(clipped, 0, QuadClip.U), EPSILON);
+    assertEquals(1f, at(clipped, 0, QuadClip.Y), EPSILON);
+    assertEquals(0.25f, at(clipped, 1, QuadClip.X), EPSILON);
+    assertEquals(0f, at(clipped, 1, QuadClip.Y), EPSILON);
+    assertEquals(1f, at(clipped, 2, QuadClip.X), EPSILON);
+    assertEquals(1f, at(clipped, 2, QuadClip.U), EPSILON);
+  }
+
+  @Test
+  @DisplayName("a face wholly outside a cut across its width is dropped")
+  void aFaceOutsideACutAcrossIsDropped() {
+    assertTrue(QuadClip.clip(southFace(), Direction.Axis.Z, 0f, 0.5f).isEmpty());
   }
 }

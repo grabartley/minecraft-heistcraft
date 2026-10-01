@@ -31,7 +31,7 @@ class SlidingPanelOffsetsTest {
       final Direction facing, final DoorMotion motion, final Vec3d expected) {
     final DoorStructure structure = new DoorStructure(BlockPos.ORIGIN, facing, 2, 2, 2, motion);
 
-    assertEquals(expected, SlidingPanelOffsets.slide(structure, 1.5));
+    assertEquals(expected, SlidingPanelOffsets.slide(structure, 0, 1.5));
   }
 
   @Test
@@ -40,7 +40,17 @@ class SlidingPanelOffsetsTest {
     final DoorStructure structure =
         new DoorStructure(BlockPos.ORIGIN, Direction.SOUTH, 3, 2, 3, DoorMotion.RISE);
 
-    assertEquals(new Vec3d(0, 1.5, 0), SlidingPanelOffsets.slide(structure, 1.5));
+    assertEquals(new Vec3d(0, 1.5, 0), SlidingPanelOffsets.slide(structure, 0, 1.5));
+  }
+
+  @Test
+  @DisplayName("each half of a parting panel is drawn moved toward its own side")
+  void eachHalfOfAPartingPanelMovesToItsOwnSide() {
+    final DoorStructure structure =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 2, 4, DoorMotion.PART);
+
+    assertEquals(new Vec3d(-0.75, 0, 0), SlidingPanelOffsets.slide(structure, 1, 0.75));
+    assertEquals(new Vec3d(0.75, 0, 0), SlidingPanelOffsets.slide(structure, 2, 0.75));
   }
 
   @Test

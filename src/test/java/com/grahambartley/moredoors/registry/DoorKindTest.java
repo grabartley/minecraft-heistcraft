@@ -23,6 +23,8 @@ class DoorKindTest {
         Arguments.of(DoorKind.SLIDING, false),
         Arguments.of(DoorKind.PORTCULLIS, true),
         Arguments.of(DoorKind.ROLLER_SHUTTER, true),
+        Arguments.of(DoorKind.CURTAIN, false),
+        Arguments.of(DoorKind.AUTOMATIC, false),
         Arguments.of(DoorKind.SALOON, false));
   }
 
@@ -35,12 +37,13 @@ class DoorKindTest {
 
   @ParameterizedTest
   @EnumSource(DoorKind.class)
-  @DisplayName("only the Dutch door and the saloon door bring their own interaction")
-  void onlyTheDutchAndSaloonDoorsHaveTheirOwnPipeline(final DoorKind kind) {
+  @DisplayName("only the Dutch, saloon, and automatic doors bring their own interaction")
+  void onlyTheDutchSaloonAndAutomaticDoorsHaveTheirOwnPipeline(final DoorKind kind) {
     final DoorInteractionPipeline expected =
         switch (kind) {
           case DUTCH -> DoorInteractionPipeline.DUTCH;
           case SALOON -> DoorInteractionPipeline.SALOON;
+          case AUTOMATIC -> DoorInteractionPipeline.AUTOMATIC;
           default -> DoorInteractionPipeline.STANDARD;
         };
 

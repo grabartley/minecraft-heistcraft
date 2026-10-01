@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.block;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.PanelSoundSet;
+import com.grahambartley.moredoors.structure.SlidingPanel;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -51,7 +52,7 @@ public class RollerShutterDoorBlock extends RisingDoorBlock {
   }
 
   @Override
-  public boolean hasFixedHead() {
-    return true;
+  public double headDepth() {
+    return SlidingPanel.EDGE_LEFT_SHOWING;
   }
 }

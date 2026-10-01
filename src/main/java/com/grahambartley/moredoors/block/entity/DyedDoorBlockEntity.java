@@ -11,25 +11,24 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.BlockPos;
 
-public class DyedDoorBlockEntity extends BlockEntity {
+public class DyedDoorBlockEntity extends BlockEntity implements DyedCell {
 
-  public static final String DYE_KEY = "dye";
-
-  private DoorDye dye = DoorDye.UNDYED;
+  private final DyeSlot slot = new DyeSlot();
 
   public DyedDoorBlockEntity(final BlockPos pos, final BlockState state) {
     super(ModBlockEntities.dyedDoor(), pos, state);
   }
 
+  @Override
   public DoorDye dye() {
-    return dye;
+    return slot.dye();
   }
 
+  @Override
   public void setDye(final DoorDye newDye) {
-    if (dye == newDye) {
+    if (!slot.set(newDye)) {
       return;
     }
-    dye = newDye;
     markDirty();
     if (world != null) {
       world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
@@ -38,22 +37,19 @@ public class DyedDoorBlockEntity extends BlockEntity {
 
   @Override
   public Object getRenderData() {
-    return dye;
+    return slot.dye();
   }
 
   @Override
   protected void writeNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.writeNbt(nbt, registries);
-    nbt.putString(DYE_KEY, dye.asString());
+    slot.write(nbt);
   }
 
   @Override
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
-    final DoorDye read = DoorDye.named(nbt.getString(DYE_KEY));
-    final boolean changed = read != dye;
-    dye = read;
-    if (changed && world != null && world.isClient()) {
+    if (slot.read(nbt) && world != null && world.isClient()) {
       world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_ALL);
     }
   }

@@ -100,6 +100,22 @@ public final class ModBlockSetTypes {
           SoundEvents.INTENTIONALLY_EMPTY,
           SoundEvents.INTENTIONALLY_EMPTY);
 
+  public static final BlockSetType CURTAIN_DOOR =
+      door(
+          "curtain_door",
+          BlockSetType.OAK,
+          BlockSoundGroup.WOOL,
+          SoundEvents.ITEM_BUNDLE_INSERT,
+          SoundEvents.ITEM_BUNDLE_REMOVE_ONE);
+
+  public static final BlockSetType AUTOMATIC_DOOR =
+      door(
+          "automatic_door",
+          BlockSetType.IRON,
+          BlockSoundGroup.GLASS,
+          SoundEvents.BLOCK_VAULT_CLOSE_SHUTTER,
+          SoundEvents.BLOCK_VAULT_OPEN_SHUTTER);
+
   private ModBlockSetTypes() {}
 
   private static BlockSetType door(

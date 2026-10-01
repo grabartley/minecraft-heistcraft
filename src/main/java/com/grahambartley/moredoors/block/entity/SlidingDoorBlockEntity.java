@@ -7,6 +7,7 @@ import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
@@ -24,7 +25,14 @@ public class SlidingDoorBlockEntity extends BlockEntity {
   private SlideMotion motion = SlideMotion.CLOSED;
 
   public SlidingDoorBlockEntity(final BlockPos pos, final BlockState state) {
-    super(ModBlockEntities.slidingDoor(), pos, state);
+    this(ModBlockEntities.slidingDoor(), pos, state);
+  }
+
+  protected SlidingDoorBlockEntity(
+      final BlockEntityType<? extends SlidingDoorBlockEntity> type,
+      final BlockPos pos,
+      final BlockState state) {
+    super(type, pos, state);
   }
 
   public Optional<DoorStructure> structure() {
@@ -54,7 +62,7 @@ public class SlidingDoorBlockEntity extends BlockEntity {
     publish();
   }
 
-  private void publish() {
+  protected void publish() {
     markDirty();
     if (world != null) {
       world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);

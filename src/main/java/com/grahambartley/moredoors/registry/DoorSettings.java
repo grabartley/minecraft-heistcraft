@@ -13,6 +13,7 @@ public final class DoorSettings {
   public static final float LIGHT_WOOD_STRENGTH = 2.5f;
   public static final float STONE_STRENGTH = 3.5f;
   public static final float METAL_STRENGTH = 5.0f;
+  public static final float WOOL_STRENGTH = 0.8f;
 
   private DoorSettings() {}
 
@@ -24,6 +25,10 @@ public final class DoorSettings {
   public static Supplier<AbstractBlock.Settings> cherry(
       final MapColor mapColor, final float strength) {
     return () -> base(mapColor, strength).sounds(BlockSoundGroup.CHERRY_WOOD).burnable();
+  }
+
+  public static Supplier<AbstractBlock.Settings> wool(final MapColor mapColor) {
+    return () -> base(mapColor, WOOL_STRENGTH).sounds(BlockSoundGroup.WOOL).burnable();
   }
 
   public static Supplier<AbstractBlock.Settings> glass(final MapColor mapColor) {

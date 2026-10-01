@@ -3,12 +3,13 @@ package com.grahambartley.moredoors.client.render;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-public record PanelPiece(BlockPos pos, Vec3d shift, double low, double high) {
+public record PanelPiece(BlockPos pos, Vec3d shift, CellCut cut, boolean fixed) {
 
-  public PanelPiece {
-    if (low < 0.0 || high > 1.0 || low >= high) {
-      throw new IllegalArgumentException(
-          "A piece of a cell runs from " + low + " to " + high + ", which is not inside it");
-    }
+  public static PanelPiece moving(final BlockPos pos, final Vec3d shift, final CellCut cut) {
+    return new PanelPiece(pos, shift, cut, false);
+  }
+
+  public static PanelPiece head(final BlockPos pos, final double depth) {
+    return new PanelPiece(pos, Vec3d.ZERO, CellCut.rows(1.0 - depth, 1.0), true);
   }
 }

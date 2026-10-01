@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.structure;
 
-import com.grahambartley.moredoors.block.SlidingPanelShapes;
+import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -14,7 +14,10 @@ public final class SlidingDoorClearance {
 
   public static boolean isBlocked(
       final ServerWorld world, final BlockPos pos, final BlockState next) {
-    final VoxelShape shape = SlidingPanelShapes.shapeFor(next);
+    if (!(next.getBlock() instanceof SlidingDoorBlock block)) {
+      return false;
+    }
+    final VoxelShape shape = block.panelShape(next);
     if (shape.isEmpty()) {
       return false;
     }

@@ -6,7 +6,8 @@ import net.minecraft.util.StringIdentifiable;
 public enum DoorMotion implements StringIdentifiable {
   SWING("swing"),
   SLIDE_TOWARD_FIRST("slide_toward_first"),
-  SLIDE_TOWARD_LAST("slide_toward_last");
+  SLIDE_TOWARD_LAST("slide_toward_last"),
+  RISE("rise");
 
   public static final Codec<DoorMotion> CODEC = StringIdentifiable.createCodec(DoorMotion::values);
 
@@ -18,6 +19,14 @@ public enum DoorMotion implements StringIdentifiable {
 
   public boolean slides() {
     return this != SWING;
+  }
+
+  public boolean slidesSideways() {
+    return this == SLIDE_TOWARD_FIRST || this == SLIDE_TOWARD_LAST;
+  }
+
+  public boolean rises() {
+    return this == RISE;
   }
 
   @Override

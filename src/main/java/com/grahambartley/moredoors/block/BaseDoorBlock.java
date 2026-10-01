@@ -108,6 +108,10 @@ public class BaseDoorBlock extends DoorBlock {
     return Optional.empty();
   }
 
+  public boolean soundsItsOwnMovement() {
+    return false;
+  }
+
   @Override
   protected ActionResult onUse(
       final BlockState state,

@@ -18,6 +18,12 @@ public final class ModSounds {
   public static final String PICK_NAME = "block.door.pick";
   public static final String PICK_BREAK_NAME = "block.door.pick_break";
   public static final String CHIME_NAME = "block.doorbell.chime";
+  public static final String PORTCULLIS_CHAIN_NAME = "block.portcullis.chain";
+  public static final String PORTCULLIS_SLAM_NAME = "block.portcullis.slam";
+  public static final String PORTCULLIS_CATCH_NAME = "block.portcullis.catch";
+  public static final String SHUTTER_RATTLE_NAME = "block.roller_shutter.rattle";
+  public static final String SHUTTER_SHUT_NAME = "block.roller_shutter.shut";
+  public static final String SHUTTER_STOW_NAME = "block.roller_shutter.stow";
 
   private static final Map<String, SoundEvent> REGISTERED = new HashMap<>();
   private static final Map<KnockMaterial, SoundEvent> KNOCKS = new EnumMap<>(KnockMaterial.class);
@@ -30,7 +36,18 @@ public final class ModSounds {
     }
     for (final String name :
         new String[] {
-          LOCK_NAME, UNLOCK_NAME, RATTLE_NAME, PICK_NAME, PICK_BREAK_NAME, CHIME_NAME
+          LOCK_NAME,
+          UNLOCK_NAME,
+          RATTLE_NAME,
+          PICK_NAME,
+          PICK_BREAK_NAME,
+          CHIME_NAME,
+          PORTCULLIS_CHAIN_NAME,
+          PORTCULLIS_SLAM_NAME,
+          PORTCULLIS_CATCH_NAME,
+          SHUTTER_RATTLE_NAME,
+          SHUTTER_SHUT_NAME,
+          SHUTTER_STOW_NAME
         }) {
       REGISTERED.put(name, registered(name));
     }
@@ -61,6 +78,30 @@ public final class ModSounds {
 
   public static SoundEvent chime() {
     return named(CHIME_NAME);
+  }
+
+  public static SoundEvent portcullisChain() {
+    return named(PORTCULLIS_CHAIN_NAME);
+  }
+
+  public static SoundEvent portcullisSlam() {
+    return named(PORTCULLIS_SLAM_NAME);
+  }
+
+  public static SoundEvent portcullisCatch() {
+    return named(PORTCULLIS_CATCH_NAME);
+  }
+
+  public static SoundEvent shutterRattle() {
+    return named(SHUTTER_RATTLE_NAME);
+  }
+
+  public static SoundEvent shutterShut() {
+    return named(SHUTTER_SHUT_NAME);
+  }
+
+  public static SoundEvent shutterStow() {
+    return named(SHUTTER_STOW_NAME);
   }
 
   public static SoundEvent knock(final KnockMaterial material) {

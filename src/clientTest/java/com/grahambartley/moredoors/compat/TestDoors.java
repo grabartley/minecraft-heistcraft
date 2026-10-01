@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.DoorRegistrar;
 import com.grahambartley.moredoors.registry.DoorRegistrations;
 import com.grahambartley.moredoors.registry.DoorSettings;
+import com.grahambartley.moredoors.registry.ModBlockSetTypes;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import net.minecraft.block.BlockSetType;
@@ -19,6 +20,8 @@ public final class TestDoors {
   private static final String REDSTONE_ONLY = "brass_test_door";
   private static final String SALOON = "swinging_test_door";
   private static final String SLIDING = "sliding_test_door";
+  private static final String PORTCULLIS = "grille_test_door";
+  private static final String ROLLER_SHUTTER = "shutter_test_door";
 
   private static final DoorRegistrations UNREGISTERED =
       new DoorRegistrations() {
@@ -45,6 +48,15 @@ public final class TestDoors {
 
   public static RegisteredDoor sliding() {
     return built(definition(SLIDING, BlockSetType.OAK, DoorKind.SLIDING));
+  }
+
+  public static RegisteredDoor portcullis() {
+    return built(definition(PORTCULLIS, BlockSetType.IRON, DoorKind.PORTCULLIS));
+  }
+
+  public static RegisteredDoor rollerShutter() {
+    return built(
+        definition(ROLLER_SHUTTER, ModBlockSetTypes.ROLLER_SHUTTER, DoorKind.ROLLER_SHUTTER));
   }
 
   public static List<RegisteredDoor> multiBlock() {

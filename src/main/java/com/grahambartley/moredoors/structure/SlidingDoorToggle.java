@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorOperationGates;
+import com.grahambartley.moredoors.sound.PanelSoundTrack;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -48,16 +49,16 @@ public final class SlidingDoorToggle {
     }
     final SlidingDoorBlockEntity entity = found.get();
     final long now = world.getTime();
-    final SlidingPanel panel = new SlidingPanel(structure.width());
+    final SlidingPanel panel = SlidingPanel.of(structure);
     final double progress = entity.motion().progressAt(now);
     final double nextProgress = entity.motion().progressAt(now + STEP_TICKS);
     final Map<BlockPos, Integer> covers = new LinkedHashMap<>();
     boolean obstructed = false;
     for (int column = 0; column < structure.width(); column++) {
-      final int fromPocket = structure.columnFromPocket(column);
-      final int cover =
-          Math.max(panel.coverAt(fromPocket, progress), panel.coverAt(fromPocket, nextProgress));
       for (int row = 0; row < structure.height(); row++) {
+        final int fromPocket = structure.cellFromPocket(column, row);
+        final int cover =
+            Math.max(panel.coverAt(fromPocket, progress), panel.coverAt(fromPocket, nextProgress));
         final BlockPos pos = structure.posAt(column, row);
         final BlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof SlidingDoorBlock)
@@ -83,6 +84,12 @@ public final class SlidingDoorToggle {
           .removeIf(change -> closesFurther(world, change.getKey(), change.getValue()));
     }
     DoorStructureEdits.run(() -> covers.forEach((pos, cover) -> setCover(world, pos, cover)));
+    if (world.getBlockState(structure.origin()).getBlock() instanceof SlidingDoorBlock block) {
+      block
+          .panelSounds()
+          .ifPresent(
+              sounds -> PanelSoundTrack.play(world, structure, sounds, entity.motion(), now));
+    }
     if (!entity.motion().settledAt(now)) {
       world.scheduleBlockTick(
           structure.origin(), world.getBlockState(structure.origin()).getBlock(), STEP_TICKS);
@@ -97,7 +104,7 @@ public final class SlidingDoorToggle {
     final double travelTicks =
         ServerConfigHolder.current()
             .slidingDoors()
-            .fullTravelTicks(new SlidingPanel(structure.width()).travel());
+            .fullTravelTicks(SlidingPanel.of(structure).travel());
     entity.setMotion(entity.motion().toward(open, world.getTime(), travelTicks));
     DoorStructureEdits.run(
         () -> {

@@ -42,6 +42,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0032](0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) | Every sound goes through one player that decides who hears it |
 | [0033](0033-a-doorbell-gives-no-redstone-signal.md) | A doorbell gives no redstone signal |
 | [0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) | A sliding door is drawn by one block entity and felt in quarters |
+| [0035](0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) | A rising door is cut off at the top of its doorway |
 
 ## Writing A New Record
 

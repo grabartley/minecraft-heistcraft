@@ -8,10 +8,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.PortcullisDoorBlock;
+import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
+import com.grahambartley.moredoors.block.SaloonDoorBlock;
+import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.util.ActionResult;
@@ -20,6 +25,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class DoorRegistrarTest {
@@ -67,6 +75,24 @@ class DoorRegistrarTest {
 
     assertSame(BlockSetType.IRON, door.block().getBlockSetType());
     assertSame(locked, ((BaseDoorBlock) door.block()).getInteractionPipeline());
+  }
+
+  private static Stream<Arguments> kinds() {
+    return Stream.of(
+        Arguments.of(DoorKind.MULTI_BLOCK, BaseDoorBlock.class),
+        Arguments.of(DoorKind.SLIDING, SlidingDoorBlock.class),
+        Arguments.of(DoorKind.PORTCULLIS, PortcullisDoorBlock.class),
+        Arguments.of(DoorKind.ROLLER_SHUTTER, RollerShutterDoorBlock.class),
+        Arguments.of(DoorKind.SALOON, SaloonDoorBlock.class));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("kinds")
+  @DisplayName("each kind of door is built as the block that knows how that kind moves")
+  void eachKindBuildsItsOwnBlock(final DoorKind kind, final Class<?> expected) {
+    final RegisteredDoor door = registrar.register(named("oak_door").with(kind));
+
+    assertSame(expected, door.block().getClass());
   }
 
   @Test

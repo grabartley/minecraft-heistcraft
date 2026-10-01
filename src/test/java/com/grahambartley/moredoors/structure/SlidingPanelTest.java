@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.stream.Stream;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -75,6 +77,36 @@ class SlidingPanelTest {
     assertEquals(0.0, panel.offset(-1.0));
     assertEquals(0.875, panel.offset(0.5), 1.0e-9);
     assertEquals(1.75, panel.offset(2.0), 1.0e-9);
+  }
+
+  private static Stream<Arguments> coverOfAThreeHighRisingPanel() {
+    return Stream.of(
+        Arguments.of(0.0, new int[] {4, 4, 4}),
+        Arguments.of(0.5, new int[] {4, 3, 0}),
+        Arguments.of(0.9, new int[] {3, 0, 0}),
+        Arguments.of(1.0, new int[] {1, 0, 0}));
+  }
+
+  @ParameterizedTest(name = "progress {0}")
+  @MethodSource("coverOfAThreeHighRisingPanel")
+  @DisplayName("a rising panel is covered from the top down, leaving its band in the top row")
+  void aRisingPanelIsCoveredFromTheTop(final double progress, final int[] expected) {
+    final SlidingPanel panel = new SlidingPanel(3);
+    for (int fromTop = 0; fromTop < expected.length; fromTop++) {
+      assertEquals(expected[fromTop], panel.coverAt(fromTop, progress), "row " + fromTop);
+    }
+  }
+
+  @Test
+  @DisplayName("a rising door's panel runs its height, and a sliding door's runs its width")
+  void aPanelRunsTheWayItMoves() {
+    final DoorStructure rising =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 4, 2, DoorMotion.RISE);
+    final DoorStructure sliding =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 4, 2, DoorMotion.SLIDE_TOWARD_FIRST);
+
+    assertEquals(new SlidingPanel(4), SlidingPanel.of(rising));
+    assertEquals(new SlidingPanel(2), SlidingPanel.of(sliding));
   }
 
   @Test

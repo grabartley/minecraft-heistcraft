@@ -33,7 +33,9 @@ class RecipeViewerInfoTest {
         RecipeViewerInfo.BOTH_WAYS_KEY,
         RecipeViewerInfo.RETURNS_TO_REST_KEY,
         RecipeViewerInfo.SLIDES_KEY,
-        RecipeViewerInfo.NEEDS_WALL_KEY);
+        RecipeViewerInfo.NEEDS_WALL_KEY,
+        RecipeViewerInfo.RISES_KEY,
+        RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -67,6 +69,30 @@ class RecipeViewerInfoTest {
     assertFalse(
         info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)),
         "a redstone-only door claims to open by hand");
+  }
+
+  @Test
+  @DisplayName("a portcullis says it rises and answers to redstone, and never that it swings")
+  void aPortcullisSaysItRises() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.portcullis());
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.RISES_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.SWING_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.SPLITTING_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.NEEDS_WALL_KEY)));
+  }
+
+  @Test
+  @DisplayName("a roller shutter opens by hand but never promises that villagers will raise it")
+  void aRollerShutterOpensByHandButNotForVillagers() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.rollerShutter());
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.RISES_KEY)));
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
   }
 
   @Test

@@ -55,7 +55,10 @@ public final class DoorKnockingGameTest implements FabricGameTest {
         new Style("barred_door", () -> DoorTestSupport.doorNamed("barred_door"), METAL),
         new Style("deepslate_door", () -> DoorTestSupport.doorNamed("deepslate_door"), STONE),
         new Style("quartz_door", () -> DoorTestSupport.doorNamed("quartz_door"), STONE),
-        new Style("saloon_door", () -> DoorTestSupport.doorNamed("saloon_door"), WOOD));
+        new Style("saloon_door", () -> DoorTestSupport.doorNamed("saloon_door"), WOOD),
+        new Style("portcullis_door", () -> DoorTestSupport.doorNamed("portcullis_door"), METAL),
+        new Style(
+            "roller_shutter_door", () -> DoorTestSupport.doorNamed("roller_shutter_door"), METAL));
   }
 
   @CustomTestProvider

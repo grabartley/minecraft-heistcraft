@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.structure.DoorMotion;
+import com.grahambartley.moredoors.structure.DoorStructure;
 import net.minecraft.block.enums.DoorHinge;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
@@ -170,6 +173,49 @@ class LockPlacementTest {
               LockPlacement.EDGE_INSET,
               LockPlacement.LEAF_FRONT_DEPTH,
               LockPlacement.LEAF_BACK_DEPTH));
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {1, 2, 3, 5})
+  @DisplayName("a rising panel carries its lock in the middle of the doorway, in its bottom band")
+  void aRisingPanelsLockSitsInTheMiddleOfItsBottomBand(final int width) {
+    for (final Direction facing : LEVEL) {
+      final DoorStructure door =
+          new DoorStructure(BlockPos.ORIGIN, facing, width, 2, width, DoorMotion.RISE);
+      final Vec3d lock =
+          LockPlacement.offsetOnRisingPanel(facing, door.hingeForColumn(0), width, LockFace.FRONT);
+      final Vec3d doorwayCentre =
+          Vec3d.ofBottomCenter(door.posAt(0, 0))
+              .add(Vec3d.ofBottomCenter(door.posAt(width - 1, 0)))
+              .multiply(0.5);
+      final double along =
+          facing.getAxis() == Direction.Axis.Z
+              ? lock.getX() - doorwayCentre.getX()
+              : lock.getZ() - doorwayCentre.getZ();
+
+      assertEquals(0.0, along, TOLERANCE, facing + " at width " + width + " is off the middle");
+      assertEquals(1.0 / 8.0, lock.getY(), TOLERANCE);
+    }
+  }
+
+  @Test
+  @DisplayName("a rising panel's lock sits as proud of the panel as a sliding panel's does")
+  void aRisingPanelsLockSitsAtTheSameDepthAsASlidingOne() {
+    for (final Direction facing : LEVEL) {
+      for (final LockFace face : LockFace.values()) {
+        final Vec3d rising = LockPlacement.offsetOnRisingPanel(facing, DoorHinge.LEFT, 1, face);
+        final Vec3d sliding = LockPlacement.offsetOnSlidingPanel(facing, DoorHinge.LEFT, 1, face);
+
+        assertEquals(
+            sliding.getX() * Math.abs(facing.getOffsetX()),
+            rising.getX() * Math.abs(facing.getOffsetX()),
+            TOLERANCE);
+        assertEquals(
+            sliding.getZ() * Math.abs(facing.getOffsetZ()),
+            rising.getZ() * Math.abs(facing.getOffsetZ()),
+            TOLERANCE);
+      }
     }
   }
 }

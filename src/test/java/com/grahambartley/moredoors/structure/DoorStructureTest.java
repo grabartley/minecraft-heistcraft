@@ -165,8 +165,8 @@ class DoorStructureTest {
     assertEquals(
         Set.of(ORIGIN.west(), ORIGIN.west().up(), ORIGIN.west(2), ORIGIN.west(2).up()),
         Set.copyOf(door.pocketPositions()));
-    assertEquals(0, door.columnFromPocket(0));
-    assertEquals(1, door.columnFromPocket(1));
+    assertEquals(0, door.cellFromPocket(0, 1));
+    assertEquals(1, door.cellFromPocket(1, 0));
   }
 
   @Test
@@ -178,8 +178,8 @@ class DoorStructureTest {
     assertEquals(
         Set.of(ORIGIN.east(2), ORIGIN.east(2).up(), ORIGIN.east(3), ORIGIN.east(3).up()),
         Set.copyOf(door.pocketPositions()));
-    assertEquals(1, door.columnFromPocket(0));
-    assertEquals(0, door.columnFromPocket(1));
+    assertEquals(1, door.cellFromPocket(0, 1));
+    assertEquals(0, door.cellFromPocket(1, 0));
   }
 
   @Test
@@ -245,5 +245,58 @@ class DoorStructureTest {
                 JsonOps.INSTANCE,
                 DoorStructure.CODEC.encodeStart(JsonOps.INSTANCE, door).getOrThrow())
             .getOrThrow());
+  }
+
+  private static DoorStructure rising(final int width, final int height) {
+    return new DoorStructure(ORIGIN, Direction.NORTH, width, height, width, DoorMotion.RISE);
+  }
+
+  @Test
+  @DisplayName("a rising door heads up into the top of its doorway")
+  void aRisingDoorHeadsUp() {
+    assertEquals(Direction.UP, rising(2, 3).pocketDirection());
+  }
+
+  @Test
+  @DisplayName("a rising door counts its rows from the top, which is where the panel goes")
+  void aRisingDoorCountsRowsFromTheTop() {
+    final DoorStructure door = rising(2, 3);
+
+    for (int column = 0; column < 2; column++) {
+      assertEquals(2, door.cellFromPocket(column, 0));
+      assertEquals(1, door.cellFromPocket(column, 1));
+      assertEquals(0, door.cellFromPocket(column, 2));
+    }
+  }
+
+  @Test
+  @DisplayName("a rising door stays inside its doorway when open, so it reserves nothing else")
+  void aRisingDoorReservesOnlyItsDoorway() {
+    final DoorStructure door = rising(3, 4);
+
+    assertEquals(door.positions(), door.openPositions());
+    assertEquals(door.positions(), door.reservedPositions());
+  }
+
+  @Test
+  @DisplayName("a rising door has no pocket in the wall, because it needs none")
+  void aRisingDoorHasNoPocketInTheWall() {
+    assertThrows(IllegalStateException.class, () -> rising(2, 2).pocketPositions());
+  }
+
+  @Test
+  @DisplayName("a rising door never splits, at any width")
+  void aRisingDoorNeverSplits() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new DoorStructure(ORIGIN, Direction.NORTH, 4, 2, 2, DoorMotion.RISE));
+  }
+
+  @Test
+  @DisplayName("a swinging door has no cells counted from a pocket")
+  void aSwingingDoorCountsNoCellsFromAPocket() {
+    assertThrows(
+        IllegalStateException.class,
+        () -> new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 2).cellFromPocket(0, 0));
   }
 }

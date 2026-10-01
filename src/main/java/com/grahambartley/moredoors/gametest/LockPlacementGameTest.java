@@ -78,47 +78,52 @@ public final class LockPlacementGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aSlidingPanelCarriesALockJustClearOfEachOfItsFaces(TestContext context) {
-    for (final Direction facing : LEVEL) {
-      final BlockState cell =
-          SlidingTestSupport.shoji().getDefaultState().with(DoorBlock.FACING, facing);
-      context.setBlockState(LockTestSupport.LOWER_HALF, cell);
-      final BlockPos absolute = context.getAbsolutePos(LockTestSupport.LOWER_HALF);
-      final Box panel =
-          context
-              .getWorld()
-              .getBlockState(absolute)
-              .getOutlineShape(context.getWorld(), absolute)
-              .getBoundingBox();
-      final double panelFront =
-          Math.max(
-              towardFacing(panel.minX, panel.minZ, facing),
-              towardFacing(panel.maxX, panel.maxZ, facing));
-      final double panelBack =
-          Math.min(
-              towardFacing(panel.minX, panel.minZ, facing),
-              towardFacing(panel.maxX, panel.maxZ, facing));
-      for (final LockFace face : LockFace.values()) {
-        final Vec3d lock = LockPlacement.offsetOnSlidingPanel(facing, DoorHinge.LEFT, 1, face);
-        final double depth = towardFacing(lock.getX(), lock.getZ(), facing);
-        final double expected =
-            face == LockFace.FRONT
-                ? panelFront + LockPlacement.FACE_CLEARANCE
-                : panelBack - LockPlacement.FACE_CLEARANCE;
-        context.assertTrue(
-            Math.abs(depth - expected) < TOLERANCE,
-            "A "
-                + facing
-                + " shoji panel is drawn from "
-                + panelBack
-                + " to "
-                + panelFront
-                + ", so its "
-                + face
-                + " lock belongs at "
-                + expected
-                + ", but it was placed at "
-                + depth);
+  public void aSlidingOrRisingPanelCarriesALockJustClearOfEachOfItsFaces(TestContext context) {
+    for (final String style : List.of(SlidingTestSupport.STYLE, RisingTestSupport.ROLLER_SHUTTER)) {
+      for (final Direction facing : LEVEL) {
+        final BlockState cell =
+            DoorTestSupport.doorNamed(style).getDefaultState().with(DoorBlock.FACING, facing);
+        context.setBlockState(LockTestSupport.LOWER_HALF, cell);
+        final BlockPos absolute = context.getAbsolutePos(LockTestSupport.LOWER_HALF);
+        final Box panel =
+            context
+                .getWorld()
+                .getBlockState(absolute)
+                .getOutlineShape(context.getWorld(), absolute)
+                .getBoundingBox();
+        final double panelFront =
+            Math.max(
+                towardFacing(panel.minX, panel.minZ, facing),
+                towardFacing(panel.maxX, panel.maxZ, facing));
+        final double panelBack =
+            Math.min(
+                towardFacing(panel.minX, panel.minZ, facing),
+                towardFacing(panel.maxX, panel.maxZ, facing));
+        for (final LockFace face : LockFace.values()) {
+          final Vec3d lock =
+              LockPlacement.offsetFor(cell.with(DoorBlock.HINGE, DoorHinge.LEFT), 1, face);
+          final double depth = towardFacing(lock.getX(), lock.getZ(), facing);
+          final double expected =
+              face == LockFace.FRONT
+                  ? panelFront + LockPlacement.FACE_CLEARANCE
+                  : panelBack - LockPlacement.FACE_CLEARANCE;
+          context.assertTrue(
+              Math.abs(depth - expected) < TOLERANCE,
+              "A "
+                  + facing
+                  + " "
+                  + style
+                  + " panel is drawn from "
+                  + panelBack
+                  + " to "
+                  + panelFront
+                  + ", so its "
+                  + face
+                  + " lock belongs at "
+                  + expected
+                  + ", but it was placed at "
+                  + depth);
+        }
       }
     }
     context.complete();

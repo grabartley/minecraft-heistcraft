@@ -91,4 +91,12 @@ class BaseDoorBlockTest {
     assertSame(DoorInteractionPipeline.STANDARD, spruce.getInteractionPipeline());
     assertFalse(spruce.getDefaultState().get(DoorBlock.OPEN));
   }
+
+  @Test
+  @DisplayName("a plain door leaves its open and close sound to its block set")
+  void aPlainDoorUsesItsBlockSetSound() {
+    assertFalse(
+        new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create())
+            .soundsItsOwnMovement());
+  }
 }

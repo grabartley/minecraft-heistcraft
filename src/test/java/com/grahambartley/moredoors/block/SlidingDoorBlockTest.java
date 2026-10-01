@@ -124,4 +124,11 @@ class SlidingDoorBlockTest {
                 MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false, 10)))
             .isPresent());
   }
+
+  @Test
+  @DisplayName("a sliding door makes no panel sounds of its own")
+  void aSlidingDoorHasNoPanelSounds() {
+    assertTrue(DOOR.panelSounds().isEmpty());
+    assertFalse(DOOR.soundsItsOwnMovement());
+  }
 }

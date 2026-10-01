@@ -13,7 +13,8 @@ public final class SlidingPanelOffsets {
 
   public static Vec3d slide(final DoorStructure structure, final double offset) {
     final Direction pocket = structure.pocketDirection();
-    return new Vec3d(pocket.getOffsetX() * offset, 0.0, pocket.getOffsetZ() * offset);
+    return new Vec3d(
+        pocket.getOffsetX() * offset, pocket.getOffsetY() * offset, pocket.getOffsetZ() * offset);
   }
 
   public static Vec3d at(final World world, final BlockPos controller, final double tick) {

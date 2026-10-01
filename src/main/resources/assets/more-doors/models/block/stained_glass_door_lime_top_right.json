@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_top_right",
+  "textures": {
+    "top": "minecraft:block/lime_stained_glass"
+  }
+}

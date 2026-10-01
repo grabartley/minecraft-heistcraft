@@ -5,6 +5,7 @@
 	"mixins": [
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
+		"PetDoorPathMixin",
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin"
 	],

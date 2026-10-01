@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.dye.DoorDye;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -127,6 +129,56 @@ class DoorStyleResourcesTest {
       final Path path = resources.blockModel(model.substring(MODEL_PREFIX.length()));
       assertTrue(
           Files.isRegularFile(path), resources.style() + " variant " + key + " wants " + path);
+    }
+  }
+
+  @Test
+  @DisplayName("the bookshelf door draws the vanilla bookshelf and ships no texture of its own")
+  void theBookshelfDoorDrawsTheVanillaBookshelf() throws IOException {
+    final DoorStyleResources bookshelf =
+        new DoorStyleResources("bookshelf_door", DoorKind.BOOKSHELF);
+
+    assertEquals(
+        "minecraft:block/bookshelf",
+        new Gson()
+            .fromJson(
+                Files.readString(bookshelf.blockModel("bookshelf_door_closed")), JsonObject.class)
+            .get("parent")
+            .getAsString());
+    for (final Path model : bookshelf.blockModels()) {
+      for (final String texture : DoorStyleResources.texturesNamedBy(model)) {
+        assertEquals("minecraft:block/bookshelf", texture, model + " draws " + texture);
+      }
+    }
+    assertEquals(
+        List.of(
+            DoorStyleResources.RESOURCE_ROOT.resolve(
+                "assets/more-doors/textures/item/bookshelf_door.png")),
+        bookshelf.textures());
+  }
+
+  private static List<DoorDye> dyes() {
+    return List.of(DoorDye.values());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("dyes")
+  @DisplayName("each stained glass colour draws the vanilla glass of that colour")
+  void eachStainedGlassColourDrawsTheVanillaGlass(final DoorDye dye) {
+    final String expected =
+        dye == DoorDye.UNDYED
+            ? "minecraft:block/glass"
+            : "minecraft:block/" + dye.asString() + "_stained_glass";
+    final String prefix = "stained_glass_door_" + dye.asString() + "_";
+    final List<Path> models =
+        new DoorStyleResources("stained_glass_door", DoorKind.DYED)
+            .blockModels().stream()
+                .filter(model -> model.getFileName().toString().startsWith(prefix))
+                .toList();
+
+    assertFalse(models.isEmpty(), "no models for " + dye);
+    for (final Path model : models) {
+      assertEquals(List.of(expected), DoorStyleResources.texturesNamedBy(model), model.toString());
     }
   }
 }

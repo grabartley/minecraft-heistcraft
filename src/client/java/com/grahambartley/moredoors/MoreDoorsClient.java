@@ -11,6 +11,8 @@ import com.grahambartley.moredoors.client.lock.ClientLockUse;
 import com.grahambartley.moredoors.client.lock.ClientPicking;
 import com.grahambartley.moredoors.client.lock.DoorLockRenderer;
 import com.grahambartley.moredoors.client.registry.DoorRenderLayers;
+import com.grahambartley.moredoors.client.registry.DyedDoorTints;
+import com.grahambartley.moredoors.client.render.DyedDoorModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworkingClient;
@@ -51,6 +53,8 @@ public class MoreDoorsClient implements ClientModInitializer {
     SettingsHint.register(clientState);
     ModNetworkingClient.register();
     DoorRenderLayers.register(ModDoors.doors());
+    DyedDoorTints.register(ModDoors.doors());
+    DyedDoorModels.register(ModDoors.doors());
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, () -> serverConfig.get().locks()));

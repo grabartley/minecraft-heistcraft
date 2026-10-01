@@ -60,10 +60,6 @@ public final class SlidingTestSupport {
                     "A " + width + "x" + height + " shoji door should place"));
   }
 
-  public static BlockPos relative(final TestContext context, final BlockPos absolutePos) {
-    return absolutePos.subtract(context.getAbsolutePos(BlockPos.ORIGIN));
-  }
-
   public static boolean isOpen(final TestContext context, final BlockPos absolutePos) {
     return context.getWorld().getBlockState(absolutePos).get(DoorBlock.OPEN);
   }

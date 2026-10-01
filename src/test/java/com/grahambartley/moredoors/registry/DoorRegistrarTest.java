@@ -8,11 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.BookshelfDoorBlock;
+import com.grahambartley.moredoors.block.DutchDoorBlock;
+import com.grahambartley.moredoors.block.DyedDoorBlock;
+import com.grahambartley.moredoors.block.PetDoorBlock;
 import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.item.BaseDoorItem;
+import com.grahambartley.moredoors.item.DyedDoorItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -80,6 +86,10 @@ class DoorRegistrarTest {
   private static Stream<Arguments> kinds() {
     return Stream.of(
         Arguments.of(DoorKind.MULTI_BLOCK, BaseDoorBlock.class),
+        Arguments.of(DoorKind.BOOKSHELF, BookshelfDoorBlock.class),
+        Arguments.of(DoorKind.DYED, DyedDoorBlock.class),
+        Arguments.of(DoorKind.DUTCH, DutchDoorBlock.class),
+        Arguments.of(DoorKind.PET, PetDoorBlock.class),
         Arguments.of(DoorKind.SLIDING, SlidingDoorBlock.class),
         Arguments.of(DoorKind.PORTCULLIS, PortcullisDoorBlock.class),
         Arguments.of(DoorKind.ROLLER_SHUTTER, RollerShutterDoorBlock.class),
@@ -183,5 +193,16 @@ class DoorRegistrarTest {
   @DisplayName("a registrar with nowhere to register is refused at construction")
   void refusesToBuildWithoutRegistrations() {
     assertThrows(IllegalArgumentException.class, () -> new DoorRegistrar(null));
+  }
+
+  @Test
+  @DisplayName("a dyed door gets the item that carries and shows its colour")
+  void aDyedDoorGetsTheDyedItem() {
+    assertSame(
+        DyedDoorItem.class,
+        registrar.register(named("oak_door").with(DoorKind.DYED)).item().getClass());
+    assertSame(
+        BaseDoorItem.class,
+        registrar.register(named("birch_door").with(DoorKind.DUTCH)).item().getClass());
   }
 }

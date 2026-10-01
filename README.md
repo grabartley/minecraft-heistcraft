@@ -8,7 +8,7 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a shoji door that slides into the wall, a portcullis and a roller shutter that rise into the top of the doorway, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a bookshelf door that hides in a bookshelf wall, a stained glass door in every dye colour, a Dutch door whose top half opens on its own, a pet door with a flap for tamed pets, a shoji door that slides into the wall, a portcullis and a roller shutter that rise into the top of the doorway, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
 Still to come: the rest of the new styles and motions the PRD lists.
 
@@ -46,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Twenty-six styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Thirty styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -76,8 +76,12 @@ Twenty-six styles, none of them a door vanilla already ships. Every one of them 
 | Ice Door | 6 packed ice | Yes | Pickaxe |
 | Amethyst Door | 4 amethyst shards with 2 calcite through the middle | Yes | Pickaxe, stone or better |
 | Sculk Door | 4 sculk with 2 polished deepslate through the middle | Yes | Pickaxe, stone or better |
+| Bookshelf Door | 6 bookshelves | Yes | Axe |
+| Stained Glass Door | 4 glass panes with 2 iron nuggets through the middle, then any dye to colour it | Yes | Pickaxe |
+| Dutch Door | 2 oak trapdoors over 4 oak planks | Yes | Axe |
+| Pet Door | 4 oak planks over 2 leather | Yes | Axe |
 
-Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, and mushroom doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, mushroom, bookshelf, Dutch, and pet doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, since crimson is a fungus too, and the stone styles thud like an iron door.
 
@@ -87,6 +91,10 @@ A few styles have a rule of their own:
 - **Sculk Door.** It opens and closes without a sound and without a vibration, by hand or by redstone, so a sculk sensor, a shrieker, or a warden never notices it. Knocking on it is still heard, as a muffled knock, and a locked one still rattles.
 - **Ice Door.** It is see-through like the glass door, and it never melts, whatever the light or the biome.
 - **Wrought Iron Door.** The gaps in its ironwork are open, so you can see through it.
+- **Bookshelf Door.** Shut, it fills its whole block, so it sits flush in a wall of bookshelves and looks like one bookshelf per block, at any size. Open, it is as thin as any door. It draws the bookshelf your resource pack uses, so it changes with the pack.
+- **Stained Glass Door.** It is crafted clear and takes a colour when you craft it with one dye. Craft it again with another dye to change the colour; each dyeing uses the one dye and gives back the one door. The colour stays with the door when you place it, break it, and place it again, and every part of a big door shows the same colour. It draws the glass and stained glass your resource pack uses.
+- **Dutch Door.** It is cut across the middle. Use the top half to open just the top, and use it again to close it. Use the bottom half to open the whole door, and use either half to close it. The top half is the upper half of the door, rounded down, so a three high door opens its top block and a four high door its top two. Redstone and villagers always open the whole door, and a lock locks both halves.
+- **Pet Door.** It has one flap at its foot, in the middle column, or just left of the middle as you placed it on an even width. While the door is shut and unlocked, a tamed cat, dog, parrot, or other tamed pet no bigger than a block walks through the flap, and finds its way through it when following you. Players, hostile mobs, and wild animals meet a shut door. A locked pet door keeps pets in too. The flap swings and rustles as a pet goes through. Opened by hand, it is an ordinary open door.
 
 A bigger door is drawn the way a real one would be. The frame runs round the whole door, and the material, bands, and courses carry on across it. The handle or knocker appears once, on the edge away from the hinges. A motif, such as the porthole, the sandstone carving, or the bone clasp, repeats once per column, evenly spaced across the door's width, in the row where it sits on a single door. The prismarine window and the purpur end rod run as one tall strip down each column, and the ice door's cracks repeat in every block.
 

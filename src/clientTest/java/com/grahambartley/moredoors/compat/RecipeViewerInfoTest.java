@@ -9,13 +9,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.text.Text;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -35,7 +38,11 @@ class RecipeViewerInfoTest {
         RecipeViewerInfo.SLIDES_KEY,
         RecipeViewerInfo.NEEDS_WALL_KEY,
         RecipeViewerInfo.RISES_KEY,
-        RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY);
+        RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY,
+        RecipeViewerInfo.FLUSH_KEY,
+        RecipeViewerInfo.DYED_KEY,
+        RecipeViewerInfo.DUTCH_HALVES_KEY,
+        RecipeViewerInfo.PET_FLAP_KEY);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -93,6 +100,26 @@ class RecipeViewerInfoTest {
     assertTrue(
         info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
     assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
+  }
+
+  private static Stream<Arguments> doorsWithTheirOwnLine() {
+    return Stream.of(
+        Arguments.of(DoorKind.BOOKSHELF, RecipeViewerInfo.FLUSH_KEY),
+        Arguments.of(DoorKind.DYED, RecipeViewerInfo.DYED_KEY),
+        Arguments.of(DoorKind.DUTCH, RecipeViewerInfo.DUTCH_HALVES_KEY),
+        Arguments.of(DoorKind.PET, RecipeViewerInfo.PET_FLAP_KEY));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("doorsWithTheirOwnLine")
+  @DisplayName("a door with its own rule fills its doorway and explains the rule")
+  void aDoorWithItsOwnRuleExplainsIt(final DoorKind kind, final String key) {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(kind));
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.SIZING_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(key)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.ONE_ITEM_KEY)));
   }
 
   @Test

@@ -1,0 +1,244 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "#flap",
+    "flap": "more-doors:block/pet_door_flap_first"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        3,
+        16,
+        5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            5,
+            16
+          ],
+          "texture": "#flap",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            0,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "texture": "#flap",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            3,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            5,
+            16
+          ],
+          "texture": "#flap",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        11
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            11,
+            0,
+            16,
+            16
+          ],
+          "texture": "#flap",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            11,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            3,
+            16
+          ],
+          "texture": "#flap",
+          "cullface": "south"
+        },
+        "north": {
+          "uv": [
+            0,
+            9,
+            3,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "down": {
+          "uv": [
+            11,
+            13,
+            16,
+            16
+          ],
+          "texture": "#flap",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        5
+      ],
+      "to": [
+        3,
+        16,
+        11
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            5,
+            0,
+            11,
+            9
+          ],
+          "texture": "#flap",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            11,
+            0,
+            5,
+            9
+          ],
+          "texture": "#flap"
+        },
+        "down": {
+          "uv": [
+            5,
+            13,
+            11,
+            16
+          ],
+          "texture": "#flap"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0.5,
+        5.25
+      ],
+      "to": [
+        2,
+        7,
+        10.75
+      ],
+      "rotation": {
+        "origin": [
+          1.5,
+          7,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            5,
+            9,
+            11,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "east": {
+          "uv": [
+            11,
+            9,
+            5,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "north": {
+          "uv": [
+            0,
+            9,
+            1,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            1,
+            16
+          ],
+          "texture": "#flap"
+        },
+        "down": {
+          "uv": [
+            5,
+            15,
+            11,
+            16
+          ],
+          "texture": "#flap"
+        }
+      }
+    }
+  ]
+}

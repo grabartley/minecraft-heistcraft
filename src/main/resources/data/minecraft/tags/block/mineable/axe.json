@@ -8,6 +8,9 @@
     "more-doors:windowed_door",
     "more-doors:keep_door",
     "more-doors:porthole_door",
-    "more-doors:mushroom_door"
+    "more-doors:mushroom_door",
+    "more-doors:bookshelf_door",
+    "more-doors:dutch_door",
+    "more-doors:pet_door"
   ]
 }

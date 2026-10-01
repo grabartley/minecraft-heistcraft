@@ -1,10 +1,20 @@
 package com.grahambartley.moredoors.registry;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.DoorSegment;
+import com.grahambartley.moredoors.block.DutchSplit;
+import com.grahambartley.moredoors.dye.DoorDye;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.util.Identifier;
 
 public record DoorStyleResources(String style, DoorKind kind) {
@@ -19,12 +29,19 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final List<String> SWINGS = List.of("", "_open");
   private static final List<String> SALOON_SEGMENTS = List.of("bottom", "top");
   private static final List<String> SALOON_SWINGS = List.of("", "_forward", "_back");
-  private static final List<String> SALOON_COLUMNS = List.of("only");
+
+  private static final List<String> FLAP_POSES = List.of("", "_open", "_forward", "_back");
+  private static final int TALLEST_CHECKED_DOOR = 8;
+  private static final String MOD_TEXTURE_PREFIX = MoreDoors.MOD_ID + ":";
 
   public static final String SLIDING_PANEL_MODEL = "sliding_panel";
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
   public static final int SLIDING_VARIANTS = 48;
+  public static final int BOOKSHELF_VARIANTS = 25;
+  public static final int DYED_VARIANTS = 48;
+  public static final int DUTCH_VARIANTS = 576;
+  public static final int PET_VARIANTS = 768;
 
   public static DoorStyleResources forDefinition(final DoorDefinition definition) {
     return new DoorStyleResources(definition.name(), definition.kind());
@@ -33,6 +50,10 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public int variantCount() {
     return switch (kind) {
       case MULTI_BLOCK -> MULTI_BLOCK_VARIANTS;
+      case BOOKSHELF -> BOOKSHELF_VARIANTS;
+      case DYED -> DYED_VARIANTS;
+      case DUTCH -> DUTCH_VARIANTS;
+      case PET -> PET_VARIANTS;
       case SLIDING, PORTCULLIS, ROLLER_SHUTTER -> SLIDING_VARIANTS;
       case SALOON -> SALOON_VARIANTS;
     };
@@ -53,9 +74,78 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public List<Path> blockModels() {
     return switch (kind) {
       case MULTI_BLOCK -> multiBlockModels();
+      case BOOKSHELF -> bookshelfModels();
+      case DYED -> dyedModels();
+      case DUTCH -> dutchModels();
+      case PET -> petModels();
       case SLIDING, PORTCULLIS, ROLLER_SHUTTER -> slidingModels();
       case SALOON -> saloonModels();
     };
+  }
+
+  private List<Path> bookshelfModels() {
+    final List<Path> models = new ArrayList<>();
+    models.add(blockModel(style + "_closed"));
+    for (final String segment : SEGMENTS) {
+      for (final String hinge : HINGES) {
+        models.add(blockModel(style + "_" + segment + "_" + hinge + "_open"));
+      }
+    }
+    return models;
+  }
+
+  private List<Path> dyedModels() {
+    final List<Path> models = new ArrayList<>();
+    for (final DoorDye dye : DoorDye.values()) {
+      for (final String segment : SEGMENTS) {
+        for (final String hinge : HINGES) {
+          for (final String swing : SWINGS) {
+            models.add(
+                blockModel(style + "_" + dye.asString() + "_" + segment + "_" + hinge + swing));
+          }
+        }
+      }
+    }
+    return models;
+  }
+
+  public static Set<String> dutchSegmentSplits() {
+    final Set<String> pairs = new LinkedHashSet<>();
+    for (int height = 2; height <= TALLEST_CHECKED_DOOR; height++) {
+      for (int row = 0; row < height; row++) {
+        pairs.add(
+            DoorSegment.forRow(row, height).asString()
+                + "_"
+                + DutchSplit.forRow(row, height).asString());
+      }
+    }
+    return pairs;
+  }
+
+  private List<Path> dutchModels() {
+    final List<Path> models = new ArrayList<>();
+    for (final String pair : dutchSegmentSplits()) {
+      for (final String column : COLUMNS) {
+        for (final String hinge : HINGES) {
+          for (final String swing : SWINGS) {
+            models.add(blockModel(style + "_" + pair + "_" + column + "_" + hinge + swing));
+          }
+        }
+      }
+    }
+    return models;
+  }
+
+  private List<Path> petModels() {
+    final List<Path> models = new ArrayList<>(multiBlockModels());
+    for (final String column : COLUMNS) {
+      for (final String hinge : HINGES) {
+        for (final String pose : FLAP_POSES) {
+          models.add(blockModel(style + "_flap_" + column + "_" + hinge + pose));
+        }
+      }
+    }
+    return models;
   }
 
   private List<Path> saloonModels() {
@@ -114,42 +204,52 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return DATA.resolve("loot_table/blocks").resolve(style + ".json");
   }
 
-  private List<Path> textures() {
-    final List<Path> textures = new ArrayList<>();
-    for (final String segment : textureSegments()) {
-      for (final String column : textureColumns()) {
-        textures.add(blockTexture(style + "_" + segment + "_" + column));
+  public List<Path> textures() {
+    final Set<Path> textures = new LinkedHashSet<>();
+    final List<Path> models = new ArrayList<>(blockModels());
+    models.add(itemModel());
+    for (final Path model : models) {
+      for (final String texture : texturesNamedBy(model)) {
+        if (texture.startsWith(MOD_TEXTURE_PREFIX)) {
+          textures.add(
+              ASSETS
+                  .resolve("textures")
+                  .resolve(texture.substring(MOD_TEXTURE_PREFIX.length()) + ".png"));
+        }
       }
     }
     textures.add(itemTexture());
-    return textures;
+    return List.copyOf(textures);
   }
 
-  private Path blockTexture(final String name) {
-    return ASSETS.resolve("textures/block").resolve(name + ".png");
+  public static List<String> texturesNamedBy(final Path model) {
+    if (!Files.isRegularFile(model)) {
+      return List.of();
+    }
+    try {
+      final JsonObject textures =
+          JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8))
+              .getAsJsonObject()
+              .getAsJsonObject("textures");
+      if (textures == null) {
+        return List.of();
+      }
+      return textures.entrySet().stream()
+          .map(entry -> entry.getValue().getAsString())
+          .filter(texture -> !texture.startsWith("#"))
+          .toList();
+    } catch (final IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
   }
 
   private Path itemTexture() {
     return ASSETS.resolve("textures/item").resolve(style + ".png");
   }
 
-  private List<String> textureSegments() {
-    return switch (kind) {
-      case MULTI_BLOCK, SLIDING, PORTCULLIS, ROLLER_SHUTTER -> SEGMENTS;
-      case SALOON -> SALOON_SEGMENTS;
-    };
-  }
-
-  private List<String> textureColumns() {
-    return switch (kind) {
-      case MULTI_BLOCK, SLIDING, PORTCULLIS, ROLLER_SHUTTER -> COLUMNS;
-      case SALOON -> SALOON_COLUMNS;
-    };
-  }
-
   private List<Path> requiredSharedModels() {
     return switch (kind) {
-      case MULTI_BLOCK -> sharedBlockModels();
+      case MULTI_BLOCK, BOOKSHELF, DYED, DUTCH, PET -> sharedBlockModels();
       case SLIDING, PORTCULLIS, ROLLER_SHUTTER -> List.of(blockModel(SLIDING_PANEL_MODEL));
       case SALOON -> List.of();
     };

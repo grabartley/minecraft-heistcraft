@@ -249,7 +249,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
           final ArmorStandEntity standing =
               context.spawnEntity(
                   EntityType.ARMOR_STAND,
-                  Vec3d.ofBottomCenter(SlidingTestSupport.relative(context, farCell)));
+                  Vec3d.ofBottomCenter(DoorTestSupport.relative(context, farCell)));
           SlidingTestSupport.interact(context, door.origin());
           context.runAtTick(
               3L * slide + 4,
@@ -286,7 +286,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
           final ArmorStandEntity standing =
               context.spawnEntity(
                   EntityType.ARMOR_STAND,
-                  Vec3d.ofBottomCenter(SlidingTestSupport.relative(context, farCell)));
+                  Vec3d.ofBottomCenter(DoorTestSupport.relative(context, farCell)));
           SlidingTestSupport.interact(context, door.origin());
           context.runAtTick(
               2L * slide + 4,
@@ -410,7 +410,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aLockedSlidingDoorStaysShut(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, WIDTH, HEIGHT);
-    LockTestSupport.fit(context, SlidingTestSupport.relative(context, door.origin()), true);
+    LockTestSupport.fit(context, DoorTestSupport.relative(context, door.origin()), true);
 
     final ActionResult result = SlidingTestSupport.interact(context, door.origin());
 

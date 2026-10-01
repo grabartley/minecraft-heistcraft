@@ -106,8 +106,4 @@ public final class RisingTestSupport {
                 .slidingDoors()
                 .fullTravelTicks(SlidingPanel.of(door).travel()));
   }
-
-  public static BlockPos relative(final TestContext context, final BlockPos absolutePos) {
-    return absolutePos.subtract(context.getAbsolutePos(BlockPos.ORIGIN));
-  }
 }

@@ -299,4 +299,31 @@ class DoorStructureTest {
         IllegalStateException.class,
         () -> new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 2).cellFromPocket(0, 0));
   }
+
+  @Test
+  @DisplayName("a cell stands at its closed or open position as asked")
+  void aCellStandsWhereItIsAsked() {
+    final DoorStructure door = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 3, 2, 3);
+
+    assertEquals(door.posAt(2, 1), door.cellPos(2, 1, false));
+    assertEquals(door.openPosAt(2, 1), door.cellPos(2, 1, true));
+  }
+
+  @Test
+  @DisplayName("rows can stand open and shut at once, each cell where its row puts it")
+  void rowsCanStandOpenAndShutAtOnce() {
+    final DoorStructure door = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 3, 4, 3);
+
+    final List<BlockPos> mixed = door.positionsWith(row -> row >= 2);
+
+    assertEquals(door.size(), mixed.size());
+    for (int column = 0; column < 3; column++) {
+      for (int row = 0; row < 4; row++) {
+        assertTrue(
+            mixed.contains(row >= 2 ? door.openPosAt(column, row) : door.posAt(column, row)));
+      }
+    }
+    assertEquals(door.positions(), door.positionsWith(row -> false));
+    assertEquals(door.openPositions(), door.positionsWith(row -> true));
+  }
 }

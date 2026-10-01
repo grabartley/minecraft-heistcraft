@@ -4,6 +4,10 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 
 public enum DoorKind {
   MULTI_BLOCK(DoorInteractionPipeline.STANDARD),
+  BOOKSHELF(DoorInteractionPipeline.STANDARD),
+  DYED(DoorInteractionPipeline.STANDARD),
+  DUTCH(DoorInteractionPipeline.DUTCH),
+  PET(DoorInteractionPipeline.STANDARD),
   SLIDING(DoorInteractionPipeline.STANDARD),
   PORTCULLIS(DoorInteractionPipeline.STANDARD),
   ROLLER_SHUTTER(DoorInteractionPipeline.STANDARD),

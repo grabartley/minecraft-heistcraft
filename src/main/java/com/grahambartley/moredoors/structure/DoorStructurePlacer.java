@@ -94,14 +94,16 @@ public final class DoorStructurePlacer {
 
   public static BlockState stateFor(
       final BaseDoorBlock block, final DoorStructure structure, final int column, final int row) {
-    return block
-        .getDefaultState()
-        .with(DoorBlock.FACING, structure.facing())
-        .with(DoorBlock.OPEN, false)
-        .with(DoorBlock.POWERED, false)
-        .with(DoorBlock.HINGE, structure.hingeForColumn(column))
-        .with(DoorBlock.HALF, row == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
-        .with(BaseDoorBlock.SEGMENT, DoorSegment.forRow(row, structure.height()))
-        .with(BaseDoorBlock.COLUMN, structure.columnAt(column));
+    final BlockState cell =
+        block
+            .getDefaultState()
+            .with(DoorBlock.FACING, structure.facing())
+            .with(DoorBlock.OPEN, false)
+            .with(DoorBlock.POWERED, false)
+            .with(DoorBlock.HINGE, structure.hingeForColumn(column))
+            .with(DoorBlock.HALF, row == 0 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+            .with(BaseDoorBlock.SEGMENT, DoorSegment.forRow(row, structure.height()))
+            .with(BaseDoorBlock.COLUMN, structure.columnAt(column));
+    return block.cellState(cell, structure, column, row);
   }
 }

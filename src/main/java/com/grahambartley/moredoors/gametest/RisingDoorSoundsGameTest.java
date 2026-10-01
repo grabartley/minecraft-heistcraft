@@ -25,7 +25,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
   private static final String SHUT = "more-doors:block.roller_shutter.shut";
 
   private static BlockPos inFrontOf(final TestContext context, final DoorStructure door) {
-    return RisingTestSupport.relative(context, door.origin()).offset(RisingTestSupport.FACING, 2);
+    return DoorTestSupport.relative(context, door.origin()).offset(RisingTestSupport.FACING, 2);
   }
 
   private static List<String> heardAtRow(
@@ -36,7 +36,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
     return KnockTestSupport.soundsHeardAt(
         context,
         listener,
-        RisingTestSupport.relative(context, door.posAt((door.width() - 1) / 2, row)));
+        DoorTestSupport.relative(context, door.posAt((door.width() - 1) / 2, row)));
   }
 
   private static List<String> heardFromTheTop(
@@ -81,7 +81,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
     final ConnectedTestPlayer listener =
         KnockTestSupport.listener(context, inFrontOf(context, door));
     final BlockPos power =
-        RisingTestSupport.relative(context, door.origin())
+        DoorTestSupport.relative(context, door.origin())
             .offset(RisingTestSupport.FACING.getOpposite());
     context.setBlockState(power, Blocks.REDSTONE_BLOCK);
 
@@ -153,7 +153,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
           final ChickenEntity underneath =
               context.spawnEntity(
                   EntityType.CHICKEN,
-                  Vec3d.ofBottomCenter(RisingTestSupport.relative(context, door.origin())));
+                  Vec3d.ofBottomCenter(DoorTestSupport.relative(context, door.origin())));
           underneath.setAiDisabled(true);
           listener.forgetReceived();
           RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());

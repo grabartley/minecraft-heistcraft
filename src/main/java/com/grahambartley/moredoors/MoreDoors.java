@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.block.entity.ModBlockEntities;
 import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
+import com.grahambartley.moredoors.dye.DoorDyeRecipes;
 import com.grahambartley.moredoors.knock.DoorKnocking;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.DoorLockSync;
@@ -46,6 +47,7 @@ public class MoreDoors implements ModInitializer {
     LockComponents.register();
     LockItems.register();
     LockRecipes.register();
+    DoorDyeRecipes.register();
     ModSounds.register();
     DoorOperationGates.shared().register(new LockOpeningGate());
     LockUse.register();

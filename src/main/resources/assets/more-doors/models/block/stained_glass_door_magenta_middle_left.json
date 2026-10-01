@@ -1,0 +1,6 @@
+{
+  "parent": "more-doors:block/door_middle_left",
+  "textures": {
+    "middle": "minecraft:block/magenta_stained_glass"
+  }
+}

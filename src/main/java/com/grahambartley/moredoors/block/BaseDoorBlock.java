@@ -32,8 +32,10 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorBlock extends DoorBlock {
@@ -96,6 +98,30 @@ public class BaseDoorBlock extends DoorBlock {
 
   public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {}
 
+  public void applyItem(
+      final ServerWorld world, final DoorStructure structure, final ItemStack stack) {}
+
+  public void onCellsArranged(final ServerWorld world, final DoorStructure structure) {}
+
+  public ItemStack droppedStack(final BlockView world, final BlockPos pos, final BlockState state) {
+    return new ItemStack(asItem());
+  }
+
+  public BlockState cellState(
+      final BlockState state, final DoorStructure structure, final int column, final int row) {
+    return state;
+  }
+
+  protected BlockState keptThroughNeighborUpdate(
+      final WorldAccess world, final BlockPos pos, final BlockState updated, final BlockState own) {
+    return updated.with(SEGMENT, own.get(SEGMENT)).with(COLUMN, own.get(COLUMN));
+  }
+
+  @Override
+  public ItemStack getPickStack(final WorldView world, final BlockPos pos, final BlockState state) {
+    return droppedStack(world, pos, state);
+  }
+
   public boolean setStructureOpen(
       final ServerWorld world,
       final DoorStructure structure,
@@ -137,7 +163,7 @@ public class BaseDoorBlock extends DoorBlock {
     final BlockState updated =
         super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     if (updated.isOf(this)) {
-      return updated.with(SEGMENT, state.get(SEGMENT)).with(COLUMN, state.get(COLUMN));
+      return keptThroughNeighborUpdate(world, pos, updated, state);
     }
     return losesItsFooting(state, direction) && !state.canPlaceAt(world, pos)
         ? Blocks.AIR.getDefaultState()
@@ -157,7 +183,7 @@ public class BaseDoorBlock extends DoorBlock {
         return state;
       }
       if (harvested) {
-        Block.dropStack(serverWorld, pos, new ItemStack(asItem()));
+        Block.dropStack(serverWorld, pos, droppedStack(world, pos, state));
       }
     }
     return super.onBreak(world, pos, state, player);

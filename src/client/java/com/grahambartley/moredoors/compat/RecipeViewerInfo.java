@@ -24,11 +24,23 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String SLIDES_KEY = KEY_PREFIX + "slides";
   public static final String NEEDS_WALL_KEY = KEY_PREFIX + "needs_wall";
   public static final String RISES_KEY = KEY_PREFIX + "rises";
+  public static final String FLUSH_KEY = KEY_PREFIX + "flush";
+  public static final String DYED_KEY = KEY_PREFIX + "dyed";
+  public static final String DUTCH_HALVES_KEY = KEY_PREFIX + "dutch_halves";
+  public static final String PET_FLAP_KEY = KEY_PREFIX + "pet_flap";
   public static final String OPENS_BY_HAND_NOT_VILLAGERS_KEY =
       KEY_PREFIX + "opens_by_hand_not_villagers";
 
   private static final List<String> MULTI_BLOCK_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
+  private static final List<String> BOOKSHELF_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, FLUSH_KEY);
+  private static final List<String> DYED_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, DYED_KEY);
+  private static final List<String> DUTCH_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, DUTCH_HALVES_KEY);
+  private static final List<String> PET_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, PET_FLAP_KEY);
   private static final List<String> SALOON_LINES =
       List.of(SHORT_LEAF_KEY, BOTH_WAYS_KEY, RETURNS_TO_REST_KEY);
   private static final List<String> SLIDING_LINES = List.of(SIZING_KEY, SLIDES_KEY, NEEDS_WALL_KEY);
@@ -65,6 +77,10 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static List<String> shapeLinesFor(final RegisteredDoor door) {
     return switch (door.definition().kind()) {
       case MULTI_BLOCK -> MULTI_BLOCK_LINES;
+      case BOOKSHELF -> BOOKSHELF_LINES;
+      case DYED -> DYED_LINES;
+      case DUTCH -> DUTCH_LINES;
+      case PET -> PET_LINES;
       case SLIDING -> SLIDING_LINES;
       case PORTCULLIS, ROLLER_SHUTTER -> RISING_LINES;
       case SALOON -> SALOON_LINES;

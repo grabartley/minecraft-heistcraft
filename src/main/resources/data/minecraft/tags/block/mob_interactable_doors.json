@@ -19,6 +19,10 @@
     "more-doors:bone_door",
     "more-doors:ice_door",
     "more-doors:amethyst_door",
-    "more-doors:sculk_door"
+    "more-doors:sculk_door",
+    "more-doors:bookshelf_door",
+    "more-doors:stained_glass_door",
+    "more-doors:dutch_door",
+    "more-doors:pet_door"
   ]
 }

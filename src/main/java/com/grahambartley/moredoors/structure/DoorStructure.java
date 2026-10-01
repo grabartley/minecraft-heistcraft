@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -116,13 +117,7 @@ public record DoorStructure(
   }
 
   public List<BlockPos> openPositions() {
-    final List<BlockPos> positions = new ArrayList<>(size());
-    for (int column = 0; column < width; column++) {
-      for (int row = 0; row < height; row++) {
-        positions.add(openPosAt(column, row));
-      }
-    }
-    return positions;
+    return positionsWith(row -> true);
   }
 
   public List<BlockPos> swingOnlyPositions() {
@@ -140,14 +135,22 @@ public record DoorStructure(
     return open ? openPositions() : positions();
   }
 
-  public List<BlockPos> positions() {
+  public BlockPos cellPos(final int column, final int row, final boolean open) {
+    return open ? openPosAt(column, row) : posAt(column, row);
+  }
+
+  public List<BlockPos> positionsWith(final IntPredicate openRows) {
     final List<BlockPos> positions = new ArrayList<>(size());
     for (int column = 0; column < width; column++) {
       for (int row = 0; row < height; row++) {
-        positions.add(posAt(column, row));
+        positions.add(cellPos(column, row, openRows.test(row)));
       }
     }
     return positions;
+  }
+
+  public List<BlockPos> positions() {
+    return positionsWith(row -> false);
   }
 
   public Direction pocketDirection() {

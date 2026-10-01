@@ -187,7 +187,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   public void anArrowFliesThroughAShutPortcullis(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, PORTCULLIS, 1, 2);
     final Vec3d panel =
-        Vec3d.ofCenter(RisingTestSupport.relative(context, door.origin())).add(0, 0.5, 0);
+        Vec3d.ofCenter(DoorTestSupport.relative(context, door.origin())).add(0, 0.5, 0);
     final Vec3d start = panel.offset(RisingTestSupport.FACING, 1.25);
     final ArrowEntity arrow = context.spawnEntity(EntityType.ARROW, start);
     arrow.setNoGravity(true);
@@ -218,7 +218,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
         rise + 2,
         () -> {
           final Vec3d standingAt =
-              Vec3d.ofBottomCenter(RisingTestSupport.relative(context, door.origin()));
+              Vec3d.ofBottomCenter(DoorTestSupport.relative(context, door.origin()));
           final ArmorStandEntity standing = context.spawnEntity(EntityType.ARMOR_STAND, standingAt);
           final float health = standing.getHealth();
           RisingTestSupport.interact(context, SHUTTER, door.origin());
@@ -252,7 +252,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
           final ArmorStandEntity standing =
               context.spawnEntity(
                   EntityType.ARMOR_STAND,
-                  Vec3d.ofBottomCenter(RisingTestSupport.relative(context, door.origin())));
+                  Vec3d.ofBottomCenter(DoorTestSupport.relative(context, door.origin())));
           RisingTestSupport.interact(context, SHUTTER, door.origin());
           context.runAtTick(
               2L * rise + 6,
@@ -275,7 +275,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aLockedShutterStaysDown(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, SHUTTER, 2, 2);
-    LockTestSupport.fit(context, RisingTestSupport.relative(context, door.origin()), true);
+    LockTestSupport.fit(context, DoorTestSupport.relative(context, door.origin()), true);
 
     final ActionResult result = RisingTestSupport.interact(context, SHUTTER, door.origin());
 
@@ -315,7 +315,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
     final DoorStructure door = RisingTestSupport.place(context, PORTCULLIS, 2, 2);
     final int rise = RisingTestSupport.fullRiseTicks(door);
     final BlockPos inFront =
-        RisingTestSupport.relative(context, door.origin())
+        DoorTestSupport.relative(context, door.origin())
             .offset(RisingTestSupport.FACING.getOpposite());
     context.setBlockState(inFront, Blocks.REDSTONE_BLOCK);
 
@@ -344,7 +344,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
     final DoorStructure door = RisingTestSupport.place(context, PORTCULLIS, 1, 2);
     final BlockPos pos = door.origin();
     final BlockState state = context.getWorld().getBlockState(pos);
-    final BlockPos relative = RisingTestSupport.relative(context, pos);
+    final BlockPos relative = DoorTestSupport.relative(context, pos);
     final ArmorStandEntity walker =
         context.spawnEntity(
             EntityType.ARMOR_STAND,

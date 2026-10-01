@@ -173,13 +173,13 @@ public final class DoorStructureToggle {
     }
   }
 
-  private static boolean isOwnedBy(
+  static boolean isOwnedBy(
       final ServerWorld world, final DoorStructure structure, final BlockPos pos) {
     return world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
         && DoorStructures.at(world, pos).filter(structure::equals).isPresent();
   }
 
-  private static void relocate(
+  static void relocate(
       final ServerWorld world,
       final DoorStructure structure,
       final BaseDoorBlock block,

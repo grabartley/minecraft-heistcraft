@@ -26,6 +26,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String RISES_KEY = KEY_PREFIX + "rises";
   public static final String PARTS_KEY = KEY_PREFIX + "parts";
   public static final String OPENS_ITSELF_KEY = KEY_PREFIX + "opens_itself";
+  public static final String HEAVY_SWING_KEY = KEY_PREFIX + "heavy_swing";
   public static final String FLUSH_KEY = KEY_PREFIX + "flush";
   public static final String DYED_KEY = KEY_PREFIX + "dyed";
   public static final String DUTCH_HALVES_KEY = KEY_PREFIX + "dutch_halves";
@@ -49,6 +50,8 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   private static final List<String> RISING_LINES = List.of(SIZING_KEY, RISES_KEY);
   private static final List<String> CURTAIN_LINES = List.of(SIZING_KEY, PARTS_KEY, DYED_KEY);
   private static final List<String> AUTOMATIC_LINES = List.of(SIZING_KEY, PARTS_KEY);
+  private static final List<String> VAULT_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, HEAVY_SWING_KEY);
   private static final String ID_PREFIX = "info/";
 
   public RecipeViewerInfo {
@@ -89,6 +92,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
       case PORTCULLIS, ROLLER_SHUTTER -> RISING_LINES;
       case CURTAIN -> CURTAIN_LINES;
       case AUTOMATIC -> AUTOMATIC_LINES;
+      case VAULT -> VAULT_LINES;
       case SALOON -> SALOON_LINES;
     };
   }

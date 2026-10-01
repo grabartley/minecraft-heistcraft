@@ -209,5 +209,7 @@
   "more-doors.config.option.sliding.automaticDetectionDistance": "Automatic door distance",
   "more-doors.config.option.sliding.automaticDetectionDistance.description": "How many blocks in front of either side of an automatic door a player has to be for it to open.",
   "more-doors.info.door.parts": "It parts from the middle into two halves that slide apart, however wide it is, and leaves a thin band at each side to pull it shut. Open, the bands are not in the way.",
-  "more-doors.info.door.opens_itself": "Opens by itself when a player walks up to either side, and closes a second after the last one leaves. Mobs and villagers never open it, and redstone holds it open."
+  "more-doors.info.door.opens_itself": "Opens by itself when a player walks up to either side, and closes a second after the last one leaves. Mobs and villagers never open it, and redstone holds it open.",
+  "block.more-doors.vault_door": "Vault Door",
+  "more-doors.info.door.heavy_swing": "It takes two seconds to swing open or shut. Use it again part way and it turns back from where it is. It will not start to move while anyone is in its way."
 }

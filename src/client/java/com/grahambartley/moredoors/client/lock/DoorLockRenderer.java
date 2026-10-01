@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.client.lock;
 import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
+import com.grahambartley.moredoors.client.render.VaultLeafSwing;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -13,6 +14,7 @@ import com.grahambartley.moredoors.lock.LockSwing;
 import com.grahambartley.moredoors.lock.LockableDoors;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -106,14 +108,20 @@ public final class DoorLockRenderer {
       final BlockState state,
       final LockFace face) {
     final Direction facing = state.get(DoorBlock.FACING);
+    final Optional<VaultLeafSwing> vault = VaultLeafSwing.firstLeafAt(world, pos);
     final boolean slides = state.getBlock() instanceof SlidingDoorBlock;
-    final boolean swings = state.get(DoorBlock.OPEN) && !slides;
-    final int leafWidth = LockLeaf.widthAt(world, pos);
-    final Vec3d offset = LockPlacement.offsetFor(state, leafWidth, face);
+    final boolean swings = state.get(DoorBlock.OPEN) && !slides && vault.isEmpty();
+    final int leafWidth =
+        vault.map(VaultLeafSwing::width).orElseGet(() -> LockLeaf.widthAt(world, pos));
+    final Vec3d offset =
+        LockPlacement.offsetFor(state.with(DoorBlock.OPEN, false), leafWidth, face);
+    final double progress = VaultLeafSwing.progressAt(world, pos, tick);
     final Vec3d swung =
         swings
             ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))
-            : offset.add(SlidingPanelOffsets.at(world, pos, tick));
+            : vault
+                .map(leaf -> leaf.swing(offset, progress))
+                .orElseGet(() -> offset.add(SlidingPanelOffsets.at(world, pos, tick)));
     matrices.push();
     matrices.translate(
         pos.getX() + swung.getX() - camera.getX(),
@@ -123,7 +131,8 @@ public final class DoorLockRenderer {
         RotationAxis.POSITIVE_Y.rotationDegrees(
             -facing.asRotation()
                 + face.turnDegrees()
-                + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE))));
+                + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE))
+                + vault.map(leaf -> leaf.degreesAt(progress)).orElse(0.0f)));
     matrices.scale(SCALE, SCALE, SCALE);
     MinecraftClient.getInstance()
         .getItemRenderer()

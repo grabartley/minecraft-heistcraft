@@ -116,6 +116,24 @@ public final class ModBlockSetTypes {
           SoundEvents.BLOCK_VAULT_CLOSE_SHUTTER,
           SoundEvents.BLOCK_VAULT_OPEN_SHUTTER);
 
+  public static final BlockSetType VAULT_DOOR =
+      BlockSetType.register(
+          new BlockSetType(
+              MoreDoors.MOD_ID + ":vault_door",
+              true,
+              false,
+              false,
+              BlockSetType.ActivationRule.MOBS,
+              BlockSoundGroup.VAULT,
+              SoundEvents.BLOCK_VAULT_DEACTIVATE,
+              SoundEvents.BLOCK_VAULT_ACTIVATE,
+              SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE,
+              SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN,
+              SoundEvents.BLOCK_METAL_PRESSURE_PLATE_CLICK_OFF,
+              SoundEvents.BLOCK_METAL_PRESSURE_PLATE_CLICK_ON,
+              SoundEvents.BLOCK_STONE_BUTTON_CLICK_OFF,
+              SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON));
+
   private ModBlockSetTypes() {}
 
   private static BlockSetType door(

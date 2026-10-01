@@ -70,7 +70,7 @@ public final class PartingTestSupport {
       return SlidingPanel.FULL_COVER;
     }
     if (door.isMiddleColumn(column)) {
-      return door.width() == 1 ? PartingDoorBlock.MIDDLE_BAND_COVER : 0;
+      return door.width() == 1 ? PartingDoorBlock.ONLY_CELL_BAND_COVER : 0;
     }
     return column == 0 || column == door.width() - 1 ? PartingDoorBlock.EDGE_BAND_COVER : 0;
   }

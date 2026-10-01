@@ -44,7 +44,8 @@ class RecipeViewerInfoTest {
         RecipeViewerInfo.DUTCH_HALVES_KEY,
         RecipeViewerInfo.PET_FLAP_KEY,
         RecipeViewerInfo.PARTS_KEY,
-        RecipeViewerInfo.OPENS_ITSELF_KEY);
+        RecipeViewerInfo.OPENS_ITSELF_KEY,
+        RecipeViewerInfo.HEAVY_SWING_KEY);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -132,7 +133,8 @@ class RecipeViewerInfoTest {
         Arguments.of(DoorKind.BOOKSHELF, RecipeViewerInfo.FLUSH_KEY),
         Arguments.of(DoorKind.DYED, RecipeViewerInfo.DYED_KEY),
         Arguments.of(DoorKind.DUTCH, RecipeViewerInfo.DUTCH_HALVES_KEY),
-        Arguments.of(DoorKind.PET, RecipeViewerInfo.PET_FLAP_KEY));
+        Arguments.of(DoorKind.PET, RecipeViewerInfo.PET_FLAP_KEY),
+        Arguments.of(DoorKind.VAULT, RecipeViewerInfo.HEAVY_SWING_KEY));
   }
 
   @ParameterizedTest(name = "{0}")

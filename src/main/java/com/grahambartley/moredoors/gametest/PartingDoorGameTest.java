@@ -1,13 +1,11 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.block.PartingDoorBlock;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -59,10 +57,18 @@ public final class PartingDoorGameTest implements FabricGameTest {
         PartingTestSupport.isSettled(context, door, false),
         style + " should stand shut, but covers " + PartingTestSupport.coversOf(context, door));
     for (int column = 0; column < width; column++) {
-      final BlockState cell = context.getWorld().getBlockState(door.posAt(column, 0));
+      final BlockPos pos = door.posAt(column, 0);
       context.assertTrue(
-          cell.get(PartingDoorBlock.MIDDLE) == door.isMiddleColumn(column),
-          "column " + column + " of a " + width + " wide " + style + " has the wrong middle mark");
+          PartingTestSupport.parting(style)
+                  .isMiddle(context.getWorld(), pos, context.getWorld().getBlockState(pos))
+              == door.isMiddleColumn(column),
+          "column "
+              + column
+              + " of a "
+              + width
+              + " wide "
+              + style
+              + " is wrongly taken for the middle, or missed");
     }
     context.complete();
   }

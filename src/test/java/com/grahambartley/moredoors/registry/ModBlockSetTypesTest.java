@@ -96,7 +96,8 @@ class ModBlockSetTypesTest {
         Arguments.of("more-doors:amethyst_door", ModBlockSetTypes.AMETHYST_DOOR),
         Arguments.of("more-doors:sculk_door", ModBlockSetTypes.SCULK_DOOR),
         Arguments.of("more-doors:curtain_door", ModBlockSetTypes.CURTAIN_DOOR),
-        Arguments.of("more-doors:automatic_door", ModBlockSetTypes.AUTOMATIC_DOOR));
+        Arguments.of("more-doors:automatic_door", ModBlockSetTypes.AUTOMATIC_DOOR),
+        Arguments.of("more-doors:vault_door", ModBlockSetTypes.VAULT_DOOR));
   }
 
   @ParameterizedTest
@@ -121,5 +122,15 @@ class ModBlockSetTypesTest {
     assertSame(BlockSoundGroup.GLASS, ModBlockSetTypes.AUTOMATIC_DOOR.soundType());
     assertSame(SoundEvents.BLOCK_VAULT_OPEN_SHUTTER, ModBlockSetTypes.AUTOMATIC_DOOR.doorOpen());
     assertSame(SoundEvents.BLOCK_VAULT_CLOSE_SHUTTER, ModBlockSetTypes.AUTOMATIC_DOOR.doorClose());
+  }
+
+  @Test
+  @DisplayName("a vault door sounds like a trial vault, opens by hand, and ignores wind charges")
+  void aVaultDoorSoundsLikeAVault() {
+    assertSame(BlockSoundGroup.VAULT, ModBlockSetTypes.VAULT_DOOR.soundType());
+    assertSame(SoundEvents.BLOCK_VAULT_ACTIVATE, ModBlockSetTypes.VAULT_DOOR.doorOpen());
+    assertSame(SoundEvents.BLOCK_VAULT_DEACTIVATE, ModBlockSetTypes.VAULT_DOOR.doorClose());
+    assertTrue(ModBlockSetTypes.VAULT_DOOR.canOpenByHand());
+    assertFalse(ModBlockSetTypes.VAULT_DOOR.canOpenByWindCharge());
   }
 }

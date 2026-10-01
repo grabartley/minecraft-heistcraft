@@ -69,6 +69,13 @@ class DoorSettingsTest {
             false,
             true),
         Arguments.of(
+            "vault",
+            DoorSettings.metal(MapColor.IRON_GRAY, BlockSoundGroup.VAULT),
+            BlockSoundGroup.VAULT,
+            DoorSettings.METAL_STRENGTH,
+            true,
+            false),
+        Arguments.of(
             "metal",
             DoorSettings.metal(MapColor.GOLD),
             BlockSoundGroup.METAL,

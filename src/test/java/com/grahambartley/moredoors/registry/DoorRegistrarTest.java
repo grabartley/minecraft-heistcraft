@@ -18,6 +18,7 @@ import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.item.DyedDoorItem;
@@ -97,6 +98,7 @@ class DoorRegistrarTest {
         Arguments.of(DoorKind.ROLLER_SHUTTER, RollerShutterDoorBlock.class),
         Arguments.of(DoorKind.CURTAIN, CurtainDoorBlock.class),
         Arguments.of(DoorKind.AUTOMATIC, AutomaticDoorBlock.class),
+        Arguments.of(DoorKind.VAULT, VaultDoorBlock.class),
         Arguments.of(DoorKind.SALOON, SaloonDoorBlock.class));
   }
 

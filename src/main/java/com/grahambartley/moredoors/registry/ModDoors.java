@@ -124,7 +124,12 @@ public final class ModDoors {
                   ModBlockSetTypes.AUTOMATIC_DOOR,
                   DoorSettings.glass(MapColor.TERRACOTTA_ORANGE))
               .with(DoorTransparency.TRANSLUCENT)
-              .with(DoorKind.AUTOMATIC));
+              .with(DoorKind.AUTOMATIC),
+          DoorDefinition.of(
+                  "vault_door",
+                  ModBlockSetTypes.VAULT_DOOR,
+                  DoorSettings.metal(MapColor.IRON_GRAY, BlockSoundGroup.VAULT))
+              .with(DoorKind.VAULT));
 
   private static List<RegisteredDoor> doors = List.of();
 

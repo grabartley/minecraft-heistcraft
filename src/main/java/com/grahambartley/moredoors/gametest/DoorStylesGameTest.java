@@ -42,7 +42,10 @@ public final class DoorStylesGameTest implements FabricGameTest {
     final List<TestFunction> functions = new ArrayList<>();
     for (final DoorDefinition definition : ModDoors.DEFINITIONS) {
       final boolean slides = definition.kind() == DoorKind.SLIDING;
-      final boolean framed = definition.kind().rises() || definition.kind().parts();
+      final boolean framed =
+          definition.kind().rises()
+              || definition.kind().parts()
+              || definition.kind() == DoorKind.VAULT;
       functions.add(
           new TestFunction(
               BATCH,

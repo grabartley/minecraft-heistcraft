@@ -1,54 +1,77 @@
 package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.SlidingDoorLayout;
-import net.minecraft.block.Block;
+import com.grahambartley.moredoors.structure.SlidingPanel;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldAccess;
 
 public abstract class PartingDoorBlock extends SlidingDoorBlock {
 
-  public static final BooleanProperty MIDDLE = BooleanProperty.of("middle");
-
   public static final int EDGE_BAND_COVER = 1;
-  public static final int MIDDLE_BAND_COVER = 2;
+  public static final int ONLY_CELL_BAND_COVER = 2;
+  public static final int LONGEST_SCAN = 64;
 
   protected PartingDoorBlock(
       final BlockSetType blockSetType,
       final Settings settings,
       final DoorInteractionPipeline interactionPipeline) {
-    super(blockSetType, settings, interactionPipeline);
-    setDefaultState(getDefaultState().with(MIDDLE, false));
+    super(blockSetType, settings.dynamicBounds(), interactionPipeline);
   }
 
   public static boolean isOpenBand(final BlockState state) {
     return state.get(OPEN)
-        && state.get(COVER) <= (state.get(MIDDLE) ? MIDDLE_BAND_COVER : EDGE_BAND_COVER);
+        && state.get(COVER)
+            <= (state.get(COLUMN) == DoorColumn.ONLY ? ONLY_CELL_BAND_COVER : EDGE_BAND_COVER);
+  }
+
+  public boolean isMiddle(final BlockView world, final BlockPos pos, final BlockState state) {
+    final DoorColumn column = state.get(COLUMN);
+    if (column == DoorColumn.ONLY) {
+      return true;
+    }
+    if (column != DoorColumn.INNER) {
+      return false;
+    }
+    final Direction width = DoorOrientation.widthDirection(state.get(FACING));
+    final int towardFirst = stepsToEdge(world, pos, state, width.getOpposite());
+    return towardFirst > 0 && towardFirst == stepsToEdge(world, pos, state, width);
+  }
+
+  private int stepsToEdge(
+      final BlockView world, final BlockPos pos, final BlockState state, final Direction toward) {
+    BlockPos cursor = pos;
+    for (int steps = 1; steps <= LONGEST_SCAN; steps++) {
+      cursor = cursor.offset(toward);
+      final BlockState next = world.getBlockState(cursor);
+      if (!next.isOf(this) || next.get(FACING) != state.get(FACING)) {
+        return -1;
+      }
+      if (next.get(COLUMN) != DoorColumn.INNER) {
+        return steps;
+      }
+    }
+    return -1;
   }
 
   @Override
-  protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
-    super.appendProperties(builder);
-    builder.add(MIDDLE);
-  }
-
-  @Override
-  public VoxelShape panelShape(final BlockState state) {
-    return state.get(MIDDLE)
-        ? SlidingPanelShapes.middleShapeFor(state.get(FACING), state.get(COVER))
-        : super.panelShape(state);
+  public VoxelShape panelShape(final BlockView world, final BlockPos pos, final BlockState state) {
+    final int cover = state.get(COVER);
+    final boolean partlyCovered = cover > 0 && cover < SlidingPanel.FULL_COVER;
+    return partlyCovered && isMiddle(world, pos, state)
+        ? SlidingPanelShapes.middleShapeFor(state.get(FACING), cover)
+        : super.panelShape(world, pos, state);
   }
 
   @Override
@@ -60,19 +83,6 @@ public abstract class PartingDoorBlock extends SlidingDoorBlock {
     return isOpenBand(state)
         ? VoxelShapes.empty()
         : super.getCollisionShape(state, world, pos, context);
-  }
-
-  @Override
-  public BlockState cellState(
-      final BlockState state, final DoorStructure structure, final int column, final int row) {
-    return super.cellState(state, structure, column, row)
-        .with(MIDDLE, structure.isMiddleColumn(column));
-  }
-
-  @Override
-  protected BlockState keptThroughNeighborUpdate(
-      final WorldAccess world, final BlockPos pos, final BlockState updated, final BlockState own) {
-    return super.keptThroughNeighborUpdate(world, pos, updated, own).with(MIDDLE, own.get(MIDDLE));
   }
 
   @Override

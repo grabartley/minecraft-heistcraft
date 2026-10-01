@@ -13,6 +13,7 @@ public enum DoorKind {
   ROLLER_SHUTTER(DoorInteractionPipeline.STANDARD),
   CURTAIN(DoorInteractionPipeline.STANDARD),
   AUTOMATIC(DoorInteractionPipeline.AUTOMATIC),
+  VAULT(DoorInteractionPipeline.STANDARD),
   SALOON(DoorInteractionPipeline.SALOON);
 
   private final DoorInteractionPipeline defaultPipeline;

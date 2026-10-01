@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.function.Predicate;
@@ -27,10 +28,13 @@ public final class ModBlockEntities {
   public static final Identifier AUTOMATIC_DOOR_ID =
       Identifier.of(MoreDoors.MOD_ID, "automatic_door");
 
+  public static final Identifier VAULT_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "vault_door");
+
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
   private static BlockEntityType<DyedDoorBlockEntity> dyedDoor;
   private static BlockEntityType<DyedSlidingDoorBlockEntity> dyedSlidingDoor;
   private static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor;
+  private static BlockEntityType<VaultDoorBlockEntity> vaultDoor;
 
   private ModBlockEntities() {}
 
@@ -62,6 +66,11 @@ public final class ModBlockEntities {
             AUTOMATIC_DOOR_ID,
             AutomaticDoorBlockEntity::new,
             blocks(doors, AutomaticDoorBlock.class::isInstance));
+    vaultDoor =
+        register(
+            VAULT_DOOR_ID,
+            VaultDoorBlockEntity::new,
+            blocks(doors, VaultDoorBlock.class::isInstance));
   }
 
   private static Block[] blocks(final List<RegisteredDoor> doors, final Predicate<Block> kept) {
@@ -92,6 +101,10 @@ public final class ModBlockEntities {
 
   public static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor() {
     return registered(automaticDoor);
+  }
+
+  public static BlockEntityType<VaultDoorBlockEntity> vaultDoor() {
+    return registered(vaultDoor);
   }
 
   private static <T extends BlockEntity> BlockEntityType<T> registered(

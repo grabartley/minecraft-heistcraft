@@ -25,6 +25,7 @@ class DoorKindTest {
         Arguments.of(DoorKind.ROLLER_SHUTTER, true),
         Arguments.of(DoorKind.CURTAIN, false),
         Arguments.of(DoorKind.AUTOMATIC, false),
+        Arguments.of(DoorKind.VAULT, false),
         Arguments.of(DoorKind.SALOON, false));
   }
 

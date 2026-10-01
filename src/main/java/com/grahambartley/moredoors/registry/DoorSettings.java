@@ -45,7 +45,12 @@ public final class DoorSettings {
   }
 
   public static Supplier<AbstractBlock.Settings> metal(final MapColor mapColor) {
-    return () -> base(mapColor, METAL_STRENGTH).sounds(BlockSoundGroup.METAL).requiresTool();
+    return metal(mapColor, BlockSoundGroup.METAL);
+  }
+
+  public static Supplier<AbstractBlock.Settings> metal(
+      final MapColor mapColor, final BlockSoundGroup sounds) {
+    return () -> base(mapColor, METAL_STRENGTH).sounds(sounds).requiresTool();
   }
 
   private static AbstractBlock.Settings base(final MapColor mapColor, final float strength) {

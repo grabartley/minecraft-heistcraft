@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.door;
 
-import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
@@ -9,7 +8,6 @@ import com.grahambartley.moredoors.structure.DutchDoorState;
 import com.grahambartley.moredoors.structure.DutchDoorToggle;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 
 public final class DutchDoorHandler implements DoorInteractionHandler {
@@ -36,13 +34,10 @@ public final class DutchDoorHandler implements DoorInteractionHandler {
     if (DutchDoorToggle.moveTo(world, structure, target, context.player())) {
       return ActionResult.SUCCESS;
     }
-    if (context.player() != null
-        && target.isMoreOpenThan(current)
+    if (target.isMoreOpenThan(current)
         && !DoorStructureToggle.hasRoomFor(
             world, structure, opening -> target.opensRow(opening, structure.height()))) {
-      context
-          .player()
-          .sendMessage(Text.translatable(RefusalReason.NO_ROOM_TO_SWING.translationKey()), true);
+      DoorStructureToggle.tellNoRoomToSwing(context.player());
     }
     return ActionResult.FAIL;
   }

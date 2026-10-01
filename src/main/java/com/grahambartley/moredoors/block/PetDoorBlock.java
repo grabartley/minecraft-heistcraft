@@ -36,6 +36,8 @@ public class PetDoorBlock extends BaseDoorBlock {
   public static final EnumProperty<PetFlap> FLAP = EnumProperty.of("flap", PetFlap.class);
   public static final int FLAP_SETTLE_TICKS = 10;
   public static final float FLAP_VOLUME = 0.6f;
+  public static final float FLAP_LOWEST_PITCH = 0.9f;
+  public static final float FLAP_PITCH_SPREAD = 0.2f;
 
   public static final MapCodec<PetDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -123,23 +125,26 @@ public class PetDoorBlock extends BaseDoorBlock {
               serverWorld,
               flap,
               SoundCue.block(
-                  flapSound(), FLAP_VOLUME, serverWorld.getRandom().nextFloat() * 0.2f + 0.9f));
+                  flapSound(),
+                  FLAP_VOLUME,
+                  serverWorld.getRandom().nextFloat() * FLAP_PITCH_SPREAD + FLAP_LOWEST_PITCH));
     }
   }
 
   @Override
   protected void scheduledTick(
       final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
-    if (state.get(FLAP).isSwinging()) {
-      if (world
-          .getEntitiesByClass(
-              TameableEntity.class, new Box(pos), pet -> PetPassage.passes(state, pet, pos))
-          .isEmpty()) {
-        world.setBlockState(pos, state.with(FLAP, PetFlap.SHUT), Block.NOTIFY_LISTENERS);
-      } else {
-        world.scheduleBlockTick(pos, this, FLAP_SETTLE_TICKS);
-      }
+    if (!state.get(FLAP).isSwinging()) {
+      super.scheduledTick(state, world, pos, random);
+      return;
     }
-    super.scheduledTick(world.getBlockState(pos), world, pos, random);
+    if (world
+        .getEntitiesByClass(
+            TameableEntity.class, new Box(pos), pet -> PetPassage.passes(state, pet, pos))
+        .isEmpty()) {
+      world.setBlockState(pos, state.with(FLAP, PetFlap.SHUT), Block.NOTIFY_LISTENERS);
+    } else {
+      world.scheduleBlockTick(pos, this, FLAP_SETTLE_TICKS);
+    }
   }
 }

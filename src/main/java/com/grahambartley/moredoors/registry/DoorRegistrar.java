@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiFunction;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.item.Item;
@@ -61,14 +62,7 @@ public final class DoorRegistrar {
       case BOOKSHELF -> withDoorItem(definition, BookshelfDoorBlock::new);
       case DUTCH -> withDoorItem(definition, DutchDoorBlock::new);
       case PET -> withDoorItem(definition, PetDoorBlock::new);
-      case DYED -> {
-        final DyedDoorBlock block =
-            new DyedDoorBlock(
-                definition.blockSetType(),
-                definition.blockSettings().get(),
-                definition.interactionPipeline());
-        yield new RegisteredDoor(definition, block, new DyedDoorItem(block, new Item.Settings()));
-      }
+      case DYED -> withDoorItem(definition, DyedDoorBlock::new, DyedDoorItem::new);
       case SLIDING -> withDoorItem(definition, SlidingDoorBlock::new);
       case PORTCULLIS -> withDoorItem(definition, PortcullisDoorBlock::new);
       case ROLLER_SHUTTER -> withDoorItem(definition, RollerShutterDoorBlock::new);
@@ -85,12 +79,19 @@ public final class DoorRegistrar {
 
   private static RegisteredDoor withDoorItem(
       final DoorDefinition definition, final DoorBlockFactory factory) {
+    return withDoorItem(definition, factory, BaseDoorItem::new);
+  }
+
+  private static RegisteredDoor withDoorItem(
+      final DoorDefinition definition,
+      final DoorBlockFactory factory,
+      final BiFunction<BaseDoorBlock, Item.Settings, BaseDoorItem> items) {
     final BaseDoorBlock block =
         factory.create(
             definition.blockSetType(),
             definition.blockSettings().get(),
             definition.interactionPipeline());
-    return new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
+    return new RegisteredDoor(definition, block, items.apply(block, new Item.Settings()));
   }
 
   @FunctionalInterface

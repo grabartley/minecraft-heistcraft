@@ -38,7 +38,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   private static final List<String> DYED_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, DYED_KEY);
   private static final List<String> DUTCH_LINES =
-      List.of(SIZING_KEY, SPLITTING_KEY, DUTCH_HALVES_KEY);
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, DUTCH_HALVES_KEY);
   private static final List<String> PET_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, PET_FLAP_KEY);
   private static final List<String> SALOON_LINES =

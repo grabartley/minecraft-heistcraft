@@ -1,12 +1,10 @@
 package com.grahambartley.moredoors.door;
 
-import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 
 public final class MultiBlockOpenHandler implements DoorInteractionHandler {
@@ -34,12 +32,9 @@ public final class MultiBlockOpenHandler implements DoorInteractionHandler {
       final ServerWorld world,
       final DoorStructure structure,
       final DoorInteractionContext context) {
-    if (context.player() != null
-        && !DoorStructureToggle.isOpen(world, structure)
+    if (!DoorStructureToggle.isOpen(world, structure)
         && !DoorStructureToggle.hasRoomToSwing(world, structure)) {
-      context
-          .player()
-          .sendMessage(Text.translatable(RefusalReason.NO_ROOM_TO_SWING.translationKey()), true);
+      DoorStructureToggle.tellNoRoomToSwing(context.player());
     }
     return ActionResult.FAIL;
   }

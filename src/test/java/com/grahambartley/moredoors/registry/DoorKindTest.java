@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class DoorKindTest {
@@ -32,10 +33,10 @@ class DoorKindTest {
     assertEquals(rises, kind.rises());
   }
 
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("kinds")
+  @ParameterizedTest
+  @EnumSource(DoorKind.class)
   @DisplayName("only the Dutch door and the saloon door bring their own interaction")
-  void onlyTheDutchAndSaloonDoorsHaveTheirOwnPipeline(final DoorKind kind, final boolean rises) {
+  void onlyTheDutchAndSaloonDoorsHaveTheirOwnPipeline(final DoorKind kind) {
     final DoorInteractionPipeline expected =
         switch (kind) {
           case DUTCH -> DoorInteractionPipeline.DUTCH;

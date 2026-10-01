@@ -117,13 +117,7 @@ public record DoorStructure(
   }
 
   public List<BlockPos> openPositions() {
-    final List<BlockPos> positions = new ArrayList<>(size());
-    for (int column = 0; column < width; column++) {
-      for (int row = 0; row < height; row++) {
-        positions.add(openPosAt(column, row));
-      }
-    }
-    return positions;
+    return positionsWith(row -> true);
   }
 
   public List<BlockPos> swingOnlyPositions() {
@@ -156,13 +150,7 @@ public record DoorStructure(
   }
 
   public List<BlockPos> positions() {
-    final List<BlockPos> positions = new ArrayList<>(size());
-    for (int column = 0; column < width; column++) {
-      for (int row = 0; row < height; row++) {
-        positions.add(posAt(column, row));
-      }
-    }
-    return positions;
+    return positionsWith(row -> false);
   }
 
   public Direction pocketDirection() {

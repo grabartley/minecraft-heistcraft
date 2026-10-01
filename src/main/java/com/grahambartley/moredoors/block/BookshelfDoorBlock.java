@@ -47,10 +47,8 @@ public class BookshelfDoorBlock extends BaseDoorBlock {
       final BlockView world,
       final BlockPos pos,
       final ShapeContext context) {
-    return state.get(OPEN) ? super.getOutlineShape(state, world, pos, context) : fullDepth();
-  }
-
-  public static VoxelShape fullDepth() {
-    return VoxelShapes.fullCube();
+    return state.get(OPEN)
+        ? super.getOutlineShape(state, world, pos, context)
+        : VoxelShapes.fullCube();
   }
 }

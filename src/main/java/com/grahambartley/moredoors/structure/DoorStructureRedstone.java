@@ -34,7 +34,7 @@ public final class DoorStructureRedstone {
       return;
     }
     for (final BlockPos pos :
-        structure.positionsWhen(DoorStructureToggle.isOpen(world, structure))) {
+        structure.positionsWith(row -> DoorStructureToggle.isRowOpen(world, structure, row))) {
       final BlockState state = world.getBlockState(pos);
       if (state.getBlock() instanceof DoorBlock && state.get(DoorBlock.POWERED) != powered) {
         world.setBlockState(pos, state.with(DoorBlock.POWERED, powered), Block.NOTIFY_LISTENERS);

@@ -61,8 +61,10 @@ public final class DyedDoorModels implements ModelLoadingPlugin {
     final Map<DoorDye, BakedModel> byDye = new EnumMap<>(DoorDye.class);
     byDye.put(DoorDye.UNDYED, undyed);
     for (final DoorDye dye : DoorDye.values()) {
+      if (dye == DoorDye.UNDYED) {
+        continue;
+      }
       DyedDoorModelIds.recoloured(variant.getLocation(), style, dye)
-          .filter(id -> dye != DoorDye.UNDYED)
           .map(id -> context.baker().bake(id, variant))
           .ifPresent(baked -> byDye.put(dye, baked));
     }

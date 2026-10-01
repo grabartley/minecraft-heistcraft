@@ -38,12 +38,13 @@ class PetPassageTest {
   @Test
   @DisplayName("only the flap cell of a closed pet door lets anything through")
   void onlyAShutFlapCellPasses() {
-    assertTrue(PetPassage.isFlapShut(DOOR.getDefaultState().with(PetDoorBlock.FLAP, PetFlap.SHUT)));
     assertTrue(
-        PetPassage.isFlapShut(DOOR.getDefaultState().with(PetDoorBlock.FLAP, PetFlap.FORWARD)));
-    assertFalse(PetPassage.isFlapShut(DOOR.getDefaultState()));
+        PetPassage.isShutDoorFlap(DOOR.getDefaultState().with(PetDoorBlock.FLAP, PetFlap.SHUT)));
+    assertTrue(
+        PetPassage.isShutDoorFlap(DOOR.getDefaultState().with(PetDoorBlock.FLAP, PetFlap.FORWARD)));
+    assertFalse(PetPassage.isShutDoorFlap(DOOR.getDefaultState()));
     assertFalse(
-        PetPassage.isFlapShut(
+        PetPassage.isShutDoorFlap(
             DOOR.getDefaultState()
                 .with(PetDoorBlock.FLAP, PetFlap.SHUT)
                 .with(DoorBlock.OPEN, true)));

@@ -15,7 +15,7 @@ public final class PetPassage {
 
   private PetPassage() {}
 
-  public static boolean isFlapShut(final BlockState state) {
+  public static boolean isShutDoorFlap(final BlockState state) {
     return state.getBlock() instanceof PetDoorBlock
         && state.get(PetDoorBlock.FLAP).isFlap()
         && !state.get(DoorBlock.OPEN);
@@ -30,7 +30,7 @@ public final class PetPassage {
   }
 
   public static boolean passes(final BlockState state, final Entity entity, final BlockPos pos) {
-    return isFlapShut(state)
+    return isShutDoorFlap(state)
         && isTamedPet(entity)
         && fits(entity.getWidth(), entity.getHeight())
         && entity.getWorld() instanceof ServerWorld world

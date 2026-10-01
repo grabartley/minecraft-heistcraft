@@ -129,5 +129,6 @@ class SlidingDoorBlockTest {
   @DisplayName("a sliding door makes no panel sounds of its own")
   void aSlidingDoorHasNoPanelSounds() {
     assertTrue(DOOR.panelSounds().isEmpty());
+    assertFalse(DOOR.soundsItsOwnMovement());
   }
 }

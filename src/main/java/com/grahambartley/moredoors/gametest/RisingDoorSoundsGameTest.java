@@ -92,8 +92,9 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
               "The portcullis should catch once at the top, but was heard as " + rising);
           final List<String> floor = heardFromTheFloor(context, listener, door);
           context.assertTrue(
-              !floor.contains(SLAM),
-              "Nothing should slam down while the portcullis goes up, but was heard as " + floor);
+              floor.isEmpty(),
+              "Only the portcullis's own sounds should play as it goes up, but the floor was heard as "
+                  + floor);
           context.setBlockState(power, Blocks.AIR);
         });
     context.runAtTick(
@@ -101,7 +102,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
         () -> {
           final List<String> landed = heardFromTheFloor(context, listener, door);
           context.assertTrue(
-              Collections.frequency(landed, SLAM) == 1 && landed.getLast().equals(SLAM),
+              landed.equals(List.of(SLAM)),
               "The portcullis should slam down on the floor once, but was heard as " + landed);
           listener.close();
           context.complete();
@@ -125,7 +126,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
         () -> {
           final List<String> landed = heardFromTheFloor(context, listener, door);
           context.assertTrue(
-              Collections.frequency(landed, SHUT) == 1 && landed.getLast().equals(SHUT),
+              landed.equals(List.of(SHUT)),
               "The shutter should bang shut once on the floor, but was heard as " + landed);
           listener.close();
           context.complete();

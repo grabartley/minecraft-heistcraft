@@ -47,11 +47,14 @@ class PanelSoundTrackTest {
   }
 
   @Test
-  @DisplayName("a door that snaps because sliding is turned off makes no travel sounds")
-  void aSnappingDoorIsSilent() {
-    final SlideMotion snapped = new SlideMotion(0.0, true, 100L, 0.0);
+  @DisplayName("a door that snaps because sliding is turned off goes straight to how it ends")
+  void aSnappingDoorGoesStraightToItsEnd() {
+    final SlideMotion snappedOpen = new SlideMotion(0.0, true, 100L, 0.0);
+    final SlideMotion snappedShut = new SlideMotion(1.0, false, 100L, 0.0);
 
-    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(snapped, 100L, 3));
+    assertEquals(Optional.of(PanelMoment.STOWED), PanelSoundTrack.dueAt(snappedOpen, 100L, 3));
+    assertEquals(Optional.of(PanelMoment.SHUT), PanelSoundTrack.dueAt(snappedShut, 100L, 3));
+    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(snappedOpen, 101L, 3));
   }
 
   @Test

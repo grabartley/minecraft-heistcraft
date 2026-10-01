@@ -84,15 +84,17 @@ public final class DoorStructureToggle {
       final BaseDoorBlock block,
       final boolean open,
       final Entity opener) {
-    final BlockSetType sounds = block.getBlockSetType();
-    SoundPlayer.shared()
-        .atBlock(
-            world,
-            structure.origin(),
-            SoundCue.block(
-                open ? sounds.doorOpen() : sounds.doorClose(),
-                1.0f,
-                world.getRandom().nextFloat() * 0.1f + 0.9f));
+    if (!block.soundsItsOwnMovement()) {
+      final BlockSetType sounds = block.getBlockSetType();
+      SoundPlayer.shared()
+          .atBlock(
+              world,
+              structure.origin(),
+              SoundCue.block(
+                  open ? sounds.doorOpen() : sounds.doorClose(),
+                  1.0f,
+                  world.getRandom().nextFloat() * 0.1f + 0.9f));
+    }
     world.emitGameEvent(
         opener, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, structure.origin());
   }

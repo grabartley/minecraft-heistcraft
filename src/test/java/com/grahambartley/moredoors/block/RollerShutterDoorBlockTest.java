@@ -10,12 +10,18 @@ import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.PanelSoundSet;
 import java.util.Optional;
 import net.minecraft.block.MapColor;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class RollerShutterDoorBlockTest {
+
+  @BeforeAll
+  static void registerSounds() {
+    ModSounds.register();
+  }
 
   private static final RollerShutterDoorBlock SHUTTER =
       new RollerShutterDoorBlock(
@@ -36,8 +42,6 @@ class RollerShutterDoorBlockTest {
   @Test
   @DisplayName("it plays its own sounds as it moves, lands, and stows")
   void itPlaysItsOwnSounds() {
-    ModSounds.register();
-
     assertEquals(
         Optional.of(
             new PanelSoundSet(
@@ -46,5 +50,11 @@ class RollerShutterDoorBlockTest {
                 ModSounds.shutterShut(),
                 ModSounds.shutterStow())),
         SHUTTER.panelSounds());
+  }
+
+  @Test
+  @DisplayName("it sounds its own movement, so the plain door sound never plays over it")
+  void itSoundsItsOwnMovement() {
+    assertTrue(SHUTTER.soundsItsOwnMovement());
   }
 }

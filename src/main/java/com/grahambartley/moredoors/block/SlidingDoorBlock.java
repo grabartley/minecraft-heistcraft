@@ -101,6 +101,11 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
     return Optional.empty();
   }
 
+  @Override
+  public boolean soundsItsOwnMovement() {
+    return panelSounds().isPresent();
+  }
+
   public Direction pocketOf(final BlockState state) {
     return SlidingPockets.pocketDirection(state);
   }

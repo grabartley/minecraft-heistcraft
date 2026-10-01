@@ -15,7 +15,7 @@ public final class PanelSoundTrack {
   public static Optional<PanelMoment> dueAt(
       final SlideMotion motion, final long now, final int travelEveryTicks) {
     if (motion.fullTravelTicks() == 0.0) {
-      return Optional.empty();
+      return now == motion.startTick() ? Optional.of(endOf(motion)) : Optional.empty();
     }
     if (!motion.settledAt(now)) {
       return (now - motion.startTick()) % travelEveryTicks == 0
@@ -25,7 +25,11 @@ public final class PanelSoundTrack {
     if (motion.settledAt(now - 1)) {
       return Optional.empty();
     }
-    return Optional.of(motion.open() ? PanelMoment.STOWED : PanelMoment.SHUT);
+    return Optional.of(endOf(motion));
+  }
+
+  private static PanelMoment endOf(final SlideMotion motion) {
+    return motion.open() ? PanelMoment.STOWED : PanelMoment.SHUT;
   }
 
   public static BlockPos heardFrom(final DoorStructure structure, final PanelMoment sound) {

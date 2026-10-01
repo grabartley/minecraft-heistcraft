@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.block;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.registry.DoorSettings;
@@ -11,12 +12,18 @@ import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.ShapeContext;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class PortcullisDoorBlockTest {
+
+  @BeforeAll
+  static void registerSounds() {
+    ModSounds.register();
+  }
 
   private static final PortcullisDoorBlock PORTCULLIS =
       new PortcullisDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
@@ -36,8 +43,6 @@ class PortcullisDoorBlockTest {
   @Test
   @DisplayName("it plays its own sounds as it moves, lands, and stows")
   void itPlaysItsOwnSounds() {
-    ModSounds.register();
-
     assertEquals(
         Optional.of(
             new PanelSoundSet(
@@ -46,5 +51,11 @@ class PortcullisDoorBlockTest {
                 ModSounds.portcullisSlam(),
                 ModSounds.portcullisCatch())),
         PORTCULLIS.panelSounds());
+  }
+
+  @Test
+  @DisplayName("it sounds its own movement, so the plain door sound never plays over it")
+  void itSoundsItsOwnMovement() {
+    assertTrue(PORTCULLIS.soundsItsOwnMovement());
   }
 }

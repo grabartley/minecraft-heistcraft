@@ -17,7 +17,8 @@ class DoorMotionTest {
         Arguments.of(DoorMotion.SWING, false),
         Arguments.of(DoorMotion.SLIDE_TOWARD_FIRST, true),
         Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true),
-        Arguments.of(DoorMotion.RISE, true));
+        Arguments.of(DoorMotion.RISE, true),
+        Arguments.of(DoorMotion.PART, true));
   }
 
   private static Stream<Arguments> directions() {
@@ -25,12 +26,13 @@ class DoorMotionTest {
         Arguments.of(DoorMotion.SWING, false, false),
         Arguments.of(DoorMotion.SLIDE_TOWARD_FIRST, true, false),
         Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true, false),
-        Arguments.of(DoorMotion.RISE, false, true));
+        Arguments.of(DoorMotion.RISE, false, true),
+        Arguments.of(DoorMotion.PART, false, false));
   }
 
   @ParameterizedTest
   @MethodSource("directions")
-  @DisplayName("a motion that moves as a panel goes either sideways or up, never both")
+  @DisplayName("a motion that moves as one panel goes either sideways or up, never both")
   void aPanelGoesSidewaysOrUp(
       final DoorMotion motion, final boolean sideways, final boolean rises) {
     assertEquals(sideways, motion.slidesSideways());
@@ -55,5 +57,12 @@ class DoorMotionTest {
                 JsonOps.INSTANCE,
                 DoorMotion.CODEC.encodeStart(JsonOps.INSTANCE, motion).getOrThrow())
             .getOrThrow());
+  }
+
+  @ParameterizedTest
+  @EnumSource(DoorMotion.class)
+  @DisplayName("only parting moves as two halves")
+  void onlyPartingMovesAsTwoHalves(final DoorMotion motion) {
+    assertEquals(motion == DoorMotion.PART, motion.parts());
   }
 }

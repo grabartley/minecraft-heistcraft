@@ -37,6 +37,13 @@ class DoorKindTest {
 
   @ParameterizedTest
   @EnumSource(DoorKind.class)
+  @DisplayName("only the curtain and the automatic door part")
+  void onlyTheCurtainAndAutomaticDoorPart(final DoorKind kind) {
+    assertEquals(kind == DoorKind.CURTAIN || kind == DoorKind.AUTOMATIC, kind.parts());
+  }
+
+  @ParameterizedTest
+  @EnumSource(DoorKind.class)
   @DisplayName("only the Dutch, saloon, and automatic doors bring their own interaction")
   void onlyTheDutchSaloonAndAutomaticDoorsHaveTheirOwnPipeline(final DoorKind kind) {
     final DoorInteractionPipeline expected =

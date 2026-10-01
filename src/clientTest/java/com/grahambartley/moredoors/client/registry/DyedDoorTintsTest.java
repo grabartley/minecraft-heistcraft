@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.moredoors.dye.DoorDye;
 import net.minecraft.util.DyeColor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,5 +23,18 @@ class DyedDoorTintsTest {
   void undyedGlassAndFrameAreUntinted() {
     assertEquals(DyedDoorTints.UNTINTED, DyedDoorTints.tint(DyedDoorTints.GLASS_LAYER, null));
     assertEquals(DyedDoorTints.UNTINTED, DyedDoorTints.tint(0, DyeColor.RED));
+  }
+
+  @ParameterizedTest
+  @EnumSource(DyeColor.class)
+  @DisplayName("a dyed cell in the world is drawn in its dye's colour")
+  void aDyedCellIsDrawnInItsColour(final DyeColor color) {
+    assertEquals(color.getEntityColor(), DyedDoorTints.blockTint(DoorDye.of(color)));
+  }
+
+  @Test
+  @DisplayName("an undyed cell in the world is drawn as painted")
+  void anUndyedCellIsUntinted() {
+    assertEquals(DyedDoorTints.UNTINTED, DyedDoorTints.blockTint(DoorDye.UNDYED));
   }
 }

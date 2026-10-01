@@ -25,6 +25,10 @@ public enum DoorKind {
     return this == PORTCULLIS || this == ROLLER_SHUTTER;
   }
 
+  public boolean parts() {
+    return this == CURTAIN || this == AUTOMATIC;
+  }
+
   public DoorInteractionPipeline defaultPipeline() {
     return defaultPipeline;
   }

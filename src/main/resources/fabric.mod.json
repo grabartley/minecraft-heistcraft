@@ -77,7 +77,10 @@
       "com.grahambartley.moredoors.gametest.BookshelfDoorGameTest",
       "com.grahambartley.moredoors.gametest.DyedDoorGameTest",
       "com.grahambartley.moredoors.gametest.DutchDoorGameTest",
-      "com.grahambartley.moredoors.gametest.PetDoorGameTest"
+      "com.grahambartley.moredoors.gametest.PetDoorGameTest",
+      "com.grahambartley.moredoors.gametest.PartingDoorGameTest",
+      "com.grahambartley.moredoors.gametest.CurtainDoorGameTest",
+      "com.grahambartley.moredoors.gametest.AutomaticDoorGameTest"
     ]
   },
   "mixins": [

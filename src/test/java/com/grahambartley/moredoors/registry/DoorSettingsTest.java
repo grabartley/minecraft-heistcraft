@@ -62,6 +62,13 @@ class DoorSettingsTest {
             true,
             false),
         Arguments.of(
+            "wool",
+            DoorSettings.wool(MapColor.WHITE),
+            BlockSoundGroup.WOOL,
+            DoorSettings.WOOL_STRENGTH,
+            false,
+            true),
+        Arguments.of(
             "metal",
             DoorSettings.metal(MapColor.GOLD),
             BlockSoundGroup.METAL,

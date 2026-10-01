@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -67,5 +68,48 @@ class SlidingDoorConfigTest {
   @DisplayName("with sliding turned off a door moves at once")
   void aDisabledSlideTakesNoTime() {
     assertEquals(0.0, new SlidingDoorConfig(false, 10).fullTravelTicks(2.75));
+  }
+
+  @Test
+  @DisplayName("automatic doors open on approach by default")
+  void automaticDoorsOpenOnApproachByDefault() {
+    assertEquals(AutomaticDoorConfig.DEFAULT, SlidingDoorConfig.DEFAULT.automatic());
+    assertTrue(SlidingDoorConfig.DEFAULT.opensAutomaticDoorsOnApproach());
+  }
+
+  @ParameterizedTest(name = "sliding {0}, automatic {1}")
+  @CsvSource({
+    "true, true, true",
+    "true, false, false",
+    "false, true, false",
+    "false, false, false"
+  })
+  @DisplayName(
+      "automatic doors open on approach only while both sliding and automatic opening are on")
+  void automaticDoorsNeedBothSwitches(
+      final boolean sliding, final boolean automatic, final boolean opens) {
+    assertEquals(
+        opens,
+        new SlidingDoorConfig(sliding, 10, AutomaticDoorConfig.DEFAULT.withEnabled(automatic))
+            .opensAutomaticDoorsOnApproach());
+  }
+
+  @Test
+  @DisplayName("changing the slide options keeps the automatic options, and the other way round")
+  void changesKeepTheOtherOptions() {
+    final AutomaticDoorConfig automatic = new AutomaticDoorConfig(false, 6);
+    final SlidingDoorConfig start = new SlidingDoorConfig(true, 12, automatic);
+
+    assertEquals(automatic, start.withSlideTicksPerBlock(20).automatic());
+    assertEquals(automatic, start.withSlidingDoorsEnabled(false).automatic());
+    assertEquals(
+        new SlidingDoorConfig(true, 12, AutomaticDoorConfig.DEFAULT),
+        start.withAutomatic(AutomaticDoorConfig.DEFAULT));
+  }
+
+  @Test
+  @DisplayName("missing automatic options fall back to their defaults")
+  void missingAutomaticOptionsFallBack() {
+    assertEquals(AutomaticDoorConfig.DEFAULT, new SlidingDoorConfig(true, 10, null).automatic());
   }
 }

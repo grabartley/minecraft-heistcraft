@@ -26,7 +26,7 @@ class ConfigSerializerTest {
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 2,
                 false),
-            new SlidingDoorConfig(false, 20),
+            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
             new LockConfig(
                 false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
             new KnockingConfig(
@@ -202,5 +202,29 @@ class ConfigSerializerTest {
   @DisplayName("text that is not a config object is reported as unreadable rather than guessed at")
   void unreadableTextIsRejected(final String json) {
     assertEquals(Optional.empty(), ConfigSerializer.fromJson(json));
+  }
+
+  @Test
+  @DisplayName("a file written before automatic doors existed opens them on approach")
+  void aFileWithoutAutomaticOptionsLoadsTheDefaults() {
+    final MoreDoorsConfig loaded =
+        ConfigSerializer.fromJson(
+                "{\"slidingDoors\": {\"slidingDoorsEnabled\": true, \"slideTicksPerBlock\": 12}}")
+            .orElseThrow();
+
+    assertEquals(12, loaded.slidingDoors().slideTicksPerBlock());
+    assertEquals(AutomaticDoorConfig.DEFAULT, loaded.slidingDoors().automatic());
+  }
+
+  @Test
+  @DisplayName("a hand edited detection distance out of range is clamped on load")
+  void anOutOfRangeDetectionDistanceIsClampedOnLoad() {
+    final MoreDoorsConfig loaded =
+        ConfigSerializer.fromJson("{\"slidingDoors\": {\"automaticDetectionDistance\": 40}}")
+            .orElseThrow();
+
+    assertEquals(
+        AutomaticDoorConfig.FARTHEST_DETECTION_DISTANCE,
+        loaded.slidingDoors().automatic().detectionDistance());
   }
 }

@@ -121,4 +121,57 @@ class SlidingPanelTest {
   void aColumnOutsideThePanelIsRefused(final int column) {
     assertThrows(IllegalArgumentException.class, () -> new SlidingPanel(3).coverAt(column, 0.5));
   }
+
+  private static Stream<Arguments> coverOfAThreeWidePartingDoor() {
+    return Stream.of(
+        Arguments.of(0.0, new int[] {4, 4, 4}),
+        Arguments.of(0.2, new int[] {4, 2, 4}),
+        Arguments.of(0.4, new int[] {4, 0, 4}),
+        Arguments.of(0.6, new int[] {3, 0, 3}),
+        Arguments.of(1.0, new int[] {1, 0, 1}));
+  }
+
+  @ParameterizedTest(name = "progress {0}")
+  @MethodSource("coverOfAThreeWidePartingDoor")
+  @DisplayName("a three wide parting door opens from its middle cell outward")
+  void aThreeWidePartingDoorOpensFromTheMiddle(final double progress, final int[] expected) {
+    final DoorStructure door =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 3, 2, 3, DoorMotion.PART);
+    final SlidingPanel panel = SlidingPanel.of(door);
+    for (int column = 0; column < expected.length; column++) {
+      assertEquals(
+          expected[column], panel.cellCover(door, column, 0, progress), "column " + column);
+    }
+  }
+
+  @Test
+  @DisplayName("each half of a parting door is half the doorway long")
+  void eachHalfOfAPartingDoorIsHalfTheDoorway() {
+    final DoorStructure door =
+        new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 3, 2, 3, DoorMotion.PART);
+
+    assertEquals(new SlidingPanel(1.5), SlidingPanel.of(door));
+    assertEquals(1.25, SlidingPanel.of(door).travel(), 1.0e-9);
+  }
+
+  @Test
+  @DisplayName("an open one wide parting door leaves a quarter at each side of its one cell")
+  void anOpenOneWidePartingDoorLeavesBothEdges() {
+    final SlidingPanel half = new SlidingPanel(0.5);
+
+    assertEquals(SlidingPanel.FULL_COVER, half.middleCoverAt(0.0));
+    assertEquals(2, half.middleCoverAt(1.0));
+  }
+
+  @Test
+  @DisplayName("a panel that ends on a cell edge has no middle cell to share")
+  void aWholePanelHasNoMiddleCell() {
+    assertThrows(IllegalArgumentException.class, () -> new SlidingPanel(2).middleCoverAt(0.5));
+  }
+
+  @Test
+  @DisplayName("a panel shorter than half a block is refused")
+  void aPanelShorterThanHalfABlockIsRefused() {
+    assertThrows(IllegalArgumentException.class, () -> new SlidingPanel(0.25));
+  }
 }

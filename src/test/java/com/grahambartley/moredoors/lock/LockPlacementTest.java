@@ -218,4 +218,27 @@ class LockPlacementTest {
       }
     }
   }
+
+  @ParameterizedTest
+  @ValueSource(ints = {1, 2, 3, 5})
+  @DisplayName("a parting door carries its lock on the first half, an eighth short of the middle")
+  void aPartingDoorsLockSitsBesideTheMiddle(final int width) {
+    for (final Direction facing : LEVEL) {
+      final DoorStructure door =
+          new DoorStructure(BlockPos.ORIGIN, facing, width, 2, width, DoorMotion.PART);
+      final Vec3d lock =
+          LockPlacement.offsetOnPartingPanel(facing, door.hingeForColumn(0), width, LockFace.FRONT);
+      final Vec3d doorwayCentre =
+          Vec3d.ofBottomCenter(door.posAt(0, 0))
+              .add(Vec3d.ofBottomCenter(door.posAt(width - 1, 0)))
+              .multiply(0.5);
+      final double along =
+          facing.getAxis() == Direction.Axis.Z
+              ? lock.getX() - doorwayCentre.getX()
+              : lock.getZ() - doorwayCentre.getZ();
+
+      assertEquals(-0.125, along, TOLERANCE, facing + " at width " + width);
+      assertEquals(LockPlacement.HANDLE_HEIGHT, lock.getY(), TOLERANCE);
+    }
+  }
 }

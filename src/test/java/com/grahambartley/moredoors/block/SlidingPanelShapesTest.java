@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.stream.Stream;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,5 +56,29 @@ class SlidingPanelShapesTest {
   @DisplayName("a cell the panel has left has no shape at all, so it can be walked through")
   void anUncoveredCellIsEmpty() {
     assertTrue(SlidingPanelShapes.shapeFor(Direction.NORTH, Direction.WEST, 0).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a middle cell is covered from both of its edges at once, an eighth per step")
+  void aMiddleCellIsCoveredFromBothEdges() {
+    final VoxelShape shape = SlidingPanelShapes.middleShapeFor(Direction.NORTH, 2);
+
+    assertEquals(2, shape.getBoundingBoxes().size());
+    assertBox(new Box(0, 0, 6.5 / 16, 0.25, 1, 9.5 / 16), shape.getBoundingBoxes().get(0));
+    assertBox(new Box(0.75, 0, 6.5 / 16, 1, 1, 9.5 / 16), shape.getBoundingBoxes().get(1));
+  }
+
+  @Test
+  @DisplayName("a fully covered middle cell spans the cell, along whichever axis the door runs")
+  void aFullMiddleCellSpansTheCell() {
+    assertBox(
+        new Box(6.5 / 16, 0, 0, 9.5 / 16, 1, 1),
+        SlidingPanelShapes.middleShapeFor(Direction.EAST, 4).getBoundingBox());
+  }
+
+  @Test
+  @DisplayName("an uncovered middle cell can be walked through")
+  void anUncoveredMiddleCellIsEmpty() {
+    assertTrue(SlidingPanelShapes.middleShapeFor(Direction.NORTH, 0).isEmpty());
   }
 }

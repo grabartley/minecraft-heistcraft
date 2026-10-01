@@ -11,6 +11,7 @@ import com.mojang.serialization.JsonOps;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundEvents;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +63,9 @@ class ModBlockSetTypesTest {
         Arguments.of(ModBlockSetTypes.BONE_DOOR, BlockSetType.STONE),
         Arguments.of(ModBlockSetTypes.MUSHROOM_DOOR, BlockSetType.CRIMSON),
         Arguments.of(ModBlockSetTypes.AMETHYST_DOOR, BlockSetType.STONE),
-        Arguments.of(ModBlockSetTypes.SCULK_DOOR, BlockSetType.STONE));
+        Arguments.of(ModBlockSetTypes.SCULK_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.CURTAIN_DOOR, BlockSetType.OAK),
+        Arguments.of(ModBlockSetTypes.AUTOMATIC_DOOR, BlockSetType.IRON));
   }
 
   @ParameterizedTest
@@ -91,7 +94,9 @@ class ModBlockSetTypesTest {
         Arguments.of("more-doors:bone_door", ModBlockSetTypes.BONE_DOOR),
         Arguments.of("more-doors:mushroom_door", ModBlockSetTypes.MUSHROOM_DOOR),
         Arguments.of("more-doors:amethyst_door", ModBlockSetTypes.AMETHYST_DOOR),
-        Arguments.of("more-doors:sculk_door", ModBlockSetTypes.SCULK_DOOR));
+        Arguments.of("more-doors:sculk_door", ModBlockSetTypes.SCULK_DOOR),
+        Arguments.of("more-doors:curtain_door", ModBlockSetTypes.CURTAIN_DOOR),
+        Arguments.of("more-doors:automatic_door", ModBlockSetTypes.AUTOMATIC_DOOR));
   }
 
   @ParameterizedTest
@@ -100,5 +105,21 @@ class ModBlockSetTypesTest {
   void eachSetTypeResolvesByName(final String name, final BlockSetType expected) {
     assertSame(
         expected, BlockSetType.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive(name)).getOrThrow());
+  }
+
+  @Test
+  @DisplayName("a curtain rustles like cloth and is stepped on like wool")
+  void aCurtainRustlesLikeCloth() {
+    assertSame(BlockSoundGroup.WOOL, ModBlockSetTypes.CURTAIN_DOOR.soundType());
+    assertSame(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, ModBlockSetTypes.CURTAIN_DOOR.doorOpen());
+    assertSame(SoundEvents.ITEM_BUNDLE_INSERT, ModBlockSetTypes.CURTAIN_DOOR.doorClose());
+  }
+
+  @Test
+  @DisplayName("an automatic door slides on a shutter's motor and sounds like glass underfoot")
+  void anAutomaticDoorSlidesOnAMotor() {
+    assertSame(BlockSoundGroup.GLASS, ModBlockSetTypes.AUTOMATIC_DOOR.soundType());
+    assertSame(SoundEvents.BLOCK_VAULT_OPEN_SHUTTER, ModBlockSetTypes.AUTOMATIC_DOOR.doorOpen());
+    assertSame(SoundEvents.BLOCK_VAULT_CLOSE_SHUTTER, ModBlockSetTypes.AUTOMATIC_DOOR.doorClose());
   }
 }

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
@@ -34,14 +35,14 @@ class SyncServerConfigPayloadTest {
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 1,
                 false),
-            new SlidingDoorConfig(false, 20),
+            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
             new LockConfig(
                 false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
             new KnockingConfig(
                 KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false))),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
-            new SlidingDoorConfig(true, 7),
+            new SlidingDoorConfig(true, 7, new AutomaticDoorConfig(true, 2)),
             new LockConfig(
                 true,
                 false,

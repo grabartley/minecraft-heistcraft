@@ -283,6 +283,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-14 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
 | STYLE-15 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy |
 | STYLE-16 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
+| STYLE-17 | Withdrawn. It described the burrow door, which was dropped |
 | STYLE-18 | The amethyst door chimes when it opens and when it closes, and knocks with an amethyst sound |
 | STYLE-19 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |

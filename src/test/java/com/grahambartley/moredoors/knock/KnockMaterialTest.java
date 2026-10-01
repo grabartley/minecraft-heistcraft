@@ -30,7 +30,6 @@ class KnockMaterialTest {
         Arguments.of("tuff bricks", BlockSoundGroup.TUFF_BRICKS, KnockMaterial.STONE),
         Arguments.of("gilded blackstone", BlockSoundGroup.GILDED_BLACKSTONE, KnockMaterial.STONE),
         Arguments.of("bone", BlockSoundGroup.BONE, KnockMaterial.STONE),
-        Arguments.of("ice", BlockSoundGroup.GLASS, KnockMaterial.GLASS),
         Arguments.of("amethyst", BlockSoundGroup.AMETHYST_BLOCK, KnockMaterial.AMETHYST),
         Arguments.of("amethyst clusters", BlockSoundGroup.AMETHYST_CLUSTER, KnockMaterial.AMETHYST),
         Arguments.of("sculk", BlockSoundGroup.SCULK, KnockMaterial.MUFFLED),

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.sound.ModSounds;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -14,6 +15,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -121,6 +123,52 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
               "A sculk door swung by redstone should not wake a sensor, power " + loudest.get());
           context.complete();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aSensorWakesWhenAQuartzDoorSwingsUnderRedstone(TestContext context) {
+    final BlockPos door = placeInADoorway(context, "quartz_door");
+    final AtomicInteger loudest = watchSensor(context);
+
+    context.runAtTick(
+        SETTLE_TICKS, () -> context.setBlockState(BESIDE_THE_DOORWAY, Blocks.REDSTONE_BLOCK));
+    context.runAtTick(
+        SETTLE_TICKS + LISTEN_TICKS,
+        () -> {
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, door), "Redstone should open the quartz door");
+          context.assertTrue(
+              loudest.get() > 0, "An ordinary door swung by redstone should wake the same sensor");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLockedSculkDoorStillRattles(TestContext context) {
+    final BlockPos door = placeInADoorway(context, "sculk_door");
+    LockTestSupport.fit(context, door, true);
+    final ConnectedTestPlayer opener =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, KNOCKER_SPOT);
+    final ConnectedTestPlayer listener = KnockTestSupport.listener(context, LISTENER_SPOT);
+
+    opener
+        .player()
+        .interactionManager
+        .interactBlock(
+            opener.player(),
+            context.getWorld(),
+            ItemStack.EMPTY,
+            Hand.MAIN_HAND,
+            DoorTestSupport.hitOn(context, door));
+
+    final List<String> heard = KnockTestSupport.soundsHeardAt(context, listener, door);
+    context.assertFalse(DoorTestSupport.isOpen(context, door), "A locked sculk door stays shut");
+    context.assertTrue(
+        heard.equals(List.of(ModSounds.rattle().getId().toString())),
+        "A locked sculk door should still rattle, heard " + heard);
+    opener.close();
+    listener.close();
+    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

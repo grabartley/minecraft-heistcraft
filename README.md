@@ -88,7 +88,7 @@ A few styles have a rule of their own:
 - **Ice Door.** It is see-through like the glass door, and it never melts, whatever the light or the biome.
 - **Wrought Iron Door.** The gaps in its ironwork are open, so you can see through it.
 
-A bigger door is drawn the way a real one would be. The frame runs round the whole door, and the material, bands, and courses carry on across it. Details a door has once stay single: the handle or knocker sits on the edge away from the hinges, and a centre detail such as the porthole, the prismarine window, the sandstone carving, or the bone clasp sits in the middle of a three wide door.
+A bigger door is drawn the way a real one would be. The frame runs round the whole door, and the material, bands, and courses carry on across it. The handle or knocker appears once, on the edge away from the hinges. A repeating motif, such as the porthole, the prismarine window, the sandstone carving, the purpur end rod, the bone clasp, or the ice door's cracks, is spaced evenly across the door, one per block.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla.
 

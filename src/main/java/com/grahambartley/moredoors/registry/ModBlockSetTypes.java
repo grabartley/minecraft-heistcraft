@@ -89,8 +89,8 @@ public final class ModBlockSetTypes {
           "amethyst_door",
           BlockSetType.STONE,
           BlockSoundGroup.AMETHYST_BLOCK,
-          SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
-          SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME);
+          SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE,
+          SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE);
 
   public static final BlockSetType SCULK_DOOR =
       door(

@@ -32,7 +32,7 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
   private static final BlockPos KNOCKER_SPOT = DoorTestSupport.WALL_CENTRE.south();
   private static final BlockPos LISTENER_SPOT = DoorTestSupport.WALL_CENTRE.south(2);
   private static final String CHIME =
-      Registries.SOUND_EVENT.getId(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME).toString();
+      Registries.SOUND_EVENT.getId(SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE).toString();
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anAmethystDoorChimesAsItOpens(TestContext context) {

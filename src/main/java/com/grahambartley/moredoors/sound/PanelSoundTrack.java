@@ -15,7 +15,9 @@ public final class PanelSoundTrack {
   public static Optional<PanelMoment> dueAt(
       final SlideMotion motion, final long now, final int travelEveryTicks) {
     if (motion.fullTravelTicks() == 0.0) {
-      return now == motion.startTick() ? Optional.of(endOf(motion)) : Optional.empty();
+      return now == motion.startTick() && motion.from() != motion.target()
+          ? Optional.of(endOf(motion))
+          : Optional.empty();
     }
     if (!motion.settledAt(now)) {
       return (now - motion.startTick()) % travelEveryTicks == 0

@@ -58,6 +58,13 @@ class PanelSoundTrackTest {
   }
 
   @Test
+  @DisplayName("a door that has never moved makes no sound, even on the world's first tick")
+  void aNeverMovedDoorIsSilent() {
+    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(SlideMotion.resting(false), 0L, 3));
+    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(SlideMotion.resting(true), 0L, 3));
+  }
+
+  @Test
   @DisplayName("a door standing still makes no sound")
   void aStillDoorIsSilent() {
     assertEquals(Optional.empty(), PanelSoundTrack.dueAt(SlideMotion.CLOSED, 1000L, 3));

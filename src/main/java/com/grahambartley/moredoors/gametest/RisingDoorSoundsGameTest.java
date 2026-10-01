@@ -28,20 +28,25 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
     return RisingTestSupport.relative(context, door.origin()).offset(RisingTestSupport.FACING, 2);
   }
 
-  private static List<String> heardFromTheTop(
-      final TestContext context, final ConnectedTestPlayer listener, final DoorStructure door) {
+  private static List<String> heardAtRow(
+      final TestContext context,
+      final ConnectedTestPlayer listener,
+      final DoorStructure door,
+      final int row) {
     return KnockTestSupport.soundsHeardAt(
         context,
         listener,
-        RisingTestSupport.relative(context, door.posAt((door.width() - 1) / 2, door.height() - 1)));
+        RisingTestSupport.relative(context, door.posAt((door.width() - 1) / 2, row)));
+  }
+
+  private static List<String> heardFromTheTop(
+      final TestContext context, final ConnectedTestPlayer listener, final DoorStructure door) {
+    return heardAtRow(context, listener, door, door.height() - 1);
   }
 
   private static List<String> heardFromTheFloor(
       final TestContext context, final ConnectedTestPlayer listener, final DoorStructure door) {
-    return KnockTestSupport.soundsHeardAt(
-        context,
-        listener,
-        RisingTestSupport.relative(context, door.posAt((door.width() - 1) / 2, 0)));
+    return heardAtRow(context, listener, door, 0);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -162,7 +167,9 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
               !floor.contains(SHUT),
               "A shutter that went back up should never sound shut, but was heard as " + floor);
           context.assertTrue(
-              Collections.frequency(top, RATTLE) >= 2 && top.getLast().equals(STOW),
+              Collections.frequency(top, RATTLE) >= 2
+                  && Collections.frequency(top, STOW) == 1
+                  && top.getLast().equals(STOW),
               "A shutter that came down and went back up should rattle and stow once, but was heard as "
                   + top);
           listener.close();

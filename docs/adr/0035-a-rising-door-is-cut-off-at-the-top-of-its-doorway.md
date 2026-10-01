@@ -27,6 +27,8 @@ Three questions are new for a door that moves up:
 
 **The lock sits in the middle of the panel's bottom edge.** It rides up with the panel and ends in the band at the top, so it stays visible and clickable. On the portcullis it sits among the tips of the bars. On the roller shutter the bottom rail rolls up under the housing, so the lock ends up on the front of the housing.
 
+**A rising door is heard all the way up and down.** A door that takes two or three seconds to move sounds broken if it only clanks as it starts. Each style names three sounds: one repeated on a beat while the panel travels, one when it lands shut, and one when it stows open. The beat suits the door: the portcullis clanks its chains every eight ticks, and the roller shutter rattles every three. The sounds are worked out from the door's motion record and the world clock, like its collision. So rapid clicks and a door that turns back for someone in the way still sound right, and a door snapping because sliding is turned off makes no travel sounds. Travel and stowing are heard from the top of the doorway and landing from the floor. Both styles ship their own audio, synthesized for these doors rather than taken from vanilla, so the mod redistributes nothing of the game's and a resource pack can replace any of it.
+
 **Villagers never raise either door.** Neither is in the tag vanilla villagers use to decide which doors to open.
 
 ## Consequences
@@ -36,5 +38,6 @@ The drawbacks accepted:
 - **A cut is closed off with the model's own end face.** The cap reuses the texture of the panel's top or bottom face rather than showing what is really inside the cut. At three pixels thick, that reads as the edge of the panel.
 - **A moving door cuts new models every frame.** While the panel moves, the cut line moves, so each frame cuts fresh quads for the cells crossing it. The cache of cut models is bounded, so a moving door cannot grow it without limit.
 - **The band is not felt once the door is up.** A player standing in the doorway can have their head drawn inside the band by up to a twentieth of a block. That matches the rule that an open rising door leaves the full height walkable.
+- **The sounds are synthesized, not recorded.** They are built from layered tones and filtered noise. They suit the doors, but a recorded take could sound richer, and a resource pack or a later art pass can replace them without code changes.
 - **The portcullis needs a mixin for arrows.** The arrow's stuck-in-a-block check is vanilla code with no hook, so letting arrows through the grid reliably means changing that one call.
 - **A door coming down stops at the first sign of anyone below it.** The top row is covered first, so an entity tall enough to reach the top of the doorway stops the door at once. That is the rule, not a side effect.

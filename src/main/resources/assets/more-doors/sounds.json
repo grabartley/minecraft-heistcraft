@@ -66,5 +66,57 @@
     "sounds": [
       "more-doors:block/doorbell/chime"
     ]
+  },
+  "block.portcullis.chain": {
+    "subtitle": "more-doors.subtitles.portcullis.chain",
+    "sounds": [
+      "more-doors:block/portcullis/chain1",
+      "more-doors:block/portcullis/chain2",
+      "more-doors:block/portcullis/chain3",
+      "more-doors:block/portcullis/chain4"
+    ]
+  },
+  "block.portcullis.slam": {
+    "subtitle": "more-doors.subtitles.portcullis.slam",
+    "sounds": [
+      "more-doors:block/portcullis/slam1",
+      "more-doors:block/portcullis/slam2",
+      "more-doors:block/portcullis/slam3"
+    ]
+  },
+  "block.portcullis.catch": {
+    "subtitle": "more-doors.subtitles.portcullis.catch",
+    "sounds": [
+      "more-doors:block/portcullis/catch1",
+      "more-doors:block/portcullis/catch2",
+      "more-doors:block/portcullis/catch3"
+    ]
+  },
+  "block.roller_shutter.rattle": {
+    "subtitle": "more-doors.subtitles.roller_shutter.rattle",
+    "sounds": [
+      "more-doors:block/roller_shutter/rattle1",
+      "more-doors:block/roller_shutter/rattle2",
+      "more-doors:block/roller_shutter/rattle3",
+      "more-doors:block/roller_shutter/rattle4",
+      "more-doors:block/roller_shutter/rattle5",
+      "more-doors:block/roller_shutter/rattle6"
+    ]
+  },
+  "block.roller_shutter.shut": {
+    "subtitle": "more-doors.subtitles.roller_shutter.shut",
+    "sounds": [
+      "more-doors:block/roller_shutter/shut1",
+      "more-doors:block/roller_shutter/shut2",
+      "more-doors:block/roller_shutter/shut3"
+    ]
+  },
+  "block.roller_shutter.stow": {
+    "subtitle": "more-doors.subtitles.roller_shutter.stow",
+    "sounds": [
+      "more-doors:block/roller_shutter/stow1",
+      "more-doors:block/roller_shutter/stow2",
+      "more-doors:block/roller_shutter/stow3"
+    ]
   }
 }

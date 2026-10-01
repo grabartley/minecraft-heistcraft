@@ -42,13 +42,13 @@ class ModBlockSetTypesTest {
   }
 
   @Test
-  @DisplayName("the roller shutter set sounds like iron but opens by hand and ignores wind charges")
+  @DisplayName("the roller shutter set clanks like an iron trapdoor and opens by hand")
   void rollerShutterSoundsLikeIronAndOpensByHand() {
     final BlockSetType shutter = ModBlockSetTypes.ROLLER_SHUTTER;
 
     assertEquals(BlockSoundGroup.METAL, shutter.soundType());
-    assertEquals(BlockSetType.IRON.doorOpen(), shutter.doorOpen());
-    assertEquals(BlockSetType.IRON.doorClose(), shutter.doorClose());
+    assertEquals(BlockSetType.IRON.trapdoorOpen(), shutter.doorOpen());
+    assertEquals(BlockSetType.IRON.trapdoorClose(), shutter.doorClose());
     assertTrue(shutter.canOpenByHand());
     assertFalse(shutter.canOpenByWindCharge());
   }

@@ -1,12 +1,16 @@
 package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.structure.PanelSounds;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.DoorBlock;
 
 public class RollerShutterDoorBlock extends RisingDoorBlock {
+
+  public static final int RATTLE_EVERY_TICKS = 3;
 
   public static final MapCodec<RollerShutterDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -33,6 +37,15 @@ public class RollerShutterDoorBlock extends RisingDoorBlock {
   @Override
   public MapCodec<? extends RollerShutterDoorBlock> getCodec() {
     return CODEC;
+  }
+
+  @Override
+  public PanelSounds panelSounds() {
+    return new PanelSounds(
+        ModSounds.shutterRattle(),
+        RATTLE_EVERY_TICKS,
+        ModSounds.shutterShut(),
+        ModSounds.shutterStow());
   }
 
   @Override

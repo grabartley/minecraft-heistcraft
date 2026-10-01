@@ -1,10 +1,13 @@
 package com.grahambartley.moredoors.block;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.registry.ModBlockSetTypes;
+import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.structure.PanelSounds;
 import net.minecraft.block.MapColor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,5 +30,19 @@ class RollerShutterDoorBlockTest {
   @DisplayName("a roller shutter is a rising door")
   void aShutterRises() {
     assertTrue(SHUTTER instanceof RisingDoorBlock);
+  }
+
+  @Test
+  @DisplayName("it plays its own sounds as it moves, lands, and stows")
+  void itPlaysItsOwnSounds() {
+    ModSounds.register();
+
+    assertEquals(
+        new PanelSounds(
+            ModSounds.shutterRattle(),
+            RollerShutterDoorBlock.RATTLE_EVERY_TICKS,
+            ModSounds.shutterShut(),
+            ModSounds.shutterStow()),
+        SHUTTER.panelSounds());
   }
 }

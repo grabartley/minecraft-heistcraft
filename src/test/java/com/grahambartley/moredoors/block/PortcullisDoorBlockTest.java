@@ -1,9 +1,12 @@
 package com.grahambartley.moredoors.block;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.registry.DoorSettings;
+import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.structure.PanelSounds;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.ShapeContext;
@@ -27,5 +30,19 @@ class PortcullisDoorBlockTest {
   @DisplayName("a portcullis is solid to anything that is not an arrow or other projectile")
   void aPortcullisStopsWhatIsNotAProjectile() {
     assertFalse(PortcullisDoorBlock.passesThrough(ShapeContext.absent()));
+  }
+
+  @Test
+  @DisplayName("it plays its own sounds as it moves, lands, and stows")
+  void itPlaysItsOwnSounds() {
+    ModSounds.register();
+
+    assertEquals(
+        new PanelSounds(
+            ModSounds.portcullisChain(),
+            PortcullisDoorBlock.PORTCULLIS_CHAIN_EVERY_TICKS,
+            ModSounds.portcullisSlam(),
+            ModSounds.portcullisCatch()),
+        PORTCULLIS.panelSounds());
   }
 }

@@ -63,7 +63,13 @@ class ModSoundsTest {
             ModSounds.RATTLE_NAME,
             ModSounds.PICK_NAME,
             ModSounds.PICK_BREAK_NAME,
-            ModSounds.CHIME_NAME),
+            ModSounds.CHIME_NAME,
+            ModSounds.PORTCULLIS_CHAIN_NAME,
+            ModSounds.PORTCULLIS_SLAM_NAME,
+            ModSounds.PORTCULLIS_CATCH_NAME,
+            ModSounds.SHUTTER_RATTLE_NAME,
+            ModSounds.SHUTTER_SHUT_NAME,
+            ModSounds.SHUTTER_STOW_NAME),
         Arrays.stream(KnockMaterial.values()).map(KnockMaterial::soundName));
   }
 
@@ -74,7 +80,17 @@ class ModSoundsTest {
         Arguments.of(ModSounds.RATTLE_NAME, (Supplier<SoundEvent>) ModSounds::rattle),
         Arguments.of(ModSounds.PICK_NAME, (Supplier<SoundEvent>) ModSounds::pick),
         Arguments.of(ModSounds.PICK_BREAK_NAME, (Supplier<SoundEvent>) ModSounds::pickBreak),
-        Arguments.of(ModSounds.CHIME_NAME, (Supplier<SoundEvent>) ModSounds::chime));
+        Arguments.of(ModSounds.CHIME_NAME, (Supplier<SoundEvent>) ModSounds::chime),
+        Arguments.of(
+            ModSounds.PORTCULLIS_CHAIN_NAME, (Supplier<SoundEvent>) ModSounds::portcullisChain),
+        Arguments.of(
+            ModSounds.PORTCULLIS_SLAM_NAME, (Supplier<SoundEvent>) ModSounds::portcullisSlam),
+        Arguments.of(
+            ModSounds.PORTCULLIS_CATCH_NAME, (Supplier<SoundEvent>) ModSounds::portcullisCatch),
+        Arguments.of(
+            ModSounds.SHUTTER_RATTLE_NAME, (Supplier<SoundEvent>) ModSounds::shutterRattle),
+        Arguments.of(ModSounds.SHUTTER_SHUT_NAME, (Supplier<SoundEvent>) ModSounds::shutterShut),
+        Arguments.of(ModSounds.SHUTTER_STOW_NAME, (Supplier<SoundEvent>) ModSounds::shutterStow));
   }
 
   private static Set<String> filesOf(final String name) {

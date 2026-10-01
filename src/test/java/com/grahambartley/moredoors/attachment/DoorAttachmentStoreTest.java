@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.attachment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
@@ -30,6 +31,13 @@ class DoorAttachmentStoreTest {
   private DoorAttachmentStore<String> roundTrip(final DoorAttachmentStore<String> original) {
     final NbtCompound nbt = original.writeNbt(new NbtCompound(), NbtOps.INSTANCE);
     return DoorAttachmentStore.fromNbt(LOCKS, nbt, NbtOps.INSTANCE);
+  }
+
+  @Test
+  @DisplayName(
+      "saved attachments declare no vanilla datafix type so Minecraft datafixers never rewrite them")
+  void persistentStateTypeHasNoDataFixType() {
+    assertNull(DoorAttachmentStore.persistentStateType(LOCKS).type());
   }
 
   @Test

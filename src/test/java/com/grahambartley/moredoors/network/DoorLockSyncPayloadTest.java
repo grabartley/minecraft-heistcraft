@@ -51,6 +51,7 @@ class DoorLockSyncPayloadTest {
     DoorLockSyncPayload.CODEC.encode(buffer, payload);
 
     assertEquals(payload, DoorLockSyncPayload.CODEC.decode(buffer));
+    assertEquals(0, buffer.readableBytes());
   }
 
   @Test

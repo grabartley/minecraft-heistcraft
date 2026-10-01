@@ -1,6 +1,6 @@
 # ADR 0007: Every door interaction resolves through one pipeline
 
-- **Status:** Accepted
+- **Status:** Superseded in its list of pipeline callers and its locking example by [ADR 0041](0041-a-lock-claims-the-click-before-any-door-sees-it.md)
 - **Date:** 2026-08-22
 
 ## Context

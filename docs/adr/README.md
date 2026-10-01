@@ -48,6 +48,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0038](0038-a-dutch-door-opens-its-rows-on-their-own.md) | A Dutch door opens its rows on their own |
 | [0039](0039-a-pet-door-lets-pets-through-by-collision.md) | A pet door lets pets through by collision, not by opening |
 | [0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) | A style may draw vanilla textures by reference |
+| [0041](0041-a-lock-claims-the-click-before-any-door-sees-it.md) | A lock claims the click before any door sees it |
+| [0042](0042-unit-tests-need-set-registry-key-widened.md) | Unit tests need `setRegistryKey` widened |
 
 ## Writing A New Record
 

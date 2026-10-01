@@ -1,6 +1,6 @@
 # ADR 0008: A door style is one entry in one list
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0021](0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md), which added `DoorKind` to `DoorDefinition`
 - **Date:** 2026-08-22
 
 ## Context
@@ -13,7 +13,7 @@ At three doors that is an annoyance. At forty it is a guarantee that some door s
 
 ## Decision
 
-A door style is a `DoorDefinition`: a name, a block set type, a supplier of block settings, an interaction pipeline, and a transparency. Styles are declared as entries in `ModDoors.DEFINITIONS` and nowhere else.
+A door style is a `DoorDefinition`: a name, a block set type, a supplier of block settings, an interaction pipeline, a transparency, and a kind ([ADR 0021](0021-a-saloon-door-is-a-short-leaf-that-swings-both-ways-and-comes-back.md)). Styles are declared as entries in `ModDoors.DEFINITIONS` and nowhere else.
 
 `DoorRegistrar` turns each definition into a `BaseDoorBlock` and a `BaseDoorItem` registered under one identifier, and everything downstream reads the resulting `ModDoors.doors()` list rather than a hand-written list of its own. The creative tab lists it. The client assigns render layers from it. Later features that need every door walk it too.
 
@@ -31,4 +31,4 @@ The interaction pipeline being part of the definition means a style that behaves
 
 Accepted drawbacks: a definition cannot express a style that needs something the record has no field for, so features like sliding doors will have to widen the record or carry a definition of their own, and widening it touches every style. Transparency also sits in the main source set as a plain enum despite only mattering to the client, which is the price of keeping the client free of any style knowledge of its own.
 
-The mod currently ships no styles, so the list is empty and the creative tab falls back to a vanilla oak door for its icon. The registration path is real and tested; the styles arrive with the styles epic.
+When this record was written the mod shipped no styles, so the list was empty and the creative tab fell back to a vanilla oak door for its icon. The styles epic has since filled the list, and every style the mod ships is an entry in it.

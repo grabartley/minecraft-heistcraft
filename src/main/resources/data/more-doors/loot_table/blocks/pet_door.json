@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "more-doors:blocks/pet_door",
+  "pools": []
+}

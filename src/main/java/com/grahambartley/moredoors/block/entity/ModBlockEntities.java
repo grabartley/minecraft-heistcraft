@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.block.entity;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
@@ -14,7 +15,10 @@ public final class ModBlockEntities {
 
   public static final Identifier SLIDING_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "sliding_door");
 
+  public static final Identifier DYED_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "dyed_door");
+
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
+  private static BlockEntityType<DyedDoorBlockEntity> dyedDoor;
 
   private ModBlockEntities() {}
 
@@ -29,6 +33,23 @@ public final class ModBlockEntities {
             Registries.BLOCK_ENTITY_TYPE,
             SLIDING_DOOR_ID,
             BlockEntityType.Builder.create(SlidingDoorBlockEntity::new, sliding).build(null));
+    final Block[] dyed =
+        doors.stream()
+            .map(RegisteredDoor::block)
+            .filter(DyedDoorBlock.class::isInstance)
+            .toArray(Block[]::new);
+    dyedDoor =
+        Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            DYED_DOOR_ID,
+            BlockEntityType.Builder.create(DyedDoorBlockEntity::new, dyed).build(null));
+  }
+
+  public static BlockEntityType<DyedDoorBlockEntity> dyedDoor() {
+    if (dyedDoor == null) {
+      throw new IllegalStateException("Block entity types are not registered yet");
+    }
+    return dyedDoor;
   }
 
   public static BlockEntityType<SlidingDoorBlockEntity> slidingDoor() {

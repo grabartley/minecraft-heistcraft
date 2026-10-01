@@ -76,6 +76,7 @@ public class BaseDoorItem extends TallBlockItem {
 
   private ActionResult settle(
       final ServerWorld world, final ItemPlacementContext context, final DoorStructure structure) {
+    getDoorBlock().applyItem(world, structure, context.getStack());
     final BlockPos origin = structure.origin();
     final BlockState placed = world.getBlockState(origin);
     final PlayerEntity player = context.getPlayer();

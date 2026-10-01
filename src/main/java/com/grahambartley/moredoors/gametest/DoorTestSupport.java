@@ -76,6 +76,10 @@ public final class DoorTestSupport {
     context.setBlockState(lowerPos.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER));
   }
 
+  public static BlockPos relative(final TestContext context, final BlockPos absolutePos) {
+    return absolutePos.subtract(context.getAbsolutePos(BlockPos.ORIGIN));
+  }
+
   public static boolean isOpen(final TestContext context, final BlockPos pos) {
     return context.getBlockState(pos).get(DoorBlock.OPEN);
   }

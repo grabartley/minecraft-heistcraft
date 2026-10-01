@@ -5,7 +5,9 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
+import java.util.List;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -51,31 +53,74 @@ public final class DoorStructureToggle {
       final DoorStructure structure,
       final boolean open,
       final Entity opener) {
+    final BlockState origin = world.getBlockState(structure.origin());
+    if (!(origin.getBlock() instanceof BaseDoorBlock) || origin.get(DoorBlock.OPEN) == open) {
+      return false;
+    }
+    return arrange(world, structure, row -> open, open, opener);
+  }
+
+  public static boolean isRowOpen(
+      final ServerWorld world, final DoorStructure structure, final int row) {
+    final BlockState hinge = world.getBlockState(structure.posAt(0, row));
+    return hinge.getBlock() instanceof DoorBlock && hinge.get(DoorBlock.OPEN);
+  }
+
+  public static boolean arrange(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final IntPredicate openRows,
+      final boolean opening,
+      final Entity opener) {
     BlockState origin = world.getBlockState(structure.origin());
     if (!(origin.getBlock() instanceof BaseDoorBlock block)
-        || origin.get(DoorBlock.OPEN) == open
-        || (open && !hasRoomToSwing(world, structure))
-        || (open && !DoorOperationGates.shared().allowsOpening(world, structure.origin()))) {
+        || (opening && !hasRoomFor(world, structure, openRows))
+        || (opening && !DoorOperationGates.shared().allowsOpening(world, structure.origin()))) {
       return false;
     }
-    if (!open) {
-      reclaimDoorway(world, structure);
-      origin = world.getBlockState(structure.origin());
-      if (!(origin.getBlock() instanceof BaseDoorBlock)) {
-        return false;
-      }
-      if (origin.get(DoorBlock.OPEN) == open) {
-        return true;
-      }
+    reclaimDoorway(world, structure, openRows);
+    origin = world.getBlockState(structure.origin());
+    if (!(origin.getBlock() instanceof BaseDoorBlock)) {
+      return false;
+    }
+    if (!opening && isArrangedAs(world, structure, openRows)) {
+      return true;
     }
     final boolean powered = origin.get(DoorBlock.POWERED);
-    if (!DoorStructureEdits.run(() -> relocate(world, structure, block, open, powered))) {
+    if (!DoorStructureEdits.run(() -> relocate(world, structure, block, openRows, powered))) {
       return false;
     }
-    if (open) {
+    if (openRows.test(0)) {
       world.scheduleBlockTick(structure.origin(), block, POWER_RECHECK_TICKS);
     }
-    announce(world, structure, block, open, opener);
+    announce(world, structure, block, opening, opener);
+    return true;
+  }
+
+  public static boolean isArrangedAs(
+      final ServerWorld world, final DoorStructure structure, final IntPredicate openRows) {
+    for (int row = 0; row < structure.height(); row++) {
+      if (isRowOpen(world, structure, row) != openRows.test(row)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  public static boolean hasRoomFor(
+      final ServerWorld world, final DoorStructure structure, final IntPredicate openRows) {
+    final Set<BlockPos> doorway = Set.copyOf(structure.positions());
+    for (int column = 0; column < structure.width(); column++) {
+      for (int row = 0; row < structure.height(); row++) {
+        final BlockPos pos = structure.openPosAt(column, row);
+        if (openRows.test(row)
+            && !doorway.contains(pos)
+            && !world.getBlockState(pos).isReplaceable()
+            && !isOwnedBy(world, structure, pos)) {
+          return false;
+        }
+      }
+    }
     return true;
   }
 
@@ -103,45 +148,58 @@ public final class DoorStructureToggle {
         opener, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, structure.origin());
   }
 
-  private static void reclaimDoorway(final ServerWorld world, final DoorStructure structure) {
+  private static void reclaimDoorway(
+      final ServerWorld world, final DoorStructure structure, final IntPredicate openRows) {
     final Set<BlockPos> held = Set.copyOf(structure.openPositions());
-    for (final BlockPos pos : structure.positions()) {
-      if (!isOpen(world, structure)) {
-        return;
-      }
-      final BlockState standing = world.getBlockState(pos);
-      final boolean ours =
-          standing.getBlock() instanceof BaseDoorBlock
-              && DoorStructures.at(world, pos).filter(structure::equals).isPresent();
-      if (!held.contains(pos) && !standing.isReplaceable() && !ours) {
-        world.breakBlock(pos, true);
+    for (int column = 0; column < structure.width(); column++) {
+      for (int row = 0; row < structure.height(); row++) {
+        if (openRows.test(row)) {
+          continue;
+        }
+        if (isArrangedAs(world, structure, openRows)) {
+          return;
+        }
+        final BlockPos pos = structure.posAt(column, row);
+        if (!held.contains(pos)
+            && !world.getBlockState(pos).isReplaceable()
+            && !isOwnedBy(world, structure, pos)) {
+          world.breakBlock(pos, true);
+        }
       }
     }
+  }
+
+  private static boolean isOwnedBy(
+      final ServerWorld world, final DoorStructure structure, final BlockPos pos) {
+    return world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
+        && DoorStructures.at(world, pos).filter(structure::equals).isPresent();
   }
 
   private static void relocate(
       final ServerWorld world,
       final DoorStructure structure,
       final BaseDoorBlock block,
-      final boolean open,
+      final IntPredicate openRows,
       final boolean powered) {
-    final Set<BlockPos> kept = Set.copyOf(structure.positionsWhen(open));
-    for (final BlockPos pos : structure.positionsWhen(!open)) {
-      if (!kept.contains(pos) && world.getBlockState(pos).isOf(block)) {
+    final List<BlockPos> target = structure.positionsWith(openRows);
+    final Set<BlockPos> kept = Set.copyOf(target);
+    for (final BlockPos pos : structure.reservedPositions()) {
+      if (!kept.contains(pos) && isOwnedBy(world, structure, pos)) {
         world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
       }
     }
     for (int column = 0; column < structure.width(); column++) {
       for (int row = 0; row < structure.height(); row++) {
-        final BlockPos pos = open ? structure.openPosAt(column, row) : structure.posAt(column, row);
+        final boolean open = openRows.test(row);
         world.setBlockState(
-            pos,
+            structure.cellPos(column, row, open),
             DoorStructurePlacer.stateFor(block, structure, column, row)
                 .with(DoorBlock.OPEN, open)
                 .with(DoorBlock.POWERED, powered),
             Block.NOTIFY_LISTENERS);
       }
     }
-    DoorStructures.attachAt(world, structure, structure.positionsWhen(open));
+    DoorStructures.attachAt(world, structure, target);
+    block.onCellsArranged(world, structure);
   }
 }

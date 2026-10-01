@@ -279,7 +279,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | Requirement | Statement |
 |---|---|
 | STYLE-12 | A dyed door is crafted undyed and takes a colour by crafting it with one dye, which replaces any colour it had. The colour travels with the door: from the item onto the placed door, and back onto the item when broken |
-| STYLE-13 | An undyed stained glass door has clear leaded glass, and an undyed curtain is white |
+| STYLE-13 | An undyed stained glass door draws the vanilla glass texture, and a dyed one draws the vanilla stained glass texture of its colour, both by reference rather than a copy. An undyed curtain is white |
 | STYLE-14 | Every part of a multi-block dyed door shows the one colour, and dyeing never produces a second style identifier |
 | STYLE-15 | The bookshelf door draws the vanilla bookshelf texture by reference rather than a copy |
 | STYLE-16 | A closed bookshelf door fills the full depth of its block, so it sits flush with bookshelves beside and above it. Open, it is as thin as any door |
@@ -756,7 +756,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-7 | No class referencing an optional integration's types loads when that integration is absent |
 | COMPAT-8 | Every declared dependency is genuinely used |
 | COMPAT-9 | Features that cannot apply to vanilla doors say so explicitly rather than leaving it ambiguous |
-| COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies |
+| COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies, and the stained glass door follows whatever glass and stained glass textures it supplies |
 | COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list |
 
 ## 9. Release Criteria

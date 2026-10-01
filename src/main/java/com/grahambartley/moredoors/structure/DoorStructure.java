@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntPredicate;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -138,6 +139,20 @@ public record DoorStructure(
 
   public List<BlockPos> positionsWhen(final boolean open) {
     return open ? openPositions() : positions();
+  }
+
+  public BlockPos cellPos(final int column, final int row, final boolean open) {
+    return open ? openPosAt(column, row) : posAt(column, row);
+  }
+
+  public List<BlockPos> positionsWith(final IntPredicate openRows) {
+    final List<BlockPos> positions = new ArrayList<>(size());
+    for (int column = 0; column < width; column++) {
+      for (int row = 0; row < height; row++) {
+        positions.add(cellPos(column, row, openRows.test(row)));
+      }
+    }
+    return positions;
   }
 
   public List<BlockPos> positions() {

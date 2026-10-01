@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.registry.ModBlockSetTypes;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.MapColor;
@@ -57,6 +58,11 @@ public final class TestDoors {
   public static RegisteredDoor rollerShutter() {
     return built(
         definition(ROLLER_SHUTTER, ModBlockSetTypes.ROLLER_SHUTTER, DoorKind.ROLLER_SHUTTER));
+  }
+
+  public static RegisteredDoor ofKind(final DoorKind kind) {
+    return built(
+        definition(kind.name().toLowerCase(Locale.ROOT) + "_door", BlockSetType.OAK, kind));
   }
 
   public static List<RegisteredDoor> multiBlock() {

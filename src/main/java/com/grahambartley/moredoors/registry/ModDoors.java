@@ -78,6 +78,27 @@ public final class ModDoors {
               ModBlockSetTypes.SCULK_DOOR,
               DoorSettings.stone(MapColor.BLACK, BlockSoundGroup.SCULK)),
           DoorDefinition.of(
+                  "bookshelf_door",
+                  BlockSetType.OAK,
+                  DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.LIGHT_WOOD_STRENGTH))
+              .with(DoorKind.BOOKSHELF),
+          DoorDefinition.of(
+                  "stained_glass_door",
+                  ModBlockSetTypes.GLASS_DOOR,
+                  DoorSettings.glass(MapColor.CLEAR))
+              .with(DoorTransparency.TRANSLUCENT)
+              .with(DoorKind.DYED),
+          DoorDefinition.of(
+                  "dutch_door",
+                  BlockSetType.OAK,
+                  DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.WOOD_STRENGTH))
+              .with(DoorKind.DUTCH),
+          DoorDefinition.of(
+                  "pet_door",
+                  BlockSetType.OAK,
+                  DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.WOOD_STRENGTH))
+              .with(DoorKind.PET),
+          DoorDefinition.of(
                   "saloon_door",
                   BlockSetType.OAK,
                   DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.LIGHT_WOOD_STRENGTH))

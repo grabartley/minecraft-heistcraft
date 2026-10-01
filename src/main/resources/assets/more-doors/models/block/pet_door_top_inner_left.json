@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "top": "more-doors:block/pet_door_top_inner"
+  }
+}

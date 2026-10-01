@@ -191,5 +191,14 @@
   "more-doors.config.option.knocking.doorbellVolume": "Doorbell volume",
   "more-doors.config.option.knocking.doorbellVolume.description": "How loud the chime is right beside the doorbell, as a percentage.",
   "more-doors.config.option.knocking.doorbellCooldown": "Doorbell cooldown",
-  "more-doors.config.option.knocking.doorbellCooldown.description": "Ticks a rung doorbell stays down before it can chime again. 20 ticks is one second."
+  "more-doors.config.option.knocking.doorbellCooldown.description": "Ticks a rung doorbell stays down before it can chime again. 20 ticks is one second.",
+  "block.more-doors.bookshelf_door": "Bookshelf Door",
+  "block.more-doors.stained_glass_door": "Stained Glass Door",
+  "block.more-doors.dutch_door": "Dutch Door",
+  "block.more-doors.pet_door": "Pet Door",
+  "item.more-doors.dyed_door.undyed": "Undyed",
+  "more-doors.info.door.flush": "Closed, it fills its whole block, so it sits flush with bookshelves around it. It uses your resource pack's bookshelf.",
+  "more-doors.info.door.dyed": "Craft it with any dye to colour it. Crafting it again with another dye changes the colour.",
+  "more-doors.info.door.dutch_halves": "Use the top half to open only the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.",
+  "more-doors.info.door.pet_flap": "Tamed cats, dogs and other small pets walk through the flap at its foot while it is shut. Nothing else does, and a locked door keeps pets in too."
 }

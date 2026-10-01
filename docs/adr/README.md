@@ -44,6 +44,10 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) | A sliding door is drawn by one block entity and felt in quarters |
 | [0035](0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) | A rising door is cut off at the top of its doorway |
 | [0036](0036-a-silent-door-is-named-by-a-tag-and-quiet-on-every-path.md) | A silent door is named by a tag and is quiet on every path |
+| [0037](0037-a-dyed-door-keeps-its-colour-in-a-block-entity.md) | A dyed door keeps its colour in a block entity |
+| [0038](0038-a-dutch-door-opens-its-rows-on-their-own.md) | A Dutch door opens its rows on their own |
+| [0039](0039-a-pet-door-lets-pets-through-by-collision.md) | A pet door lets pets through by collision, not by opening |
+| [0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) | A style may draw vanilla textures by reference |
 
 ## Writing A New Record
 

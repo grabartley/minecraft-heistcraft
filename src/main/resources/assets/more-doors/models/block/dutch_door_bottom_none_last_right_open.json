@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "more-doors:block/dutch_door_bottom_none_last"
+  }
+}

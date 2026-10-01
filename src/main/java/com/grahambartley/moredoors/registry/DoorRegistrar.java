@@ -1,12 +1,17 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.BookshelfDoorBlock;
+import com.grahambartley.moredoors.block.DutchDoorBlock;
+import com.grahambartley.moredoors.block.DyedDoorBlock;
+import com.grahambartley.moredoors.block.PetDoorBlock;
 import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.item.BaseDoorItem;
+import com.grahambartley.moredoors.item.DyedDoorItem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -53,6 +58,17 @@ public final class DoorRegistrar {
   private static RegisteredDoor build(final DoorDefinition definition) {
     return switch (definition.kind()) {
       case MULTI_BLOCK -> withDoorItem(definition, BaseDoorBlock::new);
+      case BOOKSHELF -> withDoorItem(definition, BookshelfDoorBlock::new);
+      case DUTCH -> withDoorItem(definition, DutchDoorBlock::new);
+      case PET -> withDoorItem(definition, PetDoorBlock::new);
+      case DYED -> {
+        final DyedDoorBlock block =
+            new DyedDoorBlock(
+                definition.blockSetType(),
+                definition.blockSettings().get(),
+                definition.interactionPipeline());
+        yield new RegisteredDoor(definition, block, new DyedDoorItem(block, new Item.Settings()));
+      }
       case SLIDING -> withDoorItem(definition, SlidingDoorBlock::new);
       case PORTCULLIS -> withDoorItem(definition, PortcullisDoorBlock::new);
       case ROLLER_SHUTTER -> withDoorItem(definition, RollerShutterDoorBlock::new);

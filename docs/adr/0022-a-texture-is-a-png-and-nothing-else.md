@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-09-13
 - **Supersedes:** [ADR 0014](0014-textures-are-authored-as-palette-mapped-text.md) in full, and the source-comparison half of [ADR 0015](0015-one-gate-holds-every-texture-to-its-source.md)
+- **Amended by [ADR 0040](0040-a-style-may-draw-vanilla-textures-by-reference.md):** the textures a style must ship are now read from its models rather than named as twelve per style
 
 ## Context
 

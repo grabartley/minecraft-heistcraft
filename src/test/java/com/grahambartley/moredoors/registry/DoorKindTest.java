@@ -1,7 +1,9 @@
 package com.grahambartley.moredoors.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,6 +15,10 @@ class DoorKindTest {
   private static Stream<Arguments> kinds() {
     return Stream.of(
         Arguments.of(DoorKind.MULTI_BLOCK, false),
+        Arguments.of(DoorKind.BOOKSHELF, false),
+        Arguments.of(DoorKind.DYED, false),
+        Arguments.of(DoorKind.DUTCH, false),
+        Arguments.of(DoorKind.PET, false),
         Arguments.of(DoorKind.SLIDING, false),
         Arguments.of(DoorKind.PORTCULLIS, true),
         Arguments.of(DoorKind.ROLLER_SHUTTER, true),
@@ -24,5 +30,19 @@ class DoorKindTest {
   @DisplayName("only the portcullis and the roller shutter rise")
   void onlyThePortcullisAndShutterRise(final DoorKind kind, final boolean rises) {
     assertEquals(rises, kind.rises());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("kinds")
+  @DisplayName("only the Dutch door and the saloon door bring their own interaction")
+  void onlyTheDutchAndSaloonDoorsHaveTheirOwnPipeline(final DoorKind kind, final boolean rises) {
+    final DoorInteractionPipeline expected =
+        switch (kind) {
+          case DUTCH -> DoorInteractionPipeline.DUTCH;
+          case SALOON -> DoorInteractionPipeline.SALOON;
+          default -> DoorInteractionPipeline.STANDARD;
+        };
+
+    assertSame(expected, kind.defaultPipeline());
   }
 }

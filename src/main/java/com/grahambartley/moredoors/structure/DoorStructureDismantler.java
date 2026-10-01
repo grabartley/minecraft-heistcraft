@@ -84,8 +84,8 @@ public final class DoorStructureDismantler {
   private static ItemStack oneDoorItem(final ServerWorld world, final List<BlockPos> owned) {
     for (final BlockPos pos : owned) {
       final BlockState state = world.getBlockState(pos);
-      if (state.getBlock() instanceof BaseDoorBlock) {
-        return new ItemStack(state.getBlock().asItem());
+      if (state.getBlock() instanceof BaseDoorBlock door) {
+        return door.droppedStack(world, pos, state);
       }
     }
     return ItemStack.EMPTY;

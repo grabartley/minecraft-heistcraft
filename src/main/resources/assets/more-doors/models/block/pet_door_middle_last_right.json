@@ -1,0 +1,6 @@
+{
+  "parent": "more-doors:block/door_middle_right",
+  "textures": {
+    "middle": "more-doors:block/pet_door_middle_last"
+  }
+}

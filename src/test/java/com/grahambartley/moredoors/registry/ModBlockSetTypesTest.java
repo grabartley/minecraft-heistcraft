@@ -54,11 +54,44 @@ class ModBlockSetTypesTest {
     assertFalse(shutter.canOpenByWindCharge());
   }
 
+  private static Stream<Arguments> borrowedBehaviour() {
+    return Stream.of(
+        Arguments.of(ModBlockSetTypes.GLASS_DOOR, BlockSetType.OAK),
+        Arguments.of(ModBlockSetTypes.TUFF_BRICK_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.GILDED_BLACKSTONE_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.BONE_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.MUSHROOM_DOOR, BlockSetType.CRIMSON),
+        Arguments.of(ModBlockSetTypes.AMETHYST_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.SCULK_DOOR, BlockSetType.STONE));
+  }
+
+  @ParameterizedTest
+  @MethodSource("borrowedBehaviour")
+  @DisplayName("a door set behaves exactly like the vanilla set it borrows, apart from its sounds")
+  void aDoorSetBehavesLikeTheSetItBorrows(final BlockSetType set, final BlockSetType behaviour) {
+    assertEquals(behaviour.canOpenByHand(), set.canOpenByHand());
+    assertEquals(behaviour.canOpenByWindCharge(), set.canOpenByWindCharge());
+    assertEquals(behaviour.canButtonBeActivatedByArrows(), set.canButtonBeActivatedByArrows());
+    assertEquals(behaviour.pressurePlateSensitivity(), set.pressurePlateSensitivity());
+    assertEquals(behaviour.trapdoorOpen(), set.trapdoorOpen());
+    assertEquals(behaviour.trapdoorClose(), set.trapdoorClose());
+    assertEquals(behaviour.pressurePlateClickOn(), set.pressurePlateClickOn());
+    assertEquals(behaviour.pressurePlateClickOff(), set.pressurePlateClickOff());
+    assertEquals(behaviour.buttonClickOn(), set.buttonClickOn());
+    assertEquals(behaviour.buttonClickOff(), set.buttonClickOff());
+  }
+
   private static Stream<Arguments> named() {
     return Stream.of(
         Arguments.of("more-doors:glass_door", ModBlockSetTypes.GLASS_DOOR),
         Arguments.of("more-doors:doorbell", ModBlockSetTypes.DOORBELL),
-        Arguments.of("more-doors:roller_shutter", ModBlockSetTypes.ROLLER_SHUTTER));
+        Arguments.of("more-doors:roller_shutter", ModBlockSetTypes.ROLLER_SHUTTER),
+        Arguments.of("more-doors:tuff_brick_door", ModBlockSetTypes.TUFF_BRICK_DOOR),
+        Arguments.of("more-doors:gilded_blackstone_door", ModBlockSetTypes.GILDED_BLACKSTONE_DOOR),
+        Arguments.of("more-doors:bone_door", ModBlockSetTypes.BONE_DOOR),
+        Arguments.of("more-doors:mushroom_door", ModBlockSetTypes.MUSHROOM_DOOR),
+        Arguments.of("more-doors:amethyst_door", ModBlockSetTypes.AMETHYST_DOOR),
+        Arguments.of("more-doors:sculk_door", ModBlockSetTypes.SCULK_DOOR));
   }
 
   @ParameterizedTest

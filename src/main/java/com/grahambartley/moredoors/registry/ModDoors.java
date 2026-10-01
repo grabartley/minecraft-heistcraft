@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.registry;
 import java.util.List;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.MapColor;
+import net.minecraft.sound.BlockSoundGroup;
 
 public final class ModDoors {
 
@@ -33,6 +34,49 @@ public final class ModDoors {
               DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.LIGHT_WOOD_STRENGTH)),
           DoorDefinition.of(
               "barred_door", BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY)),
+          DoorDefinition.of(
+              "tuff_brick_door",
+              ModBlockSetTypes.TUFF_BRICK_DOOR,
+              DoorSettings.stone(MapColor.TERRACOTTA_GRAY, BlockSoundGroup.TUFF_BRICKS)),
+          DoorDefinition.of(
+              "sandstone_door", BlockSetType.STONE, DoorSettings.stone(MapColor.PALE_YELLOW)),
+          DoorDefinition.of(
+              "prismarine_door", BlockSetType.STONE, DoorSettings.stone(MapColor.CYAN)),
+          DoorDefinition.of(
+              "purpur_door", BlockSetType.STONE, DoorSettings.stone(MapColor.MAGENTA)),
+          DoorDefinition.of(
+              "gilded_blackstone_door",
+              ModBlockSetTypes.GILDED_BLACKSTONE_DOOR,
+              DoorSettings.stone(MapColor.BLACK, BlockSoundGroup.GILDED_BLACKSTONE)),
+          DoorDefinition.of(
+              "keep_door",
+              BlockSetType.DARK_OAK,
+              DoorSettings.wood(MapColor.BROWN, DoorSettings.WOOD_STRENGTH)),
+          DoorDefinition.of(
+              "porthole_door",
+              BlockSetType.SPRUCE,
+              DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH)),
+          DoorDefinition.of(
+              "mushroom_door",
+              ModBlockSetTypes.MUSHROOM_DOOR,
+              DoorSettings.wood(MapColor.RED, DoorSettings.LIGHT_WOOD_STRENGTH)),
+          DoorDefinition.of(
+              "bone_door",
+              ModBlockSetTypes.BONE_DOOR,
+              DoorSettings.stone(MapColor.PALE_YELLOW, BlockSoundGroup.BONE)),
+          DoorDefinition.of(
+              "wrought_iron_door", BlockSetType.IRON, DoorSettings.metal(MapColor.BLACK)),
+          DoorDefinition.of(
+                  "ice_door", ModBlockSetTypes.GLASS_DOOR, DoorSettings.glass(MapColor.PALE_PURPLE))
+              .with(DoorTransparency.TRANSLUCENT),
+          DoorDefinition.of(
+              "amethyst_door",
+              ModBlockSetTypes.AMETHYST_DOOR,
+              DoorSettings.stone(MapColor.PURPLE, BlockSoundGroup.AMETHYST_BLOCK)),
+          DoorDefinition.of(
+              "sculk_door",
+              ModBlockSetTypes.SCULK_DOOR,
+              DoorSettings.stone(MapColor.BLACK, BlockSoundGroup.SCULK)),
           DoorDefinition.of(
                   "saloon_door",
                   BlockSetType.OAK,

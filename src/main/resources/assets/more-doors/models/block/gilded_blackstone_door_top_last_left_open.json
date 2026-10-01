@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "textures": {
+    "top": "more-doors:block/gilded_blackstone_door_top_last"
+  }
+}

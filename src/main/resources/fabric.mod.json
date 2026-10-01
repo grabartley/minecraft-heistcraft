@@ -42,6 +42,7 @@
       "com.grahambartley.moredoors.gametest.ServerConfigSyncGameTest",
       "com.grahambartley.moredoors.gametest.FrameDetectionGameTest",
       "com.grahambartley.moredoors.gametest.DoorStylesGameTest",
+      "com.grahambartley.moredoors.gametest.DoorStyleSoundsGameTest",
       "com.grahambartley.moredoors.gametest.MultiBlockDoorGameTest",
       "com.grahambartley.moredoors.gametest.MoreDoorsCommandsGameTest",
       "com.grahambartley.moredoors.gametest.ConfigCommandExecutorGameTest",

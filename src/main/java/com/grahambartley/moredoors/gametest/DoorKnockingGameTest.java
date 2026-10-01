@@ -38,6 +38,8 @@ public final class DoorKnockingGameTest implements FabricGameTest {
   private static final String METAL = "more-doors:block.door.knock.metal";
   private static final String GLASS = "more-doors:block.door.knock.glass";
   private static final String STONE = "more-doors:block.door.knock.stone";
+  private static final String AMETHYST = "more-doors:block.door.knock.amethyst";
+  private static final String MUFFLED = "more-doors:block.door.knock.muffled";
 
   private static final BlockPos DOOR = KnockTestSupport.DOOR;
 
@@ -56,6 +58,22 @@ public final class DoorKnockingGameTest implements FabricGameTest {
         new Style("deepslate_door", () -> DoorTestSupport.doorNamed("deepslate_door"), STONE),
         new Style("quartz_door", () -> DoorTestSupport.doorNamed("quartz_door"), STONE),
         new Style("saloon_door", () -> DoorTestSupport.doorNamed("saloon_door"), WOOD),
+        new Style("tuff_brick_door", () -> DoorTestSupport.doorNamed("tuff_brick_door"), STONE),
+        new Style("sandstone_door", () -> DoorTestSupport.doorNamed("sandstone_door"), STONE),
+        new Style("prismarine_door", () -> DoorTestSupport.doorNamed("prismarine_door"), STONE),
+        new Style("purpur_door", () -> DoorTestSupport.doorNamed("purpur_door"), STONE),
+        new Style(
+            "gilded_blackstone_door",
+            () -> DoorTestSupport.doorNamed("gilded_blackstone_door"),
+            STONE),
+        new Style("porthole_door", () -> DoorTestSupport.doorNamed("porthole_door"), WOOD),
+        new Style("bone_door", () -> DoorTestSupport.doorNamed("bone_door"), STONE),
+        new Style("keep_door", () -> DoorTestSupport.doorNamed("keep_door"), WOOD),
+        new Style("mushroom_door", () -> DoorTestSupport.doorNamed("mushroom_door"), WOOD),
+        new Style("wrought_iron_door", () -> DoorTestSupport.doorNamed("wrought_iron_door"), METAL),
+        new Style("ice_door", () -> DoorTestSupport.doorNamed("ice_door"), GLASS),
+        new Style("amethyst_door", () -> DoorTestSupport.doorNamed("amethyst_door"), AMETHYST),
+        new Style("sculk_door", () -> DoorTestSupport.doorNamed("sculk_door"), MUFFLED),
         new Style("portcullis_door", () -> DoorTestSupport.doorNamed("portcullis_door"), METAL),
         new Style(
             "roller_shutter_door", () -> DoorTestSupport.doorNamed("roller_shutter_door"), METAL));

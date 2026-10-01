@@ -3,27 +3,18 @@ package com.grahambartley.moredoors.registry;
 import com.grahambartley.moredoors.MoreDoors;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 
 public final class ModBlockSetTypes {
 
   public static final BlockSetType GLASS_DOOR =
-      BlockSetType.register(
-          new BlockSetType(
-              MoreDoors.MOD_ID + ":glass_door",
-              BlockSetType.OAK.canOpenByHand(),
-              BlockSetType.OAK.canOpenByWindCharge(),
-              BlockSetType.OAK.canButtonBeActivatedByArrows(),
-              BlockSetType.OAK.pressurePlateSensitivity(),
-              BlockSoundGroup.GLASS,
-              BlockSetType.OAK.doorClose(),
-              BlockSetType.OAK.doorOpen(),
-              BlockSetType.OAK.trapdoorClose(),
-              BlockSetType.OAK.trapdoorOpen(),
-              BlockSetType.OAK.pressurePlateClickOff(),
-              BlockSetType.OAK.pressurePlateClickOn(),
-              BlockSetType.OAK.buttonClickOff(),
-              BlockSetType.OAK.buttonClickOn()));
+      door(
+          "glass_door",
+          BlockSetType.OAK,
+          BlockSoundGroup.GLASS,
+          BlockSetType.OAK.doorClose(),
+          BlockSetType.OAK.doorOpen());
 
   public static final BlockSetType ROLLER_SHUTTER =
       BlockSetType.register(
@@ -61,5 +52,77 @@ public final class ModBlockSetTypes {
               SoundEvents.BLOCK_STONE_BUTTON_CLICK_OFF,
               SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON));
 
+  public static final BlockSetType TUFF_BRICK_DOOR =
+      door(
+          "tuff_brick_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.TUFF_BRICKS,
+          SoundEvents.BLOCK_COPPER_DOOR_CLOSE,
+          SoundEvents.BLOCK_COPPER_DOOR_OPEN);
+
+  public static final BlockSetType GILDED_BLACKSTONE_DOOR =
+      door(
+          "gilded_blackstone_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.GILDED_BLACKSTONE,
+          BlockSetType.STONE.doorClose(),
+          BlockSetType.STONE.doorOpen());
+
+  public static final BlockSetType BONE_DOOR =
+      door(
+          "bone_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.BONE,
+          SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_CLOSE,
+          SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_OPEN);
+
+  public static final BlockSetType MUSHROOM_DOOR =
+      door(
+          "mushroom_door",
+          BlockSetType.CRIMSON,
+          BlockSoundGroup.WOOD,
+          BlockSetType.CRIMSON.doorClose(),
+          BlockSetType.CRIMSON.doorOpen());
+
+  public static final BlockSetType AMETHYST_DOOR =
+      door(
+          "amethyst_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.AMETHYST_BLOCK,
+          SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE,
+          SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE);
+
+  public static final BlockSetType SCULK_DOOR =
+      door(
+          "sculk_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.SCULK,
+          SoundEvents.INTENTIONALLY_EMPTY,
+          SoundEvents.INTENTIONALLY_EMPTY);
+
   private ModBlockSetTypes() {}
+
+  private static BlockSetType door(
+      final String name,
+      final BlockSetType behaviour,
+      final BlockSoundGroup sounds,
+      final SoundEvent close,
+      final SoundEvent open) {
+    return BlockSetType.register(
+        new BlockSetType(
+            MoreDoors.MOD_ID + ":" + name,
+            behaviour.canOpenByHand(),
+            behaviour.canOpenByWindCharge(),
+            behaviour.canButtonBeActivatedByArrows(),
+            behaviour.pressurePlateSensitivity(),
+            sounds,
+            close,
+            open,
+            behaviour.trapdoorClose(),
+            behaviour.trapdoorOpen(),
+            behaviour.pressurePlateClickOff(),
+            behaviour.pressurePlateClickOn(),
+            behaviour.buttonClickOff(),
+            behaviour.buttonClickOn()));
+  }
 }

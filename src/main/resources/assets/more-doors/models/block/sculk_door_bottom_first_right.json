@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "more-doors:block/sculk_door_bottom_first"
+  }
+}

@@ -12,6 +12,19 @@
     "more-doors:saloon_door",
     "more-doors:screen_door",
     "more-doors:shoji_door",
-    "more-doors:windowed_door"
+    "more-doors:windowed_door",
+    "more-doors:tuff_brick_door",
+    "more-doors:sandstone_door",
+    "more-doors:prismarine_door",
+    "more-doors:purpur_door",
+    "more-doors:gilded_blackstone_door",
+    "more-doors:keep_door",
+    "more-doors:porthole_door",
+    "more-doors:mushroom_door",
+    "more-doors:bone_door",
+    "more-doors:wrought_iron_door",
+    "more-doors:ice_door",
+    "more-doors:amethyst_door",
+    "more-doors:sculk_door"
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "more-doors:block/door_middle_left",
+  "textures": {
+    "middle": "more-doors:block/porthole_door_middle_last"
+  }
+}

@@ -29,7 +29,7 @@ public final class DoorStylesGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   private static final Set<String> REDSTONE_ONLY =
-      Set.of("gold_door", "netherite_door", "barred_door", "portcullis_door");
+      Set.of("gold_door", "netherite_door", "barred_door", "wrought_iron_door", "portcullis_door");
 
   @CustomTestProvider
   public Collection<TestFunction> everyStylePlacesAndRespondsToAHand() {

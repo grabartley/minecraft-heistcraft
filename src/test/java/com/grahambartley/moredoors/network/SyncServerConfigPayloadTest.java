@@ -55,7 +55,9 @@ class SyncServerConfigPayloadTest {
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     SyncServerConfigPayload.CODEC.encode(buf, new SyncServerConfigPayload(config));
-    return SyncServerConfigPayload.CODEC.decode(buf).config();
+    final MoreDoorsConfig decoded = SyncServerConfigPayload.CODEC.decode(buf).config();
+    assertEquals(0, buf.readableBytes());
+    return decoded;
   }
 
   @ParameterizedTest

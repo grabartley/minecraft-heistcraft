@@ -14,10 +14,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 
 public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
@@ -149,6 +147,56 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aSensorStaysStillWhileALooseSculkDoorSwingsUnderRedstone(TestContext context) {
+    final BlockPos door = DoorTestSupport.WALL_CENTRE;
+    DoorTestSupport.buildWall(context, FACING, 1, 2);
+    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("sculk_door"), door);
+    final AtomicInteger loudest = watchSensor(context);
+
+    context.runAtTick(
+        SETTLE_TICKS, () -> context.setBlockState(BESIDE_THE_DOORWAY, Blocks.REDSTONE_BLOCK));
+    context.runAtTick(
+        SETTLE_TICKS + 2,
+        () -> {
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, door), "Redstone should open the loose sculk door");
+          context.setBlockState(BESIDE_THE_DOORWAY, Blocks.STONE);
+        });
+    context.runAtTick(
+        SETTLE_TICKS + LISTEN_TICKS,
+        () -> {
+          context.assertFalse(
+              DoorTestSupport.isOpen(context, door),
+              "Losing power should close the loose sculk door");
+          context.assertTrue(
+              loudest.get() == 0,
+              "A loose sculk door swung by redstone should not wake a sensor, power "
+                  + loudest.get());
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aSensorWakesWhenALooseQuartzDoorIsPowered(TestContext context) {
+    final BlockPos door = DoorTestSupport.WALL_CENTRE;
+    DoorTestSupport.buildWall(context, FACING, 1, 2);
+    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("quartz_door"), door);
+    final AtomicInteger loudest = watchSensor(context);
+
+    context.runAtTick(
+        SETTLE_TICKS, () -> context.setBlockState(BESIDE_THE_DOORWAY, Blocks.REDSTONE_BLOCK));
+    context.runAtTick(
+        SETTLE_TICKS + LISTEN_TICKS,
+        () -> {
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, door), "Redstone should open the loose quartz door");
+          context.assertTrue(
+              loudest.get() > 0, "An ordinary loose door swinging should wake the same sensor");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSensorWakesWhenAQuartzDoorOpens(TestContext context) {
     final BlockPos door = placeInADoorway(context, "quartz_door");
     final AtomicInteger loudest = watchSensor(context);
@@ -205,13 +253,12 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
   }
 
   private static void useByHand(final TestContext context, final BlockPos door) {
-    final BlockPos absolute = context.getAbsolutePos(door);
     final BlockState state = context.getBlockState(door);
+    context.assertTrue(state.getBlock() instanceof DoorBlock, "Expected a door at " + door);
     state.onUse(
         context.getWorld(),
         DoorTestSupport.survivalPlayer(context),
-        new BlockHitResult(Vec3d.ofCenter(absolute), FACING, absolute, false));
-    context.assertTrue(state.getBlock() instanceof DoorBlock, "Expected a door at " + door);
+        DoorTestSupport.hitOn(context, door));
   }
 
   private static AtomicInteger watchSensor(final TestContext context) {

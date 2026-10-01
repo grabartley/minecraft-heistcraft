@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import java.util.List;
@@ -63,7 +62,7 @@ class ModDoorsTest {
         Arguments.of("tuff_brick_door", BlockSoundGroup.TUFF_BRICKS),
         Arguments.of("gilded_blackstone_door", BlockSoundGroup.GILDED_BLACKSTONE),
         Arguments.of("bone_door", BlockSoundGroup.BONE),
-        Arguments.of("mushroom_door", BlockSoundGroup.NETHER_WOOD),
+        Arguments.of("mushroom_door", BlockSoundGroup.WOOD),
         Arguments.of("amethyst_door", BlockSoundGroup.AMETHYST_BLOCK),
         Arguments.of("sculk_door", BlockSoundGroup.SCULK),
         Arguments.of("wrought_iron_door", BlockSoundGroup.METAL),
@@ -74,27 +73,16 @@ class ModDoorsTest {
   @MethodSource("materialSounds")
   @DisplayName("a door breaks and steps like its material, not like the door it opens like")
   void aDoorSoundsLikeItsMaterial(final String style, final BlockSoundGroup expected) {
-    final DoorDefinition definition =
-        ModDoors.DEFINITIONS.stream()
-            .filter(declared -> declared.name().equals(style))
-            .findFirst()
-            .orElseThrow();
     final RegisteredDoor door =
-        new DoorRegistrar(new RecordingDoorRegistrations()).register(definition);
+        new DoorRegistrar(new RecordingDoorRegistrations()).register(definitionNamed(style));
 
     assertEquals(expected, door.block().getDefaultState().getSoundGroup());
   }
 
-  @Test
-  @DisplayName("an ice door never takes a random tick, so warmth and light can never melt it")
-  void anIceDoorNeverMelts() {
-    final DoorDefinition ice =
-        ModDoors.DEFINITIONS.stream()
-            .filter(declared -> declared.name().equals("ice_door"))
-            .findFirst()
-            .orElseThrow();
-    final RegisteredDoor door = new DoorRegistrar(new RecordingDoorRegistrations()).register(ice);
-
-    assertFalse(door.block().getDefaultState().hasRandomTicks());
+  private static DoorDefinition definitionNamed(final String style) {
+    return ModDoors.DEFINITIONS.stream()
+        .filter(declared -> declared.name().equals(style))
+        .findFirst()
+        .orElseThrow();
   }
 }

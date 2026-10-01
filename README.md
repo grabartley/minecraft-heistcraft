@@ -78,9 +78,9 @@ Twenty-seven styles, none of them a door vanilla already ships. Every one of the
 | Amethyst Door | 4 amethyst shards with 2 calcite through the middle | Yes | Pickaxe, stone or better |
 | Sculk Door | 4 sculk with 2 polished deepslate through the middle | Yes | Pickaxe, stone or better |
 
-Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, and burrow doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door. The mushroom door is made of fungus, so it does neither.
+Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, burrow, and mushroom doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
 
-Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, and the stone styles thud like an iron door.
+Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, since crimson is a fungus too, and the stone styles thud like an iron door.
 
 A few styles have a rule of their own:
 

@@ -76,6 +76,14 @@ public final class ModBlockSetTypes {
           SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_CLOSE,
           SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_OPEN);
 
+  public static final BlockSetType MUSHROOM_DOOR =
+      door(
+          "mushroom_door",
+          BlockSetType.CRIMSON,
+          BlockSoundGroup.WOOD,
+          BlockSetType.CRIMSON.doorClose(),
+          BlockSetType.CRIMSON.doorOpen());
+
   public static final BlockSetType AMETHYST_DOOR =
       door(
           "amethyst_door",

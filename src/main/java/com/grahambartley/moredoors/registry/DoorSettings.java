@@ -30,10 +30,6 @@ public final class DoorSettings {
     return () -> base(mapColor, GLASS_STRENGTH).sounds(BlockSoundGroup.GLASS);
   }
 
-  public static Supplier<AbstractBlock.Settings> fungus(final MapColor mapColor) {
-    return () -> base(mapColor, LIGHT_WOOD_STRENGTH).sounds(BlockSoundGroup.NETHER_WOOD);
-  }
-
   public static Supplier<AbstractBlock.Settings> stone(final MapColor mapColor) {
     return stone(mapColor, BlockSoundGroup.STONE);
   }

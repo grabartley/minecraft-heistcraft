@@ -91,6 +91,11 @@ class ModBlockSetTypesTest {
             BlockSetType.STONE.doorOpen(),
             BlockSetType.STONE.doorClose()),
         Arguments.of(
+            ModBlockSetTypes.MUSHROOM_DOOR,
+            BlockSoundGroup.WOOD,
+            BlockSetType.CRIMSON.doorOpen(),
+            BlockSetType.CRIMSON.doorClose()),
+        Arguments.of(
             ModBlockSetTypes.BONE_DOOR,
             BlockSoundGroup.BONE,
             SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_OPEN,
@@ -99,9 +104,8 @@ class ModBlockSetTypesTest {
 
   @ParameterizedTest
   @MethodSource("borrowedDoorSounds")
-  @DisplayName(
-      "a stone style steps like its block, swings with a vanilla door sound, and opens by hand")
-  void stoneStylesBorrowAVanillaDoorSound(
+  @DisplayName("a style steps like its block, swings with a vanilla door sound, and opens by hand")
+  void stylesBorrowAVanillaDoorSound(
       final BlockSetType set,
       final BlockSoundGroup sounds,
       final SoundEvent open,
@@ -120,6 +124,7 @@ class ModBlockSetTypesTest {
         Arguments.of("more-doors:tuff_brick_door", ModBlockSetTypes.TUFF_BRICK_DOOR),
         Arguments.of("more-doors:gilded_blackstone_door", ModBlockSetTypes.GILDED_BLACKSTONE_DOOR),
         Arguments.of("more-doors:bone_door", ModBlockSetTypes.BONE_DOOR),
+        Arguments.of("more-doors:mushroom_door", ModBlockSetTypes.MUSHROOM_DOOR),
         Arguments.of("more-doors:amethyst_door", ModBlockSetTypes.AMETHYST_DOOR),
         Arguments.of("more-doors:sculk_door", ModBlockSetTypes.SCULK_DOOR));
   }

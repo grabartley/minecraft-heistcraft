@@ -61,7 +61,9 @@ public final class ModDoors {
               BlockSetType.OAK,
               DoorSettings.wood(MapColor.GREEN, DoorSettings.WOOD_STRENGTH)),
           DoorDefinition.of(
-              "mushroom_door", BlockSetType.CRIMSON, DoorSettings.fungus(MapColor.RED)),
+              "mushroom_door",
+              ModBlockSetTypes.MUSHROOM_DOOR,
+              DoorSettings.wood(MapColor.RED, DoorSettings.LIGHT_WOOD_STRENGTH)),
           DoorDefinition.of(
               "bone_door",
               ModBlockSetTypes.BONE_DOOR,

@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.mixin;
 
 import com.grahambartley.moredoors.door.DoorOperationGates;
-import com.grahambartley.moredoors.registry.ModBlockTags;
+import com.grahambartley.moredoors.door.SilentDoors;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.BlockState;
@@ -109,7 +109,7 @@ public class DoorOpeningMixin {
   }
 
   private static boolean moreDoors$isSilent(final World world, final BlockPos pos) {
-    return world.getBlockState(pos).isIn(ModBlockTags.SILENT_DOORS);
+    return SilentDoors.isSilent(world.getBlockState(pos));
   }
 
   private static boolean moreDoors$wouldOpen(

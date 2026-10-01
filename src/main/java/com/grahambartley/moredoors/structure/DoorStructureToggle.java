@@ -2,7 +2,7 @@ package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
-import com.grahambartley.moredoors.registry.ModBlockTags;
+import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.Set;
@@ -85,7 +85,7 @@ public final class DoorStructureToggle {
       final BaseDoorBlock block,
       final boolean open,
       final Entity opener) {
-    if (block.getDefaultState().isIn(ModBlockTags.SILENT_DOORS)) {
+    if (SilentDoors.isSilent(block.getDefaultState())) {
       return;
     }
     if (!block.soundsItsOwnMovement()) {

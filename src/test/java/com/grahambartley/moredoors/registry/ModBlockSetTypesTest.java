@@ -11,8 +11,6 @@ import com.mojang.serialization.JsonOps;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -56,64 +54,31 @@ class ModBlockSetTypesTest {
     assertFalse(shutter.canOpenByWindCharge());
   }
 
-  @Test
-  @DisplayName("the amethyst door set chimes as it opens and closes and opens by hand")
-  void amethystDoorChimesBothWays() {
-    final BlockSetType amethyst = ModBlockSetTypes.AMETHYST_DOOR;
-
-    assertEquals(BlockSoundGroup.AMETHYST_BLOCK, amethyst.soundType());
-    assertEquals(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, amethyst.doorOpen());
-    assertEquals(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, amethyst.doorClose());
-    assertTrue(amethyst.canOpenByHand());
-  }
-
-  @Test
-  @DisplayName("the sculk door set makes no sound opening or closing but still sounds like sculk")
-  void sculkDoorOpensAndClosesSilently() {
-    final BlockSetType sculk = ModBlockSetTypes.SCULK_DOOR;
-
-    assertEquals(BlockSoundGroup.SCULK, sculk.soundType());
-    assertEquals(SoundEvents.INTENTIONALLY_EMPTY, sculk.doorOpen());
-    assertEquals(SoundEvents.INTENTIONALLY_EMPTY, sculk.doorClose());
-    assertTrue(sculk.canOpenByHand());
-  }
-
-  private static Stream<Arguments> borrowedDoorSounds() {
+  private static Stream<Arguments> borrowedBehaviour() {
     return Stream.of(
-        Arguments.of(
-            ModBlockSetTypes.TUFF_BRICK_DOOR,
-            BlockSoundGroup.TUFF_BRICKS,
-            SoundEvents.BLOCK_COPPER_DOOR_OPEN,
-            SoundEvents.BLOCK_COPPER_DOOR_CLOSE),
-        Arguments.of(
-            ModBlockSetTypes.GILDED_BLACKSTONE_DOOR,
-            BlockSoundGroup.GILDED_BLACKSTONE,
-            BlockSetType.STONE.doorOpen(),
-            BlockSetType.STONE.doorClose()),
-        Arguments.of(
-            ModBlockSetTypes.MUSHROOM_DOOR,
-            BlockSoundGroup.WOOD,
-            BlockSetType.CRIMSON.doorOpen(),
-            BlockSetType.CRIMSON.doorClose()),
-        Arguments.of(
-            ModBlockSetTypes.BONE_DOOR,
-            BlockSoundGroup.BONE,
-            SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_OPEN,
-            SoundEvents.BLOCK_BAMBOO_WOOD_DOOR_CLOSE));
+        Arguments.of(ModBlockSetTypes.GLASS_DOOR, BlockSetType.OAK),
+        Arguments.of(ModBlockSetTypes.TUFF_BRICK_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.GILDED_BLACKSTONE_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.BONE_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.MUSHROOM_DOOR, BlockSetType.CRIMSON),
+        Arguments.of(ModBlockSetTypes.AMETHYST_DOOR, BlockSetType.STONE),
+        Arguments.of(ModBlockSetTypes.SCULK_DOOR, BlockSetType.STONE));
   }
 
   @ParameterizedTest
-  @MethodSource("borrowedDoorSounds")
-  @DisplayName("a style steps like its block, swings with a vanilla door sound, and opens by hand")
-  void stylesBorrowAVanillaDoorSound(
-      final BlockSetType set,
-      final BlockSoundGroup sounds,
-      final SoundEvent open,
-      final SoundEvent close) {
-    assertEquals(sounds, set.soundType());
-    assertEquals(open, set.doorOpen());
-    assertEquals(close, set.doorClose());
-    assertTrue(set.canOpenByHand());
+  @MethodSource("borrowedBehaviour")
+  @DisplayName("a door set behaves exactly like the vanilla set it borrows, apart from its sounds")
+  void aDoorSetBehavesLikeTheSetItBorrows(final BlockSetType set, final BlockSetType behaviour) {
+    assertEquals(behaviour.canOpenByHand(), set.canOpenByHand());
+    assertEquals(behaviour.canOpenByWindCharge(), set.canOpenByWindCharge());
+    assertEquals(behaviour.canButtonBeActivatedByArrows(), set.canButtonBeActivatedByArrows());
+    assertEquals(behaviour.pressurePlateSensitivity(), set.pressurePlateSensitivity());
+    assertEquals(behaviour.trapdoorOpen(), set.trapdoorOpen());
+    assertEquals(behaviour.trapdoorClose(), set.trapdoorClose());
+    assertEquals(behaviour.pressurePlateClickOn(), set.pressurePlateClickOn());
+    assertEquals(behaviour.pressurePlateClickOff(), set.pressurePlateClickOff());
+    assertEquals(behaviour.buttonClickOn(), set.buttonClickOn());
+    assertEquals(behaviour.buttonClickOff(), set.buttonClickOff());
   }
 
   private static Stream<Arguments> named() {

@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.door;
 
 import com.grahambartley.moredoors.MoreDoors;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
@@ -14,7 +13,7 @@ public final class SilentDoors {
 
   private SilentDoors() {}
 
-  public static boolean isSilent(final BlockState state) {
-    return state.isIn(TAG);
+  public static boolean isSilent(final Block block) {
+    return block.getRegistryEntry().isIn(TAG);
   }
 }

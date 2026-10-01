@@ -85,7 +85,7 @@ public class DoorOpeningMixin {
       final BlockPos pos,
       final Operation<Void> original) {
     if (!moreDoors$wouldOpen(world, pos, event == GameEvent.BLOCK_OPEN)
-        && !moreDoors$isSilent(world, pos)) {
+        && !SilentDoors.isSilent((DoorBlock) (Object) this)) {
       original.call(world, entity, event, pos);
     }
   }
@@ -103,13 +103,9 @@ public class DoorOpeningMixin {
       final RegistryEntry<GameEvent> event,
       final BlockPos pos,
       final Operation<Void> original) {
-    if (!moreDoors$isSilent(world, pos)) {
+    if (!SilentDoors.isSilent((DoorBlock) (Object) this)) {
       original.call(world, entity, event, pos);
     }
-  }
-
-  private static boolean moreDoors$isSilent(final World world, final BlockPos pos) {
-    return SilentDoors.isSilent(world.getBlockState(pos));
   }
 
   private static boolean moreDoors$wouldOpen(

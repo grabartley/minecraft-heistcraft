@@ -39,10 +39,10 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
     useByHand(context, door);
 
+    final List<String> heard = KnockTestSupport.soundsHeardAt(context, listener, door);
+    context.assertTrue(DoorTestSupport.isOpen(context, door), "The amethyst door should open");
     context.assertTrue(
-        KnockTestSupport.soundsHeardAt(context, listener, door).equals(List.of(CHIME)),
-        "Opening an amethyst door should chime, heard "
-            + KnockTestSupport.soundsHeardAt(context, listener, door));
+        heard.equals(List.of(CHIME)), "Opening an amethyst door should chime, heard " + heard);
     listener.close();
     context.complete();
   }
@@ -55,11 +55,10 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
 
     useByHand(context, door);
 
+    final List<String> heard = KnockTestSupport.soundsHeardAt(context, listener, door);
     context.assertFalse(DoorTestSupport.isOpen(context, door), "The amethyst door should close");
     context.assertTrue(
-        KnockTestSupport.soundsHeardAt(context, listener, door).equals(List.of(CHIME)),
-        "Closing an amethyst door should chime, heard "
-            + KnockTestSupport.soundsHeardAt(context, listener, door));
+        heard.equals(List.of(CHIME)), "Closing an amethyst door should chime, heard " + heard);
     listener.close();
     context.complete();
   }
@@ -72,11 +71,10 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
     useByHand(context, door);
     useByHand(context, door);
 
+    final List<String> heard = KnockTestSupport.soundsHeardAt(context, listener, door);
     context.assertFalse(DoorTestSupport.isOpen(context, door), "The sculk door should close");
     context.assertTrue(
-        KnockTestSupport.soundsHeardAt(context, listener, door).isEmpty(),
-        "A sculk door should open and close silently, heard "
-            + KnockTestSupport.soundsHeardAt(context, listener, door));
+        heard.isEmpty(), "A sculk door should open and close silently, heard " + heard);
     listener.close();
     context.complete();
   }
@@ -172,6 +170,25 @@ public final class DoorStyleSoundsGameTest implements FabricGameTest {
               loudest.get() == 0,
               "A loose sculk door swung by redstone should not wake a sensor, power "
                   + loudest.get());
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aSensorWakesWhenALooseQuartzDoorIsOpenedByHand(TestContext context) {
+    final BlockPos door = DoorTestSupport.WALL_CENTRE;
+    DoorTestSupport.buildWall(context, FACING, 1, 2);
+    DoorTestSupport.placeDoor(context, DoorTestSupport.doorNamed("quartz_door"), door);
+    final AtomicInteger loudest = watchSensor(context);
+
+    context.runAtTick(SETTLE_TICKS, () -> useByHand(context, door));
+    context.runAtTick(
+        SETTLE_TICKS + LISTEN_TICKS,
+        () -> {
+          context.assertTrue(
+              DoorTestSupport.isOpen(context, door), "The loose quartz door should open");
+          context.assertTrue(
+              loudest.get() > 0, "An ordinary loose door opened by hand should wake the sensor");
           context.complete();
         });
   }

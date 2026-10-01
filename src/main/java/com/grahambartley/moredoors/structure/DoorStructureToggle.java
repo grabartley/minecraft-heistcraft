@@ -85,7 +85,7 @@ public final class DoorStructureToggle {
       final BaseDoorBlock block,
       final boolean open,
       final Entity opener) {
-    if (SilentDoors.isSilent(block.getDefaultState())) {
+    if (SilentDoors.isSilent(block)) {
       return;
     }
     if (!block.soundsItsOwnMovement()) {

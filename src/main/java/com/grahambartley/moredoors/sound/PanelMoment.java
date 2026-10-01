@@ -1,6 +1,6 @@
-package com.grahambartley.moredoors.structure;
+package com.grahambartley.moredoors.sound;
 
-public enum PanelSound {
+public enum PanelMoment {
   TRAVEL,
   SHUT,
   STOWED;

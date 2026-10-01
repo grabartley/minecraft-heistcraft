@@ -1,15 +1,16 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.structure.DoorStructure;
-import com.grahambartley.moredoors.structure.PanelSound;
-import com.grahambartley.moredoors.structure.RisingDoorSounds;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class RisingDoorSoundsGameTest implements FabricGameTest {
 
@@ -20,20 +21,27 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
   private static final String STOW = "more-doors:block.roller_shutter.stow";
   private static final String CHAIN = "more-doors:block.portcullis.chain";
   private static final String SLAM = "more-doors:block.portcullis.slam";
+  private static final String CATCH = "more-doors:block.portcullis.catch";
+  private static final String SHUT = "more-doors:block.roller_shutter.shut";
 
   private static BlockPos inFrontOf(final TestContext context, final DoorStructure door) {
     return RisingTestSupport.relative(context, door.origin()).offset(RisingTestSupport.FACING, 2);
   }
 
-  private static List<String> heardFrom(
-      final TestContext context,
-      final ConnectedTestPlayer listener,
-      final DoorStructure door,
-      final PanelSound sound) {
+  private static List<String> heardFromTheTop(
+      final TestContext context, final ConnectedTestPlayer listener, final DoorStructure door) {
     return KnockTestSupport.soundsHeardAt(
         context,
         listener,
-        RisingTestSupport.relative(context, RisingDoorSounds.heardFrom(door, sound)));
+        RisingTestSupport.relative(context, door.posAt((door.width() - 1) / 2, door.height() - 1)));
+  }
+
+  private static List<String> heardFromTheFloor(
+      final TestContext context, final ConnectedTestPlayer listener, final DoorStructure door) {
+    return KnockTestSupport.soundsHeardAt(
+        context,
+        listener,
+        RisingTestSupport.relative(context, door.posAt((door.width() - 1) / 2, 0)));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -48,7 +56,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
     context.runAtTick(
         rise + 4,
         () -> {
-          final List<String> heard = heardFrom(context, listener, door, PanelSound.TRAVEL);
+          final List<String> heard = heardFromTheTop(context, listener, door);
           context.assertTrue(
               Collections.frequency(heard, RATTLE) >= 3,
               "The shutter should rattle all the way up, but was heard as " + heard);
@@ -75,11 +83,14 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
     context.runAtTick(
         rise + 3,
         () -> {
-          final List<String> rising = heardFrom(context, listener, door, PanelSound.TRAVEL);
+          final List<String> rising = heardFromTheTop(context, listener, door);
           context.assertTrue(
               Collections.frequency(rising, CHAIN) >= 2,
               "The portcullis should clank its chains on the way up, but was heard as " + rising);
-          final List<String> floor = heardFrom(context, listener, door, PanelSound.SHUT);
+          context.assertTrue(
+              Collections.frequency(rising, CATCH) == 1 && rising.getLast().equals(CATCH),
+              "The portcullis should catch once at the top, but was heard as " + rising);
+          final List<String> floor = heardFromTheFloor(context, listener, door);
           context.assertTrue(
               !floor.contains(SLAM),
               "Nothing should slam down while the portcullis goes up, but was heard as " + floor);
@@ -88,10 +99,71 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
     context.runAtTick(
         2L * rise + 6,
         () -> {
-          final List<String> landed = heardFrom(context, listener, door, PanelSound.SHUT);
+          final List<String> landed = heardFromTheFloor(context, listener, door);
           context.assertTrue(
               Collections.frequency(landed, SLAM) == 1 && landed.getLast().equals(SLAM),
               "The portcullis should slam down on the floor once, but was heard as " + landed);
+          listener.close();
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aRollerShutterShutsWithABangOnTheFloor(TestContext context) {
+    final DoorStructure door =
+        RisingTestSupport.place(context, RisingTestSupport.ROLLER_SHUTTER, 1, 2);
+    final int rise = RisingTestSupport.fullRiseTicks(door);
+    RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());
+    final ConnectedTestPlayer listener =
+        KnockTestSupport.listener(context, inFrontOf(context, door));
+
+    context.runAtTick(
+        rise + 2,
+        () -> RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin()));
+    context.runAtTick(
+        2L * rise + 6,
+        () -> {
+          final List<String> landed = heardFromTheFloor(context, listener, door);
+          context.assertTrue(
+              Collections.frequency(landed, SHUT) == 1 && landed.getLast().equals(SHUT),
+              "The shutter should bang shut once on the floor, but was heard as " + landed);
+          listener.close();
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aShutterTurningBackForSomeoneNeverSoundsShut(TestContext context) {
+    final DoorStructure door =
+        RisingTestSupport.place(context, RisingTestSupport.ROLLER_SHUTTER, 1, 2);
+    final int rise = RisingTestSupport.fullRiseTicks(door);
+    RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());
+    final ConnectedTestPlayer listener =
+        KnockTestSupport.listener(context, inFrontOf(context, door));
+
+    context.runAtTick(
+        rise + 2,
+        () -> {
+          final ChickenEntity underneath =
+              context.spawnEntity(
+                  EntityType.CHICKEN,
+                  Vec3d.ofBottomCenter(RisingTestSupport.relative(context, door.origin())));
+          underneath.setAiDisabled(true);
+          listener.forgetReceived();
+          RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());
+        });
+    context.runAtTick(
+        3L * rise + 6,
+        () -> {
+          final List<String> floor = heardFromTheFloor(context, listener, door);
+          final List<String> top = heardFromTheTop(context, listener, door);
+          context.assertTrue(
+              !floor.contains(SHUT),
+              "A shutter that went back up should never sound shut, but was heard as " + floor);
+          context.assertTrue(
+              Collections.frequency(top, RATTLE) >= 2 && top.getLast().equals(STOW),
+              "A shutter that came down and went back up should rattle and stow once, but was heard as "
+                  + top);
           listener.close();
           context.complete();
         });

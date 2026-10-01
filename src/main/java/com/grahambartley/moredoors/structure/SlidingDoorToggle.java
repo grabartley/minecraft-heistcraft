@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorOperationGates;
+import com.grahambartley.moredoors.sound.PanelSoundTrack;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -83,7 +84,12 @@ public final class SlidingDoorToggle {
           .removeIf(change -> closesFurther(world, change.getKey(), change.getValue()));
     }
     DoorStructureEdits.run(() -> covers.forEach((pos, cover) -> setCover(world, pos, cover)));
-    RisingDoorSounds.play(world, structure, entity.motion(), now);
+    if (world.getBlockState(structure.origin()).getBlock() instanceof SlidingDoorBlock block) {
+      block
+          .panelSounds()
+          .ifPresent(
+              sounds -> PanelSoundTrack.play(world, structure, sounds, entity.motion(), now));
+    }
     if (!entity.motion().settledAt(now)) {
       world.scheduleBlockTick(
           structure.origin(), world.getBlockState(structure.origin()).getBlock(), STEP_TICKS);

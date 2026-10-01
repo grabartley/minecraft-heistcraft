@@ -10,12 +10,10 @@ import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
-import com.grahambartley.moredoors.structure.PanelSounds;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.EmptyBlockView;
@@ -40,15 +38,6 @@ class RisingDoorBlockTest {
         @Override
         public boolean hasFixedHead() {
           return false;
-        }
-
-        @Override
-        public PanelSounds panelSounds() {
-          return new PanelSounds(
-              SoundEvents.BLOCK_CHAIN_STEP,
-              1,
-              SoundEvents.BLOCK_IRON_DOOR_CLOSE,
-              SoundEvents.BLOCK_IRON_DOOR_OPEN);
         }
       };
 

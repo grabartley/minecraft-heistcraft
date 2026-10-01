@@ -4,7 +4,6 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
-import com.grahambartley.moredoors.structure.PanelSounds;
 import com.grahambartley.moredoors.structure.SlidingDoorLayout;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -28,8 +27,6 @@ public abstract class RisingDoorBlock extends SlidingDoorBlock {
   }
 
   public abstract boolean hasFixedHead();
-
-  public abstract PanelSounds panelSounds();
 
   public static boolean isStowedBand(final BlockState state) {
     return state.get(OPEN)

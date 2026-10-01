@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.sound.PanelSoundSet;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.structure.SlidingDoorLayout;
@@ -94,6 +95,10 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
   public VoxelShape panelShape(final BlockState state) {
     return SlidingPanelShapes.shapeFor(
         state.get(FACING), pocketOf(state), state.get(SlidingDoorBlock.COVER));
+  }
+
+  public Optional<PanelSoundSet> panelSounds() {
+    return Optional.empty();
   }
 
   public Direction pocketOf(final BlockState state) {

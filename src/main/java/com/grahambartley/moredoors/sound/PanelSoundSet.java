@@ -1,11 +1,11 @@
-package com.grahambartley.moredoors.structure;
+package com.grahambartley.moredoors.sound;
 
 import net.minecraft.sound.SoundEvent;
 
-public record PanelSounds(
+public record PanelSoundSet(
     SoundEvent travel, int travelEveryTicks, SoundEvent shut, SoundEvent stowed) {
 
-  public PanelSounds {
+  public PanelSoundSet {
     if (travel == null || shut == null || stowed == null) {
       throw new IllegalArgumentException(
           "A moving panel needs a sound for each part of its travel");
@@ -15,7 +15,7 @@ public record PanelSounds(
     }
   }
 
-  public SoundEvent soundOf(final PanelSound sound) {
+  public SoundEvent soundOf(final PanelMoment sound) {
     return switch (sound) {
       case TRAVEL -> travel;
       case SHUT -> shut;

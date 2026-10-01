@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors.structure;
+package com.grahambartley.moredoors.sound;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class PanelSoundsTest {
+class PanelSoundSetTest {
 
   private static final SoundEvent TRAVEL = SoundEvents.BLOCK_CHAIN_STEP;
   private static final SoundEvent SHUT = SoundEvents.BLOCK_IRON_DOOR_CLOSE;
@@ -20,22 +20,22 @@ class PanelSoundsTest {
   @Test
   @DisplayName("each part of a panel's travel plays its own sound")
   void eachPartPlaysItsOwnSound() {
-    final PanelSounds sounds = new PanelSounds(TRAVEL, 4, SHUT, STOWED);
+    final PanelSoundSet sounds = new PanelSoundSet(TRAVEL, 4, SHUT, STOWED);
 
-    assertSame(TRAVEL, sounds.soundOf(PanelSound.TRAVEL));
-    assertSame(SHUT, sounds.soundOf(PanelSound.SHUT));
-    assertSame(STOWED, sounds.soundOf(PanelSound.STOWED));
+    assertSame(TRAVEL, sounds.soundOf(PanelMoment.TRAVEL));
+    assertSame(SHUT, sounds.soundOf(PanelMoment.SHUT));
+    assertSame(STOWED, sounds.soundOf(PanelMoment.STOWED));
   }
 
   @Test
   @DisplayName("a travel sound cannot repeat faster than once a tick")
   void aTravelSoundRepeatsAtMostOnceATick() {
-    assertThrows(IllegalArgumentException.class, () -> new PanelSounds(TRAVEL, 0, SHUT, STOWED));
+    assertThrows(IllegalArgumentException.class, () -> new PanelSoundSet(TRAVEL, 0, SHUT, STOWED));
   }
 
   @Test
   @DisplayName("every part of the travel needs a sound")
   void everyPartNeedsASound() {
-    assertThrows(IllegalArgumentException.class, () -> new PanelSounds(TRAVEL, 4, null, STOWED));
+    assertThrows(IllegalArgumentException.class, () -> new PanelSoundSet(TRAVEL, 4, null, STOWED));
   }
 }

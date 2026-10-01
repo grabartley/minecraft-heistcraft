@@ -1,7 +1,10 @@
-package com.grahambartley.moredoors.structure;
+package com.grahambartley.moredoors.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.moredoors.structure.DoorMotion;
+import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.SlideMotion;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockPos;
@@ -12,19 +15,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class RisingDoorSoundsTest {
+class PanelSoundTrackTest {
 
   private static final SlideMotion RISING = new SlideMotion(0.0, true, 100L, 20.0);
   private static final SlideMotion FALLING = new SlideMotion(1.0, false, 50L, 10.0);
 
   private static Stream<Arguments> rising() {
     return Stream.of(
-        Arguments.of(100L, Optional.of(PanelSound.TRAVEL)),
+        Arguments.of(100L, Optional.of(PanelMoment.TRAVEL)),
         Arguments.of(104L, Optional.empty()),
-        Arguments.of(108L, Optional.of(PanelSound.TRAVEL)),
-        Arguments.of(116L, Optional.of(PanelSound.TRAVEL)),
+        Arguments.of(108L, Optional.of(PanelMoment.TRAVEL)),
+        Arguments.of(116L, Optional.of(PanelMoment.TRAVEL)),
         Arguments.of(119L, Optional.empty()),
-        Arguments.of(120L, Optional.of(PanelSound.STOWED)),
+        Arguments.of(120L, Optional.of(PanelMoment.STOWED)),
         Arguments.of(121L, Optional.empty()),
         Arguments.of(400L, Optional.empty()));
   }
@@ -32,15 +35,15 @@ class RisingDoorSoundsTest {
   @ParameterizedTest(name = "tick {0}")
   @MethodSource("rising")
   @DisplayName("a rising panel sounds as it starts, on its beat while moving, and once as it stows")
-  void aRisingPanelSoundsOnItsBeat(final long now, final Optional<PanelSound> expected) {
-    assertEquals(expected, RisingDoorSounds.dueAt(RISING, now, 8));
+  void aRisingPanelSoundsOnItsBeat(final long now, final Optional<PanelMoment> expected) {
+    assertEquals(expected, PanelSoundTrack.dueAt(RISING, now, 8));
   }
 
   @Test
   @DisplayName("a panel coming down sounds once as it lands shut")
   void aFallingPanelLandsShut() {
-    assertEquals(Optional.of(PanelSound.SHUT), RisingDoorSounds.dueAt(FALLING, 60L, 3));
-    assertEquals(Optional.empty(), RisingDoorSounds.dueAt(FALLING, 61L, 3));
+    assertEquals(Optional.of(PanelMoment.SHUT), PanelSoundTrack.dueAt(FALLING, 60L, 3));
+    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(FALLING, 61L, 3));
   }
 
   @Test
@@ -48,13 +51,13 @@ class RisingDoorSoundsTest {
   void aSnappingDoorIsSilent() {
     final SlideMotion snapped = new SlideMotion(0.0, true, 100L, 0.0);
 
-    assertEquals(Optional.empty(), RisingDoorSounds.dueAt(snapped, 100L, 3));
+    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(snapped, 100L, 3));
   }
 
   @Test
   @DisplayName("a door standing still makes no sound")
   void aStillDoorIsSilent() {
-    assertEquals(Optional.empty(), RisingDoorSounds.dueAt(SlideMotion.CLOSED, 1000L, 3));
+    assertEquals(Optional.empty(), PanelSoundTrack.dueAt(SlideMotion.CLOSED, 1000L, 3));
   }
 
   @Test
@@ -63,8 +66,8 @@ class RisingDoorSoundsTest {
     final DoorStructure door =
         new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 3, 4, 3, DoorMotion.RISE);
 
-    assertEquals(door.posAt(1, 3), RisingDoorSounds.heardFrom(door, PanelSound.TRAVEL));
-    assertEquals(door.posAt(1, 3), RisingDoorSounds.heardFrom(door, PanelSound.STOWED));
-    assertEquals(door.posAt(1, 0), RisingDoorSounds.heardFrom(door, PanelSound.SHUT));
+    assertEquals(door.posAt(1, 3), PanelSoundTrack.heardFrom(door, PanelMoment.TRAVEL));
+    assertEquals(door.posAt(1, 3), PanelSoundTrack.heardFrom(door, PanelMoment.STOWED));
+    assertEquals(door.posAt(1, 0), PanelSoundTrack.heardFrom(door, PanelMoment.SHUT));
   }
 }

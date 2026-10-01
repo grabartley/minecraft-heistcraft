@@ -7,7 +7,8 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.registry.ModBlockSetTypes;
 import com.grahambartley.moredoors.sound.ModSounds;
-import com.grahambartley.moredoors.structure.PanelSounds;
+import com.grahambartley.moredoors.sound.PanelSoundSet;
+import java.util.Optional;
 import net.minecraft.block.MapColor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,11 +39,12 @@ class RollerShutterDoorBlockTest {
     ModSounds.register();
 
     assertEquals(
-        new PanelSounds(
-            ModSounds.shutterRattle(),
-            RollerShutterDoorBlock.RATTLE_EVERY_TICKS,
-            ModSounds.shutterShut(),
-            ModSounds.shutterStow()),
+        Optional.of(
+            new PanelSoundSet(
+                ModSounds.shutterRattle(),
+                RollerShutterDoorBlock.RATTLE_EVERY_TICKS,
+                ModSounds.shutterShut(),
+                ModSounds.shutterStow())),
         SHUTTER.panelSounds());
   }
 }

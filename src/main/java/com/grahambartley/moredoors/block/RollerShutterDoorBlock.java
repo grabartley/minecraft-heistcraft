@@ -2,9 +2,10 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.sound.ModSounds;
-import com.grahambartley.moredoors.structure.PanelSounds;
+import com.grahambartley.moredoors.sound.PanelSoundSet;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.DoorBlock;
 
@@ -40,12 +41,13 @@ public class RollerShutterDoorBlock extends RisingDoorBlock {
   }
 
   @Override
-  public PanelSounds panelSounds() {
-    return new PanelSounds(
-        ModSounds.shutterRattle(),
-        RATTLE_EVERY_TICKS,
-        ModSounds.shutterShut(),
-        ModSounds.shutterStow());
+  public Optional<PanelSoundSet> panelSounds() {
+    return Optional.of(
+        new PanelSoundSet(
+            ModSounds.shutterRattle(),
+            RATTLE_EVERY_TICKS,
+            ModSounds.shutterShut(),
+            ModSounds.shutterStow()));
   }
 
   @Override

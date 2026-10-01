@@ -2,9 +2,10 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.sound.ModSounds;
-import com.grahambartley.moredoors.structure.PanelSounds;
+import com.grahambartley.moredoors.sound.PanelSoundSet;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -18,7 +19,7 @@ import net.minecraft.world.BlockView;
 
 public class PortcullisDoorBlock extends RisingDoorBlock {
 
-  public static final int PORTCULLIS_CHAIN_EVERY_TICKS = 8;
+  public static final int CHAIN_EVERY_TICKS = 8;
 
   public static final MapCodec<PortcullisDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -53,12 +54,13 @@ public class PortcullisDoorBlock extends RisingDoorBlock {
   }
 
   @Override
-  public PanelSounds panelSounds() {
-    return new PanelSounds(
-        ModSounds.portcullisChain(),
-        PORTCULLIS_CHAIN_EVERY_TICKS,
-        ModSounds.portcullisSlam(),
-        ModSounds.portcullisCatch());
+  public Optional<PanelSoundSet> panelSounds() {
+    return Optional.of(
+        new PanelSoundSet(
+            ModSounds.portcullisChain(),
+            CHAIN_EVERY_TICKS,
+            ModSounds.portcullisSlam(),
+            ModSounds.portcullisCatch()));
   }
 
   @Override

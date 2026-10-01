@@ -6,7 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.sound.ModSounds;
-import com.grahambartley.moredoors.structure.PanelSounds;
+import com.grahambartley.moredoors.sound.PanelSoundSet;
+import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.ShapeContext;
@@ -38,11 +39,12 @@ class PortcullisDoorBlockTest {
     ModSounds.register();
 
     assertEquals(
-        new PanelSounds(
-            ModSounds.portcullisChain(),
-            PortcullisDoorBlock.PORTCULLIS_CHAIN_EVERY_TICKS,
-            ModSounds.portcullisSlam(),
-            ModSounds.portcullisCatch()),
+        Optional.of(
+            new PanelSoundSet(
+                ModSounds.portcullisChain(),
+                PortcullisDoorBlock.CHAIN_EVERY_TICKS,
+                ModSounds.portcullisSlam(),
+                ModSounds.portcullisCatch())),
         PORTCULLIS.panelSounds());
   }
 }

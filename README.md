@@ -8,7 +8,7 @@ Expands the door types available in Minecraft with new sizes, styles, and intera
 
 [`docs/prd.md`](docs/prd.md) is the full statement of what the mod does and deliberately does not do.
 
-Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a bookshelf door that hides in a bookshelf wall, a stained glass door in every dye colour, a Dutch door whose top half opens on its own, a pet door with a flap for tamed pets, a shoji door that slides into the wall, a portcullis and a roller shutter that rise into the top of the doorway, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
+Shipped so far: doors placed from one item that fill whatever doorway they are put into, the door styles below, a bookshelf door that hides in a bookshelf wall, a stained glass door in every dye colour, a Dutch door whose top half opens on its own, a pet door with a flap for tamed pets, a shoji door that slides into the wall, a portcullis and a roller shutter that rise into the top of the doorway, a curtain and an automatic door that part from the middle, a vault door that swings open slowly, a drawbridge that lowers into a bridge, locks and keys that go on almost any door in the game including vanilla ones, keyrings and key copying, lockpicking that scales with the lock's metal as either an interactive pin-and-tension minigame or a timer, a picking animation every nearby player can see, knocking on any door, a doorbell, and an operator command tree covering every option shipped so far. The default bounds are 1 to 5 blocks wide and 2 to 5 high, and a server operator can change them without a restart.
 
 Still to come: the rest of the new styles and motions the PRD lists.
 
@@ -46,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Thirty styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Thirty-four styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -80,8 +80,12 @@ Thirty styles, none of them a door vanilla already ships. Every one of them is c
 | Stained Glass Door | 4 glass panes with 2 iron nuggets through the middle, then any dye to colour it | Yes | Pickaxe |
 | Dutch Door | 2 oak trapdoors over 4 oak planks | Yes | Axe |
 | Pet Door | 4 oak planks over 2 leather | Yes | Axe |
+| Curtain | 2 gold nuggets over 4 white wool, then any dye to colour it | Yes | Axe |
+| Automatic Door | 5 glass with a sculk sensor in the middle | No, it opens itself for players | Pickaxe |
+| Vault Door | 5 iron ingots with an iron block in the middle | Yes | Pickaxe, stone or better |
+| Drawbridge | 4 spruce planks with 2 chains up one side | Yes, but villagers never lower it | Axe |
 
-Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, mushroom, bookshelf, Dutch, and pet doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. The automatic door opens itself for players and nobody else. Everything else opens by hand, and every hand-openable style except the roller shutter and the drawbridge is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, mushroom, bookshelf, Dutch, pet, and drawbridge doors and the curtain are wooden or wool, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, since crimson is a fungus too, and the stone styles thud like an iron door.
 
@@ -129,6 +133,32 @@ The portcullis and the roller shutter rise instead of swinging. They fill the do
 - The same `slidingDoorsEnabled` and `slideTicksPerBlock` options cover rising doors.
 
 [`docs/adr/0035`](docs/adr/0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) covers the design.
+
+### Parting Doors
+
+The curtain and the automatic door part from the middle. They fill the doorway like any other style and never split into two doors, but each one is two halves that slide apart from the centre line of the doorway, at every width, including one block wide and odd widths. They follow every sliding door rule above except the wall: each half stops at its side of the doorway, so a parting door needs nothing around the doorway but its frame.
+
+- **Open, it is out of the way.** Each half leaves a thin band at its side of the doorway. You can aim at a band to close the door, but it has no collision, so the whole doorway can be walked through, even one block wide.
+- **The curtain hangs from a rod** that stays put while the drapes part beneath it. It is crafted white and takes a colour from one dye, like the stained glass door, and keeps it when you break it and place it again. Every part of a big curtain shows the one colour.
+- **The automatic door opens itself.** It opens when a player comes within three blocks of either face, and closes a second after the last player leaves. Mobs, villagers, items, and spectators do not open it. Right-clicking it does nothing unless it is locked, when it rattles. A locked one stays shut for everyone, keyholders included, until it is unlocked, and then it opens for whoever is near. Redstone holds it open. Its sensor and header stay put above the parting glass. It looks for players twice a second, and only while a player is close enough for the area to be running.
+- **Neither one ever closes on anyone.** Closing onto a player, mob, or other solid entity, it stops and parts again. An automatic door tries again once nobody has been near for a second.
+- The same `slidingDoorsEnabled` and `slideTicksPerBlock` options cover parting doors. With sliding doors or automatic opening turned off, an automatic door does not open on approach and opens by hand instead.
+
+[`docs/adr/0043`](docs/adr/0043-a-parting-door-is-cut-at-the-sides-of-its-doorway.md) covers the design.
+
+### The Vault Door And The Drawbridge
+
+These two take their time. Each takes two seconds to open or close, and is drawn moving the whole way. Using it again part way turns it back from wherever it is. Every player watching sees the same movement.
+
+- **The vault door swings** like any door, as one leaf or a pair, and fills its doorway at any size. It is heavy steel, and it lands shut with a clunk.
+- **The drawbridge lowers.** It is hinged at the foot of the doorway and lowers outward toward the side you placed it from, until it lies flat as a bridge you can walk across, as wide as the door and as long as the door is tall. It never splits.
+- **The drawbridge only lowers over air or water.** If anything else is where the deck would lie, even grass, it stays up and tells you why. It never replaces or breaks a block. A deck lowered into still water holds the water, and the water is still there when it rises.
+- **Neither one moves onto anyone.** If a player, mob, or other solid entity is in the way, it does not start to move and tells you why. While moving, it is solid where it started and where it is going.
+- **Raising the drawbridge never carries anyone.** Anything standing on the deck stays where it is, and falls if there is nothing under it.
+- **Breaking any part,** the lowered deck included, removes the whole door and gives back one item and at most one lock.
+- **A lock rides along.** A locked vault door stays shut. A locked drawbridge stays as it is, lowered or raised, until it is unlocked. Villagers never lower a drawbridge.
+
+[`docs/adr/0044`](docs/adr/0044-a-heavy-door-is-one-leaf-drawn-turning-about-its-hinge.md) covers the design.
 
 ## Locks And Keys
 
@@ -283,8 +313,10 @@ Every option a shipped feature exposes is reachable from the command line, so a 
 | `/moredoors size minDoorWidth <n>` | 1 | 1 or above, and not above `maxDoorWidth` |
 | `/moredoors size maxDoorWidth <n>` | 5 | 1 or above, and not below `minDoorWidth` |
 | `/moredoors size splitWideDoorsIntoDoubleDoors <true\|false>` | `true` | |
-| `/moredoors sliding slidingDoorsEnabled <true\|false>` | `true` | `false` stops new sliding and rising doors being placed, and placed ones open and shut at once |
+| `/moredoors sliding slidingDoorsEnabled <true\|false>` | `true` | `false` stops new sliding, rising, and parting doors being placed, and placed ones open and shut at once |
 | `/moredoors sliding slideTicksPerBlock <ticks>` | 10 | 4 to 40. Ticks the panel takes to move one block |
+| `/moredoors sliding automaticOpeningEnabled <true\|false>` | `true` | `false` makes automatic doors open by hand instead of on approach |
+| `/moredoors sliding automaticDetectionDistance <blocks>` | 3 | 1 to 8. How far in front of either face a player opens an automatic door |
 | `/moredoors locks keyringCapacity <n>` | 12 | 1 to 64 |
 | `/moredoors locks locksEnabled <true\|false>` | `true` | |
 | `/moredoors locks lockpickingEnabled <true\|false>` | `true` | `false` makes a lockpick do nothing at a locked door |
@@ -314,7 +346,7 @@ Invalid input is refused rather than quietly adjusted. Setting a minimum above i
 
 ### Settings Screen
 
-With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes**, **Sliding Doors**, **Locks**, and **Knocking and Doorbells** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity, the slide time, and the knocking numbers are sliders, and the open-ended numbers are typed.
+With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry opens a settings screen. It lists the same options as the command tree, in the same sections: **Door Sizes**, **Sliding Doors**, **Locks**, and **Knocking and Doorbells** for the world, then **Client Settings** for this computer only. On/off options are toggles, keyring capacity, the slide time, the automatic door distance, and the knocking numbers are sliders, and the open-ended numbers are typed.
 
 - **Server options** show what the server is running. Saving sends the changed options to the server, which checks them against the same rules as the commands and then tells every connected player. Nothing is changed locally.
 - **Operators only.** Editing needs operator permission level 2, the same as the commands, including in a single player world without cheats. Anybody else sees the values greyed out with a note saying why. Outside a world the server sections are hidden.

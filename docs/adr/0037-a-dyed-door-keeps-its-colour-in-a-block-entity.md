@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-01
+- **Amended by [ADR 0043](0043-a-parting-door-is-cut-at-the-sides-of-its-doorway.md):** the curtain keeps its colour in the same entities, tinted rather than drawn from a model per colour.
 
 ## Context
 

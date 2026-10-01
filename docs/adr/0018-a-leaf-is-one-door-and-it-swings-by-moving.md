@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-09-13
 - **Supersedes:** the split table in [ADR 0003](0003-wide-doors-split-by-default.md), and the rendering half of [ADR 0016](0016-a-doors-vertical-extent-is-a-segment-not-a-half.md)
+- **Amended by [ADR 0044](0044-a-heavy-door-is-one-leaf-drawn-turning-about-its-hinge.md):** the vault door and the drawbridge are drawn turning over two seconds, holding both arrangements of cells while they move.
 
 ## Context
 

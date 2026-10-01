@@ -199,8 +199,8 @@ Right-clicking a door opens or closes it. Every part of a multi-block door moves
 
 | Requirement | Statement |
 |---|---|
-| DOOR-1 | Every door interaction resolves through one ordered pipeline, and the first handler to claim the interaction stops the chain |
-| DOOR-2 | The pipeline is the only path to a door interaction, for the mod's own doors and for every other door |
+| DOOR-1 | Every right-click on one of the mod's own doors that a lock does not claim resolves through that door's ordered pipeline, and the first handler to claim the interaction stops the chain |
+| DOOR-2 | Lock interactions on any door, the mod's own or any other, are claimed before the door's own handling and before its pipeline. Other doors never reach the pipeline. [ADR 0041](adr/0041-a-lock-claims-the-click-before-any-door-sees-it.md) records the order |
 | DOOR-3 | A door that vanilla does not allow to be opened by hand is not opened by hand by this mod either |
 | DOOR-4 | Every block of a multi-block door opens and closes in sync from a single interaction. The Dutch door is the one exception, and its two parts follow the DUTCH rules |
 | DOOR-5 | Redstone applies to a multi-block door as a whole, not to individual blocks |

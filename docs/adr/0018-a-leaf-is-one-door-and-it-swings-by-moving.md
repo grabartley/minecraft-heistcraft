@@ -42,7 +42,7 @@ Power is therefore read over the door's whole reserved footprint, so a lever any
 
 ## Consequences
 
-A wide door looks and behaves like a door. The texture work grew from three tiles per style to twelve, and the blockstate from 48 variants to 192, both generated.
+A wide door looks and behaves like a door. The texture work grew from three tiles per style to twelve, and the blockstate from 48 variants to 192. Neither is generated: the blockstates and models are committed JSON, and the textures are committed PNGs ([ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md)).
 
 The drawbacks accepted:
 

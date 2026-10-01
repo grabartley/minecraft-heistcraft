@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.config;
 
+import com.grahambartley.moredoors.MoreDoors;
 import java.time.Instant;
 import java.util.function.Consumer;
 
@@ -21,6 +22,7 @@ public final class ServerConfigService {
 
   void load() {
     config = ConfigFile.load(paths, Instant.now());
+    MoreDoors.LOGGER.info("More Doors server config loaded from {}", paths.getServerConfigPath());
   }
 
   public synchronized boolean update(final MoreDoorsConfig updated) {

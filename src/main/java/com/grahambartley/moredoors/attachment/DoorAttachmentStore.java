@@ -4,7 +4,6 @@ import com.grahambartley.moredoors.MoreDoors;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -29,9 +28,7 @@ public final class DoorAttachmentStore<A> extends PersistentState {
   public static <A> PersistentState.Type<DoorAttachmentStore<A>> persistentStateType(
       final DoorAttachmentType<A> type) {
     return new PersistentState.Type<>(
-        () -> new DoorAttachmentStore<>(type),
-        (nbt, lookup) -> fromNbt(type, nbt, lookup),
-        DataFixTypes.LEVEL);
+        () -> new DoorAttachmentStore<>(type), (nbt, lookup) -> fromNbt(type, nbt, lookup), null);
   }
 
   public DoorAttachmentType<A> type() {

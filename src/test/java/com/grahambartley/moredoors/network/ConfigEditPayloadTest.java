@@ -36,7 +36,9 @@ class ConfigEditPayloadTest {
   private static ConfigEditPayload roundTrip(final ConfigEditPayload payload) {
     final PacketByteBuf buffer = new PacketByteBuf(Unpooled.buffer());
     ConfigEditPayload.CODEC.encode(buffer, payload);
-    return ConfigEditPayload.CODEC.decode(buffer);
+    final ConfigEditPayload decoded = ConfigEditPayload.CODEC.decode(buffer);
+    assertEquals(0, buffer.readableBytes());
+    return decoded;
   }
 
   @ParameterizedTest

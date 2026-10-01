@@ -28,6 +28,7 @@ class PickingSyncPayloadTest {
     PickingSyncPayload.CODEC.encode(buf, sent);
 
     assertEquals(sent, PickingSyncPayload.CODEC.decode(buf));
+    assertEquals(0, buf.readableBytes());
   }
 
   @Test
@@ -37,6 +38,7 @@ class PickingSyncPayloadTest {
     PickingSyncPayload.CODEC.encode(buf, PickingSyncPayload.of(Set.of()));
 
     assertTrue(PickingSyncPayload.CODEC.decode(buf).pickers().isEmpty());
+    assertEquals(0, buf.readableBytes());
   }
 
   @Test

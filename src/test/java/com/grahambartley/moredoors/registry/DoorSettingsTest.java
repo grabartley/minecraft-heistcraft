@@ -55,6 +55,20 @@ class DoorSettingsTest {
             true,
             false),
         Arguments.of(
+            "tuff brick",
+            DoorSettings.stone(MapColor.TERRACOTTA_GRAY, BlockSoundGroup.TUFF_BRICKS),
+            BlockSoundGroup.TUFF_BRICKS,
+            DoorSettings.STONE_STRENGTH,
+            true,
+            false),
+        Arguments.of(
+            "mushroom",
+            DoorSettings.fungus(MapColor.RED),
+            BlockSoundGroup.NETHER_WOOD,
+            DoorSettings.LIGHT_WOOD_STRENGTH,
+            false,
+            false),
+        Arguments.of(
             "metal",
             DoorSettings.metal(MapColor.GOLD),
             BlockSoundGroup.METAL,

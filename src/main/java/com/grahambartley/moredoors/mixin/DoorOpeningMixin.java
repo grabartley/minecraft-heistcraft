@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.mixin;
 
 import com.grahambartley.moredoors.door.DoorOperationGates;
+import com.grahambartley.moredoors.registry.ModBlockTags;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.BlockState;
@@ -83,9 +84,32 @@ public class DoorOpeningMixin {
       final RegistryEntry<GameEvent> event,
       final BlockPos pos,
       final Operation<Void> original) {
-    if (!moreDoors$wouldOpen(world, pos, event == GameEvent.BLOCK_OPEN)) {
+    if (!moreDoors$wouldOpen(world, pos, event == GameEvent.BLOCK_OPEN)
+        && !moreDoors$isSilent(world, pos)) {
       original.call(world, entity, event, pos);
     }
+  }
+
+  @WrapOperation(
+      method = "setOpen",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lnet/minecraft/world/World;emitGameEvent(Lnet/minecraft/entity/Entity;Lnet/minecraft/registry/entry/RegistryEntry;Lnet/minecraft/util/math/BlockPos;)V"))
+  private void moreDoors$keepASilentDoorStill(
+      final World world,
+      final Entity entity,
+      final RegistryEntry<GameEvent> event,
+      final BlockPos pos,
+      final Operation<Void> original) {
+    if (!moreDoors$isSilent(world, pos)) {
+      original.call(world, entity, event, pos);
+    }
+  }
+
+  private static boolean moreDoors$isSilent(final World world, final BlockPos pos) {
+    return world.getBlockState(pos).isIn(ModBlockTags.SILENT_DOORS);
   }
 
   private static boolean moreDoors$wouldOpen(

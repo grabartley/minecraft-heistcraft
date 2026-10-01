@@ -7,7 +7,9 @@ public enum KnockMaterial {
   WOOD("wood"),
   METAL("metal"),
   GLASS("glass"),
-  STONE("stone");
+  STONE("stone"),
+  AMETHYST("amethyst"),
+  MUFFLED("muffled");
 
   private static final String SOUND_PREFIX = "block.door.knock.";
 
@@ -45,6 +47,22 @@ public enum KnockMaterial {
           BlockSoundGroup.GILDED_BLACKSTONE,
           BlockSoundGroup.BONE);
 
+  private static final Set<BlockSoundGroup> AMETHYSTS =
+      Set.of(
+          BlockSoundGroup.AMETHYST_BLOCK,
+          BlockSoundGroup.AMETHYST_CLUSTER,
+          BlockSoundGroup.LARGE_AMETHYST_BUD,
+          BlockSoundGroup.MEDIUM_AMETHYST_BUD,
+          BlockSoundGroup.SMALL_AMETHYST_BUD);
+
+  private static final Set<BlockSoundGroup> MUFFLERS =
+      Set.of(
+          BlockSoundGroup.SCULK,
+          BlockSoundGroup.SCULK_CATALYST,
+          BlockSoundGroup.SCULK_SENSOR,
+          BlockSoundGroup.SCULK_SHRIEKER,
+          BlockSoundGroup.SCULK_VEIN);
+
   private final String soundSuffix;
 
   KnockMaterial(final String soundSuffix) {
@@ -64,6 +82,12 @@ public enum KnockMaterial {
     }
     if (STONES.contains(sounds)) {
       return STONE;
+    }
+    if (AMETHYSTS.contains(sounds)) {
+      return AMETHYST;
+    }
+    if (MUFFLERS.contains(sounds)) {
+      return MUFFLED;
     }
     return WOOD;
   }

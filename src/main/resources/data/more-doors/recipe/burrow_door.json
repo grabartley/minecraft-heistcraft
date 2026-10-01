@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "more_doors_door",
+  "pattern": [
+    "##",
+    "#X",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:oak_planks"
+    },
+    "X": {
+      "item": "minecraft:green_dye"
+    }
+  },
+  "result": {
+    "id": "more-doors:burrow_door",
+    "count": 3
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "more-doors:block/burrow_door_bottom_last"
+  }
+}

@@ -27,6 +27,14 @@ class KnockMaterialTest {
         Arguments.of("glass", BlockSoundGroup.GLASS, KnockMaterial.GLASS),
         Arguments.of("deepslate and quartz", BlockSoundGroup.STONE, KnockMaterial.STONE),
         Arguments.of("polished deepslate", BlockSoundGroup.POLISHED_DEEPSLATE, KnockMaterial.STONE),
+        Arguments.of("tuff bricks", BlockSoundGroup.TUFF_BRICKS, KnockMaterial.STONE),
+        Arguments.of("gilded blackstone", BlockSoundGroup.GILDED_BLACKSTONE, KnockMaterial.STONE),
+        Arguments.of("bone", BlockSoundGroup.BONE, KnockMaterial.STONE),
+        Arguments.of("ice", BlockSoundGroup.GLASS, KnockMaterial.GLASS),
+        Arguments.of("amethyst", BlockSoundGroup.AMETHYST_BLOCK, KnockMaterial.AMETHYST),
+        Arguments.of("amethyst clusters", BlockSoundGroup.AMETHYST_CLUSTER, KnockMaterial.AMETHYST),
+        Arguments.of("sculk", BlockSoundGroup.SCULK, KnockMaterial.MUFFLED),
+        Arguments.of("a sculk sensor", BlockSoundGroup.SCULK_SENSOR, KnockMaterial.MUFFLED),
         Arguments.of("an unknown modded material", BlockSoundGroup.WOOL, KnockMaterial.WOOD));
   }
 

@@ -395,6 +395,7 @@ A player taps a door with an empty hand and it knocks, audibly, to everyone near
 | KNOCK-12 | Radius and volume are configurable for both, independently of each other |
 | KNOCK-13 | A doorbell stays pressed until it can chime again, and gives no redstone signal, so it can never open a door |
 | KNOCK-14 | A doorbell on a server that turned doorbells off still presses, silently |
+| KNOCK-15 | A knock is a vibration: a sculk sensor in range picks it up, on any door, the sculk door included |
 
 **Not supported:** notifying an offline player; any message beyond sound; knocking on a block that is not a door; knocking with an item in hand; knocking in creative, where a hit breaks the door at once, or in adventure, where an honest client never sends the hit and the server refuses one that does; a doorbell that identifies who pressed it.
 

@@ -7,6 +7,16 @@
     "more-doors:barred_door",
     "more-doors:doorbell",
     "more-doors:portcullis_door",
-    "more-doors:roller_shutter_door"
+    "more-doors:roller_shutter_door",
+    "more-doors:tuff_brick_door",
+    "more-doors:sandstone_door",
+    "more-doors:prismarine_door",
+    "more-doors:purpur_door",
+    "more-doors:gilded_blackstone_door",
+    "more-doors:bone_door",
+    "more-doors:wrought_iron_door",
+    "more-doors:ice_door",
+    "more-doors:amethyst_door",
+    "more-doors:sculk_door"
   ]
 }

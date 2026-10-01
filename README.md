@@ -46,7 +46,7 @@ However many blocks a door occupies, it behaves as one door. Using any part open
 
 ## Doors
 
-Thirteen styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
+Twenty-seven styles, none of them a door vanilla already ships. Every one of them is crafted like a vanilla door, appears in the **More Doors** creative tab, and works with everything else the mod adds.
 
 | Door | Recipe | Opens by hand | Mined with |
 |---|---|---|---|
@@ -63,8 +63,32 @@ Thirteen styles, none of them a door vanilla already ships. Every one of them is
 | Shoji Door | 4 cherry planks with 2 paper through the middle | Yes | Axe |
 | Portcullis | 4 iron bars with 2 dark oak planks through the middle | No, redstone only | Pickaxe, stone or better |
 | Roller Shutter | 4 iron ingots with 2 chains through the middle | Yes, but villagers never raise it | Pickaxe, stone or better |
+| Tuff Brick Door | 4 tuff bricks with 2 copper ingots through the middle | Yes | Pickaxe, stone or better |
+| Sandstone Door | 6 chiseled sandstone | Yes | Pickaxe, stone or better |
+| Prismarine Door | 5 prismarine with a sea lantern in the middle | Yes | Pickaxe, stone or better |
+| Purpur Door | 5 purpur blocks with an end rod in the middle | Yes | Pickaxe, stone or better |
+| Gilded Blackstone Door | 5 polished blackstone bricks with a gold ingot in the middle | Yes | Pickaxe, stone or better |
+| Keep Door | 4 dark oak planks with 2 iron ingots through the middle | Yes | Axe |
+| Porthole Door | 5 spruce planks with a copper ingot in the middle | Yes | Axe |
+| Burrow Door | 5 oak planks with a green dye in the middle | Yes | Axe |
+| Mushroom Door | 5 red mushroom blocks with a mushroom stem in the middle | Yes | Axe |
+| Bone Door | 6 bone blocks | Yes | Pickaxe, stone or better |
+| Wrought Iron Door | 4 iron bars with 2 gold nuggets through the middle | No, redstone only | Pickaxe, stone or better |
+| Ice Door | 6 packed ice | Yes | Pickaxe |
+| Amethyst Door | 4 amethyst shards with 2 calcite through the middle | Yes | Pickaxe, stone or better |
+| Sculk Door | 4 sculk with 2 polished deepslate through the middle | Yes | Pickaxe, stone or better |
 
-Gold, netherite, and barred doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, and shoji doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. Everything else opens by hand, and every hand-openable style except the roller shutter is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, and burrow doors are wooden, so they burn and they smelt as furnace fuel like any other wooden door. The mushroom door is made of fungus, so it does neither.
+
+Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, and the stone styles thud like an iron door.
+
+A few styles have a rule of their own:
+
+- **Amethyst Door.** It chimes as it opens and as it closes, and it knocks with a bright amethyst ring.
+- **Sculk Door.** It opens and closes without a sound and without a vibration, by hand or by redstone, so a sculk sensor, a shrieker, or a warden never notices it. Knocking on it is still heard, as a muffled knock, and a locked one still rattles.
+- **Ice Door.** It is see-through like the glass door, and it never melts, whatever the light or the biome.
+- **Wrought Iron Door.** The gaps in its ironwork are open, so you can see through it.
+- **Burrow Door.** It is round only in its picture. The block is an ordinary rectangle, and a wide or tall burrow door draws one rounded arch across its top.
 
 Copper is deliberately absent: Minecraft 1.21 already ships copper doors with their oxidation states, and this mod does not duplicate vanilla.
 
@@ -230,7 +254,9 @@ A tap knocks and does nothing else. Holding the hit breaks the door at the norma
 
 Knocking only happens with an empty hand and in survival. A tool in hand means you are breaking the door. In creative a hit breaks the door at once, and adventure players may not hit blocks at all, so neither can knock. The server checks reach and game mode itself, so a modified client cannot knock from across the map. [`docs/adr/0031`](docs/adr/0031-a-knock-is-the-first-hit-of-an-empty-hand.md) covers why the hit was chosen.
 
-The knock sounds like the door. Wooden doors knock like wood, iron, gold, netherite, copper, and barred doors like metal, the glass door like glass, and deepslate and quartz doors like stone. Each material has three takes, so repeated knocking does not sound like a loop.
+The knock sounds like the door. Wooden doors knock like wood, metal doors like metal, glass and ice doors like glass, and stone doors like stone. The amethyst door rings, and the sculk door gives a muffled knock. Each material has three takes, so repeated knocking does not sound like a loop.
+
+A knock is a vibration, like any other sound a player makes on a block, so a sculk sensor nearby picks it up.
 
 A **doorbell** is a small copper plate with a button. Craft one from a copper ingot and a stone button, and place it on any wall, floor, or ceiling, the same as a button. Pressing it plays a two-note chime that everyone within 24 blocks hears by default. A rung doorbell stays pressed until it can ring again, 2 seconds by default, so it cannot be spammed. Unlike a button it gives no redstone signal, so ringing the bell can never open a door, including the one right beside it. [`docs/adr/0033`](docs/adr/0033-a-doorbell-gives-no-redstone-signal.md) covers why.
 
@@ -296,7 +322,7 @@ Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo cove
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots
 
-Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, and the pick scrape and pick snap are cut from [Lockpicking Sound](https://opengameart.org/content/lockpicking-sound) by Tegurd. Both are released under CC0. The knocks and the doorbell chime were synthesised for this mod. The portcullis and roller shutter sounds layer recordings from Kenney's [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio), both CC0, over a low thump and chain tail synthesised for this mod. Everything is shipped as mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds. Every sound the mod plays goes through one server-side player that decides who hears it; [`docs/adr/0032`](docs/adr/0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) covers why.
+Sounds are the OGG files under [`src/main/resources/assets/more-doors/sounds/`](src/main/resources/assets/more-doors/sounds/). The lock, unlock, and rattle sounds come from [Door Lock Sounds](https://opengameart.org/content/door-lock-sounds) by Cough-E, and the pick scrape and pick snap are cut from [Lockpicking Sound](https://opengameart.org/content/lockpicking-sound) by Tegurd. Both are released under CC0. The knocks and the doorbell chime were synthesised for this mod. The muffled knock is the wood knock filtered down, and the amethyst knock is the glass knock with a synthesised ring over it. The portcullis and roller shutter sounds layer recordings from Kenney's [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio), both CC0, over a low thump and chain tail synthesised for this mod. Everything is shipped as mono at 44.1 kHz and levelled to sit alongside vanilla's door sounds. Every sound the mod plays goes through one server-side player that decides who hears it; [`docs/adr/0032`](docs/adr/0032-every-sound-goes-through-one-player-that-decides-who-hears-it.md) covers why.
 
 Textures are the PNGs under [`src/main/resources/assets/more-doors/textures/`](src/main/resources/assets/more-doors/textures/), with no second representation of any image in the repository. The unit suite still fails when a declared door style is missing a texture it ships. [`docs/adr/0022`](docs/adr/0022-a-texture-is-a-png-and-nothing-else.md) covers why an earlier text-source scheme was dropped.
 

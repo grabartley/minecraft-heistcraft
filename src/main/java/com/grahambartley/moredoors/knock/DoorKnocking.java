@@ -18,6 +18,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 
 public final class DoorKnocking {
 
@@ -70,6 +71,7 @@ public final class DoorKnocking {
                     SoundReach.gainOf(knocks.volume()),
                     LOWEST_PITCH + world.getRandom().nextFloat() * PITCH_SPREAD)
                 .reaching(knocks.radius()));
+    world.emitGameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
     return true;
   }
 

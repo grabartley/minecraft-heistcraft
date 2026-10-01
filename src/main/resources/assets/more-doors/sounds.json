@@ -61,6 +61,22 @@
       "more-doors:block/door/knock/stone3"
     ]
   },
+  "block.door.knock.amethyst": {
+    "subtitle": "more-doors.subtitles.door.knock",
+    "sounds": [
+      "more-doors:block/door/knock/amethyst1",
+      "more-doors:block/door/knock/amethyst2",
+      "more-doors:block/door/knock/amethyst3"
+    ]
+  },
+  "block.door.knock.muffled": {
+    "subtitle": "more-doors.subtitles.door.knock",
+    "sounds": [
+      "more-doors:block/door/knock/muffled1",
+      "more-doors:block/door/knock/muffled2",
+      "more-doors:block/door/knock/muffled3"
+    ]
+  },
   "block.doorbell.chime": {
     "subtitle": "more-doors.subtitles.doorbell.chime",
     "sounds": [

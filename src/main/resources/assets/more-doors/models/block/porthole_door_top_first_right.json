@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_top_right",
+  "textures": {
+    "top": "more-doors:block/porthole_door_top_first"
+  }
+}

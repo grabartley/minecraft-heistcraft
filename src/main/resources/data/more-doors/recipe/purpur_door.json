@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "more_doors_door",
+  "pattern": [
+    "##",
+    "#X",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:purpur_block"
+    },
+    "X": {
+      "item": "minecraft:end_rod"
+    }
+  },
+  "result": {
+    "id": "more-doors:purpur_door",
+    "count": 3
+  }
+}

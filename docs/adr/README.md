@@ -43,6 +43,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0033](0033-a-doorbell-gives-no-redstone-signal.md) | A doorbell gives no redstone signal |
 | [0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) | A sliding door is drawn by one block entity and felt in quarters |
 | [0035](0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) | A rising door is cut off at the top of its doorway |
+| [0036](0036-a-silent-door-is-named-by-a-tag-and-quiet-on-every-path.md) | A silent door is named by a tag and is quiet on every path |
 
 ## Writing A New Record
 

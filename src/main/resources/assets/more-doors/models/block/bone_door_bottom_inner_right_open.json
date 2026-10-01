@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/door_bottom_right_open",
+  "textures": {
+    "bottom": "more-doors:block/bone_door_bottom_inner"
+  }
+}

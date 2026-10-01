@@ -129,7 +129,12 @@ public final class ModDoors {
                   "vault_door",
                   ModBlockSetTypes.VAULT_DOOR,
                   DoorSettings.metal(MapColor.IRON_GRAY, BlockSoundGroup.VAULT))
-              .with(DoorKind.VAULT));
+              .with(DoorKind.VAULT),
+          DoorDefinition.of(
+                  "drawbridge_door",
+                  ModBlockSetTypes.DRAWBRIDGE,
+                  DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH))
+              .with(DoorKind.DRAWBRIDGE));
 
   private static List<RegisteredDoor> doors = List.of();
 

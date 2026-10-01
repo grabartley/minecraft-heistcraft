@@ -81,7 +81,8 @@
       "com.grahambartley.moredoors.gametest.PartingDoorGameTest",
       "com.grahambartley.moredoors.gametest.CurtainDoorGameTest",
       "com.grahambartley.moredoors.gametest.AutomaticDoorGameTest",
-      "com.grahambartley.moredoors.gametest.VaultDoorGameTest"
+      "com.grahambartley.moredoors.gametest.VaultDoorGameTest",
+      "com.grahambartley.moredoors.gametest.DrawbridgeDoorGameTest"
     ]
   },
   "mixins": [

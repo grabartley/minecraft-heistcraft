@@ -26,6 +26,7 @@ class DoorKindTest {
         Arguments.of(DoorKind.CURTAIN, false),
         Arguments.of(DoorKind.AUTOMATIC, false),
         Arguments.of(DoorKind.VAULT, false),
+        Arguments.of(DoorKind.DRAWBRIDGE, false),
         Arguments.of(DoorKind.SALOON, false));
   }
 
@@ -56,5 +57,12 @@ class DoorKindTest {
         };
 
     assertSame(expected, kind.defaultPipeline());
+  }
+
+  @ParameterizedTest
+  @EnumSource(DoorKind.class)
+  @DisplayName("villagers leave rising doors and the drawbridge alone")
+  void villagersLeaveRisingDoorsAndTheDrawbridge(final DoorKind kind) {
+    assertEquals(kind.rises() || kind == DoorKind.DRAWBRIDGE, kind.villagersLeaveIt());
   }
 }

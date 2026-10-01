@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "more_doors_door",
+  "pattern": [
+    "C#",
+    "##",
+    "C#"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:spruce_planks"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    }
+  },
+  "result": {
+    "id": "more-doors:drawbridge_door",
+    "count": 3
+  }
+}

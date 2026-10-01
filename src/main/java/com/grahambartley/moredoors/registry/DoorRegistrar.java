@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
+import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.DutchDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.PetDoorBlock;
@@ -72,6 +73,7 @@ public final class DoorRegistrar {
       case CURTAIN -> withDoorItem(definition, CurtainDoorBlock::new, DyedDoorItem::new);
       case AUTOMATIC -> withDoorItem(definition, AutomaticDoorBlock::new);
       case VAULT -> withDoorItem(definition, VaultDoorBlock::new);
+      case DRAWBRIDGE -> withDoorItem(definition, DrawbridgeDoorBlock::new);
       case SALOON -> {
         final SaloonDoorBlock block =
             new SaloonDoorBlock(

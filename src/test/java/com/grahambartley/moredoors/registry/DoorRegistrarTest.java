@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
+import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.DutchDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.PetDoorBlock;
@@ -99,6 +100,7 @@ class DoorRegistrarTest {
         Arguments.of(DoorKind.CURTAIN, CurtainDoorBlock.class),
         Arguments.of(DoorKind.AUTOMATIC, AutomaticDoorBlock.class),
         Arguments.of(DoorKind.VAULT, VaultDoorBlock.class),
+        Arguments.of(DoorKind.DRAWBRIDGE, DrawbridgeDoorBlock.class),
         Arguments.of(DoorKind.SALOON, SaloonDoorBlock.class));
   }
 

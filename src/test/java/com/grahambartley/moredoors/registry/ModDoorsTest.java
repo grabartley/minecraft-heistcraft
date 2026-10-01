@@ -69,7 +69,8 @@ class ModDoorsTest {
         Arguments.of("keep_door", BlockSoundGroup.WOOD),
         Arguments.of("curtain_door", BlockSoundGroup.WOOL),
         Arguments.of("automatic_door", BlockSoundGroup.GLASS),
-        Arguments.of("vault_door", BlockSoundGroup.VAULT));
+        Arguments.of("vault_door", BlockSoundGroup.VAULT),
+        Arguments.of("drawbridge_door", BlockSoundGroup.WOOD));
   }
 
   @ParameterizedTest(name = "{0}")

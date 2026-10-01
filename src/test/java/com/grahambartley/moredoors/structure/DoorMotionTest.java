@@ -18,7 +18,8 @@ class DoorMotionTest {
         Arguments.of(DoorMotion.SLIDE_TOWARD_FIRST, true),
         Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true),
         Arguments.of(DoorMotion.RISE, true),
-        Arguments.of(DoorMotion.PART, true));
+        Arguments.of(DoorMotion.PART, true),
+        Arguments.of(DoorMotion.LOWER, false));
   }
 
   private static Stream<Arguments> directions() {
@@ -27,7 +28,8 @@ class DoorMotionTest {
         Arguments.of(DoorMotion.SLIDE_TOWARD_FIRST, true, false),
         Arguments.of(DoorMotion.SLIDE_TOWARD_LAST, true, false),
         Arguments.of(DoorMotion.RISE, false, true),
-        Arguments.of(DoorMotion.PART, false, false));
+        Arguments.of(DoorMotion.PART, false, false),
+        Arguments.of(DoorMotion.LOWER, false, false));
   }
 
   @ParameterizedTest
@@ -64,5 +66,13 @@ class DoorMotionTest {
   @DisplayName("only parting moves as two halves")
   void onlyPartingMovesAsTwoHalves(final DoorMotion motion) {
     assertEquals(motion == DoorMotion.PART, motion.parts());
+  }
+
+  @ParameterizedTest
+  @EnumSource(DoorMotion.class)
+  @DisplayName("only a swinging door ever splits, and only a drawbridge lowers")
+  void onlyASwingSplitsAndOnlyADrawbridgeLowers(final DoorMotion motion) {
+    assertEquals(motion != DoorMotion.SWING, motion.neverSplits());
+    assertEquals(motion == DoorMotion.LOWER, motion.lowers());
   }
 }

@@ -85,7 +85,7 @@ class VaultDoorBlockTest {
             .getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
             .getBoundingBox();
     final Box moving =
-        shut.with(VaultDoorBlock.MOVING, true)
+        shut.with(AnimatedLeafDoor.MOVING, true)
             .getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
             .getBoundingBox();
 
@@ -114,9 +114,18 @@ class VaultDoorBlockTest {
     final BaseDoorBlock plain =
         new BaseDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
 
-    assertFalse(vault.getDefaultState().get(VaultDoorBlock.MOVING));
+    assertFalse(vault.getDefaultState().get(AnimatedLeafDoor.MOVING));
     assertEquals(
         2 * plain.getStateManager().getStates().size(), vault.getStateManager().getStates().size());
-    assertTrue(vault.getDefaultState().contains(VaultDoorBlock.MOVING));
+    assertTrue(vault.getDefaultState().contains(AnimatedLeafDoor.MOVING));
+  }
+
+  @Test
+  @DisplayName("a vault door is held by its lock only while opening, and lands shut with a clunk")
+  void aVaultIsHeldByItsLockOnlyWhileOpening() {
+    assertTrue(vault.isHeldByItsLock(true));
+    assertFalse(vault.isHeldByItsLock(false));
+    assertTrue(vault.landing(false).isPresent());
+    assertFalse(vault.landing(true).isPresent());
   }
 }

@@ -36,6 +36,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   public static final String SLIDING_PANEL_MODEL = "sliding_panel";
   public static final String CURTAIN_PANEL_MODEL = "curtain_panel";
+  public static final String DRAWBRIDGE_PANEL_MODEL = "drawbridge_panel";
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
   public static final int SLIDING_VARIANTS = 48;
@@ -55,7 +56,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
       case DYED -> DYED_VARIANTS;
       case DUTCH -> DUTCH_VARIANTS;
       case PET -> PET_VARIANTS;
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC -> SLIDING_VARIANTS;
+      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, DRAWBRIDGE -> SLIDING_VARIANTS;
       case SALOON -> SALOON_VARIANTS;
     };
   }
@@ -79,7 +80,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
       case DYED -> dyedModels();
       case DUTCH -> dutchModels();
       case PET -> petModels();
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC -> slidingModels();
+      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, DRAWBRIDGE -> slidingModels();
       case SALOON -> saloonModels();
     };
   }
@@ -254,6 +255,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
       case SLIDING, PORTCULLIS, ROLLER_SHUTTER, AUTOMATIC ->
           List.of(blockModel(SLIDING_PANEL_MODEL));
       case CURTAIN -> List.of(blockModel(CURTAIN_PANEL_MODEL));
+      case DRAWBRIDGE -> List.of(blockModel(DRAWBRIDGE_PANEL_MODEL));
       case SALOON -> List.of();
     };
   }

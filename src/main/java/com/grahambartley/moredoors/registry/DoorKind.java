@@ -14,6 +14,7 @@ public enum DoorKind {
   CURTAIN(DoorInteractionPipeline.STANDARD),
   AUTOMATIC(DoorInteractionPipeline.AUTOMATIC),
   VAULT(DoorInteractionPipeline.STANDARD),
+  DRAWBRIDGE(DoorInteractionPipeline.STANDARD),
   SALOON(DoorInteractionPipeline.SALOON);
 
   private final DoorInteractionPipeline defaultPipeline;
@@ -24,6 +25,10 @@ public enum DoorKind {
 
   public boolean rises() {
     return this == PORTCULLIS || this == ROLLER_SHUTTER;
+  }
+
+  public boolean villagersLeaveIt() {
+    return rises() || this == DRAWBRIDGE;
   }
 
   public boolean parts() {

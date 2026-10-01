@@ -45,7 +45,8 @@ public final class DoorStylesGameTest implements FabricGameTest {
       final boolean framed =
           definition.kind().rises()
               || definition.kind().parts()
-              || definition.kind() == DoorKind.VAULT;
+              || definition.kind() == DoorKind.VAULT
+              || definition.kind() == DoorKind.DRAWBRIDGE;
       functions.add(
           new TestFunction(
               BATCH,

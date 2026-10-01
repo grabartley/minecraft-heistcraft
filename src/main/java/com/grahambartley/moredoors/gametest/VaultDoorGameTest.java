@@ -1,13 +1,13 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.VaultDoorBlock;
-import com.grahambartley.moredoors.block.entity.VaultDoorBlockEntity;
+import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
-import com.grahambartley.moredoors.structure.VaultDoorToggle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -30,7 +30,7 @@ public final class VaultDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 160;
   private static final String STYLE = "vault_door";
   private static final Direction FACING = Direction.NORTH;
-  private static final int SWING = VaultDoorToggle.SWING_TICKS;
+  private static final int SWING = AnimatedLeafDoor.SWING_TICKS;
 
   private static VaultDoorBlock vault() {
     return (VaultDoorBlock) DoorTestSupport.doorNamed(STYLE);
@@ -52,7 +52,7 @@ public final class VaultDoorGameTest implements FabricGameTest {
   }
 
   private static boolean isMoving(final TestContext context, final DoorStructure door) {
-    return context.getWorld().getBlockState(door.origin()).get(VaultDoorBlock.MOVING);
+    return context.getWorld().getBlockState(door.origin()).get(AnimatedLeafDoor.MOVING);
   }
 
   private static boolean isRestingAs(
@@ -77,7 +77,7 @@ public final class VaultDoorGameTest implements FabricGameTest {
   }
 
   private static double progress(final TestContext context, final DoorStructure door) {
-    return ((VaultDoorBlockEntity) context.getWorld().getBlockEntity(door.origin()))
+    return ((AnimatedLeafBlockEntity) context.getWorld().getBlockEntity(door.origin()))
         .motion()
         .progressAt(context.getWorld().getTime());
   }

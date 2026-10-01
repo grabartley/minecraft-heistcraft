@@ -97,7 +97,8 @@ class ModBlockSetTypesTest {
         Arguments.of("more-doors:sculk_door", ModBlockSetTypes.SCULK_DOOR),
         Arguments.of("more-doors:curtain_door", ModBlockSetTypes.CURTAIN_DOOR),
         Arguments.of("more-doors:automatic_door", ModBlockSetTypes.AUTOMATIC_DOOR),
-        Arguments.of("more-doors:vault_door", ModBlockSetTypes.VAULT_DOOR));
+        Arguments.of("more-doors:vault_door", ModBlockSetTypes.VAULT_DOOR),
+        Arguments.of("more-doors:drawbridge", ModBlockSetTypes.DRAWBRIDGE));
   }
 
   @ParameterizedTest
@@ -132,5 +133,15 @@ class ModBlockSetTypesTest {
     assertSame(SoundEvents.BLOCK_VAULT_DEACTIVATE, ModBlockSetTypes.VAULT_DOOR.doorClose());
     assertTrue(ModBlockSetTypes.VAULT_DOOR.canOpenByHand());
     assertFalse(ModBlockSetTypes.VAULT_DOOR.canOpenByWindCharge());
+  }
+
+  @Test
+  @DisplayName("a drawbridge rattles its chains, sounds like wood, and opens by hand")
+  void aDrawbridgeRattlesItsChains() {
+    assertSame(BlockSoundGroup.WOOD, ModBlockSetTypes.DRAWBRIDGE.soundType());
+    assertSame(SoundEvents.BLOCK_CHAIN_BREAK, ModBlockSetTypes.DRAWBRIDGE.doorOpen());
+    assertSame(SoundEvents.BLOCK_CHAIN_PLACE, ModBlockSetTypes.DRAWBRIDGE.doorClose());
+    assertTrue(ModBlockSetTypes.DRAWBRIDGE.canOpenByHand());
+    assertFalse(ModBlockSetTypes.DRAWBRIDGE.canOpenByWindCharge());
   }
 }

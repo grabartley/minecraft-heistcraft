@@ -134,6 +134,24 @@ public final class ModBlockSetTypes {
               SoundEvents.BLOCK_STONE_BUTTON_CLICK_OFF,
               SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON));
 
+  public static final BlockSetType DRAWBRIDGE =
+      BlockSetType.register(
+          new BlockSetType(
+              MoreDoors.MOD_ID + ":drawbridge",
+              true,
+              false,
+              false,
+              BlockSetType.ActivationRule.EVERYTHING,
+              BlockSoundGroup.WOOD,
+              SoundEvents.BLOCK_CHAIN_PLACE,
+              SoundEvents.BLOCK_CHAIN_BREAK,
+              SoundEvents.BLOCK_WOODEN_TRAPDOOR_CLOSE,
+              SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN,
+              SoundEvents.BLOCK_WOODEN_PRESSURE_PLATE_CLICK_OFF,
+              SoundEvents.BLOCK_WOODEN_PRESSURE_PLATE_CLICK_ON,
+              SoundEvents.BLOCK_WOODEN_BUTTON_CLICK_OFF,
+              SoundEvents.BLOCK_WOODEN_BUTTON_CLICK_ON));
+
   private ModBlockSetTypes() {}
 
   private static BlockSetType door(

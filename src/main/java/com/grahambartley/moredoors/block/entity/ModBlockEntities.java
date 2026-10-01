@@ -1,11 +1,11 @@
 package com.grahambartley.moredoors.block.entity;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
-import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.function.Predicate;
@@ -28,13 +28,14 @@ public final class ModBlockEntities {
   public static final Identifier AUTOMATIC_DOOR_ID =
       Identifier.of(MoreDoors.MOD_ID, "automatic_door");
 
-  public static final Identifier VAULT_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "vault_door");
+  public static final Identifier ANIMATED_LEAF_ID =
+      Identifier.of(MoreDoors.MOD_ID, "animated_leaf_door");
 
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
   private static BlockEntityType<DyedDoorBlockEntity> dyedDoor;
   private static BlockEntityType<DyedSlidingDoorBlockEntity> dyedSlidingDoor;
   private static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor;
-  private static BlockEntityType<VaultDoorBlockEntity> vaultDoor;
+  private static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf;
 
   private ModBlockEntities() {}
 
@@ -66,11 +67,11 @@ public final class ModBlockEntities {
             AUTOMATIC_DOOR_ID,
             AutomaticDoorBlockEntity::new,
             blocks(doors, AutomaticDoorBlock.class::isInstance));
-    vaultDoor =
+    animatedLeaf =
         register(
-            VAULT_DOOR_ID,
-            VaultDoorBlockEntity::new,
-            blocks(doors, VaultDoorBlock.class::isInstance));
+            ANIMATED_LEAF_ID,
+            AnimatedLeafBlockEntity::new,
+            blocks(doors, AnimatedLeafDoor.class::isInstance));
   }
 
   private static Block[] blocks(final List<RegisteredDoor> doors, final Predicate<Block> kept) {
@@ -103,8 +104,8 @@ public final class ModBlockEntities {
     return registered(automaticDoor);
   }
 
-  public static BlockEntityType<VaultDoorBlockEntity> vaultDoor() {
-    return registered(vaultDoor);
+  public static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf() {
+    return registered(animatedLeaf);
   }
 
   private static <T extends BlockEntity> BlockEntityType<T> registered(

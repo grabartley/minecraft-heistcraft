@@ -25,7 +25,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class VaultLeafSwingTest {
+class LeafSwingTest {
 
   private static final double EPSILON = 1.0e-4;
 
@@ -57,7 +57,7 @@ class VaultLeafSwingTest {
   @DisplayName("a quarter turn carries every cell of the closed leaf onto its resting open panel")
   void aQuarterTurnLandsOnTheOpenPanel(final Direction facing) {
     final DoorStructure door = new DoorStructure(BlockPos.ORIGIN, facing, 3, 2, 3);
-    final VaultLeafSwing leaf = VaultLeafSwing.of(vault, door).get(0);
+    final LeafSwing leaf = LeafSwing.of(vault, door).get(0);
     for (int column = 0; column < 3; column++) {
       assertNear(
           panelCentre(door, column, true),
@@ -70,7 +70,7 @@ class VaultLeafSwingTest {
   @DisplayName("the two leaves of a double door turn opposite ways, each onto its own panel")
   void theLeavesOfADoubleDoorTurnOppositeWays() {
     final DoorStructure door = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 2, 2);
-    final List<VaultLeafSwing> leaves = VaultLeafSwing.of(vault, door);
+    final List<LeafSwing> leaves = LeafSwing.of(vault, door);
 
     assertEquals(2, leaves.size());
     assertEquals(-leaves.get(0).degreesWhenOpen(), leaves.get(1).degreesWhenOpen());
@@ -86,11 +86,55 @@ class VaultLeafSwingTest {
   @DisplayName("a closed leaf stays where it is, and half way it is turned half as far")
   void theTurnFollowsProgress() {
     final DoorStructure door = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 1, 2, 1);
-    final VaultLeafSwing leaf = VaultLeafSwing.of(vault, door).get(0);
+    final LeafSwing leaf = LeafSwing.of(vault, door).get(0);
 
     assertNear(panelCentre(door, 0, false), leaf.swing(panelCentre(door, 0, false), 0.0), "shut");
     assertEquals(leaf.degreesWhenOpen() / 2.0f, leaf.degreesAt(0.5), EPSILON);
     assertEquals(leaf.degreesWhenOpen(), leaf.degreesAt(3.0), EPSILON);
     assertEquals(1, leaf.width());
+  }
+
+  private final com.grahambartley.moredoors.block.DrawbridgeDoorBlock drawbridge =
+      new com.grahambartley.moredoors.block.DrawbridgeDoorBlock(
+          ModBlockSetTypes.DRAWBRIDGE,
+          DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH).get());
+
+  @ParameterizedTest
+  @EnumSource(
+      value = Direction.class,
+      names = {"NORTH", "SOUTH", "EAST", "WEST"})
+  @DisplayName(
+      "a drawbridge turns about the foot of its doorway and every row lands flat on its deck cell")
+  void aDrawbridgeLandsFlatOnItsDeck(final Direction facing) {
+    final DoorStructure door =
+        new DoorStructure(
+            BlockPos.ORIGIN,
+            facing,
+            2,
+            3,
+            2,
+            com.grahambartley.moredoors.structure.DoorMotion.LOWER);
+    final LeafSwing leaf = LeafSwing.of(drawbridge, door).get(0);
+
+    assertEquals(door.widthDirection().getAxis(), leaf.axis());
+    for (int column = 0; column < 2; column++) {
+      for (int row = 0; row < 3; row++) {
+        final BlockState state = DoorStructurePlacer.stateFor(drawbridge, door, column, row);
+        final Vec3d shut =
+            state
+                .getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
+                .getBoundingBox()
+                .getCenter()
+                .add(Vec3d.of(door.posAt(column, row).subtract(door.origin())));
+        final Vec3d deck =
+            state
+                .with(DoorBlock.OPEN, true)
+                .getOutlineShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
+                .getBoundingBox()
+                .getCenter()
+                .add(Vec3d.of(door.openPosAt(column, row).subtract(door.origin())));
+        assertNear(deck, leaf.swing(shut, 1.0), facing + " column " + column + " row " + row);
+      }
+    }
   }
 }

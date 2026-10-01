@@ -111,6 +111,15 @@ public final class DoorStructureToggle {
     return true;
   }
 
+  public static boolean isDoorwayClear(final ServerWorld world, final DoorStructure structure) {
+    for (final BlockPos pos : structure.positions()) {
+      if (!world.getBlockState(pos).isReplaceable() && !isOwnedBy(world, structure, pos)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public static boolean hasRoomFor(
       final ServerWorld world, final DoorStructure structure, final IntPredicate openRows) {
     final Set<BlockPos> doorway = Set.copyOf(structure.positions());
@@ -173,13 +182,13 @@ public final class DoorStructureToggle {
     }
   }
 
-  static boolean isOwnedBy(
+  public static boolean isOwnedBy(
       final ServerWorld world, final DoorStructure structure, final BlockPos pos) {
     return world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
         && DoorStructures.at(world, pos).filter(structure::equals).isPresent();
   }
 
-  static void relocate(
+  private static void relocate(
       final ServerWorld world,
       final DoorStructure structure,
       final BaseDoorBlock block,

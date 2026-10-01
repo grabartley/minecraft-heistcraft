@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import net.minecraft.block.enums.DoorHinge;
@@ -239,6 +240,40 @@ class LockPlacementTest {
 
       assertEquals(-0.125, along, TOLERANCE, facing + " at width " + width);
       assertEquals(LockPlacement.HANDLE_HEIGHT, lock.getY(), TOLERANCE);
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {1, 2, 3})
+  @DisplayName("a drawbridge carries its lock in the middle of its width, just off each face")
+  void aDrawbridgeCarriesItsLockInTheMiddle(final int width) {
+    for (final Direction facing : LEVEL) {
+      final DoorStructure door =
+          new DoorStructure(BlockPos.ORIGIN, facing, width, 2, width, DoorMotion.LOWER);
+      final Vec3d front =
+          LockPlacement.offsetOnDrawbridge(facing, door.hingeForColumn(0), width, LockFace.FRONT);
+      final Vec3d back =
+          LockPlacement.offsetOnDrawbridge(facing, door.hingeForColumn(0), width, LockFace.BACK);
+      final Vec3d doorwayCentre =
+          Vec3d.ofBottomCenter(door.posAt(0, 0))
+              .add(Vec3d.ofBottomCenter(door.posAt(width - 1, 0)))
+              .multiply(0.5);
+      final double along =
+          facing.getAxis() == Direction.Axis.Z
+              ? front.getX() - doorwayCentre.getX()
+              : front.getZ() - doorwayCentre.getZ();
+      final double frontOut =
+          (front.getX() - 0.5) * facing.getOffsetX() + (front.getZ() - 0.5) * facing.getOffsetZ();
+      final double backOut =
+          (back.getX() - 0.5) * facing.getOffsetX() + (back.getZ() - 0.5) * facing.getOffsetZ();
+
+      assertEquals(0.0, along, TOLERANCE, facing + " at width " + width);
+      assertEquals(0.5 + LockPlacement.FACE_CLEARANCE, frontOut, TOLERANCE, facing + " front");
+      assertEquals(
+          0.5 - DrawbridgeDoorBlock.THICKNESS - LockPlacement.FACE_CLEARANCE,
+          backOut,
+          TOLERANCE,
+          facing + " back");
     }
   }
 }

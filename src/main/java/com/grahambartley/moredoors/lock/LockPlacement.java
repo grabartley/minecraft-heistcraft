@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.PartingDoorBlock;
 import com.grahambartley.moredoors.block.RisingDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
@@ -45,6 +46,9 @@ public final class LockPlacement {
   public static Vec3d offsetFor(final BlockState state, final int leafWidth, final LockFace face) {
     final Direction facing = state.get(DoorBlock.FACING);
     final DoorHinge hinge = state.get(DoorBlock.HINGE);
+    if (state.getBlock() instanceof DrawbridgeDoorBlock) {
+      return offsetOnDrawbridge(facing, hinge, leafWidth, face);
+    }
     if (state.getBlock() instanceof PartingDoorBlock) {
       return offsetOnPartingPanel(facing, hinge, leafWidth, face);
     }
@@ -67,6 +71,17 @@ public final class LockPlacement {
         SLIDING_EDGE_INSET,
         SlidingPanelShapes.PANEL_NEAR,
         SlidingPanelShapes.PANEL_FAR);
+  }
+
+  public static Vec3d offsetOnDrawbridge(
+      final Direction facing, final DoorHinge hinge, final int doorWidth, final LockFace face) {
+    requireLeaf(doorWidth);
+    return placed(
+        facing,
+        hinge,
+        (doorWidth - 1) / 2.0,
+        HANDLE_HEIGHT,
+        proudFor(face, 0.0, DrawbridgeDoorBlock.THICKNESS));
   }
 
   public static Vec3d offsetOnPartingPanel(

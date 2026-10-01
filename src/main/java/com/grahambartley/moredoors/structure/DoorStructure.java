@@ -49,8 +49,8 @@ public record DoorStructure(
     if (motion == null) {
       throw new IllegalArgumentException("A door structure needs a motion");
     }
-    if (motion.slides() && leftLeafWidth != width) {
-      throw new IllegalArgumentException("A sliding door moves as one panel and never splits");
+    if (motion.neverSplits() && leftLeafWidth != width) {
+      throw new IllegalArgumentException("A door that moves as one panel never splits");
     }
   }
 
@@ -108,9 +108,16 @@ public record DoorStructure(
     return DoorColumn.forColumn(leafLocalIndex(column), leafWidth(leafOf(column)));
   }
 
+  public Direction outward() {
+    return facing.getOpposite();
+  }
+
   public BlockPos openPosAt(final int column, final int row) {
     if (motion.slides()) {
       return posAt(column, row);
+    }
+    if (motion.lowers()) {
+      return posAt(column, 0).offset(outward(), row);
     }
     final int leaf = leafOf(column);
     return posAt(hingeColumn(leaf), row).offset(swingDirection(), leafLocalIndex(column));
@@ -160,6 +167,7 @@ public record DoorStructure(
       case RISE -> Direction.UP;
       case PART ->
           throw new IllegalStateException("A parting door has a pocket on each side of it");
+      case LOWER -> throw new IllegalStateException("A drawbridge lowers, it has no pocket");
       case SWING -> throw new IllegalStateException("A swinging door has no pocket");
     };
   }
@@ -185,7 +193,8 @@ public record DoorStructure(
       case RISE -> height - 1 - row;
       case SLIDE_TOWARD_FIRST -> column;
       case PART -> partsTowardLast(column) ? width - 1 - column : column;
-      case SWING -> throw new IllegalStateException("A swinging door has no pocket");
+      case SWING, LOWER ->
+          throw new IllegalStateException("A door that swings or lowers has no pocket");
     };
   }
 

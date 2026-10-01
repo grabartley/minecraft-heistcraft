@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -400,5 +401,43 @@ class DoorStructureTest {
                 JsonOps.INSTANCE,
                 DoorStructure.CODEC.encodeStart(JsonOps.INSTANCE, door).getOrThrow())
             .getOrThrow());
+  }
+
+  private static DoorStructure drawbridge(final Direction facing) {
+    return new DoorStructure(BlockPos.ORIGIN, facing, 2, 3, 2, DoorMotion.LOWER);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = Direction.class,
+      names = {"NORTH", "SOUTH", "EAST", "WEST"})
+  @DisplayName(
+      "a lowered drawbridge lies in its bottom row, reaching toward the side it was placed from")
+  void aLoweredDrawbridgeReachesTowardThePlacer(final Direction facing) {
+    final DoorStructure door = drawbridge(facing);
+    for (int column = 0; column < 2; column++) {
+      for (int row = 0; row < 3; row++) {
+        assertEquals(
+            door.posAt(column, 0).offset(facing.getOpposite(), row), door.openPosAt(column, row));
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a drawbridge's deck is everything in front of its doorway, as long as it is tall")
+  void aDrawbridgeDeckIsInFrontOfItsDoorway() {
+    final DoorStructure door = drawbridge(Direction.NORTH);
+
+    assertEquals(4, door.swingOnlyPositions().size());
+    assertEquals(10, door.reservedPositions().size());
+  }
+
+  @Test
+  @DisplayName("a drawbridge never splits and has no pocket")
+  void aDrawbridgeNeverSplits() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 3, 2, DoorMotion.LOWER));
+    assertThrows(IllegalStateException.class, () -> drawbridge(Direction.NORTH).pocketDirection());
   }
 }

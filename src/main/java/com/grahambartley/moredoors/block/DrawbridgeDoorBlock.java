@@ -163,8 +163,11 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
           ? Optional.empty()
           : Optional.of(RefusalReason.SOMEONE_IN_THE_WAY);
     }
-    if (!DoorStructureToggle.isDoorwayClear(world, structure)) {
-      return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
+    for (final BlockPos pos : structure.positions()) {
+      if (!world.getBlockState(pos).isAir()
+          && !DoorStructureToggle.isOwnedBy(world, structure, pos)) {
+        return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
+      }
     }
     return LeafSweeps.isClear(world, LeafSweeps.doorway(structure))
         ? Optional.empty()

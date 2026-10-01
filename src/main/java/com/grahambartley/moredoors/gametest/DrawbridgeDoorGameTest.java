@@ -329,4 +329,50 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
           context.complete();
         });
   }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void itWillNotRiseIntoWaterInTheDoorway(final TestContext context) {
+    final DoorStructure door = place(context, 1, 3);
+    lower(context, door);
+
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          final BlockPos flooded = door.posAt(0, 1);
+          context.setBlockState(DoorTestSupport.relative(context, flooded), Blocks.WATER);
+          context.assertFalse(raise(context, door), "it should not rise into water");
+          context.assertTrue(
+              context.getWorld().getBlockState(flooded).isOf(Blocks.WATER),
+              "the water in the doorway should be left alone");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void breakingAWaterloggedDeckLeavesTheWater(final TestContext context) {
+    final DoorStructure door = place(context, 1, 3);
+    for (final BlockPos deck : door.swingOnlyPositions()) {
+      context.setBlockState(DoorTestSupport.relative(context, deck), Blocks.WATER);
+    }
+    lower(context, door);
+
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          final BlockPos deck = door.openPosAt(0, 2);
+          drawbridge()
+              .onBreak(
+                  context.getWorld(),
+                  deck,
+                  context.getWorld().getBlockState(deck),
+                  DoorTestSupport.survivalPlayer(context));
+          for (final BlockPos pos : door.swingOnlyPositions()) {
+            context.assertTrue(
+                context.getWorld().getBlockState(pos).isOf(Blocks.WATER)
+                    && context.getWorld().getFluidState(pos).isStill(),
+                "breaking the deck should leave the still water at " + pos);
+          }
+          context.complete();
+        });
+  }
 }

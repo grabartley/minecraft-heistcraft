@@ -152,7 +152,7 @@ These two take their time. Each takes two seconds to open or close, and is drawn
 
 - **The vault door swings** like any door, as one leaf or a pair, and fills its doorway at any size. It is heavy steel, and it lands shut with a clunk.
 - **The drawbridge lowers.** It is hinged at the foot of the doorway and lowers outward toward the side you placed it from, until it lies flat as a bridge you can walk across, as wide as the door and as long as the door is tall. It never splits.
-- **The drawbridge only lowers over air or water.** If anything else is where the deck would lie, even grass, it stays up and tells you why. It never replaces or breaks a block. A deck lowered into still water holds the water, and the water is still there when it rises.
+- **The drawbridge only lowers over air or water.** If anything else is where the deck would lie, even grass, it stays up and tells you why. It never replaces or breaks a block, so it will not rise while anything, water included, is in the doorway. A deck lowered into still water holds the water, and the water is still there when it rises.
 - **Neither one moves onto anyone.** If a player, mob, or other solid entity is in the way, it does not start to move and tells you why. While moving, it is solid where it started and where it is going.
 - **Raising the drawbridge never carries anyone.** Anything standing on the deck stays where it is, and falls if there is nothing under it.
 - **Breaking any part,** the lowered deck included, removes the whole door and gives back one item and at most one lock.

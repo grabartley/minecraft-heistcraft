@@ -59,7 +59,7 @@ class VaultDoorBlockTest {
       final boolean controller) {
     assertEquals(
         controller,
-        VaultDoorBlock.isController(
+        vault.isController(
             vault
                 .getDefaultState()
                 .with(DoorBlock.FACING, Direction.NORTH)

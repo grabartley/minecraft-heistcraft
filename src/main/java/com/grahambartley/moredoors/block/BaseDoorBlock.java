@@ -134,6 +134,10 @@ public class BaseDoorBlock extends DoorBlock {
     return Optional.empty();
   }
 
+  public boolean reportsItsOwnRefusals() {
+    return false;
+  }
+
   public boolean soundsItsOwnMovement() {
     return false;
   }

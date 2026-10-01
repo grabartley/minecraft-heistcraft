@@ -28,7 +28,7 @@ public enum DoorKind {
   }
 
   public boolean villagersLeaveIt() {
-    return rises() || this == DRAWBRIDGE;
+    return rises() || this == DRAWBRIDGE || this == VAULT;
   }
 
   public boolean parts() {

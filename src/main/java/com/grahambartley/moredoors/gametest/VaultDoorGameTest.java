@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -254,6 +255,25 @@ public final class VaultDoorGameTest implements FabricGameTest {
                 context.getWorld().getBlockState(pos).getBlock() instanceof VaultDoorBlock,
                 "every part of the door should go, but " + pos + " is left");
           }
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void itWillNotCloseIntoABlockInTheDoorway(final TestContext context) {
+    final DoorStructure door = place(context, 3, 2);
+    toggle(context, door);
+
+    context.runAtTick(
+        SWING + 5,
+        () -> {
+          final BlockPos blocked = door.posAt(2, 1);
+          context.setBlockState(DoorTestSupport.relative(context, blocked), Blocks.STONE);
+          context.assertFalse(toggle(context, door), "it should not close into a block");
+          context.assertTrue(
+              context.getWorld().getBlockState(blocked).isOf(Blocks.STONE),
+              "the block in the doorway should be left alone");
+          context.assertTrue(isRestingAs(context, door, true), "the door should stay open");
           context.complete();
         });
   }

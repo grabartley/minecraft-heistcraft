@@ -130,6 +130,16 @@ class RecipeViewerInfoTest {
   }
 
   @Test
+  @DisplayName("a vault door says it swings slowly, and that villagers never open it")
+  void aVaultDoorSaysItSwingsSlowly() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(DoorKind.VAULT));
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.HEAVY_SWING_KEY)));
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
+  }
+
+  @Test
   @DisplayName("a drawbridge says it lowers, and that villagers never open it")
   void aDrawbridgeSaysItLowers() {
     final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(DoorKind.DRAWBRIDGE));
@@ -145,8 +155,7 @@ class RecipeViewerInfoTest {
         Arguments.of(DoorKind.BOOKSHELF, RecipeViewerInfo.FLUSH_KEY),
         Arguments.of(DoorKind.DYED, RecipeViewerInfo.DYED_KEY),
         Arguments.of(DoorKind.DUTCH, RecipeViewerInfo.DUTCH_HALVES_KEY),
-        Arguments.of(DoorKind.PET, RecipeViewerInfo.PET_FLAP_KEY),
-        Arguments.of(DoorKind.VAULT, RecipeViewerInfo.HEAVY_SWING_KEY));
+        Arguments.of(DoorKind.PET, RecipeViewerInfo.PET_FLAP_KEY));
   }
 
   @ParameterizedTest(name = "{0}")

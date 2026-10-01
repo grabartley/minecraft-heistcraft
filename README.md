@@ -82,10 +82,10 @@ Thirty-four styles, none of them a door vanilla already ships. Every one of them
 | Pet Door | 4 oak planks over 2 leather | Yes | Axe |
 | Curtain | 2 gold nuggets over 4 white wool, then any dye to colour it | Yes | Axe |
 | Automatic Door | 5 glass with a sculk sensor in the middle | No, it opens itself for players | Pickaxe |
-| Vault Door | 5 iron ingots with an iron block in the middle | Yes | Pickaxe, stone or better |
+| Vault Door | 5 iron ingots with an iron block in the middle | Yes, but villagers never open it | Pickaxe, stone or better |
 | Drawbridge | 4 spruce planks with 2 chains up one side | Yes, but villagers never lower it | Axe |
 
-Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. The automatic door opens itself for players and nobody else. Everything else opens by hand, and every hand-openable style except the roller shutter and the drawbridge is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, mushroom, bookshelf, Dutch, pet, and drawbridge doors and the curtain are wooden or wool, so they burn and they smelt as furnace fuel like any other wooden door.
+Gold, netherite, barred, and wrought iron doors and the portcullis are left to their redstone, matching vanilla's iron door. The automatic door opens itself for players and nobody else. Everything else opens by hand, and every hand-openable style except the roller shutter, the vault door, and the drawbridge is a door villagers will open along a path. The windowed, barn, screen, shoji, keep, porthole, mushroom, bookshelf, Dutch, pet, and drawbridge doors and the curtain are wooden or wool, so they burn and they smelt as furnace fuel like any other wooden door.
 
 Each style sounds like what it is made of. It steps, breaks, and is placed with its material's own sounds, and it opens and closes with the nearest vanilla door sound: the tuff brick door swings like a copper door, the bone door clacks like a bamboo door, the mushroom door creaks like a crimson door, since crimson is a fungus too, and the stone styles thud like an iron door.
 
@@ -156,7 +156,7 @@ These two take their time. Each takes two seconds to open or close, and is drawn
 - **Neither one moves onto anyone.** If a player, mob, or other solid entity is in the way, it does not start to move and tells you why. While moving, it is solid where it started and where it is going.
 - **Raising the drawbridge never carries anyone.** Anything standing on the deck stays where it is, and falls if there is nothing under it.
 - **Breaking any part,** the lowered deck included, removes the whole door and gives back one item and at most one lock.
-- **A lock rides along.** A locked vault door stays shut. A locked drawbridge stays as it is, lowered or raised, until it is unlocked. Villagers never lower a drawbridge.
+- **A lock rides along.** A locked vault door stays shut. A locked drawbridge stays as it is, lowered or raised, until it is unlocked. Villagers never open either one, since a door that will not move while they stand beside it would only stall them.
 
 [`docs/adr/0044`](docs/adr/0044-a-heavy-door-is-one-leaf-drawn-turning-about-its-hinge.md) covers the design.
 

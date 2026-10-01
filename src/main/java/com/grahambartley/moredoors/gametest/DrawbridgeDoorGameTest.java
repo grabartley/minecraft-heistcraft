@@ -310,4 +310,23 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
           context.complete();
         });
   }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void itWillNotRiseIntoABlockInTheDoorway(final TestContext context) {
+    final DoorStructure door = place(context, 1, 3);
+    lower(context, door);
+
+    context.runAtTick(
+        SETTLED,
+        () -> {
+          final BlockPos blocked = door.posAt(0, 1);
+          context.setBlockState(DoorTestSupport.relative(context, blocked), Blocks.STONE);
+          context.assertFalse(raise(context, door), "it should not rise into a block");
+          context.assertTrue(
+              context.getWorld().getBlockState(blocked).isOf(Blocks.STONE),
+              "the block in the doorway should be left alone");
+          context.assertTrue(isLoweredFlat(context, door), "it should stay lowered");
+          context.complete();
+        });
+  }
 }

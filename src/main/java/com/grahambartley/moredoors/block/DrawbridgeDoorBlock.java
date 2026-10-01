@@ -1,28 +1,22 @@
 package com.grahambartley.moredoors.block;
 
-import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
-import com.grahambartley.moredoors.structure.AnimatedLeafToggle;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
-import com.grahambartley.moredoors.structure.DoorStructures;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
@@ -32,15 +26,12 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
-public class DrawbridgeDoorBlock extends BaseDoorBlock
-    implements BlockEntityProvider, AnimatedLeafDoor {
+public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
 
   public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
   public static final double THICKNESS = 3.0 / 16.0;
@@ -68,10 +59,11 @@ public class DrawbridgeDoorBlock extends BaseDoorBlock
       final Settings settings,
       final DoorInteractionPipeline interactionPipeline) {
     super(blockSetType, settings, interactionPipeline);
-    setDefaultState(getDefaultState().with(MOVING, false).with(WATERLOGGED, false));
+    setDefaultState(getDefaultState().with(WATERLOGGED, false));
   }
 
-  public static boolean isController(final BlockState state) {
+  @Override
+  public boolean isController(final BlockState state) {
     final DoorColumn column = state.get(COLUMN);
     return state.get(SEGMENT) == DoorSegment.BOTTOM
         && (column == DoorColumn.ONLY || column == DoorColumn.FIRST);
@@ -99,17 +91,12 @@ public class DrawbridgeDoorBlock extends BaseDoorBlock
   @Override
   protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
     super.appendProperties(builder);
-    builder.add(MOVING, WATERLOGGED);
+    builder.add(WATERLOGGED);
   }
 
   @Override
   public MapCodec<? extends DrawbridgeDoorBlock> getCodec() {
     return CODEC;
-  }
-
-  @Override
-  protected BlockRenderType getRenderType(final BlockState state) {
-    return BlockRenderType.INVISIBLE;
   }
 
   @Override
@@ -149,11 +136,6 @@ public class DrawbridgeDoorBlock extends BaseDoorBlock
   }
 
   @Override
-  public BlockEntity createBlockEntity(final BlockPos pos, final BlockState state) {
-    return isController(state) ? new AnimatedLeafBlockEntity(pos, state) : null;
-  }
-
-  @Override
   public DoorStructure planStructure(
       final ServerWorld world,
       final Opening opening,
@@ -169,35 +151,6 @@ public class DrawbridgeDoorBlock extends BaseDoorBlock
   }
 
   @Override
-  public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {
-    if (world.getBlockEntity(structure.origin()) instanceof AnimatedLeafBlockEntity entity) {
-      entity.install(structure);
-    }
-  }
-
-  @Override
-  public boolean setStructureOpen(
-      final ServerWorld world,
-      final DoorStructure structure,
-      final boolean open,
-      final Entity opener) {
-    return AnimatedLeafToggle.setOpen(world, structure, open, opener);
-  }
-
-  @Override
-  public void setOpen(
-      final Entity entity,
-      final World world,
-      final BlockState state,
-      final BlockPos pos,
-      final boolean open) {
-    if (world instanceof ServerWorld serverWorld) {
-      DoorStructures.at(serverWorld, pos)
-          .ifPresent(structure -> AnimatedLeafToggle.setOpen(serverWorld, structure, open, entity));
-    }
-  }
-
-  @Override
   public Optional<RefusalReason> refusalToHeadFor(
       final ServerWorld world, final DoorStructure structure, final boolean open) {
     if (open) {
@@ -209,6 +162,9 @@ public class DrawbridgeDoorBlock extends BaseDoorBlock
       return LeafSweeps.isClear(world, LeafSweeps.lowering(structure))
           ? Optional.empty()
           : Optional.of(RefusalReason.SOMEONE_IN_THE_WAY);
+    }
+    if (!DoorStructureToggle.isDoorwayClear(world, structure)) {
+      return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
     }
     return LeafSweeps.isClear(world, LeafSweeps.doorway(structure))
         ? Optional.empty()
@@ -227,17 +183,5 @@ public class DrawbridgeDoorBlock extends BaseDoorBlock
             open ? SoundEvents.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.BLOCK_CHAIN_PLACE,
             1.0f,
             LANDING_PITCH));
-  }
-
-  @Override
-  protected void scheduledTick(
-      final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
-    final boolean settled =
-        DoorStructures.at(world, pos)
-            .map(structure -> AnimatedLeafToggle.settle(world, structure))
-            .orElse(true);
-    if (settled) {
-      super.scheduledTick(world.getBlockState(pos), world, pos, random);
-    }
   }
 }

@@ -85,12 +85,9 @@ class DrawbridgeDoorBlockTest {
   void onlyTheOriginIsTheController() {
     final BlockState bottom = drawbridge.getDefaultState();
 
-    assertTrue(
-        DrawbridgeDoorBlock.isController(bottom.with(BaseDoorBlock.COLUMN, DoorColumn.FIRST)));
-    assertFalse(
-        DrawbridgeDoorBlock.isController(bottom.with(BaseDoorBlock.COLUMN, DoorColumn.LAST)));
-    assertFalse(
-        DrawbridgeDoorBlock.isController(bottom.with(BaseDoorBlock.SEGMENT, DoorSegment.TOP)));
+    assertTrue(drawbridge.isController(bottom.with(BaseDoorBlock.COLUMN, DoorColumn.FIRST)));
+    assertFalse(drawbridge.isController(bottom.with(BaseDoorBlock.COLUMN, DoorColumn.LAST)));
+    assertFalse(drawbridge.isController(bottom.with(BaseDoorBlock.SEGMENT, DoorSegment.TOP)));
   }
 
   @Test

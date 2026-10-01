@@ -61,8 +61,10 @@ class DoorKindTest {
 
   @ParameterizedTest
   @EnumSource(DoorKind.class)
-  @DisplayName("villagers leave rising doors and the drawbridge alone")
-  void villagersLeaveRisingDoorsAndTheDrawbridge(final DoorKind kind) {
-    assertEquals(kind.rises() || kind == DoorKind.DRAWBRIDGE, kind.villagersLeaveIt());
+  @DisplayName("villagers leave rising doors, the drawbridge, and the vault door alone")
+  void villagersLeaveRisingDoorsTheDrawbridgeAndTheVault(final DoorKind kind) {
+    assertEquals(
+        kind.rises() || kind == DoorKind.DRAWBRIDGE || kind == DoorKind.VAULT,
+        kind.villagersLeaveIt());
   }
 }

@@ -19,7 +19,7 @@ The questions are how the turning leaf is drawn, what it feels like to walk into
 
 **The drawbridge lies in its bottom row, starting in the doorway.** Its bottom row stays in the doorway as the first stretch of deck, and each row above lands one block further out, toward the side the placer stood on, so the deck is as long as the door is tall. The panel stands against the far face of the doorway, so turning about its foot lands every row flat on a whole cell. It lowers only over air or water. A deck cell in still water is waterlogged, and when the deck goes, or the door is broken, that cell is set back to its water rather than to air, so the source stays. It never replaces a block, so grass in the way stops it.
 
-**Both are held by their locks in their own way.** A locked vault door does not open, like any door. A locked drawbridge does not move in either direction (BRIDGE-7). Villagers never lower a drawbridge, and it is not in the tag villagers use.
+**Both are held by their locks in their own way.** A locked vault door does not open, like any door. A locked drawbridge does not move in either direction (BRIDGE-7). Villagers never open either door, and neither is in the tag villagers use. A villager stands beside a door to open it, which is inside the space these doors sweep, so they would refuse to move and the villager would stall.
 
 **Work happens only while moving.** The door schedules one tick at a time while it moves and stops when it settles (PERF-8). An open vault door then rechecks its redstone every four ticks like any open door.
 

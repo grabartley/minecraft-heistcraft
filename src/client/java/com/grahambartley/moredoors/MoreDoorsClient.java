@@ -12,6 +12,7 @@ import com.grahambartley.moredoors.client.lock.ClientPicking;
 import com.grahambartley.moredoors.client.lock.DoorLockRenderer;
 import com.grahambartley.moredoors.client.registry.DoorRenderLayers;
 import com.grahambartley.moredoors.client.registry.DyedDoorTints;
+import com.grahambartley.moredoors.client.render.AnimatedLeafRenderer;
 import com.grahambartley.moredoors.client.render.DyedDoorModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
@@ -57,6 +58,12 @@ public class MoreDoorsClient implements ClientModInitializer {
     DyedDoorModels.register(ModDoors.doors());
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
+    BlockEntityRendererFactories.register(
+        ModBlockEntities.dyedSlidingDoor(), SlidingDoorRenderer::new);
+    BlockEntityRendererFactories.register(
+        ModBlockEntities.automaticDoor(), SlidingDoorRenderer::new);
+    BlockEntityRendererFactories.register(
+        ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, () -> serverConfig.get().locks()));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
   }

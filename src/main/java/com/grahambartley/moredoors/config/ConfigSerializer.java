@@ -24,6 +24,8 @@ public final class ConfigSerializer {
   static final String KEY_SPLIT_WIDE_DOORS = "splitWideDoorsIntoDoubleDoors";
   static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
   static final String KEY_SLIDE_TICKS_PER_BLOCK = "slideTicksPerBlock";
+  static final String KEY_AUTOMATIC_OPENING_ENABLED = "automaticOpeningEnabled";
+  static final String KEY_AUTOMATIC_DETECTION_DISTANCE = "automaticDetectionDistance";
   static final String KEY_LOCKS_ENABLED = "locksEnabled";
   static final String KEY_LOCKPICKING_ENABLED = "lockpickingEnabled";
   static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
@@ -53,6 +55,10 @@ public final class ConfigSerializer {
     slidingDoors.addProperty(
         KEY_SLIDING_DOORS_ENABLED, config.slidingDoors().slidingDoorsEnabled());
     slidingDoors.addProperty(KEY_SLIDE_TICKS_PER_BLOCK, config.slidingDoors().slideTicksPerBlock());
+    slidingDoors.addProperty(
+        KEY_AUTOMATIC_OPENING_ENABLED, config.slidingDoors().automatic().enabled());
+    slidingDoors.addProperty(
+        KEY_AUTOMATIC_DETECTION_DISTANCE, config.slidingDoors().automatic().detectionDistance());
 
     final JsonObject locks = new JsonObject();
     locks.addProperty(KEY_LOCKS_ENABLED, config.locks().locksEnabled());
@@ -115,8 +121,13 @@ public final class ConfigSerializer {
     return new SlidingDoorConfig(
         readBoolean(
             object, KEY_SLIDING_DOORS_ENABLED, SlidingDoorConfig.DEFAULT_SLIDING_DOORS_ENABLED),
-        readInt(
-            object, KEY_SLIDE_TICKS_PER_BLOCK, SlidingDoorConfig.DEFAULT_SLIDE_TICKS_PER_BLOCK));
+        readInt(object, KEY_SLIDE_TICKS_PER_BLOCK, SlidingDoorConfig.DEFAULT_SLIDE_TICKS_PER_BLOCK),
+        new AutomaticDoorConfig(
+            readBoolean(object, KEY_AUTOMATIC_OPENING_ENABLED, AutomaticDoorConfig.DEFAULT_ENABLED),
+            readInt(
+                object,
+                KEY_AUTOMATIC_DETECTION_DISTANCE,
+                AutomaticDoorConfig.DEFAULT_DETECTION_DISTANCE)));
   }
 
   private static LockConfig readLocks(final JsonObject object) {

@@ -1,0 +1,28 @@
+package com.grahambartley.moredoors.block;
+
+import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.structure.DoorStructure;
+import java.util.Optional;
+import net.minecraft.block.BlockState;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.util.math.BlockPos;
+
+public interface AnimatedLeafDoor {
+
+  BooleanProperty MOVING = BooleanProperty.of("moving");
+
+  int SWING_TICKS = 40;
+
+  Optional<RefusalReason> refusalToHeadFor(
+      ServerWorld world, DoorStructure structure, boolean open);
+
+  boolean isHeldByItsLock(boolean open);
+
+  Optional<SoundCue> landing(boolean open);
+
+  default BlockState placedAt(final ServerWorld world, final BlockPos pos, final BlockState cell) {
+    return cell;
+  }
+}

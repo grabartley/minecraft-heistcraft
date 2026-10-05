@@ -4,6 +4,7 @@
 - **Date:** 2026-09-12
 - **Amended by [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md):** the structure now also reserves the cells its leaves swing into, and the split rule recorded below has changed.
 - **Amended by [ADR 0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md):** a sliding door keeps a drawing copy of its record in a block entity, which reaches the client.
+- **Amended by [ADR 0044](0044-a-heavy-door-is-one-leaf-drawn-turning-about-its-hinge.md):** the vault door and the drawbridge keep the same drawing copy in their block entity.
 
 ## Context
 

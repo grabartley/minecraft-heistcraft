@@ -28,24 +28,34 @@ public final class DoorStylesGameTest implements FabricGameTest {
   private static final String BATCH = "door-styles";
   private static final int TICK_LIMIT = 20;
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
-  private static final Set<String> REDSTONE_ONLY =
-      Set.of("gold_door", "netherite_door", "barred_door", "wrought_iron_door", "portcullis_door");
+  private static final Set<String> HAND_PROOF =
+      Set.of(
+          "gold_door",
+          "netherite_door",
+          "barred_door",
+          "wrought_iron_door",
+          "portcullis_door",
+          "automatic_door");
 
   @CustomTestProvider
   public Collection<TestFunction> everyStylePlacesAndRespondsToAHand() {
     final List<TestFunction> functions = new ArrayList<>();
     for (final DoorDefinition definition : ModDoors.DEFINITIONS) {
       final boolean slides = definition.kind() == DoorKind.SLIDING;
-      final boolean rises = definition.kind().rises();
+      final boolean framed =
+          definition.kind().rises()
+              || definition.kind().parts()
+              || definition.kind() == DoorKind.VAULT
+              || definition.kind() == DoorKind.DRAWBRIDGE;
       functions.add(
           new TestFunction(
               BATCH,
               BATCH + "." + definition.name(),
-              slides || rises ? SlidingTestSupport.TEMPLATE : TEMPLATE,
+              slides || framed ? SlidingTestSupport.TEMPLATE : TEMPLATE,
               TICK_LIMIT,
               0L,
               true,
-              slides || rises
+              slides || framed
                   ? context ->
                       placeIntoADoorwayAndInteract(
                           context,
@@ -75,7 +85,7 @@ public final class DoorStylesGameTest implements FabricGameTest {
             DoorTestSupport.survivalPlayer(context),
             new BlockHitResult(Vec3d.ofCenter(origin), SlidingTestSupport.FACING, origin, false));
 
-    if (REDSTONE_ONLY.contains(style)) {
+    if (HAND_PROOF.contains(style)) {
       context.assertTrue(
           result == ActionResult.PASS, style + " is hand proof and should pass the interaction on");
       context.assertFalse(
@@ -114,7 +124,7 @@ public final class DoorStylesGameTest implements FabricGameTest {
                 DoorTestSupport.survivalPlayer(context),
                 DoorTestSupport.hitOn(context, LOWER_HALF));
 
-    if (REDSTONE_ONLY.contains(style)) {
+    if (HAND_PROOF.contains(style)) {
       context.assertTrue(
           result == ActionResult.PASS, style + " is hand proof and should pass the interaction on");
       context.assertTrue(

@@ -50,6 +50,9 @@ public final class DoorStructurePlacer {
         return Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
       }
     }
+    if (structure.motion().lowers()) {
+      return Optional.empty();
+    }
     if (structure.motion().slidesSideways()) {
       return SlidingDoorLayout.hasWallFor(world, structure)
           ? Optional.empty()

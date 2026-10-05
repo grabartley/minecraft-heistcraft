@@ -115,7 +115,26 @@ public final class ModDoors {
                   "roller_shutter_door",
                   ModBlockSetTypes.ROLLER_SHUTTER,
                   DoorSettings.metal(MapColor.IRON_GRAY))
-              .with(DoorKind.ROLLER_SHUTTER));
+              .with(DoorKind.ROLLER_SHUTTER),
+          DoorDefinition.of(
+                  "curtain_door", ModBlockSetTypes.CURTAIN_DOOR, DoorSettings.wool(MapColor.WHITE))
+              .with(DoorKind.CURTAIN),
+          DoorDefinition.of(
+                  "automatic_door",
+                  ModBlockSetTypes.AUTOMATIC_DOOR,
+                  DoorSettings.glass(MapColor.TERRACOTTA_ORANGE))
+              .with(DoorTransparency.TRANSLUCENT)
+              .with(DoorKind.AUTOMATIC),
+          DoorDefinition.of(
+                  "vault_door",
+                  ModBlockSetTypes.VAULT_DOOR,
+                  DoorSettings.metal(MapColor.IRON_GRAY, BlockSoundGroup.VAULT))
+              .with(DoorKind.VAULT),
+          DoorDefinition.of(
+                  "drawbridge_door",
+                  ModBlockSetTypes.DRAWBRIDGE,
+                  DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH))
+              .with(DoorKind.DRAWBRIDGE));
 
   private static List<RegisteredDoor> doors = List.of();
 

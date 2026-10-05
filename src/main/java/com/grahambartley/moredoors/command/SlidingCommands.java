@@ -12,6 +12,7 @@ public final class SlidingCommands implements ConfigCommandSection {
 
   public static final String NODE = SlidingOptions.SECTION;
   public static final String STATUS_KEY = "more-doors.command.status.sliding";
+  public static final String AUTOMATIC_STATUS_KEY = "more-doors.command.status.automatic";
 
   private final OptionCommandNodes options;
 
@@ -31,6 +32,10 @@ public final class SlidingCommands implements ConfigCommandSection {
         Text.translatable(
             STATUS_KEY,
             Boolean.toString(sliding.slidingDoorsEnabled()),
-            sliding.slideTicksPerBlock()));
+            sliding.slideTicksPerBlock()),
+        Text.translatable(
+            AUTOMATIC_STATUS_KEY,
+            Boolean.toString(sliding.automatic().enabled()),
+            sliding.automatic().detectionDistance()));
   }
 }

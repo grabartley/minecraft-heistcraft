@@ -34,12 +34,7 @@ class RisingDoorBlockTest {
       new RisingDoorBlock(
           BlockSetType.IRON,
           DoorSettings.metal(MapColor.IRON_GRAY).get(),
-          DoorInteractionPipeline.STANDARD) {
-        @Override
-        public boolean hasFixedHead() {
-          return false;
-        }
-      };
+          DoorInteractionPipeline.STANDARD) {};
 
   @Test
   @DisplayName("every cell of a rising door is felt from the top, where the panel goes")

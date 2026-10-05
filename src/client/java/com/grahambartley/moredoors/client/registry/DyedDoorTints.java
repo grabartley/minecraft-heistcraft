@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.client.registry;
 
+import com.grahambartley.moredoors.dye.DoorDye;
 import com.grahambartley.moredoors.item.DyedDoorItem;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
@@ -22,6 +23,10 @@ public final class DyedDoorTints {
                 ColorProviderRegistry.ITEM.register(
                     (stack, layer) -> tint(layer, stack.get(DataComponentTypes.BASE_COLOR)),
                     door.item()));
+  }
+
+  public static int blockTint(final DoorDye dye) {
+    return dye.color().map(DyeColor::getEntityColor).orElse(UNTINTED);
   }
 
   public static int tint(final int layer, final DyeColor color) {

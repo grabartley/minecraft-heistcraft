@@ -119,6 +119,7 @@ java {
 
 test {
 	useJUnitPlatform()
+	maxHeapSize = "1g"
 	inputs
 		.file(rootProject.file("config/checkstyle/checkstyle.xml"))
 		.withPropertyName("noCommentsGateConfig")

@@ -2,7 +2,7 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.block.entity.DyedDoorBlockEntity;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
-import com.grahambartley.moredoors.dye.DoorDye;
+import com.grahambartley.moredoors.dye.DoorPainting;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -11,7 +11,6 @@ import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -51,40 +50,19 @@ public class DyedDoorBlock extends BaseDoorBlock implements BlockEntityProvider 
     return new DyedDoorBlockEntity(pos, state);
   }
 
-  public static DoorDye dyeAt(final BlockView world, final BlockPos pos) {
-    return world.getBlockEntity(pos) instanceof DyedDoorBlockEntity entity
-        ? entity.dye()
-        : DoorDye.UNDYED;
-  }
-
-  public static DoorDye dyeOf(final ItemStack stack) {
-    return DoorDye.of(stack.get(DataComponentTypes.BASE_COLOR));
-  }
-
   @Override
   public void applyItem(
       final ServerWorld world, final DoorStructure structure, final ItemStack stack) {
-    paint(world, structure, dyeOf(stack));
+    DoorPainting.paint(world, structure, DoorPainting.dyeOf(stack));
   }
 
   @Override
   public void onCellsArranged(final ServerWorld world, final DoorStructure structure) {
-    paint(world, structure, dyeAt(world, structure.origin()));
-  }
-
-  private static void paint(
-      final ServerWorld world, final DoorStructure structure, final DoorDye dye) {
-    for (final BlockPos pos : structure.reservedPositions()) {
-      if (world.getBlockEntity(pos) instanceof DyedDoorBlockEntity entity) {
-        entity.setDye(dye);
-      }
-    }
+    DoorPainting.paint(world, structure, DoorPainting.dyeAt(world, structure.origin()));
   }
 
   @Override
   public ItemStack droppedStack(final BlockView world, final BlockPos pos, final BlockState state) {
-    final ItemStack stack = super.droppedStack(world, pos, state);
-    dyeAt(world, pos).color().ifPresent(color -> stack.set(DataComponentTypes.BASE_COLOR, color));
-    return stack;
+    return DoorPainting.withDyeAt(super.droppedStack(world, pos, state), world, pos);
   }
 }

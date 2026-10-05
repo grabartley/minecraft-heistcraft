@@ -93,7 +93,7 @@ class ConfigFileTest {
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 2,
                 false),
-            new SlidingDoorConfig(false, 20),
+            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
             new LockConfig(
                 false, true, 9, false, new PickingConfig(new PickDurations(11, 22, 33, 44), true)),
             new KnockingConfig(

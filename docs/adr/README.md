@@ -50,6 +50,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) | A style may draw vanilla textures by reference |
 | [0041](0041-a-lock-claims-the-click-before-any-door-sees-it.md) | A lock claims the click before any door sees it |
 | [0042](0042-unit-tests-need-set-registry-key-widened.md) | Unit tests need `setRegistryKey` widened |
+| [0043](0043-a-parting-door-is-cut-at-the-sides-of-its-doorway.md) | A parting door is cut at the sides of its doorway |
+| [0044](0044-a-heavy-door-is-one-leaf-drawn-turning-about-its-hinge.md) | A heavy door is one leaf drawn turning about its hinge |
 
 ## Writing A New Record
 

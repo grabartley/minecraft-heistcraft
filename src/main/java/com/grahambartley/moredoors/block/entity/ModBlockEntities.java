@@ -1,11 +1,16 @@
 package com.grahambartley.moredoors.block.entity;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.AnimatedLeafDoor;
+import com.grahambartley.moredoors.block.AutomaticDoorBlock;
+import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -17,45 +22,97 @@ public final class ModBlockEntities {
 
   public static final Identifier DYED_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "dyed_door");
 
+  public static final Identifier DYED_SLIDING_DOOR_ID =
+      Identifier.of(MoreDoors.MOD_ID, "dyed_sliding_door");
+
+  public static final Identifier AUTOMATIC_DOOR_ID =
+      Identifier.of(MoreDoors.MOD_ID, "automatic_door");
+
+  public static final Identifier ANIMATED_LEAF_ID =
+      Identifier.of(MoreDoors.MOD_ID, "animated_leaf_door");
+
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
   private static BlockEntityType<DyedDoorBlockEntity> dyedDoor;
+  private static BlockEntityType<DyedSlidingDoorBlockEntity> dyedSlidingDoor;
+  private static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor;
+  private static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf;
 
   private ModBlockEntities() {}
 
   public static void register(final List<RegisteredDoor> doors) {
-    final Block[] sliding =
-        doors.stream()
-            .map(RegisteredDoor::block)
-            .filter(SlidingDoorBlock.class::isInstance)
-            .toArray(Block[]::new);
     slidingDoor =
-        Registry.register(
-            Registries.BLOCK_ENTITY_TYPE,
+        register(
             SLIDING_DOOR_ID,
-            BlockEntityType.Builder.create(SlidingDoorBlockEntity::new, sliding).build(null));
-    final Block[] dyed =
-        doors.stream()
-            .map(RegisteredDoor::block)
-            .filter(DyedDoorBlock.class::isInstance)
-            .toArray(Block[]::new);
+            SlidingDoorBlockEntity::new,
+            blocks(
+                doors,
+                block ->
+                    block instanceof SlidingDoorBlock
+                        && !(block instanceof CurtainDoorBlock)
+                        && !(block instanceof AutomaticDoorBlock)));
     dyedDoor =
-        Registry.register(
-            Registries.BLOCK_ENTITY_TYPE,
+        register(
             DYED_DOOR_ID,
-            BlockEntityType.Builder.create(DyedDoorBlockEntity::new, dyed).build(null));
+            DyedDoorBlockEntity::new,
+            blocks(
+                doors,
+                block -> block instanceof DyedDoorBlock || block instanceof CurtainDoorBlock));
+    dyedSlidingDoor =
+        register(
+            DYED_SLIDING_DOOR_ID,
+            DyedSlidingDoorBlockEntity::new,
+            blocks(doors, CurtainDoorBlock.class::isInstance));
+    automaticDoor =
+        register(
+            AUTOMATIC_DOOR_ID,
+            AutomaticDoorBlockEntity::new,
+            blocks(doors, AutomaticDoorBlock.class::isInstance));
+    animatedLeaf =
+        register(
+            ANIMATED_LEAF_ID,
+            AnimatedLeafBlockEntity::new,
+            blocks(doors, AnimatedLeafDoor.class::isInstance));
+  }
+
+  private static Block[] blocks(final List<RegisteredDoor> doors, final Predicate<Block> kept) {
+    return doors.stream().map(RegisteredDoor::block).filter(kept).toArray(Block[]::new);
+  }
+
+  private static <T extends BlockEntity> BlockEntityType<T> register(
+      final Identifier id,
+      final BlockEntityType.BlockEntityFactory<T> factory,
+      final Block[] blocks) {
+    return Registry.register(
+        Registries.BLOCK_ENTITY_TYPE,
+        id,
+        BlockEntityType.Builder.create(factory, blocks).build(null));
   }
 
   public static BlockEntityType<DyedDoorBlockEntity> dyedDoor() {
-    if (dyedDoor == null) {
-      throw new IllegalStateException("Block entity types are not registered yet");
-    }
-    return dyedDoor;
+    return registered(dyedDoor);
   }
 
   public static BlockEntityType<SlidingDoorBlockEntity> slidingDoor() {
-    if (slidingDoor == null) {
+    return registered(slidingDoor);
+  }
+
+  public static BlockEntityType<DyedSlidingDoorBlockEntity> dyedSlidingDoor() {
+    return registered(dyedSlidingDoor);
+  }
+
+  public static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor() {
+    return registered(automaticDoor);
+  }
+
+  public static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf() {
+    return registered(animatedLeaf);
+  }
+
+  private static <T extends BlockEntity> BlockEntityType<T> registered(
+      final BlockEntityType<T> type) {
+    if (type == null) {
       throw new IllegalStateException("Block entity types are not registered yet");
     }
-    return slidingDoor;
+    return type;
   }
 }

@@ -32,4 +32,19 @@ public final class SlidingPanelShapes {
         ? VoxelShapes.cuboid(start, 0.0, PANEL_NEAR, end, 1.0, PANEL_FAR)
         : VoxelShapes.cuboid(PANEL_NEAR, 0.0, start, PANEL_FAR, 1.0, end);
   }
+
+  public static VoxelShape middleShapeFor(final Direction facing, final int cover) {
+    if (cover <= 0) {
+      return VoxelShapes.empty();
+    }
+    final double each = Math.min(cover, SlidingPanel.FULL_COVER) / (2.0 * SlidingPanel.FULL_COVER);
+    final boolean acrossX = facing.getAxis() == Direction.Axis.Z;
+    return acrossX
+        ? VoxelShapes.union(
+            VoxelShapes.cuboid(0.0, 0.0, PANEL_NEAR, each, 1.0, PANEL_FAR),
+            VoxelShapes.cuboid(1.0 - each, 0.0, PANEL_NEAR, 1.0, 1.0, PANEL_FAR))
+        : VoxelShapes.union(
+            VoxelShapes.cuboid(PANEL_NEAR, 0.0, 0.0, PANEL_FAR, 1.0, each),
+            VoxelShapes.cuboid(PANEL_NEAR, 0.0, 1.0 - each, PANEL_FAR, 1.0, 1.0));
+  }
 }

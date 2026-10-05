@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
@@ -13,6 +14,7 @@ import com.grahambartley.moredoors.lock.LockSwing;
 import com.grahambartley.moredoors.lock.LockableDoors;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -106,19 +108,26 @@ public final class DoorLockRenderer {
       final BlockState state,
       final LockFace face) {
     final Direction facing = state.get(DoorBlock.FACING);
+    final Optional<LeafSwing> leafSwing = LeafSwing.firstLeafAt(world, pos);
     final boolean slides = state.getBlock() instanceof SlidingDoorBlock;
-    final boolean swings = state.get(DoorBlock.OPEN) && !slides;
-    final int leafWidth = LockLeaf.widthAt(world, pos);
-    final Vec3d offset = LockPlacement.offsetFor(state, leafWidth, face);
+    final boolean swings = state.get(DoorBlock.OPEN) && !slides && leafSwing.isEmpty();
+    final int leafWidth =
+        leafSwing.map(LeafSwing::width).orElseGet(() -> LockLeaf.widthAt(world, pos));
+    final Vec3d offset =
+        LockPlacement.offsetFor(state.with(DoorBlock.OPEN, false), leafWidth, face);
+    final double progress = LeafSwing.progressAt(world, pos, tick);
     final Vec3d swung =
         swings
             ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))
-            : offset.add(SlidingPanelOffsets.at(world, pos, tick));
+            : leafSwing
+                .map(leaf -> leaf.swing(offset, progress))
+                .orElseGet(() -> offset.add(SlidingPanelOffsets.at(world, pos, tick)));
     matrices.push();
     matrices.translate(
         pos.getX() + swung.getX() - camera.getX(),
         pos.getY() + swung.getY() - camera.getY(),
         pos.getZ() + swung.getZ() - camera.getZ());
+    leafSwing.ifPresent(leaf -> matrices.multiply(leaf.rotationAt(progress)));
     matrices.multiply(
         RotationAxis.POSITIVE_Y.rotationDegrees(
             -facing.asRotation()

@@ -35,6 +35,8 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final String MOD_TEXTURE_PREFIX = MoreDoors.MOD_ID + ":";
 
   public static final String SLIDING_PANEL_MODEL = "sliding_panel";
+  public static final String CURTAIN_PANEL_MODEL = "curtain_panel";
+  public static final String DRAWBRIDGE_PANEL_MODEL = "drawbridge_panel";
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
   public static final int SLIDING_VARIANTS = 48;
@@ -49,12 +51,12 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   public int variantCount() {
     return switch (kind) {
-      case MULTI_BLOCK -> MULTI_BLOCK_VARIANTS;
+      case MULTI_BLOCK, VAULT -> MULTI_BLOCK_VARIANTS;
       case BOOKSHELF -> BOOKSHELF_VARIANTS;
       case DYED -> DYED_VARIANTS;
       case DUTCH -> DUTCH_VARIANTS;
       case PET -> PET_VARIANTS;
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER -> SLIDING_VARIANTS;
+      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, DRAWBRIDGE -> SLIDING_VARIANTS;
       case SALOON -> SALOON_VARIANTS;
     };
   }
@@ -73,12 +75,12 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   public List<Path> blockModels() {
     return switch (kind) {
-      case MULTI_BLOCK -> multiBlockModels();
+      case MULTI_BLOCK, VAULT -> multiBlockModels();
       case BOOKSHELF -> bookshelfModels();
       case DYED -> dyedModels();
       case DUTCH -> dutchModels();
       case PET -> petModels();
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER -> slidingModels();
+      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, DRAWBRIDGE -> slidingModels();
       case SALOON -> saloonModels();
     };
   }
@@ -249,8 +251,11 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   private List<Path> requiredSharedModels() {
     return switch (kind) {
-      case MULTI_BLOCK, BOOKSHELF, DYED, DUTCH, PET -> sharedBlockModels();
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER -> List.of(blockModel(SLIDING_PANEL_MODEL));
+      case MULTI_BLOCK, BOOKSHELF, DYED, DUTCH, PET, VAULT -> sharedBlockModels();
+      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, AUTOMATIC ->
+          List.of(blockModel(SLIDING_PANEL_MODEL));
+      case CURTAIN -> List.of(blockModel(CURTAIN_PANEL_MODEL));
+      case DRAWBRIDGE -> List.of(blockModel(DRAWBRIDGE_PANEL_MODEL));
       case SALOON -> List.of();
     };
   }

@@ -18,7 +18,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DoorStructureTest {
 
@@ -325,5 +328,116 @@ class DoorStructureTest {
     }
     assertEquals(door.positions(), door.positionsWith(row -> false));
     assertEquals(door.openPositions(), door.positionsWith(row -> true));
+  }
+
+  private static DoorStructure parting(final int width) {
+    return new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, width, 2, width, DoorMotion.PART);
+  }
+
+  @ParameterizedTest(name = "width {0}")
+  @CsvSource({"1, 0", "3, 1", "5, 2"})
+  @DisplayName("a parting door of odd width has one middle column that both halves share")
+  void anOddPartingDoorHasOneMiddleColumn(final int width, final int middle) {
+    for (int column = 0; column < width; column++) {
+      assertEquals(column == middle, parting(width).isMiddleColumn(column), "column " + column);
+    }
+  }
+
+  @ParameterizedTest(name = "width {0}")
+  @ValueSource(ints = {2, 4})
+  @DisplayName("a parting door of even width divides on a cell edge, with no middle column")
+  void anEvenPartingDoorHasNoMiddleColumn(final int width) {
+    for (int column = 0; column < width; column++) {
+      assertFalse(parting(width).isMiddleColumn(column));
+    }
+  }
+
+  @Test
+  @DisplayName("each half of a parting door heads for its own side and counts cells from it")
+  void eachHalfHeadsForItsOwnSide() {
+    final DoorStructure door = parting(4);
+
+    assertEquals(Direction.WEST, door.pocketDirectionAt(0));
+    assertEquals(Direction.WEST, door.pocketDirectionAt(1));
+    assertEquals(Direction.EAST, door.pocketDirectionAt(2));
+    assertEquals(Direction.EAST, door.pocketDirectionAt(3));
+    assertEquals(1, door.cellFromPocket(1, 0));
+    assertEquals(1, door.cellFromPocket(2, 0));
+    assertEquals(0, door.cellFromPocket(3, 0));
+  }
+
+  @Test
+  @DisplayName("each half of a parting door names its own side as its hinge")
+  void eachHalfHingesOnItsOwnSide() {
+    final DoorStructure door = parting(3);
+
+    assertEquals(DoorHinges.hingedAtFirstColumn(Direction.NORTH), door.hingeForColumn(0));
+    assertEquals(DoorHinges.hingedAtFirstColumn(Direction.NORTH), door.hingeForColumn(1));
+    assertEquals(DoorHinges.hingedAtLastColumn(Direction.NORTH), door.hingeForColumn(2));
+  }
+
+  @Test
+  @DisplayName("a parting door has no single pocket, and no pocket in the wall")
+  void aPartingDoorHasNoSinglePocket() {
+    assertThrows(IllegalStateException.class, () -> parting(2).pocketDirection());
+    assertThrows(IllegalStateException.class, () -> parting(2).pocketPositions());
+  }
+
+  @Test
+  @DisplayName("a parting door stays inside its doorway, so it reserves nothing else")
+  void aPartingDoorReservesOnlyItsDoorway() {
+    assertEquals(parting(3).positions(), parting(3).reservedPositions());
+  }
+
+  @Test
+  @DisplayName("a parting door keeps its motion through saving and loading")
+  void aPartingDoorRoundTrips() {
+    final DoorStructure door = parting(3);
+
+    assertEquals(
+        door,
+        DoorStructure.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                DoorStructure.CODEC.encodeStart(JsonOps.INSTANCE, door).getOrThrow())
+            .getOrThrow());
+  }
+
+  private static DoorStructure drawbridge(final Direction facing) {
+    return new DoorStructure(BlockPos.ORIGIN, facing, 2, 3, 2, DoorMotion.LOWER);
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+      value = Direction.class,
+      names = {"NORTH", "SOUTH", "EAST", "WEST"})
+  @DisplayName(
+      "a lowered drawbridge lies in its bottom row, reaching toward the side it was placed from")
+  void aLoweredDrawbridgeReachesTowardThePlacer(final Direction facing) {
+    final DoorStructure door = drawbridge(facing);
+    for (int column = 0; column < 2; column++) {
+      for (int row = 0; row < 3; row++) {
+        assertEquals(
+            door.posAt(column, 0).offset(facing.getOpposite(), row), door.openPosAt(column, row));
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a drawbridge's deck is everything in front of its doorway, as long as it is tall")
+  void aDrawbridgeDeckIsInFrontOfItsDoorway() {
+    final DoorStructure door = drawbridge(Direction.NORTH);
+
+    assertEquals(4, door.swingOnlyPositions().size());
+    assertEquals(10, door.reservedPositions().size());
+  }
+
+  @Test
+  @DisplayName("a drawbridge never splits and has no pocket")
+  void aDrawbridgeNeverSplits() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 3, 2, DoorMotion.LOWER));
+    assertThrows(IllegalStateException.class, () -> drawbridge(Direction.NORTH).pocketDirection());
   }
 }

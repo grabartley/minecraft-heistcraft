@@ -42,7 +42,11 @@ class RecipeViewerInfoTest {
         RecipeViewerInfo.FLUSH_KEY,
         RecipeViewerInfo.DYED_KEY,
         RecipeViewerInfo.DUTCH_HALVES_KEY,
-        RecipeViewerInfo.PET_FLAP_KEY);
+        RecipeViewerInfo.PET_FLAP_KEY,
+        RecipeViewerInfo.PARTS_KEY,
+        RecipeViewerInfo.OPENS_ITSELF_KEY,
+        RecipeViewerInfo.HEAVY_SWING_KEY,
+        RecipeViewerInfo.LOWERS_KEY);
   }
 
   @ParameterizedTest(name = "{0}")
@@ -100,6 +104,50 @@ class RecipeViewerInfoTest {
     assertTrue(
         info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
     assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
+  }
+
+  @Test
+  @DisplayName("a curtain says it parts and can be dyed, and opens by hand")
+  void aCurtainSaysItPartsAndDyes() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(DoorKind.CURTAIN));
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.PARTS_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.DYED_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.NEEDS_WALL_KEY)));
+  }
+
+  @Test
+  @DisplayName(
+      "an automatic door says it opens itself, never that it opens by hand or redstone only")
+  void anAutomaticDoorSaysItOpensItself() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(DoorKind.AUTOMATIC));
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.PARTS_KEY)));
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_ITSELF_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.REDSTONE_ONLY_KEY)));
+  }
+
+  @Test
+  @DisplayName("a vault door says it swings slowly, and that villagers never open it")
+  void aVaultDoorSaysItSwingsSlowly() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(DoorKind.VAULT));
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.HEAVY_SWING_KEY)));
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
+  }
+
+  @Test
+  @DisplayName("a drawbridge says it lowers, and that villagers never open it")
+  void aDrawbridgeSaysItLowers() {
+    final RecipeViewerInfo info = RecipeViewerInfo.forDoor(TestDoors.ofKind(DoorKind.DRAWBRIDGE));
+
+    assertTrue(info.lines().contains(Text.translatable(RecipeViewerInfo.LOWERS_KEY)));
+    assertTrue(
+        info.lines().contains(Text.translatable(RecipeViewerInfo.OPENS_BY_HAND_NOT_VILLAGERS_KEY)));
+    assertFalse(info.lines().contains(Text.translatable(RecipeViewerInfo.SWING_KEY)));
   }
 
   private static Stream<Arguments> doorsWithTheirOwnLine() {

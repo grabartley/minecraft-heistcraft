@@ -17,7 +17,7 @@ public final class SlidingDoorClearance {
     if (!(next.getBlock() instanceof SlidingDoorBlock block)) {
       return false;
     }
-    final VoxelShape shape = block.panelShape(next);
+    final VoxelShape shape = block.panelShape(world, pos, next);
     if (shape.isEmpty()) {
       return false;
     }

@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -38,7 +37,7 @@ public final class DoorStructureDismantler {
           final ItemStack drop = dropItem ? oneDoorItem(world, owned) : ItemStack.EMPTY;
           DoorStructures.detach(world, structure);
           for (final BlockPos pos : owned) {
-            world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+            world.setBlockState(pos, world.getFluidState(pos).getBlockState(), Block.NOTIFY_ALL);
           }
           if (!drop.isEmpty()) {
             Block.dropStack(world, structure.origin(), drop);

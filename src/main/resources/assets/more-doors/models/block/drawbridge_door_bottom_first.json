@@ -1,0 +1,7 @@
+{
+  "parent": "more-doors:block/drawbridge_panel",
+  "textures": {
+    "panel": "more-doors:block/drawbridge_door_bottom_first",
+    "particle": "more-doors:block/drawbridge_door_bottom_first"
+  }
+}

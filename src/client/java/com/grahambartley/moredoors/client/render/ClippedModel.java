@@ -17,17 +17,12 @@ import net.minecraft.util.math.random.Random;
 public final class ClippedModel implements BakedModel {
 
   private final BakedModel model;
-  private final float low;
-  private final float high;
+  private final CellCut cellCut;
   private final Map<Optional<Direction>, List<BakedQuad>> cut = new HashMap<>();
 
-  public ClippedModel(final BakedModel model, final float low, final float high) {
-    if (low < 0.0f || high > 1.0f || low >= high) {
-      throw new IllegalArgumentException("A cut from " + low + " to " + high + " keeps nothing");
-    }
+  public ClippedModel(final BakedModel model, final CellCut cellCut) {
     this.model = model;
-    this.low = low;
-    this.high = high;
+    this.cellCut = cellCut;
   }
 
   @Override
@@ -40,16 +35,29 @@ public final class ClippedModel implements BakedModel {
   private List<BakedQuad> cutQuads(final List<BakedQuad> quads) {
     final List<BakedQuad> kept = new ArrayList<>(quads.size());
     for (final BakedQuad quad : quads) {
-      if (quad.getFace() == Direction.DOWN && low > 0.0f) {
-        kept.add(withData(quad, QuadClip.movedTo(quad.getVertexData(), low)));
-      } else if (quad.getFace() == Direction.UP && high < 1.0f) {
-        kept.add(withData(quad, QuadClip.movedTo(quad.getVertexData(), high)));
-      } else {
-        QuadClip.clip(quad.getVertexData(), low, high)
-            .ifPresent(data -> kept.add(withData(quad, data)));
-      }
+      cutQuad(quad).ifPresent(kept::add);
     }
     return List.copyOf(kept);
+  }
+
+  private Optional<BakedQuad> cutQuad(final BakedQuad quad) {
+    Optional<int[]> data = Optional.of(quad.getVertexData());
+    for (final Direction.Axis axis : Direction.Axis.values()) {
+      final float low = (float) cellCut.min(axis);
+      final float high = (float) cellCut.max(axis);
+      if (data.isEmpty() || (low == 0.0f && high == 1.0f)) {
+        continue;
+      }
+      final Direction face = quad.getFace();
+      if (face == Direction.from(axis, Direction.AxisDirection.NEGATIVE) && low > 0.0f) {
+        data = data.map(vertices -> QuadClip.movedTo(vertices, axis, low));
+      } else if (face == Direction.from(axis, Direction.AxisDirection.POSITIVE) && high < 1.0f) {
+        data = data.map(vertices -> QuadClip.movedTo(vertices, axis, high));
+      } else {
+        data = data.flatMap(vertices -> QuadClip.clip(vertices, axis, low, high));
+      }
+    }
+    return data.map(vertices -> withData(quad, vertices));
   }
 
   private static BakedQuad withData(final BakedQuad quad, final int[] data) {

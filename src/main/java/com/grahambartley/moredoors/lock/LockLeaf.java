@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.block.PartingDoorBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.util.math.BlockPos;
@@ -33,7 +34,8 @@ public final class LockLeaf {
   static boolean continuesLeaf(final BlockState leaf, final BlockState next) {
     return next.getBlock() == leaf.getBlock()
         && next.get(DoorBlock.FACING) == leaf.get(DoorBlock.FACING)
-        && next.get(DoorBlock.HINGE) == leaf.get(DoorBlock.HINGE)
+        && (next.get(DoorBlock.HINGE) == leaf.get(DoorBlock.HINGE)
+            || leaf.getBlock() instanceof PartingDoorBlock)
         && next.get(DoorBlock.HALF) == leaf.get(DoorBlock.HALF);
   }
 }

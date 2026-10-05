@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.registry.ModBlockSetTypes;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.PanelSoundSet;
+import com.grahambartley.moredoors.structure.SlidingPanel;
 import java.util.Optional;
 import net.minecraft.block.MapColor;
 import org.junit.jupiter.api.BeforeAll;
@@ -30,7 +31,7 @@ class RollerShutterDoorBlockTest {
   @Test
   @DisplayName("a roller shutter keeps its housing in place while the slats roll up under it")
   void aShutterKeepsItsHousing() {
-    assertTrue(SHUTTER.hasFixedHead());
+    assertEquals(SlidingPanel.EDGE_LEFT_SHOWING, SHUTTER.headDepth());
   }
 
   @Test

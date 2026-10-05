@@ -11,8 +11,14 @@ public final class SlidingPanelOffsets {
 
   private SlidingPanelOffsets() {}
 
-  public static Vec3d slide(final DoorStructure structure, final double offset) {
-    final Direction pocket = structure.pocketDirection();
+  public static Vec3d slide(final DoorStructure structure, final int column, final double offset) {
+    return toward(structure.pocketDirectionAt(column), offset);
+  }
+
+  public static Vec3d toward(final Direction pocket, final double offset) {
+    if (offset == 0.0) {
+      return Vec3d.ZERO;
+    }
     return new Vec3d(
         pocket.getOffsetX() * offset, pocket.getOffsetY() * offset, pocket.getOffsetZ() * offset);
   }
@@ -24,7 +30,7 @@ public final class SlidingPanelOffsets {
     }
     return entity
         .structure()
-        .map(structure -> slide(structure, entity.offsetAt(tick)))
+        .map(structure -> slide(structure, 0, entity.offsetAt(tick)))
         .orElse(Vec3d.ZERO);
   }
 }

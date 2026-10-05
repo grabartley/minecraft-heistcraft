@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
+import com.grahambartley.moredoors.block.CurtainDoorBlock;
+import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.DutchDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.PetDoorBlock;
@@ -16,6 +19,7 @@ import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.RollerShutterDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.item.DyedDoorItem;
@@ -93,6 +97,10 @@ class DoorRegistrarTest {
         Arguments.of(DoorKind.SLIDING, SlidingDoorBlock.class),
         Arguments.of(DoorKind.PORTCULLIS, PortcullisDoorBlock.class),
         Arguments.of(DoorKind.ROLLER_SHUTTER, RollerShutterDoorBlock.class),
+        Arguments.of(DoorKind.CURTAIN, CurtainDoorBlock.class),
+        Arguments.of(DoorKind.AUTOMATIC, AutomaticDoorBlock.class),
+        Arguments.of(DoorKind.VAULT, VaultDoorBlock.class),
+        Arguments.of(DoorKind.DRAWBRIDGE, DrawbridgeDoorBlock.class),
         Arguments.of(DoorKind.SALOON, SaloonDoorBlock.class));
   }
 

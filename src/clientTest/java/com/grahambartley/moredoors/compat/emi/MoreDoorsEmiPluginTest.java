@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.compat.emi;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.compat.AccessoryInfo;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
 import com.grahambartley.moredoors.compat.RecordingExampleStacks;
@@ -22,6 +24,7 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.item.Item;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeManager;
@@ -35,6 +38,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class MoreDoorsEmiPluginTest {
 
+  private static final Identifier LOCKPICK_PAGE = Identifier.of("more-doors", "/info/lockpick");
   private static final Identifier KEY_COPY_ID = Identifier.of("more-doors", "iron_key_copy");
 
   private static RegisteredDoor dyedDoor;
@@ -77,6 +81,20 @@ class MoreDoorsEmiPluginTest {
   }
 
   @Test
+  @DisplayName("every lock item, the keyring, the lockpick and the doorbell get an info page")
+  void everyAccessoryGetsAnInfoPage() {
+    final EmiRegistry registry = registryWith(List.of());
+    final List<RecipeViewerInfo> accessories =
+        AccessoryInfo.forShippedItems(new Item(new Item.Settings()));
+
+    plugin(List.of(), accessories).register(registry);
+
+    verify(registry, times(accessories.size())).addRecipe(any());
+    assertEquals(accessories, infoPages);
+    assertTrue(infoPages.stream().anyMatch(page -> page.id().equals(LOCKPICK_PAGE)));
+  }
+
+  @Test
   @DisplayName("key copying replaces the blank generic recipe with one that shows a matching copy")
   void keyCopyingReplacesTheGenericRecipe() {
     final EmiRegistry registry = registryWith(List.of(keyCopying));
@@ -104,8 +122,14 @@ class MoreDoorsEmiPluginTest {
   }
 
   private MoreDoorsEmiPlugin plugin(final List<RegisteredDoor> doors) {
+    return plugin(doors, List.of());
+  }
+
+  private MoreDoorsEmiPlugin plugin(
+      final List<RegisteredDoor> doors, final List<RecipeViewerInfo> accessories) {
     return new MoreDoorsEmiPlugin(
         () -> doors,
+        () -> accessories,
         TestDyes.unbound(),
         new RecordingExampleStacks(),
         new EmiRecipeBuilder() {

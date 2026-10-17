@@ -5,16 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.compat.AccessoryInfo;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
 import com.grahambartley.moredoors.compat.RecordingExampleStacks;
 import com.grahambartley.moredoors.compat.TestDoors;
 import com.grahambartley.moredoors.compat.TestDyes;
+import com.grahambartley.moredoors.compat.TestLocks;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -25,6 +28,7 @@ import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraft
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.item.DyeItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
@@ -65,6 +69,23 @@ class MoreDoorsJeiPluginTest {
 
     verify(registration).addIngredientInfo(any(ItemConvertible.class), lines.capture());
     assertEquals(RecipeViewerInfo.forDoor(door).lines(), List.of(lines.getValue()));
+  }
+
+  @Test
+  @DisplayName("every lock item, the keyring, the lockpick and the doorbell get an info entry")
+  void everyAccessoryGetsAnInfoEntry() {
+    TestLocks.registerUnbound();
+    final IRecipeRegistration registration = mock(IRecipeRegistration.class);
+    final List<RecipeViewerInfo> accessories =
+        AccessoryInfo.forShippedItems(new Item(new Item.Settings()));
+
+    plugin(List.of(), accessories).registerRecipes(registration);
+
+    for (final RecipeViewerInfo page : accessories) {
+      verify(registration).addIngredientInfo(page.item(), page.lines().toArray(Text[]::new));
+    }
+    verify(registration, times(accessories.size()))
+        .addIngredientInfo(any(ItemConvertible.class), any(Text[].class));
   }
 
   @Test
@@ -112,6 +133,11 @@ class MoreDoorsJeiPluginTest {
   }
 
   private MoreDoorsJeiPlugin plugin(final List<RegisteredDoor> doors) {
-    return new MoreDoorsJeiPlugin(() -> doors, dyes, stacks);
+    return plugin(doors, List.of());
+  }
+
+  private MoreDoorsJeiPlugin plugin(
+      final List<RegisteredDoor> doors, final List<RecipeViewerInfo> accessories) {
+    return new MoreDoorsJeiPlugin(() -> doors, () -> accessories, dyes, stacks);
   }
 }

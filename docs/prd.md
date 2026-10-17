@@ -586,6 +586,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
 | UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values, which in a world they host is ordinarily the case |
+| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, lock, and key, the keyring, the lockpick, and the doorbell |
 
 **Not supported:** a screen-only option; a client changing a server-owned value; a recipe viewer being required.
 

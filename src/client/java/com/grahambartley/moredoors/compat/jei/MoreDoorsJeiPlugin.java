@@ -1,16 +1,19 @@
 package com.grahambartley.moredoors.compat.jei;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.compat.AccessoryInfo;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -29,18 +32,25 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
   private static final Identifier PLUGIN_ID = Identifier.of(MoreDoors.MOD_ID, "jei_plugin");
 
   private final Supplier<List<RegisteredDoor>> doors;
+  private final Supplier<List<RecipeViewerInfo>> accessories;
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
 
   public MoreDoorsJeiPlugin() {
-    this(ModDoors::doors, DyeItem::byColor, new MinecraftExampleStacks());
+    this(
+        ModDoors::doors,
+        () -> AccessoryInfo.forShippedItems(Doorbells.item()),
+        DyeItem::byColor,
+        new MinecraftExampleStacks());
   }
 
   MoreDoorsJeiPlugin(
       final Supplier<List<RegisteredDoor>> doors,
+      final Supplier<List<RecipeViewerInfo>> accessories,
       final Function<DyeColor, DyeItem> dyes,
       final ExampleStacks stacks) {
     this.doors = doors;
+    this.accessories = accessories;
     this.dyes = dyes;
     this.stacks = stacks;
   }
@@ -61,7 +71,10 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
   @Override
   public void registerRecipes(final IRecipeRegistration registration) {
     final List<RegisteredDoor> registered = doors.get();
-    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
+    final List<RecipeViewerInfo> pages =
+        Stream.concat(RecipeViewerInfo.forDoors(registered).stream(), accessories.get().stream())
+            .toList();
+    for (final RecipeViewerInfo info : pages) {
       registration.addIngredientInfo(info.item(), info.lines().toArray(Text[]::new));
     }
     final List<RecipeEntry<CraftingRecipe>> dyeing =

@@ -26,8 +26,7 @@ public final class DoorDyeingExamples {
         final DyeItem dye = dyes.apply(color);
         examples.add(
             new CraftingExample(
-                CraftingExample.syntheticId(
-                    DoorDyeRecipes.DYEING_NAME, door.name(), color.getName()),
+                SyntheticRecipeIds.of(DoorDyeRecipes.DYEING_NAME, door.name(), color.getName()),
                 List.of(List.of(stacks.of(door.item())), List.of(stacks.of(dye))),
                 stacks.dyed(door.item(), dye)));
       }

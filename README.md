@@ -20,8 +20,8 @@ Install [Fabric API](https://modrinth.com/mod/fabric-api). That is the only mod 
 |---|---|---|---|
 | [Fabric API](https://modrinth.com/mod/fabric-api) | Yes | Client and server | Commands, networking, the creative tab, and the render layers the glass doors need |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Lists the mod and opens its settings screen |
-| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, and an info entry per door |
-| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, and an info entry per door |
+| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, including dyeing a door and copying a key, and an info entry per door |
+| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, including dyeing a door and copying a key, and an info entry per door |
 
 Everything below Fabric API is optional and the mod runs correctly with none of them installed. JEI and EMI do the same job, so there is no reason to install both. A dedicated server needs none of the three: they are client-side only, and a server running this mod is happy without them.
 
@@ -357,7 +357,7 @@ With [Mod Menu](https://modrinth.com/mod/modmenu) installed, the mod's entry ope
 
 Gradle + Fabric Loom toolchain with Spotless formatting, Checkstyle, JaCoCo coverage, Fabric GameTest, and CI/CD via GitHub Actions, sharing the workflow of [minecraft-dogs-unleashed](https://github.com/grabartley/minecraft-dogs-unleashed).
 
-- `./gradlew check` runs formatting, unit tests, side-safety verification, and the no-comments gate
+- `./gradlew check` runs formatting, unit tests, side-safety verification, the no-comments gate, and a check that the built jar bundles no Mod Menu, JEI, or EMI code
 - `./gradlew runClient` launches the dev client
 - `./gradlew runGametest` runs the in-game test suite
 - `./gradlew runClient -Precipe_viewers=true` adds JEI and EMI to the dev client; they are left out by default so their overlays stay out of screenshots

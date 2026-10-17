@@ -14,6 +14,7 @@ import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -220,6 +221,14 @@ class RecipeViewerInfoTest {
   void anEntryIsNamespacedToTheMod() {
     assertEquals(
         MoreDoors.MOD_ID, RecipeViewerInfo.forDoor(TestDoors.handOpened()).id().getNamespace());
+  }
+
+  @Test
+  @DisplayName("an entry id starts with a slash, so EMI files it as synthetic rather than missing")
+  void anEntryIdIsSynthetic() {
+    assertEquals(
+        Identifier.of("more-doors", "/info/spruce_test_door"),
+        RecipeViewerInfo.forDoor(TestDoors.handOpened()).id());
   }
 
   @Test

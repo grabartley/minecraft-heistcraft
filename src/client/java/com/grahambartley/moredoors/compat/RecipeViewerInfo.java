@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.compat;
 
-import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.ArrayList;
@@ -54,7 +53,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   private static final List<String> DRAWBRIDGE_LINES = List.of(SIZING_KEY, LOWERS_KEY);
   private static final List<String> VAULT_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, HEAVY_SWING_KEY);
-  private static final String ID_PREFIX = "info/";
+  private static final String ID_RECIPE_NAME = "info";
 
   public RecipeViewerInfo {
     if (name == null || name.isBlank()) {
@@ -113,6 +112,6 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   }
 
   public Identifier id() {
-    return Identifier.of(MoreDoors.MOD_ID, ID_PREFIX + name);
+    return SyntheticRecipeIds.of(ID_RECIPE_NAME, name);
   }
 }

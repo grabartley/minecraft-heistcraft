@@ -54,7 +54,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   private static final List<String> DRAWBRIDGE_LINES = List.of(SIZING_KEY, LOWERS_KEY);
   private static final List<String> VAULT_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, HEAVY_SWING_KEY);
-  private static final String ID_PREFIX = "info/";
+  private static final String ID_PREFIX = "/info/";
 
   public RecipeViewerInfo {
     if (name == null || name.isBlank()) {

@@ -70,7 +70,7 @@ class MoreDoorsEmiPluginTest {
 
     verify(registry, times(17)).addRecipe(any());
     assertEquals(
-        List.of(Identifier.of("more-doors", "info/dyed_door")),
+        List.of(Identifier.of("more-doors", "/info/dyed_door")),
         infoPages.stream().map(RecipeViewerInfo::id).toList());
     assertEquals(16, shown.size());
     assertEquals(Identifier.of("more-doors", "/door_dyeing/dyed_door/white"), shown.get(0).id());

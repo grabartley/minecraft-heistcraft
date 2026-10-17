@@ -17,6 +17,8 @@ Both viewers show worked examples built once in shared code, the same way the in
 
 EMI gets the examples as shapeless crafting recipes. For key copying it also removes the generic recipe it would otherwise show. JEI draws key copying through a crafting category extension, so the real recipe is shown with the example in its grid, and gets the dyeing examples as shapeless recipes. EMI recipes are built through `EmiRecipeBuilder`, since the EMI API jar alone cannot build them in a unit test.
 
+Every id the mod gives EMI for a recipe that is not in the game's recipe manager, the info pages included, starts with a slash. EMI reads that as a synthetic recipe. Without it, EMI logs an error for each one as a recipe it cannot find.
+
 ## Consequences
 
 A player sees sixteen dyeing recipes per dyeable door, and a key copy that visibly opens the same lock as the key that went in.

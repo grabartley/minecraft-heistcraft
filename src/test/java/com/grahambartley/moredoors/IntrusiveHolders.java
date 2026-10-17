@@ -29,7 +29,7 @@ public final class IntrusiveHolders {
     return new IntrusiveHolders(present);
   }
 
-  public static int count() {
+  static int count() {
     return REGISTRIES.stream().mapToInt(registry -> holdersOf(registry).size()).sum();
   }
 

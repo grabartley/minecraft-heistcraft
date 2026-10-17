@@ -89,6 +89,20 @@ class MoreDoorsEmiPluginTest {
         shown.stream().map(CraftingExample::id).toList());
   }
 
+  @Test
+  @DisplayName("every other crafting recipe is left in EMI untouched")
+  void otherCraftingRecipesAreLeftAlone() {
+    final RecipeEntry<CraftingRecipe> plain =
+        new RecipeEntry<>(Identifier.of("more-doors", "iron_lock"), mock(CraftingRecipe.class));
+    final EmiRegistry registry = registryWith(List.of(plain, keyCopying));
+
+    plugin(List.of()).register(registry);
+
+    verify(registry).removeRecipes(KEY_COPY_ID);
+    verify(registry, never()).removeRecipes(plain.id());
+    assertEquals(1, shown.size());
+  }
+
   private MoreDoorsEmiPlugin plugin(final List<RegisteredDoor> doors) {
     return new MoreDoorsEmiPlugin(
         () -> doors,

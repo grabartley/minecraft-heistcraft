@@ -63,6 +63,14 @@ class CraftingExampleTest {
     assertEquals(1, example.inputs().get(0).size());
   }
 
+  @Test
+  @DisplayName("a synthetic id sits under the mod, starts with a slash, and joins its parts")
+  void aSyntheticIdJoinsItsParts() {
+    assertEquals(
+        Identifier.of("more-doors", "/key_copying/more-doors/iron_key_copy"),
+        CraftingExample.syntheticId("key_copying", "more-doors", "iron_key_copy"));
+  }
+
   private static ItemStack emptyStack() {
     final ItemStack empty = mock(ItemStack.class);
     when(empty.isEmpty()).thenReturn(true);

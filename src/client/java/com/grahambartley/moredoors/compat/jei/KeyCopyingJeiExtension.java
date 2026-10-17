@@ -13,7 +13,8 @@ import net.minecraft.recipe.RecipeEntry;
 
 public final class KeyCopyingJeiExtension implements ICraftingCategoryExtension<KeyCopyingRecipe> {
 
-  private static final int SHAPELESS = 0;
+  private static final int SHAPELESS_WIDTH = 0;
+  private static final int SHAPELESS_HEIGHT = 0;
 
   private final ExampleStacks stacks;
 
@@ -29,7 +30,7 @@ public final class KeyCopyingJeiExtension implements ICraftingCategoryExtension<
       final IFocusGroup focuses) {
     final CraftingExample example =
         KeyCopyingExamples.forRecipe(recipe.id(), recipe.value(), stacks);
-    grid.createAndSetInputs(builder, example.inputs(), SHAPELESS, SHAPELESS);
+    grid.createAndSetInputs(builder, example.inputs(), SHAPELESS_WIDTH, SHAPELESS_HEIGHT);
     grid.createAndSetOutputs(builder, List.of(example.output()));
   }
 }

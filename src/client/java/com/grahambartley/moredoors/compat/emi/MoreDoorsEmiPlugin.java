@@ -48,10 +48,11 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
 
   @Override
   public void register(final EmiRegistry registry) {
-    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(doors.get())) {
+    final List<RegisteredDoor> registered = doors.get();
+    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
       registry.addRecipe(recipes.info(info));
     }
-    for (final CraftingExample example : DoorDyeingExamples.forDoors(doors.get(), dyes, stacks)) {
+    for (final CraftingExample example : DoorDyeingExamples.forDoors(registered, dyes, stacks)) {
       registry.addRecipe(recipes.crafting(example));
     }
     for (final RecipeEntry<CraftingRecipe> entry :

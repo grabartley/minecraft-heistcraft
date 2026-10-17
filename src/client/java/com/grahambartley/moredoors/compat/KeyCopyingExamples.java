@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.compat;
 
-import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockRecipes;
@@ -15,14 +14,12 @@ public final class KeyCopyingExamples {
       UUID.nameUUIDFromBytes(
           "more-doors:recipe-viewer-example-lock".getBytes(StandardCharsets.UTF_8));
 
-  private static final String ID_PREFIX = "/" + LockRecipes.KEY_COPYING_NAME + "/";
-
   private KeyCopyingExamples() {}
 
   public static CraftingExample forRecipe(
       final Identifier id, final KeyCopyingRecipe recipe, final ExampleStacks stacks) {
     return new CraftingExample(
-        Identifier.of(MoreDoors.MOD_ID, ID_PREFIX + id.getNamespace() + "/" + id.getPath()),
+        CraftingExample.syntheticId(LockRecipes.KEY_COPYING_NAME, id.getNamespace(), id.getPath()),
         List.of(
             LockItems.keys().stream().map(key -> stacks.cut(key.metal(), EXAMPLE_LOCK)).toList(),
             stacks.matching(recipe.metal())),

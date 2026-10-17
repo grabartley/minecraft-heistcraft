@@ -20,8 +20,8 @@ Install [Fabric API](https://modrinth.com/mod/fabric-api). That is the only mod 
 |---|---|---|---|
 | [Fabric API](https://modrinth.com/mod/fabric-api) | Yes | Client and server | Commands, networking, the creative tab, and the render layers the glass doors need |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | No | Client | Lists the mod and opens its settings screen |
-| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, including dyeing a door and copying a key, and an info entry per door |
-| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, including dyeing a door and copying a key, and an info entry per door |
+| [JEI](https://modrinth.com/mod/jei) | No | Client | Shows this mod's recipes, including dyeing a door and copying a key, and an info entry for every door, lock, and key, the keyring, the lockpick, and the doorbell |
+| [EMI](https://modrinth.com/mod/emi) | No | Client | Shows this mod's recipes, including dyeing a door and copying a key, and an info entry for every door, lock, and key, the keyring, the lockpick, and the doorbell |
 
 Everything below Fabric API is optional and the mod runs correctly with none of them installed. JEI and EMI do the same job, so there is no reason to install both. A dedicated server needs none of the three: they are client-side only, and a server running this mod is happy without them.
 
@@ -209,7 +209,7 @@ This is the least guessable part of the mod, so it is worth reading once.
 
 Holding the key never opens a door on its own. You unlock, then you open, and they are two deliberate actions. That is not an oversight: a door that unlocks itself for whoever is carrying the key has no locked state worth having, and you could never leave your own front door unlocked for someone else. The rattle you get while holding the key is the lock telling you it is there. [`docs/adr/0005`](docs/adr/0005-unlocking-and-opening-are-separate.md) covers the reasoning.
 
-Lock state is separate from door state, so a door can be locked while it stands open. A locked door can still be **shut**; locking it only stops it opening.
+Lock state is separate from door state, so a door can be locked while it stands open. Locking an open door leaves it open, since locking only stops a door opening. Redstone can still **shut** it, but a player has to unlock it before shutting it by hand.
 
 **Redstone does not open a locked door either**, and neither do villagers. A door that is already open stays open when you lock it: locking only stops a door opening, so a signal arriving at a locked door leaves it exactly as it was. Unlock a door while its signal is still on and it opens straight away, without the redstone needing to be cycled. Gold, netherite, and barred doors are redstone-only, so a lock on one of those makes it inert until it is unlocked by hand. That is the same rule applied consistently rather than a special case.
 

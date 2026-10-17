@@ -1,11 +1,13 @@
 package com.grahambartley.moredoors.compat.emi;
 
+import com.grahambartley.moredoors.compat.AccessoryInfo;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
 import com.grahambartley.moredoors.compat.KeyCopyingExamples;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -23,6 +25,7 @@ import net.minecraft.util.DyeColor;
 public final class MoreDoorsEmiPlugin implements EmiPlugin {
 
   private final Supplier<List<RegisteredDoor>> doors;
+  private final Supplier<List<RecipeViewerInfo>> accessories;
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
   private final EmiRecipeBuilder recipes;
@@ -30,6 +33,7 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   public MoreDoorsEmiPlugin() {
     this(
         ModDoors::doors,
+        () -> AccessoryInfo.forShippedItems(Doorbells.item()),
         DyeItem::byColor,
         new MinecraftExampleStacks(),
         new StandardEmiRecipeBuilder());
@@ -37,10 +41,12 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
 
   MoreDoorsEmiPlugin(
       final Supplier<List<RegisteredDoor>> doors,
+      final Supplier<List<RecipeViewerInfo>> accessories,
       final Function<DyeColor, DyeItem> dyes,
       final ExampleStacks stacks,
       final EmiRecipeBuilder recipes) {
     this.doors = doors;
+    this.accessories = accessories;
     this.dyes = dyes;
     this.stacks = stacks;
     this.recipes = recipes;
@@ -50,6 +56,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   public void register(final EmiRegistry registry) {
     final List<RegisteredDoor> registered = doors.get();
     for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
+      registry.addRecipe(recipes.info(info));
+    }
+    for (final RecipeViewerInfo info : accessories.get()) {
       registry.addRecipe(recipes.info(info));
     }
     for (final CraftingExample example : DoorDyeingExamples.forDoors(registered, dyes, stacks)) {

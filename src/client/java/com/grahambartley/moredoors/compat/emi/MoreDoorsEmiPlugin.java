@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.compat.emi;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
+import com.grahambartley.moredoors.compat.ItemInfoPages;
 import com.grahambartley.moredoors.compat.KeyCopyingExamples;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
@@ -23,6 +24,7 @@ import net.minecraft.util.DyeColor;
 public final class MoreDoorsEmiPlugin implements EmiPlugin {
 
   private final Supplier<List<RegisteredDoor>> doors;
+  private final Supplier<List<RecipeViewerInfo>> itemInfo;
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
   private final EmiRecipeBuilder recipes;
@@ -30,6 +32,7 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   public MoreDoorsEmiPlugin() {
     this(
         ModDoors::doors,
+        ItemInfoPages::registered,
         DyeItem::byColor,
         new MinecraftExampleStacks(),
         new StandardEmiRecipeBuilder());
@@ -37,10 +40,12 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
 
   MoreDoorsEmiPlugin(
       final Supplier<List<RegisteredDoor>> doors,
+      final Supplier<List<RecipeViewerInfo>> itemInfo,
       final Function<DyeColor, DyeItem> dyes,
       final ExampleStacks stacks,
       final EmiRecipeBuilder recipes) {
     this.doors = doors;
+    this.itemInfo = itemInfo;
     this.dyes = dyes;
     this.stacks = stacks;
     this.recipes = recipes;
@@ -50,6 +55,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   public void register(final EmiRegistry registry) {
     final List<RegisteredDoor> registered = doors.get();
     for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
+      registry.addRecipe(recipes.info(info));
+    }
+    for (final RecipeViewerInfo info : itemInfo.get()) {
       registry.addRecipe(recipes.info(info));
     }
     for (final CraftingExample example : DoorDyeingExamples.forDoors(registered, dyes, stacks)) {

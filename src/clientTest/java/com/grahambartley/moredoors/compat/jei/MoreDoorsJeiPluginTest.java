@@ -15,7 +15,9 @@ import com.grahambartley.moredoors.compat.RecipeViewerInfo;
 import com.grahambartley.moredoors.compat.RecordingExampleStacks;
 import com.grahambartley.moredoors.compat.TestDoors;
 import com.grahambartley.moredoors.compat.TestDyes;
+import com.grahambartley.moredoors.compat.TestLocks;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
@@ -111,7 +113,28 @@ class MoreDoorsJeiPluginTest {
     verify(crafting).addExtension(eq(KeyCopyingRecipe.class), any(KeyCopyingJeiExtension.class));
   }
 
+  @Test
+  @DisplayName("every lock, key and tool info page reaches JEI with the shared lines")
+  void itemInfoPagesAreAdded() {
+    TestLocks.registerUnbound();
+    final IRecipeRegistration registration = mock(IRecipeRegistration.class);
+    final RecipeViewerInfo page =
+        new RecipeViewerInfo("lockpick", LockItems.lockpick(), List.of(Text.literal("line")));
+    final ArgumentCaptor<Text[]> lines = ArgumentCaptor.forClass(Text[].class);
+
+    plugin(List.of(), List.of(page)).registerRecipes(registration);
+
+    verify(registration)
+        .addIngredientInfo(eq((ItemConvertible) LockItems.lockpick()), lines.capture());
+    assertEquals(page.lines(), List.of(lines.getValue()));
+  }
+
   private MoreDoorsJeiPlugin plugin(final List<RegisteredDoor> doors) {
-    return new MoreDoorsJeiPlugin(() -> doors, dyes, stacks);
+    return plugin(doors, List.of());
+  }
+
+  private MoreDoorsJeiPlugin plugin(
+      final List<RegisteredDoor> doors, final List<RecipeViewerInfo> itemInfo) {
+    return new MoreDoorsJeiPlugin(() -> doors, () -> itemInfo, dyes, stacks);
   }
 }

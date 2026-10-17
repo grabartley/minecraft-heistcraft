@@ -15,6 +15,7 @@ import com.grahambartley.moredoors.compat.RecordingExampleStacks;
 import com.grahambartley.moredoors.compat.TestDoors;
 import com.grahambartley.moredoors.compat.TestDyes;
 import com.grahambartley.moredoors.compat.TestLocks;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -26,6 +27,7 @@ import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeManager;
 import net.minecraft.recipe.RecipeType;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -103,9 +105,28 @@ class MoreDoorsEmiPluginTest {
     assertEquals(1, shown.size());
   }
 
+  @Test
+  @DisplayName("every lock, key and tool info page is added to EMI alongside the door pages")
+  void itemInfoPagesAreAdded() {
+    final EmiRegistry registry = registryWith(List.of());
+    final RecipeViewerInfo page =
+        new RecipeViewerInfo("lockpick", LockItems.lockpick(), List.of(Text.literal("line")));
+
+    plugin(List.of(), List.of(page)).register(registry);
+
+    verify(registry).addRecipe(any());
+    assertEquals(List.of(page), infoPages);
+  }
+
   private MoreDoorsEmiPlugin plugin(final List<RegisteredDoor> doors) {
+    return plugin(doors, List.of());
+  }
+
+  private MoreDoorsEmiPlugin plugin(
+      final List<RegisteredDoor> doors, final List<RecipeViewerInfo> itemInfo) {
     return new MoreDoorsEmiPlugin(
         () -> doors,
+        () -> itemInfo,
         TestDyes.unbound(),
         new RecordingExampleStacks(),
         new EmiRecipeBuilder() {

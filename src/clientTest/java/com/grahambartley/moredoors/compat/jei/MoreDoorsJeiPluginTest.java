@@ -35,6 +35,7 @@ import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +43,11 @@ import org.mockito.ArgumentCaptor;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class MoreDoorsJeiPluginTest {
+
+  @BeforeAll
+  static void registerLockItems() {
+    TestLocks.registerUnbound();
+  }
 
   private final Function<DyeColor, DyeItem> dyes = TestDyes.unbound();
   private final RecordingExampleStacks stacks = new RecordingExampleStacks();
@@ -74,7 +80,6 @@ class MoreDoorsJeiPluginTest {
   @Test
   @DisplayName("every lock item, the keyring, the lockpick and the doorbell get an info entry")
   void everyAccessoryGetsAnInfoEntry() {
-    TestLocks.registerUnbound();
     final IRecipeRegistration registration = mock(IRecipeRegistration.class);
     final List<RecipeViewerInfo> accessories =
         AccessoryInfo.forShippedItems(new Item(new Item.Settings()));

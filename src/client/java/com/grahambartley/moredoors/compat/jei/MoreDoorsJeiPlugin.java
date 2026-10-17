@@ -13,7 +13,6 @@ import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -71,10 +70,10 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
   @Override
   public void registerRecipes(final IRecipeRegistration registration) {
     final List<RegisteredDoor> registered = doors.get();
-    final List<RecipeViewerInfo> pages =
-        Stream.concat(RecipeViewerInfo.forDoors(registered).stream(), accessories.get().stream())
-            .toList();
-    for (final RecipeViewerInfo info : pages) {
+    for (final RecipeViewerInfo info : RecipeViewerInfo.forDoors(registered)) {
+      registration.addIngredientInfo(info.item(), info.lines().toArray(Text[]::new));
+    }
+    for (final RecipeViewerInfo info : accessories.get()) {
       registration.addIngredientInfo(info.item(), info.lines().toArray(Text[]::new));
     }
     final List<RecipeEntry<CraftingRecipe>> dyeing =

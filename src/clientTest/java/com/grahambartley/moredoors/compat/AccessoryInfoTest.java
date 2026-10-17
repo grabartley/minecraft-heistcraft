@@ -51,6 +51,7 @@ class AccessoryInfoTest {
                 AccessoryInfo.KEY_WORKS_FROM_KEY,
                 AccessoryInfo.KEY_COPYING_KEY,
                 AccessoryInfo.KEY_FROM_LOCK_KEY,
+                AccessoryInfo.KEY_FROM_COPYING_KEY,
                 AccessoryInfo.KEYRING_FILLING_KEY,
                 AccessoryInfo.KEYRING_ACCESS_KEY,
                 AccessoryInfo.KEYRING_LIMITS_KEY,
@@ -152,8 +153,8 @@ class AccessoryInfoTest {
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(LockMetal.class)
-  @DisplayName("every lock says it starts unlocked and that holding the key never opens the door")
-  void everyLockExplainsUnlockingBeforeOpening(final LockMetal metal) {
+  @DisplayName("every lock says it starts unlocked and how its key locks it")
+  void everyLockSaysItStartsUnlocked(final LockMetal metal) {
     assertTrue(
         AccessoryInfo.forLock(metal)
             .lines()
@@ -161,10 +162,34 @@ class AccessoryInfoTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @EnumSource(LockMetal.class)
-  @DisplayName("every key, whatever its metal, carries the same lines")
+  @EnumSource(value = LockMetal.class, names = "NETHERITE", mode = EnumSource.Mode.EXCLUDE)
+  @DisplayName("every key a lock can come with carries the same lines")
   void everyKeySaysTheSameThing(final LockMetal metal) {
     assertEquals(AccessoryInfo.forKey(LockMetal.IRON).lines(), AccessoryInfo.forKey(metal).lines());
+  }
+
+  @Test
+  @DisplayName("a netherite key says it only comes from copying, since no lock is made with one")
+  void aNetheriteKeyComesFromCopying() {
+    final RecipeViewerInfo page = AccessoryInfo.forKey(LockMetal.NETHERITE);
+
+    assertTrue(page.lines().contains(Text.translatable(AccessoryInfo.KEY_FROM_COPYING_KEY)));
+    assertFalse(page.lines().contains(Text.translatable(AccessoryInfo.KEY_FROM_LOCK_KEY)));
+  }
+
+  private static Stream<Arguments> tickCounts() {
+    return Stream.of(
+        Arguments.of(40, "2"),
+        Arguments.of(30, "1.5"),
+        Arguments.of(20, "1"),
+        Arguments.of(5, "0.25"));
+  }
+
+  @ParameterizedTest(name = "{0} ticks")
+  @MethodSource("tickCounts")
+  @DisplayName("a tick count reads as plain seconds, with no rounding and no trailing zeros")
+  void ticksReadAsSeconds(final int ticks, final String seconds) {
+    assertEquals(seconds, AccessoryInfo.seconds(ticks));
   }
 
   @Test

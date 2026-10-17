@@ -3,19 +3,33 @@ package com.grahambartley.moredoors.compat.jei;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.compat.RecordingExampleStacks;
 import com.grahambartley.moredoors.compat.TestDoors;
+import com.grahambartley.moredoors.compat.TestDyes;
+import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
+import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
+import java.util.function.Function;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemConvertible;
+import net.minecraft.recipe.CraftingRecipe;
+import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.text.Text;
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,17 +39,19 @@ import org.mockito.ArgumentCaptor;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class MoreDoorsJeiPluginTest {
 
+  private final Function<DyeColor, DyeItem> dyes = TestDyes.unbound();
+  private final RecordingExampleStacks stacks = new RecordingExampleStacks();
+
   @Test
   @DisplayName("the plugin uid is namespaced to the mod, so JEI cannot collide it with another mod")
   void pluginUidIsNamespacedToTheMod() {
-    assertEquals(
-        Identifier.of(MoreDoors.MOD_ID, "jei_plugin"), new MoreDoorsJeiPlugin().getPluginUid());
+    assertEquals(Identifier.of(MoreDoors.MOD_ID, "jei_plugin"), plugin(List.of()).getPluginUid());
   }
 
   @Test
   @DisplayName("every instance reports the same uid, so repeated JEI reloads stay stable")
   void pluginUidIsStableAcrossInstances() {
-    assertSame(new MoreDoorsJeiPlugin().getPluginUid(), new MoreDoorsJeiPlugin().getPluginUid());
+    assertSame(plugin(List.of()).getPluginUid(), plugin(List.of()).getPluginUid());
   }
 
   @Test
@@ -45,7 +61,7 @@ class MoreDoorsJeiPluginTest {
     final RegisteredDoor door = TestDoors.handOpened();
     final ArgumentCaptor<Text[]> lines = ArgumentCaptor.forClass(Text[].class);
 
-    new MoreDoorsJeiPlugin(() -> List.of(door)).registerRecipes(registration);
+    plugin(List.of(door)).registerRecipes(registration);
 
     verify(registration).addIngredientInfo(any(ItemConvertible.class), lines.capture());
     assertEquals(RecipeViewerInfo.forDoor(door).lines(), List.of(lines.getValue()));
@@ -56,8 +72,46 @@ class MoreDoorsJeiPluginTest {
   void noDoorsContributesNothing() {
     final IRecipeRegistration registration = mock(IRecipeRegistration.class);
 
-    new MoreDoorsJeiPlugin(List::of).registerRecipes(registration);
+    plugin(List.of()).registerRecipes(registration);
 
     verifyNoInteractions(registration);
+  }
+
+  @Test
+  @DisplayName("a dyeable door adds a crafting example for every dye")
+  void aDyeableDoorAddsSixteenDyeingExamples() {
+    final IRecipeRegistration registration = mock(IRecipeRegistration.class);
+    @SuppressWarnings("unchecked")
+    final ArgumentCaptor<List<RecipeEntry<CraftingRecipe>>> recipes =
+        ArgumentCaptor.forClass(List.class);
+
+    final RegisteredDoor dyed = TestDoors.ofKind(DoorKind.DYED);
+
+    plugin(List.of(dyed)).registerRecipes(registration);
+
+    verify(registration).addRecipes(eq(RecipeTypes.CRAFTING), recipes.capture());
+    assertEquals(16, recipes.getValue().size());
+    final RecipeEntry<CraftingRecipe> red = recipes.getValue().get(DyeColor.RED.ordinal());
+    assertEquals(Identifier.of("more-doors", "/door_dyeing/dyed_door/red"), red.id());
+    assertEquals(2, red.value().getIngredients().size());
+    assertSame(stacks.dyed(dyed.item(), dyes.apply(DyeColor.RED)), red.value().getResult(null));
+  }
+
+  @Test
+  @DisplayName("key copying is drawn by its own extension rather than as a blank generic recipe")
+  void keyCopyingGetsItsOwnExtension() {
+    final IVanillaCategoryExtensionRegistration registration =
+        mock(IVanillaCategoryExtensionRegistration.class);
+    final IExtendableCraftingRecipeCategory crafting =
+        mock(IExtendableCraftingRecipeCategory.class);
+    when(registration.getCraftingCategory()).thenReturn(crafting);
+
+    plugin(List.of()).registerVanillaCategoryExtensions(registration);
+
+    verify(crafting).addExtension(eq(KeyCopyingRecipe.class), any(KeyCopyingJeiExtension.class));
+  }
+
+  private MoreDoorsJeiPlugin plugin(final List<RegisteredDoor> doors) {
+    return new MoreDoorsJeiPlugin(() -> doors, dyes, stacks);
   }
 }

@@ -29,7 +29,7 @@ The Gradle `checkstyle` plugin attaches a task per source set, and `check` picks
 
 `MatchXpath` was chosen over the built-in `TodoComment` with a catch-all format, which was tried first and rejected. Checkstyle hands `TodoComment` the content `"\n"` for a bare `//`, and `"\n".split("\n")` in Java returns an empty array, so an empty comment matches nothing and passes. `MatchXpath` sees the node itself and does not care what is inside it.
 
-This decision was reached first in [minecraft-too-many-chests](https://github.com/grabartley/minecraft-too-many-chests), which records it as [ADR 0034](https://github.com/grabartley/minecraft-too-many-chests/blob/main/docs/adr/0034-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md). The configuration and its test are ported from there rather than reinvented, so the mod family shares a single solution instead of several convergent guesses. This record stands on its own so that the reasoning survives without reaching across repositories for it.
+This decision was reached first in [minecraft-total-storage](https://github.com/grabartley/minecraft-total-storage), which records it as [ADR 0034](https://github.com/grabartley/minecraft-total-storage/blob/main/docs/adr/0034-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md). The configuration and its test are ported from there rather than reinvented, so the mod family shares a single solution instead of several convergent guesses. This record stands on its own so that the reasoning survives without reaching across repositories for it.
 
 ## Verifying The Gate
 

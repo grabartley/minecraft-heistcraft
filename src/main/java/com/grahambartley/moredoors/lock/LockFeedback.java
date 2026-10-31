@@ -44,7 +44,9 @@ public final class LockFeedback {
   }
 
   static boolean isHeardOnlyByTheActor(final LockOutcome outcome) {
-    return outcome == LockOutcome.ALREADY_FITTED || outcome == LockOutcome.DISABLED;
+    return outcome == LockOutcome.ALREADY_FITTED
+        || outcome == LockOutcome.BUILT_IN
+        || outcome == LockOutcome.DISABLED;
   }
 
   public static void scrape(final ServerWorld world, final BlockPos pos) {
@@ -75,6 +77,7 @@ public final class LockFeedback {
               PICK_UNPICKABLE,
               PICK_GIVEN_UP,
               ALREADY_FITTED,
+              BUILT_IN,
               DISABLED ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());

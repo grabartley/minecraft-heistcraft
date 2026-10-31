@@ -11,8 +11,10 @@ import net.minecraft.util.Uuids;
 public final class LockComponents {
 
   public static final String LOCK_ID_NAME = "lock_id";
+  public static final String BUILT_IN_METAL_NAME = "built_in_metal";
 
   private static volatile ComponentType<UUID> lockId;
+  private static volatile ComponentType<LockMetal> builtInMetal;
 
   private LockComponents() {}
 
@@ -28,6 +30,21 @@ public final class LockComponents {
                 .codec(Uuids.CODEC)
                 .packetCodec(Uuids.PACKET_CODEC)
                 .build());
+    builtInMetal =
+        Registry.register(
+            Registries.DATA_COMPONENT_TYPE,
+            Identifier.of(MoreDoors.MOD_ID, BUILT_IN_METAL_NAME),
+            ComponentType.<LockMetal>builder()
+                .codec(LockMetal.CODEC)
+                .packetCodec(LockMetal.PACKET_CODEC)
+                .build());
+  }
+
+  public static ComponentType<LockMetal> builtInMetal() {
+    if (builtInMetal == null) {
+      throw new IllegalStateException("The built-in metal component is not registered yet");
+    }
+    return builtInMetal;
   }
 
   public static ComponentType<UUID> lockId() {

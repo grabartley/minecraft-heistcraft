@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -38,6 +39,7 @@ class DoorAttachmentBindingTest {
             public void onRemoved(
                 final ServerWorld removedWorld,
                 final BlockPos pos,
+                final BlockState removed,
                 final String attachment,
                 final DoorRemovalCause cause) {
               assertSame(world, removedWorld);
@@ -63,7 +65,7 @@ class DoorAttachmentBindingTest {
   void removeAtDetachesAndNotifies() {
     store.attach(POS, "iron lock");
 
-    binding.removeAt(store, world, POS, DoorRemovalCause.BROKEN);
+    binding.removeAt(store, world, POS, null, DoorRemovalCause.BROKEN);
 
     assertEquals(Optional.empty(), store.get(POS));
     assertEquals(List.of("iron lock@12, 70, -34:BROKEN"), removals);
@@ -107,7 +109,7 @@ class DoorAttachmentBindingTest {
   @Test
   @DisplayName("a position with nothing attached leaves the listener alone")
   void removeAtIgnoresAnEmptyPosition() {
-    binding.removeAt(store, world, POS, DoorRemovalCause.BROKEN);
+    binding.removeAt(store, world, POS, null, DoorRemovalCause.BROKEN);
 
     assertEquals(List.of(), removals);
   }
@@ -118,7 +120,7 @@ class DoorAttachmentBindingTest {
     store.attach(POS, "iron lock");
     store.attach(POS.up(), "gold lock");
 
-    binding.removeAt(store, world, POS, DoorRemovalCause.REPLACED);
+    binding.removeAt(store, world, POS, null, DoorRemovalCause.REPLACED);
 
     assertEquals(Optional.of("gold lock"), store.get(POS.up()));
     assertEquals(1, store.size());
@@ -199,7 +201,7 @@ class DoorAttachmentBindingTest {
         new DoorAttachmentBinding<>(LOCKS, DoorAttachmentListener.discarding());
     store.attach(POS, "iron lock");
 
-    discarding.removeAt(store, world, POS, DoorRemovalCause.MOVED);
+    discarding.removeAt(store, world, POS, null, DoorRemovalCause.MOVED);
 
     assertTrue(store.snapshot().isEmpty());
   }

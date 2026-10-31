@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
+import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
@@ -16,6 +17,7 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import com.grahambartley.moredoors.lock.LockMetal;
 import io.netty.buffer.Unpooled;
 import java.util.stream.Stream;
 import net.minecraft.network.PacketByteBuf;
@@ -62,7 +64,10 @@ class SyncServerConfigPayloadTest {
                     new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0)))
             .withAdvancements(new AdvancementConfig(0, 1000))
             .withLoot(new LootConfig(false, 7, true, false))
-            .withHatches(new HatchConfig(false)));
+            .withHatches(new HatchConfig(false))
+            .withBuiltInLocks(
+                new BuiltInLockConfig(
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

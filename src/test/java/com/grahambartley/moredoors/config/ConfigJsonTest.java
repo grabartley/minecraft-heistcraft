@@ -37,6 +37,19 @@ class ConfigJsonTest {
     assertEquals(true, ConfigJson.readBoolean(parsed(json), "a", true));
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"{}", "{\"a\":3}", "{\"a\":true}", "{\"a\":null}"})
+  @DisplayName("anything that is not text falls back")
+  void aBadStringFallsBack(final String json) {
+    assertEquals("x", ConfigJson.readString(parsed(json), "a", "x"));
+  }
+
+  @Test
+  @DisplayName("text is read")
+  void readsText() {
+    assertEquals("iron", ConfigJson.readString(parsed("{\"a\":\"iron\"}"), "a", "x"));
+  }
+
   @Test
   @DisplayName("a missing section reads every value as its fallback")
   void aMissingObjectFallsBack() {

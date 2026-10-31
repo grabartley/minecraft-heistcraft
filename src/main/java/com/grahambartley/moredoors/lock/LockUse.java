@@ -1,11 +1,13 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorPowerSettling;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -41,14 +43,15 @@ public final class LockUse {
       final BlockPos anchor,
       final PlayerEntity player,
       final ItemStack held) {
-    final LockConfig locks =
-        TrapdoorLocks.rulesFor(ServerConfigHolder.current(), world.getBlockState(anchor));
+    final MoreDoorsConfig config = ServerConfigHolder.current();
+    final BlockState state = world.getBlockState(anchor);
+    final LockConfig locks = TrapdoorLocks.rulesFor(config, state);
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
     final LockOutcome decided =
         LockUseDecision.decide(
             held,
             fitted,
-            LockableDoors.isLockable(world.getBlockState(anchor)),
+            LockFitting.of(state, config),
             player.isSneaking(),
             fitted.filter(lock -> KeyAccess.hasAccess(player, lock.id())).isPresent(),
             locks);

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.network;
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
+import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
@@ -14,6 +15,7 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.List;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -145,6 +147,20 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
   private static final PacketCodec<PacketByteBuf, HatchConfig> HATCHES =
       PacketCodec.tuple(PacketCodecs.BOOL, HatchConfig::trapdoorLocksEnabled, HatchConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, BuiltInLockConfig> BUILT_IN_LOCKS =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          BuiltInLockConfig::builtInLocksEnabled,
+          LockMetal.PACKET_CODEC,
+          BuiltInLockConfig::vaultDoorMetal,
+          LockMetal.PACKET_CODEC,
+          BuiltInLockConfig::netheriteDoorMetal,
+          LockMetal.PACKET_CODEC,
+          BuiltInLockConfig::vaultHatchMetal,
+          PacketCodecs.BOOL,
+          BuiltInLockConfig::builtInStartsLocked,
+          BuiltInLockConfig::new);
+
   private static final List<ConfigWireSection<?>> SECTIONS =
       List.of(
           new ConfigWireSection<>(
@@ -157,7 +173,9 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           new ConfigWireSection<>(
               ADVANCEMENTS, MoreDoorsConfig::advancements, MoreDoorsConfig::withAdvancements),
           new ConfigWireSection<>(LOOT, MoreDoorsConfig::loot, MoreDoorsConfig::withLoot),
-          new ConfigWireSection<>(HATCHES, MoreDoorsConfig::hatches, MoreDoorsConfig::withHatches));
+          new ConfigWireSection<>(HATCHES, MoreDoorsConfig::hatches, MoreDoorsConfig::withHatches),
+          new ConfigWireSection<>(
+              BUILT_IN_LOCKS, MoreDoorsConfig::builtInLocks, MoreDoorsConfig::withBuiltInLocks));
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.ofStatic(

@@ -13,7 +13,7 @@ One thing does not carry over. Not Enough Arrows clamps a bad value. More Doors 
 
 ## Decision
 
-**Every option is a typed record in a section, and the command tree and the screen are both built from the sections.** `SizeOptions` and `LockOptions` each give a `ConfigSection` of `BooleanOption` and `IntOption` records. An option's id is its section followed by its command path, so `locks.pickDuration.gold` is the command `/moredoors locks pickDuration gold`, and its translation keys come from the same id. Client state is a section too, `ClientStateOptions`, walked by the same screen code but never sent anywhere.
+**Every option is a typed record in a section, and the command tree and the screen are both built from the sections.** `SizeOptions` and `LockOptions` each give a `ConfigSection` of `BooleanOption` and `IntOption` records. A setting with a fixed list of values is a `ChoiceOption`, added for the metal settings in [ADR 0054](0054-a-built-in-lock-is-a-lock-that-travels-with-its-door.md). An option's id is its section followed by its command path, so `locks.pickDuration.gold` is the command `/moredoors locks pickDuration gold`, and its translation keys come from the same id. Client state is a section too, `ClientStateOptions`, walked by the same screen code but never sent anywhere.
 
 **An option proposes a change rather than writing one.** `propose` parses the typed text, checks the option's own range, and then asks the config record whether the result breaks a rule. The answer is accepted with the new config, or refused with the reason. The command node, the screen field, and the server's edit handler all call the same `propose`, so there is exactly one place each rule lives.
 

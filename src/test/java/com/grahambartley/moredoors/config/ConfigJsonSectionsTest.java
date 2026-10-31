@@ -3,8 +3,11 @@ package com.grahambartley.moredoors.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -42,7 +45,12 @@ class ConfigJsonSectionsTest {
             MoreDoorsConfig.DEFAULT.withLoot(new LootConfig(false, 7, true, false))),
         Arguments.of(
             ConfigJsonSections.HATCHES,
-            MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false))));
+            MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false))),
+        Arguments.of(
+            ConfigJsonSections.BUILT_IN_LOCKS,
+            MoreDoorsConfig.DEFAULT.withBuiltInLocks(
+                new BuiltInLockConfig(
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))));
   }
 
   @ParameterizedTest
@@ -54,6 +62,18 @@ class ConfigJsonSectionsTest {
     section.writeTo(root, config);
 
     assertEquals(config, section.readFrom(root, MoreDoorsConfig.DEFAULT));
+  }
+
+  @Test
+  @DisplayName("a metal this version has never heard of falls back to the default")
+  void anUnknownMetalFallsBack() {
+    final JsonObject root =
+        JsonParser.parseString("{\"builtInLocks\":{\"vaultDoorMetal\":\"mithril\"}}")
+            .getAsJsonObject();
+
+    assertEquals(
+        MoreDoorsConfig.DEFAULT,
+        ConfigJsonSections.BUILT_IN_LOCKS.readFrom(root, MoreDoorsConfig.DEFAULT));
   }
 
   @ParameterizedTest

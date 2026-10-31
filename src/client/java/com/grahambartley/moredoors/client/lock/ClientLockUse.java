@@ -4,9 +4,9 @@ import com.grahambartley.moredoors.attachment.AttachmentHolders;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.KeyAccess;
+import com.grahambartley.moredoors.lock.LockFitting;
 import com.grahambartley.moredoors.lock.LockOutcome;
 import com.grahambartley.moredoors.lock.LockUseDecision;
-import com.grahambartley.moredoors.lock.LockableDoors;
 import com.grahambartley.moredoors.lock.TrapdoorLocks;
 import java.util.Optional;
 import java.util.UUID;
@@ -54,7 +54,7 @@ public final class ClientLockUse implements UseBlockCallback {
         LockUseDecision.decide(
             player.getStackInHand(hand),
             fitted,
-            LockableDoors.isLockable(state),
+            LockFitting.of(state, config.get()),
             player.isSneaking(),
             fitted.filter(lock -> keyAccess.test(player, lock.id())).isPresent(),
             TrapdoorLocks.rulesFor(config.get(), state));

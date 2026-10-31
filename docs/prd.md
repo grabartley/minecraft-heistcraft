@@ -658,7 +658,7 @@ Every feature below has one settings section, following the same shape: one type
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
 | CFG-18 | A setting that only applies to new world generation says so in its tooltip |
 | CFG-19 | Changing a metal setting applies to doors placed afterward, and doors already standing keep their lock |
-| CFG-20 | With `builtInLocksEnabled` off, doors place with no lock and take a padlock like any door. With `trapdoorLocksEnabled` off, fitted trapdoor locks behave as LOCK-12 says for all locks. With `keyCopyEnabled` off, locksmiths do not offer key copying. With `perPlayerLoot` off, a deposit box holds one shared roll |
+| CFG-20 | With `builtInLocksEnabled` off, new doors place with no lock and take a padlock like any door, and a lock already on one is treated as a fitted lock. With `trapdoorLocksEnabled` off, fitted trapdoor locks behave as LOCK-12 says for all locks. With `keyCopyEnabled` off, locksmiths do not offer key copying. With `perPlayerLoot` off, a deposit box holds one shared roll |
 
 There is no option to make a vault's shell breakable, and no option that lets anyone but creative and spectator players through it.
 
@@ -842,12 +842,12 @@ High security doors have their lock built into the door, and the player placing 
 |---|---|
 | BUILTIN-1 | A door in the table above has a lock of the configured metal from the moment it is placed. The table gives the defaults |
 | BUILTIN-2 | A newly made door item has no lock id, whether crafted, smithed, or from the creative tab, so doors stack as usual |
-| BUILTIN-3 | Placing a door item with no id gives the door a new id and the configured metal, and gives the placing player one matching key. An item with an id keeps its metal, and placing it gives no key |
+| BUILTIN-3 | Placing a door item with no id gives the door a new id and the configured metal, and gives the placing player one matching key. An item with an id keeps its metal, and placing it gives no key, even with `builtInLocksEnabled` off |
 | BUILTIN-4 | A built-in lock starts unlocked by default |
 | BUILTIN-5 | Keys, keyrings, locking, unlocking, picking, and redstone follow the same rules as a fitted lock of that metal |
 | BUILTIN-6 | A padlock cannot be fitted to one of these doors. The attempt is refused with feedback, and the lock is kept |
 | BUILTIN-7 | No lock is drawn on one of these doors, open or shut |
-| BUILTIN-8 | Breaking one of these doors returns the door with its lock id, so its keys keep working. Where a server destroys locks on break, it returns the door with no id |
+| BUILTIN-8 | Breaking one of these doors returns the door with its lock id and metal, so its keys keep working. Where LOCK-18 destroys a lock, it returns the door with no id: with `dropLockOnBreak` off a locked door loses its id, and an unlocked one keeps it |
 | BUILTIN-9 | One of these doors standing with a fitted lock treats that lock as its built-in lock, keeping its metal, keys, and any tumbler. One standing with no lock has none until it is broken and placed again |
 
 **Not supported:** removing a built-in lock; a different metal per crafted door.

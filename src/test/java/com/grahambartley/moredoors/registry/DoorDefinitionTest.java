@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.lock.BuiltInLockSlot;
+import java.util.Optional;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.util.ActionResult;
@@ -129,5 +131,27 @@ class DoorDefinitionTest {
     final DoorDefinition definition = named("oak_door");
 
     assertNotSame(definition.blockSettings().get(), definition.blockSettings().get());
+  }
+
+  @Test
+  @DisplayName("a built-in lock survives later changes to the definition")
+  void aBuiltInLockIsKeptThroughChanges() {
+    final DoorDefinition definition =
+        DoorDefinition.of("vault_door", BlockSetType.IRON, AbstractBlock.Settings::create)
+            .with(BuiltInLockSlot.VAULT_DOOR)
+            .with(DoorKind.VAULT)
+            .with(DoorTransparency.TRANSLUCENT)
+            .with(DoorInteractionPipeline.STANDARD);
+
+    assertEquals(Optional.of(BuiltInLockSlot.VAULT_DOOR), definition.builtInLock());
+  }
+
+  @Test
+  @DisplayName("a door has no built-in lock unless it asks for one")
+  void noBuiltInLockByDefault() {
+    assertEquals(
+        Optional.empty(),
+        DoorDefinition.of("oak_door", BlockSetType.OAK, AbstractBlock.Settings::create)
+            .builtInLock());
   }
 }

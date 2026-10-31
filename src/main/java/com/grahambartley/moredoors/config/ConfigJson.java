@@ -20,6 +20,15 @@ public final class ConfigJson {
     return readNumber(object, key, fallback, JsonElement::getAsInt);
   }
 
+  public static String readString(
+      final JsonObject object, final String key, final String fallback) {
+    final JsonElement element = primitive(object, key);
+    if (element == null || !element.getAsJsonPrimitive().isString()) {
+      return fallback;
+    }
+    return element.getAsString();
+  }
+
   public static boolean readBoolean(
       final JsonObject object, final String key, final boolean fallback) {
     final JsonElement element = primitive(object, key);

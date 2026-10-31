@@ -6,16 +6,23 @@ import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.config.option.OptionLabels;
 import com.grahambartley.moredoors.frame.FrameDetection;
 import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
+import com.grahambartley.moredoors.lock.BuiltInLocks;
+import com.grahambartley.moredoors.lock.LockComponents;
+import com.grahambartley.moredoors.lock.LockIdentity;
+import com.grahambartley.moredoors.lock.LockLabel;
+import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
@@ -23,15 +30,20 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.TallBlockItem;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorItem extends TallBlockItem {
+
+  public static final String BUILT_IN_KEY = "more-doors.door.tooltip.built_in";
 
   public BaseDoorItem(final BaseDoorBlock block, final Settings settings) {
     super(block, settings);
@@ -87,6 +99,8 @@ public class BaseDoorItem extends TallBlockItem {
   private ActionResult settle(
       final ServerWorld world, final ItemPlacementContext context, final DoorStructure structure) {
     getDoorBlock().applyItem(world, structure, context.getStack());
+    BuiltInLocks.onPlaced(
+        world, structure.origin(), getDoorBlock(), context.getStack(), context.getPlayer());
     final BlockPos origin = structure.origin();
     final BlockState placed = world.getBlockState(origin);
     final PlayerEntity player = context.getPlayer();
@@ -111,6 +125,27 @@ public class BaseDoorItem extends TallBlockItem {
       context.getStack().decrement(1);
     }
     return ActionResult.SUCCESS;
+  }
+
+  @Override
+  public void appendTooltip(
+      final ItemStack stack,
+      final TooltipContext context,
+      final List<Text> lines,
+      final TooltipType type) {
+    super.appendTooltip(stack, context, lines, type);
+    LockIdentity.of(stack)
+        .ifPresent(
+            id ->
+                lines.add(
+                    Text.translatable(
+                            BUILT_IN_KEY,
+                            OptionLabels.choice(
+                                stack
+                                    .getOrDefault(LockComponents.builtInMetal(), LockMetal.IRON)
+                                    .metal()),
+                            LockLabel.shortIdOf(id))
+                        .formatted(Formatting.GRAY)));
   }
 
   private ActionResult refuse(

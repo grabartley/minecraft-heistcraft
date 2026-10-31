@@ -9,7 +9,8 @@ public record MoreDoorsConfig(
     KnockingConfig knocking,
     AdvancementConfig advancements,
     LootConfig loot,
-    HatchConfig hatches) {
+    HatchConfig hatches,
+    BuiltInLockConfig builtInLocks) {
 
   public static final MoreDoorsConfig DEFAULT = new Edit().finished();
 
@@ -41,6 +42,10 @@ public record MoreDoorsConfig(
     return edited(edit -> edit.hatches = updated);
   }
 
+  public MoreDoorsConfig withBuiltInLocks(final BuiltInLockConfig updated) {
+    return edited(edit -> edit.builtInLocks = updated);
+  }
+
   private MoreDoorsConfig edited(final Consumer<Edit> change) {
     final Edit edit = new Edit(this);
     change.accept(edit);
@@ -56,6 +61,7 @@ public record MoreDoorsConfig(
     private AdvancementConfig advancements = AdvancementConfig.DEFAULT;
     private LootConfig loot = LootConfig.DEFAULT;
     private HatchConfig hatches = HatchConfig.DEFAULT;
+    private BuiltInLockConfig builtInLocks = BuiltInLockConfig.DEFAULT;
 
     private Edit() {}
 
@@ -67,11 +73,12 @@ public record MoreDoorsConfig(
       advancements = config.advancements;
       loot = config.loot;
       hatches = config.hatches;
+      builtInLocks = config.builtInLocks;
     }
 
     private MoreDoorsConfig finished() {
       return new MoreDoorsConfig(
-          multiBlock, slidingDoors, locks, knocking, advancements, loot, hatches);
+          multiBlock, slidingDoors, locks, knocking, advancements, loot, hatches, builtInLocks);
     }
   }
 }

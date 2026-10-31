@@ -35,7 +35,7 @@ public final class DoorAttachmentCleanup {
     }
     final DoorRemovalCause cause = DoorRemovalCause.of(moved, replacement.isAir());
     for (final DoorAttachmentBinding<?> binding : registry.bindings()) {
-      removeAt(binding, world, pos, cause);
+      removeAt(binding, world, pos, removed, cause);
     }
   }
 
@@ -53,8 +53,9 @@ public final class DoorAttachmentCleanup {
       final DoorAttachmentBinding<A> binding,
       final ServerWorld world,
       final BlockPos pos,
+      final BlockState removed,
       final DoorRemovalCause cause) {
-    binding.removeAt(DoorAttachments.of(world, binding.type()), world, pos, cause);
+    binding.removeAt(DoorAttachments.of(world, binding.type()), world, pos, removed, cause);
   }
 
   private static <A> void moveAll(

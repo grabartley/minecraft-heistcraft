@@ -25,6 +25,7 @@ import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.item.DyedDoorItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.block.AbstractBlock;
@@ -131,7 +132,8 @@ class DoorRegistrarTest {
             settings,
             DoorInteractionPipeline.STANDARD,
             DoorTransparency.CUTOUT,
-            DoorKind.MULTI_BLOCK));
+            DoorKind.MULTI_BLOCK,
+            Optional.empty()));
     registrar.register(
         new DoorDefinition(
             "spruce_door",
@@ -139,7 +141,8 @@ class DoorRegistrarTest {
             settings,
             DoorInteractionPipeline.STANDARD,
             DoorTransparency.CUTOUT,
-            DoorKind.MULTI_BLOCK));
+            DoorKind.MULTI_BLOCK,
+            Optional.empty()));
 
     assertEquals(2, supplied.size());
     assertNotSame(supplied.get(0), supplied.get(1));

@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.lock.BuiltInLocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +35,7 @@ public final class DoorStructureDismantler {
     DoorStructureEdits.run(
         () -> {
           final List<BlockPos> owned = ownedPositions(world, structure);
-          final ItemStack drop = dropItem ? oneDoorItem(world, owned) : ItemStack.EMPTY;
+          final ItemStack drop = dropItem ? oneDoorItem(world, structure, owned) : ItemStack.EMPTY;
           DoorStructures.detach(world, structure);
           for (final BlockPos pos : owned) {
             world.setBlockState(pos, world.getFluidState(pos).getBlockState(), Block.NOTIFY_ALL);
@@ -80,11 +81,13 @@ public final class DoorStructureDismantler {
     };
   }
 
-  private static ItemStack oneDoorItem(final ServerWorld world, final List<BlockPos> owned) {
+  private static ItemStack oneDoorItem(
+      final ServerWorld world, final DoorStructure structure, final List<BlockPos> owned) {
     for (final BlockPos pos : owned) {
       final BlockState state = world.getBlockState(pos);
       if (state.getBlock() instanceof BaseDoorBlock door) {
-        return door.droppedStack(world, pos, state);
+        return BuiltInLocks.keptOnDrop(
+            world, structure.origin(), door, door.droppedStack(world, pos, state));
       }
     }
     return ItemStack.EMPTY;

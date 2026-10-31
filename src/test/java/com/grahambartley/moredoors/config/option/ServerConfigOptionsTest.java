@@ -18,8 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ServerConfigOptionsTest {
 
   @Test
-  @DisplayName(
-      "the server's sections are sizes, sliding, locks, knocking, advancements, loot, then hatches")
+  @DisplayName("the server's sections run from sizes through to built-in locks")
   void listsItsSections() {
     assertEquals(
         List.of(
@@ -29,7 +28,8 @@ class ServerConfigOptionsTest {
             KnockingOptions.section(),
             AdvancementOptions.section(),
             LootOptions.section(),
-            HatchOptions.section()),
+            HatchOptions.section(),
+            BuiltInLockOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -45,7 +45,8 @@ class ServerConfigOptionsTest {
             + KnockingOptions.options().size()
             + AdvancementOptions.options().size()
             + LootOptions.options().size()
-            + HatchOptions.options().size(),
+            + HatchOptions.options().size()
+            + BuiltInLockOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -121,7 +122,12 @@ class ServerConfigOptionsTest {
             "loot.worldLootWeight",
             "loot.lockLootEnabled",
             "loot.pickLootEnabled",
-            "hatches.trapdoorLocksEnabled"),
+            "hatches.trapdoorLocksEnabled",
+            "builtInLocks.builtInLocksEnabled",
+            "builtInLocks.vaultDoorMetal",
+            "builtInLocks.netheriteDoorMetal",
+            "builtInLocks.vaultHatchMetal",
+            "builtInLocks.builtInStartsLocked"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

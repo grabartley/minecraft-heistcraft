@@ -5,6 +5,7 @@ public enum LockOutcome {
   BUSY(null),
   FITTED("more-doors.lock.feedback.fitted"),
   ALREADY_FITTED("more-doors.lock.feedback.already_fitted"),
+  BUILT_IN("more-doors.lock.feedback.built_in"),
   DISABLED("more-doors.lock.feedback.disabled"),
   NOT_LOCKABLE("more-doors.lock.feedback.not_lockable"),
   LOCKED("more-doors.lock.feedback.locked"),

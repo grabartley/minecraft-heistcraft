@@ -2,16 +2,19 @@ package com.grahambartley.moredoors.command;
 
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.option.BooleanOption;
+import com.grahambartley.moredoors.config.option.ChoiceOption;
 import com.grahambartley.moredoors.config.option.ConfigOption;
 import com.grahambartley.moredoors.config.option.ConfigSection;
 import com.grahambartley.moredoors.config.option.IntOption;
 import com.grahambartley.moredoors.config.option.OptionIds;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.List;
+import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 
@@ -71,6 +74,13 @@ public final class OptionCommandNodes {
                           name,
                           number,
                           Integer.toString(IntegerArgumentType.getInteger(context, VALUE))));
+      case ChoiceOption<MoreDoorsConfig> choice ->
+          CommandManager.argument(VALUE, StringArgumentType.word())
+              .suggests(
+                  (context, builder) -> CommandSource.suggestMatching(choice.choices(), builder))
+              .executes(
+                  context ->
+                      set(context, name, choice, StringArgumentType.getString(context, VALUE)));
     };
   }
 

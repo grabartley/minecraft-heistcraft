@@ -3,8 +3,10 @@ package com.grahambartley.moredoors.config;
 import static com.grahambartley.moredoors.config.ConfigJson.readBoolean;
 import static com.grahambartley.moredoors.config.ConfigJson.readInt;
 import static com.grahambartley.moredoors.config.ConfigJson.readObject;
+import static com.grahambartley.moredoors.config.ConfigJson.readString;
 
 import com.google.gson.JsonObject;
+import com.grahambartley.moredoors.lock.LockMetal;
 
 public final class ConfigJsonSections {
 
@@ -15,6 +17,7 @@ public final class ConfigJsonSections {
   static final String KEY_ADVANCEMENTS = "advancements";
   static final String KEY_LOOT = "loot";
   static final String KEY_HATCHES = "hatches";
+  static final String KEY_BUILT_IN_LOCKS = "builtInLocks";
 
   static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
   static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
@@ -45,6 +48,11 @@ public final class ConfigJsonSections {
   static final String KEY_LOCK_LOOT_ENABLED = "lockLootEnabled";
   static final String KEY_PICK_LOOT_ENABLED = "pickLootEnabled";
   static final String KEY_TRAPDOOR_LOCKS_ENABLED = "trapdoorLocksEnabled";
+  static final String KEY_BUILT_IN_LOCKS_ENABLED = "builtInLocksEnabled";
+  static final String KEY_VAULT_DOOR_METAL = "vaultDoorMetal";
+  static final String KEY_NETHERITE_DOOR_METAL = "netheriteDoorMetal";
+  static final String KEY_VAULT_HATCH_METAL = "vaultHatchMetal";
+  static final String KEY_BUILT_IN_STARTS_LOCKED = "builtInStartsLocked";
 
   public static final ConfigJsonSection<MultiBlockConfig> MULTI_BLOCK =
       new ConfigJsonSection<>(
@@ -101,6 +109,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withHatches,
           ConfigJsonSections::hatchesJson,
           ConfigJsonSections::readHatches);
+
+  public static final ConfigJsonSection<BuiltInLockConfig> BUILT_IN_LOCKS =
+      new ConfigJsonSection<>(
+          KEY_BUILT_IN_LOCKS,
+          MoreDoorsConfig::builtInLocks,
+          MoreDoorsConfig::withBuiltInLocks,
+          ConfigJsonSections::builtInLocksJson,
+          ConfigJsonSections::readBuiltInLocks);
 
   private ConfigJsonSections() {}
 
@@ -169,6 +185,16 @@ public final class ConfigJsonSections {
     final JsonObject hatches = new JsonObject();
     hatches.addProperty(KEY_TRAPDOOR_LOCKS_ENABLED, config.trapdoorLocksEnabled());
     return hatches;
+  }
+
+  private static JsonObject builtInLocksJson(final BuiltInLockConfig config) {
+    final JsonObject builtIn = new JsonObject();
+    builtIn.addProperty(KEY_BUILT_IN_LOCKS_ENABLED, config.builtInLocksEnabled());
+    builtIn.addProperty(KEY_VAULT_DOOR_METAL, config.vaultDoorMetal().metal());
+    builtIn.addProperty(KEY_NETHERITE_DOOR_METAL, config.netheriteDoorMetal().metal());
+    builtIn.addProperty(KEY_VAULT_HATCH_METAL, config.vaultHatchMetal().metal());
+    builtIn.addProperty(KEY_BUILT_IN_STARTS_LOCKED, config.builtInStartsLocked());
+    return builtIn;
   }
 
   private static MultiBlockConfig readMultiBlock(final JsonObject object) {
@@ -246,6 +272,22 @@ public final class ConfigJsonSections {
     return new HatchConfig(
         readBoolean(
             object, KEY_TRAPDOOR_LOCKS_ENABLED, HatchConfig.DEFAULT_TRAPDOOR_LOCKS_ENABLED));
+  }
+
+  private static BuiltInLockConfig readBuiltInLocks(final JsonObject object) {
+    return new BuiltInLockConfig(
+        readBoolean(
+            object, KEY_BUILT_IN_LOCKS_ENABLED, BuiltInLockConfig.DEFAULT_BUILT_IN_LOCKS_ENABLED),
+        readMetal(object, KEY_VAULT_DOOR_METAL, BuiltInLockConfig.DEFAULT_VAULT_DOOR_METAL),
+        readMetal(object, KEY_NETHERITE_DOOR_METAL, BuiltInLockConfig.DEFAULT_NETHERITE_DOOR_METAL),
+        readMetal(object, KEY_VAULT_HATCH_METAL, BuiltInLockConfig.DEFAULT_VAULT_HATCH_METAL),
+        readBoolean(
+            object, KEY_BUILT_IN_STARTS_LOCKED, BuiltInLockConfig.DEFAULT_BUILT_IN_STARTS_LOCKED));
+  }
+
+  private static LockMetal readMetal(
+      final JsonObject object, final String key, final LockMetal fallback) {
+    return LockMetal.byMetal(readString(object, key, fallback.metal())).orElse(fallback);
   }
 
   private static LootConfig readLoot(final JsonObject object) {

@@ -6,6 +6,7 @@ public final class OptionLabels {
 
   public static final String OPTION_PREFIX = "more-doors.config.option.";
   public static final String SECTION_PREFIX = "more-doors.config.section.";
+  public static final String CHOICE_PREFIX = "more-doors.config.choice.";
   public static final String DESCRIPTION_SUFFIX = ".description";
 
   private OptionLabels() {}
@@ -24,6 +25,14 @@ public final class OptionLabels {
 
   public static String sectionDescriptionKey(final ConfigSection<?> section) {
     return sectionKey(section) + DESCRIPTION_SUFFIX;
+  }
+
+  public static String choiceKey(final String choice) {
+    return CHOICE_PREFIX + choice;
+  }
+
+  public static Text choice(final String choice) {
+    return Text.translatable(choiceKey(choice));
   }
 
   public static Text option(final ConfigOption<?> option) {

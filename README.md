@@ -105,6 +105,8 @@ Locks and knocking work on vanilla doors. The rest does not: a vanilla door is n
 
 A lock and its key share an id. Any key with that id opens the lock, and nothing else does. There is no owner. Locks work on this mod's doors, vanilla doors and trapdoors, and doors and trapdoors from other mods. A piston can push a locked trapdoor, and the lock goes with it.
 
+Vault doors and netherite doors have their lock built in. A new one has no id, so these doors stack as usual. Placing one gives the door a new id and gives you its key. The vault door's lock is iron and the netherite door's is netherite, and both are settings. No lock is drawn, and a padlock will not fit. Breaking the door gives it back with its id and metal, so its keys keep working and placing it gives no new key. A door placed before this was added has no lock until it is broken and placed again.
+
 <details>
 <summary><b>How a lock works</b></summary>
 
@@ -120,6 +122,7 @@ A lock and its key share an id. Any key with that id opens the lock, and nothing
 | Use or sneak and use, lock in hand | Door has no lock | Fits the lock. It starts unlocked |
 | Use, lock in hand | Door already has a lock | Refused. A door takes one lock |
 | Use, lock in hand | Saloon door | Refused. It cannot take a lock |
+| Use, lock in hand | Vault door or netherite door | Refused. It has a lock built in |
 | Sneak and use | Automatic door, you have its key | Locks or unlocks it. Locked, it stays shut when a player walks up. Unlocked, it opens for them again |
 | Anything | `locksEnabled` is off | Every lock is ignored, so doors open as normal, and a lock in hand is refused |
 | Sneak and use, lockpick in hand | `lockpickingEnabled` is off | The pick does nothing, so the door rattles as if you had no key |
@@ -217,6 +220,12 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `worldLootWeight` | 100 | How often a chest rolls something from this mod, from 0 to 500% of the usual rate |
 | `lockLootEnabled` | On | Off keeps locks and keyrings out of chests |
 | `pickLootEnabled` | On | Off keeps lockpicks out of chests |
+| `trapdoorLocksEnabled` | On | Off stops locks fitting trapdoors and ignores the ones already fitted, without removing them |
+| `builtInLocksEnabled` | On | Off places new vault and netherite doors with no lock, and they take a padlock like any door |
+| `vaultDoorMetal` | Iron | The metal of a new vault door's lock |
+| `netheriteDoorMetal` | Netherite | The metal of a new netherite door's lock |
+| `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
+| `builtInStartsLocked` | Off | On starts a built-in lock locked |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -258,6 +267,11 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors loot lockLootEnabled <true|false>
 /moredoors loot pickLootEnabled <true|false>
 /moredoors hatches trapdoorLocksEnabled <true|false>
+/moredoors builtInLocks builtInLocksEnabled <true|false>
+/moredoors builtInLocks vaultDoorMetal <gold|copper|iron|diamond|netherite>
+/moredoors builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
+/moredoors builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
+/moredoors builtInLocks builtInStartsLocked <true|false>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

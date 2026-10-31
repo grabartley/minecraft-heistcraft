@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.registry;
 
+import com.grahambartley.moredoors.lock.BuiltInLockSlot;
 import java.util.List;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.MapColor;
@@ -19,9 +20,10 @@ public final class ModDoors {
               .with(DoorTransparency.TRANSLUCENT),
           DoorDefinition.of("gold_door", BlockSetType.IRON, DoorSettings.metal(MapColor.GOLD)),
           DoorDefinition.of(
-              "netherite_door",
-              ModBlockSetTypes.NETHERITE_DOOR,
-              DoorSettings.metal(MapColor.BLACK, BlockSoundGroup.NETHERITE)),
+                  "netherite_door",
+                  ModBlockSetTypes.NETHERITE_DOOR,
+                  DoorSettings.metal(MapColor.BLACK, BlockSoundGroup.NETHERITE))
+              .with(BuiltInLockSlot.NETHERITE_DOOR),
           DoorDefinition.of(
               "deepslate_door",
               ModBlockSetTypes.DEEPSLATE_DOOR,
@@ -136,7 +138,8 @@ public final class ModDoors {
                   "vault_door",
                   ModBlockSetTypes.VAULT_DOOR,
                   DoorSettings.metal(MapColor.IRON_GRAY, BlockSoundGroup.VAULT))
-              .with(DoorKind.VAULT),
+              .with(DoorKind.VAULT)
+              .with(BuiltInLockSlot.VAULT_DOOR),
           DoorDefinition.of(
                   "drawbridge_door",
                   ModBlockSetTypes.DRAWBRIDGE,

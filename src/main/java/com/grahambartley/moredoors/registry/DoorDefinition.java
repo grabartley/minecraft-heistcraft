@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.lock.BuiltInLockSlot;
+import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import net.minecraft.block.AbstractBlock;
@@ -14,7 +16,8 @@ public record DoorDefinition(
     Supplier<AbstractBlock.Settings> blockSettings,
     DoorInteractionPipeline interactionPipeline,
     DoorTransparency transparency,
-    DoorKind kind) {
+    DoorKind kind,
+    Optional<BuiltInLockSlot> builtInLock) {
 
   private static final Pattern NAME_PATTERN = Pattern.compile("[a-z0-9_]+");
   private static final String NAME_SUFFIX = "_door";
@@ -42,6 +45,9 @@ public record DoorDefinition(
     if (kind == null) {
       throw new IllegalArgumentException("Door " + name + " needs a kind");
     }
+    if (builtInLock == null) {
+      throw new IllegalArgumentException("Door " + name + " needs a built-in lock or none");
+    }
   }
 
   public static DoorDefinition of(
@@ -54,21 +60,40 @@ public record DoorDefinition(
         blockSettings,
         DoorInteractionPipeline.STANDARD,
         DoorTransparency.CUTOUT,
-        DoorKind.MULTI_BLOCK);
+        DoorKind.MULTI_BLOCK,
+        Optional.empty());
   }
 
   public DoorDefinition with(final DoorTransparency newTransparency) {
     return new DoorDefinition(
-        name, blockSetType, blockSettings, interactionPipeline, newTransparency, kind);
+        name, blockSetType, blockSettings, interactionPipeline, newTransparency, kind, builtInLock);
   }
 
   public DoorDefinition with(final DoorInteractionPipeline newPipeline) {
-    return new DoorDefinition(name, blockSetType, blockSettings, newPipeline, transparency, kind);
+    return new DoorDefinition(
+        name, blockSetType, blockSettings, newPipeline, transparency, kind, builtInLock);
   }
 
   public DoorDefinition with(final DoorKind newKind) {
     return new DoorDefinition(
-        name, blockSetType, blockSettings, pipelineUnder(newKind), transparency, newKind);
+        name,
+        blockSetType,
+        blockSettings,
+        pipelineUnder(newKind),
+        transparency,
+        newKind,
+        builtInLock);
+  }
+
+  public DoorDefinition with(final BuiltInLockSlot slot) {
+    return new DoorDefinition(
+        name,
+        blockSetType,
+        blockSettings,
+        interactionPipeline,
+        transparency,
+        kind,
+        Optional.of(slot));
   }
 
   private DoorInteractionPipeline pipelineUnder(final DoorKind newKind) {

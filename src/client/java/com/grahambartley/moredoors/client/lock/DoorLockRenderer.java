@@ -4,6 +4,8 @@ import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.lock.BuiltInLocks;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockLeaf;
@@ -77,8 +79,10 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
+    final MoreDoorsConfig config = MoreDoorsClient.serverConfig().get();
     if (!LockableDoors.isLockable(state)
-        || !TrapdoorLocks.enforced(MoreDoorsClient.serverConfig().get(), state)) {
+        || !TrapdoorLocks.enforced(config, state)
+        || BuiltInLocks.isBuiltIn(state.getBlock(), config)) {
       return;
     }
     if (state.getBlock() instanceof TrapdoorBlock) {

@@ -5,6 +5,8 @@ import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.lock.BuiltInLocks;
+import com.grahambartley.moredoors.lock.LockAnchor;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
 import com.grahambartley.moredoors.structure.DoorStructureEdits;
@@ -219,7 +221,14 @@ public class BaseDoorBlock extends DoorBlock {
         return state;
       }
       if (harvested) {
-        Block.dropStack(serverWorld, pos, droppedStack(world, pos, state));
+        Block.dropStack(
+            serverWorld,
+            pos,
+            BuiltInLocks.keptOnDrop(
+                serverWorld,
+                LockAnchor.of(serverWorld, pos).orElse(pos),
+                this,
+                droppedStack(world, pos, state)));
       }
     }
     return super.onBreak(world, pos, state, player);

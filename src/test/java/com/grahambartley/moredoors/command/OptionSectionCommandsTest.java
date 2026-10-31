@@ -7,13 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
+import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.option.AdvancementOptions;
+import com.grahambartley.moredoors.config.option.BuiltInLockOptions;
 import com.grahambartley.moredoors.config.option.ConfigSection;
 import com.grahambartley.moredoors.config.option.HatchOptions;
 import com.grahambartley.moredoors.config.option.LootOptions;
+import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.text.Text;
@@ -40,7 +43,13 @@ class OptionSectionCommandsTest {
         Arguments.of(
             HatchOptions.section(),
             MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false)),
-            new Object[] {"false"}));
+            new Object[] {"false"}),
+        Arguments.of(
+            BuiltInLockOptions.section(),
+            MoreDoorsConfig.DEFAULT.withBuiltInLocks(
+                new BuiltInLockConfig(
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true)),
+            new Object[] {"false", "gold", "copper", "diamond", "true"}));
   }
 
   @ParameterizedTest

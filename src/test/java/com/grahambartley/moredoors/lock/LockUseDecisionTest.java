@@ -70,7 +70,41 @@ class LockUseDecisionTest {
 
     assertEquals(
         expected,
-        LockUseDecision.decide(stackOf(held), lockOf(fitted), lockable, sneaking, hasKey, locks));
+        LockUseDecision.decide(
+            stackOf(held),
+            lockOf(fitted),
+            lockable ? LockFitting.TAKES_A_LOCK : LockFitting.NOT_LOCKABLE,
+            sneaking,
+            hasKey,
+            locks));
+  }
+
+  @ParameterizedTest(name = "{0} on {1}, sneaking {2}, locks {3}")
+  @CsvSource({
+    "LOCK,NONE,false,true,BUILT_IN",
+    "LOCK,UNLOCKED,false,true,BUILT_IN",
+    "LOCK,NONE,true,true,BUILT_IN",
+    "LOCK,UNLOCKED,true,true,PASS",
+    "LOCK,NONE,false,false,DISABLED",
+    "NOTHING,LOCKED,false,true,REFUSED",
+    "NOTHING,NONE,false,true,PASS"
+  })
+  @DisplayName("a door with a built-in lock refuses a padlock and otherwise behaves like a lock")
+  void builtInLocksRefuseAPadlock(
+      final Held held,
+      final Fitted fitted,
+      final boolean sneaking,
+      final boolean locksEnabled,
+      final LockOutcome expected) {
+    assertEquals(
+        expected,
+        LockUseDecision.decide(
+            stackOf(held),
+            lockOf(fitted),
+            LockFitting.BUILT_IN,
+            sneaking,
+            false,
+            LockConfig.DEFAULT.withLocksEnabled(locksEnabled)));
   }
 
   private static ItemStack stackOf(final Held held) {

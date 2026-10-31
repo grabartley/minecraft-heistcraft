@@ -42,6 +42,7 @@
       "com.grahambartley.moredoors.gametest.PistonAttachmentGameTest",
       "com.grahambartley.moredoors.gametest.ServerConfigSyncGameTest",
       "com.grahambartley.moredoors.gametest.TrapdoorLockGameTest",
+      "com.grahambartley.moredoors.gametest.BuiltInLockGameTest",
       "com.grahambartley.moredoors.gametest.FrameDetectionGameTest",
       "com.grahambartley.moredoors.gametest.DoorStylesGameTest",
       "com.grahambartley.moredoors.gametest.DoorStyleSoundsGameTest",

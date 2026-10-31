@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockApplication;
+import com.grahambartley.moredoors.lock.LockFitting;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
@@ -32,10 +33,12 @@ public final class LockApplicationGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anEmptyHandIsNotAnAttemptToFitALock(TestContext context) {
     context.assertTrue(
-        LockApplication.decide(ItemStack.EMPTY, Optional.empty(), true) == LockOutcome.PASS,
+        LockApplication.decide(ItemStack.EMPTY, Optional.empty(), LockFitting.TAKES_A_LOCK)
+            == LockOutcome.PASS,
         "An empty hand should fit nothing");
     context.assertTrue(
-        LockApplication.decide(null, Optional.empty(), true) == LockOutcome.PASS,
+        LockApplication.decide(null, Optional.empty(), LockFitting.TAKES_A_LOCK)
+            == LockOutcome.PASS,
         "No stack at all should fit nothing");
     context.complete();
   }
@@ -43,7 +46,8 @@ public final class LockApplicationGameTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anOrdinaryItemIsNotAnAttemptToFitALock(TestContext context) {
     context.assertTrue(
-        LockApplication.decide(new ItemStack(Items.DIAMOND), Optional.empty(), true)
+        LockApplication.decide(
+                new ItemStack(Items.DIAMOND), Optional.empty(), LockFitting.TAKES_A_LOCK)
             == LockOutcome.PASS,
         "Only a lock item should try to fit a lock");
     context.complete();
@@ -53,7 +57,9 @@ public final class LockApplicationGameTest implements FabricGameTest {
   public void aLockInHandGoesOnADoorThatHasNone(TestContext context) {
     context.assertTrue(
         LockApplication.decide(
-                new ItemStack(LockItems.lock(LockMetal.IRON)), Optional.empty(), true)
+                new ItemStack(LockItems.lock(LockMetal.IRON)),
+                Optional.empty(),
+                LockFitting.TAKES_A_LOCK)
             == LockOutcome.FITTED,
         "A bare door should take the lock");
     context.complete();
@@ -63,7 +69,9 @@ public final class LockApplicationGameTest implements FabricGameTest {
   public void aDoorThatCannotHoldALockRefusesOne(TestContext context) {
     context.assertTrue(
         LockApplication.decide(
-                new ItemStack(LockItems.lock(LockMetal.IRON)), Optional.empty(), false)
+                new ItemStack(LockItems.lock(LockMetal.IRON)),
+                Optional.empty(),
+                LockFitting.NOT_LOCKABLE)
             == LockOutcome.NOT_LOCKABLE,
         "A door that cannot hold a lock should say so rather than take one");
     context.complete();
@@ -73,7 +81,9 @@ public final class LockApplicationGameTest implements FabricGameTest {
   public void aDoorAlreadyCarryingALockRefusesASecond(TestContext context) {
     context.assertTrue(
         LockApplication.decide(
-                new ItemStack(LockItems.lock(LockMetal.GOLD)), Optional.of(FITTED), true)
+                new ItemStack(LockItems.lock(LockMetal.GOLD)),
+                Optional.of(FITTED),
+                LockFitting.TAKES_A_LOCK)
             == LockOutcome.ALREADY_FITTED,
         "A door already carrying a lock should refuse another");
     context.complete();

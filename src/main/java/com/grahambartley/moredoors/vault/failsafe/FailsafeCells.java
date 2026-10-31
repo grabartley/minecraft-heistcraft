@@ -6,7 +6,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.block.BlockState;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -38,15 +40,22 @@ public final class FailsafeCells extends PersistentState {
     return world.getPersistentStateManager().getOrCreate(TYPE, SAVED_DATA_ID);
   }
 
-  public void addFluid(final long site, final BlockPos pos) {
-    fluids.computeIfAbsent(site, ignored -> new LongOpenHashSet()).add(pos.asLong());
+  public boolean remembersFluids(final long site) {
+    return fluids.containsKey(site);
+  }
+
+  public void rememberFluids(final long site, final List<BlockPos> standing) {
+    final LongOpenHashSet remembered = new LongOpenHashSet();
+    standing.forEach(pos -> remembered.add(pos.asLong()));
+    fluids.put(site, remembered);
     markDirty();
   }
 
-  public List<BlockPos> takeFluids(final long site) {
+  public Optional<Set<BlockPos>> takeFluids(final long site) {
     final LongOpenHashSet taken = fluids.remove(site);
     markDirty();
-    return taken == null ? List.of() : taken.longStream().mapToObj(BlockPos::fromLong).toList();
+    return Optional.ofNullable(taken)
+        .map(cells -> cells.longStream().mapToObj(BlockPos::fromLong).collect(Collectors.toSet()));
   }
 
   public void addFloor(final long site, final BlockPos pos, final BlockState state) {
@@ -73,7 +82,9 @@ public final class FailsafeCells extends PersistentState {
     for (final long key : keys) {
       final NbtCompound site = new NbtCompound();
       site.putLong(KEY_SITE, key);
-      site.putLongArray(KEY_FLUIDS, fluids.getOrDefault(key, new LongOpenHashSet()).toLongArray());
+      if (fluids.containsKey(key)) {
+        site.putLongArray(KEY_FLUIDS, fluids.get(key).toLongArray());
+      }
       final NbtList cells = new NbtList();
       floors
           .getOrDefault(key, Map.of())
@@ -102,9 +113,8 @@ public final class FailsafeCells extends PersistentState {
     for (final NbtElement element : nbt.getList(KEY_SITES, NbtElement.COMPOUND_TYPE)) {
       final NbtCompound site = (NbtCompound) element;
       final long key = site.getLong(KEY_SITE);
-      final LongOpenHashSet cells = new LongOpenHashSet(site.getLongArray(KEY_FLUIDS));
-      if (!cells.isEmpty()) {
-        loaded.fluids.put(key, cells);
+      if (site.contains(KEY_FLUIDS)) {
+        loaded.fluids.put(key, new LongOpenHashSet(site.getLongArray(KEY_FLUIDS)));
       }
       for (final NbtElement floor : site.getList(KEY_FLOORS, NbtElement.COMPOUND_TYPE)) {
         final NbtCompound cell = (NbtCompound) floor;

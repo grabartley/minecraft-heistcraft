@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "#all",
-    "overlay": "more-doors:block/vault/reinforced_overlay"
+    "overlay": "more-doors:block/reinforced_overlay"
   },
   "elements": [
     {

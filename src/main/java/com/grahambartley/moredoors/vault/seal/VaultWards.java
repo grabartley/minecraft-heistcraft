@@ -17,7 +17,18 @@ public final class VaultWards {
       return false;
     }
     final VaultSites sites = VaultSites.of(world);
-    return sites.warded(BlockPos.ofFloored(x, y, z)) && !sites.warded(entity.getBlockPos());
+    final BlockPos target = BlockPos.ofFloored(x, y, z);
+    return (sites.warded(target) || sites.warded(landingBelow(world, target)))
+        && !sites.warded(entity.getBlockPos());
+  }
+
+  private static BlockPos landingBelow(final ServerWorld world, final BlockPos target) {
+    BlockPos landing = target;
+    while (landing.getY() > world.getBottomY()
+        && !world.getBlockState(landing.down()).blocksMovement()) {
+      landing = landing.down();
+    }
+    return landing;
   }
 
   public static boolean isExempt(final LivingEntity entity) {

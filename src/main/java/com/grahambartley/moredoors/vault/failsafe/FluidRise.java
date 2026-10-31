@@ -58,6 +58,7 @@ public final class FluidRise {
     if (wards.isEmpty()) {
       return;
     }
+    rememberWhatStood(world, site);
     openSources(world, site, elapsedTicks / TICKS_PER_SECOND);
     final int bottom = wards.stream().mapToInt(BlockBox::getMinY).min().orElseThrow();
     final int top = wards.stream().mapToInt(BlockBox::getMaxY).max().orElseThrow();
@@ -77,7 +78,7 @@ public final class FluidRise {
       }
     } else {
       final BlockPos wayOut = VaultExits.wayOutOf(site, wards.getFirst());
-      FillSweep.farStrip(cells, wayOut, stripWidth).forEach(cell -> fill(world, site, cell));
+      FillSweep.farStrip(cells, wayOut, stripWidth).forEach(cell -> fill(world, cell));
       seconds++;
     }
     final int reachedStage = stage;
@@ -89,15 +90,27 @@ public final class FluidRise {
   }
 
   public void drain(final ServerWorld world, final VaultSite site) {
-    final List<BlockPos> placed = FailsafeCells.of(world).takeFluids(site.key());
-    if (placed.isEmpty()) {
-      return;
+    FailsafeCells.of(world)
+        .takeFluids(site.key())
+        .ifPresent(
+            standing -> {
+              for (final BlockPos pos : fluidCells(world, site)) {
+                if (!standing.contains(pos)) {
+                  world.setBlockState(pos, Blocks.AIR.getDefaultState());
+                }
+              }
+            });
+  }
+
+  private void rememberWhatStood(final ServerWorld world, final VaultSite site) {
+    final FailsafeCells cells = FailsafeCells.of(world);
+    if (!cells.remembersFluids(site.key())) {
+      cells.rememberFluids(site.key(), fluidCells(world, site));
     }
-    for (final BlockPos pos : placed) {
-      if (world.getBlockState(pos).isOf(fluid)) {
-        world.setBlockState(pos, Blocks.AIR.getDefaultState());
-      }
-    }
+  }
+
+  private List<BlockPos> fluidCells(final ServerWorld world, final VaultSite site) {
+    final List<BlockPos> found = new ArrayList<>();
     for (final BlockBox ward : site.wards()) {
       for (final BlockPos pos :
           BlockPos.iterate(
@@ -107,12 +120,12 @@ public final class FluidRise {
               ward.getMaxX(),
               ward.getMaxY(),
               ward.getMaxZ())) {
-        final FluidState state = world.getFluidState(pos);
-        if (state.isIn(tag) && !state.isStill() && world.getBlockState(pos).isOf(fluid)) {
-          world.setBlockState(pos, Blocks.AIR.getDefaultState());
+        if (world.getBlockState(pos).isOf(fluid)) {
+          found.add(pos.toImmutable());
         }
       }
     }
+    return found;
   }
 
   private void openSources(final ServerWorld world, final VaultSite site, final long seconds) {
@@ -126,7 +139,7 @@ public final class FluidRise {
             .toList();
     final long open = Math.min(sources.size(), 1L + seconds / SOURCE_EVERY_SECONDS);
     for (int index = 0; index < open; index++) {
-      fill(world, site, sources.get(index));
+      fill(world, sources.get(index));
     }
   }
 
@@ -157,10 +170,9 @@ public final class FluidRise {
     return state.isAir() || (fluidState.isIn(tag) && !fluidState.isStill());
   }
 
-  private void fill(final ServerWorld world, final VaultSite site, final BlockPos pos) {
+  private void fill(final ServerWorld world, final BlockPos pos) {
     if (isOpen(world.getBlockState(pos))) {
       world.setBlockState(pos, fluid.getDefaultState());
-      FailsafeCells.of(world).addFluid(site.key(), pos);
     }
   }
 }

@@ -3,7 +3,7 @@
   "textures": {
     "particle": "minecraft:block/iron_block",
     "frame": "minecraft:block/iron_block",
-    "lens": "more-doors:block/vault/vault_lamp_quiet"
+    "lens": "more-doors:block/vault_lamp_quiet"
   },
   "elements": [
     {

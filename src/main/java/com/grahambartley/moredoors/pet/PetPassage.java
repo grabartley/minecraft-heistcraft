@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.Tameable;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +27,10 @@ public final class PetPassage {
   }
 
   public static boolean isTamedPet(final Entity entity) {
-    return entity instanceof TameableEntity pet && pet.isTamed();
+    if (entity instanceof TameableEntity pet) {
+      return pet.isTamed();
+    }
+    return entity instanceof Tameable pet && pet.getOwnerUuid() != null;
   }
 
   public static boolean passes(final BlockState state, final Entity entity, final BlockPos pos) {

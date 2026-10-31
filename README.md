@@ -97,6 +97,8 @@ Sliding, rising and parting doors never close onto a player or mob. They stop an
 
 </details>
 
+Locks and knocking work on vanilla doors. The rest does not: a vanilla door is not resized to fit a doorway, split into a double door, made to slide or dyed, and villagers treat it as they always have.
+
 ## Locks and keys
 
 A lock and its key share an id. Any key with that id opens the lock, and nothing else does. There is no owner. Locks work on this mod's doors, vanilla doors and doors from other mods.
@@ -113,9 +115,17 @@ A lock and its key share an id. Any key with that id opens the lock, and nothing
 | Sneak and use | Door is locked, no key, lockpick in hand | You start picking it |
 | Sneak and use | Door is netherite locked, lockpick in hand | Refused. Netherite cannot be picked |
 | Sneak and use | Door is unlocked and you have no key | Nothing |
+| Use or sneak and use, lock in hand | Door has no lock | Fits the lock. It starts unlocked |
+| Use, lock in hand | Door already has a lock | Refused. A door takes one lock |
+| Use, lock in hand | Saloon door | Refused. It cannot take a lock |
+| Sneak and use | Automatic door, you have its key | Locks or unlocks it. Locked, it stays shut when a player walks up. Unlocked, it opens for them again |
+| Anything | `locksEnabled` is off | Every lock is ignored, so doors open as normal, and a lock in hand is refused |
+| Sneak and use, lockpick in hand | `lockpickingEnabled` is off | The pick does nothing, so the door rattles as if you had no key |
 
 - Unlocking and opening are two separate actions on purpose, so you can leave your own door unlocked for someone else.
+- A lock from the creative tab or a command has no id yet. Fitting it to a door gives you a key cut for it, and in creative the lock you hold stays as it was, so the next door gets its own lock and key. A key from the creative tab is blank and opens nothing.
 - A fitted lock starts unlocked. A door takes one lock however big it is, and you can see the lock on the closed door.
+- Only you see the message when a door refuses you, but anyone nearby hears it rattle.
 - A locked door will not open for players, villagers or redstone. Locking an open door leaves it open. Redstone can still shut it, but you have to unlock it to shut it by hand.
 - Breaking the door gives the lock back with its id, so its keys keep working. A server can set `dropLockOnBreak false` to destroy locked doors' locks instead.
 - Keys work from anywhere in your inventory or on a keyring, but not from inside a shulker box, ender chest or other container. A keyring cannot go on a keyring, and destroying one drops its keys.
@@ -123,7 +133,7 @@ A lock and its key share an id. Any key with that id opens the lock, and nothing
 
 | Item | Recipe |
 |---|---|
-| Gold, Copper, Iron or Diamond Lock | 6 of that metal in a padlock shape. Crafting it by hand also gives you its key |
+| Gold, Copper, Iron or Diamond Lock | 6 of that metal in a padlock shape. Crafting it by hand also gives you its key, one per lock however you take it from the table |
 | Netherite Lock | An iron lock, a netherite ingot and a netherite upgrade template at a smithing table. Its old keys still work |
 | Key copy | Any key plus one ingot of any lock metal, or a diamond. You get the original back |
 | Keyring | 4 iron nuggets in a ring |
@@ -136,7 +146,7 @@ A lock and its key share an id. Any key with that id opens the lock, and nothing
 
 By default picking opens a minigame. Move the mouse to aim the pick around the lock, then hold left click to turn it. The closer the pick is to the hidden sweet spot, the further the lock turns, and it opens only at the spot. If the lock sticks, let go and try another angle, because holding on strains the pick. You can also use A and D to aim and W to turn.
 
-A server can turn the minigame off with `minigameEnabled false`. Then you stand still with the pick in hand and the lock turns after a set time.
+A server can turn the minigame off with `minigameEnabled false`. Then you stay put with the pick in hand and the lock turns after a set time. You do not need to keep holding use.
 
 | Metal | Sweet spot | Timer, by default |
 |---|---|---|
@@ -148,6 +158,7 @@ A server can turn the minigame off with `minigameEnabled false`. Then you stand 
 
 - A pick has 24 points of condition. Forcing a stuck lock or giving up part way wears it, and it snaps at zero. A pick that turns its lock loses nothing, and creative players never wear one down.
 - Walking more than two blocks away, putting the pick away or closing the screen gives up the attempt.
+- Logging out part way costs the pick nothing. Neither does an operator changing the picking settings.
 - A successful pick only unlocks the door. It does not open it or remove the lock.
 - Other players see you picking and hear the lock scrape.
 - The server decides every turn, so a modified client cannot fake a successful pick.
@@ -177,11 +188,11 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | Setting | Default | What it does |
 |---|---|---|
 | `minDoorWidth` | 1 | Narrowest door that can be placed. 1 or more |
-| `maxDoorWidth` | 5 | Widest door that can be placed |
+| `maxDoorWidth` | 5 | Widest door that can be placed. 1 or more, with no upper limit |
 | `minDoorHeight` | 2 | Shortest door that can be placed. 2 or more |
-| `maxDoorHeight` | 5 | Tallest door that can be placed |
+| `maxDoorHeight` | 5 | Tallest door that can be placed. 2 or more, with no upper limit |
 | `splitWideDoorsIntoDoubleDoors` | On | Whether even widths become a double door |
-| `slidingDoorsEnabled` | On | Off stops new sliding, rising and parting doors being placed. Placed ones open and shut at once |
+| `slidingDoorsEnabled` | On | Off stops new sliding, rising and parting doors being placed. Placed ones open and shut at once, and automatic doors stop opening on approach and open by hand |
 | `slideTicksPerBlock` | 10 | How long a panel takes to move one block, from 4 to 40 ticks |
 | `automaticOpeningEnabled` | On | Off makes automatic doors open by hand |
 | `automaticDetectionDistance` | 3 | How close a player must be to open an automatic door, from 1 to 8 blocks |
@@ -190,7 +201,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `keyringCapacity` | 12 | Keys per keyring, from 1 to 64 |
 | `dropLockOnBreak` | On | Off destroys the lock when a locked door is broken |
 | `minigameEnabled` | On | Off uses the timer instead of the minigame |
-| `pickDuration` | 40, 60, 100, 160 | Timer length in ticks for gold, copper, iron and diamond. A harder metal can never be quicker |
+| `pickDuration` | 40, 60, 100, 160 | Timer length in ticks for gold, copper, iron and diamond. 1 or more, with no upper limit. A harder metal can never be quicker |
 | `knockingEnabled` | On | Off makes knocking silent |
 | `knockRadius` | 16 | How far a knock is heard, from 1 to 64 blocks |
 | `knockVolume` | 100 | How loud a knock is, from 1 to 100% |
@@ -210,10 +221,10 @@ Changing a setting needs operator permission. Anyone can run `status`.
 
 ```
 /moredoors status
-/moredoors size minDoorWidth <n>
-/moredoors size maxDoorWidth <n>
-/moredoors size minDoorHeight <n>
-/moredoors size maxDoorHeight <n>
+/moredoors size minDoorWidth <1..>
+/moredoors size maxDoorWidth <1..>
+/moredoors size minDoorHeight <2..>
+/moredoors size maxDoorHeight <2..>
 /moredoors size splitWideDoorsIntoDoubleDoors <true|false>
 /moredoors sliding slidingDoorsEnabled <true|false>
 /moredoors sliding slideTicksPerBlock <4..40>
@@ -224,7 +235,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors locks keyringCapacity <1..64>
 /moredoors locks dropLockOnBreak <true|false>
 /moredoors locks minigameEnabled <true|false>
-/moredoors locks pickDuration <gold|copper|iron|diamond> <ticks>
+/moredoors locks pickDuration <gold|copper|iron|diamond> <1..>
 /moredoors knocking knockingEnabled <true|false>
 /moredoors knocking knockRadius <1..64>
 /moredoors knocking knockVolume <1..100>
@@ -234,7 +245,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors knocking doorbellCooldown <0..1200>
 ```
 
-A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.
+`<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.
 
 </details>
 

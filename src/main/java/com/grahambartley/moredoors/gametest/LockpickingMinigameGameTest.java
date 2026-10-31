@@ -26,6 +26,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   private static final String BATCH = "lock-minigame";
   private static final String OFF_BATCH = "lock-minigame-off";
+  private static final String SWITCHED_BATCH = "lock-minigame-switched";
   private static final int TICK_LIMIT = 220;
   private static final int START_TICK = 4;
   private static final int WORK_TICK = 8;
@@ -56,6 +57,44 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   @AfterBatch(batchId = OFF_BATCH)
   public void switchTheMinigameBackOn(ServerWorld world) {
     MinigameTestSupport.restore();
+  }
+
+  @BeforeBatch(batchId = SWITCHED_BATCH)
+  public void startTheSwitchedBatchOnTheMinigame(ServerWorld world) {
+    MinigameTestSupport.picking(true);
+  }
+
+  @AfterBatch(batchId = SWITCHED_BATCH)
+  public void putTheConfigBackAfterSwitching(ServerWorld world) {
+    MinigameTestSupport.restore();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = SWITCHED_BATCH,
+      tickLimit = TICK_LIMIT)
+  public void anOperatorSwitchingToTheTimerMidAttemptCostsThePickNothing(TestContext context) {
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
+
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(
+        START_TICK + 2,
+        () ->
+            LockTestSupport.applyLockConfig(
+                locks -> locks.withPicking(locks.picking().withMinigameEnabled(false))));
+    context.runAtTick(
+        CHECK_TICK,
+        () -> {
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
+              "Switching to the timer should end the minigame attempt");
+          context.assertEquals(
+              0,
+              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              "A mode change is not the player's doing, so the pick should lose nothing");
+          ConnectedTestPlayer.finish(context, player);
+        });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

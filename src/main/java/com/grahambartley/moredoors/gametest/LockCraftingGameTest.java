@@ -2,8 +2,11 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.KeyItem;
 import com.grahambartley.moredoors.lock.LockIdentity;
+import com.grahambartley.moredoors.lock.LockItem;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
@@ -11,14 +14,23 @@ import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.SmithingRecipe;
 import net.minecraft.recipe.input.SmithingRecipeInput;
+import net.minecraft.screen.CraftingScreenHandler;
+import net.minecraft.screen.ScreenHandlerContext;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
 
 public final class LockCraftingGameTest implements FabricGameTest {
 
   private static final String BATCH = "lock-crafting";
   private static final int TICK_LIMIT = 20;
+  private static final int SYNC_ID = 1;
+  private static final int RESULT_SLOT = 0;
+  private static final int LEFT_BUTTON = 0;
+  private static final int SEVERAL_LOCKS = 3;
+  private static final int[] LOCK_PATTERN_SLOTS = {2, 4, 6, 7, 8, 9};
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void craftingALockHandsThePlayerOneMatchingKey(TestContext context) {
@@ -121,6 +133,83 @@ public final class LockCraftingGameTest implements FabricGameTest {
         player.getInventory().contains(stack -> stack.getItem() instanceof KeyItem),
         "An upgraded lock should not cut a second key for a lock that already has one");
     context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void shiftClickingALockOutOfTheBenchGivesOneLockAndOneMatchingKey(TestContext context) {
+    final ServerPlayerEntity player = emptyHandedPlayer(context);
+    final CraftingScreenHandler bench = benchSetForLocks(context, player, 1);
+
+    bench.onSlotClick(RESULT_SLOT, LEFT_BUTTON, SlotActionType.QUICK_MOVE, player);
+
+    assertOneMatchingKeyPerLock(context, player, bench, 1);
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void shiftClickingCraftsEveryLockWithAKeyOfItsOwn(TestContext context) {
+    final ServerPlayerEntity player = emptyHandedPlayer(context);
+    final CraftingScreenHandler bench = benchSetForLocks(context, player, SEVERAL_LOCKS);
+
+    bench.onSlotClick(RESULT_SLOT, LEFT_BUTTON, SlotActionType.QUICK_MOVE, player);
+
+    assertOneMatchingKeyPerLock(context, player, bench, SEVERAL_LOCKS);
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void clickingALockOutOfTheBenchGivesOneLockAndOneMatchingKey(TestContext context) {
+    final ServerPlayerEntity player = emptyHandedPlayer(context);
+    final CraftingScreenHandler bench = benchSetForLocks(context, player, 1);
+
+    bench.onSlotClick(RESULT_SLOT, LEFT_BUTTON, SlotActionType.PICKUP, player);
+
+    assertOneMatchingKeyPerLock(context, player, bench, 1);
+    context.complete();
+  }
+
+  private static ServerPlayerEntity emptyHandedPlayer(final TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    player.getInventory().clear();
+    return player;
+  }
+
+  private static CraftingScreenHandler benchSetForLocks(
+      final TestContext context, final ServerPlayerEntity player, final int locks) {
+    final CraftingScreenHandler bench =
+        new CraftingScreenHandler(
+            SYNC_ID,
+            player.getInventory(),
+            ScreenHandlerContext.create(
+                context.getWorld(), context.getAbsolutePos(BlockPos.ORIGIN)));
+    for (final int slot : LOCK_PATTERN_SLOTS) {
+      bench.getSlot(slot).setStack(new ItemStack(Items.IRON_INGOT, locks));
+    }
+    return bench;
+  }
+
+  private static void assertOneMatchingKeyPerLock(
+      final TestContext context,
+      final ServerPlayerEntity player,
+      final CraftingScreenHandler bench,
+      final int locks) {
+    final List<ItemStack> held = new ArrayList<>(player.getInventory().main);
+    held.add(bench.getCursorStack());
+    final List<UUID> ids =
+        held.stream()
+            .filter(stack -> stack.getItem() instanceof LockItem)
+            .map(stack -> LockIdentity.of(stack).orElseThrow())
+            .toList();
+    final int keys =
+        held.stream()
+            .filter(stack -> stack.getItem() instanceof KeyItem)
+            .mapToInt(ItemStack::getCount)
+            .sum();
+    context.assertEquals(ids.size(), locks, "The bench should have made every lock");
+    context.assertEquals(keys, locks, "Every lock should come with exactly one key");
+    for (final UUID id : ids) {
+      context.assertEquals(keysMatching(player, id), 1, "Every lock should have its own key");
+    }
   }
 
   private static int keysMatching(final ServerPlayerEntity player, final UUID id) {

@@ -44,7 +44,7 @@ public class LockItem extends Item {
     final boolean unkeyed = LockIdentity.of(stack).isEmpty();
     LockMinting.mint(stack);
     if (unkeyed) {
-      give(player, MatchingKey.forLock(stack));
+      MatchingKey.handTo(player, stack);
     }
   }
 
@@ -59,14 +59,5 @@ public class LockItem extends Item {
             .map(id -> Text.translatable(IDENTIFIED_KEY, LockLabel.shortIdOf(id)))
             .orElseGet(() -> Text.translatable(UNKEYED_KEY))
             .formatted(Formatting.GRAY));
-  }
-
-  private static void give(final PlayerEntity player, final ItemStack key) {
-    if (key.isEmpty()) {
-      return;
-    }
-    if (!player.getInventory().insertStack(key)) {
-      player.dropItem(key, false);
-    }
   }
 }

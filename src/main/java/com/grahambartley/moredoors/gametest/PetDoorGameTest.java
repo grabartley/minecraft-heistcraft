@@ -14,6 +14,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -127,6 +128,27 @@ public final class PetDoorGameTest implements FabricGameTest {
 
     context.assertFalse(collidesWith(context, door, wolf), "a tamed wolf should pass the flap");
     context.assertFalse(collidesWith(context, door, cat), "a tamed cat should pass the flap");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aTamedPetOutsideVanillasPetClassPassesTheFlap(final TestContext context) {
+    final DoorStructure door = place(context);
+    final HorseEntity foal = spawnBeside(context, EntityType.HORSE, door, FACING.getOpposite());
+    foal.setBaby(true);
+    foal.setOwnerUuid(context.createMockCreativeServerPlayerInWorld().getUuid());
+
+    context.assertFalse(collidesWith(context, door, foal), "a tamed foal should pass the flap");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anUntamedAnimalOutsideVanillasPetClassMeetsAClosedDoor(final TestContext context) {
+    final DoorStructure door = place(context);
+    final HorseEntity foal = spawnBeside(context, EntityType.HORSE, door, FACING.getOpposite());
+    foal.setBaby(true);
+
+    context.assertTrue(collidesWith(context, door, foal), "an untamed foal should meet the door");
     context.complete();
   }
 

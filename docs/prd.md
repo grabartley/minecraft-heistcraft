@@ -32,7 +32,7 @@ More Doors makes doors match the buildings players actually build. A single door
 
 ### Non-Goals
 
-More Doors is not a protection mod. It has no claims, no regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build, place, or own.
+More Doors is not a protection mod. It has no claims, no regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
 
 It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in locking and knocking, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture.
 
@@ -573,7 +573,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | Automatic doors | Automatic opening enabled, detection distance |
 | Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
 | Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, knock volume, doorbell volume, doorbell cooldown |
-| World | World loot enabled, locksmiths enabled, vaults enabled |
+| World | World loot enabled, locksmiths enabled, vaults enabled, failsafe lava destroys items, Deeds enabled |
 | Security | Keyhole switches enabled, alarms enabled, alarm radius |
 | Hatches | Maximum hatch size |
 
@@ -818,12 +818,12 @@ Vaults are off by default, because they change worlds significantly.
 
 | Structure | Lock | Found in | Spacing and separation, in chunks | Failsafe |
 |---|---|---|---|---|
-| Waystation Strongroom | Gold | Roadsides in plains, taiga, and meadows | 44, 14 | A bell only |
-| Tidewatch Customs House | Copper | Coasts and beaches | 56, 18 | Water floods the vault |
-| The Old Mint | Iron | Inside mountains | 64, 20 | Lava pours from the crucibles |
-| The Bank | Gold, iron, and diamond, one level each | Plains, desert, and savanna | 80, 24 | The shaft cage drops, then the cistern floods the lowest level |
-| The Deep Reserve | Diamond | The deep dark's level | 80, 24 | A warden is called, then moat lava rises |
-| The Black Treasury | Netherite | Nether lava seas | 72, 24 | Floors drop into lava, in a boss fight |
+| Waystation Strongroom | Gold | Roadsides in plains, taiga, and meadows | 66, 22 | A bell only |
+| Tidewatch Customs House | Copper | Coasts and beaches | 84, 27 | Water floods the vault |
+| The Old Mint | Iron | Inside mountains | 96, 30 | Lava pours from the crucibles |
+| The Bank | Gold, iron, and diamond, one level each | Plains, desert, and savanna | 120, 36 | The shaft cage drops, then the cistern floods the lowest level |
+| The Deep Reserve | Diamond | The deep dark's level | 120, 36 | A warden is called, then moat lava rises |
+| The Black Treasury | Netherite | Nether lava seas | 108, 36 | Floors drop into lava, in a boss fight |
 
 #### The Seal
 
@@ -860,6 +860,7 @@ Vaults are off by default, because they change worlds significantly.
 | HEIST-19 | One way out stays open at every heat, so a player is never sealed in with no exit |
 | HEIST-20 | Every failsafe is warned of, and starts at the far end from the way out |
 | HEIST-21 | Fluids from a failsafe stay inside the vault's ward, and drain when the structure resets |
+| HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a box at the structure's entrance that only their owner can open |
 | HEIST-22 | A player who disconnects mid-heist returns at the structure's entrance, and heat stays as it was |
 
 #### Getting In
@@ -878,9 +879,21 @@ Vaults are off by default, because they change worlds significantly.
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
 | HEIST-29 | Each player gets their own share of a vault once, however many others robbed it |
-| HEIST-30 | A structure re-arms after seven in-game days |
+| HEIST-30 | A structure re-arms its guards, bells, and traps after seven in-game days, for players who have not yet taken their share |
 | HEIST-31 | A run that ends below stirring opens a bonus box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
+| HEIST-36 | A Skeleton Key has one use, and opens one sealed vault door below netherite. It does nothing to a player's lock, and PERM-1 holds |
+
+#### Keeping A Vault
+
+| Requirement | Statement |
+|---|---|
+| HEIST-37 | A Deed is a rare part of a structure's top prize, and belongs to the structure it came from |
+| HEIST-38 | Using a Deed on that structure's vault door, at quiet heat, retires the structure. Only that structure's Deed works |
+| HEIST-39 | Retiring turns every shell block into an ordinary vanilla block, stops its guards, traps, and re-arming, and lifts its ward |
+| HEIST-40 | Retiring turns each sealed vault door into an ordinary door with a built-in lock of its metal, and gives the player using the Deed one key per door |
+| HEIST-41 | Boxes not yet taken from are lost when a structure retires, and the player is warned before confirming |
+| HEIST-42 | Deeds can be turned off, so a server can keep its vaults in play. Off, a Deed does nothing |
 
 #### Enemies
 
@@ -889,7 +902,7 @@ Vaults are off by default, because they change worlds significantly.
 | HEIST-33 | The Counting Order is an illager faction. Its members are the Turnkey, the Bellringer, the Clerk, the Bailiff, and the Auditor |
 | HEIST-34 | The Auditor is the Black Treasury's boss, and scales to the stolen goods the player carries |
 
-**Not supported:** a player keeping a vault as a base; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist.
+**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist.
 
 **Enforcement:** the server owns heat, the seal, every failsafe, and each player's share. A client cannot report that it was unseen.
 

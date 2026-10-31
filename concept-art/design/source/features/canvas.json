@@ -1,0 +1,10 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-10-31T13:00:00Z"},"title":"More Doors Feature Designs","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1400,"h":900,"title":"Settings and loot"},
+"Advancements.dc.html":{"x":0,"y":2040,"w":1400,"h":900,"title":"Advancement tab"},
+"Locksmith.dc.html":{"x":1480,"y":0,"w":1400,"h":900,"title":"Locksmith"},
+"Keyhole.dc.html":{"x":0,"y":1020,"w":1400,"h":900,"title":"Keyhole switch and alarm lock"},
+"Camouflage.dc.html":{"x":1480,"y":1020,"w":1400,"h":900,"title":"Camouflage door and hatches"}
+},
+"order":["Main.dc.html","Locksmith.dc.html","Keyhole.dc.html","Camouflage.dc.html","Advancements.dc.html"],
+"notes":{},"designSystems":[]}

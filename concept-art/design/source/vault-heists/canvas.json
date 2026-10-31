@@ -1,0 +1,17 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-10-31T12:00:00Z"},"title":"More Doors Vault Heists","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1400,"h":900,"title":"The pitch"},
+"Heat.dc.html":{"x":1480,"y":0,"w":1400,"h":900,"title":"Heat and alarms"},
+"Ladder.dc.html":{"x":2960,"y":0,"w":1400,"h":900,"title":"The six structures"},
+"S1-Waystation.dc.html":{"x":0,"y":1020,"w":1400,"h":900,"title":"Gold: Waystation Strongroom"},
+"S2-Customs.dc.html":{"x":1480,"y":1020,"w":1400,"h":900,"title":"Copper: Tidewatch Customs House"},
+"S3-Bank.dc.html":{"x":2960,"y":1020,"w":1400,"h":1100,"title":"Gold to diamond: The Bank"},
+"S4-Mint.dc.html":{"x":0,"y":2240,"w":1400,"h":900,"title":"Iron: The Old Mint"},
+"S5-Reserve.dc.html":{"x":1480,"y":2240,"w":1400,"h":900,"title":"Diamond: The Deep Reserve"},
+"S6-Treasury.dc.html":{"x":2960,"y":2240,"w":1400,"h":900,"title":"Netherite: The Black Treasury"},
+"Cast.dc.html":{"x":0,"y":3260,"w":1400,"h":900,"title":"Enemies, tools and rewards"},
+"Sealed.dc.html":{"x":1480,"y":3260,"w":1400,"h":900,"title":"No shortcuts"},
+"Plan.dc.html":{"x":2960,"y":3260,"w":1400,"h":900,"title":"Build plan and decisions"}
+},
+"order":["Main.dc.html","Heat.dc.html","Ladder.dc.html","S1-Waystation.dc.html","S2-Customs.dc.html","S3-Bank.dc.html","S4-Mint.dc.html","S5-Reserve.dc.html","S6-Treasury.dc.html","Cast.dc.html","Sealed.dc.html","Plan.dc.html"],
+"notes":{},"designSystems":[]}

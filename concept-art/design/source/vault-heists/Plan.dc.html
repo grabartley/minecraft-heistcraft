@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build plan and decisions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:38px;color:#e3b341">Build order</h2>
+<div style="font-size:17px;line-height:1.4"><b>Slice 1: Waystation.</b> Shell, ward, sealed door, heat, one guard and one bell, per-player loot, the world option. If this is not fun, stop and fix it here.</div>
+<div style="font-size:17px;line-height:1.4"><b>Slice 2: The Bank.</b> Full enemy set, multi-tier heat, shaft cage, cistern, heist kit.</div>
+<div style="font-size:17px;line-height:1.4"><b>Slice 3: Customs and Mint.</b> Flood and lava failsafes.</div>
+<div style="font-size:17px;line-height:1.4"><b>Slice 4: Reserve and Treasury.</b> Noise as heat, the Auditor, Seals, relics.</div>
+<div style="font-size:16px;line-height:1.45;color:#cfcac0">Models and animation use the bbmodel MCP, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.</div>
+<div style="font-size:16px;line-height:1.45;color:#cfcac0"><b>World options:</b> vaultsEnabled is off by default, per world, and affects new chunks only. Turning it off later leaves generated vaults in place. Deeds and lava item loss are on by default.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:38px;color:#57d6c8">Decided</h2>
+<div style="font-size:16px;line-height:1.4"><b>1. Faction.</b> Illagers, the Counting Order.</div>
+<div style="font-size:16px;line-height:1.4"><b>2. Thermal drill.</b> Yes, the loud route.</div>
+<div style="font-size:16px;line-height:1.4"><b>3. Skeleton Key.</b> Sealed vault doors only. Player locks stay safe.</div>
+<div style="font-size:16px;line-height:1.4"><b>4. Loot.</b> Each player's share once. Defences re-arm after 7 in-game days.</div>
+<div style="font-size:16px;line-height:1.4"><b>5. Keep a vault.</b> Yes. A rare Deed retires a structure and turns its shell into ordinary blocks. Servers can turn Deeds off.</div>
+<div style="font-size:16px;line-height:1.4"><b>6. Lava.</b> Burns dropped gear by default. A setting sends it to a box at the entrance instead.</div>
+<div style="font-size:16px;line-height:1.4"><b>7. Rarity.</b> Rarer: spreads of 66 to 120 chunks.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:38px;color:#f0b49a">PRD changes needed</h2>
+<div style="font-size:16px;line-height:1.4"><b>Pickaxe rule.</b> The non-goal says a lock never stops a pickaxe. Add: except a sealed door in a generated structure.</div>
+<div style="font-size:16px;line-height:1.4"><b>Protection non-goal.</b> Stays. Shell is never obtainable, so players gain no protection.</div>
+<div style="font-size:16px;line-height:1.4"><b>Uninstall promise.</b> "Removing the mod leaves an ordinary world" stops being true for vaults: their mod blocks vanish. Worth saying plainly since it is opt-in.</div>
+<div style="font-size:16px;line-height:1.4"><b>Trapping rule.</b> Doors never trap anyone. Sealed vaults need a carve-out, backed by the always-one-exit rule.</div>
+<div style="font-size:16px;line-height:1.4"><b>Scope.</b> New mobs, world generation and items take the mod past doors. This is the biggest choice here: it makes More Doors a content mod.</div>
+<div style="font-size:16px;line-height:1.4;color:#cfcac0">Picking stays as is. PICK-2, netherite cannot be picked, carries over and becomes the hook for the Treasury.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

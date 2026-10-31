@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enemies, tools and rewards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:38px;color:#f0b49a">The Counting Order</h2>
+<p style="margin:0;font-size:17px;line-height:1.45;color:#cfcac0">An illager guild. It gives raids a reason, and the mobs build on what players already know.</p>
+<div style="font-size:17px;line-height:1.4"><b>Turnkey.</b> Patrolling melee guard. Walks routes, and checks doors you left open.</div>
+<div style="font-size:17px;line-height:1.4"><b>Bellringer.</b> Unarmed and fast. Sprints for the nearest bell at Stirring. Stop this one and the alarm stops.</div>
+<div style="font-size:17px;line-height:1.4"><b>Clerk.</b> Bank only. Hides, then calls for help if you ignore them.</div>
+<div style="font-size:17px;line-height:1.4"><b>Bailiff.</b> Armoured heavy with a tower shield. Comes out at Alarm and blocks corridors.</div>
+<div style="font-size:17px;line-height:1.4"><b>The Auditor.</b> Black Treasury boss. Reads what you stole and scales to it.</div>
+<div style="font-size:17px;line-height:1.4;color:#cfcac0">Squads scale with players nearby, as trial spawners do, and come from barracks doors you can spot while casing.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:38px;color:#e3b341">Heist kit</h2>
+<p style="margin:0;font-size:17px;line-height:1.45;color:#cfcac0">Sold by the master locksmith, so the villager and the heist feed each other.</p>
+<div style="font-size:17px;line-height:1.4"><b>Survey map.</b> Points to the nearest vault of a tier.</div>
+<div style="font-size:17px;line-height:1.4"><b>Stethoscope.</b> A short click tells you if you are nearer the sweet spot. Skill still decides it.</div>
+<div style="font-size:17px;line-height:1.4"><b>Rope cutters.</b> Cut a bell rope so that bell can never ring.</div>
+<div style="font-size:17px;line-height:1.4"><b>Thermal drill.</b> The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.</div>
+<div style="font-size:17px;line-height:1.4;color:#cfcac0">A pick is quiet and takes skill. A drill is loud and takes a strong team. Both work, so groups plan around the players they have.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:38px;color:#57d6c8">Rewards</h2>
+<p style="margin:0;font-size:17px;line-height:1.45;color:#cfcac0">Each player gets their own share once, as with the vanilla vault block, so friends never fight over a box.</p>
+<div style="font-size:17px;line-height:1.4"><b>Gold.</b> Iron, gold, emeralds, lock sets.</div>
+<div style="font-size:17px;line-height:1.4"><b>Copper.</b> The above, with tridents and rarer trades.</div>
+<div style="font-size:17px;line-height:1.4"><b>Iron.</b> Diamonds, enchanted books, trim templates.</div>
+<div style="font-size:17px;line-height:1.4"><b>Diamond.</b> Netherite scrap, top books, a Seal.</div>
+<div style="font-size:17px;line-height:1.4"><b>Netherite relics.</b> Whisper Pick, which makes no sound. The Vault Crown, a wearable trophy. The Skeleton Key, one use, opens one sealed vault door below netherite. A rare Deed lets you keep a vault you cracked.</div>
+<div style="font-size:17px;line-height:1.4;color:#cfcac0">Clean runs pay more. Finish with heat under Stirring and a bonus box opens.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings and loot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}th{text-align:left;font-weight:600;color:#b8b3a9;font-size:14px;padding:6px 10px;border-bottom:1px solid #3a3d47}td{padding:9px 10px;font-size:16px;border-bottom:1px solid #2a2c34;vertical-align:top}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Everything is a setting</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">One section per feature, as in Dogs Unleashed: a typed record, a /moredoors branch, a headed screen group, a tooltip per setting and a status line. Defaults are what we agreed.</p>
+<table style="border-collapse:collapse;width:100%">
+<thead><tr><th>Section</th><th>Covers</th></tr></thead>
+<tbody>
+<tr><td>advancements</td><td>Experience for goals and challenges</td></tr>
+<tr><td>loot</td><td>On or off, weight, locks and picks separately</td></tr>
+<tr><td>locksmith</td><td>Job, shops, key copying and its price</td></tr>
+<tr><td>builtInLocks</td><td>On or off, each door's metal, starting state</td></tr>
+<tr><td>switches</td><td>On or off, pulse length, latch, picking</td></tr>
+<tr><td>alarms</td><td>On or off, radius, volume, cooldown, doorbell reach</td></tr>
+<tr><td>camouflage</td><td>Hidden lock, picking by hand, tinted blocks</td></tr>
+<tr><td>hatches</td><td>Sizes, splitting, trapdoor locks</td></tr>
+<tr><td>vaults</td><td>Off by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:16px;color:#b8b3a9">One thing is deliberately not a setting: nothing makes a vault shell breakable.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">World loot</h2>
+<p style="margin:0;font-size:18px;color:#cfcac0">Added to vanilla chests, on by default, and never replacing what is there.</p>
+<table style="border-collapse:collapse;width:100%">
+<thead><tr><th>Chest</th><th>Adds</th></tr></thead>
+<tbody>
+<tr><td>Dungeons, mineshafts</td><td>Lockpicks, gold lock</td></tr>
+<tr><td>Desert, jungle temples</td><td>Lockpicks, copper lock</td></tr>
+<tr><td>Strongholds, outposts</td><td>Iron lock, keyring</td></tr>
+<tr><td>Mansions, bastions</td><td>Diamond lock</td></tr>
+<tr><td>Ancient cities</td><td>Diamond lock, lockpicks</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#b8b3a9">Netherite locks stay out of loot. Fitting a found lock hands you its key. Vault boxes roll normal loot tables, so mods like Artifacts can add to them with no special support.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

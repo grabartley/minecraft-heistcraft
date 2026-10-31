@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locksmith</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}th{text-align:left;font-weight:600;color:#b8b3a9;font-size:14px;padding:6px 10px;border-bottom:1px solid #3a3d47}td{padding:9px 10px;font-size:16px;border-bottom:1px solid #2a2c34;vertical-align:top}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Locksmith villager</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">A new profession. Any unemployed villager near a Locksmith's Bench takes the job, and new villages can grow a locksmith's shop. On by default, with one world setting to turn it off.</p>
+<img src="/_blob/3fef8e7b2d42d33e85ed9123ff63554f" alt="Cutaway of a small locksmith's shop with a bench and key rack" style="width:440px;align-self:center;image-rendering:pixelated">
+<p style="margin:0;font-size:16px;line-height:1.45;color:#b8b3a9"><b style="color:#ece8df">Locksmith's Bench:</b> a heavy bench with a vise and a rack of key blanks. Crafted from two iron ingots and a lockpick over three planks.</p>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#b8b3a9"><b style="color:#ece8df">Villages:</b> one small shop per village at most, with a version for each of the five village biomes.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h3 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:30px;color:#e3b341">Trades</h3>
+<table style="border-collapse:collapse;width:100%">
+<thead><tr><th>Level</th><th>Sells</th><th>Buys</th></tr></thead>
+<tbody>
+<tr><td>Novice</td><td>Lockpicks, keyring, spare key cutting</td><td>Iron nuggets</td></tr>
+<tr><td>Apprentice</td><td>Gold lock and key, copper lock and key</td><td>Copper ingots</td></tr>
+<tr><td>Journeyman</td><td>Iron lock and key</td><td>Gold ingots</td></tr>
+<tr><td>Expert</td><td>Diamond lock and key, doorbell</td><td>Tripwire hooks</td></tr>
+<tr><td>Master</td><td>Heist kit, if vaults are on</td><td>Diamonds</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#cfcac0"><b style="color:#ece8df">Selling keys:</b> a key only means something with its lock, so a bought lock comes with its key, using the same rule as crafting. Every purchase gets a fresh id, so two buyers never share a lock.</p>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#cfcac0"><b style="color:#ece8df">Spare keys:</b> bring your key and an emerald, and get a copy of that same key. The locksmith never sells netherite locks.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

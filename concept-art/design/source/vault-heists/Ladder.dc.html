@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The six structures</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}th{text-align:left;font-weight:600;color:#b8b3a9;font-size:14px;padding:8px 12px;border-bottom:1px solid #3a3d47}td{padding:13px 12px;font-size:16px;line-height:1.35;border-bottom:1px solid #2a2c34;vertical-align:top}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:20px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:48px">Six structures, climbing with the lock</h2>
+<p style="margin:0;font-size:19px;color:#cfcac0">Loot tracks picking difficulty. The sweet spot narrows from 29 degrees to 3, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.</p>
+<table style="width:100%;border-collapse:collapse">
+<thead><tr><th>Structure</th><th>Lock</th><th>Where</th><th>Rarity, chunks</th><th>Threat</th><th>Failsafe</th><th>Top prize</th></tr></thead>
+<tbody>
+<tr><td><b style="color:#e3b341">Waystation Strongroom</b></td><td>Gold, 29°</td><td>Roadsides in plains, taiga, meadow</td><td>66 / 22</td><td>3 guards</td><td>Bell only, teaches heat</td><td>Iron, gold, emeralds, lock sets</td></tr>
+<tr><td><b style="color:#d9814f">Tidewatch Customs House</b></td><td>Copper, 19°</td><td>Coasts and beaches</td><td>84 / 27</td><td>Patrols, drowned</td><td>Sluices flood the vault</td><td>Trident parts, tridents, gold</td></tr>
+<tr><td><b style="color:#c9ced6">The Old Mint</b></td><td>Iron, 7°</td><td>Inside mountains</td><td>96 / 30</td><td>Foundry crews, heavies</td><td>Lava pours from the crucibles</td><td>Diamonds, enchanted books</td></tr>
+<tr><td><b style="color:#ece8df">The Bank</b></td><td>Gold, iron, diamond</td><td>Plains, desert, savanna</td><td>120 / 36</td><td>Full garrison</td><td>Shaft cage, then cistern</td><td>All three tiers in one run</td></tr>
+<tr><td><b style="color:#57d6c8">The Deep Reserve</b></td><td>Diamond, 3°</td><td>Deep dark level</td><td>120 / 36</td><td>Sculk, then a warden</td><td>Moat lava rises</td><td>Netherite scrap, a Seal</td></tr>
+<tr><td><b style="color:#b18cf0">The Black Treasury</b></td><td>Netherite, no pick</td><td>Nether lava seas</td><td>108 / 36</td><td>The Auditor boss</td><td>Floors drop into lava</td><td>Unique relics</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#b8b3a9">Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.</p>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:auto;height:200px;overflow:hidden">
+<img src="/_blob/ed0a54df9babcb5745ac32d7b77d13b7" alt="Waystation thumbnail" style="height:200px;width:100%;object-fit:contain">
+<img src="/_blob/65ee9c3b8544ba947713265fed1015be" alt="Customs house thumbnail" style="height:200px;width:100%;object-fit:contain">
+<img src="/_blob/856e5e0fcb5c29b6d1e3b15c5ce672ba" alt="Mint thumbnail" style="height:200px;width:100%;object-fit:contain">
+<img src="/_blob/d00928adb73c7020bf8edfb29e147d6c" alt="Bank thumbnail" style="height:200px;width:100%;object-fit:contain">
+<img src="/_blob/3d814638a5092ec9a7fde8110c51d3c1" alt="Deep reserve thumbnail" style="height:200px;width:100%;object-fit:contain">
+<img src="/_blob/57256cd72a614d743fe27be2fc20b079" alt="Black treasury thumbnail" style="height:200px;width:100%;object-fit:contain">
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

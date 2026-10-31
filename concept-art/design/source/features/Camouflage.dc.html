@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camouflage door and hatches</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Camouflage door</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">Shut, it is the wall. Each cell copies the block beside it in the doorway, so a brick wall stays a brick wall with no seam or hinge.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<figure style="margin:0"><img src="/_blob/37e32c33fb707db02a80d777bc3187e6" alt="A brick wall with no visible door" style="width:100%;image-rendering:pixelated"><figcaption style="font-size:14px;color:#b8b3a9">Shut: just a wall</figcaption></figure>
+<figure style="margin:0"><img src="/_blob/071771a4aa9ca415419b98693923bcc2" alt="The same wall with a door swung open" style="width:100%;image-rendering:pixelated"><figcaption style="font-size:14px;color:#b8b3a9">Open: a real doorway</figcaption></figure>
+</div>
+<div style="font-size:16px;line-height:1.45"><b>Copying.</b> Works with any full, solid block. Tinted, glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand.</div>
+<div style="font-size:16px;line-height:1.45"><b>Locks and keyholes.</b> The lock stays hidden while the door is shut, so nothing gives it away. Pair with a keyhole switch hidden behind a painting.</div>
+<div style="font-size:16px;line-height:1.45"><b>Tell.</b> Knocks sound like the copied block, but a sharp ear hears a hollow note. Light passes around it like a solid wall.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Hatches</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">The door trick, turned flat. One item fills any floor opening up to 5 by 5, and even widths split into a pair. Locks work on them and on vanilla trapdoors too.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<figure style="margin:0"><img src="/_blob/b5374264c48c9ac17d6dc904d2181bc8" alt="A big iron hatch closed in a wooden floor" style="width:100%;image-rendering:pixelated"><figcaption style="font-size:14px;color:#b8b3a9">Shut, with the seam down the middle</figcaption></figure>
+<figure style="margin:0"><img src="/_blob/154696a246820f698bf61cc4297d3a5e" alt="The hatch open, showing a stone shaft below" style="width:100%;image-rendering:pixelated"><figcaption style="font-size:14px;color:#b8b3a9">Open, leaves standing at the sides</figcaption></figure>
+</div>
+<div style="font-size:16px;line-height:1.45"><b>Styles to start.</b> Oak hatch by hand. Iron hatch by redstone. Glass hatch by hand. Vault hatch, slow and heavy.</div>
+<div style="font-size:16px;line-height:1.45"><b>Safety.</b> A hatch never closes onto anyone, and it never crushes. Vanilla trapdoors keep their size. The size rule only applies to hatches.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

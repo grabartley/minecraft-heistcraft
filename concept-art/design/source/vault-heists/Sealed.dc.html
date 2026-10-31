@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No shortcuts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}th{text-align:left;font-weight:600;color:#b8b3a9;font-size:14px;padding:6px 12px;border-bottom:1px solid #3a3d47}td{padding:9px 12px;font-size:16px;line-height:1.35;border-bottom:1px solid #2a2c34;vertical-align:top}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:48px">No shortcuts</h2>
+<p style="margin:0;font-size:19px;line-height:1.45;color:#cfcac0">Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to its structure. Shell blocks cannot be mined, moved, blown up or obtained. A ward zone covers the same space.</p>
+<table style="width:100%;border-collapse:collapse">
+<thead><tr><th>How a player tries it</th><th>What stops it</th><th>How it works</th></tr></thead>
+<tbody>
+<tr><td>Pickaxe on the door or wall</td><td>Shell and sealed door cannot be broken</td><td>Hardness −1, same as bedrock</td></tr>
+<tr><td>Tunnelling around</td><td>Shell covers all six sides, floor and roof too</td><td>You can reach it. You just stop there</td></tr>
+<tr><td>TNT, creepers, beds, respawn anchors</td><td>Blast resistance as high as bedrock</td><td>Set in block settings</td></tr>
+<tr><td>Wither, ender dragon</td><td>Immune block tags</td><td>wither_immune, dragon_immune</td></tr>
+<tr><td>Pistons, sticky pistons</td><td>Cannot be pushed or pulled</td><td>Piston behaviour set to block</td></tr>
+<tr><td>Endermen, fire, water, lava</td><td>Not holdable, not flammable, solid</td><td>Left out of the tags</td></tr>
+<tr><td>Ender pearls</td><td>Pearls hit solid blocks, and the sealed door is solid</td><td>Normal block collision, tested with a gametest</td></tr>
+<tr><td>Chorus fruit</td><td>No teleport into the ward from outside</td><td>The random teleport is the one real hole, so the ward blocks it</td></tr>
+<tr><td>Hoppers, minecarts, droppers</td><td>A box's items are private to its viewer</td><td>Rolled from normal loot tables, so other mods' items still appear</td></tr>
+<tr><td>Logging out mid-heist</td><td>Heat stays. You return at the entrance</td><td>State is saved with the structure</td></tr>
+<tr><td>Creative mode and operators</td><td>Allowed on purpose</td><td>Same as bedrock. Needed for testing and repairs</td></tr>
+</tbody>
+</table>
+<p style="margin:0;font-size:16px;line-height:1.45;color:#b8b3a9">Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

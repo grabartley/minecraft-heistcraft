@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyhole switch and alarm lock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px">
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Keyhole switch</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">A small wall plate that gives a redstone signal when used with the right key. It finally gives your redstone-only doors, like the portcullis and barred door, a keyed entry.</p>
+<img src="/_blob/b1daacb1e944dc0a9f80b4756d8f9a22" alt="A portcullis in a stone wall with a small keyhole plate beside it" style="width:360px;align-self:center;image-rendering:pixelated">
+<div style="font-size:16px;line-height:1.45"><b>Set up.</b> Craft a plate from any lock and a stone button, so it takes that lock's metal. Place it, then use a key on it. The first key used binds it for good, so your front door key can also run the gate.</div>
+<div style="font-size:16px;line-height:1.45"><b>Use.</b> Right key: a 5 second pulse. Sneak with the key: latch on or off. Wrong key: it rattles.</div>
+<div style="font-size:16px;line-height:1.45"><b>Picking.</b> Same minigame as a door. A success gives one pulse. Netherite cannot be picked.</div>
+<div style="font-size:16px;line-height:1.45"><b>Break it.</b> You get the plate back, still bound to its key.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Alarm lock</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">An upgrade to a lock you already own. Nothing new to place, nothing to wire, and burglars cannot spot it from a distance.</p>
+<div style="background:#1c1e25;padding:16px;font-size:16px;line-height:1.45"><b style="color:#e3b341">Craft:</b> any unfitted lock + an Alarm Tumbler. The tumbler is a copper ingot and redstone dust. The lock keeps its id and keys.</div>
+<div style="background:#1c1e25;padding:16px;font-size:16px;line-height:1.45"><b style="color:#e3b341">Looks:</b> one copper-coloured pixel on the side of the fitted lock. Fine up close, invisible from a few blocks away. The item tooltip says Alarmed.</div>
+<div style="background:#1c1e25;padding:16px;font-size:16px;line-height:1.45"><b style="color:#e3b341">Trigger:</b> a slip, a snapped pick, or giving up part way. A clean pick stays silent, so skill still beats it.</div>
+<div style="background:#1c1e25;padding:16px;font-size:16px;line-height:1.45"><b style="color:#e3b341">Effect:</b> a loud bell heard 32 blocks away, doorbells within 8 blocks ring, and keyhole switches with the same id send a pulse for your own traps or lamps. A 10 second cooldown stops it being spammed. Heard only, like knocking: no chat message and no offline notice.</div>
+<div style="font-size:16px;line-height:1.45;color:#b8b3a9">World settings: alarmsEnabled on, alarmRadius 32. On keyhole switches: keyholesEnabled on.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

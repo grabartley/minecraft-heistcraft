@@ -274,5 +274,33 @@
         "pitch": 0.8
       }
     ]
+  },
+  "block.gate_lever.pull": {
+    "subtitle": "more-doors.subtitles.gate_lever.pull",
+    "sounds": [
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "block.gate_lever.link": {
+    "subtitle": "more-doors.subtitles.gate_lever.link",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.1
+      }
+    ]
   }
 }

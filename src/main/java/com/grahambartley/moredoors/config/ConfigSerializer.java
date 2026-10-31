@@ -20,7 +20,8 @@ public final class ConfigSerializer {
           ConfigJsonSections.ADVANCEMENTS,
           ConfigJsonSections.LOOT,
           ConfigJsonSections.HATCHES,
-          ConfigJsonSections.BUILT_IN_LOCKS);
+          ConfigJsonSections.BUILT_IN_LOCKS,
+          ConfigJsonSections.GATE_LEVERS);
 
   private ConfigSerializer() {}
 

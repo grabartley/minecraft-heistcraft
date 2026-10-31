@@ -74,6 +74,7 @@ public final class LockFeedback {
       case REFUSED,
               NO_KEY,
               NOT_LOCKABLE,
+              WORKED_BY_A_LEVER,
               PICK_UNPICKABLE,
               PICK_GIVEN_UP,
               ALREADY_FITTED,

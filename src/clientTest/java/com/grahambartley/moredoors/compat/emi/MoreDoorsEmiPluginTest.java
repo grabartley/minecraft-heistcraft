@@ -85,7 +85,7 @@ class MoreDoorsEmiPluginTest {
   void everyAccessoryGetsAnInfoPage() {
     final EmiRegistry registry = registryWith(List.of());
     final List<RecipeViewerInfo> accessories =
-        AccessoryInfo.forShippedItems(new Item(new Item.Settings()));
+        AccessoryInfo.forShippedItems(new Item(new Item.Settings()), new Item(new Item.Settings()));
 
     plugin(List.of(), accessories).register(registry);
 

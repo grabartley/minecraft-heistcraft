@@ -8,6 +8,7 @@ public enum LockOutcome {
   BUILT_IN("more-doors.lock.feedback.built_in"),
   DISABLED("more-doors.lock.feedback.disabled"),
   NOT_LOCKABLE("more-doors.lock.feedback.not_lockable"),
+  WORKED_BY_A_LEVER("more-doors.lock.feedback.worked_by_a_lever"),
   LOCKED("more-doors.lock.feedback.locked"),
   UNLOCKED("more-doors.lock.feedback.unlocked"),
   REFUSED("more-doors.lock.feedback.refused"),

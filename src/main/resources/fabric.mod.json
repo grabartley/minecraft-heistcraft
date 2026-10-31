@@ -72,6 +72,7 @@
       "com.grahambartley.moredoors.gametest.DoorbellBlockGameTest",
       "com.grahambartley.moredoors.gametest.SoundPlayerGameTest",
       "com.grahambartley.moredoors.gametest.LockFeedbackGameTest",
+      "com.grahambartley.moredoors.gametest.GateLeverGameTest",
       "com.grahambartley.moredoors.gametest.KnockingCommandsGameTest",
       "com.grahambartley.moredoors.gametest.SlidingDoorGameTest",
       "com.grahambartley.moredoors.gametest.SlidingCommandsGameTest",

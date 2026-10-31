@@ -82,7 +82,7 @@ class MoreDoorsJeiPluginTest {
   void everyAccessoryGetsAnInfoEntry() {
     final IRecipeRegistration registration = mock(IRecipeRegistration.class);
     final List<RecipeViewerInfo> accessories =
-        AccessoryInfo.forShippedItems(new Item(new Item.Settings()));
+        AccessoryInfo.forShippedItems(new Item(new Item.Settings()), new Item(new Item.Settings()));
 
     plugin(List.of(), accessories).registerRecipes(registration);
 

@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
@@ -67,7 +68,8 @@ class SyncServerConfigPayloadTest {
             .withHatches(new HatchConfig(false))
             .withBuiltInLocks(
                 new BuiltInLockConfig(
-                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true)));
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))
+            .withGateLevers(new GateLeverConfig(false, 24)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

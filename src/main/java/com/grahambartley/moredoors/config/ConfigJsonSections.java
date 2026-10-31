@@ -18,6 +18,9 @@ public final class ConfigJsonSections {
   static final String KEY_LOOT = "loot";
   static final String KEY_HATCHES = "hatches";
   static final String KEY_BUILT_IN_LOCKS = "builtInLocks";
+  static final String KEY_GATE_LEVERS = "gateLevers";
+  static final String KEY_GATE_LEVERS_ENABLED = "gateLeversEnabled";
+  static final String KEY_GATE_LEVER_RANGE = "gateLeverRange";
 
   static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
   static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
@@ -117,6 +120,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withBuiltInLocks,
           ConfigJsonSections::builtInLocksJson,
           ConfigJsonSections::readBuiltInLocks);
+
+  public static final ConfigJsonSection<GateLeverConfig> GATE_LEVERS =
+      new ConfigJsonSection<>(
+          KEY_GATE_LEVERS,
+          MoreDoorsConfig::gateLevers,
+          MoreDoorsConfig::withGateLevers,
+          ConfigJsonSections::gateLeversJson,
+          ConfigJsonSections::readGateLevers);
 
   private ConfigJsonSections() {}
 
@@ -274,6 +285,13 @@ public final class ConfigJsonSections {
             object, KEY_TRAPDOOR_LOCKS_ENABLED, HatchConfig.DEFAULT_TRAPDOOR_LOCKS_ENABLED));
   }
 
+  private static JsonObject gateLeversJson(final GateLeverConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_GATE_LEVERS_ENABLED, config.gateLeversEnabled());
+    section.addProperty(KEY_GATE_LEVER_RANGE, config.gateLeverRange());
+    return section;
+  }
+
   private static BuiltInLockConfig readBuiltInLocks(final JsonObject object) {
     return new BuiltInLockConfig(
         readBoolean(
@@ -296,5 +314,11 @@ public final class ConfigJsonSections {
         readInt(object, KEY_WORLD_LOOT_WEIGHT, LootConfig.DEFAULT_WORLD_LOOT_WEIGHT),
         readBoolean(object, KEY_LOCK_LOOT_ENABLED, LootConfig.DEFAULT_LOCK_LOOT_ENABLED),
         readBoolean(object, KEY_PICK_LOOT_ENABLED, LootConfig.DEFAULT_PICK_LOOT_ENABLED));
+  }
+
+  private static GateLeverConfig readGateLevers(final JsonObject object) {
+    return new GateLeverConfig(
+        readBoolean(object, KEY_GATE_LEVERS_ENABLED, GateLeverConfig.DEFAULT_GATE_LEVERS_ENABLED),
+        readInt(object, KEY_GATE_LEVER_RANGE, GateLeverConfig.DEFAULT_GATE_LEVER_RANGE));
   }
 }

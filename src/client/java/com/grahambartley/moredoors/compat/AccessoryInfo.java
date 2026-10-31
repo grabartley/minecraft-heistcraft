@@ -1,7 +1,9 @@
 package com.grahambartley.moredoors.compat;
 
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -42,10 +44,14 @@ public final class AccessoryInfo {
   static final String DOORBELL_PLACING_KEY = KEY_PREFIX + "doorbell.placing";
   static final String DOORBELL_CHIME_KEY = KEY_PREFIX + "doorbell.chime";
   static final String DOORBELL_NO_SIGNAL_KEY = KEY_PREFIX + "doorbell.no_signal";
+  static final String GATE_LEVER_LINKING_KEY = KEY_PREFIX + "gate_lever.linking";
+  static final String GATE_LEVER_PULLING_KEY = KEY_PREFIX + "gate_lever.pulling";
+  static final String GATE_LEVER_MANY_KEY = KEY_PREFIX + "gate_lever.many";
+  static final String GATE_LEVER_NO_SIGNAL_KEY = KEY_PREFIX + "gate_lever.no_signal";
 
   private AccessoryInfo() {}
 
-  public static List<RecipeViewerInfo> forShippedItems(final Item doorbell) {
+  public static List<RecipeViewerInfo> forShippedItems(final Item doorbell, final Item gateLever) {
     final List<RecipeViewerInfo> pages = new ArrayList<>();
     for (final LockMetal metal : LockMetal.softestFirst()) {
       pages.add(forLock(metal));
@@ -56,6 +62,7 @@ public final class AccessoryInfo {
     pages.add(forKeyring());
     pages.add(forLockpick());
     pages.add(forDoorbell(doorbell));
+    pages.add(forGateLever(gateLever));
     return List.copyOf(pages);
   }
 
@@ -118,6 +125,17 @@ public final class AccessoryInfo {
                 seconds(
                     Math.max(DoorbellBlock.PRESS_TICKS, DoorbellConfig.DEFAULT_COOLDOWN_TICKS))),
             Text.translatable(DOORBELL_NO_SIGNAL_KEY)));
+  }
+
+  static RecipeViewerInfo forGateLever(final Item gateLever) {
+    return new RecipeViewerInfo(
+        GateLevers.NAME,
+        gateLever,
+        List.of(
+            Text.translatable(GATE_LEVER_LINKING_KEY, GateLeverConfig.DEFAULT_GATE_LEVER_RANGE),
+            Text.translatable(GATE_LEVER_PULLING_KEY),
+            Text.translatable(GATE_LEVER_MANY_KEY),
+            Text.translatable(GATE_LEVER_NO_SIGNAL_KEY)));
   }
 
   static String seconds(final int ticks) {

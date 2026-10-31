@@ -13,7 +13,8 @@ public enum DoorMilestone implements StringIdentifiable {
   PICK_REFUSED("pick_refused"),
   KEYRING_FILLED("keyring_filled"),
   PET_DOOR_SEEN("pet_door_seen"),
-  DRAWBRIDGE_CROSSED("drawbridge_crossed");
+  DRAWBRIDGE_CROSSED("drawbridge_crossed"),
+  GATE_RAISED("gate_raised");
 
   public static final Codec<DoorMilestone> CODEC =
       StringIdentifiable.createCodec(DoorMilestone::values);

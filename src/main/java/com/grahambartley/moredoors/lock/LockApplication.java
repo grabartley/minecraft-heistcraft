@@ -17,6 +17,7 @@ public final class LockApplication {
     }
     return switch (fitting) {
       case NOT_LOCKABLE -> LockOutcome.NOT_LOCKABLE;
+      case WORKED_BY_A_LEVER -> LockOutcome.WORKED_BY_A_LEVER;
       case BUILT_IN -> LockOutcome.BUILT_IN;
       case TAKES_A_LOCK -> fitted.isPresent() ? LockOutcome.ALREADY_FITTED : LockOutcome.FITTED;
     };

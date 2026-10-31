@@ -1086,6 +1086,8 @@ A portcullis takes no padlock. A Gate Lever raises and lowers it with no wire, s
 | GATE-12 | Breaking a lever returns one unlinked Gate Lever |
 | GATE-13 | Villagers and other mobs never pull a lever |
 | GATE-14 | Gate Levers can be turned off, and a lever then does nothing |
+| GATE-15 | An unlinked Gate Lever cannot be placed, because nothing could link it afterwards. Linking a stack links every lever in it. Range is measured to the nearest cell of the portcullis |
+| GATE-16 | Two pulls of one portcullis in the same tick count as one |
 
 **Not supported:** a Gate Lever on any door but the portcullis; a padlock on a lever or a portcullis; linking a vanilla lever; a lever that links to several gates.
 

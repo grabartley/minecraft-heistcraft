@@ -29,7 +29,8 @@ class ServerConfigOptionsTest {
             AdvancementOptions.section(),
             LootOptions.section(),
             HatchOptions.section(),
-            BuiltInLockOptions.section()),
+            BuiltInLockOptions.section(),
+            GateLeverOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -46,7 +47,8 @@ class ServerConfigOptionsTest {
             + AdvancementOptions.options().size()
             + LootOptions.options().size()
             + HatchOptions.options().size()
-            + BuiltInLockOptions.options().size(),
+            + BuiltInLockOptions.options().size()
+            + GateLeverOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -127,7 +129,9 @@ class ServerConfigOptionsTest {
             "builtInLocks.vaultDoorMetal",
             "builtInLocks.netheriteDoorMetal",
             "builtInLocks.vaultHatchMetal",
-            "builtInLocks.builtInStartsLocked"),
+            "builtInLocks.builtInStartsLocked",
+            "gateLevers.gateLeversEnabled",
+            "gateLevers.gateLeverRange"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

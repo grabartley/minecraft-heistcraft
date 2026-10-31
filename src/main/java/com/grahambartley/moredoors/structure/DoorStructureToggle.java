@@ -141,6 +141,7 @@ public final class DoorStructureToggle {
       final BaseDoorBlock block,
       final boolean open,
       final Entity opener) {
+    block.onHeading(world, structure, open);
     if (open) {
       ModCriteria.DOOR_OPENED.trigger(opener, structure.motion());
     }

@@ -107,6 +107,9 @@ public class BaseDoorBlock extends DoorBlock {
 
   public void onCellsArranged(final ServerWorld world, final DoorStructure structure) {}
 
+  public void onHeading(
+      final ServerWorld world, final DoorStructure structure, final boolean open) {}
+
   public ItemStack droppedStack(final BlockView world, final BlockPos pos, final BlockState state) {
     return new ItemStack(asItem());
   }

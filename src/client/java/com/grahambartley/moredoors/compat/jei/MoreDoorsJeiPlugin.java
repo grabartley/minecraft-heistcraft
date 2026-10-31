@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
@@ -38,7 +39,7 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
   public MoreDoorsJeiPlugin() {
     this(
         ModDoors::doors,
-        () -> AccessoryInfo.forShippedItems(Doorbells.item()),
+        () -> AccessoryInfo.forShippedItems(Doorbells.item(), GateLevers.item()),
         DyeItem::byColor,
         new MinecraftExampleStacks());
   }

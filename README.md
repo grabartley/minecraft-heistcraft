@@ -29,6 +29,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
 - **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
+- **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
 - **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
 ## The doors
@@ -71,7 +72,7 @@ Every door opens by hand unless the table says otherwise. Hand-opened doors are 
 | Shoji Door | 4 cherry planks with 2 paper through the middle | Slides | By hand |
 | Curtain | 2 gold nuggets over 4 white wool, then any dye | Parts | By hand |
 | Automatic Door | 5 glass with a sculk sensor in the middle | Parts | By itself, for players |
-| Portcullis | 4 iron bars with 2 dark oak planks through the middle | Rises | Redstone only |
+| Portcullis | 4 iron bars with 2 dark oak planks through the middle | Rises | Redstone or a Gate Lever |
 | Roller Shutter | 4 iron ingots with 2 chains through the middle | Rises | By hand |
 | Drawbridge | 4 spruce planks with 2 chains up one side | Lowers | By hand |
 
@@ -170,6 +171,12 @@ A server can turn the minigame off with `minigameEnabled false`. Then you stay p
 
 </details>
 
+## Gate Levers
+
+A portcullis takes no padlock. A Gate Lever raises and lowers it with no redstone, and you protect the gate by where you put the lever.
+
+Craft one from a lever, an iron ingot and a chain. Sneak and use a portcullis with it in hand to link it, then place it on a wall or floor within 16 blocks of that gate. One gate can have many levers. Anyone can pull a lever, and it always shows where the gate is, however it was moved. It takes no lock and gives no redstone signal. Redstone still works, and a pull holds until the signal next changes. Breaking a lever gives back an unlinked one.
+
 ## Knocking and doorbells
 
 Hit any door with an empty hand to knock. Everyone within 16 blocks hears it, on both sides, and it sounds like the door's material. Holding the hit still breaks the door as normal. Knocking works on every door, vanilla ones included, but not in creative or adventure mode.
@@ -226,6 +233,8 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `netheriteDoorMetal` | Netherite | The metal of a new netherite door's lock |
 | `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
 | `builtInStartsLocked` | Off | On starts a built-in lock locked |
+| `gateLeversEnabled` | On | Off makes every Gate Lever do nothing |
+| `gateLeverRange` | 16 | How far from its portcullis a Gate Lever can be placed, from 1 to 64 blocks |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -272,6 +281,8 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
 /moredoors builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
 /moredoors builtInLocks builtInStartsLocked <true|false>
+/moredoors gateLevers gateLeversEnabled <true|false>
+/moredoors gateLevers gateLeverRange <1..64>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

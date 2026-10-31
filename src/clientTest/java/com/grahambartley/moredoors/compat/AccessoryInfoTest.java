@@ -29,11 +29,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 class AccessoryInfoTest {
 
   private static Item doorbell;
+  private static Item gateLever;
 
   @BeforeAll
   static void registerLockItems() {
     TestLocks.registerUnbound();
     doorbell = new Item(new Item.Settings());
+    gateLever = new Item(new Item.Settings());
   }
 
   private static List<String> everyKey() {
@@ -79,9 +81,12 @@ class AccessoryInfoTest {
   void everyShippedAccessoryGetsOnePage() {
     final List<Item> expected = new ArrayList<>(LockItems.all());
     expected.add(doorbell);
+    expected.add(gateLever);
 
     final List<Item> described =
-        AccessoryInfo.forShippedItems(doorbell).stream().map(RecipeViewerInfo::item).toList();
+        AccessoryInfo.forShippedItems(doorbell, gateLever).stream()
+            .map(RecipeViewerInfo::item)
+            .toList();
 
     assertEquals(expected.size(), described.size());
     assertEquals(new HashSet<>(expected), new HashSet<>(described));
@@ -91,7 +96,9 @@ class AccessoryInfoTest {
   @DisplayName("no two accessory pages share an id, so neither viewer drops one of them")
   void everyPageHasItsOwnId() {
     final List<Identifier> ids =
-        AccessoryInfo.forShippedItems(doorbell).stream().map(RecipeViewerInfo::id).toList();
+        AccessoryInfo.forShippedItems(doorbell, gateLever).stream()
+            .map(RecipeViewerInfo::id)
+            .toList();
 
     assertEquals(ids.size(), new HashSet<>(ids).size());
   }
@@ -215,7 +222,7 @@ class AccessoryInfoTest {
   @Test
   @DisplayName("every line reads in full, with each placeholder filled and none left over")
   void everyLineFillsItsPlaceholders() {
-    for (final RecipeViewerInfo page : AccessoryInfo.forShippedItems(doorbell)) {
+    for (final RecipeViewerInfo page : AccessoryInfo.forShippedItems(doorbell, gateLever)) {
       for (final String line : english(page)) {
         assertFalse(line.contains("%"), page.name() + " reads " + line);
       }

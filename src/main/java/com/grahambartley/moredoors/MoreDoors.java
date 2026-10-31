@@ -9,6 +9,8 @@ import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.dye.DoorDyeRecipes;
+import com.grahambartley.moredoors.gate.GateLeverCatchUp;
+import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.knock.DoorKnocking;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.DoorLockSync;
@@ -60,6 +62,8 @@ public class MoreDoors implements ModInitializer {
     LockPicking.register();
     PuzzlePicking.register();
     Doorbells.register();
+    GateLevers.register();
+    GateLeverCatchUp.register();
     DoorKnocking.register();
     ModCriteria.register();
     DoorbellGetaways.register();
@@ -69,7 +73,10 @@ public class MoreDoors implements ModInitializer {
     ModScreenHandlers.register();
     DoorItemGroup.register(
         ModDoors::doors,
-        () -> Stream.concat(LockItems.all().stream(), Stream.<Item>of(Doorbells.item())).toList());
+        () ->
+            Stream.concat(
+                    LockItems.all().stream(), Stream.<Item>of(Doorbells.item(), GateLevers.item()))
+                .toList());
     ServerConfigSync.register();
     DoorLockSync.register();
     PickingSync.register();

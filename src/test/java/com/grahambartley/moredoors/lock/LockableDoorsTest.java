@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -23,6 +24,15 @@ class LockableDoorsTest {
     assertTrue(
         LockableDoors.isLockable(
             new DoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create()).getDefaultState()));
+  }
+
+  @Test
+  @DisplayName("a portcullis holds no lock")
+  void aPortcullisHoldsNoLock() {
+    assertFalse(
+        LockableDoors.isLockable(
+            new PortcullisDoorBlock(BlockSetType.IRON, AbstractBlock.Settings.create())
+                .getDefaultState()));
   }
 
   @Test

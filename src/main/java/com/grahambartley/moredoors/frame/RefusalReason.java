@@ -10,7 +10,13 @@ public enum RefusalReason {
   NO_WALL_TO_SLIDE_INTO("more-doors.refusal.no_wall_to_slide_into"),
   SLIDING_DOORS_DISABLED("more-doors.refusal.sliding_doors_disabled"),
   SOMEONE_IN_THE_WAY("more-doors.refusal.someone_in_the_way"),
-  NO_SPACE_TO_LOWER("more-doors.refusal.no_space_to_lower");
+  NO_SPACE_TO_LOWER("more-doors.refusal.no_space_to_lower"),
+  GATE_LEVERS_DISABLED("more-doors.refusal.gate_levers_disabled"),
+  GATE_LEVER_UNLINKED("more-doors.refusal.gate_lever_unlinked"),
+  GATE_LEVER_TOO_FAR("more-doors.refusal.gate_lever_too_far"),
+  GATE_MISSING("more-doors.refusal.gate_missing"),
+  GATE_NOT_LOADED("more-doors.refusal.gate_not_loaded"),
+  GATE_LOCKED("more-doors.refusal.gate_locked");
 
   private final String translationKey;
 

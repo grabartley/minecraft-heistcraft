@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.lock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.PortcullisDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import net.minecraft.block.AbstractBlock;
@@ -30,6 +31,14 @@ class LockFittingTest {
     assertEquals(
         LockFitting.TAKES_A_LOCK,
         fittingOf(new TrapdoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create())));
+  }
+
+  @Test
+  @DisplayName("a portcullis is worked by a lever, not a lock")
+  void aPortcullisIsWorkedByALever() {
+    assertEquals(
+        LockFitting.WORKED_BY_A_LEVER,
+        fittingOf(new PortcullisDoorBlock(BlockSetType.IRON, AbstractBlock.Settings.create())));
   }
 
   @Test

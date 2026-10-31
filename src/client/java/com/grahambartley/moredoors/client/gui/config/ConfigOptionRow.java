@@ -8,6 +8,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.Selectable;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -30,6 +31,7 @@ final class ConfigOptionRow extends ConfigOptionListWidget.OptionEntry {
     this.description = OptionLabels.optionDescription(option);
     this.control = control;
     this.rejected = rejected;
+    control.setTooltip(Tooltip.of(description));
   }
 
   @Override

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gate Lever</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1400px;height:900px;box-sizing:border-box;padding:56px;background:#121318;color:#ece8df;font-family:'IBM Plex Sans',system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-family:'Pixelify Sans',monospace;font-size:44px">Gate Lever</h2>
+<p style="margin:0;font-size:18px;line-height:1.45;color:#cfcac0">A portcullis takes no padlock. Pull a Gate Lever to raise or lower it, with no wire. You protect the gate by putting the lever inside your walls.</p>
+<img src="/_blob/b1daacb1e944dc0a9f80b4756d8f9a22" alt="A portcullis in a stone wall with a small block beside it, where a lever could sit" style="width:420px;align-self:center;image-rendering:pixelated">
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="background:#1c1e25;padding:16px;font-size:17px;line-height:1.45"><b style="color:#e3b341">Link:</b> sneak and use the portcullis with a Gate Lever in hand, then place the lever within 16 blocks.</div>
+<div style="background:#1c1e25;padding:16px;font-size:17px;line-height:1.45"><b style="color:#e3b341">Pull:</b> one pull raises or lowers the gate. The lever always shows the gate's real state.</div>
+<div style="background:#1c1e25;padding:16px;font-size:17px;line-height:1.45"><b style="color:#e3b341">Both sides:</b> one gate can have many levers. One lever links to one gate.</div>
+<div style="background:#1c1e25;padding:16px;font-size:17px;line-height:1.45"><b style="color:#e3b341">Security:</b> where you put it. A lever has no lock and no owner, so anyone who reaches it can pull it.</div>
+<div style="background:#1c1e25;padding:16px;font-size:17px;line-height:1.45"><b style="color:#e3b341">Redstone:</b> still works for anyone who wants it, but it is never needed.</div>
+<div style="font-size:16px;color:#b8b3a9">World settings: gateLeversEnabled on, gateLeverRange 16.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

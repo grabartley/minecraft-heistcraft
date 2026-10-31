@@ -1243,4 +1243,5 @@ This document holds no status, no reasoning, and no acceptance criteria. Those l
 | Acceptance criteria for a specific piece of work | The issue that owns it |
 | Why the mod is built this way | [`adr/`](adr/) |
 | How the code is expected to be written and tested | [`standards.md`](standards.md) |
+| What the newer features and vault structures look like | [`design/`](design/) |
 | How to build, run, and test the mod | [`../README.md`](../README.md) |

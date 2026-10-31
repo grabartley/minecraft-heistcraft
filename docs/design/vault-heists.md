@@ -1,0 +1,303 @@
+# Vault Heists Design
+
+This is the design behind [PRD section 5.24](../prd.md). The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
+
+## The pitch
+
+Illagers have been banking it. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you slip, the bells start, the shutters drop, and the building tries to kill you.
+
+Off by default. Only new chunks. Your existing locks, picks and vault doors become the whole game loop, so it feels like what the mod was always building toward.
+
+- Six structures: one for each metal, plus a bank with three tiers.
+- Two ways in: quietly with a pick, or loudly with a drill.
+- No pickaxe shortcuts: shells cannot be broken.
+
+![Cutaway of the bank with three vault levels underground](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/bank.png?raw=true)
+
+## Heat and alarms
+
+### One heist, six beats
+
+Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You read it from bells, lamps, music and footsteps.
+
+**1 Find**Buy a survey map from a master locksmith, or stumble on one
+
+**2 Case**Watch patrols, find the bell ropes, read the ledger for the layout
+
+**3 Prepare**Cut ropes, silence lamps, drop guards quietly, plan the exit
+
+**4 Crack**Pick the vault door, or drill it and defend the drill
+
+**5 Loot**Your share is yours alone. Greed adds heat: each extra box is noisy
+
+**6 Get out**Taking the top prize always trips the alarm. Now run
+
+0 to 24
+
+**Quiet**Guards walk set routes. Heat cools slowly. Ambient music only.
+
+25 to 59
+
+**Stirring**Guards walk to the last noise. A Bellringer starts toward a bell. Lamps glow amber. Stop him and it cools.
+
+60 to 89
+
+**Alarm**Bells ring. Shutters fall on the side routes. Squads pour out of barracks doors. Heat no longer cools.
+
+90 to 100
+
+**Failsafe**A 30 second klaxon, then the building's own trap runs: water, lava, sculk, falling floors.
+
+**What adds heat**Lock slips, which harder locks punish more. A snapped pick is a big jump. Being seen. Tripwires. Sprinting on stone. Ringing a bell. Every box looted past your first.
+
+**What buys it back**Waiting in the dark. Cutting bell ropes before they ring. Killing the Bellringer mid-run. Stethoscope use. Going down a tier in a multi-tier bank does not reset heat.
+
+**Fairness rules**Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world.
+
+## The six structures
+
+### Six structures, climbing with the lock
+
+Loot tracks picking difficulty. The sweet spot narrows from 29 degrees to 3, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
+
+| Structure | Lock | Where | Rarity, chunks | Threat | Failsafe | Top prize |
+|---|---|---|---|---|---|---|
+| **Waystation Strongroom** | Gold, 29° | Roadsides in plains, taiga, meadow | 66 / 22 | 3 guards | Bell only, teaches heat | Iron, gold, emeralds, lock sets |
+| **Tidewatch Customs House** | Copper, 19° | Coasts and beaches | 84 / 27 | Patrols, drowned | Sluices flood the vault | Trident parts, tridents, gold |
+| **The Old Mint** | Iron, 7° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
+| **The Bank** | Gold, iron, diamond | Plains, desert, savanna | 120 / 36 | Full garrison | Shaft cage, then cistern | All three tiers in one run |
+| **The Deep Reserve** | Diamond, 3° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
+| **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Unique relics |
+
+Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.
+
+![Waystation thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/waystation.png?raw=true)
+
+![Customs house thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/customs.png?raw=true)
+
+![Mint thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/mint.png?raw=true)
+
+![Bank thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/bank.png?raw=true)
+
+![Deep reserve thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/reserve.png?raw=true)
+
+![Black treasury thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/treasury.png?raw=true)
+
+## Gold: Waystation Strongroom
+
+![Cutaway of a cabin, its cellar and a gold-doored strongroom](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/waystation.png?raw=true)
+
+### Waystation Strongroom
+
+A toll cabin on a road nobody uses. Small enough to finish in ten minutes, and built to teach the whole loop with no risk of losing your gear.
+
+1. **Cabin.** Two guards play dice. Walk past or take them out.
+2. **Cellar.** A ledger on the table marks the patrol and hints the bell.
+3. **Gold vault door.** The lock with the widest sweet spot in the game.
+4. **Strongroom.** Three deposit boxes. Reinforced shell on every side.
+5. **Yard bell.** One Bellringer. Reach it and two more guards come. That is the only failsafe.
+
+**Why it matters:** players meet heat here first, and find they can stop an alarm by reaching the Bellringer. Every later structure builds on this one lesson.
+
+## Copper: Tidewatch Customs House
+
+![Cutaway of a coastal customs hall with a copper vault under the sea bed](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/customs.png?raw=true)
+
+### Tidewatch Customs House
+
+A green-roofed hall and pier where smuggled goods get taxed. The vault sits under the sea bed, and that is the trap.
+
+1. **Pier and hall.** Patrols watch the water. You can come by boat to the hall's sea door, or walk in the front.
+2. **Stairwell.** The only dry route down, and a choke point on the way out.
+3. **Copper vault door.** Picked in a low tunnel with guards above you.
+4. **The vault.** Crates of seized cargo. Rare tridents sit behind the last row.
+5. **Sluices.** Three copper grates in the roof.
+
+**Failsafe, the tide:** a klaxon, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
+
+## Gold to diamond: The Bank
+
+![Cutaway of a quartz bank with three vault levels and a cistern below ground](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/bank.png?raw=true)
+
+### The Bank
+
+The one players will talk about. A quartz hall with gold trim, standing alone on a plain like it owns the place. Three vaults stack below it, so you choose how deep your nerve goes.
+
+1. **Colonnade.** Three ways in: the front, the roof hatch, or the coal cellar.
+2. **Banking hall.** Teller cages, clerks and a Bailiff. The clerks run for the bells first.
+3. **Lift shaft.** A chain lift and service stairs. The only link to every level.
+4. **Level one, gold.** Rows of deposit boxes. Fast money, and it is easy to stop here.
+5. **Level two, iron.** Strongroom. Heat carried from level one follows you down.
+6. **Level three, diamond.** The bullion vault, with a huge door and the best prize.
+7. **Cistern.** The failsafe tank for level three.
+
+**Failsafe in two stages:** at alarm, a shaft cage drops, so you must fight back up the service stairs. At full heat, the cistern opens onto level three and rises toward level two.
+
+**The greed test:** you can leave rich after level one. Each level deeper makes the trip back longer, and the only way out is up. That is what makes a good heist story to tell a friend.
+
+## Iron: The Old Mint
+
+![Cutaway of a mountain holding a foundry, a lava reservoir and an iron vault](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/mint.png?raw=true)
+
+### The Old Mint
+
+A foundry bored into a mountain, still running. Noise and heat everywhere, which helps you hide and also hides what is coming.
+
+1. **Adit.** A mine road in. Or find the ventilation shaft near the summit.
+2. **Foundry floor.** Blast furnaces and a work crew. Furnace noise masks your footsteps.
+3. **Crucible run.** A lava channel above the hall that you can see from the start. It is a promise.
+4. **Iron vault door.** Seven degrees of sweet spot. This is where slips begin to happen.
+5. **The vault.** Coin presses, ingots, diamonds and books.
+6. **Reservoir.** Molten metal held in the roof.
+
+**Failsafe, the pour:** the klaxon sounds, then the reservoir empties through the roof gratings. The lava fills from the far end first, so you always have a head start. Fire Resistance turns it from a death sentence into a clock. Items in lava still burn, so grab and go.
+
+## Diamond: The Deep Reserve
+
+![Cutaway of a sculk gallery leading to a diamond vault above a lava moat](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/reserve.png?raw=true)
+
+### The Deep Reserve
+
+No guards at all. The illagers sealed this vault and let sculk grow over the approach, so the corridor is the alarm.
+
+1. **Lift shaft.** A long way down. There is no quick way back.
+2. **Listening gallery.** Sensors in the floor. Wool, sneaking and thrown snowballs are your tools.
+3. **Catalysts.** Each noise grows the sculk toward you, so a careless run narrows the safe path.
+4. **Diamond vault door.** Three degrees. The hardest pick in the game, in silence.
+5. **The vault.** Stacks of everything, plus one Seal, needed for the Black Treasury.
+6. **Moat.** Lava held under the floor.
+
+**Failsafe, the wake:** heat here is noise. The pick scrape counts, so a slip is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms.
+
+## Netherite: The Black Treasury
+
+![Cutaway of a blackstone citadel hung on chains over a lava sea](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/treasury.png?raw=true)
+
+### The Black Treasury
+
+A citadel hanging on chains over a lava sea, where the Order sends what it cannot bear to lose. Netherite still cannot be picked, so the only way in is a key you assemble.
+
+1. **Ash bridge.** One long approach in full view, with ghasts drawn in by noise.
+2. **Gatehouse.** Blackstone halls with the elite garrison.
+3. **Netherite door.** Needs a Sovereign Key, forged from three Seals won in three Deep Reserves.
+4. **The Audit.** Boss room. The Auditor reads your stolen goods and scales the fight to what you carry.
+5. **Dropping floors.** Sections fall away into lava as the fight goes on.
+6. **The chains.** The fight's last phase cuts them one by one.
+
+**The payoff:** a long arc from one gold lock to this door, and the relics inside exist nowhere else. It fits your existing rule that netherite can never be picked. The rule becomes the hook that makes this the last door.
+
+## Enemies, tools and rewards
+
+### The Counting Order
+
+An illager guild. It gives raids a reason, and the mobs build on what players already know.
+
+**Turnkey.** Patrolling melee guard. Walks routes, and checks doors you left open.
+
+**Bellringer.** Unarmed and fast. Sprints for the nearest bell at Stirring. Stop this one and the alarm stops.
+
+**Clerk.** Bank only. Hides, then calls for help if you ignore them.
+
+**Bailiff.** Armoured heavy with a tower shield. Comes out at Alarm and blocks corridors.
+
+**The Auditor.** Black Treasury boss. Reads what you stole and scales to it.
+
+Squads scale with players nearby, as trial spawners do, and come from barracks doors you can spot while casing.
+
+### Heist kit
+
+Sold by the master locksmith, so the villager and the heist feed each other.
+
+**Survey map.** Points to the nearest vault of a tier.
+
+**Stethoscope.** A short click tells you if you are nearer the sweet spot. Skill still decides it.
+
+**Rope cutters.** Cut a bell rope so that bell can never ring.
+
+**Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.
+
+A pick is quiet and takes skill. A drill is loud and takes a strong team. Both work, so groups plan around the players they have.
+
+### Rewards
+
+Each player gets their own share once, as with the vanilla vault block, so friends never fight over a box.
+
+**Gold.** Iron, gold, emeralds, lock sets.
+
+**Copper.** The above, with tridents and rarer trades.
+
+**Iron.** Diamonds, enchanted books, trim templates.
+
+**Diamond.** Netherite scrap, top books, a Seal.
+
+**Netherite relics.** Whisper Pick, which makes no sound. The Vault Crown, a wearable trophy. The Skeleton Key, one use, opens one sealed vault door below netherite. A rare Deed lets you keep a vault you cracked.
+
+Clean runs pay more. Finish with heat under Stirring and a bonus box opens.
+
+## No shortcuts
+
+### No shortcuts
+
+Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to its structure. Shell blocks cannot be mined, moved, blown up or obtained. A ward zone covers the same space.
+
+| How a player tries it | What stops it | How it works |
+|---|---|---|
+| Pickaxe on the door or wall | Shell and sealed door cannot be broken | Hardness −1, same as bedrock |
+| Tunnelling around | Shell covers all six sides, floor and roof too | You can reach it. You just stop there |
+| TNT, creepers, beds, respawn anchors | Blast resistance as high as bedrock | Set in block settings |
+| Wither, ender dragon | Immune block tags | wither_immune, dragon_immune |
+| Pistons, sticky pistons | Cannot be pushed or pulled | Piston behaviour set to block |
+| Endermen, fire, water, lava | Not holdable, not flammable, solid | Left out of the tags |
+| Ender pearls | Pearls hit solid blocks, and the sealed door is solid | Normal block collision, tested with a gametest |
+| Chorus fruit | No teleport into the ward from outside | The random teleport is the one real hole, so the ward blocks it |
+| Hoppers, minecarts, droppers | A box's items are private to its viewer | Rolled from normal loot tables, so other mods' items still appear |
+| Logging out mid-heist | Heat stays. You return at the entrance | State is saved with the structure |
+| Creative mode and operators | Allowed on purpose | Same as bedrock. Needed for testing and repairs |
+
+Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
+
+## Build plan and decisions
+
+### Build order
+
+**Slice 1: Waystation.** Shell, ward, sealed door, heat, one guard and one bell, per-player loot, the world option. If this is not fun, stop and fix it here.
+
+**Slice 2: The Bank.** Full enemy set, multi-tier heat, shaft cage, cistern, heist kit.
+
+**Slice 3: Customs and Mint.** Flood and lava failsafes.
+
+**Slice 4: Reserve and Treasury.** Noise as heat, the Auditor, Seals, relics.
+
+Models and animation use the bbmodel MCP, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.
+
+**World options:** vaultsEnabled is off by default, per world, and affects new chunks only. Turning it off later leaves generated vaults in place. Deeds and lava item loss are on by default.
+
+### Decided
+
+**1. Faction.** Illagers, the Counting Order.
+
+**2. Thermal drill.** Yes, the loud route.
+
+**3. Skeleton Key.** Sealed vault doors only. Player locks stay safe.
+
+**4. Loot.** Each player's share once. Defences re-arm after 7 in-game days.
+
+**5. Keep a vault.** Yes. A rare Deed retires a structure and turns its shell into ordinary blocks. Servers can turn Deeds off.
+
+**6. Lava.** Burns dropped gear by default. A setting sends it to a box at the entrance instead.
+
+**7. Rarity.** Rarer: spreads of 66 to 120 chunks.
+
+### PRD changes needed
+
+**Pickaxe rule.** The non-goal says a lock never stops a pickaxe. Add: except a sealed door in a generated structure.
+
+**Protection non-goal.** Stays. Shell is never obtainable, so players gain no protection.
+
+**Uninstall promise.** "Removing the mod leaves an ordinary world" stops being true for vaults: their mod blocks vanish. Worth saying plainly since it is opt-in.
+
+**Trapping rule.** Doors never trap anyone. Sealed vaults need a carve-out, backed by the always-one-exit rule.
+
+**Scope.** New mobs, world generation and items take the mod past doors. This is the biggest choice here: it makes More Doors a content mod.
+
+Picking stays as is. PICK-2, netherite cannot be picked, carries over and becomes the hook for the Treasury.

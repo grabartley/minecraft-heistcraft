@@ -1,0 +1,28 @@
+{
+  "parent": "more-doors:root",
+  "display": {
+    "icon": {
+      "id": "more-doors:oak_hatch"
+    },
+    "title": {
+      "translate": "advancements.more-doors.hatch_me_if_you_can.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.hatch_me_if_you_can.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "big_hatch_placed"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

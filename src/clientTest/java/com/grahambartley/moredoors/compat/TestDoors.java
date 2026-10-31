@@ -10,7 +10,6 @@ import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.block.BlockSetType;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
 import net.minecraft.util.Identifier;
@@ -27,7 +26,7 @@ public final class TestDoors {
   private static final DoorRegistrations UNREGISTERED =
       new DoorRegistrations() {
         @Override
-        public void registerBlock(final Identifier id, final DoorBlock block) {}
+        public void registerBlock(final Identifier id, final net.minecraft.block.Block block) {}
 
         @Override
         public void registerItem(final Identifier id, final BlockItem item) {}

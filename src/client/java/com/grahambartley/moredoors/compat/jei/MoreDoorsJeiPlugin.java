@@ -2,17 +2,22 @@ package com.grahambartley.moredoors.compat.jei;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.compat.AccessoryInfo;
+import com.grahambartley.moredoors.compat.AccessoryItems;
+import com.grahambartley.moredoors.compat.AlarmLockExamples;
+import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
+import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
-import com.grahambartley.moredoors.knock.Doorbells;
+import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -34,20 +39,28 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
   private final Supplier<List<RecipeViewerInfo>> accessories;
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
+  private final Supplier<List<CraftingExample>> alarmLocks;
 
   public MoreDoorsJeiPlugin() {
     this(
         ModDoors::doors,
-        () -> AccessoryInfo.forShippedItems(Doorbells.item()),
+        () ->
+            Stream.concat(
+                    AccessoryInfo.forShippedItems(AccessoryItems.shipped()).stream(),
+                    HatchInfo.forHatches(ModHatches.hatches()).stream())
+                .toList(),
         DyeItem::byColor,
-        new MinecraftExampleStacks());
+        new MinecraftExampleStacks(),
+        () -> AlarmLockExamples.forEveryMetal(new MinecraftExampleStacks()));
   }
 
   MoreDoorsJeiPlugin(
       final Supplier<List<RegisteredDoor>> doors,
       final Supplier<List<RecipeViewerInfo>> accessories,
       final Function<DyeColor, DyeItem> dyes,
-      final ExampleStacks stacks) {
+      final ExampleStacks stacks,
+      final Supplier<List<CraftingExample>> alarmLocks) {
+    this.alarmLocks = alarmLocks;
     this.doors = doors;
     this.accessories = accessories;
     this.dyes = dyes;
@@ -76,12 +89,14 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
     for (final RecipeViewerInfo info : accessories.get()) {
       registration.addIngredientInfo(info.item(), info.lines().toArray(Text[]::new));
     }
-    final List<RecipeEntry<CraftingRecipe>> dyeing =
-        DoorDyeingExamples.forDoors(registered, dyes, stacks).stream()
+    final List<RecipeEntry<CraftingRecipe>> examples =
+        Stream.concat(
+                DoorDyeingExamples.forDoors(registered, dyes, stacks).stream(),
+                alarmLocks.get().stream())
             .map(JeiShapelessExamples::of)
             .toList();
-    if (!dyeing.isEmpty()) {
-      registration.addRecipes(RecipeTypes.CRAFTING, dyeing);
+    if (!examples.isEmpty()) {
+      registration.addRecipes(RecipeTypes.CRAFTING, examples);
     }
   }
 }

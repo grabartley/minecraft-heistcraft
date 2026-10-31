@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.compat.AccessoryInfo;
+import com.grahambartley.moredoors.compat.AccessoryItems;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
 import com.grahambartley.moredoors.compat.RecordingExampleStacks;
@@ -85,7 +86,12 @@ class MoreDoorsEmiPluginTest {
   void everyAccessoryGetsAnInfoPage() {
     final EmiRegistry registry = registryWith(List.of());
     final List<RecipeViewerInfo> accessories =
-        AccessoryInfo.forShippedItems(new Item(new Item.Settings()));
+        AccessoryInfo.forShippedItems(
+            new AccessoryItems(
+                new Item(new Item.Settings()),
+                new Item(new Item.Settings()),
+                new Item(new Item.Settings()),
+                metal -> new Item(new Item.Settings())));
 
     plugin(List.of(), accessories).register(registry);
 
@@ -144,7 +150,8 @@ class MoreDoorsEmiPluginTest {
             shown.add(example);
             return mock(EmiRecipe.class);
           }
-        });
+        },
+        List::of);
   }
 
   private static EmiRegistry registryWith(final List<RecipeEntry<CraftingRecipe>> recipes) {

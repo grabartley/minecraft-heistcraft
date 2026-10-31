@@ -44,6 +44,16 @@ public final class DoorSettings {
     return () -> base(mapColor, STONE_STRENGTH).sounds(sounds).requiresTool();
   }
 
+  public static Supplier<AbstractBlock.Settings> opaqueStone() {
+    return () ->
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.STONE_GRAY)
+            .strength(STONE_STRENGTH)
+            .sounds(BlockSoundGroup.STONE)
+            .requiresTool()
+            .pistonBehavior(PistonBehavior.DESTROY);
+  }
+
   public static Supplier<AbstractBlock.Settings> metal(final MapColor mapColor) {
     return metal(mapColor, BlockSoundGroup.METAL);
   }

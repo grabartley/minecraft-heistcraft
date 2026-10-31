@@ -1,0 +1,474 @@
+{
+  "parent": "more-doors:all_the_moves",
+  "display": {
+    "icon": {
+      "id": "more-doors:vault_door"
+    },
+    "title": {
+      "translate": "advancements.more-doors.door_hoarder.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.door_hoarder.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "glass_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:glass_door"
+          }
+        ]
+      }
+    },
+    "windowed_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:windowed_door"
+          }
+        ]
+      }
+    },
+    "gold_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:gold_door"
+          }
+        ]
+      }
+    },
+    "netherite_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:netherite_door"
+          }
+        ]
+      }
+    },
+    "deepslate_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:deepslate_door"
+          }
+        ]
+      }
+    },
+    "quartz_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:quartz_door"
+          }
+        ]
+      }
+    },
+    "barn_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:barn_door"
+          }
+        ]
+      }
+    },
+    "screen_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:screen_door"
+          }
+        ]
+      }
+    },
+    "barred_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:barred_door"
+          }
+        ]
+      }
+    },
+    "tuff_brick_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:tuff_brick_door"
+          }
+        ]
+      }
+    },
+    "sandstone_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:sandstone_door"
+          }
+        ]
+      }
+    },
+    "prismarine_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:prismarine_door"
+          }
+        ]
+      }
+    },
+    "purpur_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:purpur_door"
+          }
+        ]
+      }
+    },
+    "gilded_blackstone_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:gilded_blackstone_door"
+          }
+        ]
+      }
+    },
+    "keep_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:keep_door"
+          }
+        ]
+      }
+    },
+    "porthole_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:porthole_door"
+          }
+        ]
+      }
+    },
+    "mushroom_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:mushroom_door"
+          }
+        ]
+      }
+    },
+    "bone_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:bone_door"
+          }
+        ]
+      }
+    },
+    "wrought_iron_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:wrought_iron_door"
+          }
+        ]
+      }
+    },
+    "ice_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:ice_door"
+          }
+        ]
+      }
+    },
+    "amethyst_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:amethyst_door"
+          }
+        ]
+      }
+    },
+    "sculk_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:sculk_door"
+          }
+        ]
+      }
+    },
+    "bookshelf_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:bookshelf_door"
+          }
+        ]
+      }
+    },
+    "stained_glass_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:stained_glass_door"
+          }
+        ]
+      }
+    },
+    "dutch_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:dutch_door"
+          }
+        ]
+      }
+    },
+    "pet_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:pet_door"
+          }
+        ]
+      }
+    },
+    "saloon_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:saloon_door"
+          }
+        ]
+      }
+    },
+    "shoji_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:shoji_door"
+          }
+        ]
+      }
+    },
+    "portcullis_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:portcullis_door"
+          }
+        ]
+      }
+    },
+    "roller_shutter_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:roller_shutter_door"
+          }
+        ]
+      }
+    },
+    "curtain_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:curtain_door"
+          }
+        ]
+      }
+    },
+    "automatic_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:automatic_door"
+          }
+        ]
+      }
+    },
+    "vault_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:vault_door"
+          }
+        ]
+      }
+    },
+    "drawbridge_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:drawbridge_door"
+          }
+        ]
+      }
+    },
+    "camouflage_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:camouflage_door"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "glass_door"
+    ],
+    [
+      "windowed_door"
+    ],
+    [
+      "gold_door"
+    ],
+    [
+      "netherite_door"
+    ],
+    [
+      "deepslate_door"
+    ],
+    [
+      "quartz_door"
+    ],
+    [
+      "barn_door"
+    ],
+    [
+      "screen_door"
+    ],
+    [
+      "barred_door"
+    ],
+    [
+      "tuff_brick_door"
+    ],
+    [
+      "sandstone_door"
+    ],
+    [
+      "prismarine_door"
+    ],
+    [
+      "purpur_door"
+    ],
+    [
+      "gilded_blackstone_door"
+    ],
+    [
+      "keep_door"
+    ],
+    [
+      "porthole_door"
+    ],
+    [
+      "mushroom_door"
+    ],
+    [
+      "bone_door"
+    ],
+    [
+      "wrought_iron_door"
+    ],
+    [
+      "ice_door"
+    ],
+    [
+      "amethyst_door"
+    ],
+    [
+      "sculk_door"
+    ],
+    [
+      "bookshelf_door"
+    ],
+    [
+      "stained_glass_door"
+    ],
+    [
+      "dutch_door"
+    ],
+    [
+      "pet_door"
+    ],
+    [
+      "saloon_door"
+    ],
+    [
+      "shoji_door"
+    ],
+    [
+      "portcullis_door"
+    ],
+    [
+      "roller_shutter_door"
+    ],
+    [
+      "curtain_door"
+    ],
+    [
+      "automatic_door"
+    ],
+    [
+      "vault_door"
+    ],
+    [
+      "drawbridge_door"
+    ],
+    [
+      "camouflage_door"
+    ]
+  ]
+}

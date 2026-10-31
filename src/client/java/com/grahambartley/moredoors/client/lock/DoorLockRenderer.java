@@ -4,20 +4,19 @@ import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
+import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockLeaf;
 import com.grahambartley.moredoors.lock.LockPlacement;
 import com.grahambartley.moredoors.lock.LockSwing;
-import com.grahambartley.moredoors.lock.LockableDoors;
+import com.grahambartley.moredoors.lock.LockVisibility;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -78,7 +77,15 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
-    if (!LockableDoors.isLockable(state)) {
+    if (!LockVisibility.isDrawn(state, MoreDoorsClient.serverConfig().get())) {
+      return;
+    }
+    if (state.getBlock() instanceof TrapdoorBlock) {
+      TrapdoorLockRenderer.render(world, matrices, consumers, camera, pos, lock, state);
+      return;
+    }
+    if (state.getBlock() instanceof HatchBlock) {
+      HatchLockRenderer.render(world, matrices, consumers, camera, tick, pos, lock);
       return;
     }
     for (final LockFace face : LockFace.values()) {
@@ -102,12 +109,12 @@ public final class DoorLockRenderer {
     final boolean swings = state.get(DoorBlock.OPEN) && !slides && leafSwing.isEmpty();
     final int leafWidth =
         leafSwing.map(LeafSwing::width).orElseGet(() -> LockLeaf.widthAt(world, pos));
-    final Vec3d offset =
-        LockPlacement.offsetFor(state.with(DoorBlock.OPEN, false), leafWidth, face);
+    final Vec3d offset = LockPlacement.offsetFor(state, leafWidth, face);
     final double progress = LeafSwing.progressAt(world, pos, tick);
     final Vec3d swung =
         swings
-            ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))
+            ? LockSwing.swing(
+                offset, facing, state.get(DoorBlock.HINGE), LockPlacement.leafThickness(state))
             : leafSwing
                 .map(leaf -> leaf.swing(offset, progress))
                 .orElseGet(() -> offset.add(SlidingPanelOffsets.at(world, pos, tick)));
@@ -122,23 +129,11 @@ public final class DoorLockRenderer {
             -facing.asRotation()
                 + face.turnDegrees()
                 + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE))));
-    matrices.translate(-0.5, -0.5, -0.5);
-    final MinecraftClient client = MinecraftClient.getInstance();
-    client
-        .getBlockRenderManager()
-        .getModelRenderer()
-        .render(
-            matrices.peek(),
-            consumers.getBuffer(TexturedRenderLayers.getEntityCutout()),
-            null,
-            client
-                .getBakedModelManager()
-                .getModel(FittedLockModels.of(lock.metal(), lock.locked())),
-            1.0f,
-            1.0f,
-            1.0f,
-            WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))),
-            OverlayTexture.DEFAULT_UV);
+    FittedLockDrawing.draw(
+        matrices,
+        consumers,
+        lock,
+        WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))));
     matrices.pop();
   }
 }

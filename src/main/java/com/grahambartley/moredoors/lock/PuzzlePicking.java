@@ -105,7 +105,7 @@ public final class PuzzlePicking {
     }
     final LockConfig locks = ServerConfigHolder.current().locks();
     final Optional<DoorLock> lock =
-        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
+        PickTargets.stillPickable(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.attachment.AttachmentHolders;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import java.util.List;
@@ -17,7 +18,7 @@ public final class LockAnchor {
   public static Optional<BlockPos> of(final ServerWorld world, final BlockPos pos) {
     if (world == null
         || pos == null
-        || !(world.getBlockState(pos).getBlock() instanceof DoorBlock)) {
+        || !AttachmentHolders.holds(world.getBlockState(pos).getBlock())) {
       return Optional.empty();
     }
     return DoorStructures.at(world, pos)
@@ -31,7 +32,11 @@ public final class LockAnchor {
     }
     return DoorStructures.at(world, anchor)
         .map(DoorStructure::reservedPositions)
-        .orElseGet(() -> List.of(anchor, anchor.up()));
+        .orElseGet(
+            () ->
+                world.getBlockState(anchor).contains(DoorBlock.HALF)
+                    ? List.of(anchor, anchor.up())
+                    : List.of(anchor));
   }
 
   private static BlockPos lowerHalfOf(final ServerWorld world, final BlockPos pos) {

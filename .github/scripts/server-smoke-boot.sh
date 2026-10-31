@@ -47,6 +47,7 @@ drain_log() {
 
 mkdir -p "$RUN_DIR"
 echo "eula=true" > "$RUN_DIR/eula.txt"
+touch "$RUN_DIR/server.properties"
 
 mkfifo "$FIFO" "$OUT_FIFO"
 tee "$LOG" < "$OUT_FIFO" &

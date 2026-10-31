@@ -32,12 +32,14 @@ class LockFeedbackTest {
     "REFUSED,block.door.rattle",
     "NO_KEY,block.door.rattle",
     "NOT_LOCKABLE,block.door.rattle",
+    "WORKED_BY_A_LEVER,block.door.rattle",
     "PICKED,block.door.unlock",
     "PICK_UNPICKABLE,block.door.rattle",
     "PICK_BROKEN,block.door.pick_break",
     "PICKING,block.door.pick",
     "PICK_GIVEN_UP,block.door.rattle",
     "ALREADY_FITTED,block.door.rattle",
+    "BUILT_IN,block.door.rattle",
     "DISABLED,block.door.rattle"
   })
   @DisplayName("every outcome the door reacts to picks the sound that describes it")
@@ -63,12 +65,14 @@ class LockFeedbackTest {
         "REFUSED",
         "NO_KEY",
         "NOT_LOCKABLE",
+        "WORKED_BY_A_LEVER",
         "PICKED",
         "PICKING",
         "PICK_UNPICKABLE",
         "PICK_BROKEN",
         "PICK_GIVEN_UP",
         "ALREADY_FITTED",
+        "BUILT_IN",
         "DISABLED"
       },
       mode = EnumSource.Mode.EXCLUDE)

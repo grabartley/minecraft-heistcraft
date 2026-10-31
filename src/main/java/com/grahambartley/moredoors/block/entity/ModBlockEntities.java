@@ -6,6 +6,8 @@ import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.hatch.HatchBlockEntity;
+import com.grahambartley.moredoors.hatch.RegisteredHatch;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
 import java.util.function.Predicate;
@@ -31,11 +33,14 @@ public final class ModBlockEntities {
   public static final Identifier ANIMATED_LEAF_ID =
       Identifier.of(MoreDoors.MOD_ID, "animated_leaf_door");
 
+  public static final Identifier HATCH_ID = Identifier.of(MoreDoors.MOD_ID, "hatch");
+
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
   private static BlockEntityType<DyedDoorBlockEntity> dyedDoor;
   private static BlockEntityType<DyedSlidingDoorBlockEntity> dyedSlidingDoor;
   private static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor;
   private static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf;
+  private static BlockEntityType<HatchBlockEntity> hatch;
 
   private ModBlockEntities() {}
 
@@ -74,6 +79,14 @@ public final class ModBlockEntities {
             blocks(doors, AnimatedLeafDoor.class::isInstance));
   }
 
+  public static void registerHatches(final List<RegisteredHatch> hatches) {
+    hatch =
+        register(
+            HATCH_ID,
+            HatchBlockEntity::new,
+            hatches.stream().map(RegisteredHatch::block).toArray(Block[]::new));
+  }
+
   private static Block[] blocks(final List<RegisteredDoor> doors, final Predicate<Block> kept) {
     return doors.stream().map(RegisteredDoor::block).filter(kept).toArray(Block[]::new);
   }
@@ -106,6 +119,10 @@ public final class ModBlockEntities {
 
   public static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf() {
     return registered(animatedLeaf);
+  }
+
+  public static BlockEntityType<HatchBlockEntity> hatch() {
+    return registered(hatch);
   }
 
   private static <T extends BlockEntity> BlockEntityType<T> registered(

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.client.registry;
 
+import com.grahambartley.moredoors.hatch.RegisteredHatch;
 import com.grahambartley.moredoors.registry.DoorTransparency;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
@@ -15,6 +16,13 @@ public final class DoorRenderLayers {
         door ->
             BlockRenderLayerMap.INSTANCE.putBlock(
                 door.block(), layerFor(door.definition().transparency())));
+  }
+
+  public static void registerHatches(final List<RegisteredHatch> hatches) {
+    hatches.forEach(
+        hatch ->
+            BlockRenderLayerMap.INSTANCE.putBlock(
+                hatch.block(), layerFor(hatch.definition().transparency())));
   }
 
   public static RenderLayer layerFor(final DoorTransparency transparency) {

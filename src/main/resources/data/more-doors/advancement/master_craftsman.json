@@ -1,0 +1,30 @@
+{
+  "parent": "more-doors:trade_secrets",
+  "display": {
+    "icon": {
+      "id": "more-doors:diamond_lock"
+    },
+    "title": {
+      "translate": "advancements.more-doors.master_craftsman.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.master_craftsman.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "nbt": "{VillagerData:{profession:\"more-doors:locksmith\",level:5}}"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

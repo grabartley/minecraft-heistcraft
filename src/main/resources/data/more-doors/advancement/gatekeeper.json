@@ -1,0 +1,28 @@
+{
+  "parent": "more-doors:root",
+  "display": {
+    "icon": {
+      "id": "more-doors:gate_lever"
+    },
+    "title": {
+      "translate": "advancements.more-doors.gatekeeper.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.gatekeeper.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "raised": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "gate_raised"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "raised"
+    ]
+  ]
+}

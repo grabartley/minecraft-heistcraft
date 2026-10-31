@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.advancement.LockAdvancements;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
@@ -39,10 +40,13 @@ public final class LockFeedback {
     if (player != null && outcome.speaks()) {
       player.sendMessage(Text.translatable(outcome.translationKey()), true);
     }
+    LockAdvancements.credit(world, pos, player, outcome);
   }
 
   static boolean isHeardOnlyByTheActor(final LockOutcome outcome) {
-    return outcome == LockOutcome.ALREADY_FITTED || outcome == LockOutcome.DISABLED;
+    return outcome == LockOutcome.ALREADY_FITTED
+        || outcome == LockOutcome.BUILT_IN
+        || outcome == LockOutcome.DISABLED;
   }
 
   public static void scrape(final ServerWorld world, final BlockPos pos) {
@@ -70,9 +74,11 @@ public final class LockFeedback {
       case REFUSED,
               NO_KEY,
               NOT_LOCKABLE,
+              WORKED_BY_A_LEVER,
               PICK_UNPICKABLE,
               PICK_GIVEN_UP,
               ALREADY_FITTED,
+              BUILT_IN,
               DISABLED ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());

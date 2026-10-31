@@ -19,20 +19,58 @@ class ConfigSerializerTest {
   @DisplayName("a config written out and read back is the config that went in")
   void roundTripPreservesEverything() {
     final MoreDoorsConfig original =
-        new MoreDoorsConfig(
-            new MultiBlockConfig(
-                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
-                3,
-                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
-                2,
-                false),
-            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
-            new LockConfig(
-                false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
-            new KnockingConfig(
-                new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)));
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(
+                new MultiBlockConfig(
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                    3,
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                    2,
+                    false))
+            .withSlidingDoors(new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))
+            .withLocks(
+                new LockConfig(
+                    false,
+                    true,
+                    5,
+                    false,
+                    new PickingConfig(new PickDurations(10, 20, 30, 40), false)))
+            .withKnocking(
+                new KnockingConfig(
+                    new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)))
+            .withAdvancements(new AdvancementConfig(75, 0))
+            .withLoot(new LootConfig(false, 250, false, true));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
+  }
+
+  @Test
+  @DisplayName("a file written before the loot section loads the shipped loot")
+  void aFileWithoutLootLoadsTheDefaults() {
+    assertEquals(LootConfig.DEFAULT, parse("{\"advancements\":{\"advancementGoalXp\":5}}").loot());
+  }
+
+  @Test
+  @DisplayName("a loot weight outside the range is clamped on load")
+  void outOfRangeLootWeightIsClampedOnLoad() {
+    assertEquals(500, parse("{\"loot\":{\"worldLootWeight\":9000}}").loot().worldLootWeight());
+  }
+
+  @Test
+  @DisplayName("a file written before the advancements section loads the shipped experience")
+  void aFileWithoutAdvancementsLoadsTheDefaults() {
+    assertEquals(
+        AdvancementConfig.DEFAULT,
+        parse("{\"knocking\":{\"knockingEnabled\":false}}").advancements());
+  }
+
+  @Test
+  @DisplayName("experience outside the range is clamped on load")
+  void outOfRangeExperienceIsClampedOnLoad() {
+    assertEquals(
+        new AdvancementConfig(0, 1000),
+        parse("{\"advancements\":{\"advancementGoalXp\":-5,\"advancementChallengeXp\":9000}}")
+            .advancements());
   }
 
   @Test

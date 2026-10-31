@@ -14,6 +14,9 @@
     "more-doors:wrought_iron_door",
     "more-doors:amethyst_door",
     "more-doors:sculk_door",
-    "more-doors:vault_door"
+    "more-doors:vault_door",
+    "more-doors:iron_hatch",
+    "more-doors:vault_hatch",
+    "more-doors:camouflage_door"
   ]
 }

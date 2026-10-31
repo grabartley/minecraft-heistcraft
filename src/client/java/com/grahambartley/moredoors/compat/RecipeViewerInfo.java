@@ -30,6 +30,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String HEAVY_SWING_KEY = KEY_PREFIX + "heavy_swing";
   public static final String LOWERS_KEY = KEY_PREFIX + "lowers";
   public static final String FLUSH_KEY = KEY_PREFIX + "flush";
+  public static final String CAMOUFLAGE_KEY = KEY_PREFIX + "camouflage";
   public static final String DYED_KEY = KEY_PREFIX + "dyed";
   public static final String DUTCH_HALVES_KEY = KEY_PREFIX + "dutch_halves";
   public static final String PET_FLAP_KEY = KEY_PREFIX + "pet_flap";
@@ -46,6 +47,8 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
   private static final List<String> BOOKSHELF_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, FLUSH_KEY);
+  private static final List<String> CAMOUFLAGE_LINES =
+      List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, CAMOUFLAGE_KEY);
   private static final List<String> DYED_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY, DYED_KEY);
   private static final List<String> DUTCH_LINES =
@@ -95,6 +98,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
     return switch (door.definition().kind()) {
       case MULTI_BLOCK -> MULTI_BLOCK_LINES;
       case BOOKSHELF -> BOOKSHELF_LINES;
+      case CAMOUFLAGE -> CAMOUFLAGE_LINES;
       case DYED -> DYED_LINES;
       case DUTCH -> DUTCH_LINES;
       case PET -> PET_LINES;

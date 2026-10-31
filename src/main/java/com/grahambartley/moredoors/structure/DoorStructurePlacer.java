@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.DoorSegment;
+import com.grahambartley.moredoors.block.StructureBlock;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import java.util.Optional;
@@ -26,7 +27,7 @@ public final class DoorStructurePlacer {
   }
 
   public static Optional<DoorStructure> place(
-      final ServerWorld world, final BaseDoorBlock block, final DoorStructure structure) {
+      final ServerWorld world, final StructureBlock block, final DoorStructure structure) {
     if (refusalFor(world, structure).isPresent()) {
       return Optional.empty();
     }
@@ -34,7 +35,7 @@ public final class DoorStructurePlacer {
     for (int column = 0; column < structure.width(); column++) {
       for (int row = 0; row < structure.height(); row++) {
         final BlockPos pos = structure.posAt(column, row);
-        world.setBlockState(pos, stateFor(block, structure, column, row), Block.NOTIFY_ALL);
+        world.setBlockState(pos, block.closedCell(structure, column, row), Block.NOTIFY_ALL);
       }
     }
 
@@ -63,7 +64,7 @@ public final class DoorStructurePlacer {
         return Optional.of(RefusalReason.NO_ROOM_TO_SWING);
       }
     }
-    return hasFloorUnderItsSwing(world, structure)
+    return structure.motion().isHatch() || hasFloorUnderItsSwing(world, structure)
         ? Optional.empty()
         : Optional.of(RefusalReason.NO_FLOOR_TO_SWING_OVER);
   }

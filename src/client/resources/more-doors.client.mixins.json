@@ -3,6 +3,8 @@
 	"package": "com.grahambartley.moredoors.mixin.client",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"AdvancementTabPaintingMixin",
+		"HatchBreakingMixin",
 		"PlayerEntityModelMixin"
 	],
 	"injectors": {

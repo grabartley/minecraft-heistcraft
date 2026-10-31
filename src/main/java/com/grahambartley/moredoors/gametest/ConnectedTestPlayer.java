@@ -103,6 +103,11 @@ public final class ConnectedTestPlayer implements AutoCloseable {
     context.complete();
   }
 
+  public static void leaveWithoutFinishing(
+      final TestContext context, final ServerPlayerEntity player) {
+    leave(context.getWorld().getServer().getPlayerManager(), player);
+  }
+
   @Override
   public void close() {
     leave(server.getPlayerManager(), player);

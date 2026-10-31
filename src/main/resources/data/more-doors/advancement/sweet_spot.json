@@ -1,0 +1,26 @@
+{
+  "parent": "more-doors:root",
+  "display": {
+    "icon": {
+      "id": "more-doors:lockpick"
+    },
+    "title": {
+      "translate": "advancements.more-doors.sweet_spot.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.sweet_spot.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "picked": {
+      "trigger": "more-doors:lock_picked",
+      "conditions": {}
+    }
+  },
+  "requirements": [
+    [
+      "picked"
+    ]
+  ]
+}

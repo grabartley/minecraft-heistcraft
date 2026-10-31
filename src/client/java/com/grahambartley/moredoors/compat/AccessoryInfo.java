@@ -1,13 +1,20 @@
 package com.grahambartley.moredoors.compat;
 
+import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LocksmithConfig;
+import com.grahambartley.moredoors.config.SwitchConfig;
+import com.grahambartley.moredoors.gate.GateLevers;
+import com.grahambartley.moredoors.keyhole.KeyholeSwitches;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickTiers;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.locksmith.Locksmiths;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,10 +49,27 @@ public final class AccessoryInfo {
   static final String DOORBELL_PLACING_KEY = KEY_PREFIX + "doorbell.placing";
   static final String DOORBELL_CHIME_KEY = KEY_PREFIX + "doorbell.chime";
   static final String DOORBELL_NO_SIGNAL_KEY = KEY_PREFIX + "doorbell.no_signal";
+  static final String KEYHOLE_CRAFTING_KEY = KEY_PREFIX + "keyhole.crafting";
+  static final String KEYHOLE_BINDING_KEY = KEY_PREFIX + "keyhole.binding";
+  static final String KEYHOLE_USING_KEY = KEY_PREFIX + "keyhole.using";
+  static final String KEYHOLE_LOCKS_KEY = KEY_PREFIX + "keyhole.locks";
+  static final String KEYHOLE_PICKING_KEY = KEY_PREFIX + "keyhole.picking";
+  static final String KEYHOLE_UNPICKABLE_KEY = KEY_PREFIX + "keyhole.unpickable";
+  static final String ALARM_CRAFTING_KEY = KEY_PREFIX + "alarm_tumbler.crafting";
+  static final String ALARM_TRIGGER_KEY = KEY_PREFIX + "alarm_tumbler.trigger";
+  static final String ALARM_REACH_KEY = KEY_PREFIX + "alarm_tumbler.reach";
+  static final String ALARM_LOOKS_KEY = KEY_PREFIX + "alarm_tumbler.looks";
+  static final String GATE_LEVER_LINKING_KEY = KEY_PREFIX + "gate_lever.linking";
+  static final String GATE_LEVER_PULLING_KEY = KEY_PREFIX + "gate_lever.pulling";
+  static final String GATE_LEVER_MANY_KEY = KEY_PREFIX + "gate_lever.many";
+  static final String GATE_LEVER_NO_SIGNAL_KEY = KEY_PREFIX + "gate_lever.no_signal";
+  static final String LOCKSMITH_BENCH_JOB_KEY = KEY_PREFIX + "locksmith_bench.job";
+  static final String LOCKSMITH_BENCH_TRADES_KEY = KEY_PREFIX + "locksmith_bench.trades";
+  static final String LOCKSMITH_BENCH_COPYING_KEY = KEY_PREFIX + "locksmith_bench.copying";
 
   private AccessoryInfo() {}
 
-  public static List<RecipeViewerInfo> forShippedItems(final Item doorbell) {
+  public static List<RecipeViewerInfo> forShippedItems(final AccessoryItems items) {
     final List<RecipeViewerInfo> pages = new ArrayList<>();
     for (final LockMetal metal : LockMetal.softestFirst()) {
       pages.add(forLock(metal));
@@ -55,7 +79,13 @@ public final class AccessoryInfo {
     }
     pages.add(forKeyring());
     pages.add(forLockpick());
-    pages.add(forDoorbell(doorbell));
+    pages.add(forAlarmTumbler());
+    pages.add(forDoorbell(items.doorbell()));
+    pages.add(forGateLever(items.gateLever()));
+    pages.add(forLocksmithBench(items.locksmithBench()));
+    for (final LockMetal metal : LockMetal.softestFirst()) {
+      pages.add(forKeyhole(metal, items.keyhole(metal)));
+    }
     return List.copyOf(pages);
   }
 
@@ -118,6 +148,52 @@ public final class AccessoryInfo {
                 seconds(
                     Math.max(DoorbellBlock.PRESS_TICKS, DoorbellConfig.DEFAULT_COOLDOWN_TICKS))),
             Text.translatable(DOORBELL_NO_SIGNAL_KEY)));
+  }
+
+  static RecipeViewerInfo forGateLever(final Item gateLever) {
+    return new RecipeViewerInfo(
+        GateLevers.NAME,
+        gateLever,
+        List.of(
+            Text.translatable(GATE_LEVER_LINKING_KEY, GateLeverConfig.DEFAULT_GATE_LEVER_RANGE),
+            Text.translatable(GATE_LEVER_PULLING_KEY),
+            Text.translatable(GATE_LEVER_MANY_KEY),
+            Text.translatable(GATE_LEVER_NO_SIGNAL_KEY)));
+  }
+
+  static RecipeViewerInfo forLocksmithBench(final Item bench) {
+    return new RecipeViewerInfo(
+        Locksmiths.BENCH_NAME,
+        bench,
+        List.of(
+            Text.translatable(LOCKSMITH_BENCH_JOB_KEY),
+            Text.translatable(LOCKSMITH_BENCH_TRADES_KEY),
+            Text.translatable(
+                LOCKSMITH_BENCH_COPYING_KEY, LocksmithConfig.DEFAULT_KEY_COPY_EMERALDS)));
+  }
+
+  static RecipeViewerInfo forAlarmTumbler() {
+    return new RecipeViewerInfo(
+        LockItems.ALARM_TUMBLER_NAME,
+        LockItems.alarmTumbler(),
+        List.of(
+            Text.translatable(ALARM_CRAFTING_KEY),
+            Text.translatable(ALARM_TRIGGER_KEY, AlarmConfig.DEFAULT_ALARM_RADIUS),
+            Text.translatable(ALARM_REACH_KEY, AlarmConfig.DEFAULT_ALARM_DOORBELL_RADIUS),
+            Text.translatable(ALARM_LOOKS_KEY)));
+  }
+
+  static RecipeViewerInfo forKeyhole(final LockMetal metal, final Item keyhole) {
+    return new RecipeViewerInfo(
+        KeyholeSwitches.nameOf(metal),
+        keyhole,
+        List.of(
+            Text.translatable(KEYHOLE_CRAFTING_KEY),
+            Text.translatable(KEYHOLE_BINDING_KEY),
+            Text.translatable(KEYHOLE_USING_KEY, seconds(SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS)),
+            Text.translatable(KEYHOLE_LOCKS_KEY),
+            Text.translatable(
+                PickTiers.isPickable(metal) ? KEYHOLE_PICKING_KEY : KEYHOLE_UNPICKABLE_KEY)));
   }
 
   static String seconds(final int ticks) {

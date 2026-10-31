@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLockEntry;
 import com.grahambartley.moredoors.lock.LockItem;
@@ -100,7 +101,9 @@ class ClientLockUseTest {
     final ClientLockUse use =
         new ClientLockUse(
             locks,
-            () -> LockConfig.DEFAULT.withLocksEnabled(locksEnabled),
+            () ->
+                MoreDoorsConfig.DEFAULT.withLocks(
+                    LockConfig.DEFAULT.withLocksEnabled(locksEnabled)),
             (player, lockId) -> hasKey && lockId.equals(ID));
 
     assertEquals(

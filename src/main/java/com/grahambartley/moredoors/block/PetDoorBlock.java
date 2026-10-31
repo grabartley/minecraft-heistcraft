@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.advancement.PetDoorWitnesses;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.pet.PetFlapColumn;
 import com.grahambartley.moredoors.pet.PetPassage;
@@ -127,6 +128,7 @@ public class PetDoorBlock extends BaseDoorBlock {
                   flapSound(),
                   FLAP_VOLUME,
                   serverWorld.getRandom().nextFloat() * FLAP_PITCH_SPREAD + FLAP_LOWEST_PITCH));
+      PetDoorWitnesses.credit(serverWorld, flap);
     }
   }
 

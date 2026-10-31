@@ -19,7 +19,7 @@ Stay out of the game until the end. A render takes about a second. A game launch
 
 1. Create the project at `~/blockbench/more_doors/<style>/<style>.bbmodel` with `bbmodel_create`, format `free`. Projects stay outside the repo.
 2. Add cubes. Use `bbmodel_edit` for a few. When a door needs loops, write the cubes into the project with a script, because edit responses are long.
-3. Slice: `$PY $TOOLS/door_cells.py <style> --assets $ASSETS`
+3. Slice: `$PY $TOOLS/door_cells.py <style> --assets $ASSETS`, then `$PY $TOOLS/door_edges.py --assets $ASSETS`. The second step pulls frame ends off the door's outer edges, so they do not go black in a wall or z-fight with it when the door stands open.
 4. Preview what ships: `$PY $TOOLS/door_preview.py <style> --assets $ASSETS --sizes 1x2,3x3,5x5 --wall block/stone_bricks`
 5. Render `~/blockbench/more_doors/previews/<style>.bbmodel` with `bbmodel_render`, three-quarter, lighting outdoor, about 1000x470. Look at the image.
 6. Repeat from step 2. Stop after three passes on one door and note what is unresolved.
@@ -44,17 +44,43 @@ One leaf covers both hinges: the right hinge mirrors the left, and an open model
 
 A cube crossing cells is cut at the seam and the cut faces are dropped, so draw a strap as one long cube. Nothing is cut past the door's outer edge. Rotated cubes stay whole, in the cell holding their origin, and block models allow one axis at 22.5 or 45 degrees.
 
+## Hatches
+
+A hatch lies flat, so it has its own slicer. Author it the same way, as a flat leaf, with these extra rules:
+
+- The leaf is y 13 to 16, with its hinge at x 0. Columns run along x, rows along z, and each runs first, inner, last, with only at 64. So the project holds a three by three leaf, a one wide strip, a one long strip, and a one by one, as `~/blockbench/more_doors/hatches/kit.py` lays out.
+- A cube named `#rail` from x 96 is the hinge rail left in the floor. A cube named `#handle` from x 112 is the handle, drawn at the centre of the free edge. A cube named `#item` from x 128 is added to the item model only.
+- Slice: `$PY $TOOLS/hatch_cells.py <style> --assets $ASSETS --particle <texture>`. This writes the cell models, the rail, the handle, the item model, and the blockstate.
+- Preview: `$PY $TOOLS/hatch_preview.py <style> --assets $ASSETS --sizes 5x5,4x4 --floor block/stone_bricks`. Add `--degrees 45` or `--degrees 90` for the swing and `--underside` to see it from below. Render it from the `top` view with `orthographic` on, and set it into the floor it would really be built in.
+
+A closed hatch is walked on, so a 5x5 from above is the main view. The underside is seen as often.
+
 ## Materials
 
 Name a cube and it needs no faces or UV.
 
 | Name | Gives |
 |---|---|
-| `@iron.bevel#anything` | A swatch from `door_hardware.png`. Metals: iron, darkiron, gold, copper, brass, bronze, netherite, wood_dark. Kinds: bevel, flat, stud, rough |
+| `@iron.bevel#anything` | A swatch from `door_hardware.png`. Metals: iron, darkiron, gold, copper, brass, bronze, netherite. Kinds: bevel, flat, stud, rough |
 | `@v:block/oak_planks#x` | A vanilla texture, world aligned |
+| `@v:block/oak_planks~#x` | The same, turned a quarter, so planks run upright like door boards |
+| `@v:block/end_rod[0,0,2,15]#x` | One window of a vanilla sheet, for a texture that is not a tile |
+| `@v:block/glass[2,2,5,5]^#x` | The same window on the two large faces only, kept out of the quad split |
 | `@m:block/my_sheet#x` | A mod texture, world aligned |
 
 For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `more-doors:block/foo`.
+
+**Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning, and [ADR 0064](../../../docs/adr/0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) covers tiles with a border.
+
+- A style names its panel in `tools/door_materials.py`. `PANELS` gives the vanilla texture and `TURNED` lists the styles whose planks run upright. The slicer reads both, for the panel and the particle.
+- A tile with its own pattern, such as bricks, planks, stone, and purpur, tiles as the vanilla block does. Each cell shows one whole tile, so seams line up at every size.
+- A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `door_materials.py` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `model()` in the slicer cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every family and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
+- A new vanilla texture with a border goes in `BORDERED` here and in `VanillaMaterialTexturesTest`. Tile it at 5x5 next to the same tile in this mode before choosing. A pattern that sits in the middle of the tile, as in cut copper or emerald block, does not suit it. The middle of glass is empty, so a pane reads as clear and any frame must be geometry.
+- A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner cell, from `glint_group()` in `door_cells.py`, never in `inner` or `middle`. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Judge glass against a light backdrop, because the sky is what sits behind it in game.
+- The split multiplies cubes. `Door.frame` draws a two sided frame as one cube right through the leaf, which saves two thirds of them. Slice such a door with `--framed`, so the panel gives up its edges to the frame.
+- Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
+- A swatch is for hardware only: hinges, handles, studs, straps, and thin bands. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
+- A mod texture needs a reason: vanilla has no equal. The list lives in `VanillaMaterialTexturesTest`, and a new block texture fails that test until it is added with its reason in the ADR. Item sprites are not block surfaces and stay ours.
 
 ## Quality Bar
 
@@ -64,18 +90,20 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **One idea per door.** A strong frame and that one feature. Everything else stays quiet.
 - **No two doors blur together.** Check with `door_lineup.py`, which stands every door side by side.
 - **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame, the hinges, and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
-- **Low contrast.** Relief uses the door's own material and shows through shadow. Keep bright or saturated colour to small accents.
+- **No grid.** A 5x5 reads as one smooth door. If you can count the blocks in it, the tile or the geometry is wrong. Bordered tiles use the quad split above, and a tile with a motif, such as the arches in prismarine bricks, does not belong in a field.
+- **One motif appears once.** `inner` and `middle` repeat, so nothing that reads as a motif goes in them, including a band in every row. Put a crest, a scroll, or a corner detail in `last` and `only` of one row. A double door then shows a matched pair at its meeting edge. Bars, ribs, and pleats are the door's one idea and may repeat, as a run of even lines. Check 5x5 and 4x4 before calling it done.
+- **Low contrast.** Relief stays close to the door's own material. Keep bright or saturated colour to small accents.
 - **Match vanilla.** Use the palette of the blocks around it. A door should look like Mojang could have added it.
 - **Big doors are not small doors repeated.** If a 5x5 reads as a grid of little squares, the cell design is wrong.
 
-- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up and motifs must repeat evenly.
+- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up.
 - **A frame runs unbroken** round the whole door, with stepped depth.
 - **Nothing pokes into the wall.** A door sits in a doorway, so hinges and frames stay inside the door's edge. A hinge is a slim barrel in the door's own metal, not a block on its side.
 - **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size. One hinge per row.
 - **Both faces have relief.** The back is never flat.
 - **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands 1 to 2 pixels proud, never more than 3.
-- **Nothing is drawn twice.** A detail that is now geometry gets repainted out of the panel PNG with Pillow. Keep the 16x16 look and the palette.
-- **A one-off carving stays in one cell,** so it does not repeat at 5x5.
+- **Identity is geometry.** A door's look comes from its shape and its choice of vanilla blocks, never from paint on a panel. A slit of light is a cube of sea lantern, a porthole is a real hole with glass in it, and a rib is a cube of bone.
+- **Vanilla does the contrast.** Models have no ambient occlusion, so a relief in the panel's own texture vanishes head on. Give a frame or a band a second vanilla block, or a thin hardware edge. Check every vanilla door head on, not just three-quarter.
 - **Collision and outlines do not change.** Keep every model file name.
 
 A detail that must sit at the true centre of a leaf cannot live in a cell. It is a moving part, so use `moving-part`.

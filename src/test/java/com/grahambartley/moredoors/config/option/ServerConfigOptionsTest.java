@@ -18,14 +18,23 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ServerConfigOptionsTest {
 
   @Test
-  @DisplayName("the server's sections are sizes, then sliding, then locks, then knocking")
+  @DisplayName("the server's sections run from sizes through to built-in locks")
   void listsItsSections() {
     assertEquals(
         List.of(
             SizeOptions.section(),
             SlidingOptions.section(),
             LockOptions.section(),
-            KnockingOptions.section()),
+            KnockingOptions.section(),
+            AdvancementOptions.section(),
+            LootOptions.section(),
+            CamouflageOptions.section(),
+            HatchOptions.section(),
+            BuiltInLockOptions.section(),
+            GateLeverOptions.section(),
+            SwitchOptions.section(),
+            AlarmOptions.section(),
+            LocksmithOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -38,7 +47,16 @@ class ServerConfigOptionsTest {
         SizeOptions.options().size()
             + SlidingOptions.options().size()
             + LockOptions.options().size()
-            + KnockingOptions.options().size(),
+            + KnockingOptions.options().size()
+            + AdvancementOptions.options().size()
+            + LootOptions.options().size()
+            + CamouflageOptions.options().size()
+            + HatchOptions.options().size()
+            + BuiltInLockOptions.options().size()
+            + GateLeverOptions.options().size()
+            + SwitchOptions.options().size()
+            + AlarmOptions.options().size()
+            + LocksmithOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -107,7 +125,41 @@ class ServerConfigOptionsTest {
             "knocking.doorbellsEnabled",
             "knocking.doorbellRadius",
             "knocking.doorbellVolume",
-            "knocking.doorbellCooldown"),
+            "knocking.doorbellCooldown",
+            "advancements.advancementGoalXp",
+            "advancements.advancementChallengeXp",
+            "loot.worldLootEnabled",
+            "loot.worldLootWeight",
+            "loot.lockLootEnabled",
+            "loot.pickLootEnabled",
+            "camouflage.camouflageHidesLock",
+            "camouflage.camouflagePickByHand",
+            "camouflage.camouflageCopiesTinted",
+            "hatches.minHatchSize",
+            "hatches.maxHatchSize",
+            "hatches.splitWideHatches",
+            "hatches.trapdoorLocksEnabled",
+            "builtInLocks.builtInLocksEnabled",
+            "builtInLocks.vaultDoorMetal",
+            "builtInLocks.netheriteDoorMetal",
+            "builtInLocks.vaultHatchMetal",
+            "builtInLocks.builtInStartsLocked",
+            "gateLevers.gateLeversEnabled",
+            "gateLevers.gateLeverRange",
+            "switches.keyholesEnabled",
+            "switches.keyholePulseTicks",
+            "switches.keyholeLatchEnabled",
+            "switches.keyholePickingEnabled",
+            "alarms.alarmsEnabled",
+            "alarms.alarmRadius",
+            "alarms.alarmVolume",
+            "alarms.alarmCooldownTicks",
+            "alarms.alarmDoorbellRadius",
+            "alarms.alarmOnGiveUp",
+            "locksmith.locksmithEnabled",
+            "locksmith.locksmithShopsEnabled",
+            "locksmith.keyCopyEnabled",
+            "locksmith.keyCopyEmeralds"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

@@ -32,10 +32,6 @@ public record DoorLockSyncPayload(boolean replacesEverything, List<DoorLockEntry
     entries = List.copyOf(entries);
   }
 
-  public static DoorLockSyncPayload snapshot(final List<DoorLockEntry> entries) {
-    return new DoorLockSyncPayload(true, entries);
-  }
-
   public static DoorLockSyncPayload delta(final DoorLockEntry entry) {
     return new DoorLockSyncPayload(false, List.of(entry));
   }

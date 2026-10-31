@@ -72,7 +72,7 @@ class DoorMotionTest {
   @EnumSource(DoorMotion.class)
   @DisplayName("only a swinging door ever splits, and only a drawbridge lowers")
   void onlyASwingSplitsAndOnlyADrawbridgeLowers(final DoorMotion motion) {
-    assertEquals(motion != DoorMotion.SWING, motion.neverSplits());
+    assertEquals(motion != DoorMotion.SWING && motion != DoorMotion.HATCH, motion.neverSplits());
     assertEquals(motion == DoorMotion.LOWER, motion.lowers());
   }
 }

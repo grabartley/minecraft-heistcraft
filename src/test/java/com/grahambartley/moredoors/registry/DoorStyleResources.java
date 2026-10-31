@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.registry;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.moredoors.MoreDoors;
@@ -41,7 +42,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public static final int SALOON_VARIANTS = 48;
   public static final int SLIDING_VARIANTS = 48;
   public static final int BOOKSHELF_VARIANTS = 25;
-  public static final int DYED_VARIANTS = 48;
+  public static final int DYED_VARIANTS = 192;
   public static final int DUTCH_VARIANTS = 576;
   public static final int PET_VARIANTS = 768;
 
@@ -52,7 +53,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public int variantCount() {
     return switch (kind) {
       case MULTI_BLOCK, VAULT -> MULTI_BLOCK_VARIANTS;
-      case BOOKSHELF -> BOOKSHELF_VARIANTS;
+      case BOOKSHELF, CAMOUFLAGE -> BOOKSHELF_VARIANTS;
       case DYED -> DYED_VARIANTS;
       case DUTCH -> DUTCH_VARIANTS;
       case PET -> PET_VARIANTS;
@@ -76,7 +77,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public List<Path> blockModels() {
     return switch (kind) {
       case MULTI_BLOCK, VAULT -> multiBlockModels();
-      case BOOKSHELF -> bookshelfModels();
+      case BOOKSHELF, CAMOUFLAGE -> bookshelfModels();
       case DYED -> dyedModels();
       case DUTCH -> dutchModels();
       case PET -> petModels();
@@ -100,10 +101,22 @@ public record DoorStyleResources(String style, DoorKind kind) {
     final List<Path> models = new ArrayList<>();
     for (final DoorDye dye : DoorDye.values()) {
       for (final String segment : SEGMENTS) {
-        for (final String hinge : HINGES) {
-          for (final String swing : SWINGS) {
-            models.add(
-                blockModel(style + "_" + dye.asString() + "_" + segment + "_" + hinge + swing));
+        for (final String column : COLUMNS) {
+          for (final String hinge : HINGES) {
+            for (final String swing : SWINGS) {
+              models.add(
+                  blockModel(
+                      style
+                          + "_"
+                          + dye.asString()
+                          + "_"
+                          + segment
+                          + "_"
+                          + column
+                          + "_"
+                          + hinge
+                          + swing));
+            }
           }
         }
       }
@@ -245,6 +258,52 @@ public record DoorStyleResources(String style, DoorKind kind) {
     }
   }
 
+  public Set<String> texturesDrawn() {
+    final Set<String> drawn = new LinkedHashSet<>();
+    blockModels().forEach(model -> drawn.addAll(texturesDrawnBy(model)));
+    return drawn;
+  }
+
+  public static Set<String> texturesDrawnBy(final Path model) {
+    if (!Files.isRegularFile(model)) {
+      return Set.of();
+    }
+    try {
+      final JsonObject document =
+          JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8)).getAsJsonObject();
+      if (!document.has("elements") || !document.has("textures")) {
+        return Set.of();
+      }
+      final JsonObject textures = document.getAsJsonObject("textures");
+      final Set<String> drawn = new LinkedHashSet<>();
+      for (final JsonElement element : document.getAsJsonArray("elements")) {
+        for (final var face : element.getAsJsonObject().getAsJsonObject("faces").asMap().values()) {
+          final String slot = face.getAsJsonObject().get("texture").getAsString().substring(1);
+          if (textures.has(slot)) {
+            drawn.add(textures.get(slot).getAsString());
+          }
+        }
+      }
+      return drawn;
+    } catch (final IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
+  }
+
+  public List<Path> panelTextures() {
+    final List<Path> panels = new ArrayList<>();
+    for (final String segment : SEGMENTS) {
+      for (final String column : COLUMNS) {
+        panels.add(blockTexture(style + "_" + segment + "_" + column));
+      }
+    }
+    return panels;
+  }
+
+  public static Path blockTexture(final String name) {
+    return ASSETS.resolve("textures/block").resolve(name + ".png");
+  }
+
   private Path itemTexture() {
     return ASSETS.resolve("textures/item").resolve(style + ".png");
   }
@@ -256,7 +315,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
           List.of(blockModel(SLIDING_PANEL_MODEL));
       case CURTAIN -> List.of(blockModel(CURTAIN_PANEL_MODEL));
       case DRAWBRIDGE -> List.of(blockModel(DRAWBRIDGE_PANEL_MODEL));
-      case SALOON -> List.of();
+      case SALOON, CAMOUFLAGE -> List.of();
     };
   }
 

@@ -86,18 +86,26 @@ class ConfigFileTest {
       "a saved config survives being written and loaded again, as it must across a restart")
   void savedConfigSurvivesReload() {
     final MoreDoorsConfig config =
-        new MoreDoorsConfig(
-            new MultiBlockConfig(
-                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
-                3,
-                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
-                2,
-                false),
-            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
-            new LockConfig(
-                false, true, 9, false, new PickingConfig(new PickDurations(11, 22, 33, 44), true)),
-            new KnockingConfig(
-                KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false)));
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(
+                new MultiBlockConfig(
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                    3,
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                    2,
+                    false))
+            .withSlidingDoors(new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))
+            .withLocks(
+                new LockConfig(
+                    false,
+                    true,
+                    9,
+                    false,
+                    new PickingConfig(new PickDurations(11, 22, 33, 44), true)))
+            .withKnocking(
+                new KnockingConfig(
+                    KnockConfig.DEFAULT.withEnabled(true),
+                    DoorbellConfig.DEFAULT.withEnabled(false)));
 
     assertTrue(ConfigFile.save(paths(), config));
 

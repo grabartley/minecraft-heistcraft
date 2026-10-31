@@ -11,14 +11,14 @@ public final class LockUseDecision {
   public static LockOutcome decide(
       final ItemStack held,
       final Optional<DoorLock> fitted,
-      final boolean lockable,
+      final LockFitting fitting,
       final boolean sneaking,
       final boolean hasMatchingKey,
       final LockConfig locks) {
     final LockOutcome application =
         sneaking && fitted.isPresent()
             ? LockOutcome.PASS
-            : LockApplication.decide(held, fitted, lockable);
+            : LockApplication.decide(held, fitted, fitting);
     if (application != LockOutcome.PASS) {
       return locks.locksEnabled() ? application : LockOutcome.DISABLED;
     }

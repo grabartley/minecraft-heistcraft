@@ -25,6 +25,17 @@ class LockSwingTest {
   };
 
   @Test
+  @DisplayName("a thick leaf swings about its own corner, so a face ends up on the open leaf")
+  void aThickLeafSwingsAboutItsOwnCorner() {
+    final Vec3d onTheOuterFace = new Vec3d(0.0, 1.0, 0.5);
+
+    final Vec3d swung = LockSwing.swing(onTheOuterFace, Direction.EAST, DoorHinge.RIGHT, 0.25);
+
+    assertEquals(0.5, swung.getX(), TOLERANCE);
+    assertEquals(0.75, swung.getZ(), TOLERANCE);
+  }
+
+  @Test
   @DisplayName("a shut door leaves the lock exactly where it was placed")
   void aShutDoorDoesNotTurnTheLock() {
     for (final Direction facing : LEVEL) {

@@ -22,9 +22,9 @@ import java.util.function.UnaryOperator;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -58,7 +58,7 @@ public final class LockTestSupport {
     return stack;
   }
 
-  public static int keysMatching(final ServerPlayerEntity player, final UUID id) {
+  public static int keysMatching(final PlayerEntity player, final UUID id) {
     return player.getInventory().main.stream()
         .filter(stack -> stack.getItem() instanceof KeyItem)
         .filter(stack -> LockIdentity.matches(stack, id))

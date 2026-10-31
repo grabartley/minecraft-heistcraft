@@ -1,5 +1,14 @@
 package com.grahambartley.moredoors.command;
 
+import com.grahambartley.moredoors.config.option.AdvancementOptions;
+import com.grahambartley.moredoors.config.option.AlarmOptions;
+import com.grahambartley.moredoors.config.option.BuiltInLockOptions;
+import com.grahambartley.moredoors.config.option.CamouflageOptions;
+import com.grahambartley.moredoors.config.option.GateLeverOptions;
+import com.grahambartley.moredoors.config.option.HatchOptions;
+import com.grahambartley.moredoors.config.option.LocksmithOptions;
+import com.grahambartley.moredoors.config.option.LootOptions;
+import com.grahambartley.moredoors.config.option.SwitchOptions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -24,7 +33,16 @@ public final class MoreDoorsCommands {
             new SizeCommands(executor),
             new SlidingCommands(executor),
             new LockCommands(executor),
-            new KnockingCommands(executor));
+            new KnockingCommands(executor),
+            new OptionSectionCommands(executor, AdvancementOptions.section()),
+            new OptionSectionCommands(executor, LootOptions.section()),
+            new OptionSectionCommands(executor, CamouflageOptions.section()),
+            new OptionSectionCommands(executor, HatchOptions.section()),
+            new OptionSectionCommands(executor, BuiltInLockOptions.section()),
+            new OptionSectionCommands(executor, GateLeverOptions.section()),
+            new OptionSectionCommands(executor, SwitchOptions.section()),
+            new OptionSectionCommands(executor, AlarmOptions.section()),
+            new OptionSectionCommands(executor, LocksmithOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

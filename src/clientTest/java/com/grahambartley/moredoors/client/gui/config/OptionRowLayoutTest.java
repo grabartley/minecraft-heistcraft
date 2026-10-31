@@ -83,7 +83,7 @@ class OptionRowLayoutTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0, 1", "21, 1", "360, 340", "400, 340", "200, 180"})
+  @CsvSource({"0, 1", "21, 1", "500, 480", "560, 480", "200, 180"})
   void fitsTheRowToTheScreenItIsDrawnOn(final int available, final int expected) {
     assertEquals(expected, OptionRowLayout.rowWidth(available));
   }

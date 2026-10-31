@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.structure;
 
+import com.grahambartley.moredoors.block.StructureBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -36,7 +37,7 @@ public final class DoorStructureRedstone {
     for (final BlockPos pos :
         structure.positionsWith(row -> DoorStructureToggle.isRowOpen(world, structure, row))) {
       final BlockState state = world.getBlockState(pos);
-      if (state.getBlock() instanceof DoorBlock && state.get(DoorBlock.POWERED) != powered) {
+      if (state.getBlock() instanceof StructureBlock && state.get(DoorBlock.POWERED) != powered) {
         world.setBlockState(pos, state.with(DoorBlock.POWERED, powered), Block.NOTIFY_LISTENERS);
       }
     }
@@ -45,6 +46,6 @@ public final class DoorStructureRedstone {
 
   public static boolean isRecordedPowered(final ServerWorld world, final DoorStructure structure) {
     final BlockState state = world.getBlockState(structure.origin());
-    return state.getBlock() instanceof DoorBlock && state.get(DoorBlock.POWERED);
+    return state.getBlock() instanceof StructureBlock && state.get(DoorBlock.POWERED);
   }
 }

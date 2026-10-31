@@ -5,6 +5,8 @@ import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.lock.BuiltInLocks;
+import com.grahambartley.moredoors.lock.LockAnchor;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
 import com.grahambartley.moredoors.structure.DoorStructureEdits;
@@ -40,7 +42,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 
-public class BaseDoorBlock extends DoorBlock {
+public class BaseDoorBlock extends DoorBlock implements StructureBlock {
 
   public static final EnumProperty<DoorSegment> SEGMENT =
       EnumProperty.of("segment", DoorSegment.class);
@@ -98,13 +100,25 @@ public class BaseDoorBlock extends DoorBlock {
     return DoorStructurePlacer.structureFor(opening, splitting);
   }
 
+  @Override
+  public BlockState closedCell(final DoorStructure structure, final int column, final int row) {
+    return DoorStructurePlacer.stateFor(this, structure, column, row);
+  }
+
+  @Override
   public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {}
 
   public void applyItem(
       final ServerWorld world, final DoorStructure structure, final ItemStack stack) {}
 
+  @Override
   public void onCellsArranged(final ServerWorld world, final DoorStructure structure) {}
 
+  @Override
+  public void onHeading(
+      final ServerWorld world, final DoorStructure structure, final boolean open) {}
+
+  @Override
   public ItemStack droppedStack(final BlockView world, final BlockPos pos, final BlockState state) {
     return new ItemStack(asItem());
   }
@@ -124,6 +138,7 @@ public class BaseDoorBlock extends DoorBlock {
     return droppedStack(world, pos, state);
   }
 
+  @Override
   public boolean setStructureOpen(
       final ServerWorld world,
       final DoorStructure structure,
@@ -170,6 +185,7 @@ public class BaseDoorBlock extends DoorBlock {
     return false;
   }
 
+  @Override
   public boolean soundsItsOwnMovement() {
     return false;
   }
@@ -219,7 +235,14 @@ public class BaseDoorBlock extends DoorBlock {
         return state;
       }
       if (harvested) {
-        Block.dropStack(serverWorld, pos, droppedStack(world, pos, state));
+        Block.dropStack(
+            serverWorld,
+            pos,
+            BuiltInLocks.keptOnDrop(
+                serverWorld,
+                LockAnchor.of(serverWorld, pos).orElse(pos),
+                this,
+                droppedStack(world, pos, state)));
       }
     }
     return super.onBreak(world, pos, state, player);

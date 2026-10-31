@@ -61,4 +61,10 @@ class OptionLabelsTest {
     assertTrue(EnglishText.hasTextFor(OptionLabels.sectionKey(section)), section.id());
     assertTrue(EnglishText.hasTextFor(OptionLabels.sectionDescriptionKey(section)), section.id());
   }
+
+  @Test
+  @DisplayName("a choice is named by its own key")
+  void choiceKeys() {
+    assertEquals("more-doors.config.choice.iron", OptionLabels.choiceKey("iron"));
+  }
 }

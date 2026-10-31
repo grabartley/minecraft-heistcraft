@@ -19,6 +19,10 @@ public final class MatchingKey {
     player.getInventory().offerOrDrop(forLock(lock));
   }
 
+  public static void handTo(final PlayerEntity player, final LockMetal metal, final UUID lockId) {
+    player.getInventory().offerOrDrop(cut(metal, lockId));
+  }
+
   public static ItemStack cut(final LockMetal metal, final UUID lockId) {
     final ItemStack key = new ItemStack(LockItems.key(metal));
     LockIdentity.stamp(key, lockId);

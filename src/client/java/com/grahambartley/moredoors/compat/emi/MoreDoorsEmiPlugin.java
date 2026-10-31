@@ -1,13 +1,16 @@
 package com.grahambartley.moredoors.compat.emi;
 
 import com.grahambartley.moredoors.compat.AccessoryInfo;
+import com.grahambartley.moredoors.compat.AccessoryItems;
+import com.grahambartley.moredoors.compat.AlarmLockExamples;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
+import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.KeyCopyingExamples;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
-import com.grahambartley.moredoors.knock.Doorbells;
+import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -16,6 +19,7 @@ import dev.emi.emi.api.EmiRegistry;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.item.DyeItem;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
@@ -29,14 +33,20 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
   private final EmiRecipeBuilder recipes;
+  private final Supplier<List<CraftingExample>> alarmLocks;
 
   public MoreDoorsEmiPlugin() {
     this(
         ModDoors::doors,
-        () -> AccessoryInfo.forShippedItems(Doorbells.item()),
+        () ->
+            Stream.concat(
+                    AccessoryInfo.forShippedItems(AccessoryItems.shipped()).stream(),
+                    HatchInfo.forHatches(ModHatches.hatches()).stream())
+                .toList(),
         DyeItem::byColor,
         new MinecraftExampleStacks(),
-        new StandardEmiRecipeBuilder());
+        new StandardEmiRecipeBuilder(),
+        () -> AlarmLockExamples.forEveryMetal(new MinecraftExampleStacks()));
   }
 
   MoreDoorsEmiPlugin(
@@ -44,7 +54,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
       final Supplier<List<RecipeViewerInfo>> accessories,
       final Function<DyeColor, DyeItem> dyes,
       final ExampleStacks stacks,
-      final EmiRecipeBuilder recipes) {
+      final EmiRecipeBuilder recipes,
+      final Supplier<List<CraftingExample>> alarmLocks) {
+    this.alarmLocks = alarmLocks;
     this.doors = doors;
     this.accessories = accessories;
     this.dyes = dyes;
@@ -62,6 +74,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
       registry.addRecipe(recipes.info(info));
     }
     for (final CraftingExample example : DoorDyeingExamples.forDoors(registered, dyes, stacks)) {
+      registry.addRecipe(recipes.crafting(example));
+    }
+    for (final CraftingExample example : alarmLocks.get()) {
       registry.addRecipe(recipes.crafting(example));
     }
     for (final RecipeEntry<CraftingRecipe> entry :

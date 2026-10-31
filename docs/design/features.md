@@ -107,7 +107,7 @@ Shut: just a wall
 
 Open: a real doorway
 
-**Copying.** Works with any full, solid block. Glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand.
+**Copying.** Works with any full, solid block. Glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand. A locked door needs its key for this.
 
 **Locks and keyholes.** The lock stays hidden while the door is shut, so nothing gives it away. Pair with a keyhole switch hidden behind a painting.
 
@@ -157,7 +157,7 @@ Ding Dong
 
 Nine or more branches start at the root, so builders and burglars each find their own way. No chain runs past three steps.
 
-**Background:** a custom 16 by 16 tile of dark panels and brass keyholes, shown here enlarged.
+**Background:** one big locksmith's blueprint, 512 by 256, that scrolls with the tab and wraps without a seam.
 
 **Icons:** the mod's own items everywhere. These are the real textures.
 

@@ -26,8 +26,9 @@ class DoorLockSyncPayloadTest {
 
   private static Stream<DoorLockSyncPayload> payloads() {
     return Stream.of(
-        DoorLockSyncPayload.snapshot(List.of()),
-        DoorLockSyncPayload.snapshot(
+        new DoorLockSyncPayload(true, List.of()),
+        new DoorLockSyncPayload(
+            true,
             List.of(
                 DoorLockEntry.fitted(
                     new BlockPos(1, 2, 3),
@@ -57,7 +58,7 @@ class DoorLockSyncPayloadTest {
   @Test
   @DisplayName("a snapshot replaces everything the client knew, a delta does not")
   void onlyASnapshotReplacesEverything() {
-    assertTrue(DoorLockSyncPayload.snapshot(List.of()).replacesEverything());
+    assertTrue(new DoorLockSyncPayload(true, List.of()).replacesEverything());
     assertEquals(
         false,
         DoorLockSyncPayload.delta(DoorLockEntry.removed(new BlockPos(0, 0, 0)))

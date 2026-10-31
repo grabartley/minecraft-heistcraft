@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:it_fits",
+  "display": {
+    "icon": {
+      "id": "more-doors:keep_door"
+    },
+    "title": {
+      "translate": "advancements.more-doors.go_big_or_go_home.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.go_big_or_go_home.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "more-doors:door_placed",
+      "conditions": {
+        "min_width": 5,
+        "min_height": 5
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ]
+}

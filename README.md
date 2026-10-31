@@ -23,18 +23,25 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Fill any doorway with one item.** Place a door into an opening and it builds a door to match, from one block by two up to five by five by default. An even width splits into a double door. Sneak while placing to get one leaf instead. However big it is, it is one door: use any part to open it, break any part and you get one item back.
 - **Build with new styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice, amethyst, bookshelf, stained glass and more. Every one is crafted like a vanilla door and sits in the **More Doors** creative tab.
 - **Use doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise into the top of the doorway. The curtain and the automatic door part from the middle, and the automatic door opens by itself when a player walks up. The vault door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them ever closes on anyone.
-- **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
-- **Lock almost any door.** Craft a lock and you get its key. Fit the lock to a door, then sneak and use the door with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
+- **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall, and the camouflage door hides in any wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
+- **Fill a floor with a hatch.** A hatch does for a hole in a floor what a door does for a doorway. One item fills it, up to five by five, and an even length splits into a pair of leaves. Oak and glass open by hand, iron by redstone, and the vault hatch is slow and has its own lock.
+- **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then sneak and use it with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
+- **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
+- **Open redstone doors with a key.** A keyhole switch gives a signal for the right key, so a portcullis or barred door can have a keyed entry.
+- **Hear a lock being picked.** An alarm tumbler turns any lock into one that rings out when a pick fails on it.
+- **Trade with a locksmith.** Give a villager a Locksmith's Bench and buy picks, locks with their keys, and spare keys.
+- **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
+- **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
 ## The doors
 
 Every door opens by hand unless the table says otherwise. Hand-opened doors are opened by villagers too, except the roller shutter, vault door and drawbridge.
 
 <details>
-<summary><b>All 34 doors and their recipes</b></summary>
+<summary><b>All 35 doors and their recipes</b></summary>
 
 | Door | Recipe | Moves | Opens |
 |---|---|---|---|
@@ -62,6 +69,7 @@ Every door opens by hand unless the table says otherwise. Hand-opened doors are 
 | Amethyst Door | 4 amethyst shards with 2 calcite through the middle | Swings | By hand |
 | Sculk Door | 4 sculk with 2 polished deepslate through the middle | Swings | By hand |
 | Bookshelf Door | 6 bookshelves | Swings | By hand |
+| Camouflage Door | 4 cobblestone with 2 ink sacs through the middle | Swings | By hand |
 | Stained Glass Door | 4 glass panes with 2 iron nuggets through the middle, then any dye | Swings | By hand |
 | Dutch Door | 2 oak trapdoors over 4 oak planks | Swings, top half on its own | By hand |
 | Pet Door | 4 oak planks over 2 leather | Swings | By hand |
@@ -69,7 +77,7 @@ Every door opens by hand unless the table says otherwise. Hand-opened doors are 
 | Shoji Door | 4 cherry planks with 2 paper through the middle | Slides | By hand |
 | Curtain | 2 gold nuggets over 4 white wool, then any dye | Parts | By hand |
 | Automatic Door | 5 glass with a sculk sensor in the middle | Parts | By itself, for players |
-| Portcullis | 4 iron bars with 2 dark oak planks through the middle | Rises | Redstone only |
+| Portcullis | 4 iron bars with 2 dark oak planks through the middle | Rises | Redstone or a Gate Lever |
 | Roller Shutter | 4 iron ingots with 2 chains through the middle | Rises | By hand |
 | Drawbridge | 4 spruce planks with 2 chains up one side | Lowers | By hand |
 
@@ -89,6 +97,7 @@ The netherite door also needs a netherite upgrade smithing template. Wooden and 
 - **Dutch door.** Use the top half to open just the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.
 - **Pet door.** Tamed cats, dogs, parrots and other small tamed pets walk through the flap at its foot while the door is shut and unlocked. Nothing else does.
 - **Bookshelf door.** Shut, it fills its whole block, so it sits flush in a bookshelf wall.
+- **Camouflage door.** Each cell copies the block beside it, and the top row copies the block above it, so a shut door disappears into its wall. Only full, solid, opaque blocks can be copied. Sneak and use a cell with such a block in hand to choose its look, which keeps the block. A locked door needs its key for this. A lock on it is hidden while it is shut, and a knock sounds like the copied block, only hollow. Villagers leave it alone.
 - **Stained glass door and curtain.** Craft with any dye to colour them, and again to change the colour. The colour stays with the door when you break it and place it again.
 - **Sculk door.** Opens and closes without a sound or a vibration, so sculk sensors and wardens never notice it. Knocking on it is still heard.
 - **Amethyst door.** Chimes as it opens and closes.
@@ -99,9 +108,24 @@ Sliding, rising and parting doors never close onto a player or mob. They stop an
 
 Locks and knocking work on vanilla doors. The rest does not: a vanilla door is not resized to fit a doorway, split into a double door, made to slide or dyed, and villagers treat it as they always have.
 
+## Hatches
+
+A hatch fills a hole in a floor with one item, and sits flush with the top of the level you clicked. Click into the hole, on its wall or its bottom. The leaf swings upward and stands over the edge of the hole, so it needs clear space above its hinge as tall as the leaf is wide. An even length splits into a pair of leaves, and sneaking forces one. Any part opens the whole hatch, redstone works on the whole hatch, and breaking any part gives back one item. A hatch cannot go in a ceiling or open downward, and it never closes onto anyone.
+
+| Hatch | Recipe | Opens | Locks |
+|---|---|---|---|
+| Oak Hatch | 6 oak planks, in a ring with the corners out at the bottom | By hand | Takes a lock |
+| Iron Hatch | 6 iron ingots, in the same shape | Redstone only | Takes a lock |
+| Glass Hatch | 6 glass, in the same shape | By hand | Takes a lock |
+| Vault Hatch | 5 iron ingots round an iron block | By hand, taking two seconds | Has its own iron lock |
+
+Each recipe makes two. Hatches are not in the door tables, and villagers leave them alone. A vault hatch will not start moving while anyone is in its way, and that includes anyone standing on it.
+
 ## Locks and keys
 
-A lock and its key share an id. Any key with that id opens the lock, and nothing else does. There is no owner. Locks work on this mod's doors, vanilla doors and doors from other mods.
+A lock and its key share an id. Any key with that id opens the lock, and nothing else does. There is no owner. Locks work on this mod's doors, vanilla doors and trapdoors, and doors and trapdoors from other mods. A piston can push a locked trapdoor, and the lock goes with it.
+
+Vault doors and netherite doors have their lock built in. A new one has no id, so these doors stack as usual. Placing one gives the door a new id and gives you its key. The vault door's lock is iron and the netherite door's is netherite, and both are settings. No lock is drawn, and a padlock will not fit. Breaking the door gives it back with its id and metal, so its keys keep working and placing it gives no new key. A door placed before this was added has no lock until it is broken and placed again.
 
 <details>
 <summary><b>How a lock works</b></summary>
@@ -118,6 +142,7 @@ A lock and its key share an id. Any key with that id opens the lock, and nothing
 | Use or sneak and use, lock in hand | Door has no lock | Fits the lock. It starts unlocked |
 | Use, lock in hand | Door already has a lock | Refused. A door takes one lock |
 | Use, lock in hand | Saloon door | Refused. It cannot take a lock |
+| Use, lock in hand | Vault door or netherite door | Refused. It has a lock built in |
 | Sneak and use | Automatic door, you have its key | Locks or unlocks it. Locked, it stays shut when a player walks up. Unlocked, it opens for them again |
 | Anything | `locksEnabled` is off | Every lock is ignored, so doors open as normal, and a lock in hand is refused |
 | Sneak and use, lockpick in hand | `lockpickingEnabled` is off | The pick does nothing, so the door rattles as if you had no key |
@@ -165,6 +190,42 @@ A server can turn the minigame off with `minigameEnabled false`. Then you stay p
 
 </details>
 
+## Alarm locks
+
+An alarm tells you someone is picking your lock. Craft a copper ingot and redstone dust into an Alarm Tumbler, then craft that with any unfitted lock. You get the same lock, alarmed. It keeps its id and metal, and its keys still work. The item tooltip says Alarmed. Once fitted it looks like any other lock, apart from one copper pixel on its side.
+
+A slip, a snapped pick, or giving up part way rings a loud bell heard within 32 blocks. Doorbells within 8 blocks ring too, and loaded keyhole switches with the same key inside the bell's radius pulse once. A clean pick stays silent. One lock rings at most once every 10 seconds. It is sound only: there is no chat message and no notice to offline players.
+
+## Keyhole switches
+
+A keyhole switch is a small plate that gives a redstone signal for the right key, so a portcullis or barred door can have a keyed entry.
+
+Craft one from any lock and a stone button. The plate takes the lock's metal, but not its key. It goes on any wall, floor or ceiling, and the first key used on it binds it for good. Use it with that key from anywhere in your inventory or a keyring for a 5 second pulse. Sneak to latch the signal on or off. Any other key just rattles. A lockpick works at the plate's metal, gives one pulse if it succeeds, and netherite cannot be picked. Breaking a switch gives it back, still bound.
+
+A locked door still refuses redstone, so a door opened by a switch should be left unlocked.
+
+## Gate Levers
+
+A portcullis takes no padlock. A Gate Lever raises and lowers it with no redstone, and you protect the gate by where you put the lever.
+
+Craft one from a lever, an iron ingot and a chain. Sneak and use a portcullis with it in hand to link it, then place it on a wall or floor within 16 blocks of that gate. One gate can have many levers. Anyone can pull a lever, and it always shows where the gate is, however it was moved. It takes no lock and gives no redstone signal. Redstone still works, and a pull holds until the signal next changes. Breaking a lever gives back an unlinked one.
+
+## Locksmiths
+
+Craft a Locksmith's Bench from two iron ingots and a lockpick over three planks. An unemployed villager near one becomes a locksmith, and loses the job if the bench goes before they ever trade.
+
+| Level | Sells | Buys |
+|---|---|---|
+| Novice | Lockpicks, keyring, key copying | Iron nuggets |
+| Apprentice | Gold lock and key, copper lock and key | Copper ingots |
+| Journeyman | Iron lock and key | Gold ingots |
+| Expert | Diamond lock and key, doorbell | Tripwire hooks |
+| Master | Nothing yet, the slot is saved for later | Diamonds |
+
+New villages can also grow a small locksmith's shop, at most one per village, built to suit plains, desert, savanna, snowy and taiga villages. Villages already in your world do not change.
+
+Every lock comes with one key and has its own id, so two buyers never share a lock. A locksmith never sells a netherite lock. To copy a key, put it in the second slot with an emerald: you keep your key and get a copy of the same metal. One shift click buys one item.
+
 ## Knocking and doorbells
 
 Hit any door with an empty hand to knock. Everyone within 16 blocks hears it, on both sides, and it sounds like the door's material. Holding the hit still breaks the door as normal. Knocking works on every door, vanilla ones included, but not in creative or adventure mode.
@@ -209,6 +270,37 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `doorbellRadius` | 24 | How far a doorbell is heard, from 1 to 64 blocks |
 | `doorbellVolume` | 80 | How loud a doorbell is, from 1 to 100% |
 | `doorbellCooldown` | 40 | Ticks before a doorbell can ring again, from 0 to 1200. Never under one second |
+| `advancementGoalXp` | 50 | Experience for earning a goal advancement, from 0 to 1000 |
+| `advancementChallengeXp` | 100 | Experience for earning a challenge advancement, from 0 to 1000 |
+| `worldLootEnabled` | On | Off stops vanilla chests rolling anything from this mod |
+| `worldLootWeight` | 100 | How often a chest rolls something from this mod, from 0 to 500% of the usual rate |
+| `lockLootEnabled` | On | Off keeps locks and keyrings out of chests |
+| `pickLootEnabled` | On | Off keeps lockpicks out of chests |
+| `minHatchSize` | 1 | The narrowest opening a hatch will fill, in blocks |
+| `maxHatchSize` | 5 | The longest side of a hatch, in blocks |
+| `splitWideHatches` | On | An even length splits into a pair of leaves. Sneak while placing to force one leaf either way |
+| `trapdoorLocksEnabled` | On | Off stops locks fitting trapdoors and ignores the ones already fitted, without removing them |
+| `builtInLocksEnabled` | On | Off places new vault and netherite doors with no lock, and they take a padlock like any door |
+| `vaultDoorMetal` | Iron | The metal of a new vault door's lock |
+| `netheriteDoorMetal` | Netherite | The metal of a new netherite door's lock |
+| `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
+| `builtInStartsLocked` | Off | On starts a built-in lock locked |
+| `locksmithEnabled` | On | Off stops a bench giving the job. Locksmiths already in the world keep trading |
+| `locksmithShopsEnabled` | On | Off stops new villages growing a locksmith's shop. `locksmithEnabled` off does too |
+| `keyCopyEnabled` | On | Off removes key copying from every locksmith |
+| `keyCopyEmeralds` | 1 | What copying a key costs, from 1 to 16 emeralds |
+| `gateLeversEnabled` | On | Off makes every Gate Lever do nothing |
+| `gateLeverRange` | 16 | How far from its portcullis a Gate Lever can be placed, from 1 to 64 blocks |
+| `keyholesEnabled` | On | Off stops every keyhole switch giving a signal |
+| `keyholePulseTicks` | 100 | How long a keyhole switch pulses, from 20 to 1200 ticks |
+| `keyholeLatchEnabled` | On | Off stops a sneaking key latching a switch |
+| `keyholePickingEnabled` | On | Off stops lockpicks working on a switch |
+| `alarmsEnabled` | On | Off makes an alarmed lock act as a plain one |
+| `alarmRadius` | 32 | How far an alarm is heard, from 1 to 64 blocks |
+| `alarmVolume` | 100 | How loud an alarm is, from 1 to 100% |
+| `alarmCooldownTicks` | 200 | Ticks before one lock can ring again, from 20 to 6000 |
+| `alarmDoorbellRadius` | 8 | How close a doorbell must be to ring with an alarm, from 0 to 32 blocks |
+| `alarmOnGiveUp` | On | Off stops giving up part way setting off an alarm |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -243,6 +335,37 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors knocking doorbellRadius <1..64>
 /moredoors knocking doorbellVolume <1..100>
 /moredoors knocking doorbellCooldown <0..1200>
+/moredoors advancements advancementGoalXp <0..1000>
+/moredoors advancements advancementChallengeXp <0..1000>
+/moredoors loot worldLootEnabled <true|false>
+/moredoors loot worldLootWeight <0..500>
+/moredoors loot lockLootEnabled <true|false>
+/moredoors loot pickLootEnabled <true|false>
+/moredoors hatches minHatchSize <1 or more>
+/moredoors hatches maxHatchSize <1 or more>
+/moredoors hatches splitWideHatches <true|false>
+/moredoors hatches trapdoorLocksEnabled <true|false>
+/moredoors builtInLocks builtInLocksEnabled <true|false>
+/moredoors builtInLocks vaultDoorMetal <gold|copper|iron|diamond|netherite>
+/moredoors builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
+/moredoors builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
+/moredoors builtInLocks builtInStartsLocked <true|false>
+/moredoors gateLevers gateLeversEnabled <true|false>
+/moredoors gateLevers gateLeverRange <1..64>
+/moredoors switches keyholesEnabled <true|false>
+/moredoors switches keyholePulseTicks <20..1200>
+/moredoors switches keyholeLatchEnabled <true|false>
+/moredoors switches keyholePickingEnabled <true|false>
+/moredoors locksmith locksmithEnabled <true|false>
+/moredoors locksmith locksmithShopsEnabled <true|false>
+/moredoors locksmith keyCopyEnabled <true|false>
+/moredoors locksmith keyCopyEmeralds <1..16>
+/moredoors alarms alarmsEnabled <true|false>
+/moredoors alarms alarmRadius <1..64>
+/moredoors alarms alarmVolume <1..100>
+/moredoors alarms alarmCooldownTicks <20..6000>
+/moredoors alarms alarmDoorbellRadius <0..32>
+/moredoors alarms alarmOnGiveUp <true|false>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

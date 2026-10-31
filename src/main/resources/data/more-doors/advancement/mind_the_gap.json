@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:hatch_me_if_you_can",
+  "display": {
+    "icon": {
+      "id": "more-doors:iron_hatch"
+    },
+    "title": {
+      "translate": "advancements.more-doors.mind_the_gap.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.mind_the_gap.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "fell_through_hatch"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

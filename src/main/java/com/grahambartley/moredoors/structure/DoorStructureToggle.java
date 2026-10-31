@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.StructureBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
@@ -28,7 +29,7 @@ public final class DoorStructureToggle {
 
   public static boolean isOpen(final ServerWorld world, final DoorStructure structure) {
     final BlockState state = world.getBlockState(structure.origin());
-    return state.getBlock() instanceof DoorBlock && state.get(DoorBlock.OPEN);
+    return state.getBlock() instanceof StructureBlock && state.get(DoorBlock.OPEN);
   }
 
   public static boolean hasRoomToSwing(final ServerWorld world, final DoorStructure structure) {
@@ -45,7 +46,7 @@ public final class DoorStructureToggle {
       final boolean open,
       final Entity opener) {
     final BlockState origin = world.getBlockState(structure.origin());
-    return origin.getBlock() instanceof BaseDoorBlock block
+    return origin.getBlock() instanceof StructureBlock block
         && block.setStructureOpen(world, structure, open, opener);
   }
 
@@ -64,7 +65,7 @@ public final class DoorStructureToggle {
   public static boolean isRowOpen(
       final ServerWorld world, final DoorStructure structure, final int row) {
     final BlockState hinge = world.getBlockState(structure.posAt(0, row));
-    return hinge.getBlock() instanceof DoorBlock && hinge.get(DoorBlock.OPEN);
+    return hinge.getBlock() instanceof StructureBlock && hinge.get(DoorBlock.OPEN);
   }
 
   public static boolean arrange(
@@ -137,12 +138,24 @@ public final class DoorStructureToggle {
   public static void announce(
       final ServerWorld world,
       final DoorStructure structure,
-      final BaseDoorBlock block,
+      final StructureBlock block,
       final boolean open,
       final Entity opener) {
-    if (SilentDoors.isSilent(block)) {
-      return;
+    block.onHeading(world, structure, open);
+    if (open) {
+      DoorOpenings.shared().opened(world, structure, opener);
     }
+    if (!SilentDoors.isSilent(world.getBlockState(structure.origin()).getBlock())) {
+      soundMotion(world, structure, block, open, opener);
+    }
+  }
+
+  private static void soundMotion(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final StructureBlock block,
+      final boolean open,
+      final Entity opener) {
     if (!block.soundsItsOwnMovement()) {
       final BlockSetType sounds = block.getBlockSetType();
       SoundPlayer.shared()
@@ -181,7 +194,7 @@ public final class DoorStructureToggle {
 
   public static boolean isOwnedBy(
       final ServerWorld world, final DoorStructure structure, final BlockPos pos) {
-    return world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
+    return world.getBlockState(pos).getBlock() instanceof StructureBlock
         && DoorStructures.at(world, pos).filter(structure::equals).isPresent();
   }
 

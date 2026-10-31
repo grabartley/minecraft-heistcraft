@@ -64,7 +64,11 @@ public record DoorStructure(
   }
 
   public Direction widthDirection() {
-    return DoorOrientation.widthDirection(facing);
+    return motion.isHatch() ? facing : DoorOrientation.widthDirection(facing);
+  }
+
+  public Direction rowDirection() {
+    return motion.isHatch() ? facing.rotateYClockwise() : Direction.UP;
   }
 
   public int size() {
@@ -80,7 +84,7 @@ public record DoorStructure(
   }
 
   public BlockPos posAt(final int column, final int row) {
-    return origin.offset(widthDirection(), column).up(row);
+    return origin.offset(widthDirection(), column).offset(rowDirection(), row);
   }
 
   public Direction swingDirection() {
@@ -120,6 +124,9 @@ public record DoorStructure(
       return posAt(column, 0).offset(outward(), row);
     }
     final int leaf = leafOf(column);
+    if (motion.isHatch()) {
+      return posAt(hingeColumn(leaf), row).up(leafLocalIndex(column) + 1);
+    }
     return posAt(hingeColumn(leaf), row).offset(swingDirection(), leafLocalIndex(column));
   }
 
@@ -153,7 +160,23 @@ public record DoorStructure(
         positions.add(cellPos(column, row, openRows.test(row)));
       }
     }
+    if (motion.isHatch()) {
+      for (int row = 0; row < height; row++) {
+        if (openRows.test(row)) {
+          positions.add(posAt(hingeColumn(0), row));
+          if (isDouble()) {
+            positions.add(posAt(hingeColumn(1), row));
+          }
+        }
+      }
+    }
     return positions;
+  }
+
+  public boolean keepsClosedCell(final int column, final int row) {
+    return motion.isHatch()
+        ? column == hingeColumn(leafOf(column))
+        : openPosAt(column, row).equals(posAt(column, row));
   }
 
   public List<BlockPos> positions() {
@@ -168,6 +191,7 @@ public record DoorStructure(
       case PART ->
           throw new IllegalStateException("A parting door has a pocket on each side of it");
       case LOWER -> throw new IllegalStateException("A drawbridge lowers, it has no pocket");
+      case HATCH -> throw new IllegalStateException("A hatch swings up, it has no pocket");
       case SWING -> throw new IllegalStateException("A swinging door has no pocket");
     };
   }
@@ -193,7 +217,7 @@ public record DoorStructure(
       case RISE -> height - 1 - row;
       case SLIDE_TOWARD_FIRST -> column;
       case PART -> partsTowardLast(column) ? width - 1 - column : column;
-      case SWING, LOWER ->
+      case SWING, LOWER, HATCH ->
           throw new IllegalStateException("A door that swings or lowers has no pocket");
     };
   }

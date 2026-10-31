@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-01
+- **Extended by [ADR 0063](0063-vanilla-materials-draw-vanilla-textures.md):** drawing a vanilla texture by reference is now the rule for every vanilla material, not an option
 
 ## Context
 

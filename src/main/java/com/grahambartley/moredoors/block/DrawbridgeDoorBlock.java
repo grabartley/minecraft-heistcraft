@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.advancement.DrawbridgeCrossings;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
@@ -18,8 +19,10 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.entity.Entity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
@@ -30,6 +33,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
@@ -113,6 +117,18 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
       return VoxelShapes.union(panel, DECK);
     }
     return state.get(OPEN) ? DECK : panel;
+  }
+
+  @Override
+  protected void onEntityCollision(
+      final BlockState state, final World world, final BlockPos pos, final Entity entity) {
+    if (world instanceof ServerWorld server
+        && entity instanceof ServerPlayerEntity player
+        && player.isOnGround()
+        && state.get(OPEN)
+        && !state.get(MOVING)) {
+      DrawbridgeCrossings.shared().stepped(server, player, pos);
+    }
   }
 
   @Override

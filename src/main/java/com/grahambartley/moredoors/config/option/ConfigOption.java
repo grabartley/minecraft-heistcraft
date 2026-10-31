@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.config.option;
 
-public sealed interface ConfigOption<S> permits BooleanOption, IntOption {
+public sealed interface ConfigOption<S> permits BooleanOption, ChoiceOption, IntOption {
 
   String id();
 

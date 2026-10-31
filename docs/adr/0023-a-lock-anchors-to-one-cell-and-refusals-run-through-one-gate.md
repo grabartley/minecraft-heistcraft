@@ -39,7 +39,7 @@ There is no removal tool and no unfitting interaction ([issue #55](https://githu
 
 This is honest about what a lock ever protected. Any player could already break any vanilla door, so making destruction the removal path takes nothing away, and it is the escape hatch for a netherite lock whose key is gone: netherite is the tier lockpicking will not open.
 
-There is one drop point, the attachment listener from [ADR 0009](0009-attachments-leave-with-their-door.md), and every route reaches it: a player breaking the door, an explosion, a piston pushing into it, another block replacing it, and anything calling `setBlockState` directly. `PlayerBlockBreakEvents` is used only to record who is breaking, because the listener has no other way to know the breaker is in creative and should get nothing, the way vanilla gives nothing.
+There is one drop point, the attachment listener from [ADR 0009](0009-attachments-leave-with-their-door.md), and every route reaches it (a built-in lock leaves with its door instead, see [ADR 0054](0054-a-built-in-lock-is-a-lock-that-travels-with-its-door.md)): a player breaking the door, an explosion, a piston pushing into it, another block replacing it, and anything calling `setBlockState` directly. `PlayerBlockBreakEvents` is used only to record who is breaking, because the listener has no other way to know the breaker is in creative and should get nothing, the way vanilla gives nothing.
 
 `dropLockOnBreak false` makes breaking a **latched** door destroy its lock, for a server that wants lock removal to cost something. A door left unlocked gives its lock back either way, because destroying it there punishes tidying up rather than forcing a door.
 

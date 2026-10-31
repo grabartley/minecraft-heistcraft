@@ -68,7 +68,8 @@ class DoorAttachmentCleanupTest {
     final DoorAttachmentStore<String> store = new DoorAttachmentStore<>(type);
     stores.put(type.savedDataId(), store);
     registry.register(
-        type, (removedWorld, pos, attachment, cause) -> removals.add(attachment + ":" + cause));
+        type,
+        (removedWorld, pos, removed, attachment, cause) -> removals.add(attachment + ":" + cause));
     return store;
   }
 

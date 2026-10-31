@@ -3,15 +3,12 @@ package com.grahambartley.moredoors.config.option;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
-import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.PickingViolation;
-import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import java.util.stream.Stream;
 import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.DisplayName;
@@ -24,12 +21,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 class LockOptionsTest {
 
   private static final MoreDoorsConfig CUSTOM =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
+      MoreDoorsConfig.DEFAULT.withLocks(
           new LockConfig(
-              false, true, 20, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
-          KnockingConfig.DEFAULT);
+              false, true, 20, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)));
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return LockOptions.section().option(id).orElseThrow();

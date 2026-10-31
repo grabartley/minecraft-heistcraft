@@ -9,15 +9,15 @@ public record OptionRowLayout(
     int controlX,
     int controlY) {
 
-  public static final int ROW_HEIGHT = 38;
-  public static final int ROW_WIDTH = 340;
+  public static final int ROW_HEIGHT = 48;
+  public static final int ROW_WIDTH = 480;
   public static final int EDGE_MARGIN = 20;
   public static final int CONTROL_WIDTH = 100;
   public static final int CONTROL_HEIGHT = 20;
   public static final int LABEL_OFFSET = 2;
   public static final int DESCRIPTION_OFFSET = 13;
   public static final int DESCRIPTION_LINE_HEIGHT = 10;
-  public static final int MAX_DESCRIPTION_LINES = 2;
+  public static final int MAX_DESCRIPTION_LINES = 3;
   public static final int CONTROL_OFFSET = 2;
   public static final int TEXT_GAP = 6;
   public static final int MIN_TEXT_WIDTH = 1;

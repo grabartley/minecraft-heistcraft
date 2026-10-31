@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:sweet_spot",
+  "display": {
+    "icon": {
+      "id": "more-doors:lockpick"
+    },
+    "title": {
+      "translate": "advancements.more-doors.snap_decision.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.snap_decision.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "snapped": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "pick_snapped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snapped"
+    ]
+  ]
+}

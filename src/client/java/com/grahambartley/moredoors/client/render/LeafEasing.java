@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.VaultDoorBlock;
+import com.grahambartley.moredoors.hatch.HatchBlock;
+import com.grahambartley.moredoors.hatch.VaultHatchBlock;
 
 public final class LeafEasing {
 
@@ -11,6 +13,10 @@ public final class LeafEasing {
 
   public static double eased(final BaseDoorBlock block, final double progress) {
     return block instanceof VaultDoorBlock ? vault(progress) : smooth(progress);
+  }
+
+  public static double ofHatch(final HatchBlock block, final double progress) {
+    return block instanceof VaultHatchBlock ? vault(progress) : smooth(progress);
   }
 
   public static double vault(final double progress) {

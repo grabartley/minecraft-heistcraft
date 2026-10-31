@@ -57,6 +57,20 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0047](0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) | A door is modelled in Blockbench and sliced into cells |
 | [0048](0048-a-lock-is-picked-by-finding-one-sweet-spot.md) | A lock is picked by finding one sweet spot |
 | [0049](0049-a-tamed-pet-is-any-owned-tameable.md) | A tamed pet is any owned tameable |
+| [0050](0050-advancement-experience-is-paid-by-a-listener.md) | Advancement experience is paid by a listener, and one criterion carries the simple milestones |
+| [0051](0051-world-loot-reads-its-settings-at-roll-time.md) | World loot reads its settings when a chest rolls |
+| [0052](0052-a-config-section-is-one-line-in-each-table.md) | A config section is one line in each table |
+| [0053](0053-a-trapdoor-takes-a-lock-the-way-a-door-does.md) | A trapdoor takes a lock the way a door does |
+| [0054](0054-a-built-in-lock-is-a-lock-that-travels-with-its-door.md) | A built-in lock is a lock that travels with its door |
+| [0055](0055-the-advancement-tab-draws-one-painting.md) | The advancement tab draws one painting |
+| [0056](0056-a-gate-lever-holds-its-link-and-the-world-holds-the-way-back.md) | A Gate Lever holds its link, and the world holds the way back |
+| [0057](0057-a-keyhole-switch-is-one-block-per-metal-that-picking-can-target.md) | A keyhole switch is one block per metal that picking can target |
+| [0058](0058-a-failed-pick-is-an-event-and-the-alarm-only-listens.md) | A failed pick is an event, and the alarm only listens |
+| [0059](0059-a-locksmith-trades-through-vanilla-with-small-steps-around-it.md) | A locksmith trades through vanilla, with small steps around it |
+| [0060](0060-a-village-shop-is-always-in-the-pool-and-the-generator-decides.md) | A village shop is always in the pool, and the generator decides |
+| [0061](0061-a-camouflage-door-is-an-opaque-block-that-draws-another-blocks-model.md) | A camouflage door is an opaque block that draws another block's model |
+| [0062](0062-a-hatch-shares-the-door-core-and-is-not-a-door.md) | A hatch shares the door core and is not a door |
+| [0063](0063-vanilla-materials-draw-vanilla-textures.md) | Vanilla materials draw vanilla textures |
 
 ## Writing A New Record
 

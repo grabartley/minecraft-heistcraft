@@ -1,9 +1,11 @@
 package com.grahambartley.moredoors.knock;
 
+import com.grahambartley.moredoors.advancement.DoorMilestone;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.SoundReach;
-import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.UUID;
@@ -54,7 +56,7 @@ public final class DoorKnocking {
     final BlockState state = world.getBlockState(pos);
     final KnockConfig knocks = ServerConfigHolder.current().knocking().knocks();
     if (!KnockDecision.knocks(
-            state.getBlock() instanceof DoorBlock,
+            state.getBlock() instanceof DoorBlock || state.getBlock() instanceof HatchBlock,
             player.getMainHandStack().isEmpty(),
             player.isCreative(),
             player.isSpectator(),
@@ -62,16 +64,18 @@ public final class DoorKnocking {
         || !KNOCKERS.tryStart(player.getUuid(), world.getTime(), TICKS_BETWEEN_KNOCKS)) {
       return false;
     }
+    final KnockVoice voice = KnockVoice.at(world, pos, state);
     SoundPlayer.shared()
         .atBlock(
             world,
             pos,
             SoundCue.block(
-                    ModSounds.knock(KnockMaterial.of(state.getSoundGroup())),
+                    voice.sound(),
                     SoundReach.gainOf(knocks.volume()),
-                    LOWEST_PITCH + world.getRandom().nextFloat() * PITCH_SPREAD)
+                    voice.pitchOf(LOWEST_PITCH + world.getRandom().nextFloat() * PITCH_SPREAD))
                 .reaching(knocks.radius()));
     world.emitGameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+    ModCriteria.MILESTONE.trigger(player, DoorMilestone.KNOCKED);
     return true;
   }
 

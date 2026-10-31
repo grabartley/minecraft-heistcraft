@@ -1,33 +1,41 @@
 package com.grahambartley.moredoors.item;
 
+import com.grahambartley.moredoors.advancement.DoorMilestone;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.config.option.OptionLabels;
 import com.grahambartley.moredoors.frame.FrameDetection;
 import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
-import com.grahambartley.moredoors.sound.SoundCue;
-import com.grahambartley.moredoors.sound.SoundPlayer;
+import com.grahambartley.moredoors.lock.LockComponents;
+import com.grahambartley.moredoors.lock.LockIdentity;
+import com.grahambartley.moredoors.lock.LockLabel;
+import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancement.criterion.Criteria;
-import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.TallBlockItem;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.util.Formatting;
+import net.minecraft.world.World;
 
 public class BaseDoorItem extends TallBlockItem {
+
+  public static final String BUILT_IN_KEY = "more-doors.door.tooltip.built_in";
 
   public BaseDoorItem(final BaseDoorBlock block, final Settings settings) {
     super(block, settings);
@@ -35,6 +43,12 @@ public class BaseDoorItem extends TallBlockItem {
 
   public BaseDoorBlock getDoorBlock() {
     return (BaseDoorBlock) getBlock();
+  }
+
+  @Override
+  public void onCraftByPlayer(final ItemStack stack, final World world, final PlayerEntity player) {
+    super.onCraftByPlayer(stack, world, player);
+    ModCriteria.MILESTONE.trigger(player, DoorMilestone.DOOR_CRAFTED);
   }
 
   @Override
@@ -77,29 +91,36 @@ public class BaseDoorItem extends TallBlockItem {
   private ActionResult settle(
       final ServerWorld world, final ItemPlacementContext context, final DoorStructure structure) {
     getDoorBlock().applyItem(world, structure, context.getStack());
-    final BlockPos origin = structure.origin();
-    final BlockState placed = world.getBlockState(origin);
-    final PlayerEntity player = context.getPlayer();
-
-    if (player instanceof ServerPlayerEntity serverPlayer) {
-      Criteria.PLACED_BLOCK.trigger(serverPlayer, origin, context.getStack());
-    }
-    final BlockSoundGroup sounds = placed.getSoundGroup();
-    SoundPlayer.shared()
-        .atBlockFor(
-            world,
-            player,
-            origin,
-            SoundCue.block(
-                sounds.getPlaceSound(),
-                (sounds.getVolume() + 1.0f) / 2.0f,
-                sounds.getPitch() * 0.8f));
-    world.emitGameEvent(GameEvent.BLOCK_PLACE, origin, GameEvent.Emitter.of(player, placed));
-
-    if (player == null || !player.isCreative()) {
-      context.getStack().decrement(1);
+    PlacedStructure.settle(world, context, getDoorBlock(), structure);
+    if (context.getPlayer() instanceof ServerPlayerEntity serverPlayer) {
+      ModCriteria.DOOR_PLACED.trigger(serverPlayer, structure);
     }
     return ActionResult.SUCCESS;
+  }
+
+  @Override
+  public void appendTooltip(
+      final ItemStack stack,
+      final TooltipContext context,
+      final List<Text> lines,
+      final TooltipType type) {
+    super.appendTooltip(stack, context, lines, type);
+    appendBuiltInLock(stack, lines);
+  }
+
+  public static void appendBuiltInLock(final ItemStack stack, final List<Text> lines) {
+    LockIdentity.of(stack)
+        .ifPresent(
+            id ->
+                lines.add(
+                    Text.translatable(
+                            BUILT_IN_KEY,
+                            OptionLabels.choice(
+                                stack
+                                    .getOrDefault(LockComponents.builtInMetal(), LockMetal.IRON)
+                                    .metal()),
+                            LockLabel.shortIdOf(id))
+                        .formatted(Formatting.GRAY)));
   }
 
   private ActionResult refuse(

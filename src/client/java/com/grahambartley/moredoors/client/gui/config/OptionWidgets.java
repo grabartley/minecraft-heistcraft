@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.client.gui.config;
 
 import com.grahambartley.moredoors.config.option.BooleanOption;
+import com.grahambartley.moredoors.config.option.ChoiceOption;
 import com.grahambartley.moredoors.config.option.ConfigOption;
 import com.grahambartley.moredoors.config.option.IntOption;
 import com.grahambartley.moredoors.config.option.OptionLabels;
@@ -37,6 +38,7 @@ public final class OptionWidgets {
               slides(intOption)
                   ? intSlider(intOption, draft, width, height)
                   : intField(intOption, draft, width, height, textRenderer);
+          case ChoiceOption<S> choiceOption -> cycle(choiceOption, draft, width, height);
         };
     if (widget instanceof TextFieldWidget field) {
       field.setEditable(editable);
@@ -59,6 +61,21 @@ public final class OptionWidgets {
             height,
             OptionLabels.option(option),
             (button, value) -> draft.set(option, Boolean.toString(value)));
+  }
+
+  private static <S> ClickableWidget cycle(
+      final ChoiceOption<S> option, final ConfigDraft<S> draft, final int width, final int height) {
+    return CyclingButtonWidget.builder(OptionLabels::choice)
+        .values(option.choices())
+        .initially(draft.valueOf(option))
+        .omitKeyText()
+        .build(
+            0,
+            0,
+            width,
+            height,
+            OptionLabels.option(option),
+            (button, value) -> draft.set(option, value));
   }
 
   private static <S> ClickableWidget intSlider(

@@ -1,9 +1,11 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
+import com.grahambartley.moredoors.structure.DoorMotion;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
@@ -140,6 +142,9 @@ public class SaloonDoorBlock extends DoorBlock {
     settle(world, otherHalf(pos, state), swing);
     playSwingSound(world, pos, swing.isOpen(), pusher);
     world.emitGameEvent(pusher, swing.isOpen() ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+    if (swing.isOpen()) {
+      ModCriteria.DOOR_OPENED.trigger(pusher, DoorMotion.SWING);
+    }
     if (world instanceof ServerWorld serverWorld) {
       armRest(serverWorld, lower, swing);
     }

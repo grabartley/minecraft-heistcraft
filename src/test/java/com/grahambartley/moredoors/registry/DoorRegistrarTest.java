@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
+import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.DutchDoorBlock;
@@ -25,6 +26,7 @@ import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.item.DyedDoorItem;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.block.AbstractBlock;
@@ -91,6 +93,7 @@ class DoorRegistrarTest {
     return Stream.of(
         Arguments.of(DoorKind.MULTI_BLOCK, BaseDoorBlock.class),
         Arguments.of(DoorKind.BOOKSHELF, BookshelfDoorBlock.class),
+        Arguments.of(DoorKind.CAMOUFLAGE, CamouflageDoorBlock.class),
         Arguments.of(DoorKind.DYED, DyedDoorBlock.class),
         Arguments.of(DoorKind.DUTCH, DutchDoorBlock.class),
         Arguments.of(DoorKind.PET, PetDoorBlock.class),
@@ -131,7 +134,8 @@ class DoorRegistrarTest {
             settings,
             DoorInteractionPipeline.STANDARD,
             DoorTransparency.CUTOUT,
-            DoorKind.MULTI_BLOCK));
+            DoorKind.MULTI_BLOCK,
+            Optional.empty()));
     registrar.register(
         new DoorDefinition(
             "spruce_door",
@@ -139,7 +143,8 @@ class DoorRegistrarTest {
             settings,
             DoorInteractionPipeline.STANDARD,
             DoorTransparency.CUTOUT,
-            DoorKind.MULTI_BLOCK));
+            DoorKind.MULTI_BLOCK,
+            Optional.empty()));
 
     assertEquals(2, supplied.size());
     assertNotSame(supplied.get(0), supplied.get(1));

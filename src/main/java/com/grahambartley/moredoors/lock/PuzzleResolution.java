@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
-import com.grahambartley.moredoors.door.DoorPowerSettling;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -41,6 +40,11 @@ public final class PuzzleResolution {
         attempt.anchor(),
         player,
         broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
+    if (ending == PickEnding.ABANDONED) {
+      LockTamperEvents.TAMPERED
+          .invoker()
+          .onTampered(world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP);
+    }
   }
 
   private static PuzzleStep solved(
@@ -49,8 +53,7 @@ public final class PuzzleResolution {
       final PuzzleAttempt attempt,
       final DoorLock lock) {
     PuzzleAttempts.shared().close(player.getUuid());
-    DoorLocks.put(world, attempt.anchor(), lock.toggled());
-    DoorPowerSettling.settle(world, attempt.anchor());
+    PickTargets.sprung(world, attempt.anchor(), lock);
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
     return new PuzzleStep(attempt, PickFinish.UNLOCKED);
   }
@@ -64,9 +67,11 @@ public final class PuzzleResolution {
     if (Lockpicks.chip(player, PickWear.strainOn(tier))) {
       PuzzleAttempts.shared().close(player.getUuid());
       LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
+      LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SNAPPED);
       return new PuzzleStep(released, PickFinish.SNAPPED);
     }
     PuzzleAttempts.shared().replace(player.getUuid(), released);
+    LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SLIPPED);
     LockFeedback.scrape(world, attempt.anchor());
     return new PuzzleStep(released, PickFinish.NONE);
   }

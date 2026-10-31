@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.attachment;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -30,13 +29,13 @@ public final class DoorAttachmentCleanup {
       final BlockState replacement,
       final boolean moved) {
     if (registry.isEmpty()
-        || !(removed.getBlock() instanceof DoorBlock)
+        || !AttachmentHolders.holds(removed.getBlock())
         || replacement.isOf(removed.getBlock())) {
       return;
     }
     final DoorRemovalCause cause = DoorRemovalCause.of(moved, replacement.isAir());
     for (final DoorAttachmentBinding<?> binding : registry.bindings()) {
-      removeAt(binding, world, pos, cause);
+      removeAt(binding, world, pos, removed, cause);
     }
   }
 
@@ -54,8 +53,9 @@ public final class DoorAttachmentCleanup {
       final DoorAttachmentBinding<A> binding,
       final ServerWorld world,
       final BlockPos pos,
+      final BlockState removed,
       final DoorRemovalCause cause) {
-    binding.removeAt(DoorAttachments.of(world, binding.type()), world, pos, cause);
+    binding.removeAt(DoorAttachments.of(world, binding.type()), world, pos, removed, cause);
   }
 
   private static <A> void moveAll(

@@ -16,5 +16,7 @@ public interface ExampleStacks {
 
   ItemStack cut(LockMetal metal, UUID lock);
 
+  ItemStack alarmed(Item lock);
+
   List<ItemStack> matching(Ingredient ingredient);
 }

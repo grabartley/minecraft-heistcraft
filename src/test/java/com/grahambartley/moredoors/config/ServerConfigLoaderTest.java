@@ -36,16 +36,13 @@ class ServerConfigLoaderTest {
   @DisplayName("the service is handed over already loaded, so nothing reads it before it is ready")
   void serviceIsHandedOverAlreadyLoaded() {
     final MoreDoorsConfig config =
-        new MoreDoorsConfig(
+        MoreDoorsConfig.DEFAULT.withMultiBlock(
             new MultiBlockConfig(
                 MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
                 2,
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 1,
-                false),
-            SlidingDoorConfig.DEFAULT,
-            LockConfig.DEFAULT,
-            KnockingConfig.DEFAULT);
+                false));
     ConfigFile.save(ServerConfigLoader.pathsFor(serverSavingTo(worldDirectory)), config);
 
     assertEquals(

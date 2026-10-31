@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.door;
 
+import com.grahambartley.moredoors.mixin.TrapdoorFlip;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
@@ -7,6 +8,7 @@ import com.grahambartley.moredoors.structure.DoorStructures;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -25,6 +27,11 @@ public final class DoorPowerSettling {
         && !state.get(DoorBlock.OPEN)
         && isPowered(world, anchor)) {
       door.setOpen(null, world, state, anchor, true);
+    }
+    if (state.getBlock() instanceof TrapdoorBlock
+        && !state.get(TrapdoorBlock.OPEN)
+        && world.isReceivingRedstonePower(anchor)) {
+      ((TrapdoorFlip) state.getBlock()).moreDoors$flip(state, world, anchor, null);
     }
   }
 

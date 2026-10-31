@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.DoorColumn;
 import com.grahambartley.moredoors.block.DoorSegment;
 import com.grahambartley.moredoors.dye.DoorDye;
 import java.util.ArrayList;
@@ -20,12 +21,20 @@ public final class DyedDoorModelIds {
     final List<Identifier> ids = new ArrayList<>();
     for (final DoorDye dye : DoorDye.values()) {
       for (final DoorSegment segment : DoorSegment.values()) {
-        for (final DoorHinge hinge : DoorHinge.values()) {
-          for (final String swing : SWINGS) {
-            ids.add(
-                Identifier.of(
-                    MoreDoors.MOD_ID,
-                    prefix(style, dye) + segment.asString() + "_" + hinge.asString() + swing));
+        for (final DoorColumn column : DoorColumn.values()) {
+          for (final DoorHinge hinge : DoorHinge.values()) {
+            for (final String swing : SWINGS) {
+              ids.add(
+                  Identifier.of(
+                      MoreDoors.MOD_ID,
+                      prefix(style, dye)
+                          + segment.asString()
+                          + "_"
+                          + column.asString()
+                          + "_"
+                          + hinge.asString()
+                          + swing));
+            }
           }
         }
       }

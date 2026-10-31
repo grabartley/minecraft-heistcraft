@@ -1,0 +1,28 @@
+{
+  "parent": "more-doors:sweet_spot",
+  "display": {
+    "icon": {
+      "id": "more-doors:iron_lock"
+    },
+    "title": {
+      "translate": "advancements.more-doors.heavy_metal.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.heavy_metal.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "picked": {
+      "trigger": "more-doors:lock_picked",
+      "conditions": {
+        "metal": "iron"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "picked"
+    ]
+  ]
+}

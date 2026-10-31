@@ -3,12 +3,23 @@
 	"package": "com.grahambartley.moredoors.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AdvancementExperienceMixin",
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
+		"KeyCuttingInventoryMixin",
+		"KeyCuttingOfferMixin",
 		"LockBenchQuickMoveMixin",
+		"LocksmithProfessionMixin",
+		"LocksmithQuickBuyMixin",
+		"LocksmithShopLimitMixin",
+		"LocksmithVillagerMixin",
 		"PetDoorPathMixin",
 		"PistonMoveMixin",
-		"PortcullisProjectileMixin"
+		"PortcullisProjectileMixin",
+		"SinglePoolElementAccessor",
+		"StructurePoolAccessor",
+		"TrapdoorFlip",
+		"TrapdoorOpeningMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

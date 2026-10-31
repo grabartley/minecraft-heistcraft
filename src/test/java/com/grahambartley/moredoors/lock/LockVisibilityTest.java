@@ -44,7 +44,9 @@ class LockVisibilityTest {
     assertFalse(
         drawnOn(
             new SaloonDoorBlock(
-                BlockSetType.OAK, AbstractBlock.Settings.create(), DoorInteractionPipeline.STANDARD),
+                BlockSetType.OAK,
+                AbstractBlock.Settings.create(),
+                DoorInteractionPipeline.STANDARD),
             MoreDoorsConfig.DEFAULT));
   }
 

@@ -655,6 +655,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | NET-6 | A client that has not heard from a server reads the shipped defaults |
 | NET-7 | A change that sets a value to what it already was is not broadcast |
 | NET-8 | Client-only code lives in the client source set, and a dedicated server starts without loading a single client class |
+| NET-9 | The mod is required on the server and on every client, because its blocks and sounds are registered and a vanilla client cannot join without them |
 
 ### Concurrency
 

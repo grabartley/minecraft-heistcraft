@@ -236,7 +236,7 @@ def model(elements, slots, particle):
 
 def write(path, doc):
     with open(path, "w") as f:
-        json.dump(doc, f, indent=1)
+        json.dump(doc, f, separators=(",", ":"))
         f.write("\n")
 
 

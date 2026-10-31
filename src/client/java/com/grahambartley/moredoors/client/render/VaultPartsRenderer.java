@@ -64,12 +64,16 @@ public final class VaultPartsRenderer {
       matrices.translate(-leaf.pivot().x, -leaf.pivot().y, -leaf.pivot().z);
       final float scale = VaultMechanism.wheelScale(leafWidth, structure.height());
       final float spin = VaultMechanism.wheelDegreesAt(progress);
-      drawWheel(renderer, collar, buffer, matrices, centre, outward, FACE, scale, 0.0f, light);
-      drawWheel(renderer, wheel, buffer, matrices, centre, outward, FACE, scale, spin, light);
+      drawWheel(
+          renderer, collar, buffer, matrices, centre, outward, outward, FACE, scale, 0.0f, light);
+      drawWheel(
+          renderer, wheel, buffer, matrices, centre, outward, outward, FACE, scale, spin, light);
       final double back = FACE - THICKNESS;
       final Direction inward = outward.getOpposite();
-      drawWheel(renderer, collar, buffer, matrices, centre, inward, back, scale, 0.0f, light);
-      drawWheel(renderer, wheel, buffer, matrices, centre, inward, back, scale, -spin, light);
+      drawWheel(
+          renderer, collar, buffer, matrices, centre, outward, inward, back, scale, 0.0f, light);
+      drawWheel(
+          renderer, wheel, buffer, matrices, centre, outward, inward, back, scale, -spin, light);
       final double edge = along * leafWidth / 2.0 - along * VaultMechanism.boltDrawnAt(progress);
       for (int row = 0; row < structure.height(); row++) {
         final Vec3d at =
@@ -96,13 +100,14 @@ public final class VaultPartsRenderer {
       final VertexConsumer buffer,
       final MatrixStack matrices,
       final Vec3d centre,
+      final Direction outward,
       final Direction facing,
       final double reach,
       final float scale,
       final float spin,
       final int light) {
     matrices.push();
-    final Vec3d at = centre.add(Vec3d.of(facing.getVector()).multiply(Math.abs(reach)));
+    final Vec3d at = centre.add(Vec3d.of(outward.getVector()).multiply(reach));
     matrices.translate(at.x, at.y, at.z);
     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
     matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(spin));

@@ -263,4 +263,13 @@ class RecipeViewerInfoTest {
         IllegalArgumentException.class,
         () -> new RecipeViewerInfo("a_door", null, List.of(Text.literal("something"))));
   }
+
+  @Test
+  @DisplayName("a door with a rule of its own says so, and a plain door adds nothing")
+  void aDoorWithItsOwnRuleSaysSo() {
+    assertEquals(
+        RecipeViewerInfo.KEY_PREFIX + "no_lock",
+        RecipeViewerInfo.styleKeyFor(TestDoors.saloon()).orElseThrow());
+    assertTrue(RecipeViewerInfo.styleKeyFor(TestDoors.handOpened()).isEmpty());
+  }
 }

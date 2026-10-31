@@ -26,7 +26,7 @@ Two or three entries give variety. Pitch does most of the work: lower reads heav
 - Add the subtitle to `en_us.json`. `ModSoundsTest` checks both.
 - **The set wins.** `DoorBlock` overwrites `.sounds()` with `BlockSetType.soundType()`, so a style's break and step sounds come from its `BlockSetType` in `ModBlockSetTypes`. Its settings must declare the same group, and `ModDoorsTest` checks that.
 - A panel door's travel comes from `panelSounds()`. A leaf door's comes from `travel()` and `travelEveryTicks()`.
-- Every sound goes through `SoundPlayer`. A refusal goes through `RefusalFeedback`, so only the acting player hears it.
+- Every sound goes through `SoundPlayer`. A door refusal goes through `RefusalFeedback`, so only the acting player hears it. A locked door's rattle stays public, because anyone nearby should hear someone trying it.
 - A silent door stays silent on every path, per [ADR 0036](../../../docs/adr/0036-a-silent-door-is-named-by-a-tag-and-quiet-on-every-path.md).
 
 ## Checking

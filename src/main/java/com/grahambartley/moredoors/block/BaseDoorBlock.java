@@ -15,6 +15,7 @@ import com.grahambartley.moredoors.structure.DoorStructures;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -37,6 +38,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.explosion.Explosion;
 
 public class BaseDoorBlock extends DoorBlock {
 
@@ -137,15 +139,27 @@ public class BaseDoorBlock extends DoorBlock {
       final BlockState state,
       final BlockPos pos,
       final boolean open) {
-    final Optional<DoorStructure> structure =
-        world instanceof ServerWorld serverWorld
-            ? DoorStructures.at(serverWorld, pos)
-            : Optional.empty();
-    if (structure.isPresent()) {
-      setStructureOpen((ServerWorld) world, structure.get(), open, entity);
-      return;
+    if (world instanceof ServerWorld serverWorld) {
+      final Optional<DoorStructure> structure = DoorStructures.at(serverWorld, pos);
+      if (structure.isPresent()) {
+        if (OneBurstOneToggle.claims(structure.get().origin())) {
+          setStructureOpen(serverWorld, structure.get(), open, entity);
+        }
+        return;
+      }
     }
     super.setOpen(entity, world, state, pos, open);
+  }
+
+  @Override
+  protected void onExploded(
+      final BlockState state,
+      final World world,
+      final BlockPos pos,
+      final Explosion explosion,
+      final BiConsumer<ItemStack, BlockPos> stackMerger) {
+    OneBurstOneToggle.during(
+        explosion, () -> super.onExploded(state, world, pos, explosion, stackMerger));
   }
 
   public Optional<RefusalReason> refusalUnder(final MoreDoorsConfig config) {

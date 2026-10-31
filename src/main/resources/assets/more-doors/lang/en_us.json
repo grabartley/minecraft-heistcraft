@@ -256,5 +256,5 @@
   "more-doors.subtitles.drawbridge.chain": "Drawbridge chains rattle",
   "more-doors.info.door.silent": "Opens and closes without a sound or a vibration, so sculk sensors and wardens never notice it. Knocking on it is still heard.",
   "more-doors.info.door.chimes": "Chimes as it opens and closes.",
-  "more-doors.info.door.no_lock": "It takes no lock, since it has no latch to fit one to."
+  "more-doors.info.door.no_lock": "It takes no lock, because it is too short to carry one."
 }

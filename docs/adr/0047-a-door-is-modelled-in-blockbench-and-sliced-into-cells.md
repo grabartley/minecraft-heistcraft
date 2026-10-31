@@ -29,6 +29,6 @@ The Blockbench projects live outside this repository, as projects do for every m
 
 The drawbacks accepted:
 
-- **Models are larger.** A door cell now has several elements rather than one, and a closed door costs a few more quads. Doors are few in a world, so this does not matter in practice.
+- **Models are larger.** A plain cell has under ten elements and the busiest have about thirty, where a cell used to have one. Vault doors, drawbridges, and sliding doors redraw theirs each frame. Doors are few in a world, so this is a fair price for how they look.
 - **Relief stands outside the door's shape.** Collision and outlines stay the thin panel they always were, so a player's hand can pass through a handle.
 - **Easing is drawn, not felt.** Collision follows the motion record's plain progress, while the drawn door eases. At the two ends they agree, and between them the door was already felt only at its ends or in quarters.

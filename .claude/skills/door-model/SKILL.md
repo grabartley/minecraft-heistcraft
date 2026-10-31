@@ -73,7 +73,7 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **Nothing pokes into the wall.** A door sits in a doorway, so hinges and frames stay inside the door's edge. A hinge is a slim barrel in the door's own metal, not a block on its side.
 - **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size. One hinge per row.
 - **Both faces have relief.** The back is never flat.
-- **Bold shapes.** Aim for 6 to 16 cubes per cell. Relief stands 1 to 2 pixels proud, never more than 3.
+- **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands 1 to 2 pixels proud, never more than 3.
 - **Nothing is drawn twice.** A detail that is now geometry gets repainted out of the panel PNG with Pillow. Keep the 16x16 look and the palette.
 - **A one-off carving stays in one cell,** so it does not repeat at 5x5.
 - **Collision and outlines do not change.** Keep every model file name.

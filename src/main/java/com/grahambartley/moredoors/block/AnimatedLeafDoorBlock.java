@@ -16,7 +16,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 
 public abstract class AnimatedLeafDoorBlock extends BaseDoorBlock
     implements BlockEntityProvider, AnimatedLeafDoor {
@@ -66,19 +65,6 @@ public abstract class AnimatedLeafDoorBlock extends BaseDoorBlock
   @Override
   public boolean reportsItsOwnRefusals() {
     return true;
-  }
-
-  @Override
-  public void setOpen(
-      final Entity entity,
-      final World world,
-      final BlockState state,
-      final BlockPos pos,
-      final boolean open) {
-    if (world instanceof ServerWorld serverWorld) {
-      DoorStructures.at(serverWorld, pos)
-          .ifPresent(structure -> setStructureOpen(serverWorld, structure, open, entity));
-    }
   }
 
   @Override

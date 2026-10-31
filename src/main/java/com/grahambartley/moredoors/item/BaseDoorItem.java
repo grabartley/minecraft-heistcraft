@@ -48,7 +48,7 @@ public class BaseDoorItem extends TallBlockItem {
     final MoreDoorsConfig config = ServerConfigHolder.current();
     final Optional<RefusalReason> unwelcome = getDoorBlock().refusalUnder(config);
     if (unwelcome.isPresent()) {
-      tell(context.getPlayer(), unwelcome.get());
+      RefusalFeedback.give(context.getPlayer(), unwelcome.get());
       return ActionResult.FAIL;
     }
     final MultiBlockConfig limits = config.multiBlock();
@@ -60,7 +60,7 @@ public class BaseDoorItem extends TallBlockItem {
             limits);
 
     if (detection instanceof FrameDetection.Refused refused) {
-      tell(context.getPlayer(), refused.reason());
+      RefusalFeedback.give(context.getPlayer(), refused.reason());
       return ActionResult.FAIL;
     }
 
@@ -105,15 +105,11 @@ public class BaseDoorItem extends TallBlockItem {
   private ActionResult refuse(
       final ServerWorld world, final ItemPlacementContext context, final DoorStructure planned) {
     DoorStructurePlacer.refusalFor(world, planned)
-        .ifPresent(reason -> tell(context.getPlayer(), reason));
+        .ifPresent(reason -> RefusalFeedback.give(context.getPlayer(), reason));
     return ActionResult.FAIL;
   }
 
   private static boolean isSneaking(final PlayerEntity player) {
     return player != null && player.isSneaking();
-  }
-
-  private static void tell(final PlayerEntity player, final RefusalReason reason) {
-    RefusalFeedback.give(player, reason);
   }
 }

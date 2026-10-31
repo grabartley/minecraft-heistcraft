@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
@@ -29,11 +30,21 @@ public final class LockFeedback {
       final LockOutcome outcome) {
     soundFor(outcome)
         .ifPresent(
-            sound ->
-                SoundPlayer.shared().atBlock(world, pos, SoundCue.block(sound, VOLUME, PITCH)));
+            sound -> {
+              final SoundCue cue = SoundCue.block(sound, VOLUME, PITCH);
+              if (isHeardOnlyByTheActor(outcome) && player instanceof ServerPlayerEntity actor) {
+                SoundPlayer.shared().toPlayer(actor, cue);
+              } else {
+                SoundPlayer.shared().atBlock(world, pos, cue);
+              }
+            });
     if (player != null && outcome.speaks()) {
       player.sendMessage(Text.translatable(outcome.translationKey()), true);
     }
+  }
+
+  static boolean isHeardOnlyByTheActor(final LockOutcome outcome) {
+    return outcome == LockOutcome.ALREADY_FITTED || outcome == LockOutcome.DISABLED;
   }
 
   public static void scrape(final ServerWorld world, final BlockPos pos) {

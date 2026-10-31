@@ -573,9 +573,75 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | Automatic doors | Automatic opening enabled, detection distance |
 | Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
 | Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, knock volume, doorbell volume, doorbell cooldown |
-| World | World loot enabled, locksmiths enabled, vaults enabled, failsafe lava destroys items, Deeds enabled |
-| Security | Keyhole switches enabled, alarms enabled, alarm radius |
-| Hatches | Maximum hatch size |
+| Newer features | Listed by section below |
+
+#### Feature Sections
+
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.16 to 5.24 are these defaults.
+
+| Section | Option | Default | Range |
+|---|---|---|---|
+| `advancements` | `advancementGoalXp` | 50 | 0 to 1000 |
+| `advancements` | `advancementChallengeXp` | 100 | 0 to 1000 |
+| `loot` | `worldLootEnabled` | On | |
+| `loot` | `worldLootWeight` | 100% | 0 to 500% |
+| `loot` | `lockLootEnabled` | On | |
+| `loot` | `pickLootEnabled` | On | |
+| `locksmith` | `locksmithEnabled` | On | |
+| `locksmith` | `locksmithShopsEnabled` | On | |
+| `locksmith` | `keyCopyEmeralds` | 1 | 1 to 16 |
+| `locksmith` | `keyCopyEnabled` | On | |
+| `builtInLocks` | `builtInLocksEnabled` | On | |
+| `builtInLocks` | `vaultDoorMetal` | Iron | Any metal |
+| `builtInLocks` | `netheriteDoorMetal` | Netherite | Any metal |
+| `builtInLocks` | `vaultHatchMetal` | Iron | Any metal |
+| `builtInLocks` | `builtInStartsLocked` | Off | |
+| `switches` | `keyholesEnabled` | On | |
+| `switches` | `keyholePulseTicks` | 100 | 20 to 1200 |
+| `switches` | `keyholeLatchEnabled` | On | |
+| `switches` | `keyholePickingEnabled` | On | |
+| `alarms` | `alarmsEnabled` | On | |
+| `alarms` | `alarmRadius` | 32 | 1 to 64 |
+| `alarms` | `alarmVolume` | 100% | 1 to 100% |
+| `alarms` | `alarmCooldownTicks` | 200 | 20 to 6000 |
+| `alarms` | `alarmDoorbellRadius` | 8 | 0 to 32 |
+| `alarms` | `alarmOnGiveUp` | On | |
+| `camouflage` | `camouflageHidesLock` | On | |
+| `camouflage` | `camouflagePickByHand` | On | |
+| `camouflage` | `camouflageCopiesTinted` | On | |
+| `hatches` | `minHatchSize` | 1 | 1 or more |
+| `hatches` | `maxHatchSize` | 5 | 1 or more |
+| `hatches` | `splitWideHatches` | On | |
+| `hatches` | `trapdoorLocksEnabled` | On | |
+| `vaults` | `vaultsEnabled` | Off | |
+| `vaults` | `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | |
+| `vaults` | `vaultRarity` | 100% | 25 to 400%, of the spacing and separation in 5.24 |
+| `vaults` | `heatGain` | 100% | 10 to 500% |
+| `vaults` | `heatCooling` | 100% | 0 to 500% |
+| `vaults` | `enemyScale` | 100% | 25 to 400% |
+| `vaults` | `failsafesEnabled` | On | |
+| `vaults` | `failsafeWarningSeconds` | 30 | 5 to 120 |
+| `vaults` | `failsafeLavaDestroysItems` | On | |
+| `vaults` | `rearmDays` | 7 | 0 to 100, where 0 never re-arms |
+| `vaults` | `perPlayerLoot` | On | |
+| `vaults` | `vaultLootScale` | 100% | 25 to 400% |
+| `vaults` | `drillEnabled` | On | |
+| `vaults` | `drillSeconds` | 180 | 30 to 600 |
+| `vaults` | `sealsRequired` | 3 | 1 to 9 |
+| `vaults` | `deedsEnabled` | On | |
+| `vaults` | `deedChance` | 5% | 0 to 100% |
+| `vaults` | `skeletonKeyEnabled` | On | |
+
+| Requirement | Statement |
+|---|---|
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature is an option, with the default this document states |
+| CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
+| CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
+| CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
+| CFG-18 | A setting that only applies to new world generation says so in its tooltip |
+| CFG-19 | Changing a metal setting applies to doors placed afterward, and doors already standing keep their lock |
+
+There is no option to make a vault's shell breakable, and no option that lets anyone but creative players through it.
 
 **Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
 
@@ -605,24 +671,78 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 
 **Enforcement:** the server. The screen is a view over the server's values, and its write path is a request the server may refuse.
 
-### 5.16 Earn Advancements
+### 5.16 Work Through The Advancements
 
 **Actor:** the player.
 
-A More Doors tab in the advancements screen gives the player goals, and teaches a feature with each one.
+The mod has its own advancement tab, on a custom background of dark panels and brass keyholes. It is a web of goals, not a line: most branches start at the root, so a player can begin anywhere, and a builder and a burglar each find their own path. Some advancements stay secret until earned.
+
+| Advancement | Icon | Earned by | Follows | Kind |
+|---|---|---|---|---|
+| Knock Knock | Iron key | Opening the tab: the root | | Root |
+| Door To Door | Glass door | Crafting any door from this mod | Knock Knock | Task |
+| It Fits! | Barn door | Placing a door wider than one block | Door To Door | Task |
+| Go Big Or Go Home | Keep door | Placing a five by five door | It Fits! | Goal |
+| Double Trouble | Windowed door | Placing a double door | It Fits! | Task |
+| All The Moves | Portcullis | Opening a door of every motion | Door To Door | Goal |
+| Door Hoarder | Vault door | Having held every style | All The Moves | Challenge |
+| Moat-ivated | Drawbridge | Crossing a lowered drawbridge over water | Knock Knock | Task |
+| Who's A Good Door? | Pet door | Seeing a tamed pet use a pet door | Knock Knock | Task |
+| Now You See Me | Camouflage door | Placing a camouflage door | Knock Knock | Task |
+| Hatch Me If You Can | Oak hatch | Placing a hatch of three by three or more | Knock Knock | Task |
+| Anybody Home? | Saloon door | Knocking on a door | Knock Knock | Task |
+| Ding Dong | Doorbell | Ringing a doorbell | Anybody Home? | Task |
+| Locked And Loaded | Iron lock | Locking a door | Knock Knock | Task |
+| Seeing Double | Gold key | Copying a key | Locked And Loaded | Task |
+| Head Janitor | Keyring | Filling a keyring | Seeing Double | Goal |
+| Turn The Key | Keyhole switch | Opening a door with a keyhole switch | Locked And Loaded | Task |
+| Trip Wire | Alarm tumbler | Fitting an alarmed lock | Locked And Loaded | Task |
+| Trade Secrets | Locksmith's Bench | Trading with a locksmith | Knock Knock | Task |
+| Master Craftsman | Diamond lock | Trading with a master locksmith | Trade Secrets | Goal |
+| Sweet Spot | Lockpick | Picking any lock | Knock Knock | Task |
+| Heavy Metal | Iron lock | Picking an iron lock | Sweet Spot | Goal |
+| Nerves Of Steel | Diamond lock | Picking a diamond lock | Heavy Metal | Challenge |
+
+Hidden advancements show nothing until earned.
+
+| Advancement | Icon | Earned by |
+|---|---|---|
+| Did You Try The Key? | Copper key | Trying to open a locked door while carrying its key |
+| Snap Decision | Lockpick | Snapping a pick |
+| Nice Try | Netherite lock | Trying to pick a netherite lock |
+| Ding Dong Ditch | Doorbell | Being 16 blocks away within five seconds of ringing a doorbell |
+| Nothing To See Here | Camouflage door | Locking a shut camouflage door |
+| Mind The Gap | Iron hatch | Falling ten blocks through an open hatch |
+| Security Theatre | Alarm tumbler | Setting off an alarm you fitted yourself |
+
+Vault advancements are hidden, and form their own branch from the root.
+
+| Advancement | Icon | Earned by | Kind |
+|---|---|---|---|
+| Casing The Joint | Survey map | Entering a vault structure | Task |
+| Smooth Criminal | Lockpick | Finishing a vault below stirring | Goal |
+| Loud And Proud | Thermal drill | Drilling through a vault door | Goal |
+| Bank Job | Gold lock | Looting all three levels of a bank in one run | Challenge |
+| Swim For It | Copper lock | Leaving a flooding customs house alive | Goal |
+| The Floor Is Lava | Iron lock | Leaving a mint during its pour alive | Goal |
+| Quiet As A Mouse | Sculk door | Robbing a Deep Reserve at quiet heat | Challenge |
+| Tax Evasion | Sovereign Key | Defeating the Auditor | Challenge |
+| Home Sweet Vault | Deed | Retiring a structure with a Deed | Goal |
 
 | Requirement | Statement |
 |---|---|
-| ADV-1 | The mod ships an advancement tab with a root and three branches: building, locks, and picking and sound |
-| ADV-2 | The root is earned by crafting any door from this mod |
-| ADV-3 | The building branch covers placing a door wider than one block, placing a five by five door, opening a door of every motion, and having held every style. The last is a challenge |
-| ADV-4 | The locks branch covers locking a door, copying a key, filling a keyring, and trading with a locksmith |
-| ADV-5 | The picking and sound branch covers picking any lock, picking a diamond lock, knocking, and ringing a doorbell. Picking a diamond lock is a challenge |
-| ADV-6 | Minigame and timer picks count the same |
-| ADV-7 | Every advancement is granted by the server, to the player who did the thing |
-| ADV-8 | Advancements grant no items or experience |
+| ADV-1 | The mod has its own advancement tab, with the advancements in the tables above |
+| ADV-2 | The tab draws a custom tiled background, a 16 by 16 texture of the mod's own |
+| ADV-3 | The tab's icon is the iron key. Every advancement uses one of the mod's own items as its icon |
+| ADV-4 | The tree is non-linear: no chain runs longer than three steps, and at least nine advancements start directly from the root |
+| ADV-5 | The root is earned on opening the world, and shows no toast or chat message |
+| ADV-6 | Hidden advancements show nothing in the tab until earned, and announce themselves as any other does |
+| ADV-7 | Goal advancements give 50 experience and challenge advancements give 100, as configured. Tasks give none |
+| ADV-8 | An advancement earned in steps shows its progress, such as styles held or motions opened |
+| ADV-9 | Every advancement is granted by the server, to the player who did the thing, and minigame and timer picks count the same |
+| ADV-10 | Advancements for a feature that is turned off simply cannot be earned, and hide nothing else |
 
-**Not supported:** advancements a client can declare; rewards; turning individual advancements off from inside the mod, which is a data pack's job.
+**Not supported:** advancements a client can declare; a single linear path; a hidden advancement that blocks a visible one.
 
 **Enforcement:** the server decides every criterion.
 
@@ -696,10 +816,10 @@ A padlock on a massive vault door looks wrong. High security doors have their lo
 
 | Requirement | Statement |
 |---|---|
-| BUILTIN-1 | A door in the table above has a lock of the listed metal from the moment it is placed |
+| BUILTIN-1 | A door in the table above has a lock of the configured metal from the moment it is placed. The table gives the defaults |
 | BUILTIN-2 | Crafting one of these doors gives one matching key, as crafting a lock does |
 | BUILTIN-3 | The door item carries its lock id, and a door with no id gives the placing player a matching key when placed, with its own id |
-| BUILTIN-4 | A built-in lock starts unlocked |
+| BUILTIN-4 | A built-in lock starts unlocked by default |
 | BUILTIN-5 | Keys, keyrings, locking, unlocking, picking, and redstone follow the same rules as a fitted lock of that metal |
 | BUILTIN-6 | A padlock cannot be fitted to one of these doors. The attempt is refused with feedback, and the lock is kept |
 | BUILTIN-7 | No lock is drawn on one of these doors, open or shut |
@@ -721,7 +841,7 @@ A small plate on the wall gives a redstone signal for the right key. A portculli
 | SWITCH-1 | A keyhole switch is crafted from any lock and a stone button, and takes that lock's metal |
 | SWITCH-2 | A keyhole switch goes on any wall, floor, or ceiling |
 | SWITCH-3 | The first key used on an unbound switch binds it for good. An unbound switch gives no signal |
-| SWITCH-4 | Use with a matching key gives a five second pulse. Sneak and use with a matching key latches the signal on or off |
+| SWITCH-4 | Use with a matching key gives a five second pulse by default. Sneak and use with a matching key latches the signal on or off |
 | SWITCH-5 | Keys count from everywhere LOCK-6 and LOCK-7 allow |
 | SWITCH-6 | Use without a matching key rattles |
 | SWITCH-7 | A lockpick starts the normal picking flow at the switch's metal, and success gives one pulse. Netherite cannot be picked |
@@ -747,7 +867,7 @@ An alarmed lock rings out when a pick fails on it. It takes one crafting step, n
 | ALARM-4 | A slip, a snapped pick, and giving up part way each set it off. A clean pick does not |
 | ALARM-5 | Timer picking sets it off by giving up part way |
 | ALARM-6 | An alarm plays a bell to every player in a configured radius, rings doorbells within eight blocks, and pulses keyhole switches sharing the lock's id |
-| ALARM-7 | One lock alarms at most once every ten seconds |
+| ALARM-7 | One lock alarms at most once every ten seconds by default |
 | ALARM-8 | Alarms can be turned off, and an alarmed lock then acts as a plain one |
 | ALARM-9 | A lock on a door from before this feature counts as not alarmed |
 
@@ -814,7 +934,7 @@ Locks fit trapdoors. A hatch fills a floor or ceiling opening with one item, the
 
 Rare structures hide illager treasuries behind sealed vault doors. The player finds one, cases it, picks the lock or drills the door, takes their share, and gets out. Slip up and the bells ring, enemies flood in, and the building's own trap starts.
 
-Vaults are off by default, because they change worlds significantly.
+Vaults are off by default, because they change worlds significantly. Each structure can be turned off on its own, and every number here can be set, as the `vaults` section lists.
 
 | Structure | Lock | Found in | Spacing and separation, in chunks | Failsafe |
 |---|---|---|---|---|
@@ -870,7 +990,7 @@ Vaults are off by default, because they change worlds significantly.
 | HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
 | HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended |
 | HEIST-25 | Rope cutters disable a bell for that structure's run, and a stethoscope gives a short sound when a pick is nearer the sweet spot |
-| HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from three Seals. One Seal comes from each Deep Reserve a player robs |
+| HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. One Seal comes from each Deep Reserve a player robs |
 | HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |
 
 #### Rewards

@@ -9,7 +9,9 @@
 		"LockBenchQuickMoveMixin",
 		"PetDoorPathMixin",
 		"PistonMoveMixin",
-		"PortcullisProjectileMixin"
+		"PortcullisProjectileMixin",
+		"TrapdoorFlip",
+		"TrapdoorOpeningMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -18,7 +18,7 @@ public final class LockLeaf {
       return 0;
     }
     final BlockState state = world.getBlockState(anchor);
-    if (!LockableDoors.isLockable(state)) {
+    if (!(state.getBlock() instanceof DoorBlock) || !LockableDoors.isLockable(state)) {
       return 0;
     }
     final Direction opening =

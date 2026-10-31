@@ -14,6 +14,7 @@ public final class ConfigJsonSections {
   static final String KEY_KNOCKING = "knocking";
   static final String KEY_ADVANCEMENTS = "advancements";
   static final String KEY_LOOT = "loot";
+  static final String KEY_HATCHES = "hatches";
 
   static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
   static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
@@ -43,6 +44,7 @@ public final class ConfigJsonSections {
   static final String KEY_WORLD_LOOT_WEIGHT = "worldLootWeight";
   static final String KEY_LOCK_LOOT_ENABLED = "lockLootEnabled";
   static final String KEY_PICK_LOOT_ENABLED = "pickLootEnabled";
+  static final String KEY_TRAPDOOR_LOCKS_ENABLED = "trapdoorLocksEnabled";
 
   public static final ConfigJsonSection<MultiBlockConfig> MULTI_BLOCK =
       new ConfigJsonSection<>(
@@ -91,6 +93,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withLoot,
           ConfigJsonSections::lootJson,
           ConfigJsonSections::readLoot);
+
+  public static final ConfigJsonSection<HatchConfig> HATCHES =
+      new ConfigJsonSection<>(
+          KEY_HATCHES,
+          MoreDoorsConfig::hatches,
+          MoreDoorsConfig::withHatches,
+          ConfigJsonSections::hatchesJson,
+          ConfigJsonSections::readHatches);
 
   private ConfigJsonSections() {}
 
@@ -153,6 +163,12 @@ public final class ConfigJsonSections {
     loot.addProperty(KEY_LOCK_LOOT_ENABLED, config.lockLootEnabled());
     loot.addProperty(KEY_PICK_LOOT_ENABLED, config.pickLootEnabled());
     return loot;
+  }
+
+  private static JsonObject hatchesJson(final HatchConfig config) {
+    final JsonObject hatches = new JsonObject();
+    hatches.addProperty(KEY_TRAPDOOR_LOCKS_ENABLED, config.trapdoorLocksEnabled());
+    return hatches;
   }
 
   private static MultiBlockConfig readMultiBlock(final JsonObject object) {
@@ -224,6 +240,12 @@ public final class ConfigJsonSections {
     return new AdvancementConfig(
         readInt(object, KEY_ADVANCEMENT_GOAL_XP, AdvancementConfig.DEFAULT_GOAL_XP),
         readInt(object, KEY_ADVANCEMENT_CHALLENGE_XP, AdvancementConfig.DEFAULT_CHALLENGE_XP));
+  }
+
+  private static HatchConfig readHatches(final JsonObject object) {
+    return new HatchConfig(
+        readBoolean(
+            object, KEY_TRAPDOOR_LOCKS_ENABLED, HatchConfig.DEFAULT_TRAPDOOR_LOCKS_ENABLED));
   }
 
   private static LootConfig readLoot(final JsonObject object) {

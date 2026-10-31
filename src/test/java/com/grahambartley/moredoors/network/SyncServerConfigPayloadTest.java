@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
@@ -60,7 +61,8 @@ class SyncServerConfigPayloadTest {
                 new KnockingConfig(
                     new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0)))
             .withAdvancements(new AdvancementConfig(0, 1000))
-            .withLoot(new LootConfig(false, 7, true, false)));
+            .withLoot(new LootConfig(false, 7, true, false))
+            .withHatches(new HatchConfig(false)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

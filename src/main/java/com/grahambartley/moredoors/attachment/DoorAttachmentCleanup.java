@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.attachment;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -30,7 +29,7 @@ public final class DoorAttachmentCleanup {
       final BlockState replacement,
       final boolean moved) {
     if (registry.isEmpty()
-        || !(removed.getBlock() instanceof DoorBlock)
+        || !AttachmentHolders.holds(removed.getBlock())
         || replacement.isOf(removed.getBlock())) {
       return;
     }

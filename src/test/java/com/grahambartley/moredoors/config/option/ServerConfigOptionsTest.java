@@ -19,7 +19,7 @@ class ServerConfigOptionsTest {
 
   @Test
   @DisplayName(
-      "the server's sections are sizes, then sliding, then locks, then knocking, then advancements, then loot")
+      "the server's sections are sizes, sliding, locks, knocking, advancements, loot, then hatches")
   void listsItsSections() {
     assertEquals(
         List.of(
@@ -28,7 +28,8 @@ class ServerConfigOptionsTest {
             LockOptions.section(),
             KnockingOptions.section(),
             AdvancementOptions.section(),
-            LootOptions.section()),
+            LootOptions.section(),
+            HatchOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -43,7 +44,8 @@ class ServerConfigOptionsTest {
             + LockOptions.options().size()
             + KnockingOptions.options().size()
             + AdvancementOptions.options().size()
-            + LootOptions.options().size(),
+            + LootOptions.options().size()
+            + HatchOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -118,7 +120,8 @@ class ServerConfigOptionsTest {
             "loot.worldLootEnabled",
             "loot.worldLootWeight",
             "loot.lockLootEnabled",
-            "loot.pickLootEnabled"),
+            "loot.pickLootEnabled",
+            "hatches.trapdoorLocksEnabled"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

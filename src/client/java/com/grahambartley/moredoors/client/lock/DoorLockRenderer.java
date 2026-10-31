@@ -10,14 +10,13 @@ import com.grahambartley.moredoors.lock.LockLeaf;
 import com.grahambartley.moredoors.lock.LockPlacement;
 import com.grahambartley.moredoors.lock.LockSwing;
 import com.grahambartley.moredoors.lock.LockableDoors;
+import com.grahambartley.moredoors.lock.TrapdoorLocks;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
@@ -78,7 +77,12 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
-    if (!LockableDoors.isLockable(state)) {
+    if (!LockableDoors.isLockable(state)
+        || !TrapdoorLocks.enforced(MoreDoorsClient.serverConfig().get(), state)) {
+      return;
+    }
+    if (state.getBlock() instanceof TrapdoorBlock) {
+      TrapdoorLockRenderer.render(world, matrices, consumers, camera, pos, lock, state);
       return;
     }
     for (final LockFace face : LockFace.values()) {
@@ -122,23 +126,11 @@ public final class DoorLockRenderer {
             -facing.asRotation()
                 + face.turnDegrees()
                 + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE))));
-    matrices.translate(-0.5, -0.5, -0.5);
-    final MinecraftClient client = MinecraftClient.getInstance();
-    client
-        .getBlockRenderManager()
-        .getModelRenderer()
-        .render(
-            matrices.peek(),
-            consumers.getBuffer(TexturedRenderLayers.getEntityCutout()),
-            null,
-            client
-                .getBakedModelManager()
-                .getModel(FittedLockModels.of(lock.metal(), lock.locked())),
-            1.0f,
-            1.0f,
-            1.0f,
-            WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))),
-            OverlayTexture.DEFAULT_UV);
+    FittedLockDrawing.draw(
+        matrices,
+        consumers,
+        lock,
+        WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))));
     matrices.pop();
   }
 }

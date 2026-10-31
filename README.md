@@ -24,7 +24,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Build with new styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice, amethyst, bookshelf, stained glass and more. Every one is crafted like a vanilla door and sits in the **More Doors** creative tab.
 - **Use doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise into the top of the doorway. The curtain and the automatic door part from the middle, and the automatic door opens by itself when a player walks up. The vault door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them ever closes on anyone.
 - **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
-- **Lock almost any door.** Craft a lock and you get its key. Fit the lock to a door, then sneak and use the door with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
+- **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then sneak and use it with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
@@ -103,7 +103,7 @@ Locks and knocking work on vanilla doors. The rest does not: a vanilla door is n
 
 ## Locks and keys
 
-A lock and its key share an id. Any key with that id opens the lock, and nothing else does. There is no owner. Locks work on this mod's doors, vanilla doors and doors from other mods.
+A lock and its key share an id. Any key with that id opens the lock, and nothing else does. There is no owner. Locks work on this mod's doors, vanilla doors and trapdoors, and doors and trapdoors from other mods. A piston can push a locked trapdoor, and the lock goes with it.
 
 <details>
 <summary><b>How a lock works</b></summary>
@@ -257,6 +257,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors loot worldLootWeight <0..500>
 /moredoors loot lockLootEnabled <true|false>
 /moredoors loot pickLootEnabled <true|false>
+/moredoors hatches trapdoorLocksEnabled <true|false>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

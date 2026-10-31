@@ -39,7 +39,10 @@ class ConfigJsonSectionsTest {
             MoreDoorsConfig.DEFAULT.withAdvancements(new AdvancementConfig(0, 1000))),
         Arguments.of(
             ConfigJsonSections.LOOT,
-            MoreDoorsConfig.DEFAULT.withLoot(new LootConfig(false, 7, true, false))));
+            MoreDoorsConfig.DEFAULT.withLoot(new LootConfig(false, 7, true, false))),
+        Arguments.of(
+            ConfigJsonSections.HATCHES,
+            MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false))));
   }
 
   @ParameterizedTest

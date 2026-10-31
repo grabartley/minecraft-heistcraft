@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
@@ -141,6 +142,9 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           LootConfig::pickLootEnabled,
           LootConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, HatchConfig> HATCHES =
+      PacketCodec.tuple(PacketCodecs.BOOL, HatchConfig::trapdoorLocksEnabled, HatchConfig::new);
+
   private static final List<ConfigWireSection<?>> SECTIONS =
       List.of(
           new ConfigWireSection<>(
@@ -152,7 +156,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
               KNOCKING, MoreDoorsConfig::knocking, MoreDoorsConfig::withKnocking),
           new ConfigWireSection<>(
               ADVANCEMENTS, MoreDoorsConfig::advancements, MoreDoorsConfig::withAdvancements),
-          new ConfigWireSection<>(LOOT, MoreDoorsConfig::loot, MoreDoorsConfig::withLoot));
+          new ConfigWireSection<>(LOOT, MoreDoorsConfig::loot, MoreDoorsConfig::withLoot),
+          new ConfigWireSection<>(HATCHES, MoreDoorsConfig::hatches, MoreDoorsConfig::withHatches));
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.ofStatic(

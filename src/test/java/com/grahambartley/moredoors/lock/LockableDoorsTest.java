@@ -9,6 +9,7 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.TrapdoorBlock;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +31,15 @@ class LockableDoorsTest {
     assertFalse(
         LockableDoors.isLockable(
             new SaloonDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create())
+                .getDefaultState()));
+  }
+
+  @Test
+  @DisplayName("a trapdoor holds a lock")
+  void aTrapdoorHoldsALock() {
+    assertTrue(
+        LockableDoors.isLockable(
+            new TrapdoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create())
                 .getDefaultState()));
   }
 

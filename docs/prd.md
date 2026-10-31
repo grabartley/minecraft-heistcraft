@@ -103,6 +103,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Gate Lever** | A placed lever linked to one portcullis with no wire |
 | **Keyhole switch** | A placed block bound to one key, which gives a redstone signal for that key |
 | **Alarmed lock** | A lock that sounds an alarm when a pick fails on it |
+| **Trapdoor** | Any block the game treats as a trapdoor, whether vanilla or from another mod. It is one cell, and is never resized. It takes a lock the way a door does |
 | **Hatch** | A door for a horizontal opening, sized by what it fills. It is not a door style, and has no motion from the door list |
 | **Vault structure** | A generated structure holding one or more sealed vaults |
 | **Reinforced shell** | The unbreakable, unobtainable blocks enclosing a vault room |
@@ -359,7 +360,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
 | LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
 | LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
-| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston |
+| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
 **Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch; a lock surviving its door's removal.
@@ -936,7 +937,7 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 
 | Requirement | Statement |
 |---|---|
-| HATCH-1 | Every lock rule that applies to a door applies to a trapdoor, vanilla or from another mod |
+| HATCH-1 | Every lock rule that applies to a door applies to a trapdoor, vanilla or from another mod. The lock is drawn near the free edge, on both faces, shut or open |
 | HATCH-2 | A hatch fills the largest rectangle of horizontal opening containing the clicked cell, up to a configured maximum. The default is five by five |
 | HATCH-3 | Openings that are too small, or not open space, are refused with a message, and the item is kept |
 | HATCH-4 | An even length splits into a pair of leaves that hinge on opposite sides, and sneak-placing forces one leaf |

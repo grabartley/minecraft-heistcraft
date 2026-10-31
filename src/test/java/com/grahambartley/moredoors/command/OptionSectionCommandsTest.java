@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
+import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.option.AdvancementOptions;
 import com.grahambartley.moredoors.config.option.ConfigSection;
+import com.grahambartley.moredoors.config.option.HatchOptions;
 import com.grahambartley.moredoors.config.option.LootOptions;
 import java.util.List;
 import java.util.stream.Stream;
@@ -34,7 +36,11 @@ class OptionSectionCommandsTest {
         Arguments.of(
             AdvancementOptions.section(),
             MoreDoorsConfig.DEFAULT.withAdvancements(new AdvancementConfig(10, 20)),
-            new Object[] {"10", "20"}));
+            new Object[] {"10", "20"}),
+        Arguments.of(
+            HatchOptions.section(),
+            MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false)),
+            new Object[] {"false"}));
   }
 
   @ParameterizedTest

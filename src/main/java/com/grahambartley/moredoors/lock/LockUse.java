@@ -41,7 +41,8 @@ public final class LockUse {
       final BlockPos anchor,
       final PlayerEntity player,
       final ItemStack held) {
-    final LockConfig locks = ServerConfigHolder.current().locks();
+    final LockConfig locks =
+        TrapdoorLocks.rulesFor(ServerConfigHolder.current(), world.getBlockState(anchor));
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
     final LockOutcome decided =
         LockUseDecision.decide(

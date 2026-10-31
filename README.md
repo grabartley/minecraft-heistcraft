@@ -31,6 +31,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
 - **Open redstone doors with a key.** A keyhole switch gives a signal for the right key, so a portcullis or barred door can have a keyed entry.
 - **Hear a lock being picked.** An alarm tumbler turns any lock into one that rings out when a pick fails on it.
+- **Trade with a locksmith.** Give a villager a Locksmith's Bench and buy picks, locks with their keys, and spare keys.
 - **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
 - **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
@@ -193,6 +194,20 @@ A portcullis takes no padlock. A Gate Lever raises and lowers it with no redston
 
 Craft one from a lever, an iron ingot and a chain. Sneak and use a portcullis with it in hand to link it, then place it on a wall or floor within 16 blocks of that gate. One gate can have many levers. Anyone can pull a lever, and it always shows where the gate is, however it was moved. It takes no lock and gives no redstone signal. Redstone still works, and a pull holds until the signal next changes. Breaking a lever gives back an unlinked one.
 
+## Locksmiths
+
+Craft a Locksmith's Bench from two iron ingots and a lockpick over three planks. An unemployed villager near one becomes a locksmith, and loses the job if the bench goes before they ever trade.
+
+| Level | Sells | Buys |
+|---|---|---|
+| Novice | Lockpicks, keyring, key copying | Iron nuggets |
+| Apprentice | Gold lock and key, copper lock and key | Copper ingots |
+| Journeyman | Iron lock and key | Gold ingots |
+| Expert | Diamond lock and key, doorbell | Tripwire hooks |
+| Master | Nothing yet, the slot is saved for later | Diamonds |
+
+Every lock comes with one key and has its own id, so two buyers never share a lock. A locksmith never sells a netherite lock. To copy a key, put it in the second slot with an emerald: you keep your key and get a copy of the same metal. One shift click buys one item.
+
 ## Knocking and doorbells
 
 Hit any door with an empty hand to knock. Everyone within 16 blocks hears it, on both sides, and it sounds like the door's material. Holding the hit still breaks the door as normal. Knocking works on every door, vanilla ones included, but not in creative or adventure mode.
@@ -249,6 +264,9 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `netheriteDoorMetal` | Netherite | The metal of a new netherite door's lock |
 | `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
 | `builtInStartsLocked` | Off | On starts a built-in lock locked |
+| `locksmithEnabled` | On | Off stops a bench giving the job. Locksmiths already in the world keep trading |
+| `keyCopyEnabled` | On | Off removes key copying from every locksmith |
+| `keyCopyEmeralds` | 1 | What copying a key costs, from 1 to 16 emeralds |
 | `gateLeversEnabled` | On | Off makes every Gate Lever do nothing |
 | `gateLeverRange` | 16 | How far from its portcullis a Gate Lever can be placed, from 1 to 64 blocks |
 | `keyholesEnabled` | On | Off stops every keyhole switch giving a signal |
@@ -313,6 +331,9 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors switches keyholePulseTicks <20..1200>
 /moredoors switches keyholeLatchEnabled <true|false>
 /moredoors switches keyholePickingEnabled <true|false>
+/moredoors locksmith locksmithEnabled <true|false>
+/moredoors locksmith keyCopyEnabled <true|false>
+/moredoors locksmith keyCopyEmeralds <1..16>
 /moredoors alarms alarmsEnabled <true|false>
 /moredoors alarms alarmRadius <1..64>
 /moredoors alarms alarmVolume <1..100>

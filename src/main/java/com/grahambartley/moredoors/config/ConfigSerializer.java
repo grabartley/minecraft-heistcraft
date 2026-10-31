@@ -23,7 +23,8 @@ public final class ConfigSerializer {
           ConfigJsonSections.BUILT_IN_LOCKS,
           ConfigJsonSections.GATE_LEVERS,
           ConfigJsonSections.SWITCHES,
-          ConfigJsonSections.ALARMS);
+          ConfigJsonSections.ALARMS,
+          ConfigJsonSections.LOCKSMITH);
 
   private ConfigSerializer() {}
 

@@ -87,6 +87,7 @@ class MoreDoorsJeiPluginTest {
             new AccessoryItems(
                 new Item(new Item.Settings()),
                 new Item(new Item.Settings()),
+                new Item(new Item.Settings()),
                 metal -> new Item(new Item.Settings())));
 
     plugin(List.of(), accessories).registerRecipes(registration);

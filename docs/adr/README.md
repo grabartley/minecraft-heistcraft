@@ -66,6 +66,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0056](0056-a-gate-lever-holds-its-link-and-the-world-holds-the-way-back.md) | A Gate Lever holds its link, and the world holds the way back |
 | [0057](0057-a-keyhole-switch-is-one-block-per-metal-that-picking-can-target.md) | A keyhole switch is one block per metal that picking can target |
 | [0058](0058-a-failed-pick-is-an-event-and-the-alarm-only-listens.md) | A failed pick is an event, and the alarm only listens |
+| [0059](0059-a-locksmith-trades-through-vanilla-with-small-steps-around-it.md) | A locksmith trades through vanilla, with small steps around it |
 
 ## Writing A New Record
 

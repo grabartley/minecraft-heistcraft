@@ -32,6 +32,7 @@ class AccessoryInfoTest {
 
   private static Item doorbell;
   private static Item gateLever;
+  private static Item locksmithBench;
   private static final Map<LockMetal, Item> keyholes = new EnumMap<>(LockMetal.class);
 
   @BeforeAll
@@ -39,13 +40,14 @@ class AccessoryInfoTest {
     TestLocks.registerUnbound();
     doorbell = new Item(new Item.Settings());
     gateLever = new Item(new Item.Settings());
+    locksmithBench = new Item(new Item.Settings());
     for (final LockMetal metal : LockMetal.softestFirst()) {
       keyholes.put(metal, new Item(new Item.Settings()));
     }
   }
 
   private static AccessoryItems items() {
-    return new AccessoryItems(doorbell, gateLever, keyholes::get);
+    return new AccessoryItems(doorbell, gateLever, locksmithBench, keyholes::get);
   }
 
   private static List<String> everyKey() {
@@ -92,6 +94,7 @@ class AccessoryInfoTest {
     final List<Item> expected = new ArrayList<>(LockItems.all());
     expected.add(doorbell);
     expected.add(gateLever);
+    expected.add(locksmithBench);
     expected.addAll(keyholes.values());
 
     final List<Item> described =

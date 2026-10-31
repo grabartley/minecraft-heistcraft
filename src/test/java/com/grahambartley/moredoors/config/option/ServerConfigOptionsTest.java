@@ -32,7 +32,8 @@ class ServerConfigOptionsTest {
             BuiltInLockOptions.section(),
             GateLeverOptions.section(),
             SwitchOptions.section(),
-            AlarmOptions.section()),
+            AlarmOptions.section(),
+            LocksmithOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -52,7 +53,8 @@ class ServerConfigOptionsTest {
             + BuiltInLockOptions.options().size()
             + GateLeverOptions.options().size()
             + SwitchOptions.options().size()
-            + AlarmOptions.options().size(),
+            + AlarmOptions.options().size()
+            + LocksmithOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -145,7 +147,10 @@ class ServerConfigOptionsTest {
             "alarms.alarmVolume",
             "alarms.alarmCooldownTicks",
             "alarms.alarmDoorbellRadius",
-            "alarms.alarmOnGiveUp"),
+            "alarms.alarmOnGiveUp",
+            "locksmith.locksmithEnabled",
+            "locksmith.keyCopyEnabled",
+            "locksmith.keyCopyEmeralds"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

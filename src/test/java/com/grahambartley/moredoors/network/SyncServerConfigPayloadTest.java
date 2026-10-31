@@ -13,6 +13,7 @@ import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LocksmithConfig;
 import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
@@ -73,7 +74,8 @@ class SyncServerConfigPayloadTest {
                     false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))
             .withGateLevers(new GateLeverConfig(false, 24))
             .withSwitches(new SwitchConfig(false, 40, false, false))
-            .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false)));
+            .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false))
+            .withLocksmith(new LocksmithConfig(false, false, 4)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

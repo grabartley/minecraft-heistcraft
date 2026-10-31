@@ -20,6 +20,7 @@ public final class DoorSoundEvents {
   public static final SoundEvent GATE_LEVER_PULL = of("block.gate_lever.pull");
   public static final SoundEvent GATE_LEVER_LINK = of("block.gate_lever.link");
   public static final SoundEvent ALARM = of("block.door.alarm");
+  public static final SoundEvent LOCKSMITH_WORK = of("entity.villager.work_locksmith");
 
   public static final List<SoundEvent> ALL =
       List.of(
@@ -35,7 +36,8 @@ public final class DoorSoundEvents {
           DRAWBRIDGE_CHAIN,
           GATE_LEVER_PULL,
           GATE_LEVER_LINK,
-          ALARM);
+          ALARM,
+          LOCKSMITH_WORK);
 
   private DoorSoundEvents() {}
 

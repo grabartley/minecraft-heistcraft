@@ -21,6 +21,10 @@ public final class ConfigJsonSections {
   static final String KEY_GATE_LEVERS = "gateLevers";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
+  static final String KEY_LOCKSMITH = "locksmith";
+  static final String KEY_LOCKSMITH_ENABLED = "locksmithEnabled";
+  static final String KEY_KEY_COPY_ENABLED = "keyCopyEnabled";
+  static final String KEY_KEY_COPY_EMERALDS = "keyCopyEmeralds";
   static final String KEY_ALARMS_ENABLED = "alarmsEnabled";
   static final String KEY_ALARM_RADIUS = "alarmRadius";
   static final String KEY_ALARM_VOLUME = "alarmVolume";
@@ -156,6 +160,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withAlarms,
           ConfigJsonSections::alarmsJson,
           ConfigJsonSections::readAlarms);
+
+  public static final ConfigJsonSection<LocksmithConfig> LOCKSMITH =
+      new ConfigJsonSection<>(
+          KEY_LOCKSMITH,
+          MoreDoorsConfig::locksmith,
+          MoreDoorsConfig::withLocksmith,
+          ConfigJsonSections::locksmithJson,
+          ConfigJsonSections::readLocksmith);
 
   private ConfigJsonSections() {}
 
@@ -387,5 +399,20 @@ public final class ConfigJsonSections {
         readInt(object, KEY_ALARM_COOLDOWN_TICKS, AlarmConfig.DEFAULT_ALARM_COOLDOWN_TICKS),
         readInt(object, KEY_ALARM_DOORBELL_RADIUS, AlarmConfig.DEFAULT_ALARM_DOORBELL_RADIUS),
         readBoolean(object, KEY_ALARM_ON_GIVE_UP, AlarmConfig.DEFAULT_ALARM_ON_GIVE_UP));
+  }
+
+  private static JsonObject locksmithJson(final LocksmithConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_LOCKSMITH_ENABLED, config.locksmithEnabled());
+    section.addProperty(KEY_KEY_COPY_ENABLED, config.keyCopyEnabled());
+    section.addProperty(KEY_KEY_COPY_EMERALDS, config.keyCopyEmeralds());
+    return section;
+  }
+
+  private static LocksmithConfig readLocksmith(final JsonObject object) {
+    return new LocksmithConfig(
+        readBoolean(object, KEY_LOCKSMITH_ENABLED, LocksmithConfig.DEFAULT_LOCKSMITH_ENABLED),
+        readBoolean(object, KEY_KEY_COPY_ENABLED, LocksmithConfig.DEFAULT_KEY_COPY_ENABLED),
+        readInt(object, KEY_KEY_COPY_EMERALDS, LocksmithConfig.DEFAULT_KEY_COPY_EMERALDS));
   }
 }

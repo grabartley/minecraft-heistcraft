@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LocksmithConfig;
 import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
@@ -200,6 +201,16 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           AlarmConfig::alarmOnGiveUp,
           AlarmConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, LocksmithConfig> LOCKSMITH =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          LocksmithConfig::locksmithEnabled,
+          PacketCodecs.BOOL,
+          LocksmithConfig::keyCopyEnabled,
+          PacketCodecs.VAR_INT,
+          LocksmithConfig::keyCopyEmeralds,
+          LocksmithConfig::new);
+
   private static final List<ConfigWireSection<?>> SECTIONS =
       List.of(
           new ConfigWireSection<>(
@@ -219,7 +230,9 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
               GATE_LEVERS, MoreDoorsConfig::gateLevers, MoreDoorsConfig::withGateLevers),
           new ConfigWireSection<>(
               SWITCHES, MoreDoorsConfig::switches, MoreDoorsConfig::withSwitches),
-          new ConfigWireSection<>(ALARMS, MoreDoorsConfig::alarms, MoreDoorsConfig::withAlarms));
+          new ConfigWireSection<>(ALARMS, MoreDoorsConfig::alarms, MoreDoorsConfig::withAlarms),
+          new ConfigWireSection<>(
+              LOCKSMITH, MoreDoorsConfig::locksmith, MoreDoorsConfig::withLocksmith));
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.ofStatic(

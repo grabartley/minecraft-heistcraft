@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LocksmithConfig;
 import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.keyhole.KeyholeSwitches;
@@ -13,6 +14,7 @@ import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickTiers;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.locksmith.Locksmiths;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +63,9 @@ public final class AccessoryInfo {
   static final String GATE_LEVER_PULLING_KEY = KEY_PREFIX + "gate_lever.pulling";
   static final String GATE_LEVER_MANY_KEY = KEY_PREFIX + "gate_lever.many";
   static final String GATE_LEVER_NO_SIGNAL_KEY = KEY_PREFIX + "gate_lever.no_signal";
+  static final String LOCKSMITH_BENCH_JOB_KEY = KEY_PREFIX + "locksmith_bench.job";
+  static final String LOCKSMITH_BENCH_TRADES_KEY = KEY_PREFIX + "locksmith_bench.trades";
+  static final String LOCKSMITH_BENCH_COPYING_KEY = KEY_PREFIX + "locksmith_bench.copying";
 
   private AccessoryInfo() {}
 
@@ -77,6 +82,7 @@ public final class AccessoryInfo {
     pages.add(forAlarmTumbler());
     pages.add(forDoorbell(items.doorbell()));
     pages.add(forGateLever(items.gateLever()));
+    pages.add(forLocksmithBench(items.locksmithBench()));
     for (final LockMetal metal : LockMetal.softestFirst()) {
       pages.add(forKeyhole(metal, items.keyhole(metal)));
     }
@@ -153,6 +159,17 @@ public final class AccessoryInfo {
             Text.translatable(GATE_LEVER_PULLING_KEY),
             Text.translatable(GATE_LEVER_MANY_KEY),
             Text.translatable(GATE_LEVER_NO_SIGNAL_KEY)));
+  }
+
+  static RecipeViewerInfo forLocksmithBench(final Item bench) {
+    return new RecipeViewerInfo(
+        Locksmiths.BENCH_NAME,
+        bench,
+        List.of(
+            Text.translatable(LOCKSMITH_BENCH_JOB_KEY),
+            Text.translatable(LOCKSMITH_BENCH_TRADES_KEY),
+            Text.translatable(
+                LOCKSMITH_BENCH_COPYING_KEY, LocksmithConfig.DEFAULT_KEY_COPY_EMERALDS)));
   }
 
   static RecipeViewerInfo forAlarmTumbler() {

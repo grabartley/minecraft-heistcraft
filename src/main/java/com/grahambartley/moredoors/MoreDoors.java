@@ -28,6 +28,8 @@ import com.grahambartley.moredoors.lock.LockRecipes;
 import com.grahambartley.moredoors.lock.LockUse;
 import com.grahambartley.moredoors.lock.PickingSync;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
+import com.grahambartley.moredoors.locksmith.LocksmithTrades;
+import com.grahambartley.moredoors.locksmith.Locksmiths;
 import com.grahambartley.moredoors.loot.ModLootConditions;
 import com.grahambartley.moredoors.loot.WorldLoot;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
@@ -72,6 +74,8 @@ public class MoreDoors implements ModInitializer {
     GateLeverCatchUp.register();
     KeyholeSwitches.register();
     KeyholeUse.register();
+    Locksmiths.register();
+    LocksmithTrades.register();
     AlarmListener.register();
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
     DoorKnocking.register();
@@ -86,7 +90,7 @@ public class MoreDoors implements ModInitializer {
         () ->
             Stream.of(
                     LockItems.all(),
-                    List.<Item>of(Doorbells.item(), GateLevers.item()),
+                    List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
                     KeyholeSwitches.items())
                 .flatMap(List::stream)
                 .toList());

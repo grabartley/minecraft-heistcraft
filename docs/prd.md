@@ -34,7 +34,7 @@ More Doors makes doors match the buildings players actually build. A single door
 
 More Doors is not a protection mod. It has no claims, no player regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
 
-It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in locking and knocking, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture.
+It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in knocking, in locking unless a style's own rule says otherwise, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture.
 
 It does not notify players who are not there. Knocking and doorbells are sound, audible to players in range at the time, and nothing in the mod delivers a message to an offline player.
 
@@ -247,7 +247,7 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | STYLE-7 | Every style is distinct from what vanilla already provides, rather than a duplicate of it |
 | STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron and copper, stone, the building blocks of vanilla's biomes and structures that have no door of their own, decorative variants, and doors that move in ways a vanilla door cannot |
 | STYLE-9 | The mod ships the styles in the catalogue below, and no others |
-| STYLE-10 | A style opens by hand, by redstone only, or by itself, as the catalogue states, and which it is, is documented |
+| STYLE-10 | A style opens by hand, by redstone only, by Gate Lever or redstone, or by itself, as the catalogue states, and which it is, is documented |
 | STYLE-11 | Every style has exactly one motion, and the catalogue states it |
 
 #### Catalogue
@@ -587,7 +587,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 #### Feature Sections
 
-Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.16 to 5.24 are these defaults.
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.16 to 5.25 are these defaults.
 
 | Section | Option | Default | Range |
 |---|---|---|---|
@@ -864,7 +864,7 @@ A small plate on the wall gives a redstone signal for the right key. A portculli
 | SWITCH-4 | Use with a matching key gives a five second pulse by default. Sneak and use with a matching key latches the signal on or off |
 | SWITCH-5 | Keys count from everywhere LOCK-6 and LOCK-7 allow |
 | SWITCH-6 | Use without a matching key rattles |
-| SWITCH-7 | A lockpick starts the normal picking flow at the switch's metal, and success gives one pulse. Netherite cannot be picked |
+| SWITCH-7 | A lockpick starts the normal picking flow at a bound switch's metal, and success gives one pulse. Netherite cannot be picked |
 | SWITCH-8 | Breaking a switch returns it, still bound |
 | SWITCH-9 | A locked door still refuses redstone, so a door opened by a switch is left unlocked |
 | SWITCH-10 | Switches can be turned off, and a switch then gives no signal |
@@ -975,7 +975,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-3 | A shell block and a sealed vault door cannot be broken in survival or adventure, cannot be moved by a piston, and resist explosions, withers, and dragons as bedrock does |
 | HEIST-4 | Shell blocks have no item, no recipe, and no drop, so a player can never obtain or place one |
 | HEIST-5 | A sealed vault door has a built-in lock of its level's metal. It cannot be taken, and no key for it exists in the world except where this section says. It stays locked with `locksEnabled` off, and can be picked with `lockpickingEnabled` off |
-| HEIST-6 | Nothing teleports a player into a vault's ward from outside it. Chorus fruit is refused, and ender pearls stop at solid blocks as they always do |
+| HEIST-6 | Nothing teleports a player past a reinforced shell. Chorus fruit eaten outside a ward cannot land inside it, and ender pearls stop at solid blocks as they always do |
 | HEIST-7 | A deposit box's items belong to the player viewing it, so hoppers, minecarts, and droppers cannot reach the loot |
 | HEIST-8 | Creative and spectator players are not bound by the seal |
 
@@ -1010,7 +1010,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 |---|---|
 | HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
 | HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended |
-| HEIST-25 | Rope cutters disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of a tier |
+| HEIST-25 | Rope cutters disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type |
 | HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. A player gets one Seal from each Deep Reserve they rob |
 | HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |
 
@@ -1124,7 +1124,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
 | PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, or by breaking the door, except a sealed vault door |
 | PERM-8 | Any player holding a lock may apply it to any door that takes one, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
-| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, or break the door and take the lock |
+| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, or break the door and take the lock, or the door itself for a built-in lock. A sealed vault door cannot be broken |
 
 ## 7. Client And Server
 

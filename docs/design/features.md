@@ -1,6 +1,6 @@
 # Feature Designs
 
-These are the designs behind [PRD sections 5.16 to 5.23](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
+These are the designs behind [PRD sections 5.16 to 5.23 and 5.25](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
 
 ## Settings and loot
 
@@ -16,6 +16,7 @@ One section per feature, as in Dogs Unleashed: a typed record, a /moredoors bran
 | builtInLocks | On or off, each door's metal, starting state |
 | switches | On or off, pulse length, latch, picking |
 | alarms | On or off, radius, volume, cooldown, doorbell reach |
+| gateLevers | On or off, range |
 | camouflage | Hidden lock, picking by hand, tinted blocks |
 | hatches | Sizes, splitting, trapdoor locks |
 | vaults | Off by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds |

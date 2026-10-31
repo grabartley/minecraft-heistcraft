@@ -208,7 +208,7 @@ Squads scale with players nearby, as trial spawners do, and come from barracks d
 
 Sold by the master locksmith, so the villager and the heist feed each other.
 
-**Survey map.** Points to the nearest vault of a tier.
+**Survey map.** Points to the nearest vault of one structure type.
 
 **Stethoscope.** A short click tells you if you are nearer the sweet spot. Skill still decides it.
 
@@ -251,8 +251,8 @@ Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to
 | Ender pearls | Pearls hit solid blocks, and the sealed door is solid | Normal block collision, tested with a gametest |
 | Chorus fruit | No teleport into the ward from outside | The random teleport is the one real hole, so the ward blocks it |
 | Hoppers, minecarts, droppers | A box's items are private to its viewer | Rolled from normal loot tables, so other mods' items still appear |
-| Logging out mid-heist | Heat stays. You return at the entrance | State is saved with the structure |
-| Creative mode and operators | Allowed on purpose | Same as bedrock. Needed for testing and repairs |
+| Logging out mid-heist | Heat stays. You return where you left | State is saved with the structure |
+| Creative and spectator players | Allowed on purpose | Same as bedrock. Needed for testing and repairs |
 
 Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
 

@@ -12,13 +12,14 @@ import com.grahambartley.moredoors.loot.WorldLoot;
 import com.grahambartley.moredoors.loot.WorldLootChest;
 import com.grahambartley.moredoors.loot.WorldLootChests;
 import com.grahambartley.moredoors.loot.WorldLootEntry;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import java.util.stream.LongStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -43,6 +44,7 @@ public final class WorldLootGameTest implements FabricGameTest {
 
   private static final String BATCH = "world-loot";
   private static final int ROLLS = 2000;
+  private static final long[] SEEDS = new Random(1L).longs(ROLLS).toArray();
   private static final int TICK_LIMIT = 100;
   private static final RegistryKey<LootTable> DUNGEON = LootTables.SIMPLE_DUNGEON_CHEST;
   private static final List<RegistryKey<LootTable>> OTHER_CHESTS =
@@ -65,7 +67,7 @@ public final class WorldLootGameTest implements FabricGameTest {
 
   private static List<List<ItemStack>> rollEachSeed(
       final TestContext context, final LootTable table) {
-    return LongStream.range(0, ROLLS).mapToObj(seed -> roll(context, table, seed)).toList();
+    return Arrays.stream(SEEDS).mapToObj(seed -> roll(context, table, seed)).toList();
   }
 
   private static List<ItemStack> rollMany(final TestContext context, final LootTable table) {

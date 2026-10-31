@@ -30,6 +30,7 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
           "snap_decision",
           "nice_try",
           "ding_dong_ditch",
+          "mind_the_gap",
           "security_theatre");
 
   private static List<AdvancementEntry> tab(final TestContext context) {
@@ -82,7 +83,7 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
     context.assertFalse(root.shouldAnnounceToChat(), "The root should stay out of chat");
     context.assertTrue(
         root.getBackground().orElseThrow().toString().equals(BACKGROUND),
-        "The root should draw the door panel tile");
+        "The root should draw the blueprint");
     context.complete();
   }
 

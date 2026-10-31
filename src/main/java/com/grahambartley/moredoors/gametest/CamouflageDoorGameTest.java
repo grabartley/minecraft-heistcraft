@@ -323,9 +323,14 @@ public final class CamouflageDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSecondClientHearsOfEveryChangeAndAJoinerGetsItAll(final TestContext context) {
     final List<CamouflageSyncPayload> sent = new ArrayList<>();
-    final CamouflageBroadcaster broadcaster =
-        new CamouflageBroadcaster((player, payload) -> sent.add(payload));
     final ConnectedTestPlayer watcher = ConnectedTestPlayer.join(context);
+    final CamouflageBroadcaster broadcaster =
+        new CamouflageBroadcaster(
+            (player, payload) -> {
+              if (player == watcher.player()) {
+                sent.add(payload);
+              }
+            });
     final DoorStructure door = CamouflageTestSupport.placeIn(context, 2, 2);
     final CamouflageEntry entry =
         new CamouflageEntry(

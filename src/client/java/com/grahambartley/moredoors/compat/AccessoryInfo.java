@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.compat;
 
+import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.LockConfig;
@@ -52,6 +53,10 @@ public final class AccessoryInfo {
   static final String KEYHOLE_LOCKS_KEY = KEY_PREFIX + "keyhole.locks";
   static final String KEYHOLE_PICKING_KEY = KEY_PREFIX + "keyhole.picking";
   static final String KEYHOLE_UNPICKABLE_KEY = KEY_PREFIX + "keyhole.unpickable";
+  static final String ALARM_CRAFTING_KEY = KEY_PREFIX + "alarm_tumbler.crafting";
+  static final String ALARM_TRIGGER_KEY = KEY_PREFIX + "alarm_tumbler.trigger";
+  static final String ALARM_REACH_KEY = KEY_PREFIX + "alarm_tumbler.reach";
+  static final String ALARM_LOOKS_KEY = KEY_PREFIX + "alarm_tumbler.looks";
   static final String GATE_LEVER_LINKING_KEY = KEY_PREFIX + "gate_lever.linking";
   static final String GATE_LEVER_PULLING_KEY = KEY_PREFIX + "gate_lever.pulling";
   static final String GATE_LEVER_MANY_KEY = KEY_PREFIX + "gate_lever.many";
@@ -69,6 +74,7 @@ public final class AccessoryInfo {
     }
     pages.add(forKeyring());
     pages.add(forLockpick());
+    pages.add(forAlarmTumbler());
     pages.add(forDoorbell(items.doorbell()));
     pages.add(forGateLever(items.gateLever()));
     for (final LockMetal metal : LockMetal.softestFirst()) {
@@ -147,6 +153,17 @@ public final class AccessoryInfo {
             Text.translatable(GATE_LEVER_PULLING_KEY),
             Text.translatable(GATE_LEVER_MANY_KEY),
             Text.translatable(GATE_LEVER_NO_SIGNAL_KEY)));
+  }
+
+  static RecipeViewerInfo forAlarmTumbler() {
+    return new RecipeViewerInfo(
+        LockItems.ALARM_TUMBLER_NAME,
+        LockItems.alarmTumbler(),
+        List.of(
+            Text.translatable(ALARM_CRAFTING_KEY),
+            Text.translatable(ALARM_TRIGGER_KEY, AlarmConfig.DEFAULT_ALARM_RADIUS),
+            Text.translatable(ALARM_REACH_KEY, AlarmConfig.DEFAULT_ALARM_DOORBELL_RADIUS),
+            Text.translatable(ALARM_LOOKS_KEY)));
   }
 
   static RecipeViewerInfo forKeyhole(final LockMetal metal, final Item keyhole) {

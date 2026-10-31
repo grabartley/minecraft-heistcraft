@@ -31,7 +31,8 @@ class ServerConfigOptionsTest {
             HatchOptions.section(),
             BuiltInLockOptions.section(),
             GateLeverOptions.section(),
-            SwitchOptions.section()),
+            SwitchOptions.section(),
+            AlarmOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -50,7 +51,8 @@ class ServerConfigOptionsTest {
             + HatchOptions.options().size()
             + BuiltInLockOptions.options().size()
             + GateLeverOptions.options().size()
-            + SwitchOptions.options().size(),
+            + SwitchOptions.options().size()
+            + AlarmOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -137,7 +139,13 @@ class ServerConfigOptionsTest {
             "switches.keyholesEnabled",
             "switches.keyholePulseTicks",
             "switches.keyholeLatchEnabled",
-            "switches.keyholePickingEnabled"),
+            "switches.keyholePickingEnabled",
+            "alarms.alarmsEnabled",
+            "alarms.alarmRadius",
+            "alarms.alarmVolume",
+            "alarms.alarmCooldownTicks",
+            "alarms.alarmDoorbellRadius",
+            "alarms.alarmOnGiveUp"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

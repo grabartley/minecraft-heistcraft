@@ -12,6 +12,7 @@ public final class LockItems {
 
   public static final String KEYRING_NAME = "keyring";
   public static final String LOCKPICK_NAME = "lockpick";
+  public static final String ALARM_TUMBLER_NAME = "alarm_tumbler";
   public static final int LOCK_STACK_SIZE = 1;
   public static final int KEYRING_STACK_SIZE = 1;
 
@@ -20,6 +21,7 @@ public final class LockItems {
 
   private static KeyringItem keyring;
   private static LockpickItem lockpick;
+  private static AlarmTumblerItem alarmTumbler;
 
   private LockItems() {}
 
@@ -49,6 +51,8 @@ public final class LockItems {
             registrations,
             KEYRING_NAME,
             new KeyringItem(new Item.Settings().maxCount(KEYRING_STACK_SIZE)));
+    alarmTumbler =
+        registered(registrations, ALARM_TUMBLER_NAME, new AlarmTumblerItem(new Item.Settings()));
     lockpick = registered(registrations, LOCKPICK_NAME, new LockpickItem(new Item.Settings()));
   }
 
@@ -62,6 +66,10 @@ public final class LockItems {
 
   public static KeyringItem keyring() {
     return require(keyring, KEYRING_NAME);
+  }
+
+  public static AlarmTumblerItem alarmTumbler() {
+    return require(alarmTumbler, "alarm tumbler");
   }
 
   public static LockpickItem lockpick() {
@@ -78,6 +86,7 @@ public final class LockItems {
       items.add(lock(metal));
       items.add(key(metal));
     }
+    items.add(alarmTumbler());
     items.add(keyring());
     items.add(lockpick());
     return List.copyOf(items);

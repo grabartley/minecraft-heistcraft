@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.compat.emi;
 
 import com.grahambartley.moredoors.compat.AccessoryInfo;
 import com.grahambartley.moredoors.compat.AccessoryItems;
+import com.grahambartley.moredoors.compat.AlarmLockExamples;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
@@ -29,6 +30,7 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
   private final EmiRecipeBuilder recipes;
+  private final Supplier<List<CraftingExample>> alarmLocks;
 
   public MoreDoorsEmiPlugin() {
     this(
@@ -36,7 +38,8 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
         () -> AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
         DyeItem::byColor,
         new MinecraftExampleStacks(),
-        new StandardEmiRecipeBuilder());
+        new StandardEmiRecipeBuilder(),
+        () -> AlarmLockExamples.forEveryMetal(new MinecraftExampleStacks()));
   }
 
   MoreDoorsEmiPlugin(
@@ -44,7 +47,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
       final Supplier<List<RecipeViewerInfo>> accessories,
       final Function<DyeColor, DyeItem> dyes,
       final ExampleStacks stacks,
-      final EmiRecipeBuilder recipes) {
+      final EmiRecipeBuilder recipes,
+      final Supplier<List<CraftingExample>> alarmLocks) {
+    this.alarmLocks = alarmLocks;
     this.doors = doors;
     this.accessories = accessories;
     this.dyes = dyes;
@@ -62,6 +67,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
       registry.addRecipe(recipes.info(info));
     }
     for (final CraftingExample example : DoorDyeingExamples.forDoors(registered, dyes, stacks)) {
+      registry.addRecipe(recipes.crafting(example));
+    }
+    for (final CraftingExample example : alarmLocks.get()) {
       registry.addRecipe(recipes.crafting(example));
     }
     for (final RecipeEntry<CraftingRecipe> entry :

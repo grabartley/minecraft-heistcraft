@@ -302,5 +302,22 @@
         "pitch": 1.1
       }
     ]
+  },
+  "block.door.alarm": {
+    "subtitle": "more-doors.subtitles.door.alarm",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.45
+      },
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
   }
 }

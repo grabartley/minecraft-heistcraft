@@ -27,6 +27,11 @@ public final class LockAdvancements {
     switch (outcome) {
       case PICKED ->
           lock.ifPresent(fitted -> ModCriteria.LOCK_PICKED.trigger(actor, fitted.metal()));
+      case FITTED ->
+          lock.filter(DoorLock::alarmed)
+              .ifPresent(
+                  fitted ->
+                      ModCriteria.MILESTONE.trigger(actor, DoorMilestone.ALARMED_LOCK_FITTED));
       case PICK_BROKEN -> ModCriteria.MILESTONE.trigger(actor, DoorMilestone.PICK_SNAPPED);
       case PICK_UNPICKABLE -> ModCriteria.MILESTONE.trigger(actor, DoorMilestone.PICK_REFUSED);
       case REFUSED ->

@@ -61,7 +61,7 @@ class LockItemsTest {
   @Test
   @DisplayName("registration covers a lock and key per metal, the keyring, the pick, and no more")
   void registersExactlyTheLockSystem() {
-    assertEquals(LockMetal.values().length * 2 + 2, registrations.items().size());
+    assertEquals(LockMetal.values().length * 2 + 3, registrations.items().size());
     assertEquals(registrations.items().size(), LockItems.all().size());
   }
 

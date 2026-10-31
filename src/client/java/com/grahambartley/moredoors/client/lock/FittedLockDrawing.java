@@ -27,7 +27,7 @@ final class FittedLockDrawing {
             null,
             client
                 .getBakedModelManager()
-                .getModel(FittedLockModels.of(lock.metal(), lock.locked())),
+                .getModel(FittedLockModels.of(lock.metal(), lock.locked(), lock.alarmed())),
             1.0f,
             1.0f,
             1.0f,

@@ -149,7 +149,8 @@ class MoreDoorsEmiPluginTest {
             shown.add(example);
             return mock(EmiRecipe.class);
           }
-        });
+        },
+        List::of);
   }
 
   private static EmiRegistry registryWith(final List<RecipeEntry<CraftingRecipe>> recipes) {

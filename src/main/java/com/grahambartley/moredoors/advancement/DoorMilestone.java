@@ -15,7 +15,9 @@ public enum DoorMilestone implements StringIdentifiable {
   PET_DOOR_SEEN("pet_door_seen"),
   DRAWBRIDGE_CROSSED("drawbridge_crossed"),
   GATE_RAISED("gate_raised"),
-  KEYHOLE_DOOR_OPENED("keyhole_door_opened");
+  KEYHOLE_DOOR_OPENED("keyhole_door_opened"),
+  ALARMED_LOCK_FITTED("alarmed_lock_fitted"),
+  ALARM_HEARD_WITH_KEY("alarm_heard_with_key");
 
   public static final Codec<DoorMilestone> CODEC =
       StringIdentifiable.createCodec(DoorMilestone::values);

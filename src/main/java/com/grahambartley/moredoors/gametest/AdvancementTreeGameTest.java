@@ -24,7 +24,12 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
   private static final String BACKGROUND =
       "more-doors:textures/gui/advancements/backgrounds/locksmith_blueprint.png";
   private static final Set<String> HIDDEN =
-      Set.of("did_you_try_the_key", "snap_decision", "nice_try", "ding_dong_ditch");
+      Set.of(
+          "did_you_try_the_key",
+          "snap_decision",
+          "nice_try",
+          "ding_dong_ditch",
+          "security_theatre");
 
   private static List<AdvancementEntry> tab(final TestContext context) {
     final Collection<AdvancementEntry> all =

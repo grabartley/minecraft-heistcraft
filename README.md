@@ -30,6 +30,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
 - **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
 - **Open redstone doors with a key.** A keyhole switch gives a signal for the right key, so a portcullis or barred door can have a keyed entry.
+- **Hear a lock being picked.** An alarm tumbler turns any lock into one that rings out when a pick fails on it.
 - **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
 - **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
@@ -172,6 +173,12 @@ A server can turn the minigame off with `minigameEnabled false`. Then you stay p
 
 </details>
 
+## Alarm locks
+
+An alarm tells you someone is picking your lock. Craft a copper ingot and redstone dust into an Alarm Tumbler, then craft that with any unfitted lock. You get the same lock, alarmed. It keeps its id and metal, and its keys still work. The item tooltip says Alarmed. Once fitted it looks like any other lock, apart from one copper pixel on its side.
+
+A slip, a snapped pick, or giving up part way rings a loud bell heard within 32 blocks. Doorbells within 8 blocks ring too, and loaded keyhole switches with the same key inside the bell's radius pulse once. A clean pick stays silent. One lock rings at most once every 10 seconds. It is sound only: there is no chat message and no notice to offline players.
+
 ## Keyhole switches
 
 A keyhole switch is a small plate that gives a redstone signal for the right key, so a portcullis or barred door can have a keyed entry.
@@ -248,6 +255,12 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `keyholePulseTicks` | 100 | How long a keyhole switch pulses, from 20 to 1200 ticks |
 | `keyholeLatchEnabled` | On | Off stops a sneaking key latching a switch |
 | `keyholePickingEnabled` | On | Off stops lockpicks working on a switch |
+| `alarmsEnabled` | On | Off makes an alarmed lock act as a plain one |
+| `alarmRadius` | 32 | How far an alarm is heard, from 1 to 64 blocks |
+| `alarmVolume` | 100 | How loud an alarm is, from 1 to 100% |
+| `alarmCooldownTicks` | 200 | Ticks before one lock can ring again, from 20 to 6000 |
+| `alarmDoorbellRadius` | 8 | How close a doorbell must be to ring with an alarm, from 0 to 32 blocks |
+| `alarmOnGiveUp` | On | Off stops giving up part way setting off an alarm |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -300,6 +313,12 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors switches keyholePulseTicks <20..1200>
 /moredoors switches keyholeLatchEnabled <true|false>
 /moredoors switches keyholePickingEnabled <true|false>
+/moredoors alarms alarmsEnabled <true|false>
+/moredoors alarms alarmRadius <1..64>
+/moredoors alarms alarmVolume <1..100>
+/moredoors alarms alarmCooldownTicks <20..6000>
+/moredoors alarms alarmDoorbellRadius <0..32>
+/moredoors alarms alarmOnGiveUp <true|false>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

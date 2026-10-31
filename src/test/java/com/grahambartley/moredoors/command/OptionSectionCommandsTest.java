@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
+import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
@@ -14,6 +15,7 @@ import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.config.option.AdvancementOptions;
+import com.grahambartley.moredoors.config.option.AlarmOptions;
 import com.grahambartley.moredoors.config.option.BuiltInLockOptions;
 import com.grahambartley.moredoors.config.option.ConfigSection;
 import com.grahambartley.moredoors.config.option.GateLeverOptions;
@@ -61,7 +63,11 @@ class OptionSectionCommandsTest {
         Arguments.of(
             SwitchOptions.section(),
             MoreDoorsConfig.DEFAULT.withSwitches(new SwitchConfig(false, 40, false, false)),
-            new Object[] {"false", "40", "false", "false"}));
+            new Object[] {"false", "40", "false", "false"}),
+        Arguments.of(
+            AlarmOptions.section(),
+            MoreDoorsConfig.DEFAULT.withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false)),
+            new Object[] {"false", "12", "60", "400", "0", "false"}));
   }
 
   @ParameterizedTest

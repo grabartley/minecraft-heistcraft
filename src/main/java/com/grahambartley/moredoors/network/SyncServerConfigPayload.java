@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.config.AdvancementConfig;
+import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
@@ -183,6 +184,22 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           SwitchConfig::keyholePickingEnabled,
           SwitchConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, AlarmConfig> ALARMS =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          AlarmConfig::alarmsEnabled,
+          PacketCodecs.VAR_INT,
+          AlarmConfig::alarmRadius,
+          PacketCodecs.VAR_INT,
+          AlarmConfig::alarmVolume,
+          PacketCodecs.VAR_INT,
+          AlarmConfig::alarmCooldownTicks,
+          PacketCodecs.VAR_INT,
+          AlarmConfig::alarmDoorbellRadius,
+          PacketCodecs.BOOL,
+          AlarmConfig::alarmOnGiveUp,
+          AlarmConfig::new);
+
   private static final List<ConfigWireSection<?>> SECTIONS =
       List.of(
           new ConfigWireSection<>(
@@ -201,7 +218,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           new ConfigWireSection<>(
               GATE_LEVERS, MoreDoorsConfig::gateLevers, MoreDoorsConfig::withGateLevers),
           new ConfigWireSection<>(
-              SWITCHES, MoreDoorsConfig::switches, MoreDoorsConfig::withSwitches));
+              SWITCHES, MoreDoorsConfig::switches, MoreDoorsConfig::withSwitches),
+          new ConfigWireSection<>(ALARMS, MoreDoorsConfig::alarms, MoreDoorsConfig::withAlarms));
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.ofStatic(

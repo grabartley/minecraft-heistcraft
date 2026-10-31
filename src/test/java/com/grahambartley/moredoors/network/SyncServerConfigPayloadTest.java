@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
+import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
@@ -71,7 +72,8 @@ class SyncServerConfigPayloadTest {
                 new BuiltInLockConfig(
                     false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))
             .withGateLevers(new GateLeverConfig(false, 24))
-            .withSwitches(new SwitchConfig(false, 40, false, false)));
+            .withSwitches(new SwitchConfig(false, 40, false, false))
+            .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

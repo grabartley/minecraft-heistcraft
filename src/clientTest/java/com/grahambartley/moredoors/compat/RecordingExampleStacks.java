@@ -33,6 +33,11 @@ public final class RecordingExampleStacks implements ExampleStacks {
   }
 
   @Override
+  public ItemStack alarmed(final Item lock) {
+    return stackFor(List.of("alarmed", lock));
+  }
+
+  @Override
   public List<ItemStack> matching(final Ingredient ingredient) {
     return List.of(stackFor(List.of("matching", ingredient)));
   }

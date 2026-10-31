@@ -20,6 +20,13 @@ public final class ConfigJsonSections {
   static final String KEY_BUILT_IN_LOCKS = "builtInLocks";
   static final String KEY_GATE_LEVERS = "gateLevers";
   static final String KEY_SWITCHES = "switches";
+  static final String KEY_ALARMS = "alarms";
+  static final String KEY_ALARMS_ENABLED = "alarmsEnabled";
+  static final String KEY_ALARM_RADIUS = "alarmRadius";
+  static final String KEY_ALARM_VOLUME = "alarmVolume";
+  static final String KEY_ALARM_COOLDOWN_TICKS = "alarmCooldownTicks";
+  static final String KEY_ALARM_DOORBELL_RADIUS = "alarmDoorbellRadius";
+  static final String KEY_ALARM_ON_GIVE_UP = "alarmOnGiveUp";
   static final String KEY_KEYHOLES_ENABLED = "keyholesEnabled";
   static final String KEY_KEYHOLE_PULSE_TICKS = "keyholePulseTicks";
   static final String KEY_KEYHOLE_LATCH_ENABLED = "keyholeLatchEnabled";
@@ -141,6 +148,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withSwitches,
           ConfigJsonSections::switchesJson,
           ConfigJsonSections::readSwitches);
+
+  public static final ConfigJsonSection<AlarmConfig> ALARMS =
+      new ConfigJsonSection<>(
+          KEY_ALARMS,
+          MoreDoorsConfig::alarms,
+          MoreDoorsConfig::withAlarms,
+          ConfigJsonSections::alarmsJson,
+          ConfigJsonSections::readAlarms);
 
   private ConfigJsonSections() {}
 
@@ -344,6 +359,17 @@ public final class ConfigJsonSections {
         readInt(object, KEY_GATE_LEVER_RANGE, GateLeverConfig.DEFAULT_GATE_LEVER_RANGE));
   }
 
+  private static JsonObject alarmsJson(final AlarmConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_ALARMS_ENABLED, config.alarmsEnabled());
+    section.addProperty(KEY_ALARM_RADIUS, config.alarmRadius());
+    section.addProperty(KEY_ALARM_VOLUME, config.alarmVolume());
+    section.addProperty(KEY_ALARM_COOLDOWN_TICKS, config.alarmCooldownTicks());
+    section.addProperty(KEY_ALARM_DOORBELL_RADIUS, config.alarmDoorbellRadius());
+    section.addProperty(KEY_ALARM_ON_GIVE_UP, config.alarmOnGiveUp());
+    return section;
+  }
+
   private static SwitchConfig readSwitches(final JsonObject object) {
     return new SwitchConfig(
         readBoolean(object, KEY_KEYHOLES_ENABLED, SwitchConfig.DEFAULT_KEYHOLES_ENABLED),
@@ -351,5 +377,15 @@ public final class ConfigJsonSections {
         readBoolean(object, KEY_KEYHOLE_LATCH_ENABLED, SwitchConfig.DEFAULT_KEYHOLE_LATCH_ENABLED),
         readBoolean(
             object, KEY_KEYHOLE_PICKING_ENABLED, SwitchConfig.DEFAULT_KEYHOLE_PICKING_ENABLED));
+  }
+
+  private static AlarmConfig readAlarms(final JsonObject object) {
+    return new AlarmConfig(
+        readBoolean(object, KEY_ALARMS_ENABLED, AlarmConfig.DEFAULT_ALARMS_ENABLED),
+        readInt(object, KEY_ALARM_RADIUS, AlarmConfig.DEFAULT_ALARM_RADIUS),
+        readInt(object, KEY_ALARM_VOLUME, AlarmConfig.DEFAULT_ALARM_VOLUME),
+        readInt(object, KEY_ALARM_COOLDOWN_TICKS, AlarmConfig.DEFAULT_ALARM_COOLDOWN_TICKS),
+        readInt(object, KEY_ALARM_DOORBELL_RADIUS, AlarmConfig.DEFAULT_ALARM_DOORBELL_RADIUS),
+        readBoolean(object, KEY_ALARM_ON_GIVE_UP, AlarmConfig.DEFAULT_ALARM_ON_GIVE_UP));
   }
 }

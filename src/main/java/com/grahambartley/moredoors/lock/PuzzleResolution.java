@@ -40,6 +40,11 @@ public final class PuzzleResolution {
         attempt.anchor(),
         player,
         broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
+    if (ending == PickEnding.ABANDONED) {
+      LockTamperEvents.TAMPERED
+          .invoker()
+          .onTampered(world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP);
+    }
   }
 
   private static PuzzleStep solved(
@@ -62,9 +67,11 @@ public final class PuzzleResolution {
     if (Lockpicks.chip(player, PickWear.strainOn(tier))) {
       PuzzleAttempts.shared().close(player.getUuid());
       LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
+      LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SNAPPED);
       return new PuzzleStep(released, PickFinish.SNAPPED);
     }
     PuzzleAttempts.shared().replace(player.getUuid(), released);
+    LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SLIPPED);
     LockFeedback.scrape(world, attempt.anchor());
     return new PuzzleStep(released, PickFinish.NONE);
   }

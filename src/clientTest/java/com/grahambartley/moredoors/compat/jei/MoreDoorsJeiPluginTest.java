@@ -148,6 +148,6 @@ class MoreDoorsJeiPluginTest {
 
   private MoreDoorsJeiPlugin plugin(
       final List<RegisteredDoor> doors, final List<RecipeViewerInfo> accessories) {
-    return new MoreDoorsJeiPlugin(() -> doors, () -> accessories, dyes, stacks);
+    return new MoreDoorsJeiPlugin(() -> doors, () -> accessories, dyes, stacks, List::of);
   }
 }

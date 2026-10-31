@@ -12,7 +12,8 @@ public record MoreDoorsConfig(
     HatchConfig hatches,
     BuiltInLockConfig builtInLocks,
     GateLeverConfig gateLevers,
-    SwitchConfig switches) {
+    SwitchConfig switches,
+    AlarmConfig alarms) {
 
   public static final MoreDoorsConfig DEFAULT = new Edit().finished();
 
@@ -56,6 +57,10 @@ public record MoreDoorsConfig(
     return edited(edit -> edit.switches = updated);
   }
 
+  public MoreDoorsConfig withAlarms(final AlarmConfig updated) {
+    return edited(edit -> edit.alarms = updated);
+  }
+
   private MoreDoorsConfig edited(final Consumer<Edit> change) {
     final Edit edit = new Edit(this);
     change.accept(edit);
@@ -74,6 +79,7 @@ public record MoreDoorsConfig(
     private BuiltInLockConfig builtInLocks = BuiltInLockConfig.DEFAULT;
     private GateLeverConfig gateLevers = GateLeverConfig.DEFAULT;
     private SwitchConfig switches = SwitchConfig.DEFAULT;
+    private AlarmConfig alarms = AlarmConfig.DEFAULT;
 
     private Edit() {}
 
@@ -88,6 +94,7 @@ public record MoreDoorsConfig(
       builtInLocks = config.builtInLocks;
       gateLevers = config.gateLevers;
       switches = config.switches;
+      alarms = config.alarms;
     }
 
     private MoreDoorsConfig finished() {
@@ -101,7 +108,8 @@ public record MoreDoorsConfig(
           hatches,
           builtInLocks,
           gateLevers,
-          switches);
+          switches,
+          alarms);
     }
   }
 }

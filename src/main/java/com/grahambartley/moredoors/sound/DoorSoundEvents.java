@@ -19,6 +19,7 @@ public final class DoorSoundEvents {
   public static final SoundEvent DRAWBRIDGE_CHAIN = of("block.drawbridge_door.chain");
   public static final SoundEvent GATE_LEVER_PULL = of("block.gate_lever.pull");
   public static final SoundEvent GATE_LEVER_LINK = of("block.gate_lever.link");
+  public static final SoundEvent ALARM = of("block.door.alarm");
 
   public static final List<SoundEvent> ALL =
       List.of(
@@ -33,7 +34,8 @@ public final class DoorSoundEvents {
           VAULT_SEAT,
           DRAWBRIDGE_CHAIN,
           GATE_LEVER_PULL,
-          GATE_LEVER_LINK);
+          GATE_LEVER_LINK,
+          ALARM);
 
   private DoorSoundEvents() {}
 

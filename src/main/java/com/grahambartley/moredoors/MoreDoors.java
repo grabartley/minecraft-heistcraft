@@ -3,6 +3,7 @@ package com.grahambartley.moredoors;
 import com.grahambartley.moredoors.advancement.DoorbellGetaways;
 import com.grahambartley.moredoors.advancement.DrawbridgeCrossings;
 import com.grahambartley.moredoors.advancement.ModCriteria;
+import com.grahambartley.moredoors.alarm.AlarmListener;
 import com.grahambartley.moredoors.block.SaloonRests;
 import com.grahambartley.moredoors.block.entity.ModBlockEntities;
 import com.grahambartley.moredoors.command.ConfigEditRequests;
@@ -71,6 +72,7 @@ public class MoreDoors implements ModInitializer {
     GateLeverCatchUp.register();
     KeyholeSwitches.register();
     KeyholeUse.register();
+    AlarmListener.register();
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
     DoorKnocking.register();
     ModCriteria.register();

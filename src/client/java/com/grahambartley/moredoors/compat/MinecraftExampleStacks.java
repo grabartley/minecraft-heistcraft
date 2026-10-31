@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.compat;
 
 import com.grahambartley.moredoors.dye.DoorDyeing;
+import com.grahambartley.moredoors.lock.LockAlarms;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.MatchingKey;
 import java.util.Arrays;
@@ -26,6 +27,13 @@ public final class MinecraftExampleStacks implements ExampleStacks {
   @Override
   public ItemStack cut(final LockMetal metal, final UUID lock) {
     return MatchingKey.cut(metal, lock);
+  }
+
+  @Override
+  public ItemStack alarmed(final Item lock) {
+    final ItemStack stack = new ItemStack(lock);
+    LockAlarms.fit(stack);
+    return stack;
   }
 
   @Override

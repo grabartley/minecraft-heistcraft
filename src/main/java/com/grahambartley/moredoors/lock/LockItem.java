@@ -13,6 +13,7 @@ public class LockItem extends Item {
 
   public static final String IDENTIFIED_KEY = "more-doors.lock.tooltip.identified";
   public static final String UNKEYED_KEY = "more-doors.lock.tooltip.unkeyed";
+  public static final String ALARMED_KEY = "more-doors.lock.tooltip.alarmed";
 
   private final LockMetal metal;
 
@@ -59,5 +60,8 @@ public class LockItem extends Item {
             .map(id -> Text.translatable(IDENTIFIED_KEY, LockLabel.shortIdOf(id)))
             .orElseGet(() -> Text.translatable(UNKEYED_KEY))
             .formatted(Formatting.GRAY));
+    if (LockAlarms.isFitted(stack)) {
+      lines.add(Text.translatable(ALARMED_KEY).formatted(Formatting.GOLD));
+    }
   }
 }

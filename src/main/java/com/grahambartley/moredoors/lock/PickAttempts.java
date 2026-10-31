@@ -129,5 +129,10 @@ public final class PickAttempts {
         attempt.anchor(),
         player,
         broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
+    if (ending == PickEnding.ABANDONED) {
+      LockTamperEvents.TAMPERED
+          .invoker()
+          .onTampered(world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP);
+    }
   }
 }

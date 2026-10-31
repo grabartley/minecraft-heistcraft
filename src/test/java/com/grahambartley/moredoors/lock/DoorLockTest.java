@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -47,5 +48,32 @@ class DoorLockTest {
   void refusesToExistWithoutAnIdentity() {
     assertThrows(IllegalArgumentException.class, () -> new DoorLock(null, LockMetal.IRON, false));
     assertThrows(IllegalArgumentException.class, () -> new DoorLock(ID, null, false));
+  }
+
+  @Test
+  @DisplayName("a lock saved before alarms loads as not alarmed")
+  void aSaveFromBeforeAlarmsLoadsWithNone() {
+    final JsonObject saved = new JsonObject();
+    saved.addProperty("id", ID.toString());
+    saved.addProperty("metal", "iron");
+    saved.addProperty("locked", true);
+
+    final DoorLock lock = DoorLock.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+
+    assertEquals(new DoorLock(ID, LockMetal.IRON, true, false), lock);
+  }
+
+  @Test
+  @DisplayName("an alarm survives being saved and being toggled")
+  void anAlarmIsKept() {
+    final DoorLock lock = new DoorLock(ID, LockMetal.IRON, true, true);
+
+    assertEquals(
+        lock,
+        DoorLock.CODEC
+            .parse(
+                JsonOps.INSTANCE, DoorLock.CODEC.encodeStart(JsonOps.INSTANCE, lock).getOrThrow())
+            .getOrThrow());
+    assertTrue(lock.toggled().alarmed());
   }
 }

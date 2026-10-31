@@ -896,6 +896,8 @@ An alarmed lock rings out when a pick fails on it. It takes one crafting step, n
 | ALARM-7 | One lock alarms at most once every ten seconds by default |
 | ALARM-8 | Alarms can be turned off, and an alarmed lock then acts as a plain one |
 | ALARM-9 | A lock with no alarm data counts as not alarmed |
+| ALARM-10 | An alarm finds switches and doorbells only in loaded chunks inside its radius |
+| ALARM-11 | Losing the pick by giving up counts as a snapped pick, so `alarmOnGiveUp` off does not silence it. Having a lock taken away mid attempt, by a setting or by someone unlocking it, is not a failure |
 
 **Not supported:** an alarm message of any kind; notifying an offline player; removing the tumbler; crafting a tumbler into a door with a built-in lock.
 

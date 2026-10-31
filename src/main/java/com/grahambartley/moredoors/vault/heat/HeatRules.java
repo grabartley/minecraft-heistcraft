@@ -1,0 +1,39 @@
+package com.grahambartley.moredoors.vault.heat;
+
+public final class HeatRules {
+
+  public static final int COOLED_PER_SECOND_IN_TENTHS = 2;
+  private static final int PERCENT = 100;
+  private static final int TENTHS = 10;
+
+  private HeatRules() {}
+
+  public static int gained(final int amount, final int gainPercent) {
+    return Math.max(1, amount * gainPercent / PERCENT);
+  }
+
+  public static int raised(final int heat, final int gain) {
+    return Math.clamp((long) heat + gain, 0, HeatBand.MAX_HEAT);
+  }
+
+  public static boolean cools(final HeatBand band, final boolean bellringerRunning) {
+    return band == HeatBand.QUIET || (band == HeatBand.STIRRING && !bellringerRunning);
+  }
+
+  public static int coolingTenths(final int coolingPercent) {
+    return COOLED_PER_SECOND_IN_TENTHS * coolingPercent / PERCENT;
+  }
+
+  public static int wholeHeat(final int tenths) {
+    return tenths / TENTHS;
+  }
+
+  public static int tenthsLeft(final int tenths) {
+    return tenths % TENTHS;
+  }
+
+  public static boolean resets(
+      final long now, final long lastInside, final int resetMinutes, final boolean anyoneInside) {
+    return !anyoneInside && now - lastInside >= resetMinutes * 60L * 20L;
+  }
+}

@@ -20,7 +20,8 @@ public final class ServerConfigOptions {
           GateLeverOptions.section(),
           SwitchOptions.section(),
           AlarmOptions.section(),
-          LocksmithOptions.section());
+          LocksmithOptions.section(),
+          VaultOptions.section());
   private static final List<ConfigOption<MoreDoorsConfig>> ALL =
       SECTIONS.stream().flatMap(section -> section.options().stream()).toList();
 

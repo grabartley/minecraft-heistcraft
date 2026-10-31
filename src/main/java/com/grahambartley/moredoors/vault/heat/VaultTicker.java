@@ -1,0 +1,158 @@
+package com.grahambartley.moredoors.vault.heat;
+
+import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.config.VaultConfig;
+import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
+import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.site.VaultRun;
+import com.grahambartley.moredoors.vault.site.VaultSite;
+import com.grahambartley.moredoors.vault.site.VaultSites;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+
+public final class VaultTicker {
+
+  private static final int TICKS_PER_SECOND = 20;
+  private static final long TICKS_PER_MINUTE = 1200L;
+  private static final long TICKS_PER_DAY = 24000L;
+  private static final Map<Long, Set<UUID>> OCCUPANTS = new HashMap<>();
+
+  private VaultTicker() {}
+
+  public static void register() {
+    ServerTickEvents.END_WORLD_TICK.register(VaultTicker::tick);
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> holdPlace(handler.getPlayer()));
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
+    VaultEvents.BAND_CHANGED.register(VaultTicker::onBandChanged);
+  }
+
+  private static void tick(final ServerWorld world) {
+    if (world.getTime() % TICKS_PER_SECOND != 0) {
+      return;
+    }
+    for (final VaultSite site : VaultSites.of(world).all()) {
+      if (!site.run().retired()) {
+        second(world, site);
+      }
+    }
+  }
+
+  static void second(final ServerWorld world, final VaultSite site) {
+    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultSites sites = VaultSites.of(world);
+    final long now = world.getTime();
+    final boolean anyoneInside = trackOccupants(world, site, now);
+    VaultSite current = sites.byKey(site.key()).orElse(site);
+    if (anyoneInside) {
+      current = sites.updateRun(current.key(), run -> run.withLastInside(now));
+    }
+    final VaultRun run = current.run();
+    if (run.heat() > 0
+        && HeatRules.resets(now, run.lastInsideTick(), config.heatResetMinutes(), anyoneInside)) {
+      VaultHeat.setHeat(world, current, 0);
+    } else if (run.heat() > 0
+        && anyoneInside
+        && HeatRules.cools(run.band(), bellringerRunning(world, current))) {
+      cool(world, current, config);
+    }
+    current = sites.byKey(site.key()).orElse(current);
+    if (current.run().failsafeRunning() && now >= current.run().failsafeAtTick()) {
+      VaultFailsafes.of(current.type()).run(world, current, now - current.run().failsafeAtTick());
+    }
+    rearm(world, current, config);
+  }
+
+  private static void cool(
+      final ServerWorld world, final VaultSite site, final VaultConfig config) {
+    final int tenths = site.run().coolingTenths() + HeatRules.coolingTenths(config.heatCooling());
+    final int fall = HeatRules.wholeHeat(tenths);
+    VaultSites.of(world)
+        .updateRun(site.key(), run -> run.withCooling(HeatRules.tenthsLeft(tenths)));
+    if (fall > 0) {
+      VaultHeat.setHeat(world, site, Math.max(site.run().heat() - fall, 0));
+    }
+  }
+
+  private static boolean trackOccupants(
+      final ServerWorld world, final VaultSite site, final long now) {
+    final Set<UUID> inside = new HashSet<>();
+    final Set<UUID> before = OCCUPANTS.getOrDefault(site.key(), Set.of());
+    for (final ServerPlayerEntity player : world.getPlayers()) {
+      if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
+        inside.add(player.getUuid());
+        if (!before.contains(player.getUuid())) {
+          VaultSites.of(world).updateRun(site.key(), run -> run.withoutHold(player.getUuid()));
+          VaultEvents.ENTERED.invoker().onPlayerAtSite(world, site, player);
+        }
+      }
+    }
+    for (final UUID left : before) {
+      if (!inside.contains(left)
+          && world.getServer().getPlayerManager().getPlayer(left) instanceof ServerPlayerEntity p) {
+        VaultEvents.LEFT.invoker().onPlayerAtSite(world, site, p);
+      }
+    }
+    OCCUPANTS.put(site.key(), inside);
+    final boolean held = site.run().heldUntil().values().stream().anyMatch(until -> until > now);
+    return !inside.isEmpty() || held;
+  }
+
+  private static void holdPlace(final ServerPlayerEntity player) {
+    final ServerWorld world = player.getServerWorld();
+    final long hold =
+        ServerConfigHolder.current().vaults().disconnectHoldMinutes() * TICKS_PER_MINUTE;
+    final VaultSites sites = VaultSites.of(world);
+    sites
+        .at(player.getBlockPos())
+        .ifPresent(
+            site ->
+                sites.updateRun(
+                    site.key(),
+                    run -> run.withHeldUntil(player.getUuid(), world.getTime() + hold)));
+  }
+
+  private static void onBandChanged(
+      final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
+    final VaultConfig config = ServerConfigHolder.current().vaults();
+    final VaultSites sites = VaultSites.of(world);
+    if (to == HeatBand.FAILSAFE && config.failsafesEnabled()) {
+      final long at = world.getTime() + config.failsafeWarningSeconds() * (long) TICKS_PER_SECOND;
+      sites.updateRun(site.key(), run -> run.withFailsafe(at, 0, 0L));
+    }
+    if (to.atLeast(HeatBand.ALARM) && !from.atLeast(HeatBand.ALARM) && config.failsafesEnabled()) {
+      VaultFailsafes.of(site.type()).onAlarm(world, site);
+    }
+    if (to == HeatBand.QUIET) {
+      final VaultSite cleared =
+          sites.updateRun(site.key(), run -> run.withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
+      VaultFailsafes.of(site.type()).restore(world, cleared);
+      VaultEvents.RESTORED.invoker().onSiteChanged(world, cleared);
+    }
+  }
+
+  private static void rearm(
+      final ServerWorld world, final VaultSite site, final VaultConfig config) {
+    final long robbed = site.run().lastRobbedDay();
+    if (config.rearmDays() == 0
+        || robbed == VaultRun.NEVER_ROBBED
+        || world.getTimeOfDay() / TICKS_PER_DAY - robbed < config.rearmDays()) {
+      return;
+    }
+    final VaultSite rearmed = VaultSites.of(world).updateRun(site.key(), VaultRun::rearmed);
+    VaultEvents.ARMED.invoker().onSiteChanged(world, rearmed);
+  }
+
+  private static boolean bellringerRunning(final ServerWorld world, final VaultSite site) {
+    return false;
+  }
+}

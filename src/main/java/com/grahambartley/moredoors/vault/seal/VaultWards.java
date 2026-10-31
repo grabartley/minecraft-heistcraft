@@ -1,0 +1,31 @@
+package com.grahambartley.moredoors.vault.seal;
+
+import com.grahambartley.moredoors.vault.site.VaultSites;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+public final class VaultWards {
+
+  private VaultWards() {}
+
+  public static boolean bars(
+      final LivingEntity entity, final double x, final double y, final double z) {
+    if (!(entity.getWorld() instanceof ServerWorld world) || isExempt(entity)) {
+      return false;
+    }
+    final VaultSites sites = VaultSites.of(world);
+    return sites.warded(BlockPos.ofFloored(x, y, z)) && !sites.warded(entity.getBlockPos());
+  }
+
+  public static boolean isExempt(final LivingEntity entity) {
+    return entity instanceof PlayerEntity player && (player.isCreative() || player.isSpectator());
+  }
+
+  public static boolean holdsFluid(
+      final ServerWorld world, final BlockPos from, final BlockPos to) {
+    final VaultSites sites = VaultSites.of(world);
+    return sites.warded(from) && !sites.warded(to);
+  }
+}

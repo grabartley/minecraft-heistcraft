@@ -85,7 +85,8 @@ public final class PickAttempts {
       attempts.remove(player.getUuid());
       return;
     }
-    final LockConfig locks = ServerConfigHolder.current().locks();
+    final LockConfig locks =
+        TrapdoorLocks.rulesFor(ServerConfigHolder.current(), world.getBlockState(attempt.anchor()));
     final Optional<DoorLock> carrying =
         PickTargets.stillPickable(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =

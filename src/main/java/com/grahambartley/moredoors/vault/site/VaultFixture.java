@@ -1,0 +1,38 @@
+package com.grahambartley.moredoors.vault.site;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.util.StringIdentifiable;
+
+public enum VaultFixture implements StringIdentifiable {
+  BELL("bell"),
+  LAMP("lamp"),
+  SHUTTER("shutter"),
+  DEPOSIT_BOX("deposit_box"),
+  RESCUE_BOX("rescue_box"),
+  SEALED_DOOR("sealed_door"),
+  ENTRANCE("entrance"),
+  ROUTE("route"),
+  TURNKEY_POST("turnkey_post"),
+  BELLRINGER_POST("bellringer_post"),
+  CLERK_POST("clerk_post"),
+  BAILIFF_POST("bailiff_post"),
+  BARRACKS("barracks"),
+  FLUID_SOURCE("fluid_source"),
+  DROP_FLOOR("drop_floor"),
+  BOSS_POST("boss_post"),
+  WARDEN_POST("warden_post");
+
+  public static final Codec<VaultFixture> CODEC =
+      StringIdentifiable.createCodec(VaultFixture::values);
+
+  private final String id;
+
+  VaultFixture(final String id) {
+    this.id = id;
+  }
+
+  @Override
+  public String asString() {
+    return id;
+  }
+}

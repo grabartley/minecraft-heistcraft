@@ -1,0 +1,17 @@
+package com.grahambartley.moredoors.vault.failsafe;
+
+import com.grahambartley.moredoors.vault.site.VaultSite;
+import net.minecraft.server.world.ServerWorld;
+
+public final class BellOnlyFailsafe implements VaultFailsafe {
+
+  public static final BellOnlyFailsafe INSTANCE = new BellOnlyFailsafe();
+
+  private BellOnlyFailsafe() {}
+
+  @Override
+  public void run(final ServerWorld world, final VaultSite site, final long elapsedTicks) {}
+
+  @Override
+  public void restore(final ServerWorld world, final VaultSite site) {}
+}

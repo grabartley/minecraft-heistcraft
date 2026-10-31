@@ -26,6 +26,7 @@ public final class ConfigJsonSections {
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
+  static final String KEY_VAULTS = "vaults";
   static final String KEY_LOCKSMITH_ENABLED = "locksmithEnabled";
   static final String KEY_LOCKSMITH_SHOPS_ENABLED = "locksmithShopsEnabled";
   static final String KEY_KEY_COPY_ENABLED = "keyCopyEnabled";
@@ -104,6 +105,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withLocks,
           ConfigJsonSections::locksJson,
           ConfigJsonSections::readLocks);
+
+  public static final ConfigJsonSection<VaultConfig> VAULTS =
+      new ConfigJsonSection<>(
+          KEY_VAULTS,
+          MoreDoorsConfig::vaults,
+          MoreDoorsConfig::withVaults,
+          VaultConfigJson::write,
+          VaultConfigJson::read);
 
   public static final ConfigJsonSection<KnockingConfig> KNOCKING =
       new ConfigJsonSection<>(

@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"AdvancementExperienceMixin",
+		"ChorusFruitWardMixin",
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
 		"KeyCuttingInventoryMixin",
@@ -19,7 +20,8 @@
 		"SinglePoolElementAccessor",
 		"StructurePoolAccessor",
 		"TrapdoorFlip",
-		"TrapdoorOpeningMixin"
+		"TrapdoorOpeningMixin",
+		"WardFluidMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

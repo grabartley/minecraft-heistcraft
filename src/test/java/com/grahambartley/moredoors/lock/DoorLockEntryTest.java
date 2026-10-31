@@ -27,6 +27,17 @@ class DoorLockEntryTest {
   }
 
   @Test
+  @DisplayName("an entry keeps its door when the caller's position moves on")
+  void anEntryKeepsItsPositionWhenTheCallerReusesIt() {
+    final BlockPos.Mutable walking = POS.mutableCopy();
+    final DoorLockEntry entry = DoorLockEntry.removed(walking);
+
+    walking.move(1, 0, 0);
+
+    assertEquals(POS, entry.pos());
+  }
+
+  @Test
   @DisplayName("an entry with no lock tells the client to forget that door")
   void anEntryWithoutALockIsARemoval() {
     assertTrue(DoorLockEntry.removed(POS).isRemoval());

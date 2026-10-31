@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.block.PortcullisDoorBlock;
+import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
@@ -33,6 +35,16 @@ class LockVisibilityTest {
     assertTrue(
         drawnOn(
             new PortcullisDoorBlock(BlockSetType.IRON, AbstractBlock.Settings.create()),
+            MoreDoorsConfig.DEFAULT));
+  }
+
+  @Test
+  @DisplayName("nothing is drawn on a saloon door, which never carries a lock")
+  void aSaloonDoorDrawsNoLock() {
+    assertFalse(
+        drawnOn(
+            new SaloonDoorBlock(
+                BlockSetType.OAK, AbstractBlock.Settings.create(), DoorInteractionPipeline.STANDARD),
             MoreDoorsConfig.DEFAULT));
   }
 

@@ -25,6 +25,7 @@ public record DoorLockEntry(BlockPos pos, DoorLock lock, List<BlockPos> guards) 
     if (pos == null) {
       throw new IllegalArgumentException("A lock entry needs a position");
     }
+    pos = pos.toImmutable();
     guards = lock == null || guards == null ? List.of() : List.copyOf(guards);
   }
 

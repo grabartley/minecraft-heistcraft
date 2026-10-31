@@ -132,6 +132,30 @@ class DoorStyleResourcesTest {
     }
   }
 
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("styles")
+  @DisplayName("a frame end stops short of a door's outer edge, so it never meets a wall's face")
+  void aFrameEndStopsShortOfTheOuterEdge(final DoorStyleResources resources) throws IOException {
+    final Path model = resources.blockModel(resources.style() + "_bottom_only_left");
+    if (!Files.isRegularFile(model)) {
+      return;
+    }
+    final JsonObject document =
+        new Gson().fromJson(Files.readString(model, StandardCharsets.UTF_8), JsonObject.class);
+    for (final var element : document.getAsJsonArray("elements")) {
+      final JsonObject cube = element.getAsJsonObject();
+      final JsonObject faces = cube.getAsJsonObject("faces");
+      final double outerFace = cube.getAsJsonArray("from").get(0).getAsDouble();
+      if (cube.has("rotation") || outerFace >= 0.0) {
+        continue;
+      }
+      final double north = cube.getAsJsonArray("from").get(2).getAsDouble();
+      final double south = cube.getAsJsonArray("to").get(2).getAsDouble();
+      assertFalse(faces.has("north") && north == 0.0, model + " touches the wall at " + cube);
+      assertFalse(faces.has("south") && south == 16.0, model + " touches the wall at " + cube);
+    }
+  }
+
   @Test
   @DisplayName("the bookshelf door draws the vanilla bookshelf and ships no texture of its own")
   void theBookshelfDoorDrawsTheVanillaBookshelf() throws IOException {

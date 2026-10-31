@@ -19,7 +19,7 @@ Stay out of the game until the end. A render takes about a second. A game launch
 
 1. Create the project at `~/blockbench/more_doors/<style>/<style>.bbmodel` with `bbmodel_create`, format `free`. Projects stay outside the repo.
 2. Add cubes. Use `bbmodel_edit` for a few. When a door needs loops, write the cubes into the project with a script, because edit responses are long.
-3. Slice: `$PY $TOOLS/door_cells.py <style> --assets $ASSETS`
+3. Slice: `$PY $TOOLS/door_cells.py <style> --assets $ASSETS`, then `$PY $TOOLS/door_edges.py --assets $ASSETS`. The second step pulls frame ends off the door's outer edges, so they do not go black in a wall or z-fight with it when the door stands open.
 4. Preview what ships: `$PY $TOOLS/door_preview.py <style> --assets $ASSETS --sizes 1x2,3x3,5x5 --wall block/stone_bricks`
 5. Render `~/blockbench/more_doors/previews/<style>.bbmodel` with `bbmodel_render`, three-quarter, lighting outdoor, about 1000x470. Look at the image.
 6. Repeat from step 2. Stop after three passes on one door and note what is unresolved.

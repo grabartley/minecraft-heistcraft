@@ -43,6 +43,9 @@ class VanillaMaterialTexturesTest {
   private static final int QUAD = 8;
   private static final int CUBE_LIMIT = 30;
 
+  private static final Set<List<Double>> GLINTS =
+      Set.of(List.of(2.0, 2.0, 5.0, 5.0), List.of(12.0, 12.0, 14.0, 14.0));
+
   private static final Set<String> BORDERED = borderedTextures();
 
   private static final Set<String> KEPT_MOD_TEXTURES =
@@ -156,6 +159,41 @@ class VanillaMaterialTexturesTest {
         Arguments.of("stained_glass_door_lead_middle_inner_left"),
         Arguments.of("vault_door_middle_inner_left"),
         Arguments.of("vault_hatch_inner_inner"));
+  }
+
+  private static Stream<Arguments> glintCells() {
+    return Stream.of(
+        Arguments.of("automatic_door_top_first"),
+        Arguments.of("automatic_door_bottom_last"),
+        Arguments.of("glass_door_top_first_left"),
+        Arguments.of("glass_door_top_only_right"),
+        Arguments.of("glass_hatch_last_first"),
+        Arguments.of("glass_hatch_only_only"),
+        Arguments.of("porthole_door_top_last_left"),
+        Arguments.of("porthole_door_top_only_left"),
+        Arguments.of("stained_glass_door_lead_top_first_left"),
+        Arguments.of("windowed_door_top_first_left"),
+        Arguments.of("windowed_door_top_only_left"));
+  }
+
+  private static boolean isGlint(final JsonObject face) {
+    final double[] uv = uvOf(face);
+    return GLINTS.contains(
+        List.of(
+            Math.min(uv[0], uv[2]),
+            Math.min(uv[1], uv[3]),
+            Math.max(uv[0], uv[2]),
+            Math.max(uv[1], uv[3])));
+  }
+
+  private static long glintsIn(final JsonObject model) {
+    return elementsOf(model)
+        .flatMap(
+            element -> element.getAsJsonObject().getAsJsonObject("faces").asMap().values().stream())
+        .map(JsonElement::getAsJsonObject)
+        .filter(face -> model.has("textures") && drawsABorderedTexture(model, face))
+        .filter(VanillaMaterialTexturesTest::isGlint)
+        .count();
   }
 
   private static Stream<Path> cellModels() throws IOException {
@@ -284,6 +322,7 @@ class VanillaMaterialTexturesTest {
                   element.getAsJsonObject().getAsJsonObject("faces").asMap().values().stream())
           .map(JsonElement::getAsJsonObject)
           .filter(face -> model.has("textures") && drawsABorderedTexture(model, face))
+          .filter(face -> !isGlint(face))
           .forEach(
               face -> {
                 for (final double value : uvOf(face)) {
@@ -292,6 +331,24 @@ class VanillaMaterialTexturesTest {
                       file.getFileName() + " reads the border at " + face);
                 }
               });
+    }
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("glintCells")
+  @DisplayName("a clear pane shows a glint from the vanilla glass in a corner cell")
+  void aClearPaneShowsAGlintInACornerCell(final String name) throws IOException {
+    assertTrue(glintsIn(modelAt(BLOCK_MODELS.resolve(name + ".json"))) > 0, name);
+  }
+
+  @Test
+  @DisplayName("a glint never sits in a cell that repeats on a big door")
+  void aGlintNeverSitsInACellThatRepeats() throws IOException {
+    for (final Path file : cellModels().toList()) {
+      final String name = file.getFileName().toString();
+      if (name.contains("_middle_") || name.contains("_inner")) {
+        assertEquals(0, glintsIn(modelAt(file)), name + " repeats its glint");
+      }
     }
   }
 

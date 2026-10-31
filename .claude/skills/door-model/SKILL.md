@@ -65,6 +65,7 @@ Name a cube and it needs no faces or UV.
 | `@v:block/oak_planks#x` | A vanilla texture, world aligned |
 | `@v:block/oak_planks~#x` | The same, turned a quarter, so planks run upright like door boards |
 | `@v:block/end_rod[0,0,2,15]#x` | One window of a vanilla sheet, for a texture that is not a tile |
+| `@v:block/glass[2,2,5,5]^#x` | The same window on the two large faces only, kept out of the quad split |
 | `@m:block/my_sheet#x` | A mod texture, world aligned |
 
 For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `more-doors:block/foo`.
@@ -75,6 +76,7 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - A tile with its own pattern, such as bricks, planks, stone, and purpur, tiles as the vanilla block does. Each cell shows one whole tile, so seams line up at every size.
 - A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `door_materials.py` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `model()` in the slicer cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every family and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
 - A new vanilla texture with a border goes in `BORDERED` here and in `VanillaMaterialTexturesTest`. Tile it at 5x5 next to the same tile in this mode before choosing. A pattern that sits in the middle of the tile, as in cut copper or emerald block, does not suit it. The middle of glass is empty, so a pane reads as clear and any frame must be geometry.
+- A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner cell, from `glint_group()` in `door_cells.py`, never in `inner` or `middle`. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Judge glass against a light backdrop, because the sky is what sits behind it in game.
 - The split multiplies cubes. `Door.frame` draws a two sided frame as one cube right through the leaf, which saves two thirds of them. Slice such a door with `--framed`, so the panel gives up its edges to the frame.
 - Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
 - A swatch is for hardware only: hinges, handles, studs, straps, and thin bands. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.

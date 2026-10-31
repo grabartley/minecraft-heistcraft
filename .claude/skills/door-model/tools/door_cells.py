@@ -93,6 +93,9 @@ def quad_faces(faces, frm, to, ends):
 
 
 def split_quads(e, bordered):
+    if any(f.get("sampled") for f in e["faces"].values()):
+        faces = {n: {k: v for k, v in f.items() if k != "sampled"} for n, f in e["faces"].items()}
+        return [{**e, "faces": faces}]
     drawn = {f["texture"] in bordered for f in e["faces"].values()}
     if True not in drawn:
         return [e]
@@ -121,11 +124,12 @@ def named_material(name):
     if not name.startswith("@"):
         return None
     tag = name[1:].split("#")[0].strip()
-    window = re.fullmatch(r"(.*)\[([\d.]+),([\d.]+),([\d.]+),([\d.]+)\]", tag)
+    window = re.fullmatch(r"(.*)\[([\d.]+),([\d.]+),([\d.]+),([\d.]+)\](\^?)", tag)
     if window:
         tag = window[1]
         area = [float(window[i]) for i in range(2, 6)]
-        return ("window", ("minecraft:" if tag.startswith("v:") else "more-doors:") + tag[2:], area)
+        namespace = "minecraft:" if tag.startswith("v:") else "more-doors:"
+        return ("window", namespace + tag[2:], area, window[6] == "^")
     turned = tag.endswith("~")
     tag = tag.removesuffix("~")
     if tag.startswith("v:"):
@@ -142,10 +146,35 @@ def span(start, size):
     return start + 0.75, start + 1.25
 
 
+def sampled_uv(name, area):
+    u0, v0, u1, v1 = area
+    if FACE_AXES[name][1]:
+        u0, u1 = u1, u0
+    if name == "down":
+        v0, v1 = v1, v0
+    return [u0, v0, u1, v1]
+
+
+GLINT_LONG = "@v:block/glass[2,2,5,5]^"
+GLINT_SHORT = "@v:block/glass[12,12,14,14]^"
+
+
+def glint_group(long=4, short=3, thick=True):
+    for k in range(long):
+        yield GLINT_LONG, 3 * k, 3 * k, 3
+        if thick:
+            yield GLINT_LONG, 3 * k + 1, 3 * k, 3
+    for k in range(short):
+        yield GLINT_SHORT, 5 + 2 * k, 2 * k, 2
+
+
 def material_faces(material, frm, to, keep, slots, shift, tint=None):
     faces = {}
+    sizes = [b - a for a, b in zip(frm, to)]
     for name in FACE_SIZE:
         if name not in keep:
+            continue
+        if material[0] == "window" and material[3] and AXIS[FACE_NORMAL[name][0]] != sizes.index(min(sizes)):
             continue
         a, b = FACE_SIZE[name]
         w, h = to[a] - frm[a], to[b] - frm[b]
@@ -158,7 +187,7 @@ def material_faces(material, frm, to, keep, slots, shift, tint=None):
             uv = [uv[0], uv[2], uv[1], uv[3]]
         elif material[0] == "window":
             slot = slots.setdefault(material[1], f"t{len(slots)}")
-            uv = material[2]
+            uv = sampled_uv(name, material[2]) if material[3] else material[2]
         else:
             slot = slots.setdefault(material[1], f"t{len(slots)}")
             u0 = (frm[a] - shift[a]) % 16
@@ -167,6 +196,8 @@ def material_faces(material, frm, to, keep, slots, shift, tint=None):
             if material[2]:
                 uv = [v0, u0, min(v0 + h, 16), min(u0 + w, 16)]
         faces[name] = {"uv": [rounded(x) for x in uv], "texture": "#" + slot}
+        if material[0] == "window" and material[3]:
+            faces[name]["sampled"] = True
         if material[0] == "whole" and material[2]:
             faces[name]["rotation"] = 90
     return faces

@@ -28,6 +28,8 @@ Painting a borderless copy would break ADR 0063, since a resource pack would no 
 - The glass hatch lost its lattice, and the iron hatch's tread marks became two raised bars.
 - The stained glass door gained a `column` in its blockstate, so its lead runs round the door rather than round every cell. That takes its models from 204 to 816.
 
+**Glass shows a glint so a shut door reads as shut.** The middle of vanilla glass is empty, so the split alone made a pane look like a hole. Each leaf or hatch gets one group of glint quads in a corner cell, never in `inner` or `middle`, so it appears once at any size. The quads read the glint pixels of the same vanilla file, uv 2 to 5 and uv 12 to 14, at their true pixel size. They sit just proud of the pane on both sides and draw only their two large faces. A stained glass door uses its own colour's file, because the pixels are in the same place. The right hinge model mirrors the group, so a double door shows a matched pair.
+
 **A frame on both faces is one cube through the leaf.** The split multiplies cubes, and this keeps every cell inside the limit of 30. `VanillaMaterialTexturesTest` checks that limit, the window, and the checkerboard on the shipped models.
 
 ## Consequences
@@ -37,7 +39,7 @@ Large doors read as one surface, and the pack still reaches them.
 The drawbacks accepted:
 
 - **A pack's border is never seen on a door.** A pack that puts its detail at the edge of a tile loses that detail here. A pack with a motif in the middle of the tile will show a repeat of it.
-- **Clear glass is now fully clear.** The middle of vanilla glass is empty, so glass, windowed, automatic, and porthole doors and the glass hatch show no highlight marks. The frame is all that shows the pane is there.
+- **The rest of a clear pane is empty.** Only the glint and the frame show that glass is there. A pack that moves its glint will show part of its tile, or nothing, in those quads.
 - **Fields cost four cubes per cell, not one.** Through frames and the removed repeats paid for that: door and hatch models hold about 4 percent fewer cubes in total than before.
 - **The stained glass door has four times the model files.** They are one line each, and the shared geometry stays in the lead parents.
 - **The list is a copy.** `BORDERED` lives in the tool and in the test, because the test must not read the tool's source.

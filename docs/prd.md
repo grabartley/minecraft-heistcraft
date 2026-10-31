@@ -100,6 +100,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Attachment** | Per-door state stored beside the world and keyed by block position, rather than in the block. A lock is an attachment |
 | **Lock** | An attachment carrying a UUID and a metal tier, applied to any door or trapdoor, tracking locked or unlocked independently of open or closed |
 | **Built-in lock** | A lock that is part of a high security door from placement, cannot be fitted or removed, and is never drawn |
+| **Gate Lever** | A placed lever linked to one portcullis with no wire |
 | **Keyhole switch** | A placed block bound to one key, which gives a redstone signal for that key |
 | **Alarmed lock** | A lock that sounds an alarm when a pick fails on it |
 | **Hatch** | A door for a horizontal opening, sized by what it fills. It is not a door style, and has no motion from the door list |
@@ -235,7 +236,7 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | Requirement | Statement |
 |---|---|
 | STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
-| STYLE-2 | Every style works with knocking, and every style works with locking except the saloon door, which is too short to carry a lock and refuses one. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
+| STYLE-2 | Every style works with knocking, and every style works with locking except the saloon door, which refuses one, and the portcullis, which refuses one and is worked by a Gate Lever. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
 | STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
 | STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors. A style made of two materials substitutes the second into that shape rather than inventing a new one, and a style whose material is scarce enough that six of it is absurd is upgraded from an existing door at a smithing table instead |
 | STYLE-5 | Every style appears in the mod's creative tab |
@@ -283,7 +284,7 @@ Materials follow STYLE-4. Where two are listed, the second substitutes into the 
 | `shoji_door` | Shoji Door | Cherry planks, paper | Slide | Hand |
 | `curtain_door` | Curtain | White wool, gold nugget. Dyed door | Part | Hand |
 | `automatic_door` | Automatic Door | Glass, sculk sensor | Part | Itself |
-| `portcullis_door` | Portcullis | Iron bars, dark oak planks | Rise | Redstone only |
+| `portcullis_door` | Portcullis | Iron bars, dark oak planks | Rise | Gate Lever or redstone |
 | `roller_shutter_door` | Roller Shutter | Iron ingots, chains | Rise | Hand |
 | `drawbridge_door` | Drawbridge | Spruce planks, chains | Lower | Hand |
 | `camouflage_door` | Camouflage Door | Cobblestone, ink sacs | Swing | Hand |
@@ -307,7 +308,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully, except the vault door, which they leave alone because they would stand in its sweep. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door, and they route around doors they will not open |
 | STYLE-23 | A door larger than one block, other than a camouflage door, is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
 
-**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of knocking, or of locking other than the saloon door; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
+**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of knocking, or of locking other than the saloon door and the portcullis; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
 
 **Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
 
@@ -319,7 +320,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 | Requirement | Statement |
 |---|---|
-| LOCK-1 | A lock applies to any door or trapdoor in the game except the saloon door and a door with a built-in lock, and the block remains the block it was |
+| LOCK-1 | A lock applies to any door or trapdoor in the game except the saloon door, the portcullis, and a door with a built-in lock, and the block remains the block it was. Fitting one to those is refused with feedback, and the lock is kept |
 | LOCK-2 | A lock and its key share a UUID, and only a matching UUID operates that lock |
 | LOCK-3 | A lock is crafted in a metal tier and ships with one matching key. A lock with no id, from the creative tab or a command, gets a fresh id and hands over one matching key each time it is fitted |
 | LOCK-4 | Keys are copied by crafting a key with a metal bar, or by a locksmith, preserving the UUID and changing only the style |
@@ -612,6 +613,8 @@ Every feature below has one settings section, following the same shape: one type
 | `alarms` | `alarmCooldownTicks` | 200 | 20 to 6000 |
 | `alarms` | `alarmDoorbellRadius` | 8 | 0 to 32 |
 | `alarms` | `alarmOnGiveUp` | On | |
+| `gateLevers` | `gateLeversEnabled` | On | |
+| `gateLevers` | `gateLeverRange` | 16 | 1 to 64 |
 | `camouflage` | `camouflageHidesLock` | On | |
 | `camouflage` | `camouflagePickByHand` | On | |
 | `camouflage` | `camouflageCopiesTinted` | On | |
@@ -676,7 +679,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
 | UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values, which in a world they host is ordinarily the case |
-| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, hatch, lock, and key, the keyring, the lockpick, the doorbell, the alarm tumbler, the keyhole switch, the Locksmith's Bench, and every heist item |
+| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, hatch, lock, and key, the keyring, the lockpick, the doorbell, the alarm tumbler, the keyhole switch, the Gate Lever, the Locksmith's Bench, and every heist item |
 
 **Not supported:** a screen-only option; a client changing a server-owned value; a recipe viewer being required.
 
@@ -703,6 +706,7 @@ The mod has its own advancement tab, on a custom background of dark panels and b
 | Hatch Me If You Can | Oak hatch | Placing a hatch of three by three or more | Knock Knock | Task |
 | Anybody Home? | Saloon door | Knocking on a door | Knock Knock | Task |
 | Ding Dong | Doorbell | Ringing a doorbell | Anybody Home? | Task |
+| Gatekeeper | Gate Lever | Raising a portcullis with a Gate Lever | Knock Knock | Task |
 | Locked And Loaded | Iron lock | Locking a door | Knock Knock | Task |
 | Seeing Double | Gold key | Copying a key | Locked And Loaded | Task |
 | Head Janitor | Keyring | Filling a keyring | Seeing Double | Goal |
@@ -1047,6 +1051,33 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 
 **Enforcement:** the server owns heat, the seal, every failsafe, and each player's share. A client cannot report that it was unseen.
 
+### 5.25 Raise A Portcullis
+
+**Actor:** the player.
+
+A portcullis takes no padlock. A Gate Lever raises and lowers it with no wire, so a builder protects the gate by where they put the lever.
+
+| Requirement | Statement |
+|---|---|
+| GATE-1 | A Gate Lever is crafted from a lever, an iron ingot, and a chain, and goes on any wall or floor |
+| GATE-2 | Sneak and use a portcullis with a Gate Lever in hand to link the item to that portcullis. A lever placed from a linked item is linked |
+| GATE-3 | A lever must be placed within a configured range of its portcullis, 16 blocks by default, in the same dimension. Outside it, placing is refused with a message, and the item is kept |
+| GATE-4 | One lever links to one portcullis. One portcullis can have many levers, so a gate can work from both sides |
+| GATE-5 | Pulling a linked lever raises a lowered portcullis, or lowers a raised one |
+| GATE-6 | A lever always shows whether its portcullis is raised or lowered, however it was moved |
+| GATE-7 | Any player can pull a lever. A Gate Lever takes no lock and has no owner |
+| GATE-8 | A lever gives no redstone signal |
+| GATE-9 | Redstone still works on a portcullis. A pull holds until the signal next changes |
+| GATE-10 | A portcullis closing onto an entity follows SLIDE-11 |
+| GATE-11 | A lever whose portcullis is gone or not loaded does nothing, and tells the player why |
+| GATE-12 | Breaking a lever returns one unlinked Gate Lever |
+| GATE-13 | Villagers and other mobs never pull a lever |
+| GATE-14 | Gate Levers can be turned off, and a lever then does nothing |
+
+**Not supported:** a Gate Lever on any door but the portcullis; a padlock on a lever or a portcullis; linking a vanilla lever; a lever that links to several gates.
+
+**Enforcement:** the server stores each link and moves the portcullis. A client cannot move a gate it has no lever for.
+
 ## 6. Permissions
 
 More Doors has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration.
@@ -1068,6 +1099,7 @@ More Doors has no ownership model and no permission system for doors. Access to 
 | Break a sealed vault door or reinforced shell, outside creative | No | No | No | No |
 | Open an automatic door by walking up to it | Yes, unlocked | Yes, unlocked | Yes, unlocked | Yes, unlocked |
 | Pass through a closed pet door | No, pets only | No | No | No |
+| Pull a Gate Lever | Yes | Yes | Yes | Yes |
 | Read configuration | Yes | Yes | Yes | Yes |
 | Change configuration | No | No | No | Yes, level 2 |
 
@@ -1186,7 +1218,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A door partway through its motion | Settles into the state it was moving toward | Settles | Settles | Unaffected |
 | Lock attachment and its UUID | Survives | Survives | Survives | Unaffected |
 | A camouflage door's look | Survives | Survives | Survives | Unaffected |
-| A keyhole switch's binding | Survives | Survives | Survives | Unaffected |
+| A keyhole switch's binding, and a Gate Lever's link | Survives | Survives | Survives | Unaffected |
 | A vault structure's heat, who has taken their share, and whether it is retired | Survives | Survives | Survives | Unaffected |
 | Rolled deposit box items and rescue box items | Survives | Survives | Survives | Unaffected |
 | A keyhole switch's latched signal | Survives | Survives | Survives | Unaffected |

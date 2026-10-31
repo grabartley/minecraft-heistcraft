@@ -15,7 +15,6 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.EntityShapeContext;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -139,8 +138,7 @@ public class PetDoorBlock extends BaseDoorBlock {
       return;
     }
     if (world
-        .getEntitiesByClass(
-            TameableEntity.class, new Box(pos), pet -> PetPassage.passes(state, pet, pos))
+        .getEntitiesByClass(Entity.class, new Box(pos), pet -> PetPassage.passes(state, pet, pos))
         .isEmpty()) {
       world.setBlockState(pos, state.with(FLAP, PetFlap.SHUT), Block.NOTIFY_LISTENERS);
     } else {

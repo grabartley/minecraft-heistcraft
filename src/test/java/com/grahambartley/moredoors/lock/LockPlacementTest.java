@@ -196,7 +196,7 @@ class LockPlacementTest {
               : lock.getZ() - doorwayCentre.getZ();
 
       assertEquals(0.0, along, TOLERANCE, facing + " at width " + width + " is off the middle");
-      assertEquals(1.0 / 8.0, lock.getY(), TOLERANCE);
+      assertEquals(3.0 / 16.0, lock.getY(), TOLERANCE);
     }
   }
 

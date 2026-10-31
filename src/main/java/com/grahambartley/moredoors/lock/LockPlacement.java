@@ -17,9 +17,9 @@ import net.minecraft.util.math.Vec3d;
 public final class LockPlacement {
 
   public static final double HANDLE_HEIGHT = 1.0;
-  public static final double EDGE_INSET = 0.22;
+  public static final double EDGE_INSET = 0.25;
   public static final double SLIDING_EDGE_INSET = SlidingPanel.EDGE_LEFT_SHOWING / 2.0;
-  public static final double RISING_LOCK_HEIGHT = SlidingPanel.EDGE_LEFT_SHOWING / 2.0;
+  public static final double RISING_LOCK_HEIGHT = 3.0 / 16.0;
   public static final double LEAF_THICKNESS = 3.0 / 16.0;
   public static final double FACE_CLEARANCE = 0.03;
   public static final double LEAF_FRONT_DEPTH = 1.0 - LEAF_THICKNESS;

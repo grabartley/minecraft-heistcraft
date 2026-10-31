@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.camouflage;
 
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
@@ -36,7 +37,8 @@ public final class CamouflagePick {
             world.getBlockState(pos),
             player,
             player.getStackInHand(hand),
-            ServerConfigHolder.current().camouflage());
+            ServerConfigHolder.current(),
+            DoorLocks.at(server, pos));
     final Optional<DoorStructure> structure = DoorStructures.at(server, pos);
     if (look.isEmpty()
         || structure.isEmpty()

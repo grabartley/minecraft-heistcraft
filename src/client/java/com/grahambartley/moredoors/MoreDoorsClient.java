@@ -86,7 +86,7 @@ public class MoreDoorsClient implements ClientModInitializer {
         ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
-    UseBlockCallback.EVENT.register(new ClientCamouflagePick(serverConfig::get));
+    UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, serverConfig::get));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
   }

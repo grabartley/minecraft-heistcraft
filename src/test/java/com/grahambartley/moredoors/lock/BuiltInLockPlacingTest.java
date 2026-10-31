@@ -21,7 +21,8 @@ class BuiltInLockPlacingTest {
 
   private static Optional<BuiltInLockPlacing> plan(
       final Optional<UUID> id, final Optional<LockMetal> metal, final MoreDoorsConfig config) {
-    return BuiltInLockPlacing.plan(id, metal, BuiltInLockSlot.VAULT_DOOR, config, () -> FRESH);
+    return BuiltInLockPlacing.plan(
+        id, metal, false, BuiltInLockSlot.VAULT_DOOR, config, () -> FRESH);
   }
 
   @Test
@@ -43,6 +44,22 @@ class BuiltInLockPlacingTest {
 
     assertEquals(new DoorLock(KEPT, LockMetal.DIAMOND, false), placing.lock());
     assertFalse(placing.givesKey());
+  }
+
+  @Test
+  @DisplayName("an item that kept its tumbler places an alarmed lock")
+  void anItemKeepsItsTumbler() {
+    final BuiltInLockPlacing placing =
+        BuiltInLockPlacing.plan(
+                Optional.of(KEPT),
+                Optional.of(LockMetal.DIAMOND),
+                true,
+                BuiltInLockSlot.VAULT_DOOR,
+                MoreDoorsConfig.DEFAULT,
+                () -> FRESH)
+            .orElseThrow();
+
+    assertTrue(placing.lock().alarmed());
   }
 
   @Test

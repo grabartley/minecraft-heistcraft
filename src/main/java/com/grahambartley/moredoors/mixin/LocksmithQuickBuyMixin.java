@@ -10,6 +10,7 @@ import net.minecraft.village.TradeOffer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MerchantScreenHandler.class)
 public abstract class LocksmithQuickBuyMixin {
 
-  private static final int FIRST_PLAYER_SLOT = 3;
-  private static final int PAST_PLAYER_SLOTS = 39;
+  @Unique private static final int moreDoors$FIRST_PLAYER_SLOT = 3;
+  @Unique private static final int moreDoors$PAST_PLAYER_SLOTS = 39;
 
   @Shadow @Final private MerchantInventory merchantInventory;
 
@@ -55,7 +56,8 @@ public abstract class LocksmithQuickBuyMixin {
     final TradeOffer offer = handler.getRecipes().get(offerIndex);
     if (KeyCutting.isCuttingOffer(offer)) {
       KeyCutting.offerTheKeySlot(
-          merchantInventory, handler.slots.subList(FIRST_PLAYER_SLOT, PAST_PLAYER_SLOTS));
+          merchantInventory,
+          handler.slots.subList(moreDoors$FIRST_PLAYER_SLOT, moreDoors$PAST_PLAYER_SLOTS));
     }
   }
 }

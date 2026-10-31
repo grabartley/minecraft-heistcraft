@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.gate.GateLeverBlock;
 import com.grahambartley.moredoors.gate.GateLeverBlockEntity;
 import com.grahambartley.moredoors.gate.GateLeverLinks;
@@ -8,7 +9,9 @@ import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockItems;
+import com.grahambartley.moredoors.lock.LockLeaf;
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.lock.LockVisibility;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import java.util.List;
@@ -270,6 +273,23 @@ public final class GateLeverGameTest implements FabricGameTest {
                 ConnectedTestPlayer.finish(context, player);
               });
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLockKeptFromAnOldSaveIsStillDrawnOnItsGate(TestContext context) {
+    final DoorStructure gate = RisingTestSupport.place(context, GATE, 1, 2);
+    DoorLocks.put(
+        context.getWorld(), gate.origin(), new DoorLock(UUID.randomUUID(), LockMetal.IRON, true));
+    final BlockState cell = context.getWorld().getBlockState(gate.origin());
+
+    context.assertTrue(
+        LockVisibility.isDrawn(cell, ServerConfigHolder.current()),
+        "A lock holding a gate shut should not be invisible");
+    context.assertEquals(
+        gate.width(),
+        LockLeaf.widthAt(context.getWorld(), gate.origin()),
+        "The lock should be placed against the gate's real width");
+    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

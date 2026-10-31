@@ -1,13 +1,11 @@
 package com.grahambartley.moredoors.structure;
 
-import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.StructureBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
-import com.grahambartley.moredoors.keyhole.KeyholeCredits;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.List;
@@ -145,14 +143,19 @@ public final class DoorStructureToggle {
       final Entity opener) {
     block.onHeading(world, structure, open);
     if (open) {
-      ModCriteria.DOOR_OPENED.trigger(opener, structure.motion());
+      DoorOpenings.shared().opened(world, structure, opener);
     }
-    if (open && opener == null) {
-      KeyholeCredits.shared().doorOpened(world, structure.origin());
+    if (!SilentDoors.isSilent(world.getBlockState(structure.origin()).getBlock())) {
+      soundMotion(world, structure, block, open, opener);
     }
-    if (SilentDoors.isSilent(world.getBlockState(structure.origin()).getBlock())) {
-      return;
-    }
+  }
+
+  private static void soundMotion(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final StructureBlock block,
+      final boolean open,
+      final Entity opener) {
     if (!block.soundsItsOwnMovement()) {
       final BlockSetType sounds = block.getBlockSetType();
       SoundPlayer.shared()

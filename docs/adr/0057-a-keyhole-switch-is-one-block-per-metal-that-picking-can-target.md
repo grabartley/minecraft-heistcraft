@@ -17,11 +17,11 @@ A key has to work from any inventory slot, and sneaking has to latch. Vanilla sk
 
 **`KeyholeUse` claims the click from `UseBlockCallback`.** That event comes before the sneak check, so a sneaking player with a key is heard. It answers on the client too, so a held block is not placed on the plate.
 
-**Picking talks to `PickTargets`.** It is the one class that knows a target can be a door lock or a switch. It answers three questions: what is here, is it still pickable, and what happens when it springs. A switch appears to the picking code as a locked `DoorLock` made on the spot from its id and metal, so `PuzzleAttempt`, tiers, wear, and both picking modes need no change. `LockAnchor` and `DoorLocks` do not change, and door behaviour is the same.
+**Picking talks to `PickTargets`.** It is the one class that knows a target can be a door lock or a block entity that implements `PickTarget`, which is what the switch does. It answers three questions: what is here, is it still pickable, and what happens when it springs. A switch appears to the picking code as a locked `DoorLock` made on the spot from its id and metal, so `PuzzleAttempt`, tiers, wear, and both picking modes need no change. `LockAnchor` and `DoorLocks` do not change, and door behaviour is the same.
 
 **The block reads `keyholesEnabled` when asked for power.** A switch with the setting off gives no signal, whatever state it is in.
 
-**Turn The Key is credited by nearness in place and time.** A door opened by redstone has no opener, and a signal can pass through repeaters. `KeyholeCredits` notes who used a switch. A door that opens with no opener within 40 ticks and 32 blocks credits them. `DoorStructureToggle.announce` and the door mixin both report it.
+**Turn The Key is credited by nearness in place and time.** A door opened by redstone has no opener, and a signal can pass through repeaters. `KeyholeCredits` notes who used a switch. A door that opens with no opener within 40 ticks and 32 blocks credits them. A `DoorOpenings` listener and the door mixin both report it.
 
 ## Consequences
 

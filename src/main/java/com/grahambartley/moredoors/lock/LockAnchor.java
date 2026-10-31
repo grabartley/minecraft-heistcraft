@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -31,12 +30,13 @@ public final class LockAnchor {
     if (world == null || anchor == null) {
       return List.of();
     }
-    if (world.getBlockState(anchor).getBlock() instanceof TrapdoorBlock) {
-      return List.of(anchor);
-    }
     return DoorStructures.at(world, anchor)
         .map(DoorStructure::reservedPositions)
-        .orElseGet(() -> List.of(anchor, anchor.up()));
+        .orElseGet(
+            () ->
+                world.getBlockState(anchor).contains(DoorBlock.HALF)
+                    ? List.of(anchor, anchor.up())
+                    : List.of(anchor));
   }
 
   private static BlockPos lowerHalfOf(final ServerWorld world, final BlockPos pos) {

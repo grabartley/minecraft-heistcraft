@@ -7,6 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradeOffers;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -25,17 +26,18 @@ public abstract class LocksmithVillagerMixin {
       index = 2)
   private int moreDoors$aLocksmithOffersTheWholeLevel(
       final TradeOfferList offers, final TradeOffers.Factory[] pool, final int count) {
-    return isLocksmith() ? pool.length : count;
+    return moreDoors$isLocksmith() ? pool.length : count;
   }
 
   @Inject(method = "beginTradeWith", at = @At("HEAD"))
   private void moreDoors$settleKeyCutting(final PlayerEntity customer, final CallbackInfo info) {
-    if (isLocksmith()) {
+    if (moreDoors$isLocksmith()) {
       KeyCuttingOffers.settle(((VillagerEntity) (Object) this).getOffers());
     }
   }
 
-  private boolean isLocksmith() {
+  @Unique
+  private boolean moreDoors$isLocksmith() {
     return ((VillagerEntity) (Object) this).getVillagerData().getProfession()
         == Locksmiths.profession();
   }

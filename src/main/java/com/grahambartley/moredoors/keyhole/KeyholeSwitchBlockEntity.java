@@ -1,7 +1,9 @@
 package com.grahambartley.moredoors.keyhole;
 
+import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockComponents;
+import com.grahambartley.moredoors.lock.PickTarget;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
@@ -9,9 +11,10 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
-public class KeyholeSwitchBlockEntity extends BlockEntity {
+public class KeyholeSwitchBlockEntity extends BlockEntity implements PickTarget {
 
   static final String LOCK_ID_KEY = "lock_id";
   static final String LATCHED_KEY = "latched";
@@ -35,11 +38,24 @@ public class KeyholeSwitchBlockEntity extends BlockEntity {
     markDirty();
   }
 
+  @Override
   public Optional<DoorLock> asLock() {
     if (lockId == null || !(getCachedState().getBlock() instanceof KeyholeSwitchBlock block)) {
       return Optional.empty();
     }
     return Optional.of(new DoorLock(lockId, block.metal(), true));
+  }
+
+  @Override
+  public boolean isPickable() {
+    return ServerConfigHolder.current().switches().keyholePickingEnabled();
+  }
+
+  @Override
+  public void spring() {
+    if (getWorld() instanceof ServerWorld world) {
+      KeyholeSignal.pulse(world, getPos());
+    }
   }
 
   public boolean isLatched() {

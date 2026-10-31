@@ -46,7 +46,7 @@ A one cell structure can now exist, which a door never was. `DoorStructureDisman
 The drawbacks accepted:
 
 - **A hatch does not keep water.** A cell of water in the hole is replaced, as a door replaces it. Opening the hatch does not bring the source back.
-- **A hatch drawn by a block entity shares ADR 0044's costs.** It is drawn up to the normal block entity distance, and the block breaking cracks do not show on it.
+- **A hatch drawn by a block entity shares ADR 0044's costs.** It is drawn up to the normal block entity distance. Vanilla only cracks a block entity's own cell, so a client mixin hands the hatch's block entity the deepest progress of any of its cells. Mining one cell cracks the whole hatch.
 - **Mid swing the leaf is not felt.** Opening, the closed cells stay solid until the leaf arrives, so someone standing on it drops when it lands, not when it starts.
 - **A ladder under a hinge rail stops at the rail.** Climbing out works from the other sides of the hole.
 - **A hole in a floor can be placed from below,** which a player might call a ceiling. It still opens upward, into the room above.

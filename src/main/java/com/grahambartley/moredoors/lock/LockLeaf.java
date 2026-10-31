@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.block.PartingDoorBlock;
+import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.util.math.BlockPos;
@@ -18,7 +19,7 @@ public final class LockLeaf {
       return 0;
     }
     final BlockState state = world.getBlockState(anchor);
-    if (!(state.getBlock() instanceof DoorBlock) || !LockableDoors.isLockable(state)) {
+    if (!(state.getBlock() instanceof DoorBlock) || state.getBlock() instanceof SaloonDoorBlock) {
       return 0;
     }
     final Direction opening =

@@ -50,6 +50,7 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 
 - **Work with vanilla wherever possible.** A feature that only works on the mod's own blocks is worth much less than one that works on the blocks players already have. Where a feature genuinely cannot apply to vanilla content, say so explicitly rather than leaving it ambiguous.
 - **Optional integrations degrade cleanly.** Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none of them installed, and no class referencing their types loads when they are absent.
+- **Vanilla materials draw vanilla's texture files.** A block or part made of a vanilla material always uses vanilla's own texture, so a resource pack reaches it.
 - **Do not assume the player's video settings.** Particles are culled on reduced particle settings, and a meaningful number of players run Minimal. An effect whose readability depends on particles is invisible to them. Silhouettes must be geometry.
 
 ## Documentation

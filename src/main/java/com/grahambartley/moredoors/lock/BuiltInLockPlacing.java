@@ -10,6 +10,7 @@ public record BuiltInLockPlacing(DoorLock lock, boolean givesKey) {
   public static Optional<BuiltInLockPlacing> plan(
       final Optional<UUID> itemId,
       final Optional<LockMetal> itemMetal,
+      final boolean itemAlarmed,
       final BuiltInLockSlot slot,
       final MoreDoorsConfig config,
       final Supplier<UUID> fresh) {
@@ -18,7 +19,8 @@ public record BuiltInLockPlacing(DoorLock lock, boolean givesKey) {
     if (itemId.isPresent()) {
       return Optional.of(
           new BuiltInLockPlacing(
-              new DoorLock(itemId.get(), itemMetal.orElse(configured), startsLocked), false));
+              new DoorLock(itemId.get(), itemMetal.orElse(configured), startsLocked, itemAlarmed),
+              false));
     }
     if (!config.locks().locksEnabled() || !config.builtInLocks().builtInLocksEnabled()) {
       return Optional.empty();

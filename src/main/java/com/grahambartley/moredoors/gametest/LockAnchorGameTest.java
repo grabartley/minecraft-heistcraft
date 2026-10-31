@@ -91,6 +91,24 @@ public final class LockAnchorGameTest implements FabricGameTest {
   }
 
   @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void aLockLandingOffAPistonGuardsOnlyItsOwnCell(TestContext context) {
+    final BlockPos landing = context.getAbsolutePos(LockTestSupport.LOWER_HALF);
+
+    context.assertTrue(
+        LockAnchor.cellsOf(context.getWorld(), landing).equals(List.of(landing)),
+        "The piston has not placed the trapdoor yet, so the cell above is not guarded");
+
+    context.setBlockState(LockTestSupport.LOWER_HALF, Blocks.MOVING_PISTON);
+    context.assertTrue(
+        LockAnchor.cellsOf(context.getWorld(), landing).equals(List.of(landing)),
+        "A trapdoor still in flight guards one cell too");
+    context.complete();
+  }
+
+  @GameTest(
       templateName = LockTestSupport.FRAME_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)

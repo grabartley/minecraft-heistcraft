@@ -51,6 +51,7 @@ public final class BuiltInLocks {
                 BuiltInLockPlacing.plan(
                     LockIdentity.of(stack),
                     Optional.ofNullable(stack.get(LockComponents.builtInMetal())),
+                    LockAlarms.isFitted(stack),
                     slot,
                     ServerConfigHolder.current(),
                     () -> LockMinting.mint(stack.copyWithCount(1))))
@@ -90,5 +91,8 @@ public final class BuiltInLocks {
   private static void stamp(final ItemStack drop, final DoorLock lock) {
     LockIdentity.stamp(drop, lock.id());
     drop.set(LockComponents.builtInMetal(), lock.metal());
+    if (lock.alarmed()) {
+      LockAlarms.fit(drop);
+    }
   }
 }

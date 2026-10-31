@@ -239,6 +239,43 @@ public final class CamouflageDoorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLockedDoorRefusesARepaintWithoutItsKey(final TestContext context) {
+    final DoorStructure door = CamouflageTestSupport.placeIn(context, 1, 2);
+    final BlockPos anchor = door.origin();
+    final DoorLock lock = new DoorLock(LockTestSupport.FIRST, LockMetal.IRON, true);
+    DoorLocks.put(context.getWorld(), anchor, lock);
+    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+    final ItemStack held = new ItemStack(Items.BRICKS);
+
+    final ActionResult repaint = sneakUse(context, player, anchor, held);
+    final ActionResult ordinary = sneakUse(context, player, anchor, ItemStack.EMPTY);
+
+    context.assertTrue(repaint == ordinary, "it should answer as any use of a locked door does");
+    context.assertTrue(
+        CamouflageTestSupport.lookAt(context, anchor).isOf(Blocks.STONE),
+        "the look should not change");
+    context.assertTrue(held.getCount() == 1, "the block should stay in hand");
+    context.assertTrue(
+        DoorLocks.at(context.getWorld(), anchor).orElseThrow().equals(lock),
+        "the lock should stay as it was");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anUnlockedDoorTakesARepaintWithoutAKey(final TestContext context) {
+    final DoorStructure door = CamouflageTestSupport.placeIn(context, 1, 2);
+    final BlockPos anchor = door.origin();
+    DoorLocks.put(
+        context.getWorld(), anchor, new DoorLock(LockTestSupport.FIRST, LockMetal.IRON, false));
+
+    sneakUse(context, DoorTestSupport.survivalPlayer(context), anchor, new ItemStack(Items.BRICKS));
+
+    context.assertTrue(
+        CamouflageTestSupport.lookAt(context, anchor).isOf(Blocks.BRICKS), "the look should set");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aNonCubeItemOperatesTheLockAsUsual(final TestContext context) {
     final DoorStructure door = CamouflageTestSupport.placeIn(context, 1, 2);
     final BlockPos anchor = door.origin();

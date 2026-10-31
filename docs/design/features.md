@@ -107,7 +107,7 @@ Shut: just a wall
 
 Open: a real doorway
 
-**Copying.** Works with any full, solid block. Glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand.
+**Copying.** Works with any full, solid block. Glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand. A locked door needs its key for this.
 
 **Locks and keyholes.** The lock stays hidden while the door is shut, so nothing gives it away. Pair with a keyhole switch hidden behind a painting.
 

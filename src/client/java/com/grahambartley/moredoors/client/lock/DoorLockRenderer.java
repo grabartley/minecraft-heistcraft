@@ -1,20 +1,16 @@
 package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
-import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
-import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.hatch.HatchBlock;
-import com.grahambartley.moredoors.lock.BuiltInLocks;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
 import com.grahambartley.moredoors.lock.LockLeaf;
 import com.grahambartley.moredoors.lock.LockPlacement;
 import com.grahambartley.moredoors.lock.LockSwing;
-import com.grahambartley.moredoors.lock.LockableDoors;
-import com.grahambartley.moredoors.lock.TrapdoorLocks;
+import com.grahambartley.moredoors.lock.LockVisibility;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -81,11 +77,7 @@ public final class DoorLockRenderer {
       final BlockPos pos,
       final DoorLock lock) {
     final BlockState state = world.getBlockState(pos);
-    final MoreDoorsConfig config = MoreDoorsClient.serverConfig().get();
-    if (!LockableDoors.isLockable(state)
-        || !TrapdoorLocks.enforced(config, state)
-        || BuiltInLocks.isBuiltIn(state.getBlock(), config)
-        || (config.camouflage().hidesLock() && CamouflageDoorBlock.isShut(state))) {
+    if (!LockVisibility.isDrawn(state, MoreDoorsClient.serverConfig().get())) {
       return;
     }
     if (state.getBlock() instanceof TrapdoorBlock) {

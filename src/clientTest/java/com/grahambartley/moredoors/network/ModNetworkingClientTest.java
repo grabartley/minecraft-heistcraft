@@ -98,7 +98,8 @@ class ModNetworkingClientTest {
   @DisplayName("a lock sent by the server lands in the client's lock cache")
   void syncedLockLandsInTheCache() {
     lockReceiver.receive(
-        DoorLockSyncPayload.snapshot(
+        new DoorLockSyncPayload(
+            true,
             List.of(
                 DoorLockEntry.fitted(
                     DOOR, new DoorLock(LOCK_ID, LockMetal.IRON, true), List.of(DOOR)))),
@@ -111,7 +112,8 @@ class ModNetworkingClientTest {
   @DisplayName("leaving a server drops the locks it drew, so a rejoin is not read through them")
   void leavingAServerDropsItsLocks() {
     lockReceiver.receive(
-        DoorLockSyncPayload.snapshot(
+        new DoorLockSyncPayload(
+            true,
             List.of(
                 DoorLockEntry.fitted(
                     DOOR, new DoorLock(LOCK_ID, LockMetal.IRON, true), List.of(DOOR)))),

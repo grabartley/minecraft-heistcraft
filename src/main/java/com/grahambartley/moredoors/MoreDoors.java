@@ -45,6 +45,7 @@ import com.grahambartley.moredoors.network.ServerConfigSync;
 import com.grahambartley.moredoors.registry.DoorItemGroup;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.sound.ModSounds;
+import com.grahambartley.moredoors.structure.DoorOpenings;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import java.util.List;
 import java.util.stream.Stream;
@@ -75,6 +76,17 @@ public class MoreDoors implements ModInitializer {
     DoorDyeRecipes.register();
     ModSounds.register();
     DoorOperationGates.shared().register(new LockOpeningGate());
+    DoorOpenings.shared()
+        .register(
+            (world, structure, opener) ->
+                ModCriteria.DOOR_OPENED.trigger(opener, structure.motion()));
+    DoorOpenings.shared()
+        .register(
+            (world, structure, opener) -> {
+              if (opener == null) {
+                KeyholeCredits.shared().doorOpened(world, structure.origin());
+              }
+            });
     CamouflagePick.register();
     LockUse.register();
     LockBreaking.register();

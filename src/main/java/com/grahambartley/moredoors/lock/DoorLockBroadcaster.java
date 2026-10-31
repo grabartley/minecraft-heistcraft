@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
-import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.network.DoorLockSyncPayload;
+import com.grahambartley.moredoors.network.SnapshotBatches;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,26 +54,24 @@ public final class DoorLockBroadcaster {
     if (!(player.getWorld() instanceof ServerWorld world)) {
       return;
     }
-    sender.accept(
-        player,
-        DoorLockSyncPayload.snapshot(
-            entriesOf(DoorLocks.all(world), anchor -> LockAnchor.cellsOf(world, anchor))));
+    batches(
+            entriesOf(DoorLocks.all(world), anchor -> LockAnchor.cellsOf(world, anchor)),
+            MOST_ENTRIES_IN_ONE_PACKET)
+        .forEach(payload -> sender.accept(player, payload));
+  }
+
+  static List<DoorLockSyncPayload> batches(final List<DoorLockEntry> entries, final int most) {
+    return SnapshotBatches.of(
+        entries, most, entry -> 1 + entry.guards().size(), DoorLockSyncPayload::new);
   }
 
   static List<DoorLockEntry> entriesOf(
       final Map<BlockPos, DoorLock> locks, final Function<BlockPos, List<BlockPos>> guards) {
-    if (locks.size() > MOST_ENTRIES_IN_ONE_PACKET) {
-      MoreDoors.LOGGER.warn(
-          "This world holds {} locks, so only the first {} are drawn for players",
-          locks.size(),
-          MOST_ENTRIES_IN_ONE_PACKET);
-    }
     return locks.entrySet().stream()
         .map(
             entry ->
                 DoorLockEntry.fitted(
                     entry.getKey(), entry.getValue(), guards.apply(entry.getKey())))
-        .limit(MOST_ENTRIES_IN_ONE_PACKET)
         .toList();
   }
 }

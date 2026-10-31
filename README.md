@@ -97,7 +97,7 @@ The netherite door also needs a netherite upgrade smithing template. Wooden and 
 - **Dutch door.** Use the top half to open just the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.
 - **Pet door.** Tamed cats, dogs, parrots and other small tamed pets walk through the flap at its foot while the door is shut and unlocked. Nothing else does.
 - **Bookshelf door.** Shut, it fills its whole block, so it sits flush in a bookshelf wall.
-- **Camouflage door.** Each cell copies the block beside it, and the top row copies the block above it, so a shut door disappears into its wall. Only full, solid, opaque blocks can be copied. Sneak and use a cell with such a block in hand to choose its look, which keeps the block. A lock on it is hidden while it is shut, and a knock sounds like the copied block, only hollow. Villagers leave it alone.
+- **Camouflage door.** Each cell copies the block beside it, and the top row copies the block above it, so a shut door disappears into its wall. Only full, solid, opaque blocks can be copied. Sneak and use a cell with such a block in hand to choose its look, which keeps the block. A locked door needs its key for this. A lock on it is hidden while it is shut, and a knock sounds like the copied block, only hollow. Villagers leave it alone.
 - **Stained glass door and curtain.** Craft with any dye to colour them, and again to change the colour. The colour stays with the door when you break it and place it again.
 - **Sculk door.** Opens and closes without a sound or a vibration, so sculk sensors and wardens never notice it. Knocking on it is still heard.
 - **Amethyst door.** Chimes as it opens and closes.

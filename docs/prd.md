@@ -920,7 +920,7 @@ The player sets a camouflage door into a brick wall. Shut, it is a brick wall, w
 |---|---|
 | CAMO-1 | On placement, each cell of a camouflage door takes the look of the nearest block beside it in its row, and the top row may take the look of the block above it |
 | CAMO-2 | Only full, solid, opaque cube blocks can be copied. A cell with nothing to copy uses the closest allowed cell, then plain stone |
-| CAMO-3 | Sneak and use with a block item in hand sets the look, and does not use up the item. This wins over a key carried in the inventory, as a stated exception to LOCK-15 and DOOR-2. With any other item, sneak and use operates the lock as usual |
+| CAMO-3 | Sneak and use with a block item in hand sets the look, and does not use up the item. This wins over a key carried in the inventory, as a stated exception to LOCK-15 and DOOR-2. On a locked door it needs a matching key. Without one, it acts as a normal use of a locked door and reveals nothing new. With any other item, sneak and use operates the lock as usual |
 | CAMO-4 | A shut camouflage door fills its whole block, so it sits flush in the wall |
 | CAMO-5 | Open, its leaf is a quarter of a block thick and shows the same look on both faces. Its edges are strips of the copied block |
 | CAMO-6 | Biome colours on a copied block follow the door's position |

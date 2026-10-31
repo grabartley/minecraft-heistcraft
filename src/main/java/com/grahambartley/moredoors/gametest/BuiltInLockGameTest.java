@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.KeyItem;
+import com.grahambartley.moredoors.lock.LockAlarms;
 import com.grahambartley.moredoors.lock.LockComponents;
 import com.grahambartley.moredoors.lock.LockFitting;
 import com.grahambartley.moredoors.lock.LockIdentity;
@@ -150,6 +151,34 @@ public final class BuiltInLockGameTest implements FabricGameTest {
         "The door should keep its metal");
     context.assertTrue(
         !(drops.get(0).getItem() instanceof LockItem), "No padlock should come back");
+    context.complete();
+  }
+
+  @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void breakingKeepsTheTumblerOnTheDoorItem(TestContext context) {
+    final BlockPos anchor =
+        place(context, DoorTestSupport.survivalPlayer(context), doorItem(VAULT, 1));
+    final DoorLock lock = lockAt(context, anchor);
+    DoorLocks.put(
+        context.getWorld(), anchor, new DoorLock(lock.id(), lock.metal(), lock.locked(), true));
+
+    breakIt(context, anchor);
+
+    final List<ItemStack> drops = drops(context, anchor);
+    context.assertEquals(1, drops.size(), "Exactly one item should come back");
+    context.assertTrue(LockAlarms.isFitted(drops.get(0)), "The door should keep its tumbler");
+    context.complete();
+  }
+
+  @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void placingAKeptDoorKeepsItsTumbler(TestContext context) {
+    final ItemStack kept = doorItem(VAULT, 1);
+    LockIdentity.stamp(kept, LockTestSupport.FIRST);
+    LockAlarms.fit(kept);
+
+    final BlockPos anchor = place(context, DoorTestSupport.survivalPlayer(context), kept);
+
+    context.assertTrue(lockAt(context, anchor).alarmed(), "The tumbler should carry over");
     context.complete();
   }
 

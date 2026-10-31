@@ -17,7 +17,7 @@ The tab also needs many custom triggers. A later feature must be able to add its
 
 **Anything with no details goes through one criterion.** `more-doors:milestone` takes a `DoorMilestone` name. A later feature adds one enum value and one JSON file. Only events with something to compare get their own criterion: `door_placed` for size, `door_opened` for motion, `lock_action` for what was done, and `lock_picked` for metal.
 
-**Each event fires at the one place that already decides it.** `LockFeedback.give` hands every lock outcome to `LockAdvancements`, so a timer pick and a minigame pick count the same with no extra code. `DoorStructureToggle.announce` is the single point every door motion passes through when it opens, including silent doors, because the credit comes before the silent check.
+**Each event fires at the one place that already decides it.** `LockFeedback.give` hands every lock outcome to `LockAdvancements`, so a timer pick and a minigame pick count the same with no extra code. `DoorStructureToggle.announce` is the single point every door motion passes through when it opens, including silent doors. It tells `DoorOpenings`, whose listener fires the criterion, before the silent check.
 
 ## Consequences
 

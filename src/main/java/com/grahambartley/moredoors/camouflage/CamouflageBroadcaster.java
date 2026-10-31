@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.camouflage;
 
 import com.grahambartley.moredoors.network.CamouflageSyncPayload;
+import com.grahambartley.moredoors.network.SnapshotBatches;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import java.util.ArrayList;
@@ -58,20 +59,8 @@ public final class CamouflageBroadcaster {
 
   public static List<CamouflageSyncPayload> batches(
       final List<CamouflageEntry> entries, final int mostCells) {
-    final List<CamouflageSyncPayload> payloads = new ArrayList<>();
-    List<CamouflageEntry> batch = new ArrayList<>();
-    int cells = 0;
-    for (final CamouflageEntry entry : entries) {
-      if (!batch.isEmpty() && cells + entry.cells().size() > mostCells) {
-        payloads.add(new CamouflageSyncPayload(payloads.isEmpty(), batch));
-        batch = new ArrayList<>();
-        cells = 0;
-      }
-      batch.add(entry);
-      cells += entry.cells().size();
-    }
-    payloads.add(new CamouflageSyncPayload(payloads.isEmpty(), batch));
-    return payloads;
+    return SnapshotBatches.of(
+        entries, mostCells, entry -> entry.cells().size(), CamouflageSyncPayload::new);
   }
 
   private static Optional<CamouflageEntry> entryAt(

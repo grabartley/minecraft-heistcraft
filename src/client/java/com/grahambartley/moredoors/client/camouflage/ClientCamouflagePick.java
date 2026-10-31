@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.client.camouflage;
 
 import com.grahambartley.moredoors.camouflage.CamouflagePickDecision;
+import com.grahambartley.moredoors.client.lock.ClientDoorLocks;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -12,9 +13,11 @@ import net.minecraft.world.World;
 
 public final class ClientCamouflagePick implements UseBlockCallback {
 
+  private final ClientDoorLocks locks;
   private final Supplier<MoreDoorsConfig> config;
 
-  public ClientCamouflagePick(final Supplier<MoreDoorsConfig> config) {
+  public ClientCamouflagePick(final ClientDoorLocks locks, final Supplier<MoreDoorsConfig> config) {
+    this.locks = locks;
     this.config = config;
   }
 
@@ -28,7 +31,8 @@ public final class ClientCamouflagePick implements UseBlockCallback {
                 world.getBlockState(hit.getBlockPos()),
                 player,
                 player.getStackInHand(hand),
-                config.get().camouflage())
+                config.get(),
+                locks.guarding(hit.getBlockPos()))
             .isPresent()
         ? ActionResult.SUCCESS
         : ActionResult.PASS;

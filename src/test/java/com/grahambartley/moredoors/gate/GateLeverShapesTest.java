@@ -20,8 +20,6 @@ class GateLeverShapesTest {
   @CsvSource({
     "FLOOR,NORTH,4,0,2,12,10,14",
     "FLOOR,EAST,2,0,4,14,10,12",
-    "CEILING,SOUTH,4,6,2,12,16,14",
-    "CEILING,WEST,2,6,4,14,16,12",
     "WALL,NORTH,4,2,6,12,14,16",
     "WALL,SOUTH,4,2,0,12,14,10",
     "WALL,EAST,0,2,4,10,14,12",

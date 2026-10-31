@@ -61,11 +61,20 @@ Name a cube and it needs no faces or UV.
 
 | Name | Gives |
 |---|---|
-| `@iron.bevel#anything` | A swatch from `door_hardware.png`. Metals: iron, darkiron, gold, copper, brass, bronze, netherite, wood_dark. Kinds: bevel, flat, stud, rough |
+| `@iron.bevel#anything` | A swatch from `door_hardware.png`. Metals: iron, darkiron, gold, copper, brass, bronze, netherite. Kinds: bevel, flat, stud, rough |
 | `@v:block/oak_planks#x` | A vanilla texture, world aligned |
+| `@v:block/oak_planks~#x` | The same, turned a quarter, so planks run upright like door boards |
+| `@v:block/end_rod[0,0,2,15]#x` | One window of a vanilla sheet, for a texture that is not a tile |
 | `@m:block/my_sheet#x` | A mod texture, world aligned |
 
 For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `more-doors:block/foo`.
+
+**Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning.
+
+- A style names its panel in `tools/door_materials.py`. `PANELS` gives the vanilla texture and `TURNED` lists the styles whose planks run upright. The slicer reads both, for the panel and the particle. Each cell shows one whole tile, so seams line up at every size.
+- Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
+- A swatch is for hardware only: hinges, handles, studs, straps, and thin bands. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
+- A mod texture needs a reason: vanilla has no equal. The list lives in `VanillaMaterialTexturesTest`, and a new block texture fails that test until it is added with its reason in the ADR. Item sprites are not block surfaces and stay ours.
 
 ## Quality Bar
 
@@ -75,7 +84,7 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **One idea per door.** A strong frame and that one feature. Everything else stays quiet.
 - **No two doors blur together.** Check with `door_lineup.py`, which stands every door side by side.
 - **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame, the hinges, and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
-- **Low contrast.** Relief uses the door's own material and shows through shadow. Keep bright or saturated colour to small accents.
+- **Low contrast.** Relief stays close to the door's own material. Keep bright or saturated colour to small accents.
 - **Match vanilla.** Use the palette of the blocks around it. A door should look like Mojang could have added it.
 - **Big doors are not small doors repeated.** If a 5x5 reads as a grid of little squares, the cell design is wrong.
 
@@ -85,7 +94,8 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size. One hinge per row.
 - **Both faces have relief.** The back is never flat.
 - **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands 1 to 2 pixels proud, never more than 3.
-- **Nothing is drawn twice.** A detail that is now geometry gets repainted out of the panel PNG with Pillow. Keep the 16x16 look and the palette.
+- **Identity is geometry.** A door's look comes from its shape and its choice of vanilla blocks, never from paint on a panel. A slit of light is a cube of sea lantern, a porthole is a real hole with glass in it, and a rib is a cube of bone.
+- **Vanilla does the contrast.** Models have no ambient occlusion, so a relief in the panel's own texture vanishes head on. Give a frame or a band a second vanilla block, or a thin hardware edge. Check every vanilla door head on, not just three-quarter.
 - **A one-off carving stays in one cell,** so it does not repeat at 5x5.
 - **Collision and outlines do not change.** Keep every model file name.
 

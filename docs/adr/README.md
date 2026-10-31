@@ -70,6 +70,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0060](0060-a-village-shop-is-always-in-the-pool-and-the-generator-decides.md) | A village shop is always in the pool, and the generator decides |
 | [0061](0061-a-camouflage-door-is-an-opaque-block-that-draws-another-blocks-model.md) | A camouflage door is an opaque block that draws another block's model |
 | [0062](0062-a-hatch-shares-the-door-core-and-is-not-a-door.md) | A hatch shares the door core and is not a door |
+| [0063](0063-vanilla-materials-draw-vanilla-textures.md) | Vanilla materials draw vanilla textures |
 
 ## Writing A New Record
 

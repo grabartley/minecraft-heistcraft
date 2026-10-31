@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.registry;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.moredoors.MoreDoors;
@@ -243,6 +244,52 @@ public record DoorStyleResources(String style, DoorKind kind) {
     } catch (final IOException failure) {
       throw new UncheckedIOException(failure);
     }
+  }
+
+  public Set<String> texturesDrawn() {
+    final Set<String> drawn = new LinkedHashSet<>();
+    blockModels().forEach(model -> drawn.addAll(texturesDrawnBy(model)));
+    return drawn;
+  }
+
+  public static Set<String> texturesDrawnBy(final Path model) {
+    if (!Files.isRegularFile(model)) {
+      return Set.of();
+    }
+    try {
+      final JsonObject document =
+          JsonParser.parseString(Files.readString(model, StandardCharsets.UTF_8)).getAsJsonObject();
+      if (!document.has("elements") || !document.has("textures")) {
+        return Set.of();
+      }
+      final JsonObject textures = document.getAsJsonObject("textures");
+      final Set<String> drawn = new LinkedHashSet<>();
+      for (final JsonElement element : document.getAsJsonArray("elements")) {
+        for (final var face : element.getAsJsonObject().getAsJsonObject("faces").asMap().values()) {
+          final String slot = face.getAsJsonObject().get("texture").getAsString().substring(1);
+          if (textures.has(slot)) {
+            drawn.add(textures.get(slot).getAsString());
+          }
+        }
+      }
+      return drawn;
+    } catch (final IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
+  }
+
+  public List<Path> panelTextures() {
+    final List<Path> panels = new ArrayList<>();
+    for (final String segment : SEGMENTS) {
+      for (final String column : COLUMNS) {
+        panels.add(blockTexture(style + "_" + segment + "_" + column));
+      }
+    }
+    return panels;
+  }
+
+  public static Path blockTexture(final String name) {
+    return ASSETS.resolve("textures/block").resolve(name + ".png");
   }
 
   private Path itemTexture() {

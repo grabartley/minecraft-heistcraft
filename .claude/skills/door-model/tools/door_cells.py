@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-import argparse, json, os, sys
+import argparse, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from door_materials import TURNED, panel_texture
 
 SEGMENTS = {"bottom": 0, "middle": 16, "top": 32}
 COLUMNS = {"first": 0, "inner": 16, "last": 32, "only": 64}
@@ -49,7 +51,7 @@ def clip_face(name, face, frm, to, new_from, new_to):
     return uv
 
 
-SWATCHES = ["iron", "darkiron", "gold", "copper", "brass", "bronze", "netherite", "wood_dark"]
+SWATCHES = ["iron", "darkiron", "gold", "copper", "brass", "bronze", "netherite"]
 KINDS = ["bevel", "flat", "stud", "rough"]
 HARDWARE = "more-doors:block/door_hardware"
 FACE_SIZE = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
@@ -59,10 +61,17 @@ def named_material(name):
     if not name.startswith("@"):
         return None
     tag = name[1:].split("#")[0].strip()
+    window = re.fullmatch(r"(.*)\[([\d.]+),([\d.]+),([\d.]+),([\d.]+)\]", tag)
+    if window:
+        tag = window[1]
+        area = [float(window[i]) for i in range(2, 6)]
+        return ("window", ("minecraft:" if tag.startswith("v:") else "more-doors:") + tag[2:], area)
+    turned = tag.endswith("~")
+    tag = tag.removesuffix("~")
     if tag.startswith("v:"):
-        return ("whole", "minecraft:" + tag[2:])
+        return ("whole", "minecraft:" + tag[2:], turned)
     if tag.startswith("m:"):
-        return ("whole", "more-doors:" + tag[2:])
+        return ("whole", "more-doors:" + tag[2:], turned)
     material, kind = tag.split(".")
     return ("swatch", SWATCHES.index(material), KINDS.index(kind))
 
@@ -85,12 +94,19 @@ def material_faces(material, frm, to, keep, slots, shift, tint=None):
             ox, oy = material[2] * 2, material[1] * 2
             uv = [*span(ox, w), *span(oy, h)]
             uv = [uv[0], uv[2], uv[1], uv[3]]
+        elif material[0] == "window":
+            slot = slots.setdefault(material[1], f"t{len(slots)}")
+            uv = material[2]
         else:
             slot = slots.setdefault(material[1], f"t{len(slots)}")
             u0 = (frm[a] - shift[a]) % 16
             v0 = 16 - ((to[b] - shift[b]) % 16 or 16) if b == 1 else (frm[b] - shift[b]) % 16
             uv = [u0, v0, min(u0 + w, 16), min(v0 + h, 16)]
+            if material[2]:
+                uv = [v0, u0, min(v0 + h, 16), min(u0 + w, 16)]
         faces[name] = {"uv": [rounded(x) for x in uv], "texture": "#" + slot}
+        if material[0] == "whole" and material[2]:
+            faces[name]["rotation"] = 90
     return faces
 
 
@@ -217,10 +233,12 @@ def mirror_z(e):
     return m
 
 
-def swing_panel(seg, slot):
+def swing_panel(seg, slot, turned=False):
     tex = "#" + slot
     faces = {"north": {"uv": [3, 0, 0, 16], "texture": tex}, "south": {"uv": [0, 0, 3, 16], "texture": tex},
              "west": {"uv": [0, 0, 16, 16], "texture": tex}, "east": {"uv": [16, 0, 0, 16], "texture": tex}}
+    if turned:
+        faces["west"]["rotation"] = faces["east"]["rotation"] = 90
     if seg == "bottom":
         faces["down"] = {"uv": [16, 13, 0, 16], "texture": tex, "cullface": "down"}
     if seg == "top":
@@ -248,13 +266,12 @@ def run(args):
     for seg in SEGMENTS:
         for col in COLUMNS:
             slots = {}
-            cell = f"more-doors:block/{args.style}_{seg}_{col}"
+            cell = panel_texture(args.style, seg, col)
             elements = cell_elements(data, textures, seg, col, along, slots)
             base = f"{args.style}_{seg}_{col}"
             if args.profile == "swing":
                 if not args.no_panel:
-                    slots[cell] = "panel"
-                    elements.insert(0, swing_panel(seg, "panel"))
+                    elements.insert(0, swing_panel(seg, slots.setdefault(cell, "panel"), args.style in TURNED))
                 left = model(elements, slots, cell)
                 right = model([mirror_z(e) for e in elements], slots, cell)
                 write(f"{out}/{base}_left.json", left)

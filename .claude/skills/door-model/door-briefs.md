@@ -10,7 +10,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `netherite_door` | Nether forts, bunkers | Black slab with a few heavy horizontal belts |
 | `deepslate_door` | Dungeons, mines | Plain rough slab, iron studs round the frame only |
 | `quartz_door` | Mansions, modern builds | Smooth white with one recessed panel and a gold knob |
-| `barn_door` | Farms, stables | Boards, ledgers, and long strap hinges |
+| `barn_door` | Farms, stables | Red boards, pale ledgers, and long strap hinges |
 | `screen_door` | Porches, beach houses | Thin frame and fine mesh, with a solid kick plate |
 | `barred_door` | Jails, cellars | Evenly spaced iron bars and a lockbox |
 | `saloon_door` | Taverns, Western towns | Short louvred batwing leaf |
@@ -18,13 +18,13 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `keep_door` | Castles, keeps | Dark planks with iron bands |
 | `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame |
 | `sandstone_door` | Desert temples | Smooth sandstone with a carved lintel across the top row only |
-| `prismarine_door` | Ocean monuments, harbours | Dark frame with a single lit-looking slit window |
+| `prismarine_door` | Ocean monuments, harbours | Dark frame with a single slit of sea lantern |
 | `purpur_door` | End cities | Plain purpur with one end rod at the door's meeting edge |
-| `gilded_blackstone_door` | Bastions | Blackstone with thin gold trim along the frame |
+| `gilded_blackstone_door` | Bastions | Blackstone with a thin line of gold block inside the frame |
 | `amethyst_door` | Wizard towers, geodes | Calcite frame, plain amethyst, one small cluster at the top corner |
 | `ice_door` | Ice palaces, igloos | Clear ice with a single bevelled edge and no tile grid |
 | `mushroom_door` | Fantasy villages | Red cap with a few big spots and a pale stem frame |
-| `bone_door` | Crypts, fossil builds | Pale ribs across the door and nothing else |
+| `bone_door` | Crypts, fossil builds | Pale bone ribs and frame over a dark stone field |
 | `sculk_door` | Ancient cities, stealth bases | Dark plain door with sculk creeping up from the foot only |
 | `bookshelf_door` | Secret rooms | Looks exactly like a bookshelf when shut |
 | `camouflage_door` | Hidden rooms in any wall | Draws the blocks around it, so its own model is a plain stone cube and a thick plain leaf |
@@ -33,7 +33,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `dutch_door` | Farmhouses, stables | Split in two, with a shelf on the lower half |
 | `vault_door` | Banks, bunkers | Riveted slab and a big wheel |
 | `oak_hatch` | Cellars, barns | Oak boards in a dark frame with short strap hinges |
-| `iron_hatch` | Mines, ships, bunkers | Tread plate with a riveted edge |
+| `iron_hatch` | Mines, ships, bunkers | Iron plate with raised tread bars and a riveted edge |
 | `glass_hatch` | Skylights, conservatories | A leaded diamond lattice in a slim dark frame |
 | `vault_hatch` | Bank floors, bunkers | The vault door's wheel, lying flat |
 | `pet_door` | Homes | A plain door with a flap at the foot |

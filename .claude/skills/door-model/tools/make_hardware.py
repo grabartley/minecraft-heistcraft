@@ -9,7 +9,6 @@ RAMPS = {
  "brass":    ("#F5E08A", "#CFA840", "#9E7A28", "#655018"),
  "bronze":   ("#C9A06A", "#96703F", "#6E4F2B", "#46311A"),
  "netherite":("#6B6468", "#4A4346", "#352F31", "#1F1B1C"),
- "wood_dark":("#6A4A2C", "#4E3420", "#3A2616", "#28190E"),
 }
 sheet = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 px = sheet.load()

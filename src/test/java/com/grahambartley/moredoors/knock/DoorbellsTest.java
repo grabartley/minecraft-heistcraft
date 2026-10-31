@@ -43,7 +43,6 @@ class DoorbellsTest {
     return Stream.of(
         ASSETS.resolve("blockstates/doorbell.json"),
         ASSETS.resolve("models/item/doorbell.json"),
-        ASSETS.resolve("textures/block/doorbell.png"),
         ASSETS.resolve("textures/item/doorbell.png"),
         DATA.resolve("loot_table/blocks/doorbell.json"),
         DATA.resolve("recipe/doorbell.json"),

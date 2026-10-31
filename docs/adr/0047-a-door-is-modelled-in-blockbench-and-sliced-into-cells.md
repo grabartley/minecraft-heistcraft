@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-30
+- **Amended by [ADR 0063](0063-vanilla-materials-draw-vanilla-textures.md):** the hardware sheet is for hardware only, and a door has no painted panel unless vanilla has no equal
 
 ## Context
 

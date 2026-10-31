@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
-import com.grahambartley.moredoors.lock.PinFeel;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.lock.PickFinish;
+import com.grahambartley.moredoors.lock.PickPuzzle;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;
@@ -19,10 +19,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 class PickFeelPayloadTest {
 
   @ParameterizedTest
-  @EnumSource(PinFeel.class)
-  @DisplayName("every feel survives the trip to the client")
-  void roundTripsEveryFeel(final PinFeel feel) {
-    final PickFeelPayload sent = new PickFeelPayload(feel, 7, 0.5f, 0.25f, 0b101);
+  @EnumSource(PickFinish.class)
+  @DisplayName("every finish survives the trip to the client")
+  void roundTripsEveryFinish(final PickFinish finish) {
+    final PickFeelPayload sent = new PickFeelPayload(42, 0.25f, true, finish);
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     PickFeelPayload.CODEC.encode(buf, sent);
 
@@ -32,44 +32,34 @@ class PickFeelPayloadTest {
 
   @ParameterizedTest
   @CsvSource({"-1.0, 0.0", "0.4, 0.4", "7.0, 1.0"})
-  @DisplayName("closeness and strain are always fractions the screen can draw")
-  void clampsTheFractions(final float given, final float expected) {
-    final PickFeelPayload payload = new PickFeelPayload(PinFeel.BINDING, 0, given, given, 0);
-
-    assertEquals(expected, payload.closeness());
-    assertEquals(expected, payload.strain());
+  @DisplayName("strain is always a fraction the screen can draw")
+  void clampsTheStrain(final float given, final float expected) {
+    assertEquals(expected, new PickFeelPayload(0, given, false, PickFinish.NONE).strain());
   }
 
   @Test
-  @DisplayName("a lift is kept inside a pin's travel")
-  void clampsTheLift() {
-    assertEquals(0, new PickFeelPayload(PinFeel.SPRINGY, -3, 0.0f, 0.0f, 0).lift());
+  @DisplayName("a turn is kept inside the lock's travel")
+  void clampsTheTurn() {
+    assertEquals(0, new PickFeelPayload(-3, 0.0f, false, PickFinish.NONE).turn());
     assertEquals(
-        PuzzleDifficulty.LIFT_TOP, new PickFeelPayload(PinFeel.SPRINGY, 99, 0.0f, 0.0f, 0).lift());
+        PickPuzzle.OPEN_TURN, new PickFeelPayload(999, 0.0f, false, PickFinish.NONE).turn());
   }
 
   @Test
-  @DisplayName("set pins beyond the most a lock can have are ignored")
-  void masksThePinsSet() {
-    assertEquals(0xFF, new PickFeelPayload(PinFeel.SET, 0, 0.0f, 0.0f, -1).setMask());
-  }
-
-  @Test
-  @DisplayName("a feel the client does not know is refused rather than guessed")
-  void refusesAnUnknownFeel() {
+  @DisplayName("a finish the client does not know is refused rather than guessed")
+  void refusesAnUnknownFinish() {
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
-    buf.writeString("SCORCHING");
     buf.writeVarInt(0);
     buf.writeFloat(0.0f);
-    buf.writeFloat(0.0f);
-    buf.writeVarInt(0);
+    buf.writeBoolean(false);
+    buf.writeString("TELEPORTED");
 
     assertThrows(IllegalArgumentException.class, () -> PickFeelPayload.CODEC.decode(buf));
   }
 
   @Test
-  @DisplayName("a payload without a feel is refused")
-  void refusesAMissingFeel() {
-    assertThrows(IllegalArgumentException.class, () -> new PickFeelPayload(null, 0, 0.0f, 0.0f, 0));
+  @DisplayName("a payload without a finish is refused")
+  void refusesAMissingFinish() {
+    assertThrows(IllegalArgumentException.class, () -> new PickFeelPayload(0, 0.0f, false, null));
   }
 }

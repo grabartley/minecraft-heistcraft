@@ -2,35 +2,34 @@ package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
 
-public record PuzzleDifficulty(int pins, int sweetSpot, int window) {
+public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip) {
 
-  public static final int FEWEST_PINS = 1;
-  public static final int MOST_PINS = 8;
-  public static final int MOST_TENSION = 7;
-  public static final int LIFT_TOP = 20;
-  public static final int SHEAR_LOWEST = 7;
-  public static final int SHEAR_HIGHEST = 13;
-  public static final int WIDEST_WINDOW = LIFT_TOP - SHEAR_HIGHEST;
+  public static final int ANGLE_TOP = 180;
+  public static final int WIDEST_SPREAD = 45;
+  public static final int WIDEST_REACH = 90;
 
   public PuzzleDifficulty {
-    if (pins < FEWEST_PINS || pins > MOST_PINS) {
-      throw new IllegalArgumentException("A lock has between one and eight pins: " + pins);
+    if (sweetSpread < 0 || sweetSpread > WIDEST_SPREAD) {
+      throw new IllegalArgumentException("A sweet spot must fit the lock: " + sweetSpread);
     }
-    if (sweetSpot < 1 || sweetSpot > MOST_TENSION) {
-      throw new IllegalArgumentException(
-          "A pin binds under between one and every level of tension: " + sweetSpot);
+    if (reach < 1 || reach > WIDEST_REACH) {
+      throw new IllegalArgumentException("A lock answers a near miss within its reach: " + reach);
     }
-    if (window < 1 || window > WIDEST_WINDOW) {
-      throw new IllegalArgumentException("A pin's set window must fit its travel: " + window);
+    if (ticksToSlip < 1) {
+      throw new IllegalArgumentException("A stuck lock takes time to slip: " + ticksToSlip);
     }
   }
 
   public static PuzzleDifficulty of(final PickTier tier) {
     return switch (tier) {
-      case GOLD -> new PuzzleDifficulty(3, 3, 4);
-      case COPPER -> new PuzzleDifficulty(4, 3, 3);
-      case IRON -> new PuzzleDifficulty(5, 2, 2);
-      case DIAMOND -> new PuzzleDifficulty(6, 2, 1);
+      case GOLD -> new PuzzleDifficulty(14, 40, 30);
+      case COPPER -> new PuzzleDifficulty(9, 30, 24);
+      case IRON -> new PuzzleDifficulty(3, 18, 16);
+      case DIAMOND -> new PuzzleDifficulty(1, 11, 10);
     };
+  }
+
+  public int sweetWidth() {
+    return sweetSpread * 2 + 1;
   }
 }

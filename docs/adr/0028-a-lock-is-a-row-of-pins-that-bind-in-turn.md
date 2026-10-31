@@ -1,6 +1,6 @@
 # ADR 0028: A lock is a row of pins that bind in turn
 
-- **Status:** Accepted
+- **Status:** Superseded in its rules of play by [ADR 0048](0048-a-lock-is-picked-by-finding-one-sweet-spot.md)
 - **Date:** 2026-09-29
 - **Supersedes:** the rules of play in [ADR 0027](0027-the-lock-is-felt-rather-than-guessed.md). Its principles stand: the lock is read by feel, the server alone decides, and the risk is condition rather than a coin flip.
 

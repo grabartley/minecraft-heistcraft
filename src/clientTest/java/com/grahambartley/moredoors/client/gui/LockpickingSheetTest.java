@@ -85,13 +85,11 @@ class LockpickingSheetTest {
   }
 
   @Test
-  @DisplayName("the feedback badges differ in shape and not only in colour")
-  void theFeedbackBadgesDifferInShape() throws IOException {
+  @DisplayName("the unlocked and snapped badges differ in shape and not only in colour")
+  void theFinishBadgesDifferInShape() throws IOException {
     final BufferedImage sheet = read();
 
-    assertNotEquals(glyph(sheet, LockpickingSheet.BINDING), glyph(sheet, LockpickingSheet.SET));
-    assertNotEquals(glyph(sheet, LockpickingSheet.SET), glyph(sheet, LockpickingSheet.FAILED));
-    assertNotEquals(glyph(sheet, LockpickingSheet.BINDING), glyph(sheet, LockpickingSheet.FAILED));
+    assertNotEquals(glyph(sheet, LockpickingSheet.OPENED), glyph(sheet, LockpickingSheet.FAILED));
   }
 
   @Test

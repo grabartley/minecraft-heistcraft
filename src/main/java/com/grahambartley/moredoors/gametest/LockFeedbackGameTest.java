@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.LockFeedback;
 import com.grahambartley.moredoors.lock.LockOutcome;
-import com.grahambartley.moredoors.lock.PickEvent;
 import com.grahambartley.moredoors.sound.ModSounds;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -32,15 +31,15 @@ public final class LockFeedbackGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aSetPinIsHeardByEveryoneNearTheDoor(TestContext context) {
+  public void aStuckLockIsHeardByEveryoneNearTheDoor(TestContext context) {
     final ConnectedTestPlayer onlooker = KnockTestSupport.listener(context, DOOR.south(3));
 
-    LockFeedback.pinMoved(context.getWorld(), context.getAbsolutePos(DOOR), PickEvent.SET);
+    LockFeedback.stuck(context.getWorld(), context.getAbsolutePos(DOOR));
 
     context.assertTrue(
         KnockTestSupport.soundsHeardAt(context, onlooker, DOOR)
-            .equals(List.of(ModSounds.pick().getId().toString())),
-        "A player near a door being picked should hear the pin set");
+            .equals(List.of(ModSounds.rattle().getId().toString())),
+        "A player near a door being picked should hear the lock stick");
     onlooker.close();
     context.complete();
   }

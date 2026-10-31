@@ -9,35 +9,24 @@ public final class PuzzleResolution {
 
   private PuzzleResolution() {}
 
-  static void steer(
-      final ServerWorld world,
-      final ServerPlayerEntity player,
-      final PuzzleStep step,
-      final DoorLock lock) {
-    final PuzzleAttempt attempt = step.attempt();
-    LockFeedback.pinMoved(world, attempt.anchor(), step.event());
-    if (attempt.isSolved()) {
-      PuzzleAttempts.shared().close(player.getUuid());
-      player.closeHandledScreen();
-      DoorLocks.put(world, attempt.anchor(), lock.toggled());
-      DoorPowerSettling.settle(world, attempt.anchor());
-      LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
-      return;
-    }
-    PuzzleAttempts.shared().replace(player.getUuid(), attempt);
-  }
-
-  static PuzzleAttempt work(
+  static PuzzleStep work(
       final ServerWorld world,
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
+      final DoorLock lock,
       final PickTier tier) {
     final PuzzleAttempt worked = attempt.worked();
-    if (worked.hasStrained()) {
-      return strained(world, player, worked, tier);
+    if (worked.isSolved()) {
+      return solved(world, player, worked, lock);
+    }
+    if (worked.hasSlipped()) {
+      return slipped(world, player, worked, tier);
+    }
+    if (worked.isStuck() && !attempt.isStuck()) {
+      LockFeedback.stuck(world, attempt.anchor());
     }
     PuzzleAttempts.shared().replace(player.getUuid(), worked);
-    return worked;
+    return new PuzzleStep(worked, PickFinish.NONE);
   }
 
   static void gaveUp(
@@ -54,21 +43,31 @@ public final class PuzzleResolution {
         broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
   }
 
-  private static PuzzleAttempt strained(
+  private static PuzzleStep solved(
+      final ServerWorld world,
+      final ServerPlayerEntity player,
+      final PuzzleAttempt attempt,
+      final DoorLock lock) {
+    PuzzleAttempts.shared().close(player.getUuid());
+    DoorLocks.put(world, attempt.anchor(), lock.toggled());
+    DoorPowerSettling.settle(world, attempt.anchor());
+    LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
+    return new PuzzleStep(attempt, PickFinish.UNLOCKED);
+  }
+
+  private static PuzzleStep slipped(
       final ServerWorld world,
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final PickTier tier) {
-    final boolean snapped = Lockpicks.chip(player, PickWear.strainOn(tier));
-    final PuzzleAttempt eased = attempt.eased();
-    if (!snapped) {
-      PuzzleAttempts.shared().replace(player.getUuid(), eased);
-      LockFeedback.scrape(world, attempt.anchor());
-      return eased;
+    final PuzzleAttempt released = attempt.slipped();
+    if (Lockpicks.chip(player, PickWear.strainOn(tier))) {
+      PuzzleAttempts.shared().close(player.getUuid());
+      LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
+      return new PuzzleStep(released, PickFinish.SNAPPED);
     }
-    PuzzleAttempts.shared().close(player.getUuid());
-    player.closeHandledScreen();
-    LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
-    return eased;
+    PuzzleAttempts.shared().replace(player.getUuid(), released);
+    LockFeedback.scrape(world, attempt.anchor());
+    return new PuzzleStep(released, PickFinish.NONE);
   }
 }

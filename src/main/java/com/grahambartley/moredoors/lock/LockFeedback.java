@@ -15,10 +15,8 @@ public final class LockFeedback {
 
   public static final float VOLUME = 0.7f;
   public static final float PITCH = 1.0f;
-  public static final float SET_PITCH = 1.6f;
-  public static final float JOLT_VOLUME = 0.5f;
-  public static final float OVERSET_PITCH = 1.3f;
-  public static final float DROPPED_PITCH = 0.8f;
+  public static final float STUCK_VOLUME = 0.5f;
+  public static final float STUCK_PITCH = 1.3f;
   public static final String PROGRESS_KEY = "more-doors.lock.feedback.pick_progress";
 
   private LockFeedback() {}
@@ -51,17 +49,12 @@ public final class LockFeedback {
     SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
   }
 
-  public static void pinMoved(final ServerWorld world, final BlockPos pos, final PickEvent event) {
-    pinSound(event).ifPresent(cue -> SoundPlayer.shared().atBlock(world, pos, cue));
+  public static void stuck(final ServerWorld world, final BlockPos pos) {
+    SoundPlayer.shared().atBlock(world, pos, stuckSound());
   }
 
-  static Optional<SoundCue> pinSound(final PickEvent event) {
-    return switch (event) {
-      case SET -> Optional.of(SoundCue.block(ModSounds.pick(), VOLUME, SET_PITCH));
-      case OVERSET -> Optional.of(SoundCue.block(ModSounds.rattle(), JOLT_VOLUME, OVERSET_PITCH));
-      case DROPPED -> Optional.of(SoundCue.block(ModSounds.rattle(), JOLT_VOLUME, DROPPED_PITCH));
-      case NONE -> Optional.empty();
-    };
+  static SoundCue stuckSound() {
+    return SoundCue.block(ModSounds.rattle(), STUCK_VOLUME, STUCK_PITCH);
   }
 
   public static void progress(final PlayerEntity player, final int percent) {

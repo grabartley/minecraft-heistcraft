@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.menu;
 
-import com.grahambartley.moredoors.lock.PinFeel;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.lock.PickFinish;
+import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -13,11 +13,10 @@ public class LockpickingScreenHandler extends ScreenHandler {
 
   private final LockpickingScreenData data;
 
-  private PinFeel feel = PinFeel.SPRINGY;
-  private int lift;
-  private float closeness;
+  private int turn;
   private float strain;
-  private int setMask;
+  private boolean stuck;
+  private PickFinish finish = PickFinish.NONE;
 
   public LockpickingScreenHandler(
       final int syncId, final PlayerInventory inventory, final LockpickingScreenData data) {
@@ -29,41 +28,31 @@ public class LockpickingScreenHandler extends ScreenHandler {
     return data;
   }
 
-  public PinFeel feel() {
-    return feel;
-  }
-
-  public int lift() {
-    return lift;
-  }
-
-  public float closeness() {
-    return closeness;
+  public int turn() {
+    return turn;
   }
 
   public float strain() {
     return strain;
   }
 
-  public boolean isSet(final int pin) {
-    return pin >= 0 && pin < data.pins() && (setMask & (1 << pin)) != 0;
+  public boolean isStuck() {
+    return stuck;
   }
 
-  public int pinsSet() {
-    return Integer.bitCount(setMask);
+  public PickFinish finish() {
+    return finish;
   }
 
   public void reportFeel(
-      final PinFeel reported,
-      final int reportedLift,
-      final float reportedCloseness,
+      final int reportedTurn,
       final float reportedStrain,
-      final int reportedSetMask) {
-    feel = reported == null ? PinFeel.SPRINGY : reported;
-    lift = Math.clamp((long) reportedLift, 0, PuzzleDifficulty.LIFT_TOP);
-    closeness = Math.clamp(reportedCloseness, 0.0f, 1.0f);
+      final boolean reportedStuck,
+      final PickFinish reportedFinish) {
+    turn = Math.clamp((long) reportedTurn, 0, PickPuzzle.OPEN_TURN);
     strain = Math.clamp(reportedStrain, 0.0f, 1.0f);
-    setMask = reportedSetMask & ((1 << data.pins()) - 1);
+    stuck = reportedStuck;
+    finish = reportedFinish == null ? PickFinish.NONE : reportedFinish;
   }
 
   @Override

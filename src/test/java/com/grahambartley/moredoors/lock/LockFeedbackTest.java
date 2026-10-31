@@ -77,33 +77,13 @@ class LockFeedbackTest {
     assertTrue(LockFeedback.soundFor(outcome).isEmpty());
   }
 
-  @ParameterizedTest
-  @CsvSource({"SET,block.door.pick", "OVERSET,block.door.rattle", "DROPPED,block.door.rattle"})
-  @DisplayName("every pin that moves in the lock makes the sound that describes it")
-  void everyPinEventHasItsSound(final PickEvent event, final String expected) {
-    assertEquals(expected, LockFeedback.pinSound(event).orElseThrow().sound().getId().getPath());
-  }
-
   @Test
-  @DisplayName("pin sounds play in the blocks mixer across a vanilla block sound's reach")
-  void pinSoundsAreBlockSounds() {
-    final SoundCue set = LockFeedback.pinSound(PickEvent.SET).orElseThrow();
+  @DisplayName("a lock sticking rattles in the blocks mixer so anyone nearby can hear it")
+  void aStuckLockIsABlockSound() {
+    final SoundCue cue = LockFeedback.stuckSound();
 
-    assertEquals(SoundCategory.BLOCKS, set.category());
-    assertEquals(SoundCue.DEFAULT_RADIUS, set.radius());
-  }
-
-  @Test
-  @DisplayName("overset and dropped pins sound different, so the player can tell them apart")
-  void oversetAndDroppedAreDistinct() {
-    assertTrue(
-        LockFeedback.pinSound(PickEvent.OVERSET).orElseThrow().pitch()
-            != LockFeedback.pinSound(PickEvent.DROPPED).orElseThrow().pitch());
-  }
-
-  @Test
-  @DisplayName("a control that moved nothing makes no sound")
-  void nothingMovedIsSilent() {
-    assertTrue(LockFeedback.pinSound(PickEvent.NONE).isEmpty());
+    assertEquals("block.door.rattle", cue.sound().getId().getPath());
+    assertEquals(SoundCategory.BLOCKS, cue.category());
+    assertEquals(SoundCue.DEFAULT_RADIUS, cue.radius());
   }
 }

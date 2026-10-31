@@ -26,7 +26,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
 - **Lock almost any door.** Craft a lock and you get its key. Fit the lock to a door, then sneak and use the door with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
-- **Pick a lock.** Lost the key? Sneak and use the door with a lockpick to work the pins in a minigame. Harder metals take more pins, and netherite cannot be picked. Anyone nearby can see and hear you picking.
+- **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
 
 ## The doors
@@ -134,19 +134,19 @@ A lock and its key share an id. Any key with that id opens the lock, and nothing
 <details>
 <summary><b>Lockpicking</b></summary>
 
-By default picking opens a minigame. Point at a pin, set the tension with the scroll wheel, and drag up to lift it. Only one pin binds at a time, and each pin wants its own tension. Lift it to the shear line and it sets. Lift too far and it jams, and you have to drop the tension to zero and start again. You can also use A and D to move between pins, W and S to lift, and R and F for tension.
+By default picking opens a minigame. Move the mouse to aim the pick around the lock, then hold left click to turn it. The closer the pick is to the hidden sweet spot, the further the lock turns, and it opens only at the spot. If the lock sticks, let go and try another angle, because holding on strains the pick. You can also use A and D to aim and W to turn.
 
 A server can turn the minigame off with `minigameEnabled false`. Then you stand still with the pick in hand and the lock turns after a set time.
 
-| Metal | Pins | Timer, by default |
+| Metal | Sweet spot | Timer, by default |
 |---|---|---|
-| Gold | 3 | 2 seconds |
-| Copper | 4 | 3 seconds |
-| Iron | 5 | 5 seconds |
-| Diamond | 6 | 8 seconds |
+| Gold | 29 degrees | 2 seconds |
+| Copper | 19 degrees | 3 seconds |
+| Iron | 7 degrees | 5 seconds |
+| Diamond | 3 degrees | 8 seconds |
 | Netherite | Cannot be picked | Cannot be picked |
 
-- A pick has 24 points of condition. Forcing a jammed pin or giving up part way wears it, and it snaps at zero. A pick that turns its lock loses nothing, and creative players never wear one down.
+- A pick has 24 points of condition. Forcing a stuck lock or giving up part way wears it, and it snaps at zero. A pick that turns its lock loses nothing, and creative players never wear one down.
 - Walking more than two blocks away, putting the pick away or closing the screen gives up the attempt.
 - A successful pick only unlocks the door. It does not open it or remove the lock.
 - Other players see you picking and hear the lock scrape.

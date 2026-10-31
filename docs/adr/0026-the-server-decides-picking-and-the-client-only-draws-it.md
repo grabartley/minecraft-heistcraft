@@ -4,6 +4,7 @@
 - **Date:** 2026-09-19
 - **Amended by [ADR 0027](0027-the-lock-is-felt-rather-than-guessed.md):** the client no longer submits a pin and a clicked position, and there is no submission cooldown. It streams where the pick sits and whether tension is held, and the server answers each tick with a coarse feel. The server still owns the puzzle and is still the only thing that sets a pin.
 - **Amended by [ADR 0028](0028-a-lock-is-a-row-of-pins-that-bind-in-turn.md):** the client streams the pin under the pick, a tension level, and a lift, and the server judges each one as it arrives.
+- **Amended by [ADR 0048](0048-a-lock-is-picked-by-finding-one-sweet-spot.md):** the client streams the pick's angle and whether it is turning, the server runs the lock each tick, and the client closes a finished screen.
 - **Refined by [ADR 0029](0029-the-client-withholds-its-prediction-at-a-locked-door.md):** the client runs the server's own use decision, only to decide whether vanilla may predict the door opening.
 
 ## Context

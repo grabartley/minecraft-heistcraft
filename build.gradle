@@ -106,6 +106,19 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": templateVersion, "group": templateGroup
 	}
+
+	def gametestOnly = providers.gradleProperty("gametestOnly").getOrElse("")
+	inputs.property "gametestOnly", gametestOnly
+
+	doLast {
+		if (!gametestOnly.isEmpty()) {
+			def wanted = gametestOnly.split(",")*.trim() as Set
+			def modJson = new File(destinationDir, "fabric.mod.json")
+			def mod = new groovy.json.JsonSlurper().parse(modJson)
+			mod.entrypoints["fabric-gametest"].retainAll { wanted.contains(it.tokenize(".").last()) }
+			modJson.text = groovy.json.JsonOutput.toJson(mod)
+		}
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

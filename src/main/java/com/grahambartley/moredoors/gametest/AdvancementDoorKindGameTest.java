@@ -136,7 +136,7 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
                 world, block, block.planStructure(world, opening, true, opening.origin()))
             .orElseThrow(() -> new IllegalStateException("the drawbridge should place"));
     if (overWater) {
-      for (int row = 0; row < DECK_LENGTH; row++) {
+      for (int row = 1; row < DECK_LENGTH; row++) {
         final BlockPos below = bridge.openPosAt(0, row).down();
         context.setBlockState(DoorTestSupport.relative(context, below), Blocks.WATER);
       }

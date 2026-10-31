@@ -112,21 +112,21 @@ class AccessoryInfoTest {
     assertEquals(Identifier.of("more-doors", path), page.id());
   }
 
-  private static Stream<Arguments> pickablePins() {
+  private static Stream<Arguments> pickableSweetSpots() {
     return Stream.of(
-        Arguments.of(LockMetal.GOLD, "3 pins"),
-        Arguments.of(LockMetal.COPPER, "4 pins"),
-        Arguments.of(LockMetal.IRON, "5 pins"),
-        Arguments.of(LockMetal.DIAMOND, "6 pins"));
+        Arguments.of(LockMetal.GOLD, "29 degrees"),
+        Arguments.of(LockMetal.COPPER, "19 degrees"),
+        Arguments.of(LockMetal.IRON, "7 degrees"),
+        Arguments.of(LockMetal.DIAMOND, "3 degrees"));
   }
 
   @ParameterizedTest(name = "{0}")
-  @MethodSource("pickablePins")
-  @DisplayName("a pickable lock tells the player how many pins its puzzle has")
-  void aPickableLockNamesItsPinCount(final LockMetal metal, final String pins) {
+  @MethodSource("pickableSweetSpots")
+  @DisplayName("a pickable lock tells the player how wide its sweet spot is")
+  void aPickableLockNamesItsSweetSpot(final LockMetal metal, final String width) {
     final List<String> page = english(AccessoryInfo.forLock(metal));
 
-    assertTrue(page.stream().anyMatch(line -> line.contains(pins)), metal + " reads " + page);
+    assertTrue(page.stream().anyMatch(line -> line.contains(width)), metal + " reads " + page);
   }
 
   @Test

@@ -27,6 +27,7 @@ public final class Lockpicks {
         picker.getServerWorld(),
         picker,
         item -> picker.incrementStat(Stats.BROKEN.getOrCreateStat(item)));
+    picker.playerScreenHandler.sendContentUpdates();
     return pick.isEmpty();
   }
 

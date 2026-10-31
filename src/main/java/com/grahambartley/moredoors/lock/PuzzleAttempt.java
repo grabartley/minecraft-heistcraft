@@ -13,22 +13,22 @@ public record PuzzleAttempt(
     BlockPos anchor,
     Vec3d origin,
     PickPuzzle puzzle,
-    int pinsSet,
-    boolean overset,
     PickControl control,
+    int heldAngle,
+    int turn,
     int strain) {
 
-  public static final int TICKS_TO_STRAIN = 20;
-  public static final int EASING_PER_TICK = 2;
-  public static final int CLOSE_REACH = 6;
+  public static final int TURN_PER_TICK = 6;
+  public static final int SPRING_PER_TICK = 12;
+  public static final int EASING_PER_TICK = 1;
 
   public PuzzleAttempt {
     if (lockId == null || world == null || anchor == null || origin == null || puzzle == null) {
       throw new IllegalArgumentException(
           "A puzzle attempt needs a lock, a world, a door, a player, and a puzzle");
     }
-    pinsSet = Math.clamp((long) pinsSet, 0, puzzle.size());
     control = control == null ? PickControl.RESTING : control;
+    turn = Math.clamp((long) turn, 0, PickPuzzle.OPEN_TURN);
     strain = Math.max(strain, 0);
   }
 
@@ -38,8 +38,7 @@ public record PuzzleAttempt(
       final BlockPos anchor,
       final Vec3d origin,
       final PickPuzzle puzzle) {
-    return new PuzzleAttempt(
-        lockId, world, anchor, origin, puzzle, 0, false, PickControl.RESTING, 0);
+    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, PickControl.RESTING, 0, 0, 0);
   }
 
   public boolean isIn(final ServerWorld candidate) {
@@ -50,80 +49,60 @@ public record PuzzleAttempt(
     return where == null || origin.squaredDistanceTo(where) > allowance * allowance;
   }
 
-  public PinFeel feel() {
-    return puzzle.feelOf(control.pin(), control.tension(), pinsSet, overset);
-  }
-
-  public boolean isSolved() {
-    return pinsSet >= puzzle.size();
-  }
-
-  public PuzzleStep steer(final PickControl next) {
-    final PickControl steered = next == null ? PickControl.RESTING : next;
-    if (steered.isSlack() && (pinsSet > 0 || overset)) {
-      return new PuzzleStep(with(steered, 0, false), PickEvent.DROPPED);
-    }
-    final PuzzleAttempt moved = with(steered, pinsSet, overset);
-    if (!liftsTheBindingPin(steered) || moved.feel() != PinFeel.BINDING) {
-      return new PuzzleStep(moved, PickEvent.NONE);
-    }
-    final int shearLine = puzzle.pin(steered.pin()).shearLine();
-    if (steered.lift() >= shearLine + puzzle.window()) {
-      return new PuzzleStep(with(steered, pinsSet, true), PickEvent.OVERSET);
-    }
-    if (steered.lift() >= shearLine) {
-      return new PuzzleStep(with(steered, pinsSet + 1, false), PickEvent.SET);
-    }
-    return new PuzzleStep(moved, PickEvent.NONE);
-  }
-
-  private boolean liftsTheBindingPin(final PickControl next) {
-    return next.pin() == control.pin() && next.lift() > control.lift() && feel() == PinFeel.BINDING;
+  public PuzzleAttempt steer(final PickControl next) {
+    return with(next == null ? PickControl.RESTING : next, heldAngle, turn, strain);
   }
 
   public PuzzleAttempt worked() {
-    final PinFeel feel = feel();
-    final boolean forcing =
-        control.isLifting() && (feel == PinFeel.SEIZED || feel == PinFeel.OVERSET);
-    return withStrain(forcing ? strain + 1 : strain - EASING_PER_TICK);
+    final int angle = turn > 0 ? heldAngle : control.angle();
+    if (!control.turning()) {
+      return with(
+          control,
+          angle,
+          Math.max(turn - SPRING_PER_TICK, 0),
+          Math.max(strain - EASING_PER_TICK, 0));
+    }
+    final int limit = puzzle.turnLimit(angle);
+    if (turn < limit) {
+      return with(control, angle, Math.min(turn + TURN_PER_TICK, limit), strain);
+    }
+    return with(control, angle, turn, strain + 1);
   }
 
-  public boolean hasStrained() {
-    return strain >= TICKS_TO_STRAIN;
+  public boolean isSolved() {
+    return turn >= PickPuzzle.OPEN_TURN;
   }
 
-  public PuzzleAttempt eased() {
-    return withStrain(0);
+  public boolean isStuck() {
+    return control.turning() && !isSolved() && turn > 0 && turn >= puzzle.turnLimit(heldAngle);
+  }
+
+  public boolean hasSlipped() {
+    return strain >= puzzle.difficulty().ticksToSlip();
+  }
+
+  public PuzzleAttempt slipped() {
+    return with(control, heldAngle, 0, 0);
   }
 
   public float strainProgress() {
-    return Math.clamp((float) strain / TICKS_TO_STRAIN, 0.0f, 1.0f);
-  }
-
-  public int liftShown() {
-    return switch (feel()) {
-      case SPRINGY, BINDING -> control.lift();
-      case SEIZED, SET -> 0;
-      case OVERSET -> PuzzleDifficulty.LIFT_TOP;
-    };
-  }
-
-  public float closeness() {
-    if (feel() != PinFeel.BINDING) {
-      return 0.0f;
-    }
-    final int below = puzzle.pin(control.pin()).shearLine() - control.lift();
-    return Math.clamp(1.0f - (float) below / CLOSE_REACH, 0.0f, 1.0f);
+    return Math.clamp((float) strain / puzzle.difficulty().ticksToSlip(), 0.0f, 1.0f);
   }
 
   private PuzzleAttempt with(
-      final PickControl replacement, final int replacementPinsSet, final boolean nowOverset) {
+      final PickControl replacement,
+      final int replacementAngle,
+      final int replacementTurn,
+      final int replacementStrain) {
     return new PuzzleAttempt(
-        lockId, world, anchor, origin, puzzle, replacementPinsSet, nowOverset, replacement, strain);
-  }
-
-  private PuzzleAttempt withStrain(final int replacement) {
-    return new PuzzleAttempt(
-        lockId, world, anchor, origin, puzzle, pinsSet, overset, control, replacement);
+        lockId,
+        world,
+        anchor,
+        origin,
+        puzzle,
+        replacement,
+        replacementAngle,
+        replacementTurn,
+        replacementStrain);
   }
 }

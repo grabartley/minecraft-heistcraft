@@ -1,15 +1,15 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.lock.PinFeel;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.lock.PickFinish;
+import com.grahambartley.moredoors.lock.PickPuzzle;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-public record PickFeelPayload(PinFeel feel, int lift, float closeness, float strain, int setMask)
+public record PickFeelPayload(int turn, float strain, boolean stuck, PickFinish finish)
     implements CustomPayload {
 
   public static final CustomPayload.Id<PickFeelPayload> ID =
@@ -17,35 +17,31 @@ public record PickFeelPayload(PinFeel feel, int lift, float closeness, float str
 
   public static final PacketCodec<PacketByteBuf, PickFeelPayload> CODEC =
       PacketCodec.tuple(
-          PacketCodecs.STRING.xmap(PickFeelPayload::feelOf, PinFeel::name),
-          PickFeelPayload::feel,
           PacketCodecs.VAR_INT,
-          PickFeelPayload::lift,
-          PacketCodecs.FLOAT,
-          PickFeelPayload::closeness,
+          PickFeelPayload::turn,
           PacketCodecs.FLOAT,
           PickFeelPayload::strain,
-          PacketCodecs.VAR_INT,
-          PickFeelPayload::setMask,
+          PacketCodecs.BOOL,
+          PickFeelPayload::stuck,
+          PacketCodecs.STRING.xmap(PickFeelPayload::finishOf, PickFinish::name),
+          PickFeelPayload::finish,
           PickFeelPayload::new);
 
   public PickFeelPayload {
-    if (feel == null) {
-      throw new IllegalArgumentException("The pick always feels like something");
+    if (finish == null) {
+      throw new IllegalArgumentException("An attempt is always finished one way or still going");
     }
-    lift = Math.clamp((long) lift, 0, PuzzleDifficulty.LIFT_TOP);
-    closeness = Math.clamp(closeness, 0.0f, 1.0f);
+    turn = Math.clamp((long) turn, 0, PickPuzzle.OPEN_TURN);
     strain = Math.clamp(strain, 0.0f, 1.0f);
-    setMask &= (1 << PuzzleDifficulty.MOST_PINS) - 1;
   }
 
-  static PinFeel feelOf(final String name) {
-    for (final PinFeel feel : PinFeel.values()) {
-      if (feel.name().equals(name)) {
-        return feel;
+  static PickFinish finishOf(final String name) {
+    for (final PickFinish finish : PickFinish.values()) {
+      if (finish.name().equals(name)) {
+        return finish;
       }
     }
-    throw new IllegalArgumentException("Unknown pick feel: " + name);
+    throw new IllegalArgumentException("Unknown pick finish: " + name);
   }
 
   @Override

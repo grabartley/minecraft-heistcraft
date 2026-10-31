@@ -14,9 +14,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class PickControlPayloadTest {
 
   @Test
-  @DisplayName("the pin, tension, and lift the player chose survive the trip to the server")
+  @DisplayName(
+      "the angle the player aimed and the turn they asked for survive the trip to the server")
   void roundTripsTheControl() {
-    final PickControlPayload sent = new PickControlPayload(4, new PickControl(2, 3, 11));
+    final PickControlPayload sent = new PickControlPayload(4, new PickControl(120, true));
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     PickControlPayload.CODEC.encode(buf, sent);
 
@@ -29,11 +30,10 @@ class PickControlPayloadTest {
   void clampsWhatArrives() {
     final PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
     buf.writeVarInt(4);
-    buf.writeVarInt(-7);
     buf.writeVarInt(400);
-    buf.writeVarInt(-1);
+    buf.writeBoolean(true);
 
-    assertEquals(new PickControl(0, 7, 0), PickControlPayload.CODEC.decode(buf).control());
+    assertEquals(new PickControl(180, true), PickControlPayload.CODEC.decode(buf).control());
   }
 
   @Test

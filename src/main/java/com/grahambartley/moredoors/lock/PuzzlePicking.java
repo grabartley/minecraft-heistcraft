@@ -39,10 +39,8 @@ public final class PuzzlePicking {
     if (PuzzleAttempts.shared().of(player.getUuid()).isPresent()) {
       return false;
     }
-    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier);
     if (player
-        .openHandledScreen(
-            new LockpickingScreenFactory(LockpickingScreenData.of(lock.metal(), difficulty)))
+        .openHandledScreen(new LockpickingScreenFactory(new LockpickingScreenData(lock.metal())))
         .isEmpty()) {
       return false;
     }
@@ -54,7 +52,7 @@ public final class PuzzlePicking {
                 player.getServerWorld().getRegistryKey(),
                 anchor,
                 player.getPos(),
-                PickPuzzles.generate(difficulty, player.getRandom())));
+                PickPuzzles.generate(PuzzleDifficulty.of(tier), player.getRandom())));
   }
 
   public static void abandoned(final ServerPlayerEntity player) {
@@ -73,15 +71,13 @@ public final class PuzzlePicking {
         || !(player.getWorld() instanceof ServerWorld world)) {
       return;
     }
-    final Optional<PuzzleAttempt> attempt = PuzzleAttempts.shared().of(player.getUuid());
-    if (attempt.isEmpty() || !attempt.get().isIn(world)) {
-      return;
-    }
-    final Optional<DoorLock> lock =
-        DoorLocks.stillLocked(world, attempt.get().anchor(), attempt.get().lockId());
-    if (lock.isPresent()) {
-      PuzzleResolution.steer(world, player, attempt.get().steer(payload.control()), lock.get());
-    }
+    PuzzleAttempts.shared()
+        .of(player.getUuid())
+        .filter(attempt -> attempt.isIn(world))
+        .ifPresent(
+            attempt ->
+                PuzzleAttempts.shared()
+                    .replace(player.getUuid(), attempt.steer(payload.control())));
   }
 
   static void tick(final MinecraftServer server) {
@@ -125,20 +121,16 @@ public final class PuzzlePicking {
       end(world, player, attempt, PickEnding.TAKEN_AWAY);
       return;
     }
-    report(player, PuzzleResolution.work(world, player, attempt, tier.get()));
+    report(player, PuzzleResolution.work(world, player, attempt, lock.get(), tier.get()));
   }
 
-  private static void report(final ServerPlayerEntity player, final PuzzleAttempt attempt) {
-    if (PuzzleAttempts.shared().of(player.getUuid()).isPresent()
-        && ServerPlayNetworking.canSend(player, PickFeelPayload.ID)) {
+  private static void report(final ServerPlayerEntity player, final PuzzleStep step) {
+    if (ServerPlayNetworking.canSend(player, PickFeelPayload.ID)) {
+      final PuzzleAttempt attempt = step.attempt();
       ServerPlayNetworking.send(
           player,
           new PickFeelPayload(
-              attempt.feel(),
-              attempt.liftShown(),
-              attempt.closeness(),
-              attempt.strainProgress(),
-              attempt.puzzle().setMask(attempt.pinsSet())));
+              attempt.turn(), attempt.strainProgress(), attempt.isStuck(), step.finish()));
     }
   }
 

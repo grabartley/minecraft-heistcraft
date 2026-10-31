@@ -1,28 +1,36 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.PinFeel;
+import com.grahambartley.moredoors.lock.PickPuzzle;
 import java.util.Optional;
 
 public final class PickCues {
 
   public static final int CREAK_EVERY = 4;
-  public static final float SCRAPE_VOLUME = 0.35f;
-  public static final float SCRAPE_LOWEST = 0.8f;
-  public static final float SCRAPE_RANGE = 0.8f;
+  public static final int SWEEP_EVERY = 6;
+  public static final float SWEEP_VOLUME = 0.12f;
+  public static final float SWEEP_PITCH = 1.4f;
+  public static final float TURN_VOLUME = 0.3f;
+  public static final float TURN_LOWEST = 0.8f;
+  public static final float TURN_RANGE = 0.8f;
   public static final float CREAK_VOLUME = 0.5f;
   public static final float CREAK_LOWEST = 0.5f;
   public static final float CREAK_RANGE = 0.5f;
 
   private PickCues() {}
 
-  public static Optional<Cue> scrape(
-      final PinFeel feel, final int liftBefore, final int liftNow, final float closeness) {
-    if (liftNow <= liftBefore || (feel != PinFeel.BINDING && feel != PinFeel.SPRINGY)) {
+  public static Optional<Cue> sweep(final int angleBefore, final int angleNow, final int tick) {
+    if (angleBefore == angleNow || tick % SWEEP_EVERY != 0) {
       return Optional.empty();
     }
-    final float pitch =
-        feel == PinFeel.BINDING ? SCRAPE_LOWEST + SCRAPE_RANGE * closeness : SCRAPE_LOWEST;
-    return Optional.of(new Cue(SCRAPE_VOLUME, pitch));
+    return Optional.of(new Cue(SWEEP_VOLUME, SWEEP_PITCH));
+  }
+
+  public static Optional<Cue> turn(final int turnBefore, final int turnNow) {
+    if (turnNow <= turnBefore) {
+      return Optional.empty();
+    }
+    final float pitch = TURN_LOWEST + TURN_RANGE * turnNow / PickPuzzle.OPEN_TURN;
+    return Optional.of(new Cue(TURN_VOLUME, pitch));
   }
 
   public static Optional<Cue> creak(

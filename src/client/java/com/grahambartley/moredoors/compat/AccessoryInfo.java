@@ -141,7 +141,8 @@ public final class AccessoryInfo {
 
   static Text pickingLineFor(final LockMetal metal) {
     return PickTiers.of(metal)
-        .map(tier -> Text.translatable(pickingKeyFor(metal), PuzzleDifficulty.of(tier).pins()))
+        .map(
+            tier -> Text.translatable(pickingKeyFor(metal), PuzzleDifficulty.of(tier).sweetWidth()))
         .orElseGet(() -> Text.translatable(pickingKeyFor(metal)));
   }
 }

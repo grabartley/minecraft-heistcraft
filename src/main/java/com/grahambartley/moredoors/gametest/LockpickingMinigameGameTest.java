@@ -2,19 +2,16 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.LockPin;
 import com.grahambartley.moredoors.lock.PickAttempts;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PickWear;
-import com.grahambartley.moredoors.lock.PinFeel;
 import com.grahambartley.moredoors.lock.PuzzleAttempt;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickControlPayload;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -33,16 +30,13 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   private static final int START_TICK = 4;
   private static final int WORK_TICK = 8;
   private static final int CHECK_TICK = 12;
+  private static final int OPENED_TICK = 40;
   private static final int SETTLED_TICK = 200;
-  private static final int FIRST_PIN = 1;
-  private static final int SECOND_PIN = 0;
-  private static final int LAST_PIN = 2;
-  private static final int SEIZING_TENSION = PuzzleDifficulty.MOST_TENSION;
-  private static final PickPuzzle KNOWN_LOCK =
-      new PickPuzzle(
-          List.of(new LockPin(10, 2, 3), new LockPin(8, 1, 2), new LockPin(12, 3, 4)),
-          List.of(FIRST_PIN, SECOND_PIN, LAST_PIN),
-          2);
+  private static final int SWEET_ANGLE = 60;
+  private static final int MISSED_ANGLE = 170;
+  private static final int NEAR_ANGLE = 74;
+  private static final PuzzleDifficulty KNOWN_DIFFICULTY = new PuzzleDifficulty(5, 20, 10);
+  private static final PickPuzzle KNOWN_LOCK = new PickPuzzle(SWEET_ANGLE, KNOWN_DIFFICULTY);
 
   @BeforeBatch(batchId = BATCH)
   public void openTheMinigame(ServerWorld world) {
@@ -114,226 +108,200 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     context.runAtTick(
         START_TICK + 1,
         () -> {
-          final PuzzleDifficulty expected = PuzzleDifficulty.of(PickTier.DIAMOND);
-          final PickPuzzle puzzle = attemptOf(player).puzzle();
-
-          context.assertEquals(
-              expected.pins(), puzzle.size(), "A diamond lock should have its own pins");
-          context.assertEquals(
-              expected.window(), puzzle.window(), "A diamond lock should have its own window");
+          context.assertTrue(
+              PuzzleDifficulty.of(PickTier.DIAMOND).equals(attemptOf(player).puzzle().difficulty()),
+              "A diamond lock should play at diamond difficulty");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void liftingEachBindingPinToItsShearLineTurnsTheLock(TestContext context) {
-    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
-    MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
+  public void turningInTheSweetSpotUnlocksTheDoor(TestContext context) {
+    final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(WORK_TICK, () -> solve(player, attemptOf(player).puzzle()));
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
-        CHECK_TICK,
+        OPENED_TICK,
         () -> {
           context.assertFalse(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
-              "Setting every pin in its binding order should turn the lock");
+              "Turning at the sweet spot should unlock the door");
+          context.assertTrue(
+              MinigameTestSupport.lockOn(context).isPresent(),
+              "A picked lock should stay on the door");
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
-              "A turned lock should leave no attempt behind");
+              "A solved lock should end the attempt");
+          context.assertEquals(
+              0,
+              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              "A clean pick should cost nothing");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aPinLiftedOutOfTurnNeverSets(TestContext context) {
+  public void theSolvedScreenStaysUpWithNoPenaltyWhenClosed(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
-        WORK_TICK,
+        OPENED_TICK,
         () -> {
-          final LockPin early = KNOWN_LOCK.pin(SECOND_PIN);
-          lift(player, SECOND_PIN, early.lightest(), early.shearLine());
-        });
-    context.runAtTick(
-        CHECK_TICK,
-        () -> {
+          context.assertTrue(
+              player.currentScreenHandler instanceof LockpickingScreenHandler,
+              "The screen should stay up so the player sees the lock open");
+          player.closeHandledScreen();
           context.assertEquals(
-              0, attemptOf(player).pinsSet(), "A pin that is not binding yet should not set");
-          context.assertEquals(
-              PinFeel.SPRINGY, attemptOf(player).feel(), "A pin out of turn should feel springy");
+              0,
+              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              "Closing a solved screen is not giving up");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void tooLittleTensionLetsTheBindingPinSlipBack(TestContext context) {
+  public void turningAwayFromTheSweetSpotNeverOpensTheLock(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(NEAR_ANGLE, true)));
     context.runAtTick(
-        WORK_TICK,
+        OPENED_TICK,
         () -> {
-          final LockPin last = KNOWN_LOCK.pin(LAST_PIN);
-          lift(player, FIRST_PIN, KNOWN_LOCK.pin(FIRST_PIN).lightest(), 9);
-          lift(player, SECOND_PIN, KNOWN_LOCK.pin(SECOND_PIN).lightest(), 10);
-          lift(player, LAST_PIN, last.lightest() - 1, last.shearLine());
-        });
-    context.runAtTick(
-        CHECK_TICK,
-        () -> {
-          context.assertEquals(
-              2, attemptOf(player).pinsSet(), "Too light a tension should never set a pin");
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
-              "Too light a tension should never turn the lock");
+              "A miss should leave the lock shut");
+          context.assertTrue(
+              attemptOf(player).turn() < PickPuzzle.OPEN_TURN,
+              "A miss should stop short of the open turn");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void tooMuchTensionSeizesTheBindingPin(TestContext context) {
+  public void movingThePickMidTurnCannotCheatTheSweetSpot(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(CHECK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
-        WORK_TICK,
-        () -> lift(player, FIRST_PIN, SEIZING_TENSION, KNOWN_LOCK.pin(FIRST_PIN).shearLine()));
-    context.runAtTick(
-        CHECK_TICK,
+        CHECK_TICK + 3,
         () -> {
           context.assertEquals(
-              0, attemptOf(player).pinsSet(), "A seized pin should not rise to set");
-          context.assertEquals(
-              PinFeel.SEIZED, attemptOf(player).feel(), "Too much tension should seize the pin");
+              MISSED_ANGLE,
+              attemptOf(player).heldAngle(),
+              "Aiming at the sweet spot while the lock is turned should count for nothing");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void liftingPastTheWindowOversetsUntilTheTensionIsDropped(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context);
-    final LockPin first = KNOWN_LOCK.pin(FIRST_PIN);
-
-    context.runAtTick(
-        WORK_TICK,
-        () -> lift(player, FIRST_PIN, first.lightest(), first.shearLine() + KNOWN_LOCK.window()));
-    context.runAtTick(
-        WORK_TICK + 1,
-        () -> {
-          context.assertTrue(attemptOf(player).overset(), "Overshooting should overset the pin");
-          lift(player, FIRST_PIN, first.lightest(), first.shearLine());
-          context.assertEquals(
-              0, attemptOf(player).pinsSet(), "An overset pin should not set until let go");
-          steer(player, new PickControl(FIRST_PIN, 0, 0));
-          lift(player, FIRST_PIN, first.lightest(), first.shearLine());
-        });
-    context.runAtTick(
-        CHECK_TICK,
-        () -> {
-          context.assertFalse(attemptOf(player).overset(), "Dropping tension should free the pin");
-          context.assertEquals(
-              1, attemptOf(player).pinsSet(), "A freed pin should set on a careful lift");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void droppingTheTensionDropsEverySetPin(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context);
-
-    context.runAtTick(
-        WORK_TICK,
-        () -> {
-          lift(player, FIRST_PIN, KNOWN_LOCK.pin(FIRST_PIN).lightest(), 8);
-          lift(player, SECOND_PIN, KNOWN_LOCK.pin(SECOND_PIN).lightest(), 10);
-          steer(player, new PickControl(SECOND_PIN, 0, 0));
-        });
-    context.runAtTick(
-        CHECK_TICK,
-        () -> {
-          context.assertEquals(
-              0, attemptOf(player).pinsSet(), "Letting the tension go should drop every pin");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void forcingASeizedPinWearsThePickByItsMetalAndTheAttemptCarriesOn(TestContext context) {
+  public void forcingAStuckLockWearsThePickByItsMetalAndTheAttemptCarriesOn(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
 
-    context.runAtTick(WORK_TICK, () -> lift(player, FIRST_PIN, SEIZING_TENSION, 1));
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
-        WORK_TICK + PuzzleAttempt.TICKS_TO_STRAIN + PuzzleAttempt.TICKS_TO_STRAIN / 2,
+        WORK_TICK + 2 + KNOWN_DIFFICULTY.ticksToSlip() + 1,
         () -> {
           context.assertEquals(
               PickWear.strainOn(PickTier.IRON),
               player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "Forcing a seized iron pin should cost the iron slip's wear once, then ease");
+              "A slip should wear the pick by what its metal charges");
           context.assertTrue(
-              player.currentScreenHandler instanceof LockpickingScreenHandler,
-              "A pick with condition left should stay on the screen");
+              PuzzleAttempts.shared().of(player.getUuid()).isPresent(),
+              "A slip should not end the attempt");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void easingOffBeforeTheStrainPeaksSavesThePick(TestContext context) {
+  public void lettingGoBeforeTheSlipSavesThePick(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> lift(player, FIRST_PIN, SEIZING_TENSION, 1));
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
-        WORK_TICK + PuzzleAttempt.TICKS_TO_STRAIN - 4,
-        () -> {
-          context.assertTrue(
-              attemptOf(player).strain() > 0, "Forcing a seized pin should build strain");
-          steer(player, new PickControl(FIRST_PIN, SEIZING_TENSION, 0));
-        });
+        WORK_TICK + KNOWN_DIFFICULTY.ticksToSlip() / 2,
+        () -> steer(player, new PickControl(MISSED_ANGLE, false)));
     context.runAtTick(
-        SETTLED_TICK,
+        OPENED_TICK,
         () -> {
           context.assertEquals(
               0,
               player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "Easing off before the strain peaks should cost the pick nothing");
-          context.assertEquals(0, attemptOf(player).strain(), "Easing off should let strain go");
+              "Letting go in time should spare the pick");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void forcingASeizedPinSnapsASpentPick(TestContext context) {
+  public void forcingAStuckLockSnapsASpentPick(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
-    final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
-    pick.setDamage(pick.getMaxDamage() - 1);
-
-    context.runAtTick(WORK_TICK, () -> lift(player, FIRST_PIN, SEIZING_TENSION, 1));
     context.runAtTick(
-        SETTLED_TICK,
+        START_TICK,
         () -> {
-          context.assertTrue(
-              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
-              "A pick worn through should end the attempt");
-          context.assertFalse(
-              player.currentScreenHandler instanceof LockpickingScreenHandler,
-              "A pick worn through should close the screen");
+          final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
+          pick.setDamage(pick.getMaxDamage() - 1);
+        });
+
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        OPENED_TICK,
+        () -> {
           context.assertTrue(
               player.getStackInHand(Hand.MAIN_HAND).isEmpty(),
-              "The spent pick itself should be gone");
+              "A spent pick should snap in the player's hand");
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
+              "A snapped pick should end the attempt");
+          context.assertTrue(
+              MinigameTestSupport.lockOn(context).orElseThrow().locked(),
+              "A snapped pick should leave the lock shut");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void liftingASpringyPinCostsNothing(TestContext context) {
+  public void closingTheSnappedScreenChangesNothing(TestContext context) {
+    final ServerPlayerEntity player = knownLockPicker(context);
+    context.runAtTick(
+        START_TICK,
+        () -> {
+          final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
+          pick.setDamage(pick.getMaxDamage() - 1);
+        });
+
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        OPENED_TICK,
+        () -> {
+          context.assertTrue(
+              player.currentScreenHandler instanceof LockpickingScreenHandler,
+              "The screen should stay up so the player sees the pick snap");
+          player.closeHandledScreen();
+          context.assertTrue(
+              MinigameTestSupport.lockOn(context).orElseThrow().locked(),
+              "Closing a snapped screen should leave the lock shut");
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
+              "Closing a snapped screen should leave no attempt behind");
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aimingCostsNothing(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> lift(player, LAST_PIN, 1, PuzzleDifficulty.LIFT_TOP));
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, false)));
+    context.runAtTick(CHECK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, false)));
     context.runAtTick(
-        SETTLED_TICK,
+        OPENED_TICK,
         () -> {
           context.assertEquals(
               0,
               player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "Probing a springy pin should never wear the pick");
+              "Moving the pick around should be free");
+          context.assertEquals(0, attemptOf(player).turn(), "Aiming should not turn the lock");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -341,7 +309,6 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void controlQuotedForAnotherScreenIsIgnored(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
-    final LockPin first = KNOWN_LOCK.pin(FIRST_PIN);
 
     context.runAtTick(
         WORK_TICK,
@@ -349,15 +316,12 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
             PuzzlePicking.steer(
                 player,
                 new PickControlPayload(
-                    player.currentScreenHandler.syncId + 7,
-                    new PickControl(FIRST_PIN, first.lightest(), first.shearLine()))));
+                    player.currentScreenHandler.syncId + 7, new PickControl(SWEET_ANGLE, true))));
     context.runAtTick(
-        CHECK_TICK,
+        OPENED_TICK,
         () -> {
           context.assertEquals(
-              0,
-              attemptOf(player).pinsSet(),
-              "Control quoting somebody else's screen should move nothing");
+              0, attemptOf(player).turn(), "Control quoting somebody else's screen moves nothing");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -529,18 +493,6 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
             player.getUuid(),
             PuzzleAttempt.starting(
                 attempt.lockId(), attempt.world(), attempt.anchor(), attempt.origin(), KNOWN_LOCK));
-  }
-
-  private static void solve(final ServerPlayerEntity player, final PickPuzzle puzzle) {
-    for (final int pin : puzzle.bindingOrder()) {
-      lift(player, pin, puzzle.pin(pin).lightest(), puzzle.pin(pin).shearLine());
-    }
-  }
-
-  private static void lift(
-      final ServerPlayerEntity player, final int pin, final int tension, final int lift) {
-    steer(player, new PickControl(pin, tension, 0));
-    steer(player, new PickControl(pin, tension, lift));
   }
 
   private static void steer(final ServerPlayerEntity player, final PickControl control) {

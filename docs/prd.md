@@ -355,9 +355,9 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 |---|---|
 | PICK-1 | Picking difficulty scales across the metal tiers from gold, through copper, iron, and diamond, to netherite |
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
-| PICK-3 | Picking is either the interactive minigame, whose pins bind in a hidden order and whose pin count, tension sweet spot, and set window are set by the lock's metal tier, or, with the minigame off, a held attempt whose duration is set by the tier |
-| PICK-4 | The picking player is shown progress for the duration of the attempt: the pins set, the pin under the pick rising, and the strain building in the minigame, or the action bar on the timer |
-| PICK-5 | A lockpick wears as a tool: forcing a seized or overset pin until it slips costs one to three points by metal, abandoning an attempt costs four, and at zero the pick snaps. A creative player's pick never wears |
+| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier, or, with the minigame off, a held attempt whose duration is set by the tier |
+| PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
+| PICK-5 | A lockpick wears as a tool: forcing a stuck lock until it slips costs one to three points by metal, abandoning an attempt costs four, and at zero the pick snaps. A creative player's pick never wears |
 | PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
 | PICK-8 | A player disconnecting mid-attempt leaves no residual state |

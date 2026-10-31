@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 public record LockpickingScreenFactory(LockpickingScreenData data)
     implements ExtendedScreenHandlerFactory<LockpickingScreenData> {
 
-  public static final String TITLE_KEY = "more-doors.screen.lockpicking";
+  public static final String TITLE_KEY_PREFIX = "item.more-doors.";
 
   @Override
   public LockpickingScreenData getScreenOpeningData(final ServerPlayerEntity player) {
@@ -19,7 +19,7 @@ public record LockpickingScreenFactory(LockpickingScreenData data)
 
   @Override
   public Text getDisplayName() {
-    return Text.translatable(TITLE_KEY);
+    return Text.translatable(TITLE_KEY_PREFIX + data.metal().lockName());
   }
 
   @Override

@@ -16,11 +16,9 @@ public record PickControlPayload(int syncId, PickControl control) implements Cus
   public static final PacketCodec<PacketByteBuf, PickControl> CONTROL_CODEC =
       PacketCodec.tuple(
           PacketCodecs.VAR_INT,
-          PickControl::pin,
-          PacketCodecs.VAR_INT,
-          PickControl::tension,
-          PacketCodecs.VAR_INT,
-          PickControl::lift,
+          PickControl::angle,
+          PacketCodecs.BOOL,
+          PickControl::turning,
           PickControl::new);
 
   public static final PacketCodec<PacketByteBuf, PickControlPayload> CODEC =

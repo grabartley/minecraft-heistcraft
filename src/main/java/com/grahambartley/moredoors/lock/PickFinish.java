@@ -1,8 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
-public enum PickEvent {
+public enum PickFinish {
   NONE,
-  SET,
-  OVERSET,
-  DROPPED
+  UNLOCKED,
+  SNAPPED
 }

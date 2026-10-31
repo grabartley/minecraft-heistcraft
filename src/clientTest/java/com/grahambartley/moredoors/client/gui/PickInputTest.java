@@ -5,109 +5,70 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.lock.PickControl;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PickInputTest {
 
   @Test
-  @DisplayName("the pick starts resting under the first pin")
-  void startsResting() {
-    assertEquals(PickControl.RESTING, new PickInput(4).control());
+  @DisplayName("a new input rests")
+  void startsAtRest() {
+    assertEquals(PickControl.RESTING, new PickInput().control());
   }
 
   @Test
-  @DisplayName("pointing at a pin moves the pick under it, but never past the last pin")
-  void hoveringChoosesAPin() {
-    final PickInput input = new PickInput(4);
-
-    assertEquals(2, input.hover(2).pin());
-    assertEquals(3, input.hover(9).pin());
+  @DisplayName("aiming moves the pick")
+  void aimingMovesThePick() {
+    assertEquals(40, new PickInput().aim(40, false).angle());
   }
 
   @Test
-  @DisplayName("dragging up lifts the pin, and the pick stays on it wherever the mouse drifts")
-  void draggingLiftsTheChosenPin() {
-    final PickInput input = new PickInput(4);
-    input.hover(1);
-    input.press(100.0);
+  @DisplayName("stepping moves the pick from where it is")
+  void steppingMovesFromThePick() {
+    final PickInput input = new PickInput();
+    input.aim(40, false);
 
-    assertEquals(new PickControl(1, 0, 5), input.drag(100.0 - 5 * PickInput.DRAG_PER_LIFT));
-    assertEquals(1, input.hover(3).pin());
-    assertTrue(input.isDragging());
+    assertEquals(42, input.stepAngle(2, false).angle());
   }
 
   @Test
-  @DisplayName("dragging down below where it started never lowers the pin into the plug")
-  void draggingDownStopsAtRest() {
-    final PickInput input = new PickInput(4);
-    input.press(100.0);
+  @DisplayName("the pick cannot be aimed or stepped while turning")
+  void turningHoldsThePick() {
+    final PickInput input = new PickInput();
+    input.aim(40, false);
+    input.press();
 
-    assertEquals(0, input.drag(140.0).lift());
+    assertEquals(40, input.aim(120, false).angle());
+    assertEquals(40, input.stepAngle(2, false).angle());
+    assertTrue(input.control().turning());
   }
 
   @Test
-  @DisplayName("letting go of the mouse drops the pick back to rest")
-  void releasingDropsTheLift() {
-    final PickInput input = new PickInput(4);
-    input.press(100.0);
-    input.drag(60.0);
+  @DisplayName("while the lock springs back the pick stays put")
+  void aTurnedLockHoldsThePick() {
+    final PickInput input = new PickInput();
+    input.aim(40, false);
 
-    assertEquals(0, input.release().lift());
-    assertFalse(input.isDragging());
+    assertEquals(40, input.aim(120, true).angle());
   }
 
   @Test
-  @DisplayName("moving the mouse without pressing lifts nothing")
-  void draggingWithoutPressingDoesNothing() {
-    assertEquals(0, new PickInput(4).drag(0.0).lift());
+  @DisplayName("once the lock is at rest the pick catches up with the mouse")
+  void thePickCatchesUp() {
+    final PickInput input = new PickInput();
+    input.aim(40, false);
+    input.aim(120, true);
+
+    assertEquals(120, input.follow(false).angle());
   }
 
   @Test
-  @DisplayName("tension is kept between slack and the most the wrench gives, and survives a lift")
-  void tensionIsClamped() {
-    final PickInput input = new PickInput(4);
+  @DisplayName("letting go stops the turn")
+  void releasingStopsTheTurn() {
+    final PickInput input = new PickInput();
+    input.aim(40, false);
+    input.press();
 
-    assertEquals(0, input.stepTension(-1).tension());
-    for (int step = 0; step < 9; step++) {
-      input.stepTension(1);
-    }
-    assertEquals(PuzzleDifficulty.MOST_TENSION, input.control().tension());
-    input.press(100.0);
-    assertEquals(PuzzleDifficulty.MOST_TENSION, input.drag(80.0).tension());
-  }
-
-  @Test
-  @DisplayName("stepping to another pin drops the lift on the last one")
-  void steppingPinsDropsTheLift() {
-    final PickInput input = new PickInput(4);
-    input.stepLift(6);
-
-    final PickControl moved = input.stepPin(1);
-
-    assertEquals(1, moved.pin());
-    assertEquals(0, moved.lift());
-    assertEquals(0, input.stepPin(-5).pin());
-  }
-
-  @Test
-  @DisplayName("a pin being lifted by the keys is not let go by the mouse wandering")
-  void aKeyLiftHoldsThePin() {
-    final PickInput input = new PickInput(4);
-    input.stepLift(3);
-
-    assertEquals(new PickControl(0, 0, 3), input.hover(2));
-  }
-
-  @Test
-  @DisplayName("a pin chosen with the keys stays chosen until the mouse points at another pin")
-  void aKeyStepSurvivesAStillMouse() {
-    final PickInput input = new PickInput(4);
-    input.hover(1);
-    input.stepPin(2);
-
-    assertEquals(3, input.hover(1).pin());
-    assertEquals(2, input.hover(2).pin());
+    assertFalse(input.release().turning());
   }
 }

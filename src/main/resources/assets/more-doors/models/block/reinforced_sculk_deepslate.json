@@ -1,0 +1,8 @@
+{
+  "parent": "more-doors:block/reinforced_shell_column",
+  "textures": {
+    "side": "minecraft:block/reinforced_deepslate_side",
+    "top": "minecraft:block/reinforced_deepslate_top",
+    "bottom": "minecraft:block/reinforced_deepslate_bottom"
+  }
+}

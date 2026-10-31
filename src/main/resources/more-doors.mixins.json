@@ -9,6 +9,7 @@
 		"DoorRemovalMixin",
 		"KeyCuttingInventoryMixin",
 		"KeyCuttingOfferMixin",
+		"LavaItemRescueMixin",
 		"LockBenchQuickMoveMixin",
 		"LocksmithProfessionMixin",
 		"LocksmithQuickBuyMixin",
@@ -17,10 +18,13 @@
 		"PetDoorPathMixin",
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
+		"SealedDoorBreakMixin",
 		"SinglePoolElementAccessor",
 		"StructurePoolAccessor",
 		"TrapdoorFlip",
 		"TrapdoorOpeningMixin",
+		"VaultBellMixin",
+		"VaultTripwireMixin",
 		"WardFluidMixin"
 	],
 	"injectors": {

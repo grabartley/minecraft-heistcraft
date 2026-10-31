@@ -336,5 +336,60 @@
         "pitch": 1.2
       }
     ]
+  },
+  "vault.cue.quiet": {
+    "subtitle": "more-doors.subtitles.vault.cue.quiet",
+    "sounds": [
+      {
+        "name": "minecraft:block.vault.deactivate",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "vault.cue.stirring": {
+    "subtitle": "more-doors.subtitles.vault.cue.stirring",
+    "sounds": [
+      {
+        "name": "minecraft:block.trial_spawner.ominous_activate",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "vault.cue.alarm": {
+    "subtitle": "more-doors.subtitles.vault.cue.alarm",
+    "sounds": [
+      {
+        "name": "minecraft:event.raid.horn",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "vault.cue.failsafe": {
+    "subtitle": "more-doors.subtitles.vault.cue.failsafe",
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk_shrieker.shriek",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "vault.klaxon": {
+    "subtitle": "more-doors.subtitles.vault.klaxon",
+    "sounds": [
+      {
+        "name": "minecraft:event.raid.horn",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.6
+      }
+    ]
   }
 }

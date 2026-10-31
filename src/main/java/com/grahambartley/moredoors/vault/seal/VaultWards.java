@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.seal;
 
+import com.grahambartley.moredoors.vault.site.VaultExits;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,8 +25,18 @@ public final class VaultWards {
   }
 
   public static boolean holdsFluid(
-      final ServerWorld world, final BlockPos from, final BlockPos to) {
+      final ServerWorld world, final BlockPos from, final BlockPos to, final boolean lava) {
     final VaultSites sites = VaultSites.of(world);
-    return sites.warded(from) && !sites.warded(to);
+    if (!sites.warded(from)) {
+      return false;
+    }
+    return !sites.warded(to) || (lava && keepsWayOutClear(sites, to));
+  }
+
+  private static boolean keepsWayOutClear(final VaultSites sites, final BlockPos pos) {
+    return sites
+        .at(pos)
+        .filter(site -> site.run().failsafeRunning() && VaultExits.keptClear(site, pos))
+        .isPresent();
   }
 }

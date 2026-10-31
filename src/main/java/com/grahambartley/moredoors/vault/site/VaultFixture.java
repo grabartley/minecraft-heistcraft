@@ -20,7 +20,9 @@ public enum VaultFixture implements StringIdentifiable {
   FLUID_SOURCE("fluid_source"),
   DROP_FLOOR("drop_floor"),
   BOSS_POST("boss_post"),
-  WARDEN_POST("warden_post");
+  WARDEN_POST("warden_post"),
+  CAGE("cage"),
+  WAY_OUT("way_out");
 
   public static final Codec<VaultFixture> CODEC =
       StringIdentifiable.createCodec(VaultFixture::values);

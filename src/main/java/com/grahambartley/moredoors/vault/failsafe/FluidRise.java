@@ -1,0 +1,166 @@
+package com.grahambartley.moredoors.vault.failsafe;
+
+import com.grahambartley.moredoors.vault.site.VaultExits;
+import com.grahambartley.moredoors.vault.site.VaultFixture;
+import com.grahambartley.moredoors.vault.site.VaultSite;
+import com.grahambartley.moredoors.vault.site.VaultSites;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.FluidState;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+
+public final class FluidRise {
+
+  private static final int SOURCE_EVERY_SECONDS = 3;
+  private static final long TICKS_PER_SECOND = 20L;
+
+  private final Block fluid;
+  private final TagKey<Fluid> tag;
+  private final double stripWidth;
+  private final int layerSeconds;
+  private final boolean clearsWayOut;
+
+  private FluidRise(
+      final Block fluid,
+      final TagKey<Fluid> tag,
+      final double stripWidth,
+      final int layerSeconds,
+      final boolean clearsWayOut) {
+    this.fluid = fluid;
+    this.tag = tag;
+    this.stripWidth = stripWidth;
+    this.layerSeconds = layerSeconds;
+    this.clearsWayOut = clearsWayOut;
+  }
+
+  public static FluidRise water() {
+    return new FluidRise(Blocks.WATER, FluidTags.WATER, 2.0, 4, false);
+  }
+
+  public static FluidRise lava() {
+    return new FluidRise(Blocks.LAVA, FluidTags.LAVA, 1.0, 6, true);
+  }
+
+  public void rise(
+      final ServerWorld world,
+      final VaultSite site,
+      final List<BlockBox> wards,
+      final long elapsedTicks) {
+    if (wards.isEmpty()) {
+      return;
+    }
+    openSources(world, site, elapsedTicks / TICKS_PER_SECOND);
+    final int bottom = wards.stream().mapToInt(BlockBox::getMinY).min().orElseThrow();
+    final int top = wards.stream().mapToInt(BlockBox::getMaxY).max().orElseThrow();
+    int stage = site.run().failsafeStage();
+    long seconds = site.run().failsafeProgress();
+    List<BlockPos> cells = fillable(world, site, wards, bottom + stage);
+    while (cells.isEmpty() && seconds == 0L && bottom + stage < top) {
+      stage++;
+      cells = fillable(world, site, wards, bottom + stage);
+    }
+    if (cells.isEmpty()) {
+      if (seconds >= layerSeconds - 1L && bottom + stage < top) {
+        stage++;
+        seconds = 0L;
+      } else {
+        seconds++;
+      }
+    } else {
+      final BlockPos wayOut = VaultExits.wayOutOf(site, wards.getFirst());
+      FillSweep.farStrip(cells, wayOut, stripWidth).forEach(cell -> fill(world, site, cell));
+      seconds++;
+    }
+    final int reachedStage = stage;
+    final long reachedSeconds = seconds;
+    VaultSites.of(world)
+        .updateRun(
+            site.key(),
+            run -> run.withFailsafe(run.failsafeAtTick(), reachedStage, reachedSeconds));
+  }
+
+  public void drain(final ServerWorld world, final VaultSite site) {
+    final List<BlockPos> placed = FailsafeCells.of(world).takeFluids(site.key());
+    if (placed.isEmpty()) {
+      return;
+    }
+    for (final BlockPos pos : placed) {
+      if (world.getBlockState(pos).isOf(fluid)) {
+        world.setBlockState(pos, Blocks.AIR.getDefaultState());
+      }
+    }
+    for (final BlockBox ward : site.wards()) {
+      for (final BlockPos pos :
+          BlockPos.iterate(
+              ward.getMinX(),
+              ward.getMinY(),
+              ward.getMinZ(),
+              ward.getMaxX(),
+              ward.getMaxY(),
+              ward.getMaxZ())) {
+        final FluidState state = world.getFluidState(pos);
+        if (state.isIn(tag) && !state.isStill() && world.getBlockState(pos).isOf(fluid)) {
+          world.setBlockState(pos, Blocks.AIR.getDefaultState());
+        }
+      }
+    }
+  }
+
+  private void openSources(final ServerWorld world, final VaultSite site, final long seconds) {
+    final BlockPos wayOut = site.wards().isEmpty() ? site.entrance() : wayOutOfFirst(site);
+    final List<BlockPos> sources =
+        site.fixtures(VaultFixture.FLUID_SOURCE).stream()
+            .filter(site::warded)
+            .sorted(
+                Comparator.<BlockPos>comparingDouble(cell -> FillSweep.reach(cell, wayOut))
+                    .reversed())
+            .toList();
+    final long open = Math.min(sources.size(), 1L + seconds / SOURCE_EVERY_SECONDS);
+    for (int index = 0; index < open; index++) {
+      fill(world, site, sources.get(index));
+    }
+  }
+
+  private static BlockPos wayOutOfFirst(final VaultSite site) {
+    return VaultExits.wayOutOf(site, site.wards().getFirst());
+  }
+
+  private List<BlockPos> fillable(
+      final ServerWorld world, final VaultSite site, final List<BlockBox> wards, final int y) {
+    final List<BlockPos> cells = new ArrayList<>();
+    for (final BlockBox ward : wards) {
+      if (y < ward.getMinY() || y > ward.getMaxY()) {
+        continue;
+      }
+      for (final BlockPos pos :
+          BlockPos.iterate(ward.getMinX(), y, ward.getMinZ(), ward.getMaxX(), y, ward.getMaxZ())) {
+        if (isOpen(world.getBlockState(pos))
+            && !(clearsWayOut && VaultExits.keptClear(site, pos))) {
+          cells.add(pos.toImmutable());
+        }
+      }
+    }
+    return cells;
+  }
+
+  private boolean isOpen(final BlockState state) {
+    final FluidState fluidState = state.getFluidState();
+    return state.isAir() || (fluidState.isIn(tag) && !fluidState.isStill());
+  }
+
+  private void fill(final ServerWorld world, final VaultSite site, final BlockPos pos) {
+    if (isOpen(world.getBlockState(pos))) {
+      world.setBlockState(pos, fluid.getDefaultState());
+      FailsafeCells.of(world).addFluid(site.key(), pos);
+    }
+  }
+}

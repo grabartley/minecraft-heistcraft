@@ -3,7 +3,9 @@ package com.grahambartley.moredoors.vault.heat;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.alarm.VaultAlarm;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
+import com.grahambartley.moredoors.vault.seal.SealedDoorKeeper;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -69,7 +71,11 @@ public final class VaultTicker {
     if (current.run().failsafeRunning() && now >= current.run().failsafeAtTick()) {
       VaultFailsafes.of(current.type()).run(world, current, now - current.run().failsafeAtTick());
     }
-    rearm(world, current, config);
+    VaultAlarm.pulse(world, current, now);
+    SealedDoorKeeper.closeStragglers(world, current);
+    if (!anyoneInside) {
+      rearm(world, current, config);
+    }
   }
 
   private static void cool(

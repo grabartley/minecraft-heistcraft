@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/iron_block",
+    "frame": "minecraft:block/iron_block",
+    "lens": "more-doors:block/vault/vault_lamp_failsafe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#frame",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#frame",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#frame",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#frame",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#frame",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#frame",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "down": {
+          "texture": "#lens",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#lens",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#lens",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#lens",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#lens",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#lens",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

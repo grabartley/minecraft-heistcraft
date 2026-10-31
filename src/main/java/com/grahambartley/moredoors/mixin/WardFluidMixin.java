@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.vault.seal.VaultWards;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.FlowableFluid;
 import net.minecraft.fluid.FluidState;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -25,7 +26,8 @@ public class WardFluidMixin {
       final FluidState fluidState,
       final CallbackInfo info) {
     if (world instanceof ServerWorld server
-        && VaultWards.holdsFluid(server, pos.offset(direction.getOpposite()), pos)) {
+        && VaultWards.holdsFluid(
+            server, pos.offset(direction.getOpposite()), pos, fluidState.isIn(FluidTags.LAVA))) {
       info.cancel();
     }
   }

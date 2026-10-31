@@ -1,8 +1,10 @@
 package com.grahambartley.moredoors.vault.heat;
 
 import com.grahambartley.moredoors.config.VaultConfig;
+import java.util.Locale;
+import net.minecraft.util.StringIdentifiable;
 
-public enum HeatBand {
+public enum HeatBand implements StringIdentifiable {
   QUIET,
   STIRRING,
   ALARM,
@@ -18,6 +20,11 @@ public enum HeatBand {
       return ALARM;
     }
     return heat >= config.heatStirring() ? STIRRING : QUIET;
+  }
+
+  @Override
+  public String asString() {
+    return name().toLowerCase(Locale.ROOT);
   }
 
   public boolean atLeast(final HeatBand other) {

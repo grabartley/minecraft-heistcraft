@@ -15,7 +15,7 @@
 
 **Painted detail became geometry.** The prismarine slit is a cube of sea lantern. The porthole is a hole in the panel with vanilla glass in it. The tread on the iron hatch is raised bars. The purpur rod is a window onto the vanilla end rod.
 
-**A vanilla texture is never copied, tinted, or softened.** Where a tile alone was too plain or too loud, the door got a different vanilla block or a stronger frame. The bone door's field is polished deepslate so its ribs still read, and the sculk door's field is black concrete.
+**A vanilla texture is never copied, tinted, or softened.** Where a tile alone was too plain or too loud, the door got a different vanilla block or a stronger frame. The bone door's field is polished deepslate so its ribs still read.
 
 **The hardware sheet is for hardware.** Hinges, handles, studs, straps, and thin bands stay swatches. Frames and fields use the block. The `wood_dark` swatch is gone, because dark oak does that job.
 

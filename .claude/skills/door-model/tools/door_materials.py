@@ -24,7 +24,7 @@ PANELS = {
     "saloon_door": "block/jungle_planks",
     "sandstone_door": "block/sandstone_top",
     "screen_door": "block/birch_planks",
-    "sculk_door": "block/black_concrete",
+    "sculk_door": "block/sculk",
     "shoji_door": "block/cherry_planks",
     "tuff_brick_door": "block/tuff_bricks",
     "vault_door": "block/iron_block",

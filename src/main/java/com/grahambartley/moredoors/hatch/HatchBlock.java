@@ -4,10 +4,12 @@ import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.DoorColumn;
 import com.grahambartley.moredoors.block.OneBurstOneToggle;
+import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.lock.BuiltInLocks;
 import com.grahambartley.moredoors.lock.LockAnchor;
 import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.AnimatedLeafToggle;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
@@ -70,6 +72,8 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
                       Codec.INT.fieldOf("swing_ticks").forGetter(HatchBlock::swingTicks),
                       createSettingsCodec())
                   .apply(instance, HatchBlock::new));
+
+  public static final float HEAVY_PITCH = 0.8f;
 
   private final BlockSetType blockSetType;
   private final int swingTicks;
@@ -145,7 +149,15 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
 
   @Override
   public void onHeading(
-      final ServerWorld world, final DoorStructure structure, final boolean open) {}
+      final ServerWorld world, final DoorStructure structure, final boolean open) {
+    if (open && !SilentDoors.isSilent(this)) {
+      SoundPlayer.shared()
+          .atBlock(
+              world,
+              structure.origin(),
+              SoundCue.block(blockSetType.doorOpen(), 1.0f, HEAVY_PITCH));
+    }
+  }
 
   @Override
   public boolean setStructureOpen(
@@ -179,24 +191,24 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
 
   @Override
   public Optional<SoundCue> landing(final boolean open) {
-    return Optional.of(
-        SoundCue.block(
-            open ? blockSetType.trapdoorOpen() : blockSetType.trapdoorClose(), 0.8f, 0.8f));
+    return open
+        ? Optional.empty()
+        : Optional.of(SoundCue.block(blockSetType.doorClose(), 1.0f, HEAVY_PITCH));
   }
 
   @Override
   public SoundCue travel() {
-    return SoundCue.block(blockSetType.trapdoorOpen(), 0.0f, 1.0f);
+    return SoundCue.block(blockSetType.doorOpen(), 1.0f, HEAVY_PITCH);
   }
 
   @Override
   public int travelEveryTicks() {
-    return Integer.MAX_VALUE;
+    return 0;
   }
 
   @Override
   public boolean soundsItsOwnMovement() {
-    return false;
+    return true;
   }
 
   @Override

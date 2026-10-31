@@ -7,7 +7,13 @@ import net.minecraft.util.math.Vec3d;
 
 public final class HatchSwings {
 
+  private static final float QUARTER_TURNS_TO_EAST = 270.0f;
+
   private HatchSwings() {}
+
+  public static float yawDegrees(final Direction columns) {
+    return QUARTER_TURNS_TO_EAST - columns.asRotation();
+  }
 
   public static Vec3d pivot(final DoorStructure structure, final int leaf) {
     final Direction columns = leaf == 0 ? structure.facing() : structure.facing().getOpposite();

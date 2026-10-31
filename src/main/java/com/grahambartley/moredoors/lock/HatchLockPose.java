@@ -7,7 +7,7 @@ import net.minecraft.util.math.Vec3d;
 
 public record HatchLockPose(Vec3d offset, float yawDegrees, float pitchDegrees) {
 
-  public static final double FROM_FREE_EDGE = 5.0 / 16.0;
+  public static final double FROM_FREE_EDGE = 11.0 / 16.0;
 
   public static HatchLockPose of(final DoorStructure hatch, final LockFace face) {
     final TrapdoorLockPose lying = TrapdoorLockPose.of(hatch.facing(), true, false, face);

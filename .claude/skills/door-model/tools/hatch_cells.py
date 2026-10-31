@@ -5,6 +5,15 @@ from door_cells import element, load, model, rounded, write
 
 CELLS = {"first": 0, "inner": 16, "last": 32, "only": 64}
 FACINGS = {"east": 0, "south": 90, "west": 180, "north": 270}
+DISPLAY = {
+    "gui": {"rotation": [30, 225, 0], "translation": [0, -3.5, 0], "scale": [0.625, 0.625, 0.625]},
+    "ground": {"translation": [0, -1, 0], "scale": [0.25, 0.25, 0.25]},
+    "fixed": {"rotation": [90, 0, 0], "translation": [0, 0, 3], "scale": [0.5, 0.5, 0.5]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, -2, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, -2, 0], "scale": [0.4, 0.4, 0.4]},
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "scale": [0.375, 0.375, 0.375]},
+    "thirdperson_lefthand": {"rotation": [75, 225, 0], "scale": [0.375, 0.375, 0.375]},
+}
 SEAM_FACES = {0: ("west", "east"), 2: ("north", "south")}
 
 
@@ -62,21 +71,46 @@ def run(args):
             elements = cell_elements(data, textures, col, row, slots)
             write(f"{out}/{args.style}_{col}_{row}.json", model(elements, slots, particle))
     write_rail(args, data, textures, out)
+    write_item(args, data, textures, out)
     write_blockstate(args)
     print(f"{args.style}: wrote {len(CELLS) ** 2 + 1} models")
 
 
-def write_rail(args, data, textures, out):
+def tagged(data, textures, tag, shift, particle):
     slots = {}
     keep = {"north", "south", "west", "east", "up", "down"}
     elements = []
     for cube in data["elements"]:
-        if "#rail" in cube.get("name", ""):
-            f, t = list(cube["from"]), list(cube["to"])
-            e = element(cube, textures, f, t, keep, slots, [96, 0, 0])
+        if tag in cube.get("name", ""):
+            e = element(cube, textures, list(cube["from"]), list(cube["to"]), keep, slots, shift)
             if e:
                 elements.append(e)
-    write(f"{out}/{args.style}_hinge.json", model(elements, slots, args.particle))
+    return model(elements, slots, particle), elements
+
+
+def write_rail(args, data, textures, out):
+    write(f"{out}/{args.style}_hinge.json", tagged(data, textures, "#rail", [96, 0, 0], args.particle)[0])
+    doc, elements = tagged(data, textures, "#handle", [112, 0, 0], args.particle)
+    if elements:
+        write(f"{out}/mechanism/{args.style}_handle.json", doc)
+
+
+def write_item(args, data, textures, out):
+    slots = {}
+    elements = cell_elements(data, textures, "only", "only", slots)
+    keep = {"north", "south", "west", "east", "up", "down"}
+    for cube in data["elements"]:
+        name = cube.get("name", "")
+        shift = [112, 0, 0] if "#handle" in name else [128, 0, 0] if "#item" in name else None
+        if shift:
+            e = element(cube, textures, list(cube["from"]), list(cube["to"]), keep, slots, shift)
+            if e:
+                elements.append(e)
+    write(f"{out}/{args.style}_item.json", model(elements, slots, args.particle))
+    item = {"parent": f"more-doors:block/{args.style}_item", "display": DISPLAY}
+    with open(os.path.join(args.assets, "models/item", args.style + ".json"), "w") as f:
+        json.dump(item, f, indent=2)
+        f.write("\n")
 
 
 def write_blockstate(args):

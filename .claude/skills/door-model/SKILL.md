@@ -44,6 +44,17 @@ One leaf covers both hinges: the right hinge mirrors the left, and an open model
 
 A cube crossing cells is cut at the seam and the cut faces are dropped, so draw a strap as one long cube. Nothing is cut past the door's outer edge. Rotated cubes stay whole, in the cell holding their origin, and block models allow one axis at 22.5 or 45 degrees.
 
+## Hatches
+
+A hatch lies flat, so it has its own slicer. Author it the same way, as a flat leaf, with these extra rules:
+
+- The leaf is y 13 to 16, with its hinge at x 0. Columns run along x, rows along z, and each runs first, inner, last, with only at 64. So the project holds a three by three leaf, a one wide strip, a one long strip, and a one by one, as `~/blockbench/more_doors/hatches/kit.py` lays out.
+- A cube named `#rail` from x 96 is the hinge rail left in the floor. A cube named `#handle` from x 112 is the handle, drawn at the centre of the free edge. A cube named `#item` from x 128 is added to the item model only.
+- Slice: `$PY $TOOLS/hatch_cells.py <style> --assets $ASSETS --particle <texture>`. This writes the cell models, the rail, the handle, the item model, and the blockstate.
+- Preview: `$PY $TOOLS/hatch_preview.py <style> --assets $ASSETS --sizes 5x5,4x4 --floor block/stone_bricks`. Add `--degrees 45` or `--degrees 90` for the swing and `--underside` to see it from below. Render it from the `top` view with `orthographic` on, and set it into the floor it would really be built in.
+
+A closed hatch is walked on, so a 5x5 from above is the main view. The underside is seen as often.
+
 ## Materials
 
 Name a cube and it needs no faces or UV.

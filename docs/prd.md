@@ -943,10 +943,10 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 
 | Hatch | Material | Opens by |
 |---|---|---|
-| `oak_hatch` | Oak planks | Hand |
-| `iron_hatch` | Iron ingots | Redstone only |
-| `glass_hatch` | Glass | Hand |
-| `vault_hatch` | Iron ingots, iron block | Hand, slowly, with a built-in lock |
+| `oak_hatch` | 6 oak planks | Hand |
+| `iron_hatch` | 6 iron ingots | Redstone only |
+| `glass_hatch` | 6 glass | Hand |
+| `vault_hatch` | 5 iron ingots, iron block | Hand, slowly, with a built-in lock |
 
 | Requirement | Statement |
 |---|---|
@@ -966,6 +966,8 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 | HATCH-14 | An even longer side splits, and the leaves hinge at its two ends. Otherwise one leaf hinges along the longer side. A square leaf hinges on the side away from the placer |
 | HATCH-15 | A shut hatch is flush with the top of its level. An open leaf stands above the floor over its hinge row, and a thin rail stays on that edge of the hole |
 | HATCH-16 | Each hatch style sets how long it takes to move |
+| HATCH-17 | A vault hatch will not start moving while an entity is in the space it sweeps, which includes anyone standing on it, and it shares the vault door's wheel and bolts |
+| HATCH-18 | A hatch recipe is its own shape, because six in a three by two would be a vanilla trapdoor or a glass pane recipe |
 
 **Not supported:** a sized vanilla trapdoor; a hatch in a ceiling; a hatch that opens downward onto what is below it; a hatch more than two leaves wide.
 

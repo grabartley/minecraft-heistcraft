@@ -29,6 +29,14 @@
 
 **A hatch never closes onto anyone.** Before closing it looks for players, mobs, and other solid entities in the closed cells, and refuses if it finds one (HATCH-7). The closed cells are placed when the leaf starts down, so nothing can step in afterwards, and someone standing on the rim or the leaf is clear of them. A hatch worked only by redstone that was refused keeps trying every four ticks once the power is gone, because no player can close it by hand.
 
+**The four styles differ in data, and one class.** `HatchDefinition` holds the block set, motion time, transparency, and built-in lock of a style. Only `vault_hatch` needs its own class, `VaultHatchBlock`, which also refuses to start with anyone in the space a leaf sweeps, and turns the vault door's wheel, collar, and bolt models on the leaf with the same timing. It has a `built_in_lock` slot, so everything [ADR 0054](0054-a-built-in-lock-is-a-lock-that-travels-with-its-door.md) says holds.
+
+**A handle sits at the true centre of the free edge, so it is a part, not a cell.** The rows of a hatch tile, so a handle in a cell would repeat. As with the vault wheel, `HatchRenderer` draws it on top of the leaf and it turns with the leaf.
+
+**A fitted lock is drawn on the leaf by `HatchLockPose` and turns with it.** It uses the laid-flat pose of [ADR 0053](0053-a-trapdoor-takes-a-lock-the-way-a-door-does.md), near the free edge of the first leaf, at the middle.
+
+**A hatch plays its own sounds.** A leaf that opens plays its block set's door sound at the start, and a leaf that closes plays it as it lands, both a little low. The vault hatch uses the vault door's turning and seating sounds. No new sound event is needed.
+
 ## Consequences
 
 A saved door is unchanged: the new motion only appears on hatches, and a door's record reads as before.

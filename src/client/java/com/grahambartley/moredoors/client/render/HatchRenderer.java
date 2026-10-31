@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
+import com.grahambartley.moredoors.hatch.VaultHatchBlock;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import java.util.List;
 import net.minecraft.block.BlockState;
@@ -40,7 +41,7 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
     final DoorStructure structure = entity.structure().get();
     final List<LeafSwing> leaves = HatchSwing.of(structure);
     final double progress = entity.motion().progressAt(world.getTime() + tickDelta);
-    final double swing = LeafEasing.smooth(progress);
+    final double swing = LeafEasing.ofHatch(block, progress);
     final BlockPos controller = entity.getPos();
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     for (int column = 0; column < structure.width(); column++) {
@@ -70,6 +71,12 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
           matrices.pop();
         }
       }
+    }
+    final int partLight = WorldRenderer.getLightmapCoordinates(world, controller);
+    if (block instanceof VaultHatchBlock) {
+      VaultHatchParts.render(structure, leaves, progress, swing, matrices, consumers, partLight);
+    } else {
+      HatchHandles.render(block, structure, leaves, swing, matrices, consumers, partLight);
     }
   }
 

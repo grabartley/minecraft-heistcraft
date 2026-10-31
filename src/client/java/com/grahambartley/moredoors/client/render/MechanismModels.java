@@ -18,6 +18,7 @@ public final class MechanismModels implements ModelLoadingPlugin {
     models.add(VaultPartsRenderer.COLLAR);
     models.add(VaultPartsRenderer.BOLT);
     models.add(GateLeverRenderer.HANDLE);
+    models.addAll(HatchHandles.all());
     return models;
   }
 

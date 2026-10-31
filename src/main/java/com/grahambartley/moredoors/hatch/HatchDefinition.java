@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.hatch;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.lock.BuiltInLockSlot;
 import com.grahambartley.moredoors.registry.DoorTransparency;
 import java.util.Optional;
@@ -16,9 +17,10 @@ public record HatchDefinition(
     Supplier<AbstractBlock.Settings> blockSettings,
     int swingTicks,
     DoorTransparency transparency,
-    Optional<BuiltInLockSlot> builtInLock) {
+    Optional<BuiltInLockSlot> builtInLock,
+    boolean heavy) {
 
-  public static final int MEAN_SWING_TICKS = 10;
+  public static final int STANDARD_SWING_TICKS = 10;
 
   private static final Pattern NAME_PATTERN = Pattern.compile("[a-z0-9_]+_hatch");
 
@@ -39,9 +41,26 @@ public record HatchDefinition(
         name,
         blockSetType,
         blockSettings,
-        MEAN_SWING_TICKS,
+        STANDARD_SWING_TICKS,
         DoorTransparency.CUTOUT,
-        Optional.empty());
+        Optional.empty(),
+        false);
+  }
+
+  public HatchDefinition with(final DoorTransparency newTransparency) {
+    return new HatchDefinition(
+        name, blockSetType, blockSettings, swingTicks, newTransparency, builtInLock, heavy);
+  }
+
+  public HatchDefinition heavyWith(final BuiltInLockSlot slot) {
+    return new HatchDefinition(
+        name,
+        blockSetType,
+        blockSettings,
+        AnimatedLeafDoor.SWING_TICKS,
+        transparency,
+        Optional.of(slot),
+        true);
   }
 
   public Identifier id() {

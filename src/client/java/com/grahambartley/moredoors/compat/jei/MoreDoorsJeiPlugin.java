@@ -7,8 +7,10 @@ import com.grahambartley.moredoors.compat.AlarmLockExamples;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
+import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -42,7 +44,11 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
   public MoreDoorsJeiPlugin() {
     this(
         ModDoors::doors,
-        () -> AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
+        () ->
+            Stream.concat(
+                    AccessoryInfo.forShippedItems(AccessoryItems.shipped()).stream(),
+                    HatchInfo.forHatches(ModHatches.hatches()).stream())
+                .toList(),
         DyeItem::byColor,
         new MinecraftExampleStacks(),
         () -> AlarmLockExamples.forEveryMetal(new MinecraftExampleStacks()));

@@ -32,6 +32,10 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `wrought_iron_door` | Estates, gardens | Scrolled gate pales with gold caps |
 | `dutch_door` | Farmhouses, stables | Split in two, with a shelf on the lower half |
 | `vault_door` | Banks, bunkers | Riveted slab and a big wheel |
+| `oak_hatch` | Cellars, barns | Oak boards in a dark frame with short strap hinges |
+| `iron_hatch` | Mines, ships, bunkers | Tread plate with a riveted edge |
+| `glass_hatch` | Skylights, conservatories | A leaded diamond lattice in a slim dark frame |
+| `vault_hatch` | Bank floors, bunkers | The vault door's wheel, lying flat |
 | `pet_door` | Homes | A plain door with a flap at the foot |
 | `shoji_door` | Japanese builds | Cherry lattice over paper |
 | `curtain_door` | Theatres, market stalls, tents | Deep pleats on a rod |

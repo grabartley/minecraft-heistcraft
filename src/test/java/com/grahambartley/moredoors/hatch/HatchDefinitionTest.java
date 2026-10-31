@@ -21,7 +21,8 @@ class HatchDefinitionTest {
         AbstractBlock.Settings::create,
         ticks,
         DoorTransparency.CUTOUT,
-        Optional.empty());
+        Optional.empty(),
+        false);
   }
 
   @ParameterizedTest

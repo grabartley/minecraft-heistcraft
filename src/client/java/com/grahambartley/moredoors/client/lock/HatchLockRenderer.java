@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.client.lock;
 import com.grahambartley.moredoors.client.render.HatchSwing;
 import com.grahambartley.moredoors.client.render.LeafEasing;
 import com.grahambartley.moredoors.client.render.LeafSwing;
+import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.HatchLockPose;
@@ -34,7 +35,10 @@ final class HatchLockRenderer {
     }
     final DoorStructure structure = entity.structure().get();
     final LeafSwing leaf = HatchSwing.of(structure).get(0);
-    final double swing = LeafEasing.smooth(entity.motion().progressAt(tick));
+    final double swing =
+        entity.getCachedState().getBlock() instanceof HatchBlock block
+            ? LeafEasing.ofHatch(block, entity.motion().progressAt(tick))
+            : 0.0;
     for (final LockFace face : LockFace.values()) {
       final HatchLockPose pose = HatchLockPose.of(structure, face);
       final Vec3d turned = leaf.swing(pose.offset(), swing);

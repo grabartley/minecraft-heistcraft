@@ -65,6 +65,7 @@ public final class AnimatedLeafToggle {
     final SlideMotion motion = found.get().motion();
     if (!motion.settledAt(world.getTime())) {
       if (!SilentDoors.isSilent(block)
+          && leaf.travelEveryTicks() > 0
           && (world.getTime() - motion.startTick()) % leaf.travelEveryTicks() == 0) {
         SoundPlayer.shared().atBlock(world, structure.origin(), leaf.travel());
       }

@@ -24,6 +24,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Build with new styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice, amethyst, bookshelf, stained glass and more. Every one is crafted like a vanilla door and sits in the **More Doors** creative tab.
 - **Use doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise into the top of the doorway. The curtain and the automatic door part from the middle, and the automatic door opens by itself when a player walks up. The vault door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them ever closes on anyone.
 - **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall, and the camouflage door hides in any wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
+- **Fill a floor with a hatch.** A hatch does for a hole in a floor what a door does for a doorway. One item fills it, up to five by five, and an even length splits into a pair of leaves. Oak and glass open by hand, iron by redstone, and the vault hatch is slow and has its own lock.
 - **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then sneak and use it with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
@@ -106,6 +107,19 @@ Sliding, rising and parting doors never close onto a player or mob. They stop an
 </details>
 
 Locks and knocking work on vanilla doors. The rest does not: a vanilla door is not resized to fit a doorway, split into a double door, made to slide or dyed, and villagers treat it as they always have.
+
+## Hatches
+
+A hatch fills a hole in a floor with one item, and sits flush with the top of the level you clicked. Click into the hole, on its wall or its bottom. The leaf swings upward and stands over the edge of the hole, so it needs clear space above its hinge as tall as the leaf is wide. An even length splits into a pair of leaves, and sneaking forces one. Any part opens the whole hatch, redstone works on the whole hatch, and breaking any part gives back one item. A hatch cannot go in a ceiling or open downward, and it never closes onto anyone.
+
+| Hatch | Recipe | Opens | Locks |
+|---|---|---|---|
+| Oak Hatch | 6 oak planks, in a ring with the corners out at the bottom | By hand | Takes a lock |
+| Iron Hatch | 6 iron ingots, in the same shape | Redstone only | Takes a lock |
+| Glass Hatch | 6 glass, in the same shape | By hand | Takes a lock |
+| Vault Hatch | 5 iron ingots round an iron block | By hand, taking two seconds | Has its own iron lock |
+
+Each recipe makes two. Hatches are not in the door tables, and villagers leave them alone. A vault hatch will not start moving while anyone is in its way, and that includes anyone standing on it.
 
 ## Locks and keys
 

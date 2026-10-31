@@ -19,19 +19,27 @@ class ConfigSerializerTest {
   @DisplayName("a config written out and read back is the config that went in")
   void roundTripPreservesEverything() {
     final MoreDoorsConfig original =
-        new MoreDoorsConfig(
-            new MultiBlockConfig(
-                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
-                3,
-                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
-                2,
-                false),
-            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
-            new LockConfig(
-                false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
-            new KnockingConfig(new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)),
-            new AdvancementConfig(75, 0),
-            new LootConfig(false, 250, false, true));
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(
+                new MultiBlockConfig(
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                    3,
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                    2,
+                    false))
+            .withSlidingDoors(new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))
+            .withLocks(
+                new LockConfig(
+                    false,
+                    true,
+                    5,
+                    false,
+                    new PickingConfig(new PickDurations(10, 20, 30, 40), false)))
+            .withKnocking(
+                new KnockingConfig(
+                    new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)))
+            .withAdvancements(new AdvancementConfig(75, 0))
+            .withLoot(new LootConfig(false, 250, false, true));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
   }

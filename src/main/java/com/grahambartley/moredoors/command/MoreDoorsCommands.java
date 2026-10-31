@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.command;
 
+import com.grahambartley.moredoors.config.option.AdvancementOptions;
+import com.grahambartley.moredoors.config.option.LootOptions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -25,8 +27,8 @@ public final class MoreDoorsCommands {
             new SlidingCommands(executor),
             new LockCommands(executor),
             new KnockingCommands(executor),
-            new AdvancementCommands(executor),
-            new LootCommands(executor));
+            new OptionSectionCommands(executor, AdvancementOptions.section()),
+            new OptionSectionCommands(executor, LootOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

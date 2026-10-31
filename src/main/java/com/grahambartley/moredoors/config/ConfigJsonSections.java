@@ -1,0 +1,236 @@
+package com.grahambartley.moredoors.config;
+
+import static com.grahambartley.moredoors.config.ConfigJson.readBoolean;
+import static com.grahambartley.moredoors.config.ConfigJson.readInt;
+import static com.grahambartley.moredoors.config.ConfigJson.readObject;
+
+import com.google.gson.JsonObject;
+
+public final class ConfigJsonSections {
+
+  static final String KEY_MULTI_BLOCK = "multiBlock";
+  static final String KEY_SLIDING_DOORS = "slidingDoors";
+  static final String KEY_LOCKS = "locks";
+  static final String KEY_KNOCKING = "knocking";
+  static final String KEY_ADVANCEMENTS = "advancements";
+  static final String KEY_LOOT = "loot";
+
+  static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
+  static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
+  static final String KEY_MIN_DOOR_WIDTH = "minDoorWidth";
+  static final String KEY_MAX_DOOR_WIDTH = "maxDoorWidth";
+  static final String KEY_SPLIT_WIDE_DOORS = "splitWideDoorsIntoDoubleDoors";
+  static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
+  static final String KEY_SLIDE_TICKS_PER_BLOCK = "slideTicksPerBlock";
+  static final String KEY_AUTOMATIC_OPENING_ENABLED = "automaticOpeningEnabled";
+  static final String KEY_AUTOMATIC_DETECTION_DISTANCE = "automaticDetectionDistance";
+  static final String KEY_LOCKS_ENABLED = "locksEnabled";
+  static final String KEY_LOCKPICKING_ENABLED = "lockpickingEnabled";
+  static final String KEY_KEYRING_CAPACITY = "keyringCapacity";
+  static final String KEY_DROP_LOCK_ON_BREAK = "dropLockOnBreak";
+  static final String KEY_PICK_DURATIONS = "pickDurations";
+  static final String KEY_MINIGAME_ENABLED = "minigameEnabled";
+  static final String KEY_KNOCKING_ENABLED = "knockingEnabled";
+  static final String KEY_KNOCK_RADIUS = "knockRadius";
+  static final String KEY_KNOCK_VOLUME = "knockVolume";
+  static final String KEY_DOORBELLS_ENABLED = "doorbellsEnabled";
+  static final String KEY_DOORBELL_RADIUS = "doorbellRadius";
+  static final String KEY_DOORBELL_VOLUME = "doorbellVolume";
+  static final String KEY_DOORBELL_COOLDOWN = "doorbellCooldown";
+  static final String KEY_ADVANCEMENT_GOAL_XP = "advancementGoalXp";
+  static final String KEY_ADVANCEMENT_CHALLENGE_XP = "advancementChallengeXp";
+  static final String KEY_WORLD_LOOT_ENABLED = "worldLootEnabled";
+  static final String KEY_WORLD_LOOT_WEIGHT = "worldLootWeight";
+  static final String KEY_LOCK_LOOT_ENABLED = "lockLootEnabled";
+  static final String KEY_PICK_LOOT_ENABLED = "pickLootEnabled";
+
+  public static final ConfigJsonSection<MultiBlockConfig> MULTI_BLOCK =
+      new ConfigJsonSection<>(
+          KEY_MULTI_BLOCK,
+          MoreDoorsConfig::multiBlock,
+          MoreDoorsConfig::withMultiBlock,
+          ConfigJsonSections::multiBlockJson,
+          ConfigJsonSections::readMultiBlock);
+
+  public static final ConfigJsonSection<SlidingDoorConfig> SLIDING_DOORS =
+      new ConfigJsonSection<>(
+          KEY_SLIDING_DOORS,
+          MoreDoorsConfig::slidingDoors,
+          MoreDoorsConfig::withSlidingDoors,
+          ConfigJsonSections::slidingDoorsJson,
+          ConfigJsonSections::readSlidingDoors);
+
+  public static final ConfigJsonSection<LockConfig> LOCKS =
+      new ConfigJsonSection<>(
+          KEY_LOCKS,
+          MoreDoorsConfig::locks,
+          MoreDoorsConfig::withLocks,
+          ConfigJsonSections::locksJson,
+          ConfigJsonSections::readLocks);
+
+  public static final ConfigJsonSection<KnockingConfig> KNOCKING =
+      new ConfigJsonSection<>(
+          KEY_KNOCKING,
+          MoreDoorsConfig::knocking,
+          MoreDoorsConfig::withKnocking,
+          ConfigJsonSections::knockingJson,
+          ConfigJsonSections::readKnocking);
+
+  public static final ConfigJsonSection<AdvancementConfig> ADVANCEMENTS =
+      new ConfigJsonSection<>(
+          KEY_ADVANCEMENTS,
+          MoreDoorsConfig::advancements,
+          MoreDoorsConfig::withAdvancements,
+          ConfigJsonSections::advancementsJson,
+          ConfigJsonSections::readAdvancements);
+
+  public static final ConfigJsonSection<LootConfig> LOOT =
+      new ConfigJsonSection<>(
+          KEY_LOOT,
+          MoreDoorsConfig::loot,
+          MoreDoorsConfig::withLoot,
+          ConfigJsonSections::lootJson,
+          ConfigJsonSections::readLoot);
+
+  private ConfigJsonSections() {}
+
+  private static JsonObject multiBlockJson(final MultiBlockConfig config) {
+    final JsonObject multiBlock = new JsonObject();
+    multiBlock.addProperty(KEY_MIN_DOOR_HEIGHT, config.minDoorHeight());
+    multiBlock.addProperty(KEY_MAX_DOOR_HEIGHT, config.maxDoorHeight());
+    multiBlock.addProperty(KEY_MIN_DOOR_WIDTH, config.minDoorWidth());
+    multiBlock.addProperty(KEY_MAX_DOOR_WIDTH, config.maxDoorWidth());
+    multiBlock.addProperty(KEY_SPLIT_WIDE_DOORS, config.splitWideDoorsIntoDoubleDoors());
+    return multiBlock;
+  }
+
+  private static JsonObject slidingDoorsJson(final SlidingDoorConfig config) {
+    final JsonObject slidingDoors = new JsonObject();
+    slidingDoors.addProperty(KEY_SLIDING_DOORS_ENABLED, config.slidingDoorsEnabled());
+    slidingDoors.addProperty(KEY_SLIDE_TICKS_PER_BLOCK, config.slideTicksPerBlock());
+    slidingDoors.addProperty(KEY_AUTOMATIC_OPENING_ENABLED, config.automatic().enabled());
+    slidingDoors.addProperty(
+        KEY_AUTOMATIC_DETECTION_DISTANCE, config.automatic().detectionDistance());
+    return slidingDoors;
+  }
+
+  private static JsonObject locksJson(final LockConfig config) {
+    final JsonObject locks = new JsonObject();
+    locks.addProperty(KEY_LOCKS_ENABLED, config.locksEnabled());
+    locks.addProperty(KEY_LOCKPICKING_ENABLED, config.lockpickingEnabled());
+    locks.addProperty(KEY_KEYRING_CAPACITY, config.keyringCapacity());
+    locks.addProperty(KEY_DROP_LOCK_ON_BREAK, config.dropLockOnBreak());
+    locks.addProperty(KEY_MINIGAME_ENABLED, config.picking().minigameEnabled());
+    locks.add(KEY_PICK_DURATIONS, pickDurationsOf(config.picking().durations()));
+    return locks;
+  }
+
+  private static JsonObject knockingJson(final KnockingConfig config) {
+    final JsonObject knocking = new JsonObject();
+    final KnockConfig knocks = config.knocks();
+    final DoorbellConfig doorbells = config.doorbells();
+    knocking.addProperty(KEY_KNOCKING_ENABLED, knocks.enabled());
+    knocking.addProperty(KEY_KNOCK_RADIUS, knocks.radius());
+    knocking.addProperty(KEY_KNOCK_VOLUME, knocks.volume());
+    knocking.addProperty(KEY_DOORBELLS_ENABLED, doorbells.enabled());
+    knocking.addProperty(KEY_DOORBELL_RADIUS, doorbells.radius());
+    knocking.addProperty(KEY_DOORBELL_VOLUME, doorbells.volume());
+    knocking.addProperty(KEY_DOORBELL_COOLDOWN, doorbells.cooldownTicks());
+    return knocking;
+  }
+
+  private static JsonObject advancementsJson(final AdvancementConfig config) {
+    final JsonObject advancements = new JsonObject();
+    advancements.addProperty(KEY_ADVANCEMENT_GOAL_XP, config.goalXp());
+    advancements.addProperty(KEY_ADVANCEMENT_CHALLENGE_XP, config.challengeXp());
+    return advancements;
+  }
+
+  private static JsonObject lootJson(final LootConfig config) {
+    final JsonObject loot = new JsonObject();
+    loot.addProperty(KEY_WORLD_LOOT_ENABLED, config.worldLootEnabled());
+    loot.addProperty(KEY_WORLD_LOOT_WEIGHT, config.worldLootWeight());
+    loot.addProperty(KEY_LOCK_LOOT_ENABLED, config.lockLootEnabled());
+    loot.addProperty(KEY_PICK_LOOT_ENABLED, config.pickLootEnabled());
+    return loot;
+  }
+
+  private static MultiBlockConfig readMultiBlock(final JsonObject object) {
+    return new MultiBlockConfig(
+        readInt(object, KEY_MIN_DOOR_HEIGHT, MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT),
+        readInt(object, KEY_MAX_DOOR_HEIGHT, MultiBlockConfig.DEFAULT_MAX_DOOR_HEIGHT),
+        readInt(object, KEY_MIN_DOOR_WIDTH, MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH),
+        readInt(object, KEY_MAX_DOOR_WIDTH, MultiBlockConfig.DEFAULT_MAX_DOOR_WIDTH),
+        readBoolean(
+            object,
+            KEY_SPLIT_WIDE_DOORS,
+            MultiBlockConfig.DEFAULT_SPLIT_WIDE_DOORS_INTO_DOUBLE_DOORS));
+  }
+
+  private static SlidingDoorConfig readSlidingDoors(final JsonObject object) {
+    return new SlidingDoorConfig(
+        readBoolean(
+            object, KEY_SLIDING_DOORS_ENABLED, SlidingDoorConfig.DEFAULT_SLIDING_DOORS_ENABLED),
+        readInt(object, KEY_SLIDE_TICKS_PER_BLOCK, SlidingDoorConfig.DEFAULT_SLIDE_TICKS_PER_BLOCK),
+        new AutomaticDoorConfig(
+            readBoolean(object, KEY_AUTOMATIC_OPENING_ENABLED, AutomaticDoorConfig.DEFAULT_ENABLED),
+            readInt(
+                object,
+                KEY_AUTOMATIC_DETECTION_DISTANCE,
+                AutomaticDoorConfig.DEFAULT_DETECTION_DISTANCE)));
+  }
+
+  private static LockConfig readLocks(final JsonObject object) {
+    return new LockConfig(
+        readBoolean(object, KEY_LOCKS_ENABLED, LockConfig.DEFAULT_LOCKS_ENABLED),
+        readBoolean(object, KEY_LOCKPICKING_ENABLED, LockConfig.DEFAULT_LOCKPICKING_ENABLED),
+        readInt(object, KEY_KEYRING_CAPACITY, LockConfig.DEFAULT_KEYRING_CAPACITY),
+        readBoolean(object, KEY_DROP_LOCK_ON_BREAK, LockConfig.DEFAULT_DROP_LOCK_ON_BREAK),
+        new PickingConfig(
+            readPickDurations(readObject(object, KEY_PICK_DURATIONS)),
+            readBoolean(object, KEY_MINIGAME_ENABLED, PickingConfig.DEFAULT_MINIGAME_ENABLED)));
+  }
+
+  private static JsonObject pickDurationsOf(final PickDurations durations) {
+    final JsonObject object = new JsonObject();
+    for (final PickTier tier : PickTier.values()) {
+      object.addProperty(tier.optionName(), durations.ticksFor(tier));
+    }
+    return object;
+  }
+
+  private static PickDurations readPickDurations(final JsonObject object) {
+    PickDurations durations = PickDurations.DEFAULT;
+    for (final PickTier tier : PickTier.values()) {
+      durations = tier.setOn(durations, readInt(object, tier.optionName(), tier.defaultTicks()));
+    }
+    return durations;
+  }
+
+  private static KnockingConfig readKnocking(final JsonObject object) {
+    return new KnockingConfig(
+        new KnockConfig(
+            readBoolean(object, KEY_KNOCKING_ENABLED, KnockConfig.DEFAULT_ENABLED),
+            readInt(object, KEY_KNOCK_RADIUS, KnockConfig.DEFAULT_RADIUS),
+            readInt(object, KEY_KNOCK_VOLUME, KnockConfig.DEFAULT_VOLUME)),
+        new DoorbellConfig(
+            readBoolean(object, KEY_DOORBELLS_ENABLED, DoorbellConfig.DEFAULT_ENABLED),
+            readInt(object, KEY_DOORBELL_RADIUS, DoorbellConfig.DEFAULT_RADIUS),
+            readInt(object, KEY_DOORBELL_VOLUME, DoorbellConfig.DEFAULT_VOLUME),
+            readInt(object, KEY_DOORBELL_COOLDOWN, DoorbellConfig.DEFAULT_COOLDOWN_TICKS)));
+  }
+
+  private static AdvancementConfig readAdvancements(final JsonObject object) {
+    return new AdvancementConfig(
+        readInt(object, KEY_ADVANCEMENT_GOAL_XP, AdvancementConfig.DEFAULT_GOAL_XP),
+        readInt(object, KEY_ADVANCEMENT_CHALLENGE_XP, AdvancementConfig.DEFAULT_CHALLENGE_XP));
+  }
+
+  private static LootConfig readLoot(final JsonObject object) {
+    return new LootConfig(
+        readBoolean(object, KEY_WORLD_LOOT_ENABLED, LootConfig.DEFAULT_WORLD_LOOT_ENABLED),
+        readInt(object, KEY_WORLD_LOOT_WEIGHT, LootConfig.DEFAULT_WORLD_LOOT_WEIGHT),
+        readBoolean(object, KEY_LOCK_LOOT_ENABLED, LootConfig.DEFAULT_LOCK_LOOT_ENABLED),
+        readBoolean(object, KEY_PICK_LOOT_ENABLED, LootConfig.DEFAULT_PICK_LOOT_ENABLED));
+  }
+}

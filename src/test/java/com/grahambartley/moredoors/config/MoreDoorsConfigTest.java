@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.config;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import org.junit.jupiter.api.DisplayName;
@@ -15,28 +14,6 @@ class MoreDoorsConfigTest {
     assertSame(SlidingDoorConfig.DEFAULT, MoreDoorsConfig.DEFAULT.slidingDoors());
     assertSame(LockConfig.DEFAULT, MoreDoorsConfig.DEFAULT.locks());
     assertSame(KnockingConfig.DEFAULT, MoreDoorsConfig.DEFAULT.knocking());
-  }
-
-  @Test
-  @DisplayName("a missing feature section falls back to that section's defaults")
-  void missingSectionsFallBackToDefaults() {
-    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, null, null, null, null);
-
-    assertEquals(MoreDoorsConfig.DEFAULT, config);
-  }
-
-  @Test
-  @DisplayName("one missing section does not disturb the sections supplied alongside it")
-  void oneMissingSectionLeavesTheRestAlone() {
-    final LockConfig locks =
-        new LockConfig(false, false, 7, false, new PickingConfig(PickDurations.DEFAULT, true));
-
-    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, locks, null, null, null);
-
-    assertSame(locks, config.locks());
-    assertSame(MultiBlockConfig.DEFAULT, config.multiBlock());
-    assertSame(SlidingDoorConfig.DEFAULT, config.slidingDoors());
-    assertSame(KnockingConfig.DEFAULT, config.knocking());
   }
 
   @Test
@@ -57,13 +34,11 @@ class MoreDoorsConfigTest {
             KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false));
 
     final MoreDoorsConfig config =
-        new MoreDoorsConfig(
-            multiBlock,
-            slidingDoors,
-            locks,
-            knocking,
-            AdvancementConfig.DEFAULT,
-            LootConfig.DEFAULT);
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(multiBlock)
+            .withSlidingDoors(slidingDoors)
+            .withLocks(locks)
+            .withKnocking(knocking);
 
     assertSame(multiBlock, config.multiBlock());
     assertSame(slidingDoors, config.slidingDoors());
@@ -75,14 +50,15 @@ class MoreDoorsConfigTest {
   @DisplayName("replacing the sizing section leaves every other section as it was")
   void replacingTheSizingSectionLeavesTheRestAlone() {
     final MoreDoorsConfig original =
-        new MoreDoorsConfig(
-            MultiBlockConfig.DEFAULT,
-            new SlidingDoorConfig(false, 20),
-            new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
-            new KnockingConfig(
-                KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT,
-            LootConfig.DEFAULT);
+        MoreDoorsConfig.DEFAULT
+            .withSlidingDoors(new SlidingDoorConfig(false, 20))
+            .withLocks(
+                new LockConfig(
+                    false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)))
+            .withKnocking(
+                new KnockingConfig(
+                    KnockConfig.DEFAULT.withEnabled(true),
+                    DoorbellConfig.DEFAULT.withEnabled(false)));
     final MultiBlockConfig replacement = new MultiBlockConfig(3, 4, 2, 4, false);
 
     final MoreDoorsConfig updated = original.withMultiBlock(replacement);
@@ -97,13 +73,12 @@ class MoreDoorsConfigTest {
   @DisplayName("replacing the knocking section leaves every other section as it was")
   void replacingTheKnockingSectionLeavesTheRestAlone() {
     final MoreDoorsConfig original =
-        new MoreDoorsConfig(
-            new MultiBlockConfig(3, 4, 2, 4, false),
-            new SlidingDoorConfig(false, 20),
-            new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
-            KnockingConfig.DEFAULT,
-            AdvancementConfig.DEFAULT,
-            LootConfig.DEFAULT);
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(new MultiBlockConfig(3, 4, 2, 4, false))
+            .withSlidingDoors(new SlidingDoorConfig(false, 20))
+            .withLocks(
+                new LockConfig(
+                    false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)));
     final KnockingConfig replacement =
         new KnockingConfig(new KnockConfig(false, 5, 50), DoorbellConfig.DEFAULT);
 

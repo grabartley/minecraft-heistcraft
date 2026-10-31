@@ -23,7 +23,7 @@ One thing does not carry over. Not Enough Arrows clamps a bad value. More Doors 
 
 ## Consequences
 
-Adding an option means adding one record to one section, and it appears in the command tree, the screen, the edit handler, and the translation checks. The `/moredoors status` lines are the exception: each section still writes its own summary sentence, so a new option has to be added there by hand.
+Adding an option means adding one record to one section, and it appears in the command tree, the screen, the edit handler, and the translation checks. The `/moredoors status` lines were the exception here. [ADR 0052](0052-a-config-section-is-one-line-in-each-table.md) gives a plain section its status line from its options.
 
 The command paths did not change, and every command gametest written before this record still passes. One argument did tighten: a pick duration below one tick is now refused by the argument itself, the way the size floors already were, rather than by the rule check after it.
 

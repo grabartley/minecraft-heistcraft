@@ -13,6 +13,7 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import java.util.List;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -140,21 +141,29 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           LootConfig::pickLootEnabled,
           LootConfig::new);
 
+  private static final List<ConfigWireSection<?>> SECTIONS =
+      List.of(
+          new ConfigWireSection<>(
+              MULTI_BLOCK, MoreDoorsConfig::multiBlock, MoreDoorsConfig::withMultiBlock),
+          new ConfigWireSection<>(
+              SLIDING_DOORS, MoreDoorsConfig::slidingDoors, MoreDoorsConfig::withSlidingDoors),
+          new ConfigWireSection<>(LOCKS, MoreDoorsConfig::locks, MoreDoorsConfig::withLocks),
+          new ConfigWireSection<>(
+              KNOCKING, MoreDoorsConfig::knocking, MoreDoorsConfig::withKnocking),
+          new ConfigWireSection<>(
+              ADVANCEMENTS, MoreDoorsConfig::advancements, MoreDoorsConfig::withAdvancements),
+          new ConfigWireSection<>(LOOT, MoreDoorsConfig::loot, MoreDoorsConfig::withLoot));
+
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
-      PacketCodec.tuple(
-          MULTI_BLOCK,
-          MoreDoorsConfig::multiBlock,
-          SLIDING_DOORS,
-          MoreDoorsConfig::slidingDoors,
-          LOCKS,
-          MoreDoorsConfig::locks,
-          KNOCKING,
-          MoreDoorsConfig::knocking,
-          ADVANCEMENTS,
-          MoreDoorsConfig::advancements,
-          LOOT,
-          MoreDoorsConfig::loot,
-          MoreDoorsConfig::new);
+      PacketCodec.ofStatic(
+          (buf, config) -> SECTIONS.forEach(section -> section.encode(buf, config)),
+          buf -> {
+            MoreDoorsConfig config = MoreDoorsConfig.DEFAULT;
+            for (final ConfigWireSection<?> section : SECTIONS) {
+              config = section.decode(buf, config);
+            }
+            return config;
+          });
 
   public static final PacketCodec<PacketByteBuf, SyncServerConfigPayload> CODEC =
       PacketCodec.tuple(CONFIG, SyncServerConfigPayload::config, SyncServerConfigPayload::new);

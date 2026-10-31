@@ -1,12 +1,8 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.ConfigFile;
-import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
-import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
-import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigLoader;
 import com.grahambartley.moredoors.config.ServerConfigService;
@@ -26,22 +22,11 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
 
   private static final MoreDoorsConfig SLIDING_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          new SlidingDoorConfig(false, 20),
-          LockConfig.DEFAULT,
-          KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT,
-          LootConfig.DEFAULT);
+      MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false, 20));
 
   private static final MoreDoorsConfig LOCKS_OFF =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
-          LockConfig.DEFAULT.withLocksEnabled(false).withLockpickingEnabled(false),
-          KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT,
-          LootConfig.DEFAULT);
+      MoreDoorsConfig.DEFAULT.withLocks(
+          LockConfig.DEFAULT.withLocksEnabled(false).withLockpickingEnabled(false));
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void serverStartLoadsTheWorldsConfig(TestContext context) {

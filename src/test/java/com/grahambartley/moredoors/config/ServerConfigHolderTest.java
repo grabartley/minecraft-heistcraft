@@ -55,14 +55,9 @@ class ServerConfigHolderTest {
     ServerConfigHolder.install(service);
 
     final MoreDoorsConfig updated =
-        new MoreDoorsConfig(
-            MultiBlockConfig.DEFAULT,
-            SlidingDoorConfig.DEFAULT,
-            LockConfig.DEFAULT,
+        MoreDoorsConfig.DEFAULT.withKnocking(
             new KnockingConfig(
-                KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT,
-            LootConfig.DEFAULT);
+                KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)));
     assertTrue(service.update(updated));
 
     assertEquals(updated, ServerConfigHolder.current());
@@ -73,18 +68,13 @@ class ServerConfigHolderTest {
   void stoppedServerLeavesNothingStale() {
     service.load();
     service.update(
-        new MoreDoorsConfig(
+        MoreDoorsConfig.DEFAULT.withMultiBlock(
             new MultiBlockConfig(
                 MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
                 2,
                 MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                 1,
-                false),
-            SlidingDoorConfig.DEFAULT,
-            LockConfig.DEFAULT,
-            KnockingConfig.DEFAULT,
-            AdvancementConfig.DEFAULT,
-            LootConfig.DEFAULT));
+                false)));
     ServerConfigHolder.install(service);
 
     ServerConfigHolder.clear();

@@ -30,32 +30,37 @@ class SyncServerConfigPayloadTest {
   private static Stream<MoreDoorsConfig> configs() {
     return Stream.of(
         MoreDoorsConfig.DEFAULT,
-        new MoreDoorsConfig(
-            new MultiBlockConfig(
-                MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
-                2,
-                MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
-                1,
-                false),
-            new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
-            new LockConfig(
-                false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
-            new KnockingConfig(
-                KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT,
-            LootConfig.DEFAULT),
-        new MoreDoorsConfig(
-            new MultiBlockConfig(3, 4, 2, 3, true),
-            new SlidingDoorConfig(true, 7, new AutomaticDoorConfig(true, 2)),
-            new LockConfig(
-                true,
-                false,
-                40,
-                true,
-                new PickingConfig(new PickDurations(80, 90, 100, 110), true)),
-            new KnockingConfig(new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0)),
-            new AdvancementConfig(0, 1000),
-            new LootConfig(false, 7, true, false)));
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(
+                new MultiBlockConfig(
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_HEIGHT,
+                    2,
+                    MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
+                    1,
+                    false))
+            .withSlidingDoors(new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))
+            .withLocks(
+                new LockConfig(
+                    false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)))
+            .withKnocking(
+                new KnockingConfig(
+                    KnockConfig.DEFAULT.withEnabled(false),
+                    DoorbellConfig.DEFAULT.withEnabled(false))),
+        MoreDoorsConfig.DEFAULT
+            .withMultiBlock(new MultiBlockConfig(3, 4, 2, 3, true))
+            .withSlidingDoors(new SlidingDoorConfig(true, 7, new AutomaticDoorConfig(true, 2)))
+            .withLocks(
+                new LockConfig(
+                    true,
+                    false,
+                    40,
+                    true,
+                    new PickingConfig(new PickDurations(80, 90, 100, 110), true)))
+            .withKnocking(
+                new KnockingConfig(
+                    new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0)))
+            .withAdvancements(new AdvancementConfig(0, 1000))
+            .withLoot(new LootConfig(false, 7, true, false)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

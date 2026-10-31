@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.config;
 
+import java.util.function.Consumer;
+
 public record MoreDoorsConfig(
     MultiBlockConfig multiBlock,
     SlidingDoorConfig slidingDoors,
@@ -8,45 +10,60 @@ public record MoreDoorsConfig(
     AdvancementConfig advancements,
     LootConfig loot) {
 
-  public static final MoreDoorsConfig DEFAULT =
-      new MoreDoorsConfig(
-          MultiBlockConfig.DEFAULT,
-          SlidingDoorConfig.DEFAULT,
-          LockConfig.DEFAULT,
-          KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT,
-          LootConfig.DEFAULT);
-
-  public MoreDoorsConfig {
-    multiBlock = multiBlock == null ? MultiBlockConfig.DEFAULT : multiBlock;
-    slidingDoors = slidingDoors == null ? SlidingDoorConfig.DEFAULT : slidingDoors;
-    locks = locks == null ? LockConfig.DEFAULT : locks;
-    knocking = knocking == null ? KnockingConfig.DEFAULT : knocking;
-    advancements = advancements == null ? AdvancementConfig.DEFAULT : advancements;
-    loot = loot == null ? LootConfig.DEFAULT : loot;
-  }
+  public static final MoreDoorsConfig DEFAULT = new Edit().finished();
 
   public MoreDoorsConfig withMultiBlock(final MultiBlockConfig updated) {
-    return new MoreDoorsConfig(updated, slidingDoors, locks, knocking, advancements, loot);
+    return edited(edit -> edit.multiBlock = updated);
   }
 
   public MoreDoorsConfig withSlidingDoors(final SlidingDoorConfig updated) {
-    return new MoreDoorsConfig(multiBlock, updated, locks, knocking, advancements, loot);
+    return edited(edit -> edit.slidingDoors = updated);
   }
 
   public MoreDoorsConfig withLocks(final LockConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, updated, knocking, advancements, loot);
+    return edited(edit -> edit.locks = updated);
   }
 
   public MoreDoorsConfig withKnocking(final KnockingConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, updated, advancements, loot);
+    return edited(edit -> edit.knocking = updated);
   }
 
   public MoreDoorsConfig withAdvancements(final AdvancementConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, updated, loot);
+    return edited(edit -> edit.advancements = updated);
   }
 
   public MoreDoorsConfig withLoot(final LootConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, advancements, updated);
+    return edited(edit -> edit.loot = updated);
+  }
+
+  private MoreDoorsConfig edited(final Consumer<Edit> change) {
+    final Edit edit = new Edit(this);
+    change.accept(edit);
+    return edit.finished();
+  }
+
+  private static final class Edit {
+
+    private MultiBlockConfig multiBlock = MultiBlockConfig.DEFAULT;
+    private SlidingDoorConfig slidingDoors = SlidingDoorConfig.DEFAULT;
+    private LockConfig locks = LockConfig.DEFAULT;
+    private KnockingConfig knocking = KnockingConfig.DEFAULT;
+    private AdvancementConfig advancements = AdvancementConfig.DEFAULT;
+    private LootConfig loot = LootConfig.DEFAULT;
+
+    private Edit() {}
+
+    private Edit(final MoreDoorsConfig config) {
+      multiBlock = config.multiBlock;
+      slidingDoors = config.slidingDoors;
+      locks = config.locks;
+      knocking = config.knocking;
+      advancements = config.advancements;
+      loot = config.loot;
+    }
+
+    private MoreDoorsConfig finished() {
+      return new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, advancements, loot);
+    }
   }
 }

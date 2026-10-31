@@ -1,0 +1,55 @@
+package com.grahambartley.moredoors.command;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.EnglishText;
+import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.config.AdvancementConfig;
+import com.grahambartley.moredoors.config.LootConfig;
+import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.config.option.AdvancementOptions;
+import com.grahambartley.moredoors.config.option.ConfigSection;
+import com.grahambartley.moredoors.config.option.LootOptions;
+import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class OptionSectionCommandsTest {
+
+  private static Stream<Arguments> sections() {
+    return Stream.of(
+        Arguments.of(
+            LootOptions.section(),
+            MoreDoorsConfig.DEFAULT.withLoot(new LootConfig(false, 40, true, false)),
+            new Object[] {"false", "40", "true", "false"}),
+        Arguments.of(
+            AdvancementOptions.section(),
+            MoreDoorsConfig.DEFAULT.withAdvancements(new AdvancementConfig(10, 20)),
+            new Object[] {"10", "20"}));
+  }
+
+  @ParameterizedTest
+  @MethodSource("sections")
+  @DisplayName("the status line reports every option in the section, in option order")
+  void reportsEveryOption(
+      final ConfigSection<MoreDoorsConfig> section,
+      final MoreDoorsConfig config,
+      final Object[] expected) {
+    final List<Text> lines = new OptionSectionCommands(null, section).statusLines(config);
+
+    assertEquals(1, lines.size());
+    final TranslatableTextContent line = (TranslatableTextContent) lines.get(0).getContent();
+    assertEquals(OptionSectionCommands.statusKey(section), line.getKey());
+    assertArrayEquals(expected, line.getArgs());
+    assertTrue(EnglishText.hasTextFor(OptionSectionCommands.statusKey(section)));
+  }
+}

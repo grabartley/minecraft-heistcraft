@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
+import com.grahambartley.moredoors.lock.KeyItem;
 import com.grahambartley.moredoors.lock.KeyringContents;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -23,6 +24,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -54,6 +56,14 @@ public final class LockTestSupport {
     final ItemStack stack = new ItemStack(LockItems.key(metal));
     LockIdentity.stamp(stack, id);
     return stack;
+  }
+
+  public static int keysMatching(final ServerPlayerEntity player, final UUID id) {
+    return player.getInventory().main.stream()
+        .filter(stack -> stack.getItem() instanceof KeyItem)
+        .filter(stack -> LockIdentity.matches(stack, id))
+        .mapToInt(ItemStack::getCount)
+        .sum();
   }
 
   public static ItemStack keyring(final ItemStack... keys) {

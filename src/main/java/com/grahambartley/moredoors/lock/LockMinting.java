@@ -12,6 +12,13 @@ public final class LockMinting {
     return mint(lock, UUID::randomUUID);
   }
 
+  public static ItemStack keyedIfLock(final ItemStack stack) {
+    if (stack.getItem() instanceof LockItem) {
+      mint(stack);
+    }
+    return stack;
+  }
+
   public static UUID mint(final ItemStack lock, final Supplier<UUID> fresh) {
     return LockIdentity.of(lock)
         .orElseGet(

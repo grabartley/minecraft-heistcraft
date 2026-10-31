@@ -304,7 +304,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 |---|---|
 | LOCK-1 | A lock applies to any door in the game except the saloon door, and the door remains the block it was |
 | LOCK-2 | A lock and its key share a UUID, and only a matching UUID operates that lock |
-| LOCK-3 | A lock is crafted in a metal tier and ships with one matching key |
+| LOCK-3 | A lock is crafted in a metal tier and ships with one matching key. A lock with no id, from the creative tab or a command, gets a fresh id and hands over one matching key each time it is fitted |
 | LOCK-4 | Keys are copied by crafting a key with a metal bar, preserving the UUID and changing only the style |
 | LOCK-5 | Lock state is tracked independently of door state, so a door may be locked while open |
 | LOCK-6 | A key grants access from anywhere in the player's loose inventory, including the hotbar and offhand, without being held |
@@ -349,15 +349,15 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 **Actor:** the player without the key.
 
-Holding a lockpick and lacking a matching key, the player shift right-clicks a locked door and holds. A timer runs, scaled by the lock's metal, while a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
+Holding a lockpick and lacking a matching key, the player shift right-clicks a locked door. By default this opens the minigame, where the player aims the pick to find a hidden sweet spot and turns the lock. With the minigame off, a timer scaled by the lock's metal runs while the player stays near the door with the pick in hand, and they do not need to keep holding use. In both modes a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
 
 | Requirement | Statement |
 |---|---|
 | PICK-1 | Picking difficulty scales across the metal tiers from gold, through copper, iron, and diamond, to netherite |
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
-| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier, or, with the minigame off, a held attempt whose duration is set by the tier |
+| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier, or, with the minigame off, a timed attempt whose duration is set by the tier |
 | PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
-| PICK-5 | A lockpick wears as a tool: forcing a stuck lock until it slips costs one to three points by metal, abandoning an attempt costs four, and at zero the pick snaps. A creative player's pick never wears |
+| PICK-5 | A lockpick wears as a tool: forcing a stuck lock until it slips costs one to three points by metal, abandoning an attempt costs four, and at zero the pick snaps. An attempt ended by something other than the player, such as an operator changing the picking settings, or by disconnecting, costs nothing. A creative player's pick never wears |
 | PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
 | PICK-8 | A player disconnecting mid-attempt leaves no residual state |
@@ -677,7 +677,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 |---|---|
 | PLAYER-1 | A picking attempt belongs to one player and does not survive their disconnection |
 | PLAYER-2 | Client state is per installation, stored in the client's configuration directory, and never sent anywhere |
-| PLAYER-3 | Refusal and rattle feedback is delivered to the acting player, while knocks and chimes are delivered to everyone in range |
+| PLAYER-3 | Refusal and rattle messages are delivered to the acting player. The rattle is a door sound, so everyone nearby hears it, as they do knocks and chimes. The sound stays private only for a refused second lock or a lock refused because locks are off |
 
 ## 8. Non-Functional Requirements
 
@@ -758,7 +758,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-8 | Every declared dependency is genuinely used |
 | COMPAT-9 | Features that cannot apply to vanilla doors say so explicitly rather than leaving it ambiguous |
 | COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies, and the stained glass door follows whatever glass and stained glass textures it supplies |
-| COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list |
+| COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list. Any entity the game counts as tameable and that has an owner is tamed for a pet door |
 
 ## 9. Release Criteria
 

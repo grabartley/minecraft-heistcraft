@@ -30,7 +30,12 @@ public final class LockApplication {
     if (decided != LockOutcome.FITTED) {
       return decided;
     }
-    DoorLocks.put(world, anchor, DoorLock.unlockedFrom(held));
+    final boolean unkeyed = LockIdentity.of(held).isEmpty();
+    final ItemStack fitted = held.copyWithCount(1);
+    DoorLocks.put(world, anchor, DoorLock.unlockedFrom(fitted));
+    if (unkeyed && player != null) {
+      MatchingKey.handTo(player, fitted);
+    }
     if (player == null || !player.isCreative()) {
       held.decrement(1);
     }

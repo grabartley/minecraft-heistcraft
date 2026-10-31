@@ -20,6 +20,7 @@
     "more-doors:sculk_door",
     "more-doors:stained_glass_door",
     "more-doors:automatic_door",
-    "more-doors:vault_door"
+    "more-doors:vault_door",
+    "more-doors:glass_door"
   ]
 }

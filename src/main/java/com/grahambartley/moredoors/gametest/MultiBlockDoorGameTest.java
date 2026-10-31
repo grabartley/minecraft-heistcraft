@@ -175,6 +175,25 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aVillagerOpeningOneCellSwingsTheWholeDoor(TestContext context) {
+    final DoorStructure door = place(context, 3, 3, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos cell = door.posAt(1, 1);
+    final DoorBlock block = (DoorBlock) world.getBlockState(cell).getBlock();
+
+    block.setOpen(null, world, world.getBlockState(cell), cell, true);
+
+    context.assertTrue(
+        DoorStructureToggle.isOpen(world, door), "the whole structure should have opened");
+    for (final BlockPos pos : door.swingOnlyPositions()) {
+      context.assertTrue(
+          world.getBlockState(pos).getBlock() instanceof DoorBlock,
+          "the leaf should have swung into " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void everyPartChangesInTheSameTick(TestContext context) {
     final DoorStructure door = place(context, 4, 3, true);
     final ServerWorld world = context.getWorld();

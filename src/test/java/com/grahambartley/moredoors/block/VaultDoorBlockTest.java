@@ -121,11 +121,11 @@ class VaultDoorBlockTest {
   }
 
   @Test
-  @DisplayName("a vault door is held by its lock only while opening, and lands shut with a clunk")
+  @DisplayName("a vault door is held by its lock only while opening, and lands with a clunk")
   void aVaultIsHeldByItsLockOnlyWhileOpening() {
     assertTrue(vault.isHeldByItsLock(true));
     assertFalse(vault.isHeldByItsLock(false));
     assertTrue(vault.landing(false).isPresent());
-    assertFalse(vault.landing(true).isPresent());
+    assertTrue(vault.landing(true).isPresent());
   }
 }

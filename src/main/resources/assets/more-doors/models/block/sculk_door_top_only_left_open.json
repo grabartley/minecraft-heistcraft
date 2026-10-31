@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/door_top_left_open",
-  "textures": {
-    "top": "more-doors:block/sculk_door_top_only"
-  }
+ "parent": "more-doors:block/sculk_door_top_only_right"
 }

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.structure;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
+import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
@@ -15,9 +16,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.event.GameEvent;
 
@@ -37,9 +36,7 @@ public final class DoorStructureToggle {
   }
 
   public static void tellNoRoomToSwing(final Entity player) {
-    if (player instanceof PlayerEntity person) {
-      person.sendMessage(Text.translatable(RefusalReason.NO_ROOM_TO_SWING.translationKey()), true);
-    }
+    RefusalFeedback.give(player, RefusalReason.NO_ROOM_TO_SWING);
   }
 
   public static boolean setOpen(

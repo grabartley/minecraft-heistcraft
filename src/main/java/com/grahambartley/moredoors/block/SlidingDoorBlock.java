@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.PanelSoundSet;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
@@ -24,6 +25,7 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.math.BlockPos;
@@ -35,6 +37,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvider {
+
+  private static final int TRAVEL_EVERY_TICKS = 8;
 
   public static final IntProperty COVER = IntProperty.of("cover", 0, SlidingPanel.FULL_COVER);
 
@@ -102,7 +106,16 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
   }
 
   public Optional<PanelSoundSet> panelSounds() {
-    return Optional.empty();
+    return Optional.of(
+        new PanelSoundSet(
+            travelSound(),
+            TRAVEL_EVERY_TICKS,
+            getBlockSetType().doorClose(),
+            getBlockSetType().doorOpen()));
+  }
+
+  protected SoundEvent travelSound() {
+    return DoorSoundEvents.SHOJI_SLIDE;
   }
 
   @Override

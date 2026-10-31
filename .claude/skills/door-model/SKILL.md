@@ -1,0 +1,85 @@
+---
+name: door-model
+description: Model a door style or block in More Doors as real 3D geometry. Use when adding a door style, or improving how any door looks. Authors in the bbmodel MCP, slices into cell models, and judges every size out of game before any in-game QA.
+---
+
+# Door Model
+
+A door is not one model. It is one block model per cell, for every row, column, and hinge. Every renderer draws those same models, so better cell models improve every door path with no Java change. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning.
+
+Run `tools/setup.sh` once. In the commands below:
+
+- `PY` is `~/blockbench/more_doors/.venv/bin/python`
+- `TOOLS` is `.claude/skills/door-model/tools`
+- `ASSETS` is `src/main/resources/assets/more-doors`
+
+## The Loop
+
+Stay out of the game until the end. A render takes about a second. A game launch takes a minute.
+
+1. Create the project at `~/blockbench/more_doors/<style>/<style>.bbmodel` with `bbmodel_create`, format `free`. Projects stay outside the repo.
+2. Add cubes. Use `bbmodel_edit` for a few. When a door needs loops, write the cubes into the project with a script, because edit responses are long.
+3. Slice: `$PY $TOOLS/door_cells.py <style> --assets $ASSETS`
+4. Preview what ships: `$PY $TOOLS/door_preview.py <style> --assets $ASSETS --sizes 1x2,3x3,5x5 --wall block/stone_bricks`
+5. Render `~/blockbench/more_doors/previews/<style>.bbmodel` with `bbmodel_render`, three-quarter, lighting outdoor, about 1000x470. Look at the image.
+6. Repeat from step 2. Stop after three passes on one door and note what is unresolved.
+7. Check `--open` and the `back` view. A player sees the inside as often as the outside.
+8. Run `bbmodel_validate` with the `outliner` and `degenerate` gates.
+
+The preview reads the shipped JSON, not the project, so it also catches slicing faults.
+
+Only the last pass is in the game. Motion, lighting, and how parts meet the wall need `scripted-qa`.
+
+## Project Layout
+
+Rows along y: bottom 0 to 16, middle 16 to 32, top 32 to 48.
+
+Columns along the leaf: first 0 to 16 (hinge side), inner 16 to 32, last 32 to 48 (handle side), only 64 to 80.
+
+- **Swing doors:** the leaf runs along z, the panel is x 0 to 3, and the outer face looks toward -x. The slicer adds the textured panel, so draw only what stands proud of it. Use `--no-panel` for a door made of bars.
+- **Panel doors** (sliding, parting, rising): use `--profile panel`. The leaf runs along x, the panel is z 6.5 to 9.5, and you draw the panel yourself.
+- **Other families** (Dutch, saloon, pet, bookshelf, dyed): `DoorStyleResources` names the files they must have. Write a small helper beside the project that imports `door_cells.py` and reuses `cell_elements`, `mirror_z`, `model`, and `write`.
+
+One leaf covers both hinges: the right hinge mirrors the left, and an open model links to the other hinge's closed model.
+
+A cube crossing cells is cut at the seam and the cut faces are dropped, so draw a strap as one long cube. Nothing is cut past the door's outer edge. Rotated cubes stay whole, in the cell holding their origin, and block models allow one axis at 22.5 or 45 degrees.
+
+## Materials
+
+Name a cube and it needs no faces or UV.
+
+| Name | Gives |
+|---|---|
+| `@iron.bevel#anything` | A swatch from `door_hardware.png`. Metals: iron, darkiron, gold, copper, brass, bronze, netherite, wood_dark. Kinds: bevel, flat, stud, rough |
+| `@v:block/oak_planks#x` | A vanilla texture, world aligned |
+| `@m:block/my_sheet#x` | A mod texture, world aligned |
+
+For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `more-doors:block/foo`.
+
+## Quality Bar
+
+**People have to want this door in their build.** A door is a building block, not a showpiece. It sits in a wall beside vanilla blocks, usually at a big size, so calm beats clever. Always judge it set into a wall of the blocks it would really be built with, using `--wall`, in `outdoor` light, and ask whether you would place it.
+
+- **Every door has a job.** [door-briefs.md](door-briefs.md) says the build each door belongs in and the one idea that sets it apart. Add a line there for a new door before modelling it.
+- **One idea per door.** A strong frame and that one feature. Everything else stays quiet.
+- **No two doors blur together.** Check with `door_lineup.py`, which stands every door side by side.
+- **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame, the hinges, and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
+- **Low contrast.** Relief uses the door's own material and shows through shadow. Keep bright or saturated colour to small accents.
+- **Match vanilla.** Use the palette of the blocks around it. A door should look like Mojang could have added it.
+- **Big doors are not small doors repeated.** If a 5x5 reads as a grid of little squares, the cell design is wrong.
+
+- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up and motifs must repeat evenly.
+- **A frame runs unbroken** round the whole door, with stepped depth.
+- **Nothing pokes into the wall.** A door sits in a doorway, so hinges and frames stay inside the door's edge. A hinge is a slim barrel in the door's own metal, not a block on its side.
+- **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size. One hinge per row.
+- **Both faces have relief.** The back is never flat.
+- **Bold shapes.** Aim for 6 to 16 cubes per cell. Relief stands 1 to 2 pixels proud, never more than 3.
+- **Nothing is drawn twice.** A detail that is now geometry gets repainted out of the panel PNG with Pillow. Keep the 16x16 look and the palette.
+- **A one-off carving stays in one cell,** so it does not repeat at 5x5.
+- **Collision and outlines do not change.** Keep every model file name.
+
+A detail that must sit at the true centre of a leaf cannot live in a cell. It is a moving part, so use `moving-part`.
+
+## Many Doors At Once
+
+Group styles by look and give each group to an agent, one at a time if the session limits agents. Each brief names its styles, this skill, the files it may touch, and that it must not run gradle or commit. Review the final renders on one sheet before starting the next group.

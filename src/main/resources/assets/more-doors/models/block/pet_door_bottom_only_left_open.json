@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/door_bottom_left_open",
-  "textures": {
-    "bottom": "more-doors:block/pet_door_bottom_only"
-  }
+ "parent": "more-doors:block/pet_door_bottom_only_right"
 }

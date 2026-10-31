@@ -1,6 +1,41 @@
 {
-  "parent": "more-doors:block/door_middle_right",
-  "textures": {
-    "middle": "more-doors:block/amethyst_door_middle_inner"
+ "ambientocclusion": false,
+ "textures": {
+  "panel": "more-doors:block/amethyst_door_middle_inner",
+  "particle": "more-doors:block/amethyst_door_middle_inner"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    3,
+    16,
+    16
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#panel"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#panel"
+    }
+   }
   }
+ ]
 }

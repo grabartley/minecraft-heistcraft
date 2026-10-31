@@ -57,19 +57,21 @@ class ModSoundsTest {
 
   private static Stream<String> soundNames() {
     return Stream.concat(
-        Stream.of(
-            ModSounds.LOCK_NAME,
-            ModSounds.UNLOCK_NAME,
-            ModSounds.RATTLE_NAME,
-            ModSounds.PICK_NAME,
-            ModSounds.PICK_BREAK_NAME,
-            ModSounds.CHIME_NAME,
-            ModSounds.PORTCULLIS_CHAIN_NAME,
-            ModSounds.PORTCULLIS_SLAM_NAME,
-            ModSounds.PORTCULLIS_CATCH_NAME,
-            ModSounds.SHUTTER_RATTLE_NAME,
-            ModSounds.SHUTTER_SHUT_NAME,
-            ModSounds.SHUTTER_STOW_NAME),
+        Stream.concat(
+            DoorSoundEvents.ALL.stream().map(event -> event.getId().getPath()),
+            Stream.of(
+                ModSounds.LOCK_NAME,
+                ModSounds.UNLOCK_NAME,
+                ModSounds.RATTLE_NAME,
+                ModSounds.PICK_NAME,
+                ModSounds.PICK_BREAK_NAME,
+                ModSounds.CHIME_NAME,
+                ModSounds.PORTCULLIS_CHAIN_NAME,
+                ModSounds.PORTCULLIS_SLAM_NAME,
+                ModSounds.PORTCULLIS_CATCH_NAME,
+                ModSounds.SHUTTER_RATTLE_NAME,
+                ModSounds.SHUTTER_SHUT_NAME,
+                ModSounds.SHUTTER_STOW_NAME)),
         Arrays.stream(KnockMaterial.values()).map(KnockMaterial::soundName));
   }
 
@@ -96,7 +98,9 @@ class ModSoundsTest {
   private static Set<String> filesOf(final String name) {
     final Set<String> files = new HashSet<>();
     for (final JsonElement sound : shippedSounds().getAsJsonObject(name).getAsJsonArray("sounds")) {
-      files.add(sound.getAsString().replace("more-doors:", ""));
+      if (sound.isJsonPrimitive()) {
+        files.add(sound.getAsString().replace("more-doors:", ""));
+      }
     }
     return files;
   }

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.registry;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
@@ -13,8 +14,32 @@ public final class ModBlockSetTypes {
           "glass_door",
           BlockSetType.OAK,
           BlockSoundGroup.GLASS,
-          BlockSetType.OAK.doorClose(),
-          BlockSetType.OAK.doorOpen());
+          DoorSoundEvents.GLASS_DOOR_CLOSE,
+          DoorSoundEvents.GLASS_DOOR_OPEN);
+
+  public static final BlockSetType STONE_DOOR =
+      door(
+          "stone_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.STONE,
+          DoorSoundEvents.STONE_DOOR_CLOSE,
+          DoorSoundEvents.STONE_DOOR_OPEN);
+
+  public static final BlockSetType DEEPSLATE_DOOR =
+      door(
+          "deepslate_door",
+          BlockSetType.STONE,
+          BlockSoundGroup.POLISHED_DEEPSLATE,
+          DoorSoundEvents.STONE_DOOR_CLOSE,
+          DoorSoundEvents.STONE_DOOR_OPEN);
+
+  public static final BlockSetType NETHERITE_DOOR =
+      door(
+          "netherite_door",
+          BlockSetType.IRON,
+          BlockSoundGroup.NETHERITE,
+          BlockSetType.IRON.doorClose(),
+          BlockSetType.IRON.doorOpen());
 
   public static final BlockSetType ROLLER_SHUTTER =
       BlockSetType.register(
@@ -65,8 +90,8 @@ public final class ModBlockSetTypes {
           "gilded_blackstone_door",
           BlockSetType.STONE,
           BlockSoundGroup.GILDED_BLACKSTONE,
-          BlockSetType.STONE.doorClose(),
-          BlockSetType.STONE.doorOpen());
+          DoorSoundEvents.STONE_DOOR_CLOSE,
+          DoorSoundEvents.STONE_DOOR_OPEN);
 
   public static final BlockSetType BONE_DOOR =
       door(

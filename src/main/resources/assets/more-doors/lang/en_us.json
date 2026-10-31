@@ -243,5 +243,18 @@
   "more-doors.info.lockpick.success": "A successful pick unlocks the door and leaves the lock on it. Anyone nearby can see and hear you picking.",
   "more-doors.info.doorbell.placing": "Place it on any wall, floor or ceiling, the same as a button.",
   "more-doors.info.doorbell.chime": "Pressing it plays a chime that everyone within %s blocks hears by default. It then stays pressed for %s seconds by default before it can ring again.",
-  "more-doors.info.doorbell.no_signal": "Unlike a button it gives no redstone signal, so ringing it can never open a door."
+  "more-doors.info.doorbell.no_signal": "Unlike a button it gives no redstone signal, so ringing it can never open a door.",
+  "more-doors.subtitles.stone_door.open": "Stone door grinds open",
+  "more-doors.subtitles.stone_door.close": "Stone door grinds shut",
+  "more-doors.subtitles.glass_door.open": "Glass door opens",
+  "more-doors.subtitles.glass_door.close": "Glass door closes",
+  "more-doors.subtitles.shoji.slide": "Shoji door slides",
+  "more-doors.subtitles.curtain.draw": "Curtain draws",
+  "more-doors.subtitles.automatic.glide": "Automatic door glides",
+  "more-doors.subtitles.vault.turn": "Vault door turns",
+  "more-doors.subtitles.vault.seat": "Vault door seats",
+  "more-doors.subtitles.drawbridge.chain": "Drawbridge chains rattle",
+  "more-doors.info.door.silent": "Opens and closes without a sound or a vibration, so sculk sensors and wardens never notice it. Knocking on it is still heard.",
+  "more-doors.info.door.chimes": "Chimes as it opens and closes.",
+  "more-doors.info.door.no_lock": "It takes no lock, since it has no latch to fit one to."
 }

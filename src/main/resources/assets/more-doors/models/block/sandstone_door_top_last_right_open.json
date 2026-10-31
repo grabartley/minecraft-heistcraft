@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/door_top_right_open",
-  "textures": {
-    "top": "more-doors:block/sandstone_door_top_last"
-  }
+ "parent": "more-doors:block/sandstone_door_top_last_left"
 }

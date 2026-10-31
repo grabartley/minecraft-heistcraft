@@ -177,6 +177,20 @@ public final class VaultDoorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void someoneWalkingInMidSwingCannotStopItTurningBack(final TestContext context) {
+    final DoorStructure door = place(context, 1, 2);
+    toggle(context, door);
+
+    context.runAtTick(
+        10,
+        () -> {
+          context.spawnEntity(EntityType.PIG, context.getRelativePos(door.cellPos(0, 0, true)));
+          context.assertTrue(toggle(context, door), "a swing under way should still reverse");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void itWillNotSwingOntoSomeoneInItsWay(final TestContext context) {
     final DoorStructure door = place(context, 2, 2);
     final ZombieEntity zombie =

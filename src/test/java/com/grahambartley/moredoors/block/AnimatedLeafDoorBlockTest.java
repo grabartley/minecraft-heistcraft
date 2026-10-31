@@ -16,6 +16,7 @@ import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,16 @@ class AnimatedLeafDoorBlockTest {
         @Override
         public Optional<SoundCue> landing(final boolean open) {
           return Optional.empty();
+        }
+
+        @Override
+        public SoundCue travel() {
+          return SoundCue.block(SoundEvents.BLOCK_CHAIN_STEP, 1.0f, 1.0f);
+        }
+
+        @Override
+        public int travelEveryTicks() {
+          return 1;
         }
       };
 

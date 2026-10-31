@@ -1,8 +1,10 @@
 package com.grahambartley.moredoors.mixin;
 
+import com.grahambartley.moredoors.door.DoorPathing;
 import com.grahambartley.moredoors.pet.PetPassage;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
 import net.minecraft.entity.ai.pathing.PathNodeMaker;
@@ -33,8 +35,9 @@ public abstract class PetDoorPathMixin extends PathNodeMaker {
       return type;
     }
     final BlockPos pos = new BlockPos(x, y, z);
-    return PetPassage.passes(context.getBlockState(pos), entity, pos)
+    final BlockState state = context.getBlockState(pos);
+    return PetPassage.passes(state, entity, pos)
         ? PathNodeType.WALKABLE_DOOR
-        : type;
+        : DoorPathing.nodeFor(state, type);
   }
 }

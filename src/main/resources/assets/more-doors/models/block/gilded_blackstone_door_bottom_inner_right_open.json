@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/door_bottom_right_open",
-  "textures": {
-    "bottom": "more-doors:block/gilded_blackstone_door_bottom_inner"
-  }
+ "parent": "more-doors:block/gilded_blackstone_door_bottom_inner_left"
 }

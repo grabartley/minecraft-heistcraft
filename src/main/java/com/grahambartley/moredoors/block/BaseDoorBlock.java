@@ -130,6 +130,24 @@ public class BaseDoorBlock extends DoorBlock {
     return DoorStructureToggle.swing(world, structure, open, opener);
   }
 
+  @Override
+  public void setOpen(
+      final Entity entity,
+      final World world,
+      final BlockState state,
+      final BlockPos pos,
+      final boolean open) {
+    final Optional<DoorStructure> structure =
+        world instanceof ServerWorld serverWorld
+            ? DoorStructures.at(serverWorld, pos)
+            : Optional.empty();
+    if (structure.isPresent()) {
+      setStructureOpen((ServerWorld) world, structure.get(), open, entity);
+      return;
+    }
+    super.setOpen(entity, world, state, pos, open);
+  }
+
   public Optional<RefusalReason> refusalUnder(final MoreDoorsConfig config) {
     return Optional.empty();
   }

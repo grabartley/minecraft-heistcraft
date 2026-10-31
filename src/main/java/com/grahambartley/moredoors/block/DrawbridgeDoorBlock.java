@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.block;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
@@ -32,6 +33,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
 public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
+
+  private static final int TRAVEL_EVERY_TICKS = 6;
 
   public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
   public static final double THICKNESS = 3.0 / 16.0;
@@ -186,5 +189,15 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
             open ? SoundEvents.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.BLOCK_CHAIN_PLACE,
             1.0f,
             LANDING_PITCH));
+  }
+
+  @Override
+  public SoundCue travel() {
+    return SoundCue.block(DoorSoundEvents.DRAWBRIDGE_CHAIN, 1.0f, 1.0f);
+  }
+
+  @Override
+  public int travelEveryTicks() {
+    return TRAVEL_EVERY_TICKS;
   }
 }

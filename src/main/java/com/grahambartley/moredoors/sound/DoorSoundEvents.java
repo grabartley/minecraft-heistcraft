@@ -1,0 +1,39 @@
+package com.grahambartley.moredoors.sound;
+
+import com.grahambartley.moredoors.MoreDoors;
+import java.util.List;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+
+public final class DoorSoundEvents {
+
+  public static final SoundEvent STONE_DOOR_OPEN = of("block.stone_door.open");
+  public static final SoundEvent STONE_DOOR_CLOSE = of("block.stone_door.close");
+  public static final SoundEvent GLASS_DOOR_OPEN = of("block.glass_door.open");
+  public static final SoundEvent GLASS_DOOR_CLOSE = of("block.glass_door.close");
+  public static final SoundEvent SHOJI_SLIDE = of("block.shoji_door.slide");
+  public static final SoundEvent CURTAIN_DRAW = of("block.curtain_door.draw");
+  public static final SoundEvent AUTOMATIC_GLIDE = of("block.automatic_door.glide");
+  public static final SoundEvent VAULT_TURN = of("block.vault_door.turn");
+  public static final SoundEvent VAULT_SEAT = of("block.vault_door.seat");
+  public static final SoundEvent DRAWBRIDGE_CHAIN = of("block.drawbridge_door.chain");
+
+  public static final List<SoundEvent> ALL =
+      List.of(
+          STONE_DOOR_OPEN,
+          STONE_DOOR_CLOSE,
+          GLASS_DOOR_OPEN,
+          GLASS_DOOR_CLOSE,
+          SHOJI_SLIDE,
+          CURTAIN_DRAW,
+          AUTOMATIC_GLIDE,
+          VAULT_TURN,
+          VAULT_SEAT,
+          DRAWBRIDGE_CHAIN);
+
+  private DoorSoundEvents() {}
+
+  private static SoundEvent of(final String name) {
+    return SoundEvent.of(Identifier.of(MoreDoors.MOD_ID, name));
+  }
+}

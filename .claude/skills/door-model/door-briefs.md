@@ -1,0 +1,40 @@
+# Door Briefs
+
+Each door earns its place by doing a job no other door does. This is the build it belongs in, and the one thing that tells it apart at a glance. If a change blurs that, the change is wrong.
+
+| Door | Built into | Its one idea |
+|---|---|---|
+| `glass_door` | Shop fronts, conservatories | Almost nothing: a slim oak frame and clear glass |
+| `windowed_door` | Cottages, front doors | Glazed top third, plain panelled bottom |
+| `gold_door` | Palaces, treasuries | Smooth gold with a deep frame and one crest at the top |
+| `netherite_door` | Nether forts, bunkers | Black slab with a few heavy horizontal belts |
+| `deepslate_door` | Dungeons, mines | Plain rough slab, iron studs round the frame only |
+| `quartz_door` | Mansions, modern builds | Smooth white with one recessed panel and a gold knob |
+| `barn_door` | Farms, stables | Boards, ledgers, and long strap hinges |
+| `screen_door` | Porches, beach houses | Thin frame and fine mesh, with a solid kick plate |
+| `barred_door` | Jails, cellars | Evenly spaced iron bars and a lockbox |
+| `saloon_door` | Taverns, Western towns | Short louvred batwing leaf |
+| `stained_glass_door` | Churches, grand halls | One calm colour field with simple leading |
+| `keep_door` | Castles, keeps | Dark planks with iron bands |
+| `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame |
+| `sandstone_door` | Desert temples | Smooth sandstone with a carved lintel across the top row only |
+| `prismarine_door` | Ocean monuments, harbours | Dark frame with a single lit-looking slit window |
+| `purpur_door` | End cities | Plain purpur with one end rod at the door's meeting edge |
+| `gilded_blackstone_door` | Bastions | Blackstone with thin gold trim along the frame |
+| `amethyst_door` | Wizard towers, geodes | Calcite frame, plain amethyst, one small cluster at the top corner |
+| `ice_door` | Ice palaces, igloos | Clear ice with a single bevelled edge and no tile grid |
+| `mushroom_door` | Fantasy villages | Red cap with a few big spots and a pale stem frame |
+| `bone_door` | Crypts, fossil builds | Pale ribs across the door and nothing else |
+| `sculk_door` | Ancient cities, stealth bases | Dark plain door with sculk creeping up from the foot only |
+| `bookshelf_door` | Secret rooms | Looks exactly like a bookshelf when shut |
+| `porthole_door` | Ships, submarines | One brass porthole per leaf |
+| `wrought_iron_door` | Estates, gardens | Scrolled gate pales with gold caps |
+| `dutch_door` | Farmhouses, stables | Split in two, with a shelf on the lower half |
+| `vault_door` | Banks, bunkers | Riveted slab and a big wheel |
+| `pet_door` | Homes | A plain door with a flap at the foot |
+| `shoji_door` | Japanese builds | Cherry lattice over paper |
+| `curtain_door` | Theatres, market stalls, tents | Deep pleats on a rod |
+| `automatic_door` | Labs, modern shops | Glass with a slim copper frame and a sensor |
+| `portcullis_door` | Castle gates | Open grid with spiked teeth |
+| `roller_shutter_door` | Garages, warehouses | Ribbed slats and a head box |
+| `drawbridge_door` | Moats, ravines | Heavy planks, iron straps, chains |

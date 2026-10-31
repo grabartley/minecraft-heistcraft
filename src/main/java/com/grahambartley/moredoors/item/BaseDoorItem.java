@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.FrameDetection;
 import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
 import com.grahambartley.moredoors.sound.SoundCue;
@@ -22,7 +23,6 @@ import net.minecraft.item.TallBlockItem;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.event.GameEvent;
@@ -114,8 +114,6 @@ public class BaseDoorItem extends TallBlockItem {
   }
 
   private static void tell(final PlayerEntity player, final RefusalReason reason) {
-    if (player != null) {
-      player.sendMessage(Text.translatable(reason.translationKey()), true);
-    }
+    RefusalFeedback.give(player, reason);
   }
 }

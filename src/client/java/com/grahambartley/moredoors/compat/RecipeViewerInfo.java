@@ -4,6 +4,8 @@ import com.grahambartley.moredoors.registry.DoorKind;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.item.Item;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -33,6 +35,12 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
   public static final String PET_FLAP_KEY = KEY_PREFIX + "pet_flap";
   public static final String OPENS_BY_HAND_NOT_VILLAGERS_KEY =
       KEY_PREFIX + "opens_by_hand_not_villagers";
+
+  private static final Map<String, String> STYLE_KEYS =
+      Map.of(
+          "sculk_door", KEY_PREFIX + "silent",
+          "amethyst_door", KEY_PREFIX + "chimes",
+          "saloon_door", KEY_PREFIX + "no_lock");
 
   private static final List<String> MULTI_BLOCK_LINES =
       List.of(SIZING_KEY, SPLITTING_KEY, SWING_KEY);
@@ -76,6 +84,7 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
     final List<Text> lines =
         new ArrayList<>(shapeLinesFor(door).stream().map(Text::translatable).toList());
     lines.add(Text.translatable(openingKeyFor(door)));
+    styleKeyFor(door).map(Text::translatable).ifPresent(lines::add);
     if (door.definition().kind() != DoorKind.SALOON) {
       lines.add(Text.translatable(ONE_ITEM_KEY));
     }
@@ -97,6 +106,10 @@ public record RecipeViewerInfo(String name, Item item, List<Text> lines) {
       case DRAWBRIDGE -> DRAWBRIDGE_LINES;
       case SALOON -> SALOON_LINES;
     };
+  }
+
+  public static Optional<String> styleKeyFor(final RegisteredDoor door) {
+    return Optional.ofNullable(STYLE_KEYS.get(door.definition().name()));
   }
 
   public static String openingKeyFor(final RegisteredDoor door) {

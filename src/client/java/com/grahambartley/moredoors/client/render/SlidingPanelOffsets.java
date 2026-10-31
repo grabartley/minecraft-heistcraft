@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.SlidingPanel;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -30,7 +31,15 @@ public final class SlidingPanelOffsets {
     }
     return entity
         .structure()
-        .map(structure -> slide(structure, 0, entity.offsetAt(tick)))
+        .map(structure -> slide(structure, 0, drawnOffset(entity, tick)))
         .orElse(Vec3d.ZERO);
+  }
+
+  public static double drawnOffset(final SlidingDoorBlockEntity entity, final double tick) {
+    return entity
+        .structure()
+        .map(SlidingPanel::of)
+        .map(panel -> panel.offset(LeafEasing.smooth(entity.motion().progressAt(tick))))
+        .orElse(0.0);
   }
 }

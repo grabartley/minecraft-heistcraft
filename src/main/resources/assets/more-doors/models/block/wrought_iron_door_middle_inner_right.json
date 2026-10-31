@@ -1,6 +1,355 @@
 {
-  "parent": "more-doors:block/door_middle_right",
-  "textures": {
-    "middle": "more-doors:block/wrought_iron_door_middle_inner"
+ "ambientocclusion": false,
+ "textures": {
+  "t0": "more-doors:block/wrought_iron_door_forged",
+  "particle": "more-doors:block/wrought_iron_door_middle_inner"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    15.5
+   ],
+   "to": [
+    3,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      0.5,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      0.5,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    0,
+    15
+   ],
+   "to": [
+    2.5,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.5,
+      0,
+      0.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      1,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      1,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    7.5
+   ],
+   "to": [
+    3,
+    16,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "south": {
+     "uv": [
+      3,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      8.5,
+      0,
+      7.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      8.5,
+      0,
+      7.5,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    0,
+    7
+   ],
+   "to": [
+    2.5,
+    16,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.5,
+      0,
+      0.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "south": {
+     "uv": [
+      2.5,
+      0,
+      0.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      9,
+      0,
+      7,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      9,
+      0,
+      7,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    3,
+    16,
+    0.5
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      3,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      15.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      16,
+      0,
+      15.5,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    0,
+    0
+   ],
+   "to": [
+    2.5,
+    16,
+    1
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      2.5,
+      0,
+      0.5,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      15,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      16,
+      0,
+      15,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    3,
+    1,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      16,
+      3,
+      0
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      16,
+      15,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      16,
+      15,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    15,
+    0
+   ],
+   "to": [
+    3,
+    16,
+    16
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      0,
+      16,
+      3,
+      0
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      0,
+      1
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      16,
+      0,
+      0,
+      1
+     ],
+     "texture": "#t0"
+    }
+   }
   }
+ ]
 }

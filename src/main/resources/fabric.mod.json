@@ -34,6 +34,7 @@
     ],
     "fabric-gametest": [
       "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",
+      "com.grahambartley.moredoors.gametest.DoorPathingGameTest",
       "com.grahambartley.moredoors.gametest.DoorAttachmentsGameTest",
       "com.grahambartley.moredoors.gametest.DoorAttachmentStoreGameTest",
       "com.grahambartley.moredoors.gametest.ModDoorsGameTest",

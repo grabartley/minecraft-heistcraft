@@ -93,7 +93,7 @@ The netherite door also needs a netherite upgrade smithing template. Wooden and 
 - **Sculk door.** Opens and closes without a sound or a vibration, so sculk sensors and wardens never notice it. Knocking on it is still heard.
 - **Amethyst door.** Chimes as it opens and closes.
 
-Sliding, rising, parting and slow doors never close or move onto a player or mob. They stop and go back instead.
+Sliding, rising and parting doors never close onto a player or mob. They stop and go back instead. Vault doors and drawbridges will not start moving while someone is in the way.
 
 </details>
 

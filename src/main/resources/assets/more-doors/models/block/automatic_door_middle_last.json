@@ -1,7 +1,142 @@
 {
-  "parent": "more-doors:block/sliding_panel",
-  "textures": {
-    "panel": "more-doors:block/automatic_door_middle_last",
-    "particle": "more-doors:block/automatic_door_middle_last"
+ "ambientocclusion": false,
+ "textures": {
+  "t0": "more-doors:block/automatic_door_middle_last",
+  "t1": "more-doors:block/door_hardware",
+  "particle": "more-doors:block/automatic_door_middle_last"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    7.75
+   ],
+   "to": [
+    16,
+    16,
+    8.25
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    14.5,
+    0,
+    6.5
+   ],
+   "to": [
+    16,
+    16,
+    9.5
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "east": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "west": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "north": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    6.75
+   ],
+   "to": [
+    1,
+    16,
+    9.25
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "east": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "west": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "north": {
+     "uv": [
+      2.75,
+      6.75,
+      3.25,
+      7.25
+     ],
+     "texture": "#t1"
+    }
+   }
   }
+ ]
 }

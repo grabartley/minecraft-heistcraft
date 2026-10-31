@@ -1,6 +1,243 @@
 {
-  "parent": "minecraft:block/door_bottom_left",
-  "textures": {
-    "bottom": "more-doors:block/porthole_door_bottom_inner"
+ "ambientocclusion": false,
+ "textures": {
+  "t0": "more-doors:block/porthole_door_trim",
+  "t1": "more-doors:block/door_hardware",
+  "panel": "more-doors:block/porthole_door_bottom_inner",
+  "particle": "more-doors:block/porthole_door_bottom_inner"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    3,
+    16,
+    16
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#panel"
+    },
+    "east": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": "#panel"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.25,
+    0,
+    0
+   ],
+   "to": [
+    4.25,
+    3,
+    16
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      14.75,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "up": {
+     "uv": [
+      14.75,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      0,
+      13,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.75,
+    0,
+    0
+   ],
+   "to": [
+    4.75,
+    1.25,
+    16
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      14.25,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "up": {
+     "uv": [
+      14.25,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "west": {
+     "uv": [
+      0,
+      14.75,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    },
+    "east": {
+     "uv": [
+      0,
+      14.75,
+      16,
+      16
+     ],
+     "texture": "#t0"
+    }
+   }
+  },
+  {
+   "from": [
+    -0.75,
+    4,
+    0
+   ],
+   "to": [
+    0,
+    7,
+    16
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "up": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "west": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "east": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    4,
+    0
+   ],
+   "to": [
+    3.75,
+    7,
+    16
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "up": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "west": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    },
+    "east": {
+     "uv": [
+      0.75,
+      6.75,
+      1.25,
+      7.25
+     ],
+     "texture": "#t1"
+    }
+   }
   }
+ ]
 }

@@ -46,6 +46,10 @@ public final class SoundPlayer {
     return at(actor.getWorld(), actor, actor.getPos(), cue);
   }
 
+  public void toPlayer(final ServerPlayerEntity player, final SoundCue cue) {
+    sender.accept(player, RangedSoundPayload.of(cue, player.getPos()));
+  }
+
   private int at(
       final WorldAccess world, final PlayerEntity actor, final Vec3d pos, final SoundCue cue) {
     if (!(world instanceof ServerWorld server)) {

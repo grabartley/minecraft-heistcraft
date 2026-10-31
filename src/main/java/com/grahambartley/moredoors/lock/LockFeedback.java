@@ -63,11 +63,17 @@ public final class LockFeedback {
     return switch (outcome) {
       case LOCKED, FITTED -> Optional.of(ModSounds.lock());
       case UNLOCKED, PICKED -> Optional.of(ModSounds.unlock());
-      case REFUSED, NO_KEY, NOT_LOCKABLE, PICK_UNPICKABLE, PICK_GIVEN_UP ->
+      case REFUSED,
+              NO_KEY,
+              NOT_LOCKABLE,
+              PICK_UNPICKABLE,
+              PICK_GIVEN_UP,
+              ALREADY_FITTED,
+              DISABLED ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());
       case PICK_BROKEN -> Optional.of(ModSounds.pickBreak());
-      case PASS, BUSY, ALREADY_FITTED, DISABLED -> Optional.empty();
+      case PASS, BUSY -> Optional.empty();
     };
   }
 }

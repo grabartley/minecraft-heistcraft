@@ -157,7 +157,7 @@ Ding Dong
 
 Nine or more branches start at the root, so builders and burglars each find their own way. No chain runs past three steps.
 
-**Background:** a custom 16 by 16 tile of dark panels and brass keyholes, shown here enlarged.
+**Background:** one big locksmith's blueprint, 512 by 256, that scrolls with the tab and wraps without a seam.
 
 **Icons:** the mod's own items everywhere. These are the real textures.
 

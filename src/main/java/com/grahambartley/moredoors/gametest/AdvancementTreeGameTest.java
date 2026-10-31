@@ -22,7 +22,7 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
   private static final String BATCH = "advancement-tree";
   private static final int LONGEST_CHAIN = 3;
   private static final String BACKGROUND =
-      "more-doors:textures/gui/advancements/backgrounds/door_panels.png";
+      "more-doors:textures/gui/advancements/backgrounds/locksmith_blueprint.png";
   private static final Set<String> HIDDEN =
       Set.of("did_you_try_the_key", "snap_decision", "nice_try", "ding_dong_ditch");
 

@@ -59,6 +59,10 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0049](0049-a-tamed-pet-is-any-owned-tameable.md) | A tamed pet is any owned tameable |
 | [0050](0050-advancement-experience-is-paid-by-a-listener.md) | Advancement experience is paid by a listener, and one criterion carries the simple milestones |
 | [0051](0051-world-loot-reads-its-settings-at-roll-time.md) | World loot reads its settings when a chest rolls |
+| [0052](0052-a-config-section-is-one-line-in-each-table.md) | A config section is one line in each table |
+| [0053](0053-a-trapdoor-takes-a-lock-the-way-a-door-does.md) | A trapdoor takes a lock the way a door does |
+| [0054](0054-a-built-in-lock-is-a-lock-that-travels-with-its-door.md) | A built-in lock is a lock that travels with its door |
+| [0055](0055-the-advancement-tab-draws-one-painting.md) | The advancement tab draws one painting |
 
 ## Writing A New Record
 

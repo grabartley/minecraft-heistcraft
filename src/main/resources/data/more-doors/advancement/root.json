@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancements.more-doors.root.description"
     },
-    "background": "more-doors:textures/gui/advancements/backgrounds/door_panels.png",
+    "background": "more-doors:textures/gui/advancements/backgrounds/locksmith_blueprint.png",
     "frame": "task",
     "show_toast": false,
     "announce_to_chat": false

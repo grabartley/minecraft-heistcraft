@@ -694,7 +694,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 
 **Actor:** the player.
 
-The mod has its own advancement tab, on a custom background of dark panels and brass keyholes. It is a web of goals, not a line: most branches start at the root, so a player can begin anywhere, and a builder and a burglar each find their own path. Some advancements stay secret until earned.
+The mod has its own advancement tab, on a custom background: one large locksmith's blueprint that scrolls with the tab. It is a web of goals, not a line: most branches start at the root, so a player can begin anywhere, and a builder and a burglar each find their own path. Some advancements stay secret until earned.
 
 | Advancement | Icon | Earned by | Follows | Kind |
 |---|---|---|---|---|
@@ -752,7 +752,7 @@ Vault advancements are hidden, and form their own branch from the root. Casing T
 | Requirement | Statement |
 |---|---|
 | ADV-1 | The mod has its own advancement tab, with the advancements in the tables above |
-| ADV-2 | The tab draws a custom tiled background, a 16 by 16 texture of the mod's own |
+| ADV-2 | The tab draws one 512 by 256 painting of the mod's own at full size. It scrolls with the tab and wraps on both axes, and shows no 16 pixel repeat. Other tabs are unchanged |
 | ADV-3 | The tab's icon is the iron key. Every advancement uses one of the mod's own items as its icon |
 | ADV-4 | The tree is non-linear: no chain runs longer than three steps, and at least nine advancements start directly from the root |
 | ADV-5 | The root is earned on opening the world, and shows no toast or chat message |

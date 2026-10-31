@@ -11,10 +11,13 @@
 		"LockBenchQuickMoveMixin",
 		"LocksmithProfessionMixin",
 		"LocksmithQuickBuyMixin",
+		"LocksmithShopLimitMixin",
 		"LocksmithVillagerMixin",
 		"PetDoorPathMixin",
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
+		"SinglePoolElementAccessor",
+		"StructurePoolAccessor",
 		"TrapdoorFlip",
 		"TrapdoorOpeningMixin"
 	],

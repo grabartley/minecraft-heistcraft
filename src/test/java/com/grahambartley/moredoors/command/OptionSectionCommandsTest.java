@@ -72,8 +72,8 @@ class OptionSectionCommandsTest {
             new Object[] {"false", "12", "60", "400", "0", "false"}),
         Arguments.of(
             LocksmithOptions.section(),
-            MoreDoorsConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, 4)),
-            new Object[] {"false", "false", "4"}));
+            MoreDoorsConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, false, 4)),
+            new Object[] {"false", "false", "false", "4"}));
   }
 
   @ParameterizedTest

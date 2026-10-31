@@ -1,9 +1,13 @@
 package com.grahambartley.moredoors.config;
 
 public record LocksmithConfig(
-    boolean locksmithEnabled, boolean keyCopyEnabled, int keyCopyEmeralds) {
+    boolean locksmithEnabled,
+    boolean locksmithShopsEnabled,
+    boolean keyCopyEnabled,
+    int keyCopyEmeralds) {
 
   public static final boolean DEFAULT_LOCKSMITH_ENABLED = true;
+  public static final boolean DEFAULT_LOCKSMITH_SHOPS_ENABLED = true;
   public static final boolean DEFAULT_KEY_COPY_ENABLED = true;
   public static final int DEFAULT_KEY_COPY_EMERALDS = 1;
   public static final int LOWEST_KEY_COPY_EMERALDS = 1;
@@ -11,7 +15,10 @@ public record LocksmithConfig(
 
   public static final LocksmithConfig DEFAULT =
       new LocksmithConfig(
-          DEFAULT_LOCKSMITH_ENABLED, DEFAULT_KEY_COPY_ENABLED, DEFAULT_KEY_COPY_EMERALDS);
+          DEFAULT_LOCKSMITH_ENABLED,
+          DEFAULT_LOCKSMITH_SHOPS_ENABLED,
+          DEFAULT_KEY_COPY_ENABLED,
+          DEFAULT_KEY_COPY_EMERALDS);
 
   public LocksmithConfig {
     keyCopyEmeralds =
@@ -19,14 +26,18 @@ public record LocksmithConfig(
   }
 
   public LocksmithConfig withLocksmithEnabled(final boolean updated) {
-    return new LocksmithConfig(updated, keyCopyEnabled, keyCopyEmeralds);
+    return new LocksmithConfig(updated, locksmithShopsEnabled, keyCopyEnabled, keyCopyEmeralds);
+  }
+
+  public LocksmithConfig withLocksmithShopsEnabled(final boolean updated) {
+    return new LocksmithConfig(locksmithEnabled, updated, keyCopyEnabled, keyCopyEmeralds);
   }
 
   public LocksmithConfig withKeyCopyEnabled(final boolean updated) {
-    return new LocksmithConfig(locksmithEnabled, updated, keyCopyEmeralds);
+    return new LocksmithConfig(locksmithEnabled, locksmithShopsEnabled, updated, keyCopyEmeralds);
   }
 
   public LocksmithConfig withKeyCopyEmeralds(final int updated) {
-    return new LocksmithConfig(locksmithEnabled, keyCopyEnabled, updated);
+    return new LocksmithConfig(locksmithEnabled, locksmithShopsEnabled, keyCopyEnabled, updated);
   }
 }

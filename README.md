@@ -206,6 +206,8 @@ Craft a Locksmith's Bench from two iron ingots and a lockpick over three planks.
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
 | Master | Nothing yet, the slot is saved for later | Diamonds |
 
+New villages can also grow a small locksmith's shop, at most one per village, built to suit plains, desert, savanna, snowy and taiga villages. Villages already in your world do not change.
+
 Every lock comes with one key and has its own id, so two buyers never share a lock. A locksmith never sells a netherite lock. To copy a key, put it in the second slot with an emerald: you keep your key and get a copy of the same metal. One shift click buys one item.
 
 ## Knocking and doorbells
@@ -265,6 +267,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
 | `builtInStartsLocked` | Off | On starts a built-in lock locked |
 | `locksmithEnabled` | On | Off stops a bench giving the job. Locksmiths already in the world keep trading |
+| `locksmithShopsEnabled` | On | Off stops new villages growing a locksmith's shop. `locksmithEnabled` off does too |
 | `keyCopyEnabled` | On | Off removes key copying from every locksmith |
 | `keyCopyEmeralds` | 1 | What copying a key costs, from 1 to 16 emeralds |
 | `gateLeversEnabled` | On | Off makes every Gate Lever do nothing |
@@ -332,6 +335,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors switches keyholeLatchEnabled <true|false>
 /moredoors switches keyholePickingEnabled <true|false>
 /moredoors locksmith locksmithEnabled <true|false>
+/moredoors locksmith locksmithShopsEnabled <true|false>
 /moredoors locksmith keyCopyEnabled <true|false>
 /moredoors locksmith keyCopyEmeralds <1..16>
 /moredoors alarms alarmsEnabled <true|false>

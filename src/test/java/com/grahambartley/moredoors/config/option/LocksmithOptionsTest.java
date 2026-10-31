@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class LocksmithOptionsTest {
 
   private static final MoreDoorsConfig CHANGED =
-      MoreDoorsConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, 4));
+      MoreDoorsConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, false, 4));
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return LocksmithOptions.section().option(id).orElseThrow();
@@ -20,6 +20,7 @@ class LocksmithOptionsTest {
   @ParameterizedTest(name = "{0}")
   @CsvSource({
     "locksmith.locksmithEnabled,false",
+    "locksmith.locksmithShopsEnabled,false",
     "locksmith.keyCopyEnabled,false",
     "locksmith.keyCopyEmeralds,4"
   })
@@ -31,6 +32,7 @@ class LocksmithOptionsTest {
   @ParameterizedTest(name = "{0}")
   @CsvSource({
     "locksmith.locksmithEnabled,true",
+    "locksmith.locksmithShopsEnabled,true",
     "locksmith.keyCopyEnabled,true",
     "locksmith.keyCopyEmeralds,1"
   })

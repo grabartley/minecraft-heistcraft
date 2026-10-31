@@ -28,6 +28,7 @@ import com.grahambartley.moredoors.lock.LockRecipes;
 import com.grahambartley.moredoors.lock.LockUse;
 import com.grahambartley.moredoors.lock.PickingSync;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
+import com.grahambartley.moredoors.locksmith.LocksmithShops;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
 import com.grahambartley.moredoors.locksmith.Locksmiths;
 import com.grahambartley.moredoors.loot.ModLootConditions;
@@ -76,6 +77,7 @@ public class MoreDoors implements ModInitializer {
     KeyholeUse.register();
     Locksmiths.register();
     LocksmithTrades.register();
+    LocksmithShops.register();
     AlarmListener.register();
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
     DoorKnocking.register();

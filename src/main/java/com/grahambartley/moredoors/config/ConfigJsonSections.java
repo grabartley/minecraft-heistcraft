@@ -23,6 +23,7 @@ public final class ConfigJsonSections {
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
   static final String KEY_LOCKSMITH_ENABLED = "locksmithEnabled";
+  static final String KEY_LOCKSMITH_SHOPS_ENABLED = "locksmithShopsEnabled";
   static final String KEY_KEY_COPY_ENABLED = "keyCopyEnabled";
   static final String KEY_KEY_COPY_EMERALDS = "keyCopyEmeralds";
   static final String KEY_ALARMS_ENABLED = "alarmsEnabled";
@@ -404,6 +405,7 @@ public final class ConfigJsonSections {
   private static JsonObject locksmithJson(final LocksmithConfig config) {
     final JsonObject section = new JsonObject();
     section.addProperty(KEY_LOCKSMITH_ENABLED, config.locksmithEnabled());
+    section.addProperty(KEY_LOCKSMITH_SHOPS_ENABLED, config.locksmithShopsEnabled());
     section.addProperty(KEY_KEY_COPY_ENABLED, config.keyCopyEnabled());
     section.addProperty(KEY_KEY_COPY_EMERALDS, config.keyCopyEmeralds());
     return section;
@@ -412,6 +414,8 @@ public final class ConfigJsonSections {
   private static LocksmithConfig readLocksmith(final JsonObject object) {
     return new LocksmithConfig(
         readBoolean(object, KEY_LOCKSMITH_ENABLED, LocksmithConfig.DEFAULT_LOCKSMITH_ENABLED),
+        readBoolean(
+            object, KEY_LOCKSMITH_SHOPS_ENABLED, LocksmithConfig.DEFAULT_LOCKSMITH_SHOPS_ENABLED),
         readBoolean(object, KEY_KEY_COPY_ENABLED, LocksmithConfig.DEFAULT_KEY_COPY_ENABLED),
         readInt(object, KEY_KEY_COPY_EMERALDS, LocksmithConfig.DEFAULT_KEY_COPY_EMERALDS));
   }

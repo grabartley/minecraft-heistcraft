@@ -78,6 +78,7 @@
       "com.grahambartley.moredoors.gametest.AlarmLockGameTest",
       "com.grahambartley.moredoors.gametest.LocksmithTradeGameTest",
       "com.grahambartley.moredoors.gametest.LocksmithJobGameTest",
+      "com.grahambartley.moredoors.gametest.LocksmithShopGameTest",
       "com.grahambartley.moredoors.gametest.AlarmPickingGameTest",
       "com.grahambartley.moredoors.gametest.KnockingCommandsGameTest",
       "com.grahambartley.moredoors.gametest.SlidingDoorGameTest",

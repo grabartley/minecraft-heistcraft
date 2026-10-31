@@ -149,6 +149,7 @@ class ServerConfigOptionsTest {
             "alarms.alarmDoorbellRadius",
             "alarms.alarmOnGiveUp",
             "locksmith.locksmithEnabled",
+            "locksmith.locksmithShopsEnabled",
             "locksmith.keyCopyEnabled",
             "locksmith.keyCopyEmeralds"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));

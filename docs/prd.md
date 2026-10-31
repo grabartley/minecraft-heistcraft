@@ -825,6 +825,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | SMITH-11 | One shift click on a result buys one lock with one key, or one copied key. A full inventory refuses a lock and gives no key |
 | SMITH-12 | Key copying takes a key of any metal, and the copy is the same metal. A key not cut to any lock cannot be copied |
 | SMITH-13 | Until vaults ship, the master level sells nothing and buys diamonds. Master Craftsman is earned by any trade with a master locksmith |
+| SMITH-14 | `locksmithShopsEnabled` and `locksmithEnabled` apply to chunks generated after a change, with no restart |
 
 **Not supported:** a villager that copies a key it has not been handed; shops in existing villages; a locksmith who picks locks for the player.
 

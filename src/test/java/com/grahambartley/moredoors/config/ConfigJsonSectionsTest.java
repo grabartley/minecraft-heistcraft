@@ -62,7 +62,7 @@ class ConfigJsonSectionsTest {
             MoreDoorsConfig.DEFAULT.withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false))),
         Arguments.of(
             ConfigJsonSections.LOCKSMITH,
-            MoreDoorsConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, 4))));
+            MoreDoorsConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, false, 4))));
   }
 
   @ParameterizedTest

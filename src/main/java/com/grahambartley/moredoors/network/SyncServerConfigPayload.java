@@ -206,6 +206,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           PacketCodecs.BOOL,
           LocksmithConfig::locksmithEnabled,
           PacketCodecs.BOOL,
+          LocksmithConfig::locksmithShopsEnabled,
+          PacketCodecs.BOOL,
           LocksmithConfig::keyCopyEnabled,
           PacketCodecs.VAR_INT,
           LocksmithConfig::keyCopyEmeralds,

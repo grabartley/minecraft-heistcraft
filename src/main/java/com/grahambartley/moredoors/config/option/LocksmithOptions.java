@@ -8,6 +8,8 @@ public final class LocksmithOptions {
 
   public static final String SECTION = "locksmith";
   public static final String LOCKSMITH_ENABLED = OptionIds.of(SECTION, "locksmithEnabled");
+  public static final String LOCKSMITH_SHOPS_ENABLED =
+      OptionIds.of(SECTION, "locksmithShopsEnabled");
   public static final String KEY_COPY_ENABLED = OptionIds.of(SECTION, "keyCopyEnabled");
   public static final String KEY_COPY_EMERALDS = OptionIds.of(SECTION, "keyCopyEmeralds");
 
@@ -18,6 +20,11 @@ public final class LocksmithOptions {
               config -> config.locksmith().locksmithEnabled(),
               (config, value) ->
                   config.withLocksmith(config.locksmith().withLocksmithEnabled(value))),
+          new BooleanOption<>(
+              LOCKSMITH_SHOPS_ENABLED,
+              config -> config.locksmith().locksmithShopsEnabled(),
+              (config, value) ->
+                  config.withLocksmith(config.locksmith().withLocksmithShopsEnabled(value))),
           new BooleanOption<>(
               KEY_COPY_ENABLED,
               config -> config.locksmith().keyCopyEnabled(),

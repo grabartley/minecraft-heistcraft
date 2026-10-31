@@ -14,7 +14,7 @@ class LocksmithConfigTest {
   @Test
   @DisplayName("the defaults match the feature table")
   void defaultsMatchTheTable() {
-    assertEquals(new LocksmithConfig(true, true, 1), DEFAULT);
+    assertEquals(new LocksmithConfig(true, true, true, 1), DEFAULT);
   }
 
   @ParameterizedTest(name = "{0} emeralds clamps to {1}")
@@ -27,8 +27,10 @@ class LocksmithConfigTest {
   @Test
   @DisplayName("each with method changes only its own field")
   void withMethodsChangeOneField() {
-    assertEquals(new LocksmithConfig(false, true, 1), DEFAULT.withLocksmithEnabled(false));
-    assertEquals(new LocksmithConfig(true, false, 1), DEFAULT.withKeyCopyEnabled(false));
-    assertEquals(new LocksmithConfig(true, true, 4), DEFAULT.withKeyCopyEmeralds(4));
+    assertEquals(new LocksmithConfig(false, true, true, 1), DEFAULT.withLocksmithEnabled(false));
+    assertEquals(
+        new LocksmithConfig(true, false, true, 1), DEFAULT.withLocksmithShopsEnabled(false));
+    assertEquals(new LocksmithConfig(true, true, false, 1), DEFAULT.withKeyCopyEnabled(false));
+    assertEquals(new LocksmithConfig(true, true, true, 4), DEFAULT.withKeyCopyEmeralds(4));
   }
 }

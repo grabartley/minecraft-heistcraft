@@ -6,6 +6,8 @@ cd "$(dirname "$0")/../.."
 RUN_DIR=run
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
+SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
+FAILURE_PATTERN='Crash Report|Exception in thread|Encountered an unexpected exception|^[[:space:]]+at [A-Za-z0-9_.$]+\('
 LOG="$(mktemp)"
 FIFO="$(mktemp -u)"
 OUT_FIFO="$(mktemp -u)"
@@ -71,6 +73,13 @@ until grep -q 'Done (' "$LOG"; do
   sleep 1
 done
 
+sleep "$SETTLE_SECONDS"
+if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+  drain_log
+  echo "::error::Server exited on its own right after reaching Done"
+  exit 1
+fi
+
 echo "stop" >&3
 exec 3>&-
 
@@ -99,4 +108,9 @@ for marker in '[Server thread/INFO] (more-doors) More Doors server config loaded
   fi
 done
 
-echo "Server reached Done and stopped cleanly"
+if grep -E "$FAILURE_PATTERN" "$LOG"; then
+  echo "::error::Server log shows an error or crash"
+  exit 1
+fi
+
+echo "Server reached Done, ticked for ${SETTLE_SECONDS}s, and stopped cleanly"

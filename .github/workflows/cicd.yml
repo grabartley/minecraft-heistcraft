@@ -57,6 +57,10 @@ jobs:
             echo "::error::Set curseforge_project_id in gradle.properties to the numeric CurseForge project ID."
             exit 1
           fi
+          if ! curl -fsS -o /dev/null -H "Authorization: $MODRINTH_TOKEN" https://api.modrinth.com/v2/project/more-doors; then
+            echo "::error::The more-doors project is not on Modrinth, or MODRINTH_TOKEN cannot read it."
+            exit 1
+          fi
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
@@ -75,7 +79,7 @@ jobs:
       - name: Check formatting (Spotless)
         run: ./gradlew spotlessCheck --configuration-cache --build-cache
 
-      - name: Run tests and static checks
+      - name: Run tests with coverage
         run: ./gradlew check --configuration-cache --build-cache
 
       - name: Run gametests

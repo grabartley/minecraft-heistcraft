@@ -1,1 +1,1 @@
-{"parent": "more-doors:block/keyhole_switch", "textures": {"metal": "minecraft:block/diamond_block"}}
+{"parent": "more-doors:block/keyhole_switch", "textures": {"plate": "more-doors:block/keyhole_switch_diamond", "metal": "minecraft:block/diamond_block"}}

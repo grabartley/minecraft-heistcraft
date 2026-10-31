@@ -173,6 +173,7 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
       final boolean open) {
     if (world instanceof ServerWorld serverWorld) {
       DoorStructures.at(serverWorld, pos)
+          .filter(structure -> OneBurstOneToggle.claims(structure.origin()))
           .ifPresent(structure -> SlidingDoorToggle.setOpen(serverWorld, structure, open, entity));
     }
   }

@@ -788,6 +788,8 @@ A survival player opens a dungeon chest and finds a lockpick or a lock, and meet
 | LOOT-4 | A lock found as loot has no id. Fitting a lock with no id gives the fitting player a matching key, and each fit gets its own id |
 | LOOT-5 | World loot can be turned off, taking effect on the next chest rolled |
 | LOOT-6 | Loot is added to a table and never replaces one, so other mods that change the same chests keep working |
+| LOOT-7 | A chest gains at most one item from this mod. `worldLootWeight` scales how often that happens, from 0 to 500% of the usual rate |
+| LOOT-8 | `lockLootEnabled` covers locks and the keyring, and `pickLootEnabled` covers lockpicks. Turning one off does not make the other more common |
 
 **Not supported:** loot in chests that have already rolled; a key found without its lock; other mods' loot tables.
 

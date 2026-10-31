@@ -22,6 +22,8 @@ import com.grahambartley.moredoors.lock.LockRecipes;
 import com.grahambartley.moredoors.lock.LockUse;
 import com.grahambartley.moredoors.lock.PickingSync;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
+import com.grahambartley.moredoors.loot.ModLootConditions;
+import com.grahambartley.moredoors.loot.WorldLoot;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworking;
 import com.grahambartley.moredoors.network.ServerConfigSync;
@@ -62,6 +64,8 @@ public class MoreDoors implements ModInitializer {
     ModCriteria.register();
     DoorbellGetaways.register();
     DrawbridgeCrossings.register();
+    ModLootConditions.register();
+    WorldLoot.register();
     ModScreenHandlers.register();
     DoorItemGroup.register(
         ModDoors::doors,

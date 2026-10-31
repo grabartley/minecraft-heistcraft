@@ -98,7 +98,8 @@ class ConfigFileTest {
                 false, true, 9, false, new PickingConfig(new PickDurations(11, 22, 33, 44), true)),
             new KnockingConfig(
                 KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT);
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT);
 
     assertTrue(ConfigFile.save(paths(), config));
 

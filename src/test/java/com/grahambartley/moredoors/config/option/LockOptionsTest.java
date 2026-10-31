@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
@@ -31,7 +32,8 @@ class LockOptionsTest {
           new LockConfig(
               false, true, 20, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
           KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT);
+          AdvancementConfig.DEFAULT,
+          LootConfig.DEFAULT);
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return LockOptions.section().option(id).orElseThrow();

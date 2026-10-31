@@ -88,7 +88,8 @@
       "com.grahambartley.moredoors.gametest.AdvancementCriteriaGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementLockGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementDoorKindGameTest",
-      "com.grahambartley.moredoors.gametest.AdvancementExperienceGameTest"
+      "com.grahambartley.moredoors.gametest.AdvancementExperienceGameTest",
+      "com.grahambartley.moredoors.gametest.WorldLootGameTest"
     ]
   },
   "mixins": [

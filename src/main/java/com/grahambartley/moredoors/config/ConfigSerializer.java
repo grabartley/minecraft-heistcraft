@@ -17,6 +17,7 @@ public final class ConfigSerializer {
   static final String KEY_LOCKS = "locks";
   static final String KEY_KNOCKING = "knocking";
   static final String KEY_ADVANCEMENTS = "advancements";
+  static final String KEY_LOOT = "loot";
 
   static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
   static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
@@ -42,6 +43,10 @@ public final class ConfigSerializer {
   static final String KEY_DOORBELL_COOLDOWN = "doorbellCooldown";
   static final String KEY_ADVANCEMENT_GOAL_XP = "advancementGoalXp";
   static final String KEY_ADVANCEMENT_CHALLENGE_XP = "advancementChallengeXp";
+  static final String KEY_WORLD_LOOT_ENABLED = "worldLootEnabled";
+  static final String KEY_WORLD_LOOT_WEIGHT = "worldLootWeight";
+  static final String KEY_LOCK_LOOT_ENABLED = "lockLootEnabled";
+  static final String KEY_PICK_LOOT_ENABLED = "pickLootEnabled";
 
   private ConfigSerializer() {}
 
@@ -86,12 +91,19 @@ public final class ConfigSerializer {
     advancements.addProperty(KEY_ADVANCEMENT_GOAL_XP, config.advancements().goalXp());
     advancements.addProperty(KEY_ADVANCEMENT_CHALLENGE_XP, config.advancements().challengeXp());
 
+    final JsonObject loot = new JsonObject();
+    loot.addProperty(KEY_WORLD_LOOT_ENABLED, config.loot().worldLootEnabled());
+    loot.addProperty(KEY_WORLD_LOOT_WEIGHT, config.loot().worldLootWeight());
+    loot.addProperty(KEY_LOCK_LOOT_ENABLED, config.loot().lockLootEnabled());
+    loot.addProperty(KEY_PICK_LOOT_ENABLED, config.loot().pickLootEnabled());
+
     final JsonObject root = new JsonObject();
     root.add(KEY_MULTI_BLOCK, multiBlock);
     root.add(KEY_SLIDING_DOORS, slidingDoors);
     root.add(KEY_LOCKS, locks);
     root.add(KEY_KNOCKING, knocking);
     root.add(KEY_ADVANCEMENTS, advancements);
+    root.add(KEY_LOOT, loot);
     return GSON.toJson(root);
   }
 
@@ -111,7 +123,8 @@ public final class ConfigSerializer {
             readSlidingDoors(readObject(root, KEY_SLIDING_DOORS)),
             readLocks(readObject(root, KEY_LOCKS)),
             readKnocking(readObject(root, KEY_KNOCKING)),
-            readAdvancements(readObject(root, KEY_ADVANCEMENTS))));
+            readAdvancements(readObject(root, KEY_ADVANCEMENTS)),
+            readLoot(readObject(root, KEY_LOOT))));
   }
 
   private static MultiBlockConfig readMultiBlock(final JsonObject object) {
@@ -183,6 +196,14 @@ public final class ConfigSerializer {
     return new AdvancementConfig(
         readInt(object, KEY_ADVANCEMENT_GOAL_XP, AdvancementConfig.DEFAULT_GOAL_XP),
         readInt(object, KEY_ADVANCEMENT_CHALLENGE_XP, AdvancementConfig.DEFAULT_CHALLENGE_XP));
+  }
+
+  private static LootConfig readLoot(final JsonObject object) {
+    return new LootConfig(
+        readBoolean(object, KEY_WORLD_LOOT_ENABLED, LootConfig.DEFAULT_WORLD_LOOT_ENABLED),
+        readInt(object, KEY_WORLD_LOOT_WEIGHT, LootConfig.DEFAULT_WORLD_LOOT_WEIGHT),
+        readBoolean(object, KEY_LOCK_LOOT_ENABLED, LootConfig.DEFAULT_LOCK_LOOT_ENABLED),
+        readBoolean(object, KEY_PICK_LOOT_ENABLED, LootConfig.DEFAULT_PICK_LOOT_ENABLED));
   }
 
   private static JsonObject readObject(final JsonObject root, final String key) {

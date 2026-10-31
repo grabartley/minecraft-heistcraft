@@ -25,7 +25,8 @@ public final class MoreDoorsCommands {
             new SlidingCommands(executor),
             new LockCommands(executor),
             new KnockingCommands(executor),
-            new AdvancementCommands(executor));
+            new AdvancementCommands(executor),
+            new LootCommands(executor));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

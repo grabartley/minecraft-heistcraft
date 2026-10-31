@@ -11,7 +11,8 @@ public final class ConfigFixtures {
               .withLockpickingEnabled(false)
               .withDropLockOnBreak(false),
           KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT);
+          AdvancementConfig.DEFAULT,
+          LootConfig.DEFAULT);
 
   public static final MoreDoorsConfig SLIDING_OFF =
       new MoreDoorsConfig(
@@ -19,7 +20,8 @@ public final class ConfigFixtures {
           new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 6)),
           LockConfig.DEFAULT,
           KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT);
+          AdvancementConfig.DEFAULT,
+          LootConfig.DEFAULT);
 
   private ConfigFixtures() {}
 }

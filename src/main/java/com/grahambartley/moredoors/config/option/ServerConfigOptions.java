@@ -12,7 +12,8 @@ public final class ServerConfigOptions {
           SlidingOptions.section(),
           LockOptions.section(),
           KnockingOptions.section(),
-          AdvancementOptions.section());
+          AdvancementOptions.section(),
+          LootOptions.section());
   private static final List<ConfigOption<MoreDoorsConfig>> ALL =
       SECTIONS.stream().flatMap(section -> section.options().stream()).toList();
 

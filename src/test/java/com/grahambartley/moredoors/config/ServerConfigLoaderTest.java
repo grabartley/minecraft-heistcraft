@@ -46,7 +46,8 @@ class ServerConfigLoaderTest {
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
             KnockingConfig.DEFAULT,
-            AdvancementConfig.DEFAULT);
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT);
     ConfigFile.save(ServerConfigLoader.pathsFor(serverSavingTo(worldDirectory)), config);
 
     assertEquals(

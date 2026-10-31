@@ -20,7 +20,7 @@ class MoreDoorsConfigTest {
   @Test
   @DisplayName("a missing feature section falls back to that section's defaults")
   void missingSectionsFallBackToDefaults() {
-    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, null, null, null);
+    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, null, null, null, null);
 
     assertEquals(MoreDoorsConfig.DEFAULT, config);
   }
@@ -31,7 +31,7 @@ class MoreDoorsConfigTest {
     final LockConfig locks =
         new LockConfig(false, false, 7, false, new PickingConfig(PickDurations.DEFAULT, true));
 
-    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, locks, null, null);
+    final MoreDoorsConfig config = new MoreDoorsConfig(null, null, locks, null, null, null);
 
     assertSame(locks, config.locks());
     assertSame(MultiBlockConfig.DEFAULT, config.multiBlock());
@@ -57,7 +57,13 @@ class MoreDoorsConfigTest {
             KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false));
 
     final MoreDoorsConfig config =
-        new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, AdvancementConfig.DEFAULT);
+        new MoreDoorsConfig(
+            multiBlock,
+            slidingDoors,
+            locks,
+            knocking,
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT);
 
     assertSame(multiBlock, config.multiBlock());
     assertSame(slidingDoors, config.slidingDoors());
@@ -75,7 +81,8 @@ class MoreDoorsConfigTest {
             new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
             new KnockingConfig(
                 KnockConfig.DEFAULT.withEnabled(true), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT);
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT);
     final MultiBlockConfig replacement = new MultiBlockConfig(3, 4, 2, 4, false);
 
     final MoreDoorsConfig updated = original.withMultiBlock(replacement);
@@ -95,7 +102,8 @@ class MoreDoorsConfigTest {
             new SlidingDoorConfig(false, 20),
             new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)),
             KnockingConfig.DEFAULT,
-            AdvancementConfig.DEFAULT);
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT);
     final KnockingConfig replacement =
         new KnockingConfig(new KnockConfig(false, 5, 50), DoorbellConfig.DEFAULT);
 

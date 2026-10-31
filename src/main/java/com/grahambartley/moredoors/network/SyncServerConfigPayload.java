@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
@@ -127,6 +128,18 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           AdvancementConfig::challengeXp,
           AdvancementConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, LootConfig> LOOT =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          LootConfig::worldLootEnabled,
+          PacketCodecs.VAR_INT,
+          LootConfig::worldLootWeight,
+          PacketCodecs.BOOL,
+          LootConfig::lockLootEnabled,
+          PacketCodecs.BOOL,
+          LootConfig::pickLootEnabled,
+          LootConfig::new);
+
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.tuple(
           MULTI_BLOCK,
@@ -139,6 +152,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           MoreDoorsConfig::knocking,
           ADVANCEMENTS,
           MoreDoorsConfig::advancements,
+          LOOT,
+          MoreDoorsConfig::loot,
           MoreDoorsConfig::new);
 
   public static final PacketCodec<PacketByteBuf, SyncServerConfigPayload> CODEC =

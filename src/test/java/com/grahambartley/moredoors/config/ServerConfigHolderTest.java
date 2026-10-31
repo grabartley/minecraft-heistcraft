@@ -61,7 +61,8 @@ class ServerConfigHolderTest {
             LockConfig.DEFAULT,
             new KnockingConfig(
                 KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT);
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT);
     assertTrue(service.update(updated));
 
     assertEquals(updated, ServerConfigHolder.current());
@@ -82,7 +83,8 @@ class ServerConfigHolderTest {
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
             KnockingConfig.DEFAULT,
-            AdvancementConfig.DEFAULT));
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT));
     ServerConfigHolder.install(service);
 
     ServerConfigHolder.clear();

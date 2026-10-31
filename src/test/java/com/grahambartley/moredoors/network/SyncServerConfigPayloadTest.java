@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
@@ -41,7 +42,8 @@ class SyncServerConfigPayloadTest {
                 false, false, 3, false, new PickingConfig(new PickDurations(1, 2, 3, 4), true)),
             new KnockingConfig(
                 KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
-            AdvancementConfig.DEFAULT),
+            AdvancementConfig.DEFAULT,
+            LootConfig.DEFAULT),
         new MoreDoorsConfig(
             new MultiBlockConfig(3, 4, 2, 3, true),
             new SlidingDoorConfig(true, 7, new AutomaticDoorConfig(true, 2)),
@@ -52,7 +54,8 @@ class SyncServerConfigPayloadTest {
                 true,
                 new PickingConfig(new PickDurations(80, 90, 100, 110), true)),
             new KnockingConfig(new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0)),
-            new AdvancementConfig(0, 1000)));
+            new AdvancementConfig(0, 1000),
+            new LootConfig(false, 7, true, false)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

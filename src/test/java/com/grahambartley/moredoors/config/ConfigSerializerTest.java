@@ -30,9 +30,22 @@ class ConfigSerializerTest {
             new LockConfig(
                 false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
             new KnockingConfig(new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)),
-            new AdvancementConfig(75, 0));
+            new AdvancementConfig(75, 0),
+            new LootConfig(false, 250, false, true));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
+  }
+
+  @Test
+  @DisplayName("a file written before the loot section loads the shipped loot")
+  void aFileWithoutLootLoadsTheDefaults() {
+    assertEquals(LootConfig.DEFAULT, parse("{\"advancements\":{\"advancementGoalXp\":5}}").loot());
+  }
+
+  @Test
+  @DisplayName("a loot weight outside the range is clamped on load")
+  void outOfRangeLootWeightIsClampedOnLoad() {
+    assertEquals(500, parse("{\"loot\":{\"worldLootWeight\":9000}}").loot().worldLootWeight());
   }
 
   @Test

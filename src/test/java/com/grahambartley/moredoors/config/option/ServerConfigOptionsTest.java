@@ -19,7 +19,7 @@ class ServerConfigOptionsTest {
 
   @Test
   @DisplayName(
-      "the server's sections are sizes, then sliding, then locks, then knocking, then advancements")
+      "the server's sections are sizes, then sliding, then locks, then knocking, then advancements, then loot")
   void listsItsSections() {
     assertEquals(
         List.of(
@@ -27,7 +27,8 @@ class ServerConfigOptionsTest {
             SlidingOptions.section(),
             LockOptions.section(),
             KnockingOptions.section(),
-            AdvancementOptions.section()),
+            AdvancementOptions.section(),
+            LootOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -41,7 +42,8 @@ class ServerConfigOptionsTest {
             + SlidingOptions.options().size()
             + LockOptions.options().size()
             + KnockingOptions.options().size()
-            + AdvancementOptions.options().size(),
+            + AdvancementOptions.options().size()
+            + LootOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -112,7 +114,11 @@ class ServerConfigOptionsTest {
             "knocking.doorbellVolume",
             "knocking.doorbellCooldown",
             "advancements.advancementGoalXp",
-            "advancements.advancementChallengeXp"),
+            "advancements.advancementChallengeXp",
+            "loot.worldLootEnabled",
+            "loot.worldLootWeight",
+            "loot.lockLootEnabled",
+            "loot.pickLootEnabled"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

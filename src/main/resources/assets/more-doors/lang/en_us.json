@@ -299,5 +299,16 @@
   "more-doors.config.option.advancements.advancementGoalXp": "Goal experience",
   "more-doors.config.option.advancements.advancementGoalXp.description": "Experience points given for earning a goal advancement. 0 gives none.",
   "more-doors.config.option.advancements.advancementChallengeXp": "Challenge experience",
-  "more-doors.config.option.advancements.advancementChallengeXp.description": "Experience points given for earning a challenge advancement. 0 gives none."
+  "more-doors.config.option.advancements.advancementChallengeXp.description": "Experience points given for earning a challenge advancement. 0 gives none.",
+  "more-doors.command.status.loot": "World loot: enabled %s, weight %s%%, locks enabled %s, lockpicks enabled %s",
+  "more-doors.config.section.loot": "World Loot",
+  "more-doors.config.section.loot.description": "Whether locks, keyrings, and lockpicks turn up in vanilla chests on this world. Chests that have already rolled keep what they hold.",
+  "more-doors.config.option.loot.worldLootEnabled": "World loot enabled",
+  "more-doors.config.option.loot.worldLootEnabled.description": "Whether vanilla chests can roll locks, keyrings, and lockpicks at all.",
+  "more-doors.config.option.loot.worldLootWeight": "World loot weight",
+  "more-doors.config.option.loot.worldLootWeight.description": "How often a chest rolls something from this mod, as a percentage of the usual rate. 0 to 500.",
+  "more-doors.config.option.loot.lockLootEnabled": "Lock loot enabled",
+  "more-doors.config.option.loot.lockLootEnabled.description": "Whether chests can roll locks and keyrings.",
+  "more-doors.config.option.loot.pickLootEnabled": "Lockpick loot enabled",
+  "more-doors.config.option.loot.pickLootEnabled.description": "Whether chests can roll lockpicks."
 }

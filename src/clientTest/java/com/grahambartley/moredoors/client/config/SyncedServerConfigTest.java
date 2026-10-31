@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
@@ -23,7 +24,8 @@ class SyncedServerConfigTest {
           LockConfig.DEFAULT,
           new KnockingConfig(
               KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
-          AdvancementConfig.DEFAULT);
+          AdvancementConfig.DEFAULT,
+          LootConfig.DEFAULT);
 
   private final SyncedServerConfig synced = new SyncedServerConfig();
 

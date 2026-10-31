@@ -58,6 +58,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0048](0048-a-lock-is-picked-by-finding-one-sweet-spot.md) | A lock is picked by finding one sweet spot |
 | [0049](0049-a-tamed-pet-is-any-owned-tameable.md) | A tamed pet is any owned tameable |
 | [0050](0050-advancement-experience-is-paid-by-a-listener.md) | Advancement experience is paid by a listener, and one criterion carries the simple milestones |
+| [0051](0051-world-loot-reads-its-settings-at-roll-time.md) | World loot reads its settings when a chest rolls |
 
 ## Writing A New Record
 

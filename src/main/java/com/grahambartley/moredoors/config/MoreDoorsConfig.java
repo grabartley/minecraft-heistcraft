@@ -5,7 +5,8 @@ public record MoreDoorsConfig(
     SlidingDoorConfig slidingDoors,
     LockConfig locks,
     KnockingConfig knocking,
-    AdvancementConfig advancements) {
+    AdvancementConfig advancements,
+    LootConfig loot) {
 
   public static final MoreDoorsConfig DEFAULT =
       new MoreDoorsConfig(
@@ -13,7 +14,8 @@ public record MoreDoorsConfig(
           SlidingDoorConfig.DEFAULT,
           LockConfig.DEFAULT,
           KnockingConfig.DEFAULT,
-          AdvancementConfig.DEFAULT);
+          AdvancementConfig.DEFAULT,
+          LootConfig.DEFAULT);
 
   public MoreDoorsConfig {
     multiBlock = multiBlock == null ? MultiBlockConfig.DEFAULT : multiBlock;
@@ -21,25 +23,30 @@ public record MoreDoorsConfig(
     locks = locks == null ? LockConfig.DEFAULT : locks;
     knocking = knocking == null ? KnockingConfig.DEFAULT : knocking;
     advancements = advancements == null ? AdvancementConfig.DEFAULT : advancements;
+    loot = loot == null ? LootConfig.DEFAULT : loot;
   }
 
   public MoreDoorsConfig withMultiBlock(final MultiBlockConfig updated) {
-    return new MoreDoorsConfig(updated, slidingDoors, locks, knocking, advancements);
+    return new MoreDoorsConfig(updated, slidingDoors, locks, knocking, advancements, loot);
   }
 
   public MoreDoorsConfig withSlidingDoors(final SlidingDoorConfig updated) {
-    return new MoreDoorsConfig(multiBlock, updated, locks, knocking, advancements);
+    return new MoreDoorsConfig(multiBlock, updated, locks, knocking, advancements, loot);
   }
 
   public MoreDoorsConfig withLocks(final LockConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, updated, knocking, advancements);
+    return new MoreDoorsConfig(multiBlock, slidingDoors, updated, knocking, advancements, loot);
   }
 
   public MoreDoorsConfig withKnocking(final KnockingConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, updated, advancements);
+    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, updated, advancements, loot);
   }
 
   public MoreDoorsConfig withAdvancements(final AdvancementConfig updated) {
-    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, updated);
+    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, updated, loot);
+  }
+
+  public MoreDoorsConfig withLoot(final LootConfig updated) {
+    return new MoreDoorsConfig(multiBlock, slidingDoors, locks, knocking, advancements, updated);
   }
 }

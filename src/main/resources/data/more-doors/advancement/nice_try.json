@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:sweet_spot",
+  "display": {
+    "icon": {
+      "id": "more-doors:netherite_lock"
+    },
+    "title": {
+      "translate": "advancements.more-doors.nice_try.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.nice_try.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "refused": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "pick_refused"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "refused"
+    ]
+  ]
+}

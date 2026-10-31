@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.advancement.LockAdvancements;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
@@ -39,6 +40,7 @@ public final class LockFeedback {
     if (player != null && outcome.speaks()) {
       player.sendMessage(Text.translatable(outcome.translationKey()), true);
     }
+    LockAdvancements.credit(world, pos, player, outcome);
   }
 
   static boolean isHeardOnlyByTheActor(final LockOutcome outcome) {

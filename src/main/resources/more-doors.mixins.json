@@ -3,6 +3,7 @@
 	"package": "com.grahambartley.moredoors.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AdvancementExperienceMixin",
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
 		"LockBenchQuickMoveMixin",

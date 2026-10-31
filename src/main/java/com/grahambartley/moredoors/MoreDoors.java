@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors;
 
+import com.grahambartley.moredoors.advancement.DoorbellGetaways;
+import com.grahambartley.moredoors.advancement.DrawbridgeCrossings;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.block.SaloonRests;
 import com.grahambartley.moredoors.block.entity.ModBlockEntities;
 import com.grahambartley.moredoors.command.ConfigEditRequests;
@@ -56,6 +59,9 @@ public class MoreDoors implements ModInitializer {
     PuzzlePicking.register();
     Doorbells.register();
     DoorKnocking.register();
+    ModCriteria.register();
+    DoorbellGetaways.register();
+    DrawbridgeCrossings.register();
     ModScreenHandlers.register();
     DoorItemGroup.register(
         ModDoors::doors,

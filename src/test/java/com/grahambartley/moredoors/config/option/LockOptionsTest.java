@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.config.option;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
+import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
@@ -29,7 +30,8 @@ class LockOptionsTest {
           SlidingDoorConfig.DEFAULT,
           new LockConfig(
               false, true, 20, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
-          KnockingConfig.DEFAULT);
+          KnockingConfig.DEFAULT,
+          AdvancementConfig.DEFAULT);
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return LockOptions.section().option(id).orElseThrow();

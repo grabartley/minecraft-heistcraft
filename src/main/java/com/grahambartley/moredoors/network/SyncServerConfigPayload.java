@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
@@ -118,6 +119,14 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           KnockingConfig::doorbells,
           KnockingConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, AdvancementConfig> ADVANCEMENTS =
+      PacketCodec.tuple(
+          PacketCodecs.VAR_INT,
+          AdvancementConfig::goalXp,
+          PacketCodecs.VAR_INT,
+          AdvancementConfig::challengeXp,
+          AdvancementConfig::new);
+
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.tuple(
           MULTI_BLOCK,
@@ -128,6 +137,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           MoreDoorsConfig::locks,
           KNOCKING,
           MoreDoorsConfig::knocking,
+          ADVANCEMENTS,
+          MoreDoorsConfig::advancements,
           MoreDoorsConfig::new);
 
   public static final PacketCodec<PacketByteBuf, SyncServerConfigPayload> CODEC =

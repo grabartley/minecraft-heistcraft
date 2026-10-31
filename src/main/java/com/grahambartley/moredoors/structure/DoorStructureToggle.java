@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.structure;
 
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
@@ -140,6 +141,9 @@ public final class DoorStructureToggle {
       final BaseDoorBlock block,
       final boolean open,
       final Entity opener) {
+    if (open) {
+      ModCriteria.DOOR_OPENED.trigger(opener, structure.motion());
+    }
     if (SilentDoors.isSilent(block)) {
       return;
     }

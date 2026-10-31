@@ -16,6 +16,7 @@ import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import com.grahambartley.moredoors.item.DyedDoorItem;
+import com.grahambartley.moredoors.item.SaloonDoorItem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -25,7 +26,6 @@ import java.util.function.BiFunction;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.item.Item;
-import net.minecraft.item.TallBlockItem;
 
 public final class DoorRegistrar {
 
@@ -80,7 +80,7 @@ public final class DoorRegistrar {
                 definition.blockSetType(),
                 definition.blockSettings().get(),
                 definition.interactionPipeline());
-        yield new RegisteredDoor(definition, block, new TallBlockItem(block, new Item.Settings()));
+        yield new RegisteredDoor(definition, block, new SaloonDoorItem(block, new Item.Settings()));
       }
     };
   }

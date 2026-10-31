@@ -102,7 +102,8 @@ class ServerConfigServiceTest {
                 true),
             SlidingDoorConfig.DEFAULT,
             LockConfig.DEFAULT,
-            KnockingConfig.DEFAULT));
+            KnockingConfig.DEFAULT,
+            AdvancementConfig.DEFAULT));
 
     final MultiBlockConfig stored = ConfigFile.load(paths, Instant.EPOCH).multiBlock();
     assertEquals(99, stored.maxDoorHeight());

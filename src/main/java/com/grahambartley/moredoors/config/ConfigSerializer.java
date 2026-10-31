@@ -16,6 +16,7 @@ public final class ConfigSerializer {
   static final String KEY_SLIDING_DOORS = "slidingDoors";
   static final String KEY_LOCKS = "locks";
   static final String KEY_KNOCKING = "knocking";
+  static final String KEY_ADVANCEMENTS = "advancements";
 
   static final String KEY_MIN_DOOR_HEIGHT = "minDoorHeight";
   static final String KEY_MAX_DOOR_HEIGHT = "maxDoorHeight";
@@ -39,6 +40,8 @@ public final class ConfigSerializer {
   static final String KEY_DOORBELL_RADIUS = "doorbellRadius";
   static final String KEY_DOORBELL_VOLUME = "doorbellVolume";
   static final String KEY_DOORBELL_COOLDOWN = "doorbellCooldown";
+  static final String KEY_ADVANCEMENT_GOAL_XP = "advancementGoalXp";
+  static final String KEY_ADVANCEMENT_CHALLENGE_XP = "advancementChallengeXp";
 
   private ConfigSerializer() {}
 
@@ -79,11 +82,16 @@ public final class ConfigSerializer {
     knocking.addProperty(KEY_DOORBELL_VOLUME, doorbells.volume());
     knocking.addProperty(KEY_DOORBELL_COOLDOWN, doorbells.cooldownTicks());
 
+    final JsonObject advancements = new JsonObject();
+    advancements.addProperty(KEY_ADVANCEMENT_GOAL_XP, config.advancements().goalXp());
+    advancements.addProperty(KEY_ADVANCEMENT_CHALLENGE_XP, config.advancements().challengeXp());
+
     final JsonObject root = new JsonObject();
     root.add(KEY_MULTI_BLOCK, multiBlock);
     root.add(KEY_SLIDING_DOORS, slidingDoors);
     root.add(KEY_LOCKS, locks);
     root.add(KEY_KNOCKING, knocking);
+    root.add(KEY_ADVANCEMENTS, advancements);
     return GSON.toJson(root);
   }
 
@@ -102,7 +110,8 @@ public final class ConfigSerializer {
             readMultiBlock(readObject(root, KEY_MULTI_BLOCK)),
             readSlidingDoors(readObject(root, KEY_SLIDING_DOORS)),
             readLocks(readObject(root, KEY_LOCKS)),
-            readKnocking(readObject(root, KEY_KNOCKING))));
+            readKnocking(readObject(root, KEY_KNOCKING)),
+            readAdvancements(readObject(root, KEY_ADVANCEMENTS))));
   }
 
   private static MultiBlockConfig readMultiBlock(final JsonObject object) {
@@ -168,6 +177,12 @@ public final class ConfigSerializer {
             readInt(object, KEY_DOORBELL_RADIUS, DoorbellConfig.DEFAULT_RADIUS),
             readInt(object, KEY_DOORBELL_VOLUME, DoorbellConfig.DEFAULT_VOLUME),
             readInt(object, KEY_DOORBELL_COOLDOWN, DoorbellConfig.DEFAULT_COOLDOWN_TICKS)));
+  }
+
+  private static AdvancementConfig readAdvancements(final JsonObject object) {
+    return new AdvancementConfig(
+        readInt(object, KEY_ADVANCEMENT_GOAL_XP, AdvancementConfig.DEFAULT_GOAL_XP),
+        readInt(object, KEY_ADVANCEMENT_CHALLENGE_XP, AdvancementConfig.DEFAULT_CHALLENGE_XP));
   }
 
   private static JsonObject readObject(final JsonObject root, final String key) {

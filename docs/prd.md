@@ -760,6 +760,7 @@ Vault advancements are hidden, and form their own branch from the root. Casing T
 | ADV-8 | An advancement earned in steps shows its progress, such as styles held or motions opened |
 | ADV-9 | Every advancement is granted by the server, to the player who did the thing, or who heard it for Security Theatre, and minigame and timer picks count the same |
 | ADV-10 | An advancement that a setting rules out, such as a feature turned off or a smaller size limit, cannot be earned, and hides nothing else |
+| ADV-11 | Seeing a pet use a pet door means being within 16 blocks with a clear line to the flap. Crossing a drawbridge means walking its deck from end to end, in either direction, with water under some part of it |
 
 **Not supported:** advancements a client can declare; a single linear path; a hidden advancement that blocks a visible one.
 
@@ -1213,6 +1214,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-9 | Deciding whether an entity passes a pet door costs one tamed check against the colliding entity, and never a search |
 | PERF-10 | A vault structure costs nothing while no player is inside its ward |
 | PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
+| PERF-12 | Advancements add no per-tick cost, except one distance check per tick for the five seconds after a player rings a doorbell |
 
 ### Persistence
 

@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.knock;
 
+import com.grahambartley.moredoors.advancement.DoorMilestone;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.SoundReach;
@@ -72,6 +74,7 @@ public final class DoorKnocking {
                     LOWEST_PITCH + world.getRandom().nextFloat() * PITCH_SPREAD)
                 .reaching(knocks.radius()));
     world.emitGameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+    ModCriteria.MILESTONE.trigger(player, DoorMilestone.KNOCKED);
     return true;
   }
 

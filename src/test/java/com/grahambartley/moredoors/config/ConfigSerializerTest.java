@@ -29,10 +29,27 @@ class ConfigSerializerTest {
             new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)),
             new LockConfig(
                 false, true, 5, false, new PickingConfig(new PickDurations(10, 20, 30, 40), false)),
-            new KnockingConfig(
-                new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)));
+            new KnockingConfig(new KnockConfig(false, 9, 55), new DoorbellConfig(false, 40, 30, 7)),
+            new AdvancementConfig(75, 0));
 
     assertEquals(original, parse(ConfigSerializer.toJson(original)));
+  }
+
+  @Test
+  @DisplayName("a file written before the advancements section loads the shipped experience")
+  void aFileWithoutAdvancementsLoadsTheDefaults() {
+    assertEquals(
+        AdvancementConfig.DEFAULT,
+        parse("{\"knocking\":{\"knockingEnabled\":false}}").advancements());
+  }
+
+  @Test
+  @DisplayName("experience outside the range is clamped on load")
+  void outOfRangeExperienceIsClampedOnLoad() {
+    assertEquals(
+        new AdvancementConfig(0, 1000),
+        parse("{\"advancements\":{\"advancementGoalXp\":-5,\"advancementChallengeXp\":9000}}")
+            .advancements());
   }
 
   @Test

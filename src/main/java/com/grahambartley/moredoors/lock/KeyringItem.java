@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.advancement.DoorMilestone;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
@@ -119,8 +121,12 @@ public class KeyringItem extends Item {
   }
 
   private static void add(final ItemStack keyring, final ItemStack key, final PlayerEntity player) {
-    KeyringContents.of(keyring).with(key).applyTo(keyring);
+    final KeyringContents filled = KeyringContents.of(keyring).with(key);
+    filled.applyTo(keyring);
     SoundPlayer.shared().atEntity(player, cue(SoundEvents.ITEM_BUNDLE_INSERT, player));
+    if (filled.isFull(capacity())) {
+      ModCriteria.MILESTONE.trigger(player, DoorMilestone.KEYRING_FILLED);
+    }
   }
 
   private static boolean takeOut(

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.client.config;
 import static com.grahambartley.moredoors.config.ConfigFixtures.LOCKS_OFF;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.KnockingConfig;
@@ -21,7 +22,8 @@ class SyncedServerConfigTest {
           SlidingDoorConfig.DEFAULT,
           LockConfig.DEFAULT,
           new KnockingConfig(
-              KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)));
+              KnockConfig.DEFAULT.withEnabled(false), DoorbellConfig.DEFAULT.withEnabled(false)),
+          AdvancementConfig.DEFAULT);
 
   private final SyncedServerConfig synced = new SyncedServerConfig();
 

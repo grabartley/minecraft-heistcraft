@@ -1,0 +1,31 @@
+package com.grahambartley.moredoors.advancement;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.util.StringIdentifiable;
+
+public enum DoorMilestone implements StringIdentifiable {
+  DOOR_CRAFTED("door_crafted"),
+  KNOCKED("knocked"),
+  DOORBELL_RUNG("doorbell_rung"),
+  DOORBELL_DITCHED("doorbell_ditched"),
+  LOCKED_DOOR_TRIED_WITH_KEY("locked_door_tried_with_key"),
+  PICK_SNAPPED("pick_snapped"),
+  PICK_REFUSED("pick_refused"),
+  KEYRING_FILLED("keyring_filled"),
+  PET_DOOR_SEEN("pet_door_seen"),
+  DRAWBRIDGE_CROSSED("drawbridge_crossed");
+
+  public static final Codec<DoorMilestone> CODEC =
+      StringIdentifiable.createCodec(DoorMilestone::values);
+
+  private final String name;
+
+  DoorMilestone(final String name) {
+    this.name = name;
+  }
+
+  @Override
+  public String asString() {
+    return name;
+  }
+}

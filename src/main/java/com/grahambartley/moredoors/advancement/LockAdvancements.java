@@ -1,0 +1,41 @@
+package com.grahambartley.moredoors.advancement;
+
+import com.grahambartley.moredoors.lock.DoorLock;
+import com.grahambartley.moredoors.lock.DoorLocks;
+import com.grahambartley.moredoors.lock.KeyAccess;
+import com.grahambartley.moredoors.lock.LockOutcome;
+import java.util.Optional;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+
+public final class LockAdvancements {
+
+  private LockAdvancements() {}
+
+  public static void credit(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final PlayerEntity player,
+      final LockOutcome outcome) {
+    if (!(player instanceof ServerPlayerEntity actor)) {
+      return;
+    }
+    LockAction.of(outcome).ifPresent(action -> ModCriteria.LOCK_ACTION.trigger(actor, action));
+    final Optional<DoorLock> lock = DoorLocks.store(world).get(anchor);
+    switch (outcome) {
+      case PICKED ->
+          lock.ifPresent(fitted -> ModCriteria.LOCK_PICKED.trigger(actor, fitted.metal()));
+      case PICK_BROKEN -> ModCriteria.MILESTONE.trigger(actor, DoorMilestone.PICK_SNAPPED);
+      case PICK_UNPICKABLE -> ModCriteria.MILESTONE.trigger(actor, DoorMilestone.PICK_REFUSED);
+      case REFUSED ->
+          lock.filter(fitted -> KeyAccess.hasAccess(actor, fitted.id()))
+              .ifPresent(
+                  fitted ->
+                      ModCriteria.MILESTONE.trigger(
+                          actor, DoorMilestone.LOCKED_DOOR_TRIED_WITH_KEY));
+      default -> {}
+    }
+  }
+}

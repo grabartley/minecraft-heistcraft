@@ -1,0 +1,28 @@
+{
+  "parent": "more-doors:door_to_door",
+  "display": {
+    "icon": {
+      "id": "more-doors:barn_door"
+    },
+    "title": {
+      "translate": "advancements.more-doors.it_fits.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.it_fits.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "more-doors:door_placed",
+      "conditions": {
+        "min_width": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ]
+}

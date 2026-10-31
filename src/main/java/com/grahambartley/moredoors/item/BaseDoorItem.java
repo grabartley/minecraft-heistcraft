@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.item;
 
+import com.grahambartley.moredoors.advancement.DoorMilestone;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.MultiBlockConfig;
@@ -19,12 +21,14 @@ import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.TallBlockItem;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorItem extends TallBlockItem {
@@ -35,6 +39,12 @@ public class BaseDoorItem extends TallBlockItem {
 
   public BaseDoorBlock getDoorBlock() {
     return (BaseDoorBlock) getBlock();
+  }
+
+  @Override
+  public void onCraftByPlayer(final ItemStack stack, final World world, final PlayerEntity player) {
+    super.onCraftByPlayer(stack, world, player);
+    ModCriteria.MILESTONE.trigger(player, DoorMilestone.DOOR_CRAFTED);
   }
 
   @Override
@@ -83,6 +93,7 @@ public class BaseDoorItem extends TallBlockItem {
 
     if (player instanceof ServerPlayerEntity serverPlayer) {
       Criteria.PLACED_BLOCK.trigger(serverPlayer, origin, context.getStack());
+      ModCriteria.DOOR_PLACED.trigger(serverPlayer, structure);
     }
     final BlockSoundGroup sounds = placed.getSoundGroup();
     SoundPlayer.shared()

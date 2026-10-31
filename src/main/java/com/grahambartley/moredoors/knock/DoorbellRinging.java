@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors.knock;
 
+import com.grahambartley.moredoors.advancement.DoorMilestone;
+import com.grahambartley.moredoors.advancement.DoorbellGetaways;
+import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.SoundReach;
@@ -37,6 +40,8 @@ public final class DoorbellRinging {
             pos,
             SoundCue.block(ModSounds.chime(), SoundReach.gainOf(doorbells.volume()), PITCH)
                 .reaching(doorbells.radius()));
+    ModCriteria.MILESTONE.trigger(presser, DoorMilestone.DOORBELL_RUNG);
+    DoorbellGetaways.shared().rung(world, pos, presser);
   }
 
   public static long ticksUntilReady(final ServerWorld world, final BlockPos pos) {

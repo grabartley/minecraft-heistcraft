@@ -1,0 +1,28 @@
+{
+  "parent": "more-doors:root",
+  "display": {
+    "icon": {
+      "id": "more-doors:glass_door"
+    },
+    "title": {
+      "translate": "advancements.more-doors.door_to_door.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.door_to_door.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "door_crafted"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crafted"
+    ]
+  ]
+}

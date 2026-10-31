@@ -18,14 +18,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ServerConfigOptionsTest {
 
   @Test
-  @DisplayName("the server's sections are sizes, then sliding, then locks, then knocking")
+  @DisplayName(
+      "the server's sections are sizes, then sliding, then locks, then knocking, then advancements")
   void listsItsSections() {
     assertEquals(
         List.of(
             SizeOptions.section(),
             SlidingOptions.section(),
             LockOptions.section(),
-            KnockingOptions.section()),
+            KnockingOptions.section(),
+            AdvancementOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -38,7 +40,8 @@ class ServerConfigOptionsTest {
         SizeOptions.options().size()
             + SlidingOptions.options().size()
             + LockOptions.options().size()
-            + KnockingOptions.options().size(),
+            + KnockingOptions.options().size()
+            + AdvancementOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -107,7 +110,9 @@ class ServerConfigOptionsTest {
             "knocking.doorbellsEnabled",
             "knocking.doorbellRadius",
             "knocking.doorbellVolume",
-            "knocking.doorbellCooldown"),
+            "knocking.doorbellCooldown",
+            "advancements.advancementGoalXp",
+            "advancements.advancementChallengeXp"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

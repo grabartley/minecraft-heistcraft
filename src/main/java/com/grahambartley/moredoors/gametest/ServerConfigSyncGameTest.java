@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.ConfigFile;
 import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.LockConfig;
@@ -28,14 +29,16 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
           MultiBlockConfig.DEFAULT,
           new SlidingDoorConfig(false, 20),
           LockConfig.DEFAULT,
-          KnockingConfig.DEFAULT);
+          KnockingConfig.DEFAULT,
+          AdvancementConfig.DEFAULT);
 
   private static final MoreDoorsConfig LOCKS_OFF =
       new MoreDoorsConfig(
           MultiBlockConfig.DEFAULT,
           SlidingDoorConfig.DEFAULT,
           LockConfig.DEFAULT.withLocksEnabled(false).withLockpickingEnabled(false),
-          KnockingConfig.DEFAULT);
+          KnockingConfig.DEFAULT,
+          AdvancementConfig.DEFAULT);
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void serverStartLoadsTheWorldsConfig(TestContext context) {

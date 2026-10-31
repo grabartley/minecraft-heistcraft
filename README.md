@@ -28,6 +28,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
+- **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
 ## The doors
 
@@ -209,6 +210,8 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `doorbellRadius` | 24 | How far a doorbell is heard, from 1 to 64 blocks |
 | `doorbellVolume` | 80 | How loud a doorbell is, from 1 to 100% |
 | `doorbellCooldown` | 40 | Ticks before a doorbell can ring again, from 0 to 1200. Never under one second |
+| `advancementGoalXp` | 50 | Experience for earning a goal advancement, from 0 to 1000 |
+| `advancementChallengeXp` | 100 | Experience for earning a challenge advancement, from 0 to 1000 |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -243,6 +246,8 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors knocking doorbellRadius <1..64>
 /moredoors knocking doorbellVolume <1..100>
 /moredoors knocking doorbellCooldown <0..1200>
+/moredoors advancements advancementGoalXp <0..1000>
+/moredoors advancements advancementChallengeXp <0..1000>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

@@ -43,12 +43,6 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   }
 
   @Override
-  protected void init() {
-    super.init();
-    this.titleY = 6;
-  }
-
-  @Override
   public boolean shouldPause() {
     return false;
   }
@@ -83,7 +77,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
         x + LockpickingLayout.WELL_RIGHT,
         y + LockpickingLayout.WELL_BOTTOM);
     drawFace(context);
-    drawPlug(context, delta);
+    drawPlug(context);
     drawPick(context);
     context.disableScissor();
     drawStrain(context);
@@ -214,13 +208,13 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     context.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
   }
 
-  private void drawPlug(final DrawContext context, final float delta) {
+  private void drawPlug(final DrawContext context) {
     final MatrixStack matrices = context.getMatrices();
     matrices.push();
     matrices.translate(x + LockpickingLayout.LOCK_X, y + LockpickingLayout.LOCK_Y, 0.0);
     matrices.multiply(
         RotationAxis.POSITIVE_Z.rotationDegrees(
-            MathHelper.lerp(delta, (float) previousTurn, (float) shownTurn)));
+            MathHelper.lerp(tickProgress(), (float) previousTurn, (float) shownTurn)));
     final SheetRegion plug = LockFaceSheet.PLUG.region();
     context.drawTexture(
         LockFaceSheet.TEXTURE,
@@ -239,6 +233,10 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
         LockpickingLayout.WRENCH_X,
         LockpickingLayout.WRENCH_Y);
     matrices.pop();
+  }
+
+  private float tickProgress() {
+    return this.client == null ? 1.0f : this.client.getRenderTickCounter().getTickDelta(false);
   }
 
   private void drawPick(final DrawContext context) {

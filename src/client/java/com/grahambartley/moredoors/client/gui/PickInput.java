@@ -12,7 +12,7 @@ public final class PickInput {
   }
 
   public PickControl aim(final int angle, final boolean held) {
-    pointed = new PickControl(angle, false).angle();
+    pointed = PickControl.clampAngle(angle);
     return follow(held);
   }
 

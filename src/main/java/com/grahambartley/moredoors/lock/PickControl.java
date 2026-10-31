@@ -6,6 +6,10 @@ public record PickControl(int angle, boolean turning) {
   public static final PickControl RESTING = new PickControl(ANGLE_TOP / 2, false);
 
   public PickControl {
-    angle = Math.clamp((long) angle, 0, ANGLE_TOP);
+    angle = clampAngle(angle);
+  }
+
+  public static int clampAngle(final int angle) {
+    return (int) Math.clamp((long) angle, 0, ANGLE_TOP);
   }
 }

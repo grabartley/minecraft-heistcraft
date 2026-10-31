@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 
 public final class VaultEvents {
 
@@ -69,12 +70,63 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<PlayerAtSite> DOOR_DRILLED =
+      EventFactory.createArrayBacked(
+          PlayerAtSite.class,
+          listeners ->
+              (world, site, player) -> {
+                for (final PlayerAtSite listener : listeners) {
+                  listener.onPlayerAtSite(world, site, player);
+                }
+              });
+
+  public static final Event<PlayerAtSite> DEED_USED =
+      EventFactory.createArrayBacked(
+          PlayerAtSite.class,
+          listeners ->
+              (world, site, player) -> {
+                for (final PlayerAtSite listener : listeners) {
+                  listener.onPlayerAtSite(world, site, player);
+                }
+              });
+
+  public static final Event<PlayerAtSite> AUDITOR_DEFEATED =
+      EventFactory.createArrayBacked(
+          PlayerAtSite.class,
+          listeners ->
+              (world, site, player) -> {
+                for (final PlayerAtSite listener : listeners) {
+                  listener.onPlayerAtSite(world, site, player);
+                }
+              });
+
+  public static final Event<BoxTaken> BOX_TAKEN =
+      EventFactory.createArrayBacked(
+          BoxTaken.class,
+          listeners ->
+              (world, site, player, box, topPrize) -> {
+                for (final BoxTaken listener : listeners) {
+                  listener.onBoxTaken(world, site, player, box, topPrize);
+                }
+              });
+
   private VaultEvents() {}
 
   @FunctionalInterface
   public interface BandChanged {
 
     void onBandChanged(ServerWorld world, VaultSite site, HeatBand from, HeatBand to);
+  }
+
+  @FunctionalInterface
+  public interface BoxTaken {
+
+    void onBoxTaken(
+        ServerWorld world,
+        VaultSite site,
+        ServerPlayerEntity player,
+        BlockPos box,
+        boolean topPrize);
   }
 
   @FunctionalInterface

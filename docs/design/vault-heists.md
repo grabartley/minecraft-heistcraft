@@ -4,7 +4,7 @@ This is the design behind [PRD section 5.24](../prd.md). The structure images ar
 
 ## The pitch
 
-Illagers have been banking it. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you slip, the bells start, the shutters drop, and the building tries to kill you.
+Illagers bank the loot from their raids. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you slip, the bells start, the shutters drop, and the building tries to kill you.
 
 Off by default. Only new chunks. Your existing locks, picks and vault doors become the whole game loop, so it feels like what the mod was always building toward.
 

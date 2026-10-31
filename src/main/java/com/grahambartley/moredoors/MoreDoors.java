@@ -6,6 +6,9 @@ import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.alarm.AlarmListener;
 import com.grahambartley.moredoors.block.SaloonRests;
 import com.grahambartley.moredoors.block.entity.ModBlockEntities;
+import com.grahambartley.moredoors.camouflage.CamouflageLooks;
+import com.grahambartley.moredoors.camouflage.CamouflagePick;
+import com.grahambartley.moredoors.camouflage.CamouflageSync;
 import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
@@ -57,6 +60,7 @@ public class MoreDoors implements ModInitializer {
     ModNetworking.registerPayloads();
     DoorStructures.register();
     DoorLocks.register();
+    CamouflageLooks.register();
     SaloonRests.register();
     ModDoors.register();
     ModBlockEntities.register(ModDoors.doors());
@@ -66,6 +70,7 @@ public class MoreDoors implements ModInitializer {
     DoorDyeRecipes.register();
     ModSounds.register();
     DoorOperationGates.shared().register(new LockOpeningGate());
+    CamouflagePick.register();
     LockUse.register();
     LockBreaking.register();
     LockPicking.register();
@@ -98,6 +103,7 @@ public class MoreDoors implements ModInitializer {
                 .toList());
     ServerConfigSync.register();
     DoorLockSync.register();
+    CamouflageSync.register();
     PickingSync.register();
     MoreDoorsCommands.register();
     ConfigEditRequests.register();

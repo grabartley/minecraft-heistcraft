@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.client.lock;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
+import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
@@ -82,7 +83,8 @@ public final class DoorLockRenderer {
     final MoreDoorsConfig config = MoreDoorsClient.serverConfig().get();
     if (!LockableDoors.isLockable(state)
         || !TrapdoorLocks.enforced(config, state)
-        || BuiltInLocks.isBuiltIn(state.getBlock(), config)) {
+        || BuiltInLocks.isBuiltIn(state.getBlock(), config)
+        || (config.camouflage().hidesLock() && CamouflageDoorBlock.isShut(state))) {
       return;
     }
     if (state.getBlock() instanceof TrapdoorBlock) {
@@ -110,12 +112,12 @@ public final class DoorLockRenderer {
     final boolean swings = state.get(DoorBlock.OPEN) && !slides && leafSwing.isEmpty();
     final int leafWidth =
         leafSwing.map(LeafSwing::width).orElseGet(() -> LockLeaf.widthAt(world, pos));
-    final Vec3d offset =
-        LockPlacement.offsetFor(state.with(DoorBlock.OPEN, false), leafWidth, face);
+    final Vec3d offset = LockPlacement.offsetFor(state, leafWidth, face);
     final double progress = LeafSwing.progressAt(world, pos, tick);
     final Vec3d swung =
         swings
-            ? LockSwing.swing(offset, facing, state.get(DoorBlock.HINGE))
+            ? LockSwing.swing(
+                offset, facing, state.get(DoorBlock.HINGE), LockPlacement.leafThickness(state))
             : leafSwing
                 .map(leaf -> leaf.swing(offset, progress))
                 .orElseGet(() -> offset.add(SlidingPanelOffsets.at(world, pos, tick)));

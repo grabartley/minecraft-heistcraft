@@ -144,7 +144,10 @@ public final class ModDoors {
                   "drawbridge_door",
                   ModBlockSetTypes.DRAWBRIDGE,
                   DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH))
-              .with(DoorKind.DRAWBRIDGE));
+              .with(DoorKind.DRAWBRIDGE),
+          DoorDefinition.of(
+                  "camouflage_door", ModBlockSetTypes.STONE_DOOR, DoorSettings.opaqueStone())
+              .with(DoorKind.CAMOUFLAGE));
 
   private static List<RegisteredDoor> doors = List.of();
 

@@ -19,6 +19,7 @@ public final class ConfigSerializer {
           ConfigJsonSections.KNOCKING,
           ConfigJsonSections.ADVANCEMENTS,
           ConfigJsonSections.LOOT,
+          ConfigJsonSections.CAMOUFLAGE,
           ConfigJsonSections.HATCHES,
           ConfigJsonSections.BUILT_IN_LOCKS,
           ConfigJsonSections.GATE_LEVERS,

@@ -309,8 +309,9 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-19 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
-| STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully, except the vault door, which they leave alone because they would stand in its sweep. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door, and they route around doors they will not open |
+| STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully, except the vault door, which they leave alone because they would stand in its sweep, and the camouflage door, which they treat as the wall it looks like. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door, and they route around doors they will not open |
 | STYLE-23 | A door larger than one block, other than a camouflage door, is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
+| STYLE-24 | A camouflage door draws the blocks it copies, per 5.22, instead of a look of its own. It has no frame, handle or hinge to see. With nothing copied it is plain stone |
 
 **Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of knocking, or of locking other than the saloon door and the portcullis; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
 
@@ -920,14 +921,17 @@ The player sets a camouflage door into a brick wall. Shut, it is a brick wall, w
 | CAMO-2 | Only full, solid, opaque cube blocks can be copied. A cell with nothing to copy uses the closest allowed cell, then plain stone |
 | CAMO-3 | Sneak and use with a block item in hand sets the look, and does not use up the item. This wins over a key carried in the inventory, as a stated exception to LOCK-15 and DOOR-2. With any other item, sneak and use operates the lock as usual |
 | CAMO-4 | A shut camouflage door fills its whole block, so it sits flush in the wall |
-| CAMO-5 | Open, its leaf shows the same look on both faces |
+| CAMO-5 | Open, its leaf is a quarter of a block thick and shows the same look on both faces. Its edges are strips of the copied block |
 | CAMO-6 | Biome colours on a copied block follow the door's position |
 | CAMO-7 | A fitted lock is not drawn while the door is shut |
 | CAMO-8 | A knock uses the copied block's sound, at a slightly hollow pitch |
 | CAMO-9 | Breaking a camouflage door returns one door item, and the look is not kept |
 | CAMO-10 | The look is drawn from whatever the active resource pack supplies for the copied block |
+| CAMO-11 | Shut, a camouflage door counts as an opaque full block for light, shading and hidden faces, so nothing around it changes |
+| CAMO-12 | The look is set per cell, both on placement and by hand. Sneak and use changes the cell that was clicked |
+| CAMO-13 | Blocks tinted by biome are named by the `more-doors:camouflage_tinted` block tag, which holds grass blocks and can be added to by a data pack. `camouflageCopiesTinted` off stops those blocks being copied, and looks already on a door stay |
 
-**Not supported:** copying a block that is not a full cube; a door that hides by sliding; a door that keeps its look on the item.
+**Not supported:** copying a block that is not a full cube, which rules out leaves, since they are see-through and not solid; a door that hides by sliding; a door that keeps its look on the item.
 
 **Enforcement:** the server stores each cell's look. The client draws what it is told, and a client cannot change a look without a real use.
 
@@ -1287,6 +1291,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies, and the stained glass door follows whatever glass and stained glass textures it supplies |
 | COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list. Any entity the game counts as tameable and that has an owner is tamed for a pet door |
 | COMPAT-12 | A trapdoor carrying a lock remains the block it was |
+| COMPAT-14 | A camouflage door draws through the Fabric renderer API only, and tells connected texture mods what it looks like through Fabric's block appearance call. A renderer without that API draws it as plain stone |
 | COMPAT-13 | Mods that add items through loot tables, such as Artifacts, work with vault boxes with no integration written for them |
 
 ## 9. Release Criteria

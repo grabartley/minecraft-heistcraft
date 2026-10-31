@@ -27,6 +27,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `bone_door` | Crypts, fossil builds | Pale ribs across the door and nothing else |
 | `sculk_door` | Ancient cities, stealth bases | Dark plain door with sculk creeping up from the foot only |
 | `bookshelf_door` | Secret rooms | Looks exactly like a bookshelf when shut |
+| `camouflage_door` | Hidden rooms in any wall | Draws the blocks around it, so its own model is a plain stone cube and a thick plain leaf |
 | `porthole_door` | Ships, submarines | One brass porthole per leaf |
 | `wrought_iron_door` | Estates, gardens | Scrolled gate pales with gold caps |
 | `dutch_door` | Farmhouses, stables | Split in two, with a shelf on the lower half |

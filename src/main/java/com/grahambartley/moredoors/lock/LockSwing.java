@@ -21,7 +21,15 @@ public final class LockSwing {
   }
 
   public static Vec3d swing(final Vec3d offset, final Direction facing, final DoorHinge hinge) {
-    final Vec3d pivot = hingePost(facing, hinge);
+    return swing(offset, facing, hinge, LockPlacement.LEAF_THICKNESS);
+  }
+
+  public static Vec3d swing(
+      final Vec3d offset,
+      final Direction facing,
+      final DoorHinge hinge,
+      final double leafThickness) {
+    final Vec3d pivot = hingePost(facing, hinge, leafThickness);
     final double turn = Math.toRadians(turnDegrees(true, facing, hinge));
     final double alongX = offset.getX() - pivot.getX();
     final double alongZ = offset.getZ() - pivot.getZ();
@@ -32,8 +40,13 @@ public final class LockSwing {
   }
 
   static Vec3d hingePost(final Direction facing, final DoorHinge hinge) {
+    return hingePost(facing, hinge, LockPlacement.LEAF_THICKNESS);
+  }
+
+  private static Vec3d hingePost(
+      final Direction facing, final DoorHinge hinge, final double leafThickness) {
     final Direction opening = LockPlacement.openingDirection(facing, hinge);
-    final double halfLeaf = LockPlacement.LEAF_THICKNESS / 2.0;
+    final double halfLeaf = leafThickness / 2.0;
     final double edgeInset = 0.5 - halfLeaf;
     final double faceInset = -0.5 + halfLeaf;
     return new Vec3d(

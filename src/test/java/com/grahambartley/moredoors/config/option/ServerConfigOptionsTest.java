@@ -28,6 +28,7 @@ class ServerConfigOptionsTest {
             KnockingOptions.section(),
             AdvancementOptions.section(),
             LootOptions.section(),
+            CamouflageOptions.section(),
             HatchOptions.section(),
             BuiltInLockOptions.section(),
             GateLeverOptions.section(),
@@ -49,6 +50,7 @@ class ServerConfigOptionsTest {
             + KnockingOptions.options().size()
             + AdvancementOptions.options().size()
             + LootOptions.options().size()
+            + CamouflageOptions.options().size()
             + HatchOptions.options().size()
             + BuiltInLockOptions.options().size()
             + GateLeverOptions.options().size()
@@ -130,6 +132,9 @@ class ServerConfigOptionsTest {
             "loot.worldLootWeight",
             "loot.lockLootEnabled",
             "loot.pickLootEnabled",
+            "camouflage.camouflageHidesLock",
+            "camouflage.camouflagePickByHand",
+            "camouflage.camouflageCopiesTinted",
             "hatches.trapdoorLocksEnabled",
             "builtInLocks.builtInLocksEnabled",
             "builtInLocks.vaultDoorMetal",

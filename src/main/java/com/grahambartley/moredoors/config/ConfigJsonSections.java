@@ -16,7 +16,11 @@ public final class ConfigJsonSections {
   static final String KEY_KNOCKING = "knocking";
   static final String KEY_ADVANCEMENTS = "advancements";
   static final String KEY_LOOT = "loot";
+  static final String KEY_CAMOUFLAGE = "camouflage";
   static final String KEY_HATCHES = "hatches";
+  static final String KEY_CAMOUFLAGE_HIDES_LOCK = "camouflageHidesLock";
+  static final String KEY_CAMOUFLAGE_PICK_BY_HAND = "camouflagePickByHand";
+  static final String KEY_CAMOUFLAGE_COPIES_TINTED = "camouflageCopiesTinted";
   static final String KEY_BUILT_IN_LOCKS = "builtInLocks";
   static final String KEY_GATE_LEVERS = "gateLevers";
   static final String KEY_SWITCHES = "switches";
@@ -121,6 +125,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withLoot,
           ConfigJsonSections::lootJson,
           ConfigJsonSections::readLoot);
+
+  public static final ConfigJsonSection<CamouflageConfig> CAMOUFLAGE =
+      new ConfigJsonSection<>(
+          KEY_CAMOUFLAGE,
+          MoreDoorsConfig::camouflage,
+          MoreDoorsConfig::withCamouflage,
+          ConfigJsonSections::camouflageJson,
+          ConfigJsonSections::readCamouflage);
 
   public static final ConfigJsonSection<HatchConfig> HATCHES =
       new ConfigJsonSection<>(
@@ -233,6 +245,14 @@ public final class ConfigJsonSections {
     return loot;
   }
 
+  private static JsonObject camouflageJson(final CamouflageConfig config) {
+    final JsonObject camouflage = new JsonObject();
+    camouflage.addProperty(KEY_CAMOUFLAGE_HIDES_LOCK, config.hidesLock());
+    camouflage.addProperty(KEY_CAMOUFLAGE_PICK_BY_HAND, config.pickByHand());
+    camouflage.addProperty(KEY_CAMOUFLAGE_COPIES_TINTED, config.copiesTinted());
+    return camouflage;
+  }
+
   private static JsonObject hatchesJson(final HatchConfig config) {
     final JsonObject hatches = new JsonObject();
     hatches.addProperty(KEY_TRAPDOOR_LOCKS_ENABLED, config.trapdoorLocksEnabled());
@@ -318,6 +338,13 @@ public final class ConfigJsonSections {
     return new AdvancementConfig(
         readInt(object, KEY_ADVANCEMENT_GOAL_XP, AdvancementConfig.DEFAULT_GOAL_XP),
         readInt(object, KEY_ADVANCEMENT_CHALLENGE_XP, AdvancementConfig.DEFAULT_CHALLENGE_XP));
+  }
+
+  private static CamouflageConfig readCamouflage(final JsonObject object) {
+    return new CamouflageConfig(
+        readBoolean(object, KEY_CAMOUFLAGE_HIDES_LOCK, CamouflageConfig.DEFAULT_HIDES_LOCK),
+        readBoolean(object, KEY_CAMOUFLAGE_PICK_BY_HAND, CamouflageConfig.DEFAULT_PICK_BY_HAND),
+        readBoolean(object, KEY_CAMOUFLAGE_COPIES_TINTED, CamouflageConfig.DEFAULT_COPIES_TINTED));
   }
 
   private static HatchConfig readHatches(final JsonObject object) {

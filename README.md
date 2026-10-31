@@ -23,7 +23,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Fill any doorway with one item.** Place a door into an opening and it builds a door to match, from one block by two up to five by five by default. An even width splits into a double door. Sneak while placing to get one leaf instead. However big it is, it is one door: use any part to open it, break any part and you get one item back.
 - **Build with new styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice, amethyst, bookshelf, stained glass and more. Every one is crafted like a vanilla door and sits in the **More Doors** creative tab.
 - **Use doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise into the top of the doorway. The curtain and the automatic door part from the middle, and the automatic door opens by itself when a player walks up. The vault door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them ever closes on anyone.
-- **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
+- **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall, and the camouflage door hides in any wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
 - **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then sneak and use it with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
@@ -40,7 +40,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 Every door opens by hand unless the table says otherwise. Hand-opened doors are opened by villagers too, except the roller shutter, vault door and drawbridge.
 
 <details>
-<summary><b>All 34 doors and their recipes</b></summary>
+<summary><b>All 35 doors and their recipes</b></summary>
 
 | Door | Recipe | Moves | Opens |
 |---|---|---|---|
@@ -68,6 +68,7 @@ Every door opens by hand unless the table says otherwise. Hand-opened doors are 
 | Amethyst Door | 4 amethyst shards with 2 calcite through the middle | Swings | By hand |
 | Sculk Door | 4 sculk with 2 polished deepslate through the middle | Swings | By hand |
 | Bookshelf Door | 6 bookshelves | Swings | By hand |
+| Camouflage Door | 4 cobblestone with 2 ink sacs through the middle | Swings | By hand |
 | Stained Glass Door | 4 glass panes with 2 iron nuggets through the middle, then any dye | Swings | By hand |
 | Dutch Door | 2 oak trapdoors over 4 oak planks | Swings, top half on its own | By hand |
 | Pet Door | 4 oak planks over 2 leather | Swings | By hand |
@@ -95,6 +96,7 @@ The netherite door also needs a netherite upgrade smithing template. Wooden and 
 - **Dutch door.** Use the top half to open just the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.
 - **Pet door.** Tamed cats, dogs, parrots and other small tamed pets walk through the flap at its foot while the door is shut and unlocked. Nothing else does.
 - **Bookshelf door.** Shut, it fills its whole block, so it sits flush in a bookshelf wall.
+- **Camouflage door.** Each cell copies the block beside it, and the top row copies the block above it, so a shut door disappears into its wall. Only full, solid, opaque blocks can be copied. Sneak and use a cell with such a block in hand to choose its look, which keeps the block. A lock on it is hidden while it is shut, and a knock sounds like the copied block, only hollow. Villagers leave it alone.
 - **Stained glass door and curtain.** Craft with any dye to colour them, and again to change the colour. The colour stays with the door when you break it and place it again.
 - **Sculk door.** Opens and closes without a sound or a vibration, so sculk sensors and wardens never notice it. Knocking on it is still heard.
 - **Amethyst door.** Chimes as it opens and closes.

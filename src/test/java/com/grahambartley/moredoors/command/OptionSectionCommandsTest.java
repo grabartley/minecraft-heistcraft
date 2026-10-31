@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
+import com.grahambartley.moredoors.config.CamouflageConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.LocksmithConfig;
@@ -18,6 +19,7 @@ import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.config.option.AdvancementOptions;
 import com.grahambartley.moredoors.config.option.AlarmOptions;
 import com.grahambartley.moredoors.config.option.BuiltInLockOptions;
+import com.grahambartley.moredoors.config.option.CamouflageOptions;
 import com.grahambartley.moredoors.config.option.ConfigSection;
 import com.grahambartley.moredoors.config.option.GateLeverOptions;
 import com.grahambartley.moredoors.config.option.HatchOptions;
@@ -48,6 +50,10 @@ class OptionSectionCommandsTest {
             AdvancementOptions.section(),
             MoreDoorsConfig.DEFAULT.withAdvancements(new AdvancementConfig(10, 20)),
             new Object[] {"10", "20"}),
+        Arguments.of(
+            CamouflageOptions.section(),
+            MoreDoorsConfig.DEFAULT.withCamouflage(new CamouflageConfig(false, true, false)),
+            new Object[] {"false", "true", "false"}),
         Arguments.of(
             HatchOptions.section(),
             MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false)),

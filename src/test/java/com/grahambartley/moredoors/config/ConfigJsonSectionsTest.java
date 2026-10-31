@@ -44,6 +44,9 @@ class ConfigJsonSectionsTest {
             ConfigJsonSections.LOOT,
             MoreDoorsConfig.DEFAULT.withLoot(new LootConfig(false, 7, true, false))),
         Arguments.of(
+            ConfigJsonSections.CAMOUFLAGE,
+            MoreDoorsConfig.DEFAULT.withCamouflage(new CamouflageConfig(false, false, false))),
+        Arguments.of(
             ConfigJsonSections.HATCHES,
             MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false))),
         Arguments.of(

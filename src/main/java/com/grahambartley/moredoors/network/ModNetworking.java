@@ -10,6 +10,7 @@ public final class ModNetworking {
     PayloadTypeRegistry.playS2C()
         .register(SyncServerConfigPayload.ID, SyncServerConfigPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(DoorLockSyncPayload.ID, DoorLockSyncPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(CamouflageSyncPayload.ID, CamouflageSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(PickingSyncPayload.ID, PickingSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(PickFeelPayload.ID, PickFeelPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(RangedSoundPayload.ID, RangedSoundPayload.CODEC);

@@ -17,6 +17,7 @@ class DoorKindTest {
     return Stream.of(
         Arguments.of(DoorKind.MULTI_BLOCK, false),
         Arguments.of(DoorKind.BOOKSHELF, false),
+        Arguments.of(DoorKind.CAMOUFLAGE, false),
         Arguments.of(DoorKind.DYED, false),
         Arguments.of(DoorKind.DUTCH, false),
         Arguments.of(DoorKind.PET, false),
@@ -64,7 +65,10 @@ class DoorKindTest {
   @DisplayName("villagers leave rising doors, the drawbridge, and the vault door alone")
   void villagersLeaveRisingDoorsTheDrawbridgeAndTheVault(final DoorKind kind) {
     assertEquals(
-        kind.rises() || kind == DoorKind.DRAWBRIDGE || kind == DoorKind.VAULT,
+        kind.rises()
+            || kind == DoorKind.DRAWBRIDGE
+            || kind == DoorKind.VAULT
+            || kind == DoorKind.CAMOUFLAGE,
         kind.villagersLeaveIt());
   }
 }

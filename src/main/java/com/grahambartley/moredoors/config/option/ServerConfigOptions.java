@@ -14,6 +14,7 @@ public final class ServerConfigOptions {
           KnockingOptions.section(),
           AdvancementOptions.section(),
           LootOptions.section(),
+          CamouflageOptions.section(),
           HatchOptions.section(),
           BuiltInLockOptions.section(),
           GateLeverOptions.section(),

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.advancement;
 
+import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockOutcome;
@@ -32,6 +33,11 @@ public final class LockAdvancements {
               .ifPresent(
                   fitted ->
                       ModCriteria.MILESTONE.trigger(actor, DoorMilestone.ALARMED_LOCK_FITTED));
+      case LOCKED -> {
+        if (CamouflageDoorBlock.isShut(world.getBlockState(anchor))) {
+          ModCriteria.MILESTONE.trigger(actor, DoorMilestone.CAMOUFLAGE_LOCKED);
+        }
+      }
       case PICK_BROKEN -> ModCriteria.MILESTONE.trigger(actor, DoorMilestone.PICK_SNAPPED);
       case PICK_UNPICKABLE -> ModCriteria.MILESTONE.trigger(actor, DoorMilestone.PICK_REFUSED);
       case REFUSED ->

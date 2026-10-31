@@ -26,6 +26,7 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
   private static final Set<String> HIDDEN =
       Set.of(
           "did_you_try_the_key",
+          "nothing_to_see_here",
           "snap_decision",
           "nice_try",
           "ding_dong_ditch",

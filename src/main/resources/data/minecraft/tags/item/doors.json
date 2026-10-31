@@ -33,6 +33,7 @@
     "more-doors:curtain_door",
     "more-doors:automatic_door",
     "more-doors:vault_door",
-    "more-doors:drawbridge_door"
+    "more-doors:drawbridge_door",
+    "more-doors:camouflage_door"
   ]
 }

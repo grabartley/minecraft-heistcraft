@@ -52,7 +52,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public int variantCount() {
     return switch (kind) {
       case MULTI_BLOCK, VAULT -> MULTI_BLOCK_VARIANTS;
-      case BOOKSHELF -> BOOKSHELF_VARIANTS;
+      case BOOKSHELF, CAMOUFLAGE -> BOOKSHELF_VARIANTS;
       case DYED -> DYED_VARIANTS;
       case DUTCH -> DUTCH_VARIANTS;
       case PET -> PET_VARIANTS;
@@ -76,7 +76,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public List<Path> blockModels() {
     return switch (kind) {
       case MULTI_BLOCK, VAULT -> multiBlockModels();
-      case BOOKSHELF -> bookshelfModels();
+      case BOOKSHELF, CAMOUFLAGE -> bookshelfModels();
       case DYED -> dyedModels();
       case DUTCH -> dutchModels();
       case PET -> petModels();
@@ -256,7 +256,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
           List.of(blockModel(SLIDING_PANEL_MODEL));
       case CURTAIN -> List.of(blockModel(CURTAIN_PANEL_MODEL));
       case DRAWBRIDGE -> List.of(blockModel(DRAWBRIDGE_PANEL_MODEL));
-      case SALOON -> List.of();
+      case SALOON, CAMOUFLAGE -> List.of();
     };
   }
 

@@ -68,6 +68,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0058](0058-a-failed-pick-is-an-event-and-the-alarm-only-listens.md) | A failed pick is an event, and the alarm only listens |
 | [0059](0059-a-locksmith-trades-through-vanilla-with-small-steps-around-it.md) | A locksmith trades through vanilla, with small steps around it |
 | [0060](0060-a-village-shop-is-always-in-the-pool-and-the-generator-decides.md) | A village shop is always in the pool, and the generator decides |
+| [0061](0061-a-camouflage-door-is-an-opaque-block-that-draws-another-blocks-model.md) | A camouflage door is an opaque block that draws another block's model |
 
 ## Writing A New Record
 

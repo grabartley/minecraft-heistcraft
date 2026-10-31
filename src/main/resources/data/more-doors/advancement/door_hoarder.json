@@ -352,6 +352,16 @@
           }
         ]
       }
+    },
+    "camouflage_door": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "more-doors:camouflage_door"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -456,6 +466,9 @@
     ],
     [
       "drawbridge_door"
+    ],
+    [
+      "camouflage_door"
     ]
   ]
 }

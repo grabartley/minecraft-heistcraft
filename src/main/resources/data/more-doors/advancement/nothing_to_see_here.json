@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:now_you_see_me",
+  "display": {
+    "icon": {
+      "id": "more-doors:camouflage_door"
+    },
+    "title": {
+      "translate": "advancements.more-doors.nothing_to_see_here.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.nothing_to_see_here.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "locked": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "camouflage_locked"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "locked"
+    ]
+  ]
+}

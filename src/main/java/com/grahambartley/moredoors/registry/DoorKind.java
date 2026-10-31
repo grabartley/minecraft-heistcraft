@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 public enum DoorKind {
   MULTI_BLOCK(DoorInteractionPipeline.STANDARD),
   BOOKSHELF(DoorInteractionPipeline.STANDARD),
+  CAMOUFLAGE(DoorInteractionPipeline.STANDARD),
   DYED(DoorInteractionPipeline.STANDARD),
   DUTCH(DoorInteractionPipeline.DUTCH),
   PET(DoorInteractionPipeline.STANDARD),
@@ -28,7 +29,7 @@ public enum DoorKind {
   }
 
   public boolean villagersLeaveIt() {
-    return rises() || this == DRAWBRIDGE || this == VAULT;
+    return rises() || this == DRAWBRIDGE || this == VAULT || this == CAMOUFLAGE;
   }
 
   public boolean parts() {

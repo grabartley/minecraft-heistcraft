@@ -1,6 +1,11 @@
 package com.grahambartley.moredoors;
 
 import com.grahambartley.moredoors.block.entity.ModBlockEntities;
+import com.grahambartley.moredoors.camouflage.CamouflageAppearance;
+import com.grahambartley.moredoors.client.camouflage.CamouflageModels;
+import com.grahambartley.moredoors.client.camouflage.CamouflageTints;
+import com.grahambartley.moredoors.client.camouflage.ClientCamouflage;
+import com.grahambartley.moredoors.client.camouflage.ClientCamouflagePick;
 import com.grahambartley.moredoors.client.config.ClientStateManager;
 import com.grahambartley.moredoors.client.config.ClientStatePaths;
 import com.grahambartley.moredoors.client.config.SettingsHint;
@@ -31,6 +36,7 @@ public class MoreDoorsClient implements ClientModInitializer {
   private static final SyncedServerConfig serverConfig = new SyncedServerConfig();
   private static final ClientDoorLocks doorLocks = new ClientDoorLocks();
   private static final ClientPicking picking = new ClientPicking();
+  private static final ClientCamouflage camouflage = new ClientCamouflage();
 
   private static ClientStateManager clientState;
 
@@ -46,6 +52,10 @@ public class MoreDoorsClient implements ClientModInitializer {
     return doorLocks;
   }
 
+  public static ClientCamouflage camouflage() {
+    return camouflage;
+  }
+
   public static ClientPicking picking() {
     return picking;
   }
@@ -59,6 +69,9 @@ public class MoreDoorsClient implements ClientModInitializer {
     DoorRenderLayers.register(ModDoors.doors());
     DyedDoorTints.register(ModDoors.doors());
     DyedDoorModels.register(ModDoors.doors());
+    CamouflageModels.register(ModDoors.doors());
+    CamouflageTints.register(ModDoors.doors(), camouflage);
+    CamouflageAppearance.useClientLooks(pos -> camouflage.at(pos).map(ClientCamouflage.Cell::look));
     MechanismModels.register();
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
@@ -69,6 +82,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(
         ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
+    UseBlockCallback.EVENT.register(new ClientCamouflagePick(serverConfig::get));
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, serverConfig::get));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
   }

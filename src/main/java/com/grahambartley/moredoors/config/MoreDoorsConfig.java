@@ -9,6 +9,7 @@ public record MoreDoorsConfig(
     KnockingConfig knocking,
     AdvancementConfig advancements,
     LootConfig loot,
+    CamouflageConfig camouflage,
     HatchConfig hatches,
     BuiltInLockConfig builtInLocks,
     GateLeverConfig gateLevers,
@@ -40,6 +41,10 @@ public record MoreDoorsConfig(
 
   public MoreDoorsConfig withLoot(final LootConfig updated) {
     return edited(edit -> edit.loot = updated);
+  }
+
+  public MoreDoorsConfig withCamouflage(final CamouflageConfig updated) {
+    return edited(edit -> edit.camouflage = updated);
   }
 
   public MoreDoorsConfig withHatches(final HatchConfig updated) {
@@ -80,6 +85,7 @@ public record MoreDoorsConfig(
     private KnockingConfig knocking = KnockingConfig.DEFAULT;
     private AdvancementConfig advancements = AdvancementConfig.DEFAULT;
     private LootConfig loot = LootConfig.DEFAULT;
+    private CamouflageConfig camouflage = CamouflageConfig.DEFAULT;
     private HatchConfig hatches = HatchConfig.DEFAULT;
     private BuiltInLockConfig builtInLocks = BuiltInLockConfig.DEFAULT;
     private GateLeverConfig gateLevers = GateLeverConfig.DEFAULT;
@@ -96,6 +102,7 @@ public record MoreDoorsConfig(
       knocking = config.knocking;
       advancements = config.advancements;
       loot = config.loot;
+      camouflage = config.camouflage;
       hatches = config.hatches;
       builtInLocks = config.builtInLocks;
       gateLevers = config.gateLevers;
@@ -112,6 +119,7 @@ public record MoreDoorsConfig(
           knocking,
           advancements,
           loot,
+          camouflage,
           hatches,
           builtInLocks,
           gateLevers,

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.PartingDoorBlock;
 import com.grahambartley.moredoors.block.RisingDoorBlock;
@@ -58,7 +59,26 @@ public final class LockPlacement {
     if (state.getBlock() instanceof SlidingDoorBlock) {
       return offsetOnSlidingPanel(facing, hinge, leafWidth, face);
     }
+    if (state.getBlock() instanceof CamouflageDoorBlock) {
+      return offsetOnCamouflage(facing, hinge, leafWidth, face, state.get(DoorBlock.OPEN));
+    }
     return offsetFrom(facing, hinge, leafWidth, face);
+  }
+
+  public static double leafThickness(final BlockState state) {
+    return state.getBlock() instanceof CamouflageDoorBlock
+        ? CamouflageDoorBlock.LEAF_THICKNESS
+        : LEAF_THICKNESS;
+  }
+
+  public static Vec3d offsetOnCamouflage(
+      final Direction facing,
+      final DoorHinge hinge,
+      final int leafWidth,
+      final LockFace face,
+      final boolean open) {
+    final double front = open ? 1.0 - CamouflageDoorBlock.LEAF_THICKNESS : 0.0;
+    return offsetFrom(facing, hinge, leafWidth, face, EDGE_INSET, front, LEAF_BACK_DEPTH);
   }
 
   public static Vec3d offsetOnSlidingPanel(

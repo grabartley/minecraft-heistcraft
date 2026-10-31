@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.registry;
 import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
+import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.DutchDoorBlock;
@@ -64,6 +65,7 @@ public final class DoorRegistrar {
     return switch (definition.kind()) {
       case MULTI_BLOCK -> withDoorItem(definition, BaseDoorBlock::new);
       case BOOKSHELF -> withDoorItem(definition, BookshelfDoorBlock::new);
+      case CAMOUFLAGE -> withDoorItem(definition, CamouflageDoorBlock::new);
       case DUTCH -> withDoorItem(definition, DutchDoorBlock::new);
       case PET -> withDoorItem(definition, PetDoorBlock::new);
       case DYED -> withDoorItem(definition, DyedDoorBlock::new, DyedDoorItem::new);

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
+import com.grahambartley.moredoors.client.camouflage.CamouflageRebuilds;
 import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -19,6 +20,13 @@ public final class ModNetworkingClient {
         (payload, context) ->
             MoreDoorsClient.doorLocks().receive(payload.replacesEverything(), payload.entries()));
     ClientPlayNetworking.registerGlobalReceiver(
+        CamouflageSyncPayload.ID,
+        (payload, context) ->
+            CamouflageRebuilds.rebuild(
+                context.client().world,
+                MoreDoorsClient.camouflage()
+                    .receive(payload.replacesEverything(), payload.entries())));
+    ClientPlayNetworking.registerGlobalReceiver(
         PickingSyncPayload.ID,
         (payload, context) -> MoreDoorsClient.picking().receive(payload.pickers()));
     ClientPlayNetworking.registerGlobalReceiver(
@@ -35,6 +43,7 @@ public final class ModNetworkingClient {
         (handler, client) -> {
           MoreDoorsClient.serverConfig().clear();
           MoreDoorsClient.doorLocks().clear();
+          MoreDoorsClient.camouflage().clear();
           MoreDoorsClient.picking().clear();
         });
   }

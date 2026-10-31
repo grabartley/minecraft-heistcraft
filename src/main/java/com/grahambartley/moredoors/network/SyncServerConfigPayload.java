@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
+import com.grahambartley.moredoors.config.CamouflageConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
@@ -148,6 +149,16 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           LootConfig::pickLootEnabled,
           LootConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, CamouflageConfig> CAMOUFLAGE =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          CamouflageConfig::hidesLock,
+          PacketCodecs.BOOL,
+          CamouflageConfig::pickByHand,
+          PacketCodecs.BOOL,
+          CamouflageConfig::copiesTinted,
+          CamouflageConfig::new);
+
   private static final PacketCodec<PacketByteBuf, HatchConfig> HATCHES =
       PacketCodec.tuple(PacketCodecs.BOOL, HatchConfig::trapdoorLocksEnabled, HatchConfig::new);
 
@@ -225,6 +236,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           new ConfigWireSection<>(
               ADVANCEMENTS, MoreDoorsConfig::advancements, MoreDoorsConfig::withAdvancements),
           new ConfigWireSection<>(LOOT, MoreDoorsConfig::loot, MoreDoorsConfig::withLoot),
+          new ConfigWireSection<>(
+              CAMOUFLAGE, MoreDoorsConfig::camouflage, MoreDoorsConfig::withCamouflage),
           new ConfigWireSection<>(HATCHES, MoreDoorsConfig::hatches, MoreDoorsConfig::withHatches),
           new ConfigWireSection<>(
               BUILT_IN_LOCKS, MoreDoorsConfig::builtInLocks, MoreDoorsConfig::withBuiltInLocks),

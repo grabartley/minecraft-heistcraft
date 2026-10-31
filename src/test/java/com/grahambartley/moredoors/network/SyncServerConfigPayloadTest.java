@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.AdvancementConfig;
 import com.grahambartley.moredoors.config.AlarmConfig;
 import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
+import com.grahambartley.moredoors.config.CamouflageConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
@@ -68,6 +69,7 @@ class SyncServerConfigPayloadTest {
                     new KnockConfig(false, 3, 25), new DoorbellConfig(true, 60, 90, 0)))
             .withAdvancements(new AdvancementConfig(0, 1000))
             .withLoot(new LootConfig(false, 7, true, false))
+            .withCamouflage(new CamouflageConfig(false, true, false))
             .withHatches(new HatchConfig(false))
             .withBuiltInLocks(
                 new BuiltInLockConfig(

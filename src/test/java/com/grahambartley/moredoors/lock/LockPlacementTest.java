@@ -29,6 +29,21 @@ class LockPlacementTest {
   };
 
   @ParameterizedTest
+  @CsvSource({"false, 1.0", "true, 0.25"})
+  @DisplayName("a camouflage door's lock sits on the whole block shut and on the thick leaf open")
+  void aCamouflageLockSitsOnWhatIsThere(final boolean open, final double thickness) {
+    final Vec3d front =
+        LockPlacement.offsetOnCamouflage(Direction.NORTH, DoorHinge.LEFT, 1, LockFace.FRONT, open);
+    final Vec3d back =
+        LockPlacement.offsetOnCamouflage(Direction.NORTH, DoorHinge.LEFT, 1, LockFace.BACK, open);
+
+    assertEquals(
+        thickness + 2.0 * LockPlacement.FACE_CLEARANCE,
+        Math.abs(back.getZ() - front.getZ()),
+        TOLERANCE);
+  }
+
+  @ParameterizedTest
   @ValueSource(ints = {1, 2, 3, 5, 16})
   @DisplayName("a lock sits the same short step in from the opening edge at every leaf width")
   void theInsetFromTheOpeningEdgeNeverChanges(final int leafWidth) {

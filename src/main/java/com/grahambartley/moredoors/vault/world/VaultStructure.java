@@ -3,65 +3,123 @@ package com.grahambartley.moredoors.vault.world;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
+import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
 import net.minecraft.structure.pool.alias.StructurePoolAliasLookup;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.gen.HeightContext;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
+import net.minecraft.world.gen.structure.JigsawStructure;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureType;
 
 public final class VaultStructure extends Structure {
 
-  private static final int MAX_DISTANCE_FROM_CENTER = 116;
+  private static final int LARGEST_DISTANCE_FROM_CENTER = 128;
+  private static final int DEEPEST_POOL_CHAIN = 20;
 
   public static final MapCodec<VaultStructure> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      configCodecBuilder(instance),
-                      VaultType.CODEC.fieldOf("vault").forGetter(structure -> structure.vault),
-                      StructurePool.REGISTRY_CODEC
-                          .fieldOf("start_pool")
-                          .forGetter(structure -> structure.startPool),
-                      Codec.intRange(1, 7).fieldOf("size").forGetter(structure -> structure.size),
-                      HeightProvider.CODEC
-                          .fieldOf("start_height")
-                          .forGetter(structure -> structure.startHeight),
-                      Heightmap.Type.CODEC
-                          .optionalFieldOf("project_start_to_heightmap")
-                          .forGetter(structure -> structure.projectStart))
-                  .apply(instance, VaultStructure::new));
+      RecordCodecBuilder.<VaultStructure>mapCodec(
+              instance ->
+                  instance
+                      .group(
+                          configCodecBuilder(instance),
+                          VaultType.CODEC.fieldOf("vault").forGetter(VaultStructure::vault),
+                          StructurePool.REGISTRY_CODEC
+                              .fieldOf("start_pool")
+                              .forGetter(structure -> structure.startPool),
+                          Identifier.CODEC
+                              .optionalFieldOf("start_jigsaw_name")
+                              .forGetter(structure -> structure.startJigsawName),
+                          Codec.intRange(0, DEEPEST_POOL_CHAIN)
+                              .fieldOf("size")
+                              .forGetter(structure -> structure.size),
+                          HeightProvider.CODEC
+                              .fieldOf("start_height")
+                              .forGetter(structure -> structure.startHeight),
+                          Codec.BOOL
+                              .fieldOf("use_expansion_hack")
+                              .forGetter(structure -> structure.useExpansionHack),
+                          Heightmap.Type.CODEC
+                              .optionalFieldOf("project_start_to_heightmap")
+                              .forGetter(structure -> structure.projectStartToHeightmap),
+                          Codec.intRange(1, LARGEST_DISTANCE_FROM_CENTER)
+                              .fieldOf("max_distance_from_center")
+                              .forGetter(structure -> structure.maxDistanceFromCenter),
+                          Codec.list(StructurePoolAliasBinding.CODEC)
+                              .optionalFieldOf("pool_aliases", List.of())
+                              .forGetter(structure -> structure.poolAliases),
+                          DimensionPadding.CODEC
+                              .optionalFieldOf(
+                                  "dimension_padding", JigsawStructure.DEFAULT_DIMENSION_PADDING)
+                              .forGetter(structure -> structure.dimensionPadding),
+                          StructureLiquidSettings.codec
+                              .optionalFieldOf(
+                                  "liquid_settings", JigsawStructure.DEFAULT_LIQUID_SETTINGS)
+                              .forGetter(structure -> structure.liquidSettings))
+                      .apply(instance, VaultStructure::new))
+          .validate(VaultStructure::fitsItsReach);
 
   private final VaultType vault;
   private final RegistryEntry<StructurePool> startPool;
+  private final Optional<Identifier> startJigsawName;
   private final int size;
   private final HeightProvider startHeight;
-  private final Optional<Heightmap.Type> projectStart;
+  private final boolean useExpansionHack;
+  private final Optional<Heightmap.Type> projectStartToHeightmap;
+  private final int maxDistanceFromCenter;
+  private final List<StructurePoolAliasBinding> poolAliases;
+  private final DimensionPadding dimensionPadding;
+  private final StructureLiquidSettings liquidSettings;
 
   public VaultStructure(
       final Config config,
       final VaultType vault,
       final RegistryEntry<StructurePool> startPool,
+      final Optional<Identifier> startJigsawName,
       final int size,
       final HeightProvider startHeight,
-      final Optional<Heightmap.Type> projectStart) {
+      final boolean useExpansionHack,
+      final Optional<Heightmap.Type> projectStartToHeightmap,
+      final int maxDistanceFromCenter,
+      final List<StructurePoolAliasBinding> poolAliases,
+      final DimensionPadding dimensionPadding,
+      final StructureLiquidSettings liquidSettings) {
     super(config);
     this.vault = vault;
     this.startPool = startPool;
+    this.startJigsawName = startJigsawName;
     this.size = size;
     this.startHeight = startHeight;
-    this.projectStart = projectStart;
+    this.useExpansionHack = useExpansionHack;
+    this.projectStartToHeightmap = projectStartToHeightmap;
+    this.maxDistanceFromCenter = maxDistanceFromCenter;
+    this.poolAliases = poolAliases;
+    this.dimensionPadding = dimensionPadding;
+    this.liquidSettings = liquidSettings;
+  }
+
+  private static DataResult<VaultStructure> fitsItsReach(final VaultStructure structure) {
+    final int padding =
+        switch (structure.getTerrainAdaptation()) {
+          case NONE -> 0;
+          case BURY, BEARD_THIN, BEARD_BOX, ENCAPSULATE -> 12;
+        };
+    return structure.maxDistanceFromCenter + padding > LARGEST_DISTANCE_FROM_CENTER
+        ? DataResult.error(() -> "Vault size including terrain adaptation must not exceed 128")
+        : DataResult.success(structure);
   }
 
   public VaultType vault() {
@@ -76,20 +134,20 @@ public final class VaultStructure extends Structure {
     final ChunkPos chunk = context.chunkPos();
     final int y =
         startHeight.get(
-            context.random(),
-            new net.minecraft.world.gen.HeightContext(context.chunkGenerator(), context.world()));
+            context.random(), new HeightContext(context.chunkGenerator(), context.world()));
+    final BlockPos start = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
     return StructurePoolBasedGenerator.generate(
         context,
         startPool,
-        Optional.<Identifier>empty(),
+        startJigsawName,
         size,
-        new BlockPos(chunk.getStartX(), y, chunk.getStartZ()),
-        false,
-        projectStart,
-        MAX_DISTANCE_FROM_CENTER,
-        StructurePoolAliasLookup.EMPTY,
-        DimensionPadding.NONE,
-        StructureLiquidSettings.IGNORE_WATERLOGGING);
+        start,
+        useExpansionHack,
+        projectStartToHeightmap,
+        maxDistanceFromCenter,
+        StructurePoolAliasLookup.create(poolAliases, start, context.seed()),
+        dimensionPadding,
+        liquidSettings);
   }
 
   @Override

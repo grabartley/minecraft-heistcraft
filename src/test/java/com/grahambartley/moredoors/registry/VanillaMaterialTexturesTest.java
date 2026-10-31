@@ -128,7 +128,7 @@ class VanillaMaterialTexturesTest {
         Arguments.of("saloon_door", List.of("jungle_planks", "dark_oak_planks")),
         Arguments.of("sandstone_door", List.of("sandstone_top", "cut_sandstone")),
         Arguments.of("screen_door", List.of("birch_planks")),
-        Arguments.of("sculk_door", List.of("black_concrete", "sculk")),
+        Arguments.of("sculk_door", List.of("sculk")),
         Arguments.of("shoji_door", List.of("cherry_planks", "stripped_mangrove_log")),
         Arguments.of("tuff_brick_door", List.of("tuff_bricks", "copper_block")),
         Arguments.of("vault_door", List.of("iron_block")),

@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.lock.PickControl;
 
 public final class LockpickingLayout {
 
@@ -14,8 +14,8 @@ public final class LockpickingLayout {
   public static final int LOCK_Y = 70;
   public static final int WRENCH_X = -7;
   public static final int WRENCH_Y = 2;
-  public static final int PICK_TIP_X = 26;
-  public static final int PICK_TIP_Y = 2;
+  public static final int PICK_SEAT_X = 23;
+  public static final int PICK_SEAT_Y = 10;
   public static final float PICK_LEAN = 110.9f;
   public static final int BROKEN_PICK_Y = -40;
   public static final int TRACK_X = 12;
@@ -35,7 +35,7 @@ public final class LockpickingLayout {
     final double across = localX - LOCK_X;
     final double above = Math.max(LOCK_Y - localY, 0.0);
     final double angle = Math.toDegrees(Math.atan2(above, across));
-    return (int) Math.clamp(Math.round(angle), 0, PuzzleDifficulty.ANGLE_TOP);
+    return (int) Math.clamp(Math.round(angle), 0, PickControl.ANGLE_TOP);
   }
 
   public static float pickRotation(final int angle, final float shudder) {

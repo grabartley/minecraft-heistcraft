@@ -32,11 +32,11 @@ The client sends the pick's angle and whether it is turning. The server runs the
 
 **The client closes a finished screen.** The server ends the attempt the moment the lock opens or the pick snaps, and it tells the client which. The client holds the result on screen for just over a second, then closes. Closing then finds no attempt, so it is not treated as giving up.
 
-**The screen is a vanilla panel.** It reuses the pick, snapped pick, wrench, metal frame, and strain bar sprites from `lockpicking.png`. The lock face and plug are a new greyscale sheet, tinted per metal in the screen, so a metal needs a colour rather than a texture.
+**The screen is a vanilla panel.** It reuses the pick, snapped pick, wrench, metal frame, and strain bar sprites from `lockpicking.png`. The lock face and plug are a new greyscale sheet. The face is tinted per metal in the screen, so a metal needs a colour rather than a texture, and the plug stays steel on every lock.
 
 ## Consequences
 
-Every attempt is now one read and one motion, and the only hidden thing is an angle. Players learn it in one try, and diamond's three degree spot still takes care. Simulated careful players open every metal, and simulated hasty ones burn through more than a pick on average on diamond.
+Every attempt is now one read and one motion, and the only hidden thing is an angle. Diamond's three degree spot still takes care. The numbers were tuned with simulated players in the design prototype, which is not part of this repository. They still need checking against real players.
 
 The drawbacks accepted:
 

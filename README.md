@@ -150,7 +150,7 @@ A server can turn the minigame off with `minigameEnabled false`. Then you stand 
 - Walking more than two blocks away, putting the pick away or closing the screen gives up the attempt.
 - A successful pick only unlocks the door. It does not open it or remove the lock.
 - Other players see you picking and hear the lock scrape.
-- The server decides every pin, so a modified client cannot fake a successful pick.
+- The server decides every turn, so a modified client cannot fake a successful pick.
 
 </details>
 

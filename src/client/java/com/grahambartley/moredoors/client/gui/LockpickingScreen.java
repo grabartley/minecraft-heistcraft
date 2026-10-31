@@ -59,6 +59,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     ticks++;
     previousTurn = shownTurn;
     shownTurn = handler.turn();
+    send(input.follow(isPickHeld()));
     if (input.control().turning() && this.client != null && !this.client.isWindowFocused()) {
       send(input.release());
     }
@@ -126,7 +127,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   @Override
   public void mouseMoved(final double mouseX, final double mouseY) {
-    send(input.aim(LockpickingLayout.angleAt(mouseX - x, mouseY - y)));
+    send(input.aim(LockpickingLayout.angleAt(mouseX - x, mouseY - y), isPickHeld()));
     super.mouseMoved(mouseX, mouseY);
   }
 
@@ -151,8 +152,8 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   @Override
   public boolean keyPressed(final int keyCode, final int scanCode, final int modifiers) {
     switch (keyCode) {
-      case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> send(input.stepAngle(ANGLE_STEP));
-      case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> send(input.stepAngle(-ANGLE_STEP));
+      case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> send(input.stepAngle(ANGLE_STEP, isPickHeld()));
+      case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> send(input.stepAngle(-ANGLE_STEP, isPickHeld()));
       case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> send(input.press());
       default -> {
         return closesByAccident(keyCode, scanCode)
@@ -173,6 +174,10 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
 
   private boolean closesByAccident(final int keyCode, final int scanCode) {
     return this.client != null && this.client.options.inventoryKey.matchesKey(keyCode, scanCode);
+  }
+
+  private boolean isPickHeld() {
+    return handler.turn() > 0 || isFinished();
   }
 
   private boolean isFinished() {
@@ -259,8 +264,8 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
         context,
         LockpickingSheet.TEXTURE,
         LockpickingSheet.PICK.region(),
-        -LockpickingLayout.PICK_TIP_X,
-        -LockpickingLayout.PICK_TIP_Y);
+        -LockpickingLayout.PICK_SEAT_X,
+        -LockpickingLayout.PICK_SEAT_Y);
     matrices.pop();
   }
 

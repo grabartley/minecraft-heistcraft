@@ -261,6 +261,34 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void closingTheSnappedScreenChangesNothing(TestContext context) {
+    final ServerPlayerEntity player = knownLockPicker(context);
+    context.runAtTick(
+        START_TICK,
+        () -> {
+          final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
+          pick.setDamage(pick.getMaxDamage() - 1);
+        });
+
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        OPENED_TICK,
+        () -> {
+          context.assertTrue(
+              player.currentScreenHandler instanceof LockpickingScreenHandler,
+              "The screen should stay up so the player sees the pick snap");
+          player.closeHandledScreen();
+          context.assertTrue(
+              MinigameTestSupport.lockOn(context).orElseThrow().locked(),
+              "Closing a snapped screen should leave the lock shut");
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
+              "Closing a snapped screen should leave no attempt behind");
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aimingCostsNothing(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 

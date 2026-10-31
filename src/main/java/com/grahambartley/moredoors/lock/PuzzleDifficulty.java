@@ -4,7 +4,6 @@ import com.grahambartley.moredoors.config.PickTier;
 
 public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip) {
 
-  public static final int ANGLE_TOP = 180;
   public static final int WIDEST_SPREAD = 45;
   public static final int WIDEST_REACH = 90;
 

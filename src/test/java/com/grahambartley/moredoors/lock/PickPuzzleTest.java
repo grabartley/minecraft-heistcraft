@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class PickPuzzleTest {
@@ -42,7 +41,7 @@ class PickPuzzleTest {
   @Test
   @DisplayName("no miss ever reaches the turn that opens the lock")
   void aMissNeverOpens() {
-    for (int angle = 0; angle <= PuzzleDifficulty.ANGLE_TOP; angle++) {
+    for (int angle = 0; angle <= PickControl.ANGLE_TOP; angle++) {
       final boolean inside = Math.abs(angle - 100) <= DIFFICULTY.sweetSpread();
       assertEquals(inside, PUZZLE.turnLimit(angle) >= PickPuzzle.OPEN_TURN, "at " + angle);
     }
@@ -55,10 +54,9 @@ class PickPuzzleTest {
     assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(sweetSpot, DIFFICULTY));
   }
 
-  @ParameterizedTest
-  @CsvSource({"90"})
+  @Test
   @DisplayName("a lock with no difficulty is refused")
-  void refusesAMissingDifficulty(final int sweetSpot) {
-    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(sweetSpot, null));
+  void refusesAMissingDifficulty() {
+    assertThrows(IllegalArgumentException.class, () -> new PickPuzzle(90, null));
   }
 }

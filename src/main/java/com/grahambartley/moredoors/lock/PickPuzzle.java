@@ -7,7 +7,7 @@ public record PickPuzzle(int sweetSpot, PuzzleDifficulty difficulty) {
   public static final int STUCK_TURN = 6;
 
   public PickPuzzle {
-    if (sweetSpot < 0 || sweetSpot > PuzzleDifficulty.ANGLE_TOP) {
+    if (sweetSpot < 0 || sweetSpot > PickControl.ANGLE_TOP) {
       throw new IllegalArgumentException("A sweet spot sits inside the pick's sweep: " + sweetSpot);
     }
     if (difficulty == null) {

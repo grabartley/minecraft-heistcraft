@@ -5,7 +5,7 @@
 
 ## Context
 
-The intended lockpicking experience is an interactive pick-and-tension minigame in the style of Skyrim: rotate a pick, feel for the sweet spot, apply tension, break picks when wrong.
+The intended lockpicking experience is an interactive pick-and-tension minigame: rotate a pick, feel for the sweet spot, apply tension, break picks when wrong.
 
 That is a substantial piece of work. It needs a custom screen, continuous input handling, per-tier difficulty tuning, and server validation that cannot be bypassed by a modified client sending a success it did not earn. It is also the kind of feature that is easy to start and hard to finish well.
 

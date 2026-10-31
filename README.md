@@ -1,6 +1,6 @@
 <p align="center">
 <a href="https://github.com/grabartley/minecraft-more-doors/stargazers"><img src="https://img.shields.io/github/stars/grabartley/minecraft-more-doors?logo=github&label=Stars&color=4078c0" alt="GitHub stars"></a>
-<a href="https://github.com/grabartley/minecraft-more-doors/actions/workflows/cicd.yml"><img src="https://github.com/grabartley/minecraft-more-doors/actions/workflows/cicd.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/grabartley/minecraft-more-doors/actions/workflows/ci.yml"><img src="https://github.com/grabartley/minecraft-more-doors/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a>
 <a href="https://ko-fi.com/grahambartley"><img src="https://img.shields.io/badge/Ko--fi-Support_More_Doors-009078?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>

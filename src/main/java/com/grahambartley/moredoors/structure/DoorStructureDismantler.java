@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
-import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.StructureBlock;
 import com.grahambartley.moredoors.lock.BuiltInLocks;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,21 +21,35 @@ public final class DoorStructureDismantler {
   }
 
   public void dismantleFrom(
-      final ServerWorld world, final BlockPos pos, final DoorStructureLink link) {
+      final ServerWorld world,
+      final BlockPos pos,
+      final BlockState removed,
+      final DoorStructureLink link) {
     if (DoorStructureEdits.inProgress()) {
       return;
     }
     final Optional<DoorStructure> structure =
         DoorStructures.resolve(DoorStructures.store(world), pos).or(() -> structureOf(world, link));
-    structure.ifPresent(found -> dismantle(world, found, true));
+    structure.ifPresent(found -> dismantle(world, found, true, pos, removed));
   }
 
   public void dismantle(
       final ServerWorld world, final DoorStructure structure, final boolean dropItem) {
+    dismantle(
+        world, structure, dropItem, structure.origin(), world.getBlockState(structure.origin()));
+  }
+
+  private void dismantle(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final boolean dropItem,
+      final BlockPos brokenAt,
+      final BlockState broken) {
     DoorStructureEdits.run(
         () -> {
           final List<BlockPos> owned = ownedPositions(world, structure);
-          final ItemStack drop = dropItem ? oneDoorItem(world, structure, owned) : ItemStack.EMPTY;
+          final ItemStack drop =
+              dropItem ? oneItem(world, structure, owned, brokenAt, broken) : ItemStack.EMPTY;
           DoorStructures.detach(world, structure);
           for (final BlockPos pos : owned) {
             world.setBlockState(pos, world.getFluidState(pos).getBlockState(), Block.NOTIFY_ALL);
@@ -51,7 +65,7 @@ public final class DoorStructureDismantler {
     final DoorAttachmentStore<DoorStructureLink> store = DoorStructures.store(world);
     final List<BlockPos> owned = new ArrayList<>();
     for (final BlockPos pos : structure.reservedPositions()) {
-      if (world.getBlockState(pos).getBlock() instanceof BaseDoorBlock
+      if (world.getBlockState(pos).getBlock() instanceof StructureBlock
           && namesStructure(store.get(pos), structure)) {
         owned.add(pos);
       }
@@ -81,15 +95,17 @@ public final class DoorStructureDismantler {
     };
   }
 
-  private static ItemStack oneDoorItem(
-      final ServerWorld world, final DoorStructure structure, final List<BlockPos> owned) {
-    for (final BlockPos pos : owned) {
-      final BlockState state = world.getBlockState(pos);
-      if (state.getBlock() instanceof BaseDoorBlock door) {
-        return BuiltInLocks.keptOnDrop(
-            world, structure.origin(), door, door.droppedStack(world, pos, state));
-      }
-    }
-    return ItemStack.EMPTY;
+  private static ItemStack oneItem(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final List<BlockPos> owned,
+      final BlockPos brokenAt,
+      final BlockState broken) {
+    final BlockPos pos = owned.isEmpty() ? brokenAt : owned.getFirst();
+    final BlockState state = owned.isEmpty() ? broken : world.getBlockState(pos);
+    return state.getBlock() instanceof StructureBlock door
+        ? BuiltInLocks.keptOnDrop(
+            world, structure.origin(), state.getBlock(), door.droppedStack(world, pos, state))
+        : ItemStack.EMPTY;
   }
 }

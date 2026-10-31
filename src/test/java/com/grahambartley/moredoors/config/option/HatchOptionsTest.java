@@ -19,7 +19,10 @@ class HatchOptionsTest {
   @DisplayName("the option reads its value out of the config")
   void readsItsValue() {
     assertEquals(
-        "false", OPTION.displayValue(MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false))));
+        "false",
+        OPTION.displayValue(
+            MoreDoorsConfig.DEFAULT.withHatches(
+                HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false))));
   }
 
   @ParameterizedTest
@@ -35,5 +38,22 @@ class HatchOptionsTest {
             ((ConfigChange.Accepted<MoreDoorsConfig>)
                     assertInstanceOf(ConfigChange.Accepted.class, change))
                 .value()));
+  }
+
+  @Test
+  @DisplayName("the size bounds cannot cross")
+  void refusesCrossedBounds() {
+    assertInstanceOf(
+        ConfigChange.Rejected.class,
+        HatchOptions.section()
+            .option(HatchOptions.MIN_HATCH_SIZE)
+            .orElseThrow()
+            .propose(MoreDoorsConfig.DEFAULT, "6"));
+    assertInstanceOf(
+        ConfigChange.Rejected.class,
+        HatchOptions.section()
+            .option(HatchOptions.MAX_HATCH_SIZE)
+            .orElseThrow()
+            .propose(MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(3, 5, true, true)), "2"));
   }
 }

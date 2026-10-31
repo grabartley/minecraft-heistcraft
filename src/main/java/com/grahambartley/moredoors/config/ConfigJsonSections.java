@@ -71,6 +71,9 @@ public final class ConfigJsonSections {
   static final String KEY_WORLD_LOOT_WEIGHT = "worldLootWeight";
   static final String KEY_LOCK_LOOT_ENABLED = "lockLootEnabled";
   static final String KEY_PICK_LOOT_ENABLED = "pickLootEnabled";
+  static final String KEY_MIN_HATCH_SIZE = "minHatchSize";
+  static final String KEY_MAX_HATCH_SIZE = "maxHatchSize";
+  static final String KEY_SPLIT_WIDE_HATCHES = "splitWideHatches";
   static final String KEY_TRAPDOOR_LOCKS_ENABLED = "trapdoorLocksEnabled";
   static final String KEY_BUILT_IN_LOCKS_ENABLED = "builtInLocksEnabled";
   static final String KEY_VAULT_DOOR_METAL = "vaultDoorMetal";
@@ -255,6 +258,9 @@ public final class ConfigJsonSections {
 
   private static JsonObject hatchesJson(final HatchConfig config) {
     final JsonObject hatches = new JsonObject();
+    hatches.addProperty(KEY_MIN_HATCH_SIZE, config.minHatchSize());
+    hatches.addProperty(KEY_MAX_HATCH_SIZE, config.maxHatchSize());
+    hatches.addProperty(KEY_SPLIT_WIDE_HATCHES, config.splitWideHatches());
     hatches.addProperty(KEY_TRAPDOOR_LOCKS_ENABLED, config.trapdoorLocksEnabled());
     return hatches;
   }
@@ -349,6 +355,9 @@ public final class ConfigJsonSections {
 
   private static HatchConfig readHatches(final JsonObject object) {
     return new HatchConfig(
+        readInt(object, KEY_MIN_HATCH_SIZE, HatchConfig.DEFAULT_MIN_HATCH_SIZE),
+        readInt(object, KEY_MAX_HATCH_SIZE, HatchConfig.DEFAULT_MAX_HATCH_SIZE),
+        readBoolean(object, KEY_SPLIT_WIDE_HATCHES, HatchConfig.DEFAULT_SPLIT_WIDE_HATCHES),
         readBoolean(
             object, KEY_TRAPDOOR_LOCKS_ENABLED, HatchConfig.DEFAULT_TRAPDOOR_LOCKS_ENABLED));
   }

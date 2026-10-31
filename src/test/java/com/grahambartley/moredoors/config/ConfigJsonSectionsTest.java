@@ -48,7 +48,8 @@ class ConfigJsonSectionsTest {
             MoreDoorsConfig.DEFAULT.withCamouflage(new CamouflageConfig(false, false, false))),
         Arguments.of(
             ConfigJsonSections.HATCHES,
-            MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false))),
+            MoreDoorsConfig.DEFAULT.withHatches(
+                HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false))),
         Arguments.of(
             ConfigJsonSections.BUILT_IN_LOCKS,
             MoreDoorsConfig.DEFAULT.withBuiltInLocks(

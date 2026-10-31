@@ -9,7 +9,8 @@ public enum DoorMotion implements StringIdentifiable {
   SLIDE_TOWARD_LAST("slide_toward_last"),
   RISE("rise"),
   PART("part"),
-  LOWER("lower");
+  LOWER("lower"),
+  HATCH("hatch");
 
   public static final Codec<DoorMotion> CODEC = StringIdentifiable.createCodec(DoorMotion::values);
 
@@ -20,15 +21,19 @@ public enum DoorMotion implements StringIdentifiable {
   }
 
   public boolean slides() {
-    return this != SWING && this != LOWER;
+    return this != SWING && this != LOWER && this != HATCH;
   }
 
   public boolean lowers() {
     return this == LOWER;
   }
 
+  public boolean isHatch() {
+    return this == HATCH;
+  }
+
   public boolean neverSplits() {
-    return this != SWING;
+    return this != SWING && this != HATCH;
   }
 
   public boolean slidesSideways() {

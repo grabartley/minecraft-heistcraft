@@ -440,4 +440,18 @@ class DoorStructureTest {
         () -> new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 3, 2, DoorMotion.LOWER));
     assertThrows(IllegalStateException.class, () -> drawbridge(Direction.NORTH).pocketDirection());
   }
+
+  @Test
+  @DisplayName("a hatch lies flat and stands up above its hinge row")
+  void hatchLiesFlatAndStandsUp() {
+    final DoorStructure hatch =
+        new DoorStructure(BlockPos.ORIGIN, Direction.EAST, 3, 2, 3, DoorMotion.HATCH);
+
+    assertEquals(new BlockPos(2, 0, 1), hatch.posAt(2, 1));
+    assertEquals(new BlockPos(0, 3, 1), hatch.openPosAt(2, 1));
+    assertEquals(new BlockPos(0, 1, 0), hatch.openPosAt(0, 0));
+    assertTrue(hatch.openPositions().contains(BlockPos.ORIGIN));
+    assertTrue(hatch.keepsClosedCell(0, 1));
+    assertFalse(hatch.keepsClosedCell(1, 1));
+  }
 }

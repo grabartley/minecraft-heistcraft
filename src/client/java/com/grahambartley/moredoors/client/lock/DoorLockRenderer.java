@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.lock.BuiltInLocks;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
@@ -89,6 +90,10 @@ public final class DoorLockRenderer {
     }
     if (state.getBlock() instanceof TrapdoorBlock) {
       TrapdoorLockRenderer.render(world, matrices, consumers, camera, pos, lock, state);
+      return;
+    }
+    if (state.getBlock() instanceof HatchBlock) {
+      HatchLockRenderer.render(world, matrices, consumers, camera, tick, pos, lock);
       return;
     }
     for (final LockFace face : LockFace.values()) {

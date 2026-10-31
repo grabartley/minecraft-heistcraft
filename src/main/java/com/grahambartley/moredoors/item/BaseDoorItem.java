@@ -13,19 +13,14 @@ import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
-import com.grahambartley.moredoors.lock.BuiltInLocks;
 import com.grahambartley.moredoors.lock.LockComponents;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockLabel;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.sound.SoundCue;
-import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancement.criterion.Criteria;
-import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -33,13 +28,10 @@ import net.minecraft.item.TallBlockItem;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
 
 public class BaseDoorItem extends TallBlockItem {
 
@@ -99,30 +91,9 @@ public class BaseDoorItem extends TallBlockItem {
   private ActionResult settle(
       final ServerWorld world, final ItemPlacementContext context, final DoorStructure structure) {
     getDoorBlock().applyItem(world, structure, context.getStack());
-    BuiltInLocks.onPlaced(
-        world, structure.origin(), getDoorBlock(), context.getStack(), context.getPlayer());
-    final BlockPos origin = structure.origin();
-    final BlockState placed = world.getBlockState(origin);
-    final PlayerEntity player = context.getPlayer();
-
-    if (player instanceof ServerPlayerEntity serverPlayer) {
-      Criteria.PLACED_BLOCK.trigger(serverPlayer, origin, context.getStack());
+    PlacedStructure.settle(world, context, getDoorBlock(), structure);
+    if (context.getPlayer() instanceof ServerPlayerEntity serverPlayer) {
       ModCriteria.DOOR_PLACED.trigger(serverPlayer, structure);
-    }
-    final BlockSoundGroup sounds = placed.getSoundGroup();
-    SoundPlayer.shared()
-        .atBlockFor(
-            world,
-            player,
-            origin,
-            SoundCue.block(
-                sounds.getPlaceSound(),
-                (sounds.getVolume() + 1.0f) / 2.0f,
-                sounds.getPitch() * 0.8f));
-    world.emitGameEvent(GameEvent.BLOCK_PLACE, origin, GameEvent.Emitter.of(player, placed));
-
-    if (player == null || !player.isCreative()) {
-      context.getStack().decrement(1);
     }
     return ActionResult.SUCCESS;
   }
@@ -134,6 +105,10 @@ public class BaseDoorItem extends TallBlockItem {
       final List<Text> lines,
       final TooltipType type) {
     super.appendTooltip(stack, context, lines, type);
+    appendBuiltInLock(stack, lines);
+  }
+
+  public static void appendBuiltInLock(final ItemStack stack, final List<Text> lines) {
     LockIdentity.of(stack)
         .ifPresent(
             id ->

@@ -95,6 +95,7 @@
       "com.grahambartley.moredoors.gametest.CurtainDoorGameTest",
       "com.grahambartley.moredoors.gametest.AutomaticDoorGameTest",
       "com.grahambartley.moredoors.gametest.VaultDoorGameTest",
+      "com.grahambartley.moredoors.gametest.HatchGameTest",
       "com.grahambartley.moredoors.gametest.DrawbridgeDoorGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementTreeGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementCriteriaGameTest",

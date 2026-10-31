@@ -3,11 +3,12 @@ package com.grahambartley.moredoors.lock;
 import com.grahambartley.moredoors.attachment.DoorRemovalCause;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
-import com.grahambartley.moredoors.registry.DoorDefinition;
+import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.registry.ModDoors;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -19,11 +20,14 @@ import net.minecraft.util.math.BlockPos;
 public final class BuiltInLocks {
 
   private static final Map<Identifier, BuiltInLockSlot> SLOTS =
-      ModDoors.DEFINITIONS.stream()
-          .filter(definition -> definition.builtInLock().isPresent())
-          .collect(
-              Collectors.toUnmodifiableMap(
-                  DoorDefinition::id, definition -> definition.builtInLock().orElseThrow()));
+      Stream.concat(
+              ModDoors.DEFINITIONS.stream()
+                  .filter(definition -> definition.builtInLock().isPresent())
+                  .map(door -> Map.entry(door.id(), door.builtInLock().orElseThrow())),
+              ModHatches.DEFINITIONS.stream()
+                  .filter(definition -> definition.builtInLock().isPresent())
+                  .map(hatch -> Map.entry(hatch.id(), hatch.builtInLock().orElseThrow())))
+          .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
   private BuiltInLocks() {}
 

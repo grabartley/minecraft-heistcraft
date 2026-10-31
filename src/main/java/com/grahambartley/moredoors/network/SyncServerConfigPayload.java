@@ -160,7 +160,16 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           CamouflageConfig::new);
 
   private static final PacketCodec<PacketByteBuf, HatchConfig> HATCHES =
-      PacketCodec.tuple(PacketCodecs.BOOL, HatchConfig::trapdoorLocksEnabled, HatchConfig::new);
+      PacketCodec.tuple(
+          PacketCodecs.VAR_INT,
+          HatchConfig::minHatchSize,
+          PacketCodecs.VAR_INT,
+          HatchConfig::maxHatchSize,
+          PacketCodecs.BOOL,
+          HatchConfig::splitWideHatches,
+          PacketCodecs.BOOL,
+          HatchConfig::trapdoorLocksEnabled,
+          HatchConfig::new);
 
   private static final PacketCodec<PacketByteBuf, BuiltInLockConfig> BUILT_IN_LOCKS =
       PacketCodec.tuple(

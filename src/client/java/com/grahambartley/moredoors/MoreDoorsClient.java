@@ -20,9 +20,11 @@ import com.grahambartley.moredoors.client.registry.DyedDoorTints;
 import com.grahambartley.moredoors.client.render.AnimatedLeafRenderer;
 import com.grahambartley.moredoors.client.render.DyedDoorModels;
 import com.grahambartley.moredoors.client.render.GateLeverRenderer;
+import com.grahambartley.moredoors.client.render.HatchRenderer;
 import com.grahambartley.moredoors.client.render.MechanismModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
 import com.grahambartley.moredoors.gate.GateLevers;
+import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworkingClient;
 import com.grahambartley.moredoors.registry.ModDoors;
@@ -67,6 +69,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     SettingsHint.register(clientState);
     ModNetworkingClient.register();
     DoorRenderLayers.register(ModDoors.doors());
+    DoorRenderLayers.registerHatches(ModHatches.hatches());
     DyedDoorTints.register(ModDoors.doors());
     DyedDoorModels.register(ModDoors.doors());
     CamouflageModels.register(ModDoors.doors());
@@ -81,6 +84,7 @@ public class MoreDoorsClient implements ClientModInitializer {
         ModBlockEntities.automaticDoor(), SlidingDoorRenderer::new);
     BlockEntityRendererFactories.register(
         ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
+    BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     UseBlockCallback.EVENT.register(new ClientCamouflagePick(serverConfig::get));
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, serverConfig::get));

@@ -15,6 +15,9 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.dye.DoorDyeRecipes;
 import com.grahambartley.moredoors.gate.GateLeverCatchUp;
 import com.grahambartley.moredoors.gate.GateLevers;
+import com.grahambartley.moredoors.hatch.HatchFalls;
+import com.grahambartley.moredoors.hatch.ModHatches;
+import com.grahambartley.moredoors.hatch.RegisteredHatch;
 import com.grahambartley.moredoors.keyhole.KeyholeCredits;
 import com.grahambartley.moredoors.keyhole.KeyholeSwitches;
 import com.grahambartley.moredoors.keyhole.KeyholeUse;
@@ -64,6 +67,8 @@ public class MoreDoors implements ModInitializer {
     SaloonRests.register();
     ModDoors.register();
     ModBlockEntities.register(ModDoors.doors());
+    ModHatches.register();
+    ModBlockEntities.registerHatches(ModHatches.hatches());
     LockComponents.register();
     LockItems.register();
     LockRecipes.register();
@@ -89,6 +94,7 @@ public class MoreDoors implements ModInitializer {
     ModCriteria.register();
     DoorbellGetaways.register();
     DrawbridgeCrossings.register();
+    HatchFalls.register();
     ModLootConditions.register();
     WorldLoot.register();
     ModScreenHandlers.register();
@@ -96,6 +102,7 @@ public class MoreDoors implements ModInitializer {
         ModDoors::doors,
         () ->
             Stream.of(
+                    ModHatches.hatches().stream().<Item>map(RegisteredHatch::item).toList(),
                     LockItems.all(),
                     List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
                     KeyholeSwitches.items())

@@ -23,6 +23,15 @@ public final class LeafSweeps {
         .union(Box.enclosing(structure.posAt(0, top), structure.openPosAt(last, top)));
   }
 
+  public static Box hatchSwing(final DoorStructure structure, final int leaf) {
+    final int hinge = structure.hingeColumn(leaf);
+    final int far =
+        leaf == 0 ? structure.leafWidth(0) - 1 : structure.width() - structure.leafWidth(1);
+    final int last = structure.height() - 1;
+    return Box.enclosing(structure.posAt(hinge, 0), structure.posAt(far, last))
+        .union(Box.enclosing(structure.posAt(hinge, 0), structure.openPosAt(far, last)));
+  }
+
   public static Box doorway(final DoorStructure structure) {
     return Box.enclosing(
         structure.posAt(0, 0), structure.posAt(structure.width() - 1, structure.height() - 1));

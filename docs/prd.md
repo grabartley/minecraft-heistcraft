@@ -961,6 +961,11 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 | HATCH-9 | A vanilla trapdoor keeps its size |
 | HATCH-10 | A hatch identifier ends in `_hatch`, and the STYLE rules do not apply to hatches |
 | HATCH-11 | A vault hatch takes two seconds to open or close, as VAULT-1 to VAULT-4 say of a vault door |
+| HATCH-12 | A cell can hold a hatch if it and the cell above it are open. The clicked level needs a floor block within reach, which is a solid block with open space above it |
+| HATCH-13 | An opening wider than the maximum gets the largest hatch centred on the click, as SIZE-9 says of a door |
+| HATCH-14 | An even longer side splits, and the leaves hinge at its two ends. Otherwise one leaf hinges along the longer side. A square leaf hinges on the side away from the placer |
+| HATCH-15 | A shut hatch is flush with the top of its level. An open leaf stands above the floor over its hinge row, and a thin rail stays on that edge of the hole |
+| HATCH-16 | Each hatch style sets how long it takes to move |
 
 **Not supported:** a sized vanilla trapdoor; a hatch in a ceiling; a hatch that opens downward onto what is below it; a hatch more than two leaves wide.
 

@@ -32,7 +32,7 @@ class TrapdoorLocksTest {
   private static MoreDoorsConfig config(final boolean locks, final boolean trapdoors) {
     return MoreDoorsConfig.DEFAULT
         .withLocks(LockConfig.DEFAULT.withLocksEnabled(locks))
-        .withHatches(new HatchConfig(trapdoors));
+        .withHatches(HatchConfig.DEFAULT.withTrapdoorLocksEnabled(trapdoors));
   }
 
   @ParameterizedTest(name = "locks {0}, trapdoor locks {1}")

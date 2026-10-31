@@ -1,8 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
 import com.grahambartley.moredoors.block.AnimatedLeafDoor;
-import com.grahambartley.moredoors.block.BaseDoorBlock;
-import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
+import com.grahambartley.moredoors.block.entity.MovingDoorBlockEntity;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
@@ -29,9 +28,8 @@ public final class AnimatedLeafToggle {
       final boolean open,
       final Entity opener) {
     final BlockState origin = world.getBlockState(structure.origin());
-    final Optional<AnimatedLeafBlockEntity> found = entityAt(world, structure);
-    if (!(origin.getBlock() instanceof BaseDoorBlock block)
-        || !(block instanceof AnimatedLeafDoor leaf)
+    final Optional<MovingDoorBlockEntity> found = entityAt(world, structure);
+    if (!(origin.getBlock() instanceof AnimatedLeafDoor leaf)
         || found.isEmpty()
         || found.get().motion().open() == open
         || DoorStructureEdits.inProgress()
@@ -39,7 +37,7 @@ public final class AnimatedLeafToggle {
             && !DoorOperationGates.shared().allowsOpening(world, structure.origin()))) {
       return false;
     }
-    final AnimatedLeafBlockEntity entity = found.get();
+    final MovingDoorBlockEntity entity = found.get();
     final boolean reversing = !entity.motion().settledAt(world.getTime());
     final Optional<RefusalReason> refusal =
         reversing ? Optional.empty() : leaf.refusalToHeadFor(world, structure, open);
@@ -47,19 +45,19 @@ public final class AnimatedLeafToggle {
       RefusalFeedback.give(opener, refusal.get());
       return false;
     }
-    entity.setMotion(entity.motion().toward(open, world.getTime(), AnimatedLeafDoor.SWING_TICKS));
+    entity.setMotion(entity.motion().toward(open, world.getTime(), leaf.swingTicks()));
     final boolean powered = origin.get(DoorBlock.POWERED);
-    DoorStructureEdits.run(() -> spread(world, structure, block, leaf, open, powered));
-    DoorStructureToggle.announce(world, structure, block, open, opener);
-    world.scheduleBlockTick(structure.origin(), block, STEP_TICKS);
+    DoorStructureEdits.run(() -> spread(world, structure, leaf, open, powered));
+    DoorStructureToggle.announce(world, structure, leaf, open, opener);
+    world.scheduleBlockTick(structure.origin(), origin.getBlock(), STEP_TICKS);
     return true;
   }
 
   public static boolean settle(final ServerWorld world, final DoorStructure structure) {
-    final Optional<AnimatedLeafBlockEntity> found = entityAt(world, structure);
+    final Optional<MovingDoorBlockEntity> found = entityAt(world, structure);
     final BlockState origin = world.getBlockState(structure.origin());
+    final Block block = origin.getBlock();
     if (found.isEmpty()
-        || !(origin.getBlock() instanceof BaseDoorBlock block)
         || !(block instanceof AnimatedLeafDoor leaf)
         || !origin.get(AnimatedLeafDoor.MOVING)) {
       return true;
@@ -74,7 +72,7 @@ public final class AnimatedLeafToggle {
       return false;
     }
     final boolean open = found.get().motion().open();
-    DoorStructureEdits.run(() -> rest(world, structure, block, open));
+    DoorStructureEdits.run(() -> rest(world, structure, block, leaf, open));
     if (!SilentDoors.isSilent(block)) {
       leaf.landing(open)
           .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
@@ -85,7 +83,8 @@ public final class AnimatedLeafToggle {
   private static void rest(
       final ServerWorld world,
       final DoorStructure structure,
-      final BaseDoorBlock block,
+      final Block block,
+      final AnimatedLeafDoor leaf,
       final boolean open) {
     final List<BlockPos> kept = structure.positionsWhen(open);
     for (final BlockPos pos : structure.reservedPositions()) {
@@ -100,33 +99,31 @@ public final class AnimatedLeafToggle {
       }
     }
     DoorStructures.attachAt(world, structure, kept);
-    block.onCellsArranged(world, structure);
+    leaf.onCellsArranged(world, structure);
   }
 
   private static void spread(
       final ServerWorld world,
       final DoorStructure structure,
-      final BaseDoorBlock block,
       final AnimatedLeafDoor leaf,
       final boolean open,
       final boolean powered) {
     for (int column = 0; column < structure.width(); column++) {
       for (int row = 0; row < structure.height(); row++) {
         final BlockState cell =
-            DoorStructurePlacer.stateFor(block, structure, column, row)
-                .with(DoorBlock.POWERED, powered);
+            leaf.closedCell(structure, column, row).with(DoorBlock.POWERED, powered);
         final BlockPos closed = structure.posAt(column, row);
         final BlockPos swung = structure.openPosAt(column, row);
-        if (swung.equals(closed)) {
-          place(
-              world,
-              leaf,
-              closed,
-              cell.with(DoorBlock.OPEN, open).with(AnimatedLeafDoor.MOVING, true));
-          continue;
+        place(
+            world,
+            leaf,
+            closed,
+            structure.keepsClosedCell(column, row)
+                ? cell.with(DoorBlock.OPEN, open).with(AnimatedLeafDoor.MOVING, true)
+                : cell.with(DoorBlock.OPEN, false));
+        if (!swung.equals(closed)) {
+          place(world, leaf, swung, leaf.swungCell(cell));
         }
-        place(world, leaf, closed, cell.with(DoorBlock.OPEN, false));
-        place(world, leaf, swung, cell.with(DoorBlock.OPEN, true));
       }
     }
     DoorStructures.attachAt(world, structure, structure.reservedPositions());
@@ -140,9 +137,9 @@ public final class AnimatedLeafToggle {
     world.setBlockState(pos, leaf.placedAt(world, pos, cell), Block.NOTIFY_LISTENERS);
   }
 
-  private static Optional<AnimatedLeafBlockEntity> entityAt(
+  private static Optional<MovingDoorBlockEntity> entityAt(
       final ServerWorld world, final DoorStructure structure) {
-    return world.getBlockEntity(structure.origin()) instanceof AnimatedLeafBlockEntity entity
+    return world.getBlockEntity(structure.origin()) instanceof MovingDoorBlockEntity entity
         ? Optional.of(entity)
         : Optional.empty();
   }

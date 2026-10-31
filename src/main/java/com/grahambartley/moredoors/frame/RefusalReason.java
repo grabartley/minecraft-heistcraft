@@ -16,7 +16,9 @@ public enum RefusalReason {
   GATE_LEVER_TOO_FAR("more-doors.refusal.gate_lever_too_far"),
   GATE_MISSING("more-doors.refusal.gate_missing"),
   GATE_NOT_LOADED("more-doors.refusal.gate_not_loaded"),
-  GATE_LOCKED("more-doors.refusal.gate_locked");
+  GATE_LOCKED("more-doors.refusal.gate_locked"),
+  NO_FLOOR_FOR_HATCH("more-doors.refusal.no_floor_for_hatch"),
+  HATCH_NEEDS_OPEN_SPACE_ABOVE("more-doors.refusal.hatch_needs_open_space_above");
 
   private final String translationKey;
 

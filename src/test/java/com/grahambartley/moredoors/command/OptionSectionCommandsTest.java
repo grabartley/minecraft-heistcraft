@@ -56,8 +56,9 @@ class OptionSectionCommandsTest {
             new Object[] {"false", "true", "false"}),
         Arguments.of(
             HatchOptions.section(),
-            MoreDoorsConfig.DEFAULT.withHatches(new HatchConfig(false)),
-            new Object[] {"false"}),
+            MoreDoorsConfig.DEFAULT.withHatches(
+                HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false)),
+            new Object[] {"1", "5", "true", "false"}),
         Arguments.of(
             BuiltInLockOptions.section(),
             MoreDoorsConfig.DEFAULT.withBuiltInLocks(

@@ -18,6 +18,6 @@ public final class DoorStructureBreakListener implements DoorAttachmentListener<
     if (cause != DoorRemovalCause.BROKEN || DoorStructureEdits.inProgress()) {
       return;
     }
-    DoorStructureDismantler.shared().dismantleFrom(world, pos, link);
+    DoorStructureDismantler.shared().dismantleFrom(world, pos, removed, link);
   }
 }

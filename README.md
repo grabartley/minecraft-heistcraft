@@ -262,6 +262,9 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `worldLootWeight` | 100 | How often a chest rolls something from this mod, from 0 to 500% of the usual rate |
 | `lockLootEnabled` | On | Off keeps locks and keyrings out of chests |
 | `pickLootEnabled` | On | Off keeps lockpicks out of chests |
+| `minHatchSize` | 1 | The narrowest opening a hatch will fill, in blocks |
+| `maxHatchSize` | 5 | The longest side of a hatch, in blocks |
+| `splitWideHatches` | On | An even length splits into a pair of leaves. Sneak while placing to force one leaf either way |
 | `trapdoorLocksEnabled` | On | Off stops locks fitting trapdoors and ignores the ones already fitted, without removing them |
 | `builtInLocksEnabled` | On | Off places new vault and netherite doors with no lock, and they take a padlock like any door |
 | `vaultDoorMetal` | Iron | The metal of a new vault door's lock |
@@ -324,6 +327,9 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors loot worldLootWeight <0..500>
 /moredoors loot lockLootEnabled <true|false>
 /moredoors loot pickLootEnabled <true|false>
+/moredoors hatches minHatchSize <1 or more>
+/moredoors hatches maxHatchSize <1 or more>
+/moredoors hatches splitWideHatches <true|false>
 /moredoors hatches trapdoorLocksEnabled <true|false>
 /moredoors builtInLocks builtInLocksEnabled <true|false>
 /moredoors builtInLocks vaultDoorMetal <gold|copper|iron|diamond|netherite>

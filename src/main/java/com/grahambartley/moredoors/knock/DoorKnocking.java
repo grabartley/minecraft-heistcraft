@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.config.KnockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.SoundReach;
+import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.UUID;
@@ -55,7 +56,7 @@ public final class DoorKnocking {
     final BlockState state = world.getBlockState(pos);
     final KnockConfig knocks = ServerConfigHolder.current().knocking().knocks();
     if (!KnockDecision.knocks(
-            state.getBlock() instanceof DoorBlock,
+            state.getBlock() instanceof DoorBlock || state.getBlock() instanceof HatchBlock,
             player.getMainHandStack().isEmpty(),
             player.isCreative(),
             player.isSpectator(),

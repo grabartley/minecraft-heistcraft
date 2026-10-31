@@ -70,7 +70,7 @@ class SyncServerConfigPayloadTest {
             .withAdvancements(new AdvancementConfig(0, 1000))
             .withLoot(new LootConfig(false, 7, true, false))
             .withCamouflage(new CamouflageConfig(false, true, false))
-            .withHatches(new HatchConfig(false))
+            .withHatches(HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false))
             .withBuiltInLocks(
                 new BuiltInLockConfig(
                     false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))

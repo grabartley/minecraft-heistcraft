@@ -102,53 +102,23 @@ public final class FrameDetector {
       final Direction facing,
       final int clickedColumn,
       final int[] heights) {
-    Candidate best = Candidate.NONE;
-    int bestStart = 0;
-
-    for (int start = Math.max(0, clickedColumn - reach()); start <= clickedColumn; start++) {
-      int height = limits.maxDoorHeight();
-      final int lastEnd = Math.min(heights.length - 1, start + reach());
-      for (int end = start; end <= lastEnd; end++) {
-        height = Math.min(height, heights[end]);
-        if (height < limits.minDoorHeight()) {
-          break;
-        }
-        if (end < clickedColumn || end - start + 1 < limits.minDoorWidth()) {
-          continue;
-        }
-        final Candidate candidate =
-            new Candidate(end - start + 1, height, Math.abs(2 * clickedColumn - start - end));
-        if (candidate.beats(best)) {
-          best = candidate;
-          bestStart = start;
-        }
-      }
-    }
-
-    if (best.equals(Candidate.NONE)) {
-      return new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL);
-    }
-    final BlockPos origin = base.offset(widthDirection, bestStart - clickedColumn);
-    return new FrameDetection.Detected(new Opening(origin, facing, best.width(), best.height()));
-  }
-
-  private record Candidate(int width, int height, int offCentre) {
-
-    private static final Candidate NONE = new Candidate(0, 0, Integer.MAX_VALUE);
-
-    int area() {
-      return width * height;
-    }
-
-    boolean beats(final Candidate other) {
-      if (area() != other.area()) {
-        return area() > other.area();
-      }
-      if (width != other.width) {
-        return width > other.width;
-      }
-      return offCentre < other.offCentre;
-    }
+    return RectangleSearch.largest(
+            heights,
+            clickedColumn,
+            new RectangleSearch.Limits(
+                limits.minDoorWidth(),
+                limits.maxDoorWidth(),
+                limits.minDoorHeight(),
+                limits.maxDoorHeight()))
+        .<FrameDetection>map(
+            found ->
+                new FrameDetection.Detected(
+                    new Opening(
+                        base.offset(widthDirection, found.start() - clickedColumn),
+                        facing,
+                        found.width(),
+                        found.height())))
+        .orElseGet(() -> new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL));
   }
 
   private record Spread(int back, int forward) {

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-01
+- **Superseded in part by [ADR 0049](0049-a-tamed-pet-is-any-owned-tameable.md):** a passing pet is no longer limited to `TameableEntity`.
 
 ## Context
 

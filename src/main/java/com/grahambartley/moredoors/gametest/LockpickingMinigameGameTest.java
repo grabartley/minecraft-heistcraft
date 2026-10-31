@@ -80,9 +80,13 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(
         START_TICK + 2,
-        () ->
-            LockTestSupport.applyLockConfig(
-                locks -> locks.withPicking(locks.picking().withMinigameEnabled(false))));
+        () -> {
+          context.assertTrue(
+              PuzzleAttempts.shared().of(player.getUuid()).isPresent(),
+              "The attempt should be open before the operator switches mode");
+          LockTestSupport.applyLockConfig(
+              locks -> locks.withPicking(locks.picking().withMinigameEnabled(false)));
+        });
     context.runAtTick(
         CHECK_TICK,
         () -> {

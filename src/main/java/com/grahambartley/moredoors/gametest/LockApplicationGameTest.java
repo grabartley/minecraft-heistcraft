@@ -2,7 +2,6 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
-import com.grahambartley.moredoors.lock.KeyItem;
 import com.grahambartley.moredoors.lock.LockApplication;
 import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -88,7 +87,8 @@ public final class LockApplicationGameTest implements FabricGameTest {
     final UUID id = fit(context, player, held, FIRST_DOOR);
 
     context.assertTrue(held.isEmpty(), "A survival player should use up the lock");
-    context.assertEquals(keysFor(player, id), 1, "The fitter should get one matching key");
+    context.assertEquals(
+        LockTestSupport.keysMatching(player, id), 1, "The fitter should get one matching key");
     ConnectedTestPlayer.finish(context, player);
   }
 
@@ -100,7 +100,8 @@ public final class LockApplicationGameTest implements FabricGameTest {
 
     final UUID id = fit(context, player, held, FIRST_DOOR);
 
-    context.assertEquals(keysFor(player, id), 1, "A creative fitter should get a matching key");
+    context.assertEquals(
+        LockTestSupport.keysMatching(player, id), 1, "A creative fitter should get a matching key");
     context.assertFalse(held.isEmpty(), "A creative player should keep the lock");
     context.assertTrue(LockIdentity.of(held).isEmpty(), "The held lock should stay unkeyed");
     context.complete();
@@ -116,8 +117,10 @@ public final class LockApplicationGameTest implements FabricGameTest {
     final UUID second = fit(context, player, held, SECOND_DOOR);
 
     context.assertFalse(first.equals(second), "Two fitted locks should not share an id");
-    context.assertEquals(keysFor(player, first), 1, "The first door should have its own key");
-    context.assertEquals(keysFor(player, second), 1, "The second door should have its own key");
+    context.assertEquals(
+        LockTestSupport.keysMatching(player, first), 1, "The first door should have its own key");
+    context.assertEquals(
+        LockTestSupport.keysMatching(player, second), 1, "The second door should have its own key");
     context.complete();
   }
 
@@ -129,8 +132,27 @@ public final class LockApplicationGameTest implements FabricGameTest {
     final UUID id = fit(context, player, held, FIRST_DOOR);
 
     context.assertTrue(id.equals(LockTestSupport.FIRST), "A keyed lock should keep its id");
-    context.assertEquals(keysFor(player, id), 0, "A keyed lock already has its keys");
+    context.assertEquals(
+        LockTestSupport.keysMatching(player, id), 0, "A keyed lock already has its keys");
     ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void fittingAnUnkeyedNetheriteLockGivesANetheriteKey(TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    player.getInventory().clear();
+    final ItemStack held = new ItemStack(LockItems.lock(LockMetal.NETHERITE));
+
+    final UUID id = fit(context, player, held, FIRST_DOOR);
+
+    context.assertEquals(
+        LockTestSupport.keysMatching(player, id), 1, "The fitter should get one matching key");
+    context.assertTrue(
+        player
+            .getInventory()
+            .contains(stack -> stack.getItem() == LockItems.key(LockMetal.NETHERITE)),
+        "The key should be cut in the lock's own metal");
+    context.complete();
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -177,13 +199,5 @@ public final class LockApplicationGameTest implements FabricGameTest {
     final BlockPos anchor = context.getAbsolutePos(door);
     LockApplication.apply(context.getWorld(), anchor, player, held, LockOutcome.FITTED);
     return DoorLocks.store(context.getWorld()).get(anchor).orElseThrow().id();
-  }
-
-  private static int keysFor(final ServerPlayerEntity player, final UUID id) {
-    return player.getInventory().main.stream()
-        .filter(stack -> stack.getItem() instanceof KeyItem)
-        .filter(stack -> LockIdentity.matches(stack, id))
-        .mapToInt(ItemStack::getCount)
-        .sum();
   }
 }

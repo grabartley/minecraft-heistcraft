@@ -16,7 +16,8 @@ public final class ServerConfigOptions {
           LootOptions.section(),
           HatchOptions.section(),
           BuiltInLockOptions.section(),
-          GateLeverOptions.section());
+          GateLeverOptions.section(),
+          SwitchOptions.section());
   private static final List<ConfigOption<MoreDoorsConfig>> ALL =
       SECTIONS.stream().flatMap(section -> section.options().stream()).toList();
 

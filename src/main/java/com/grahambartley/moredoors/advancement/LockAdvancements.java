@@ -1,9 +1,9 @@
 package com.grahambartley.moredoors.advancement;
 
 import com.grahambartley.moredoors.lock.DoorLock;
-import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockOutcome;
+import com.grahambartley.moredoors.lock.PickTargets;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -23,7 +23,7 @@ public final class LockAdvancements {
       return;
     }
     LockAction.of(outcome).ifPresent(action -> ModCriteria.LOCK_ACTION.trigger(actor, action));
-    final Optional<DoorLock> lock = DoorLocks.store(world).get(anchor);
+    final Optional<DoorLock> lock = PickTargets.at(world, anchor);
     switch (outcome) {
       case PICKED ->
           lock.ifPresent(fitted -> ModCriteria.LOCK_PICKED.trigger(actor, fitted.metal()));

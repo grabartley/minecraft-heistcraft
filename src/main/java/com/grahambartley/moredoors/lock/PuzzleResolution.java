@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
-import com.grahambartley.moredoors.door.DoorPowerSettling;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -49,8 +48,7 @@ public final class PuzzleResolution {
       final PuzzleAttempt attempt,
       final DoorLock lock) {
     PuzzleAttempts.shared().close(player.getUuid());
-    DoorLocks.put(world, attempt.anchor(), lock.toggled());
-    DoorPowerSettling.settle(world, attempt.anchor());
+    PickTargets.sprung(world, attempt.anchor(), lock);
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
     return new PuzzleStep(attempt, PickFinish.UNLOCKED);
   }

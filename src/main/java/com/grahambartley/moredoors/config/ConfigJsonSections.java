@@ -19,6 +19,11 @@ public final class ConfigJsonSections {
   static final String KEY_HATCHES = "hatches";
   static final String KEY_BUILT_IN_LOCKS = "builtInLocks";
   static final String KEY_GATE_LEVERS = "gateLevers";
+  static final String KEY_SWITCHES = "switches";
+  static final String KEY_KEYHOLES_ENABLED = "keyholesEnabled";
+  static final String KEY_KEYHOLE_PULSE_TICKS = "keyholePulseTicks";
+  static final String KEY_KEYHOLE_LATCH_ENABLED = "keyholeLatchEnabled";
+  static final String KEY_KEYHOLE_PICKING_ENABLED = "keyholePickingEnabled";
   static final String KEY_GATE_LEVERS_ENABLED = "gateLeversEnabled";
   static final String KEY_GATE_LEVER_RANGE = "gateLeverRange";
 
@@ -128,6 +133,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withGateLevers,
           ConfigJsonSections::gateLeversJson,
           ConfigJsonSections::readGateLevers);
+
+  public static final ConfigJsonSection<SwitchConfig> SWITCHES =
+      new ConfigJsonSection<>(
+          KEY_SWITCHES,
+          MoreDoorsConfig::switches,
+          MoreDoorsConfig::withSwitches,
+          ConfigJsonSections::switchesJson,
+          ConfigJsonSections::readSwitches);
 
   private ConfigJsonSections() {}
 
@@ -316,9 +329,27 @@ public final class ConfigJsonSections {
         readBoolean(object, KEY_PICK_LOOT_ENABLED, LootConfig.DEFAULT_PICK_LOOT_ENABLED));
   }
 
+  private static JsonObject switchesJson(final SwitchConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_KEYHOLES_ENABLED, config.keyholesEnabled());
+    section.addProperty(KEY_KEYHOLE_PULSE_TICKS, config.keyholePulseTicks());
+    section.addProperty(KEY_KEYHOLE_LATCH_ENABLED, config.keyholeLatchEnabled());
+    section.addProperty(KEY_KEYHOLE_PICKING_ENABLED, config.keyholePickingEnabled());
+    return section;
+  }
+
   private static GateLeverConfig readGateLevers(final JsonObject object) {
     return new GateLeverConfig(
         readBoolean(object, KEY_GATE_LEVERS_ENABLED, GateLeverConfig.DEFAULT_GATE_LEVERS_ENABLED),
         readInt(object, KEY_GATE_LEVER_RANGE, GateLeverConfig.DEFAULT_GATE_LEVER_RANGE));
+  }
+
+  private static SwitchConfig readSwitches(final JsonObject object) {
+    return new SwitchConfig(
+        readBoolean(object, KEY_KEYHOLES_ENABLED, SwitchConfig.DEFAULT_KEYHOLES_ENABLED),
+        readInt(object, KEY_KEYHOLE_PULSE_TICKS, SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS),
+        readBoolean(object, KEY_KEYHOLE_LATCH_ENABLED, SwitchConfig.DEFAULT_KEYHOLE_LATCH_ENABLED),
+        readBoolean(
+            object, KEY_KEYHOLE_PICKING_ENABLED, SwitchConfig.DEFAULT_KEYHOLE_PICKING_ENABLED));
   }
 }

@@ -21,7 +21,8 @@ public final class ConfigSerializer {
           ConfigJsonSections.LOOT,
           ConfigJsonSections.HATCHES,
           ConfigJsonSections.BUILT_IN_LOCKS,
-          ConfigJsonSections.GATE_LEVERS);
+          ConfigJsonSections.GATE_LEVERS,
+          ConfigJsonSections.SWITCHES);
 
   private ConfigSerializer() {}
 

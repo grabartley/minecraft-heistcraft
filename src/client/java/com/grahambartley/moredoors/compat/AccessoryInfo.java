@@ -3,7 +3,9 @@ package com.grahambartley.moredoors.compat;
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.gate.GateLevers;
+import com.grahambartley.moredoors.keyhole.KeyholeSwitches;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -44,6 +46,12 @@ public final class AccessoryInfo {
   static final String DOORBELL_PLACING_KEY = KEY_PREFIX + "doorbell.placing";
   static final String DOORBELL_CHIME_KEY = KEY_PREFIX + "doorbell.chime";
   static final String DOORBELL_NO_SIGNAL_KEY = KEY_PREFIX + "doorbell.no_signal";
+  static final String KEYHOLE_CRAFTING_KEY = KEY_PREFIX + "keyhole.crafting";
+  static final String KEYHOLE_BINDING_KEY = KEY_PREFIX + "keyhole.binding";
+  static final String KEYHOLE_USING_KEY = KEY_PREFIX + "keyhole.using";
+  static final String KEYHOLE_LOCKS_KEY = KEY_PREFIX + "keyhole.locks";
+  static final String KEYHOLE_PICKING_KEY = KEY_PREFIX + "keyhole.picking";
+  static final String KEYHOLE_UNPICKABLE_KEY = KEY_PREFIX + "keyhole.unpickable";
   static final String GATE_LEVER_LINKING_KEY = KEY_PREFIX + "gate_lever.linking";
   static final String GATE_LEVER_PULLING_KEY = KEY_PREFIX + "gate_lever.pulling";
   static final String GATE_LEVER_MANY_KEY = KEY_PREFIX + "gate_lever.many";
@@ -51,7 +59,7 @@ public final class AccessoryInfo {
 
   private AccessoryInfo() {}
 
-  public static List<RecipeViewerInfo> forShippedItems(final Item doorbell, final Item gateLever) {
+  public static List<RecipeViewerInfo> forShippedItems(final AccessoryItems items) {
     final List<RecipeViewerInfo> pages = new ArrayList<>();
     for (final LockMetal metal : LockMetal.softestFirst()) {
       pages.add(forLock(metal));
@@ -61,8 +69,11 @@ public final class AccessoryInfo {
     }
     pages.add(forKeyring());
     pages.add(forLockpick());
-    pages.add(forDoorbell(doorbell));
-    pages.add(forGateLever(gateLever));
+    pages.add(forDoorbell(items.doorbell()));
+    pages.add(forGateLever(items.gateLever()));
+    for (final LockMetal metal : LockMetal.softestFirst()) {
+      pages.add(forKeyhole(metal, items.keyhole(metal)));
+    }
     return List.copyOf(pages);
   }
 
@@ -136,6 +147,19 @@ public final class AccessoryInfo {
             Text.translatable(GATE_LEVER_PULLING_KEY),
             Text.translatable(GATE_LEVER_MANY_KEY),
             Text.translatable(GATE_LEVER_NO_SIGNAL_KEY)));
+  }
+
+  static RecipeViewerInfo forKeyhole(final LockMetal metal, final Item keyhole) {
+    return new RecipeViewerInfo(
+        KeyholeSwitches.nameOf(metal),
+        keyhole,
+        List.of(
+            Text.translatable(KEYHOLE_CRAFTING_KEY),
+            Text.translatable(KEYHOLE_BINDING_KEY),
+            Text.translatable(KEYHOLE_USING_KEY, seconds(SwitchConfig.DEFAULT_KEYHOLE_PULSE_TICKS)),
+            Text.translatable(KEYHOLE_LOCKS_KEY),
+            Text.translatable(
+                PickTiers.isPickable(metal) ? KEYHOLE_PICKING_KEY : KEYHOLE_UNPICKABLE_KEY)));
   }
 
   static String seconds(final int ticks) {

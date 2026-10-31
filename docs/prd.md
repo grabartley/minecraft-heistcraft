@@ -872,6 +872,8 @@ A small plate on the wall gives a redstone signal for the right key. A portculli
 | SWITCH-8 | Breaking a switch returns it, still bound |
 | SWITCH-9 | A locked door still refuses redstone, so a door opened by a switch is left unlocked |
 | SWITCH-10 | Switches can be turned off, and a switch then gives no signal |
+| SWITCH-11 | There is one switch per metal, named after it, as there is one lock per metal. Only a key in the main hand can bind a switch |
+| SWITCH-12 | Two players flipping one latch in the same tick count as one flip |
 
 **Not supported:** rebinding a switch; a switch that opens a door without redstone; an unbound switch that any key operates.
 

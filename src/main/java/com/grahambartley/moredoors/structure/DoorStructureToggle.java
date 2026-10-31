@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.keyhole.KeyholeCredits;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.List;
@@ -144,6 +145,9 @@ public final class DoorStructureToggle {
     block.onHeading(world, structure, open);
     if (open) {
       ModCriteria.DOOR_OPENED.trigger(opener, structure.motion());
+    }
+    if (open && opener == null) {
+      KeyholeCredits.shared().doorOpened(world, structure.origin());
     }
     if (SilentDoors.isSilent(block)) {
       return;

@@ -1,14 +1,13 @@
 package com.grahambartley.moredoors.compat.emi;
 
 import com.grahambartley.moredoors.compat.AccessoryInfo;
+import com.grahambartley.moredoors.compat.AccessoryItems;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
 import com.grahambartley.moredoors.compat.KeyCopyingExamples;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
-import com.grahambartley.moredoors.gate.GateLevers;
-import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -34,7 +33,7 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   public MoreDoorsEmiPlugin() {
     this(
         ModDoors::doors,
-        () -> AccessoryInfo.forShippedItems(Doorbells.item(), GateLevers.item()),
+        () -> AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
         DyeItem::byColor,
         new MinecraftExampleStacks(),
         new StandardEmiRecipeBuilder());

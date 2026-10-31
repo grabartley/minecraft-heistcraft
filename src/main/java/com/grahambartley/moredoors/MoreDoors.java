@@ -11,6 +11,9 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.dye.DoorDyeRecipes;
 import com.grahambartley.moredoors.gate.GateLeverCatchUp;
 import com.grahambartley.moredoors.gate.GateLevers;
+import com.grahambartley.moredoors.keyhole.KeyholeCredits;
+import com.grahambartley.moredoors.keyhole.KeyholeSwitches;
+import com.grahambartley.moredoors.keyhole.KeyholeUse;
 import com.grahambartley.moredoors.knock.DoorKnocking;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.DoorLockSync;
@@ -33,8 +36,10 @@ import com.grahambartley.moredoors.registry.DoorItemGroup;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.structure.DoorStructures;
+import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +69,9 @@ public class MoreDoors implements ModInitializer {
     Doorbells.register();
     GateLevers.register();
     GateLeverCatchUp.register();
+    KeyholeSwitches.register();
+    KeyholeUse.register();
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
     DoorKnocking.register();
     ModCriteria.register();
     DoorbellGetaways.register();
@@ -74,8 +82,11 @@ public class MoreDoors implements ModInitializer {
     DoorItemGroup.register(
         ModDoors::doors,
         () ->
-            Stream.concat(
-                    LockItems.all().stream(), Stream.<Item>of(Doorbells.item(), GateLevers.item()))
+            Stream.of(
+                    LockItems.all(),
+                    List.<Item>of(Doorbells.item(), GateLevers.item()),
+                    KeyholeSwitches.items())
+                .flatMap(List::stream)
                 .toList());
     ServerConfigSync.register();
     DoorLockSync.register();

@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.compat.AccessoryInfo;
+import com.grahambartley.moredoors.compat.AccessoryItems;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
 import com.grahambartley.moredoors.compat.RecordingExampleStacks;
 import com.grahambartley.moredoors.compat.TestDoors;
@@ -82,7 +83,11 @@ class MoreDoorsJeiPluginTest {
   void everyAccessoryGetsAnInfoEntry() {
     final IRecipeRegistration registration = mock(IRecipeRegistration.class);
     final List<RecipeViewerInfo> accessories =
-        AccessoryInfo.forShippedItems(new Item(new Item.Settings()), new Item(new Item.Settings()));
+        AccessoryInfo.forShippedItems(
+            new AccessoryItems(
+                new Item(new Item.Settings()),
+                new Item(new Item.Settings()),
+                metal -> new Item(new Item.Settings())));
 
     plugin(List.of(), accessories).registerRecipes(registration);
 

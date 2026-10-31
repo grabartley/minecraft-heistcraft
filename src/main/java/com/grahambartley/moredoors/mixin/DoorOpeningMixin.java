@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.mixin;
 
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
+import com.grahambartley.moredoors.keyhole.KeyholeCredits;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.BlockState;
@@ -84,8 +85,11 @@ public class DoorOpeningMixin {
       final RegistryEntry<GameEvent> event,
       final BlockPos pos,
       final Operation<Void> original) {
-    if (!moreDoors$wouldOpen(world, pos, event == GameEvent.BLOCK_OPEN)
-        && !SilentDoors.isSilent((DoorBlock) (Object) this)) {
+    final boolean refused = moreDoors$wouldOpen(world, pos, event == GameEvent.BLOCK_OPEN);
+    if (!refused && event == GameEvent.BLOCK_OPEN && world instanceof ServerWorld server) {
+      KeyholeCredits.shared().doorOpened(server, pos);
+    }
+    if (!refused && !SilentDoors.isSilent((DoorBlock) (Object) this)) {
       original.call(world, entity, event, pos);
     }
   }

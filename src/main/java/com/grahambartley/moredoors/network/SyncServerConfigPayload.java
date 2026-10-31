@@ -16,6 +16,7 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.List;
 import net.minecraft.network.PacketByteBuf;
@@ -170,6 +171,18 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           GateLeverConfig::gateLeverRange,
           GateLeverConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, SwitchConfig> SWITCHES =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          SwitchConfig::keyholesEnabled,
+          PacketCodecs.VAR_INT,
+          SwitchConfig::keyholePulseTicks,
+          PacketCodecs.BOOL,
+          SwitchConfig::keyholeLatchEnabled,
+          PacketCodecs.BOOL,
+          SwitchConfig::keyholePickingEnabled,
+          SwitchConfig::new);
+
   private static final List<ConfigWireSection<?>> SECTIONS =
       List.of(
           new ConfigWireSection<>(
@@ -186,7 +199,9 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           new ConfigWireSection<>(
               BUILT_IN_LOCKS, MoreDoorsConfig::builtInLocks, MoreDoorsConfig::withBuiltInLocks),
           new ConfigWireSection<>(
-              GATE_LEVERS, MoreDoorsConfig::gateLevers, MoreDoorsConfig::withGateLevers));
+              GATE_LEVERS, MoreDoorsConfig::gateLevers, MoreDoorsConfig::withGateLevers),
+          new ConfigWireSection<>(
+              SWITCHES, MoreDoorsConfig::switches, MoreDoorsConfig::withSwitches));
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.ofStatic(

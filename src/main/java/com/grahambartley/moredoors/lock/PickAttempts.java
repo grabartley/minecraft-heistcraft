@@ -4,7 +4,6 @@ import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
-import com.grahambartley.moredoors.door.DoorPowerSettling;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -88,7 +87,7 @@ public final class PickAttempts {
     }
     final LockConfig locks = ServerConfigHolder.current().locks();
     final Optional<DoorLock> carrying =
-        DoorLocks.stillLocked(world, attempt.anchor(), attempt.lockId());
+        PickTargets.stillPickable(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
         PickInterruption.of(
             Lockpicks.isLockpick(player.getMainHandStack()),
@@ -113,8 +112,7 @@ public final class PickAttempts {
     }
 
     attempts.remove(player.getUuid());
-    DoorLocks.put(world, attempt.anchor(), carrying.orElseThrow().toggled());
-    DoorPowerSettling.settle(world, attempt.anchor());
+    PickTargets.sprung(world, attempt.anchor(), carrying.orElseThrow());
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
   }
 

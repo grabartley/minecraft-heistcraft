@@ -18,6 +18,7 @@ import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.config.PickDurations;
 import com.grahambartley.moredoors.config.PickingConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.lock.LockMetal;
 import io.netty.buffer.Unpooled;
 import java.util.stream.Stream;
@@ -69,7 +70,8 @@ class SyncServerConfigPayloadTest {
             .withBuiltInLocks(
                 new BuiltInLockConfig(
                     false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))
-            .withGateLevers(new GateLeverConfig(false, 24)));
+            .withGateLevers(new GateLeverConfig(false, 24))
+            .withSwitches(new SwitchConfig(false, 40, false, false)));
   }
 
   private static MoreDoorsConfig roundTrip(final MoreDoorsConfig config) {

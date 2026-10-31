@@ -9,8 +9,10 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.item.Item;
 import net.minecraft.text.Text;
@@ -30,12 +32,20 @@ class AccessoryInfoTest {
 
   private static Item doorbell;
   private static Item gateLever;
+  private static final Map<LockMetal, Item> keyholes = new EnumMap<>(LockMetal.class);
 
   @BeforeAll
   static void registerLockItems() {
     TestLocks.registerUnbound();
     doorbell = new Item(new Item.Settings());
     gateLever = new Item(new Item.Settings());
+    for (final LockMetal metal : LockMetal.softestFirst()) {
+      keyholes.put(metal, new Item(new Item.Settings()));
+    }
+  }
+
+  private static AccessoryItems items() {
+    return new AccessoryItems(doorbell, gateLever, keyholes::get);
   }
 
   private static List<String> everyKey() {
@@ -82,11 +92,10 @@ class AccessoryInfoTest {
     final List<Item> expected = new ArrayList<>(LockItems.all());
     expected.add(doorbell);
     expected.add(gateLever);
+    expected.addAll(keyholes.values());
 
     final List<Item> described =
-        AccessoryInfo.forShippedItems(doorbell, gateLever).stream()
-            .map(RecipeViewerInfo::item)
-            .toList();
+        AccessoryInfo.forShippedItems(items()).stream().map(RecipeViewerInfo::item).toList();
 
     assertEquals(expected.size(), described.size());
     assertEquals(new HashSet<>(expected), new HashSet<>(described));
@@ -96,9 +105,7 @@ class AccessoryInfoTest {
   @DisplayName("no two accessory pages share an id, so neither viewer drops one of them")
   void everyPageHasItsOwnId() {
     final List<Identifier> ids =
-        AccessoryInfo.forShippedItems(doorbell, gateLever).stream()
-            .map(RecipeViewerInfo::id)
-            .toList();
+        AccessoryInfo.forShippedItems(items()).stream().map(RecipeViewerInfo::id).toList();
 
     assertEquals(ids.size(), new HashSet<>(ids).size());
   }
@@ -222,7 +229,7 @@ class AccessoryInfoTest {
   @Test
   @DisplayName("every line reads in full, with each placeholder filled and none left over")
   void everyLineFillsItsPlaceholders() {
-    for (final RecipeViewerInfo page : AccessoryInfo.forShippedItems(doorbell, gateLever)) {
+    for (final RecipeViewerInfo page : AccessoryInfo.forShippedItems(items())) {
       for (final String line : english(page)) {
         assertFalse(line.contains("%"), page.name() + " reads " + line);
       }

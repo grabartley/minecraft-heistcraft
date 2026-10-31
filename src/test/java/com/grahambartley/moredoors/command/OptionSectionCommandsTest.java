@@ -12,12 +12,14 @@ import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.LootConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.config.SwitchConfig;
 import com.grahambartley.moredoors.config.option.AdvancementOptions;
 import com.grahambartley.moredoors.config.option.BuiltInLockOptions;
 import com.grahambartley.moredoors.config.option.ConfigSection;
 import com.grahambartley.moredoors.config.option.GateLeverOptions;
 import com.grahambartley.moredoors.config.option.HatchOptions;
 import com.grahambartley.moredoors.config.option.LootOptions;
+import com.grahambartley.moredoors.config.option.SwitchOptions;
 import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.List;
 import java.util.stream.Stream;
@@ -55,7 +57,11 @@ class OptionSectionCommandsTest {
         Arguments.of(
             GateLeverOptions.section(),
             MoreDoorsConfig.DEFAULT.withGateLevers(new GateLeverConfig(false, 24)),
-            new Object[] {"false", "24"}));
+            new Object[] {"false", "24"}),
+        Arguments.of(
+            SwitchOptions.section(),
+            MoreDoorsConfig.DEFAULT.withSwitches(new SwitchConfig(false, 40, false, false)),
+            new Object[] {"false", "40", "false", "false"}));
   }
 
   @ParameterizedTest

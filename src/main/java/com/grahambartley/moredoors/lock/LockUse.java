@@ -77,7 +77,7 @@ public final class LockUse {
     return decided;
   }
 
-  private static LockOutcome beginPicking(
+  public static LockOutcome beginPicking(
       final BlockPos anchor,
       final PlayerEntity player,
       final DoorLock lock,

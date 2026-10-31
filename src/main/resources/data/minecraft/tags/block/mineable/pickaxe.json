@@ -22,6 +22,11 @@
     "more-doors:automatic_door",
     "more-doors:vault_door",
     "more-doors:glass_door",
-    "more-doors:gate_lever"
+    "more-doors:gate_lever",
+    "more-doors:gold_keyhole_switch",
+    "more-doors:copper_keyhole_switch",
+    "more-doors:iron_keyhole_switch",
+    "more-doors:diamond_keyhole_switch",
+    "more-doors:netherite_keyhole_switch"
   ]
 }

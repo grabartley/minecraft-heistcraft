@@ -29,6 +29,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
 - **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
+- **Open redstone doors with a key.** A keyhole switch gives a signal for the right key, so a portcullis or barred door can have a keyed entry.
 - **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
 - **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
@@ -171,6 +172,14 @@ A server can turn the minigame off with `minigameEnabled false`. Then you stay p
 
 </details>
 
+## Keyhole switches
+
+A keyhole switch is a small plate that gives a redstone signal for the right key, so a portcullis or barred door can have a keyed entry.
+
+Craft one from any lock and a stone button. The plate takes the lock's metal, but not its key. It goes on any wall, floor or ceiling, and the first key used on it binds it for good. Use it with that key from anywhere in your inventory or a keyring for a 5 second pulse. Sneak to latch the signal on or off. Any other key just rattles. A lockpick works at the plate's metal, gives one pulse if it succeeds, and netherite cannot be picked. Breaking a switch gives it back, still bound.
+
+A locked door still refuses redstone, so a door opened by a switch should be left unlocked.
+
 ## Gate Levers
 
 A portcullis takes no padlock. A Gate Lever raises and lowers it with no redstone, and you protect the gate by where you put the lever.
@@ -235,6 +244,10 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `builtInStartsLocked` | Off | On starts a built-in lock locked |
 | `gateLeversEnabled` | On | Off makes every Gate Lever do nothing |
 | `gateLeverRange` | 16 | How far from its portcullis a Gate Lever can be placed, from 1 to 64 blocks |
+| `keyholesEnabled` | On | Off stops every keyhole switch giving a signal |
+| `keyholePulseTicks` | 100 | How long a keyhole switch pulses, from 20 to 1200 ticks |
+| `keyholeLatchEnabled` | On | Off stops a sneaking key latching a switch |
+| `keyholePickingEnabled` | On | Off stops lockpicks working on a switch |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -283,6 +296,10 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors builtInLocks builtInStartsLocked <true|false>
 /moredoors gateLevers gateLeversEnabled <true|false>
 /moredoors gateLevers gateLeverRange <1..64>
+/moredoors switches keyholesEnabled <true|false>
+/moredoors switches keyholePulseTicks <20..1200>
+/moredoors switches keyholeLatchEnabled <true|false>
+/moredoors switches keyholePickingEnabled <true|false>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

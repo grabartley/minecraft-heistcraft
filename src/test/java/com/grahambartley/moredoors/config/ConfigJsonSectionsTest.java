@@ -53,7 +53,10 @@ class ConfigJsonSectionsTest {
                     false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))),
         Arguments.of(
             ConfigJsonSections.GATE_LEVERS,
-            MoreDoorsConfig.DEFAULT.withGateLevers(new GateLeverConfig(false, 24))));
+            MoreDoorsConfig.DEFAULT.withGateLevers(new GateLeverConfig(false, 24))),
+        Arguments.of(
+            ConfigJsonSections.SWITCHES,
+            MoreDoorsConfig.DEFAULT.withSwitches(new SwitchConfig(false, 40, false, false))));
   }
 
   @ParameterizedTest

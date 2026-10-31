@@ -269,7 +269,7 @@ class RecipeViewerInfoTest {
   void aDoorWithItsOwnRuleSaysSo() {
     assertEquals(
         RecipeViewerInfo.KEY_PREFIX + "no_lock",
-        RecipeViewerInfo.styleKeyFor(TestDoors.saloon()).orElseThrow());
+        RecipeViewerInfo.styleKeyFor(TestDoors.ofKind(DoorKind.SALOON)).orElseThrow());
     assertTrue(RecipeViewerInfo.styleKeyFor(TestDoors.handOpened()).isEmpty());
   }
 }

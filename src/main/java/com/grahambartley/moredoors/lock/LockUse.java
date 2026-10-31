@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorPowerSettling;
+import com.grahambartley.moredoors.vault.seal.SealedDoorExits;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
@@ -45,6 +46,7 @@ public final class LockUse {
       final ItemStack held) {
     final MoreDoorsConfig config = ServerConfigHolder.current();
     final BlockState state = world.getBlockState(anchor);
+    SealedDoorExits.freeFor(world, anchor, state, player);
     final LockConfig locks = TrapdoorLocks.rulesFor(config, state);
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
     final LockOutcome decided =

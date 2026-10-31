@@ -21,6 +21,11 @@ public final class DoorSoundEvents {
   public static final SoundEvent GATE_LEVER_LINK = of("block.gate_lever.link");
   public static final SoundEvent ALARM = of("block.door.alarm");
   public static final SoundEvent LOCKSMITH_WORK = of("entity.villager.work_locksmith");
+  public static final SoundEvent VAULT_CUE_QUIET = of("vault.cue.quiet");
+  public static final SoundEvent VAULT_CUE_STIRRING = of("vault.cue.stirring");
+  public static final SoundEvent VAULT_CUE_ALARM = of("vault.cue.alarm");
+  public static final SoundEvent VAULT_CUE_FAILSAFE = of("vault.cue.failsafe");
+  public static final SoundEvent VAULT_KLAXON = of("vault.klaxon");
 
   public static final List<SoundEvent> ALL =
       List.of(
@@ -37,7 +42,12 @@ public final class DoorSoundEvents {
           GATE_LEVER_PULL,
           GATE_LEVER_LINK,
           ALARM,
-          LOCKSMITH_WORK);
+          LOCKSMITH_WORK,
+          VAULT_CUE_QUIET,
+          VAULT_CUE_STIRRING,
+          VAULT_CUE_ALARM,
+          VAULT_CUE_FAILSAFE,
+          VAULT_KLAXON);
 
   private DoorSoundEvents() {}
 

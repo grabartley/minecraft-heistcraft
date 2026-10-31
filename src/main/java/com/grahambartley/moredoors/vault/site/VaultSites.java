@@ -66,9 +66,11 @@ public final class VaultSites extends PersistentState {
   }
 
   public void put(final VaultSite site) {
-    if (sites.put(site.key(), site) == null) {
-      index(site);
+    final VaultSite replaced = sites.put(site.key(), site);
+    if (replaced != null) {
+      unindex(replaced);
     }
+    index(site);
     markDirty();
   }
 
@@ -86,8 +88,7 @@ public final class VaultSites extends PersistentState {
   public void remove(final long key) {
     final VaultSite removed = sites.remove(key);
     if (removed != null) {
-      chunksOf(removed.bounds())
-          .forEach(chunk -> byChunk.get(chunk.longValue()).remove((Long) key));
+      unindex(removed);
       markDirty();
     }
   }
@@ -99,6 +100,11 @@ public final class VaultSites extends PersistentState {
                 ChunkSectionPos.getSectionCoord(pos.getX()),
                 ChunkSectionPos.getSectionCoord(pos.getZ())));
     return keys == null ? List.of() : keys.stream().map(sites::get).toList();
+  }
+
+  private void unindex(final VaultSite site) {
+    chunksOf(site.bounds())
+        .forEach(chunk -> byChunk.get(chunk.longValue()).remove((Long) site.key()));
   }
 
   private void index(final VaultSite site) {
@@ -132,7 +138,7 @@ public final class VaultSites extends PersistentState {
     return nbt;
   }
 
-  private static VaultSites read(
+  public static VaultSites read(
       final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     final VaultSites loaded = new VaultSites();
     final NbtList list = nbt.getList(KEY_SITES, NbtElement.COMPOUND_TYPE);

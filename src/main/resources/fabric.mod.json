@@ -33,6 +33,9 @@
       "com.grahambartley.moredoors.compat.emi.MoreDoorsEmiPlugin"
     ],
     "fabric-gametest": [
+      "com.grahambartley.moredoors.gametest.VaultSealGameTest",
+      "com.grahambartley.moredoors.gametest.VaultAlarmGameTest",
+      "com.grahambartley.moredoors.gametest.VaultFailsafeGameTest",
       "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",
       "com.grahambartley.moredoors.gametest.CamouflageDoorGameTest",
       "com.grahambartley.moredoors.gametest.CamouflageRenderingGameTest",

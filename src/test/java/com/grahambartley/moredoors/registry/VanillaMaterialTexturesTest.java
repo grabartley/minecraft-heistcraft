@@ -51,6 +51,11 @@ class VanillaMaterialTexturesTest {
   private static final Set<String> KEPT_MOD_TEXTURES =
       Set.of(
           "automatic_door_sensor",
+          "reinforced_overlay",
+          "vault_lamp_alarm",
+          "vault_lamp_failsafe",
+          "vault_lamp_quiet",
+          "vault_lamp_stirring",
           "curtain_door_bottom_first",
           "curtain_door_bottom_inner",
           "curtain_door_bottom_last",

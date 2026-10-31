@@ -34,7 +34,8 @@ class ServerConfigOptionsTest {
             GateLeverOptions.section(),
             SwitchOptions.section(),
             AlarmOptions.section(),
-            LocksmithOptions.section()),
+            LocksmithOptions.section(),
+            VaultOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -56,7 +57,8 @@ class ServerConfigOptionsTest {
             + GateLeverOptions.options().size()
             + SwitchOptions.options().size()
             + AlarmOptions.options().size()
-            + LocksmithOptions.options().size(),
+            + LocksmithOptions.options().size()
+            + VaultOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -159,7 +161,42 @@ class ServerConfigOptionsTest {
             "locksmith.locksmithEnabled",
             "locksmith.locksmithShopsEnabled",
             "locksmith.keyCopyEnabled",
-            "locksmith.keyCopyEmeralds"),
+            "locksmith.keyCopyEmeralds",
+            "vaults.vaultsEnabled",
+            "vaults.waystationEnabled",
+            "vaults.customsHouseEnabled",
+            "vaults.mintEnabled",
+            "vaults.bankEnabled",
+            "vaults.deepReserveEnabled",
+            "vaults.blackTreasuryEnabled",
+            "vaults.vaultRarity",
+            "vaults.waystationRarity",
+            "vaults.customsHouseRarity",
+            "vaults.mintRarity",
+            "vaults.bankRarity",
+            "vaults.deepReserveRarity",
+            "vaults.blackTreasuryRarity",
+            "vaults.heatStirring",
+            "vaults.heatAlarm",
+            "vaults.heatFailsafe",
+            "vaults.heatResetMinutes",
+            "vaults.disconnectHoldMinutes",
+            "vaults.sealsPerReserve",
+            "vaults.heatGain",
+            "vaults.heatCooling",
+            "vaults.enemyScale",
+            "vaults.failsafesEnabled",
+            "vaults.failsafeWarningSeconds",
+            "vaults.failsafeLavaDestroysItems",
+            "vaults.rearmDays",
+            "vaults.perPlayerLoot",
+            "vaults.vaultLootScale",
+            "vaults.drillEnabled",
+            "vaults.drillSeconds",
+            "vaults.sealsRequired",
+            "vaults.deedsEnabled",
+            "vaults.deedChance",
+            "vaults.skeletonKeyEnabled"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.RegistryKey;
@@ -25,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureKeys;
+import net.minecraft.world.poi.PointOfInterestTypes;
 
 public final class LocksmithShopGameTest implements FabricGameTest {
 
@@ -91,8 +93,13 @@ public final class LocksmithShopGameTest implements FabricGameTest {
     final List<BlockPos> benches = new ArrayList<>();
     context.forEachRelativePos(
         pos -> {
-          if (context.getBlockState(pos).isOf(Locksmiths.bench())) {
+          final BlockState state = context.getBlockState(pos);
+          if (state.isOf(Locksmiths.bench())) {
             benches.add(pos.toImmutable());
+          } else {
+            context.assertTrue(
+                PointOfInterestTypes.getTypeForState(state).isEmpty(),
+                state + " would give villagers another job at " + pos);
           }
         });
     context.assertTrue(

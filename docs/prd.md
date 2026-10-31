@@ -767,6 +767,7 @@ A survival player opens a dungeon chest and finds a lockpick or a lock, and meet
 | LOOT-3 | A netherite lock is never found as loot |
 | LOOT-4 | A lock found as loot has no id. Fitting a lock with no id gives the fitting player a matching key, and each fit gets its own id |
 | LOOT-5 | World loot can be turned off, taking effect on the next chest rolled |
+| LOOT-6 | Loot is added to a table and never replaces one, so other mods that change the same chests keep working |
 
 **Not supported:** loot in chests that have already rolled; a key found without its lock; other mods' loot tables.
 
@@ -955,7 +956,7 @@ Vaults are off by default, because they change worlds significantly. Each struct
 | HEIST-4 | Shell blocks have no item, no recipe, and no drop, so a player can never obtain or place one |
 | HEIST-5 | A sealed vault door is a built-in lock of its structure's metal. It cannot be taken, and no key for it exists in the world except where this section says |
 | HEIST-6 | Nothing teleports a player into a vault's ward from outside it. Chorus fruit is refused, and ender pearls stop at solid blocks as they always do |
-| HEIST-7 | Deposit boxes have no inventory, so hoppers, minecarts, and droppers cannot reach the loot |
+| HEIST-7 | A deposit box's items belong to the player viewing it, so hoppers, minecarts, and droppers cannot reach the loot |
 | HEIST-8 | Creative and spectator players are not bound by the seal |
 
 #### Heat
@@ -1002,6 +1003,11 @@ Vaults are off by default, because they change worlds significantly. Each struct
 | HEIST-30 | A structure re-arms its guards, bells, and traps after seven in-game days, for players who have not yet taken their share |
 | HEIST-31 | A run that ends below stirring opens a bonus box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
+| HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
+| HEIST-44 | A box rolls its table through the game's loot system as a chest does, with its position, the opening player, and their luck |
+| HEIST-45 | Items another mod adds to a vault table reach the player. A box never caps or filters what a table returns |
+| HEIST-46 | A box rolls once per player, and shows the same items however often that player opens it |
+| HEIST-47 | A box opens as a normal container screen, showing the viewing player's own items |
 | HEIST-36 | A Skeleton Key has one use, and opens one sealed vault door below netherite. It does nothing to a player's lock, and PERM-1 holds |
 
 #### Keeping A Vault
@@ -1207,6 +1213,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies, and the stained glass door follows whatever glass and stained glass textures it supplies |
 | COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list. Any entity the game counts as tameable and that has an owner is tamed for a pet door |
 | COMPAT-12 | A trapdoor carrying a lock remains the block it was |
+| COMPAT-13 | Mods that add items through loot tables, such as Artifacts, work with vault boxes with no integration written for them |
 
 ## 9. Release Criteria
 

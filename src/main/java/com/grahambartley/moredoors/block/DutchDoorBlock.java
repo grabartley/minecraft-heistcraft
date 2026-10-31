@@ -95,7 +95,11 @@ public class DutchDoorBlock extends BaseDoorBlock {
     }
     DoorStructures.at(serverWorld, pos)
         .ifPresentOrElse(
-            structure -> setStructureOpen(serverWorld, structure, open, entity),
+            structure -> {
+              if (OneBurstOneToggle.claims(structure.origin())) {
+                setStructureOpen(serverWorld, structure, open, entity);
+              }
+            },
             () -> super.setOpen(entity, world, state, pos, open));
   }
 }

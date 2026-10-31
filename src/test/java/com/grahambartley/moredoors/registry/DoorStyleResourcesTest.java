@@ -146,12 +146,20 @@ class DoorStyleResourcesTest {
             .get("parent")
             .getAsString());
     for (final Path model : bookshelf.blockModels()) {
-      for (final String texture : DoorStyleResources.texturesNamedBy(model)) {
-        assertEquals("minecraft:block/bookshelf", texture, model + " draws " + texture);
-      }
+      final List<String> textures = DoorStyleResources.texturesNamedBy(model);
+      assertTrue(
+          textures.isEmpty() || textures.contains("minecraft:block/bookshelf"),
+          model + " should draw a bookshelf");
+      assertTrue(
+          textures.stream()
+              .filter(texture -> texture.startsWith("more-doors:"))
+              .allMatch("more-doors:block/door_hardware"::equals),
+          model + " should ship no texture of its own");
     }
     assertEquals(
         List.of(
+            DoorStyleResources.RESOURCE_ROOT.resolve(
+                "assets/more-doors/textures/block/door_hardware.png"),
             DoorStyleResources.RESOURCE_ROOT.resolve(
                 "assets/more-doors/textures/item/bookshelf_door.png")),
         bookshelf.textures());

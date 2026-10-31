@@ -1,7 +1,1 @@
-{
-  "parent": "more-doors:block/sliding_panel",
-  "textures": {
-    "panel": "more-doors:block/portcullis_door_top_inner",
-    "particle": "more-doors:block/portcullis_door_top_inner"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"minecraft:block/dark_oak_planks","t1":"more-doors:block/door_hardware","particle":"more-doors:block/portcullis_door_top_inner"},"elements":[{"from":[0,12,6.5],"to":[16,16,9.5],"faces":{"up":{"uv":[0,6.5,16,9.5],"texture":"#t0"},"north":{"uv":[0,0,16,4],"texture":"#t0"},"south":{"uv":[0,0,16,4],"texture":"#t0"},"down":{"uv":[0,6.5,16,9.5],"texture":"#t0"}}},{"from":[0,6,6.5],"to":[16,10,9.5],"faces":{"up":{"uv":[0,6.5,16,9.5],"texture":"#t0"},"north":{"uv":[0,6,16,10],"texture":"#t0"},"south":{"uv":[0,6,16,10],"texture":"#t0"},"down":{"uv":[0,6.5,16,9.5],"texture":"#t0"}}},{"from":[0,0,6.25],"to":[1.5,12,9.75],"faces":{"up":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"north":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"east":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"south":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"}}},{"from":[6.5,0,6.25],"to":[9.5,12,9.75],"faces":{"up":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"north":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"east":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"south":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"west":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"}}},{"from":[14.5,0,6.25],"to":[16,12,9.75],"faces":{"up":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"north":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"south":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"},"west":{"uv":[0.75,2.75,1.25,3.25],"texture":"#t1"}}}]}

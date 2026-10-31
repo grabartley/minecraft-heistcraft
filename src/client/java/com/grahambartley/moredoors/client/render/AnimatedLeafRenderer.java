@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
+import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
@@ -44,6 +46,7 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
     final DoorStructure structure = entity.structure().get();
     final List<LeafSwing> leaves = LeafSwing.of(block, structure);
     final double progress = entity.motion().progressAt(world.getTime() + tickDelta);
+    final double swing = LeafEasing.eased(block, progress);
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     final BlockPos controller = entity.getPos();
     for (int column = 0; column < structure.width(); column++) {
@@ -54,7 +57,7 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
             DoorStructurePlacer.stateFor(block, structure, column, row).with(DoorBlock.OPEN, false);
         matrices.push();
         matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-        matrices.multiply(leaf.rotationAt(progress));
+        matrices.multiply(leaf.rotationAt(swing));
         matrices.translate(
             closed.getX() - controller.getX() - leaf.pivot().x,
             closed.getY() - controller.getY() - leaf.pivot().y,
@@ -70,10 +73,19 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
                 1.0f,
                 1.0f,
                 WorldRenderer.getLightmapCoordinates(
-                    world, progress < HALF_WAY ? closed : structure.openPosAt(column, row)),
+                    world, swing < HALF_WAY ? closed : structure.openPosAt(column, row)),
                 OverlayTexture.DEFAULT_UV);
         matrices.pop();
       }
+    }
+    final int partLight = WorldRenderer.getLightmapCoordinates(world, controller);
+    if (block instanceof VaultDoorBlock) {
+      VaultPartsRenderer.render(
+          structure, leaves, progress, swing, controller, matrices, consumers, partLight);
+    }
+    if (block instanceof DrawbridgeDoorBlock) {
+      DrawbridgeChainRenderer.render(
+          structure, leaves.get(0), swing, matrices, consumers, partLight);
     }
   }
 

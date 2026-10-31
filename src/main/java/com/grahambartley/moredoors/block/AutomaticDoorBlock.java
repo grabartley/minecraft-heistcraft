@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.entity.AutomaticDoorBlockEntity;
 import com.grahambartley.moredoors.block.entity.ModBlockEntities;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.structure.AutomaticDoorSensor;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
@@ -16,6 +17,7 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -48,6 +50,11 @@ public class AutomaticDoorBlock extends PartingDoorBlock {
   @Override
   public MapCodec<? extends AutomaticDoorBlock> getCodec() {
     return CODEC;
+  }
+
+  @Override
+  protected SoundEvent travelSound() {
+    return DoorSoundEvents.AUTOMATIC_GLIDE;
   }
 
   @Override

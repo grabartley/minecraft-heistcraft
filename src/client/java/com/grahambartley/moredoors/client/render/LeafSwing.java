@@ -45,8 +45,10 @@ public record LeafSwing(Vec3d pivot, Direction.Axis axis, float degreesWhenOpen,
   }
 
   public static double progressAt(final World world, final BlockPos origin, final double tick) {
-    return world != null && world.getBlockEntity(origin) instanceof AnimatedLeafBlockEntity entity
-        ? entity.motion().progressAt(tick)
+    return world != null
+            && world.getBlockEntity(origin) instanceof AnimatedLeafBlockEntity entity
+            && entity.getCachedState().getBlock() instanceof BaseDoorBlock block
+        ? LeafEasing.eased(block, entity.motion().progressAt(tick))
         : 0.0;
   }
 

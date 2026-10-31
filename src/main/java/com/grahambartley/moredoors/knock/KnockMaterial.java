@@ -61,7 +61,8 @@ public enum KnockMaterial {
           BlockSoundGroup.SCULK_CATALYST,
           BlockSoundGroup.SCULK_SENSOR,
           BlockSoundGroup.SCULK_SHRIEKER,
-          BlockSoundGroup.SCULK_VEIN);
+          BlockSoundGroup.SCULK_VEIN,
+          BlockSoundGroup.WOOL);
 
   private final String soundSuffix;
 

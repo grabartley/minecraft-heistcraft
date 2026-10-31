@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.entity.DyedDoorBlockEntity;
 import com.grahambartley.moredoors.block.entity.DyedSlidingDoorBlockEntity;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.dye.DoorPainting;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -13,6 +14,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
@@ -45,6 +47,11 @@ public class CurtainDoorBlock extends PartingDoorBlock {
   @Override
   public MapCodec<? extends CurtainDoorBlock> getCodec() {
     return CODEC;
+  }
+
+  @Override
+  protected SoundEvent travelSound() {
+    return DoorSoundEvents.CURTAIN_DRAW;
   }
 
   @Override

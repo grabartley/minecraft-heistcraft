@@ -51,6 +51,8 @@ public final class ModSounds {
         }) {
       REGISTERED.put(name, registered(name));
     }
+    DoorSoundEvents.ALL.forEach(
+        event -> Registry.register(Registries.SOUND_EVENT, event.getId(), event));
     for (final KnockMaterial material : KnockMaterial.values()) {
       KNOCKS.put(material, registered(material.soundName()));
     }

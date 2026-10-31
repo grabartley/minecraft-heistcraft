@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+import argparse, json, os, sys
+
+SEGMENTS = {"bottom": 0, "middle": 16, "top": 32}
+COLUMNS = {"first": 0, "inner": 16, "last": 32, "only": 64}
+AXIS = {"x": 0, "y": 1, "z": 2}
+FACE_AXES = {
+    "north": ("x", True, "y"), "south": ("x", False, "y"),
+    "east": ("z", True, "y"), "west": ("z", False, "y"),
+    "up": ("x", False, "z"), "down": ("x", False, "z"),
+}
+FACE_NORMAL = {"north": ("z", 0), "south": ("z", 1), "west": ("x", 0), "east": ("x", 1),
+               "down": ("y", 0), "up": ("y", 1)}
+
+
+def load(project):
+    data = json.load(open(project))
+    resolution = data.get("resolution", {"width": 16, "height": 16})
+    textures = []
+    for t in data.get("textures", []):
+        textures.append({"id": t["name"].removesuffix(".png"),
+                         "w": float(t.get("uv_width") or t.get("width") or resolution["width"]),
+                         "h": float(t.get("uv_height") or t.get("height") or resolution["height"])})
+    return data, textures
+
+
+def cut_axis(lo, hi, cell_lo, cell_hi, outer_lo, outer_hi):
+    a = lo if outer_lo else max(lo, cell_lo)
+    b = hi if outer_hi else min(hi, cell_hi)
+    return a, b
+
+
+def clip_face(name, face, frm, to, new_from, new_to):
+    uv = list(face["uv"])
+    u_axis, u_reversed, _ = FACE_AXES[name]
+    v_axis = "y" if name not in ("up", "down") else "z"
+    v_reversed = name not in ("up", "down")
+    for axis, reversed_, i, j in ((u_axis, u_reversed, 0, 2), (v_axis, v_reversed, 1, 3)):
+        k = AXIS[axis]
+        size = to[k] - frm[k]
+        if size == 0:
+            continue
+        s = (new_from[k] - frm[k]) / size
+        e = (new_to[k] - frm[k]) / size
+        if reversed_:
+            s, e = 1 - e, 1 - s
+        a, b = uv[i], uv[j]
+        uv[i], uv[j] = a + (b - a) * s, a + (b - a) * e
+    return uv
+
+
+SWATCHES = ["iron", "darkiron", "gold", "copper", "brass", "bronze", "netherite", "wood_dark"]
+KINDS = ["bevel", "flat", "stud", "rough"]
+HARDWARE = "more-doors:block/door_hardware"
+FACE_SIZE = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
+
+
+def named_material(name):
+    if not name.startswith("@"):
+        return None
+    tag = name[1:].split("#")[0].strip()
+    if tag.startswith("v:"):
+        return ("whole", "minecraft:" + tag[2:])
+    if tag.startswith("m:"):
+        return ("whole", "more-doors:" + tag[2:])
+    material, kind = tag.split(".")
+    return ("swatch", SWATCHES.index(material), KINDS.index(kind))
+
+
+def span(start, size):
+    if 4 <= size < 8:
+        return start, start + 2
+    return start + 0.75, start + 1.25
+
+
+def material_faces(material, frm, to, keep, slots, shift, tint=None):
+    faces = {}
+    for name in keep:
+        a, b = FACE_SIZE[name]
+        w, h = to[a] - frm[a], to[b] - frm[b]
+        if w <= 0 or h <= 0:
+            continue
+        if material[0] == "swatch":
+            slot = slots.setdefault(HARDWARE, f"t{len(slots)}")
+            ox, oy = material[2] * 2, material[1] * 2
+            uv = [*span(ox, w), *span(oy, h)]
+            uv = [uv[0], uv[2], uv[1], uv[3]]
+        else:
+            slot = slots.setdefault(material[1], f"t{len(slots)}")
+            u0 = (frm[a] - shift[a]) % 16
+            v0 = 16 - ((to[b] - shift[b]) % 16 or 16) if b == 1 else (frm[b] - shift[b]) % 16
+            uv = [u0, v0, min(u0 + w, 16), min(v0 + h, 16)]
+        faces[name] = {"uv": [rounded(x) for x in uv], "texture": "#" + slot}
+    return faces
+
+
+def rounded(v):
+    r = round(v, 4)
+    return int(r) if r == int(r) else r
+
+
+def element(cube, textures, frm, to, keep, slots, shift):
+    orig_from, orig_to = cube["from"], cube["to"]
+    material = named_material(cube.get("name", ""))
+    if material:
+        faces = material_faces(material, frm, to, keep, slots, shift)
+        if not faces:
+            return None
+        return finish(cube, faces, frm, to, shift)
+    cut_any = list(frm) != list(orig_from) or list(to) != list(orig_to)
+    if cut_any and any(f.get("rotation") for f in cube["faces"].values() if f.get("texture") is not None):
+        sys.exit(f"cube {cube['name']} has rotated faces and is cut at a seam")
+    faces = {}
+    for name, face in cube["faces"].items():
+        if face.get("texture") is None or name not in keep:
+            continue
+        t = textures[face["texture"]]
+        uv = clip_face(name, face, orig_from, orig_to, frm, to)
+        slot = slots.setdefault(t["id"], f"t{len(slots)}")
+        out = {"uv": [rounded(uv[0] * 16 / t["w"]), rounded(uv[1] * 16 / t["h"]),
+                      rounded(uv[2] * 16 / t["w"]), rounded(uv[3] * 16 / t["h"])],
+               "texture": "#" + slot}
+        if face.get("rotation"):
+            out["rotation"] = face["rotation"]
+        if face.get("tint", -1) is not None and face.get("tint", -1) >= 0:
+            out["tintindex"] = face["tint"]
+        faces[name] = out
+    if not faces:
+        return None
+    return finish(cube, faces, frm, to, shift)
+
+
+def finish(cube, faces, frm, to, shift):
+    e = {"from": [rounded(a - b) for a, b in zip(frm, shift)],
+         "to": [rounded(a - b) for a, b in zip(to, shift)],
+         "faces": faces}
+    rotation = cube.get("rotation") or [0, 0, 0]
+    turned = [(a, r) for a, r in zip("xyz", rotation) if r]
+    if len(turned) > 1:
+        sys.exit(f"cube {cube['name']}: block models turn about one axis only")
+    if turned:
+        axis, angle = turned[0]
+        if angle not in (-45, -22.5, 22.5, 45):
+            sys.exit(f"cube {cube['name']}: block models turn only by 22.5 or 45 degrees")
+        e["rotation"] = {"origin": [rounded(a - b) for a, b in zip(cube["origin"], shift)],
+                         "axis": axis, "angle": angle, "rescale": bool(cube.get("rescale"))}
+    return e
+
+
+def cell_elements(data, textures, seg, col, along, slots):
+    long_axis = AXIS[along]
+    c0 = COLUMNS[col]
+    s0 = SEGMENTS[seg]
+    out = []
+    only = col == "only"
+    for cube in data["elements"]:
+        if cube.get("type", "cube") != "cube" or cube.get("visibility") is False:
+            continue
+        frm, to = list(cube["from"]), list(cube["to"])
+        in_only = frm[long_axis] >= 56
+        if in_only != only:
+            continue
+        if cube.get("rotation") and any(cube["rotation"]):
+            o = cube["origin"]
+            if not (c0 <= o[long_axis] <= c0 + 16 and s0 <= o[1] <= s0 + 16):
+                continue
+            shift = [0, s0, 0]
+            shift[long_axis] = c0
+            e = element(cube, textures, frm, to, set(FACE_NORMAL), slots, shift)
+            if e:
+                out.append(e)
+            continue
+        a, b = cut_axis(frm[long_axis], to[long_axis], c0, c0 + 16,
+                        col in ("first", "only"), col in ("last", "only"))
+        c, d = cut_axis(frm[1], to[1], s0, s0 + 16, seg == "bottom", seg == "top")
+        if a > b or c > d or (a == b and frm[long_axis] != to[long_axis]) or (c == d and frm[1] != to[1]):
+            continue
+        if b <= c0 and frm[long_axis] != to[long_axis] and col not in ("first", "only"):
+            continue
+        new_from, new_to = list(frm), list(to)
+        new_from[long_axis], new_to[long_axis] = a, b
+        new_from[1], new_to[1] = c, d
+        keep = set(FACE_NORMAL)
+        for name in list(keep):
+            axis, high = FACE_NORMAL[name]
+            k = AXIS[axis]
+            if k in (long_axis, 1):
+                seam = (high and new_to[k] < to[k]) or (not high and new_from[k] > frm[k])
+                if seam:
+                    keep.discard(name)
+        shift = [0, s0, 0]
+        shift[long_axis] = c0
+        e = element(cube, textures, new_from, new_to, keep, slots, shift)
+        if e:
+            out.append(e)
+    return out
+
+
+def mirror_z(e):
+    frm, to = e["from"], e["to"]
+    m = {"from": [frm[0], frm[1], rounded(16 - to[2])], "to": [to[0], to[1], rounded(16 - frm[2])]}
+    faces = {}
+    swap = {"north": "south", "south": "north"}
+    for name, face in e["faces"].items():
+        f = dict(face)
+        u1, v1, u2, v2 = f["uv"]
+        f["uv"] = [u1, v2, u2, v1] if name in ("up", "down") else [u2, v1, u1, v2]
+        faces[swap.get(name, name)] = f
+    m["faces"] = faces
+    if "rotation" in e:
+        r = dict(e["rotation"])
+        o = r["origin"]
+        r["origin"] = [o[0], o[1], rounded(16 - o[2])]
+        if r["axis"] != "z":
+            r["angle"] = -r["angle"]
+        m["rotation"] = r
+    return m
+
+
+def swing_panel(seg, slot):
+    tex = "#" + slot
+    faces = {"north": {"uv": [3, 0, 0, 16], "texture": tex}, "south": {"uv": [0, 0, 3, 16], "texture": tex},
+             "west": {"uv": [0, 0, 16, 16], "texture": tex}, "east": {"uv": [16, 0, 0, 16], "texture": tex}}
+    if seg == "bottom":
+        faces["down"] = {"uv": [16, 13, 0, 16], "texture": tex, "cullface": "down"}
+    if seg == "top":
+        faces["up"] = {"uv": [16, 13, 0, 16], "texture": tex, "cullface": "up"}
+    return {"from": [0, 0, 0], "to": [3, 16, 16], "faces": faces}
+
+
+def model(elements, slots, particle):
+    textures = {slot: tid for tid, slot in slots.items()}
+    textures["particle"] = particle
+    return {"ambientocclusion": False, "textures": textures, "elements": elements}
+
+
+def write(path, doc):
+    with open(path, "w") as f:
+        json.dump(doc, f, separators=(",", ":"))
+        f.write("\n")
+
+
+def run(args):
+    data, textures = load(args.project)
+    out = os.path.join(args.assets, "models/block")
+    written = 0
+    along = "z" if args.profile == "swing" else "x"
+    for seg in SEGMENTS:
+        for col in COLUMNS:
+            slots = {}
+            cell = f"more-doors:block/{args.style}_{seg}_{col}"
+            elements = cell_elements(data, textures, seg, col, along, slots)
+            base = f"{args.style}_{seg}_{col}"
+            if args.profile == "swing":
+                if not args.no_panel:
+                    slots[cell] = "panel"
+                    elements.insert(0, swing_panel(seg, "panel"))
+                left = model(elements, slots, cell)
+                right = model([mirror_z(e) for e in elements], slots, cell)
+                write(f"{out}/{base}_left.json", left)
+                write(f"{out}/{base}_right.json", right)
+                write(f"{out}/{base}_left_open.json", {"parent": f"more-doors:block/{base}_right"})
+                write(f"{out}/{base}_right_open.json", {"parent": f"more-doors:block/{base}_left"})
+                written += 4
+            else:
+                write(f"{out}/{base}.json", model(elements, slots, cell))
+                written += 1
+    print(f"{args.style}: wrote {written} models")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("style")
+    p.add_argument("--project")
+    p.add_argument("--assets", required=True)
+    p.add_argument("--profile", default="swing", choices=["swing", "panel"])
+    p.add_argument("--no-panel", action="store_true")
+    a = p.parse_args()
+    a.project = a.project or os.path.expanduser(f"~/blockbench/more_doors/{a.style}/{a.style}.bbmodel")
+    run(a)

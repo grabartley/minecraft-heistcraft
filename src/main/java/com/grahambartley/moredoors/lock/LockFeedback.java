@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
@@ -29,11 +30,21 @@ public final class LockFeedback {
       final LockOutcome outcome) {
     soundFor(outcome)
         .ifPresent(
-            sound ->
-                SoundPlayer.shared().atBlock(world, pos, SoundCue.block(sound, VOLUME, PITCH)));
+            sound -> {
+              final SoundCue cue = SoundCue.block(sound, VOLUME, PITCH);
+              if (isHeardOnlyByTheActor(outcome) && player instanceof ServerPlayerEntity actor) {
+                SoundPlayer.shared().toPlayer(actor, cue);
+              } else {
+                SoundPlayer.shared().atBlock(world, pos, cue);
+              }
+            });
     if (player != null && outcome.speaks()) {
       player.sendMessage(Text.translatable(outcome.translationKey()), true);
     }
+  }
+
+  static boolean isHeardOnlyByTheActor(final LockOutcome outcome) {
+    return outcome == LockOutcome.ALREADY_FITTED || outcome == LockOutcome.DISABLED;
   }
 
   public static void scrape(final ServerWorld world, final BlockPos pos) {
@@ -63,11 +74,17 @@ public final class LockFeedback {
     return switch (outcome) {
       case LOCKED, FITTED -> Optional.of(ModSounds.lock());
       case UNLOCKED, PICKED -> Optional.of(ModSounds.unlock());
-      case REFUSED, NO_KEY, NOT_LOCKABLE, PICK_UNPICKABLE, PICK_GIVEN_UP ->
+      case REFUSED,
+              NO_KEY,
+              NOT_LOCKABLE,
+              PICK_UNPICKABLE,
+              PICK_GIVEN_UP,
+              ALREADY_FITTED,
+              DISABLED ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());
       case PICK_BROKEN -> Optional.of(ModSounds.pickBreak());
-      case PASS, BUSY, ALREADY_FITTED, DISABLED -> Optional.empty();
+      case PASS, BUSY -> Optional.empty();
     };
   }
 }

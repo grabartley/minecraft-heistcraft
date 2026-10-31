@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.FrameDetection;
 import com.grahambartley.moredoors.frame.FrameDetector;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.frame.WorldOpeningSpace;
 import com.grahambartley.moredoors.sound.SoundCue;
@@ -22,7 +23,6 @@ import net.minecraft.item.TallBlockItem;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.event.GameEvent;
@@ -48,7 +48,7 @@ public class BaseDoorItem extends TallBlockItem {
     final MoreDoorsConfig config = ServerConfigHolder.current();
     final Optional<RefusalReason> unwelcome = getDoorBlock().refusalUnder(config);
     if (unwelcome.isPresent()) {
-      tell(context.getPlayer(), unwelcome.get());
+      RefusalFeedback.give(context.getPlayer(), unwelcome.get());
       return ActionResult.FAIL;
     }
     final MultiBlockConfig limits = config.multiBlock();
@@ -60,7 +60,7 @@ public class BaseDoorItem extends TallBlockItem {
             limits);
 
     if (detection instanceof FrameDetection.Refused refused) {
-      tell(context.getPlayer(), refused.reason());
+      RefusalFeedback.give(context.getPlayer(), refused.reason());
       return ActionResult.FAIL;
     }
 
@@ -105,17 +105,11 @@ public class BaseDoorItem extends TallBlockItem {
   private ActionResult refuse(
       final ServerWorld world, final ItemPlacementContext context, final DoorStructure planned) {
     DoorStructurePlacer.refusalFor(world, planned)
-        .ifPresent(reason -> tell(context.getPlayer(), reason));
+        .ifPresent(reason -> RefusalFeedback.give(context.getPlayer(), reason));
     return ActionResult.FAIL;
   }
 
   private static boolean isSneaking(final PlayerEntity player) {
     return player != null && player.isSneaking();
-  }
-
-  private static void tell(final PlayerEntity player, final RefusalReason reason) {
-    if (player != null) {
-      player.sendMessage(Text.translatable(reason.translationKey()), true);
-    }
   }
 }

@@ -19,19 +19,24 @@ public final class ModDoors {
               .with(DoorTransparency.TRANSLUCENT),
           DoorDefinition.of("gold_door", BlockSetType.IRON, DoorSettings.metal(MapColor.GOLD)),
           DoorDefinition.of(
-              "netherite_door", BlockSetType.IRON, DoorSettings.metal(MapColor.BLACK)),
+              "netherite_door",
+              ModBlockSetTypes.NETHERITE_DOOR,
+              DoorSettings.metal(MapColor.BLACK, BlockSoundGroup.NETHERITE)),
           DoorDefinition.of(
-              "deepslate_door", BlockSetType.STONE, DoorSettings.stone(MapColor.DEEPSLATE_GRAY)),
+              "deepslate_door",
+              ModBlockSetTypes.DEEPSLATE_DOOR,
+              DoorSettings.stone(MapColor.DEEPSLATE_GRAY, BlockSoundGroup.POLISHED_DEEPSLATE)),
           DoorDefinition.of(
-              "quartz_door", BlockSetType.STONE, DoorSettings.stone(MapColor.OFF_WHITE)),
+              "quartz_door", ModBlockSetTypes.STONE_DOOR, DoorSettings.stone(MapColor.OFF_WHITE)),
           DoorDefinition.of(
               "barn_door",
               BlockSetType.OAK,
               DoorSettings.wood(MapColor.SPRUCE_BROWN, DoorSettings.WOOD_STRENGTH)),
           DoorDefinition.of(
-              "screen_door",
-              BlockSetType.OAK,
-              DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.LIGHT_WOOD_STRENGTH)),
+                  "screen_door",
+                  BlockSetType.OAK,
+                  DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.LIGHT_WOOD_STRENGTH))
+              .with(DoorTransparency.TRANSLUCENT),
           DoorDefinition.of(
               "barred_door", BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY)),
           DoorDefinition.of(
@@ -39,11 +44,13 @@ public final class ModDoors {
               ModBlockSetTypes.TUFF_BRICK_DOOR,
               DoorSettings.stone(MapColor.TERRACOTTA_GRAY, BlockSoundGroup.TUFF_BRICKS)),
           DoorDefinition.of(
-              "sandstone_door", BlockSetType.STONE, DoorSettings.stone(MapColor.PALE_YELLOW)),
+              "sandstone_door",
+              ModBlockSetTypes.STONE_DOOR,
+              DoorSettings.stone(MapColor.PALE_YELLOW)),
           DoorDefinition.of(
-              "prismarine_door", BlockSetType.STONE, DoorSettings.stone(MapColor.CYAN)),
+              "prismarine_door", ModBlockSetTypes.STONE_DOOR, DoorSettings.stone(MapColor.CYAN)),
           DoorDefinition.of(
-              "purpur_door", BlockSetType.STONE, DoorSettings.stone(MapColor.MAGENTA)),
+              "purpur_door", ModBlockSetTypes.STONE_DOOR, DoorSettings.stone(MapColor.MAGENTA)),
           DoorDefinition.of(
               "gilded_blackstone_door",
               ModBlockSetTypes.GILDED_BLACKSTONE_DOOR,

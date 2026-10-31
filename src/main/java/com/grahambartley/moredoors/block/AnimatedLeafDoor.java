@@ -22,6 +22,10 @@ public interface AnimatedLeafDoor {
 
   Optional<SoundCue> landing(boolean open);
 
+  SoundCue travel();
+
+  int travelEveryTicks();
+
   default BlockState placedAt(final ServerWorld world, final BlockPos pos, final BlockState cell) {
     return cell;
   }

@@ -30,7 +30,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -43,6 +45,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
+import net.minecraft.world.explosion.AdvancedExplosionBehavior;
 
 public final class MultiBlockDoorGameTest implements FabricGameTest {
 
@@ -171,6 +175,50 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
           !(context.getWorld().getBlockState(pos).getBlock() instanceof DoorBlock),
           "A refused placement should leave no door block at " + pos);
     }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aVillagerOpeningOneCellSwingsTheWholeDoor(TestContext context) {
+    final DoorStructure door = place(context, 3, 3, true);
+    final ServerWorld world = context.getWorld();
+    final BlockPos cell = door.posAt(1, 1);
+    final DoorBlock block = (DoorBlock) world.getBlockState(cell).getBlock();
+
+    block.setOpen(null, world, world.getBlockState(cell), cell, true);
+
+    context.assertTrue(
+        DoorStructureToggle.isOpen(world, door), "the whole structure should have opened");
+    for (final BlockPos pos : door.swingOnlyPositions()) {
+      context.assertTrue(
+          world.getBlockState(pos).getBlock() instanceof DoorBlock,
+          "the leaf should have swung into " + pos);
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aWindBurstOverSeveralCellsOpensTheDoorOnce(TestContext context) {
+    final DoorStructure door = place(context, 3, 2, false);
+    final ServerWorld world = context.getWorld();
+    final Vec3d middle = Vec3d.ofCenter(door.posAt(1, 0));
+
+    world.createExplosion(
+        null,
+        null,
+        new AdvancedExplosionBehavior(true, false, Optional.of(1.22f), Optional.empty()),
+        middle.x,
+        middle.y,
+        middle.z,
+        2.5f,
+        false,
+        World.ExplosionSourceType.TRIGGER,
+        ParticleTypes.GUST_EMITTER_SMALL,
+        ParticleTypes.GUST_EMITTER_LARGE,
+        SoundEvents.ENTITY_WIND_CHARGE_WIND_BURST);
+
+    context.assertTrue(
+        DoorStructureToggle.isOpen(world, door), "one burst should leave the door open");
     context.complete();
   }
 

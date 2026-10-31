@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/door_bottom_left_open",
-  "textures": {
-    "bottom": "more-doors:block/dutch_door_bottom_below_first"
-  }
+ "parent": "more-doors:block/dutch_door_bottom_below_first_right"
 }

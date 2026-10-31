@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.structure.DoorHinges;
 import com.grahambartley.moredoors.structure.DoorStructure;
@@ -23,6 +24,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
 public class VaultDoorBlock extends AnimatedLeafDoorBlock {
+
+  private static final int TRAVEL_EVERY_TICKS = 12;
 
   public static final MapCodec<VaultDoorBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -107,8 +110,19 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
 
   @Override
   public Optional<SoundCue> landing(final boolean open) {
-    return open
-        ? Optional.empty()
-        : Optional.of(SoundCue.block(SoundEvents.BLOCK_IRON_DOOR_CLOSE, 1.0f, LANDING_PITCH));
+    return Optional.of(
+        open
+            ? SoundCue.block(DoorSoundEvents.VAULT_SEAT, 1.0f, 1.0f)
+            : SoundCue.block(SoundEvents.BLOCK_IRON_DOOR_CLOSE, 1.0f, LANDING_PITCH));
+  }
+
+  @Override
+  public SoundCue travel() {
+    return SoundCue.block(DoorSoundEvents.VAULT_TURN, 1.0f, 1.0f);
+  }
+
+  @Override
+  public int travelEveryTicks() {
+    return TRAVEL_EVERY_TICKS;
   }
 }

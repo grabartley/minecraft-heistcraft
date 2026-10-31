@@ -1,6 +1,3 @@
 {
-  "parent": "more-doors:block/door_middle_left_open",
-  "textures": {
-    "middle": "more-doors:block/dutch_door_middle_below_last"
-  }
+ "parent": "more-doors:block/dutch_door_middle_below_last_right"
 }

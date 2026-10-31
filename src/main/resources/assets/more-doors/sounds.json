@@ -134,5 +134,145 @@
       "more-doors:block/roller_shutter/stow2",
       "more-doors:block/roller_shutter/stow3"
     ]
+  },
+  "block.stone_door.open": {
+    "subtitle": "more-doors.subtitles.stone_door.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.place",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.deepslate.place",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "block.stone_door.close": {
+    "subtitle": "more-doors.subtitles.stone_door.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.place",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.stone.place",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.glass_door.open": {
+    "subtitle": "more-doors.subtitles.glass_door.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "block.glass_door.close": {
+    "subtitle": "more-doors.subtitles.glass_door.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "block.shoji_door.slide": {
+    "subtitle": "more-doors.subtitles.shoji.slide",
+    "sounds": [
+      {
+        "name": "minecraft:block.cherry_wood.step",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.scaffolding.step",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "block.curtain_door.draw": {
+    "subtitle": "more-doors.subtitles.curtain.draw",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "block.automatic_door.glide": {
+    "subtitle": "more-doors.subtitles.automatic.glide",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.15,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "block.vault_door.turn": {
+    "subtitle": "more-doors.subtitles.vault.turn",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.vault_door.seat": {
+    "subtitle": "more-doors.subtitles.vault.seat",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.drawbridge_door.chain": {
+    "subtitle": "more-doors.subtitles.drawbridge.chain",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ]
   }
 }

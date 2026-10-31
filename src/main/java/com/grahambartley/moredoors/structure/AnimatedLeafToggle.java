@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
+import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.List;
@@ -13,9 +14,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public final class AnimatedLeafToggle {
@@ -40,14 +39,14 @@ public final class AnimatedLeafToggle {
             && !DoorOperationGates.shared().allowsOpening(world, structure.origin()))) {
       return false;
     }
-    final Optional<RefusalReason> refusal = leaf.refusalToHeadFor(world, structure, open);
+    final AnimatedLeafBlockEntity entity = found.get();
+    final boolean reversing = !entity.motion().settledAt(world.getTime());
+    final Optional<RefusalReason> refusal =
+        reversing ? Optional.empty() : leaf.refusalToHeadFor(world, structure, open);
     if (refusal.isPresent()) {
-      if (opener instanceof PlayerEntity player) {
-        player.sendMessage(Text.translatable(refusal.get().translationKey()), true);
-      }
+      RefusalFeedback.give(opener, refusal.get());
       return false;
     }
-    final AnimatedLeafBlockEntity entity = found.get();
     entity.setMotion(entity.motion().toward(open, world.getTime(), AnimatedLeafDoor.SWING_TICKS));
     final boolean powered = origin.get(DoorBlock.POWERED);
     DoorStructureEdits.run(() -> spread(world, structure, block, leaf, open, powered));
@@ -65,7 +64,12 @@ public final class AnimatedLeafToggle {
         || !origin.get(AnimatedLeafDoor.MOVING)) {
       return true;
     }
-    if (!found.get().motion().settledAt(world.getTime())) {
+    final SlideMotion motion = found.get().motion();
+    if (!motion.settledAt(world.getTime())) {
+      if (!SilentDoors.isSilent(block)
+          && (world.getTime() - motion.startTick()) % leaf.travelEveryTicks() == 0) {
+        SoundPlayer.shared().atBlock(world, structure.origin(), leaf.travel());
+      }
       world.scheduleBlockTick(structure.origin(), block, STEP_TICKS);
       return false;
     }

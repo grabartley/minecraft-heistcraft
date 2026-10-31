@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonPrimitive;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.mojang.serialization.JsonOps;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockSetType;
@@ -23,13 +24,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 class ModBlockSetTypesTest {
 
   @Test
-  @DisplayName("the glass door set sounds like glass but opens and closes like oak")
+  @DisplayName("the glass door set sounds like glass and opens and closes on its own sounds")
   void glassDoorSoundsLikeGlassAndSwingsLikeOak() {
     final BlockSetType glass = ModBlockSetTypes.GLASS_DOOR;
 
     assertEquals(BlockSoundGroup.GLASS, glass.soundType());
-    assertEquals(BlockSetType.OAK.doorOpen(), glass.doorOpen());
-    assertEquals(BlockSetType.OAK.doorClose(), glass.doorClose());
+    assertEquals(DoorSoundEvents.GLASS_DOOR_OPEN, glass.doorOpen());
+    assertEquals(DoorSoundEvents.GLASS_DOOR_CLOSE, glass.doorClose());
     assertEquals(BlockSetType.OAK.canOpenByHand(), glass.canOpenByHand());
   }
 

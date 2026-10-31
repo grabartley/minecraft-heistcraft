@@ -44,7 +44,7 @@ The first release is the mod as a complete, usable product: doors that fill thei
 
 | The first release accepts | The first release does not accept |
 |---|---|
-| A style list smaller than the eventual one | A style that does not work with locking and knocking, or that ignores sizing without a rule of its own saying so |
+| A style list smaller than the eventual one | A style that does not work with locking and knocking, or that ignores sizing, without a rule of its own saying so |
 | Either picking mode as the default, minigame or timer | Any picking result a client can declare for itself |
 | Rough edges on uncommon opening shapes | A placement that consumes blocks the player did not intend to lose |
 | Sounds and sprites that improve later | A feature reachable only from a graphical screen |
@@ -82,7 +82,6 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **The player without the key** | A way through that costs something, and a way to get someone's attention on the other side |
 | **The server operator** | To turn any feature off, tune every value, and do all of it from a command line over SSH with no client mod installed |
 | **The pack author** | To ship a configuration, and to know which values bound the mod's cost |
-| **The vanilla client** | A player with no client mod is an actor, not an edge case. Everything the server decides must work for them, and they must never be required to install anything to be subject to a rule |
 
 ## 4. Domain Model
 
@@ -153,7 +152,7 @@ The player builds an opening, holds a door item, and clicks into it. The mod res
 | SIZE-10 | Open ground under open sky is an opening with no walls, and yields the largest door the configuration allows, centred on the click |
 | SIZE-11 | An opening smaller than the configured minimum is refused. It is never rounded up into the surrounding blocks |
 | SIZE-12 | Every refusal carries a machine-readable reason with shipped English text |
-| SIZE-13 | The refusal reasons are: the clicked block is not open space, no ground was found within reach, and the opening is smaller than the minimum |
+| SIZE-13 | The sizing refusal reasons are: the clicked block is not open space, no ground was found within reach, and the opening is smaller than the minimum. A style with placement rules of its own adds its own reasons, such as the wall a sliding door needs beside it |
 | SIZE-14 | Detection reads block states and nothing else |
 | SIZE-15 | A bounds change takes effect on the next placement, with no restart |
 | SIZE-16 | Doors already placed are unaffected by a bounds change |
@@ -220,7 +219,7 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | Requirement | Statement |
 |---|---|
 | STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
-| STYLE-2 | Every style works with locking and knocking. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
+| STYLE-2 | Every style works with knocking, and every style works with locking except the saloon door, which is too short to carry a lock and refuses one. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
 | STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
 | STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors. A style made of two materials substitutes the second into that shape rather than inventing a new one, and a style whose material is scarce enough that six of it is absurd is upgraded from an existing door at a smithing table instead |
 | STYLE-5 | Every style appears in the mod's creative tab |
@@ -288,10 +287,10 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-19 | The sculk door opens and closes without a sound and without a vibration, so it never triggers a sculk sensor, a sculk shrieker, or a warden |
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
-| STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door |
+| STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully, except the vault door, which they leave alone because they would stand in its sweep. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door, and they route around doors they will not open |
 | STYLE-23 | A door larger than one block is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
 
-**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of locking or knocking; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
+**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of knocking, or of locking other than the saloon door; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
 
 **Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
 
@@ -303,7 +302,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 | Requirement | Statement |
 |---|---|
-| LOCK-1 | A lock applies to any door in the game, and the door remains the block it was |
+| LOCK-1 | A lock applies to any door in the game except the saloon door, and the door remains the block it was |
 | LOCK-2 | A lock and its key share a UUID, and only a matching UUID operates that lock |
 | LOCK-3 | A lock is crafted in a metal tier and ships with one matching key |
 | LOCK-4 | Keys are copied by crafting a key with a metal bar, preserving the UUID and changing only the style |
@@ -656,6 +655,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | NET-6 | A client that has not heard from a server reads the shipped defaults |
 | NET-7 | A change that sets a value to what it already was is not broadcast |
 | NET-8 | Client-only code lives in the client source set, and a dedicated server starts without loading a single client class |
+| NET-9 | The mod is required on the server and on every client, because its blocks and sounds are registered and a vanilla client cannot join without them |
 
 ### Concurrency
 
@@ -739,7 +739,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | Requirement | Statement |
 |---|---|
 | A11Y-1 | No state distinction relies on colour alone. Locked, unlocked, and picking are distinguishable by sound and by shape |
-| A11Y-2 | Every refusal and every rattle is accompanied by an audible cue as well as a visible one |
+| A11Y-2 | Every refusal and every rattle is accompanied by an audible cue as well as a visible one, heard by the acting player |
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |

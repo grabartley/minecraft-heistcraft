@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:block/door_top_left",
-  "textures": {
-    "top": "more-doors:block/sculk_door_top_inner"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"minecraft:block/deepslate_tiles","t1":"minecraft:block/polished_deepslate","panel":"more-doors:block/sculk_door_top_inner","particle":"more-doors:block/sculk_door_top_inner"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[0,0,16,16],"texture":"#panel"},"east":{"uv":[16,0,0,16],"texture":"#panel"}}},{"from":[0,13,0],"to":[3,16,16],"faces":{"up":{"uv":[0,0,3,16],"texture":"#t0"}}},{"from":[-1,13,0],"to":[0,16,16],"faces":{"down":{"uv":[15,0,16,16],"texture":"#t0"},"west":{"uv":[0,0,16,3],"texture":"#t0"},"up":{"uv":[15,0,16,16],"texture":"#t0"}}},{"from":[3,13,0],"to":[4,16,16],"faces":{"down":{"uv":[3,0,4,16],"texture":"#t0"},"east":{"uv":[0,0,16,3],"texture":"#t0"},"up":{"uv":[3,0,4,16],"texture":"#t0"}}},{"from":[-1.75,14.75,0],"to":[-1,16,16],"faces":{"down":{"uv":[14.25,0,15,16],"texture":"#t1"},"west":{"uv":[0,0,16,1.25],"texture":"#t1"},"up":{"uv":[14.25,0,15,16],"texture":"#t1"}}},{"from":[4,14.75,0],"to":[4.75,16,16],"faces":{"down":{"uv":[4,0,4.75,16],"texture":"#t1"},"east":{"uv":[0,0,16,1.25],"texture":"#t1"},"up":{"uv":[4,0,4.75,16],"texture":"#t1"}}}]}

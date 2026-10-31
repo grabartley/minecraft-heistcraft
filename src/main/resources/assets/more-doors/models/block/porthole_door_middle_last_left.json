@@ -1,6 +1,1 @@
-{
-  "parent": "more-doors:block/door_middle_left",
-  "textures": {
-    "middle": "more-doors:block/porthole_door_middle_last"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"more-doors:block/porthole_door_trim","panel":"more-doors:block/porthole_door_middle_last","particle":"more-doors:block/porthole_door_middle_last"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[0,0,16,16],"texture":"#panel"},"east":{"uv":[16,0,0,16],"texture":"#panel"}}},{"from":[-1.25,0,13],"to":[4.25,16,16],"faces":{"west":{"uv":[13,0,16,16],"texture":"#t0"},"north":{"uv":[14.75,0,16,16],"texture":"#t0"},"east":{"uv":[13,0,16,16],"texture":"#t0"},"south":{"uv":[14.75,0,16,16],"texture":"#t0"}}},{"from":[-1.75,0,14.75],"to":[4.75,16,16],"faces":{"west":{"uv":[14.75,0,16,16],"texture":"#t0"},"north":{"uv":[14.25,0,16,16],"texture":"#t0"},"east":{"uv":[14.75,0,16,16],"texture":"#t0"},"south":{"uv":[14.25,0,16,16],"texture":"#t0"}}}]}

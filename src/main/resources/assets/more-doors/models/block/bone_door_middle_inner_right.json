@@ -1,6 +1,1 @@
-{
-  "parent": "more-doors:block/door_middle_right",
-  "textures": {
-    "middle": "more-doors:block/bone_door_middle_inner"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"minecraft:block/bone_block_top","panel":"more-doors:block/bone_door_middle_inner","particle":"more-doors:block/bone_door_middle_inner"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[16,0,0,16],"texture":"#panel"},"east":{"uv":[0,0,16,16],"texture":"#panel"}}},{"from":[-1.25,6.25,0],"to":[0,9.75,16],"faces":{"west":{"uv":[16,6.25,0,9.75],"texture":"#t0"},"up":{"uv":[14.75,16,16,0],"texture":"#t0"},"down":{"uv":[14.75,16,16,0],"texture":"#t0"}}},{"from":[3,6.25,0],"to":[4.25,9.75,16],"faces":{"up":{"uv":[3,16,4.25,0],"texture":"#t0"},"east":{"uv":[16,6.25,0,9.75],"texture":"#t0"},"down":{"uv":[3,16,4.25,0],"texture":"#t0"}}}]}

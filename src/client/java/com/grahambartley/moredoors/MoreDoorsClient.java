@@ -14,6 +14,7 @@ import com.grahambartley.moredoors.client.registry.DoorRenderLayers;
 import com.grahambartley.moredoors.client.registry.DyedDoorTints;
 import com.grahambartley.moredoors.client.render.AnimatedLeafRenderer;
 import com.grahambartley.moredoors.client.render.DyedDoorModels;
+import com.grahambartley.moredoors.client.render.MechanismModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworkingClient;
@@ -56,6 +57,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     DoorRenderLayers.register(ModDoors.doors());
     DyedDoorTints.register(ModDoors.doors());
     DyedDoorModels.register(ModDoors.doors());
+    MechanismModels.register();
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
     BlockEntityRendererFactories.register(

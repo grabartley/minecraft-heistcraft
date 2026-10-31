@@ -1,6 +1,1 @@
-{
-  "parent": "more-doors:block/door_middle_right",
-  "textures": {
-    "middle": "more-doors:block/mushroom_door_middle_inner"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"more-doors:block/mushroom_door_gill","panel":"more-doors:block/mushroom_door_middle_inner","particle":"more-doors:block/mushroom_door_middle_inner"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[16,0,0,16],"texture":"#panel"},"east":{"uv":[0,0,16,16],"texture":"#panel"}}},{"from":[3,0,0],"to":[3.25,16,16],"faces":{"east":{"uv":[16,0,0,16],"texture":"#t0"},"west":{"uv":[16,0,0,16],"texture":"#t0"}}}]}

@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:block/door_top_left",
-  "textures": {
-    "top": "more-doors:block/mushroom_door_top_inner"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"minecraft:block/mushroom_stem","t1":"more-doors:block/mushroom_door_gill","panel":"more-doors:block/mushroom_door_top_inner","particle":"more-doors:block/mushroom_door_top_inner"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[0,0,16,16],"texture":"#panel"},"east":{"uv":[16,0,0,16],"texture":"#panel"}}},{"from":[-1,13,0],"to":[4,16,16],"faces":{"down":{"uv":[15,0,16,16],"texture":"#t0"},"east":{"uv":[0,0,16,3],"texture":"#t0"},"west":{"uv":[0,0,16,3],"texture":"#t0"},"up":{"uv":[15,0,16,16],"texture":"#t0"}}},{"from":[-1.5,14.75,0],"to":[4.5,16,16],"faces":{"down":{"uv":[14.5,0,16,16],"texture":"#t0"},"east":{"uv":[0,0,16,1.25],"texture":"#t0"},"west":{"uv":[0,0,16,1.25],"texture":"#t0"},"up":{"uv":[14.5,0,16,16],"texture":"#t0"}}},{"from":[3,0,0],"to":[3.25,13,16],"faces":{"east":{"uv":[0,3,16,16],"texture":"#t1"},"west":{"uv":[0,3,16,16],"texture":"#t1"},"up":{"uv":[3,0,3.25,16],"texture":"#t1"}}}]}

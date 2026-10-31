@@ -34,7 +34,8 @@ class KnockMaterialTest {
         Arguments.of("amethyst clusters", BlockSoundGroup.AMETHYST_CLUSTER, KnockMaterial.AMETHYST),
         Arguments.of("sculk", BlockSoundGroup.SCULK, KnockMaterial.MUFFLED),
         Arguments.of("a sculk sensor", BlockSoundGroup.SCULK_SENSOR, KnockMaterial.MUFFLED),
-        Arguments.of("an unknown modded material", BlockSoundGroup.WOOL, KnockMaterial.WOOD));
+        Arguments.of("a curtain", BlockSoundGroup.WOOL, KnockMaterial.MUFFLED),
+        Arguments.of("an unknown modded material", BlockSoundGroup.MOSS_BLOCK, KnockMaterial.WOOD));
   }
 
   @ParameterizedTest(name = "{0}")

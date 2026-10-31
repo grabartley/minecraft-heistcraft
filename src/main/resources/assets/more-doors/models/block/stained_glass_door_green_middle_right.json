@@ -1,6 +1,6 @@
 {
-  "parent": "more-doors:block/door_middle_right",
-  "textures": {
-    "middle": "minecraft:block/green_stained_glass"
-  }
+ "parent": "more-doors:block/stained_glass_door_lead_middle_right",
+ "textures": {
+  "glass": "minecraft:block/green_stained_glass"
+ }
 }

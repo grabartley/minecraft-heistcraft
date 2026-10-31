@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.registry.DoorSettings;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.structure.DoorHinges;
 import com.grahambartley.moredoors.structure.SlidingPanel;
 import java.util.Optional;
@@ -126,9 +127,10 @@ class SlidingDoorBlockTest {
   }
 
   @Test
-  @DisplayName("a sliding door makes no panel sounds of its own")
-  void aSlidingDoorHasNoPanelSounds() {
-    assertTrue(DOOR.panelSounds().isEmpty());
-    assertFalse(DOOR.soundsItsOwnMovement());
+  @DisplayName("a sliding door sounds its own slide and ends on its set's door sounds")
+  void aSlidingDoorSoundsItsOwnSlide() {
+    assertEquals(DoorSoundEvents.SHOJI_SLIDE, DOOR.panelSounds().orElseThrow().travel());
+    assertEquals(DOOR.getBlockSetType().doorClose(), DOOR.panelSounds().orElseThrow().shut());
+    assertTrue(DOOR.soundsItsOwnMovement());
   }
 }

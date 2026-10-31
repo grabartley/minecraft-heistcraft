@@ -1,0 +1,38 @@
+---
+name: moving-part
+description: Add a part or animation that moves with a door or player in More Doors, such as a wheel, a bolt, a chain, or a pose. Use when something must move on its own, sit at a door's true centre, or be animated. Authors in the bbmodel MCP and checks poses out of game.
+---
+
+# Moving Part
+
+The mod has no animation library, and [ADR 0020](../../../docs/adr/0020-the-mod-declares-only-the-dependencies-it-uses.md) keeps it that way. Motion is plain block models drawn by a block entity, driven by the door's existing `SlideMotion`. So motion is the same for every client, and it needs no new sync.
+
+## A Part On A Door
+
+1. Model it in the bbmodel MCP as a `java_block` project, centred on 8,8,8, with its axis along z.
+2. Export it to `models/block/mechanism/<name>.json`. `bbmodel_export_java_block` only writes inside its workspace, so export beside the project and copy the JSON in. Drop `credit` and element names.
+3. Add its id to `MechanismModels`, which also tests that the file ships.
+4. Draw it from the door's renderer, under the leaf's transform, as `VaultPartsRenderer` does.
+5. Put the timing in a small pure class with no game types, as `VaultMechanism` does, and unit test it.
+
+Timing rules:
+
+- Take the plain progress from `motion().progressAt(tick)`. Ease it only where it is drawn, with `LeafEasing`.
+- Use one curve for both directions. A curve that depends on direction jumps when a door reverses mid swing.
+- A part may share the motion. The vault's wheel and bolts use the first quarter, then the leaf swings.
+- Size a part from the leaf, so it still reads at 5x5.
+
+A part stretched between two points, like a chain, is a span with tiled quads. See `ChainSpan` and `DrawbridgeChainRenderer`.
+
+## A Pose On The Player
+
+The player's pose is a keyframe file on four vanilla bones, per [ADR 0025](../../../docs/adr/0025-the-picking-pose-is-keyframe-data-on-the-vanilla-model.md).
+
+1. Author it in the bbmodel MCP on a simple rig with head, body, and two arms: `add_animation`, then `set_keyframe`.
+2. Render a frame with `bbmodel_render`, passing `clip` and `time`, from the `left` and `front` views.
+3. Convert it to `assets/more-doors/animation/<name>.json`. Blockbench rotation maps to the game as pitch = -x, yaw = -y, roll = z.
+4. Run `clientTest`. It refuses a loop that does not close.
+
+## Checking It
+
+Render the pose or the part with `bbmodel_render` while shaping it. Things that need a door around them, such as which way a part faces, are checked once with `scripted-qa` at the end. Stage one door at each size, and shoot it at rest, part way, and open.

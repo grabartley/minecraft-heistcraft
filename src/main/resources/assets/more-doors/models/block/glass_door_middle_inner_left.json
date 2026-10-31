@@ -1,6 +1,1 @@
-{
-  "parent": "more-doors:block/door_middle_left",
-  "textures": {
-    "middle": "more-doors:block/glass_door_middle_inner"
-  }
-}
+{"ambientocclusion":false,"textures":{"t0":"more-doors:block/glass_door_middle_inner","particle":"more-doors:block/glass_door_middle_inner"},"elements":[{"from":[1,0,0],"to":[2,16,16],"faces":{"west":{"uv":[0,0,16,16],"texture":"#t0"},"east":{"uv":[0,0,16,16],"texture":"#t0"}}}]}

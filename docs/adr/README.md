@@ -54,6 +54,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0044](0044-a-heavy-door-is-one-leaf-drawn-turning-about-its-hinge.md) | A heavy door is one leaf drawn turning about its hinge |
 | [0045](0045-unit-tests-let-go-of-the-blocks-and-items-they-build.md) | Unit tests let go of the blocks and items they build |
 | [0046](0046-recipe-viewers-show-special-crafting-as-worked-examples.md) | Recipe viewers show special crafting as worked examples |
+| [0047](0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) | A door is modelled in Blockbench and sliced into cells |
 
 ## Writing A New Record
 

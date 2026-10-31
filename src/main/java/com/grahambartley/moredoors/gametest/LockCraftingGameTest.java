@@ -23,6 +23,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class LockCraftingGameTest implements FabricGameTest {
 
@@ -200,6 +201,8 @@ public final class LockCraftingGameTest implements FabricGameTest {
   private static ServerPlayerEntity emptyHandedPlayer(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     player.getInventory().clear();
+    player.refreshPositionAfterTeleport(
+        Vec3d.ofBottomCenter(context.getAbsolutePos(BlockPos.ORIGIN)));
     return player;
   }
 

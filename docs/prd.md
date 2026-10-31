@@ -32,9 +32,9 @@ More Doors makes doors match the buildings players actually build. A single door
 
 ### Non-Goals
 
-More Doors is not a protection mod. It has no claims, no regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe.
+More Doors is not a protection mod. It has no claims, no player regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
 
-It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in locking and knocking, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture.
+It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in knocking, in locking unless a style's own rule says otherwise, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture.
 
 It does not notify players who are not there. Knocking and doorbells are sound, audible to players in range at the time, and nothing in the mod delivers a message to an offline player.
 
@@ -50,7 +50,7 @@ The first release is the mod as a complete, usable product: doors that fill thei
 | Sounds and sprites that improve later | A feature reachable only from a graphical screen |
 | Doors that are unremarkable to look at | An item, block, or option missing from the creative tab, the command tree, or the configuration screen |
 
-An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first release may duplicate an item, destroy one silently, or let a client decide something the server should have decided.
+An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first release may duplicate an item, destroy one silently, or let a client decide something the server should have decided. Failsafe lava, after its warning, is the one exception.
 
 ### Deferred
 
@@ -98,8 +98,28 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Dyed door** | A style whose colour is chosen by dyeing the item. The colour is one of the sixteen vanilla dye colours, or none |
 | **Tamed pet** | An entity the game reports as tamed by a player, whatever mod added it |
 | **Attachment** | Per-door state stored beside the world and keyed by block position, rather than in the block. A lock is an attachment |
-| **Lock** | An attachment carrying a UUID and a metal tier, applied to any door, tracking locked or unlocked independently of open or closed |
+| **Lock** | An attachment carrying a UUID and a metal tier, applied to any door or trapdoor, tracking locked or unlocked independently of open or closed |
+| **Built-in lock** | A lock that is part of a high security door from placement, cannot be fitted or removed, and is never drawn |
+| **Gate Lever** | A placed lever linked to one portcullis with no wire |
+| **Keyhole switch** | A placed block bound to one key, which gives a redstone signal for that key |
+| **Alarmed lock** | A lock that sounds an alarm when a pick fails on it |
+| **Hatch** | A door for a horizontal opening, sized by what it fills. It is not a door style, and has no motion from the door list |
+| **Vault structure** | A generated structure holding one or more sealed vaults |
+| **Reinforced shell** | The unbreakable, unobtainable blocks enclosing a vault room |
+| **Sealed vault door** | A vault door in a vault structure, which cannot be broken |
+| **Ward** | The space a vault structure protects from teleporting in |
+| **Heat** | One structure's shared alarm level, from 0 to 100 |
+| **Run** | One visit to a structure, ending when the player leaves its ward or dies |
+| **Top prize** | The last deposit box of a vault, furthest from its door |
+| **Share** | What one player takes from one deposit box |
+| **Deposit box** | A vault block that shows each player their own rolled items |
+| **Rescue box** | The box at a structure's entrance that holds an owner's items saved from failsafe lava |
+| **Seal** | An item won from a Deep Reserve |
+| **Sovereign Key** | An item forged from Seals, which opens a netherite vault door |
+| **Deed** | A rare item that retires the structure it came from |
+| **Heist kit** | The survey map, stethoscope, rope cutters, and thermal drill |
 | **Key** | An item carrying a UUID. Any key whose UUID matches a lock operates that lock |
+| **Locksmith** | A villager profession that sells locks and picks and copies keys |
 | **Keyring** | A container item holding keys, whose contents grant access exactly as loose keys do |
 | **Lockpick** | An item enabling an attempt to unlock a lock without its key |
 | **Metal tier** | The ordered difficulty axis shared by locks, keys, and picking: gold, copper, iron, diamond, netherite |
@@ -219,15 +239,15 @@ The player crafts a door in a style vanilla lacks, using the same recipe shape a
 | Requirement | Statement |
 |---|---|
 | STYLE-1 | A style is one item and one block registered under one identifier, independent of size |
-| STYLE-2 | Every style works with knocking, and every style works with locking except the saloon door, which is too short to carry a lock and refuses one. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
+| STYLE-2 | Every style works with knocking, and every style works with locking except the saloon door, which refuses one, and the portcullis, which refuses one and is worked by a Gate Lever. Every style works with sizing except the saloon door (STYLE-21), and with splitting as far as its motion allows (SPLIT-7 to SPLIT-10) |
 | STYLE-3 | Identifiers are lower case letters, digits, and underscores, and end in `_door` |
 | STYLE-4 | Recipes follow vanilla: six of the style's material filling the left two columns of a crafting grid yields three doors. A style made of two materials substitutes the second into that shape rather than inventing a new one, and a style whose material is scarce enough that six of it is absurd is upgraded from an existing door at a smithing table instead |
 | STYLE-5 | Every style appears in the mod's creative tab |
 | STYLE-6 | Styles render with the transparency their material needs, so a glazed door is not drawn as a solid one |
 | STYLE-7 | Every style is distinct from what vanilla already provides, rather than a duplicate of it |
 | STYLE-8 | The style range covers glazed and part-glazed doors, metals beyond vanilla's iron and copper, stone, the building blocks of vanilla's biomes and structures that have no door of their own, decorative variants, and doors that move in ways a vanilla door cannot |
-| STYLE-9 | The first release ships the thirty-four styles in the catalogue below, and no others |
-| STYLE-10 | A style opens by hand, by redstone only, or by itself, as the catalogue states, and which it is, is documented |
+| STYLE-9 | The mod ships the styles in the catalogue below, and no others |
+| STYLE-10 | A style opens by hand, by redstone only, by Gate Lever or redstone, or by itself, as the catalogue states, and which it is, is documented |
 | STYLE-11 | Every style has exactly one motion, and the catalogue states it |
 
 #### Catalogue
@@ -267,9 +287,10 @@ Materials follow STYLE-4. Where two are listed, the second substitutes into the 
 | `shoji_door` | Shoji Door | Cherry planks, paper | Slide | Hand |
 | `curtain_door` | Curtain | White wool, gold nugget. Dyed door | Part | Hand |
 | `automatic_door` | Automatic Door | Glass, sculk sensor | Part | Itself |
-| `portcullis_door` | Portcullis | Iron bars, dark oak planks | Rise | Redstone only |
+| `portcullis_door` | Portcullis | Iron bars, dark oak planks | Rise | Gate Lever or redstone |
 | `roller_shutter_door` | Roller Shutter | Iron ingots, chains | Rise | Hand |
 | `drawbridge_door` | Drawbridge | Spruce planks, chains | Lower | Hand |
+| `camouflage_door` | Camouflage Door | Cobblestone, ink sacs | Swing | Hand |
 
 A name drops the word "Door" where the thing is not called a door in English. The identifier keeps it, per STYLE-3.
 
@@ -288,9 +309,9 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-20 | A sculk door is still knocked on audibly, with a muffled knock, and a locked sculk door still rattles |
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
 | STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully, except the vault door, which they leave alone because they would stand in its sweep. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door, and they route around doors they will not open |
-| STYLE-23 | A door larger than one block is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
+| STYLE-23 | A door larger than one block, other than a camouflage door, is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
 
-**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of knocking, or of locking other than the saloon door; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
+**Not supported:** an item per style and size combination; an item per style and colour combination; a style that opts out of knocking, or of locking other than the saloon door and the portcullis; styles that duplicate a vanilla door, which since 1.21 includes copper and its oxidation states; a silent door other than the sculk door; a round or arched door, since a door's texture tiles block by block and cannot draw one curve across a large door.
 
 **Enforcement:** the server registers and places styles. The client is told which render layer each uses and holds no style knowledge of its own.
 
@@ -302,10 +323,10 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 | Requirement | Statement |
 |---|---|
-| LOCK-1 | A lock applies to any door in the game except the saloon door, and the door remains the block it was |
+| LOCK-1 | A lock applies to any door or trapdoor in the game except the saloon door, the portcullis, and a door with a built-in lock, and the block remains the block it was. Fitting one to those is refused with feedback, and the lock is kept |
 | LOCK-2 | A lock and its key share a UUID, and only a matching UUID operates that lock |
 | LOCK-3 | A lock is crafted in a metal tier and ships with one matching key. A lock with no id, from the creative tab or a command, gets a fresh id and hands over one matching key each time it is fitted |
-| LOCK-4 | Keys are copied by crafting a key with a metal bar, preserving the UUID and changing only the style |
+| LOCK-4 | Keys are copied by crafting a key with a metal bar, or by a locksmith, preserving the UUID and changing only the style |
 | LOCK-5 | Lock state is tracked independently of door state, so a door may be locked while open |
 | LOCK-6 | A key grants access from anywhere in the player's loose inventory, including the hotbar and offhand, without being held |
 | LOCK-7 | A key inside a keyring grants access exactly as a loose key does |
@@ -334,14 +355,14 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 | Requirement | Statement |
 |---|---|
-| LOCK-16 | Breaking a door carrying a lock removes the lock and drops it as an item alongside the door |
+| LOCK-16 | Breaking a door carrying a fitted lock removes the lock and drops it as an item alongside the door. A built-in lock follows BUILTIN-8 |
 | LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
 | LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
 | LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
 | LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
-**Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door; a lock surviving its door's removal.
+**Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch; a lock surviving its door's removal.
 
 **Enforcement:** the server. Lock state, the access check, and every interaction outcome are decided server-side. A client cannot assert that it holds a key.
 
@@ -562,6 +583,83 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | Automatic doors | Automatic opening enabled, detection distance |
 | Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
 | Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, knock volume, doorbell volume, doorbell cooldown |
+| Other features | Listed by section below |
+
+#### Feature Sections
+
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.16 to 5.25 are these defaults.
+
+| Section | Option | Default | Range |
+|---|---|---|---|
+| `advancements` | `advancementGoalXp` | 50 | 0 to 1000 |
+| `advancements` | `advancementChallengeXp` | 100 | 0 to 1000 |
+| `loot` | `worldLootEnabled` | On | |
+| `loot` | `worldLootWeight` | 100% | 0 to 500% |
+| `loot` | `lockLootEnabled` | On | |
+| `loot` | `pickLootEnabled` | On | |
+| `locksmith` | `locksmithEnabled` | On | |
+| `locksmith` | `locksmithShopsEnabled` | On | |
+| `locksmith` | `keyCopyEmeralds` | 1 | 1 to 16 |
+| `locksmith` | `keyCopyEnabled` | On | |
+| `builtInLocks` | `builtInLocksEnabled` | On | |
+| `builtInLocks` | `vaultDoorMetal` | Iron | Any metal |
+| `builtInLocks` | `netheriteDoorMetal` | Netherite | Any metal |
+| `builtInLocks` | `vaultHatchMetal` | Iron | Any metal |
+| `builtInLocks` | `builtInStartsLocked` | Off | |
+| `switches` | `keyholesEnabled` | On | |
+| `switches` | `keyholePulseTicks` | 100 | 20 to 1200 |
+| `switches` | `keyholeLatchEnabled` | On | |
+| `switches` | `keyholePickingEnabled` | On | |
+| `alarms` | `alarmsEnabled` | On | |
+| `alarms` | `alarmRadius` | 32 | 1 to 64 |
+| `alarms` | `alarmVolume` | 100% | 1 to 100% |
+| `alarms` | `alarmCooldownTicks` | 200 | 20 to 6000 |
+| `alarms` | `alarmDoorbellRadius` | 8 | 0 to 32 |
+| `alarms` | `alarmOnGiveUp` | On | |
+| `gateLevers` | `gateLeversEnabled` | On | |
+| `gateLevers` | `gateLeverRange` | 16 | 1 to 64 |
+| `camouflage` | `camouflageHidesLock` | On | |
+| `camouflage` | `camouflagePickByHand` | On | |
+| `camouflage` | `camouflageCopiesTinted` | On | |
+| `hatches` | `minHatchSize` | 1 | 1 or more |
+| `hatches` | `maxHatchSize` | 5 | 1 or more |
+| `hatches` | `splitWideHatches` | On | |
+| `hatches` | `trapdoorLocksEnabled` | On | |
+| `vaults` | `vaultsEnabled` | Off | |
+| `vaults` | `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | |
+| `vaults` | `vaultRarity` | 100% | 25 to 400%, of the spacing and separation in 5.24 |
+| `vaults` | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100% | 25 to 400%, on top of `vaultRarity` |
+| `vaults` | `heatStirring`, `heatAlarm`, `heatFailsafe` | 25, 60, 90 | 1 to 100, in that order |
+| `vaults` | `heatResetMinutes` | 5 | 1 to 60 |
+| `vaults` | `disconnectHoldMinutes` | 60 | 0 to 240 |
+| `vaults` | `sealsPerReserve` | 1 | 1 to 3 |
+| `vaults` | `heatGain` | 100% | 10 to 500% |
+| `vaults` | `heatCooling` | 100% | 0 to 500% |
+| `vaults` | `enemyScale` | 100% | 25 to 400% |
+| `vaults` | `failsafesEnabled` | On | |
+| `vaults` | `failsafeWarningSeconds` | 30 | 5 to 120 |
+| `vaults` | `failsafeLavaDestroysItems` | On | |
+| `vaults` | `rearmDays` | 7 | 0 to 100, where 0 never re-arms |
+| `vaults` | `perPlayerLoot` | On | |
+| `vaults` | `vaultLootScale` | 100% | 25 to 400% |
+| `vaults` | `drillEnabled` | On | |
+| `vaults` | `drillSeconds` | 180 | 30 to 600 |
+| `vaults` | `sealsRequired` | 3 | 1 to 9 |
+| `vaults` | `deedsEnabled` | On | |
+| `vaults` | `deedChance` | 5% | 0 to 100% |
+| `vaults` | `skeletonKeyEnabled` | On | |
+
+| Requirement | Statement |
+|---|---|
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack |
+| CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
+| CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
+| CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
+| CFG-18 | A setting that only applies to new world generation says so in its tooltip |
+| CFG-19 | Changing a metal setting applies to doors placed afterward, and doors already standing keep their lock |
+| CFG-20 | With `builtInLocksEnabled` off, doors place with no lock and take a padlock like any door. With `trapdoorLocksEnabled` off, fitted trapdoor locks behave as LOCK-12 says for all locks. With `keyCopyEnabled` off, locksmiths do not offer key copying. With `perPlayerLoot` off, a deposit box holds one shared roll |
+
+There is no option to make a vault's shell breakable, and no option that lets anyone but creative and spectator players through it.
 
 **Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
 
@@ -585,11 +683,409 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
 | UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values, which in a world they host is ordinarily the case |
-| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, lock, and key, the keyring, the lockpick, and the doorbell |
+| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, hatch, lock, and key, the keyring, the lockpick, the doorbell, the alarm tumbler, the keyhole switch, the Gate Lever, the Locksmith's Bench, and every heist item |
 
 **Not supported:** a screen-only option; a client changing a server-owned value; a recipe viewer being required.
 
 **Enforcement:** the server. The screen is a view over the server's values, and its write path is a request the server may refuse.
+
+### 5.16 Work Through The Advancements
+
+**Actor:** the player.
+
+The mod has its own advancement tab, on a custom background of dark panels and brass keyholes. It is a web of goals, not a line: most branches start at the root, so a player can begin anywhere, and a builder and a burglar each find their own path. Some advancements stay secret until earned.
+
+| Advancement | Icon | Earned by | Follows | Kind |
+|---|---|---|---|---|
+| Knock Knock | Iron key | Opening a world with the mod: the root | | Root |
+| Door To Door | Glass door | Crafting any door from this mod | Knock Knock | Task |
+| It Fits! | Barn door | Placing a door wider than one block | Door To Door | Task |
+| Go Big Or Go Home | Keep door | Placing a five by five door | It Fits! | Goal |
+| Double Trouble | Windowed door | Placing a double door | It Fits! | Task |
+| All The Moves | Portcullis | Opening a door of every motion | Door To Door | Goal |
+| Door Hoarder | Vault door | Having held every style | All The Moves | Challenge |
+| Moat-ivated | Drawbridge | Crossing a lowered drawbridge over water | Knock Knock | Task |
+| Who's A Good Door? | Pet door | Seeing a tamed pet use a pet door | Knock Knock | Task |
+| Now You See Me | Camouflage door | Placing a camouflage door | Knock Knock | Task |
+| Hatch Me If You Can | Oak hatch | Placing a hatch of three by three or more | Knock Knock | Task |
+| Anybody Home? | Saloon door | Knocking on a door | Knock Knock | Task |
+| Ding Dong | Doorbell | Ringing a doorbell | Anybody Home? | Task |
+| Gatekeeper | Gate Lever | Raising a portcullis with a Gate Lever | Knock Knock | Task |
+| Locked And Loaded | Iron lock | Locking a door | Knock Knock | Task |
+| Seeing Double | Gold key | Copying a key | Locked And Loaded | Task |
+| Head Janitor | Keyring | Filling a keyring | Seeing Double | Goal |
+| Turn The Key | Keyhole switch | Opening a door with a keyhole switch | Locked And Loaded | Task |
+| Trip Wire | Alarm tumbler | Fitting an alarmed lock | Locked And Loaded | Task |
+| Trade Secrets | Locksmith's Bench | Trading with a locksmith | Knock Knock | Task |
+| Master Craftsman | Diamond lock | Trading with a master locksmith | Trade Secrets | Goal |
+| Sweet Spot | Lockpick | Picking any lock | Knock Knock | Task |
+| Heavy Metal | Iron lock | Picking an iron lock | Sweet Spot | Goal |
+| Nerves Of Steel | Diamond lock | Picking a diamond lock | Heavy Metal | Challenge |
+
+Hidden advancements show nothing until earned.
+
+| Advancement | Icon | Earned by | Follows | Kind |
+|---|---|---|---|---|
+| Did You Try The Key? | Copper key | Trying to open a locked door while carrying its key | Locked And Loaded | Task |
+| Snap Decision | Lockpick | Snapping a pick | Sweet Spot | Task |
+| Nice Try | Netherite lock | Trying to pick a netherite lock | Sweet Spot | Task |
+| Ding Dong Ditch | Doorbell | Being 16 blocks away within five seconds of ringing a doorbell | Ding Dong | Task |
+| Nothing To See Here | Camouflage door | Locking a shut camouflage door | Now You See Me | Task |
+| Mind The Gap | Iron hatch | Falling ten blocks through an open hatch | Hatch Me If You Can | Task |
+| Security Theatre | Alarm tumbler | Hearing an alarm from a lock whose key you carry | Trip Wire | Task |
+
+Vault advancements are hidden, and form their own branch from the root. Casing The Joint follows the root, and the rest follow Casing The Joint.
+
+| Advancement | Icon | Earned by | Kind |
+|---|---|---|---|
+| Casing The Joint | Survey map | Entering a vault structure | Task |
+| Smooth Criminal | Lockpick | Finishing a vault below stirring | Goal |
+| Loud And Proud | Thermal drill | Drilling through a vault door | Goal |
+| Bank Job | Gold lock | Looting all three levels of a bank in one run | Challenge |
+| Swim For It | Copper lock | Leaving a flooding customs house alive | Goal |
+| The Floor Is Lava | Iron lock | Leaving a mint during its pour alive | Goal |
+| Quiet As A Mouse | Sculk door | Robbing a Deep Reserve at quiet heat | Challenge |
+| Tax Evasion | Sovereign Key | Defeating the Auditor | Challenge |
+| Home Sweet Vault | Deed | Retiring a structure with a Deed | Goal |
+
+| Requirement | Statement |
+|---|---|
+| ADV-1 | The mod has its own advancement tab, with the advancements in the tables above |
+| ADV-2 | The tab draws a custom tiled background, a 16 by 16 texture of the mod's own |
+| ADV-3 | The tab's icon is the iron key. Every advancement uses one of the mod's own items as its icon |
+| ADV-4 | The tree is non-linear: no chain runs longer than three steps, and at least nine advancements start directly from the root |
+| ADV-5 | The root is earned on opening the world, and shows no toast or chat message |
+| ADV-6 | Hidden advancements show nothing in the tab until earned, and announce themselves as any other does |
+| ADV-7 | Goal advancements give 50 experience and challenge advancements give 100, as configured. Tasks give none |
+| ADV-8 | An advancement earned in steps shows its progress, such as styles held or motions opened |
+| ADV-9 | Every advancement is granted by the server, to the player who did the thing, or who heard it for Security Theatre, and minigame and timer picks count the same |
+| ADV-10 | An advancement that a setting rules out, such as a feature turned off or a smaller size limit, cannot be earned, and hides nothing else |
+
+**Not supported:** advancements a client can declare; a single linear path; a hidden advancement that blocks a visible one.
+
+**Enforcement:** the server decides every criterion.
+
+### 5.17 Find Locks In The World
+
+**Actor:** the player.
+
+A survival player opens a dungeon chest and finds a lockpick or a lock, and meets the mod by exploring.
+
+| Chest | Adds |
+|---|---|
+| Dungeons, mineshafts | Lockpicks, gold lock |
+| Desert and jungle temples | Lockpicks, copper lock |
+| Strongholds, pillager outposts | Iron lock, keyring |
+| Woodland mansions, bastions | Diamond lock |
+| Ancient cities | Diamond lock, lockpicks |
+
+| Requirement | Statement |
+|---|---|
+| LOOT-1 | Vanilla chests in the table above can roll the items listed |
+| LOOT-2 | Added loot never replaces what a chest would otherwise hold |
+| LOOT-3 | A netherite lock is never found as loot |
+| LOOT-4 | A lock found as loot has no id. Fitting a lock with no id gives the fitting player a matching key, and each fit gets its own id |
+| LOOT-5 | World loot can be turned off, taking effect on the next chest rolled |
+| LOOT-6 | Loot is added to a table and never replaces one, so other mods that change the same chests keep working |
+
+**Not supported:** loot in chests that have already rolled; a key found without its lock; other mods' loot tables.
+
+**Enforcement:** the server rolls loot.
+
+### 5.18 Trade With A Locksmith
+
+**Actor:** the player.
+
+A villager working a Locksmith's Bench sells lockpicks and locks, and copies keys. Higher levels sell higher tier locks.
+
+| Level | Sells | Buys |
+|---|---|---|
+| Novice | Lockpicks, keyring, key copying | Iron nuggets |
+| Apprentice | Gold lock and key, copper lock and key | Copper ingots |
+| Journeyman | Iron lock and key | Gold ingots |
+| Expert | Diamond lock and key, doorbell | Tripwire hooks |
+| Master | The heist kit, on worlds with vaults enabled | Diamonds |
+
+| Requirement | Statement |
+|---|---|
+| SMITH-1 | The Locksmith's Bench is a craftable job block, and an unemployed villager near one becomes a locksmith |
+| SMITH-2 | A locksmith trades as the table above says |
+| SMITH-3 | A bought lock comes with one matching key, as a crafted one does |
+| SMITH-4 | Every lock bought has a new id, so two buyers never share a lock |
+| SMITH-5 | Key copying takes the player's key and payment. The player keeps the key and gets one copy with the same id. It is available from the novice level |
+| SMITH-6 | A locksmith never sells a netherite lock |
+| SMITH-7 | Newly generated villages may hold a locksmith's shop, at most one per village, with a variant for each of the plains, desert, savanna, snowy, and taiga villages |
+| SMITH-8 | Locksmiths can be turned off. Off, the bench gives no job and no new shops generate. Locksmiths already in the world keep trading |
+| SMITH-9 | Shops are added without overriding vanilla's village data, so other mods' village additions keep generating |
+
+**Not supported:** a villager that copies a key it has not been handed; shops in existing villages; a locksmith who picks locks for the player.
+
+**Enforcement:** the server owns trades and mints every id.
+
+### 5.19 Use A Door With A Built-In Lock
+
+**Actor:** the keyholder, and the player without the key.
+
+High security doors have their lock built into the door, and the player placing one gets its key.
+
+| Door | Built-in lock |
+|---|---|
+| `vault_door` | Iron |
+| `netherite_door` | Netherite |
+| `vault_hatch` | Iron |
+
+| Requirement | Statement |
+|---|---|
+| BUILTIN-1 | A door in the table above has a lock of the configured metal from the moment it is placed. The table gives the defaults |
+| BUILTIN-2 | A newly made door item has no lock id, whether crafted, smithed, or from the creative tab, so doors stack as usual |
+| BUILTIN-3 | Placing a door item with no id gives the door a new id and the configured metal, and gives the placing player one matching key. An item with an id keeps its metal, and placing it gives no key |
+| BUILTIN-4 | A built-in lock starts unlocked by default |
+| BUILTIN-5 | Keys, keyrings, locking, unlocking, picking, and redstone follow the same rules as a fitted lock of that metal |
+| BUILTIN-6 | A padlock cannot be fitted to one of these doors. The attempt is refused with feedback, and the lock is kept |
+| BUILTIN-7 | No lock is drawn on one of these doors, open or shut |
+| BUILTIN-8 | Breaking one of these doors returns the door with its lock id, so its keys keep working. Where a server destroys locks on break, it returns the door with no id |
+| BUILTIN-9 | One of these doors standing with a fitted lock treats that lock as its built-in lock, keeping its metal, keys, and any tumbler. One standing with no lock has none until it is broken and placed again |
+
+**Not supported:** removing a built-in lock; a different metal per crafted door.
+
+**Enforcement:** the server. A built-in lock is a lock in every rule that decides access.
+
+### 5.20 Operate Redstone With A Key
+
+**Actor:** the keyholder.
+
+A small plate on the wall gives a redstone signal for the right key. A portcullis or other redstone door gets a keyed entry.
+
+| Requirement | Statement |
+|---|---|
+| SWITCH-1 | A keyhole switch is crafted from any lock and a stone button, and takes that lock's metal. The lock's id is not kept |
+| SWITCH-2 | A keyhole switch goes on any wall, floor, or ceiling |
+| SWITCH-3 | The first key used on an unbound switch binds it for good. An unbound switch gives no signal |
+| SWITCH-4 | Use with a matching key gives a five second pulse by default. Sneak and use with a matching key latches the signal on or off |
+| SWITCH-5 | Keys count from everywhere LOCK-6 and LOCK-7 allow |
+| SWITCH-6 | Use without a matching key rattles |
+| SWITCH-7 | A lockpick starts the normal picking flow at a bound switch's metal, and success gives one pulse. Netherite cannot be picked |
+| SWITCH-8 | Breaking a switch returns it, still bound |
+| SWITCH-9 | A locked door still refuses redstone, so a door opened by a switch is left unlocked |
+| SWITCH-10 | Switches can be turned off, and a switch then gives no signal |
+
+**Not supported:** rebinding a switch; a switch that opens a door without redstone; an unbound switch that any key operates.
+
+**Enforcement:** the server decides access and drives the signal.
+
+### 5.21 Hear A Lock Being Tampered With
+
+**Actor:** the keyholder.
+
+An alarmed lock rings out when a pick fails on it. It takes one crafting step, needs no wiring, and burglars cannot see it from a distance.
+
+| Requirement | Statement |
+|---|---|
+| ALARM-1 | Crafting an unfitted lock with an alarm tumbler gives the same lock, alarmed. It keeps its id and metal, and its keys still work |
+| ALARM-2 | An alarm tumbler is crafted from a copper ingot and redstone dust |
+| ALARM-3 | An alarmed lock looks like any other from a few blocks away. It carries one small detail seen close up, and its item tooltip says so |
+| ALARM-4 | A slip, a snapped pick, and giving up part way each set it off. A clean pick does not |
+| ALARM-5 | Timer picking sets it off by giving up part way |
+| ALARM-6 | An alarm plays a bell to every player in a configured radius, rings doorbells within eight blocks, and pulses loaded keyhole switches sharing the lock's id within that radius |
+| ALARM-7 | One lock alarms at most once every ten seconds by default |
+| ALARM-8 | Alarms can be turned off, and an alarmed lock then acts as a plain one |
+| ALARM-9 | A lock with no alarm data counts as not alarmed |
+
+**Not supported:** an alarm message of any kind; notifying an offline player; removing the tumbler; crafting a tumbler into a door with a built-in lock.
+
+**Enforcement:** the server decides that an attempt failed and who hears it.
+
+### 5.22 Hide A Door In A Wall
+
+**Actor:** the player.
+
+The player sets a camouflage door into a brick wall. Shut, it is a brick wall, with no seam or hinge to see.
+
+| Requirement | Statement |
+|---|---|
+| CAMO-1 | On placement, each cell of a camouflage door takes the look of the nearest block beside it in its row, and the top row may take the look of the block above it |
+| CAMO-2 | Only full, solid, opaque cube blocks can be copied. A cell with nothing to copy uses the closest allowed cell, then plain stone |
+| CAMO-3 | Sneak and use with a block item in hand sets the look, and does not use up the item. This wins over a key carried in the inventory, as a stated exception to LOCK-15 and DOOR-2. With any other item, sneak and use operates the lock as usual |
+| CAMO-4 | A shut camouflage door fills its whole block, so it sits flush in the wall |
+| CAMO-5 | Open, its leaf shows the same look on both faces |
+| CAMO-6 | Biome colours on a copied block follow the door's position |
+| CAMO-7 | A fitted lock is not drawn while the door is shut |
+| CAMO-8 | A knock uses the copied block's sound, at a slightly hollow pitch |
+| CAMO-9 | Breaking a camouflage door returns one door item, and the look is not kept |
+| CAMO-10 | The look is drawn from whatever the active resource pack supplies for the copied block |
+
+**Not supported:** copying a block that is not a full cube; a door that hides by sliding; a door that keeps its look on the item.
+
+**Enforcement:** the server stores each cell's look. The client draws what it is told, and a client cannot change a look without a real use.
+
+### 5.23 Lock A Trapdoor And Fill A Floor
+
+**Actor:** the player.
+
+Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door fills a wall.
+
+| Hatch | Material | Opens by |
+|---|---|---|
+| `oak_hatch` | Oak planks | Hand |
+| `iron_hatch` | Iron ingots | Redstone only |
+| `glass_hatch` | Glass | Hand |
+| `vault_hatch` | Iron ingots, iron block | Hand, slowly, with a built-in lock |
+
+| Requirement | Statement |
+|---|---|
+| HATCH-1 | Every lock rule that applies to a door applies to a trapdoor, vanilla or from another mod |
+| HATCH-2 | A hatch fills the largest rectangle of horizontal opening containing the clicked cell, up to a configured maximum. The default is five by five |
+| HATCH-3 | Openings that are too small, or not open space, are refused with a message, and the item is kept |
+| HATCH-4 | An even length splits into a pair of leaves that hinge on opposite sides, and sneak-placing forces one leaf |
+| HATCH-5 | Any part of a hatch opens the whole hatch, and redstone applies to the whole hatch |
+| HATCH-6 | Breaking any part of a hatch returns exactly one item and at most one lock |
+| HATCH-7 | A hatch never closes onto an entity, and never traps one |
+| HATCH-8 | Hatches work with knocking, and every lock rule that applies to a door applies to a hatch |
+| HATCH-9 | A vanilla trapdoor keeps its size |
+| HATCH-10 | A hatch identifier ends in `_hatch`, and the STYLE rules do not apply to hatches |
+| HATCH-11 | A vault hatch takes two seconds to open or close, as VAULT-1 to VAULT-4 say of a vault door |
+
+**Not supported:** a sized vanilla trapdoor; a hatch in a ceiling; a hatch that opens downward onto what is below it; a hatch more than two leaves wide.
+
+**Enforcement:** the server resolves the opening, places the hatch, and owns its state.
+
+### 5.24 Rob A Vault
+
+**Actor:** the player without the key.
+
+Rare structures hide illager treasuries behind sealed vault doors. The player finds one, cases it, picks the lock or drills the door, takes their share, and gets out. Slip up and the bells ring, enemies flood in, and the building's own trap starts.
+
+Vaults are off by default. Each structure can be turned off on its own, and every number here can be set, as the `vaults` section lists.
+
+| Structure | Lock | Found in | Spacing and separation, in chunks | Failsafe |
+|---|---|---|---|---|
+| Waystation Strongroom | Gold | Roadsides in plains, taiga, and meadows | 66, 22 | A bell only |
+| Tidewatch Customs House | Copper | Coasts and beaches | 84, 27 | Water floods the vault |
+| The Old Mint | Iron | Inside mountains | 96, 30 | Lava pours from the crucibles |
+| The Bank | Gold, iron, and diamond, one level each | Plains, desert, and savanna | 120, 36 | The shaft cage drops, then the cistern floods the lowest level |
+| The Deep Reserve | Diamond | The deep dark's level | 120, 36 | A warden is called, then moat lava rises |
+| The Black Treasury | Netherite | Nether lava seas | 108, 36 | Floors drop into lava, in a boss fight |
+
+#### Sealing A Vault
+
+| Requirement | Statement |
+|---|---|
+| HEIST-1 | Vaults are a per-world option, off by default, and only ever affect newly generated chunks. Turning it off stops new vaults, and vaults that already generated keep working |
+| HEIST-2 | A vault room is enclosed on all six sides by a reinforced shell |
+| HEIST-3 | A shell block and a sealed vault door cannot be broken in survival or adventure, cannot be moved by a piston, and resist explosions, withers, and dragons as bedrock does |
+| HEIST-4 | Shell blocks have no item, no recipe, and no drop, so a player can never obtain or place one |
+| HEIST-5 | A sealed vault door has a built-in lock of its level's metal. It cannot be taken, and no key for it exists in the world except where this section says. It stays locked with `locksEnabled` off, and can be picked with `lockpickingEnabled` off |
+| HEIST-6 | Nothing teleports a player past a reinforced shell. Chorus fruit eaten outside a ward cannot land inside it, and ender pearls stop at solid blocks as they always do |
+| HEIST-7 | A deposit box's items belong to the player viewing it, so hoppers, minecarts, and droppers cannot reach the loot |
+| HEIST-8 | Creative and spectator players are not bound by the seal |
+
+#### Heat
+
+| Requirement | Statement |
+|---|---|
+| HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
+| HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
+| HEIST-11 | Slips, or giving up part way in timer mode, snapped picks, being seen, tripwires, loud movement, and each box looted past the first add heat. A harder lock's slip adds more |
+| HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
+| HEIST-13 | Heat is shown through bells, lamps, music, and enemy behaviour, with no meter on the screen |
+| HEIST-14 | At stirring, where a structure has guards, they walk to the last noise, and a Bellringer runs for a bell. Stopping the Bellringer lets heat cool. A rung bell raises heat to alarm |
+| HEIST-15 | At alarm, where a structure has them, bells ring, shutters fall on side routes, and squads leave barracks doors, scaled by the number of players nearby |
+| HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs |
+| HEIST-17 | Taking a vault's top prize always raises heat to alarm. Clean run rewards judge heat as it stood just before |
+| HEIST-18 | Levels of one structure share one heat value |
+
+#### Fairness
+
+| Requirement | Statement |
+|---|---|
+| HEIST-19 | One way out stays open at every heat, so a player is never sealed in with no exit |
+| HEIST-20 | Every failsafe is warned of, and starts at the far end from the way out |
+| HEIST-21 | Fluids from a failsafe stay inside the vault's ward |
+| HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a rescue box at the structure's entrance that only their owner can open |
+| HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was |
+
+#### Getting In
+
+| Requirement | Statement |
+|---|---|
+| HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
+| HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended |
+| HEIST-25 | Rope cutters disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type |
+| HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. A player gets one Seal from each Deep Reserve they rob |
+| HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |
+
+#### Rewards
+
+| Requirement | Statement |
+|---|---|
+| HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
+| HEIST-29 | Each player gets their own share of a vault once, however many others robbed it |
+| HEIST-30 | A structure re-arms after seven in-game days by default, for players who have not yet taken their share: guards, bells, and traps return, and its doors lock again |
+| HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
+| HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
+| HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
+| HEIST-44 | A box rolls its table through the game's loot system as a chest does, with its position, the opening player, and their luck |
+| HEIST-45 | Items another mod adds to a vault table reach the player. A deposit box never caps or filters what a table returns, and settings act only on the number of rolls and on this mod's own entries |
+| HEIST-46 | A box rolls once per player, and shows the same items however often that player opens it |
+| HEIST-47 | A box opens as a normal container screen, showing the viewing player's own items |
+| HEIST-36 | A Skeleton Key has one use, and opens one sealed vault door below netherite. It does nothing to a player's lock |
+| HEIST-48 | With no player inside, a structure's heat falls to quiet after `heatResetMinutes`. A player who disconnected inside counts as inside for `disconnectHoldMinutes` |
+| HEIST-51 | When heat falls to quiet after a failsafe, the structure restores itself: fluids drain, and shutters, cages, and floors return. This does not depend on `rearmDays` |
+| HEIST-52 | A Sovereign Key is forged by using a Seal on a Locksmith's Bench while carrying `sealsRequired` Seals, which are used up. The key is used up when it opens a netherite vault door |
+| HEIST-53 | With `deepReserveEnabled` off, Seals come from a Bank's lowest level. With both off, the Black Treasury does not generate |
+| HEIST-54 | A sealed vault door is a `vault_door` placed by the structure, whatever its metal, and opens by use like one |
+| HEIST-55 | A survey map skips vaults its holder has taken a share from, and is bought for one structure type |
+| HEIST-49 | The Whisper Pick is a lockpick that makes no scrape and never slips faster than a plain pick |
+| HEIST-50 | The Vault Crown is worn in the head slot, as a trophy with no armour value |
+
+#### Keeping A Vault
+
+| Requirement | Statement |
+|---|---|
+| HEIST-37 | A Deed is a rare part of a structure's top prize. It records the structure whose deposit box rolled it, and belongs to that structure |
+| HEIST-38 | Using a Deed on that structure's vault door, at quiet heat, retires the structure. Only that structure's Deed works, and it may be used on a later visit |
+| HEIST-39 | Retiring turns every shell block into an ordinary vanilla block, stops its guards, traps, and re-arming, and lifts its ward |
+| HEIST-40 | Retiring turns each sealed vault door into an ordinary door with a built-in lock of its metal, and gives the player using the Deed one key per door |
+| HEIST-41 | Deposit boxes not yet taken from are lost when a structure retires, while rescue boxes stay, and the player is warned before confirming |
+| HEIST-42 | Deeds can be turned off. Off, a Deed does nothing |
+
+#### Enemies
+
+| Requirement | Statement |
+|---|---|
+| HEIST-33 | The Counting Order is an illager faction. Its members are the Turnkey, the Bellringer, the Clerk, the Bailiff, and the Auditor |
+| HEIST-34 | The Auditor is the Black Treasury's boss, and scales to the stolen goods the player carries |
+
+**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist.
+
+**Enforcement:** the server owns heat, the seal, every failsafe, and each player's share. A client cannot report that it was unseen.
+
+### 5.25 Raise A Portcullis
+
+**Actor:** the player.
+
+A portcullis takes no padlock. A Gate Lever raises and lowers it with no wire, so a builder protects the gate by where they put the lever.
+
+| Requirement | Statement |
+|---|---|
+| GATE-1 | A Gate Lever is crafted from a lever, an iron ingot, and a chain, and goes on any wall or floor |
+| GATE-2 | Sneak and use a portcullis with a Gate Lever in hand to link the item to that portcullis. A lever placed from a linked item is linked |
+| GATE-3 | A lever must be placed within a configured range of its portcullis, 16 blocks by default, in the same dimension. Outside it, placing is refused with a message, and the item is kept |
+| GATE-4 | One lever links to one portcullis. One portcullis can have many levers, so a gate can work from both sides |
+| GATE-5 | Pulling a linked lever raises a lowered portcullis, or lowers a raised one |
+| GATE-6 | A lever always shows whether its portcullis is raised or lowered, however it was moved |
+| GATE-7 | Any player can pull a lever. A Gate Lever takes no lock and has no owner |
+| GATE-8 | A lever gives no redstone signal |
+| GATE-9 | Redstone still works on a portcullis. A pull holds until the signal next changes |
+| GATE-10 | A portcullis closing onto an entity follows SLIDE-11 |
+| GATE-11 | A lever whose portcullis is gone or not loaded does nothing, and tells the player why |
+| GATE-12 | Breaking a lever returns one unlinked Gate Lever |
+| GATE-13 | Villagers and other mobs never pull a lever |
+| GATE-14 | Gate Levers can be turned off, and a lever then does nothing |
+
+**Not supported:** a Gate Lever on any door but the portcullis; a padlock on a lever or a portcullis; linking a vanilla lever; a lever that links to several gates.
+
+**Enforcement:** the server stores each link and moves the portcullis. A client cannot move a gate it has no lever for.
 
 ## 6. Permissions
 
@@ -604,28 +1100,31 @@ More Doors has no ownership model and no permission system for doors. Access to 
 | Open an unlocked door | Yes | Yes | Yes | Yes |
 | Open a locked door | No, rattles | No, rattles | No, rattles | No, rattles |
 | Lock or unlock a door | No | Yes, matching UUID | No | No, unless holding a matching key |
-| Apply a lock to a door | Yes, holding a lock | Yes | Yes | Yes |
+| Apply a lock to a door without a built-in lock | Yes, holding a lock | Yes | Yes | Yes |
 | Unlock without a key | No | n/a | Yes, unless netherite | No, unless holding a lockpick |
-| Break a door and recover its lock | Yes | Yes | Yes | Yes |
+| Break a door and recover its lock or built-in id | Yes, except a sealed vault door | Yes, except a sealed vault door | Yes, except a sealed vault door | Yes, except a sealed vault door |
 | Knock, and ring a doorbell | Yes | Yes | Yes | Yes |
+| Operate a keyhole switch | No | Yes, matching UUID | Yes, by picking, unless netherite | No, unless holding a matching key |
+| Break a sealed vault door or reinforced shell, outside creative | No | No | No | No |
 | Open an automatic door by walking up to it | Yes, unlocked | Yes, unlocked | Yes, unlocked | Yes, unlocked |
 | Pass through a closed pet door | No, pets only | No | No | No |
+| Pull a Gate Lever | Yes | Yes | Yes | Yes |
 | Read configuration | Yes | Yes | Yes | Yes |
 | Change configuration | No | No | No | Yes, level 2 |
 
-Operator permission carries no authority over locks. An operator holds no master key, and opening a locked door they lack a key for means picking it or breaking the door, exactly as for any other player.
+Operator permission carries no authority over locks. An operator holds no master key, and opening a locked door they lack a key for means picking it or breaking the door, exactly as for any other player. A sealed vault door can never be broken, outside creative, and opens only in the ways section 5.24 lists.
 
 | Requirement | Statement |
 |---|---|
-| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else |
+| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else. A sealed vault door has its own ways in: HEIST-23, HEIST-24, HEIST-26, and HEIST-36 |
 | PERM-2 | There is no ownership, no trust list, and no permission model for doors |
 | PERM-3 | Operator permission governs configuration only, and grants no privileged access to any lock |
 | PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen |
 | PERM-5 | Every access decision is made on the server against server-held state |
 | PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
-| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, or by breaking the door |
-| PERM-8 | Any player holding a lock may apply it to any door, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
-| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, or break the door and take the lock |
+| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, or by breaking the door, except a sealed vault door |
+| PERM-8 | Any player holding a lock may apply it to any door that takes one, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
+| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, or break the door and take the lock, or the door itself for a built-in lock. A sealed vault door cannot be broken |
 
 ## 7. Client And Server
 
@@ -644,6 +1143,8 @@ Operator permission carries no authority over locks. An operator holds no master
 | Animation state for doors whose motion is animated: slide, part, rise, lower, and the vault door's swing | Interpolates and draws the motion |
 | Which players are in range of an automatic door | Draws the door opening |
 | Which entities pass through a pet door, and whether a drawbridge may lower | Draws the flap and the deck |
+| A camouflage door's look per cell | Draws the copied block |
+| Heat, failsafes, and each player's vault share | Plays the sounds and lights it is sent |
 
 | Requirement | Statement |
 |---|---|
@@ -687,12 +1188,15 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 |---|---|
 | SAFE-1 | Placing a door consumes exactly one door item, and replaces only replaceable blocks inside the detected opening |
 | SAFE-2 | Breaking a multi-block door returns exactly one door item, whichever part was broken |
-| SAFE-3 | Breaking a door carrying a lock yields exactly one lock, or none where configured to destroy it, and never more than one |
-| SAFE-4 | Copying a key consumes its metal bar and yields one copy. The original is never consumed |
+| SAFE-3 | Breaking a door carrying a fitted lock yields exactly one lock, or none where configured to destroy it, and never more than one. A built-in lock yields no lock item |
+| SAFE-4 | Copying a key by crafting consumes its metal bar and yields one copy. Copying through a locksmith consumes the payment. The original is never consumed |
 | SAFE-5 | Total item count in the world before an operation equals the count after, for every operation that moves or grants items |
 | SAFE-6 | A failed or interrupted picking attempt consumes at most the lockpick it was configured to break |
 | SAFE-7 | Dyeing a door consumes one dye and yields the one door it was given |
 | SAFE-8 | A lowering drawbridge never replaces or destroys a block, and breaking it from any of its blocks returns exactly one item |
+| SAFE-9 | Crafting or buying a lock, however the player takes it, or placing a door with no id, gives exactly one key |
+| SAFE-10 | Key copying by a locksmith returns the original and gives one copy |
+| SAFE-11 | Adding a tumbler consumes one tumbler and yields the one lock it was given |
 
 ### Performance
 
@@ -707,6 +1211,8 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-7 | An automatic door costs one player search, bounded by its detection distance, every ten ticks while it is inside a player's simulation distance, and nothing otherwise |
 | PERF-8 | A door with an animated motion costs ticks only while it is moving, and nothing once it comes to rest |
 | PERF-9 | Deciding whether an entity passes a pet door costs one tamed check against the colliding entity, and never a search |
+| PERF-10 | A vault structure costs nothing while no player is inside its ward |
+| PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
 
 ### Persistence
 
@@ -720,6 +1226,11 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A Dutch door's part state, and a lowered drawbridge's deck | Survives | Survives | Survives | Unaffected |
 | A door partway through its motion | Settles into the state it was moving toward | Settles | Settles | Unaffected |
 | Lock attachment and its UUID | Survives | Survives | Survives | Unaffected |
+| A camouflage door's look | Survives | Survives | Survives | Unaffected |
+| A keyhole switch's binding, and a Gate Lever's link | Survives | Survives | Survives | Unaffected |
+| A vault structure's heat, who has taken their share, and whether it is retired | Survives | Survives | Survives | Unaffected |
+| Rolled deposit box items and rescue box items | Survives | Survives | Survives | Unaffected |
+| A keyhole switch's latched signal | Survives | Survives | Survives | Unaffected |
 | Server configuration | Unaffected | Survives, per world | Survives, per world | Unaffected |
 | Client state | Unaffected | Survives, per installation | Survives | Survives |
 | Picking attempt in progress | Ends cleanly | Ends cleanly | Ends cleanly | Ends cleanly, leaving no residue |
@@ -750,7 +1261,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 |---|---|
 | COMPAT-1 | A vanilla door carrying a lock remains a completely vanilla block |
 | COMPAT-2 | The mod never replaces a vanilla block to attach behaviour to it |
-| COMPAT-3 | Uninstalling the mod leaves an ordinary world of ordinary doors |
+| COMPAT-3 | Uninstalling the mod leaves an ordinary world of ordinary doors. Generated vaults and shops lose their mod blocks |
 | COMPAT-4 | Other mods inspecting vanilla doors continue to work |
 | COMPAT-5 | The mod's surface against vanilla stays minimal, so mods touching doors are not gratuitously conflicted with |
 | COMPAT-6 | Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none installed |
@@ -759,6 +1270,8 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-9 | Features that cannot apply to vanilla doors say so explicitly rather than leaving it ambiguous |
 | COMPAT-10 | The bookshelf door follows whatever bookshelf texture the active resource pack supplies, and the stained glass door follows whatever glass and stained glass textures it supplies |
 | COMPAT-11 | Pet doors and automatic doors rely on the game's own tamed and player checks, so entities from other mods are treated by what they are, not by a list. Any entity the game counts as tameable and that has an owner is tamed for a pet door |
+| COMPAT-12 | A trapdoor carrying a lock remains the block it was |
+| COMPAT-13 | Mods that add items through loot tables, such as Artifacts, work with vault boxes with no integration written for them |
 
 ## 9. Release Criteria
 
@@ -769,7 +1282,7 @@ A release ships when these hold, whatever the schedule.
 | REL-1 | Every option the release exposes is settable by an operator from the command line, with no client mod and no file editing |
 | REL-2 | Every feature the release ships works identically on a dedicated server and in a single-player world |
 | REL-3 | No client can change a server-owned value, declare a pick successful, suppress its own picking animation, or claim an item it does not hold |
-| REL-4 | No operation duplicates or silently destroys an item |
+| REL-4 | No operation duplicates or silently destroys an item. Failsafe lava destroys items only after its warning |
 | REL-5 | The mod loads and runs correctly with none of its optional integrations installed, and with any combination of them |
 | REL-6 | A dedicated server starts without loading a single client class |
 | REL-7 | Every feature in the release is documented, including which features apply to vanilla doors and which do not |
@@ -788,4 +1301,5 @@ This document holds no status, no reasoning, and no acceptance criteria. Those l
 | Acceptance criteria for a specific piece of work | The issue that owns it |
 | Why the mod is built this way | [`adr/`](adr/) |
 | How the code is expected to be written and tested | [`standards.md`](standards.md) |
+| What the features in 5.16 to 5.25 look like | [`design/`](design/) |
 | How to build, run, and test the mod | [`../README.md`](../README.md) |

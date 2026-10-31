@@ -20,39 +20,39 @@ Off by default. Only new chunks. Your existing locks, picks and vault doors beco
 
 Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You read it from bells, lamps, music and footsteps.
 
-**1 Find**Buy a survey map from a master locksmith, or stumble on one
+**1 Find** Buy a survey map from a master locksmith, or stumble on one
 
-**2 Case**Watch patrols, find the bell ropes, read the ledger for the layout
+**2 Case** Watch patrols, find the bell ropes, read the ledger for the layout
 
-**3 Prepare**Cut ropes, silence lamps, drop guards quietly, plan the exit
+**3 Prepare** Cut ropes, silence lamps, drop guards quietly, plan the exit
 
-**4 Crack**Pick the vault door, or drill it and defend the drill
+**4 Crack** Pick the vault door, or drill it and defend the drill
 
-**5 Loot**Your share is yours alone. Greed adds heat: each extra box is noisy
+**5 Loot** Your share is yours alone. Greed adds heat: each extra box is noisy
 
-**6 Get out**Taking the top prize always trips the alarm. Now run
+**6 Get out** Taking the top prize always trips the alarm. Now run
 
 0 to 24
 
-**Quiet**Guards walk set routes. Heat cools slowly. Ambient music only.
+**Quiet** Guards walk set routes. Heat cools slowly. Ambient music only.
 
 25 to 59
 
-**Stirring**Guards walk to the last noise. A Bellringer starts toward a bell. Lamps glow amber. Stop him and it cools.
+**Stirring** Guards walk to the last noise. A Bellringer starts toward a bell. Lamps glow amber. Stop him and it cools.
 
 60 to 89
 
-**Alarm**Bells ring. Shutters fall on the side routes. Squads pour out of barracks doors. Heat no longer cools.
+**Alarm** Bells ring. Shutters fall on the side routes. Squads pour out of barracks doors. Heat no longer cools.
 
 90 to 100
 
-**Failsafe**A 30 second klaxon, then the building's own trap runs: water, lava, sculk, falling floors.
+**Failsafe** A 30 second klaxon, then the building's own trap runs: water, lava, sculk, falling floors.
 
-**What adds heat**Lock slips, which harder locks punish more. A snapped pick is a big jump. Being seen. Tripwires. Sprinting on stone. Ringing a bell. Every box looted past your first.
+**What adds heat** Lock slips, which harder locks punish more. A snapped pick is a big jump. Being seen. Tripwires. Sprinting on stone. Ringing a bell. Every box looted past your first.
 
-**What buys it back**Waiting in the dark. Cutting bell ropes before they ring. Killing the Bellringer mid-run. Stethoscope use. Going down a tier in a multi-tier bank does not reset heat.
+**What buys it back** Waiting in the dark. Cutting bell ropes before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
-**Fairness rules**Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world.
+**Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world.
 
 ## The six structures
 
@@ -212,7 +212,7 @@ Sold by the master locksmith, so the villager and the heist feed each other.
 
 **Stethoscope.** A short click tells you if you are nearer the sweet spot. Skill still decides it.
 
-**Rope cutters.** Cut a bell rope so that bell can never ring.
+**Rope cutters.** Cut a bell rope so that bell stays silent for the run.
 
 **Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.
 
@@ -230,9 +230,9 @@ Each player gets their own share once, as with the vanilla vault block, so frien
 
 **Diamond.** Netherite scrap, top books, a Seal.
 
-**Netherite relics.** Whisper Pick, which makes no sound. The Vault Crown, a wearable trophy. The Skeleton Key, one use, opens one sealed vault door below netherite. A rare Deed lets you keep a vault you cracked.
+**Netherite relics.** Whisper Pick, which makes no sound. The Vault Crown, a wearable trophy. The Skeleton Key, one use, opens one sealed vault door below netherite.
 
-Clean runs pay more. Finish with heat under Stirring and a bonus box opens.
+Clean runs pay more. Finish with heat under Stirring and a bonus box opens. Any top prize can roll a rare Deed, which lets you keep that vault.
 
 ## No shortcuts
 
@@ -287,17 +287,3 @@ Models and animation use the bbmodel MCP, reviewed by render outside the game fi
 **6. Lava.** Burns dropped gear by default. A setting sends it to a box at the entrance instead.
 
 **7. Rarity.** Rarer: spreads of 66 to 120 chunks.
-
-### PRD changes needed
-
-**Pickaxe rule.** The non-goal says a lock never stops a pickaxe. Add: except a sealed door in a generated structure.
-
-**Protection non-goal.** Stays. Shell is never obtainable, so players gain no protection.
-
-**Uninstall promise.** "Removing the mod leaves an ordinary world" stops being true for vaults: their mod blocks vanish. Worth saying plainly since it is opt-in.
-
-**Trapping rule.** Doors never trap anyone. Sealed vaults need a carve-out, backed by the always-one-exit rule.
-
-**Scope.** New mobs, world generation and items take the mod past doors. This is the biggest choice here: it makes More Doors a content mod.
-
-Picking stays as is. PICK-2, netherite cannot be picked, carries over and becomes the hook for the Treasury.

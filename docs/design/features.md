@@ -106,7 +106,7 @@ Shut: just a wall
 
 Open: a real doorway
 
-**Copying.** Works with any full, solid block. Tinted, glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand.
+**Copying.** Works with any full, solid block. Glowing or see-through blocks fall back to the closest allowed look. Sneak and use with a block item to pick a look by hand.
 
 **Locks and keyholes.** The lock stays hidden while the door is shut, so nothing gives it away. Pair with a keyhole switch hidden behind a painting.
 
@@ -179,3 +179,23 @@ Nine or more branches start at the root, so builders and burglars each find thei
 **Security Theatre.** Set off your own alarm
 
 Plus a hidden vault branch, with Smooth Criminal, Bank Job and Tax Evasion. The full list is in the PRD.
+
+## Gate Lever
+
+### Gate Lever
+
+A portcullis takes no padlock. Pull a Gate Lever to raise or lower it, with no wire. You protect the gate by putting the lever inside your walls.
+
+![A portcullis in a stone wall with a small block beside it, where a lever could sit](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/keyhole.png?raw=true)
+
+**Link:** sneak and use the portcullis with a Gate Lever in hand, then place the lever within 16 blocks.
+
+**Pull:** one pull raises or lowers the gate. The lever always shows the gate's real state.
+
+**Both sides:** one gate can have many levers. One lever links to one gate.
+
+**Security:** where you put it. A lever has no lock and no owner, so anyone who reaches it can pull it.
+
+**Redstone:** still works for anyone who wants it, but it is never needed.
+
+World settings: gateLeversEnabled on, gateLeverRange 16.

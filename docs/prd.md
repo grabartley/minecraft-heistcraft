@@ -50,7 +50,7 @@ The first release is the mod as a complete, usable product: doors that fill thei
 | Sounds and sprites that improve later | A feature reachable only from a graphical screen |
 | Doors that are unremarkable to look at | An item, block, or option missing from the creative tab, the command tree, or the configuration screen |
 
-An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first release may duplicate an item, destroy one silently, or let a client decide something the server should have decided. Failsafe lava destroying items is not silent, because a warning comes first.
+An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first release may duplicate an item, destroy one silently, or let a client decide something the server should have decided. Failsafe lava, after its warning, is the one exception.
 
 ### Deferred
 
@@ -109,6 +109,9 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Sealed vault door** | A vault door in a vault structure, which cannot be broken |
 | **Ward** | The space a vault structure protects from teleporting in |
 | **Heat** | One structure's shared alarm level, from 0 to 100 |
+| **Run** | One visit to a structure, ending when the player leaves its ward or dies |
+| **Top prize** | The last deposit box of a vault, furthest from its door |
+| **Share** | What one player takes from one deposit box |
 | **Deposit box** | A vault block that shows each player their own rolled items |
 | **Rescue box** | The box at a structure's entrance that holds an owner's items saved from failsafe lava |
 | **Seal** | An item won from a Deep Reserve |
@@ -628,6 +631,7 @@ Every feature below has one settings section, following the same shape: one type
 | `vaults` | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100% | 25 to 400%, on top of `vaultRarity` |
 | `vaults` | `heatStirring`, `heatAlarm`, `heatFailsafe` | 25, 60, 90 | 1 to 100, in that order |
 | `vaults` | `heatResetMinutes` | 5 | 1 to 60 |
+| `vaults` | `disconnectHoldMinutes` | 60 | 0 to 240 |
 | `vaults` | `sealsPerReserve` | 1 | 1 to 3 |
 | `vaults` | `heatGain` | 100% | 10 to 500% |
 | `vaults` | `heatCooling` | 100% | 0 to 500% |
@@ -728,7 +732,7 @@ Hidden advancements show nothing until earned.
 | Ding Dong Ditch | Doorbell | Being 16 blocks away within five seconds of ringing a doorbell | Ding Dong | Task |
 | Nothing To See Here | Camouflage door | Locking a shut camouflage door | Now You See Me | Task |
 | Mind The Gap | Iron hatch | Falling ten blocks through an open hatch | Hatch Me If You Can | Task |
-| Security Theatre | Alarm tumbler | Setting off an alarm on a lock while carrying its key | Trip Wire | Task |
+| Security Theatre | Alarm tumbler | Hearing an alarm from a lock whose key you carry | Trip Wire | Task |
 
 Vault advancements are hidden, and form their own branch from the root. Casing The Joint follows the root, and the rest follow Casing The Joint.
 
@@ -754,7 +758,7 @@ Vault advancements are hidden, and form their own branch from the root. Casing T
 | ADV-6 | Hidden advancements show nothing in the tab until earned, and announce themselves as any other does |
 | ADV-7 | Goal advancements give 50 experience and challenge advancements give 100, as configured. Tasks give none |
 | ADV-8 | An advancement earned in steps shows its progress, such as styles held or motions opened |
-| ADV-9 | Every advancement is granted by the server, to the player who did the thing, and minigame and timer picks count the same |
+| ADV-9 | Every advancement is granted by the server, to the player who did the thing, or who heard it for Security Theatre, and minigame and timer picks count the same |
 | ADV-10 | An advancement that a setting rules out, such as a feature turned off or a smaller size limit, cannot be earned, and hides nothing else |
 
 **Not supported:** advancements a client can declare; a single linear path; a hidden advancement that blocks a visible one.
@@ -834,13 +838,13 @@ High security doors have their lock built into the door, and the player placing 
 |---|---|
 | BUILTIN-1 | A door in the table above has a lock of the configured metal from the moment it is placed. The table gives the defaults |
 | BUILTIN-2 | A newly made door item has no lock id, whether crafted, smithed, or from the creative tab, so doors stack as usual |
-| BUILTIN-3 | Placing a door item with no id gives the door a new id, and gives the placing player one matching key. Placing one that has an id gives no key |
+| BUILTIN-3 | Placing a door item with no id gives the door a new id and the configured metal, and gives the placing player one matching key. An item with an id keeps its metal, and placing it gives no key |
 | BUILTIN-4 | A built-in lock starts unlocked by default |
 | BUILTIN-5 | Keys, keyrings, locking, unlocking, picking, and redstone follow the same rules as a fitted lock of that metal |
 | BUILTIN-6 | A padlock cannot be fitted to one of these doors. The attempt is refused with feedback, and the lock is kept |
 | BUILTIN-7 | No lock is drawn on one of these doors, open or shut |
 | BUILTIN-8 | Breaking one of these doors returns the door with its lock id, so its keys keep working. Where a server destroys locks on break, it returns the door with no id |
-| BUILTIN-9 | One of these doors standing with a fitted lock treats that lock as its built-in lock, keeping its metal and keys. One standing with no lock has none until it is broken and placed again |
+| BUILTIN-9 | One of these doors standing with a fitted lock treats that lock as its built-in lock, keeping its metal, keys, and any tumbler. One standing with no lock has none until it is broken and placed again |
 
 **Not supported:** removing a built-in lock; a different metal per crafted door.
 
@@ -887,7 +891,7 @@ An alarmed lock rings out when a pick fails on it. It takes one crafting step, n
 | ALARM-8 | Alarms can be turned off, and an alarmed lock then acts as a plain one |
 | ALARM-9 | A lock with no alarm data counts as not alarmed |
 
-**Not supported:** an alarm message of any kind; notifying an offline player; removing the tumbler; a built-in lock with a tumbler.
+**Not supported:** an alarm message of any kind; notifying an offline player; removing the tumbler; crafting a tumbler into a door with a built-in lock.
 
 **Enforcement:** the server decides that an attempt failed and who hears it.
 
@@ -937,7 +941,7 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 | HATCH-6 | Breaking any part of a hatch returns exactly one item and at most one lock |
 | HATCH-7 | A hatch never closes onto an entity, and never traps one |
 | HATCH-8 | Hatches work with knocking, and every lock rule that applies to a door applies to a hatch |
-| HATCH-9 | A vanilla trapdoor keeps its size, since detection does not apply to a block the mod did not place |
+| HATCH-9 | A vanilla trapdoor keeps its size |
 | HATCH-10 | A hatch identifier ends in `_hatch`, and the STYLE rules do not apply to hatches |
 | HATCH-11 | A vault hatch takes two seconds to open or close, as VAULT-1 to VAULT-4 say of a vault door |
 
@@ -966,11 +970,11 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 
 | Requirement | Statement |
 |---|---|
-| HEIST-1 | Vaults are a per-world option, off by default, and only ever affect newly generated chunks. Turning it off leaves vaults that already generated in place |
+| HEIST-1 | Vaults are a per-world option, off by default, and only ever affect newly generated chunks. Turning it off stops new vaults, and vaults that already generated keep working |
 | HEIST-2 | A vault room is enclosed on all six sides by a reinforced shell |
 | HEIST-3 | A shell block and a sealed vault door cannot be broken in survival or adventure, cannot be moved by a piston, and resist explosions, withers, and dragons as bedrock does |
 | HEIST-4 | Shell blocks have no item, no recipe, and no drop, so a player can never obtain or place one |
-| HEIST-5 | A sealed vault door has a built-in lock of its level's metal. It cannot be taken, and no key for it exists in the world except where this section says. `locksEnabled` and `lockpickingEnabled` do not change it |
+| HEIST-5 | A sealed vault door has a built-in lock of its level's metal. It cannot be taken, and no key for it exists in the world except where this section says. It stays locked with `locksEnabled` off, and can be picked with `lockpickingEnabled` off |
 | HEIST-6 | Nothing teleports a player into a vault's ward from outside it. Chorus fruit is refused, and ender pearls stop at solid blocks as they always do |
 | HEIST-7 | A deposit box's items belong to the player viewing it, so hoppers, minecarts, and droppers cannot reach the loot |
 | HEIST-8 | Creative and spectator players are not bound by the seal |
@@ -982,10 +986,10 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
 | HEIST-11 | Slips, or giving up part way in timer mode, snapped picks, being seen, tripwires, loud movement, and each box looted past the first add heat. A harder lock's slip adds more |
-| HEIST-12 | Heat cools while quiet or stirring, and stops cooling at alarm |
+| HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
 | HEIST-13 | Heat is shown through bells, lamps, music, and enemy behaviour, with no meter on the screen |
-| HEIST-14 | At stirring, guards walk to the last noise, and a Bellringer runs for a bell. Stopping the Bellringer in time lets heat cool |
-| HEIST-15 | At alarm, bells ring, shutters fall on side routes, and squads leave barracks doors, scaled by the number of players nearby |
+| HEIST-14 | At stirring, where a structure has guards, they walk to the last noise, and a Bellringer runs for a bell. Stopping the Bellringer lets heat cool. A rung bell raises heat to alarm |
+| HEIST-15 | At alarm, where a structure has them, bells ring, shutters fall on side routes, and squads leave barracks doors, scaled by the number of players nearby |
 | HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs |
 | HEIST-17 | Taking a vault's top prize always raises heat to alarm. Clean run rewards judge heat as it stood just before |
 | HEIST-18 | Levels of one structure share one heat value |
@@ -996,9 +1000,9 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 |---|---|
 | HEIST-19 | One way out stays open at every heat, so a player is never sealed in with no exit |
 | HEIST-20 | Every failsafe is warned of, and starts at the far end from the way out |
-| HEIST-21 | Fluids from a failsafe stay inside the vault's ward, and drain when the structure resets |
+| HEIST-21 | Fluids from a failsafe stay inside the vault's ward |
 | HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a rescue box at the structure's entrance that only their owner can open |
-| HEIST-22 | A player who disconnects mid-heist returns at the structure's entrance, and heat stays as it was |
+| HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was |
 
 #### Getting In
 
@@ -1007,7 +1011,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
 | HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended |
 | HEIST-25 | Rope cutters disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of a tier |
-| HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. One Seal comes from each Deep Reserve a player robs |
+| HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. A player gets one Seal from each Deep Reserve they rob |
 | HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |
 
 #### Rewards
@@ -1025,7 +1029,12 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-46 | A box rolls once per player, and shows the same items however often that player opens it |
 | HEIST-47 | A box opens as a normal container screen, showing the viewing player's own items |
 | HEIST-36 | A Skeleton Key has one use, and opens one sealed vault door below netherite. It does nothing to a player's lock |
-| HEIST-48 | With no player inside, a structure's heat falls to quiet after `heatResetMinutes` |
+| HEIST-48 | With no player inside, a structure's heat falls to quiet after `heatResetMinutes`. A player who disconnected inside counts as inside for `disconnectHoldMinutes` |
+| HEIST-51 | When heat falls to quiet after a failsafe, the structure restores itself: fluids drain, and shutters, cages, and floors return. This does not depend on `rearmDays` |
+| HEIST-52 | A Sovereign Key is forged by using a Seal on a Locksmith's Bench while carrying `sealsRequired` Seals, which are used up. The key is used up when it opens a netherite vault door |
+| HEIST-53 | With `deepReserveEnabled` off, Seals come from a Bank's lowest level. With both off, the Black Treasury does not generate |
+| HEIST-54 | A sealed vault door is a `vault_door` placed by the structure, whatever its metal, and opens by use like one |
+| HEIST-55 | A survey map skips vaults its holder has taken a share from, and is bought for one structure type |
 | HEIST-49 | The Whisper Pick is a lockpick that makes no scrape and never slips faster than a plain pick |
 | HEIST-50 | The Vault Crown is worn in the head slot, as a trophy with no armour value |
 
@@ -1038,7 +1047,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-39 | Retiring turns every shell block into an ordinary vanilla block, stops its guards, traps, and re-arming, and lifts its ward |
 | HEIST-40 | Retiring turns each sealed vault door into an ordinary door with a built-in lock of its metal, and gives the player using the Deed one key per door |
 | HEIST-41 | Deposit boxes not yet taken from are lost when a structure retires, while rescue boxes stay, and the player is warned before confirming |
-| HEIST-42 | Deeds can be turned off, so a server can keep its vaults in play. Off, a Deed does nothing |
+| HEIST-42 | Deeds can be turned off. Off, a Deed does nothing |
 
 #### Enemies
 
@@ -1107,7 +1116,7 @@ Operator permission carries no authority over locks. An operator holds no master
 
 | Requirement | Statement |
 |---|---|
-| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else. A sealed vault door has its own ways in: HEIST-24, HEIST-26, and HEIST-36 |
+| PERM-1 | Access to a lock is proven by holding a matching key, and by nothing else. A sealed vault door has its own ways in: HEIST-23, HEIST-24, HEIST-26, and HEIST-36 |
 | PERM-2 | There is no ownership, no trust list, and no permission model for doors |
 | PERM-3 | Operator permission governs configuration only, and grants no privileged access to any lock |
 | PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen |
@@ -1202,7 +1211,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-7 | An automatic door costs one player search, bounded by its detection distance, every ten ticks while it is inside a player's simulation distance, and nothing otherwise |
 | PERF-8 | A door with an animated motion costs ticks only while it is moving, and nothing once it comes to rest |
 | PERF-9 | Deciding whether an entity passes a pet door costs one tamed check against the colliding entity, and never a search |
-| PERF-10 | A vault structure costs nothing while no player is inside its ward, and nothing at all on a world with vaults off |
+| PERF-10 | A vault structure costs nothing while no player is inside its ward |
 | PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
 
 ### Persistence
@@ -1292,5 +1301,5 @@ This document holds no status, no reasoning, and no acceptance criteria. Those l
 | Acceptance criteria for a specific piece of work | The issue that owns it |
 | Why the mod is built this way | [`adr/`](adr/) |
 | How the code is expected to be written and tested | [`standards.md`](standards.md) |
-| What the newer features and vault structures look like | [`design/`](design/) |
+| What the features in 5.16 to 5.25 look like | [`design/`](design/) |
 | How to build, run, and test the mod | [`../README.md`](../README.md) |

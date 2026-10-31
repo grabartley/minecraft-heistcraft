@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-import argparse, json, os, re, sys
+import argparse, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from door_materials import TURNED, panel_texture
+from door_materials import BORDERED, TURNED, panel_texture
 
 SEGMENTS = {"bottom": 0, "middle": 16, "top": 32}
 COLUMNS = {"first": 0, "inner": 16, "last": 32, "only": 64}
@@ -51,6 +51,66 @@ def clip_face(name, face, frm, to, new_from, new_to):
     return uv
 
 
+QUAD = 8
+WINDOW = 4
+AXIS_FACES = (("west", "east"), ("down", "up"), ("north", "south"))
+V_REVERSED = {"north", "south", "east", "west", "down"}
+
+
+def quad_spans(lo, hi):
+    if hi - lo <= QUAD:
+        return [(lo, hi)]
+    cuts = [k * QUAD for k in range(math.floor(lo / QUAD) + 1, math.ceil(hi / QUAD))]
+    edges = [lo, *cuts, hi]
+    return list(zip(edges, edges[1:]))
+
+
+def quad_window(lo, hi, reversed_):
+    a, b = (16 - hi, 16 - lo) if reversed_ else (lo, hi)
+    index = math.floor(a / QUAD)
+    start = min(a - index * QUAD, QUAD - (b - a))
+    return index, start, start + b - a
+
+
+def quad_uv(name, frm, to):
+    u_axis, u_reversed, _ = FACE_AXES[name]
+    v_axis = "z" if name in ("up", "down") else "y"
+    ui, u0, u1 = quad_window(frm[AXIS[u_axis]], to[AXIS[u_axis]], u_reversed)
+    vi, v0, v1 = quad_window(frm[AXIS[v_axis]], to[AXIS[v_axis]], name in V_REVERSED)
+    high = WINDOW + QUAD
+    if (ui + vi) % 2:
+        return [rounded(high - u0), rounded(high - v0), rounded(high - u1), rounded(high - v1)]
+    return [rounded(WINDOW + u0), rounded(WINDOW + v0), rounded(WINDOW + u1), rounded(WINDOW + v1)]
+
+
+def quad_faces(faces, frm, to, ends):
+    out = {}
+    for name, face in faces.items():
+        axis, high = FACE_NORMAL[name]
+        if ends[AXIS[axis]][1 if high else 0]:
+            out[name] = {**{k: v for k, v in face.items() if k != "rotation"}, "uv": quad_uv(name, frm, to)}
+    return out
+
+
+def split_quads(e, bordered):
+    drawn = {f["texture"] in bordered for f in e["faces"].values()}
+    if True not in drawn:
+        return [e]
+    if False in drawn:
+        sys.exit("a cube mixes a bordered texture with another, so it cannot be split into quads")
+    spans = [quad_spans(a, b) for a, b in zip(e["from"], e["to"])]
+    out = []
+    for i, x in enumerate(spans[0]):
+        for j, y in enumerate(spans[1]):
+            for k, z in enumerate(spans[2]):
+                frm, to = [x[0], y[0], z[0]], [x[1], y[1], z[1]]
+                ends = [(n == 0, n == len(s) - 1) for n, s in zip((i, j, k), spans)]
+                faces = quad_faces(e["faces"], frm, to, ends)
+                if faces:
+                    out.append({**e, "from": [rounded(v) for v in frm], "to": [rounded(v) for v in to], "faces": faces})
+    return out
+
+
 SWATCHES = ["iron", "darkiron", "gold", "copper", "brass", "bronze", "netherite"]
 KINDS = ["bevel", "flat", "stud", "rough"]
 HARDWARE = "more-doors:block/door_hardware"
@@ -84,7 +144,9 @@ def span(start, size):
 
 def material_faces(material, frm, to, keep, slots, shift, tint=None):
     faces = {}
-    for name in keep:
+    for name in FACE_SIZE:
+        if name not in keep:
+            continue
         a, b = FACE_SIZE[name]
         w, h = to[a] - frm[a], to[b] - frm[b]
         if w <= 0 or h <= 0:
@@ -233,12 +295,15 @@ def mirror_z(e):
     return m
 
 
-def swing_panel(seg, slot, turned=False):
+def swing_panel(seg, slot, turned=False, framed=False):
     tex = "#" + slot
-    faces = {"north": {"uv": [3, 0, 0, 16], "texture": tex}, "south": {"uv": [0, 0, 3, 16], "texture": tex},
-             "west": {"uv": [0, 0, 16, 16], "texture": tex}, "east": {"uv": [16, 0, 0, 16], "texture": tex}}
+    faces = {"west": {"uv": [0, 0, 16, 16], "texture": tex}, "east": {"uv": [16, 0, 0, 16], "texture": tex}}
     if turned:
         faces["west"]["rotation"] = faces["east"]["rotation"] = 90
+    if framed:
+        return {"from": [0, 0, 0], "to": [3, 16, 16], "faces": faces}
+    faces["north"] = {"uv": [3, 0, 0, 16], "texture": tex}
+    faces["south"] = {"uv": [0, 0, 3, 16], "texture": tex}
     if seg == "bottom":
         faces["down"] = {"uv": [16, 13, 0, 16], "texture": tex, "cullface": "down"}
     if seg == "top":
@@ -246,10 +311,12 @@ def swing_panel(seg, slot, turned=False):
     return {"from": [0, 0, 0], "to": [3, 16, 16], "faces": faces}
 
 
-def model(elements, slots, particle):
+def model(elements, slots, particle, bordered=()):
     textures = {slot: tid for tid, slot in slots.items()}
     textures["particle"] = particle
-    return {"ambientocclusion": False, "textures": textures, "elements": elements}
+    refs = {"#" + slot for tid, slot in slots.items() if tid in BORDERED} | set(bordered)
+    quads = [q for e in elements for q in split_quads(e, refs)]
+    return {"ambientocclusion": False, "textures": textures, "elements": quads}
 
 
 def write(path, doc):
@@ -271,7 +338,8 @@ def run(args):
             base = f"{args.style}_{seg}_{col}"
             if args.profile == "swing":
                 if not args.no_panel:
-                    elements.insert(0, swing_panel(seg, slots.setdefault(cell, "panel"), args.style in TURNED))
+                    panel = swing_panel(seg, slots.setdefault(cell, "panel"), args.style in TURNED, args.framed)
+                    elements.insert(0, panel)
                 left = model(elements, slots, cell)
                 right = model([mirror_z(e) for e in elements], slots, cell)
                 write(f"{out}/{base}_left.json", left)
@@ -292,6 +360,7 @@ if __name__ == "__main__":
     p.add_argument("--assets", required=True)
     p.add_argument("--profile", default="swing", choices=["swing", "panel"])
     p.add_argument("--no-panel", action="store_true")
+    p.add_argument("--framed", action="store_true")
     a = p.parse_args()
     a.project = a.project or os.path.expanduser(f"~/blockbench/more_doors/{a.style}/{a.style}.bbmodel")
     run(a)

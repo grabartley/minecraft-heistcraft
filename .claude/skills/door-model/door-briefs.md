@@ -5,20 +5,20 @@ Each door earns its place by doing a job no other door does. This is the build i
 | Door | Built into | Its one idea |
 |---|---|---|
 | `glass_door` | Shop fronts, conservatories | Almost nothing: a slim oak frame and clear glass |
-| `windowed_door` | Cottages, front doors | Glazed top third, plain panelled bottom |
-| `gold_door` | Palaces, treasuries | Smooth gold with a deep frame and one crest at the top |
-| `netherite_door` | Nether forts, bunkers | Black slab with a few heavy horizontal belts |
+| `windowed_door` | Cottages, front doors | One clear light across the top row, plain boards below. A one wide door gets a cross in its light |
+| `gold_door` | Palaces, treasuries | Smooth gold with a slim brass edge and one crest in the top corner by the handle |
+| `netherite_door` | Nether forts, bunkers | Black slab with two heavy belts, one low and one high |
 | `deepslate_door` | Dungeons, mines | Plain rough slab, iron studs round the frame only |
 | `quartz_door` | Mansions, modern builds | Smooth white with one recessed panel and a gold knob |
-| `barn_door` | Farms, stables | Red boards, pale ledgers, and long strap hinges |
+| `barn_door` | Farms, stables | Red boards, two pale ledgers, and long strap hinges |
 | `screen_door` | Porches, beach houses | Thin frame and fine mesh, with a solid kick plate |
 | `barred_door` | Jails, cellars | Evenly spaced iron bars and a lockbox |
 | `saloon_door` | Taverns, Western towns | Short louvred batwing leaf |
-| `stained_glass_door` | Churches, grand halls | One calm colour field with simple leading |
-| `keep_door` | Castles, keeps | Dark planks with iron bands |
+| `stained_glass_door` | Churches, grand halls | One calm colour field in a lead frame, with a single lead line under the top row |
+| `keep_door` | Castles, keeps | Dark planks with iron bands at the top and foot, and short straps between |
 | `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame |
 | `sandstone_door` | Desert temples | Smooth sandstone with a carved lintel across the top row only |
-| `prismarine_door` | Ocean monuments, harbours | Dark frame with a single slit of sea lantern |
+| `prismarine_door` | Ocean monuments, harbours | Plain prismarine in a dark frame, with a single slit of sea lantern |
 | `purpur_door` | End cities | Plain purpur with one end rod at the door's meeting edge |
 | `gilded_blackstone_door` | Bastions | Blackstone with a thin line of gold block inside the frame |
 | `amethyst_door` | Wizard towers, geodes | Calcite frame, plain amethyst, one small cluster at the top corner |
@@ -29,12 +29,12 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `bookshelf_door` | Secret rooms | Looks exactly like a bookshelf when shut |
 | `camouflage_door` | Hidden rooms in any wall | Draws the blocks around it, so its own model is a plain stone cube and a thick plain leaf |
 | `porthole_door` | Ships, submarines | One brass porthole per leaf |
-| `wrought_iron_door` | Estates, gardens | Scrolled gate pales with gold caps |
+| `wrought_iron_door` | Estates, gardens | Gate pales with gold caps and one scroll in the top corner |
 | `dutch_door` | Farmhouses, stables | Split in two, with a shelf on the lower half |
 | `vault_door` | Banks, bunkers | Riveted slab and a big wheel |
 | `oak_hatch` | Cellars, barns | Oak boards in a dark frame with short strap hinges |
-| `iron_hatch` | Mines, ships, bunkers | Iron plate with raised tread bars and a riveted edge |
-| `glass_hatch` | Skylights, conservatories | A leaded diamond lattice in a slim dark frame |
+| `iron_hatch` | Mines, ships, bunkers | Iron plate with two raised tread bars and a riveted edge |
+| `glass_hatch` | Skylights, conservatories | One clear pane in a slim dark frame |
 | `vault_hatch` | Bank floors, bunkers | The vault door's wheel, lying flat |
 | `pet_door` | Homes | A plain door with a flap at the foot |
 | `shoji_door` | Japanese builds | Cherry lattice over paper |

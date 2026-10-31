@@ -1,1 +1,1 @@
-{"ambientocclusion":false,"textures":{"panel":"minecraft:block/prismarine_bricks","particle":"minecraft:block/prismarine_bricks"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[0,0,16,16],"texture":"#panel"},"east":{"uv":[16,0,0,16],"texture":"#panel"}}}]}
+{"ambientocclusion":false,"textures":{"panel":"minecraft:block/prismarine","particle":"minecraft:block/prismarine"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[0,0,16,16],"texture":"#panel"},"east":{"uv":[16,0,0,16],"texture":"#panel"}}}]}

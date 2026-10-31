@@ -5,12 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.dye.DoorDye;
+import com.grahambartley.moredoors.hatch.ModHatches;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -27,7 +34,16 @@ class VanillaMaterialTexturesTest {
 
   private static final Path BLOCK_TEXTURES =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/more-doors/textures/block");
+  private static final Path BLOCK_MODELS =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/more-doors/models/block");
   private static final String VANILLA_BLOCK = "minecraft:block/";
+  private static final String DYED_GLASS_SLOT = "#glass";
+  private static final int WINDOW_LOW = 4;
+  private static final int WINDOW_HIGH = 12;
+  private static final int QUAD = 8;
+  private static final int CUBE_LIMIT = 30;
+
+  private static final Set<String> BORDERED = borderedTextures();
 
   private static final Set<String> KEPT_MOD_TEXTURES =
       Set.of(
@@ -55,6 +71,33 @@ class VanillaMaterialTexturesTest {
           "shoji_door_paper",
           "stained_glass_door_lead");
 
+  private static Set<String> borderedTextures() {
+    final Set<String> textures = new TreeSet<>();
+    for (final String name :
+        List.of(
+            "copper_block",
+            "cut_sandstone",
+            "diamond_block",
+            "exposed_copper",
+            "glass",
+            "gold_block",
+            "iron_block",
+            "netherite_block",
+            "oxidized_copper",
+            "polished_blackstone",
+            "polished_deepslate",
+            "polished_tuff",
+            "quartz_block_side",
+            "sea_lantern",
+            "weathered_copper")) {
+      textures.add(VANILLA_BLOCK + name);
+    }
+    for (final DoorDye dye : DoorDye.values()) {
+      textures.add(VANILLA_BLOCK + dye.asString() + "_stained_glass");
+    }
+    return textures;
+  }
+
   private static Stream<Arguments> doorMaterials() {
     return Stream.of(
         Arguments.of("amethyst_door", List.of("amethyst_block", "amethyst_cluster", "calcite")),
@@ -75,7 +118,7 @@ class VanillaMaterialTexturesTest {
         Arguments.of("pet_door", List.of("oak_planks", "spruce_planks")),
         Arguments.of("portcullis_door", List.of("dark_oak_planks", "anvil")),
         Arguments.of("porthole_door", List.of("spruce_planks", "glass", "copper_block")),
-        Arguments.of("prismarine_door", List.of("prismarine_bricks", "sea_lantern")),
+        Arguments.of("prismarine_door", List.of("prismarine", "sea_lantern")),
         Arguments.of("purpur_door", List.of("purpur_block", "end_rod")),
         Arguments.of("quartz_door", List.of("quartz_block_bottom")),
         Arguments.of("roller_shutter_door", List.of("iron_block")),
@@ -97,6 +140,63 @@ class VanillaMaterialTexturesTest {
         Arguments.of("oak_hatch_inner_inner", "oak_planks"),
         Arguments.of("vault_hatch_inner_inner", "iron_block"),
         Arguments.of("locksmith_bench", "oak_planks"));
+  }
+
+  private static Stream<Arguments> quadPanels() {
+    return Stream.of(
+        Arguments.of("automatic_door_middle_inner"),
+        Arguments.of("gilded_blackstone_door_middle_inner_left"),
+        Arguments.of("gilded_blackstone_door_middle_inner_right"),
+        Arguments.of("glass_door_middle_inner_left"),
+        Arguments.of("glass_hatch_inner_inner"),
+        Arguments.of("gold_door_middle_inner_left"),
+        Arguments.of("gold_door_middle_inner_right"),
+        Arguments.of("iron_hatch_inner_inner"),
+        Arguments.of("netherite_door_middle_inner_left"),
+        Arguments.of("stained_glass_door_lead_middle_inner_left"),
+        Arguments.of("vault_door_middle_inner_left"),
+        Arguments.of("vault_hatch_inner_inner"));
+  }
+
+  private static Stream<Path> cellModels() throws IOException {
+    final List<String> styles = new ArrayList<>();
+    ModDoors.DEFINITIONS.forEach(definition -> styles.add(definition.name() + "_"));
+    ModHatches.DEFINITIONS.forEach(definition -> styles.add(definition.name() + "_"));
+    try (Stream<Path> files = Files.list(BLOCK_MODELS)) {
+      return files
+          .filter(file -> file.toString().endsWith(".json"))
+          .filter(file -> styles.stream().anyMatch(file.getFileName().toString()::startsWith))
+          .toList()
+          .stream();
+    }
+  }
+
+  private static JsonObject modelAt(final Path file) throws IOException {
+    return new Gson().fromJson(Files.readString(file), JsonObject.class);
+  }
+
+  private static boolean drawsABorderedTexture(final JsonObject model, final JsonObject face) {
+    final String reference = face.get("texture").getAsString();
+    if (DYED_GLASS_SLOT.equals(reference)) {
+      return true;
+    }
+    final JsonElement texture = model.getAsJsonObject("textures").get(reference.substring(1));
+    return texture != null && BORDERED.contains(texture.getAsString());
+  }
+
+  private static double[] uvOf(final JsonObject face) {
+    final JsonArray uv = face.getAsJsonArray("uv");
+    return new double[] {
+      uv.get(0).getAsDouble(),
+      uv.get(1).getAsDouble(),
+      uv.get(2).getAsDouble(),
+      uv.get(3).getAsDouble()
+    };
+  }
+
+  private static Stream<JsonElement> elementsOf(final JsonObject model) {
+    final JsonArray elements = model.getAsJsonArray("elements");
+    return elements == null ? Stream.empty() : elements.asList().stream();
   }
 
   private static DoorStyleResources resourcesOf(final String style) {
@@ -168,6 +268,81 @@ class VanillaMaterialTexturesTest {
             .getAsJsonObject("up");
 
     assertEquals("#metal", top.get("texture").getAsString());
+  }
+
+  @Test
+  @DisplayName("a bordered vanilla texture is only ever drawn from inside its border")
+  void aBorderedTextureIsDrawnFromInsideItsBorder() throws IOException {
+    final List<Path> models = cellModels().toList();
+
+    assertFalse(models.isEmpty());
+    for (final Path file : models) {
+      final JsonObject model = modelAt(file);
+      elementsOf(model)
+          .flatMap(
+              element ->
+                  element.getAsJsonObject().getAsJsonObject("faces").asMap().values().stream())
+          .map(JsonElement::getAsJsonObject)
+          .filter(face -> model.has("textures") && drawsABorderedTexture(model, face))
+          .forEach(
+              face -> {
+                for (final double value : uvOf(face)) {
+                  assertTrue(
+                      value >= WINDOW_LOW && value <= WINDOW_HIGH,
+                      file.getFileName() + " reads the border at " + face);
+                }
+              });
+    }
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("quadPanels")
+  @DisplayName("neighbouring quads of a bordered panel are turned opposite ways")
+  void neighbouringQuadsAreTurnedOppositeWays(final String name) throws IOException {
+    final JsonObject model = modelAt(BLOCK_MODELS.resolve(name + ".json"));
+    final Map<String, Boolean> turnedAt = new HashMap<>();
+    elementsOf(model)
+        .map(JsonElement::getAsJsonObject)
+        .forEach(element -> recordFullQuads(model, element, turnedAt));
+
+    assertEquals(4, turnedAt.size(), name + " should cover its cell with four quads");
+    assertEquals(turnedAt.get("0:0"), turnedAt.get("8:8"), name);
+    assertEquals(turnedAt.get("8:0"), turnedAt.get("0:8"), name);
+    assertFalse(turnedAt.get("0:0").equals(turnedAt.get("8:0")), name);
+  }
+
+  private static void recordFullQuads(
+      final JsonObject model, final JsonObject element, final Map<String, Boolean> turnedAt) {
+    final JsonArray from = element.getAsJsonArray("from");
+    final JsonArray to = element.getAsJsonArray("to");
+    final List<Integer> corner = new ArrayList<>();
+    for (int axis = 0; axis < from.size(); axis++) {
+      if (to.get(axis).getAsDouble() - from.get(axis).getAsDouble() == QUAD) {
+        corner.add(from.get(axis).getAsInt());
+      }
+    }
+    if (corner.size() != 2) {
+      return;
+    }
+    final JsonObject faces = element.getAsJsonObject("faces");
+    List.of("west", "north", "up").stream()
+        .filter(faces::has)
+        .map(faces::getAsJsonObject)
+        .filter(face -> drawsABorderedTexture(model, face))
+        .findFirst()
+        .ifPresent(
+            face ->
+                turnedAt.put(corner.get(0) + ":" + corner.get(1), uvOf(face)[0] > uvOf(face)[2]));
+  }
+
+  @Test
+  @DisplayName("every cell of a door or hatch stays inside the cube limit")
+  void everyCellStaysInsideTheCubeLimit() throws IOException {
+    for (final Path file : cellModels().toList()) {
+      assertTrue(
+          elementsOf(modelAt(file)).count() <= CUBE_LIMIT,
+          file.getFileName() + " has too many cubes");
+    }
   }
 
   @Test

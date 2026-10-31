@@ -18,15 +18,15 @@ class DyedDoorModelIdsTest {
   private static final String STYLE = "stained_glass_door";
 
   @Test
-  @DisplayName("every colour gets every segment, hinge and swing of the door")
+  @DisplayName("every colour gets every segment, column, hinge and swing of the door")
   void everyColourGetsEveryPose() {
     final List<Identifier> ids = DyedDoorModelIds.allFor(STYLE);
 
-    assertEquals(DoorDye.values().length * 3 * 2 * 2, ids.size());
+    assertEquals(DoorDye.values().length * 3 * 4 * 2 * 2, ids.size());
     assertEquals(ids.size(), Set.copyOf(ids).size());
     assertTrue(
         ids.contains(
-            Identifier.of("more-doors", "block/stained_glass_door_red_middle_right_open")));
+            Identifier.of("more-doors", "block/stained_glass_door_red_middle_inner_right_open")));
   }
 
   @ParameterizedTest
@@ -34,12 +34,13 @@ class DyedDoorModelIdsTest {
   @DisplayName("an undyed model is recoloured to the same pose in the asked colour")
   void anUndyedModelIsRecolouredToTheSamePose(final DoorDye dye) {
     final Identifier undyed =
-        Identifier.of("more-doors", "block/stained_glass_door_undyed_top_left_open");
+        Identifier.of("more-doors", "block/stained_glass_door_undyed_top_last_left_open");
 
     assertEquals(
         Optional.of(
             Identifier.of(
-                "more-doors", "block/stained_glass_door_" + dye.asString() + "_top_left_open")),
+                "more-doors",
+                "block/stained_glass_door_" + dye.asString() + "_top_last_left_open")),
         DyedDoorModelIds.recoloured(undyed, STYLE, dye));
   }
 

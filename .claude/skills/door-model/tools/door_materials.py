@@ -17,7 +17,7 @@ PANELS = {
     "pet_door": "block/oak_planks",
     "portcullis_door": "block/dark_oak_planks",
     "porthole_door": "block/spruce_planks",
-    "prismarine_door": "block/prismarine_bricks",
+    "prismarine_door": "block/prismarine",
     "purpur_door": "block/purpur_block",
     "quartz_door": "block/quartz_block_bottom",
     "roller_shutter_door": "block/iron_block",
@@ -33,6 +33,15 @@ PANELS = {
 }
 
 TURNED = {"barn_door", "dutch_door", "keep_door", "pet_door", "porthole_door", "windowed_door"}
+
+DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+        "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
+
+BORDERED = {"minecraft:block/" + name for name in (
+    "copper_block", "cut_sandstone", "diamond_block", "exposed_copper", "glass", "gold_block",
+    "iron_block", "netherite_block", "oxidized_copper", "polished_blackstone", "polished_deepslate",
+    "polished_tuff", "quartz_block_side", "sea_lantern", "weathered_copper",
+    *(dye + "_stained_glass" for dye in DYES))}
 
 
 def panel_texture(style, seg, col):

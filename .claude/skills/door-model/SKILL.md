@@ -69,9 +69,13 @@ Name a cube and it needs no faces or UV.
 
 For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `more-doors:block/foo`.
 
-**Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning.
+**Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning, and [ADR 0064](../../../docs/adr/0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) covers tiles with a border.
 
-- A style names its panel in `tools/door_materials.py`. `PANELS` gives the vanilla texture and `TURNED` lists the styles whose planks run upright. The slicer reads both, for the panel and the particle. Each cell shows one whole tile, so seams line up at every size.
+- A style names its panel in `tools/door_materials.py`. `PANELS` gives the vanilla texture and `TURNED` lists the styles whose planks run upright. The slicer reads both, for the panel and the particle.
+- A tile with its own pattern, such as bricks, planks, stone, and purpur, tiles as the vanilla block does. Each cell shows one whole tile, so seams line up at every size.
+- A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `door_materials.py` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `model()` in the slicer cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every family and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
+- A new vanilla texture with a border goes in `BORDERED` here and in `VanillaMaterialTexturesTest`. Tile it at 5x5 next to the same tile in this mode before choosing. A pattern that sits in the middle of the tile, as in cut copper or emerald block, does not suit it. The middle of glass is empty, so a pane reads as clear and any frame must be geometry.
+- The split multiplies cubes. `Door.frame` draws a two sided frame as one cube right through the leaf, which saves two thirds of them. Slice such a door with `--framed`, so the panel gives up its edges to the frame.
 - Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
 - A swatch is for hardware only: hinges, handles, studs, straps, and thin bands. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
 - A mod texture needs a reason: vanilla has no equal. The list lives in `VanillaMaterialTexturesTest`, and a new block texture fails that test until it is added with its reason in the ADR. Item sprites are not block surfaces and stay ours.
@@ -84,11 +88,13 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **One idea per door.** A strong frame and that one feature. Everything else stays quiet.
 - **No two doors blur together.** Check with `door_lineup.py`, which stands every door side by side.
 - **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame, the hinges, and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
+- **No grid.** A 5x5 reads as one smooth door. If you can count the blocks in it, the tile or the geometry is wrong. Bordered tiles use the quad split above, and a tile with a motif, such as the arches in prismarine bricks, does not belong in a field.
+- **One motif appears once.** `inner` and `middle` repeat, so nothing that reads as a motif goes in them, including a band in every row. Put a crest, a scroll, or a corner detail in `last` and `only` of one row. A double door then shows a matched pair at its meeting edge. Bars, ribs, and pleats are the door's one idea and may repeat, as a run of even lines. Check 5x5 and 4x4 before calling it done.
 - **Low contrast.** Relief stays close to the door's own material. Keep bright or saturated colour to small accents.
 - **Match vanilla.** Use the palette of the blocks around it. A door should look like Mojang could have added it.
 - **Big doors are not small doors repeated.** If a 5x5 reads as a grid of little squares, the cell design is wrong.
 
-- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up and motifs must repeat evenly.
+- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up.
 - **A frame runs unbroken** round the whole door, with stepped depth.
 - **Nothing pokes into the wall.** A door sits in a doorway, so hinges and frames stay inside the door's edge. A hinge is a slim barrel in the door's own metal, not a block on its side.
 - **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size. One hinge per row.
@@ -96,7 +102,6 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands 1 to 2 pixels proud, never more than 3.
 - **Identity is geometry.** A door's look comes from its shape and its choice of vanilla blocks, never from paint on a panel. A slit of light is a cube of sea lantern, a porthole is a real hole with glass in it, and a rib is a cube of bone.
 - **Vanilla does the contrast.** Models have no ambient occlusion, so a relief in the panel's own texture vanishes head on. Give a frame or a band a second vanilla block, or a thin hardware edge. Check every vanilla door head on, not just three-quarter.
-- **A one-off carving stays in one cell,** so it does not repeat at 5x5.
 - **Collision and outlines do not change.** Keep every model file name.
 
 A detail that must sit at the true centre of a leaf cannot live in a cell. It is a moving part, so use `moving-part`.

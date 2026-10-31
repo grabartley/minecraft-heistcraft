@@ -11,7 +11,7 @@
 
 **Any surface made of a vanilla material draws that material's vanilla texture by reference.** That is every door, hatch, and block, and every surface large enough to read as a body or a frame.
 
-**A style names its panel in one table.** `door_materials.py` in the `door-model` tools maps a style to its vanilla panel, and the slicer uses that for the panel and for the particle. Each cell shows one whole tile, so seams line up at every size and a resource pack's tile still tiles. A style in `TURNED` shows its tile a quarter turn round, so planks run upright the way door boards do.
+**A style names its panel in one table.** `door_materials.py` in the `door-model` tools maps a style to its vanilla panel, and the slicer uses that for the panel and for the particle. Each cell shows one whole tile, so seams line up at every size and a resource pack's tile still tiles. A style in `TURNED` shows its tile a quarter turn round, so planks run upright the way door boards do. A tile with a border is drawn as [ADR 0064](0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) says.
 
 **Painted detail became geometry.** The prismarine slit is a cube of sea lantern. The porthole is a hole in the panel with vanilla glass in it. The tread on the iron hatch is raised bars. The purpur rod is a window onto the vanilla end rod.
 
@@ -42,7 +42,7 @@ Resource packs reach the whole door, and about four hundred PNGs left the jar.
 
 The drawbacks accepted:
 
-- **Doors are busier.** A painted panel could be calmed down, and a vanilla tile cannot. Vanilla glass shows its border in every cell, and gold block shows its edge, so a large door shows a grid. That is what those blocks look like in a wall beside it.
+- **Doors are busier.** A painted panel could be calmed down, and a vanilla tile cannot. [ADR 0064](0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) replaced the first answer here, which was to accept a grid on any tile with a border.
 - **A door's look depends on the pack.** A pack with a strong tile will change the door more than it used to. That is what a player installing a pack asks for.
 - **Contrast has to come from two blocks.** Models have no ambient occlusion, so relief in one texture disappears when seen head on.
 - **Some choices are by colour rather than by name.** The barn door is mangrove planks, because no other wood is red, and the shoji frame is stripped mangrove log, because stripped cherry was too pale to hold against the paper. Their recipes do not change.

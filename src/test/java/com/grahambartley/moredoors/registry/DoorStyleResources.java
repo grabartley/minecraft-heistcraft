@@ -42,7 +42,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
   public static final int SALOON_VARIANTS = 48;
   public static final int SLIDING_VARIANTS = 48;
   public static final int BOOKSHELF_VARIANTS = 25;
-  public static final int DYED_VARIANTS = 48;
+  public static final int DYED_VARIANTS = 192;
   public static final int DUTCH_VARIANTS = 576;
   public static final int PET_VARIANTS = 768;
 
@@ -101,10 +101,22 @@ public record DoorStyleResources(String style, DoorKind kind) {
     final List<Path> models = new ArrayList<>();
     for (final DoorDye dye : DoorDye.values()) {
       for (final String segment : SEGMENTS) {
-        for (final String hinge : HINGES) {
-          for (final String swing : SWINGS) {
-            models.add(
-                blockModel(style + "_" + dye.asString() + "_" + segment + "_" + hinge + swing));
+        for (final String column : COLUMNS) {
+          for (final String hinge : HINGES) {
+            for (final String swing : SWINGS) {
+              models.add(
+                  blockModel(
+                      style
+                          + "_"
+                          + dye.asString()
+                          + "_"
+                          + segment
+                          + "_"
+                          + column
+                          + "_"
+                          + hinge
+                          + swing));
+            }
           }
         }
       }

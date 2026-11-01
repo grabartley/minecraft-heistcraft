@@ -30,5 +30,14 @@
       "other_set": "minecraft:pillager_outposts",
       "chunk_count": 8
     }
+  ],
+  "approaches": [
+    {
+      "piece": "/hall_",
+      "x": 17,
+      "y": 0,
+      "z": 30,
+      "facing": "south"
+    }
   ]
 }

@@ -181,6 +181,13 @@ class Tpl:
     def air(s, x0, y0, z0, x1, y1, z1):
         s.fill(x0, y0, z0, x1, y1, z1, AIR)
 
+    def clear_from(s, y0):
+        for x in range(s.size[0]):
+            for z in range(s.size[2]):
+                built = [y for y in range(s.size[1]) if s.cells.get((x, y, z), AIR) != AIR]
+                for y in range(max(y0, max(built, default=0) + 1), s.size[1]):
+                    s.cells.setdefault((x, y, z), AIR)
+
     def shell(s, x0, y0, z0, x1, y1, z1, wall, floor=None, ceil=None, hollow=True):
         s.fill(x0, y0, z0, x1, y1, z1, wall)
         if hollow:

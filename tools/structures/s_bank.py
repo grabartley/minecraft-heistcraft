@@ -309,6 +309,7 @@ def hall(biome, variant):
     back_of_house(t, p, variant)
     t.jigsaw(10, 0, 7, 'down', 'bank_hall', 'bank_level_top', pool=MD + 'vault/bank/level_gold', final='minecraft:smooth_stone')
     cut_approach(t)
+    t.clear_from(3)
     return t
 
 def level(metal, k, variant, door_w, door_h, next_pool):
@@ -340,7 +341,6 @@ def level(metal, k, variant, door_w, door_h, next_pool):
     t.fill(7, 3, 1, 8, 3, 1, 'polished_andesite')
     for x in (7, 13):
         t.fill(x, 3, 1, x, 7, 1, 'quartz_pillar')
-    t.marker(10, 3, 3, 'route')
     t.marker(ox - 3, 3, oz + 1, 'way_out')
     (a, b) = (10 - (door_w - 1) // 2 - (0 if door_w % 2 else 0), None)
     t.air(10 - (door_w - 1) // 2 + (1 if door_w % 2 == 0 else 0) - 1 + 0, 3, D - 1, 10 + door_w // 2 + (0 if door_w % 2 else 0), 2 + door_h, D - 1)
@@ -370,7 +370,6 @@ def coal_cellar(variant):
     if variant == 'b':
         t.fill(2, 3, 1, 2, 3, 1, 'coal_block')
     t.set(4, 7, 3, st('lantern', hanging='true'))
-    t.marker(3, 3, 3, 'route')
     t.jigsaw(0, 2, 3, 'west', 'bank_coal', 'bank_coal_door', final='minecraft:smooth_stone')
     t.jigsaw(W - 1, 2, 3, 'east', 'bank_coal_ramp', 'bank_ramp', pool=MD + 'vault/bank/coal_ramp', final='minecraft:smooth_stone')
     return t

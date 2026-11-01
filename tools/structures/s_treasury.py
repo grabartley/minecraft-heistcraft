@@ -4,7 +4,6 @@ from world import *
 SHELL = MD + 'reinforced_blackstone'
 B = 'polished_blackstone_bricks'
 CH = st('chain', axis='y')
-LINK = 'deepslate_tile_wall'
 START_Y = 40
 Y_OFFICE = 22
 Y_TOP = 27
@@ -90,7 +89,8 @@ def heavy_chain(t, cx, cz, y0, y1):
                 if row in (0, 4) or a != 0:
                     (x, z) = (cx + a, cz) if flip == 0 else (cx, cz + a)
                     if t.inside(x, y + row, z) and y + row <= y1 and (t.get(x, y + row, z) in (None, AIR)):
-                        t.set(x, y + row, z, LINK)
+                        axis = 'y' if row not in (0, 4) else 'x' if flip == 0 else 'z'
+                        t.set(x, y + row, z, st('chain', axis=axis))
         y += 3
         flip ^= 1
 
@@ -111,15 +111,19 @@ def beam(t, x0, x1, z, y):
                 cell = (x, y + dy, z + dz)
                 put(t, *cell, 'shroomlight' if x % 9 == 0 and abs(dz) == 2 and (dy == 1) else stone(*cell))
 
+def rail(t, x, y, z, block='blackstone_wall'):
+    put(t, x, y, z, block)
+    t.exempt(x, y, z, 'BARRIER_NO_REASON', 'a rail along a deck edge over the lava sea, which Nether terrain can rise to meet on a real site')
+
 def battlements(t, x0, x1, z0, z1, y):
     for x in range(x0, x1 + 1):
         for z in (z0, z1):
             if (x - x0) % 2 == 0:
-                put(t, x, y, z, 'polished_blackstone_brick_wall')
+                rail(t, x, y, z, 'polished_blackstone_brick_wall')
     for z in range(z0, z1 + 1):
         for x in (x0, x1):
             if (z - z0) % 2 == 0:
-                put(t, x, y, z, 'polished_blackstone_brick_wall')
+                rail(t, x, y, z, 'polished_blackstone_brick_wall')
 
 def hull_keel(t, x0, x1, z0, z1, ytop, rows):
     inset = 0
@@ -265,8 +269,8 @@ def gatehouse(variant):
     t.fill(0, deck, Z(11), hx0, deck, Z(15), 'polished_blackstone')
     t.fill(hx1, deck, Z(11), W - 1, deck, Z(15), 'polished_blackstone')
     for x in (0, 2, 4, W - 1, W - 3, W - 5):
-        put(t, x, deck + 1, Z(11), 'blackstone_wall')
-        put(t, x, deck + 1, Z(15), 'blackstone_wall')
+        rail(t, x, deck + 1, Z(11))
+        rail(t, x, deck + 1, Z(15))
     for x in (7, 13, 19):
         for z in (8, 18):
             t.fill(X(x), deck + 1, Z(z), X(x), roof - 1, Z(z), 'chiseled_polished_blackstone' if variant == 'a' else B)
@@ -347,8 +351,8 @@ def bridge(variant):
             if b == 'basalt' or b == 'polished_basalt':
                 b = st(b, axis='y')
             t.set(x, deck, z, b)
-        t.set(x, deck + 1, 2, 'blackstone_wall')
-        t.set(x, deck + 1, 6, 'blackstone_wall')
+        rail(t, x, deck + 1, 2)
+        rail(t, x, deck + 1, 6)
         t.air(x, deck + 1, 3, x, deck + 4, 5)
     for x in range(0, W, 12):
         for dz in (2, 6):
@@ -378,7 +382,7 @@ def landing(variant):
         t.air(2 + k, deck - k + 1, 3, 2 + k, deck + 3, 7)
     t.fill(7, 5, 2, W - 1, 5, 8, 'blackstone')
     t.air(7, 6, 3, W - 1, 10, 7)
-    t.set(8, 6, 2, 'blackstone_wall')
+    rail(t, 8, 6, 2)
     t.fill(9, 6, 8, 9, 8, 8, st('polished_basalt', axis='y'))
     t.jigsaw(0, deck, 5, 'west', 'treasury_landing', 'treasury_bridge_far', final='minecraft:smooth_basalt')
     return t
@@ -499,7 +503,7 @@ def wall_face(t, L, B, top):
     for x in range(0, L):
         for z in (0, 1):
             if x % 2 == 0:
-                t.set(x, top + 1, z, 'polished_blackstone_brick_wall')
+                rail(t, x, top + 1, z, 'polished_blackstone_brick_wall')
 
 def bay_slits(t, x, B, z=1):
     for y0 in (B + 3, B + 10):
@@ -573,25 +577,19 @@ def under(variant):
     t.jigsaw(17, H - 1, 17, 'up', 'treasury_keel', 'treasury_room_bottom', final='minecraft:blackstone')
     return t
 
-def railed(t):
-    for ((x, y, z), state) in t.cells.items():
-        if state.split('[')[0].endswith('_wall'):
-            t.exempt(x, y, z, 'BARRIER_NO_REASON', 'a battlement or deck rail over the lava sea, which Nether terrain can rise to meet on a real site')
-    return t
-
 def build():
     P = Pools()
     ruin = MD + 'vault/scorched_blackstone'
     starts = {}
     for v in 'ab':
-        P.add(MD + 'vault/black_treasury/bridge', railed(bridge(v)), 1, ruin)
-        P.add(MD + 'vault/black_treasury/landing', railed(landing(v)), 1, ruin)
+        P.add(MD + 'vault/black_treasury/bridge', bridge(v), 1, ruin)
+        P.add(MD + 'vault/black_treasury/landing', landing(v), 1, ruin)
         P.add(MD + 'vault/black_treasury/vault_room', jacket(vault_room(v), stone), 1)
         P.add(MD + 'vault/black_treasury/vault_keel', under(v), 1, ruin)
-        P.add(MD + 'vault/black_treasury/vault_roof', railed(roof(v)), 1, ruin)
-        P.add(MD + 'vault/black_treasury/skin_side', railed(skin_side(v)), 1, ruin)
-        P.add(MD + 'vault/black_treasury/skin_end', railed(skin_end(v)), 1, ruin)
-        t = railed(gatehouse(v))
+        P.add(MD + 'vault/black_treasury/vault_roof', roof(v), 1, ruin)
+        P.add(MD + 'vault/black_treasury/skin_side', skin_side(v), 1, ruin)
+        P.add(MD + 'vault/black_treasury/skin_end', skin_end(v), 1, ruin)
+        t = gatehouse(v)
         P.add(MD + 'vault/black_treasury/gatehouse', t, 1, ruin)
         starts[v] = t
     return (P, starts)

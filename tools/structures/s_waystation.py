@@ -133,6 +133,7 @@ def cabin(name, biome, variant):
     t.jigsaw(14, 0, 15, 'down', 'waystation_stairs', 'waystation_cellar_top', pool=MD + 'vault/waystation/cellar', final=st(p['base']))
     t.jigsaw(0, 0, 2, 'west', 'waystation_road', 'waystation_road', pool=MD + 'vault/waystation/road', final=st(p['path']))
     t.jigsaw(W - 1, 0, 2, 'east', 'waystation_road', 'waystation_road', pool=MD + 'vault/waystation/road', final=st(p['path']))
+    t.clear_from(3)
     return t
 
 def clerks_corner(t, p):
@@ -241,8 +242,6 @@ def cellar(variant):
     t.set(11, 5, 4, st('lantern', hanging='true'))
     t.air(W - 1, 2, 5, W - 1, 4, 6)
     t.lamp(11, 5, 7)
-    t.marker(12, 2, 5, 'route')
-    t.marker(5, 2, 7, 'route')
     t.marker(12, 2, 6, 'way_out')
     t.marker(8, 2, 6, 'way_out')
     t.jigsaw(8, H - 1, 10, 'up', 'waystation_cellar_top', 'waystation_stairs', final='minecraft:stone')
@@ -264,8 +263,6 @@ def vault_stair(variant):
         t.set(x, top - side * 3 + 3, z, 'sea_lantern')
     t.air(0, top + 1, 1, 0, top + 3, 2)
     t.air(W - 1, bottom + 1, 1, W - 1, bottom + 3, 2)
-    t.marker(2, top + 1, 2, 'route')
-    t.marker(7, bottom + 1, 1, 'route')
     t.marker(7, bottom + 1, 2, 'way_out')
     t.jigsaw(0, top, 1, 'west', 'waystation_stair_top', 'waystation_stair_door', final=st('stone_bricks'))
     t.jigsaw(W - 1, bottom, 1, 'east', 'waystation_room_door', 'waystation_room', pool=MD + 'vault/waystation/vault_room', final=st('stone_bricks'))

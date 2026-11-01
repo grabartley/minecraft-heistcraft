@@ -215,7 +215,7 @@ The gatehouse holds a garrison room, an audit hall with clerks' desks and chains
 
 An illager guild. It gives raids a reason, and the mobs build on what players already know.
 
-**Turnkey.** Patrolling melee guard. Walks routes, and checks doors you left open. A patrol march with keys swinging on the belt. Keys scatter as he drops.
+**Turnkey.** Patrolling melee guard. Walks routes on the floor of his guard post, and checks doors you left open. Route markers stay on that floor, because a walk down to the vault is too long for him to path. A patrol march with keys swinging on the belt. Keys scatter as he drops.
 
 **Bellringer.** Unarmed and fast. Sprints for the nearest uncut bell pull at Stirring. Stop this one and the alarm stops. A nervous walk, then a panicked sprint, and both hands haul the rope.
 
@@ -382,7 +382,7 @@ A template marks what a site needs with fixtures. A vault room's piece path cont
 
 A structure can reach chunks older than it, and those get none of its pieces. If a vault room does, the site retires itself as a Deed would, with no owner and no key, because a ward over ground with no shell would break the seal.
 
-A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. A structure can also list a `footing`: the block it must find at a set height. The Customs House uses no terrain adaptation, because a beard would raise the sea bed under its pier, so it stands on its own stone quay and uses a footing to refuse a site with no sea bed near the quay. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there.
+A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. A structure can also list a `footing`: the block it must find at a set height. The Customs House uses no terrain adaptation, because a beard would raise the sea bed under its pier, so it stands on its own stone quay and uses a footing to refuse a site with no sea bed near the quay. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there. A structure can also list `shuns`: biomes that must not lie within a reach of its centre. The Treasury shuns the Nether forests, because a huge fungus in a chunk decorated after the Treasury grows its hat into the empty rooms.
 
 Every vault room piece has a one block jacket of ordinary blocks round its shell. The ward is the piece's box less that jacket, so a cave never opens straight onto Reinforced Shell. The Treasury's rooms also carry side skins, a keel and a roof as separate pieces, so a data pack can replace the look without touching the ward.
 

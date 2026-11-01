@@ -24,6 +24,13 @@
       "chunk_count": 8
     }
   ],
+  "shuns": {
+    "biomes": [
+      "minecraft:crimson_forest",
+      "minecraft:warped_forest"
+    ],
+    "reach": 96
+  },
   "footing": {
     "y": 31,
     "block": "minecraft:lava",

@@ -68,7 +68,13 @@ public final class VaultStructure extends Structure {
                           StructureLiquidSettings.codec
                               .optionalFieldOf(
                                   "liquid_settings", JigsawStructure.DEFAULT_LIQUID_SETTINGS)
-                              .forGetter(structure -> structure.liquidSettings))
+                              .forGetter(structure -> structure.liquidSettings),
+                          Codec.INT
+                              .optionalFieldOf("biome_offset", 0)
+                              .forGetter(structure -> structure.biomeOffset),
+                          VaultFooting.CODEC
+                              .optionalFieldOf("footing")
+                              .forGetter(structure -> structure.footing))
                       .apply(instance, VaultStructure::new))
           .validate(VaultStructure::fitsItsReach);
 
@@ -83,6 +89,8 @@ public final class VaultStructure extends Structure {
   private final List<StructurePoolAliasBinding> poolAliases;
   private final DimensionPadding dimensionPadding;
   private final StructureLiquidSettings liquidSettings;
+  private final int biomeOffset;
+  private final Optional<VaultFooting> footing;
 
   public VaultStructure(
       final Config config,
@@ -96,7 +104,9 @@ public final class VaultStructure extends Structure {
       final int maxDistanceFromCenter,
       final List<StructurePoolAliasBinding> poolAliases,
       final DimensionPadding dimensionPadding,
-      final StructureLiquidSettings liquidSettings) {
+      final StructureLiquidSettings liquidSettings,
+      final int biomeOffset,
+      final Optional<VaultFooting> footing) {
     super(config);
     this.vault = vault;
     this.startPool = startPool;
@@ -109,6 +119,8 @@ public final class VaultStructure extends Structure {
     this.poolAliases = poolAliases;
     this.dimensionPadding = dimensionPadding;
     this.liquidSettings = liquidSettings;
+    this.biomeOffset = biomeOffset;
+    this.footing = footing;
   }
 
   private static DataResult<VaultStructure> fitsItsReach(final VaultStructure structure) {
@@ -137,17 +149,37 @@ public final class VaultStructure extends Structure {
             context.random(), new HeightContext(context.chunkGenerator(), context.world()));
     final BlockPos start = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
     return StructurePoolBasedGenerator.generate(
-        context,
-        startPool,
-        startJigsawName,
-        size,
-        start,
-        useExpansionHack,
-        projectStartToHeightmap,
-        maxDistanceFromCenter,
-        StructurePoolAliasLookup.create(poolAliases, start, context.seed()),
-        dimensionPadding,
-        liquidSettings);
+            context,
+            startPool,
+            startJigsawName,
+            size,
+            start,
+            useExpansionHack,
+            projectStartToHeightmap,
+            maxDistanceFromCenter,
+            StructurePoolAliasLookup.create(poolAliases, start, context.seed()),
+            dimensionPadding,
+            liquidSettings)
+        .filter(position -> hasItsFooting(context, position))
+        .map(this::sampledAtBiomeOffset);
+  }
+
+  private boolean hasItsFooting(final Context context, final StructurePosition position) {
+    final BlockPos centre = position.position();
+    return footing
+        .map(
+            required ->
+                required.standsAt(
+                    context.chunkGenerator(),
+                    context.world(),
+                    context.noiseConfig(),
+                    centre.getX(),
+                    centre.getZ()))
+        .orElse(true);
+  }
+
+  private StructurePosition sampledAtBiomeOffset(final StructurePosition position) {
+    return new StructurePosition(position.position().up(biomeOffset), position.generator());
   }
 
   @Override

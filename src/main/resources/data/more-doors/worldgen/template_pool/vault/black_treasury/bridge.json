@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "more-doors:vault/black_treasury/bridge_a",
+        "processors": "more-doors:vault/scorched_blackstone",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "more-doors:vault/black_treasury/bridge_b",
+        "processors": "more-doors:vault/scorched_blackstone",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

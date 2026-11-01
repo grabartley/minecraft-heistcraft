@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "more-doors:bank_plains",
+      "weight": 1
+    },
+    {
+      "structure": "more-doors:bank_desert",
+      "weight": 1
+    },
+    {
+      "structure": "more-doors:bank_savanna",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "more-doors:vault",
+    "vault": "bank",
+    "spacing": 120,
+    "separation": 36,
+    "salt": 1740214
+  }
+}

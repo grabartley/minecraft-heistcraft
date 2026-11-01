@@ -11,6 +11,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.event.GameEvent;
 
 public final class LockFeedback {
 
@@ -54,6 +55,7 @@ public final class LockFeedback {
       final ServerWorld world, final BlockPos pos, final PlayerEntity picker) {
     if (Lockpicks.scrapes(picker)) {
       SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
+      world.emitGameEvent(picker, GameEvent.BLOCK_ACTIVATE, pos);
     }
   }
 

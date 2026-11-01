@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "more-doors:deep_reserve",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "more-doors:vault",
+    "vault": "deep_reserve",
+    "spacing": 120,
+    "separation": 36,
+    "salt": 1740215
+  }
+}

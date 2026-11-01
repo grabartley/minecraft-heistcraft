@@ -24,6 +24,7 @@
 		"TrapdoorFlip",
 		"TrapdoorOpeningMixin",
 		"VaultBellMixin",
+		"VaultSculkSensorMixin",
 		"VaultTripwireMixin",
 		"WardFluidMixin"
 	],

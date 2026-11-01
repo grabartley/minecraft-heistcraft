@@ -1,0 +1,161 @@
+package com.grahambartley.moredoors.gametest;
+
+import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.vault.site.VaultSite;
+import com.grahambartley.moredoors.vault.site.VaultSites;
+import com.grahambartley.moredoors.vault.world.VaultAdoption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerChunkManager;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiecesList;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.pool.StructurePool;
+import net.minecraft.structure.pool.StructurePoolBasedGenerator;
+import net.minecraft.structure.pool.alias.StructurePoolAliasLookup;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.structure.DimensionPadding;
+import net.minecraft.world.gen.structure.Structure;
+
+public final class VaultStructureRig {
+
+  private static final int CHAIN = 20;
+  private static final int REACH = 128;
+  private static final int CHUNK_SIZE = 16;
+
+  private final ServerWorld world;
+  private final Structure structure;
+  private final StructureStart start;
+  private final List<ChunkPos> chunks = new ArrayList<>();
+
+  private VaultStructureRig(
+      final ServerWorld world, final Structure structure, final StructureStart start) {
+    this.world = world;
+    this.structure = structure;
+    this.start = start;
+  }
+
+  public static Structure structure(final ServerWorld world, final String name) {
+    return world
+        .getRegistryManager()
+        .get(RegistryKeys.STRUCTURE)
+        .get(Identifier.of(MoreDoors.MOD_ID, name));
+  }
+
+  public static VaultStructureRig build(
+      final ServerWorld world,
+      final String name,
+      final String pool,
+      final ChunkPos chunk,
+      final int y,
+      final long seed) {
+    final DynamicRegistryManager registries = world.getRegistryManager();
+    final ServerChunkManager manager = world.getChunkManager();
+    final Structure structure = structure(world, name);
+    final RegistryEntry<StructurePool> startPool =
+        registries
+            .get(RegistryKeys.TEMPLATE_POOL)
+            .getEntry(Identifier.of(MoreDoors.MOD_ID, pool))
+            .orElseThrow(() -> new IllegalStateException("No pool " + pool));
+    final BlockPos origin = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
+    final Structure.Context context =
+        new Structure.Context(
+            registries,
+            manager.getChunkGenerator(),
+            manager.getChunkGenerator().getBiomeSource(),
+            manager.getNoiseConfig(),
+            world.getStructureTemplateManager(),
+            seed,
+            chunk,
+            world,
+            biome -> true);
+    final StructurePiecesList pieces =
+        StructurePoolBasedGenerator.generate(
+                context,
+                startPool,
+                Optional.empty(),
+                CHAIN,
+                origin,
+                false,
+                Optional.empty(),
+                REACH,
+                StructurePoolAliasLookup.EMPTY,
+                DimensionPadding.NONE,
+                StructureLiquidSettings.APPLY_WATERLOGGING)
+            .orElseThrow(() -> new IllegalStateException("Nothing generated for " + name))
+            .generate()
+            .toList();
+    final VaultStructureRig rig =
+        new VaultStructureRig(world, structure, new StructureStart(structure, chunk, 0, pieces));
+    rig.placeEveryChunk();
+    return rig;
+  }
+
+  public static VaultStructureRig around(
+      final ServerWorld world, final Structure structure, final StructureStart start) {
+    final VaultStructureRig rig = new VaultStructureRig(world, structure, start);
+    rig.placeEveryChunk();
+    return rig;
+  }
+
+  private void placeEveryChunk() {
+    final BlockBox box = start.getBoundingBox();
+    final long reference = start.getPos().toLong();
+    for (int x = box.getMinX() >> 4; x <= box.getMaxX() >> 4; x++) {
+      for (int z = box.getMinZ() >> 4; z <= box.getMaxZ() >> 4; z++) {
+        final ChunkPos pos = new ChunkPos(x, z);
+        final WorldChunk chunk = world.getChunk(x, z);
+        chunk.addStructureReference(structure, reference);
+        if (pos.equals(start.getPos())) {
+          chunk.setStructureStart(structure, start);
+        }
+        chunks.add(pos);
+      }
+    }
+    final WorldChunk home = world.getChunk(start.getPos().x, start.getPos().z);
+    home.setStructureStart(structure, start);
+    for (final ChunkPos pos : chunks) {
+      start.place(
+          world,
+          world.getStructureAccessor(),
+          world.getChunkManager().getChunkGenerator(),
+          world.getRandom(),
+          new BlockBox(
+              pos.getStartX(),
+              world.getBottomY(),
+              pos.getStartZ(),
+              pos.getStartX() + CHUNK_SIZE - 1,
+              world.getTopY() - 1,
+              pos.getStartZ() + CHUNK_SIZE - 1),
+          pos);
+    }
+  }
+
+  public VaultSite adoptAll() {
+    chunks.forEach(pos -> VaultAdoption.adopt(world, pos));
+    return site();
+  }
+
+  public void adoptOneChunk() {
+    VaultAdoption.adopt(world, start.getPos());
+  }
+
+  public VaultSite site() {
+    return VaultSites.of(world).byKey(start.getPos().toLong()).orElseThrow();
+  }
+
+  public void remove() {
+    VaultSites.of(world).remove(start.getPos().toLong());
+    final WorldChunk home = world.getChunk(start.getPos().x, start.getPos().z);
+    home.setStructureStart(structure, StructureStart.DEFAULT);
+  }
+}

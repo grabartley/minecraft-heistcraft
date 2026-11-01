@@ -10,17 +10,22 @@ import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BellBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
@@ -39,13 +44,27 @@ import net.minecraft.world.gen.structure.Structure;
 public final class VaultAdoption {
 
   private static final String WARD_PIECE = "/vault_room";
+  private static final int LOADS_PER_TICK = 4;
+  private static final int TICKET_TICKS = 100;
+  private static final ChunkTicketType<ChunkPos> TICKET =
+      ChunkTicketType.create(
+          "more_doors_vault_adoption", Comparator.comparingLong(ChunkPos::toLong), TICKET_TICKS);
   private static final Map<RegistryKey<World>, Deque<Long>> PENDING = new HashMap<>();
+  private static final Map<RegistryKey<World>, Deque<Long>> MISSING = new HashMap<>();
+  private static final Set<Long> QUEUED = new HashSet<>();
 
   private VaultAdoption() {}
 
   public static void register() {
     ServerChunkEvents.CHUNK_LOAD.register(VaultAdoption::chunkLoaded);
     ServerTickEvents.END_WORLD_TICK.register(VaultAdoption::adoptPending);
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> forgetQueues());
+  }
+
+  private static void forgetQueues() {
+    PENDING.clear();
+    MISSING.clear();
+    QUEUED.clear();
   }
 
   private static void chunkLoaded(final ServerWorld world, final WorldChunk chunk) {
@@ -59,30 +78,71 @@ public final class VaultAdoption {
 
   private static void adoptPending(final ServerWorld world) {
     final Deque<Long> pending = PENDING.get(world.getRegistryKey());
-    if (pending == null) {
+    if (pending != null) {
+      while (!pending.isEmpty()) {
+        adopt(world, new ChunkPos(pending.poll()));
+      }
+    }
+    loadTheRest(world);
+  }
+
+  private static void loadTheRest(final ServerWorld world) {
+    final Deque<Long> missing = MISSING.get(world.getRegistryKey());
+    if (missing == null) {
       return;
     }
-    while (!pending.isEmpty()) {
-      adopt(world, new ChunkPos(pending.poll()));
+    final VaultSites sites = VaultSites.of(world);
+    for (int count = 0; count < LOADS_PER_TICK && !missing.isEmpty(); count++) {
+      final long chunk = missing.poll();
+      final ChunkPos pos = new ChunkPos(chunk);
+      if (world.isChunkLoaded(pos.x, pos.z)) {
+        adopt(world, pos);
+        QUEUED.remove(chunk);
+      } else if (sites.scanned(chunk)) {
+        QUEUED.remove(chunk);
+      } else {
+        world.getChunkManager().addTicket(TICKET, pos, 0, pos);
+        missing.add(chunk);
+      }
     }
   }
 
-  private static void adopt(final ServerWorld world, final ChunkPos pos) {
+  public static void adopt(final ServerWorld world, final ChunkPos pos) {
     if (!world.isChunkLoaded(pos.x, pos.z)) {
       return;
     }
     final WorldChunk chunk = world.getChunk(pos.x, pos.z);
     final VaultSites sites = VaultSites.of(world);
-    for (final Map.Entry<Structure, it.unimi.dsi.fastutil.longs.LongSet> reference :
-        chunk.getStructureReferences().entrySet()) {
-      if (reference.getKey() instanceof VaultStructure structure && !sites.scanned(pos.toLong())) {
+    final boolean unscanned = !sites.scanned(pos.toLong());
+    for (final Structure structure : chunk.getStructureReferences().keySet()) {
+      if (structure instanceof VaultStructure vault) {
         for (final StructureStart start :
-            world
-                .getStructureAccessor()
-                .getStructureStarts(ChunkSectionPos.from(chunk), structure)) {
-          site(sites, structure, start).ifPresent(site -> scan(world, chunk, sites, site));
+            world.getStructureAccessor().getStructureStarts(ChunkSectionPos.from(chunk), vault)) {
+          site(sites, vault, start)
+              .ifPresent(
+                  site -> {
+                    if (unscanned) {
+                      scan(world, chunk, sites, site);
+                    }
+                    queueUnscanned(world, sites, start);
+                  });
         }
-        sites.markScanned(pos.toLong());
+      }
+    }
+    sites.markScanned(pos.toLong());
+  }
+
+  private static void queueUnscanned(
+      final ServerWorld world, final VaultSites sites, final StructureStart start) {
+    for (final StructurePiece piece : start.getChildren()) {
+      final BlockBox box = piece.getBoundingBox();
+      for (int x = box.getMinX() >> 4; x <= box.getMaxX() >> 4; x++) {
+        for (int z = box.getMinZ() >> 4; z <= box.getMaxZ() >> 4; z++) {
+          final long chunk = ChunkPos.toLong(x, z);
+          if (!sites.scanned(chunk) && QUEUED.add(chunk)) {
+            MISSING.computeIfAbsent(world.getRegistryKey(), key -> new ArrayDeque<>()).add(chunk);
+          }
+        }
       }
     }
   }
@@ -141,13 +201,9 @@ public final class VaultAdoption {
         for (int z = 0; z < 16; z++) {
           for (int x = 0; x < 16; x++) {
             final BlockState state = section.getBlockState(x, y, z);
-            if (state.isIn(VaultBlocks.FIXTURES)) {
-              fixture(
-                  world,
-                  sites,
-                  site.key(),
-                  new BlockPos(pos.getStartX() + x, baseY + y, pos.getStartZ() + z),
-                  state);
+            final BlockPos cell = new BlockPos(pos.getStartX() + x, baseY + y, pos.getStartZ() + z);
+            if (state.isIn(VaultBlocks.FIXTURES) && site.contains(cell)) {
+              fixture(world, sites, site.key(), cell, state);
             }
           }
         }

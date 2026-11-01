@@ -34,6 +34,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Hear a lock being picked.** An alarm tumbler turns any lock into one that rings out when a pick fails on it.
 - **Trade with a locksmith.** Give a villager a Locksmith's Bench and buy picks, locks with their keys, and spare keys.
 - **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
+- **Rob a vault.** Turn on `vaultsEnabled` and new worlds grow six illager vaults behind sealed doors. Pick the lock or drill it, take your share, and get out before the trap starts.
 - **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
 ## The doors
@@ -232,6 +233,29 @@ Hit any door with an empty hand to knock. Everyone within 16 blocks hears it, on
 
 A doorbell is crafted from a copper ingot and a stone button and goes on any wall, floor or ceiling. Pressing it plays a chime everyone within 24 blocks hears. It gives no redstone signal, so it never opens a door, and it cannot be rung again for 2 seconds.
 
+## Vaults
+
+Vaults are off by default. Turn on `vaultsEnabled` before you create a world, because they only grow in chunks that are new. Each structure has its own setting, and `/locate structure #more-doors:bank` and the like will find one.
+
+| Structure | Lock | Found in | When it all goes wrong |
+|---|---|---|---|
+| Waystation Strongroom | Gold | Roadsides in plains, taiga and meadows | A bell only |
+| Tidewatch Customs House | Copper | Coasts and beaches | Water floods the vault |
+| The Old Mint | Iron | Inside mountains | Lava pours in from the far end |
+| The Bank | Gold, iron and diamond, one level each | Plains, desert and savanna | The shaft cage drops, then the cistern floods the lowest level |
+| The Deep Reserve | Diamond | Deep underground | A warden is called, then lava rises through the floor |
+| The Black Treasury | Netherite | Nether lava seas | The floor drops away in a boss fight |
+
+**Getting in.** A vault room sits in a shell that cannot be mined, blown up or moved, and its door is sealed to the building. Pick the lock, or mount a thermal drill on the door and defend it for three minutes. Netherite cannot be picked or drilled. Its door needs a Sovereign Key, forged by using a Seal on a Locksmith's Bench while you carry three Seals. A Deep Reserve gives each player one Seal.
+
+**Heat.** Slips, noise, broken things and being seen all raise a building's heat. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm the garrison comes out. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
+
+**The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
+
+**The kit.** A master locksmith sells survey maps, a stethoscope, rope cutters and the thermal drill. Rope cutters silence one bell for the run.
+
+Vaults re-arm after seven days. Creative and spectator players can go anywhere, for testing and repairs.
+
 ## Install
 
 1. Install Fabric Loader, then put More Doors and [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
@@ -301,6 +325,29 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `alarmCooldownTicks` | 200 | Ticks before one lock can ring again, from 20 to 6000 |
 | `alarmDoorbellRadius` | 8 | How close a doorbell must be to ring with an alarm, from 0 to 32 blocks |
 | `alarmOnGiveUp` | On | Off stops giving up part way setting off an alarm |
+| `vaultsEnabled` | Off | On lets vaults grow in new chunks |
+| `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | Off stops that structure growing |
+| `vaultRarity` | 100 | How far apart vaults are, from 25 to 400% |
+| `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100 | The same for one structure, from 25 to 400%, on top of `vaultRarity` |
+| `heatStirring`, `heatAlarm`, `heatFailsafe` | 25, 60, 90 | The heat each stage starts at, from 1 to 100, in that order |
+| `heatResetMinutes` | 5 | Minutes after the last player leaves before a vault falls back to quiet, from 1 to 60 |
+| `disconnectHoldMinutes` | 60 | How long heat holds after you log out, from 0 to 240 minutes |
+| `sealsPerReserve` | 1 | Seals each player gets from a Deep Reserve, from 1 to 3 |
+| `heatGain` | 100 | How fast heat rises, from 10 to 500% |
+| `heatCooling` | 100 | How fast heat falls, from 0 to 500% |
+| `enemyScale` | 100 | The size of a garrison, from 25 to 400% |
+| `failsafesEnabled` | On | Off stops the traps. Bells still ring |
+| `failsafeWarningSeconds` | 30 | The warning before a trap starts, from 5 to 120 seconds |
+| `failsafeLavaDestroysItems` | On | Off moves items caught in failsafe lava to a box only their owner can open |
+| `rearmDays` | 7 | Days until a robbed vault re-arms, from 0 to 100, where 0 never re-arms |
+| `perPlayerLoot` | On | Off gives each box one shared roll |
+| `vaultLootScale` | 100 | How much vault boxes pay, from 25 to 400% |
+| `drillEnabled` | On | Off stops thermal drills working and stops them being sold |
+| `drillSeconds` | 180 | How long a drill takes, from 30 to 600 seconds |
+| `sealsRequired` | 3 | Seals needed to forge a Sovereign Key, from 1 to 9 |
+| `deedsEnabled` | On | Off stops top prizes rolling Deeds |
+| `deedChance` | 5 | The chance of a Deed, from 0 to 100% |
+| `skeletonKeyEnabled` | On | Off stops a Skeleton Key opening sealed vault doors |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -366,6 +413,41 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors alarms alarmCooldownTicks <20..6000>
 /moredoors alarms alarmDoorbellRadius <0..32>
 /moredoors alarms alarmOnGiveUp <true|false>
+/moredoors vaults vaultsEnabled <true|false>
+/moredoors vaults waystationEnabled <true|false>
+/moredoors vaults customsHouseEnabled <true|false>
+/moredoors vaults mintEnabled <true|false>
+/moredoors vaults bankEnabled <true|false>
+/moredoors vaults deepReserveEnabled <true|false>
+/moredoors vaults blackTreasuryEnabled <true|false>
+/moredoors vaults vaultRarity <25..400>
+/moredoors vaults waystationRarity <25..400>
+/moredoors vaults customsHouseRarity <25..400>
+/moredoors vaults mintRarity <25..400>
+/moredoors vaults bankRarity <25..400>
+/moredoors vaults deepReserveRarity <25..400>
+/moredoors vaults blackTreasuryRarity <25..400>
+/moredoors vaults heatStirring <1..100>
+/moredoors vaults heatAlarm <1..100>
+/moredoors vaults heatFailsafe <1..100>
+/moredoors vaults heatResetMinutes <1..60>
+/moredoors vaults disconnectHoldMinutes <0..240>
+/moredoors vaults sealsPerReserve <1..3>
+/moredoors vaults heatGain <10..500>
+/moredoors vaults heatCooling <0..500>
+/moredoors vaults enemyScale <25..400>
+/moredoors vaults failsafesEnabled <true|false>
+/moredoors vaults failsafeWarningSeconds <5..120>
+/moredoors vaults failsafeLavaDestroysItems <true|false>
+/moredoors vaults rearmDays <0..100>
+/moredoors vaults perPlayerLoot <true|false>
+/moredoors vaults vaultLootScale <25..400>
+/moredoors vaults drillEnabled <true|false>
+/moredoors vaults drillSeconds <30..600>
+/moredoors vaults sealsRequired <1..9>
+/moredoors vaults deedsEnabled <true|false>
+/moredoors vaults deedChance <0..100>
+/moredoors vaults skeletonKeyEnabled <true|false>
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.

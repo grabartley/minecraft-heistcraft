@@ -33,6 +33,7 @@ public final class VaultSculkGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final int LIMIT = 100;
   private static final int HEARD_TICKS = 30;
+  private static final int SENSOR_RESET_TICKS = 70;
   private static final BlockPos SENSOR = new BlockPos(6, 1, 2);
   private static final BlockPos NOISE = new BlockPos(2, 1, 2);
   private static final BlockPos CATALYST = new BlockPos(1, 0, 0);
@@ -115,15 +116,16 @@ public final class VaultSculkGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT * 2)
   public void aPlayerInAMinecartIsHeard(TestContext context) {
     final VaultTestRig rig = reserve(context);
     final ServerPlayerEntity player = picker(context, ItemStack.EMPTY);
     final MinecartEntity cart = context.spawnEntity(EntityType.MINECART, NOISE);
     player.startRiding(cart, true);
     context.waitAndRun(
-        2,
+        SENSOR_RESET_TICKS,
         () -> {
+          rig.heatTo(0);
           context
               .getWorld()
               .emitGameEvent(cart, GameEvent.BLOCK_ACTIVATE, context.getAbsolutePos(NOISE));

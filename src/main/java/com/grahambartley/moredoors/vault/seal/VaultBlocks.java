@@ -24,10 +24,15 @@ public final class VaultBlocks {
   public static final float BEDROCK_BLAST_RESISTANCE = 3_600_000.0f;
   public static final TagKey<Block> FIXTURES =
       TagKey.of(RegistryKeys.BLOCK, Identifier.of(MoreDoors.MOD_ID, "vault_fixtures"));
+  public static final TagKey<Block> CHAIN_LINKS =
+      TagKey.of(RegistryKeys.BLOCK, Identifier.of(MoreDoors.MOD_ID, "vault_chain_links"));
+  public static final TagKey<Block> CREEP_FLOORS =
+      TagKey.of(RegistryKeys.BLOCK, Identifier.of(MoreDoors.MOD_ID, "vault_creep_floors"));
 
   private static final Map<String, ShellBlock> SHELLS = new LinkedHashMap<>();
   private static SealedVaultDoorBlock sealedDoor;
   private static SealedDoorSeedBlock doorSeed;
+  private static SideDoorSeedBlock sideDoorSeed;
   private static VaultMarkerBlock marker;
 
   private VaultBlocks() {}
@@ -65,6 +70,9 @@ public final class VaultBlocks {
     doorSeed =
         Registry.register(
             Registries.BLOCK, id("sealed_door_seed"), new SealedDoorSeedBlock(worldgenOnly()));
+    sideDoorSeed =
+        Registry.register(
+            Registries.BLOCK, id("side_door_seed"), new SideDoorSeedBlock(worldgenOnly()));
     marker =
         Registry.register(
             Registries.BLOCK, id("vault_marker"), new VaultMarkerBlock(worldgenOnly()));
@@ -114,6 +122,10 @@ public final class VaultBlocks {
 
   public static SealedDoorSeedBlock doorSeed() {
     return require(doorSeed);
+  }
+
+  public static SideDoorSeedBlock sideDoorSeed() {
+    return require(sideDoorSeed);
   }
 
   public static VaultMarkerBlock marker() {

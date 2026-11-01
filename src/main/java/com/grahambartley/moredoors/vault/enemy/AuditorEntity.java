@@ -4,6 +4,8 @@ import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.sound.EnemySoundEvents;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.alarm.VaultAudience;
+import com.grahambartley.moredoors.vault.failsafe.ChainSchedule;
+import com.grahambartley.moredoors.vault.failsafe.TreasuryChains;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
@@ -103,6 +105,10 @@ public final class AuditorEntity extends CountingOrderEntity {
     final int stolen = players.stream().mapToInt(StolenGoods.installed()::carriedBy).sum();
     rescale(stolen, players.size());
     enter(AuditorPhase.of(getHealth() / getMaxHealth()), world, site);
+    TreasuryChains.cutNextIfDue(
+        world,
+        site,
+        ChainSchedule.cutsDue(getHealth() / getMaxHealth(), TreasuryChains.count(site)));
   }
 
   private void standDownAfterWaiting() {
@@ -155,6 +161,7 @@ public final class AuditorEntity extends CountingOrderEntity {
   }
 
   private void settle(final ServerWorld world, final VaultSite site) {
+    TreasuryChains.cutAll(world, site);
     VaultAudience.of(world, site).stream()
         .filter(player -> !VaultWards.isExempt(player))
         .forEach(

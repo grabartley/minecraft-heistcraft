@@ -13,6 +13,7 @@ public final class VaultSculkNoise {
   public static void heard(final ServerWorld world, final BlockPos sensor, final Entity source) {
     if (!(source instanceof LivingEntity living && VaultWards.isExempt(living))) {
       VaultHeat.add(world, sensor, HeatSource.SCULK_NOISE);
+      VaultSculkCreep.grow(world, source == null ? sensor : source.getBlockPos());
     }
   }
 }

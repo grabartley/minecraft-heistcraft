@@ -1,7 +1,9 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.DoorLocks;
+import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.failsafe.TreasuryChains;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlock;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
 import com.grahambartley.moredoors.vault.seal.SealedDoorSeedBlock;
@@ -21,6 +23,7 @@ import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -45,6 +48,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final int SEEDS = 4;
   private static final int SETTLE_TICKS = 40;
   private static final float BLAST = 10.0f;
+  private static final int CHAINS = 8;
 
   private record Spec(
       VaultType type,
@@ -137,6 +141,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
             VaultStructureRig.build(world, spec.structure(), spec.pool(), chunk, spec.y(), seed);
         final VaultSite site = rig.adoptAll();
         proves(context, spec, site);
+        provesItsOwnFittings(context, spec, site);
         shortcutsFail(context, site);
         rig.remove();
       }
@@ -172,6 +177,42 @@ public final class VaultStructureGameTest implements FabricGameTest {
         .forEach(
             bell ->
                 context.assertTrue(world.getBlockState(bell).isOf(Blocks.BELL), name + "no bell"));
+  }
+
+  private static void provesItsOwnFittings(
+      final TestContext context, final Spec spec, final VaultSite site) {
+    final ServerWorld world = context.getWorld();
+    if (spec.type() == VaultType.BLACK_TREASURY) {
+      context.assertTrue(site.fixtures(VaultFixture.CHAIN).size() == CHAINS, "Chains were missed");
+      context.assertTrue(TreasuryChains.standing(world, site) == CHAINS, "A chain has no links");
+    }
+    if (spec.type() == VaultType.CUSTOMS_HOUSE) {
+      context.assertTrue(
+          site.fixtures(VaultFixture.DROWNED_POST).size() == 3, "Drowned posts were missed");
+    }
+    if (spec.type() == VaultType.DEEP_RESERVE) {
+      context.assertTrue(site.fixtures(VaultFixture.CATALYST).size() == 2, "Catalysts were missed");
+      final BlockBox box = site.bounds();
+      int sculkDoorCells = 0;
+      for (final BlockPos pos :
+          BlockPos.iterate(
+              box.getMinX(),
+              box.getMinY(),
+              box.getMinZ(),
+              box.getMaxX(),
+              box.getMaxY(),
+              box.getMaxZ())) {
+        if (Registries.BLOCK
+            .getId(world.getBlockState(pos).getBlock())
+            .getPath()
+            .equals("sculk_door")) {
+          context.assertTrue(
+              DoorStructures.at(world, pos).isPresent(), "A side door has no structure");
+          sculkDoorCells++;
+        }
+      }
+      context.assertTrue(sculkDoorCells == 4, "Two side doors, found cells: " + sculkDoorCells);
+    }
   }
 
   private static void sealedAllRound(

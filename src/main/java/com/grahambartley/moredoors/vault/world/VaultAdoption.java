@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.vault.world;
 import com.grahambartley.moredoors.mixin.SinglePoolElementAccessor;
 import com.grahambartley.moredoors.vault.seal.SealedDoorSeedBlock;
 import com.grahambartley.moredoors.vault.seal.SealedDoors;
+import com.grahambartley.moredoors.vault.seal.SideDoorSeedBlock;
 import com.grahambartley.moredoors.vault.seal.VaultBlocks;
 import com.grahambartley.moredoors.vault.seal.VaultMarkerBlock;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
@@ -43,6 +44,7 @@ import net.minecraft.world.gen.structure.Structure;
 public final class VaultAdoption {
 
   private static final String WARD_PIECE = "/vault_room";
+  private static final int JACKET = 1;
   private static final int LOADS_PER_TICK = 4;
   private static final int TICKET_TICKS = 100;
   private static final ChunkTicketType<ChunkPos> TICKET =
@@ -171,19 +173,33 @@ public final class VaultAdoption {
     final List<BlockBox> wards = new ArrayList<>();
     for (final StructurePiece piece : start.getChildren()) {
       if (isVaultRoom(piece)) {
-        wards.add(piece.getBoundingBox());
+        wards.add(insideJacket(piece.getBoundingBox()));
       }
     }
     return wards;
   }
 
+  private static BlockBox insideJacket(final BlockBox piece) {
+    return new BlockBox(
+        piece.getMinX() + JACKET,
+        piece.getMinY() + JACKET,
+        piece.getMinZ() + JACKET,
+        piece.getMaxX() - JACKET,
+        piece.getMaxY() - JACKET,
+        piece.getMaxZ() - JACKET);
+  }
+
   static boolean isVaultRoom(final StructurePiece piece) {
+    return isPiece(piece, WARD_PIECE);
+  }
+
+  static boolean isPiece(final StructurePiece piece, final String pathFragment) {
     return piece instanceof PoolStructurePiece pool
         && pool.getPoolElement() instanceof SinglePoolElement single
         && ((SinglePoolElementAccessor) single)
             .moreDoors$location()
             .left()
-            .map(id -> id.getPath().contains(WARD_PIECE))
+            .map(id -> id.getPath().contains(pathFragment))
             .orElse(false);
   }
 
@@ -233,6 +249,10 @@ public final class VaultAdoption {
           key,
           site ->
               kind == VaultFixture.ENTRANCE ? site.withEntrance(pos) : site.withFixture(kind, pos));
+    } else if (state.getBlock() instanceof SideDoorSeedBlock) {
+      SealedDoors.growSideDoor(world, pos, state);
+    } else if (state.isOf(Blocks.SCULK_CATALYST)) {
+      sites.update(key, site -> site.withFixture(VaultFixture.CATALYST, pos));
     } else if (state.getBlock() instanceof BellBlock) {
       sites.update(key, site -> site.withFixture(VaultFixture.BELL, pos));
     } else if (state.getBlock() instanceof VaultFixtureBlock block) {

@@ -1,0 +1,58 @@
+package com.grahambartley.moredoors.gametest;
+
+import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.enemy.VaultDrowned;
+import com.grahambartley.moredoors.vault.site.VaultFixture;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.math.BlockPos;
+
+public final class VaultDrownedGameTest implements FabricGameTest {
+
+  private static final String BATCH = "vault-drowned";
+  private static final String TEMPLATE = VaultTestRig.TEMPLATE;
+  private static final int LIMIT = 100;
+  private static final BlockPos WATER = new BlockPos(6, 1, 2);
+  private static final BlockPos DRY = new BlockPos(2, 2, 2);
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void postsInWaterFillAtFirstEntryAndGoWhenTheVaultReArms(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final ServerWorld world = context.getWorld();
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.OUTSIDE)
+            .player();
+    context.setBlockState(WATER, Blocks.WATER);
+    rig.with(VaultFixture.DROWNED_POST, WATER.up()).with(VaultFixture.DROWNED_POST, DRY);
+    VaultEvents.ENTERED.invoker().onPlayerAtSite(world, rig.site(), player);
+    context.assertTrue(
+        VaultDrowned.presentAt(world, rig.site()).size() == 1, "One post stands in water");
+    VaultEvents.ENTERED.invoker().onPlayerAtSite(world, rig.site(), player);
+    context.assertTrue(
+        VaultDrowned.presentAt(world, rig.site()).size() == 1, "A second entry adds none");
+    VaultEvents.ARMED.invoker().onSiteChanged(world, rig.site());
+    context.assertTrue(
+        VaultDrowned.presentAt(world, rig.site()).isEmpty(), "Re-arming clears them");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void theFloodBringsOneDrownedThroughEachSluice(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final ServerWorld world = context.getWorld();
+    rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(3, 2, 7));
+    rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(5, 2, 7));
+    VaultDrowned.riseWithTheTide(world, rig.site());
+    context.assertTrue(VaultDrowned.presentAt(world, rig.site()).size() == 2, "One per sluice");
+    VaultDrowned.presentAt(world, rig.site()).forEach(drowned -> drowned.discard());
+    rig.finish();
+  }
+}

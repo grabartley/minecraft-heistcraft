@@ -6,7 +6,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "more-doors:vault/mint/vault_room_a",
-        "processors": "minecraft:empty",
+        "processors": "more-doors:vault/sooted_masonry",
         "projection": "rigid"
       }
     },
@@ -15,7 +15,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "more-doors:vault/mint/vault_room_b",
-        "processors": "minecraft:empty",
+        "processors": "more-doors:vault/sooted_masonry",
         "projection": "rigid"
       }
     }

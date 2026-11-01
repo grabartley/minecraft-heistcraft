@@ -5,7 +5,6 @@ import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultPosting;
 import com.grahambartley.moredoors.vault.site.VaultSite;
-import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
@@ -24,7 +23,6 @@ public final class VaultDrowned {
   private VaultDrowned() {}
 
   public static void register() {
-    VaultEvents.ENTERED.register((world, site, player) -> patrol(world, site));
     VaultEvents.FIXTURE_FOUND.register(VaultDrowned::onFixtureFound);
     VaultEvents.ARMED.register(VaultDrowned::dismiss);
     VaultEvents.RETIRED.register(VaultDrowned::dismiss);
@@ -35,17 +33,10 @@ public final class VaultDrowned {
         .forEach(source -> spawn(world, source, VaultPosting.calledOutAt(site)));
   }
 
-  private static void patrol(final ServerWorld world, final VaultSite site) {
-    if (site.type() != VaultType.CUSTOMS_HOUSE
-        || site.run().retired()
-        || VaultSites.of(world)
-            .byKey(site.key())
-            .map(known -> known.run().garrisoned())
-            .orElse(true)
-        || !presentAt(world, site).isEmpty()) {
-      return;
+  static void patrol(final ServerWorld world, final VaultSite site) {
+    if (site.type() == VaultType.CUSTOMS_HOUSE) {
+      site.fixtures(VaultFixture.DROWNED_POST).forEach(post -> stand(world, site, post));
     }
-    site.fixtures(VaultFixture.DROWNED_POST).forEach(post -> stand(world, site, post));
   }
 
   private static void onFixtureFound(
@@ -84,6 +75,17 @@ public final class VaultDrowned {
 
   private static void dismiss(final ServerWorld world, final VaultSite site) {
     presentAt(world, site).forEach(DrownedEntity::discard);
+  }
+
+  public static void dismissCalledOut(final ServerWorld world, final VaultSite site) {
+    presentAt(world, site).stream()
+        .filter(VaultDrowned::isCalledOut)
+        .forEach(DrownedEntity::discard);
+  }
+
+  private static boolean isCalledOut(final DrownedEntity drowned) {
+    final VaultPosting posting = VaultPostings.of(drowned);
+    return posting != null && posting.calledOut();
   }
 
   public static List<DrownedEntity> presentAt(final ServerWorld world, final VaultSite site) {

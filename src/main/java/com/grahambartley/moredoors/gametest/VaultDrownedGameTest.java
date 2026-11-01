@@ -96,4 +96,41 @@ public final class VaultDrownedGameTest implements FabricGameTest {
     VaultEnemySupport.when(
         context, 40, called.getFirst()::isRemoved, "A stale warden should leave", rig::finish);
   }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aFallToQuietSendsTheTideHomeAndLeavesThePatrol(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final ServerWorld world = context.getWorld();
+    context.setBlockState(WATER, Blocks.WATER);
+    rig.with(VaultFixture.DROWNED_POST, WATER.up());
+    rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(3, 2, 7));
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.OUTSIDE)
+            .player();
+    VaultEvents.ENTERED.invoker().onPlayerAtSite(world, rig.site(), player);
+    final DrownedEntity patrol = VaultDrowned.presentAt(world, rig.site()).getFirst();
+    rig.heatTo(70);
+    VaultDrowned.riseWithTheTide(world, rig.site());
+    context.assertTrue(VaultDrowned.presentAt(world, rig.site()).size() == 2, "Patrol and tide");
+    rig.heatTo(0);
+    final List<DrownedEntity> left = VaultDrowned.presentAt(world, rig.site());
+    context.assertTrue(left.equals(List.of(patrol)), "Only the patrol should stay, got " + left);
+    patrol.discard();
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anAlarmBeforeAnyEntryStillPostsThePatrol(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final ServerWorld world = context.getWorld();
+    context.setBlockState(WATER, Blocks.WATER);
+    rig.with(VaultFixture.DROWNED_POST, WATER.up());
+    rig.heatTo(70);
+    final List<DrownedEntity> present = VaultDrowned.presentAt(world, rig.site());
+    context.assertTrue(present.size() == 1, "The patrol comes with the garrison");
+    present.getFirst().discard();
+    rig.finish();
+  }
 }

@@ -84,6 +84,7 @@ public final class VaultGarrison {
             station(world, site, type, post);
           }
         });
+    VaultDrowned.patrol(world, site);
     sites.updateRun(key, run -> run.withGarrisoned(true));
   }
 

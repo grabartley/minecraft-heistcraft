@@ -13,13 +13,14 @@ One section per feature, as in Dogs Unleashed: a typed record, a /moredoors bran
 | advancements | Experience for goals and challenges |
 | loot | On or off, weight, locks and picks separately |
 | locksmith | Job, shops, key copying and its price |
-| builtInLocks | On or off, each door's metal, starting state |
+| builtInLocks | On or off, each door's metal, starting state, vault door time |
 | switches | On or off, pulse length, latch, picking |
 | alarms | On or off, radius, volume, cooldown, doorbell reach |
 | gateLevers | On or off, range |
 | camouflage | Hidden lock, picking by hand, tinted blocks |
 | hatches | Sizes, splitting, trapdoor locks |
 | vaults | Off by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds |
+| fence | On or off, hideout chance, prices, the stolen only rule |
 
 One thing is deliberately not a setting: nothing makes a vault shell breakable.
 

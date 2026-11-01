@@ -401,7 +401,7 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
 | PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier and the pick's rating, or, with the minigame off, a timed attempt whose duration is set by the tier |
 | PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
-| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. Strain never eases during an attempt. A slip costs one to three points by metal and clears the strain, abandoning an attempt costs four, and strain left when the player opens the lock or gives up becomes wear, rounded up, so only a clean pick costs nothing. At zero the pick snaps. An attempt ended by something other than the player, such as an operator changing the picking settings, or by disconnecting, costs nothing. A creative player's pick never wears |
+| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. Strain never eases during an attempt, except by the Fence's one use item for it. A slip costs one to three points by metal and clears the strain, and abandoning an attempt costs four. Strain left when the player opens the lock, abandons it, or disconnects becomes wear, scaled by metal and rounded up, so only a clean pick costs nothing. At zero the pick snaps. An attempt ended by something other than the player, such as an operator changing the picking settings, costs nothing. A creative player's pick never wears |
 | PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing but the wear PICK-5 sets |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
 | PICK-8 | A player disconnecting mid-attempt leaves no residual state |
@@ -413,7 +413,7 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 | PICK-14 | The server holds the solution and validates every attempt. The client renders and sends input only |
 | PICK-15 | Any pick can try any lock but netherite, on the terms the table above sets, whether the lock is a player's or a vault's |
 | PICK-16 | The server reads the rating from the held pick, so a client cannot claim a better one |
-| PICK-17 | A locksmith sells Steel and Master Picks at a high price while the Fence is off, so they stay reachable |
+| PICK-17 | While no Fence can be found, because vaults or the Fence are off, a master locksmith sells Steel and Master Picks at a high price |
 
 **Not supported:** picking a netherite lock; picking without a lockpick; picking invisibly; a client declaring an attempt successful; picking a door that carries no lock.
 
@@ -838,7 +838,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | Lockpicks, a stethoscope, and Waystation survey maps, on worlds with vaults enabled | Diamonds |
+| Master | Lockpicks, a stethoscope, and survey maps to Waystations and hideouts, on worlds with vaults enabled | Diamonds |
 
 | Requirement | Statement |
 |---|---|
@@ -854,7 +854,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | SMITH-10 | A locksmith offers every trade of a level, not a random two |
 | SMITH-11 | One shift click on a result buys one lock with one key, or one copied key. A full inventory refuses a lock and gives no key |
 | SMITH-12 | Key copying takes a key of any metal, and the copy is the same metal. A key not cut to any lock cannot be copied |
-| SMITH-13 | With vaults off, the master level sells nothing and buys diamonds. With `vaultsEnabled` on, it sells the kit the table lists. With `fenceEnabled` off as well, it also sells rope cutters, a thermal drill while `drillEnabled` is on, one survey map for each structure type that generates, and the picks PICK-17 names. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
+| SMITH-13 | With vaults off, the master level sells only the picks PICK-17 names, and buys diamonds. With `vaultsEnabled` on, it sells the kit the table lists. With `fenceEnabled` off as well, it also sells rope cutters, a thermal drill while `drillEnabled` is on, one survey map for each structure type that generates, and the picks PICK-17 names. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
 | SMITH-14 | `locksmithShopsEnabled` and `locksmithEnabled` apply to chunks generated after a change, with no restart |
 
 **Not supported:** a villager that copies a key it has not been handed; shops in existing villages; a locksmith who picks locks for the player.
@@ -1065,7 +1065,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 |---|---|
 | HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
 | HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended, which means no player in survival or adventure is within 8 blocks. It resumes when one returns, and is used up when it breaks through |
-| HEIST-25 | Rope cutters on its pull disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type |
+| HEIST-25 | Rope cutters on its pull disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type, or the nearest hideout |
 | HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. A player gets one Seal from each Deep Reserve they rob |
 | HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |
 
@@ -1126,9 +1126,9 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-66 | A shut shutter or cage closes what it guards, so no walkable route gets round it. The way out HEIST-19 keeps is the one exception |
 | HEIST-67 | Nothing floats, no barrier stands without a reason, and no shell or jacket shows above ground without a building around it |
 | HEIST-68 | Every room can be named by looking at it, and every structure holds lore books and a room built around a story |
-| HEIST-69 | A structure's decorative blocks have no effect on play |
+| HEIST-69 | A structure's decorative blocks, which do not include bell pulls, have no effect on play, sit in the creative tab, and drop nothing when broken |
 
-**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist; ringing a bell by any means but its pull or a rung alarm.
+**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist; a Bellringer ringing a bell any way but by its pull.
 
 **Enforcement:** the server owns heat, the seal, every failsafe, and each player's share. A client cannot report that it was unseen.
 
@@ -1181,11 +1181,11 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 | FENCE-2 | A Fence trades in stolen emeralds only, and goods he sells are never stamped |
 | FENCE-3 | A Fence launders stolen emeralds into ordinary ones at a poor rate, so a player is never stuck with them |
 | FENCE-4 | A Fence levels by trading. His prices are set from what vaults pay, so a level takes about two raids of the tier below, and `fencePriceScale` scales them |
-| FENCE-5 | With `stolenOnly` off, stolen emeralds spend anywhere and a Fence takes both kinds |
+| FENCE-5 | With `stolenOnly` or `fenceEnabled` off, stolen emeralds spend anywhere, and a Fence still standing takes both kinds |
 | FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled` |
 | FENCE-7 | With `vaultsEnabled` and `fenceEnabled` on, `hideoutChance` of newly generated villages hold one hideout, in the village's style, in plains, desert, savanna, snowy, and taiga villages |
 | FENCE-8 | A hideout is reached by a hidden way down from an ordinary building, with a clue above ground. It stays dry and survives a raid |
-| FENCE-9 | A hideout holds one persistent Fence, who never despawns, and his job site block |
+| FENCE-9 | A hideout holds one persistent Fence, who never despawns, and his job site block, which has no recipe, sits in the creative tab, and drops nothing when broken |
 | FENCE-10 | With vaults or the Fence off, a new village has no reachable hideout and no Fence. Fences already in the world keep trading |
 | FENCE-11 | Hideouts are added without overriding vanilla's village data, and a data pack can change them |
 

@@ -1,6 +1,6 @@
 # Vault Heists Design
 
-This is the design behind [PRD section 5.24](../prd.md). The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
+This is the design behind [PRD sections 5.24 and 5.26](../prd.md), and the pick tuning behind section 5.6. The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
 
 ## The pitch
 
@@ -123,7 +123,7 @@ A damp government office by the sea, a green-roofed hall and pier where smuggled
 4. **The vault.** Crates of seized cargo. Rare tridents sit behind the last row.
 5. **Sluices.** Three copper grates in the roof.
 
-**Failsafe, the tide:** a klaxon, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
+**Failsafe, the tide:** a warning, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
 
 ## Gold to diamond: The Bank
 
@@ -160,7 +160,7 @@ A foundry bored into a mountain that stopped mid shift. Crucibles, moulds, stamp
 5. **The vault.** Coin presses, ingots, diamonds and books.
 6. **Reservoir.** Molten metal held in the roof.
 
-**Failsafe, the pour:** the klaxon sounds, then the reservoir empties through the roof gratings. The lava fills from the far end first, so you always have a head start. Fire Resistance turns it from a death sentence into a clock. Items in lava still burn, so grab and go.
+**Failsafe, the pour:** a warning, then the reservoir empties through the roof gratings. The lava fills from the far end first, so you always have a head start. Fire Resistance turns it from a death sentence into a clock. Items in lava still burn, so grab and go.
 
 ## Diamond: The Deep Reserve
 
@@ -218,7 +218,7 @@ Animations are vanilla keyframes, `Animation` definitions played from `Animation
 
 ### Heist kit
 
-A master locksmith sells the honest starter kit, a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
+A master locksmith sells the honest starter kit: lockpicks, a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
 
 **Survey map.** Points to the nearest vault of one structure type.
 
@@ -276,7 +276,7 @@ Clean runs pay more. Finish with heat under Stirring and a bonus box opens. Any 
 
 Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.26.
 
-A hideout is a jigsaw piece added to the vanilla village pools with Fabric's structure pool event, one house per village style, carrying its own stairs and room. If a pool piece cannot be gated on `vaultsEnabled`, the Fence spawns and the way down opens when the chunk is adopted instead. A survey map or a master locksmith's hint can point to one.
+A hideout is a jigsaw piece added to the vanilla village pools with Fabric's structure pool event, one house per village style, carrying its own stairs and room. If a pool piece cannot be gated on `vaultsEnabled`, the Fence spawns and the way down opens when the chunk is adopted instead. A master locksmith sells a survey map to the nearest one.
 
 ## No shortcuts
 

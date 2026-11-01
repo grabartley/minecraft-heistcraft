@@ -42,16 +42,16 @@ def hall(group, variant):
         t.fill(x, 10, z0 + 1, x, 10, z1 - 1, st(p['log'], axis='z'))
         t.set(x, 9, 10, st('chain', axis='y'))
         t.set(x, 8, 10, st('lantern', hanging='true'))
-    t.air(14, 3, z1, 16, 5, z1)
-    t.fill(13, 3, z1, 13, 6, z1, p['base'])
-    t.fill(17, 3, z1, 17, 6, z1, p['base'])
-    t.fill(13, 6, z1, 17, 6, z1, p['base'])
-    door(t, 14, 3, z1, p['door'], 'north', 'left')
-    door(t, 16, 3, z1, p['door'], 'north', 'right')
-    t.fill(15, 3, z1, 15, 4, z1, p['base'])
-    t.air(15, 3, z1, 15, 5, z1)
-    t.fill(13, 1, z1 + 1, 17, 1, z1 + 1, st(p['bases'], facing='north', half='bottom'))
-    t.fill(13, 0, z1 + 2, 17, 0, z1 + 2, st(p['bases'], facing='north', half='bottom'))
+    t.fill(13, 3, z1, 18, 6, z1, p['base'])
+    t.air(15, 3, z1, 16, 4, z1)
+    door_pair(t, 15, 3, z1, p['door'], 'north')
+    for x in (15, 16):
+        t.exempt(x, 3, z1, 'DOOR_SAME_SPACE', 'the front doors share one space with the inside by design: the pier shutters and the stair tunnel are two more ways in')
+    t.fill(13, 1, z1 + 1, 18, 2, z1 + 1, p['base'])
+    t.fill(13, 1, z1 + 2, 18, 1, z1 + 2, p['base'])
+    t.fill(13, 2, z1 + 2, 18, 2, z1 + 2, st(p['bases'], facing='north', half='bottom'))
+    t.fill(13, 0, z1 + 3, 18, 0, z1 + 3, p['base'])
+    t.fill(13, 1, z1 + 3, 18, 1, z1 + 3, st(p['bases'], facing='north', half='bottom'))
     t.air(13, 3, z0, 17, 6, z0)
     t.fill(12, 3, z0, 12, 7, z0, p['base'])
     t.fill(18, 3, z0, 18, 7, z0, p['base'])
@@ -76,6 +76,7 @@ def hall(group, variant):
     t.marker(6, 3, 10, 'barracks')
     t.fill(19, 3, z0 + 1, 19, 8, z1 - 1, p['wood'])
     t.air(19, 3, 5, 19, 5, 6)
+    t.air(19, 3, 14, 19, 5, 15)
     t.fill(13, 2, 0, 17, 2, 2, p['base'])
     t.fill(13, 0, 0, 17, 1, 2, p['base'])
     t.air(20, 0, 7, 26, 2, 13)
@@ -88,6 +89,12 @@ def hall(group, variant):
     t.fill(14, 19, 10, 16, 19, 10, 'waxed_oxidized_cut_copper')
     t.set(15, 20, 10, 'lightning_rod')
     t.bell(15, 18, 10, 'north')
+    t.fill(15, 3, 11, 15, 14, 11, p['base'])
+    t.bell_pull((15, 18, 10), 15, 4, 12, 'south', top=17)
+    for (x, y, z) in ((12, 11, 6), (18, 11, 6), (24, 11, 6), (6, 11, 6)):
+        t.exempt(x, y, z, 'ROOM', 'a void in the roof between two beams, never meant to be entered')
+    for x in (2, 28):
+        t.exempt(x, 17, 10, 'OVERHANG', 'the ridge end of the roof overhangs like an eave')
     t.marker(15, 3, 12, 'turnkey_post')
     t.marker(24, 3, 5, 'turnkey_post')
     t.marker(12, 3, 6, 'bellringer_post')
@@ -95,8 +102,10 @@ def hall(group, variant):
     t.marker(25, 3, 5, 'route')
     t.marker(11, 3, 13, 'route')
     t.marker(18, 3, 6, 'route')
-    t.lamp(15, 8, 5)
-    t.lamp(15, 8, 15)
+    t.lamp(12, 8, 5)
+    t.set(12, 9, 5, st('chain', axis='y'))
+    t.lamp(18, 8, 15)
+    t.set(18, 9, 15, st('chain', axis='y'))
     t.marker(15, 3, 15, 'entrance')
     t.jigsaw(15, 2, 0, 'north', 'customs_pier', 'customs_pier', pool=MD + 'vault/customs_house/pier', final=p['base'])
     t.fill(22, 0, 9, 24, 2, 11, p['base'])
@@ -109,6 +118,7 @@ def on_plinth(t, p):
     n.cells = {(x, y + PLINTH, z): s for ((x, y, z), s) in t.cells.items()}
     n.nbt = {(x, y + PLINTH, z): v for ((x, y, z), v) in t.nbt.items()}
     n.fixtures = [(f[0], (f[1][0], f[1][1] + PLINTH, f[1][2])) + tuple(f[2:]) for f in t.fixtures]
+    n.exemptions = [(x, y + PLINTH, z, rule, reason) for (x, y, z, rule, reason) in t.exemptions]
     for j in t.jigsaws:
         q = j['pos']
         n.jigsaws.append(dict(j, pos=(q[0], q[1] + PLINTH, q[2])))
@@ -156,7 +166,7 @@ def pier(variant):
         t.set(2, deck + 2, 3, 'barrel')
         t.fill(7, deck + 1, 3, 7, deck + 5, 3, st('spruce_log', axis='y'))
         t.fill(7, deck + 5, 3, 7, deck + 5, 9, st('spruce_log', axis='z'))
-        t.fill(7, deck + 3, 8, 7, deck + 4, 8, st('chain', axis='y'))
+        t.fill(7, deck + 3, 9, 7, deck + 4, 9, st('chain', axis='y'))
     else:
         t.fill(6, deck + 1, 9, 7, deck + 1, 11, 'barrel')
     for x in range(2, 9):

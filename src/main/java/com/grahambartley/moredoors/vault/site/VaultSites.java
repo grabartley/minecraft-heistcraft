@@ -19,7 +19,6 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.PersistentState;
 
 public final class VaultSites extends PersistentState {
@@ -52,11 +51,17 @@ public final class VaultSites extends PersistentState {
   }
 
   public Optional<VaultSite> at(final BlockPos pos) {
-    return near(pos).stream().filter(site -> site.contains(pos)).findFirst();
+    return inChunk(new ChunkPos(pos)).stream().filter(site -> site.contains(pos)).findFirst();
+  }
+
+  public List<VaultSite> inChunk(final ChunkPos chunk) {
+    final List<Long> keys = byChunk.get(chunk.toLong());
+    return keys == null ? List.of() : keys.stream().map(sites::get).toList();
   }
 
   public boolean warded(final BlockPos pos) {
-    return !byChunk.isEmpty() && near(pos).stream().anyMatch(site -> site.warded(pos));
+    return !byChunk.isEmpty()
+        && inChunk(new ChunkPos(pos)).stream().anyMatch(site -> site.warded(pos));
   }
 
   public boolean scanned(final long chunk) {
@@ -94,15 +99,6 @@ public final class VaultSites extends PersistentState {
       unindex(removed);
       markDirty();
     }
-  }
-
-  private List<VaultSite> near(final BlockPos pos) {
-    final List<Long> keys =
-        byChunk.get(
-            ChunkPos.toLong(
-                ChunkSectionPos.getSectionCoord(pos.getX()),
-                ChunkSectionPos.getSectionCoord(pos.getZ())));
-    return keys == null ? List.of() : keys.stream().map(sites::get).toList();
   }
 
   private void unindex(final VaultSite site) {

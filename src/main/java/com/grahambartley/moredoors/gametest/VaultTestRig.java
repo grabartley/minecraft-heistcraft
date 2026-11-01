@@ -62,15 +62,14 @@ public final class VaultTestRig {
     swapWallForShell(context);
     final DoorStructure placed =
         SealedDoors.place(
-                world,
-                new DoorStructure(
-                    context.getAbsolutePos(origin),
-                    Direction.NORTH,
-                    DOOR_WIDTH,
-                    DOOR_HEIGHT,
-                    DoorLeafSplit.leftLeafWidth(DOOR_WIDTH, false)),
-                metal)
-            .orElseThrow(() -> new IllegalStateException("The sealed door should place"));
+            world,
+            new DoorStructure(
+                context.getAbsolutePos(origin),
+                Direction.NORTH,
+                DOOR_WIDTH,
+                DOOR_HEIGHT,
+                DoorLeafSplit.leftLeafWidth(DOOR_WIDTH, false)),
+            metal);
     final BlockBox ward =
         BlockBox.create(context.getAbsolutePos(WARD_MIN), context.getAbsolutePos(WARD_MAX));
     final BlockBox bounds =

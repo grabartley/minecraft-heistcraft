@@ -54,6 +54,7 @@
       "com.grahambartley.moredoors.gametest.VaultChainsGameTest",
       "com.grahambartley.moredoors.gametest.VaultDrownedGameTest",
       "com.grahambartley.moredoors.gametest.VaultChunkGameTest",
+      "com.grahambartley.moredoors.gametest.VaultAdoptionGameTest",
       "com.grahambartley.moredoors.gametest.AuditorGameTest",
       "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",
       "com.grahambartley.moredoors.gametest.CamouflageDoorGameTest",

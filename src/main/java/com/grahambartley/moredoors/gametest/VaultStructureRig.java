@@ -145,6 +145,14 @@ public final class VaultStructureRig {
     return site();
   }
 
+  public void forgetReferenceIn(final ChunkPos pos) {
+    world
+        .getChunk(pos.x, pos.z)
+        .getStructureReferences()
+        .get(structure)
+        .remove(start.getPos().toLong());
+  }
+
   public void adoptOneChunk() {
     VaultAdoption.adopt(world, start.getPos());
   }

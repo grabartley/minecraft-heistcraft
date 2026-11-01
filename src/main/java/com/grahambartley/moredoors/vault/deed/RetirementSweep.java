@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.vault.seal.ShellBlock;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -28,7 +29,10 @@ final class RetirementSweep {
   private RetirementSweep() {}
 
   static void sweep(
-      final ServerWorld world, final WorldChunk chunk, final VaultSite site, final UUID owner) {
+      final ServerWorld world,
+      final WorldChunk chunk,
+      final VaultSite site,
+      final Optional<UUID> owner) {
     for (final BlockPos pos : cellsToChange(chunk, site.bounds())) {
       change(world, pos, site, owner);
     }
@@ -66,7 +70,10 @@ final class RetirementSweep {
   }
 
   private static void change(
-      final ServerWorld world, final BlockPos pos, final VaultSite site, final UUID owner) {
+      final ServerWorld world,
+      final BlockPos pos,
+      final VaultSite site,
+      final Optional<UUID> owner) {
     final BlockState state = world.getBlockState(pos);
     if (state.getBlock() instanceof ShellBlock shell) {
       world.setBlockState(pos, shell.plain().getDefaultState(), Block.NOTIFY_LISTENERS);

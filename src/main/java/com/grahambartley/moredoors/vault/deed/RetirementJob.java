@@ -4,11 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.ChunkPos;
 
-public record RetirementJob(long site, UUID owner, List<Long> chunks) {
+public record RetirementJob(long site, Optional<UUID> owner, List<Long> chunks) {
 
   public static final Codec<RetirementJob> CODEC =
       RecordCodecBuilder.create(
@@ -16,13 +17,13 @@ public record RetirementJob(long site, UUID owner, List<Long> chunks) {
               instance
                   .group(
                       Codec.LONG.fieldOf("site").forGetter(RetirementJob::site),
-                      Uuids.CODEC.fieldOf("owner").forGetter(RetirementJob::owner),
+                      Uuids.CODEC.optionalFieldOf("owner").forGetter(RetirementJob::owner),
                       Codec.LONG.listOf().fieldOf("chunks").forGetter(RetirementJob::chunks))
                   .apply(instance, RetirementJob::new));
 
   public static RetirementJob over(
       final long site,
-      final UUID owner,
+      final Optional<UUID> owner,
       final int minX,
       final int minZ,
       final int maxX,

@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureDismantler;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.site.VaultSite;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
@@ -24,7 +25,10 @@ final class DoorRetirement {
   private DoorRetirement() {}
 
   static void retire(
-      final ServerWorld world, final BlockPos cell, final VaultSite site, final UUID owner) {
+      final ServerWorld world,
+      final BlockPos cell,
+      final VaultSite site,
+      final Optional<UUID> owner) {
     DoorStructures.at(world, cell)
         .ifPresent(
             door -> {
@@ -36,7 +40,10 @@ final class DoorRetirement {
               DoorStructureDismantler.shared().dismantle(world, door, false);
               place(world, door, plainDoor());
               DoorLocks.put(world, door.origin(), lock);
-              handKey(world, door.origin(), owner, MatchingKey.cut(lock.metal(), lock.id()));
+              owner.ifPresent(
+                  holder ->
+                      handKey(
+                          world, door.origin(), holder, MatchingKey.cut(lock.metal(), lock.id())));
             });
   }
 

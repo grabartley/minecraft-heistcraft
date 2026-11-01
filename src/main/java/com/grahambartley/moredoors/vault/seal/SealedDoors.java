@@ -9,8 +9,8 @@ import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.structure.DoorLeafSplit;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
-import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
@@ -25,9 +25,9 @@ public final class SealedDoors {
 
   private SealedDoors() {}
 
-  public static Optional<DoorStructure> grow(
+  public static DoorStructure grow(
       final ServerWorld world, final BlockPos pos, final BlockState seed) {
-    world.setBlockState(pos, Blocks.AIR.getDefaultState());
+    clearSeed(world, pos);
     final int width = seed.get(SealedDoorSeedBlock.WIDTH);
     final Direction facing = seed.get(SealedDoorSeedBlock.FACING);
     return place(
@@ -43,17 +43,22 @@ public final class SealedDoors {
 
   public static void growSideDoor(
       final ServerWorld world, final BlockPos pos, final BlockState seed) {
-    world.setBlockState(pos, Blocks.AIR.getDefaultState());
+    clearSeed(world, pos);
     Registries.BLOCK
         .getOrEmpty(SIDE_DOOR)
         .filter(StructureBlock.class::isInstance)
         .map(StructureBlock.class::cast)
         .ifPresent(
             door ->
-                DoorStructurePlacer.place(
+                DoorStructurePlacer.placeRegardless(
                     world,
                     door,
                     new DoorStructure(pos, seed.get(SideDoorSeedBlock.FACING), 1, 2, 1)));
+  }
+
+  private static void clearSeed(final ServerWorld world, final BlockPos pos) {
+    world.setBlockState(
+        pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
   }
 
   static BlockPos originOf(final BlockPos seed, final Direction facing, final int width) {
@@ -61,13 +66,11 @@ public final class SealedDoors {
     return span == DoorOrientation.widthDirection(facing) ? seed : seed.offset(span, width - 1);
   }
 
-  public static Optional<DoorStructure> place(
+  public static DoorStructure place(
       final ServerWorld world, final DoorStructure structure, final LockMetal metal) {
-    final Optional<DoorStructure> placed =
-        DoorStructurePlacer.place(world, VaultBlocks.sealedDoor(), structure);
-    placed.ifPresent(
-        door -> DoorLocks.put(world, door.origin(), new DoorLock(UUID.randomUUID(), metal, true)));
-    return placed;
+    DoorStructurePlacer.placeRegardless(world, VaultBlocks.sealedDoor(), structure);
+    DoorLocks.put(world, structure.origin(), new DoorLock(UUID.randomUUID(), metal, true));
+    return structure;
   }
 
   public static boolean isSealed(final BlockState state) {

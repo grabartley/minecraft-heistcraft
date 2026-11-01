@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -32,13 +33,22 @@ public final class VaultRetirement {
 
   public static void retire(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
+    retire(world, site, Optional.of(player.getUuid()));
+  }
+
+  public static void abandon(final ServerWorld world, final VaultSite site) {
+    retire(world, site, Optional.empty());
+  }
+
+  private static void retire(
+      final ServerWorld world, final VaultSite site, final Optional<UUID> owner) {
     final VaultSite retired = VaultSites.of(world).updateRun(site.key(), VaultRun::asRetired);
     final BlockBox bounds = retired.bounds();
     VaultRetirements.of(world)
         .save(
             RetirementJob.over(
                 retired.key(),
-                player.getUuid(),
+                owner,
                 bounds.getMinX(),
                 bounds.getMinZ(),
                 bounds.getMaxX(),
@@ -47,6 +57,9 @@ public final class VaultRetirement {
   }
 
   private static void step(final ServerWorld world) {
+    if (VaultSites.of(world).isEmpty()) {
+      return;
+    }
     final VaultRetirements retirements = VaultRetirements.of(world);
     retirements
         .next()

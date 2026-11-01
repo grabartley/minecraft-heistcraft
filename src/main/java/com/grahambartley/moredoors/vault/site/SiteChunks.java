@@ -11,7 +11,7 @@ import net.minecraft.util.math.ChunkPos;
 public final class SiteChunks {
 
   private static final int TICKET_RADIUS = 1;
-  private static final int TICKET_TICKS = 60;
+  private static final int TICKET_TICKS = 100;
   private static final ChunkTicketType<ChunkPos> TICKET =
       ChunkTicketType.create(
           "more_doors_vault_site", Comparator.comparingLong(ChunkPos::toLong), TICKET_TICKS);

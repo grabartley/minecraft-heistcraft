@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.math.ChunkPos;
@@ -13,7 +14,7 @@ class RetirementJobTest {
 
   @Test
   void walksEveryChunkInBoundsOnce() {
-    RetirementJob job = RetirementJob.over(1L, new UUID(0L, 1L), -17, 3, 15, 16);
+    RetirementJob job = RetirementJob.over(1L, Optional.of(new UUID(0L, 1L)), -17, 3, 15, 16);
     final Set<ChunkPos> seen = new HashSet<>();
     while (!job.isDone()) {
       assertTrue(seen.add(job.next()));

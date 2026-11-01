@@ -112,11 +112,9 @@ final class BarrierRule {
             && walker.canStandAt(one[0], one[1], one[2])
             && walker.canStandAt(two[0], two[1], two[2])) {
           if (walker.reachesAny(one, column(two))) {
-            site.report(
+            site.reportOne(
                 AuditRule.BARRIER_BYPASS,
-                barrier.x(),
-                barrier.y(),
-                barrier.z(),
+                group.stream().map(cell -> new int[] {cell.x(), cell.y(), cell.z()}).toList(),
                 "shut, this "
                     + barrier.kind().asString()
                     + " can still be walked around, from "
@@ -205,7 +203,6 @@ final class BarrierRule {
         || run.stream().anyMatch(part -> hasPlainReason(shut, part[0], part[1], part[2]))) {
       return;
     }
-    final int[] first = run.getFirst();
     for (final int[] part : run) {
       for (final String side : SIDES) {
         final int dx = Compass.dx(side);
@@ -220,12 +217,8 @@ final class BarrierRule {
         }
       }
     }
-    site.report(
-        AuditRule.BARRIER_NO_REASON,
-        first[0],
-        first[1],
-        first[2],
-        cell.block() + " guards no drop, pen, window or counter");
+    site.reportOne(
+        AuditRule.BARRIER_NO_REASON, run, cell.block() + " guards no drop, pen, window or counter");
   }
 
   private static boolean hasPlainReason(

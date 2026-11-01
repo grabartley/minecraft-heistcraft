@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest.audit;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.OptionalInt;
@@ -20,6 +21,8 @@ public final class AuditSite {
   private final boolean buried;
   private final CellSource cells;
   private final BitSet insidePieces;
+  private final BitSet built;
+  private boolean placedInWorld;
   private AuditGrid openScene;
   private List<WalkMap> waysWalked;
   private final Set<String> faultKeys = new LinkedHashSet<>();
@@ -45,6 +48,7 @@ public final class AuditSite {
     this.buried = buried;
     this.cells = cells;
     insidePieces = new BitSet(grid.volume());
+    built = new BitSet(grid.volume());
     for (final PlacedPiece piece : pieces) {
       for (int x = piece.originX(); x <= piece.maxX(); x++) {
         for (int z = piece.originZ(); z <= piece.maxZ(); z++) {
@@ -53,7 +57,18 @@ public final class AuditSite {
           }
         }
       }
+      for (final Template.Block block : piece.template().blocks()) {
+        final int[] at = piece.world(block.x(), block.y(), block.z());
+        if (grid.contains(at[0], at[1], at[2])) {
+          built.set(grid.index(at[0], at[1], at[2]));
+        }
+      }
     }
+  }
+
+  public AuditSite placedInWorld() {
+    placedInWorld = true;
+    return this;
   }
 
   public AuditGrid openScene() {
@@ -115,12 +130,14 @@ public final class AuditSite {
     return grid.contains(x, y, z) && insidePieces.get(grid.index(x, y, z));
   }
 
+  public boolean isTerrain(final int x, final int y, final int z) {
+    return grid.contains(x, y, z) && !built.get(grid.index(x, y, z));
+  }
+
   public void report(
       final AuditRule rule, final int x, final int y, final int z, final String note) {
-    final PlacedPiece owner =
-        pieces.stream().filter(piece -> piece.contains(x, y, z)).findFirst().orElse(null);
-    if (owner == null) {
-      add(new AuditFault(rule, name, x, y, z, note));
+    final PlacedPiece owner = ownerOf(x, y, z);
+    if (owner == null || (placedInWorld && isTerrain(x, y, z))) {
       return;
     }
     final int[] local = owner.local(x, y, z);
@@ -136,6 +153,25 @@ public final class AuditSite {
     if (!exempt) {
       add(new AuditFault(rule, template.path(), local[0], local[1], local[2], note));
     }
+  }
+
+  public void reportOne(final AuditRule rule, final List<int[]> cells, final String note) {
+    cells.stream()
+        .filter(cell -> ownerOf(cell[0], cell[1], cell[2]) != null)
+        .min(
+            Comparator.comparing(
+                    (int[] cell) -> ownerOf(cell[0], cell[1], cell[2]).template().path())
+                .thenComparing(this::localOrder))
+        .ifPresent(cell -> report(rule, cell[0], cell[1], cell[2], note));
+  }
+
+  private String localOrder(final int[] cell) {
+    final int[] local = ownerOf(cell[0], cell[1], cell[2]).local(cell[0], cell[1], cell[2]);
+    return String.format("%05d %05d %05d", local[1], local[0], local[2]);
+  }
+
+  private PlacedPiece ownerOf(final int x, final int y, final int z) {
+    return pieces.stream().filter(piece -> piece.contains(x, y, z)).findFirst().orElse(null);
   }
 
   public void add(final AuditFault fault) {

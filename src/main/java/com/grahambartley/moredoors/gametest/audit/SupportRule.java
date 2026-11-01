@@ -29,28 +29,10 @@ final class SupportRule {
     final List<int[]> largest = largestOf(parts);
     for (final List<int[]> part : parts) {
       if (part != largest && !standsOnWhatIsBelowIt(site, part)) {
-        final int[] lowest = lowest(part);
-        site.report(
-            AuditRule.FLOATING,
-            lowest[0],
-            lowest[1],
-            lowest[2],
-            part.size() + " blocks touch nothing that stands");
+        site.reportOne(AuditRule.FLOATING, part, part.size() + " blocks touch nothing that stands");
       }
     }
     overhangs(site, grid);
-  }
-
-  private static int[] lowest(final List<int[]> part) {
-    int[] best = part.getFirst();
-    for (final int[] cell : part) {
-      if (cell[1] < best[1]
-          || (cell[1] == best[1]
-              && (cell[0] < best[0] || (cell[0] == best[0] && cell[2] < best[2])))) {
-        best = cell;
-      }
-    }
-    return best;
   }
 
   private static boolean standsOnWhatIsBelowIt(final AuditSite site, final List<int[]> part) {

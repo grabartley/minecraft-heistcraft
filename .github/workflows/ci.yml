@@ -40,6 +40,9 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
+      - name: Check generated structures match their scripts
+        run: python3 tools/structures/generate.py --check
+
       - name: Check formatting (Spotless)
         run: ./gradlew spotlessCheck --configuration-cache --build-cache
 

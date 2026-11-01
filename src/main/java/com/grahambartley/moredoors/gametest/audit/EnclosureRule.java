@@ -1,8 +1,6 @@
 package com.grahambartley.moredoors.gametest.audit;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import java.util.ArrayDeque;
-import java.util.Deque;
 
 final class EnclosureRule {
 
@@ -19,7 +17,7 @@ final class EnclosureRule {
     }
     final int ground = site.groundY().getAsInt();
     final AuditGrid grid = site.grid();
-    final LongOpenHashSet outside = outdoorAir(grid, ground);
+    final LongOpenHashSet outside = skyAbove(grid, ground);
     grid.forEachCell(
         (x, y, z, cell) -> {
           if (y > ground && isHidden(site, x, y, z, cell) && touches(outside, x, y, z)) {
@@ -60,29 +58,15 @@ final class EnclosureRule {
     return false;
   }
 
-  private static LongOpenHashSet outdoorAir(final AuditGrid grid, final int ground) {
-    final LongOpenHashSet seen = new LongOpenHashSet();
-    final Deque<int[]> queue = new ArrayDeque<>();
+  private static LongOpenHashSet skyAbove(final AuditGrid grid, final int ground) {
+    final LongOpenHashSet open = new LongOpenHashSet();
     for (int x = grid.minX(); x <= grid.maxX(); x++) {
       for (int z = grid.minZ(); z <= grid.maxZ(); z++) {
-        queue.add(new int[] {x, grid.maxY(), z});
-        seen.add(WalkMap.key(x, grid.maxY(), z));
-      }
-    }
-    while (!queue.isEmpty()) {
-      final int[] next = queue.poll();
-      for (final int[] face : FACES) {
-        final int nx = next[0] + face[0];
-        final int ny = next[1] + face[1];
-        final int nz = next[2] + face[2];
-        if (ny > ground
-            && grid.contains(nx, ny, nz)
-            && !grid.at(nx, ny, nz).hasBody()
-            && seen.add(WalkMap.key(nx, ny, nz))) {
-          queue.add(new int[] {nx, ny, nz});
+        for (int y = grid.maxY(); y > ground && !grid.at(x, y, z).hasBody(); y--) {
+          open.add(WalkMap.key(x, y, z));
         }
       }
     }
-    return seen;
+    return open;
   }
 }

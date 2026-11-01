@@ -337,6 +337,12 @@ One audit runs in two places, and a person finishes the job.
 
 An exception is an explicit tag in the structure data with a reason, never a silent skip.
 
+The walk moves a box of the body's real size against real collision shapes, in quarter blocks. A player is 0.6 wide and 1.8 tall, and a mob uses its own size. A body climbs a step of 0.6 blocks without a jump, and a jump adds up to one block, or 1.25 when testing a barrier. It falls at most three blocks, and only a player climbs ladders. Multi-piece structures join by their jigsaws before they are walked. A door that can only be reached by jumping is a fault of its own, even if a route exists.
+
+The way out HEIST-19 keeps is the one route allowed round a shut barrier. The walk does not count a route through the ground kept clear around a `way_out` or `entrance` marker, or a route that leaves the structure's pieces.
+
+Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt` and `known_site_faults.txt`. A fault not on the list fails the build, and in the template check so does a line whose fault has gone. Both files must be empty before a pull request touching a structure is ready.
+
 **Worldgen check.** Grows real sites for every structure and variant, in all rotations, on flat, sloped and shore ground, then runs the same walk on the placed blocks. It also walks from open ground to every way in, runs real mob pathfinding from each guard post and from each Bellringer post to each bell pull, runs each failsafe and checks the way out, and looks for exposed shell, buried doors, doors in mid air and terrain against walls. A site that cannot pass is refused at placement, or the terrain handling is fixed.
 
 **Walkthrough.** A real client, on foot, with no teleports inside a site. Enter by every way in, visit every room, leave by every way out, and photograph each room. The report lists each room with a pass or fail.

@@ -23,7 +23,6 @@ final class BlockShapes {
           "minecraft:torch",
           "minecraft:redstone_wire",
           "minecraft:fire",
-          "minecraft:jigsaw",
           "more-doors:vault_marker",
           "more-doors:sealed_door_seed",
           "more-doors:side_door_seed",
@@ -35,6 +34,7 @@ final class BlockShapes {
           Map.entry("minecraft:campfire", new double[] {0, 0, 0, U, 7, U}),
           Map.entry("minecraft:soul_campfire", new double[] {0, 0, 0, U, 7, U}),
           Map.entry("minecraft:flower_pot", new double[] {5, 0, 5, 11, 6, 11}),
+          Map.entry("minecraft:chest", new double[] {1, 0, 1, 15, 14, 15}),
           Map.entry("minecraft:stonecutter", new double[] {0, 0, 0, U, 9, U}),
           Map.entry("minecraft:sculk_sensor", new double[] {0, 0, 0, U, 8, U}),
           Map.entry("minecraft:sculk_shrieker", new double[] {0, 0, 0, U, 8, U}),
@@ -119,7 +119,32 @@ final class BlockShapes {
           BlockShape.ofBoxes(
               0, 0, 0, U, (Integer.parseInt(properties.getOrDefault("layers", "1")) - 1) * 2.0, U);
       case "more-doors:vault_shutter" -> shutter(properties);
+      case "more-doors:locksmith_bench" -> bench(properties.getOrDefault("facing", "north"));
       default -> BlockShape.FULL;
+    };
+  }
+
+  private static BlockShape bench(final String facing) {
+    return flat(
+        List.of(
+            new double[] {0, 0, 0, U, 12, U},
+            turned(facing, 1, 12, 13, 15, U, U),
+            turned(facing, 9, 12, 1, 15, 15, 8)));
+  }
+
+  private static double[] turned(
+      final String facing,
+      final double west,
+      final double bottom,
+      final double north,
+      final double east,
+      final double top,
+      final double south) {
+    return switch (facing) {
+      case "east" -> new double[] {U - south, bottom, west, U - north, top, east};
+      case "south" -> new double[] {U - east, bottom, U - south, U - west, top, U - north};
+      case "west" -> new double[] {north, bottom, U - east, south, top, U - west};
+      default -> new double[] {west, bottom, north, east, top, south};
     };
   }
 

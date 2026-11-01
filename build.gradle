@@ -121,6 +121,12 @@ processResources {
 	}
 }
 
+tasks.named("runGametest") {
+	doFirst {
+		delete "build/gametest/world"
+	}
+}
+
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
 }

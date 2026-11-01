@@ -52,6 +52,8 @@
       "com.grahambartley.moredoors.gametest.VaultGenerationGameTest",
       "com.grahambartley.moredoors.gametest.VaultSculkGameTest",
       "com.grahambartley.moredoors.gametest.VaultTemplatesGameTest",
+      "com.grahambartley.moredoors.gametest.VaultSiteAuditGameTest",
+      "com.grahambartley.moredoors.gametest.ShapeBookGameTest",
       "com.grahambartley.moredoors.gametest.VaultChainsGameTest",
       "com.grahambartley.moredoors.gametest.VaultDrownedGameTest",
       "com.grahambartley.moredoors.gametest.VaultChunkGameTest",

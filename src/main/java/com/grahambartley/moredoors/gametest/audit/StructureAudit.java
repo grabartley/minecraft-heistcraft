@@ -4,11 +4,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
 
 public final class StructureAudit {
+
+  private static final String SHOP_FOLDER = "village/";
 
   private StructureAudit() {}
 
@@ -58,7 +61,18 @@ public final class StructureAudit {
             .forEach(layout -> layouts.putIfAbsent(signature(layout), layout));
       }
     }
+    library.templates().values().stream()
+        .filter(template -> template.path().startsWith(SHOP_FOLDER))
+        .map(StructureAudit::shopAlone)
+        .forEach(layout -> layouts.putIfAbsent(signature(layout), layout));
     return List.copyOf(layouts.values());
+  }
+
+  private static Layout shopAlone(final Template template) {
+    final StructureDef alone =
+        new StructureDef(template.path(), template.path(), 0, OptionalInt.of(0), false);
+    return new Layout(
+        template.path(), alone, List.of(new PlacedPiece(template, 0, 0, 0, 0)), List.of());
   }
 
   private static int widestPool(final TemplateLibrary library, final Layout layout) {

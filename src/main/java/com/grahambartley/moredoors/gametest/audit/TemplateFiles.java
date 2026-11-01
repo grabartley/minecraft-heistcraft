@@ -52,7 +52,7 @@ public final class TemplateFiles {
     }
   }
 
-  static Template parse(final String path, final NbtCompound root) {
+  public static Template parse(final String path, final NbtCompound root) {
     final NbtList palette = root.getList("palette", NbtElement.COMPOUND_TYPE);
     final List<Template.Block> blocks = new ArrayList<>();
     for (final NbtElement element : root.getList("blocks", NbtElement.COMPOUND_TYPE)) {

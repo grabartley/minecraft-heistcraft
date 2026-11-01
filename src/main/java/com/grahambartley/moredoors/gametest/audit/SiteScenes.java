@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.gametest.audit;
 
 import com.grahambartley.moredoors.vault.site.VaultExits;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,8 @@ import java.util.stream.Stream;
 public final class SiteScenes {
 
   private static final String CAGE = "more-doors:vault_cage";
+  private static final String SEALED_DOOR = "more-doors:sealed_vault_door";
+  private static final String SIDE_DOOR = "more-doors:sculk_door";
   private static final String IRON_DOOR = "minecraft:iron_door";
   private static final String IRON_TRAPDOOR = "minecraft:iron_trapdoor";
 
@@ -29,6 +32,7 @@ public final class SiteScenes {
                           door.closedCells()
                               .forEach(cell -> grid.put(cell[0], cell[1], cell[2], AuditCell.AIR)));
               openHinges(site, grid);
+              openGrownDoors(grid);
             });
   }
 
@@ -71,8 +75,19 @@ public final class SiteScenes {
     sideDoors.forEach((pos, cell) -> grid.put(pos[0], pos[1], pos[2], cell));
   }
 
+  private static void openGrownDoors(final AuditGrid grid) {
+    final List<int[]> cells = new ArrayList<>();
+    grid.forEachCell(
+        (x, y, z, cell) -> {
+          if (cell.is(SEALED_DOOR) || cell.is(SIDE_DOOR)) {
+            cells.add(new int[] {x, y, z});
+          }
+        });
+    cells.forEach(cell -> grid.put(cell[0], cell[1], cell[2], AuditCell.AIR));
+  }
+
   private static boolean isSideDoor(final AuditCell cell) {
-    return cell.is("more-doors:side_door_seed") || cell.is("more-doors:sculk_door");
+    return cell.is("more-doors:side_door_seed") || cell.is(SIDE_DOOR);
   }
 
   private static void openHinges(final AuditSite site, final AuditGrid grid) {

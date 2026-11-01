@@ -5,9 +5,12 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 
 public final class WaysIn {
+
+  private static final int HIGHEST_DOORSTEP = 6;
 
   private WaysIn() {}
 
@@ -45,7 +48,9 @@ public final class WaysIn {
             continue;
           }
           for (int y = piece.originY(); y <= piece.maxY(); y++) {
-            if (onRim(layout, x, y, z, piece) && isMouth(grid, walker, x, y, z)) {
+            if (onRim(layout, x, y, z, piece)
+                && isMouth(grid, walker, x, y, z)
+                && !isRoofEdge(grid, layout, x, y, z)) {
               open.add(WalkMap.key(x, y, z));
             }
           }
@@ -61,6 +66,20 @@ public final class WaysIn {
         || !inAnyPiece(layout, x - 1, y, z)
         || !inAnyPiece(layout, x, y, z + 1)
         || !inAnyPiece(layout, x, y, z - 1);
+  }
+
+  private static boolean isRoofEdge(
+      final AuditGrid grid, final Layout layout, final int x, final int y, final int z) {
+    final OptionalInt ground = layout.structure().groundY();
+    if (ground.isEmpty() || y <= ground.getAsInt() + HIGHEST_DOORSTEP) {
+      return false;
+    }
+    for (int up = y + 2; up <= grid.maxY(); up++) {
+      if (grid.at(x, up, z).hasBody()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static boolean isMouth(

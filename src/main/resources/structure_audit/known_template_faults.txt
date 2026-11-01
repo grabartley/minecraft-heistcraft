@@ -371,6 +371,10 @@ REACH vault/mint/vault_room_b 20,3,17 | deposit_box cannot be reached from the w
 REACH vault/mint/vault_room_b 20,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
 REACH vault/mint/vault_room_b 24,3,10 | deposit_box cannot be reached from the way in at -83,1,-3
 REACH vault/mint/vault_room_b 9,10,10 | lamp cannot be reached from the way in at -83,1,-3
+REACH village/plains/locksmith_shop 1,1,4 | minecraft:oak_door cannot be reached from the way in at 3,5,0
+REACH village/savanna/locksmith_shop 1,1,4 | minecraft:acacia_door cannot be reached from the way in at 3,6,0
+REACH village/snowy/locksmith_shop 1,1,4 | minecraft:spruce_door cannot be reached from the way in at 3,6,0
+REACH village/taiga/locksmith_shop 1,1,4 | minecraft:spruce_door cannot be reached from the way in at 3,5,0
 ROOM vault/black_treasury/gatehouse_a 28,22,17 | a room of 9 cells has no way in
 ROOM vault/black_treasury/gatehouse_a 7,23,11 | a room of 66 cells has no way in
 ROOM vault/black_treasury/gatehouse_a 7,23,23 | a room of 66 cells has no way in
@@ -606,6 +610,7 @@ STAIR_RISE vault/customs_house/temperate/hall_a 16,15,18 | the next step up rise
 STAIR_RISE vault/customs_house/temperate/hall_b 14,15,18 | the next step up rises 1.0 blocks, more than a walk step
 STAIR_RISE vault/customs_house/temperate/hall_b 15,15,18 | the next step up rises 1.0 blocks, more than a walk step
 STAIR_RISE vault/customs_house/temperate/hall_b 16,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE village/plains/locksmith_shop 0,0,4 | the next step up rises 3.0 blocks, more than a walk step
 WAY_OUT vault/deep_reserve/vault_room_a 11,4,6 | with shutters and cages shut there is no walk from this box to outside
 WAY_OUT vault/deep_reserve/vault_room_a 16,4,18 | with shutters and cages shut there is no walk from this box to outside
 WAY_OUT vault/deep_reserve/vault_room_a 16,4,6 | with shutters and cages shut there is no walk from this box to outside

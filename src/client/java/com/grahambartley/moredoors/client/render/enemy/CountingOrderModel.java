@@ -50,15 +50,7 @@ public abstract class CountingOrderModel<T extends CountingOrderEntity>
     root.traverse().forEach(ModelPart::resetTransform);
     head.yaw = headYaw * MathHelper.RADIANS_PER_DEGREE;
     head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;
-    gait(limbAngle, limbDistance);
     pose(entity, limbAngle, limbDistance, age);
-  }
-
-  protected void gait(final float limbAngle, final float limbDistance) {
-    rightLeg.pitch = GaitCurves.stride(limbAngle, limbDistance);
-    leftLeg.pitch = -GaitCurves.stride(limbAngle, limbDistance);
-    rightArm.pitch = -GaitCurves.armStride(limbAngle, limbDistance);
-    leftArm.pitch = GaitCurves.armStride(limbAngle, limbDistance);
   }
 
   protected abstract void pose(T entity, float limbAngle, float limbDistance, float age);

@@ -51,11 +51,9 @@ public abstract class ClipEnemyModel<T extends CountingOrderEntity> extends Coun
   }
 
   @Override
-  protected final void gait(final float limbAngle, final float limbDistance) {}
-
-  @Override
   protected final void pose(
       final T entity, final float limbAngle, final float limbDistance, final float age) {
+    ambient(age);
     final EnemyAnimations animations = entity.animations();
     final float partialTick = MathHelper.fractionalPart(age);
     for (final Map.Entry<EnemyClip, Animation> entry : clips.entrySet()) {
@@ -75,4 +73,6 @@ public abstract class ClipEnemyModel<T extends CountingOrderEntity> extends Coun
       }
     }
   }
+
+  protected void ambient(final float age) {}
 }

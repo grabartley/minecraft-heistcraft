@@ -11,6 +11,7 @@ public enum EnemyClip {
   RUN,
   WINDUP,
   ACTION,
+  REACT,
   HIT,
   DEATH;
 

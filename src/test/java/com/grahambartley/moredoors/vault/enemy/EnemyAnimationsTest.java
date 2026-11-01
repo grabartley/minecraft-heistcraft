@@ -7,8 +7,10 @@ import org.junit.jupiter.api.Test;
 
 class EnemyAnimationsTest {
 
-  private static final EnemyCues WINDING = new EnemyCues(false, false, true, false, false, false);
-  private static final EnemyCues STANDING = new EnemyCues(false, false, false, false, false, false);
+  private static final EnemyCues WINDING =
+      new EnemyCues(false, false, true, false, false, false, false);
+  private static final EnemyCues STANDING =
+      new EnemyCues(false, false, false, false, false, false, false);
 
   @Test
   void aCueStartsItsClipAndSilenceStopsIt() {

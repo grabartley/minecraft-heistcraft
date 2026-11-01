@@ -9,22 +9,20 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 
-public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
+public final class AuditorModel extends ClipEnemyModel<AuditorEntity> {
+
+  private static final float WALK_LIMBS = 3.5f;
 
   private final ModelPart coins;
-  private final ModelPart scales;
-  private final ModelPart ledger;
 
   public AuditorModel(final ModelPart root) {
-    super(root);
+    super(root, "auditor", WALK_LIMBS, WALK_LIMBS);
     coins = body.getChild("coins");
-    scales = rightArm.getChild("scales");
-    ledger = leftArm.getChild("ledger");
   }
 
   public static TexturedModelData getTexturedModelData() {
     ModelData modelData = new ModelData();
-    ModelPartData modelPartData = modelData.getRoot();
+    ModelPartData modelPartData = wholeBody(modelData);
     ModelPartData head =
         modelPartData.addChild(
             "head",
@@ -45,7 +43,7 @@ public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
                 .cuboid(-3.0F, -23.0F, -3.0F, 6.0F, 4.0F, 6.0F, new Dilation(0.0F))
                 .uv(183, 143)
                 .cuboid(-1.0F, -26.0F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, -4.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -28.0F, 0.0F));
 
     ModelPartData body =
         modelPartData.addChild(
@@ -65,7 +63,7 @@ public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
                 .cuboid(-13.0F, 21.0F, -11.0F, 26.0F, 6.0F, 22.0F, new Dilation(0.0F))
                 .uv(57, 72)
                 .cuboid(-10.0F, 13.0F, -7.0F, 20.0F, 2.0F, 14.0F, new Dilation(0.2F)),
-            ModelTransform.pivot(0.0F, -4.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -28.0F, 0.0F));
 
     ModelPartData coins =
         body.addChild(
@@ -95,7 +93,7 @@ public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
                 .cuboid(-3.0F, 17.0F, -4.0F, 4.0F, 4.0F, 8.0F, new Dilation(0.0F))
                 .uv(228, 143)
                 .cuboid(-6.0F, 18.0F, -1.0F, 3.0F, 2.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-11.0F, -1.0F, 0.0F));
+            ModelTransform.pivot(-11.0F, -25.0F, 0.0F));
 
     ModelPartData scales =
         right_arm.addChild(
@@ -129,7 +127,7 @@ public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
                 .cuboid(-3.0F, 11.0F, -7.0F, 8.0F, 6.0F, 14.0F, new Dilation(0.0F))
                 .uv(222, 120)
                 .cuboid(-1.0F, 17.0F, -4.0F, 4.0F, 4.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(11.0F, -1.0F, 0.0F));
+            ModelTransform.pivot(11.0F, -25.0F, 0.0F));
 
     ModelPartData ledger =
         left_arm.addChild(
@@ -165,7 +163,7 @@ public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
             ModelPartBuilder.create()
                 .uv(216, 72)
                 .cuboid(-3.0F, 5.0F, -14.0F, 6.0F, 3.0F, 14.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-4.0F, 16.0F, 0.0F));
+            ModelTransform.pivot(-4.0F, -8.0F, 0.0F));
 
     ModelPartData left_leg =
         modelPartData.addChild(
@@ -173,22 +171,13 @@ public final class AuditorModel extends CountingOrderModel<AuditorEntity> {
             ModelPartBuilder.create()
                 .uv(0, 93)
                 .cuboid(-3.0F, 5.0F, -14.0F, 6.0F, 3.0F, 14.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(4.0F, 16.0F, 0.0F));
+            ModelTransform.pivot(4.0F, -8.0F, 0.0F));
     return TexturedModelData.of(modelData, 256, 256);
   }
 
   @Override
-  protected void pose(
-      final AuditorEntity entity,
-      final float limbAngle,
-      final float limbDistance,
-      final float age) {
-    leftArm.pitch = 0.0f;
-    rightArm.pitch = 0.0f;
+  protected void ambient(final float age) {
     coins.yaw = age * GaitCurves.COIN_SPIN;
     coins.pivotY += GaitCurves.bob(age);
-    scales.roll += GaitCurves.jingle(limbAngle, limbDistance, age) / 3.0f;
-    ledger.pivotY += GaitCurves.bob(age) / 2.0f;
-    rightArm.pitch += GaitCurves.overhead(handSwingProgress);
   }
 }

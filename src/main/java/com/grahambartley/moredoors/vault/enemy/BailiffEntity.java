@@ -9,9 +9,6 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
@@ -25,8 +22,6 @@ import net.minecraft.world.World;
 
 public final class BailiffEntity extends CountingOrderEntity {
 
-  private static final TrackedData<Boolean> WINDING_UP =
-      DataTracker.registerData(BailiffEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
   private static final long SHIELD_DOWN_TICKS = 100L;
   private static final float TURN_PER_TICK = 5.0f;
   private static final float STEP_VOLUME = 1.4f;
@@ -51,34 +46,10 @@ public final class BailiffEntity extends CountingOrderEntity {
   }
 
   @Override
-  protected void initDataTracker(final DataTracker.Builder builder) {
-    super.initDataTracker(builder);
-    builder.add(WINDING_UP, false);
-  }
-
-  @Override
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new BailiffPursuitGoal(this));
     targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-  }
-
-  public boolean isWindingUp() {
-    return dataTracker.get(WINDING_UP);
-  }
-
-  void setWindingUp(final boolean windingUp) {
-    dataTracker.set(WINDING_UP, windingUp);
-  }
-
-  @Override
-  protected boolean cuesWindUp() {
-    return isWindingUp();
-  }
-
-  @Override
-  protected boolean cuesAction() {
-    return handSwinging;
   }
 
   @Override

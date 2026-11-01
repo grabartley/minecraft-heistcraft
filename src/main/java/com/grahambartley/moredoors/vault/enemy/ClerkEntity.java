@@ -27,8 +27,10 @@ public final class ClerkEntity extends CountingOrderEntity {
   private static final float HIDES_FROM = 8.0f;
   private static final double HIDE_SPEED = 1.0;
   private static final double BOLT_SPEED = 1.3;
+  private static final int DIVE_TICKS = 8;
 
   private final ClerkPatience patience = new ClerkPatience();
+  private int hidingFor;
 
   public ClerkEntity(final EntityType<? extends ClerkEntity> type, final World world) {
     super(type, world);
@@ -71,6 +73,22 @@ public final class ClerkEntity extends CountingOrderEntity {
 
   public boolean isHiding() {
     return dataTracker.get(HIDING);
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    hidingFor = isHiding() ? hidingFor + 1 : 0;
+  }
+
+  @Override
+  protected boolean cuesWindUp() {
+    return isHiding() && hidingFor < DIVE_TICKS;
+  }
+
+  @Override
+  protected boolean cuesAction() {
+    return isHiding() && hidingFor >= DIVE_TICKS;
   }
 
   @Override

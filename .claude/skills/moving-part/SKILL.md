@@ -38,10 +38,10 @@ The player's pose is a keyframe file on four vanilla bones, per [ADR 0025](../..
 Enemies play vanilla `Animation` clips, with no library. To give an enemy clips:
 
 1. Rebuild its rig in the bbmodel MCP from its model class: x is `-javaX`, y is `24 - javaY`, and z stays. Put the six limbs under a `whole` group with its origin at the feet.
-2. Author clips named after `EnemyClip`: `idle`, `idle_one`, `idle_two`, `walk`, `run`, `windup`, `action`, `hit`, `death`. Leave out what the enemy never does. Keep `death` to 1 second, as the game removes the body then.
+2. Author clips named after `EnemyClip`: `idle`, `idle_one`, `idle_two`, `walk`, `run`, `windup`, `action`, `react`, `hit`, `death`. Leave out what the enemy never does. Keep `death` to 1 second, as the game removes the body then.
 3. Run `bbmodel_validate_animations`, review poses, then `bbmodel_export_bedrock_animation` to `assets/more-doors/animation/enemy/<enemy>.animation.json`. Copy the project to `tools/models/`.
 4. Extend `ClipEnemyModel`. Build the parts on `wholeBody(modelData)`, take 24 off each top level pivot's y, and pass the limb distance of one stride cycle, which keeps the feet from sliding.
-5. Override `cuesWindUp`, `cuesAction` and `cuesRun` on the entity, from tracked data or a vanilla synced field.
+5. Wind ups use `setWindingUp`, and swings use `handSwinging`, so melee enemies need no overrides: use `WindUpMeleeGoal`, with the `windup` clip as long as its wind up. Override `cuesWindUp`, `cuesAction`, `cuesReact` and `cuesRun` for anything else, from tracked data, an entity status or a vanilla synced field.
 
 ## Checking It
 

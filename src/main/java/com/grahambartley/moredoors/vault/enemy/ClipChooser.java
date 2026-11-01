@@ -26,6 +26,9 @@ public final class ClipChooser {
     } else if (cues.windingUp()) {
       playing.add(EnemyClip.WINDUP);
     }
+    if (cues.reacting()) {
+      playing.add(EnemyClip.REACT);
+    }
     if (cues.hurt()) {
       playing.add(EnemyClip.HIT);
     }

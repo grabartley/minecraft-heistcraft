@@ -1,15 +1,18 @@
 package com.grahambartley.moredoors.vault.enemy;
 
 import com.grahambartley.moredoors.sound.EnemySoundEvents;
+import java.util.EnumSet;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.EvokerFangsEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public final class AuditorLevyGoal extends Goal {
 
+  private static final int WIND_UP_TICKS = 16;
   private static final int LINE_LENGTH = 9;
   private static final double STEP = 1.25;
   private static final int LOOK_FOR_FLOOR = 4;
@@ -18,9 +21,11 @@ public final class AuditorLevyGoal extends Goal {
 
   private final AuditorEntity mob;
   private int cooldown;
+  private int windUp;
 
   public AuditorLevyGoal(final AuditorEntity mob) {
     this.mob = mob;
+    setControls(EnumSet.of(Control.MOVE, Control.LOOK));
   }
 
   @Override
@@ -35,15 +40,44 @@ public final class AuditorLevyGoal extends Goal {
 
   @Override
   public boolean shouldContinue() {
-    return false;
+    return windUp > 0 && mob.getTarget() != null;
+  }
+
+  @Override
+  public boolean shouldRunEveryTick() {
+    return true;
   }
 
   @Override
   public void start() {
-    final LivingEntity target = mob.getTarget();
-    final AuditorPhase phase = mob.phase();
-    cooldown = phase.levyEveryTicks();
+    cooldown = mob.phase().levyEveryTicks();
+    windUp = WIND_UP_TICKS;
+    mob.setWindingUp(true);
+    mob.getNavigation().stop();
     mob.playSound(EnemySoundEvents.AUDITOR_LEVY, 2.0f, 1.0f);
+  }
+
+  @Override
+  public void tick() {
+    final LivingEntity target = mob.getTarget();
+    if (target != null) {
+      mob.getLookControl().lookAt(target);
+    }
+    windUp--;
+    if (windUp == 0 && target != null) {
+      mob.swingHand(Hand.MAIN_HAND);
+      levy(target);
+    }
+  }
+
+  @Override
+  public void stop() {
+    windUp = 0;
+    mob.setWindingUp(false);
+  }
+
+  private void levy(final LivingEntity target) {
+    final AuditorPhase phase = mob.phase();
     final float toward =
         (float) MathHelper.atan2(target.getZ() - mob.getZ(), target.getX() - mob.getX());
     final int lines = phase.levyLines();

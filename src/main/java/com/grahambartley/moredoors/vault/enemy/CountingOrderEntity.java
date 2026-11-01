@@ -9,6 +9,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
@@ -29,6 +32,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final int TICKS_PER_SECOND = 20;
 
   private static final float MOVING_LIMB_SPEED = 0.08f;
+  private static final TrackedData<Boolean> WINDING_UP =
+      DataTracker.registerData(CountingOrderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
   private final EnemyAnimations animations = new EnemyAnimations();
   private VaultPosting posting;
@@ -53,6 +58,20 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     goalSelector.add(2, new net.minecraft.entity.ai.goal.LongDoorInteractGoal(this, true));
   }
 
+  @Override
+  protected void initDataTracker(final DataTracker.Builder builder) {
+    super.initDataTracker(builder);
+    builder.add(WINDING_UP, false);
+  }
+
+  public final boolean isWindingUp() {
+    return dataTracker.get(WINDING_UP);
+  }
+
+  final void setWindingUp(final boolean windingUp) {
+    dataTracker.set(WINDING_UP, windingUp);
+  }
+
   public final EnemyAnimations animations() {
     return animations;
   }
@@ -71,15 +90,20 @@ public abstract class CountingOrderEntity extends IllagerEntity {
         hurtTime > 0,
         cuesWindUp(),
         cuesAction(),
+        cuesReact(),
         cuesRun(),
         limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
   }
 
   protected boolean cuesWindUp() {
-    return false;
+    return isWindingUp();
   }
 
   protected boolean cuesAction() {
+    return handSwinging;
+  }
+
+  protected boolean cuesReact() {
     return false;
   }
 

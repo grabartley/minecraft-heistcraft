@@ -21,7 +21,7 @@ class ClipChooserTest {
       final boolean acting,
       final boolean running,
       final boolean moving) {
-    return new EnemyCues(dead, hurt, windingUp, acting, running, moving);
+    return new EnemyCues(dead, hurt, windingUp, acting, false, running, moving);
   }
 
   static Stream<Arguments> cases() {

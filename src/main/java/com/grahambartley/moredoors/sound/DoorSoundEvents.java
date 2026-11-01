@@ -50,7 +50,7 @@ public final class DoorSoundEvents {
                   VAULT_CUE_ALARM,
                   VAULT_CUE_FAILSAFE,
                   VAULT_KLAXON),
-              EnemySoundEvents.ALL.stream())
+              Stream.concat(EnemySoundEvents.ALL.stream(), KitSoundEvents.ALL.stream()))
           .toList();
 
   private DoorSoundEvents() {}

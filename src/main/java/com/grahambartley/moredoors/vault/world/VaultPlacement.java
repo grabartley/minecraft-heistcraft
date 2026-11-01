@@ -51,6 +51,10 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
     return vault;
   }
 
+  public int regionSize() {
+    return getSpacing();
+  }
+
   private Spread spread() {
     return new Spread(vault, baseSpacing(), baseSeparation(), getSpreadType());
   }

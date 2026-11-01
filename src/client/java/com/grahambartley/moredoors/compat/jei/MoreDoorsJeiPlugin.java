@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
 import com.grahambartley.moredoors.compat.VaultItemInfo;
+import com.grahambartley.moredoors.compat.VaultKitInfo;
 import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
@@ -49,7 +50,8 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
             Stream.of(
                     AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
                     HatchInfo.forHatches(ModHatches.hatches()),
-                    VaultItemInfo.forShippedItems())
+                    VaultItemInfo.forShippedItems(),
+                    VaultKitInfo.forShippedItems())
                 .flatMap(List::stream)
                 .toList(),
         DyeItem::byColor,

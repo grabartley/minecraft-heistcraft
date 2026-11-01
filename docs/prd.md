@@ -826,7 +826,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | SMITH-10 | A locksmith offers every trade of a level, not a random two |
 | SMITH-11 | One shift click on a result buys one lock with one key, or one copied key. A full inventory refuses a lock and gives no key |
 | SMITH-12 | Key copying takes a key of any metal, and the copy is the same metal. A key not cut to any lock cannot be copied |
-| SMITH-13 | Until vaults ship, the master level sells nothing and buys diamonds. Master Craftsman is earned by any trade with a master locksmith |
+| SMITH-13 | With vaults off, the master level sells nothing and buys diamonds. With `vaultsEnabled` on, it also sells a stethoscope, rope cutters, a thermal drill while `drillEnabled` is on, and one survey map for each structure type that generates. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
 | SMITH-14 | `locksmithShopsEnabled` and `locksmithEnabled` apply to chunks generated after a change, with no restart |
 
 **Not supported:** a villager that copies a key it has not been handed; shops in existing villages; a locksmith who picks locks for the player.
@@ -1034,7 +1034,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | Requirement | Statement |
 |---|---|
 | HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
-| HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended |
+| HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended, which means no player in survival or adventure is within 8 blocks. It resumes when one returns, and is used up when it breaks through |
 | HEIST-25 | Rope cutters disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type |
 | HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. A player gets one Seal from each Deep Reserve they rob |
 | HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |

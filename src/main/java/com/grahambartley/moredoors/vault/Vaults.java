@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.vault.failsafe.VaultFailsafeInstall;
 import com.grahambartley.moredoors.vault.heat.VaultFootsteps;
 import com.grahambartley.moredoors.vault.heat.VaultTamperHeat;
 import com.grahambartley.moredoors.vault.heat.VaultTicker;
+import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.loot.DepositBoxes;
 import com.grahambartley.moredoors.vault.loot.RescueBoxes;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
@@ -33,6 +34,7 @@ public final class Vaults {
     DepositBoxes.register();
     VaultItems.register();
     VaultLootTypes.register();
+    VaultKit.register();
   }
 
   public static void register() {
@@ -48,5 +50,6 @@ public final class Vaults {
     VaultRetirement.register();
     StolenGoods.install(VaultItems::stolenCount);
     ItemRescues.install(RescueBoxes::deposit);
+    VaultKit.registerBehaviour();
   }
 }

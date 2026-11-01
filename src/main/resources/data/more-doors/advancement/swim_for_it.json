@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "more-doors:copper_lock"
+    },
+    "title": {
+      "translate": "advancements.more-doors.swim_for_it.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.swim_for_it.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "flood_escaped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

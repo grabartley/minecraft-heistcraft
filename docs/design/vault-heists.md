@@ -218,6 +218,10 @@ Sold by the master locksmith, so the villager and the heist feed each other.
 
 A pick is quiet and takes skill. A drill is loud and takes a strong team. Both work, so groups plan around the players they have.
 
+A survey map searches the structure grid over several ticks, with a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, and every guard present at the end earns Loud And Proud.
+
+A run, for Bank Job, lasts from entering a structure until leaving it or until it re-arms. Levels looted are kept per player in a saved ledger beside the sites. Swim For It and The Floor Is Lava are checked when a player leaves after the failsafe has begun, and the ledger's record of a death in the structure rules them out, because a respawn looks like leaving.
+
 ### Rewards
 
 Each player gets their own share once, as with the vanilla vault block, so friends never fight over a box.

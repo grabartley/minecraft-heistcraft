@@ -21,6 +21,7 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
 
   private static final String BATCH = "advancement-tree";
   private static final int LONGEST_CHAIN = 3;
+  private static final int FEWEST_BRANCHES = 9;
   private static final String BACKGROUND =
       "more-doors:textures/gui/advancements/backgrounds/locksmith_blueprint.png";
   private static final Set<String> HIDDEN =
@@ -31,7 +32,16 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
           "nice_try",
           "ding_dong_ditch",
           "mind_the_gap",
-          "security_theatre");
+          "security_theatre",
+          "casing_the_joint",
+          "smooth_criminal",
+          "loud_and_proud",
+          "bank_job",
+          "swim_for_it",
+          "the_floor_is_lava",
+          "quiet_as_a_mouse",
+          "tax_evasion",
+          "home_sweet_vault");
 
   private static List<AdvancementEntry> tab(final TestContext context) {
     final Collection<AdvancementEntry> all =
@@ -59,6 +69,46 @@ public final class AdvancementTreeGameTest implements FabricGameTest {
       context.assertTrue(
           stepsFromTheRoot(context, entry) <= LONGEST_CHAIN,
           entry.id() + " sits too deep in the tree");
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH)
+  public void atLeastNineBranchesStartFromTheRoot(TestContext context) {
+    final long branches =
+        tab(context).stream().filter(entry -> stepsFromTheRoot(context, entry) == 1).count();
+    context.assertTrue(branches >= FEWEST_BRANCHES, "Only " + branches + " branches");
+    context.complete();
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH)
+  public void theVaultBranchHangsFromCasingTheJoint(TestContext context) {
+    context.assertTrue(
+        AdvancementTestSupport.entry(context, "casing_the_joint")
+            .value()
+            .parent()
+            .orElseThrow()
+            .getPath()
+            .equals("root"),
+        "Casing The Joint follows the root");
+    for (final String path :
+        List.of(
+            "smooth_criminal",
+            "loud_and_proud",
+            "bank_job",
+            "swim_for_it",
+            "the_floor_is_lava",
+            "quiet_as_a_mouse",
+            "tax_evasion",
+            "home_sweet_vault")) {
+      context.assertTrue(
+          AdvancementTestSupport.entry(context, path)
+              .value()
+              .parent()
+              .orElseThrow()
+              .getPath()
+              .equals("casing_the_joint"),
+          path + " should follow Casing The Joint");
     }
     context.complete();
   }

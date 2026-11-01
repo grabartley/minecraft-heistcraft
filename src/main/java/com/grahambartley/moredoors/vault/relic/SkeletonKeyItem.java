@@ -8,6 +8,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 
 public final class SkeletonKeyItem extends Item implements SealedDoorTool {
@@ -24,7 +25,8 @@ public final class SkeletonKeyItem extends Item implements SealedDoorTool {
       final ServerWorld world,
       final BlockPos anchor,
       final ServerPlayerEntity player,
-      final ItemStack held) {
+      final ItemStack held,
+      final BlockHitResult hit) {
     if (!ServerConfigHolder.current().vaults().skeletonKeyEnabled()) {
       player.sendMessage(Text.translatable(DISABLED_KEY), true);
       return ActionResult.SUCCESS;

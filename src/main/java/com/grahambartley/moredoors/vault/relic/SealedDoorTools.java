@@ -38,7 +38,7 @@ public final class SealedDoorTools {
       return ActionResult.PASS;
     }
     return LockAnchor.of(server, hit.getBlockPos())
-        .map(anchor -> tool.useOnSealedDoor(server, anchor, user, held))
+        .map(anchor -> tool.useOnSealedDoor(server, anchor, user, held, hit))
         .orElse(ActionResult.PASS);
   }
 }

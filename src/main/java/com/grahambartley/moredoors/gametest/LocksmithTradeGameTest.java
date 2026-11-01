@@ -102,7 +102,7 @@ public final class LocksmithTradeGameTest implements FabricGameTest {
   public void masterKeepsItsSellingSlotEmptyAndBuysDiamonds(TestContext context) {
     context.assertTrue(
         soldAt(context, LocksmithTrades.MASTER).equals(Set.of(Items.EMERALD)),
-        "A master sells nothing until the heist kit ships");
+        "With vaults off a master sells nothing");
     context.assertTrue(
         boughtAt(context, LocksmithTrades.MASTER).equals(Set.of(Items.DIAMOND)),
         "A master buys diamonds");

@@ -39,6 +39,10 @@ public final class VaultSites extends PersistentState {
     return world.getPersistentStateManager().getOrCreate(TYPE, SAVED_DATA_ID);
   }
 
+  public boolean isEmpty() {
+    return sites.isEmpty();
+  }
+
   public Collection<VaultSite> all() {
     return List.copyOf(sites.values());
   }

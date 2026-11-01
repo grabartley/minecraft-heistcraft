@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.vault.failsafe;
 
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.ChunkPos;
 
 public interface VaultFailsafe {
 
@@ -9,5 +10,7 @@ public interface VaultFailsafe {
 
   void run(ServerWorld world, VaultSite site, long elapsedTicks);
 
-  void restore(ServerWorld world, VaultSite site);
+  default void onQuiet(final ServerWorld world, final VaultSite site) {}
+
+  void restoreIn(ServerWorld world, VaultSite site, ChunkPos chunk);
 }

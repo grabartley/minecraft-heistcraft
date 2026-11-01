@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
 import com.grahambartley.moredoors.vault.failsafe.ItemRescues;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafeInstall;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
 import com.grahambartley.moredoors.vault.heat.VaultFootsteps;
 import com.grahambartley.moredoors.vault.heat.VaultSculkCreep;
 import com.grahambartley.moredoors.vault.heat.VaultTamperHeat;
@@ -47,6 +48,7 @@ public final class Vaults {
     SealedDoorKeeper.register();
     VaultAlarm.register();
     VaultFailsafeInstall.register();
+    VaultRestoration.register();
     VaultDrowned.register();
     VaultGarrison.register();
     VaultSculkCreep.register();

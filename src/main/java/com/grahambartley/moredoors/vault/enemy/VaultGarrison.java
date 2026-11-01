@@ -36,9 +36,6 @@ public final class VaultGarrison {
     VaultEvents.BAND_CHANGED.register(VaultGarrison::onBandChanged);
     VaultEvents.ARMED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultEvents.RETIRED.register((world, site) -> dismiss(world, site, guard -> true));
-    VaultEvents.RESTORED.register(
-        (world, site) ->
-            dismiss(world, site, guard -> guard.getCommandTags().contains(CALLED_OUT)));
     VaultNoise.register();
     GuardSight.register();
   }
@@ -81,6 +78,9 @@ public final class VaultGarrison {
 
   private static void onBandChanged(
       final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
+    if (to == HeatBand.QUIET) {
+      dismiss(world, site, guard -> guard.getCommandTags().contains(CALLED_OUT));
+    }
     if (!to.atLeast(HeatBand.ALARM) || from.atLeast(HeatBand.ALARM)) {
       return;
     }

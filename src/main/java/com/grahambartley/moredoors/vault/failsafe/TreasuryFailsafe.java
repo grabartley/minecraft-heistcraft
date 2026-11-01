@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.vault.failsafe;
 
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.ChunkPos;
 
 public final class TreasuryFailsafe implements VaultFailsafe {
 
@@ -11,7 +12,7 @@ public final class TreasuryFailsafe implements VaultFailsafe {
   }
 
   @Override
-  public void restore(final ServerWorld world, final VaultSite site) {
-    FloorDrop.restore(world, site);
+  public void restoreIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
+    FloorDrop.restoreIn(world, site, chunk);
   }
 }

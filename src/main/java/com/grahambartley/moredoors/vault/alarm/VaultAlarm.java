@@ -17,7 +17,6 @@ public final class VaultAlarm {
 
   public static void register() {
     VaultEvents.BAND_CHANGED.register(VaultAlarm::onBandChanged);
-    VaultEvents.RESTORED.register(VaultAlarm::onRestored);
     VaultEvents.ENTERED.register(VaultAlarm::onEntered);
   }
 
@@ -29,10 +28,6 @@ public final class VaultAlarm {
       VaultBells.ringAll(world, site);
       VaultShutters.lower(world, site);
     }
-  }
-
-  private static void onRestored(final ServerWorld world, final VaultSite site) {
-    VaultShutters.raise(world, site);
   }
 
   private static void onEntered(

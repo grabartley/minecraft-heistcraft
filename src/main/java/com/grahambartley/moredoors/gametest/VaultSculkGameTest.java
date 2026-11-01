@@ -122,9 +122,13 @@ public final class VaultSculkGameTest implements FabricGameTest {
     VaultSculkCreep.grow(world, context.getAbsolutePos(new BlockPos(0, 0, 0).add(1, 0, -3)));
     context.expectBlock(Blocks.REDSTONE_LAMP, FIXTURE_ROW);
     VaultEvents.ARMED.invoker().onSiteChanged(world, rig.site());
-    context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 1));
-    context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 2));
-    rig.finish();
+    context.waitAndRun(
+        12,
+        () -> {
+          context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 1));
+          context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 2));
+          rig.finish();
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

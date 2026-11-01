@@ -34,9 +34,22 @@ public final class SiteChunks {
         .allMatch(chunk -> world.isChunkLoaded(chunk.x, chunk.z));
   }
 
+  public static boolean editable(final ServerWorld world, final ChunkPos chunk) {
+    for (int x = chunk.x - TICKET_RADIUS; x <= chunk.x + TICKET_RADIUS; x++) {
+      for (int z = chunk.z - TICKET_RADIUS; z <= chunk.z + TICKET_RADIUS; z++) {
+        if (!world.isChunkLoaded(x, z)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  public static void request(final ServerWorld world, final ChunkPos chunk) {
+    world.getChunkManager().addTicket(TICKET, chunk, TICKET_RADIUS, chunk);
+  }
+
   public static void hold(final ServerWorld world, final VaultSite site) {
-    of(site.bounds()).stream()
-        .map(ChunkPos::new)
-        .forEach(chunk -> world.getChunkManager().addTicket(TICKET, chunk, TICKET_RADIUS, chunk));
+    of(site.bounds()).stream().map(ChunkPos::new).forEach(chunk -> request(world, chunk));
   }
 }

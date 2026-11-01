@@ -38,6 +38,18 @@ class VaultSiteTest {
   }
 
   @Test
+  @DisplayName("fixtures can be read a chunk at a time")
+  void fixturesInAChunk() {
+    final BlockPos near = new BlockPos(3, 3, 3);
+    final BlockPos far = new BlockPos(17, 3, 3);
+    final VaultSite found =
+        SITE.withFixture(VaultFixture.LAMP, near).withFixture(VaultFixture.LAMP, far);
+    assertEquals(List.of(near), found.fixturesIn(VaultFixture.LAMP, new ChunkPos(0, 0)));
+    assertEquals(List.of(far), found.fixturesIn(VaultFixture.LAMP, new ChunkPos(1, 0)));
+    assertEquals(List.of(), found.fixturesIn(VaultFixture.LAMP, new ChunkPos(2, 0)));
+  }
+
+  @Test
   @DisplayName("a fixture is recorded once however often it is found")
   void fixturesAreUnique() {
     final BlockPos bell = new BlockPos(3, 3, 3);

@@ -1,6 +1,10 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.failsafe.FailsafeCells;
+import com.grahambartley.moredoors.vault.failsafe.RestoreJob;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestores;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultRun;
@@ -11,6 +15,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -66,5 +72,81 @@ public final class VaultChunkGameTest implements FabricGameTest {
               run.failsafeStage() == 0 && run.failsafeProgress() == 0L, "Nothing should advance");
           context.complete();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 200)
+  public void aRestoreLoadsItsChunksInTurnAndPutsTheFloorBack(TestContext context) {
+    listen();
+    final ServerWorld world = context.getWorld();
+    final VaultSite alarmed = farSite(world, FAR_CHUNK + 20);
+    final VaultSite site = alarmed.withRun(VaultRun.quiet().withLastInside(world.getTime()));
+    final BlockPos floor = site.entrance();
+    VaultSites.of(world).put(site);
+    FailsafeCells.of(world).addFloor(site.key(), floor, Blocks.GOLD_BLOCK.getDefaultState());
+    VaultRestoration.afterRearm(world, site);
+    context.assertTrue(
+        !world.isChunkLoaded(floor), "Starting a restore should not load anything on the spot");
+    VaultEnemySupport.when(
+        context,
+        180,
+        () -> !VaultRestores.of(world).isRunning(site.key()),
+        "The restore should walk the whole site",
+        () -> {
+          final boolean restored = world.getBlockState(floor).isOf(Blocks.GOLD_BLOCK);
+          VaultSites.of(world).remove(site.key());
+          context.assertTrue(restored, "The floor should come back");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 100)
+  public void aRestoreWaitsOutAnAlarmAndHoldsBackTheReArm(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final VaultSite site = farSite(world, FAR_CHUNK + 40);
+    final VaultSites sites = VaultSites.of(world);
+    sites.put(
+        site.withRun(
+            site.run()
+                .withHeat(70, HeatBand.ALARM)
+                .withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L)
+                .withLastRobbedDay(-100L)));
+    VaultRestoration.afterFailsafe(world, site);
+    final int walk =
+        VaultRestores.of(world).jobs().stream()
+            .filter(job -> job.site() == site.key())
+            .findFirst()
+            .orElseThrow()
+            .chunks()
+            .size();
+    context.waitAndRun(
+        WATCH_TICKS,
+        () -> {
+          final VaultRun run = sites.byKey(site.key()).orElseThrow().run();
+          final int left =
+              VaultRestores.of(world).jobs().stream()
+                  .filter(job -> job.site() == site.key())
+                  .findFirst()
+                  .orElseThrow()
+                  .chunks()
+                  .size();
+          sites.remove(site.key());
+          context.assertTrue(left == walk, "A restore should not run through an alarm");
+          context.assertTrue(run.lastRobbedDay() == -100L, "No re-arm while a restore is open");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void anOpenRestoreSurvivesARestart(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final RestoreJob job =
+        RestoreJob.over(77L, BlockBox.create(BlockPos.ORIGIN, new BlockPos(40, 1, 3)), true, true)
+            .advanced();
+    final VaultRestores restores = new VaultRestores();
+    restores.start(job);
+    final NbtCompound saved = restores.writeNbt(new NbtCompound(), world.getRegistryManager());
+    final VaultRestores read = VaultRestores.read(saved, world.getRegistryManager());
+    context.assertTrue(read.jobs().equals(List.of(job)), "The walk should resume where it stood");
+    context.complete();
   }
 }

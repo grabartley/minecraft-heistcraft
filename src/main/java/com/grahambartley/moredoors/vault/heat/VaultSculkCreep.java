@@ -2,7 +2,7 @@ package com.grahambartley.moredoors.vault.heat;
 
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.failsafe.FailsafeCells;
-import com.grahambartley.moredoors.vault.failsafe.FloorDrop;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
 import com.grahambartley.moredoors.vault.seal.VaultBlocks;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -23,7 +23,7 @@ public final class VaultSculkCreep {
   private VaultSculkCreep() {}
 
   public static void register() {
-    VaultEvents.ARMED.register(FloorDrop::restore);
+    VaultEvents.ARMED.register(VaultRestoration::afterRearm);
   }
 
   public static void grow(final ServerWorld world, final BlockPos noise) {

@@ -30,16 +30,6 @@ public final class VaultEvents {
                 }
               });
 
-  public static final Event<SiteChanged> RESTORED =
-      EventFactory.createArrayBacked(
-          SiteChanged.class,
-          listeners ->
-              (world, site) -> {
-                for (final SiteChanged listener : listeners) {
-                  listener.onSiteChanged(world, site);
-                }
-              });
-
   public static final Event<SiteChanged> RETIRED =
       EventFactory.createArrayBacked(
           SiteChanged.class,

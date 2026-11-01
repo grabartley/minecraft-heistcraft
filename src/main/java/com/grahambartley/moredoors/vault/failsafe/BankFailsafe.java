@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.ChunkPos;
 
 public final class BankFailsafe implements VaultFailsafe {
 
@@ -23,8 +24,8 @@ public final class BankFailsafe implements VaultFailsafe {
   }
 
   @Override
-  public void restore(final ServerWorld world, final VaultSite site) {
-    ShaftCage.lift(world, site);
-    cistern.drain(world, site);
+  public void restoreIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
+    ShaftCage.liftIn(world, site, chunk);
+    cistern.drainIn(world, site, chunk);
   }
 }

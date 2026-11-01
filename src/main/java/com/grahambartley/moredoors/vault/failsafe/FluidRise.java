@@ -7,6 +7,8 @@ import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -17,6 +19,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 
 public final class FluidRise {
 
@@ -89,40 +92,69 @@ public final class FluidRise {
             run -> run.withFailsafe(run.failsafeAtTick(), reachedStage, reachedSeconds));
   }
 
-  public void drain(final ServerWorld world, final VaultSite site) {
+  public void drainIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
     FailsafeCells.of(world)
-        .takeFluids(site.key())
+        .rememberedFluids(site.key())
         .ifPresent(
             standing -> {
-              for (final BlockPos pos : fluidCells(world, site)) {
-                if (!standing.contains(pos)) {
-                  world.setBlockState(pos, Blocks.AIR.getDefaultState());
-                }
+              for (final BlockBox ward : site.wards()) {
+                clipped(ward, chunk)
+                    .ifPresent(part -> drain(world, fluidCells(world, part), standing));
               }
             });
+  }
+
+  private static void drain(
+      final ServerWorld world, final List<BlockPos> found, final Set<BlockPos> standing) {
+    for (final BlockPos pos : found) {
+      if (!standing.contains(pos)) {
+        world.setBlockState(pos, Blocks.AIR.getDefaultState());
+      }
+    }
+  }
+
+  private static Optional<BlockBox> clipped(final BlockBox ward, final ChunkPos chunk) {
+    final BlockBox column =
+        new BlockBox(
+            chunk.getStartX(),
+            ward.getMinY(),
+            chunk.getStartZ(),
+            chunk.getEndX(),
+            ward.getMaxY(),
+            chunk.getEndZ());
+    return ward.intersects(column)
+        ? Optional.of(
+            new BlockBox(
+                Math.max(ward.getMinX(), column.getMinX()),
+                ward.getMinY(),
+                Math.max(ward.getMinZ(), column.getMinZ()),
+                Math.min(ward.getMaxX(), column.getMaxX()),
+                ward.getMaxY(),
+                Math.min(ward.getMaxZ(), column.getMaxZ())))
+        : Optional.empty();
   }
 
   private void rememberWhatStood(final ServerWorld world, final VaultSite site) {
     final FailsafeCells cells = FailsafeCells.of(world);
     if (!cells.remembersFluids(site.key())) {
-      cells.rememberFluids(site.key(), fluidCells(world, site));
+      final List<BlockPos> standing = new ArrayList<>();
+      site.wards().forEach(ward -> standing.addAll(fluidCells(world, ward)));
+      cells.rememberFluids(site.key(), standing);
     }
   }
 
-  private List<BlockPos> fluidCells(final ServerWorld world, final VaultSite site) {
+  private List<BlockPos> fluidCells(final ServerWorld world, final BlockBox box) {
     final List<BlockPos> found = new ArrayList<>();
-    for (final BlockBox ward : site.wards()) {
-      for (final BlockPos pos :
-          BlockPos.iterate(
-              ward.getMinX(),
-              ward.getMinY(),
-              ward.getMinZ(),
-              ward.getMaxX(),
-              ward.getMaxY(),
-              ward.getMaxZ())) {
-        if (world.getBlockState(pos).isOf(fluid)) {
-          found.add(pos.toImmutable());
-        }
+    for (final BlockPos pos :
+        BlockPos.iterate(
+            box.getMinX(),
+            box.getMinY(),
+            box.getMinZ(),
+            box.getMaxX(),
+            box.getMaxY(),
+            box.getMaxZ())) {
+      if (world.getBlockState(pos).isOf(fluid)) {
+        found.add(pos.toImmutable());
       }
     }
     return found;

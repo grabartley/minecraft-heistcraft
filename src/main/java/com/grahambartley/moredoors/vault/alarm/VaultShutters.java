@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.vault.site.VaultSite;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 
 public final class VaultShutters {
@@ -15,21 +16,23 @@ public final class VaultShutters {
   private VaultShutters() {}
 
   public static void lower(final ServerWorld world, final VaultSite site) {
-    move(world, site, true, Direction.UP);
+    site.fixtures(VaultFixture.SHUTTER).forEach(pos -> move(world, site, pos, true, Direction.UP));
   }
 
-  public static void raise(final ServerWorld world, final VaultSite site) {
-    move(world, site, false, Direction.DOWN);
+  public static void raiseIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
+    site.fixturesIn(VaultFixture.SHUTTER, chunk)
+        .forEach(pos -> move(world, site, pos, false, Direction.DOWN));
   }
 
   private static void move(
-      final ServerWorld world, final VaultSite site, final boolean shut, final Direction firstTo) {
+      final ServerWorld world,
+      final VaultSite site,
+      final BlockPos pos,
+      final boolean shut,
+      final Direction firstTo) {
     final VaultShutterBlock block = VaultAlarmBlocks.shutter();
-    for (final BlockPos pos : site.fixtures(VaultFixture.SHUTTER)) {
-      final BlockState state = world.getBlockState(pos);
-      if (!state.isOf(block) || (shut && VaultExits.keptClear(site, pos))) {
-        continue;
-      }
+    final BlockState state = world.getBlockState(pos);
+    if (state.isOf(block) && !(shut && VaultExits.keptClear(site, pos))) {
       world.setBlockState(pos, state.with(VaultShutterBlock.SHUT, shut));
       world.scheduleBlockTick(pos, block, 1 + rowsToward(world, pos, firstTo) * TICKS_PER_ROW);
     }

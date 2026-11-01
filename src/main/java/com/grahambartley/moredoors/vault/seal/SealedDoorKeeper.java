@@ -22,7 +22,9 @@ public final class SealedDoorKeeper {
 
   public static void relock(final ServerWorld world, final VaultSite site) {
     for (final BlockPos pos : site.fixtures(VaultFixture.SEALED_DOOR)) {
-      DoorStructures.at(world, pos).ifPresent(door -> shut(world, door));
+      if (world.isChunkLoaded(pos)) {
+        DoorStructures.at(world, pos).ifPresent(door -> shut(world, door));
+      }
       DoorLocks.store(world)
           .get(pos)
           .filter(lock -> !lock.locked())

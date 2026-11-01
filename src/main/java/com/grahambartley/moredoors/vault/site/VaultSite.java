@@ -59,6 +59,10 @@ public record VaultSite(
     return fixtures.getOrDefault(fixture, List.of());
   }
 
+  public List<BlockPos> fixturesIn(final VaultFixture fixture, final ChunkPos chunk) {
+    return fixtures(fixture).stream().filter(pos -> new ChunkPos(pos).equals(chunk)).toList();
+  }
+
   public VaultSite withRun(final VaultRun updated) {
     return new VaultSite(key, type, bounds, wards, entrance, fixtures, updated);
   }

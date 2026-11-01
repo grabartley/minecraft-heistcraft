@@ -7,6 +7,8 @@ import com.grahambartley.moredoors.vault.alarm.VaultAlarm;
 import com.grahambartley.moredoors.vault.alarm.VaultAudience;
 import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestores;
 import com.grahambartley.moredoors.vault.seal.SealedDoorKeeper;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.SiteChunks;
@@ -157,8 +159,8 @@ public final class VaultTicker {
     if (to == HeatBand.QUIET) {
       final VaultSite cleared =
           sites.updateRun(site.key(), run -> run.withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
-      VaultFailsafes.of(site.type()).restore(world, cleared);
-      VaultEvents.RESTORED.invoker().onSiteChanged(world, cleared);
+      VaultFailsafes.of(site.type()).onQuiet(world, cleared);
+      VaultRestoration.afterFailsafe(world, cleared);
     }
   }
 
@@ -167,7 +169,8 @@ public final class VaultTicker {
     final long robbed = site.run().lastRobbedDay();
     if (config.rearmDays() == 0
         || robbed == VaultRun.NEVER_ROBBED
-        || world.getTimeOfDay() / TICKS_PER_DAY - robbed < config.rearmDays()) {
+        || world.getTimeOfDay() / TICKS_PER_DAY - robbed < config.rearmDays()
+        || VaultRestores.of(world).isRunning(site.key())) {
       return;
     }
     final VaultSite rearmed = VaultSites.of(world).updateRun(site.key(), VaultRun::rearmed);

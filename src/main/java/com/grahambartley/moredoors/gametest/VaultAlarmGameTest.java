@@ -151,7 +151,7 @@ public final class VaultAlarmGameTest implements FabricGameTest {
         () -> {
           rig.heatTo(0);
           context.waitAndRun(
-              6,
+              16,
               () -> {
                 context.assertTrue(lampBand(context) == HeatBand.QUIET, "Lamp should settle");
                 context.assertTrue(!shutterDown(context), "The shutter should rise");

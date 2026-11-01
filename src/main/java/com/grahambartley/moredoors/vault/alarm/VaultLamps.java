@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 
 public final class VaultLamps {
 
@@ -18,6 +19,10 @@ public final class VaultLamps {
         show(world, pos, band);
       }
     }
+  }
+
+  public static void showIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
+    site.fixturesIn(VaultFixture.LAMP, chunk).forEach(pos -> show(world, pos, site.run().band()));
   }
 
   private static void show(final ServerWorld world, final BlockPos pos, final HeatBand band) {

@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 
 public final class ShaftCage {
 
@@ -34,8 +35,8 @@ public final class ShaftCage {
     }
   }
 
-  public static void lift(final ServerWorld world, final VaultSite site) {
-    for (final BlockPos pos : site.fixtures(VaultFixture.CAGE)) {
+  public static void liftIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
+    for (final BlockPos pos : site.fixturesIn(VaultFixture.CAGE, chunk)) {
       if (world.getBlockState(pos).isOf(VaultAlarmBlocks.cage())) {
         world.setBlockState(pos, Blocks.AIR.getDefaultState());
       }

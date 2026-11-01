@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
 
 public final class FailsafeCells extends PersistentState {
@@ -51,11 +52,15 @@ public final class FailsafeCells extends PersistentState {
     markDirty();
   }
 
-  public Optional<Set<BlockPos>> takeFluids(final long site) {
-    final LongOpenHashSet taken = fluids.remove(site);
-    markDirty();
-    return Optional.ofNullable(taken)
+  public Optional<Set<BlockPos>> rememberedFluids(final long site) {
+    return Optional.ofNullable(fluids.get(site))
         .map(cells -> cells.longStream().mapToObj(BlockPos::fromLong).collect(Collectors.toSet()));
+  }
+
+  public void forgetFluids(final long site) {
+    if (fluids.remove(site) != null) {
+      markDirty();
+    }
   }
 
   public void addFloor(final long site, final BlockPos pos, final BlockState state) {
@@ -63,14 +68,32 @@ public final class FailsafeCells extends PersistentState {
     markDirty();
   }
 
-  public Map<BlockPos, BlockState> takeFloors(final long site) {
-    final Map<Long, BlockState> taken = floors.remove(site);
-    markDirty();
-    final Map<BlockPos, BlockState> restored = new HashMap<>();
-    if (taken != null) {
-      taken.forEach((pos, state) -> restored.put(BlockPos.fromLong(pos), state));
+  public boolean remembersFloors(final long site) {
+    return floors.containsKey(site);
+  }
+
+  public Map<BlockPos, BlockState> takeFloorsIn(final long site, final ChunkPos chunk) {
+    final Map<BlockPos, BlockState> taken = new HashMap<>();
+    final Map<Long, BlockState> remembered = floors.get(site);
+    if (remembered == null) {
+      return taken;
     }
-    return restored;
+    remembered
+        .entrySet()
+        .removeIf(
+            cell -> {
+              final BlockPos pos = BlockPos.fromLong(cell.getKey());
+              final boolean inChunk = new ChunkPos(pos).equals(chunk);
+              if (inChunk) {
+                taken.put(pos, cell.getValue());
+              }
+              return inChunk;
+            });
+    if (remembered.isEmpty()) {
+      floors.remove(site);
+    }
+    markDirty();
+    return taken;
   }
 
   @Override

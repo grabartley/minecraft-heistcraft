@@ -16,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 
 public final class FloorDrop {
 
@@ -59,9 +60,10 @@ public final class FloorDrop {
                     run.failsafeAtTick(), falls ? stage + 1 : stage, falls ? 0L : seconds + 1L));
   }
 
-  public static void restore(final ServerWorld world, final VaultSite site) {
+  public static void restoreIn(
+      final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
     FailsafeCells.of(world)
-        .takeFloors(site.key())
+        .takeFloorsIn(site.key(), chunk)
         .forEach((pos, state) -> world.setBlockState(pos, state));
   }
 

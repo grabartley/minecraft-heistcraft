@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.vault.enemy.AuditorEntity;
 import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.failsafe.FloorDrop;
 import com.grahambartley.moredoors.vault.failsafe.TreasuryChains;
+import com.grahambartley.moredoors.vault.site.SiteChunks;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -45,6 +46,11 @@ public final class VaultChainsGameTest implements FabricGameTest {
     }
   }
 
+  private static void restoreFloors(final ServerWorld world, final VaultSite site) {
+    SiteChunks.of(site.bounds())
+        .forEach(chunk -> FloorDrop.restoreIn(world, site, new ChunkPos(chunk)));
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void chainsGoOneAtATimeAndComeBackWhenTheRoomRestores(TestContext context) {
     final ServerWorld world = context.getWorld();
@@ -56,7 +62,7 @@ public final class VaultChainsGameTest implements FabricGameTest {
     TreasuryChains.cutNextIfDue(world, site, 1);
     context.assertTrue(
         TreasuryChains.standing(world, site) == ALL_CHAINS - 1, "A cut waits until it is due");
-    FloorDrop.restore(world, site);
+    restoreFloors(world, site);
     context.assertTrue(TreasuryChains.standing(world, site) == ALL_CHAINS, "Restore rehangs them");
     rig.remove();
     context.complete();
@@ -101,7 +107,7 @@ public final class VaultChainsGameTest implements FabricGameTest {
                     () -> {
                       context.assertTrue(
                           TreasuryChains.standing(world, rig.site()) == 0, "Death cuts the rest");
-                      FloorDrop.restore(world, rig.site());
+                      restoreFloors(world, rig.site());
                       keepTicking(world, middle, false);
                       rig.remove();
                       ConnectedTestPlayer.finish(context, player);

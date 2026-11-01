@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.vault.failsafe.FailsafeCells;
 import com.grahambartley.moredoors.vault.failsafe.ItemRescues;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafe;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
 import com.grahambartley.moredoors.vault.failsafe.WardenCall;
 import com.grahambartley.moredoors.vault.site.VaultExits;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
@@ -44,6 +45,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   private static final int LIMIT = 200;
   private static final BlockPos FAR_SOURCE = new BlockPos(8, 5, 8);
   private static final int RUN_STEPS = 80;
+  private static final int RESTORE_TICKS = 12;
 
   private static void runFor(final VaultTestRig rig, final TestContext context, final int steps) {
     final ServerWorld world = context.getWorld();
@@ -58,7 +60,8 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   private static void restore(final VaultTestRig rig, final TestContext context) {
     VaultSites.of(context.getWorld())
         .updateRun(rig.site().key(), run -> run.withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
-    VaultFailsafes.of(rig.site().type()).restore(context.getWorld(), rig.site());
+    VaultFailsafes.of(rig.site().type()).onQuiet(context.getWorld(), rig.site());
+    VaultRestoration.afterFailsafe(context.getWorld(), rig.site());
   }
 
   private static int countInWard(final TestContext context, final TagKey<Fluid> tag) {
@@ -118,7 +121,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
           assertNothingOutsideTheWard(context, FluidTags.WATER);
           restore(rig, context);
           context.waitAndRun(
-              10,
+              RESTORE_TICKS,
               () -> {
                 context.assertTrue(
                     countInWard(context, FluidTags.WATER) == 0, "The ward should drain");
@@ -140,7 +143,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
           assertWayOutClear(rig, context);
           restore(rig, context);
           context.waitAndRun(
-              10,
+              RESTORE_TICKS,
               () -> {
                 context.assertTrue(
                     countInWard(context, FluidTags.LAVA) == 0, "The ward should clear");
@@ -158,7 +161,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     runFor(rig, context, 6);
     restore(rig, context);
     context.waitAndRun(
-        4,
+        RESTORE_TICKS,
         () -> {
           context.assertTrue(context.getBlockState(moat).isOf(Blocks.LAVA), "The moat should stay");
           context.assertTrue(
@@ -194,7 +197,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     context.assertTrue(countInWard(context, FluidTags.WATER) > 0, "The cistern should open");
     restore(rig, context);
     context.waitAndRun(
-        10,
+        RESTORE_TICKS,
         () -> {
           context.assertTrue(context.getBlockState(cage).isAir(), "The cage should lift");
           context.assertTrue(countInWard(context, FluidTags.WATER) == 0, "The cistern drains");
@@ -246,11 +249,16 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     context.assertTrue(
         !context.getBlockState(underDoor).isAir(), "Floor at the way out should stay");
     restore(rig, context);
-    context.assertTrue(context.getBlockState(farFloor).equals(before), "The floor should return");
-    context.assertTrue(
-        FailsafeCells.of(context.getWorld()).takeFloors(rig.site().key()).isEmpty(),
-        "Nothing should stay recorded");
-    rig.finish();
+    context.waitAndRun(
+        RESTORE_TICKS,
+        () -> {
+          context.assertTrue(
+              context.getBlockState(farFloor).equals(before), "The floor should return");
+          context.assertTrue(
+              !FailsafeCells.of(context.getWorld()).remembersFloors(rig.site().key()),
+              "Nothing should stay recorded");
+          rig.finish();
+        });
   }
 
   private void neverSealedIn(final TestContext context, final int heat) {

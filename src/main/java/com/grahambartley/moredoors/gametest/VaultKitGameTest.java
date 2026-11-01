@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
 import com.grahambartley.moredoors.vault.VaultType;
@@ -108,6 +109,9 @@ public final class VaultKitGameTest implements FabricGameTest {
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = TRADE_BATCH, tickLimit = LIMIT)
   public void theKitIsOnTheShelfOnlyWithVaultsOn(TestContext context) {
+    context.assertFalse(
+        ServerConfigHolder.current().vaults().vaultsEnabled(),
+        "An earlier test left vaults on, so this test cannot run");
     final ServerPlayerEntity player = AdvancementTestSupport.survivorAt(context, BUYER);
     final VillagerEntity master =
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);

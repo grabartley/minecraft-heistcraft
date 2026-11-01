@@ -314,7 +314,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LONG)
+  @GameTest(templateName = TEMPLATE, batchId = "vault-generation-survey", tickLimit = LONG)
   public void aSurveyMapFindsARealTreasuryStartThroughTheGrid(TestContext context) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final MoreDoorsConfig original = service.get();
@@ -362,7 +362,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LONG)
+  @GameTest(templateName = TEMPLATE, batchId = "vault-generation-treasury", tickLimit = LONG)
   public void aTreasuryPlacedOverTheRealNetherIsAdoptedChunkByChunk(TestContext context) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final MoreDoorsConfig original = service.get();
@@ -372,7 +372,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     final long worldSeed =
         nether.getChunkManager().getStructurePlacementCalculator().getStructureSeed();
     final ChunkPos target =
-        worldFootedTreasury(nether, treasury, placement(nether, "black_treasury"), worldSeed);
+        worldFootedTreasury(nether, treasury, placement(nether, "black_treasury"), worldSeed, 1);
     final VaultStructureRig rig =
         VaultStructureRig.around(nether, treasury, startAt(nether, treasury, target, worldSeed));
     rig.adoptOneChunk();
@@ -480,11 +480,21 @@ public final class VaultGenerationGameTest implements FabricGameTest {
       final Structure treasury,
       final VaultPlacement placement,
       final long worldSeed) {
+    return worldFootedTreasury(nether, treasury, placement, worldSeed, 0);
+  }
+
+  private static ChunkPos worldFootedTreasury(
+      final ServerWorld nether,
+      final Structure treasury,
+      final VaultPlacement placement,
+      final long worldSeed,
+      final int skipping) {
     final int size = placement.getSpacing();
+    int left = skipping;
     for (int x = -GRID; x < GRID; x++) {
       for (int z = -GRID; z < GRID; z++) {
         final ChunkPos start = placement.getStartChunk(worldSeed, x * size, z * size);
-        if (startAt(nether, treasury, start, worldSeed).hasChildren()) {
+        if (startAt(nether, treasury, start, worldSeed).hasChildren() && left-- == 0) {
           return start;
         }
       }

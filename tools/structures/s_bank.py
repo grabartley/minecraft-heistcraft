@@ -10,6 +10,9 @@ PAL = {'plains': dict(wall='quartz_bricks', pillar='quartz_pillar', smooth='smoo
 RING = 12
 LEDGER = written_book('Bank Rules', 'The Counting Order', [f'book.more-doors.ledger.bank.page{i}' for i in (1, 2)])
 
+FORECOURT_Z = 24
+APPROACH_CUT = 6
+APPROACH_TOP = 11
 def shaft_well(t, ox, oz, y0, y1):
     t.fill(ox, y0, oz, ox + 4, y1, oz + 4, 'smooth_stone')
     t.air(ox + 1, y0, oz + 1, ox + 3, y1, oz + 3)
@@ -136,6 +139,15 @@ def back_of_house(t, p, variant):
     records_room(t, p, variant)
     for (x, z) in ((14, 11), (22, 11), (17, 10)):
         t.set(x, 7, z, st('lantern', hanging='true'))
+
+def cut_approach(t):
+    (W, H, D) = t.size
+    t.size = (W, H, D + APPROACH_CUT)
+    for z in range(FORECOURT_Z, D + APPROACH_CUT):
+        floor = 3 if z < D - 3 else 2 if z == D - 2 else 1 if z == D - 1 else 1 + z - D
+        for x in range(4, 31):
+            for y in range(floor, APPROACH_TOP):
+                t.cells.setdefault((x, y, z), AIR)
 
 def hall(biome, variant):
     p = PAL[biome]
@@ -296,6 +308,7 @@ def hall(biome, variant):
     t.set(29, 9, 21, st('ladder', facing='west'))
     back_of_house(t, p, variant)
     t.jigsaw(10, 0, 7, 'down', 'bank_hall', 'bank_level_top', pool=MD + 'vault/bank/level_gold', final='minecraft:smooth_stone')
+    cut_approach(t)
     return t
 
 def level(metal, k, variant, door_w, door_h, next_pool):

@@ -11,6 +11,7 @@ def jacket(t, block):
     sx, sy, sz = t.size
     n = Tpl(t.path, sx + 2, sy + 2, sz + 2)
     n.processors, n.projection = t.processors, t.projection
+    n.exemptions = [(x + 1, y + 1, z + 1, rule, reason) for (x, y, z, rule, reason) in t.exemptions]
     for (x, y, z), state in t.cells.items():
         n.cells[(x + 1, y + 1, z + 1)] = state
     for p, v in t.nbt.items():

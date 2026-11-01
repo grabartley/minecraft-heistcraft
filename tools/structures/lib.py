@@ -100,6 +100,7 @@ class Tpl:
         (s.path, s.size, s.cells, s.nbt) = (path, (sx, sy, sz), {}, {})
         (s.jigsaws, s.fixtures, s.projection) = ([], [], 'rigid')
         s.processors = 'minecraft:empty'
+        s.exemptions = []
 
     def inside(s, x, y, z):
         return 0 <= x < s.size[0] and 0 <= y < s.size[1] and (0 <= z < s.size[2])
@@ -148,6 +149,9 @@ class Tpl:
         ori = f'{facing}_{top}' if facing in ('up', 'down') else f'{facing}_up'
         s.set(x, y, z, st('jigsaw', orientation=ori), {'id': MC + 'jigsaw', 'name': MD + name, 'target': MD + target, 'pool': pool, 'joint': joint, 'final_state': final, 'placement_priority': prio, 'selection_priority': prio})
         s.jigsaws.append(dict(pos=(x, y, z), facing=facing, name=name, target=target, pool=pool, final=final))
+
+    def exempt(s, x, y, z, rule, reason):
+        s.exemptions.append((x, y, z, rule, reason))
 
     def marker(s, x, y, z, kind):
         s.set(x, y, z, st(MD + 'vault_marker', kind=kind))
@@ -220,6 +224,8 @@ class Tpl:
                 b['nbt'] = s.nbt[pos]
             blocks.append(b)
         root_tag = {'DataVersion': I(DATA_VERSION), 'size': L(3, [I(c) for c in s.size]), 'palette': L(10, palette), 'blocks': L(10, blocks), 'entities': L(10, [])}
+        if s.exemptions:
+            root_tag['audit_exemptions'] = L(10, [{'pos': L(3, [I(x), I(y), I(z)]), 'rule': rule, 'reason': reason} for (x, y, z, rule, reason) in s.exemptions])
         path = os.path.join(root, s.path + '.nbt')
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'wb') as f:

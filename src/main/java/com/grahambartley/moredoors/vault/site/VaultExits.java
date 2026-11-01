@@ -11,7 +11,7 @@ public final class VaultExits {
 
   public static final int CLEAR_ACROSS = 2;
   public static final int CLEAR_ABOVE = 4;
-  private static final int CLEAR_BELOW = 1;
+  public static final int CLEAR_BELOW = 1;
 
   private VaultExits() {}
 

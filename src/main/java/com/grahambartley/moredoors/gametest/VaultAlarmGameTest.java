@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.network.RangedSoundPayload;
 import com.grahambartley.moredoors.sound.DoorSoundEvents;
+import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.alarm.VaultLampBlock;
@@ -14,6 +15,7 @@ import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BellBlock;
 import net.minecraft.block.Blocks;
@@ -26,6 +28,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 
 public final class VaultAlarmGameTest implements FabricGameTest {
 
@@ -229,6 +232,29 @@ public final class VaultAlarmGameTest implements FabricGameTest {
         read.fixtures(VaultFixture.LAMP).equals(rig.site().fixtures(VaultFixture.LAMP)),
         "Fixtures should come back");
     rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-alarm-dimensions", tickLimit = LIMIT)
+  public void aSiteWithTheSameKeyInAnotherDimensionIsAnotherSite(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final long key = rig.site().key();
+    final ServerWorld nether = context.getWorld().getServer().getWorld(World.NETHER);
+    VaultSites.of(nether).put(rig.site());
+    final AtomicInteger entered = new AtomicInteger();
+    VaultEvents.ENTERED.register(
+        (world, site, player) -> entered.addAndGet(site.key() == key ? 1 : 0));
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.INSIDE)
+            .player();
+    context.waitAndRun(
+        60,
+        () -> {
+          VaultSites.of(nether).remove(key);
+          context.assertTrue(entered.get() == 1, "One entry only, got " + entered.get());
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

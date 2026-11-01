@@ -87,7 +87,7 @@ public final class CheckOpenDoorGoal extends Goal {
   }
 
   private void report(final ServerWorld world, final VaultSite site) {
-    VaultNoise.hear(site, door, world.getTime());
+    VaultNoise.hear(world, site, door);
     VaultHeat.raise(world, site, FOUND_OPEN_HEAT);
   }
 

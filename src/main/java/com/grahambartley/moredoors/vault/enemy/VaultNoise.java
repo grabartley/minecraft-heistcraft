@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.alarm.VaultAudience;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.site.DimensionKey;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -16,22 +17,22 @@ import net.minecraft.util.math.BlockPos;
 public final class VaultNoise {
 
   private static final long FORGOTTEN_AFTER_TICKS = 600L;
-  private static final Map<Long, Heard> LAST = new HashMap<>();
+  private static final Map<DimensionKey, Heard> LAST = new HashMap<>();
 
   private VaultNoise() {}
 
   public static void register() {
-    VaultEvents.NOISE.register((world, site, pos) -> hear(site, pos, world.getTime()));
+    VaultEvents.NOISE.register(VaultNoise::hear);
     VaultEvents.BAND_CHANGED.register(VaultNoise::onBandChanged);
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST.clear());
   }
 
-  public static void hear(final VaultSite site, final BlockPos pos, final long tick) {
-    LAST.put(site.key(), new Heard(pos.toImmutable(), tick));
+  public static void hear(final ServerWorld world, final VaultSite site, final BlockPos pos) {
+    LAST.put(DimensionKey.of(world, site), new Heard(pos.toImmutable(), world.getTime()));
   }
 
   public static Optional<Heard> last(final ServerWorld world, final VaultSite site) {
-    return Optional.ofNullable(LAST.get(site.key()))
+    return Optional.ofNullable(LAST.get(DimensionKey.of(world, site)))
         .filter(heard -> world.getTime() - heard.tick() <= FORGOTTEN_AFTER_TICKS);
   }
 
@@ -46,8 +47,7 @@ public final class VaultNoise {
   private static void onBandChanged(
       final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
     if (to == HeatBand.STIRRING && last(world, site).isEmpty()) {
-      nearestPlayer(world, site, site.entrance())
-          .ifPresent(pos -> hear(site, pos, world.getTime()));
+      nearestPlayer(world, site, site.entrance()).ifPresent(pos -> hear(world, site, pos));
     }
   }
 

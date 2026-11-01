@@ -25,11 +25,13 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 
 public final class VaultEnemyGameTest implements FabricGameTest {
 
@@ -131,7 +133,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   public void atStirringAGuardWalksToTheLastNoise(TestContext context) {
     final VaultTestRig rig = rig(context);
     final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
-    VaultNoise.hear(rig.site(), context.getAbsolutePos(RIGHT), context.getWorld().getTime());
+    VaultNoise.hear(context.getWorld(), rig.site(), context.getAbsolutePos(RIGHT));
     rig.heatTo(30);
     when(
         context,
@@ -335,5 +337,16 @@ public final class VaultEnemyGameTest implements FabricGameTest {
     context.assertTrue(!bailiff.isShieldUp(), "An axe should knock the shield down");
     context.assertTrue(bailiff.damage(blow, 6.0f), "With the shield down a blow lands");
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aNoiseIsOnlyHeardInItsOwnDimension(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerWorld world = context.getWorld();
+    final ServerWorld nether = world.getServer().getWorld(World.NETHER);
+    VaultNoise.hear(world, rig.site(), context.getAbsolutePos(RIGHT));
+    context.assertTrue(VaultNoise.last(world, rig.site()).isPresent(), "It was heard here");
+    context.assertTrue(VaultNoise.last(nether, rig.site()).isEmpty(), "Not in the Nether");
+    rig.finish();
   }
 }

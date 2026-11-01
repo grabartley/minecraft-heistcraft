@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
 import com.grahambartley.moredoors.vault.failsafe.VaultRestores;
 import com.grahambartley.moredoors.vault.seal.SealedDoorKeeper;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.site.DimensionKey;
 import com.grahambartley.moredoors.vault.site.SiteChunks;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -31,7 +32,7 @@ public final class VaultTicker {
   private static final int TICKS_PER_SECOND = 20;
   private static final long TICKS_PER_MINUTE = 1200L;
   private static final long TICKS_PER_DAY = 24000L;
-  private static final Map<Long, Set<UUID>> OCCUPANTS = new HashMap<>();
+  private static final Map<DimensionKey, Set<UUID>> OCCUPANTS = new HashMap<>();
 
   private VaultTicker() {}
 
@@ -111,7 +112,8 @@ public final class VaultTicker {
 
   private static boolean trackOccupants(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
-    final Set<UUID> before = OCCUPANTS.getOrDefault(site.key(), Set.of());
+    final DimensionKey occupied = DimensionKey.of(world, site);
+    final Set<UUID> before = OCCUPANTS.getOrDefault(occupied, Set.of());
     for (final ServerPlayerEntity player : world.getPlayers()) {
       if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
         inside.add(player.getUuid());
@@ -127,7 +129,7 @@ public final class VaultTicker {
         VaultEvents.LEFT.invoker().onPlayerAtSite(world, site, p);
       }
     }
-    OCCUPANTS.put(site.key(), inside);
+    OCCUPANTS.put(occupied, inside);
     return !inside.isEmpty();
   }
 

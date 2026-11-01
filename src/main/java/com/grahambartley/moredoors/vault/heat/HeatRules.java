@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors.vault.heat;
 
+import java.util.Map;
+import java.util.UUID;
+
 public final class HeatRules {
 
   public static final int COOLED_PER_SECOND_IN_TENTHS = 2;
@@ -30,6 +33,11 @@ public final class HeatRules {
 
   public static int tenthsLeft(final int tenths) {
     return tenths % TENTHS;
+  }
+
+  public static boolean countsAsInside(
+      final boolean present, final Map<UUID, Long> heldUntil, final long now) {
+    return present || heldUntil.values().stream().anyMatch(until -> until > now);
   }
 
   public static boolean resets(

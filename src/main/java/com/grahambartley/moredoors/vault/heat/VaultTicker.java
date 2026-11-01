@@ -54,7 +54,8 @@ public final class VaultTicker {
     final VaultConfig config = ServerConfigHolder.current().vaults();
     final VaultSites sites = VaultSites.of(world);
     final long now = world.getTime();
-    final boolean anyoneInside = trackOccupants(world, site, now);
+    final boolean present = trackOccupants(world, site);
+    final boolean anyoneInside = HeatRules.countsAsInside(present, site.run().heldUntil(), now);
     VaultSite current = sites.byKey(site.key()).orElse(site);
     if (anyoneInside) {
       current = sites.updateRun(current.key(), run -> run.withLastInside(now));
@@ -64,7 +65,7 @@ public final class VaultTicker {
         && HeatRules.resets(now, run.lastInsideTick(), config.heatResetMinutes(), anyoneInside)) {
       VaultHeat.setHeat(world, current, 0);
     } else if (run.heat() > 0
-        && anyoneInside
+        && present
         && HeatRules.cools(run.band(), bellringerRunning(world, current))) {
       cool(world, current, config);
     }
@@ -90,8 +91,7 @@ public final class VaultTicker {
     }
   }
 
-  private static boolean trackOccupants(
-      final ServerWorld world, final VaultSite site, final long now) {
+  private static boolean trackOccupants(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
     final Set<UUID> before = OCCUPANTS.getOrDefault(site.key(), Set.of());
     for (final ServerPlayerEntity player : world.getPlayers()) {
@@ -110,8 +110,7 @@ public final class VaultTicker {
       }
     }
     OCCUPANTS.put(site.key(), inside);
-    final boolean held = site.run().heldUntil().values().stream().anyMatch(until -> until > now);
-    return !inside.isEmpty() || held;
+    return !inside.isEmpty();
   }
 
   private static void holdPlace(final ServerPlayerEntity player) {

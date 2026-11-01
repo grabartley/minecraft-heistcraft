@@ -13,6 +13,7 @@ import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BellBlock;
 import net.minecraft.block.Blocks;
@@ -228,6 +229,23 @@ public final class VaultAlarmGameTest implements FabricGameTest {
         read.fixtures(VaultFixture.LAMP).equals(rig.site().fixtures(VaultFixture.LAMP)),
         "Fixtures should come back");
     rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aHeldPlaceKeepsHeatAsItWasWithoutCooling(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    rig.heatTo(10);
+    final long until = context.getWorld().getTime() + LIMIT * 10L;
+    VaultSites.of(context.getWorld())
+        .updateRun(rig.site().key(), run -> run.withHeldUntil(new UUID(0L, 1L), until));
+    context.waitAndRun(
+        45,
+        () -> {
+          context.assertTrue(rig.site().run().heat() == 10, "Heat should stay as it was");
+          context.assertTrue(
+              rig.site().run().coolingTenths() == 0, "Nobody here means nothing cools");
+          rig.finish();
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

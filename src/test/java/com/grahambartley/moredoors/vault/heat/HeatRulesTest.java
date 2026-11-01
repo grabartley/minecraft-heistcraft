@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.vault.heat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -50,6 +52,21 @@ class HeatRulesTest {
   void splitsTenths(final int tenths, final int whole, final int left) {
     assertEquals(whole, HeatRules.wholeHeat(tenths));
     assertEquals(left, HeatRules.tenthsLeft(tenths));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "true,0,100,true",
+    "false,0,100,false",
+    "false,101,100,true",
+    "false,100,100,false"
+  })
+  @DisplayName("a hold counts as inside until it runs out, and being there always counts")
+  void countsAsInside(
+      final boolean present, final long heldUntil, final long now, final boolean expected) {
+    final Map<UUID, Long> holds =
+        heldUntil == 0L ? Map.of() : Map.of(new UUID(0L, 1L), heldUntil);
+    assertEquals(expected, HeatRules.countsAsInside(present, holds, now));
   }
 
   @ParameterizedTest

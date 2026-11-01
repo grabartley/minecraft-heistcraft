@@ -29,7 +29,7 @@
 
 **`VillagerProfession` is built with its constructor.** Fabric marks `VillagerProfessionBuilder` deprecated.
 
-**Master stays empty for now.** PRD 5.18 has the master level sell the heist kit, which does not exist yet. A master only buys diamonds. Master Craftsman asks for any trade with a level five locksmith, read from `VillagerData` on the vanilla `villager_trade` trigger, so that sale earns it and the advancement will not change when the kit ships. The level has to be reached first: the trade that levels a villager up does not count.
+**The master's kit is settled when a trade opens.** The first version of this record left the master empty until the heist kit existed. The kit is now added by `HeistKitOffers` when a trade opens, as key copying is, because vaults are a per-world setting and a villager's level-up trades are fixed once rolled. Master Craftsman asks for any trade with a level five locksmith, read from `VillagerData` on the vanilla `villager_trade` trigger, so that sale earns it and the advancement will not change when the kit ships. The level has to be reached first: the trade that levels a villager up does not count.
 
 ## Consequences
 

@@ -6,6 +6,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 
 public final class SovereignKeyItem extends Item implements SealedDoorTool {
@@ -21,7 +22,8 @@ public final class SovereignKeyItem extends Item implements SealedDoorTool {
       final ServerWorld world,
       final BlockPos anchor,
       final ServerPlayerEntity player,
-      final ItemStack held) {
+      final ItemStack held,
+      final BlockHitResult hit) {
     return SealedDoorKeys.open(
         world, anchor, player, held, metal -> metal == LockMetal.NETHERITE, ONLY_NETHERITE_KEY);
   }

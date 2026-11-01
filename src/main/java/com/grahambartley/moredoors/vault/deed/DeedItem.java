@@ -17,6 +17,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 
 public final class DeedItem extends Item implements SealedDoorTool {
@@ -39,7 +40,8 @@ public final class DeedItem extends Item implements SealedDoorTool {
       final ServerWorld world,
       final BlockPos anchor,
       final ServerPlayerEntity player,
-      final ItemStack held) {
+      final ItemStack held,
+      final BlockHitResult hit) {
     final Optional<VaultSite> site = VaultSites.of(world).at(anchor);
     final boolean ownVault =
         site.isPresent()

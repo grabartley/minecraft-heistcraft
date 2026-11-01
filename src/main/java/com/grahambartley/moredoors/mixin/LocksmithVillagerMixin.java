@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.mixin;
 
 import com.grahambartley.moredoors.locksmith.KeyCuttingOffers;
 import com.grahambartley.moredoors.locksmith.Locksmiths;
+import com.grahambartley.moredoors.vault.kit.HeistKitOffers;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.village.TradeOfferList;
@@ -33,6 +34,7 @@ public abstract class LocksmithVillagerMixin {
   private void moreDoors$settleKeyCutting(final PlayerEntity customer, final CallbackInfo info) {
     if (moreDoors$isLocksmith()) {
       KeyCuttingOffers.settle(((VillagerEntity) (Object) this).getOffers());
+      HeistKitOffers.settle((VillagerEntity) (Object) this);
     }
   }
 

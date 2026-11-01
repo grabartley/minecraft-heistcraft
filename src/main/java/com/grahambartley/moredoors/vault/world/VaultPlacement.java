@@ -33,11 +33,15 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
     return vault;
   }
 
+  public int regionSize() {
+    final VaultConfig config = ServerConfigHolder.current().vaults();
+    return VaultSpread.scaled(vault.spacing(), config.vaultRarity(), vault.rarityPercent(config));
+  }
+
   @Override
   public ChunkPos getStartChunk(final long seed, final int chunkX, final int chunkZ) {
     final VaultConfig config = ServerConfigHolder.current().vaults();
-    final int spacing =
-        VaultSpread.scaled(vault.spacing(), config.vaultRarity(), vault.rarityPercent(config));
+    final int spacing = regionSize();
     final int separation =
         VaultSpread.separation(
             spacing,

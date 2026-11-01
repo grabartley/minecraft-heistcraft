@@ -619,5 +619,96 @@
         "pitch": 0.6
       }
     ]
+  },
+  "item.stethoscope.click": {
+    "subtitle": "more-doors.subtitles.stethoscope.click",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.click_on",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.8
+      },
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "item.rope_cutters.cut": {
+    "subtitle": "more-doors.subtitles.rope_cutters.cut",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.tripwire.detach",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "block.thermal_drill.mount": {
+    "subtitle": "more-doors.subtitles.thermal_drill.mount",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.place",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.thermal_drill.run": {
+    "subtitle": "more-doors.subtitles.thermal_drill.run",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.furnace.fire_crackle",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.thermal_drill.through": {
+    "subtitle": "more-doors.subtitles.thermal_drill.through",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
   }
 }

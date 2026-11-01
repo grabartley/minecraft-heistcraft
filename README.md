@@ -220,7 +220,7 @@ Craft a Locksmith's Bench from two iron ingots and a lockpick over three planks.
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | Nothing yet, the slot is saved for later | Diamonds |
+| Master | The heist kit, on worlds with vaults on | Diamonds |
 
 New villages can also grow a small locksmith's shop, at most one per village, built to suit plains, desert, savanna, snowy and taiga villages. Villages already in your world do not change.
 

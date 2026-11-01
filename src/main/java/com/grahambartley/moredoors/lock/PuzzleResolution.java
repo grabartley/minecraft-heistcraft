@@ -15,6 +15,9 @@ public final class PuzzleResolution {
       final DoorLock lock,
       final PickTier tier) {
     final PuzzleAttempt worked = attempt.worked();
+    if (worked.heldAngle() != attempt.heldAngle()) {
+      PuzzleEvents.PICK_MOVED.invoker().onPickMoved(player, worked.puzzle(), worked.heldAngle());
+    }
     if (worked.isSolved()) {
       return solved(world, player, worked, lock);
     }

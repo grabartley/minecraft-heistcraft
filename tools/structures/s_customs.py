@@ -256,7 +256,7 @@ def vault_room(variant):
     t.box(23, 2, 8, 'west', 'top')
     for (x, z) in ((3, 3), (3, 13), (12, 8), (22, 3), (22, 13)):
         t.set(x, H - 2, z, st('soul_lantern', hanging='true'))
-    t.lamp(7, H - 2, 8)
+    t.lamp(7, H - 2, 8, high=True)
     lockers(t, 2, 2, 1, W - 3, 5, 1, 'south')
     lockers(t, 2, 2, D - 2, W - 3, 5, D - 2, 'north')
     for (rx, _) in rows:

@@ -1,6 +1,6 @@
 # Vault Heists Design
 
-This is the design behind [PRD section 5.24](../prd.md). The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
+This is the design behind [PRD sections 5.24 and 5.26](../prd.md), and the pick tuning behind section 5.6. The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
 
 ## The pitch
 
@@ -18,19 +18,19 @@ Off by default. Only new chunks. Your existing locks, picks and vault doors beco
 
 ### One heist, six beats
 
-Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You read it from bells, lamps, music and footsteps.
+Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You read it from bells, the klaxon, lamps, music and footsteps.
 
-**1 Find** Buy a survey map from a master locksmith, or stumble on one
+**1 Find** Buy a survey map from a master locksmith or a Fence, or stumble on one
 
-**2 Case** Watch patrols, find the bell ropes, read the ledger for the layout
+**2 Case** Watch patrols, find the bell pulls, read the ledger for the layout
 
-**3 Prepare** Cut ropes, silence lamps, drop guards quietly, plan the exit
+**3 Prepare** Cut bell pulls, silence lamps, drop guards quietly, plan the exit
 
 **4 Crack** Pick the vault door, or drill it and defend the drill
 
 **5 Loot** Your share is yours alone. Greed adds heat: each extra box is noisy
 
-**6 Get out** Taking the top prize always trips the alarm. Now run
+**6 Get out** Taking the top prize always trips the alarm. Now run, then sell your stolen emeralds to a Fence
 
 0 to 24
 
@@ -38,19 +38,29 @@ Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You r
 
 25 to 59
 
-**Stirring** Guards walk to the last noise. A Bellringer starts toward a bell. Lamps glow amber. Stop him and it cools.
+**Stirring** Guards walk to the last noise. A Bellringer starts toward a bell pull. Lamps glow amber. Stop him and it cools.
 
 60 to 89
 
-**Alarm** Bells ring. Shutters fall on the side routes. Squads pour out of barracks doors. Heat no longer cools.
+**Alarm** Bells ring. The klaxon starts and the lamps turn red. Shutters fall on the side routes. Squads pour out of barracks doors. Heat no longer cools.
 
 90 to 100
 
-**Failsafe** A 30 second klaxon, then the building's own trap runs: water, lava, sculk, falling floors. Both wait while nobody is there.
+**Failsafe** A 30 second warning, then the building's own trap runs: water, lava, sculk, falling floors. Both wait while nobody is there.
 
 **What adds heat** Lock slips, which harder locks punish more. A snapped pick is a big jump. Being seen. Tripwires. Sprinting on stone. Ringing a bell. Every box looted past your first.
 
-**What buys it back** Waiting in the dark. Cutting bell ropes before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
+**What buys it back** Waiting in the dark. Cutting bell pulls before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
+
+**Klaxon** A dedicated sound that does not read as a raid horn, played from the lamps so it has direction, in a sound category players do not usually mute. It runs for as long as the band holds.
+
+**Siren light** Vanilla block light is white, stored per block and slow to change, so the siren is three cheap layers that work together:
+
+1. **Rotating beams.** A block entity renderer on the lamp draws a spinning reflector and two opposite cone beams, additive and full bright. A raycast stops each beam at a wall, where a soft red patch sweeps across it.
+2. **Red room pulse.** While a player is inside an alarmed site, the block light colours in the lightmap tint red on a smooth pulse, so every torch lit surface reacts. One client class drives the strength.
+3. **Block light pulse.** The lamp's own light level beats on the server's 2 second pulse, and changes state only on that beat, so there is no lighting storm.
+
+The server sends each client the band for the site it is in, on entry and on change. All other timing comes from world time, so lamps turn together on every client.
 
 **Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world. A reset walks the structure one chunk a tick, carries on after a restart, and holds back the re-arm until it is done.
 
@@ -58,13 +68,13 @@ Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You r
 
 ### Six structures, climbing with the lock
 
-Loot tracks picking difficulty. The sweet spot narrows from 29 degrees to 3, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
+Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 3, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
 
 | Structure | Lock | Where | Rarity, chunks | Threat | Failsafe | Top prize |
 |---|---|---|---|---|---|---|
-| **Waystation Strongroom** | Gold, 29° | Roadsides in plains, taiga, meadow | 66 / 22 | 3 guards | Bell only, teaches heat | Iron, gold, emeralds, lock sets |
-| **Tidewatch Customs House** | Copper, 19° | Coasts and beaches | 84 / 27 | Patrols, drowned | Sluices flood the vault | Trident parts, tridents, gold |
-| **The Old Mint** | Iron, 7° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
+| **Waystation Strongroom** | Gold, 21° | Roadsides in plains, taiga, meadow | 66 / 22 | 3 guards | Bell only, teaches heat | Iron, gold, emeralds, lock sets |
+| **Tidewatch Customs House** | Copper, 13° | Coasts and beaches | 84 / 27 | Patrols, drowned | Sluices flood the vault | Trident parts, tridents, gold |
+| **The Old Mint** | Iron, 5° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
 | **The Bank** | Gold, iron, diamond | Plains, desert, savanna | 120 / 36 | Full garrison | Shaft cage, then cistern | All three tiers in one run |
 | **The Deep Reserve** | Diamond, 3° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
 | **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Unique relics |
@@ -89,13 +99,13 @@ Rarity is the random spread, spacing over separation. For scale, read from the M
 
 ### Waystation Strongroom
 
-A toll cabin on a road nobody uses. Small enough to finish in ten minutes, and built to teach the whole loop with no risk of losing your gear.
+A working toll post on a quiet road. Small enough to finish in ten minutes, and built to teach the whole loop with no risk of losing your gear. A clerk's counter, key rack, toll box, guard bunks, a meal left out, a duty board and a strapped cellar hatch, with each biome keeping its own palette.
 
 1. **Cabin.** Two guards play dice. Walk past or take them out.
 2. **Cellar.** A ledger on the table marks the patrol and hints the bell.
 3. **Gold vault door.** The lock with the widest sweet spot in the game.
 4. **Strongroom.** Three deposit boxes. Reinforced shell on every side.
-5. **Yard bell.** One Bellringer. Reach it and two more guards come. That is the only failsafe.
+5. **Yard bell.** One Bellringer, running for the bell pull. Reach it and two more guards come. That is the only failsafe.
 
 **Why it matters:** players meet heat here first, and find they can stop an alarm by reaching the Bellringer. Every later structure builds on this one lesson.
 
@@ -105,7 +115,7 @@ A toll cabin on a road nobody uses. Small enough to finish in ten minutes, and b
 
 ### Tidewatch Customs House
 
-A green-roofed hall and pier where smuggled goods get taxed. The vault sits under the sea bed, and that is the trap.
+A damp government office by the sea, a green-roofed hall and pier where smuggled goods get taxed. An inspection hall, a seized goods cage, tagged crates, tide charts, ropes and nets, a drying rack, salt stains and a harbour master's desk. The vault sits under the sea bed, and that is the trap.
 
 1. **Pier and hall.** Patrols watch the water. You can come by boat to the hall's sea door, or walk in the front.
 2. **Stairwell.** The only dry route down, and a choke point on the way out.
@@ -113,7 +123,7 @@ A green-roofed hall and pier where smuggled goods get taxed. The vault sits unde
 4. **The vault.** Crates of seized cargo. Rare tridents sit behind the last row.
 5. **Sluices.** Three copper grates in the roof.
 
-**Failsafe, the tide:** a klaxon, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
+**Failsafe, the tide:** a warning, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
 
 ## Gold to diamond: The Bank
 
@@ -121,10 +131,10 @@ A green-roofed hall and pier where smuggled goods get taxed. The vault sits unde
 
 ### The Bank
 
-The one players will talk about. A quartz hall with gold trim, standing alone on a plain like it owns the place. Three vaults stack below it, so you choose how deep your nerve goes.
+The one players will talk about. A quartz hall with gold trim, standing alone on a plain like it owns the place. Marble public rooms, teller windows with queue rails, then a clear change of material into a cramped back of house: a manager's office, a records room and a staff kitchen. Three vaults stack below it, so you choose how deep your nerve goes.
 
-1. **Colonnade.** Three ways in: the front, the roof hatch, or the coal cellar.
-2. **Banking hall.** Teller cages, clerks and a Bailiff. The clerks run for the bells first.
+1. **Colonnade.** Three ways in: grand front steps to a framed double door, the roof hatch, or the coal cellar. The roof hatch can be used from outside before an alarm, and its closet is a closed room whose shutter shuts the route from inside at alarm. The coal ramp comes up in a low delivery yard, with a cart, spilled coal and a loading chute, in the Bank's palette and tied to it by a wall or worn path, so it reads as a sneaky way in with no text.
+2. **Banking hall.** Teller cages, clerks, bell pulls under the high bells, and a Bailiff. The clerks run for help first.
 3. **Lift shaft.** A chain lift and service stairs. The only link to every level.
 4. **Level one, gold.** Rows of deposit boxes. Fast money, and it is easy to stop here.
 5. **Level two, iron.** Strongroom. Heat carried from level one follows you down.
@@ -141,16 +151,16 @@ The one players will talk about. A quartz hall with gold trim, standing alone on
 
 ### The Old Mint
 
-A foundry bored into a mountain, still running. Noise and heat everywhere, which helps you hide and also hides what is coming.
+A foundry bored into a mountain that stopped mid shift. Crucibles, moulds, stamped coin trays, soot, ore carts, an assay bench, and a foreman's office looking over the floor. Noise and heat everywhere, which helps you hide and also hides what is coming.
 
 1. **Adit.** A mine road in. Or find the ventilation shaft near the summit.
 2. **Foundry floor.** Blast furnaces and a work crew. Furnace noise masks your footsteps.
 3. **Crucible run.** A lava channel above the hall that you can see from the start. It is a promise.
-4. **Iron vault door.** Seven degrees of sweet spot. This is where slips begin to happen.
+4. **Iron vault door.** Five degrees of sweet spot. This is where slips begin to happen.
 5. **The vault.** Coin presses, ingots, diamonds and books.
 6. **Reservoir.** Molten metal held in the roof.
 
-**Failsafe, the pour:** the klaxon sounds, then the reservoir empties through the roof gratings. The lava fills from the far end first, so you always have a head start. Fire Resistance turns it from a death sentence into a clock. Items in lava still burn, so grab and go.
+**Failsafe, the pour:** a warning, then the reservoir empties through the roof gratings. The lava fills from the far end first, so you always have a head start. Fire Resistance turns it from a death sentence into a clock. Items in lava still burn, so grab and go.
 
 ## Diamond: The Deep Reserve
 
@@ -158,7 +168,7 @@ A foundry bored into a mountain, still running. Noise and heat everywhere, which
 
 ### The Deep Reserve
 
-No guards at all. The illagers sealed this vault and let sculk grow over the approach, so the corridor is the alarm.
+No guards at all. An abandoned deep archive, cold and silent: sealed record stacks, a lost survey camp, old lanterns and signs of a hasty evacuation. The illagers sealed this vault and let sculk grow over the approach, so the corridor is the alarm.
 
 1. **Lift shaft.** A long way down. There is no quick way back.
 2. **Listening gallery.** Sensors in the floor. Wool, sneaking and thrown snowballs are your tools.
@@ -175,7 +185,7 @@ No guards at all. The illagers sealed this vault and let sculk grow over the app
 
 ### The Black Treasury
 
-A citadel hanging on chains over a lava sea, where the Order sends what it cannot bear to lose. Netherite still cannot be picked, so the only way in is a key you assemble.
+A citadel hanging on chains over a lava sea, the seat of the Order, where it sends what it cannot bear to lose. Audit halls, chains of office, tribute racks and a throne of ledgers, in heavy basalt and gold at a scale that makes a player feel small. Netherite still cannot be picked, so the only way in is a key you assemble.
 
 1. **Ash bridge.** One long approach in full view, with ghasts drawn in by noise.
 2. **Gatehouse.** Blackstone halls with the elite garrison.
@@ -192,31 +202,55 @@ A citadel hanging on chains over a lava sea, where the Order sends what it canno
 
 An illager guild. It gives raids a reason, and the mobs build on what players already know.
 
-**Turnkey.** Patrolling melee guard. Walks routes, and checks doors you left open.
+**Turnkey.** Patrolling melee guard. Walks routes, and checks doors you left open. A patrol march with keys swinging on the belt. Keys scatter as he drops.
 
-**Bellringer.** Unarmed and fast. Sprints for the nearest bell at Stirring. Stop this one and the alarm stops.
+**Bellringer.** Unarmed and fast. Sprints for the nearest uncut bell pull at Stirring. Stop this one and the alarm stops. A nervous walk, then a panicked sprint, and both hands haul the rope.
 
-**Clerk.** Bank only. Hides, then calls for help if you ignore them.
+**Clerk.** Bank only. Hides, then calls for help if you ignore them. A hurried shuffle with papers clutched. Drops them and dives to hide, then peeks and trembles.
 
-**Bailiff.** Armoured heavy with a tower shield. Comes out at Alarm and blocks corridors.
+**Bailiff.** Armoured heavy with a tower shield, and the slow, unstoppable threat of the Bank. Once he sees you, or at Alarm, he walks after you, always a few steps behind. He has a long follow range, keeps your last known position, and turns slowly, so getting behind his shield takes work. A shield bash with a wind up can be dodged. Long planted strides with the shield swaying, and each step is a plate clank you hear through walls. He falls like a wall.
 
-**The Auditor.** Black Treasury boss. Reads what you stole and scales to it.
+**The Auditor.** Black Treasury boss. Reads what you stole and scales to it. A stately walk, ability wind ups with clear tells, and a reaction at each phase change.
 
 Squads scale with players nearby, as trial spawners do, and come from barracks doors you can spot while casing.
 
+Animations are vanilla keyframes, `Animation` definitions played from `AnimationState` as the warden's are, with no GeckoLib. The server sends state changes through entity status or tracked data, and sounds and particles are keyed to the animation. Each member also idles in character: checking keys, writing in a ledger, grounding a shield.
+
 ### Heist kit
 
-Sold by the master locksmith, so the villager and the heist feed each other.
+A master locksmith sells the honest starter kit: lockpicks, a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
 
 **Survey map.** Points to the nearest vault of one structure type.
 
 **Stethoscope.** A short click tells you if you are nearer the sweet spot. Skill still decides it.
 
-**Rope cutters.** Cut a bell rope so that bell stays silent for the run.
+**Rope cutters.** Cut a bell pull so that bell stays silent for the run.
 
 **Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.
 
-A pick is quiet and takes skill. A drill is loud and takes a strong team. Both work, so groups plan around the players they have.
+A pick is quiet and takes skill. A drill is loud and takes a strong team. A player with no good pick is never locked out, just pushed to a louder way in.
+
+### Picks
+
+With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are a starting point for play.
+
+| Lock | Sweet spot | Hint reach | Ticks to slip |
+|---|---|---|---|
+| Gold | 21 | 40 | 30 |
+| Copper | 13 | 28 | 22 |
+| Iron | 5 | 16 | 14 |
+| Diamond | 3 | 8 | 8 |
+
+A simulated player over the puzzle maths must hit these before a playtest confirms them.
+
+| Lock | Pick | Typical result |
+|---|---|---|
+| Gold | Lockpick | Opens within one pick, usually with wear left |
+| Iron | Lockpick | About one pick in three |
+| Diamond | Lockpick | Under one try in twenty, and the pick snaps |
+| Iron | Steel Pick | Usually opens within one pick |
+| Diamond | Steel Pick | About one pick in three |
+| Diamond | Master Pick | Usually opens within one pick, with real risk |
 
 A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, and every guard present at the end earns Loud And Proud.
 
@@ -237,6 +271,12 @@ Each player gets their own share once, as with the vanilla vault block, so frien
 **Netherite relics.** Whisper Pick, which makes no sound. The Vault Crown, a wearable trophy. The Skeleton Key, one use, opens one sealed vault door below netherite.
 
 Clean runs pay more. Finish with heat under Stirring and a bonus box opens. Any top prize can roll a rare Deed, which lets you keep that vault.
+
+### The Fence
+
+Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.26.
+
+A hideout is a jigsaw piece added to the vanilla village pools with Fabric's structure pool event, one house per village style, carrying its own stairs and room. If a pool piece cannot be gated on `vaultsEnabled`, the Fence spawns and the way down opens when the chunk is adopted instead. A master locksmith sells a survey map to the nearest one.
 
 ## No shortcuts
 
@@ -259,6 +299,47 @@ Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to
 | Creative and spectator players | Allowed on purpose | Same as bedrock. Needed for testing and repairs. A locked door opens for them and stays locked for everyone else |
 
 Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
+
+## Building the structures
+
+Every structure, variant and biome is built to one bar: each place reads as real, distinct and lived in, and has one room a player will remember.
+
+| Rule | How it applies |
+|---|---|
+| Depth over flat walls | Set panels back or forward by one block, and use pillars, beams and recesses |
+| Three part palette | One main block, one accent and one detail block per room, from the structure's palette |
+| Layered detail | Trapdoors, buttons, fence posts, slabs, stairs and item frames are furniture parts, not loose decoration |
+| Layered light | A main source with lower, warmer ones, and dark corners for sneaking |
+| Proportion | Ceilings of at least three blocks, with big rooms broken up by pillars |
+| Floors tell a story | Wear paths, patterned tiles at the entrance, rugs that define a space |
+| Slight asymmetry | A chair pushed back, one crate out of line |
+| Story in objects | Ledgers open, a meal half eaten, a coat by the door |
+| Weathering | Age comes from processors and placed details, and fits each place's history |
+
+Doors in templates are this mod's own: a clean two or four wide double door with a real frame, with a seed block if a multi-block door needs one.
+
+Each place holds one to three lore books in the voice of the Order's staff, which link the places and may hint at routes or weak points.
+
+Custom decorative blocks fill in where vanilla parts cannot reach the bar: ledger stacks, coin trays, a teller's grille, a key rack, a duty board, filing drawers, a crucible and mould set, a brass scale, sealed archive boxes, tagged crates, wall shelves with brackets, chains of office and wall sconces. They are modelled in the bbmodel MCP with no GeckoLib, reused across places, and given a sensible hitbox and sounds.
+
+### The structure audit
+
+One audit runs in two places, and a person finishes the job.
+
+**Template check.** Runs over all shipped templates in CI, and a failure names the template, position and rule. It works out where a player can stand, with two blocks of headroom, a real step height and a one block jump, and walks that from every entrance.
+
+- **Reach.** Every room, door, ladder, stair, box, sealed door, shutter, bell pull, lamp, marker and guard post can be reached, by a mob's size for a fixture a mob uses.
+- **Stairs.** One rise per run, with headroom, leading somewhere.
+- **Doors.** A door joins two spaces, a pair has no cell between its leaves, and none opens into a wall.
+- **Barriers.** With shutters and cages shut, what they guard cannot be reached by the route they guard. A fence, wall or bar stands on something and sits on a drop, a pen, a window or a counter.
+- **Floating.** Nothing floats, and a block out from a wall has support.
+- **Enclosure.** A hidden shell block never shows above ground without a building around it.
+
+An exception is an explicit tag in the structure data with a reason, never a silent skip.
+
+**Worldgen check.** Grows real sites for every structure and variant, in all rotations, on flat, sloped and shore ground, then runs the same walk on the placed blocks. It also walks from open ground to every way in, runs real mob pathfinding from each guard post and from each Bellringer post to each bell pull, runs each failsafe and checks the way out, and looks for exposed shell, buried doors, doors in mid air and terrain against walls. A site that cannot pass is refused at placement, or the terrain handling is fixed.
+
+**Walkthrough.** A real client, on foot, with no teleports inside a site. Enter by every way in, visit every room, leave by every way out, and photograph each room. The report lists each room with a pass or fail.
 
 ## Deposit boxes
 
@@ -317,3 +398,7 @@ Models and animation use the bbmodel MCP, reviewed by render outside the game fi
 **6. Lava.** Burns dropped gear by default. A setting sends it to a box at the entrance instead.
 
 **7. Rarity.** Rarer: spreads of 66 to 120 chunks.
+
+**8. Stolen money.** Honest villagers refuse stolen emeralds, and a Fence launders them at a poor rate, so raiding is its own economy.
+
+**9. Picks.** Any pick can try any lock, so the choice stays with the player, but an under-rated pick goes badly.

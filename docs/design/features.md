@@ -13,13 +13,14 @@ One section per feature, as in Dogs Unleashed: a typed record, a /moredoors bran
 | advancements | Experience for goals and challenges |
 | loot | On or off, weight, locks and picks separately |
 | locksmith | Job, shops, key copying and its price |
-| builtInLocks | On or off, each door's metal, starting state |
+| builtInLocks | On or off, each door's metal, starting state, vault door time |
 | switches | On or off, pulse length, latch, picking |
 | alarms | On or off, radius, volume, cooldown, doorbell reach |
 | gateLevers | On or off, range |
 | camouflage | Hidden lock, picking by hand, tinted blocks |
 | hatches | Sizes, splitting, trapdoor locks |
 | vaults | Off by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds |
+| fence | On or off, hideout chance, prices, the stolen only rule |
 
 One thing is deliberately not a setting: nothing makes a vault shell breakable.
 
@@ -57,7 +58,7 @@ A new profession. Any unemployed villager near a Locksmith's Bench takes the job
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | Heist kit, if vaults are on | Diamonds |
+| Master | Lockpicks, a stethoscope and Waystation maps, if vaults are on | Diamonds |
 
 **Selling keys:** a key only means something with its lock, so a bought lock comes with its key, using the same rule as crafting. Every purchase gets a fresh id, so two buyers never share a lock.
 

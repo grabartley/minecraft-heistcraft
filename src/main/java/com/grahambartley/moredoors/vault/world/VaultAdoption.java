@@ -92,15 +92,18 @@ public final class VaultAdoption {
       return;
     }
     final VaultSites sites = VaultSites.of(world);
-    for (int count = 0; count < LOADS_PER_TICK && !missing.isEmpty(); count++) {
+    int budget = LOADS_PER_TICK;
+    while (budget > 0 && !missing.isEmpty()) {
       final long chunk = missing.poll();
       final ChunkPos pos = new ChunkPos(chunk);
-      if (world.isChunkLoaded(pos.x, pos.z)) {
+      if (sites.scanned(chunk)) {
+        QUEUED.remove(chunk);
+      } else if (world.isChunkLoaded(pos.x, pos.z)) {
+        budget--;
         adopt(world, pos);
         QUEUED.remove(chunk);
-      } else if (sites.scanned(chunk)) {
-        QUEUED.remove(chunk);
       } else {
+        budget--;
         world.getChunkManager().addTicket(TICKET, pos, 0, pos);
         missing.add(chunk);
       }

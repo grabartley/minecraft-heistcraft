@@ -34,7 +34,7 @@ public final class VaultEnemies {
           .build("clerk");
   public static final EntityType<BailiffEntity> BAILIFF =
       EntityType.Builder.create(BailiffEntity::new, SpawnGroup.MONSTER)
-          .dimensions(0.95f, 2.2f)
+          .dimensions(0.95f, 1.95f)
           .makeFireImmune()
           .maxTrackingRange(TRACKING_RANGE)
           .build("bailiff");

@@ -18,6 +18,7 @@ public final class VaultAlarm {
   public static void register() {
     VaultEvents.BAND_CHANGED.register(VaultAlarm::onBandChanged);
     VaultEvents.ENTERED.register(VaultAlarm::onEntered);
+    VaultEvents.ARMED.register(VaultBells::matchPulls);
     VaultEvents.LEFT.register((world, site, player) -> VaultBandSync.left(player));
   }
 
@@ -34,6 +35,7 @@ public final class VaultAlarm {
 
   private static void onEntered(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
+    VaultBells.matchPulls(world, site);
     if (site.run().band() != HeatBand.QUIET) {
       VaultCues.playBand(player, site.run().band());
       VaultBandSync.send(player, site.run().band());

@@ -252,7 +252,9 @@ Vaults are off by default. Turn on `vaultsEnabled` before you create a world, be
 
 **The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
 
-**The kit.** A master locksmith sells survey maps, a stethoscope, rope cutters and the thermal drill. Rope cutters silence one bell for the run.
+**The kit.** A master locksmith sells survey maps, a stethoscope, rope cutters and the thermal drill. Every bell has a pull on the wall below it, where a Bellringer rings it. Rope cutters used on the pull silence that bell for the run.
+
+**The Bailiff.** He waits at his post until he sees you or the alarm sounds, then walks after you. He never runs, so you can get away, but he keeps coming. His bash winds up slowly, so you can dodge it.
 
 Vaults re-arm after seven days. Creative and spectator players can go anywhere, for testing and repairs.
 

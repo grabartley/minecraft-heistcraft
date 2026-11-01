@@ -52,6 +52,7 @@ class VanillaMaterialTexturesTest {
       Set.of(
           "automatic_door_sensor",
           "reinforced_overlay",
+          "vault_bell_pull",
           "vault_lamp_alarm",
           "vault_lamp_failsafe",
           "vault_lamp_quiet",

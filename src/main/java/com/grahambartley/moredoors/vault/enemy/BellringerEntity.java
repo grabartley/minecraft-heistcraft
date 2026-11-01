@@ -19,6 +19,8 @@ public final class BellringerEntity extends CountingOrderEntity {
 
   private static final TrackedData<Boolean> RUNNING =
       DataTracker.registerData(BellringerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+  private static final TrackedData<Boolean> RINGING =
+      DataTracker.registerData(BellringerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
   public BellringerEntity(final EntityType<? extends BellringerEntity> type, final World world) {
     super(type, world);
@@ -37,6 +39,7 @@ public final class BellringerEntity extends CountingOrderEntity {
   protected void initDataTracker(final DataTracker.Builder builder) {
     super.initDataTracker(builder);
     builder.add(RUNNING, false);
+    builder.add(RINGING, false);
   }
 
   @Override
@@ -49,6 +52,14 @@ public final class BellringerEntity extends CountingOrderEntity {
 
   public boolean isRunning() {
     return dataTracker.get(RUNNING);
+  }
+
+  public boolean isRinging() {
+    return dataTracker.get(RINGING);
+  }
+
+  void setRinging(final boolean ringing) {
+    dataTracker.set(RINGING, ringing);
   }
 
   void setRunning(final boolean running) {

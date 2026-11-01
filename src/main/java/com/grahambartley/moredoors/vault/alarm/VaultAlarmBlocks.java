@@ -16,6 +16,8 @@ public final class VaultAlarmBlocks {
   private static final float LAMP_HARDNESS = 2.0f;
   private static VaultLampBlock lamp;
   private static BlockEntityType<VaultLampBlockEntity> lampEntity;
+  private static BellPullBlock bellPull;
+  private static BellRopeBlock bellRope;
   private static VaultShutterBlock shutter;
   private static VaultCageBlock cage;
 
@@ -42,6 +44,22 @@ public final class VaultAlarmBlocks {
             Registries.BLOCK_ENTITY_TYPE,
             id("vault_lamp"),
             BlockEntityType.Builder.create(VaultLampBlockEntity::new, lamp).build(null));
+    bellPull =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_bell_pull"),
+            new BellPullBlock(
+                VaultBlocks.sealed(MapColor.OAK_TAN, BlockSoundGroup.WOOD)
+                    .nonOpaque()
+                    .noCollision()));
+    bellRope =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_bell_rope"),
+            new BellRopeBlock(
+                VaultBlocks.sealed(MapColor.OAK_TAN, BlockSoundGroup.WOOL)
+                    .nonOpaque()
+                    .noCollision()));
     shutter =
         Registry.register(
             Registries.BLOCK,
@@ -66,6 +84,14 @@ public final class VaultAlarmBlocks {
 
   public static BlockEntityType<VaultLampBlockEntity> lampEntity() {
     return require(lampEntity);
+  }
+
+  public static BellPullBlock bellPull() {
+    return require(bellPull);
+  }
+
+  public static BellRopeBlock bellRope() {
+    return require(bellRope);
   }
 
   public static VaultShutterBlock shutter() {

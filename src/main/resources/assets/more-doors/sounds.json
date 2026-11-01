@@ -533,6 +533,34 @@
       }
     ]
   },
+  "entity.bailiff.step": {
+    "subtitle": "more-doors.subtitles.bailiff.step",
+    "sounds": [
+      {
+        "name": "minecraft:block.netherite_block.step",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "entity.bailiff.clank": {
+    "subtitle": "more-doors.subtitles.bailiff.step",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.55
+      }
+    ]
+  },
   "entity.bailiff.hurt": {
     "subtitle": "more-doors.subtitles.bailiff.hurt",
     "sounds": [

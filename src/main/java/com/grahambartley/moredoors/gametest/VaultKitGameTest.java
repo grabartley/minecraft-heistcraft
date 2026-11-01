@@ -4,6 +4,8 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.alarm.BellPullBlock;
+import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.alarm.VaultBells;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
@@ -34,13 +36,14 @@ public final class VaultKitGameTest implements FabricGameTest {
   private static final String BATCH = "vault-kit";
   private static final String TRADE_BATCH = "vault-kit-trades";
   private static final int LIMIT = 100;
-  private static final BlockPos BELL = new BlockPos(0, 1, 2);
+  private static final BlockPos BELL = new BlockPos(0, 3, 2);
+  private static final BlockPos PULL = new BlockPos(0, 1, 2);
   private static final BlockPos STALL = new BlockPos(2, 1, 2);
   private static final BlockPos BUYER = new BlockPos(1, 1, 2);
   private static final int PLENTY = 64;
   private static final int BANK_MAP_PRICE = 24;
 
-  private static void useOnTheBell(
+  private static void useOnThePull(
       final TestContext context, final ServerPlayerEntity player, final BlockPos bell) {
     player.interactionManager.interactBlock(
         player,
@@ -71,19 +74,23 @@ public final class VaultKitGameTest implements FabricGameTest {
   public void cuttersSilenceOneBellForTheRun(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
     context.setBlockState(BELL, Blocks.BELL);
-    rig.with(VaultFixture.BELL, BELL);
+    context.setBlockState(PULL, VaultAlarmBlocks.bellPull());
+    rig.with(VaultFixture.BELL, BELL).with(VaultFixture.BELL_PULL, PULL);
     final BlockPos bell = context.getAbsolutePos(BELL);
+    final BlockPos pull = context.getAbsolutePos(PULL);
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, BUYER).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(VaultKit.ropeCutters()));
 
-    useOnTheBell(context, player, bell);
+    useOnThePull(context, player, pull);
 
+    context.assertTrue(
+        context.getBlockState(PULL).get(BellPullBlock.CUT), "A cut pull should look cut");
     context.assertTrue(rig.site().run().cutBells().contains(bell), "The rope should be cut");
     context.assertTrue(VaultBells.isCut(context.getWorld(), bell), "The bell should read as cut");
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "Cutting should ring nothing");
     context.assertTrue(player.getMainHandStack().getDamage() == 1, "Each cut wears the cutters");
-    useOnTheBell(context, player, bell);
+    useOnThePull(context, player, pull);
     context.assertTrue(player.getMainHandStack().getDamage() == 1, "A cut rope costs nothing");
     ((BellBlock) Blocks.BELL).ring(player, context.getWorld(), bell, Direction.NORTH);
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "A cut bell stays silent");
@@ -96,12 +103,12 @@ public final class VaultKitGameTest implements FabricGameTest {
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void cuttersDoNothingToABellOutsideAVault(TestContext context) {
-    context.setBlockState(BELL, Blocks.BELL);
+    context.setBlockState(PULL, VaultAlarmBlocks.bellPull());
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, BUYER).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(VaultKit.ropeCutters()));
 
-    useOnTheBell(context, player, context.getAbsolutePos(BELL));
+    useOnThePull(context, player, context.getAbsolutePos(PULL));
 
     context.assertTrue(player.getMainHandStack().getDamage() == 0, "No rope, no wear");
     ConnectedTestPlayer.finish(context, player);

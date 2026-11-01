@@ -27,6 +27,7 @@ public final class VaultGarrison {
           VaultFixture.TURNKEY_POST, VaultEnemies.TURNKEY,
           VaultFixture.BELLRINGER_POST, VaultEnemies.BELLRINGER,
           VaultFixture.CLERK_POST, VaultEnemies.CLERK,
+          VaultFixture.BAILIFF_POST, VaultEnemies.BAILIFF,
           VaultFixture.BOSS_POST, VaultEnemies.AUDITOR);
 
   private VaultGarrison() {}
@@ -97,9 +98,6 @@ public final class VaultGarrison {
       return;
     }
     garrison(world, site.key());
-    for (final BlockPos post : site.fixtures(VaultFixture.BAILIFF_POST)) {
-      calledOut(station(world, site, VaultEnemies.BAILIFF, post));
-    }
     final int size = SquadSize.of(playersNearby(world, site), scale());
     for (final BlockPos barracks : site.fixtures(VaultFixture.BARRACKS)) {
       for (int member = 0; member < size; member++) {

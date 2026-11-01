@@ -12,7 +12,6 @@ import com.grahambartley.moredoors.vault.failsafe.ItemRescues;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafeInstall;
 import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
 import com.grahambartley.moredoors.vault.heat.VaultFootsteps;
-import com.grahambartley.moredoors.vault.heat.VaultSculkCreep;
 import com.grahambartley.moredoors.vault.heat.VaultTamperHeat;
 import com.grahambartley.moredoors.vault.heat.VaultTicker;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
@@ -53,7 +52,6 @@ public final class Vaults {
     VaultPostings.register();
     VaultDrowned.register();
     VaultGarrison.register();
-    VaultSculkCreep.register();
     SealedDoorTools.register();
     VaultRetirement.register();
     StolenGoods.install(VaultItems::stolenCount);

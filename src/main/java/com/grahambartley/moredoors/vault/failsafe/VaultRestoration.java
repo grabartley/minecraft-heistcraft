@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.failsafe;
 
+import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.alarm.VaultLamps;
 import com.grahambartley.moredoors.vault.alarm.VaultShutters;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
@@ -17,6 +18,7 @@ public final class VaultRestoration {
 
   public static void register() {
     ServerTickEvents.END_WORLD_TICK.register(VaultRestoration::step);
+    VaultEvents.ARMED.register(VaultRestoration::afterRearm);
   }
 
   public static void afterFailsafe(final ServerWorld world, final VaultSite site) {

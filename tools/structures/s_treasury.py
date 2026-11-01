@@ -183,6 +183,7 @@ def audit_hall(t, X, Z, deck, roof, variant):
     chain_of_office(t, X(7) if variant == 'a' else X(19), Z(13), Y_OFFICE, roof)
     chain_of_office(t, X(19) if variant == 'a' else X(7), Z(13), Y_OFFICE + 2, roof)
     lore_lectern(t, X(22), deck + 1, Z(9), 'west', 'treasury', 'hall', 'Rules of the Hall')
+    lore_lectern(t, X(6), deck + 1, Z(9), 'east', 'treasury', 'throne', 'The Last Page')
 
 def garrison(t, X, Z, deck, variant):
     for x in range(X(9), X(13)):
@@ -392,22 +393,21 @@ def throne_of_ledgers(t):
         t.fill(x, 10, 30, x, 12, 30, st('polished_basalt', axis='y'))
         t.set(x, 13, 30, 'gilded_blackstone')
     for x in (15, 17):
-        t.fill(x, 10, 30, x, 12, 31, 'bookshelf')
+        t.fill(x, 10, 30, x, 12, 31, 'chiseled_polished_blackstone')
     for x in (14, 18):
-        t.fill(x, 10, 29, x, 11, 31, 'bookshelf')
+        t.fill(x, 10, 29, x, 11, 31, 'chiseled_polished_blackstone')
         for z in (29, 30, 31):
             t.decor(x, 12, z, 'ledger_stack', 'north')
     t.set(16, 12, 30, st('polished_blackstone_stairs', facing='south', half='bottom'))
-    t.fill(16, 11, 31, 16, 16, 31, 'chiseled_bookshelf')
-    t.fill(15, 13, 31, 15, 15, 31, 'bookshelf')
-    t.fill(17, 13, 31, 17, 15, 31, 'bookshelf')
+    t.fill(16, 11, 31, 16, 16, 31, 'gilded_blackstone')
+    t.fill(15, 13, 31, 15, 15, 31, 'chiseled_polished_blackstone')
+    t.fill(17, 13, 31, 17, 15, 31, 'chiseled_polished_blackstone')
     t.fill(15, 16, 31, 17, 16, 31, 'gilded_blackstone')
     t.set(16, 17, 31, 'gilded_blackstone')
     t.decor(15, 13, 30, 'ledger_stack', 'north')
     t.decor(17, 13, 30, 'ledger_stack', 'north')
     t.decor(19, 10, 31, 'coin_tray', 'north')
     t.decor(13, 10, 31, 'ledger_stack', 'north')
-    lore_lectern(t, 13, 10, 29, 'north', 'treasury', 'throne', 'The Last Page')
 
 def boss_hall_walls(t, W, H):
     for x in (1, W - 2):
@@ -415,9 +415,7 @@ def boss_hall_walls(t, W, H):
         for z in range(7, 26, 6):
             t.fill(x, 9, z, x, H - 3, z, st('polished_basalt', axis='y'))
             t.set(x, H - 2, z, 'gilded_blackstone')
-        for z in (10, 16, 22):
-            order_banner(t, x, 16, z, facing)
-        wall_rack(t, 8, 12, 9, x, facing, ('coin_tray', 'ledger_stack', 'barrel'))
+        wall_rack(t, 8, 12, 9, x, facing, ('coin_tray', 'ledger_stack', 'decorated_pot'))
         wall_rack(t, 20, 24, 9, x, facing, ('ledger_stack', 'coin_tray'))
 
 def audit_benches(t):

@@ -40,7 +40,7 @@ final class BlockShapes {
           Map.entry("minecraft:sculk_sensor", new double[] {0, 0, 0, U, 8, U}),
           Map.entry("minecraft:sculk_shrieker", new double[] {0, 0, 0, U, 8, U}),
           Map.entry("more-doors:ledger_stack", new double[] {2, 0, 3, 14, 7, 13}),
-          Map.entry("more-doors:coin_tray", new double[] {1, 0, 2, 15, 3, 14}),
+          Map.entry("more-doors:coin_tray", new double[] {1, 0, 2, 15, 5, 14}),
           Map.entry("more-doors:deposit_box", new double[] {1, 0, 1, 15, 11, 15}),
           Map.entry(
               "minecraft:lectern",

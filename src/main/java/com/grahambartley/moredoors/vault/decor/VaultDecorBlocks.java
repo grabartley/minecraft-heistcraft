@@ -21,7 +21,7 @@ public final class VaultDecorBlocks {
   public static final String TELLER_GRILLE = "teller_grille";
 
   private static final double[] LEDGER_BOX = {2, 0, 3, 14, 7, 13};
-  private static final double[] TRAY_BOX = {1, 0, 2, 15, 3, 14};
+  private static final double[] TRAY_BOX = {1, 0, 2, 15, 5, 14};
   private static final double[] RACK_BOX = {1, 3, 14, 15, 14, 16};
   private static final double[] GRILLE_BOX = {0, 0, 7, 16, 16, 9};
 

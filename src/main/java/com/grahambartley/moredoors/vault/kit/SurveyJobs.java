@@ -44,17 +44,13 @@ public final class SurveyJobs {
       final ServerPlayerEntity holder = server.getPlayerManager().getPlayer(entry.getKey());
       if (holder == null || holder.getServerWorld() != job.world()) {
         jobs.remove();
-      } else if (work(job, stopAt)) {
-        jobs.remove();
-        SurveyCharts.deliver(job.world(), holder, job.type(), job.best());
+      } else {
+        job.work(stopAt);
+        if (job.isOver()) {
+          jobs.remove();
+          SurveyCharts.deliver(job.world(), holder, job.type(), job.best());
+        }
       }
     }
-  }
-
-  private static boolean work(final SurveyJob job, final long stopAt) {
-    do {
-      job.probe();
-    } while (!job.isOver() && System.nanoTime() < stopAt);
-    return job.isOver();
   }
 }

@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.kit;
 
+import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
@@ -9,14 +10,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureTemplateManager;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.StructurePresence;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.placement.StructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
+import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
 
 final class SurveyJob {
@@ -29,6 +38,7 @@ final class SurveyJob {
   private final long seed;
   private final List<Route> routes;
   private final SurveySearch search;
+  private CompletableFuture<List<Candidate>> layouts;
 
   private SurveyJob(
       final ServerWorld world,
@@ -94,34 +104,60 @@ final class SurveyJob {
     return !site.run().retired() && !site.run().sharesTaken().contains(holder);
   }
 
-  void probe() {
-    search.next().ifPresent(this::probe);
-  }
-
-  private void probe(final SurveySearch.Region region) {
-    for (final Route route : routes) {
-      final int size = route.placement().regionSize();
-      final ChunkPos start =
-          route.placement().getStartChunk(seed, region.x() * size, region.z() * size);
-      if (holdsAnOpenVault(start, route)) {
-        search.found(new SurveySearch.Chunk(start.x, start.z));
+  void work(final long stopAt) {
+    while (!isOver() && System.nanoTime() < stopAt) {
+      if (layouts == null) {
+        search.next().ifPresent(this::begin);
+      }
+      if (layouts != null) {
+        if (!layouts.isDone()) {
+          return;
+        }
+        final List<Candidate> possible = layouts.join();
+        layouts = null;
+        possible.forEach(this::confirm);
       }
     }
   }
 
-  private boolean holdsAnOpenVault(final ChunkPos start, final Route route) {
-    final Optional<VaultSite> known = VaultSites.of(world).byKey(start.toLong());
-    if (known.isPresent()) {
-      return isOpenTo(known.get());
+  private void begin(final SurveySearch.Region region) {
+    final List<Candidate> unknown = new ArrayList<>();
+    for (final Route route : routes) {
+      final int size = route.placement().regionSize();
+      final ChunkPos start =
+          route.placement().getStartChunk(seed, region.x() * size, region.z() * size);
+      final Optional<VaultSite> known = VaultSites.of(world).byKey(start.toLong());
+      if (known.isEmpty()) {
+        unknown.add(new Candidate(start, route));
+      } else if (isOpenTo(known.get())) {
+        search.found(new SurveySearch.Chunk(start.x, start.z));
+      }
     }
-    return world
+    final StructureContexts contexts = StructureContexts.of(world);
+    layouts =
+        CompletableFuture.supplyAsync(
+                () -> unknown.stream().filter(next -> contexts.fits(next)).toList(),
+                Util.getMainWorkerExecutor())
+            .exceptionally(
+                problem -> {
+                  MoreDoors.LOGGER.error("A survey could not check a vault layout", problem);
+                  return List.of();
+                });
+  }
+
+  private void confirm(final Candidate candidate) {
+    final Route route = candidate.route();
+    final ChunkPos start = candidate.start();
+    if (world
             .getStructureAccessor()
             .getStructurePresence(start, route.structure().value(), route.placement(), false)
-        != StructurePresence.START_NOT_PRESENT;
+        != StructurePresence.START_NOT_PRESENT) {
+      search.found(new SurveySearch.Chunk(start.x, start.z));
+    }
   }
 
   boolean isOver() {
-    return search.isOver();
+    return layouts == null && search.isOver();
   }
 
   Optional<SurveySearch.Chunk> best() {
@@ -137,4 +173,43 @@ final class SurveyJob {
   }
 
   private record Route(VaultPlacement placement, RegistryEntry<Structure> structure) {}
+
+  private record Candidate(ChunkPos start, Route route) {}
+
+  private record StructureContexts(
+      DynamicRegistryManager registries,
+      ChunkGenerator generator,
+      NoiseConfig noise,
+      StructureTemplateManager templates,
+      long worldSeed,
+      HeightLimitView heights) {
+
+    static StructureContexts of(final ServerWorld world) {
+      final ServerChunkManager manager = world.getChunkManager();
+      return new StructureContexts(
+          world.getRegistryManager(),
+          manager.getChunkGenerator(),
+          manager.getNoiseConfig(),
+          world.getStructureTemplateManager(),
+          world.getSeed(),
+          world);
+    }
+
+    boolean fits(final Candidate candidate) {
+      final Structure structure = candidate.route().structure().value();
+      return structure
+          .getValidStructurePosition(
+              new Structure.Context(
+                  registries,
+                  generator,
+                  generator.getBiomeSource(),
+                  noise,
+                  templates,
+                  worldSeed,
+                  candidate.start(),
+                  heights,
+                  structure.getValidBiomes()::contains))
+          .isPresent();
+    }
+  }
 }

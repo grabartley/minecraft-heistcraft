@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.advancement.LockAdvancements;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
+import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -55,7 +56,9 @@ public final class LockFeedback {
       final ServerWorld world, final BlockPos pos, final PlayerEntity picker) {
     if (Lockpicks.scrapes(picker)) {
       SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
-      world.emitGameEvent(picker, GameEvent.BLOCK_ACTIVATE, pos);
+      if (VaultSites.of(world).at(pos).isPresent()) {
+        world.emitGameEvent(picker, GameEvent.BLOCK_ACTIVATE, pos);
+      }
     }
   }
 

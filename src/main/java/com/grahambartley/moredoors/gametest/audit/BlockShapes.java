@@ -28,7 +28,15 @@ final class BlockShapes {
           "more-doors:side_door_seed",
           "more-doors:vault_bell_pull",
           "more-doors:vault_bell_rope",
-          "more-doors:key_rack");
+          "minecraft:light_weighted_pressure_plate",
+          "minecraft:heavy_weighted_pressure_plate",
+          "minecraft:cobweb");
+  private static final Map<String, double[]> DECOR =
+      Map.of(
+          "more-doors:ledger_stack", new double[] {2, 0, 3, 14, 7, 13},
+          "more-doors:coin_tray", new double[] {1, 0, 2, 15, 5, 14},
+          "more-doors:key_rack", new double[] {1, 3, 14, 15, 14, 16},
+          "more-doors:teller_grille", new double[] {0, 0, 7, U, U, 9});
   private static final Map<String, double[]> FIXED =
       Map.ofEntries(
           Map.entry("minecraft:dirt_path", new double[] {0, 0, 0, U, 15, U}),
@@ -39,9 +47,17 @@ final class BlockShapes {
           Map.entry("minecraft:stonecutter", new double[] {0, 0, 0, U, 9, U}),
           Map.entry("minecraft:sculk_sensor", new double[] {0, 0, 0, U, 8, U}),
           Map.entry("minecraft:sculk_shrieker", new double[] {0, 0, 0, U, 8, U}),
-          Map.entry("more-doors:ledger_stack", new double[] {2, 0, 3, 14, 7, 13}),
-          Map.entry("more-doors:coin_tray", new double[] {1, 0, 2, 15, 5, 14}),
           Map.entry("more-doors:deposit_box", new double[] {1, 0, 1, 15, 11, 15}),
+          Map.entry("more-doors:fence_ledger", new double[] {0, 0, 0, U, 13, U}),
+          Map.entry("minecraft:decorated_pot", new double[] {1, 0, 1, 15, U, 15}),
+          Map.entry(
+              "minecraft:brewing_stand", new double[] {1, 0, 1, 15, 2, 15, 7, 0, 7, 9, 14, 9}),
+          Map.entry(
+              "minecraft:hopper",
+              new double[] {
+                0, 10, 0, U, 11, U, 0, 11, 0, 2, U, U, 14, 11, 0, U, U, U, 2, 11, 0, 14, U, 2, 2,
+                11, 14, 14, U, U, 4, 4, 4, 12, 10, 12, 6, 0, 6, 10, 4, 10
+              }),
           Map.entry(
               "minecraft:lectern",
               new double[] {0, 0, 0, U, 2, U, 4, 2, 4, 12, 14, 12, 0, 15, 0, U, 15, U}),
@@ -68,8 +84,11 @@ final class BlockShapes {
         || block.endsWith("_torch")) {
       return BlockShape.EMPTY;
     }
-    if (block.equals("minecraft:lava_cauldron")) {
+    if (block.equals("minecraft:lava_cauldron") || block.equals("minecraft:water_cauldron")) {
       return BlockShape.ofBoxes(FIXED.get("minecraft:cauldron"));
+    }
+    if (DECOR.containsKey(block)) {
+      return decor(DECOR.get(block), properties.getOrDefault("facing", "north"));
     }
     if (FIXED.containsKey(block)) {
       return BlockShape.ofBoxes(FIXED.get(block));
@@ -81,6 +100,11 @@ final class BlockShapes {
       return bed(properties);
     }
     return byFamily(block, properties);
+  }
+
+  private static BlockShape decor(final double[] north, final String facing) {
+    return BlockShape.ofBoxes(
+        turned(facing, north[0], north[1], north[2], north[3], north[4], north[5]));
   }
 
   private static BlockShape cake(final int bites) {

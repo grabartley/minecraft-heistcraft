@@ -52,7 +52,7 @@ def table(t, x0, y, z0, x1, z1, wood):
 def kitchen(t, p, variant):
     wood = p['staff']
     t.fill(5, 3, 11, 7, 7, 11, f'{wood}_planks')
-    t.air(6, 3, 11, 6, 4, 11)
+    door(t, 6, 3, 11, f'{wood}_door', 'north')
     t.set(5, 3, 5, st('smoker', facing='south', lit='false'))
     t.set(6, 3, 5, 'barrel')
     t.set(7, 3, 5, st('smoker', facing='south', lit='false') if variant == 'b' else 'cauldron')
@@ -63,7 +63,7 @@ def kitchen(t, p, variant):
     t.set(5, 4, 8, st('cake', bites='3' if variant == 'a' else '5'))
     t.set(5, 4, 9, 'decorated_pot')
     t.set(6, 3, 8, st(f'{wood}_stairs', facing='east', half='bottom'))
-    t.set(6, 3, 10, st(f'{wood}_stairs', facing='north', half='bottom'))
+    t.set(6, 3, 9, st(f'{wood}_stairs', facing='east', half='bottom'))
     t.set(6, 7, 7, st('lantern', hanging='true'))
 
 def stair_to_offices(t, p):

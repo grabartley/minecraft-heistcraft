@@ -115,6 +115,8 @@ def cabin(name, biome, variant):
     cellar_hatch(t)
     t.fill(16, 2, 14, 16, 5, 16, st(p['planks']))
     t.fill(17, 2, 13, 19, 5, 13, st(p['planks']))
+    if variant == 'a':
+        t.fill(17, 6, 13, 19, 9, 13, st(p['planks']))
     door(t, 16, 2, 15, p['door'], 'west', 'left')
     guard_bunks(t, p)
     t.marker(14, 2, 9, 'turnkey_post')

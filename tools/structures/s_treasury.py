@@ -192,7 +192,7 @@ def garrison(t, X, Z, deck, variant):
         t.set(x, deck + 1, Z(6), st('polished_blackstone_stairs', facing='south', half='bottom'))
     t.decor(X(14), deck + 3, Z(6), 'key_rack', 'north')
     t.set(X(9), deck + 1, Z(3), 'barrel')
-    t.set(X(9), deck + 1, Z(4), 'grindstone')
+    t.set(X(9), deck + 1, Z(4), 'smithing_table')
     t.set(X(19), deck + 1, Z(3), 'barrel')
     t.set(X(19) if variant == 'a' else X(18), deck + 1, Z(4), st('anvil', facing='east'))
     t.set(X(14), deck + 4, Z(4), st('soul_lantern', hanging='true'))

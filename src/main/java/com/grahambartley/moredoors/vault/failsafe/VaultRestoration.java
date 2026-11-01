@@ -37,7 +37,7 @@ public final class VaultRestoration {
       final Optional<VaultSite> site = sites.byKey(job.site());
       if (site.isEmpty()) {
         restores.drop(job.site());
-      } else if (!site.get().run().band().atLeast(HeatBand.ALARM)) {
+      } else if (site.get().run().retired() || !site.get().run().band().atLeast(HeatBand.ALARM)) {
         walk(world, restores, site.get(), job);
         return;
       }

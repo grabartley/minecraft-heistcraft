@@ -39,7 +39,8 @@ final class DoorRetirement {
                           () -> new DoorLock(UUID.randomUUID(), site.type().topMetal(), true));
               DoorStructureDismantler.shared().dismantle(world, door, false);
               place(world, door, plainDoor());
-              DoorLocks.put(world, door.origin(), lock);
+              DoorLocks.put(
+                  world, door.origin(), owner.isEmpty() && lock.locked() ? lock.toggled() : lock);
               owner.ifPresent(
                   holder ->
                       handKey(

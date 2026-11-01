@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.vault.deed;
 
 import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
+import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
@@ -37,7 +39,13 @@ public final class VaultRetirement {
   }
 
   public static void abandon(final ServerWorld world, final VaultSite site) {
-    retire(world, site, Optional.empty());
+    final VaultSite calmed =
+        VaultSites.of(world)
+            .updateRun(
+                site.key(),
+                run -> run.withHeat(0, HeatBand.QUIET).withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
+    VaultRestoration.afterFailsafe(world, calmed);
+    retire(world, calmed, Optional.empty());
   }
 
   private static void retire(

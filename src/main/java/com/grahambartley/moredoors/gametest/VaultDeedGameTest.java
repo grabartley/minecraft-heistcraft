@@ -11,6 +11,10 @@ import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.deed.DeedRecord;
 import com.grahambartley.moredoors.vault.deed.VaultRetirement;
 import com.grahambartley.moredoors.vault.deed.VaultRetirements;
+import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestores;
+import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
 import com.grahambartley.moredoors.vault.loot.DepositBoxes;
@@ -27,6 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -36,6 +41,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 
 public final class VaultDeedGameTest implements FabricGameTest {
@@ -287,6 +293,73 @@ public final class VaultDeedGameTest implements FabricGameTest {
                 context.assertTrue(guards.isEmpty(), "No guard should remain");
                 rig.finish(player, inside);
               });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-deed-abandon", tickLimit = LIMIT)
+  public void anAbandonedVaultStopsItsFailsafeAndDrains(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    final BlockPos source = new BlockPos(8, 5, 8);
+    rig.with(VaultFixture.FLUID_SOURCE, source);
+    rig.heatTo(95);
+    final long at = world.getTime();
+    VaultSites.of(world).updateRun(rig.site().key(), run -> run.withFailsafe(at, 0, 0L));
+    VaultFailsafes.of(VaultType.MINT).run(world, rig.site(), 0L);
+    context.assertTrue(context.getBlockState(source).isOf(Blocks.LAVA), "The pour should start");
+    final long key = rig.site().key();
+    VaultRetirement.abandon(world, rig.site());
+    context.assertTrue(!rig.site().run().failsafeRunning(), "The clock should stop");
+    context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "A retired site is quiet");
+    VaultEnemySupport.when(
+        context,
+        LIMIT - 20,
+        () -> !VaultRestores.of(world).isRunning(key),
+        "The restore should not wait on a band that can no longer fall",
+        () -> {
+          context.assertTrue(context.getBlockState(source).isAir(), "The lava should drain");
+          rig.finish();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-deed-parked", tickLimit = LIMIT)
+  public void aRetiredSiteDoesNotHoldARestoreAtItsLastBand(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    final long key = rig.site().key();
+    VaultRestoration.afterFailsafe(world, rig.site());
+    VaultSites.of(world).updateRun(key, run -> run.withHeat(70, HeatBand.ALARM).asRetired());
+    VaultEnemySupport.when(
+        context,
+        LIMIT - 20,
+        () -> !VaultRestores.of(world).isRunning(key),
+        "A retired site never falls quiet, so its restore must not wait for that",
+        rig::finish);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-deed-abandon-door", tickLimit = LIMIT)
+  public void anAbandonedVaultLeavesItsDoorUnlockedWithNoKey(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final ServerWorld world = context.getWorld();
+    final long key = rig.site().key();
+    final BlockPos door = rig.door().origin();
+    VaultRetirement.abandon(world, rig.site());
+    VaultEnemySupport.when(
+        context,
+        LIMIT - 20,
+        () -> !VaultRetirements.of(world).isRunning(key),
+        "The walk should finish",
+        () -> {
+          context.assertTrue(!SealedDoors.isSealed(world.getBlockState(door)), "A plain door");
+          context.assertTrue(
+              !DoorLocks.store(world).get(door).orElseThrow().locked(),
+              "Nobody has a key, so the door must not stay locked");
+          context.assertTrue(
+              world
+                  .getEntitiesByClass(ItemEntity.class, Box.from(rig.site().bounds()), item -> true)
+                  .isEmpty(),
+              "No key should drop");
+          rig.finish();
         });
   }
 }

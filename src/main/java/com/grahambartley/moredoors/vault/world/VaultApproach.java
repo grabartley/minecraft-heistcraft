@@ -15,7 +15,6 @@ public record VaultApproach(BlockPos floor, Direction out) {
 
   public static final int LENGTH = 24;
   private static final int HEADROOM = 3;
-  private static final int LOWEST_FILL = 64;
 
   public enum Step {
     NONE,
@@ -73,15 +72,11 @@ public record VaultApproach(BlockPos floor, Direction out) {
 
   private static int groundUnder(final StructureWorldAccess world, final BlockPos at) {
     final BlockPos.Mutable pos = at.mutableCopy();
-    final int lowest = Math.max(world.getBottomY(), at.getY() - LOWEST_FILL);
-    while (pos.getY() > lowest && canFill(world.getBlockState(pos))) {
+    final int lowest = VaultFill.lowest(world.getBottomY(), at.getY());
+    while (pos.getY() > lowest && VaultFill.canFill(world.getBlockState(pos))) {
       pos.move(Direction.DOWN);
     }
     return pos.getY();
-  }
-
-  private static boolean canFill(final BlockState state) {
-    return state.isAir() || state.isReplaceable() || !state.getFluidState().isEmpty();
   }
 
   private void cutUp(final StructureWorldAccess world, final BlockPos feet) {
@@ -96,8 +91,8 @@ public record VaultApproach(BlockPos floor, Direction out) {
   private void buildDown(final StructureWorldAccess world, final BlockPos tread) {
     world.setBlockState(tread, stair(out.getOpposite()), 2);
     final BlockPos.Mutable pos = tread.mutableCopy().move(Direction.DOWN);
-    final int lowest = Math.max(world.getBottomY(), tread.getY() - LOWEST_FILL);
-    while (pos.getY() > lowest && canFill(world.getBlockState(pos))) {
+    final int lowest = VaultFill.lowest(world.getBottomY(), tread.getY());
+    while (pos.getY() > lowest && VaultFill.canFill(world.getBlockState(pos))) {
       world.setBlockState(pos, Blocks.COBBLED_DEEPSLATE.getDefaultState(), 2);
       pos.move(Direction.DOWN);
     }

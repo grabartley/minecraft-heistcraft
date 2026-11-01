@@ -384,7 +384,7 @@
   "item.more-doors.soft_boots": "Soft Boots",
   "item.more-doors.manacles": "Manacles",
   "item.more-doors.fence_signet": "Fence's Signet",
-  "entity.minecraft.villager.more-doors.fence": "Fence",
+  "entity.minecraft.villager.fence": "Fence",
   "more-doors.config.section.fence": "Fence",
   "more-doors.config.section.fence.description": "The Fence, his hideouts, and what happens to stolen goods on this world.",
   "more-doors.config.option.fence.fenceEnabled": "Fence",

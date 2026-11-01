@@ -28,6 +28,7 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
 import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.world.gen.StructureTerrainAdaptation;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
@@ -263,13 +264,14 @@ public final class VaultStructure extends Structure {
       final ChunkPos chunk,
       final StructurePiecesList pieces) {
     if (rules.cover() > 0) {
+      final List<BlockBox> boxes =
+          pieces.pieces().stream().map(StructurePiece::getBoundingBox).toList();
       pieces.pieces().stream()
           .filter(VaultAdoption::isVaultRoom)
           .forEach(
               room ->
-                  VaultGroundCap.lay(
-                      world, chunkBox, room.getBoundingBox(), rules.cover(), pieces.pieces()));
-      pieces.pieces().forEach(piece -> VaultLightWell.cut(world, chunkBox, piece.getBoundingBox()));
+                  VaultGroundCap.lay(world, chunkBox, room.getBoundingBox(), rules.cover(), boxes));
+      boxes.forEach(box -> VaultLightWell.cut(world, chunkBox, box, boxes));
     }
     for (final VaultApproachSpec approach : rules.approaches()) {
       for (final StructurePiece piece : pieces.pieces()) {
@@ -283,6 +285,14 @@ public final class VaultStructure extends Structure {
                         pieces.pieces().stream().filter(other -> other != piece).toList()));
       }
     }
+  }
+
+  @Override
+  public BlockBox expandBoxIfShouldAdaptNoise(final BlockBox box) {
+    return getTerrainAdaptation() == StructureTerrainAdaptation.NONE
+            && !rules.approaches().isEmpty()
+        ? VaultReach.reachingApproaches(box)
+        : super.expandBoxIfShouldAdaptNoise(box);
   }
 
   @Override

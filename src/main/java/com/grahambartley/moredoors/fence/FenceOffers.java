@@ -22,6 +22,9 @@ public final class FenceOffers {
   private FenceOffers() {}
 
   public static void settle(final VillagerEntity fence) {
+    if (fence.hasCustomer()) {
+      return;
+    }
     final MoreDoorsConfig config = ServerConfigHolder.current();
     final List<FenceDeal> deals =
         FencePlan.deals(fence.getVillagerData().getLevel(), config.vaults(), config.fence());

@@ -37,7 +37,10 @@ public final class VaultBells {
   public static Optional<BlockPos> nearestUncutPull(
       final ServerWorld world, final VaultSite site, final BlockPos from) {
     return site.fixtures(VaultFixture.BELL_PULL).stream()
-        .filter(pull -> world.getBlockState(pull).getBlock() instanceof BellPullBlock)
+        .filter(
+            pull ->
+                world.isChunkLoaded(pull)
+                    && world.getBlockState(pull).getBlock() instanceof BellPullBlock)
         .filter(pull -> bellOf(site, pull).isPresent() && !isPullCut(site, pull))
         .min(Comparator.comparingDouble(pull -> pull.getSquaredDistance(from)));
   }

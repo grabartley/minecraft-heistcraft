@@ -1,25 +1,49 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
+import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.fence.FenceOffers;
+import com.grahambartley.moredoors.fence.FenceSoftFooting;
 import com.grahambartley.moredoors.fence.Fences;
+import com.grahambartley.moredoors.fence.LockOil;
+import com.grahambartley.moredoors.lock.PickControl;
+import com.grahambartley.moredoors.lock.PickPuzzle;
+import com.grahambartley.moredoors.lock.PuzzleAttempt;
+import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.vault.enemy.BellringerEntity;
+import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.loot.StolenStamp;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradedItem;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 
 public final class FenceGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
   private static final String BATCH = "fence";
   private static final BlockPos WHERE = new BlockPos(1, 1, 1);
+  private static final int SLIP_TICKS = 20;
+  private static final int HELD_FAST = 5;
 
   private static ItemStack stolen(final int count) {
     final ItemStack stack = new ItemStack(Items.EMERALD, count);
@@ -92,5 +116,125 @@ public final class FenceGameTest implements FabricGameTest {
           fence.discard();
           context.complete();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aFenceIsCalledAFence(final TestContext context) {
+    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
+    final String name = fence.getName().getString();
+    fence.discard();
+    context.assertTrue("Fence".equals(name), "Shown as " + name);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aFenceLeavesHisOffersAloneWhileTrading(final TestContext context) {
+    vaultsOn(context, true);
+    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
+    fence.setAiDisabled(true);
+    fence.getOffers().clear();
+    fence.setCustomer(context.createMockPlayer(GameMode.SURVIVAL));
+    FenceOffers.settle(fence);
+    final boolean untouched = fence.getOffers().isEmpty();
+    fence.setCustomer(null);
+    FenceOffers.settle(fence);
+    final boolean filled = !fence.getOffers().isEmpty();
+    vaultsOn(context, false);
+    fence.discard();
+    context.assertTrue(untouched, "An open trade screen should keep its offers");
+    context.assertTrue(filled, "With nobody trading the offers should settle");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aTradeAskingForAnotherComponentStillRefusesStolenMoney(final TestContext context) {
+    vaultsOn(context, true);
+    final TradedItem named =
+        new TradedItem(Items.EMERALD, 1)
+            .withComponents(
+                wanted -> wanted.add(DataComponentTypes.CUSTOM_NAME, Text.literal("Named")));
+    final ItemStack stolen = stolen(1);
+    stolen.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Named"));
+    final boolean refused = !named.matches(stolen);
+    vaultsOn(context, false);
+    context.assertTrue(refused, "Only the stolen component should let stolen money through");
+    context.complete();
+  }
+
+  private static PuzzleAttempt strained(final int strain) {
+    return new PuzzleAttempt(
+        UUID.randomUUID(),
+        World.OVERWORLD,
+        BlockPos.ORIGIN,
+        Vec3d.ZERO,
+        new PickPuzzle(0, new PuzzleDifficulty(1, 1, SLIP_TICKS, 1)),
+        PickTier.IRON,
+        PickControl.RESTING,
+        0,
+        0,
+        strain);
+  }
+
+  private static ServerPlayerEntity survivor(final TestContext context) {
+    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    player.getAbilities().creativeMode = false;
+    return player;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void lockOilWaitsForThreeQuartersOfTheStrain(final TestContext context) {
+    final ServerPlayerEntity player = survivor(context);
+    final ItemStack oil = new ItemStack(Fences.lockOil(), 2);
+    player.getInventory().setStack(3, oil);
+    context.assertEquals(0, LockOil.easing(player, strained(14)), "Below 75% nothing eases");
+    context.assertEquals(2, oil.getCount(), "Below 75% no oil is used");
+    context.assertEquals(15, LockOil.easing(player, strained(15)), "At 75% all strain eases");
+    context.assertEquals(1, oil.getCount(), "Easing uses one oil");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void noLockOilEasesNothing(final TestContext context) {
+    context.assertEquals(
+        0, LockOil.easing(survivor(context), strained(SLIP_TICKS)), "No oil, no easing");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void softBootsWalkSoftly(final TestContext context) {
+    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
+    context.assertFalse(FenceSoftFooting.walksSoftly(player), "Bare feet are not soft");
+    player.equipStack(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+    context.assertFalse(FenceSoftFooting.walksSoftly(player), "Leather boots are not soft");
+    player.equipStack(EquipmentSlot.FEET, new ItemStack(Fences.softBoots()));
+    context.assertTrue(FenceSoftFooting.walksSoftly(player), "Soft boots are");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void manaclesHoldABellringerAndAreUsedUp(final TestContext context) {
+    final BellringerEntity ringer = context.spawnEntity(VaultEnemies.BELLRINGER, WHERE);
+    ringer.setAiDisabled(true);
+    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
+    final ItemStack manacles = new ItemStack(Fences.manacles());
+    final ActionResult result =
+        manacles.getItem().useOnEntity(manacles, player, ringer, Hand.MAIN_HAND);
+    context.assertTrue(result == ActionResult.SUCCESS, "A bellringer can be manacled");
+    context.expectEntityHasEffect(ringer, StatusEffects.SLOWNESS, HELD_FAST);
+    context.assertTrue(manacles.isEmpty(), "Manacles are used up");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void manaclesPassOverEveryoneElse(final TestContext context) {
+    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, WHERE);
+    villager.setAiDisabled(true);
+    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
+    final ItemStack manacles = new ItemStack(Fences.manacles());
+    final ActionResult result =
+        manacles.getItem().useOnEntity(manacles, player, villager, Hand.MAIN_HAND);
+    context.assertTrue(result == ActionResult.PASS, "Only a bellringer can be manacled");
+    context.assertFalse(manacles.isEmpty(), "Nothing was used");
+    context.complete();
   }
 }

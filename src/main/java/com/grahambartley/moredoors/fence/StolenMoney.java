@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.fence;
 import com.grahambartley.moredoors.config.FenceConfig;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.predicate.ComponentPredicate;
 import net.minecraft.util.Unit;
@@ -22,12 +21,12 @@ public final class StolenMoney {
   }
 
   public static boolean asksForStolen(final ComponentPredicate wanted) {
-    return !wanted.equals(ComponentPredicate.EMPTY);
+    return wanted.toChanges().get(VaultItems.stolen()) != null;
   }
 
   public static TradedItem price(
       final ItemConvertible item, final int count, final boolean stolenOnly) {
-    final TradedItem plain = new TradedItem((Item) item.asItem(), count);
+    final TradedItem plain = new TradedItem(item, count);
     return stolenOnly
         ? plain.withComponents(wanted -> wanted.add(VaultItems.stolen(), Unit.INSTANCE))
         : plain;

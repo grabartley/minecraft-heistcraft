@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.enemy;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,9 +36,11 @@ class EnemyAnimationsTest {
   }
 
   @Test
-  void aTickReportsOnlyTheClipsItStarted() {
+  void aPlayingClipCountsTicksFromItsStart() {
     final EnemyAnimations animations = new EnemyAnimations();
-    assertTrue(animations.tick(0, 0, WINDING).contains(EnemyClip.WINDUP));
-    assertTrue(animations.tick(1, 0, WINDING).isEmpty());
+    animations.tick(0, 0, WINDING);
+    assertEquals(0, animations.running(0).get(EnemyClip.WINDUP));
+    animations.tick(1, 0, WINDING);
+    assertEquals(1, animations.running(1).get(EnemyClip.WINDUP));
   }
 }

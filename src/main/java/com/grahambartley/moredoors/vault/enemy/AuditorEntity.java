@@ -24,12 +24,10 @@ import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -37,6 +35,7 @@ import net.minecraft.world.World;
 
 public final class AuditorEntity extends CountingOrderEntity {
 
+  private static final EnemyStride STRIDE = EnemyStride.of(3.5f);
   private static final Identifier HEALTH_MODIFIER =
       Identifier.of(MoreDoors.MOD_ID, "auditor_stolen_health");
   private static final Identifier DAMAGE_MODIFIER =
@@ -227,9 +226,12 @@ public final class AuditorEntity extends CountingOrderEntity {
   }
 
   @Override
-  protected void onClipStarted(final EnemyClip clip) {
-    if (clip == EnemyClip.DEATH) {
-      ClipBurst.of(this, Items.GOLD_NUGGET, 24, SoundEvents.BLOCK_CHAIN_BREAK);
-    }
+  protected String enemyName() {
+    return "auditor";
+  }
+
+  @Override
+  public EnemyStride stride() {
+    return STRIDE;
   }
 }

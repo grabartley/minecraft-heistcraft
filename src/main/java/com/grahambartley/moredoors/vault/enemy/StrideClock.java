@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors.client.render.enemy;
+package com.grahambartley.moredoors.vault.enemy;
 
 public final class StrideClock {
 

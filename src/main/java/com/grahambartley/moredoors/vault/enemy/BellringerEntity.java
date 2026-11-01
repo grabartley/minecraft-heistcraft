@@ -17,6 +17,7 @@ import net.minecraft.world.World;
 
 public final class BellringerEntity extends CountingOrderEntity {
 
+  private static final EnemyStride STRIDE = new EnemyStride(5.7f, 9.0f);
   private static final TrackedData<Boolean> RUNNING =
       DataTracker.registerData(BellringerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
   private static final TrackedData<Boolean> RINGING =
@@ -90,5 +91,15 @@ public final class BellringerEntity extends CountingOrderEntity {
   @Override
   protected SoundEvent getDeathSound() {
     return EnemySoundEvents.BELLRINGER_DEATH;
+  }
+
+  @Override
+  protected String enemyName() {
+    return "bellringer";
+  }
+
+  @Override
+  public EnemyStride stride() {
+    return STRIDE;
   }
 }

@@ -1,0 +1,32 @@
+{
+  "walk": {
+    "0.0": [
+      "footstep"
+    ],
+    "0.3": [
+      "footstep",
+      "paper_rustle"
+    ]
+  },
+  "idle_one": {
+    "0.8": [
+      "paper_rustle"
+    ],
+    "1.15": [
+      "paper_rustle"
+    ],
+    "1.45": [
+      "paper_rustle"
+    ]
+  },
+  "windup": {
+    "0.0": [
+      "paper_scatter"
+    ]
+  },
+  "death": {
+    "0.0": [
+      "paper_scatter"
+    ]
+  }
+}

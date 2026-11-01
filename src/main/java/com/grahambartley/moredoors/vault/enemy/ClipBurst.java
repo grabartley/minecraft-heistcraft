@@ -17,6 +17,16 @@ final class ClipBurst {
 
   static void of(
       final CountingOrderEntity enemy, final Item item, final int count, final SoundEvent sound) {
+    of(enemy, item, count, sound, 1.0f, 1.0f);
+  }
+
+  static void of(
+      final CountingOrderEntity enemy,
+      final Item item,
+      final int count,
+      final SoundEvent sound,
+      final float volume,
+      final float pitch) {
     final World world = enemy.getWorld();
     final Random random = enemy.getRandom();
     final double y = enemy.getBodyY(0.5);
@@ -32,7 +42,24 @@ final class ClipBurst {
           random.nextDouble() * LIFT,
           (random.nextDouble() - 0.5) * SPREAD);
     }
-    world.playSound(
-        enemy.getX(), y, enemy.getZ(), sound, enemy.getSoundCategory(), 1.0f, 1.0f, false);
+    sound(enemy, sound, volume, pitch);
+  }
+
+  static void sound(
+      final CountingOrderEntity enemy,
+      final SoundEvent sound,
+      final float volume,
+      final float pitch) {
+    enemy
+        .getWorld()
+        .playSound(
+            enemy.getX(),
+            enemy.getBodyY(0.5),
+            enemy.getZ(),
+            sound,
+            enemy.getSoundCategory(),
+            volume,
+            pitch,
+            false);
   }
 }

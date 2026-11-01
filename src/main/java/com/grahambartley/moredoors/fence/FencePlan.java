@@ -36,16 +36,22 @@ public final class FencePlan {
 
   public static List<FenceDeal> deals(
       final int level, final VaultConfig vaults, final FenceConfig fence) {
-    if (!vaults.vaultsEnabled() || !fence.fenceEnabled()) {
-      return List.of();
-    }
+    final boolean stolenMoneyHolds = stolenMoneyRuleHolds(vaults, fence);
     return SHELF.stream()
         .filter(deal -> deal.level() <= level)
-        .filter(deal -> deal.good() != FenceGood.THERMAL_DRILL || vaults.drillEnabled())
-        .filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS || fence.stolenOnly())
+        .filter(deal -> deal.good() != FenceGood.THERMAL_DRILL || sellsDrills(vaults))
+        .filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS || stolenMoneyHolds)
         .filter(deal -> deal.survey().map(type -> type.generates(vaults)).orElse(true))
         .flatMap(deal -> Stream.of(scaled(deal, fence.fencePriceScale())))
         .toList();
+  }
+
+  public static boolean stolenMoneyRuleHolds(final VaultConfig vaults, final FenceConfig fence) {
+    return vaults.vaultsEnabled() && fence.refusesStolenElsewhere();
+  }
+
+  private static boolean sellsDrills(final VaultConfig vaults) {
+    return vaults.vaultsEnabled() && vaults.drillEnabled();
   }
 
   private static FenceDeal scaled(final FenceDeal deal, final int percent) {

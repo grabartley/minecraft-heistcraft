@@ -11,10 +11,8 @@ import net.minecraft.client.model.TexturedModelData;
 
 public final class ClerkModel extends ClipEnemyModel<ClerkEntity> {
 
-  private static final float WALK_LIMBS = 3.25f;
-
   public ClerkModel(final ModelPart root) {
-    super(root, "clerk", WALK_LIMBS, WALK_LIMBS);
+    super(root, "clerk");
   }
 
   public static TexturedModelData getTexturedModelData() {

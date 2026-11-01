@@ -11,10 +11,8 @@ import net.minecraft.client.model.TexturedModelData;
 
 public final class TurnkeyModel extends ClipEnemyModel<TurnkeyEntity> {
 
-  private static final float WALK_LIMBS = 6.0f;
-
   public TurnkeyModel(final ModelPart root) {
-    super(root, "turnkey", WALK_LIMBS, WALK_LIMBS);
+    super(root, "turnkey");
   }
 
   public static TexturedModelData getTexturedModelData() {

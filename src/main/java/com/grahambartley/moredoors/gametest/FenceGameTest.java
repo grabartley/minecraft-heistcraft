@@ -36,9 +36,13 @@ public final class FenceGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void anHonestTradeRefusesAStolenStack(final TestContext context) {
+    vaultsOn(context, true);
     final TradedItem honest = new TradedItem(Items.EMERALD, 1);
-    context.assertFalse(honest.matches(stolen(1)), "An honest trade should refuse it");
-    context.assertTrue(honest.matches(new ItemStack(Items.EMERALD)), "Clean money still spends");
+    final boolean refused = !honest.matches(stolen(1));
+    final boolean cleanSpends = honest.matches(new ItemStack(Items.EMERALD));
+    vaultsOn(context, false);
+    context.assertTrue(refused, "An honest trade should refuse it");
+    context.assertTrue(cleanSpends, "Clean money still spends");
     context.complete();
   }
 
@@ -56,6 +60,23 @@ public final class FenceGameTest implements FabricGameTest {
         "A Fence takes no clean money");
     context.assertFalse(
         StolenStamp.isStolen(laundering.getSellItem()), "What he sells is never stamped");
+    fence.discard();
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void withVaultsOffAFenceKeepsTradingAndTakesBothKinds(final TestContext context) {
+    vaultsOn(context, false);
+    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
+    FenceOffers.settle(fence);
+    context.assertFalse(fence.getOffers().isEmpty(), "A standing Fence should keep trading");
+    final TradedItem price = fence.getOffers().get(0).getFirstBuyItem();
+    final int count = price.count();
+    context.assertTrue(price.matches(stolen(count)), "Stolen money should spend here");
+    context.assertTrue(price.matches(new ItemStack(Items.EMERALD, count)), "So should clean money");
+    context.assertTrue(
+        new TradedItem(Items.EMERALD, 1).matches(stolen(1)),
+        "With vaults off nobody is stuck with stolen money");
     fence.discard();
     context.complete();
   }

@@ -11,11 +11,8 @@ import net.minecraft.client.model.TexturedModelData;
 
 public final class BellringerModel extends ClipEnemyModel<BellringerEntity> {
 
-  private static final float WALK_LIMBS = 5.7f;
-  private static final float RUN_LIMBS = 9.0f;
-
   public BellringerModel(final ModelPart root) {
-    super(root, "bellringer", WALK_LIMBS, RUN_LIMBS);
+    super(root, "bellringer");
   }
 
   public static TexturedModelData getTexturedModelData() {

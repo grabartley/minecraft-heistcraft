@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.fence;
 
-import com.grahambartley.moredoors.config.FenceConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.LockItems;
@@ -28,7 +27,11 @@ public final class FenceOffers {
         FencePlan.deals(fence.getVillagerData().getLevel(), config.vaults(), config.fence());
     final TradeOfferList offers = fence.getOffers();
     final List<TradeOffer> wanted =
-        deals.stream().map(deal -> offer(deal, config.fence())).toList();
+        deals.stream()
+            .map(
+                deal ->
+                    offer(deal, FencePlan.stolenMoneyRuleHolds(config.vaults(), config.fence())))
+            .toList();
     offers.removeIf(offer -> wanted.stream().noneMatch(want -> same(offer, want)));
     for (final TradeOffer want : wanted) {
       if (offers.stream().noneMatch(offer -> same(offer, want))) {
@@ -47,10 +50,10 @@ public final class FenceOffers {
         && offer.getFirstBuyItem().components().equals(want.getFirstBuyItem().components());
   }
 
-  private static TradeOffer offer(final FenceDeal deal, final FenceConfig fence) {
+  private static TradeOffer offer(final FenceDeal deal, final boolean stolenOnly) {
     final ItemStack sold = sold(deal);
     return new TradeOffer(
-        StolenMoney.price(Items.EMERALD, deal.emeralds(), fence.stolenOnly()),
+        StolenMoney.price(Items.EMERALD, deal.emeralds(), stolenOnly),
         sold,
         deal.stock(),
         deal.emeralds(),

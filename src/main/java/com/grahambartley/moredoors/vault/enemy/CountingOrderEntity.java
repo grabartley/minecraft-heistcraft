@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.vault.site.VaultShift;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.Optional;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -36,6 +37,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
       DataTracker.registerData(CountingOrderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
   private final EnemyAnimations animations = new EnemyAnimations();
+  private ClipCuePlayer cuePlayer;
   private VaultPosting posting;
   private BlockPos post;
 
@@ -80,9 +82,22 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   public void tick() {
     super.tick();
     if (getWorld().isClient) {
-      animations.tick(age, getId(), cues()).forEach(this::onClipStarted);
+      animations.tick(age, getId(), cues());
+      cuePlayer()
+          .tick(animations.running(age), limbAnimator.getPos(), stride())
+          .forEach(cue -> EnemyCueEffects.play(this, cue));
     }
   }
+
+  private ClipCuePlayer cuePlayer() {
+    if (cuePlayer == null) {
+      cuePlayer = new ClipCuePlayer(ClipCueFile.of(enemyName()));
+    }
+    return cuePlayer;
+  }
+
+  @Override
+  protected final void playStepSound(final BlockPos pos, final BlockState state) {}
 
   private EnemyCues cues() {
     return new EnemyCues(
@@ -95,7 +110,9 @@ public abstract class CountingOrderEntity extends IllagerEntity {
         limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
   }
 
-  protected void onClipStarted(final EnemyClip clip) {}
+  protected abstract String enemyName();
+
+  public abstract EnemyStride stride();
 
   protected boolean cuesWindUp() {
     return isWindingUp();

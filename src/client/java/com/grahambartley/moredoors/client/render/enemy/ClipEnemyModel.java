@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.client.render.enemy;
 import com.grahambartley.moredoors.vault.enemy.CountingOrderEntity;
 import com.grahambartley.moredoors.vault.enemy.EnemyAnimations;
 import com.grahambartley.moredoors.vault.enemy.EnemyClip;
+import com.grahambartley.moredoors.vault.enemy.StrideClock;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -24,15 +25,10 @@ public abstract class ClipEnemyModel<T extends CountingOrderEntity> extends Coun
   private final Vector3f scratch = new Vector3f();
   private final Map<String, Optional<ModelPart>> bones = new HashMap<>();
   private final Map<EnemyClip, Animation> clips;
-  private final float walkLimbs;
-  private final float runLimbs;
 
-  protected ClipEnemyModel(
-      final ModelPart root, final String enemy, final float walkLimbs, final float runLimbs) {
+  protected ClipEnemyModel(final ModelPart root, final String enemy) {
     super(root, root.getChild(WHOLE));
     clips = EnemyClipFile.read(enemy);
-    this.walkLimbs = walkLimbs;
-    this.runLimbs = runLimbs;
   }
 
   public static ModelPartData wholeBody(final ModelData data) {
@@ -65,9 +61,7 @@ public abstract class ClipEnemyModel<T extends CountingOrderEntity> extends Coun
         final long time =
             clip.followsFeet()
                 ? StrideClock.millis(
-                    limbAngle,
-                    clip == EnemyClip.RUN ? runLimbs : walkLimbs,
-                    animation.lengthInSeconds())
+                    limbAngle, entity.stride().limbs(clip), animation.lengthInSeconds())
                 : animations.state(clip).getTimeRunning();
         AnimationHelper.animate(this, animation, time, weight, scratch);
       }

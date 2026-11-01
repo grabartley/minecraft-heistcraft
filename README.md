@@ -275,7 +275,7 @@ Vaults are off by default. Turn on `vaultsEnabled` before you create a world, be
 
 **The kit.** A master locksmith sells a stethoscope and Waystation maps. A Fence sells the rest. Every bell has a pull on the wall below it, where a Bellringer rings it. Rope cutters used on the pull silence that bell for the run.
 
-**The Fence.** Everything a vault pays is stolen, and honest villagers refuse it. A Fence takes stolen emeralds and nothing else. He launders them at three for one, and as he levels up he sells rope cutters, better picks, the drill, the maps for bigger vaults, Lock Oil, Soft Boots and Manacles. Find him in a hideout under some villages. A master locksmith sells a survey map to the nearest hideout, and that map skips villages without one. With `fenceEnabled` off, stolen goods spend anywhere and a master locksmith sells the lot.
+**The Fence.** Everything a vault pays is stolen, and honest villagers refuse it. A Fence takes stolen emeralds and nothing else. He launders them at three for one, and as he levels up he sells rope cutters, better picks, the drill, the maps for bigger vaults, Lock Oil, Soft Boots and Manacles. Find him in a hideout under some villages. A master locksmith sells a survey map to the nearest hideout, and that map skips villages without one. With `fenceEnabled` off, stolen goods spend anywhere and a master locksmith sells the lot. With `vaultsEnabled` or `fenceEnabled` off, a Fence already in the world keeps trading and takes both kinds of emerald.
 
 **The Bailiff.** He waits at his post until he sees you or the alarm sounds, then walks after you. He never runs, so you can get away, but he keeps coming. His bash winds up slowly, so you can dodge it.
 
@@ -351,7 +351,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `alarmCooldownTicks` | 200 | Ticks before one lock can ring again, from 20 to 6000 |
 | `alarmDoorbellRadius` | 8 | How close a doorbell must be to ring with an alarm, from 0 to 32 blocks |
 | `alarmOnGiveUp` | On | Off stops giving up part way setting off an alarm |
-| `vaultsEnabled` | Off | On lets vaults grow in new chunks |
+| `vaultsEnabled` | Off | On lets vaults grow in new chunks. Off lets stolen goods spend anywhere |
 | `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | Off stops that structure growing |
 | `vaultRarity` | 100 | How far apart vaults are, from 25 to 400% |
 | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100 | The same for one structure, from 25 to 400%, on top of `vaultRarity` |

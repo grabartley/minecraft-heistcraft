@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.vault.seal.VaultBlocks;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -14,6 +15,7 @@ public final class VaultAlarmBlocks {
 
   private static final float LAMP_HARDNESS = 2.0f;
   private static VaultLampBlock lamp;
+  private static BlockEntityType<VaultLampBlockEntity> lampEntity;
   private static VaultShutterBlock shutter;
   private static VaultCageBlock cage;
 
@@ -35,6 +37,11 @@ public final class VaultAlarmBlocks {
                     .luminance(VaultLampBlock::lightOf)
                     .dropsNothing()
                     .pistonBehavior(PistonBehavior.BLOCK)));
+    lampEntity =
+        Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            id("vault_lamp"),
+            BlockEntityType.Builder.create(VaultLampBlockEntity::new, lamp).build(null));
     shutter =
         Registry.register(
             Registries.BLOCK,
@@ -55,6 +62,10 @@ public final class VaultAlarmBlocks {
 
   public static VaultLampBlock lamp() {
     return require(lamp);
+  }
+
+  public static BlockEntityType<VaultLampBlockEntity> lampEntity() {
+    return require(lampEntity);
   }
 
   public static VaultShutterBlock shutter() {

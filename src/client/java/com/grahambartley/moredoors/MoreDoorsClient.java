@@ -28,11 +28,14 @@ import com.grahambartley.moredoors.client.render.MechanismModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
 import com.grahambartley.moredoors.client.render.ThermalDrillRenderer;
 import com.grahambartley.moredoors.client.render.enemy.CountingOrderRenderers;
+import com.grahambartley.moredoors.client.render.siren.VaultLampRenderer;
+import com.grahambartley.moredoors.client.render.siren.VaultSiren;
 import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
 import com.grahambartley.moredoors.network.ModNetworkingClient;
 import com.grahambartley.moredoors.registry.ModDoors;
+import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -95,6 +98,8 @@ public class MoreDoorsClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(
         ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
+    BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
+    VaultSiren.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);
     UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));

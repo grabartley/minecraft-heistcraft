@@ -12,12 +12,14 @@ public final class ClientStateSerializer {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   static final String KEY_CONFIG_SCREEN_HINT_SHOWN = "configScreenHintShown";
+  static final String KEY_SIREN_LIGHTS = "sirenLights";
 
   private ClientStateSerializer() {}
 
   public static String toJson(final ClientState state) {
     final JsonObject root = new JsonObject();
     root.addProperty(KEY_CONFIG_SCREEN_HINT_SHOWN, state.configScreenHintShown());
+    root.addProperty(KEY_SIREN_LIGHTS, state.sirenLights());
     return GSON.toJson(root);
   }
 
@@ -34,7 +36,8 @@ public final class ClientStateSerializer {
     return Optional.of(
         new ClientState(
             readBoolean(
-                root, KEY_CONFIG_SCREEN_HINT_SHOWN, ClientState.DEFAULT_CONFIG_SCREEN_HINT_SHOWN)));
+                root, KEY_CONFIG_SCREEN_HINT_SHOWN, ClientState.DEFAULT_CONFIG_SCREEN_HINT_SHOWN),
+            readBoolean(root, KEY_SIREN_LIGHTS, ClientState.DEFAULT_SIREN_LIGHTS)));
   }
 
   private static boolean readBoolean(

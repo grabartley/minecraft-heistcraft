@@ -407,10 +407,7 @@
     "subtitle": "more-doors.subtitles.vault.klaxon",
     "sounds": [
       {
-        "name": "minecraft:event.raid.horn",
-        "type": "event",
-        "volume": 0.8,
-        "pitch": 1.6
+        "name": "more-doors:vault/klaxon"
       }
     ]
   },

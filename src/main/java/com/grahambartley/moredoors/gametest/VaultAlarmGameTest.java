@@ -218,6 +218,20 @@ public final class VaultAlarmGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void theKlaxonSoundsAtAlarm(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ConnectedTestPlayer connected = ConnectedTestPlayer.join(context);
+    final ServerPlayerEntity player = listener(context, connected);
+    rig.heatTo(70);
+    context.waitAndRun(
+        50,
+        () -> {
+          context.assertTrue(heard(connected, DoorSoundEvents.VAULT_KLAXON), "No klaxon at alarm");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void heatSurvivesARestart(TestContext context) {
     final VaultTestRig rig = rig(context);
     rig.heatTo(70);

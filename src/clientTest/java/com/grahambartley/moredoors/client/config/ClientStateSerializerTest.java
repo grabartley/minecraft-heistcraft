@@ -19,7 +19,7 @@ class ClientStateSerializerTest {
   @ValueSource(booleans = {true, false})
   @DisplayName("state written out and read back is the state that went in")
   void roundTrip(final boolean shown) {
-    final ClientState original = new ClientState(shown);
+    final ClientState original = new ClientState(shown, !shown);
 
     assertEquals(original, parse(ClientStateSerializer.toJson(original)));
   }

@@ -22,6 +22,7 @@ public final class AuditSite {
   private final CellSource cells;
   private final BitSet insidePieces;
   private final BitSet built;
+  private final BitSet builtEmpty;
   private boolean placedInWorld;
   private AuditGrid openScene;
   private List<WalkMap> waysWalked;
@@ -49,6 +50,7 @@ public final class AuditSite {
     this.cells = cells;
     insidePieces = new BitSet(grid.volume());
     built = new BitSet(grid.volume());
+    builtEmpty = new BitSet(grid.volume());
     for (final PlacedPiece piece : pieces) {
       for (int x = piece.originX(); x <= piece.maxX(); x++) {
         for (int z = piece.originZ(); z <= piece.maxZ(); z++) {
@@ -61,6 +63,8 @@ public final class AuditSite {
         final int[] at = piece.world(block.x(), block.y(), block.z());
         if (grid.contains(at[0], at[1], at[2])) {
           built.set(grid.index(at[0], at[1], at[2]));
+          builtEmpty.set(
+              grid.index(at[0], at[1], at[2]), block.name().equals(AuditCell.AIR.block()));
         }
       }
     }
@@ -132,6 +136,10 @@ public final class AuditSite {
 
   public boolean isTerrain(final int x, final int y, final int z) {
     return grid.contains(x, y, z) && !built.get(grid.index(x, y, z));
+  }
+
+  public boolean grewIn(final int x, final int y, final int z) {
+    return placedInWorld && grid.contains(x, y, z) && builtEmpty.get(grid.index(x, y, z));
   }
 
   public void report(

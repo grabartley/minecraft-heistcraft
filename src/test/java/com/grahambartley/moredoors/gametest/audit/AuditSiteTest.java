@@ -31,6 +31,22 @@ class AuditSiteTest {
   }
 
   @Test
+  @DisplayName("on a placed site a fault in terrain is not the structure's fault")
+  void terrainIsNotJudged() {
+    final AuditSite site = new Sketch().site().placedInWorld();
+    site.report(AuditRule.FLOATING, 1, 2, 3, "a tree");
+    assertTrue(site.faults().isEmpty());
+  }
+
+  @Test
+  @DisplayName("of many cells the fault lands on one that does not change with rotation")
+  void reportOneChoosesTheLowest() {
+    final AuditSite site = new Sketch().site();
+    site.reportOne(AuditRule.FLOATING, List.of(new int[] {5, 2, 5}, new int[] {7, 1, 7}), "note");
+    assertEquals("FLOATING sketch 7,1,7", site.faults().getFirst().key());
+  }
+
+  @Test
   void aFaultIsOnlyListedOnce() {
     final AuditSite site = new Sketch().site();
     site.report(AuditRule.REACH, 1, 2, 3, "one");

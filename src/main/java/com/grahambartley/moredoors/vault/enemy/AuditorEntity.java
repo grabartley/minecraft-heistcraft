@@ -24,10 +24,12 @@ import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -222,5 +224,12 @@ public final class AuditorEntity extends CountingOrderEntity {
   @Override
   protected SoundEvent getDeathSound() {
     return EnemySoundEvents.AUDITOR_DEATH;
+  }
+
+  @Override
+  protected void onClipStarted(final EnemyClip clip) {
+    if (clip == EnemyClip.DEATH) {
+      ClipBurst.of(this, Items.GOLD_NUGGET, 24, SoundEvents.BLOCK_CHAIN_BREAK);
+    }
   }
 }

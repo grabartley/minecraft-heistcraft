@@ -33,4 +33,11 @@ class EnemyAnimationsTest {
     animations.state(EnemyClip.WINDUP).update(21.0f, 1.0f);
     assertTrue(animations.state(EnemyClip.WINDUP).getTimeRunning() < 100L);
   }
+
+  @Test
+  void aTickReportsOnlyTheClipsItStarted() {
+    final EnemyAnimations animations = new EnemyAnimations();
+    assertTrue(animations.tick(0, 0, WINDING).contains(EnemyClip.WINDUP));
+    assertTrue(animations.tick(1, 0, WINDING).isEmpty());
+  }
 }

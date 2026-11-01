@@ -80,7 +80,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   public void tick() {
     super.tick();
     if (getWorld().isClient) {
-      animations.tick(age, getId(), cues());
+      animations.tick(age, getId(), cues()).forEach(this::onClipStarted);
     }
   }
 
@@ -94,6 +94,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
         cuesRun(),
         limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
   }
+
+  protected void onClipStarted(final EnemyClip clip) {}
 
   protected boolean cuesWindUp() {
     return isWindingUp();

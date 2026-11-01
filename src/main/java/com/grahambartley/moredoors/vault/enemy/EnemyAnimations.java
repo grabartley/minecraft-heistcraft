@@ -18,17 +18,20 @@ public final class EnemyAnimations {
     }
   }
 
-  public void tick(final int age, final int seed, final EnemyCues cues) {
+  public Set<EnemyClip> tick(final int age, final int seed, final EnemyCues cues) {
     final Set<EnemyClip> next = ClipChooser.playing(cues, IdleSchedule.gesture(age, seed));
     weights.tick(next);
+    final Set<EnemyClip> started = EnumSet.noneOf(EnemyClip.class);
     for (final EnemyClip clip : EnemyClip.values()) {
       if (next.contains(clip) && !playing.contains(clip)) {
         states.get(clip).start(age);
+        started.add(clip);
       } else if (weights.isSilent(clip)) {
         states.get(clip).stop();
       }
     }
     playing = next;
+    return started;
   }
 
   public AnimationState state(final EnemyClip clip) {

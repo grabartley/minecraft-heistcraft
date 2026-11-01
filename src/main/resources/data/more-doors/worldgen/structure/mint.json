@@ -25,5 +25,14 @@
       "block": "minecraft:air",
       "rise": 3
     }
+  ],
+  "approaches": [
+    {
+      "piece": "/mouth_",
+      "x": 0,
+      "y": 1,
+      "z": 3,
+      "facing": "west"
+    }
   ]
 }

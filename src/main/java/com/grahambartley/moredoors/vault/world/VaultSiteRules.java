@@ -7,7 +7,11 @@ import java.util.List;
 import java.util.Optional;
 
 public record VaultSiteRules(
-    Optional<VaultFooting> footing, int wards, List<VaultOpening> openings, int cover) {
+    Optional<VaultFooting> footing,
+    int wards,
+    List<VaultOpening> openings,
+    int cover,
+    List<VaultApproachSpec> approaches) {
 
   private static final int LARGEST_WARD_COUNT = 8;
   private static final int DEEPEST_COVER = 32;
@@ -29,6 +33,10 @@ public record VaultSiteRules(
                           .forGetter(VaultSiteRules::openings),
                       Codec.intRange(0, DEEPEST_COVER)
                           .optionalFieldOf("cover", 0)
-                          .forGetter(VaultSiteRules::cover))
+                          .forGetter(VaultSiteRules::cover),
+                      VaultApproachSpec.CODEC
+                          .listOf()
+                          .optionalFieldOf("approaches", List.of())
+                          .forGetter(VaultSiteRules::approaches))
                   .apply(instance, VaultSiteRules::new));
 }

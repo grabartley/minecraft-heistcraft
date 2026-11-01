@@ -20,5 +20,14 @@
   "liquid_settings": "ignore_waterlogging",
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "biome_offset": -100,
-  "dimension_padding": 4
+  "dimension_padding": 4,
+  "approaches": [
+    {
+      "piece": "/head_",
+      "x": 7,
+      "y": 0,
+      "z": 12,
+      "facing": "south"
+    }
+  ]
 }

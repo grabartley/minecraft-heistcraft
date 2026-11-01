@@ -256,15 +256,26 @@ public final class VaultStructure extends Structure {
       final BlockBox chunkBox,
       final ChunkPos chunk,
       final StructurePiecesList pieces) {
-    if (rules.cover() == 0) {
-      return;
+    if (rules.cover() > 0) {
+      pieces.pieces().stream()
+          .filter(VaultAdoption::isVaultRoom)
+          .forEach(
+              room ->
+                  VaultGroundCap.lay(
+                      world, chunkBox, room.getBoundingBox(), rules.cover(), pieces.pieces()));
     }
-    pieces.pieces().stream()
-        .filter(VaultAdoption::isVaultRoom)
-        .forEach(
-            room ->
-                VaultGroundCap.lay(
-                    world, chunkBox, room.getBoundingBox(), rules.cover(), pieces.pieces()));
+    for (final VaultApproachSpec approach : rules.approaches()) {
+      for (final StructurePiece piece : pieces.pieces()) {
+        approach
+            .on(piece)
+            .ifPresent(
+                found ->
+                    found.lay(
+                        world,
+                        chunkBox,
+                        pieces.pieces().stream().filter(other -> other != piece).toList()));
+      }
+    }
   }
 
   @Override

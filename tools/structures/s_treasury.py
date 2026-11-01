@@ -6,6 +6,8 @@ B = 'polished_blackstone_bricks'
 CH = st('chain', axis='y')
 LINK = 'deepslate_tile_wall'
 START_Y = 40
+Y_OFFICE = 22
+Y_TOP = 27
 CEILING = 122
 ORDER = written_book('The Standing Order', 'The Auditor', [f'book.more-doors.ledger.treasury.page{i}' for i in (1, 2)])
 
@@ -138,6 +140,72 @@ def hull_keel(t, x0, x1, z0, z1, ytop, rows):
                 put(t, cx + a, y, cz + b, 'gilded_blackstone' if k == 0 else 'blackstone')
         put(t, cx, y, cz, 'gilded_blackstone')
 
+def order_banner(t, x, y, z, facing):
+    banner(t, x, y, z, facing, 'black', (('border', 'yellow'), ('rhombus', 'yellow')))
+
+def chain_of_office(t, x, z, y0, roof):
+    t.fill(x, y0 + 1, z, x, roof - 1, z, CH)
+    t.set(x, y0, z, 'gilded_blackstone')
+    for (dx, dz) in ((1, 0), (-1, 0)):
+        t.set(x + dx, y0, z + dz, 'polished_blackstone_wall')
+        t.set(x + dx, y0 - 1, z + dz, st('soul_lantern', hanging='true'))
+
+def audit_desk(t, x0, x1, y, z, stool_z, wares):
+    t.fill(x0, y, z, x1, y, z, st('polished_blackstone_slab', type='top'))
+    for (i, x) in enumerate(range(x0, x1 + 1)):
+        ware = wares[i % len(wares)]
+        if ware:
+            t.decor(x, y + 1, z, ware, 'south' if stool_z > z else 'north')
+        if i % 2 == 0:
+            t.set(x + (i % 4 == 2), y, stool_z, st('polished_blackstone_stairs', facing='south' if stool_z > z else 'north', half='bottom'))
+
+def audit_hall(t, X, Z, deck, roof, variant):
+    for x in range(X(3), X(26)):
+        for z in (Z(11), Z(15)):
+            t.set(x, deck, z, 'gilded_blackstone' if x % 3 == 0 else st('polished_basalt', axis='x'))
+    only_air(t, X(3), deck + 1, Z(12), X(25), deck + 1, Z(14), 'black_carpet')
+    for x in (10, 16):
+        for z in (8, 18):
+            t.fill(X(x), deck + 1, Z(z), X(x), roof - 1, Z(z), st('polished_basalt', axis='y'))
+    for x in (5, 22):
+        order_banner(t, X(x), deck + 7, Z(8), 'south')
+        order_banner(t, X(x), deck + 7, Z(18), 'north')
+    audit_desk(t, X(8), X(9), deck + 1, Z(8), Z(9), ('ledger_stack', 'coin_tray'))
+    audit_desk(t, X(11), X(12), deck + 1, Z(8), Z(9), ('coin_tray', 'ledger_stack'))
+    audit_desk(t, X(14), X(15), deck + 1, Z(8), Z(9), ('ledger_stack', None))
+    audit_desk(t, X(17), X(18), deck + 1, Z(8), Z(9), ('coin_tray', 'ledger_stack'))
+    audit_desk(t, X(8), X(9), deck + 1, Z(18), Z(17), ('ledger_stack', 'ledger_stack'))
+    audit_desk(t, X(17), X(18), deck + 1, Z(18), Z(17), ('coin_tray', None))
+    chain_of_office(t, X(7) if variant == 'a' else X(19), Z(13), Y_OFFICE, roof)
+    chain_of_office(t, X(19) if variant == 'a' else X(7), Z(13), Y_OFFICE + 2, roof)
+    lore_lectern(t, X(22), deck + 1, Z(9), 'west', 'treasury', 'hall', 'Rules of the Hall')
+
+def garrison(t, X, Z, deck, variant):
+    for x in range(X(9), X(13)):
+        t.set(x, deck + 1, Z(6), st('polished_blackstone_stairs', facing='south', half='bottom'))
+    for x in range(X(15), X(19)):
+        t.set(x, deck + 1, Z(6), st('polished_blackstone_stairs', facing='south', half='bottom'))
+    t.decor(X(14), deck + 3, Z(6), 'key_rack', 'north')
+    t.set(X(9), deck + 1, Z(3), 'barrel')
+    t.set(X(9), deck + 1, Z(4), 'grindstone')
+    t.set(X(19), deck + 1, Z(3), 'barrel')
+    t.set(X(19) if variant == 'a' else X(18), deck + 1, Z(4), st('anvil', facing='east'))
+    t.set(X(14), deck + 4, Z(4), st('soul_lantern', hanging='true'))
+    t.fill(X(14), deck + 5, Z(4), X(14), Y_TOP, Z(4), CH)
+
+def tribute_hall(t, X, Z, deck, variant):
+    wares = ('coin_tray', 'barrel', 'ledger_stack', 'coin_tray', 'decorated_pot')
+    wall_rack(t, X(8), X(12), deck + 1, Z(24), 'north', wares)
+    wall_rack(t, X(16), X(20), deck + 1, Z(24), 'north', wares[1:])
+    wall_rack(t, X(7), X(11), deck + 1, Z(20), 'south', wares[2:] + wares[:2])
+    wall_rack(t, X(17), X(21), deck + 1, Z(20), 'south', wares[::-1])
+    order_banner(t, X(10), deck + 7, Z(20), 'south')
+    order_banner(t, X(18), deck + 7, Z(20), 'south')
+    t.set(X(14), deck + 5, Z(23), st('soul_lantern', hanging='true'))
+    t.fill(X(14), deck + 6, Z(23), X(14), Y_TOP, Z(23), CH)
+    t.set(X(11) if variant == 'a' else X(17), deck + 1, Z(23), 'barrel')
+    lore_lectern(t, X(21), deck + 1, Z(22), 'west', 'treasury', 'tribute', 'Tribute Roll')
+
 CORBELS = (
     (((15, 3, 16), (18, 3, 13), (18, 3, 19), (21, 3, 16)), 'a keel fin tapers to a point under the hull'),
     (((15, 13, 3), (21, 13, 3)), 'the foot of a buttress steps out from the hull like a corbel'),
@@ -215,14 +283,13 @@ def gatehouse(variant):
             t.shutter(X(x), y, Z(7), 'north')
     t.marker(X(8), deck + 1, Z(4), 'barracks')
     t.marker(X(20), deck + 1, Z(4), 'barracks')
-    t.fill(X(3), deck + 1, Z(2), X(3), deck + 2, Z(6), 'blackstone_slab')
-    t.fill(X(25), deck + 1, Z(2), X(25), deck + 2, Z(6), 'blackstone_slab')
     t.fill(X(10), deck + 1, Z(2), X(18), deck + 1, Z(2), st('polished_blackstone_slab', type='top'))
     lectern(t, X(14), deck + 1, Z(3), 'south', ORDER)
     t.decor(X(11), deck + 2, Z(2), 'ledger_stack', 'south')
     t.decor(X(17), deck + 2, Z(2), 'ledger_stack', 'south')
-    t.fill(X(3), deck + 1, Z(23), X(7), deck + 2, Z(24), 'polished_basalt')
-    t.fill(X(21), deck + 1, Z(23), X(25), deck + 2, Z(24), 'polished_basalt')
+    audit_hall(t, X, Z, deck, roof, variant)
+    garrison(t, X, Z, deck, variant)
+    tribute_hall(t, X, Z, deck, variant)
     for (x, z) in ((10, 13), (16, 13)):
         t.fill(X(x), Y(18), Z(z), X(x), roof - 1, Z(z), CH)
         t.set(X(x), Y(17), Z(z), st('soul_lantern', hanging='true'))
@@ -315,6 +382,47 @@ def landing(variant):
     t.jigsaw(0, deck, 5, 'west', 'treasury_landing', 'treasury_bridge_far', final='minecraft:smooth_basalt')
     return t
 
+def throne_of_ledgers(t):
+    for x in (12, 20):
+        t.fill(x, 10, 30, x, 12, 30, st('polished_basalt', axis='y'))
+        t.set(x, 13, 30, 'gilded_blackstone')
+    for x in (15, 17):
+        t.fill(x, 10, 30, x, 12, 31, 'bookshelf')
+    for x in (14, 18):
+        t.fill(x, 10, 29, x, 11, 31, 'bookshelf')
+        for z in (29, 30, 31):
+            t.decor(x, 12, z, 'ledger_stack', 'north')
+    t.set(16, 12, 30, st('polished_blackstone_stairs', facing='south', half='bottom'))
+    t.fill(16, 11, 31, 16, 16, 31, 'chiseled_bookshelf')
+    t.fill(15, 13, 31, 15, 15, 31, 'bookshelf')
+    t.fill(17, 13, 31, 17, 15, 31, 'bookshelf')
+    t.fill(15, 16, 31, 17, 16, 31, 'gilded_blackstone')
+    t.set(16, 17, 31, 'gilded_blackstone')
+    t.decor(15, 13, 30, 'ledger_stack', 'north')
+    t.decor(17, 13, 30, 'ledger_stack', 'north')
+    t.decor(19, 10, 31, 'coin_tray', 'north')
+    t.decor(13, 10, 31, 'ledger_stack', 'north')
+    lore_lectern(t, 13, 10, 29, 'north', 'treasury', 'throne', 'The Last Page')
+
+def boss_hall_walls(t, W, H):
+    for x in (1, W - 2):
+        facing = 'east' if x == 1 else 'west'
+        for z in range(7, 26, 6):
+            t.fill(x, 9, z, x, H - 3, z, st('polished_basalt', axis='y'))
+            t.set(x, H - 2, z, 'gilded_blackstone')
+        for z in (10, 16, 22):
+            order_banner(t, x, 16, z, facing)
+        wall_rack(t, 8, 12, 9, x, facing, ('coin_tray', 'ledger_stack', 'barrel'))
+        wall_rack(t, 20, 24, 9, x, facing, ('ledger_stack', 'coin_tray'))
+
+def audit_benches(t):
+    for (x0, x1) in ((6, 12), (20, 26)):
+        t.fill(x0, 9, 1, x1, 9, 1, st('polished_blackstone_slab', type='top'))
+        for x in range(x0, x1 + 1):
+            t.decor(x, 10, 1, 'ledger_stack' if x % 3 else 'coin_tray', 'south')
+            if x % 2 == 0:
+                t.set(x, 9, 2, st('polished_blackstone_stairs', facing='south', half='bottom'))
+
 def vault_room(variant):
     (W, H, D) = (33, 22, 33)
     t = Tpl(f'vault/black_treasury/vault_room_{variant}', W, H, D)
@@ -349,8 +457,8 @@ def vault_room(variant):
     t.lamp(24, H - 2, 30, high=True)
     t.fill(9, 9, 28, 23, 9, 31, st('polished_blackstone_slab', type='bottom'))
     t.fill(13, 9, 29, 19, 9, 31, 'polished_blackstone')
-    t.fill(12, 10, 30, 12, 13, 30, 'iron_bars')
-    t.fill(20, 10, 30, 20, 13, 30, 'iron_bars')
+    t.set(10, 9, 30, 'polished_blackstone')
+    throne_of_ledgers(t)
     t.box(8, 9, 29, 'north')
     t.box(24, 9, 29, 'north')
     t.box(6, 9, 28, 'east')
@@ -359,6 +467,8 @@ def vault_room(variant):
     t.box(16, 10, 31, 'north', 'top')
     t.marker(16, 9, 16, 'boss_post')
     lockers(t, 2, 10, D - 2, W - 3, 13, D - 2, 'north')
+    boss_hall_walls(t, W, H)
+    audit_benches(t)
     for (x, z) in ((4, 4), (28, 4), (4, 28), (28, 28)):
         heavy_chain(t, x, z, 9, H - 3)
         t.marker(x, 10, z, 'chain')

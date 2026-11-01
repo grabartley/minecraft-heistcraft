@@ -13,6 +13,9 @@ class L:
     def __init__(s, kind, items):
         (s.kind, s.items) = (kind, items)
 
+class D(float):
+    pass
+
 class I(int):
     pass
 
@@ -34,6 +37,8 @@ def _tagid(v):
         return 9
     if isinstance(v, str):
         return 8
+    if isinstance(v, D):
+        return 6
     if isinstance(v, B):
         return 1
     if isinstance(v, bool):
@@ -57,6 +62,8 @@ def _pay(w, v):
             _pay(w, x)
     elif t == 8:
         _name(w, v)
+    elif t == 6:
+        w.write(struct.pack('>d', float(v)))
     elif t == 1:
         w.write(struct.pack('>b', int(v)))
     else:
@@ -138,6 +145,7 @@ class Tpl:
         (s.jigsaws, s.fixtures, s.projection) = ([], [], 'rigid')
         s.processors = 'minecraft:empty'
         s.exemptions = []
+        s.entities = []
 
     def inside(s, x, y, z):
         return 0 <= x < s.size[0] and 0 <= y < s.size[1] and (0 <= z < s.size[2])
@@ -186,6 +194,10 @@ class Tpl:
         ori = f'{facing}_{top}' if facing in ('up', 'down') else f'{facing}_up'
         s.set(x, y, z, st('jigsaw', orientation=ori), {'id': MC + 'jigsaw', 'name': MD + name, 'target': MD + target, 'pool': pool, 'joint': joint, 'final_state': final, 'placement_priority': prio, 'selection_priority': prio})
         s.jigsaws.append(dict(pos=(x, y, z), facing=facing, name=name, target=target, pool=pool, final=final))
+
+    def entity(s, x, y, z, nbt):
+        pos = L(6, [D(x + 0.5), D(y), D(z + 0.5)])
+        s.entities.append({'pos': pos, 'blockPos': L(3, [I(x), I(y), I(z)]), 'nbt': nbt})
 
     def exempt(s, x, y, z, rule, reason):
         s.exemptions.append((x, y, z, rule, reason))
@@ -282,7 +294,7 @@ class Tpl:
             if pos in s.nbt:
                 b['nbt'] = s.nbt[pos]
             blocks.append(b)
-        root_tag = {'DataVersion': I(DATA_VERSION), 'size': L(3, [I(c) for c in s.size]), 'palette': L(10, palette), 'blocks': L(10, blocks), 'entities': L(10, [])}
+        root_tag = {'DataVersion': I(DATA_VERSION), 'size': L(3, [I(c) for c in s.size]), 'palette': L(10, palette), 'blocks': L(10, blocks), 'entities': L(10, s.entities)}
         if s.exemptions:
             root_tag['audit_exemptions'] = L(10, [{'pos': L(3, [I(x), I(y), I(z)]), 'rule': rule, 'reason': reason} for (x, y, z, rule, reason) in s.exemptions])
         path = os.path.join(root, s.path + '.nbt')

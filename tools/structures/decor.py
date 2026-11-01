@@ -97,6 +97,30 @@ def banner(t, x, y, z, facing, base='black', patterns=()):
     nbt = {'id': MC + 'banner', 'patterns': L(10, [{'pattern': MC + p, 'color': c} for (p, c) in patterns])}
     t.set(x, y, z, st(f'{base}_wall_banner', facing=facing), nbt)
 
+def ore_cart(t, x, y, z, ore):
+    t.entity(x, y, z, {'id': MC + 'minecart', 'CustomDisplayTile': B(1), 'DisplayState': {'Name': MC + ore}, 'DisplayOffset': I(6)})
+
+def wall_rack(t, a0, a1, y, fixed, facing, wares, post='polished_basalt', shelf='polished_blackstone_slab'):
+    along_x = facing in ('north', 'south')
+
+    def cell(a):
+        return (a, fixed) if along_x else (fixed, a)
+    for a in (a0, a1):
+        (x, z) = cell(a)
+        t.fill(x, y, z, x, y + 3, z, st(post, axis='y'))
+    for level in (1, 3):
+        for a in range(a0 + 1, a1):
+            (x, z) = cell(a)
+            t.set(x, y + level, z, st(shelf, type='top'))
+    for (i, a) in enumerate(range(a0 + 1, a1)):
+        (x, z) = cell(a)
+        for (row, level) in enumerate((0, 2)):
+            ware = wares[(i + row) % len(wares)]
+            if ware in ('barrel', 'decorated_pot'):
+                t.set(x, y + level, z, ware)
+            elif ware:
+                t.decor(x, y + level, z, ware, facing)
+
 def spiral(t, ox, oz, y, sides, stairs, landing, dy=0):
     runs = [((2, 0), (1, 0), 'west', (5, 0)), ((5, 2), (0, 1), 'north', (5, 5)), ((4, 5), (-1, 0), 'east', (0, 5)), ((0, 4), (0, -1), 'south', (0, 0))]
 

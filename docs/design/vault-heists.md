@@ -154,6 +154,8 @@ Queue rails lead to each teller window. Behind the counter the marble stops: a l
 
 A foundry bored into a mountain that stopped mid shift. Crucibles, moulds, stamped coin trays, soot, ore carts, an assay bench, and a foreman's office looking over the floor. Noise and heat everywhere, which helps you hide and also hides what is coming.
 
+The foundry floor holds fired crucibles, a casting table, mould benches, an assay bench, a coal store and an ore line with carts that runs from the adit to the ore bins. A catwalk ties the pillars together, and a stair climbs from the floor to the foreman's office, whose windows look over the hall. The crew room still has a meal on the table.
+
 1. **Adit.** A mine road in. Or find the ventilation shaft near the summit.
 2. **Foundry floor.** Blast furnaces and a work crew. Furnace noise masks your footsteps.
 3. **Crucible run.** A lava channel above the hall that you can see from the start. It is a promise.
@@ -187,6 +189,8 @@ No guards at all. An abandoned deep archive, cold and silent: sealed record stac
 ### The Black Treasury
 
 A citadel hanging on chains over a lava sea, the seat of the Order, where it sends what it cannot bear to lose. Audit halls, chains of office, tribute racks and a throne of ledgers, in heavy basalt and gold at a scale that makes a player feel small. Netherite still cannot be picked, so the only way in is a key you assemble.
+
+The gatehouse holds a garrison room, an audit hall with clerks' desks and chains of office hung from the roof, and a tribute hall of racks before the door. The Audit ends in a throne of ledgers with the best box in the arch under its seat, and the side walkways carry more tribute racks.
 
 1. **Ash bridge.** One long approach in full view, with ghasts drawn in by noise.
 2. **Gatehouse.** Blackstone halls with the elite garrison.

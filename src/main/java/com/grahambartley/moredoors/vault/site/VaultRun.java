@@ -212,6 +212,10 @@ public record VaultRun(
         cleanRuns);
   }
 
+  public VaultRun withFailsafeDelayedBy(final long ticks) {
+    return withFailsafe(failsafeAtTick + ticks, failsafeStage, failsafeProgress);
+  }
+
   public VaultRun withLastRobbedDay(final long day) {
     return new VaultRun(
         heat,

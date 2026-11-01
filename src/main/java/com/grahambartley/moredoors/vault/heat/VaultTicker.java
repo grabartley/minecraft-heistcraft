@@ -4,10 +4,12 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.alarm.VaultAlarm;
+import com.grahambartley.moredoors.vault.alarm.VaultAudience;
 import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
 import com.grahambartley.moredoors.vault.seal.SealedDoorKeeper;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.site.SiteChunks;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
@@ -70,13 +72,27 @@ public final class VaultTicker {
       cool(world, current, config);
     }
     current = sites.byKey(site.key()).orElse(current);
-    if (current.run().failsafeRunning() && now >= current.run().failsafeAtTick()) {
-      VaultFailsafes.of(current.type()).run(world, current, now - current.run().failsafeAtTick());
+    if (current.run().failsafeRunning()) {
+      tickFailsafe(world, current, now);
     }
+    current = sites.byKey(site.key()).orElse(current);
     VaultAlarm.pulse(world, current, now);
     SealedDoorKeeper.closeStragglers(world, current);
     if (!anyoneInside) {
       rearm(world, current, config);
+    }
+  }
+
+  private static void tickFailsafe(final ServerWorld world, final VaultSite site, final long now) {
+    final boolean watched = !VaultAudience.of(world, site).isEmpty();
+    if (watched) {
+      SiteChunks.hold(world, site);
+    }
+    if (!watched || !SiteChunks.allLoaded(world, site)) {
+      VaultSites.of(world)
+          .updateRun(site.key(), run -> run.withFailsafeDelayedBy(TICKS_PER_SECOND));
+    } else if (now >= site.run().failsafeAtTick()) {
+      VaultFailsafes.of(site.type()).run(world, site, now - site.run().failsafeAtTick());
     }
   }
 

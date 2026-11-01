@@ -17,7 +17,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -103,27 +102,17 @@ public final class VaultSites extends PersistentState {
   }
 
   private void unindex(final VaultSite site) {
-    chunksOf(site.bounds())
+    SiteChunks.of(site.bounds())
         .forEach(chunk -> byChunk.get(chunk.longValue()).remove((Long) site.key()));
   }
 
   private void index(final VaultSite site) {
-    chunksOf(site.bounds())
+    SiteChunks.of(site.bounds())
         .forEach(
             chunk ->
                 byChunk
                     .computeIfAbsent(chunk.longValue(), ignored -> new ArrayList<>())
                     .add(site.key()));
-  }
-
-  private static List<Long> chunksOf(final BlockBox box) {
-    final List<Long> chunks = new ArrayList<>();
-    for (int x = box.getMinX() >> 4; x <= box.getMaxX() >> 4; x++) {
-      for (int z = box.getMinZ() >> 4; z <= box.getMaxZ() >> 4; z++) {
-        chunks.add(ChunkPos.toLong(x, z));
-      }
-    }
-    return chunks;
   }
 
   @Override

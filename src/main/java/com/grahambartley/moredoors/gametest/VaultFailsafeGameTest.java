@@ -373,6 +373,8 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   public void theFailsafeRunsOnItsOwnClockAndQuietDrainsIt(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
+    final ServerPlayerEntity watcher =
+        ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final var original = service.get();
     service.update(original.withVaults(original.vaults().withFailsafeWarningSeconds(5)));
@@ -394,7 +396,38 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
                 context.assertTrue(
                     countInWard(context, FluidTags.WATER) == 0, "Quiet should drain the ward");
                 context.assertTrue(!rig.site().run().failsafeRunning(), "The trap should stop");
-                rig.finish();
+                rig.finish(watcher);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-failsafe-pause", tickLimit = 400)
+  public void withNobodyThereTheFailsafeWaitsAndKeepsItsWarning(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    final var original = service.get();
+    service.update(original.withVaults(original.vaults().withFailsafeWarningSeconds(2)));
+    rig.heatTo(95);
+    service.update(original);
+    final long warned = rig.site().run().failsafeAtTick() - context.getWorld().getTime();
+    context.waitAndRun(
+        120,
+        () -> {
+          context.assertTrue(
+              countInWard(context, FluidTags.LAVA) == 0, "No fluid should run with nobody there");
+          final long left = rig.site().run().failsafeAtTick() - context.getWorld().getTime();
+          context.assertTrue(left + 20L >= warned, "The warning should wait, left " + left);
+          final ServerPlayerEntity returning =
+              ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
+          VaultEnemySupport.when(
+              context,
+              200,
+              () -> countInWard(context, FluidTags.LAVA) > 0,
+              "The trap should go on when someone is back",
+              () -> {
+                rig.heatTo(0);
+                rig.finish(returning);
               });
         });
   }

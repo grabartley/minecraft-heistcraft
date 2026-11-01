@@ -34,6 +34,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
   private static final String BATCH = "vault-adoption";
   private static final int LIMIT = 900;
   private static final int FAR = 1_500_000;
+  private static final int QUEUE_CHUNKS = 30;
 
   private static Optional<ChunkPos> wardChunkOtherThan(final VaultSite site, final ChunkPos start) {
     return site.wards().stream()
@@ -160,6 +161,63 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
         "A door at the edge of a chunk needs the chunks around it",
         () -> {
           context.assertTrue(SiteChunks.editable(world, middle), "The chunk should be ready");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aRetiredSiteClearsItsDoorSeedsAndGrowsNothing(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final ChunkPos home = new ChunkPos(FAR + 120, FAR);
+    final BlockPos corner = home.getStartPos().withY(-60);
+    final BlockBox bounds = BlockBox.create(corner, corner.add(8, 8, 8));
+    final VaultSite fresh = VaultSite.fresh(home, VaultType.WAYSTATION, bounds, List.of(), corner);
+    final VaultSite site = fresh.withRun(fresh.run().asRetired());
+    final VaultSites sites = VaultSites.of(world);
+    sites.put(site);
+    final WorldChunk chunk = world.getChunk(home.x, home.z);
+    chunk.addStructureReference(
+        VaultStructureRig.structure(world, "waystation_plains"), site.key());
+    final BlockPos sideSeed = corner.add(2, 3, 2);
+    final BlockPos doorSeed = corner.add(5, 3, 5);
+    world.setBlockState(sideSeed, seed("side_door_seed"));
+    world.setBlockState(doorSeed, seed("sealed_door_seed"));
+    VaultAdoption.adopt(world, home);
+    final boolean sideGone = world.getBlockState(sideSeed).isAir();
+    final boolean doorGone = world.getBlockState(doorSeed).isAir();
+    sites.remove(site.key());
+    context.assertTrue(sideGone, "A side door seed should clear on a retired site");
+    context.assertTrue(doorGone, "A sealed door seed should clear on a retired site");
+    context.complete();
+  }
+
+  private static BlockState seed(final String name) {
+    return Registries.BLOCK.get(Identifier.of(MoreDoors.MOD_ID, name)).getDefaultState();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-adoption-queue", tickLimit = 200)
+  public void aLongQueueKeepsAskingForTheChunkAtItsHead(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final ChunkPos home = new ChunkPos(FAR + 200, FAR);
+    final BlockPos corner = home.getStartPos().withY(-60);
+    final BlockBox bounds =
+        BlockBox.create(corner, corner.add(QUEUE_CHUNKS * 16 - 1, 4, QUEUE_CHUNKS * 16 - 1));
+    final VaultSite site = VaultSite.fresh(home, VaultType.WAYSTATION, bounds, List.of(), corner);
+    final VaultSites sites = VaultSites.of(world);
+    sites.put(site);
+    world
+        .getChunk(home.x, home.z)
+        .addStructureReference(VaultStructureRig.structure(world, "waystation_plains"), site.key());
+    VaultAdoption.adopt(world, home);
+    final long nextInQueue = ChunkPos.toLong(home.x, home.z + 1);
+    VaultEnemySupport.when(
+        context,
+        180,
+        () -> sites.scanned(nextInQueue),
+        "The head of a long queue should be reached well before the queue comes round again",
+        () -> {
+          sites.remove(site.key());
+          VaultAdoption.forgetQueues();
           context.complete();
         });
   }

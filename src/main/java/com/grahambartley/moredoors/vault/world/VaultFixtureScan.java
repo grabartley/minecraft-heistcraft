@@ -78,7 +78,11 @@ final class VaultFixtureScan {
                       : site.withFixture(kind, pos));
       VaultEvents.FIXTURE_FOUND.invoker().onFixtureFound(world, marked, kind, pos);
     } else if (state.getBlock() instanceof SideDoorSeedBlock) {
-      SealedDoors.growSideDoor(world, pos, state);
+      if (isRetired(sites, key)) {
+        clear(world, pos);
+      } else {
+        SealedDoors.growSideDoor(world, pos, state);
+      }
     } else if (state.isOf(Blocks.SCULK_CATALYST)) {
       sites.update(key, site -> site.withFixture(VaultFixture.CATALYST, pos));
     } else if (state.getBlock() instanceof BellBlock) {

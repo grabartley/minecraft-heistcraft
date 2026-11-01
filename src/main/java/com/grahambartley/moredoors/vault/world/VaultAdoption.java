@@ -35,7 +35,8 @@ public final class VaultAdoption {
 
   private static final String WARD_PIECE = "/vault_room";
   private static final int JACKET = 1;
-  private static final int LOADS_PER_TICK = 4;
+  private static final int ADOPTIONS_PER_TICK = 4;
+  private static final int REQUESTED_AT_ONCE = 64;
   private static final Map<RegistryKey<World>, Deque<Long>> WAITING = new HashMap<>();
   private static final Map<RegistryKey<World>, Set<Long>> QUEUED = new HashMap<>();
 
@@ -47,7 +48,7 @@ public final class VaultAdoption {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> forgetQueues());
   }
 
-  private static void forgetQueues() {
+  public static void forgetQueues() {
     WAITING.clear();
     QUEUED.clear();
   }
@@ -85,20 +86,19 @@ public final class VaultAdoption {
     }
     final VaultSites sites = VaultSites.of(world);
     final Set<Long> queued = QUEUED.get(world.getRegistryKey());
-    int budget = LOADS_PER_TICK;
-    while (budget > 0 && !waiting.isEmpty()) {
-      final long chunk = waiting.poll();
+    int budget = ADOPTIONS_PER_TICK;
+    for (final long chunk : waiting.stream().limit(REQUESTED_AT_ONCE).toList()) {
       final ChunkPos pos = new ChunkPos(chunk);
       if (sites.scanned(chunk)) {
+        waiting.remove(chunk);
         queued.remove(chunk);
-      } else if (SiteChunks.editable(world, pos)) {
-        budget--;
-        adopt(world, pos);
-        queued.remove(chunk);
-      } else {
-        budget--;
+      } else if (!SiteChunks.editable(world, pos)) {
         SiteChunks.request(world, pos);
-        waiting.add(chunk);
+      } else if (budget > 0) {
+        budget--;
+        waiting.remove(chunk);
+        queued.remove(chunk);
+        adopt(world, pos);
       }
     }
   }

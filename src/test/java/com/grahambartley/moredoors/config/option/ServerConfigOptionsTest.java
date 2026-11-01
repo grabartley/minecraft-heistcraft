@@ -146,6 +146,7 @@ class ServerConfigOptionsTest {
             "builtInLocks.netheriteDoorMetal",
             "builtInLocks.vaultHatchMetal",
             "builtInLocks.builtInStartsLocked",
+            "builtInLocks.vaultDoorSeconds",
             "gateLevers.gateLeversEnabled",
             "gateLevers.gateLeverRange",
             "switches.keyholesEnabled",

@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.moredoors.block.VaultSwing;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,19 +18,17 @@ class VaultMechanismTest {
     assertEquals(0.0f, VaultMechanism.wheelDegreesAt(0.0), TOLERANCE);
     assertEquals(
         VaultMechanism.WHEEL_TURNS_DEGREES,
-        VaultMechanism.wheelDegreesAt(LeafEasing.VAULT_UNBOLTING),
+        VaultMechanism.wheelDegreesAt(VaultSwing.WHEEL_ENDS),
         TOLERANCE);
     assertEquals(VaultMechanism.WHEEL_TURNS_DEGREES, VaultMechanism.wheelDegreesAt(1.0), TOLERANCE);
   }
 
   @Test
-  @DisplayName("the bolts are home when shut and fully drawn before the leaf moves")
+  @DisplayName("the bolts stay home until the wheel stops, and are drawn before the leaf moves")
   void theBoltsDrawBeforeTheLeafMoves() {
-    assertEquals(0.0, VaultMechanism.boltDrawnAt(0.0), TOLERANCE);
+    assertEquals(0.0, VaultMechanism.boltDrawnAt(VaultSwing.WHEEL_ENDS), TOLERANCE);
     assertEquals(
-        VaultMechanism.BOLT_TRAVEL,
-        VaultMechanism.boltDrawnAt(LeafEasing.VAULT_UNBOLTING),
-        TOLERANCE);
+        VaultMechanism.BOLT_TRAVEL, VaultMechanism.boltDrawnAt(VaultSwing.BOLTS_END), TOLERANCE);
   }
 
   @ParameterizedTest

@@ -183,6 +183,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           BuiltInLockConfig::vaultHatchMetal,
           PacketCodecs.BOOL,
           BuiltInLockConfig::builtInStartsLocked,
+          PacketCodecs.VAR_INT,
+          BuiltInLockConfig::vaultDoorSeconds,
           BuiltInLockConfig::new);
 
   private static final PacketCodec<PacketByteBuf, GateLeverConfig> GATE_LEVERS =

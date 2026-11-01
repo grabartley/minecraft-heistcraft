@@ -247,6 +247,28 @@
       }
     ]
   },
+  "block.vault_door.bolt": {
+    "subtitle": "more-doors.subtitles.vault.bolt",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.vault_door.rumble": {
+    "subtitle": "more-doors.subtitles.vault.rumble",
+    "sounds": [
+      {
+        "name": "minecraft:entity.minecart.riding",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.5
+      }
+    ]
+  },
   "block.vault_door.seat": {
     "subtitle": "more-doors.subtitles.vault.seat",
     "sounds": [

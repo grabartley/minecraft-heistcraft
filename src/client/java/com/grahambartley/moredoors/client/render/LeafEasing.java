@@ -2,12 +2,11 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.VaultDoorBlock;
+import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.VaultHatchBlock;
 
 public final class LeafEasing {
-
-  public static final double VAULT_UNBOLTING = 0.25;
 
   private LeafEasing() {}
 
@@ -20,7 +19,12 @@ public final class LeafEasing {
   }
 
   public static double vault(final double progress) {
-    return smooth((progress - VAULT_UNBOLTING) / (1.0 - VAULT_UNBOLTING));
+    return heavy((progress - VaultSwing.LEAF_STARTS) / (1.0 - VaultSwing.LEAF_STARTS));
+  }
+
+  public static double heavy(final double progress) {
+    final double clamped = Math.max(0.0, Math.min(1.0, progress));
+    return clamped * clamped * clamped * (clamped * (clamped * 6.0 - 15.0) + 10.0);
   }
 
   public static double smooth(final double progress) {

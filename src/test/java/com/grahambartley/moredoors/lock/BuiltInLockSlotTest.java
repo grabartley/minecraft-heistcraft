@@ -17,6 +17,6 @@ class BuiltInLockSlotTest {
         metal,
         slot.metalIn(
             new BuiltInLockConfig(
-                true, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, false)));
+                true, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, false, 9)));
   }
 }

@@ -81,6 +81,7 @@ public final class ConfigJsonSections {
   static final String KEY_NETHERITE_DOOR_METAL = "netheriteDoorMetal";
   static final String KEY_VAULT_HATCH_METAL = "vaultHatchMetal";
   static final String KEY_BUILT_IN_STARTS_LOCKED = "builtInStartsLocked";
+  static final String KEY_VAULT_DOOR_SECONDS = "vaultDoorSeconds";
 
   public static final ConfigJsonSection<MultiBlockConfig> MULTI_BLOCK =
       new ConfigJsonSection<>(
@@ -281,6 +282,7 @@ public final class ConfigJsonSections {
     builtIn.addProperty(KEY_NETHERITE_DOOR_METAL, config.netheriteDoorMetal().metal());
     builtIn.addProperty(KEY_VAULT_HATCH_METAL, config.vaultHatchMetal().metal());
     builtIn.addProperty(KEY_BUILT_IN_STARTS_LOCKED, config.builtInStartsLocked());
+    builtIn.addProperty(KEY_VAULT_DOOR_SECONDS, config.vaultDoorSeconds());
     return builtIn;
   }
 
@@ -386,7 +388,8 @@ public final class ConfigJsonSections {
         readMetal(object, KEY_NETHERITE_DOOR_METAL, BuiltInLockConfig.DEFAULT_NETHERITE_DOOR_METAL),
         readMetal(object, KEY_VAULT_HATCH_METAL, BuiltInLockConfig.DEFAULT_VAULT_HATCH_METAL),
         readBoolean(
-            object, KEY_BUILT_IN_STARTS_LOCKED, BuiltInLockConfig.DEFAULT_BUILT_IN_STARTS_LOCKED));
+            object, KEY_BUILT_IN_STARTS_LOCKED, BuiltInLockConfig.DEFAULT_BUILT_IN_STARTS_LOCKED),
+        readInt(object, KEY_VAULT_DOOR_SECONDS, BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS));
   }
 
   private static LockMetal readMetal(

@@ -17,7 +17,8 @@ class BuiltInLockOptionsTest {
 
   private static final MoreDoorsConfig CUSTOM =
       MoreDoorsConfig.DEFAULT.withBuiltInLocks(
-          new BuiltInLockConfig(false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true));
+          new BuiltInLockConfig(
+              false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true, 9));
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return BuiltInLockOptions.section().option(id).orElseThrow();

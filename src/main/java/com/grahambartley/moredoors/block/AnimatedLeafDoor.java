@@ -31,6 +31,14 @@ public interface AnimatedLeafDoor extends StructureBlock {
     return SWING_TICKS;
   }
 
+  default int swingTicksIn(final ServerWorld world) {
+    return swingTicks();
+  }
+
+  default Optional<SoundCue> travelAt(final double progress) {
+    return Optional.of(travel());
+  }
+
   default BlockState swungCell(final BlockState cell) {
     return cell.with(Properties.OPEN, true);
   }

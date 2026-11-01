@@ -63,8 +63,8 @@ class OptionSectionCommandsTest {
             BuiltInLockOptions.section(),
             MoreDoorsConfig.DEFAULT.withBuiltInLocks(
                 new BuiltInLockConfig(
-                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true)),
-            new Object[] {"false", "gold", "copper", "diamond", "true"}),
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true, 9)),
+            new Object[] {"false", "gold", "copper", "diamond", "true", "9"}),
         Arguments.of(
             GateLeverOptions.section(),
             MoreDoorsConfig.DEFAULT.withGateLevers(new GateLeverConfig(false, 24)),

@@ -45,7 +45,7 @@ public final class AnimatedLeafToggle {
       RefusalFeedback.give(opener, refusal.get());
       return false;
     }
-    entity.setMotion(entity.motion().toward(open, world.getTime(), leaf.swingTicks()));
+    entity.setMotion(entity.motion().toward(open, world.getTime(), leaf.swingTicksIn(world)));
     final boolean powered = origin.get(DoorBlock.POWERED);
     DoorStructureEdits.run(() -> spread(world, structure, leaf, open, powered));
     DoorStructureToggle.announce(world, structure, leaf, open, opener);
@@ -67,7 +67,8 @@ public final class AnimatedLeafToggle {
       if (!SilentDoors.isSilent(block)
           && leaf.travelEveryTicks() > 0
           && (world.getTime() - motion.startTick()) % leaf.travelEveryTicks() == 0) {
-        SoundPlayer.shared().atBlock(world, structure.origin(), leaf.travel());
+        leaf.travelAt(motion.progressAt(world.getTime()))
+            .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
       }
       world.scheduleBlockTick(structure.origin(), block, STEP_TICKS);
       return false;

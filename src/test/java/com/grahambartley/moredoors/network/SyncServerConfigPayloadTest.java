@@ -73,7 +73,7 @@ class SyncServerConfigPayloadTest {
             .withHatches(HatchConfig.DEFAULT.withTrapdoorLocksEnabled(false))
             .withBuiltInLocks(
                 new BuiltInLockConfig(
-                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true, 9))
             .withGateLevers(new GateLeverConfig(false, 24))
             .withSwitches(new SwitchConfig(false, 40, false, false))
             .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false))

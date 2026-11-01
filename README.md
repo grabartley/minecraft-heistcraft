@@ -94,7 +94,7 @@ The netherite door also needs a netherite upgrade smithing template. Wooden and 
 - **Shoji door.** Needs solid wall beside the doorway, as wide as the doorway, to slide into. It slides toward the side you clicked if there is room.
 - **Portcullis and roller shutter.** Rise into a thin band at the top of the doorway, which you can walk under. You can see and shoot through a shut portcullis.
 - **Curtain and automatic door.** Part from the middle at any width. The automatic door opens when a player is within 3 blocks of either side and closes a second after they leave. Mobs and villagers never open it, and redstone holds it open.
-- **Vault door and drawbridge.** Take two seconds to move, and turn back if used part way. The drawbridge only lowers over air or water and never replaces a block. Neither starts moving while someone is in the way.
+- **Vault door and drawbridge.** A vault door takes six seconds: the wheel turns, the bolts draw, then the heavy leaf swings. A drawbridge takes two. Both turn back if used part way. The drawbridge only lowers over air or water and never replaces a block. Neither starts moving while someone is in the way.
 - **Dutch door.** Use the top half to open just the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.
 - **Pet door.** Tamed cats, dogs, parrots and other small tamed pets walk through the flap at its foot while the door is shut and unlocked. Nothing else does.
 - **Bookshelf door.** Shut, it fills its whole block, so it sits flush in a bookshelf wall.
@@ -118,7 +118,7 @@ A hatch fills a hole in a floor with one item, and sits flush with the top of th
 | Oak Hatch | 6 oak planks, in a ring with the corners out at the bottom | By hand | Takes a lock |
 | Iron Hatch | 6 iron ingots, in the same shape | Redstone only | Takes a lock |
 | Glass Hatch | 6 glass, in the same shape | By hand | Takes a lock |
-| Vault Hatch | 5 iron ingots round an iron block | By hand, taking two seconds | Has its own iron lock |
+| Vault Hatch | 5 iron ingots round an iron block | By hand, taking six seconds | Has its own iron lock |
 
 Each recipe makes two. Hatches are not in the door tables, and villagers leave them alone. A vault hatch will not start moving while anyone is in its way, and that includes anyone standing on it.
 
@@ -309,6 +309,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `netheriteDoorMetal` | Netherite | The metal of a new netherite door's lock |
 | `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
 | `builtInStartsLocked` | Off | On starts a built-in lock locked |
+| `vaultDoorSeconds` | 6 | Seconds a vault door or vault hatch takes to move, from 2 to 20 |
 | `locksmithEnabled` | On | Off stops a bench giving the job. Locksmiths already in the world keep trading |
 | `locksmithShopsEnabled` | On | Off stops new villages growing a locksmith's shop. `locksmithEnabled` off does too |
 | `keyCopyEnabled` | On | Off removes key copying from every locksmith |
@@ -397,6 +398,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
 /moredoors builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
 /moredoors builtInLocks builtInStartsLocked <true|false>
+/moredoors builtInLocks vaultDoorSeconds <2..20>
 /moredoors gateLevers gateLeversEnabled <true|false>
 /moredoors gateLevers gateLeverRange <1..64>
 /moredoors switches keyholesEnabled <true|false>

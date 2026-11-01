@@ -33,6 +33,16 @@ The player's pose is a keyframe file on four vanilla bones, per [ADR 0025](../..
 3. Convert it to `assets/more-doors/animation/<name>.json`. Blockbench rotation maps to the game as pitch = -x, yaw = -y, roll = z.
 4. Run `clientTest`. It refuses a loop that does not close.
 
+## A Vault Enemy
+
+Enemies play vanilla `Animation` clips, with no library. To give an enemy clips:
+
+1. Rebuild its rig in the bbmodel MCP from its model class: x is `-javaX`, y is `24 - javaY`, and z stays. Put the six limbs under a `whole` group with its origin at the feet.
+2. Author clips named after `EnemyClip`: `idle`, `idle_one`, `idle_two`, `walk`, `run`, `windup`, `action`, `hit`, `death`. Leave out what the enemy never does. Keep `death` to 1 second, as the game removes the body then.
+3. Run `bbmodel_validate_animations`, review poses, then `bbmodel_export_bedrock_animation` to `assets/more-doors/animation/enemy/<enemy>.animation.json`. Copy the project to `tools/models/`.
+4. Extend `ClipEnemyModel`. Build the parts on `wholeBody(modelData)`, take 24 off each top level pivot's y, and pass the limb distance of one stride cycle, which keeps the feet from sliding.
+5. Override `cuesWindUp`, `cuesAction` and `cuesRun` on the entity, from tracked data or a vanilla synced field.
+
 ## Checking It
 
 Render the pose or the part with `bbmodel_render` while shaping it. Things that need a door around them, such as which way a part faces, are checked once with `scripted-qa` at the end. Stage one door at each size, and shoot it at rest, part way, and open.

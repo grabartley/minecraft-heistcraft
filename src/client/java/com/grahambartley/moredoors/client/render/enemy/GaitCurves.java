@@ -2,17 +2,14 @@ package com.grahambartley.moredoors.client.render.enemy;
 
 public final class GaitCurves {
 
-  public static final float SPRINT_LEAN = 0.45f;
   public static final float CLUTCH = -1.0f;
   public static final float CLUTCH_IN = 0.3f;
   public static final float COWER = 0.35f;
   public static final float COWER_FORWARD = 2.0f;
-  public static final float BRACED = -0.12f;
   public static final float COIN_SPIN = 0.06f;
   private static final float STRIDE_RATE = 0.6662f;
   private static final float STRIDE_REACH = 1.2f;
   private static final float ARM_REACH = 0.7f;
-  private static final float PUMP_REACH = 0.5f;
   private static final float OVERHEAD_REACH = 2.2f;
   private static final float JINGLE_REACH = 0.35f;
   private static final float BOB_RATE = 0.08f;
@@ -29,10 +26,6 @@ public final class GaitCurves {
 
   public static float armStride(final float limbAngle, final float limbDistance) {
     return (float) Math.cos(limbAngle * STRIDE_RATE) * ARM_REACH * limbDistance;
-  }
-
-  public static float pump(final float limbAngle) {
-    return (float) Math.sin(limbAngle * STRIDE_RATE) * PUMP_REACH;
   }
 
   public static float overhead(final float swingProgress) {

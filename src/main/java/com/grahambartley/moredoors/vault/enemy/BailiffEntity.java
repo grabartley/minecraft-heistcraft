@@ -72,6 +72,16 @@ public final class BailiffEntity extends CountingOrderEntity {
   }
 
   @Override
+  protected boolean cuesWindUp() {
+    return isWindingUp();
+  }
+
+  @Override
+  protected boolean cuesAction() {
+    return handSwinging;
+  }
+
+  @Override
   public void tick() {
     final float yaw = prevBodyYaw;
     final float head = prevHeadYaw;

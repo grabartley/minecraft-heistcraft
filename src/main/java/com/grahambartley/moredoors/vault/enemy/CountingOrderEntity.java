@@ -28,6 +28,9 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final String KEY_CALLED_OUT = "vault_called_out";
   private static final int TICKS_PER_SECOND = 20;
 
+  private static final float MOVING_LIMB_SPEED = 0.08f;
+
+  private final EnemyAnimations animations = new EnemyAnimations();
   private VaultPosting posting;
   private BlockPos post;
 
@@ -48,6 +51,40 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     goalSelector.add(0, new SwimGoal(this));
     goalSelector.add(1, new StayInsideGoal(this));
     goalSelector.add(2, new net.minecraft.entity.ai.goal.LongDoorInteractGoal(this, true));
+  }
+
+  public final EnemyAnimations animations() {
+    return animations;
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    if (getWorld().isClient) {
+      animations.tick(age, getId(), cues());
+    }
+  }
+
+  private EnemyCues cues() {
+    return new EnemyCues(
+        isDead(),
+        hurtTime > 0,
+        cuesWindUp(),
+        cuesAction(),
+        cuesRun(),
+        limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
+  }
+
+  protected boolean cuesWindUp() {
+    return false;
+  }
+
+  protected boolean cuesAction() {
+    return false;
+  }
+
+  protected boolean cuesRun() {
+    return false;
   }
 
   public final void stationAt(final VaultSite site, final BlockPos station) {

@@ -2,7 +2,8 @@ package com.grahambartley.moredoors.vault.heat;
 
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Ownable;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -11,9 +12,18 @@ public final class VaultSculkNoise {
   private VaultSculkNoise() {}
 
   public static void heard(final ServerWorld world, final BlockPos sensor, final Entity source) {
-    if (!(source instanceof LivingEntity living && VaultWards.isExempt(living))) {
+    if (isAPlayersDoing(source)) {
       VaultHeat.add(world, sensor, HeatSource.SCULK_NOISE);
-      VaultSculkCreep.grow(world, source == null ? sensor : source.getBlockPos());
+      VaultSculkCreep.grow(world, source.getBlockPos());
     }
+  }
+
+  private static boolean isAPlayersDoing(final Entity source) {
+    final Entity maker = source instanceof Ownable thrown ? thrown.getOwner() : source;
+    return maker != null && (isHeard(maker) || isHeard(maker.getControllingPassenger()));
+  }
+
+  private static boolean isHeard(final Entity entity) {
+    return entity instanceof PlayerEntity player && !VaultWards.isExempt(player);
   }
 }

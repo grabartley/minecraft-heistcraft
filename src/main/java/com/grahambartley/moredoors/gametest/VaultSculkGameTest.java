@@ -5,6 +5,8 @@ import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.enemy.TurnkeyEntity;
+import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultSculkCreep;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
@@ -12,6 +14,8 @@ import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -50,7 +54,28 @@ public final class VaultSculkGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aSensorThatHearsANoiseRaisesHeat(TestContext context) {
+  public void aPlayersNoiseAtASensorRaisesHeat(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    final ServerPlayerEntity player = picker(context, ItemStack.EMPTY);
+    context.waitAndRun(
+        2,
+        () -> {
+          context
+              .getWorld()
+              .emitGameEvent(player, GameEvent.BLOCK_ACTIVATE, context.getAbsolutePos(NOISE));
+          context.waitAndRun(
+              HEARD_TICKS,
+              () -> {
+                context.assertTrue(
+                    rig.site().run().heat() == HeatSource.SCULK_NOISE.heat(),
+                    "Heat should rise by one noise, got " + rig.site().run().heat());
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aNoiseWithNoPlayerBehindItStaysQuiet(TestContext context) {
     final VaultTestRig rig = reserve(context);
     context.waitAndRun(
         2,
@@ -61,9 +86,73 @@ public final class VaultSculkGameTest implements FabricGameTest {
           context.waitAndRun(
               HEARD_TICKS,
               () -> {
-                context.assertTrue(
-                    rig.site().run().heat() == HeatSource.SCULK_NOISE.heat(),
-                    "Heat should rise by one noise, got " + rig.site().run().heat());
+                context.assertTrue(rig.site().run().heat() == 0, "A quiet Reserve stays quiet");
+                rig.finish();
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardsNoiseStaysQuiet(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    final TurnkeyEntity turnkey =
+        VaultEnemySupport.stationed(context, rig, VaultEnemies.TURNKEY, NOISE);
+    turnkey.setAiDisabled(true);
+    context.waitAndRun(
+        2,
+        () -> {
+          context
+              .getWorld()
+              .emitGameEvent(turnkey, GameEvent.BLOCK_ACTIVATE, context.getAbsolutePos(NOISE));
+          context.waitAndRun(
+              HEARD_TICKS,
+              () -> {
+                context.assertTrue(rig.site().run().heat() == 0, "A guard is not a noise");
+                turnkey.discard();
+                rig.finish();
+              });
+        });
+  }
+
+  private void throwSnowball(
+      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity owner) {
+    final ServerWorld world = context.getWorld();
+    final SnowballEntity snowball = new SnowballEntity(EntityType.SNOWBALL, world);
+    snowball.setOwner(owner);
+    final BlockPos from = context.getAbsolutePos(NOISE.up(2));
+    snowball.refreshPositionAndAngles(from, 0.0f, 0.0f);
+    snowball.setVelocity(0.0, -0.5, 0.0);
+    world.spawnEntity(snowball);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aThrownSnowballIsAPlayersDistraction(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    final ServerPlayerEntity player = picker(context, ItemStack.EMPTY);
+    context.waitAndRun(
+        2,
+        () -> {
+          throwSnowball(context, rig, player);
+          context.waitAndRun(
+              HEARD_TICKS,
+              () -> {
+                context.assertTrue(rig.site().run().heat() > 0, "A snowball should be heard");
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSnowballFromNobodyStaysQuiet(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    context.waitAndRun(
+        2,
+        () -> {
+          throwSnowball(context, rig, null);
+          context.waitAndRun(
+              HEARD_TICKS,
+              () -> {
+                context.assertTrue(rig.site().run().heat() == 0, "Nobody threw it");
                 rig.finish();
               });
         });

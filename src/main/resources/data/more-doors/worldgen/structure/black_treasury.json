@@ -2,7 +2,7 @@
   "type": "more-doors:vault",
   "vault": "black_treasury",
   "biomes": "#more-doors:has_structure/black_treasury",
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "spawn_overrides": {
     "monster": {
       "bounding_box": "piece",

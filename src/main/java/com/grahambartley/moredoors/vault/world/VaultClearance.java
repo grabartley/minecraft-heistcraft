@@ -22,7 +22,13 @@ final class VaultClearance {
                 context.dynamicRegistryManager().getWrapperOrThrow(RegistryKeys.STRUCTURE_SET),
                 context.noiseConfig(),
                 context.seed());
-    final ChunkPos chunk = context.chunkPos();
+    return isClearOf(zones, calculator, context.chunkPos());
+  }
+
+  static boolean isClearOf(
+      final List<ExclusionZone> zones,
+      final StructurePlacementCalculator calculator,
+      final ChunkPos chunk) {
     return zones.stream()
         .noneMatch(
             zone -> calculator.canGenerate(zone.otherSet(), chunk.x, chunk.z, zone.chunkCount()));

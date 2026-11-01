@@ -73,7 +73,7 @@ def write_all():
                             '#' + MC + 'is_forest', '#' + MC + 'is_taiga', '#' + MC + 'is_savanna', '#' + MC + 'is_badlands',
                             opt('#c:is_plains'), opt('#c:is_forest'), opt('#c:is_taiga'), opt('#c:is_savanna'), opt('#c:is_desert'), opt('#c:is_swamp')])
 
-    structure('black_treasury', 'black_treasury', 'black_treasury', 'vault/black_treasury/gatehouse', 'surface_structures', 'none', 7, 100, height=40, heightmap=None,
+    structure('black_treasury', 'black_treasury', 'black_treasury', 'vault/black_treasury/gatehouse', 'top_layer_modification', 'none', 7, 100, height=40, heightmap=None,
               extra={'avoids': [avoid('nether_complexes', 8)], 'footing': {'y': 31, 'block': MC + 'lava', 'reach': 24}, 'approaches': [{'piece': '/landing_', 'x': 11, 'y': 5, 'z': 5, 'facing': 'east'}]})
     spread('black_treasury', 'black_treasury', ['black_treasury'], 108, 36, 1740216)
     biomes('black_treasury', ['#' + MC + 'is_nether', opt('#c:is_nether')])

@@ -19,7 +19,7 @@ def head(variant):
     t.set(5, 10, 5, st('polished_blackstone_brick_slab', type='bottom'))
     t.air(5, 8, 5, 5, 9, 5)
     t.air(5, 1, 3, 5, 2, 3)
-    t.air(4, 1, 1, 6, 1, 2)
+    t.air(4, 1, 1, 6, 3, 2)
     t.set(5, 3, 3, base)
     door(t, 5, 1, 3, 'spruce_door', 'south')
     t.fill(5, 0, 5, 5, 0, 5, AIR)

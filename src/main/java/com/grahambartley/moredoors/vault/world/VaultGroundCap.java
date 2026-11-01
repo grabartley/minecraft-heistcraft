@@ -29,21 +29,20 @@ final class VaultGroundCap {
     final int maxZ = Math.min(footprint.getMaxZ(), chunk.getMaxZ());
     for (int x = minX; x <= maxX; x++) {
       for (int z = minZ; z <= maxZ; z++) {
-        if (isFree(room, pieces, x, z)) {
-          fill(world, x, z, top, surfaceNear(world, room, x, z));
-        }
+        fill(world, room, pieces, x, z, top);
       }
     }
   }
 
-  private static boolean isFree(
-      final BlockBox room, final List<StructurePiece> pieces, final int x, final int z) {
-    final int roof = room.getMaxY() + 1;
+  private static boolean isOverRoom(final BlockBox room, final int x, final int z) {
+    return x >= room.getMinX() && x <= room.getMaxX() && z >= room.getMinZ() && z <= room.getMaxZ();
+  }
+
+  private static boolean isInAnotherPiece(
+      final BlockBox room, final List<StructurePiece> pieces, final BlockPos pos) {
     return pieces.stream()
         .map(StructurePiece::getBoundingBox)
-        .filter(box -> !box.equals(room))
-        .noneMatch(
-            box -> box.contains(x, Math.max(roof, box.getMinY()), z) && box.getMinY() > roof);
+        .anyMatch(box -> !box.equals(room) && box.contains(pos));
   }
 
   private static BlockState surfaceNear(
@@ -58,13 +57,17 @@ final class VaultGroundCap {
 
   private static void fill(
       final StructureWorldAccess world,
+      final BlockBox room,
+      final List<StructurePiece> pieces,
       final int x,
       final int z,
-      final int top,
-      final BlockState surface) {
+      final int top) {
+    final BlockState surface = surfaceNear(world, room, x, z);
     final BlockPos.Mutable pos = new BlockPos.Mutable(x, top, z);
     while (pos.getY() > world.getBottomY() && canFill(world.getBlockState(pos))) {
-      world.setBlockState(pos, pos.getY() == top ? surface : Blocks.DIRT.getDefaultState(), 2);
+      if (isOverRoom(room, x, z) || !isInAnotherPiece(room, pieces, pos)) {
+        world.setBlockState(pos, pos.getY() == top ? surface : Blocks.DIRT.getDefaultState(), 2);
+      }
       pos.move(0, -1, 0);
     }
   }

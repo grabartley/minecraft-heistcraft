@@ -18,6 +18,7 @@ import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
 import net.minecraft.structure.pool.alias.StructurePoolAliasLookup;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
@@ -161,6 +162,10 @@ public final class VaultStructure extends Structure {
     return openings;
   }
 
+  public int reach() {
+    return maxDistanceFromCenter;
+  }
+
   @Override
   protected Optional<StructurePosition> getStructurePosition(final Context context) {
     if (!vault.generates(ServerConfigHolder.current().vaults())) {
@@ -225,7 +230,11 @@ public final class VaultStructure extends Structure {
                 opening ->
                     opening.isOpenAmong(
                         pieces, context.chunkGenerator(), context.world(), context.noiseConfig()));
-    return found >= wards && open
+    final boolean referenced =
+        BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
+            .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
+            .isPresent();
+    return found >= wards && open && referenced
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
   }

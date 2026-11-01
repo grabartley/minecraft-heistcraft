@@ -13,7 +13,9 @@ HEIST-1 says vaults only affect new chunks. A start is decided in a new chunk, b
 
 **Adoption checks, because it visits every chunk of a site anyway.** A chunk that generates after a start has a structure reference to it. So a chunk that a ward reaches and that has no reference to the site is older than the vault.
 
-**That site is retired on the spot, with no owner.** It goes through the same walk as a Deed: shell turns plain, sealed doors become ordinary doors, and unlooted boxes go. Nobody gets a key. Seeds and markers in chunks not yet scanned are cleared and do not grow.
+**That site is retired on the spot, with no owner.** Its heat and any running failsafe are cleared and a restore is queued, because a retired site no longer ticks. It then goes through the same walk as a Deed: shell turns plain, sealed doors become ordinary doors, and unlooted boxes go. Nobody gets a key, so those doors are left unlocked. Seeds and markers in chunks not yet scanned are cleared and do not grow.
+
+**A layout must fit the chunks that can reference it.** Vanilla only adds references within 8 chunks of a start, so a piece past that would look like an old chunk and retire a healthy vault. `max_distance_from_center` cannot promise this: it is measured from the middle of the start piece, not the start chunk, and the piece's size is not known when the structure's JSON is decoded. So `VaultStructure` checks each finished layout through `VaultReach` and refuses one that does not fit. Across 540 layouts of the shipped pools, the farthest reached 6 chunks, so none is refused today.
 
 We rejected repairing the shell, because that writes vault blocks into old chunks, which HEIST-1 forbids, and a room with half its pieces missing is not worth sealing. We rejected only lifting the ward, because a sealed door and unbreakable walls would be left around boxes anyone could walk up to through the gap.
 

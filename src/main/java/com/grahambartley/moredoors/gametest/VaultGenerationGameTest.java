@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.world.VaultOpening;
 import com.grahambartley.moredoors.vault.world.VaultPlacement;
+import com.grahambartley.moredoors.vault.world.VaultReach;
 import com.grahambartley.moredoors.vault.world.VaultStructure;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -34,6 +35,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -65,6 +67,18 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   private static final double DOUBLE_SPREAD_AT_LEAST = 1.6;
   private static final int SURVEY_Y = 64;
   private static final int REAL_GRID = 5;
+  private static final int LAYOUT_SEEDS = 60;
+  private static final Map<String, String> LARGEST_POOLS =
+      Map.of(
+          "bank_plains", "vault/bank/plains/hall",
+          "bank_desert", "vault/bank/desert/hall",
+          "bank_savanna", "vault/bank/savanna/hall",
+          "black_treasury", "vault/black_treasury/gatehouse",
+          "customs_house_temperate", "vault/customs_house/temperate/hall",
+          "customs_house_cold", "vault/customs_house/cold/hall",
+          "deep_reserve", "vault/deep_reserve/head",
+          "mint", "vault/mint/head",
+          "waystation_plains", "vault/waystation/plains/cabin");
   private static final int SPOT_GRID = 20;
   private static final int DROP_SECTIONS = 56;
   private static final int BOXES = 6;
@@ -476,5 +490,36 @@ public final class VaultGenerationGameTest implements FabricGameTest {
       }
     }
     throw new IllegalStateException("No lava sea for a Treasury in the sampled grid");
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-generation-reach", tickLimit = FAST)
+  public void noShippedLayoutOutgrowsItsReferencedChunks(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final int[] farthest = new int[1];
+    LARGEST_POOLS.forEach(
+        (name, pool) -> {
+          final VaultStructure structure =
+              (VaultStructure) VaultStructureRig.structure(world, name);
+          for (int seed = 0; seed < LAYOUT_SEEDS; seed++) {
+            final ChunkPos chunk = new ChunkPos(seed * 4, seed * -3);
+            final BlockBox box =
+                VaultStructureRig.layout(world, pool, chunk, seed, structure.reach())
+                    .getBoundingBox();
+            farthest[0] = Math.max(farthest[0], chunksFrom(box, chunk));
+            context.assertTrue(
+                VaultReach.isReferenced(box, chunk.x, chunk.z),
+                name + " seed " + seed + " would be refused, box " + box);
+          }
+        });
+    MoreDoors.LOGGER.info("Farthest vault layout: {} chunks from its start", farthest[0]);
+    context.complete();
+  }
+
+  private static int chunksFrom(final BlockBox box, final ChunkPos chunk) {
+    return Math.max(
+        Math.max(
+            Math.abs((box.getMinX() >> 4) - chunk.x), Math.abs((box.getMaxX() >> 4) - chunk.x)),
+        Math.max(
+            Math.abs((box.getMinZ() >> 4) - chunk.z), Math.abs((box.getMaxZ() >> 4) - chunk.z)));
   }
 }

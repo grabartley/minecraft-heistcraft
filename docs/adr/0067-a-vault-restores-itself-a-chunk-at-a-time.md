@@ -19,7 +19,7 @@ Failsafes had the same fault in a smaller form: `VaultTicker` ran them every sec
 
 **What stood before the flood is forgotten last.** `FailsafeCells` keeps it until the walk ends, so a stopped walk can start again and `rememberWhatStood` cannot record flood water as part of the building.
 
-**A restore waits out an alarm.** If heat climbs back to alarm mid walk, the job stops moving, so it does not lift a cage that has just dropped. When the site next falls quiet the walk starts again, keeping any work it had. A re-arm waits for any open job, which is why a player walking into a half restored room cannot break it. The floors a re-arm puts back, sculk creep among them, go through the same job.
+**A restore waits out an alarm.** If heat climbs back to alarm mid walk, the job stops moving, so it does not lift a cage that has just dropped. A retired site is exempt, because it can never fall quiet. When the site next falls quiet the walk starts again, keeping any work it had. A re-arm waits for any open job, which is why a player walking into a half restored room cannot break it. The floors a re-arm puts back, sculk creep among them, go through the same job.
 
 ## Consequences
 

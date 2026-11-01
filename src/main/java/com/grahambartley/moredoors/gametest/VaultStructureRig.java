@@ -51,6 +51,15 @@ public final class VaultStructureRig {
         .get(Identifier.of(MoreDoors.MOD_ID, name));
   }
 
+  public static StructurePiecesList layout(
+      final ServerWorld world,
+      final String pool,
+      final ChunkPos chunk,
+      final long seed,
+      final int reach) {
+    return pieces(world, pool, chunk, 150, seed, reach);
+  }
+
   public static VaultStructureRig build(
       final ServerWorld world,
       final String name,
@@ -58,9 +67,23 @@ public final class VaultStructureRig {
       final ChunkPos chunk,
       final int y,
       final long seed) {
+    final Structure structure = structure(world, name);
+    final StructurePiecesList pieces = pieces(world, pool, chunk, y, seed, REACH);
+    final VaultStructureRig rig =
+        new VaultStructureRig(world, structure, new StructureStart(structure, chunk, 0, pieces));
+    rig.placeEveryChunk();
+    return rig;
+  }
+
+  private static StructurePiecesList pieces(
+      final ServerWorld world,
+      final String pool,
+      final ChunkPos chunk,
+      final int y,
+      final long seed,
+      final int reach) {
     final DynamicRegistryManager registries = world.getRegistryManager();
     final ServerChunkManager manager = world.getChunkManager();
-    final Structure structure = structure(world, name);
     final RegistryEntry<StructurePool> startPool =
         registries
             .get(RegistryKeys.TEMPLATE_POOL)
@@ -78,26 +101,21 @@ public final class VaultStructureRig {
             chunk,
             world,
             biome -> true);
-    final StructurePiecesList pieces =
-        StructurePoolBasedGenerator.generate(
-                context,
-                startPool,
-                Optional.empty(),
-                CHAIN,
-                origin,
-                false,
-                Optional.empty(),
-                REACH,
-                StructurePoolAliasLookup.EMPTY,
-                DimensionPadding.NONE,
-                StructureLiquidSettings.APPLY_WATERLOGGING)
-            .orElseThrow(() -> new IllegalStateException("Nothing generated for " + name))
-            .generate()
-            .toList();
-    final VaultStructureRig rig =
-        new VaultStructureRig(world, structure, new StructureStart(structure, chunk, 0, pieces));
-    rig.placeEveryChunk();
-    return rig;
+    return StructurePoolBasedGenerator.generate(
+            context,
+            startPool,
+            Optional.empty(),
+            CHAIN,
+            origin,
+            false,
+            Optional.empty(),
+            reach,
+            StructurePoolAliasLookup.EMPTY,
+            DimensionPadding.NONE,
+            StructureLiquidSettings.APPLY_WATERLOGGING)
+        .orElseThrow(() -> new IllegalStateException("Nothing generated for " + pool))
+        .generate()
+        .toList();
   }
 
   public static VaultStructureRig around(

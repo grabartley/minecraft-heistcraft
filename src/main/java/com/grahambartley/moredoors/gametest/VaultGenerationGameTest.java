@@ -9,8 +9,11 @@ import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
+import com.grahambartley.moredoors.vault.world.VaultOpening;
 import com.grahambartley.moredoors.vault.world.VaultPlacement;
+import com.grahambartley.moredoors.vault.world.VaultStructure;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,7 +23,9 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapDecorationTypes;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
@@ -32,6 +37,13 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
+import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
+import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
 
 public final class VaultGenerationGameTest implements FabricGameTest {
@@ -52,6 +64,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   private static final int MEASURED_SEEDS = 16;
   private static final double DOUBLE_SPREAD_AT_LEAST = 1.6;
   private static final int SURVEY_Y = 64;
+  private static final int REAL_GRID = 5;
+  private static final int SPOT_GRID = 20;
   private static final int DROP_SECTIONS = 56;
   private static final int BOXES = 6;
 
@@ -66,8 +80,61 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     }
   }
 
-  private static boolean generates(final ServerWorld world, final String name, final long seed) {
-    return startAt(world, VaultStructureRig.structure(world, name), new ChunkPos(0, 0), seed)
+  private record RealSpot(RealOverworld overworld, long seed, ChunkPos chunk) {}
+
+  private static StructureStart realStart(
+      final ServerWorld world, final VaultStructure structure, final RealSpot spot) {
+    return structure.createStructureStart(
+        world.getRegistryManager(),
+        spot.overworld().generator(),
+        spot.overworld().biomes(),
+        spot.overworld().noise(),
+        world.getStructureTemplateManager(),
+        spot.seed(),
+        spot.chunk(),
+        0,
+        world,
+        structure.getValidBiomes()::contains);
+  }
+
+  private static RealSpot firstRealSpot(
+      final ServerWorld world, final String set, final VaultStructure structure) {
+    final VaultPlacement placement = placement(world, set);
+    final int size = placement.getSpacing();
+    for (final long seed : SEEDS) {
+      final RealOverworld overworld = realOverworld(world, seed);
+      for (int x = -SPOT_GRID; x < SPOT_GRID; x++) {
+        for (int z = -SPOT_GRID; z < SPOT_GRID; z++) {
+          final RealSpot spot =
+              new RealSpot(overworld, seed, placement.getStartChunk(seed, x * size, z * size));
+          if (realStart(world, structure, spot).hasChildren()) {
+            return spot;
+          }
+        }
+      }
+    }
+    throw new IllegalStateException("No real start for " + set);
+  }
+
+  private static Map<VaultType, RealSpot> realSpots(final ServerWorld world) {
+    final Map<VaultType, RealSpot> spots = new EnumMap<>(VaultType.class);
+    withVaults(
+        config -> config.withVaultsEnabled(true),
+        () ->
+            ONE_OF_EACH.forEach(
+                (type, name) ->
+                    spots.put(
+                        type,
+                        firstRealSpot(
+                            world,
+                            type.id(),
+                            (VaultStructure) VaultStructureRig.structure(world, name)))));
+    return spots;
+  }
+
+  private static boolean generatesAt(
+      final ServerWorld world, final String name, final RealSpot spot) {
+    return realStart(world, (VaultStructure) VaultStructureRig.structure(world, name), spot)
         .hasChildren();
   }
 
@@ -131,25 +198,23 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void withVaultsOffNoneGenerateAcrossSeeds(TestContext context) {
-    final ServerWorld world = nether(context);
+    final ServerWorld world = context.getWorld();
+    final Map<VaultType, RealSpot> spots = realSpots(world);
     withVaults(
         config -> config.withVaultsEnabled(false),
-        () -> {
-          for (final long seed : SEEDS) {
-            ONE_OF_EACH
-                .values()
-                .forEach(
-                    name ->
-                        context.assertTrue(
-                            !generates(world, name, seed), name + " generated with vaults off"));
-          }
-        });
+        () ->
+            ONE_OF_EACH.forEach(
+                (type, name) ->
+                    context.assertTrue(
+                        !generatesAt(world, name, spots.get(type)),
+                        name + " generated with vaults off")));
     context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void eachToggleWorksAlone(TestContext context) {
-    final ServerWorld world = nether(context);
+    final ServerWorld world = context.getWorld();
+    final Map<VaultType, RealSpot> spots = realSpots(world);
     final VaultConfig allOff =
         ServerConfigHolder.current()
             .vaults()
@@ -175,7 +240,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
                     ONE_OF_EACH.forEach(
                         (other, name) ->
                             context.assertTrue(
-                                generates(world, name, SEEDS[0]) == (other == type),
+                                generatesAt(world, name, spots.get(other)) == (other == type),
                                 name + " is wrong with only " + type + " on"))));
     context.complete();
   }
@@ -311,6 +376,89 @@ public final class VaultGenerationGameTest implements FabricGameTest {
             context.complete();
           }
         });
+  }
+
+  private record RealOverworld(ChunkGenerator generator, BiomeSource biomes, NoiseConfig noise) {}
+
+  private static RealOverworld realOverworld(final ServerWorld world, final long seed) {
+    final DynamicRegistryManager registries = world.getRegistryManager();
+    final RegistryEntry<ChunkGeneratorSettings> settings =
+        registries
+            .get(RegistryKeys.CHUNK_GENERATOR_SETTINGS)
+            .getEntry(ChunkGeneratorSettings.OVERWORLD)
+            .orElseThrow();
+    final BiomeSource biomes =
+        MultiNoiseBiomeSource.create(
+            registries
+                .get(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getEntry(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
+                .orElseThrow());
+    return new RealOverworld(
+        new NoiseChunkGenerator(biomes, settings),
+        biomes,
+        NoiseConfig.create(
+            settings.value(), registries.getWrapperOrThrow(RegistryKeys.NOISE_PARAMETERS), seed));
+  }
+
+  private static int realStarts(
+      final TestContext context, final String set, final List<String> names, final String piece) {
+    final ServerWorld world = context.getWorld();
+    final VaultPlacement placement = placement(world, set);
+    final int size = placement.getSpacing();
+    int starts = 0;
+    for (final long seed : SEEDS) {
+      final RealOverworld overworld = realOverworld(world, seed);
+      for (int x = -REAL_GRID; x < REAL_GRID; x++) {
+        for (int z = -REAL_GRID; z < REAL_GRID; z++) {
+          final ChunkPos chunk = placement.getStartChunk(seed, x * size, z * size);
+          for (final String name : names) {
+            final VaultStructure structure =
+                (VaultStructure) VaultStructureRig.structure(world, name);
+            final StructureStart start =
+                realStart(world, structure, new RealSpot(overworld, seed, chunk));
+            if (start.hasChildren()) {
+              starts++;
+              context.assertTrue(
+                  start.getChildren().stream().anyMatch(child -> child.toString().contains(piece)),
+                  name + " start has no " + piece);
+              for (final VaultOpening opening : structure.openings()) {
+                context.assertTrue(
+                    opening.isOpenAmong(
+                        start.getChildren(), overworld.generator(), world, overworld.noise()),
+                    name + " is blocked at " + opening.piece() + " in " + chunk + " seed " + seed);
+              }
+            }
+          }
+        }
+      }
+    }
+    return starts;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
+  public void everyCustomsPierStandsInWaterAcrossSeeds(TestContext context) {
+    final int[] starts = new int[1];
+    withVaults(
+        config -> config.withVaultsEnabled(true),
+        () ->
+            starts[0] =
+                realStarts(
+                    context,
+                    "customs_house",
+                    List.of("customs_house_temperate", "customs_house_cold"),
+                    "/pier_"));
+    context.assertTrue(starts[0] > 0, "No Customs House generated across the seeds");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
+  public void everyMintAditReachesOpenAirAcrossSeeds(TestContext context) {
+    final int[] starts = new int[1];
+    withVaults(
+        config -> config.withVaultsEnabled(true),
+        () -> starts[0] = realStarts(context, "mint", List.of("mint"), "/mouth_"));
+    context.assertTrue(starts[0] > 0, "No Mint generated across the seeds");
+    context.complete();
   }
 
   private static ChunkPos worldFootedTreasury(

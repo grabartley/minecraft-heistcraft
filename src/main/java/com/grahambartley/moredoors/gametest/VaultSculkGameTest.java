@@ -3,14 +3,18 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.LockFeedback;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.heat.HeatSource;
+import com.grahambartley.moredoors.vault.heat.VaultSculkCreep;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.site.VaultFixture;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -26,6 +30,8 @@ public final class VaultSculkGameTest implements FabricGameTest {
   private static final int HEARD_TICKS = 30;
   private static final BlockPos SENSOR = new BlockPos(6, 1, 2);
   private static final BlockPos NOISE = new BlockPos(2, 1, 2);
+  private static final BlockPos CATALYST = new BlockPos(1, 0, 0);
+  private static final BlockPos FIXTURE_ROW = new BlockPos(1, 0, -1);
 
   private static VaultTestRig reserve(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
@@ -95,6 +101,30 @@ public final class VaultSculkGameTest implements FabricGameTest {
                 rig.finish(player);
               });
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void sculkCreepsTowardTheNoiseAndGoesWhenTheRoomReArms(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    final ServerWorld world = context.getWorld();
+    context.setBlockState(CATALYST, Blocks.SCULK_CATALYST);
+    for (int z = 1; z <= 3; z++) {
+      context.setBlockState(new BlockPos(1, 0, z), Blocks.DEEPSLATE_TILES);
+    }
+    context.setBlockState(FIXTURE_ROW, Blocks.REDSTONE_LAMP);
+    rig.with(VaultFixture.CATALYST, CATALYST);
+    final BlockPos noise = context.getAbsolutePos(new BlockPos(1, 0, 3));
+    VaultSculkCreep.grow(world, noise);
+    context.expectBlock(Blocks.SCULK, new BlockPos(1, 0, 1));
+    context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 2));
+    VaultSculkCreep.grow(world, noise);
+    context.expectBlock(Blocks.SCULK, new BlockPos(1, 0, 2));
+    VaultSculkCreep.grow(world, context.getAbsolutePos(new BlockPos(0, 0, 0).add(1, 0, -3)));
+    context.expectBlock(Blocks.REDSTONE_LAMP, FIXTURE_ROW);
+    VaultEvents.ARMED.invoker().onSiteChanged(world, rig.site());
+    context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 1));
+    context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 2));
+    rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

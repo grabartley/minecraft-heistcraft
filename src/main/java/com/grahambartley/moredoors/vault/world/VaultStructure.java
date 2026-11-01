@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
@@ -33,6 +34,7 @@ public final class VaultStructure extends Structure {
   private static final int LARGEST_DISTANCE_FROM_CENTER = 128;
   private static final int DEEPEST_POOL_CHAIN = 20;
   private static final int LARGEST_WARD_COUNT = 8;
+  private static final int ROTATION_ATTEMPTS = 8;
 
   public static final MapCodec<VaultStructure> CODEC =
       RecordCodecBuilder.<VaultStructure>mapCodec(
@@ -81,7 +83,11 @@ public final class VaultStructure extends Structure {
                               .forGetter(structure -> structure.footing),
                           Codec.intRange(1, LARGEST_WARD_COUNT)
                               .optionalFieldOf("wards", 1)
-                              .forGetter(structure -> structure.wards))
+                              .forGetter(structure -> structure.wards),
+                          VaultOpening.CODEC
+                              .listOf()
+                              .optionalFieldOf("openings", List.of())
+                              .forGetter(structure -> structure.openings))
                       .apply(instance, VaultStructure::new))
           .validate(VaultStructure::fitsItsReach);
 
@@ -99,6 +105,7 @@ public final class VaultStructure extends Structure {
   private final int biomeOffset;
   private final Optional<VaultFooting> footing;
   private final int wards;
+  private final List<VaultOpening> openings;
 
   public VaultStructure(
       final Config config,
@@ -115,7 +122,8 @@ public final class VaultStructure extends Structure {
       final StructureLiquidSettings liquidSettings,
       final int biomeOffset,
       final Optional<VaultFooting> footing,
-      final int wards) {
+      final int wards,
+      final List<VaultOpening> openings) {
     super(config);
     this.vault = vault;
     this.startPool = startPool;
@@ -131,6 +139,7 @@ public final class VaultStructure extends Structure {
     this.biomeOffset = biomeOffset;
     this.footing = footing;
     this.wards = wards;
+    this.openings = openings;
   }
 
   private static DataResult<VaultStructure> fitsItsReach(final VaultStructure structure) {
@@ -148,6 +157,10 @@ public final class VaultStructure extends Structure {
     return vault;
   }
 
+  public List<VaultOpening> openings() {
+    return openings;
+  }
+
   @Override
   protected Optional<StructurePosition> getStructurePosition(final Context context) {
     if (!vault.generates(ServerConfigHolder.current().vaults())) {
@@ -158,6 +171,16 @@ public final class VaultStructure extends Structure {
         startHeight.get(
             context.random(), new HeightContext(context.chunkGenerator(), context.world()));
     final BlockPos start = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
+    for (int attempt = 0; attempt < ROTATION_ATTEMPTS; attempt++) {
+      final Optional<StructurePosition> whole = attemptAt(context, start);
+      if (whole.isPresent()) {
+        return whole;
+      }
+    }
+    return Optional.empty();
+  }
+
+  private Optional<StructurePosition> attemptAt(final Context context, final BlockPos start) {
     return StructurePoolBasedGenerator.generate(
             context,
             startPool,
@@ -173,7 +196,7 @@ public final class VaultStructure extends Structure {
         .filter(position -> hasItsFooting(context, position))
         .map(this::sampledAtBiomeOffset)
         .filter(position -> isInItsBiome(context, position))
-        .flatMap(this::whole);
+        .flatMap(position -> whole(context, position));
   }
 
   private static boolean isInItsBiome(final Context context, final StructurePosition position) {
@@ -191,11 +214,19 @@ public final class VaultStructure extends Structure {
                     context.noiseConfig().getMultiNoiseSampler()));
   }
 
-  private Optional<StructurePosition> whole(final StructurePosition position) {
-    final StructurePiecesCollector pieces = position.generate();
-    final long found = pieces.toList().pieces().stream().filter(VaultAdoption::isVaultRoom).count();
-    return found >= wards
-        ? Optional.of(new StructurePosition(position.position(), Either.right(pieces)))
+  private Optional<StructurePosition> whole(
+      final Context context, final StructurePosition position) {
+    final StructurePiecesCollector collector = position.generate();
+    final List<StructurePiece> pieces = collector.toList().pieces();
+    final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
+    final boolean open =
+        openings.stream()
+            .allMatch(
+                opening ->
+                    opening.isOpenAmong(
+                        pieces, context.chunkGenerator(), context.world(), context.noiseConfig()));
+    return found >= wards && open
+        ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
   }
 

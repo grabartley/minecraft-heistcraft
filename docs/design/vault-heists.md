@@ -280,7 +280,9 @@ Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `te
 
 A template marks what a site needs with fixtures. A vault room's piece path contains `/vault_room`, and its bounding box is the ward. A sealed door seed spans clockwise from its facing, so the door still fits when the jigsaw rotates the piece. When any chunk of a site loads, the site's other chunks are loaded a few at a time, so guards are posted before anyone gets there.
 
-The Mint's adit runs 34 blocks out from the foundry and may end in rock on a wide peak, so the vent is the way in that always reaches the surface. The Customs House pier can point inland, because a jigsaw cannot see the sea. The Treasury's bridges run far enough to reach rock on the two sides they point at.
+A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there.
+
+Every vault room piece has a one block jacket of ordinary blocks round its shell. The ward is the piece's box less that jacket, so a cave never opens straight onto Reinforced Shell. The Treasury's rooms also carry side skins, a keel and a roof as separate pieces, so a data pack can replace the look without touching the ward.
 
 ## Build plan and decisions
 

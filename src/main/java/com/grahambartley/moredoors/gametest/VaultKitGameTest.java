@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
 import com.grahambartley.moredoors.vault.VaultType;
@@ -58,6 +59,13 @@ public final class VaultKitGameTest implements FabricGameTest {
         .map(offer -> offer.getSellItem())
         .filter(VaultKit::isKit)
         .toList();
+  }
+
+  private static boolean onlyPicksSoldBy(final VillagerEntity locksmith) {
+    final List<ItemStack> sold = kitSoldBy(locksmith);
+    return sold.size() == 2
+        && sold.stream().anyMatch(stack -> stack.isOf(LockItems.steelPick()))
+        && sold.stream().anyMatch(stack -> stack.isOf(LockItems.masterPick()));
   }
 
   private static Set<VaultType> surveysSoldBy(final VillagerEntity locksmith) {
@@ -124,7 +132,7 @@ public final class VaultKitGameTest implements FabricGameTest {
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
 
     LocksmithTestSupport.trade(player, master);
-    context.assertTrue(kitSoldBy(master).isEmpty(), "Vaults off should sell no kit");
+    context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
     player.closeHandledScreen();
 
     VaultLootSupport.withVaults(
@@ -141,6 +149,12 @@ public final class VaultKitGameTest implements FabricGameTest {
               kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.ropeCutters())),
               "A master should sell the cutters");
           context.assertTrue(
+              kitSoldBy(master).stream()
+                  .noneMatch(
+                      sold ->
+                          sold.isOf(LockItems.steelPick()) || sold.isOf(LockItems.masterPick())),
+              "With vaults on the picks leave a master's shelf");
+          context.assertTrue(
               surveysSoldBy(master).contains(VaultType.WAYSTATION),
               "A structure that generates has a map");
           context.assertFalse(
@@ -149,7 +163,7 @@ public final class VaultKitGameTest implements FabricGameTest {
         });
 
     LocksmithTestSupport.trade(player, master);
-    context.assertTrue(kitSoldBy(master).isEmpty(), "Vaults off again should clear the shelf");
+    context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
     player.closeHandledScreen();
     ConnectedTestPlayer.finish(context, player);
   }

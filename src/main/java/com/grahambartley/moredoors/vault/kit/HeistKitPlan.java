@@ -13,14 +13,21 @@ public final class HeistKitPlan {
   private static final int TOOL_STOCK = 4;
   private static final int DRILL_STOCK = 2;
   private static final int SURVEY_STOCK = 3;
+  private static final int STEEL_PICK_EMERALDS = 32;
+  private static final int MASTER_PICK_EMERALDS = 64;
+  private static final int PICK_STOCK = 2;
 
   private HeistKitPlan() {}
 
   public static List<KitDeal> deals(final VaultConfig config) {
-    if (!config.vaultsEnabled()) {
-      return List.of();
-    }
     final List<KitDeal> deals = new ArrayList<>();
+    if (noFenceCanBeFound(config)) {
+      deals.add(KitDeal.tool(KitItem.STEEL_PICK, STEEL_PICK_EMERALDS, PICK_STOCK));
+      deals.add(KitDeal.tool(KitItem.MASTER_PICK, MASTER_PICK_EMERALDS, PICK_STOCK));
+    }
+    if (!config.vaultsEnabled()) {
+      return List.copyOf(deals);
+    }
     deals.add(KitDeal.tool(KitItem.STETHOSCOPE, STETHOSCOPE_EMERALDS, TOOL_STOCK));
     deals.add(KitDeal.tool(KitItem.ROPE_CUTTERS, ROPE_CUTTERS_EMERALDS, TOOL_STOCK));
     if (config.drillEnabled()) {
@@ -32,6 +39,10 @@ public final class HeistKitPlan {
       }
     }
     return List.copyOf(deals);
+  }
+
+  public static boolean noFenceCanBeFound(final VaultConfig config) {
+    return !config.vaultsEnabled();
   }
 
   static int surveyPrice(final VaultType type) {

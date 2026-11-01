@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.config.PickTier;
+import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -12,6 +14,16 @@ public final class Lockpicks {
 
   public static boolean isLockpick(final ItemStack stack) {
     return stack != null && !stack.isEmpty() && stack.getItem() instanceof LockpickItem;
+  }
+
+  public static Optional<PickTier> ratingOf(final ItemStack stack) {
+    return stack != null && stack.getItem() instanceof LockpickItem pick
+        ? Optional.of(pick.rating())
+        : Optional.empty();
+  }
+
+  public static boolean isRated(final ItemStack stack, final PickTier rating) {
+    return ratingOf(stack).filter(rating::equals).isPresent();
   }
 
   public static boolean scrapes(final PlayerEntity player) {

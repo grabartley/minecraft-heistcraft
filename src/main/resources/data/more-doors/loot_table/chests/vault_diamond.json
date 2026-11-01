@@ -15,7 +15,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
-          "weight": 10,
+          "weight": 30,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -30,7 +30,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:emerald",
-          "weight": 8,
+          "weight": 24,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -45,17 +45,17 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_block",
-          "weight": 6
+          "weight": 18
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:netherite_scrap",
-          "weight": 3
+          "weight": 9
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "weight": 6,
+          "weight": 18,
           "functions": [
             {
               "function": "minecraft:enchant_with_levels",
@@ -67,27 +67,22 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
-          "weight": 4
+          "weight": 12
         },
         {
           "type": "minecraft:item",
           "name": "more-doors:diamond_lock",
-          "weight": 2
+          "weight": 6
         },
         {
           "type": "minecraft:item",
           "name": "more-doors:lockpick",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "more-doors:master_pick",
+          "weight": 1
         }
       ]
     },

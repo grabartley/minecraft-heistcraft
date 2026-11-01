@@ -68,15 +68,15 @@ The server sends each client the band for the site it is in, on entry and on cha
 
 ### Six structures, climbing with the lock
 
-Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 3, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
+Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 5, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
 
 | Structure | Lock | Where | Rarity, chunks | Threat | Failsafe | Top prize |
 |---|---|---|---|---|---|---|
 | **Waystation Strongroom** | Gold, 21° | Roadsides in plains, taiga, meadow | 66 / 22 | 3 guards | Bell only, teaches heat | Iron, gold, emeralds, lock sets |
 | **Tidewatch Customs House** | Copper, 13° | Coasts and beaches | 84 / 27 | Patrols, drowned | Sluices flood the vault | Trident parts, tridents, gold |
-| **The Old Mint** | Iron, 5° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
+| **The Old Mint** | Iron, 7° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
 | **The Bank** | Gold, iron, diamond | Plains, desert, savanna | 120 / 36 | Full garrison | Shaft cage, then cistern | All three tiers in one run |
-| **The Deep Reserve** | Diamond, 3° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
+| **The Deep Reserve** | Diamond, 5° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
 | **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Unique relics |
 
 Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.
@@ -156,7 +156,7 @@ A foundry bored into a mountain that stopped mid shift. Crucibles, moulds, stamp
 1. **Adit.** A mine road in. Or find the ventilation shaft near the summit.
 2. **Foundry floor.** Blast furnaces and a work crew. Furnace noise masks your footsteps.
 3. **Crucible run.** A lava channel above the hall that you can see from the start. It is a promise.
-4. **Iron vault door.** Five degrees of sweet spot. This is where slips begin to happen.
+4. **Iron vault door.** Seven degrees of sweet spot. This is where slips begin to happen.
 5. **The vault.** Coin presses, ingots, diamonds and books.
 6. **Reservoir.** Molten metal held in the roof.
 
@@ -173,7 +173,7 @@ No guards at all. An abandoned deep archive, cold and silent: sealed record stac
 1. **Lift shaft.** A long way down. There is no quick way back.
 2. **Listening gallery.** Sensors in the floor. Wool, sneaking and thrown snowballs are your tools.
 3. **Catalysts.** Each noise grows the sculk toward you, so a careless run narrows the safe path.
-4. **Diamond vault door.** Three degrees. The hardest pick in the game, in silence.
+4. **Diamond vault door.** Five degrees. The hardest pick in the game, in silence.
 5. **The vault.** Stacks of everything, plus one Seal, needed for the Black Treasury.
 6. **Moat.** Lava held under the floor.
 
@@ -232,16 +232,16 @@ A pick is quiet and takes skill. A drill is loud and takes a strong team. A play
 
 ### Picks
 
-With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are a starting point for play.
+With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A slip costs 1 point on gold and copper, and 3 on iron and diamond. Iron costs as much as diamond because double wear at 2 points would give a Lockpick six slips on iron against a Steel Pick's three on diamond, and those two match-ups could not then land near each other.
 
 | Lock | Sweet spot | Hint reach | Ticks to slip |
 |---|---|---|---|
 | Gold | 21 | 40 | 30 |
 | Copper | 13 | 28 | 22 |
-| Iron | 5 | 16 | 14 |
-| Diamond | 3 | 8 | 8 |
+| Iron | 7 | 7 | 19 |
+| Diamond | 5 | 6 | 18 |
 
-A simulated player over the puzzle maths must hit these before a playtest confirms them.
+A simulated player over the puzzle maths must hit these before a playtest confirms them. It sweeps in strides of one and a half times the hint window, lets go 4 to 8 ticks after the lock stops, and reads the hint with a 30 percent error.
 
 | Lock | Pick | Typical result |
 |---|---|---|

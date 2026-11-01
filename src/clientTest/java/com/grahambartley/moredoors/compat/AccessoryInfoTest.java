@@ -74,6 +74,11 @@ class AccessoryInfoTest {
                 AccessoryInfo.LOCKPICK_METALS_KEY,
                 AccessoryInfo.LOCKPICK_WEAR_KEY,
                 AccessoryInfo.LOCKPICK_SUCCESS_KEY,
+                AccessoryInfo.STEEL_PICK_RATING_KEY,
+                AccessoryInfo.STEEL_PICK_SOURCE_KEY,
+                AccessoryInfo.MASTER_PICK_RATING_KEY,
+                AccessoryInfo.MASTER_PICK_SOURCE_KEY,
+                AccessoryInfo.RATED_PICK_FIT_KEY,
                 AccessoryInfo.DOORBELL_PLACING_KEY,
                 AccessoryInfo.DOORBELL_CHIME_KEY,
                 AccessoryInfo.DOORBELL_NO_SIGNAL_KEY));
@@ -119,6 +124,8 @@ class AccessoryInfoTest {
         Arguments.of(AccessoryInfo.forKey(LockMetal.GOLD), "/info/gold_key"),
         Arguments.of(AccessoryInfo.forKeyring(), "/info/keyring"),
         Arguments.of(AccessoryInfo.forLockpick(), "/info/lockpick"),
+        Arguments.of(AccessoryInfo.forSteelPick(), "/info/steel_pick"),
+        Arguments.of(AccessoryInfo.forMasterPick(), "/info/master_pick"),
         Arguments.of(AccessoryInfo.forDoorbell(new Item(new Item.Settings())), "/info/doorbell"));
   }
 
@@ -131,10 +138,10 @@ class AccessoryInfoTest {
 
   private static Stream<Arguments> pickableSweetSpots() {
     return Stream.of(
-        Arguments.of(LockMetal.GOLD, "29 degrees"),
-        Arguments.of(LockMetal.COPPER, "19 degrees"),
+        Arguments.of(LockMetal.GOLD, "21 degrees"),
+        Arguments.of(LockMetal.COPPER, "13 degrees"),
         Arguments.of(LockMetal.IRON, "7 degrees"),
-        Arguments.of(LockMetal.DIAMOND, "3 degrees"));
+        Arguments.of(LockMetal.DIAMOND, "5 degrees"));
   }
 
   @ParameterizedTest(name = "{0}")

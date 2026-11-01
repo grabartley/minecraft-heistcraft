@@ -78,6 +78,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0069](0069-noise-is-a-site-event-and-a-sensor-only-hears-players.md) | Noise is a site event and a sensor only hears players |
 | [0070](0070-counting-order-models-are-plain-exported-entity-models.md) | Counting Order models are plain exported entity models |
 | [0071](0071-a-survey-checks-layouts-away-from-the-main-thread.md) | A survey checks layouts away from the main thread |
+| [0072](0072-a-picks-terms-come-from-the-gap-to-the-lock.md) | A pick's terms come from the gap between its rating and the lock, and strain stays for the attempt |
 
 ## Writing A New Record
 

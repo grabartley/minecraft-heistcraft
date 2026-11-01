@@ -2,7 +2,9 @@ package com.grahambartley.moredoors.vault.kit;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.advancement.VaultAdvancements;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.vault.VaultType;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
@@ -128,6 +130,8 @@ public final class VaultKit {
       case STETHOSCOPE -> stethoscope();
       case ROPE_CUTTERS -> ropeCutters();
       case THERMAL_DRILL -> thermalDrill();
+      case STEEL_PICK -> LockItems.steelPick();
+      case MASTER_PICK -> LockItems.masterPick();
     };
   }
 
@@ -136,7 +140,7 @@ public final class VaultKit {
   }
 
   public static boolean isKit(final ItemStack stack) {
-    return all().stream().anyMatch(stack::isOf);
+    return Arrays.stream(KitItem.values()).anyMatch(kind -> stack.isOf(item(kind)));
   }
 
   private static <T> T require(final T value) {

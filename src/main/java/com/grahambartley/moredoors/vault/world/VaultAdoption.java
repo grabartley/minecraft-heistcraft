@@ -31,7 +31,6 @@ import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.SinglePoolElement;
-import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -171,15 +170,16 @@ public final class VaultAdoption {
   private static List<BlockBox> wardsOf(final StructureStart start) {
     final List<BlockBox> wards = new ArrayList<>();
     for (final StructurePiece piece : start.getChildren()) {
-      if (piece instanceof PoolStructurePiece pool && isVaultRoom(pool.getPoolElement())) {
-        wards.add(pool.getBoundingBox());
+      if (isVaultRoom(piece)) {
+        wards.add(piece.getBoundingBox());
       }
     }
     return wards;
   }
 
-  private static boolean isVaultRoom(final StructurePoolElement element) {
-    return element instanceof SinglePoolElement single
+  static boolean isVaultRoom(final StructurePiece piece) {
+    return piece instanceof PoolStructurePiece pool
+        && pool.getPoolElement() instanceof SinglePoolElement single
         && ((SinglePoolElementAccessor) single)
             .moreDoors$location()
             .left()

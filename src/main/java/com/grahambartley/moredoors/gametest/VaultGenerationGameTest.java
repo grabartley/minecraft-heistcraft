@@ -131,7 +131,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void withVaultsOffNoneGenerateAcrossSeeds(TestContext context) {
-    final ServerWorld world = context.getWorld();
+    final ServerWorld world = nether(context);
     withVaults(
         config -> config.withVaultsEnabled(false),
         () -> {
@@ -149,7 +149,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void eachToggleWorksAlone(TestContext context) {
-    final ServerWorld world = context.getWorld();
+    final ServerWorld world = nether(context);
     final VaultConfig allOff =
         ServerConfigHolder.current()
             .vaults()

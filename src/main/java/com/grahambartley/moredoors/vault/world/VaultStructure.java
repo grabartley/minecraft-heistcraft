@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.vault.world;
 
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
@@ -18,6 +20,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
@@ -29,6 +32,7 @@ public final class VaultStructure extends Structure {
 
   private static final int LARGEST_DISTANCE_FROM_CENTER = 128;
   private static final int DEEPEST_POOL_CHAIN = 20;
+  private static final int LARGEST_WARD_COUNT = 8;
 
   public static final MapCodec<VaultStructure> CODEC =
       RecordCodecBuilder.<VaultStructure>mapCodec(
@@ -74,7 +78,10 @@ public final class VaultStructure extends Structure {
                               .forGetter(structure -> structure.biomeOffset),
                           VaultFooting.CODEC
                               .optionalFieldOf("footing")
-                              .forGetter(structure -> structure.footing))
+                              .forGetter(structure -> structure.footing),
+                          Codec.intRange(1, LARGEST_WARD_COUNT)
+                              .optionalFieldOf("wards", 1)
+                              .forGetter(structure -> structure.wards))
                       .apply(instance, VaultStructure::new))
           .validate(VaultStructure::fitsItsReach);
 
@@ -91,6 +98,7 @@ public final class VaultStructure extends Structure {
   private final StructureLiquidSettings liquidSettings;
   private final int biomeOffset;
   private final Optional<VaultFooting> footing;
+  private final int wards;
 
   public VaultStructure(
       final Config config,
@@ -106,7 +114,8 @@ public final class VaultStructure extends Structure {
       final DimensionPadding dimensionPadding,
       final StructureLiquidSettings liquidSettings,
       final int biomeOffset,
-      final Optional<VaultFooting> footing) {
+      final Optional<VaultFooting> footing,
+      final int wards) {
     super(config);
     this.vault = vault;
     this.startPool = startPool;
@@ -121,6 +130,7 @@ public final class VaultStructure extends Structure {
     this.liquidSettings = liquidSettings;
     this.biomeOffset = biomeOffset;
     this.footing = footing;
+    this.wards = wards;
   }
 
   private static DataResult<VaultStructure> fitsItsReach(final VaultStructure structure) {
@@ -161,7 +171,32 @@ public final class VaultStructure extends Structure {
             dimensionPadding,
             liquidSettings)
         .filter(position -> hasItsFooting(context, position))
-        .map(this::sampledAtBiomeOffset);
+        .map(this::sampledAtBiomeOffset)
+        .filter(position -> isInItsBiome(context, position))
+        .flatMap(this::whole);
+  }
+
+  private static boolean isInItsBiome(final Context context, final StructurePosition position) {
+    final BlockPos sample = position.position();
+    return context
+        .biomePredicate()
+        .test(
+            context
+                .chunkGenerator()
+                .getBiomeSource()
+                .getBiome(
+                    BiomeCoords.fromBlock(sample.getX()),
+                    BiomeCoords.fromBlock(sample.getY()),
+                    BiomeCoords.fromBlock(sample.getZ()),
+                    context.noiseConfig().getMultiNoiseSampler()));
+  }
+
+  private Optional<StructurePosition> whole(final StructurePosition position) {
+    final StructurePiecesCollector pieces = position.generate();
+    final long found = pieces.toList().pieces().stream().filter(VaultAdoption::isVaultRoom).count();
+    return found >= wards
+        ? Optional.of(new StructurePosition(position.position(), Either.right(pieces)))
+        : Optional.empty();
   }
 
   private boolean hasItsFooting(final Context context, final StructurePosition position) {

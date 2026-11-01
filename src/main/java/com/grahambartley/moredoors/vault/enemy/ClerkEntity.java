@@ -15,14 +15,13 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 public final class ClerkEntity extends CountingOrderEntity {
 
+  private static final EnemyStride STRIDE = EnemyStride.of(3.25f);
   private static final TrackedData<Boolean> HIDING =
       DataTracker.registerData(ClerkEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
   private static final double NOTICES_WITHIN = 12.0;
@@ -140,9 +139,12 @@ public final class ClerkEntity extends CountingOrderEntity {
   }
 
   @Override
-  protected void onClipStarted(final EnemyClip clip) {
-    if (clip == EnemyClip.WINDUP || clip == EnemyClip.DEATH) {
-      ClipBurst.of(this, Items.PAPER, 10, SoundEvents.ITEM_BOOK_PAGE_TURN);
-    }
+  protected String enemyName() {
+    return "clerk";
+  }
+
+  @Override
+  public EnemyStride stride() {
+    return STRIDE;
   }
 }

@@ -31,15 +31,47 @@ class FencePlanTest {
   }
 
   @Test
-  @DisplayName("a Fence sells nothing with vaults off")
+  @DisplayName("with vaults off a Fence keeps trading, without maps, drills or laundering")
   void vaultsOff() {
-    assertTrue(goods(5, VaultConfig.DEFAULT).isEmpty());
+    assertEquals(
+        List.of(
+            FenceGood.ROPE_CUTTERS,
+            FenceGood.STEEL_PICK,
+            FenceGood.MASTER_PICK,
+            FenceGood.LOCK_OIL,
+            FenceGood.SOFT_BOOTS,
+            FenceGood.MANACLES,
+            FenceGood.SIGNET),
+        goods(5, VaultConfig.DEFAULT));
   }
 
   @Test
-  @DisplayName("a Fence sells nothing while the Fence is off")
+  @DisplayName("with the Fence off he keeps trading, and laundering has no purpose")
   void fenceOff() {
-    assertTrue(FencePlan.deals(5, ON, FenceConfig.DEFAULT.withFenceEnabled(false)).isEmpty());
+    final List<FenceDeal> deals =
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT.withFenceEnabled(false));
+    assertEquals(13, deals.size());
+    assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "true,true,true,true",
+    "false,true,true,false",
+    "true,false,true,false",
+    "true,true,false,false"
+  })
+  @DisplayName("stolen money is only held apart with vaults, the Fence and the rule all on")
+  void stolenMoneyRule(
+      final boolean vaultsOn,
+      final boolean fenceOn,
+      final boolean stolenOnly,
+      final boolean holds) {
+    assertEquals(
+        holds,
+        FencePlan.stolenMoneyRuleHolds(
+            VaultConfig.DEFAULT.withVaultsEnabled(vaultsOn),
+            FenceConfig.DEFAULT.withFenceEnabled(fenceOn).withStolenOnly(stolenOnly)));
   }
 
   @Test

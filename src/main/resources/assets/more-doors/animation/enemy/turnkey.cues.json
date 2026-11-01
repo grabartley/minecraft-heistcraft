@@ -1,0 +1,33 @@
+{
+  "walk": {
+    "0.0": [
+      "footstep",
+      "key_jingle"
+    ],
+    "0.5": [
+      "footstep",
+      "key_jingle"
+    ]
+  },
+  "idle_one": {
+    "0.4": [
+      "key_jingle"
+    ],
+    "0.9": [
+      "key_jingle"
+    ],
+    "1.35": [
+      "key_jingle"
+    ]
+  },
+  "windup": {
+    "0.15": [
+      "key_jingle"
+    ]
+  },
+  "death": {
+    "0.0": [
+      "key_scatter"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "walk": {
+    "0.0": [
+      "footstep"
+    ],
+    "0.7": [
+      "footstep",
+      "coin_clink"
+    ]
+  },
+  "idle_two": {
+    "0.3": [
+      "coin_clink"
+    ],
+    "0.8": [
+      "coin_clink"
+    ],
+    "1.3": [
+      "coin_clink"
+    ]
+  },
+  "windup": {
+    "0.4": [
+      "coin_clink"
+    ]
+  },
+  "action": {
+    "0.1": [
+      "coin_clink"
+    ]
+  },
+  "react": {
+    "0.25": [
+      "coin_clink"
+    ]
+  },
+  "death": {
+    "0.0": [
+      "coin_scatter"
+    ]
+  }
+}

@@ -11,12 +11,10 @@ import net.minecraft.client.model.TexturedModelData;
 
 public final class AuditorModel extends ClipEnemyModel<AuditorEntity> {
 
-  private static final float WALK_LIMBS = 3.5f;
-
   private final ModelPart coins;
 
   public AuditorModel(final ModelPart root) {
-    super(root, "auditor", WALK_LIMBS, WALK_LIMBS);
+    super(root, "auditor");
     coins = body.getChild("coins");
   }
 

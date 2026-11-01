@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.fence;
 
 import com.grahambartley.moredoors.config.FenceConfig;
+import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
@@ -13,8 +14,11 @@ public final class StolenMoney {
   private StolenMoney() {}
 
   public static boolean isRefused(
-      final boolean stamped, final boolean asksForStolen, final FenceConfig fence) {
-    return stamped && !asksForStolen && fence.refusesStolenElsewhere();
+      final boolean stamped,
+      final boolean asksForStolen,
+      final VaultConfig vaults,
+      final FenceConfig fence) {
+    return stamped && !asksForStolen && FencePlan.stolenMoneyRuleHolds(vaults, fence);
   }
 
   public static boolean asksForStolen(final ComponentPredicate wanted) {

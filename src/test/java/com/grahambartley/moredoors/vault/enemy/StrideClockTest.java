@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors.client.render.enemy;
+package com.grahambartley.moredoors.vault.enemy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

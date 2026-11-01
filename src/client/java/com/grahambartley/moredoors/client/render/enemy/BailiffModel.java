@@ -11,10 +11,8 @@ import net.minecraft.client.model.TexturedModelData;
 
 public final class BailiffModel extends ClipEnemyModel<BailiffEntity> {
 
-  private static final float WALK_LIMBS = 5.25f;
-
   public BailiffModel(final ModelPart root) {
-    super(root, "bailiff", WALK_LIMBS, WALK_LIMBS);
+    super(root, "bailiff");
   }
 
   public static TexturedModelData getTexturedModelData() {

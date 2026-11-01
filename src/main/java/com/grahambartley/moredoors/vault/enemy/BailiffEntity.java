@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.vault.enemy;
 
 import com.grahambartley.moredoors.sound.EnemySoundEvents;
-import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -15,17 +14,15 @@ import net.minecraft.item.AxeItem;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class BailiffEntity extends CountingOrderEntity {
 
+  private static final EnemyStride STRIDE = EnemyStride.of(5.25f);
   private static final long SHIELD_DOWN_TICKS = 100L;
   private static final float TURN_PER_TICK = 5.0f;
-  private static final float STEP_VOLUME = 1.4f;
-  private static final float CLANK_VOLUME = 0.8f;
   private long shieldDownUntil;
 
   public BailiffEntity(final EntityType<? extends BailiffEntity> type, final World world) {
@@ -60,12 +57,6 @@ public final class BailiffEntity extends CountingOrderEntity {
     bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, bodyYaw, TURN_PER_TICK);
     headYaw = MathHelper.stepUnwrappedAngleTowards(head, headYaw, TURN_PER_TICK);
     setYaw(bodyYaw);
-  }
-
-  @Override
-  protected void playStepSound(final BlockPos pos, final BlockState state) {
-    playSound(EnemySoundEvents.BAILIFF_STEP, STEP_VOLUME, 1.0f);
-    playSound(EnemySoundEvents.BAILIFF_CLANK, CLANK_VOLUME, 1.0f);
   }
 
   public boolean isShieldUp() {
@@ -114,5 +105,15 @@ public final class BailiffEntity extends CountingOrderEntity {
   @Override
   protected SoundEvent getDeathSound() {
     return EnemySoundEvents.BAILIFF_DEATH;
+  }
+
+  @Override
+  protected String enemyName() {
+    return "bailiff";
+  }
+
+  @Override
+  public EnemyStride stride() {
+    return STRIDE;
   }
 }

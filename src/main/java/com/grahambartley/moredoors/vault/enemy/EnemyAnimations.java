@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.vault.enemy;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.entity.AnimationState;
@@ -10,6 +11,7 @@ public final class EnemyAnimations {
 
   private final Map<EnemyClip, AnimationState> states = new EnumMap<>(EnemyClip.class);
   private final ClipWeights weights = new ClipWeights();
+  private final Map<EnemyClip, Integer> startedAt = new EnumMap<>(EnemyClip.class);
   private Set<EnemyClip> playing = EnumSet.noneOf(EnemyClip.class);
 
   public EnemyAnimations() {
@@ -18,20 +20,24 @@ public final class EnemyAnimations {
     }
   }
 
-  public Set<EnemyClip> tick(final int age, final int seed, final EnemyCues cues) {
+  public void tick(final int age, final int seed, final EnemyCues cues) {
     final Set<EnemyClip> next = ClipChooser.playing(cues, IdleSchedule.gesture(age, seed));
     weights.tick(next);
-    final Set<EnemyClip> started = EnumSet.noneOf(EnemyClip.class);
     for (final EnemyClip clip : EnemyClip.values()) {
       if (next.contains(clip) && !playing.contains(clip)) {
         states.get(clip).start(age);
-        started.add(clip);
+        startedAt.put(clip, age);
       } else if (weights.isSilent(clip)) {
         states.get(clip).stop();
       }
     }
     playing = next;
-    return started;
+  }
+
+  public Map<EnemyClip, Integer> running(final int age) {
+    final Map<EnemyClip, Integer> running = new LinkedHashMap<>();
+    playing.forEach(clip -> running.put(clip, age - startedAt.get(clip)));
+    return running;
   }
 
   public AnimationState state(final EnemyClip clip) {

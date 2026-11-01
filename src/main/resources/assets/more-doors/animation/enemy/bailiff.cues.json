@@ -1,0 +1,12 @@
+{
+  "walk": {
+    "0.0": [
+      "heavy_step",
+      "armour_clank"
+    ],
+    "0.8": [
+      "heavy_step",
+      "armour_clank"
+    ]
+  }
+}

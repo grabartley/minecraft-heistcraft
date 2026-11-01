@@ -32,9 +32,10 @@ def staff_deck(t, y, block, beam=None):
             if not in_shaft(x, z):
                 t.set(x, y, z, beam if beam and x % 4 == 1 else block)
 
-def queue_rails(t):
-    for (x, end) in ((6, 17), (8, 17), (11, 17), (13, 16), (21, 17), (23, 17), (26, 15), (28, 16)):
+def queue_rails(t, p):
+    for (x, end) in ((9, 15), (14, 15), (20, 15), (25, 15)):
         t.fill(x, 3, 15, x, 3, end, 'dark_oak_fence')
+        t.set(x, 3, end + 1, p['pillar'])
 
 def teller_desks(t, p):
     for (x, ware) in ((8, 'coin_tray'), (13, 'ledger_stack'), (23, 'coin_tray'), (26, 'coin_tray')):
@@ -80,7 +81,6 @@ def counting_room(t, p, variant):
     table(t, 22, 9, 9, 25, 10, wood)
     for (x, z, name) in ((22, 9, 'coin_tray'), (23, 10, 'coin_tray'), (25, 9, 'ledger_stack')):
         t.decor(x, 10, z, name, 'south')
-    t.set(23, 9, 8, st(f'{wood}_stairs', facing='south', half='bottom'))
     t.set(25, 9, 11, st(f'{wood}_stairs', facing='west' if variant == 'a' else 'north', half='bottom'))
     t.decor(26, 11, 9, 'key_rack', 'west')
     t.set(23, 12, 9, st('lantern', hanging='true'))
@@ -281,7 +281,7 @@ def hall(biome, variant):
     t.fill(6, 3, 20, 6, 3, 21, st('dark_oak_stairs', facing='east', half='bottom'))
     for (x, z) in ((6, 19), (25, 21)):
         t.set(x, 3, z, 'flower_pot')
-    queue_rails(t)
+    queue_rails(t, p)
     t.fill(27, 3, 19, 27, 8, 22, p['wall'])
     t.fill(28, 3, 18, 29, 8, 18, p['wall'])
     t.air(27, 3, 20, 27, 5, 21)

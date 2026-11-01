@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.kit.SurveyTarget;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
@@ -45,7 +46,7 @@ public final class VaultSurveyGameTest implements FabricGameTest {
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, STAND).player();
     final ItemStack map = new ItemStack(VaultKit.surveyMap());
-    map.set(VaultKit.surveyTarget(), type);
+    map.set(VaultKit.surveyTarget(), SurveyTarget.of(type));
     player.setStackInHand(Hand.MAIN_HAND, map);
     return player;
   }

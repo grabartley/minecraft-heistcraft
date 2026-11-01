@@ -14,6 +14,7 @@ public final class HeistKitPlan {
   private static final int TOOL_STOCK = 4;
   private static final int DRILL_STOCK = 2;
   private static final int SURVEY_STOCK = 3;
+  private static final int HIDEOUT_SURVEY_EMERALDS = 10;
   private static final int STEEL_PICK_EMERALDS = 32;
   private static final int MASTER_PICK_EMERALDS = 64;
   private static final int PICK_STOCK = 2;
@@ -39,8 +40,11 @@ public final class HeistKitPlan {
     }
     for (final VaultType type : VaultType.values()) {
       if (type.generates(config) && (noFence || type == VaultType.WAYSTATION)) {
-        deals.add(KitDeal.surveyOf(type, surveyPrice(type), SURVEY_STOCK));
+        deals.add(KitDeal.surveyOf(SurveyTarget.of(type), surveyPrice(type), SURVEY_STOCK));
       }
+    }
+    if (!noFence) {
+      deals.add(KitDeal.surveyOf(SurveyTarget.HIDEOUT, HIDEOUT_SURVEY_EMERALDS, SURVEY_STOCK));
     }
     return List.copyOf(deals);
   }

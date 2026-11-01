@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.vault.alarm.BellPullBlock;
 import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.alarm.VaultBells;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.kit.SurveyTarget;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultRun;
@@ -68,8 +69,8 @@ public final class VaultKitGameTest implements FabricGameTest {
         && sold.stream().anyMatch(stack -> stack.isOf(LockItems.masterPick()));
   }
 
-  private static Set<VaultType> surveysSoldBy(final VillagerEntity locksmith) {
-    final Set<VaultType> types = new HashSet<>();
+  private static Set<SurveyTarget> surveysSoldBy(final VillagerEntity locksmith) {
+    final Set<SurveyTarget> types = new HashSet<>();
     for (final ItemStack sold : kitSoldBy(locksmith)) {
       if (sold.isOf(VaultKit.surveyMap())) {
         types.add(sold.get(VaultKit.surveyTarget()));
@@ -149,10 +150,11 @@ public final class VaultKitGameTest implements FabricGameTest {
               kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.ropeCutters())),
               "A master should sell the cutters");
           context.assertTrue(
-              surveysSoldBy(master).contains(VaultType.WAYSTATION),
+              surveysSoldBy(master).contains(SurveyTarget.of(VaultType.WAYSTATION)),
               "A structure that generates has a map");
           context.assertFalse(
-              surveysSoldBy(master).contains(VaultType.BANK), "A structure turned off has no map");
+              surveysSoldBy(master).contains(SurveyTarget.of(VaultType.BANK)),
+              "A structure turned off has no map");
           player.closeHandledScreen();
         });
 
@@ -193,7 +195,7 @@ public final class VaultKitGameTest implements FabricGameTest {
               handler,
               sold ->
                   sold.isOf(VaultKit.surveyMap())
-                      && sold.get(VaultKit.surveyTarget()) == VaultType.BANK);
+                      && SurveyTarget.of(VaultType.BANK).equals(sold.get(VaultKit.surveyTarget())));
           LocksmithTestSupport.clickTheResult(handler, player);
           player.closeHandledScreen();
         });
@@ -204,7 +206,8 @@ public final class VaultKitGameTest implements FabricGameTest {
             .findFirst()
             .orElseThrow();
     context.assertTrue(
-        bought.get(VaultKit.surveyTarget()) == VaultType.BANK, "The map should be for the Bank");
+        SurveyTarget.of(VaultType.BANK).equals(bought.get(VaultKit.surveyTarget())),
+        "The map should be for the Bank");
     context.assertTrue(
         LocksmithTestSupport.carried(player, VaultKit.surveyMap()) == 1, "One map should arrive");
     context.assertTrue(

@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.mixin.VillagerRestockAccessor;
+import com.grahambartley.moredoors.vault.kit.SurveyTarget;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import java.util.List;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -58,7 +59,9 @@ public final class FenceOffers {
 
   private static ItemStack sold(final FenceDeal deal) {
     final ItemStack stack = new ItemStack(item(deal.good()));
-    deal.survey().ifPresent(type -> stack.set(VaultKit.surveyTarget(), type));
+    deal.survey()
+        .map(SurveyTarget::of)
+        .ifPresent(target -> stack.set(VaultKit.surveyTarget(), target));
     return stack;
   }
 

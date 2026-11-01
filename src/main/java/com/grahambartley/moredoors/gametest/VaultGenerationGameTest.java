@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.kit.SurveyTarget;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -334,7 +335,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     final BlockPos beside = target.getCenterAtY(SURVEY_Y);
     player.teleport(nether, beside.getX(), beside.getY(), beside.getZ(), Set.of(), 0.0f, 0.0f);
     final ItemStack map = new ItemStack(VaultKit.surveyMap());
-    map.set(VaultKit.surveyTarget(), VaultType.BLACK_TREASURY);
+    map.set(VaultKit.surveyTarget(), SurveyTarget.of(VaultType.BLACK_TREASURY));
     player.setStackInHand(Hand.MAIN_HAND, map);
     player.getMainHandStack().use(nether, player, Hand.MAIN_HAND);
 

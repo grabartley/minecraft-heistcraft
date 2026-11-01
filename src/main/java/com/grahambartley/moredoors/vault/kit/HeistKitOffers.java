@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.vault.kit;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
-import com.grahambartley.moredoors.vault.VaultType;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -44,13 +43,13 @@ public final class HeistKitOffers {
         && (deal.survey().isEmpty() || deal.survey().equals(surveyOf(sold)));
   }
 
-  private static Optional<VaultType> surveyOf(final ItemStack stack) {
+  private static Optional<SurveyTarget> surveyOf(final ItemStack stack) {
     return Optional.ofNullable(stack.get(VaultKit.surveyTarget()));
   }
 
   private static TradeOffer offer(final KitDeal deal) {
     final ItemStack sold = new ItemStack(VaultKit.item(deal.item()));
-    deal.survey().ifPresent(type -> sold.set(VaultKit.surveyTarget(), type));
+    deal.survey().ifPresent(target -> sold.set(VaultKit.surveyTarget(), target));
     return new TradeOffer(
         new TradedItem(Items.EMERALD, deal.emeralds()), sold, deal.stock(), XP, PRICE_MULTIPLIER);
   }

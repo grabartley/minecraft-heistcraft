@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.config.FenceConfig;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultType;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,6 +23,7 @@ class HeistKitPlanTest {
   private static List<VaultType> surveys(final VaultConfig config) {
     return HeistKitPlan.deals(config, FenceConfig.DEFAULT.withFenceEnabled(false)).stream()
         .flatMap(deal -> deal.survey().stream())
+        .flatMap(target -> target.vault().stream())
         .toList();
   }
 
@@ -64,8 +67,29 @@ class HeistKitPlanTest {
   @DisplayName("with a Fence to be found a master keeps only the honest starter kit")
   void onSellsTheStarterKit() {
     assertEquals(
-        List.of(KitItem.STETHOSCOPE, KitItem.SURVEY_MAP),
+        List.of(KitItem.STETHOSCOPE, KitItem.SURVEY_MAP, KitItem.SURVEY_MAP),
         HeistKitPlan.deals(ON, FenceConfig.DEFAULT).stream().map(KitDeal::item).toList());
+  }
+
+  @Test
+  @DisplayName("with the Fence on a master sells the Waystation map and the hideout map")
+  void fenceOnSellsTheHideoutMap() {
+    assertEquals(
+        List.of(SurveyTarget.of(VaultType.WAYSTATION), SurveyTarget.HIDEOUT),
+        HeistKitPlan.deals(ON, FenceConfig.DEFAULT).stream()
+            .flatMap(deal -> deal.survey().stream())
+            .toList());
+  }
+
+  @Test
+  @DisplayName("with the Fence off or vaults off a master sells no hideout map")
+  void noFenceNoHideoutMap() {
+    final List<KitDeal> fenceOff =
+        HeistKitPlan.deals(ON, FenceConfig.DEFAULT.withFenceEnabled(false));
+    final List<KitDeal> vaultsOff = HeistKitPlan.deals(VaultConfig.DEFAULT, FenceConfig.DEFAULT);
+    assertTrue(
+        Stream.concat(fenceOff.stream(), vaultsOff.stream())
+            .noneMatch(deal -> deal.survey().equals(Optional.of(SurveyTarget.HIDEOUT))));
   }
 
   @Test
@@ -74,7 +98,7 @@ class HeistKitPlanTest {
     final FenceConfig off = FenceConfig.DEFAULT.withFenceEnabled(false);
     final List<KitDeal> deals = HeistKitPlan.deals(ON, off);
     assertEquals(
-        List.of(VaultType.values()),
+        Arrays.stream(VaultType.values()).map(SurveyTarget::of).toList(),
         deals.stream().flatMap(deal -> deal.survey().stream()).toList());
     assertEquals(5, deals.stream().filter(deal -> deal.survey().isEmpty()).count());
   }
@@ -102,6 +126,7 @@ class HeistKitPlanTest {
   void pricesFit(final VaultType type) {
     final int price = HeistKitPlan.surveyPrice(type);
     assertTrue(price > 0 && price <= 64);
-    assertEquals(Optional.of(type), KitDeal.surveyOf(type, price, 1).survey());
+    final SurveyTarget target = SurveyTarget.of(type);
+    assertEquals(Optional.of(target), KitDeal.surveyOf(target, price, 1).survey());
   }
 }

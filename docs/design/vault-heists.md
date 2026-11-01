@@ -231,7 +231,7 @@ Animations are vanilla keyframes, `Animation` definitions played from `Animation
 
 A master locksmith sells the honest starter kit: lockpicks, a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
 
-**Survey map.** Points to the nearest vault of one structure type.
+**Survey map.** Points to the nearest vault of one structure type, or the nearest village with a hideout.
 
 **Stethoscope.** A short click tells you if you are nearer the sweet spot. Skill still decides it.
 

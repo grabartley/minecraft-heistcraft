@@ -16,6 +16,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolElement;
@@ -69,6 +70,10 @@ public final class Hideouts {
 
   public static boolean isHideoutPiece(final Object piece) {
     return piece instanceof PoolStructurePiece pool && isHideout(pool.getPoolElement());
+  }
+
+  public static boolean heldBy(final StructureStart start) {
+    return start.getChildren().stream().anyMatch(Hideouts::isHideoutPiece);
   }
 
   private static boolean wanted(final List<?> placedSoFar) {

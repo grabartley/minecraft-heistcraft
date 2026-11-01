@@ -1,10 +1,9 @@
 package com.grahambartley.moredoors.vault.kit;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.fence.Hideouts;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
-import com.grahambartley.moredoors.vault.world.VaultPlacement;
 import com.grahambartley.moredoors.vault.world.VaultStructure;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,15 +13,19 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.StructureTags;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.StructurePresence;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.noise.NoiseConfig;
@@ -34,7 +37,7 @@ final class SurveyJob {
 
   private final ServerWorld world;
   private final UUID holder;
-  private final VaultType type;
+  private final SurveyTarget target;
   private final long seed;
   private final List<Route> routes;
   private final SurveySearch search;
@@ -43,29 +46,29 @@ final class SurveyJob {
   private SurveyJob(
       final ServerWorld world,
       final UUID holder,
-      final VaultType type,
+      final SurveyTarget target,
       final long seed,
       final List<Route> routes,
       final SurveySearch search) {
     this.world = world;
     this.holder = holder;
-    this.type = type;
+    this.target = target;
     this.seed = seed;
     this.routes = routes;
     this.search = search;
   }
 
   static SurveyJob start(
-      final ServerWorld world, final UUID holder, final BlockPos from, final VaultType type) {
+      final ServerWorld world, final UUID holder, final BlockPos from, final SurveyTarget target) {
     final StructurePlacementCalculator calculator =
         world.getChunkManager().getStructurePlacementCalculator();
-    final List<Route> routes = routes(world, calculator, type);
-    final int regionSize = routes.isEmpty() ? 1 : routes.getFirst().placement().regionSize();
+    final List<Route> routes = routes(world, calculator, target);
+    final int regionSize = routes.isEmpty() ? 1 : routes.getFirst().placement().getSpacing();
     final ChunkPos origin = new ChunkPos(from);
     final SurveySearch search =
         new SurveySearch(origin.x, origin.z, regionSize, routes.isEmpty() ? -1 : RINGS);
     final SurveyJob job =
-        new SurveyJob(world, holder, type, calculator.getStructureSeed(), routes, search);
+        new SurveyJob(world, holder, target, calculator.getStructureSeed(), routes, search);
     job.noteKnownSites();
     return job;
   }
@@ -73,31 +76,44 @@ final class SurveyJob {
   private static List<Route> routes(
       final ServerWorld world,
       final StructurePlacementCalculator calculator,
-      final VaultType type) {
+      final SurveyTarget target) {
     final List<Route> routes = new ArrayList<>();
     world
         .getRegistryManager()
         .get(RegistryKeys.STRUCTURE)
         .streamEntries()
-        .filter(entry -> entry.value() instanceof VaultStructure vault && vault.vault() == type)
+        .filter(entry -> leadsTo(entry, target))
         .forEach(
             entry -> {
               for (final StructurePlacement placement : calculator.getPlacements(entry)) {
-                if (placement instanceof VaultPlacement vault) {
-                  routes.add(new Route(vault, entry));
+                if (placement instanceof RandomSpreadStructurePlacement spread) {
+                  routes.add(new Route(spread, entry));
                 }
               }
             });
     return List.copyOf(routes);
   }
 
+  private static boolean leadsTo(
+      final RegistryEntry<Structure> structure, final SurveyTarget target) {
+    if (target.isHideout()) {
+      return structure.isIn(StructureTags.VILLAGE);
+    }
+    return structure.value() instanceof VaultStructure vault
+        && target.equals(SurveyTarget.of(vault.vault()));
+  }
+
   private void noteKnownSites() {
     for (final VaultSite site : VaultSites.of(world).all()) {
-      if (site.type() == type && isOpenTo(site)) {
+      if (isTarget(site) && isOpenTo(site)) {
         final ChunkPos start = new ChunkPos(site.key());
         search.found(new SurveySearch.Chunk(start.x, start.z));
       }
     }
+  }
+
+  private boolean isTarget(final VaultSite site) {
+    return target.equals(SurveyTarget.of(site.type()));
   }
 
   private boolean isOpenTo(final VaultSite site) {
@@ -123,10 +139,11 @@ final class SurveyJob {
   private void begin(final SurveySearch.Region region) {
     final List<Candidate> unknown = new ArrayList<>();
     for (final Route route : routes) {
-      final int size = route.placement().regionSize();
+      final int size = route.placement().getSpacing();
       final ChunkPos start =
           route.placement().getStartChunk(seed, region.x() * size, region.z() * size);
-      final Optional<VaultSite> known = VaultSites.of(world).byKey(start.toLong());
+      final Optional<VaultSite> known =
+          VaultSites.of(world).byKey(start.toLong()).filter(this::isTarget);
       if (known.isEmpty()) {
         unknown.add(new Candidate(start, route));
       } else if (isOpenTo(known.get())) {
@@ -136,11 +153,11 @@ final class SurveyJob {
     final StructureContexts contexts = StructureContexts.of(world);
     layouts =
         CompletableFuture.supplyAsync(
-                () -> unknown.stream().filter(next -> contexts.fits(next)).toList(),
+                () -> unknown.stream().filter(next -> contexts.answers(next, target)).toList(),
                 Util.getMainWorkerExecutor())
             .exceptionally(
                 problem -> {
-                  MoreDoors.LOGGER.error("A survey could not check a vault layout", problem);
+                  MoreDoors.LOGGER.error("A survey could not check a layout", problem);
                   return List.of();
                 });
   }
@@ -148,12 +165,27 @@ final class SurveyJob {
   private void confirm(final Candidate candidate) {
     final Route route = candidate.route();
     final ChunkPos start = candidate.start();
-    if (world
-            .getStructureAccessor()
-            .getStructurePresence(start, route.structure().value(), route.placement(), false)
-        != StructurePresence.START_NOT_PRESENT) {
+    if (target.isHideout() ? generatedHideoutAt(candidate) : mayStartAt(candidate)) {
       search.found(new SurveySearch.Chunk(start.x, start.z));
     }
+  }
+
+  private boolean mayStartAt(final Candidate candidate) {
+    final Route route = candidate.route();
+    return world
+            .getStructureAccessor()
+            .getStructurePresence(
+                candidate.start(), route.structure().value(), route.placement(), false)
+        != StructurePresence.START_NOT_PRESENT;
+  }
+
+  private boolean generatedHideoutAt(final Candidate candidate) {
+    final ChunkPos start = candidate.start();
+    final StructureStart village =
+        world
+            .getChunk(start.x, start.z, ChunkStatus.STRUCTURE_STARTS)
+            .getStructureStart(candidate.route().structure().value());
+    return village != null && Hideouts.heldBy(village);
   }
 
   boolean isOver() {
@@ -168,11 +200,12 @@ final class SurveyJob {
     return world;
   }
 
-  VaultType type() {
-    return type;
+  SurveyTarget target() {
+    return target;
   }
 
-  private record Route(VaultPlacement placement, RegistryEntry<Structure> structure) {}
+  private record Route(
+      RandomSpreadStructurePlacement placement, RegistryEntry<Structure> structure) {}
 
   private record Candidate(ChunkPos start, Route route) {}
 
@@ -195,7 +228,27 @@ final class SurveyJob {
           world);
     }
 
-    boolean fits(final Candidate candidate) {
+    boolean answers(final Candidate candidate, final SurveyTarget target) {
+      return target.isHideout() ? holdsHideout(candidate) : fits(candidate);
+    }
+
+    private boolean holdsHideout(final Candidate candidate) {
+      final Structure structure = candidate.route().structure().value();
+      return Hideouts.heldBy(
+          structure.createStructureStart(
+              registries,
+              generator,
+              generator.getBiomeSource(),
+              noise,
+              templates,
+              worldSeed,
+              candidate.start(),
+              0,
+              heights,
+              structure.getValidBiomes()::contains));
+    }
+
+    private boolean fits(final Candidate candidate) {
       final Structure structure = candidate.route().structure().value();
       return structure
           .getValidStructurePosition(

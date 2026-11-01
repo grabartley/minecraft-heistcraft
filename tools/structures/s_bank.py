@@ -72,7 +72,8 @@ def stair_to_offices(t, p):
             t.fill(28, 3, 11 - k, 29, 2 + k, 11 - k, f'{wood}_planks')
         t.fill(28, 3 + k, 11 - k, 29, 3 + k, 11 - k, st(f'{wood}_stairs', facing='north', half='bottom', shape='straight'))
     t.fill(28, 3, 5, 29, 7, 5, f'{wood}_planks')
-    t.air(28, 9, 6, 29, 12, 10)
+    t.air(28, 8, 7, 29, 12, 10)
+    t.air(28, 9, 6, 29, 12, 6)
 
 def counting_room(t, p, variant):
     wood = p['staff']

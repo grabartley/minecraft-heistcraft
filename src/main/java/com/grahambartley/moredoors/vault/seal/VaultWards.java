@@ -17,6 +17,9 @@ public final class VaultWards {
       return false;
     }
     final VaultSites sites = VaultSites.of(world);
+    if (sites.isEmpty()) {
+      return false;
+    }
     final BlockPos target = BlockPos.ofFloored(x, y, z);
     return (sites.warded(target) || sites.warded(landingBelow(world, target)))
         && !sites.warded(entity.getBlockPos());

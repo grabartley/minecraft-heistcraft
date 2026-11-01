@@ -120,7 +120,10 @@ public final class VaultSites extends PersistentState {
       final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     final NbtList list = new NbtList();
     for (final VaultSite site : sites.values()) {
-      VaultSite.CODEC.encodeStart(NbtOps.INSTANCE, site).result().ifPresent(list::add);
+      VaultSite.CODEC
+          .encodeStart(NbtOps.INSTANCE, site)
+          .resultOrPartial(problem -> MoreDoors.LOGGER.error("Vault site not saved: {}", problem))
+          .ifPresent(list::add);
     }
     nbt.put(KEY_SITES, list);
     nbt.putLongArray(KEY_SCANNED, scanned.toLongArray());
@@ -132,7 +135,10 @@ public final class VaultSites extends PersistentState {
     final VaultSites loaded = new VaultSites();
     final NbtList list = nbt.getList(KEY_SITES, NbtElement.COMPOUND_TYPE);
     for (final NbtElement element : list) {
-      VaultSite.CODEC.parse(NbtOps.INSTANCE, element).result().ifPresent(loaded::put);
+      VaultSite.CODEC
+          .parse(NbtOps.INSTANCE, element)
+          .resultOrPartial(problem -> MoreDoors.LOGGER.error("Vault site lost: {}", problem))
+          .ifPresent(loaded::put);
     }
     for (final long chunk : nbt.getLongArray(KEY_SCANNED)) {
       loaded.scanned.add(chunk);

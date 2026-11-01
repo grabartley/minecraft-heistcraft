@@ -57,12 +57,14 @@ public final class VaultLootGameTest implements FabricGameTest {
   private static final Item ADDED_BY_ANOTHER_MOD = Items.DRAGON_EGG;
 
   static {
-    LootTableEvents.MODIFY.register(
-        (key, builder, source, registries) -> {
-          if (key.equals(VaultLootRoll.tableFor(LockMetal.IRON))) {
-            builder.pool(LootPool.builder().with(ItemEntry.builder(ADDED_BY_ANOTHER_MOD)));
-          }
-        });
+    if (Boolean.getBoolean("fabric-api.gametest")) {
+      LootTableEvents.MODIFY.register(
+          (key, builder, source, registries) -> {
+            if (key.equals(VaultLootRoll.tableFor(LockMetal.IRON))) {
+              builder.pool(LootPool.builder().with(ItemEntry.builder(ADDED_BY_ANOTHER_MOD)));
+            }
+          });
+    }
   }
 
   private static VaultTestRig rig(final TestContext context) {

@@ -44,7 +44,7 @@ final class ReachRule {
       final WalkMap map = maps.get(index);
       everywhere.addAll(map.cellsStood());
       nodes.addAll(map.nodes());
-      final String from = "from the way in at " + describe(site.waysIn().get(index).getFirst());
+      final String from = "from the way in at " + describe(site.waysIn().get(index));
       site.fixtures().forEach(fixture -> fixture(site, map, fixture, from));
       ladders(site, open, map, from);
       doors(site, open, map, from);
@@ -71,7 +71,11 @@ final class ReachRule {
     }
   }
 
-  private static String describe(final int[] cell) {
+  private static String describe(final List<int[]> way) {
+    if (way.isEmpty()) {
+      return "nowhere, no spot around the site can be stood on";
+    }
+    final int[] cell = way.getFirst();
     return cell[0] + "," + cell[1] + "," + cell[2];
   }
 

@@ -1,11 +1,11 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.gametest.audit.AuditCell;
 import com.grahambartley.moredoors.gametest.audit.AuditFixture;
 import com.grahambartley.moredoors.gametest.audit.AuditGrid;
 import com.grahambartley.moredoors.gametest.audit.AuditSite;
 import com.grahambartley.moredoors.gametest.audit.GameCells;
 import com.grahambartley.moredoors.gametest.audit.PlacedPiece;
+import com.grahambartley.moredoors.gametest.audit.SiteRing;
 import com.grahambartley.moredoors.gametest.audit.Template;
 import com.grahambartley.moredoors.gametest.audit.TemplateFiles;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
@@ -83,11 +83,17 @@ final class VaultSiteReader {
             pieces(world, start),
             fixtures(site),
             List.of(),
-            List.of(ring(grid)),
+            List.of(SiteRing.around(grid, roof(world))),
             OptionalInt.of(grid.minY()),
             false,
             cells)
         .placedInWorld();
+  }
+
+  private static OptionalInt roof(final ServerWorld world) {
+    return world.getDimension().hasCeiling()
+        ? OptionalInt.of(world.getLogicalHeight() - 1)
+        : OptionalInt.empty();
   }
 
   private List<PlacedPiece> pieces(final ServerWorld world, final StructureStart start) {
@@ -116,32 +122,5 @@ final class VaultSiteReader {
     final BlockPos door = site.entrance();
     fixtures.add(new AuditFixture(VaultFixture.ENTRANCE, door.getX(), door.getY(), door.getZ()));
     return fixtures;
-  }
-
-  private static List<int[]> ring(final AuditGrid grid) {
-    final List<int[]> found = new ArrayList<>();
-    for (int x = grid.minX(); x <= grid.maxX(); x++) {
-      standOn(grid, x, grid.minZ(), found);
-      standOn(grid, x, grid.maxZ(), found);
-    }
-    for (int z = grid.minZ(); z <= grid.maxZ(); z++) {
-      standOn(grid, grid.minX(), z, found);
-      standOn(grid, grid.maxX(), z, found);
-    }
-    return found;
-  }
-
-  private static void standOn(
-      final AuditGrid grid, final int x, final int z, final List<int[]> found) {
-    for (int y = grid.maxY(); y > grid.minY(); y--) {
-      final AuditCell cell = grid.at(x, y, z);
-      if (cell.hazard()) {
-        return;
-      }
-      if (cell.hasBody()) {
-        found.add(new int[] {x, y + 1, z});
-        return;
-      }
-    }
   }
 }

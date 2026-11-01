@@ -38,6 +38,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -132,6 +133,8 @@ public final class VaultSealGameTest implements FabricGameTest {
     final WitherEntity wither = context.spawnEntity(EntityType.WITHER, new BlockPos(6, 2, 3));
     wither.setNoGravity(true);
     wither.setInvulTimer(0);
+    final Vec3d held = wither.getPos();
+    context.runAtEveryTick(() -> wither.refreshPositionAfterTeleport(held));
     wither.damage(context.getWorld().getDamageSources().generic(), 1.0f);
     context.waitAndRun(
         30,

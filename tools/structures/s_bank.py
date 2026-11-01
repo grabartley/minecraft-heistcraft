@@ -33,9 +33,10 @@ def staff_deck(t, y, block, beam=None):
                 t.set(x, y, z, beam if beam and x % 4 == 1 else block)
 
 def queue_rails(t, p):
-    for (x, end) in ((9, 15), (14, 15), (20, 15), (25, 15)):
-        t.fill(x, 3, 15, x, 3, end, 'dark_oak_fence')
-        t.set(x, 3, end + 1, p['pillar'])
+    for x in (9, 14, 20, 25):
+        for z in (15, 17, 19):
+            t.set(x, 3, z, 'dark_oak_fence')
+            t.set(x, 3, z + 1, p['pillar'])
 
 def teller_desks(t, p):
     for (x, ware) in ((8, 'coin_tray'), (13, 'ledger_stack'), (23, 'coin_tray'), (26, 'coin_tray')):
@@ -266,7 +267,7 @@ def hall(biome, variant):
     t.marker(OX - 3, 3, OZ + 1, 'way_out')
     t.marker(27, 3, 11, 'barracks')
     t.marker(13, 3, 12, 'turnkey_post')
-    t.marker(20, 3, 18, 'turnkey_post')
+    t.marker(19, 3, 18, 'turnkey_post')
     t.marker(10, 3, 17, 'turnkey_post')
     t.marker(17, 3, 11, 'bellringer_post')
     t.marker(17, 3, 9, 'bailiff_post')

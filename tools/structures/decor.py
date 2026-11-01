@@ -90,6 +90,19 @@ def lore_book(place, slug, title, pages=2):
 def lore_lectern(t, x, y, z, facing, place, slug, title, pages=2):
     lectern(t, x, y, z, facing, lore_book(place, slug, title, pages))
 
+def notice(t, x, y, z, facing, wood, place, slug, lines):
+    root = f'sign.more-doors.notice.{place}.{slug}'
+    keys = [f'{root}.line{i}' for i in range(1, lines + 1)]
+    LORE_KEYS.update(keys)
+    messages = ['{"translate":"' + k + '"}' for k in keys] + ['""'] * (4 - lines)
+    face = {'messages': L(8, messages), 'color': 'black', 'has_glowing_text': B(0)}
+    blank = {'messages': L(8, ['""'] * 4), 'color': 'black', 'has_glowing_text': B(0)}
+    t.set(x, y, z, st(f'{wood}_wall_sign', facing=facing, waterlogged='false'), {'id': MC + 'sign', 'front_text': face, 'back_text': blank, 'is_waxed': B(1)})
+
+def coat_stand(t, x, y, z):
+    worn = [{}, {}, {'id': MC + 'leather_chestplate', 'count': I(1)}, {'id': MC + 'leather_helmet', 'count': I(1)}]
+    t.entity(x, y, z, {'id': MC + 'armor_stand', 'ArmorItems': L(10, worn), 'HandItems': L(10, [{}, {}])})
+
 def missing_lore_keys(lang):
     return sorted(LORE_KEYS - lang.keys())
 

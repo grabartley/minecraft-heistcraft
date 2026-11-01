@@ -34,7 +34,6 @@ public final class VaultStructure extends Structure {
 
   private static final int LARGEST_DISTANCE_FROM_CENTER = 128;
   private static final int DEEPEST_POOL_CHAIN = 20;
-  private static final int LARGEST_WARD_COUNT = 8;
   private static final int ROTATION_ATTEMPTS = 8;
 
   public static final MapCodec<VaultStructure> CODEC =
@@ -79,16 +78,7 @@ public final class VaultStructure extends Structure {
                           Codec.INT
                               .optionalFieldOf("biome_offset", 0)
                               .forGetter(structure -> structure.biomeOffset),
-                          VaultFooting.CODEC
-                              .optionalFieldOf("footing")
-                              .forGetter(structure -> structure.footing),
-                          Codec.intRange(1, LARGEST_WARD_COUNT)
-                              .optionalFieldOf("wards", 1)
-                              .forGetter(structure -> structure.wards),
-                          VaultOpening.CODEC
-                              .listOf()
-                              .optionalFieldOf("openings", List.of())
-                              .forGetter(structure -> structure.openings))
+                          VaultSiteRules.MAP_CODEC.forGetter(structure -> structure.rules))
                       .apply(instance, VaultStructure::new))
           .validate(VaultStructure::fitsItsReach);
 
@@ -104,9 +94,7 @@ public final class VaultStructure extends Structure {
   private final DimensionPadding dimensionPadding;
   private final StructureLiquidSettings liquidSettings;
   private final int biomeOffset;
-  private final Optional<VaultFooting> footing;
-  private final int wards;
-  private final List<VaultOpening> openings;
+  private final VaultSiteRules rules;
 
   public VaultStructure(
       final Config config,
@@ -122,9 +110,7 @@ public final class VaultStructure extends Structure {
       final DimensionPadding dimensionPadding,
       final StructureLiquidSettings liquidSettings,
       final int biomeOffset,
-      final Optional<VaultFooting> footing,
-      final int wards,
-      final List<VaultOpening> openings) {
+      final VaultSiteRules rules) {
     super(config);
     this.vault = vault;
     this.startPool = startPool;
@@ -138,9 +124,7 @@ public final class VaultStructure extends Structure {
     this.dimensionPadding = dimensionPadding;
     this.liquidSettings = liquidSettings;
     this.biomeOffset = biomeOffset;
-    this.footing = footing;
-    this.wards = wards;
-    this.openings = openings;
+    this.rules = rules;
   }
 
   private static DataResult<VaultStructure> fitsItsReach(final VaultStructure structure) {
@@ -159,7 +143,7 @@ public final class VaultStructure extends Structure {
   }
 
   public List<VaultOpening> openings() {
-    return openings;
+    return rules.openings();
   }
 
   public int reach() {
@@ -225,7 +209,7 @@ public final class VaultStructure extends Structure {
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
     final boolean open =
-        openings.stream()
+        rules.openings().stream()
             .allMatch(
                 opening ->
                     opening.isOpenAmong(
@@ -234,14 +218,34 @@ public final class VaultStructure extends Structure {
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
-    return found >= wards && open && referenced
+    return found >= rules.wards() && open && covered(context, pieces) && referenced
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
   }
 
+  private boolean covered(final Context context, final List<StructurePiece> pieces) {
+    return pieces.stream()
+        .filter(VaultAdoption::isVaultRoom)
+        .allMatch(
+            room ->
+                VaultCover.covers(
+                    room.getBoundingBox(),
+                    rules.cover(),
+                    (x, z) ->
+                        context
+                            .chunkGenerator()
+                            .getHeight(
+                                x,
+                                z,
+                                Heightmap.Type.OCEAN_FLOOR_WG,
+                                context.world(),
+                                context.noiseConfig())));
+  }
+
   private boolean hasItsFooting(final Context context, final StructurePosition position) {
     final BlockPos centre = position.position();
-    return footing
+    return rules
+        .footing()
         .map(
             required ->
                 required.standsAt(

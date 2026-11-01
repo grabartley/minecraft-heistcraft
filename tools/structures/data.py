@@ -12,6 +12,8 @@ def opt(tag): return {'id': tag, 'required': False}
 
 SPAWNS = {'monster': {'bounding_box': 'piece', 'spawns': []}}
 
+COVER = 3
+
 def structure(name, vault, tag, pool, step, adapt, size, reach, height=0, heightmap='WORLD_SURFACE_WG', extra=None):
     o = {'type': MD + 'vault', 'vault': vault, 'biomes': f'#{MD}has_structure/{tag}', 'step': step,
          'spawn_overrides': SPAWNS, 'terrain_adaptation': adapt,
@@ -38,14 +40,14 @@ def processors(name, rules):
 
 def write_all():
     for g in ('plains', 'taiga', 'meadow'):
-        structure(f'waystation_{g}', 'waystation', f'waystation_{g}', f'vault/waystation/{g}/cabin', 'surface_structures', 'beard_thin', 4, 96)
+        structure(f'waystation_{g}', 'waystation', f'waystation_{g}', f'vault/waystation/{g}/cabin', 'surface_structures', 'beard_thin', 4, 96, extra={'cover': COVER})
     spread('waystation', 'waystation', ['waystation_plains', 'waystation_taiga', 'waystation_meadow'], 66, 22, 1740211)
     biomes('waystation_plains', [MC + 'plains', MC + 'sunflower_plains', opt('#c:is_plains')])
     biomes('waystation_taiga', ['#' + MC + 'is_taiga', opt('#c:is_taiga')])
     biomes('waystation_meadow', [MC + 'meadow'])
 
     for g in ('temperate', 'cold'):
-        structure(f'customs_house_{g}', 'customs_house', f'customs_house_{g}', f'vault/customs_house/{g}/hall', 'surface_structures', 'none', 6, 96, height=-14, extra={'footing': {'y': 44, 'block': MC + 'stone', 'reach': 12}, 'openings': [{'piece': '/pier_', 'block': MC + 'water', 'y': 62}]})
+        structure(f'customs_house_{g}', 'customs_house', f'customs_house_{g}', f'vault/customs_house/{g}/hall', 'surface_structures', 'none', 6, 96, height=-14, extra={'cover': COVER, 'footing': {'y': 44, 'block': MC + 'stone', 'reach': 12}, 'openings': [{'piece': '/pier_', 'block': MC + 'water', 'y': 62}]})
     spread('customs_house', 'customs_house', ['customs_house_temperate', 'customs_house_cold'], 84, 27, 1740212)
     biomes('customs_house_temperate', [MC + 'beach', opt('#c:is_beach')])
     biomes('customs_house_cold', [MC + 'snowy_beach', MC + 'stony_shore', opt('#c:is_stony_shores')])
@@ -55,7 +57,7 @@ def write_all():
     biomes('mint', [MC + 'stony_peaks', MC + 'jagged_peaks', MC + 'frozen_peaks', MC + 'snowy_slopes', MC + 'grove', MC + 'windswept_hills', MC + 'windswept_gravelly_hills', opt('#c:is_mountain/peak'), opt('#c:is_mountain/slope')])
 
     for g in ('plains', 'desert', 'savanna'):
-        structure(f'bank_{g}', 'bank', f'bank_{g}', f'vault/bank/{g}/hall', 'surface_structures', 'beard_thin', 7, 110, extra={'wards': 3})
+        structure(f'bank_{g}', 'bank', f'bank_{g}', f'vault/bank/{g}/hall', 'surface_structures', 'beard_thin', 7, 110, extra={'wards': 3, 'cover': COVER})
     spread('bank', 'bank', ['bank_plains', 'bank_desert', 'bank_savanna'], 120, 36, 1740214)
     biomes('bank_plains', [MC + 'plains', MC + 'sunflower_plains', opt('#c:is_plains')])
     biomes('bank_desert', [MC + 'desert', opt('#c:is_desert')])

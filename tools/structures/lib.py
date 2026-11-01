@@ -62,6 +62,43 @@ def _pay(w, v):
     else:
         w.write(struct.pack('>i', int(v)))
 
+def read_nbt(path):
+    f = gzip.open(path)
+
+    def name():
+        n = struct.unpack('>H', f.read(2))[0]
+        return f.read(n).decode('utf8')
+
+    def pay(t):
+        if t == 1:
+            return B(struct.unpack('>b', f.read(1))[0])
+        if t == 3:
+            return I(struct.unpack('>i', f.read(4))[0])
+        if t == 8:
+            return name()
+        if t == 9:
+            k = f.read(1)[0]
+            n = struct.unpack('>i', f.read(4))[0]
+            return L(k, [pay(k) for _ in range(n)])
+        if t == 10:
+            d = {}
+            while True:
+                tt = f.read(1)[0]
+                if tt == 0:
+                    return d
+                key = name()
+                d[key] = pay(tt)
+        raise ValueError(f'{path}: unsupported tag {t}')
+    f.read(1)
+    name()
+    return pay(10)
+
+def write_nbt(path, root):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        with gzip.GzipFile(fileobj=f, mode='wb', mtime=0, filename='') as g:
+            g.write(nbt_bytes(root))
+
 def nbt_bytes(root):
     o = io.BytesIO()
     o.write(bytes([10]))

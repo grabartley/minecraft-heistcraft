@@ -83,3 +83,4 @@ def write_all():
     for m in ('waystation', 'customs', 'mint', 'bank', 'reserve', 'treasury'):
         P, starts = importlib.import_module('s_' + m).build()
         P.write()
+    importlib.import_module('s_village').write_all()

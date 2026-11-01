@@ -354,7 +354,7 @@ The walk moves a box of the body's real size against real collision shapes, in q
 
 The way out HEIST-19 keeps is the one route allowed round a shut barrier. The walk does not count a route through the ground kept clear around a `way_out` or `entrance` marker, or a route that leaves the structure's pieces.
 
-Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt` and `known_site_faults.txt`. A fault not on the list fails the build, and in the template check so does a line whose fault has gone. Both files must be empty before a pull request touching a structure is ready.
+Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt` and `known_site_faults.txt`. A fault not on the list fails the build, and so does a line whose fault has gone. The template list must be empty before a pull request touching a structure is ready. Any line left in the site list is a known fault that ships.
 
 **Worldgen check.** Grows real sites for every structure and variant, in all rotations, on flat, sloped and shore ground, then runs the same walk on the placed blocks. It also walks from open ground to every way in, runs real mob pathfinding from each guard post and from each Bellringer post to each bell pull, runs each failsafe and checks the way out, and looks for exposed shell, buried doors, doors in mid air and terrain against walls. A site that cannot pass is refused at placement, or the terrain handling is fixed.
 
@@ -383,6 +383,8 @@ A template marks what a site needs with fixtures. A vault room's piece path cont
 A structure can reach chunks older than it, and those get none of its pieces. If a vault room does, the site retires itself as a Deed would, with no owner and no key, because a ward over ground with no shell would break the seal.
 
 A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. A structure can also list a `footing`: the block it must find at a set height. The Customs House uses no terrain adaptation, because a beard would raise the sea bed under its pier, so it stands on its own stone quay and uses a footing to refuse a site with no sea bed near the quay. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there.
+
+After placing, a structure fits its ground: it lays ground over a shallow vault room up to its `cover` height, builds a walkable approach to its door, and clears light wells for windows against rock. `avoids` keeps it clear of fortresses, outposts and villages. See ADR 0078.
 
 Every vault room piece has a one block jacket of ordinary blocks round its shell. The ward is the piece's box less that jacket, so a cave never opens straight onto Reinforced Shell. The Treasury's rooms also carry side skins, a keel and a roof as separate pieces, so a data pack can replace the look without touching the ward.
 

@@ -3,3 +3,8 @@ accessWidener v2 named
 accessible	method	net/minecraft/registry/entry/RegistryEntry$Reference	setRegistryKey	(Lnet/minecraft/registry/RegistryKey;)V
 accessible	method	net/minecraft/block/BlockSetType	register	(Lnet/minecraft/block/BlockSetType;)Lnet/minecraft/block/BlockSetType;
 accessible	field	net/minecraft/registry/SimpleRegistry	intrusiveValueToEntry	Ljava/util/Map;
+accessible	field	net/minecraft/server/MinecraftServer	worlds	Ljava/util/Map;
+accessible	field	net/minecraft/server/MinecraftServer	workerExecutor	Ljava/util/concurrent/Executor;
+accessible	field	net/minecraft/server/MinecraftServer	session	Lnet/minecraft/world/level/storage/LevelStorage$Session;
+accessible	field	net/minecraft/world/gen/GeneratorOptions	generateStructures	Z
+mutable	field	net/minecraft/world/gen/GeneratorOptions	generateStructures	Z

@@ -1,0 +1,625 @@
+BARRIER_BYPASS vault/bank/desert/hall_a 27,3,20 | shut, this shutter can still be walked around, from 28,3,20 to 26,3,20
+BARRIER_BYPASS vault/bank/desert/hall_b 27,3,20 | shut, this shutter can still be walked around, from 28,3,20 to 26,3,20
+BARRIER_BYPASS vault/bank/plains/hall_a 27,3,20 | shut, this shutter can still be walked around, from 28,3,20 to 26,3,20
+BARRIER_BYPASS vault/bank/plains/hall_b 27,3,20 | shut, this shutter can still be walked around, from 28,3,20 to 26,3,20
+BARRIER_BYPASS vault/bank/savanna/hall_a 27,3,20 | shut, this shutter can still be walked around, from 28,3,20 to 26,3,20
+BARRIER_BYPASS vault/bank/savanna/hall_b 27,3,20 | shut, this shutter can still be walked around, from 28,3,20 to 26,3,20
+BARRIER_BYPASS vault/mint/foundry_a 4,2,19 | shut, this shutter can still be walked around, from 6,-39,19 to 6,-39,21
+BARRIER_BYPASS vault/mint/foundry_b 4,2,19 | shut, this shutter can still be walked around, from 6,-39,19 to 6,-39,21
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_a 13,31,11 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_a 13,31,24 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_a 23,31,11 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_a 23,31,24 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_b 13,31,11 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_b 13,31,24 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_b 23,31,11 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/gatehouse_b 23,31,24 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_a 29,11,29 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_a 29,11,5 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_a 5,11,29 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_a 5,11,5 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_b 29,11,29 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_b 29,11,5 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_b 5,11,29 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/black_treasury/vault_room_b 5,11,5 | minecraft:deepslate_tile_wall stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_a 15,3,15 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_a 15,3,9 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_a 20,3,12 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_a 9,3,12 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_b 15,3,15 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_b 15,3,9 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_b 20,3,12 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/deep_reserve/vault_room_b 9,3,12 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/head_a 5,10,5 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/head_b 5,10,5 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 2,12,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 2,20,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 2,4,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 3,12,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 3,20,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 3,4,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 4,12,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 4,20,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_a 4,4,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_b 3,12,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_b 3,20,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_b 3,4,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_b 4,12,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_b 4,20,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/mint/vent_b 4,4,2 | minecraft:iron_bars stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/meadow/cabin_a 5,2,2 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/meadow/cabin_a 5,2,3 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/meadow/cabin_b 5,2,2 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/meadow/cabin_b 5,2,3 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/plains/cabin_a 5,2,2 | minecraft:oak_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/plains/cabin_a 5,2,3 | minecraft:oak_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/plains/cabin_b 5,2,2 | minecraft:oak_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/plains/cabin_b 5,2,3 | minecraft:oak_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/taiga/cabin_a 5,2,2 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/taiga/cabin_a 5,2,3 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/taiga/cabin_b 5,2,2 | minecraft:spruce_fence stands on nothing
+BARRIER_UNSUPPORTED vault/waystation/taiga/cabin_b 5,2,3 | minecraft:spruce_fence stands on nothing
+BELL_PULL vault/bank/desert/hall_a 10,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/desert/hall_a 24,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/desert/hall_b 10,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/desert/hall_b 24,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/plains/hall_a 10,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/plains/hall_a 24,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/plains/hall_b 10,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/plains/hall_b 24,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/savanna/hall_a 10,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/savanna/hall_a 24,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/savanna/hall_b 10,10,18 | this bell has no reachable pull
+BELL_PULL vault/bank/savanna/hall_b 24,10,18 | this bell has no reachable pull
+BELL_PULL vault/black_treasury/gatehouse_a 18,23,17 | this bell has no reachable pull
+BELL_PULL vault/black_treasury/gatehouse_b 18,23,17 | this bell has no reachable pull
+BELL_PULL vault/customs_house/cold/hall_a 15,32,10 | this bell has no reachable pull
+BELL_PULL vault/customs_house/cold/hall_b 15,32,10 | this bell has no reachable pull
+BELL_PULL vault/customs_house/temperate/hall_a 15,32,10 | this bell has no reachable pull
+BELL_PULL vault/customs_house/temperate/hall_b 15,32,10 | this bell has no reachable pull
+BELL_PULL vault/mint/foundry_a 13,5,7 | this bell has no reachable pull
+BELL_PULL vault/mint/foundry_a 37,5,7 | this bell has no reachable pull
+BELL_PULL vault/mint/foundry_b 13,5,7 | this bell has no reachable pull
+BELL_PULL vault/mint/foundry_b 37,5,7 | this bell has no reachable pull
+BELL_PULL vault/waystation/meadow/cabin_a 2,4,8 | this bell has no reachable pull
+BELL_PULL vault/waystation/meadow/cabin_b 2,4,8 | this bell has no reachable pull
+BELL_PULL vault/waystation/plains/cabin_a 2,4,8 | this bell has no reachable pull
+BELL_PULL vault/waystation/plains/cabin_b 2,4,8 | this bell has no reachable pull
+BELL_PULL vault/waystation/taiga/cabin_a 2,4,8 | this bell has no reachable pull
+BELL_PULL vault/waystation/taiga/cabin_b 2,4,8 | this bell has no reachable pull
+DOOR_GAP vault/bank/desert/hall_a 17,3,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/desert/hall_a 17,4,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/desert/hall_b 17,3,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/desert/hall_b 17,4,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/plains/hall_a 17,3,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/plains/hall_a 17,4,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/plains/hall_b 17,3,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/plains/hall_b 17,4,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/savanna/hall_a 17,3,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/savanna/hall_a 17,4,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/savanna/hall_b 17,3,23 | an open cell beside a door leaf
+DOOR_GAP vault/bank/savanna/hall_b 17,4,23 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/cold/hall_a 15,17,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/cold/hall_a 15,18,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/cold/hall_b 15,17,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/cold/hall_b 15,18,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/temperate/hall_a 15,17,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/temperate/hall_a 15,18,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/temperate/hall_b 15,17,17 | an open cell beside a door leaf
+DOOR_GAP vault/customs_house/temperate/hall_b 15,18,17 | an open cell beside a door leaf
+DOOR_HOLE vault/bank/desert/hall_a 16,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/desert/hall_a 18,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/desert/hall_b 16,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/desert/hall_b 18,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/plains/hall_a 16,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/plains/hall_a 18,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/plains/hall_b 16,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/plains/hall_b 18,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/savanna/hall_a 16,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/savanna/hall_a 18,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/savanna/hall_b 16,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/bank/savanna/hall_b 18,5,23 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/cold/hall_a 14,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/cold/hall_a 16,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/cold/hall_b 14,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/cold/hall_b 16,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/temperate/hall_a 14,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/temperate/hall_a 16,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/temperate/hall_b 14,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/customs_house/temperate/hall_b 16,19,17 | an open cell over a door leaf
+DOOR_HOLE vault/mint/head_a 5,3,3 | an open cell over a door leaf
+DOOR_HOLE vault/mint/head_b 5,3,3 | an open cell over a door leaf
+DOOR_SAME_SPACE vault/bank/desert/hall_a 16,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/desert/hall_a 18,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/desert/hall_b 16,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/desert/hall_b 18,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/plains/hall_a 16,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/plains/hall_a 18,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/plains/hall_b 16,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/plains/hall_b 18,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/savanna/hall_a 16,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/savanna/hall_a 18,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/savanna/hall_b 16,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/bank/savanna/hall_b 18,3,23 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/cold/hall_a 14,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/cold/hall_a 16,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/cold/hall_b 14,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/cold/hall_b 16,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/temperate/hall_a 14,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/temperate/hall_a 16,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/temperate/hall_b 14,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/customs_house/temperate/hall_b 16,17,17 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/waystation/meadow/cabin_a 16,2,15 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/waystation/meadow/cabin_b 16,2,15 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/waystation/plains/cabin_a 16,2,15 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/waystation/plains/cabin_b 16,2,15 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/waystation/taiga/cabin_a 16,2,15 | with every door shut both sides of this door are still one space
+DOOR_SAME_SPACE vault/waystation/taiga/cabin_b 16,2,15 | with every door shut both sides of this door are still one space
+ENTRANCE_STEPS vault/bank/desert/hall_a 17,3,22 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/bank/desert/hall_b 17,3,22 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/bank/plains/hall_a 17,3,22 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/bank/plains/hall_b 17,3,22 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/bank/savanna/hall_a 17,3,22 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/bank/savanna/hall_b 17,3,22 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/customs_house/cold/hall_a 15,17,15 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/customs_house/cold/hall_b 15,17,15 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/customs_house/temperate/hall_a 15,17,15 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/customs_house/temperate/hall_b 15,17,15 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/deep_reserve/gallery_a 5,2,7 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/deep_reserve/gallery_b 5,2,7 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/mint/foundry_a 3,2,7 | the door can only be reached by jumping, not by walking up steps
+ENTRANCE_STEPS vault/mint/foundry_b 3,2,7 | the door can only be reached by jumping, not by walking up steps
+FLOATING vault/black_treasury/gatehouse_a 12,31,11 | 854 blocks touch nothing that stands
+FLOATING vault/black_treasury/gatehouse_a 28,21,17 | 1 blocks touch nothing that stands
+FLOATING vault/black_treasury/gatehouse_a 8,21,17 | 1 blocks touch nothing that stands
+FLOATING vault/black_treasury/gatehouse_b 12,31,11 | 854 blocks touch nothing that stands
+FLOATING vault/black_treasury/gatehouse_b 28,21,17 | 1 blocks touch nothing that stands
+FLOATING vault/black_treasury/gatehouse_b 8,21,17 | 1 blocks touch nothing that stands
+FLOATING vault/black_treasury/vault_room_a 11,16,17 | 5 blocks touch nothing that stands
+FLOATING vault/black_treasury/vault_room_a 23,16,17 | 5 blocks touch nothing that stands
+FLOATING vault/black_treasury/vault_room_b 11,16,17 | 5 blocks touch nothing that stands
+FLOATING vault/black_treasury/vault_room_b 23,16,17 | 5 blocks touch nothing that stands
+FLOATING vault/customs_house/cold/hall_a 15,22,15 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/cold/hall_a 15,22,5 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/cold/hall_b 15,22,15 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/cold/hall_b 15,22,5 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/temperate/hall_a 15,22,15 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/temperate/hall_a 15,22,5 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/temperate/hall_b 15,22,15 | 1 blocks touch nothing that stands
+FLOATING vault/customs_house/temperate/hall_b 15,22,5 | 1 blocks touch nothing that stands
+FLOATING vault/deep_reserve/shaft_lower_a 4,1,4 | 30 blocks touch nothing that stands
+FLOATING vault/deep_reserve/shaft_mid_a 4,1,4 | 30 blocks touch nothing that stands
+FLOATING vault/deep_reserve/shaft_upper_a 4,1,4 | 30 blocks touch nothing that stands
+FLOATING vault/mint/foundry_a 38,5,12 | 1 blocks touch nothing that stands
+FLOATING vault/mint/foundry_b 38,5,12 | 1 blocks touch nothing that stands
+LADDER vault/mint/head_a 5,0,6 | ladder cannot be reached from the way in at -80,-38,11
+LADDER vault/mint/head_b 5,0,6 | ladder cannot be reached from the way in at -80,-38,11
+LADDER vault/mint/vent_a 3,0,4 | ladder cannot be reached from the way in at -80,-38,11
+LADDER vault/mint/vent_b 3,0,4 | ladder cannot be reached from the way in at -80,-38,11
+OVERHANG vault/black_treasury/gatehouse_a 15,13,3 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 15,3,16 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 18,3,13 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 18,3,19 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 21,13,3 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 21,3,16 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 3,12,26 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_a 33,12,26 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 15,13,3 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 15,3,16 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 18,3,13 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 18,3,19 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 2,11,8 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 21,13,3 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 21,3,16 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 27,11,1 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 3,12,26 | minecraft:blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 33,12,26 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 34,11,8 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/gatehouse_b 9,11,1 | minecraft:gilded_blackstone sticks out with nothing under it
+OVERHANG vault/black_treasury/skin_side_a 34,1,0 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/skin_side_a 34,3,0 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/skin_side_b 34,1,0 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/black_treasury/skin_side_b 34,3,0 | minecraft:polished_blackstone_bricks sticks out with nothing under it
+OVERHANG vault/customs_house/cold/hall_a 2,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/cold/hall_a 28,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/cold/hall_b 2,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/cold/hall_b 28,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/pier_a 7,33,9 | minecraft:spruce_log sticks out with nothing under it
+OVERHANG vault/customs_house/temperate/hall_a 2,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/temperate/hall_a 28,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/temperate/hall_b 2,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/customs_house/temperate/hall_b 28,31,10 | minecraft:waxed_oxidized_cut_copper_slab sticks out with nothing under it
+OVERHANG vault/deep_reserve/head_a 1,11,7 | minecraft:dark_oak_slab sticks out with nothing under it
+OVERHANG vault/deep_reserve/head_a 13,11,7 | minecraft:dark_oak_slab sticks out with nothing under it
+OVERHANG vault/deep_reserve/head_b 1,11,7 | minecraft:dark_oak_slab sticks out with nothing under it
+OVERHANG vault/deep_reserve/head_b 13,11,7 | minecraft:dark_oak_slab sticks out with nothing under it
+OVERHANG vault/mint/foundry_a 26,8,2 | minecraft:polished_blackstone_slab sticks out with nothing under it
+OVERHANG vault/mint/foundry_a 29,8,2 | minecraft:polished_blackstone_slab sticks out with nothing under it
+OVERHANG vault/mint/foundry_b 26,8,2 | minecraft:polished_blackstone_slab sticks out with nothing under it
+OVERHANG vault/mint/foundry_b 29,8,2 | minecraft:polished_blackstone_slab sticks out with nothing under it
+OVERHANG vault/waystation/cellar_a 13,5,7 | more-doors:vault_lamp sticks out with nothing under it
+OVERHANG vault/waystation/cellar_b 13,5,7 | more-doors:vault_lamp sticks out with nothing under it
+OVERHANG vault/waystation/meadow/cabin_b 13,13,18 | minecraft:spruce_slab sticks out with nothing under it
+OVERHANG vault/waystation/meadow/cabin_b 13,13,7 | minecraft:spruce_slab sticks out with nothing under it
+OVERHANG vault/waystation/plains/cabin_b 13,13,18 | minecraft:spruce_slab sticks out with nothing under it
+OVERHANG vault/waystation/plains/cabin_b 13,13,7 | minecraft:spruce_slab sticks out with nothing under it
+OVERHANG vault/waystation/taiga/cabin_b 13,13,18 | minecraft:dark_oak_slab sticks out with nothing under it
+OVERHANG vault/waystation/taiga/cabin_b 13,13,7 | minecraft:dark_oak_slab sticks out with nothing under it
+REACH vault/bank/desert/hall_a 17,13,11 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/desert/hall_a 7,13,18 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/desert/hall_b 17,13,11 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/desert/hall_b 7,13,18 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/plains/hall_a 17,13,11 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/plains/hall_a 7,13,18 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/plains/hall_b 17,13,11 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/plains/hall_b 7,13,18 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/savanna/hall_a 17,13,11 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/savanna/hall_a 7,13,18 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/savanna/hall_b 17,13,11 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/savanna/hall_b 7,13,18 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/vault_room_diamond_a 12,9,10 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/vault_room_diamond_b 12,9,10 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/vault_room_gold_a 12,9,10 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/vault_room_gold_b 12,9,10 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/vault_room_iron_a 12,9,10 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/bank/vault_room_iron_b 12,9,10 | lamp cannot be reached from the way in at -3,1,-3
+REACH vault/black_treasury/gatehouse_a 18,27,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/gatehouse_a 28,21,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/gatehouse_a 8,21,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/gatehouse_b 18,27,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/gatehouse_b 28,21,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/gatehouse_b 8,21,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/vault_room_a 17,21,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/vault_room_a 25,21,31 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/vault_room_a 9,21,31 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/vault_room_b 17,21,17 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/vault_room_b 25,21,31 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/black_treasury/vault_room_b 9,21,31 | lamp cannot be reached from the way in at -60,10,15
+REACH vault/customs_house/vault_room_a 8,9,9 | lamp cannot be reached from the way in at -3,15,-29
+REACH vault/customs_house/vault_room_b 8,9,9 | lamp cannot be reached from the way in at -3,15,-29
+REACH vault/deep_reserve/gallery_a 1,2,7 | rescue_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_a 10,2,7 | warden_post cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_a 14,2,7 | way_out cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_a 38,9,7 | lamp cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_a 5,2,7 | entrance cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_a 8,9,7 | lamp cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_b 1,2,7 | rescue_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_b 10,2,7 | warden_post cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_b 14,2,7 | way_out cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_b 38,9,7 | lamp cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_b 5,2,7 | entrance cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/gallery_b 8,9,7 | lamp cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 1,4,11 | sealed_door cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 11,4,6 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 14,11,12 | lamp cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 16,4,18 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 16,4,6 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 21,4,12 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 9,4,18 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_a 9,4,6 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 1,4,11 | sealed_door cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 11,4,6 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 14,11,12 | lamp cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 16,4,18 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 16,4,6 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 21,4,12 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 9,4,18 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/deep_reserve/vault_room_b 9,4,6 | deposit_box cannot be reached from the way in at -3,1,-8
+REACH vault/mint/foundry_a 1,2,6 | rescue_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 10,2,14 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 14,7,15 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 16,2,9 | turnkey_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 17,2,7 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 2,2,12 | way_out cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 24,2,12 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 26,2,12 | bellringer_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 3,2,7 | entrance cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 30,7,15 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 32,2,10 | turnkey_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 35,2,11 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 36,2,8 | bailiff_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 38,5,12 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 4,2,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 4,3,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 4,4,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 5,2,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 5,2,21 | barracks cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 5,3,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 5,4,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 7,2,12 | way_out cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_a 8,2,10 | turnkey_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 1,2,6 | rescue_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 10,2,14 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 14,7,15 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 16,2,9 | turnkey_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 17,2,7 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 2,2,12 | way_out cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 24,2,12 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 26,2,12 | bellringer_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 3,2,7 | entrance cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 30,7,15 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 32,2,10 | turnkey_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 35,2,11 | route cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 36,2,8 | bailiff_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 38,5,12 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 4,2,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 4,3,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 4,4,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 5,2,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 5,2,21 | barracks cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 5,3,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 5,4,19 | shutter cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 7,2,12 | way_out cannot be reached from the way in at -83,1,-3
+REACH vault/mint/foundry_b 8,2,10 | turnkey_post cannot be reached from the way in at -83,1,-3
+REACH vault/mint/head_a 5,1,3 | minecraft:spruce_door cannot be reached from the way in at -80,-38,11
+REACH vault/mint/head_b 5,1,3 | minecraft:spruce_door cannot be reached from the way in at -80,-38,11
+REACH vault/mint/vault_room_a 1,3,9 | sealed_door cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 10,3,17 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 10,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 15,3,17 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 15,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 20,3,17 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 20,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 24,3,10 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_a 9,10,10 | lamp cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 1,3,9 | sealed_door cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 10,3,17 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 10,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 15,3,17 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 15,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 20,3,17 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 20,3,3 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 24,3,10 | deposit_box cannot be reached from the way in at -83,1,-3
+REACH vault/mint/vault_room_b 9,10,10 | lamp cannot be reached from the way in at -83,1,-3
+REACH village/plains/locksmith_shop 1,1,4 | minecraft:oak_door cannot be reached from the way in at 3,5,0
+REACH village/savanna/locksmith_shop 1,1,4 | minecraft:acacia_door cannot be reached from the way in at 3,6,0
+REACH village/snowy/locksmith_shop 1,1,4 | minecraft:spruce_door cannot be reached from the way in at 3,6,0
+REACH village/taiga/locksmith_shop 1,1,4 | minecraft:spruce_door cannot be reached from the way in at 3,5,0
+ROOM vault/black_treasury/gatehouse_a 28,22,17 | a room of 9 cells has no way in
+ROOM vault/black_treasury/gatehouse_a 7,23,11 | a room of 66 cells has no way in
+ROOM vault/black_treasury/gatehouse_a 7,23,23 | a room of 66 cells has no way in
+ROOM vault/black_treasury/gatehouse_a 8,22,17 | a room of 9 cells has no way in
+ROOM vault/black_treasury/gatehouse_b 28,22,17 | a room of 9 cells has no way in
+ROOM vault/black_treasury/gatehouse_b 7,23,11 | a room of 62 cells has no way in
+ROOM vault/black_treasury/gatehouse_b 7,23,23 | a room of 66 cells has no way in
+ROOM vault/black_treasury/gatehouse_b 8,22,17 | a room of 9 cells has no way in
+ROOM vault/customs_house/cold/hall_a 12,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/cold/hall_a 18,25,6 | a room of 53 cells has no way in
+ROOM vault/customs_house/cold/hall_a 20,17,16 | a room of 46 cells has no way in
+ROOM vault/customs_house/cold/hall_a 24,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/cold/hall_a 6,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/cold/hall_b 12,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/cold/hall_b 18,25,6 | a room of 53 cells has no way in
+ROOM vault/customs_house/cold/hall_b 20,17,16 | a room of 46 cells has no way in
+ROOM vault/customs_house/cold/hall_b 24,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/cold/hall_b 6,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/temperate/hall_a 12,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/temperate/hall_a 18,25,6 | a room of 53 cells has no way in
+ROOM vault/customs_house/temperate/hall_a 20,17,16 | a room of 46 cells has no way in
+ROOM vault/customs_house/temperate/hall_a 24,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/temperate/hall_a 6,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/temperate/hall_b 12,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/temperate/hall_b 18,25,6 | a room of 53 cells has no way in
+ROOM vault/customs_house/temperate/hall_b 20,17,16 | a room of 46 cells has no way in
+ROOM vault/customs_house/temperate/hall_b 24,25,6 | a room of 27 cells has no way in
+ROOM vault/customs_house/temperate/hall_b 6,25,6 | a room of 27 cells has no way in
+ROOM vault/deep_reserve/gallery_a 1,3,7 | a room of 893 cells has no way in
+ROOM vault/deep_reserve/gallery_b 1,3,7 | a room of 947 cells has no way in
+ROOM vault/deep_reserve/shaft_lower_b 2,14,2 | a room of 19 cells has no way in
+ROOM vault/deep_reserve/side_room_a 1,2,1 | a room of 54 cells has no way in
+ROOM vault/deep_reserve/side_room_a 7,2,6 | a room of 54 cells has no way in
+ROOM vault/deep_reserve/side_room_b 7,2,6 | a room of 54 cells has no way in
+ROOM vault/mint/foundry_a 1,10,19 | a room of 20 cells has no way in
+ROOM vault/mint/foundry_a 38,6,12 | a room of 9 cells has no way in
+ROOM vault/mint/foundry_b 1,10,19 | a room of 20 cells has no way in
+ROOM vault/mint/foundry_b 38,6,12 | a room of 9 cells has no way in
+ROOM vault/waystation/meadow/cabin_b 12,7,9 | a room of 27 cells has no way in
+ROOM vault/waystation/plains/cabin_b 12,7,9 | a room of 27 cells has no way in
+ROOM vault/waystation/taiga/cabin_b 12,7,9 | a room of 27 cells has no way in
+STAIR_DEAD_END vault/bank/coal_ramp_a 14,15,2 | the top of this stair has nothing to walk onto
+STAIR_DEAD_END vault/bank/coal_ramp_a 14,15,3 | the top of this stair has nothing to walk onto
+STAIR_DEAD_END vault/bank/coal_ramp_a 14,15,4 | the top of this stair has nothing to walk onto
+STAIR_DEAD_END vault/bank/coal_ramp_b 14,15,2 | the top of this stair has nothing to walk onto
+STAIR_DEAD_END vault/bank/coal_ramp_b 14,15,3 | the top of this stair has nothing to walk onto
+STAIR_DEAD_END vault/bank/coal_ramp_b 14,15,4 | the top of this stair has nothing to walk onto
+STAIR_DEAD_END vault/customs_house/cold/hall_a 13,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/cold/hall_a 17,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/cold/hall_b 13,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/cold/hall_b 17,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/temperate/hall_a 13,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/temperate/hall_a 17,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/temperate/hall_b 13,15,18 | this stair runs into a wall
+STAIR_DEAD_END vault/customs_house/temperate/hall_b 17,15,18 | this stair runs into a wall
+STAIR_RISE vault/bank/desert/hall_a 10,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 11,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 12,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 13,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 14,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 15,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 16,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 17,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 18,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 19,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 20,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 21,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 22,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 23,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 24,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 25,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 26,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 27,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 28,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 28,3,21 | the next step up rises 3.0 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 29,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 30,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 4,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 5,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 6,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 7,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 8,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_a 9,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 10,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 11,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 12,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 13,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 14,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 15,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 16,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 17,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 18,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 19,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 20,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 21,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 22,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 23,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 24,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 25,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 26,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 27,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 28,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 28,3,21 | the next step up rises 3.0 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 29,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 30,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 4,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 5,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 6,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 7,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 8,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/desert/hall_b 9,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 10,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 11,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 12,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 13,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 14,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 15,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 16,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 17,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 18,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 19,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 20,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 21,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 22,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 23,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 24,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 25,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 26,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 27,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 28,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 28,3,21 | the next step up rises 3.0 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 29,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 30,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 4,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 5,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 6,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 7,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 8,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_a 9,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 10,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 11,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 12,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 13,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 14,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 15,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 16,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 17,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 18,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 19,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 20,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 21,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 22,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 23,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 24,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 25,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 26,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 27,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 28,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 28,3,21 | the next step up rises 3.0 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 29,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 30,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 4,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 5,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 6,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 7,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 8,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/plains/hall_b 9,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 10,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 11,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 12,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 13,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 14,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 15,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 16,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 17,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 18,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 19,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 20,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 21,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 22,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 23,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 24,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 25,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 26,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 27,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 28,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 28,3,21 | the next step up rises 3.0 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 29,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 30,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 4,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 5,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 6,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 7,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 8,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_a 9,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 10,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 11,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 12,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 13,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 14,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 15,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 16,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 17,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 18,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 19,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 20,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 21,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 22,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 23,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 24,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 25,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 26,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 27,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 28,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 28,3,21 | the next step up rises 3.0 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 29,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 30,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 4,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 5,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 6,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 7,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 8,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/bank/savanna/hall_b 9,0,29 | the next step up rises 1.5 blocks, more than a walk step
+STAIR_RISE vault/customs_house/cold/hall_a 14,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/cold/hall_a 15,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/cold/hall_a 16,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/cold/hall_b 14,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/cold/hall_b 15,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/cold/hall_b 16,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/temperate/hall_a 14,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/temperate/hall_a 15,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/temperate/hall_a 16,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/temperate/hall_b 14,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/temperate/hall_b 15,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE vault/customs_house/temperate/hall_b 16,15,18 | the next step up rises 1.0 blocks, more than a walk step
+STAIR_RISE village/plains/locksmith_shop 0,0,4 | the next step up rises 3.0 blocks, more than a walk step
+WAY_OUT vault/deep_reserve/vault_room_a 11,4,6 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_a 16,4,18 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_a 16,4,6 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_a 21,4,12 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_a 9,4,18 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_a 9,4,6 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_b 11,4,6 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_b 16,4,18 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_b 16,4,6 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_b 21,4,12 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_b 9,4,18 | with shutters and cages shut there is no walk from this box to outside
+WAY_OUT vault/deep_reserve/vault_room_b 9,4,6 | with shutters and cages shut there is no walk from this box to outside

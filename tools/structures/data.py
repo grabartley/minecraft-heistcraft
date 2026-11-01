@@ -61,7 +61,7 @@ def write_all():
     biomes('mint', [MC + 'stony_peaks', MC + 'jagged_peaks', MC + 'frozen_peaks', MC + 'snowy_slopes', MC + 'grove', MC + 'windswept_hills', MC + 'windswept_gravelly_hills', opt('#c:is_mountain/peak'), opt('#c:is_mountain/slope')])
 
     for g in ('plains', 'desert', 'savanna'):
-        structure(f'bank_{g}', 'bank', f'bank_{g}', f'vault/bank/{g}/hall', 'surface_structures', 'beard_thin', 7, 110, extra={'wards': 3, 'cover': COVER, 'avoids': TOWNS})
+        structure(f'bank_{g}', 'bank', f'bank_{g}', f'vault/bank/{g}/hall', 'surface_structures', 'beard_thin', 7, 110, extra={'wards': 3, 'cover': COVER, 'avoids': TOWNS, 'approaches': [{'piece': '/hall_', 'x': 17, 'y': 0, 'z': 30, 'facing': 'south'}]})
     spread('bank', 'bank', ['bank_plains', 'bank_desert', 'bank_savanna'], 120, 36, 1740214)
     biomes('bank_plains', [MC + 'plains', MC + 'sunflower_plains', opt('#c:is_plains')])
     biomes('bank_desert', [MC + 'desert', opt('#c:is_desert')])
@@ -74,7 +74,7 @@ def write_all():
                             opt('#c:is_plains'), opt('#c:is_forest'), opt('#c:is_taiga'), opt('#c:is_savanna'), opt('#c:is_desert'), opt('#c:is_swamp')])
 
     structure('black_treasury', 'black_treasury', 'black_treasury', 'vault/black_treasury/gatehouse', 'top_layer_modification', 'none', 7, 100, height=40, heightmap=None,
-              extra={'avoids': [avoid('nether_complexes', 8)], 'footing': {'y': 31, 'block': MC + 'lava', 'reach': 24}, 'approaches': [{'piece': '/landing_', 'x': 11, 'y': 5, 'z': 5, 'facing': 'east'}]})
+              extra={'avoids': [avoid('nether_complexes', 8)], 'shuns': {'biomes': [MC + 'crimson_forest', MC + 'warped_forest'], 'reach': 96}, 'footing': {'y': 31, 'block': MC + 'lava', 'reach': 24}, 'approaches': [{'piece': '/landing_', 'x': 11, 'y': 5, 'z': 5, 'facing': 'east'}]})
     spread('black_treasury', 'black_treasury', ['black_treasury'], 108, 36, 1740216)
     biomes('black_treasury', ['#' + MC + 'is_nether', opt('#c:is_nether')])
 

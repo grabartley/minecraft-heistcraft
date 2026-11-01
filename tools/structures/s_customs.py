@@ -205,6 +205,7 @@ def on_plinth(t, p):
             for y in range(floor, door_row + 12):
                 n.cells.setdefault((x, y, z), AIR)
     n.jigsaw(23, 0, 10, 'down', 'customs_stairs', 'customs_stair_top', pool=MD + 'vault/customs_house/stairwell', final=p['base'])
+    n.clear_from(door_row)
     return n
 
 def pier(variant):
@@ -282,7 +283,6 @@ def tunnel(variant):
     t.fill(0, 4, 2, W - 1, 4, 2, 'waxed_cut_copper')
     t.lamp(9, 4, 2)
     t.set(5, 3, 2, st('lantern', hanging='true'))
-    t.marker(7, 2, 2, 'route')
     t.marker(11, 2, 2, 'way_out')
     t.jigsaw(0, 1, 2, 'west', 'customs_tunnel_in', 'customs_tunnel_out', final='minecraft:smooth_stone')
     t.jigsaw(W - 1, 1, 2, 'east', 'customs_tunnel_end', 'customs_room', pool=MD + 'vault/customs_house/vault_room', final='minecraft:smooth_stone')
@@ -356,6 +356,5 @@ def fix_stair(t, corner, y):
     t.fill(3, yy, 3, 5, yy, 5, 'stone_bricks')
     t.jigsaw(8 + 1, yy, 1 + corner[1], 'east', 'customs_tunnel_out', 'customs_tunnel_in', pool=MD + 'vault/customs_house/tunnel', final='minecraft:stone_bricks')
     t.air(9, yy + 1, 1 + corner[1] - 1, 9, yy + 3, 1 + corner[1] + 1)
-    t.marker(7, yy + 1, 1 + corner[1], 'route')
     t.marker(7, yy + 1, 1 + corner[1] + 1, 'way_out')
     t.jigsaw(1 + 3 + 0, H - 1, 1 + 0 + 3, 'up', 'customs_stair_top', 'customs_stairs', final='minecraft:stone_bricks')

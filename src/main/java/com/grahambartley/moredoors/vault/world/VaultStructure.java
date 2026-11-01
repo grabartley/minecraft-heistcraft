@@ -189,6 +189,7 @@ public final class VaultStructure extends Structure {
             dimensionPadding,
             liquidSettings)
         .filter(position -> hasItsFooting(context, position))
+        .filter(position -> isClearOfShunnedBiomes(context, position))
         .map(this::sampledAtBiomeOffset)
         .filter(position -> isInItsBiome(context, position))
         .flatMap(position -> whole(context, position));
@@ -242,6 +243,10 @@ public final class VaultStructure extends Structure {
                     centre.getX(),
                     centre.getZ()))
         .orElse(true);
+  }
+
+  private boolean isClearOfShunnedBiomes(final Context context, final StructurePosition position) {
+    return rules.shuns().map(shun -> shun.isClearAround(context, position.position())).orElse(true);
   }
 
   private StructurePosition sampledAtBiomeOffset(final StructurePosition position) {

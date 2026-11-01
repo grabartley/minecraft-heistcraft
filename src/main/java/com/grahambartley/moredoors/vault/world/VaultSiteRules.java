@@ -13,7 +13,8 @@ public record VaultSiteRules(
     List<VaultOpening> openings,
     int cover,
     List<VaultApproachSpec> approaches,
-    List<ExclusionZone> avoids) {
+    List<ExclusionZone> avoids,
+    Optional<VaultBiomeShun> shuns) {
 
   private static final int LARGEST_WARD_COUNT = 8;
   private static final int DEEPEST_COVER = 32;
@@ -43,6 +44,9 @@ public record VaultSiteRules(
                       ExclusionZone.CODEC
                           .listOf()
                           .optionalFieldOf("avoids", List.of())
-                          .forGetter(VaultSiteRules::avoids))
+                          .forGetter(VaultSiteRules::avoids),
+                      VaultBiomeShun.CODEC
+                          .optionalFieldOf("shuns")
+                          .forGetter(VaultSiteRules::shuns))
                   .apply(instance, VaultSiteRules::new));
 }

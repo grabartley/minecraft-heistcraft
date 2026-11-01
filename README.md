@@ -170,21 +170,42 @@ Vault doors and netherite doors have their lock built in. A new one has no id, s
 <details>
 <summary><b>Lockpicking</b></summary>
 
-By default picking opens a minigame. Move the mouse to aim the pick around the lock, then hold left click to turn it. The closer the pick is to the hidden sweet spot, the further the lock turns, and it opens only at the spot. If the lock sticks, let go and try another angle, because holding on strains the pick. You can also use A and D to aim and W to turn.
+By default picking opens a minigame. Move the mouse to aim the pick around the lock, then hold left click to turn it. The closer the pick is to the hidden sweet spot, the further the lock turns, and it opens only at the spot. If the lock sticks, let go and try another angle, because holding on strains the pick and that strain stays. You can also use A and D to aim and W to turn.
 
 A server can turn the minigame off with `minigameEnabled false`. Then you stay put with the pick in hand and the lock turns after a set time. You do not need to keep holding use.
 
 | Metal | Sweet spot | Timer, by default |
 |---|---|---|
-| Gold | 29 degrees | 2 seconds |
-| Copper | 19 degrees | 3 seconds |
+| Gold | 21 degrees | 2 seconds |
+| Copper | 13 degrees | 3 seconds |
 | Iron | 7 degrees | 5 seconds |
-| Diamond | 3 degrees | 8 seconds |
+| Diamond | 5 degrees | 8 seconds |
 | Netherite | Cannot be picked | Cannot be picked |
 
-- A pick has 24 points of condition. Forcing a stuck lock or giving up part way wears it, and it snaps at zero. A pick that turns its lock loses nothing, and creative players never wear one down.
+| Pick | Rated for | Condition | Comes from |
+|---|---|---|---|
+| Lockpick | Gold and copper | 24 | Crafting, locksmiths, loot |
+| Steel Pick | Iron | 16 | A Fence |
+| Master Pick | Diamond | 10 | A Fence, rarely the Deep Reserve |
+| Whisper Pick | Diamond, and makes no scrape | 24 | The Black Treasury |
+
+Any pick can try any lock but netherite. The rating decides how that goes.
+
+| Pick against lock | Effect |
+|---|---|
+| Better than needed | The lock's own numbers, with a little more hint |
+| Matched | The lock's own numbers |
+| One tier under | A narrower sweet spot, two thirds of the hint, slips about 1.5 times as fast, double wear |
+| Two or more under | A one degree sweet spot, almost no hint, slips in a few ticks, triple wear |
+
+While vaults are off, so no Fence can be found, a master locksmith sells Steel and Master Picks.
+
+- Strain builds while you hold a stuck lock and stays for the whole attempt, so letting go does not ease it. Full strain slips the pick, wears it, and clears the strain.
+- Strain left when you open the lock, give up or log out becomes wear, rounded up. Only a clean pick costs nothing. A pick snaps at zero, and creative players never wear one down.
+- Giving up part way costs a further 4 points.
 - Walking more than two blocks away, putting the pick away or closing the screen gives up the attempt.
-- Logging out part way costs the pick nothing. Neither does an operator changing the picking settings.
+- An operator changing the picking settings mid attempt costs the pick nothing.
+- Switching to a pick with a different rating ends the attempt.
 - A successful pick only unlocks the door. It does not open it or remove the lock.
 - Other players see you picking and hear the lock scrape.
 - The server decides every turn, so a modified client cannot fake a successful pick.
@@ -221,7 +242,7 @@ Craft a Locksmith's Bench from two iron ingots and a lockpick over three planks.
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | The heist kit, on worlds with vaults on | Diamonds |
+| Master | The heist kit with vaults on, Steel and Master Picks while no Fence can be found | Diamonds |
 
 New villages can also grow a small locksmith's shop, at most one per village, built to suit plains, desert, savanna, snowy and taiga villages. Villages already in your world do not change.
 
@@ -460,7 +481,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 None of these are needed, and a server needs none of them.
 
 - **[Mod Menu](https://modrinth.com/mod/modmenu)** adds the settings screen to your mods list.
-- **[JEI](https://modrinth.com/mod/jei)** and **[EMI](https://modrinth.com/mod/emi)** show the recipes, including dyeing a door and copying a key, plus an info page for every door, lock and key, the keyring, the lockpick and the doorbell.
+- **[JEI](https://modrinth.com/mod/jei)** and **[EMI](https://modrinth.com/mod/emi)** show the recipes, including dyeing a door and copying a key, plus an info page for every door, lock and key, the keyring, the picks and the doorbell.
 
 </details>
 

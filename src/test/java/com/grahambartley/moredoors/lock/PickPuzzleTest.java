@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class PickPuzzleTest {
 
-  private static final PuzzleDifficulty DIFFICULTY = new PuzzleDifficulty(5, 20, 10);
+  private static final PuzzleDifficulty DIFFICULTY = new PuzzleDifficulty(5, 20, 10, 1);
   private static final PickPuzzle PUZZLE = new PickPuzzle(100, DIFFICULTY);
 
   @ParameterizedTest

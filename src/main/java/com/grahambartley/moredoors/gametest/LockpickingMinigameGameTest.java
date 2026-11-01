@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickAttempts;
 import com.grahambartley.moredoors.lock.PickControl;
@@ -36,7 +37,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   private static final int SWEET_ANGLE = 60;
   private static final int MISSED_ANGLE = 170;
   private static final int NEAR_ANGLE = 74;
-  private static final PuzzleDifficulty KNOWN_DIFFICULTY = new PuzzleDifficulty(5, 20, 10);
+  private static final PuzzleDifficulty KNOWN_DIFFICULTY = new PuzzleDifficulty(5, 20, 10, 1);
   private static final PickPuzzle KNOWN_LOCK = new PickPuzzle(SWEET_ANGLE, KNOWN_DIFFICULTY);
 
   @BeforeBatch(batchId = BATCH)
@@ -152,8 +153,9 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
         START_TICK + 1,
         () -> {
           context.assertTrue(
-              PuzzleDifficulty.of(PickTier.DIAMOND).equals(attemptOf(player).puzzle().difficulty()),
-              "A diamond lock should play at diamond difficulty");
+              PuzzleDifficulty.of(PickTier.DIAMOND, LockItems.lockpick().rating())
+                  .equals(attemptOf(player).puzzle().difficulty()),
+              "A diamond lock should play at diamond difficulty for the pick in hand");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -239,7 +241,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void forcingAStuckLockWearsThePickByItsMetalAndTheAttemptCarriesOn(TestContext context) {
+  public void forcingAStuckLockWearsThePickByTheLocksRateAndTheAttemptCarriesOn(
+      TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
 
     context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
@@ -247,9 +250,9 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
         WORK_TICK + 2 + KNOWN_DIFFICULTY.ticksToSlip() + 1,
         () -> {
           context.assertEquals(
-              PickWear.strainOn(PickTier.IRON),
+              KNOWN_DIFFICULTY.wearPerSlip(),
               player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "A slip should wear the pick by what its metal charges");
+              "A slip should wear the pick by what the lock charges");
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isPresent(),
               "A slip should not end the attempt");
@@ -258,7 +261,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void lettingGoBeforeTheSlipSavesThePick(TestContext context) {
+  public void lettingGoBeforeTheSlipCostsNothingYet(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
     context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
@@ -271,7 +274,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertEquals(
               0,
               player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "Letting go in time should spare the pick");
+              "Letting go before a slip should charge nothing until the attempt ends");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -451,7 +454,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
                         player.getServerWorld().getRegistryKey(),
                         context.getAbsolutePos(LockTestSupport.LOWER_HALF),
                         player.getPos(),
-                        KNOWN_LOCK)));
+                        KNOWN_LOCK,
+                        LockItems.lockpick().rating())));
     context.runAtTick(
         SETTLED_TICK,
         () -> {
@@ -463,7 +467,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void disconnectingMidPuzzleCostsNothingAndLeavesNothingBehind(TestContext context) {
+  public void disconnectingWithNoStrainCostsNothingAndLeavesNothingBehind(TestContext context) {
     final ConnectedTestPlayer joined = MinigameTestSupport.joinAt(context);
     final ServerPlayerEntity player = MinigameTestSupport.readyToPick(context, joined.player());
     MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
@@ -486,7 +490,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertEquals(
               0,
               player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "Dropping out is outside the player's control and must never wear the pick");
+              "A clean pick owes nothing when the player drops out");
           context.assertTrue(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "A door must not fall open because the picker dropped out");
@@ -535,7 +539,12 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
         .replace(
             player.getUuid(),
             PuzzleAttempt.starting(
-                attempt.lockId(), attempt.world(), attempt.anchor(), attempt.origin(), KNOWN_LOCK));
+                attempt.lockId(),
+                attempt.world(),
+                attempt.anchor(),
+                attempt.origin(),
+                KNOWN_LOCK,
+                attempt.rating()));
   }
 
   private static void steer(final ServerPlayerEntity player, final PickControl control) {

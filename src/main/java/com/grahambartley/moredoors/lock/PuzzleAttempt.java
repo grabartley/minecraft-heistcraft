@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.config.PickTier;
 import java.util.UUID;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
@@ -13,6 +14,7 @@ public record PuzzleAttempt(
     BlockPos anchor,
     Vec3d origin,
     PickPuzzle puzzle,
+    PickTier rating,
     PickControl control,
     int heldAngle,
     int turn,
@@ -20,12 +22,16 @@ public record PuzzleAttempt(
 
   public static final int TURN_PER_TICK = 6;
   public static final int SPRING_PER_TICK = 12;
-  public static final int EASING_PER_TICK = 1;
 
   public PuzzleAttempt {
-    if (lockId == null || world == null || anchor == null || origin == null || puzzle == null) {
+    if (lockId == null
+        || world == null
+        || anchor == null
+        || origin == null
+        || puzzle == null
+        || rating == null) {
       throw new IllegalArgumentException(
-          "A puzzle attempt needs a lock, a world, a door, a player, and a puzzle");
+          "A puzzle attempt needs a lock, a world, a door, a player, a puzzle, and a rated pick");
     }
     control = control == null ? PickControl.RESTING : control;
     turn = Math.clamp((long) turn, 0, PickPuzzle.OPEN_TURN);
@@ -37,8 +43,10 @@ public record PuzzleAttempt(
       final RegistryKey<World> world,
       final BlockPos anchor,
       final Vec3d origin,
-      final PickPuzzle puzzle) {
-    return new PuzzleAttempt(lockId, world, anchor, origin, puzzle, PickControl.RESTING, 0, 0, 0);
+      final PickPuzzle puzzle,
+      final PickTier rating) {
+    return new PuzzleAttempt(
+        lockId, world, anchor, origin, puzzle, rating, PickControl.RESTING, 0, 0, 0);
   }
 
   public boolean isIn(final ServerWorld candidate) {
@@ -56,11 +64,7 @@ public record PuzzleAttempt(
   public PuzzleAttempt worked() {
     final int angle = turn > 0 ? heldAngle : control.angle();
     if (!control.turning()) {
-      return with(
-          control,
-          angle,
-          Math.max(turn - SPRING_PER_TICK, 0),
-          Math.max(strain - EASING_PER_TICK, 0));
+      return with(control, angle, Math.max(turn - SPRING_PER_TICK, 0), strain);
     }
     final int limit = puzzle.turnLimit(angle);
     if (turn < limit) {
@@ -85,6 +89,14 @@ public record PuzzleAttempt(
     return with(control, heldAngle, 0, 0);
   }
 
+  public PuzzleAttempt eased(final int amount) {
+    return with(control, heldAngle, turn, strain - Math.max(amount, 0));
+  }
+
+  public int leftoverWear() {
+    return PickWear.leftOver(strain, puzzle.difficulty());
+  }
+
   public float strainProgress() {
     return Math.clamp((float) strain / puzzle.difficulty().ticksToSlip(), 0.0f, 1.0f);
   }
@@ -100,6 +112,7 @@ public record PuzzleAttempt(
         anchor,
         origin,
         puzzle,
+        rating,
         replacement,
         replacementAngle,
         replacementTurn,

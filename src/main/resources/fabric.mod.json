@@ -33,6 +33,7 @@
       "com.grahambartley.moredoors.compat.emi.MoreDoorsEmiPlugin"
     ],
     "fabric-gametest": [
+      "com.grahambartley.moredoors.gametest.PickRatingGameTest",
       "com.grahambartley.moredoors.gametest.VaultSealGameTest",
       "com.grahambartley.moredoors.gametest.VaultAlarmGameTest",
       "com.grahambartley.moredoors.gametest.VaultFailsafeGameTest",

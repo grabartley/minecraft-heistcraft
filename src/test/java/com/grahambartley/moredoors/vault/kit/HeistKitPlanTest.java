@@ -22,9 +22,37 @@ class HeistKitPlanTest {
   }
 
   @Test
-  @DisplayName("with vaults off a master sells no kit")
-  void offSellsNothing() {
-    assertTrue(HeistKitPlan.deals(VaultConfig.DEFAULT).isEmpty());
+  @DisplayName("with vaults off no Fence can be found, so a master sells only the picks")
+  void offSellsOnlyThePicks() {
+    assertEquals(
+        List.of(KitItem.STEEL_PICK, KitItem.MASTER_PICK),
+        HeistKitPlan.deals(VaultConfig.DEFAULT).stream().map(KitDeal::item).toList());
+  }
+
+  @Test
+  @DisplayName("the picks are dear, and a Master Pick is dearer than a Steel Pick")
+  void picksCostAHighPrice() {
+    final List<KitDeal> deals = HeistKitPlan.deals(VaultConfig.DEFAULT);
+
+    assertTrue(deals.get(0).emeralds() > 16);
+    assertTrue(deals.get(1).emeralds() > deals.get(0).emeralds());
+    assertTrue(deals.get(1).emeralds() <= 64);
+  }
+
+  @Test
+  @DisplayName("with vaults on a Fence can be found, so a master sells no picks")
+  void onSellsNoPicks() {
+    assertTrue(
+        HeistKitPlan.deals(ON).stream()
+            .noneMatch(
+                deal -> deal.item() == KitItem.STEEL_PICK || deal.item() == KitItem.MASTER_PICK));
+  }
+
+  @Test
+  @DisplayName("a Fence can be found exactly when vaults are on")
+  void readsWhetherAFenceCanBeFound() {
+    assertTrue(HeistKitPlan.noFenceCanBeFound(VaultConfig.DEFAULT));
+    assertFalse(HeistKitPlan.noFenceCanBeFound(ON));
   }
 
   @Test

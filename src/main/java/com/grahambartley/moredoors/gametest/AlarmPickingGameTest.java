@@ -39,7 +39,7 @@ public final class AlarmPickingGameTest implements FabricGameTest {
   private static final int SWEET_ANGLE = 60;
   private static final int MISSED_ANGLE = 170;
   private static final PickPuzzle KNOWN_LOCK =
-      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10));
+      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10, 1));
   private static final Map<BlockPos, List<LockTamper>> TAMPERS = new ConcurrentHashMap<>();
 
   private static boolean listening;
@@ -92,7 +92,12 @@ public final class AlarmPickingGameTest implements FabricGameTest {
         .replace(
             player.getUuid(),
             PuzzleAttempt.starting(
-                attempt.lockId(), attempt.world(), attempt.anchor(), attempt.origin(), KNOWN_LOCK));
+                attempt.lockId(),
+                attempt.world(),
+                attempt.anchor(),
+                attempt.origin(),
+                KNOWN_LOCK,
+                attempt.rating()));
   }
 
   private static void steer(final ServerPlayerEntity player, final int angle) {

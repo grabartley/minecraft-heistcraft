@@ -2,7 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
 
-public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip) {
+public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip, int wearPerSlip) {
 
   public static final int WIDEST_SPREAD = 45;
   public static final int WIDEST_REACH = 90;
@@ -17,15 +17,22 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip) {
     if (ticksToSlip < 1) {
       throw new IllegalArgumentException("A stuck lock takes time to slip: " + ticksToSlip);
     }
+    if (wearPerSlip < 1) {
+      throw new IllegalArgumentException("A slip always costs the pick: " + wearPerSlip);
+    }
   }
 
   public static PuzzleDifficulty of(final PickTier tier) {
     return switch (tier) {
-      case GOLD -> new PuzzleDifficulty(14, 40, 30);
-      case COPPER -> new PuzzleDifficulty(9, 30, 24);
-      case IRON -> new PuzzleDifficulty(3, 18, 16);
-      case DIAMOND -> new PuzzleDifficulty(1, 11, 10);
+      case GOLD -> new PuzzleDifficulty(10, 40, 30, PickWear.strainOn(tier));
+      case COPPER -> new PuzzleDifficulty(6, 28, 22, PickWear.strainOn(tier));
+      case IRON -> new PuzzleDifficulty(3, 7, 19, PickWear.strainOn(tier));
+      case DIAMOND -> new PuzzleDifficulty(2, 6, 18, PickWear.strainOn(tier));
     };
+  }
+
+  public static PuzzleDifficulty of(final PickTier lock, final PickTier rating) {
+    return PickFit.of(lock, rating).applyTo(of(lock));
   }
 
   public int sweetWidth() {

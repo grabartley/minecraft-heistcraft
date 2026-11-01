@@ -81,6 +81,8 @@ Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 5, so 
 
 Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.
 
+A vault keeps clear of towns and Nether fortresses. The `avoids` list on a structure names vanilla structure sets and a chunk range. A vault whose start falls within that range of a possible start in one of those sets does not generate, so a village or outpost cannot grow through it. This check uses possible starts, not built ones, so it also thins out the vaults a little.
+
 ![Waystation thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/waystation.png?raw=true)
 
 ![Customs house thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/customs.png?raw=true)

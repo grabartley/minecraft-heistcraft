@@ -166,7 +166,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
         chunk,
         0,
         world,
-        biome -> true);
+        structure.getValidBiomes()::contains);
   }
 
   private static ServerWorld nether(final TestContext context) {

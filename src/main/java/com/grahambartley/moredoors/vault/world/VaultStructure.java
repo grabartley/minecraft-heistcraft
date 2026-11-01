@@ -157,7 +157,8 @@ public final class VaultStructure extends Structure {
 
   @Override
   protected Optional<StructurePosition> getStructurePosition(final Context context) {
-    if (!vault.generates(ServerConfigHolder.current().vaults())) {
+    if (!vault.generates(ServerConfigHolder.current().vaults())
+        || !VaultClearance.isClearOf(rules.avoids(), context)) {
       return Optional.empty();
     }
     final ChunkPos chunk = context.chunkPos();

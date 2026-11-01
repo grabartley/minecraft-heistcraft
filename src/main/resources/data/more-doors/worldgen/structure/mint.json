@@ -19,6 +19,16 @@
   "use_expansion_hack": false,
   "liquid_settings": "ignore_waterlogging",
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "avoids": [
+    {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    },
+    {
+      "other_set": "minecraft:pillager_outposts",
+      "chunk_count": 8
+    }
+  ],
   "openings": [
     {
       "piece": "/mouth_",
@@ -33,6 +43,13 @@
       "y": 1,
       "z": 3,
       "facing": "west"
+    },
+    {
+      "piece": "/head_",
+      "x": 5,
+      "y": 0,
+      "z": 1,
+      "facing": "north"
     }
   ]
 }

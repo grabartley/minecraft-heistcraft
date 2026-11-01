@@ -10,13 +10,20 @@ def door_pair(t, x, y, z, block, facing):
     door(t, x, y, z, block, facing, 'left' if low_left else 'right')
     door(t, x + dx, y, z + dz, block, facing, 'right' if low_left else 'left')
 
+ROOF_SLOPE = 'a roof slope, not a stair anyone is meant to climb'
+
+def roof_tread(t, x, y, z, facing, stairs):
+    t.set(x, y, z, st(stairs, facing=facing, half='bottom', shape='straight'))
+    for rule in ('STAIR_RISE', 'STAIR_DEAD_END', 'STAIR_HEADROOM'):
+        t.exempt(x, y, z, rule, ROOF_SLOPE)
+
 def gable_x(t, x0, x1, z0, z1, y, stairs, slab, fill, fill_end=None, over=1):
     h = 0
     (a, b) = (z0, z1)
     while a < b:
         for x in range(x0 - over, x1 + over + 1):
-            t.set(x, y + h, a, st(stairs, facing='south', half='bottom', shape='straight'))
-            t.set(x, y + h, b, st(stairs, facing='north', half='bottom', shape='straight'))
+            roof_tread(t, x, y + h, a, 'south', stairs)
+            roof_tread(t, x, y + h, b, 'north', stairs)
         if a + 1 < b - 1 or a + 1 == b - 1:
             for z in range(a + 1, b):
                 t.set(x0, y + h, z, fill_end or fill)
@@ -36,8 +43,8 @@ def gable_z(t, x0, x1, z0, z1, y, stairs, slab, fill, fill_end=None, over=1):
     (a, b) = (x0, x1)
     while a < b:
         for z in range(z0 - over, z1 + over + 1):
-            t.set(a, y + h, z, st(stairs, facing='east', half='bottom', shape='straight'))
-            t.set(b, y + h, z, st(stairs, facing='west', half='bottom', shape='straight'))
+            roof_tread(t, a, y + h, z, 'east', stairs)
+            roof_tread(t, b, y + h, z, 'west', stairs)
         for x in range(a + 1, b):
             t.set(x, y + h, z0, fill_end or fill)
             t.set(x, y + h, z1, fill_end or fill)

@@ -20,5 +20,15 @@
   "liquid_settings": "ignore_waterlogging",
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "wards": 3,
-  "cover": 3
+  "cover": 3,
+  "avoids": [
+    {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    },
+    {
+      "other_set": "minecraft:pillager_outposts",
+      "chunk_count": 8
+    }
+  ]
 }

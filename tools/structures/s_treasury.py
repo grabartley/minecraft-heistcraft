@@ -372,6 +372,7 @@ def landing(variant):
     t = Tpl(f'vault/black_treasury/landing_{variant}', W, H, D)
     deck = 10
     t.fill(0, deck, 3, 2, deck, 7, 'smooth_basalt')
+    t.air(0, deck + 1, 3, 1, deck + 4, 7)
     for k in range(5):
         t.fill(2 + k, deck - k, 3, 2 + k, deck - k, 7, st('blackstone_stairs', facing='west', half='bottom'))
         t.air(2 + k, deck - k + 1, 3, 2 + k, deck + 3, 7)

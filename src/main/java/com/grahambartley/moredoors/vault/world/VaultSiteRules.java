@@ -5,13 +5,15 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.world.gen.chunk.placement.StructurePlacement.ExclusionZone;
 
 public record VaultSiteRules(
     Optional<VaultFooting> footing,
     int wards,
     List<VaultOpening> openings,
     int cover,
-    List<VaultApproachSpec> approaches) {
+    List<VaultApproachSpec> approaches,
+    List<ExclusionZone> avoids) {
 
   private static final int LARGEST_WARD_COUNT = 8;
   private static final int DEEPEST_COVER = 32;
@@ -37,6 +39,10 @@ public record VaultSiteRules(
                       VaultApproachSpec.CODEC
                           .listOf()
                           .optionalFieldOf("approaches", List.of())
-                          .forGetter(VaultSiteRules::approaches))
+                          .forGetter(VaultSiteRules::approaches),
+                      ExclusionZone.CODEC
+                          .listOf()
+                          .optionalFieldOf("avoids", List.of())
+                          .forGetter(VaultSiteRules::avoids))
                   .apply(instance, VaultSiteRules::new));
 }

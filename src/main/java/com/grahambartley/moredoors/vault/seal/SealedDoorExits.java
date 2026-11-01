@@ -1,6 +1,10 @@
 package com.grahambartley.moredoors.vault.seal;
 
+import com.grahambartley.moredoors.door.DoorOperationGates;
+import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
+import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -19,13 +23,33 @@ public final class SealedDoorExits {
       final BlockPos anchor,
       final BlockState state,
       final PlayerEntity player) {
-    if (SealedDoors.isSealed(state)
-        && (VaultWards.isExempt(player) || isLeaving(world, anchor, state, player))) {
+    if (SealedDoors.isSealed(state) && isLeaving(world, anchor, state, player)) {
       DoorLocks.store(world)
           .get(anchor)
           .filter(lock -> lock.locked())
           .ifPresent(lock -> DoorLocks.put(world, anchor, lock.toggled()));
     }
+  }
+
+  public static boolean letThrough(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final BlockState state,
+      final PlayerEntity player) {
+    if (!SealedDoors.isSealed(state)
+        || !VaultWards.isExempt(player)
+        || DoorLocks.store(world).get(anchor).filter(DoorLock::locked).isEmpty()) {
+      return false;
+    }
+    DoorStructures.at(world, anchor)
+        .ifPresent(
+            door ->
+                DoorOperationGates.shared()
+                    .ungated(
+                        () ->
+                            DoorStructureToggle.setOpen(
+                                world, door, !DoorStructureToggle.isOpen(world, door), player)));
+    return true;
   }
 
   private static boolean isLeaving(

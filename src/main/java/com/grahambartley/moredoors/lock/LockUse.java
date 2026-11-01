@@ -46,6 +46,9 @@ public final class LockUse {
       final ItemStack held) {
     final MoreDoorsConfig config = ServerConfigHolder.current();
     final BlockState state = world.getBlockState(anchor);
+    if (SealedDoorExits.letThrough(world, anchor, state, player)) {
+      return ActionResult.SUCCESS;
+    }
     SealedDoorExits.freeFor(world, anchor, state, player);
     final LockConfig locks = TrapdoorLocks.rulesFor(config, state);
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);

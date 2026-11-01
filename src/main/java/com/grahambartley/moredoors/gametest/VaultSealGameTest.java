@@ -376,8 +376,30 @@ public final class VaultSealGameTest implements FabricGameTest {
         ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
     player.changeGameMode(GameMode.CREATIVE);
     rig.use(player);
-    context.assertTrue(!rig.lock().locked(), "Creative should not be held by the lock");
-    rig.finish(player);
+    context.waitAndRun(
+        30,
+        () -> {
+          context.assertTrue(!rig.isShut(), "Creative should not be held by the seal");
+          context.assertTrue(rig.lock().locked(), "Creative should leave the shared lock alone");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = SLOW)
+  public void aCreativeVisitLeavesTheDoorShutForEveryoneElse(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity visitor =
+        ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
+    visitor.changeGameMode(GameMode.CREATIVE);
+    rig.use(visitor);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, visitor);
+    final ServerPlayerEntity survivor = survivor(context, VaultTestRig.OUTSIDE);
+    context.waitAndRun(
+        30,
+        () -> {
+          rig.assertSealed();
+          rig.finish(survivor);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)

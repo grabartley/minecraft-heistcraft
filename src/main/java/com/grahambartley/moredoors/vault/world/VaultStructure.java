@@ -13,6 +13,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
@@ -21,9 +22,13 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
+import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
 import net.minecraft.world.gen.structure.JigsawStructure;
@@ -218,28 +223,9 @@ public final class VaultStructure extends Structure {
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
-    return found >= rules.wards() && open && covered(context, pieces) && referenced
+    return found >= rules.wards() && open && referenced
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
-  }
-
-  private boolean covered(final Context context, final List<StructurePiece> pieces) {
-    return pieces.stream()
-        .filter(VaultAdoption::isVaultRoom)
-        .allMatch(
-            room ->
-                VaultCover.covers(
-                    room.getBoundingBox(),
-                    rules.cover(),
-                    (x, z) ->
-                        context
-                            .chunkGenerator()
-                            .getHeight(
-                                x,
-                                z,
-                                Heightmap.Type.OCEAN_FLOOR_WG,
-                                context.world(),
-                                context.noiseConfig())));
   }
 
   private boolean hasItsFooting(final Context context, final StructurePosition position) {
@@ -259,6 +245,26 @@ public final class VaultStructure extends Structure {
 
   private StructurePosition sampledAtBiomeOffset(final StructurePosition position) {
     return new StructurePosition(position.position().up(biomeOffset), position.generator());
+  }
+
+  @Override
+  public void postPlace(
+      final StructureWorldAccess world,
+      final StructureAccessor structures,
+      final ChunkGenerator generator,
+      final Random random,
+      final BlockBox chunkBox,
+      final ChunkPos chunk,
+      final StructurePiecesList pieces) {
+    if (rules.cover() == 0) {
+      return;
+    }
+    pieces.pieces().stream()
+        .filter(VaultAdoption::isVaultRoom)
+        .forEach(
+            room ->
+                VaultGroundCap.lay(
+                    world, chunkBox, room.getBoundingBox(), rules.cover(), pieces.pieces()));
   }
 
   @Override

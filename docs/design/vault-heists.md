@@ -274,6 +274,14 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **Retiring.** A box a player has taken from may still hold items. Those move to a rescue box for that player. Boxes nobody has taken from are lost, as the Deed warns. The walk over a retired structure does one chunk a tick, loads chunks with a ticket rather than blocking the server, and carries on after a restart.
 
+## Generation
+
+Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/more-doors`, with templates in `structure/vault`. A data pack can change or replace any of it. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#more-doors:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
+
+A template marks what a site needs with fixtures. A vault room's piece path contains `/vault_room`, and its bounding box is the ward. A sealed door seed spans clockwise from its facing, so the door still fits when the jigsaw rotates the piece. When any chunk of a site loads, the site's other chunks are loaded a few at a time, so guards are posted before anyone gets there.
+
+The Mint's adit runs 34 blocks out from the foundry and may end in rock on a wide peak, so the vent is the way in that always reaches the surface. The Customs House pier can point inland, because a jigsaw cannot see the sea. The Treasury's bridges run far enough to reach rock on the two sides they point at.
+
 ## Build plan and decisions
 
 ### Build order

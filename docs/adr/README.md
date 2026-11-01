@@ -71,6 +71,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0061](0061-a-camouflage-door-is-an-opaque-block-that-draws-another-blocks-model.md) | A camouflage door is an opaque block that draws another block's model |
 | [0062](0062-a-hatch-shares-the-door-core-and-is-not-a-door.md) | A hatch shares the door core and is not a door |
 | [0063](0063-vanilla-materials-draw-vanilla-textures.md) | Vanilla materials draw vanilla textures |
+| [0065](0065-vault-rarity-is-read-by-the-placement-as-chunks-generate.md) | Vault rarity is read by the placement as chunks generate |
 
 ## Writing A New Record
 

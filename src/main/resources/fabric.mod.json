@@ -49,6 +49,7 @@
       "com.grahambartley.moredoors.gametest.VaultRelicGameTest",
       "com.grahambartley.moredoors.gametest.VaultStructureGameTest",
       "com.grahambartley.moredoors.gametest.VaultGenerationGameTest",
+      "com.grahambartley.moredoors.gametest.VaultSculkGameTest",
       "com.grahambartley.moredoors.gametest.AuditorGameTest",
       "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",
       "com.grahambartley.moredoors.gametest.CamouflageDoorGameTest",

@@ -15,8 +15,6 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 class StructureAuditTest {
 
@@ -55,14 +53,14 @@ class StructureAuditTest {
   }
 
   @Test
-  @DisplayName("the rise at the Bank front steps, read from the raw cells, is what the audit names")
-  void bankFrontStepsFail() {
+  @DisplayName("the Bank front steps rise one block per run, ending flush with the porch")
+  void bankFrontStepsPass() {
     final Template hall = library.template(BANK_HALL).orElseThrow();
-    assertEquals("minecraft:quartz_stairs", blockAt(hall, 17, 0, 29));
-    assertEquals(null, blockAt(hall, 17, 1, 29));
+    assertEquals("minecraft:quartz_stairs", blockAt(hall, 17, 0, 30));
+    assertEquals("minecraft:quartz_stairs", blockAt(hall, 17, 1, 29));
     assertEquals("minecraft:quartz_stairs", blockAt(hall, 17, 2, 28));
-    assertTrue(keys.contains("STAIR_RISE " + BANK_HALL + " 17,0,29"));
-    assertTrue(keys.contains("ENTRANCE_STEPS " + BANK_HALL + " 17,3,22"));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("STAIR_RISE " + BANK_HALL)));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("ENTRANCE_STEPS " + BANK_HALL)));
   }
 
   private static String blockAt(final Template template, final int x, final int y, final int z) {
@@ -74,25 +72,23 @@ class StructureAuditTest {
   }
 
   @Test
-  @DisplayName("the closet shutter can be walked around through the raw gap north of its wall")
-  void bankClosetShutterFails() {
+  @DisplayName("the closet shutter is closed in by a wall on every side")
+  void bankClosetShutterPasses() {
     final Template hall = library.template(BANK_HALL).orElseThrow();
     assertEquals("minecraft:quartz_bricks", blockAt(hall, 27, 3, 19));
-    assertEquals("minecraft:air", blockAt(hall, 27, 3, 18));
-    assertEquals("minecraft:air", blockAt(hall, 28, 3, 19));
-    assertTrue(keys.contains("BARRIER_BYPASS " + BANK_HALL + " 27,3,20"));
+    assertEquals("minecraft:quartz_bricks", blockAt(hall, 28, 3, 18));
+    assertEquals("minecraft:quartz_bricks", blockAt(hall, 29, 3, 18));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("BARRIER_BYPASS " + BANK_HALL)));
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "DOOR_GAP vault/bank/plains/hall_a 17,3,23",
-        "DOOR_GAP vault/bank/plains/hall_a 17,4,23",
-        "DOOR_HOLE vault/bank/plains/hall_a 16,5,23"
-      })
-  @DisplayName("the holes in the Bank front door are named")
-  void bankDoorGapsFail(final String key) {
-    assertTrue(keys.contains(key));
+  @Test
+  @DisplayName("the Bank front door is one pair of leaves with no cell between or over them")
+  void bankDoorHasNoGaps() {
+    final Template hall = library.template(BANK_HALL).orElseThrow();
+    assertEquals("minecraft:dark_oak_door", blockAt(hall, 17, 3, 23));
+    assertEquals("minecraft:dark_oak_door", blockAt(hall, 18, 3, 23));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("DOOR_GAP " + BANK_HALL)));
+    assertFalse(keys.stream().anyMatch(key -> key.startsWith("DOOR_HOLE " + BANK_HALL)));
   }
 
   @Test

@@ -138,6 +138,13 @@ def hull_keel(t, x0, x1, z0, z1, ytop, rows):
                 put(t, cx + a, y, cz + b, 'gilded_blackstone' if k == 0 else 'blackstone')
         put(t, cx, y, cz, 'gilded_blackstone')
 
+CORBELS = (
+    (((15, 3, 16), (18, 3, 13), (18, 3, 19), (21, 3, 16)), 'a keel fin tapers to a point under the hull'),
+    (((15, 13, 3), (21, 13, 3)), 'the foot of a buttress steps out from the hull like a corbel'),
+    (((3, 12, 26), (33, 12, 26), (2, 11, 8), (34, 11, 8), (27, 11, 1), (9, 11, 1)), 'the underside of a tower base steps in like a corbel'),
+)
+
+
 def gatehouse(variant):
     (W, H, D) = (37, CEILING - START_Y, 31)
     t = Tpl(f'vault/black_treasury/gatehouse_{variant}', W, H, D)
@@ -195,8 +202,8 @@ def gatehouse(variant):
     for x in (7, 13, 19):
         for z in (8, 18):
             t.fill(X(x), deck + 1, Z(z), X(x), roof - 1, Z(z), 'chiseled_polished_blackstone' if variant == 'a' else B)
-    t.fill(X(3), deck + 1, Z(7), X(25), Y(16), Z(7), B)
-    t.fill(X(3), deck + 1, Z(19), X(25), Y(16), Z(19), B)
+    t.fill(X(3), deck + 1, Z(7), X(25), roof - 1, Z(7), B)
+    t.fill(X(3), deck + 1, Z(19), X(25), roof - 1, Z(19), B)
     for z in (7, 19):
         for x in (5, 21):
             t.air(X(x), deck + 1, Z(z), X(x + 1), deck + 3, Z(z))
@@ -217,11 +224,13 @@ def gatehouse(variant):
     for (x, z) in ((10, 13), (16, 13)):
         t.fill(X(x), Y(18), Z(z), X(x), roof - 1, Z(z), CH)
         t.set(X(x), Y(17), Z(z), st('soul_lantern', hanging='true'))
-    t.lamp(X(4), Y(15), Z(13))
-    t.lamp(X(24), Y(15), Z(13))
-    t.lamp(X(14), roof - 1, Z(13))
-    t.bell(X(14), Y(17), Z(13), 'east')
-    t.fill(X(14), Y(18), Z(13), X(14), Y(20), Z(13), CH)
+    for x in (4, 24):
+        t.lamp(X(x), Y(14), Z(13))
+        t.fill(X(x), Y(15), Z(13), X(x), roof - 1, Z(13), CH)
+    t.lamp(X(13), roof - 1, Z(13), high=True)
+    t.bell(X(13), Y(17), Z(13), 'east')
+    t.fill(X(13), Y(18), Z(13), X(13), Y(20), Z(13), CH)
+    t.bell_pull((X(13), Y(17), Z(13)), X(13), deck + 2, Z(8) + 1, 'south')
     t.marker(X(8), deck + 1, Z(12), 'turnkey_post')
     t.marker(X(20), deck + 1, Z(14), 'turnkey_post')
     t.marker(X(14), deck + 1, Z(10), 'turnkey_post')
@@ -245,11 +254,14 @@ def gatehouse(variant):
         for dx in range(-2, 3):
             for dz in range(-2, 3):
                 t.set(cx + dx, roof + 1, cz + dz, 'gilded_blackstone' if abs(dx) + abs(dz) == 4 else 'polished_blackstone')
-        t.marker(cx, roof + 2, cz, 'chain')
-        heavy_chain(t, cx, cz, roof + 3, H - 7)
+        heavy_chain(t, cx, cz, roof + 2, H - 7)
+        t.marker(cx, roof + 3, cz, 'chain')
         anchor(t, cx, cz, H - 6)
     beam(t, X(9), X(19), Z(7), H - 5)
     beam(t, X(9), X(19), Z(20), H - 5)
+    for (cells, reason) in CORBELS:
+        for (x, y, z) in cells:
+            t.exempt(x, y, z, 'OVERHANG', reason)
     t.jigsaw(X(14), deck, D - 1, 'south', 'treasury_door', 'treasury_room', pool=MD + 'vault/black_treasury/vault_room', final='minecraft:polished_blackstone')
     t.jigsaw(0, deck, Z(13), 'west', 'treasury_gate', 'treasury_bridge', pool=MD + 'vault/black_treasury/bridge', final='minecraft:polished_blackstone')
     t.jigsaw(W - 1, deck, Z(13), 'east', 'treasury_gate', 'treasury_bridge', pool=MD + 'vault/black_treasury/bridge', final='minecraft:polished_blackstone')
@@ -328,11 +340,11 @@ def vault_room(variant):
     for x in range(4, W - 2, 4):
         t.fill(x, H - 2, 1, x, H - 2, D - 2, 'polished_blackstone_bricks')
     for (x, z) in ((10, 16), (22, 16), (16, 10), (16, 22)):
-        t.fill(x, H - 6, z, x, H - 3, z, st('chain', axis='y'))
+        t.fill(x, H - 6, z, x, H - 2, z, st('chain', axis='y'))
         t.set(x, H - 7, z, st('soul_lantern', hanging='true'))
-    t.lamp(16, H - 2, 16)
-    t.lamp(8, H - 2, 30)
-    t.lamp(24, H - 2, 30)
+    t.lamp(16, H - 2, 16, high=True)
+    t.lamp(8, H - 2, 30, high=True)
+    t.lamp(24, H - 2, 30, high=True)
     t.fill(9, 9, 28, 23, 9, 31, st('polished_blackstone_slab', type='bottom'))
     t.fill(13, 9, 29, 19, 9, 31, 'polished_blackstone')
     t.fill(12, 10, 30, 12, 13, 30, 'iron_bars')
@@ -346,8 +358,8 @@ def vault_room(variant):
     t.marker(16, 9, 16, 'boss_post')
     lockers(t, 2, 10, D - 2, W - 3, 13, D - 2, 'north')
     for (x, z) in ((4, 4), (28, 4), (4, 28), (28, 28)):
-        t.marker(x, 9, z, 'chain')
-        heavy_chain(t, x, z, 10, H - 3)
+        heavy_chain(t, x, z, 9, H - 3)
+        t.marker(x, 10, z, 'chain')
     t.jigsaw(16, 8, 0, 'north', 'treasury_room', 'treasury_door', final=SHELL)
     t.jigsaw(W - 1, 11, 16, 'east', 'treasury_room_side', 'treasury_skin', pool=MD + 'vault/black_treasury/skin_side', final=SHELL)
     t.jigsaw(0, 11, 16, 'west', 'treasury_room_side', 'treasury_skin', pool=MD + 'vault/black_treasury/skin_side', final=SHELL)
@@ -394,6 +406,8 @@ def skin_side(variant):
         bay_slits(t, x, B)
     if variant == 'b':
         tower(t, 17, 5, 3, B + 8, top + 6)
+    for y in (1, 3):
+        t.exempt(34, y, 0, 'OVERHANG', 'the end course of the wall face steps out like a corbel')
     t.jigsaw(17, B + 12, 0, 'north', 'treasury_skin', 'treasury_room_side', final='minecraft:polished_blackstone_bricks')
     return t
 

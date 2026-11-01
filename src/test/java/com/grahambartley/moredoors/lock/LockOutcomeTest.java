@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.lock;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.EnglishText;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class LockOutcomeTest {
@@ -32,5 +34,18 @@ class LockOutcomeTest {
   void silentOutcomesSayNothing(final LockOutcome outcome) {
     assertFalse(outcome.speaks());
     assertThrows(IllegalStateException.class, outcome::translationKey);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "REFUSED,SEALED",
+    "NO_KEY,SEALED",
+    "PICK_UNPICKABLE,SEAL_UNPICKABLE",
+    "PICKING,PICKING",
+    "PASS,PASS"
+  })
+  @DisplayName("a sealed door swaps the lock lines that talk about a key or breaking the door")
+  void aSealedDoorHasItsOwnWords(final LockOutcome outcome, final LockOutcome expected) {
+    assertEquals(expected, outcome.onSealedDoor());
   }
 }

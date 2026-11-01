@@ -88,7 +88,9 @@ public final class LockFeedback {
               PICK_GIVEN_UP,
               ALREADY_FITTED,
               BUILT_IN,
-              DISABLED ->
+              DISABLED,
+              SEALED,
+              SEAL_UNPICKABLE ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());
       case PICK_BROKEN -> Optional.of(ModSounds.pickBreak());

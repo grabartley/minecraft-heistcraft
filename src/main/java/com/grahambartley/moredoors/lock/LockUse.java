@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorPowerSettling;
 import com.grahambartley.moredoors.vault.seal.SealedDoorExits;
+import com.grahambartley.moredoors.vault.seal.SealedDoors;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
@@ -52,7 +53,7 @@ public final class LockUse {
     SealedDoorExits.freeFor(world, anchor, state, player);
     final LockConfig locks = TrapdoorLocks.rulesFor(config, state);
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
-    final LockOutcome decided =
+    final LockOutcome ruled =
         LockUseDecision.decide(
             held,
             fitted,
@@ -60,6 +61,7 @@ public final class LockUse {
             player.isSneaking(),
             fitted.filter(lock -> KeyAccess.hasAccess(player, lock.id())).isPresent(),
             locks);
+    final LockOutcome decided = SealedDoors.isSealed(state) ? ruled.onSealedDoor() : ruled;
     return switch (decided) {
       case FITTED ->
           act(world, anchor, player, LockApplication.apply(world, anchor, player, held, decided));

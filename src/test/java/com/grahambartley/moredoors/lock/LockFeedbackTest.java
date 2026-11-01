@@ -40,7 +40,9 @@ class LockFeedbackTest {
     "PICK_GIVEN_UP,block.door.rattle",
     "ALREADY_FITTED,block.door.rattle",
     "BUILT_IN,block.door.rattle",
-    "DISABLED,block.door.rattle"
+    "DISABLED,block.door.rattle",
+    "SEALED,block.door.rattle",
+    "SEAL_UNPICKABLE,block.door.rattle"
   })
   @DisplayName("every outcome the door reacts to picks the sound that describes it")
   void everyAudibleOutcomeHasItsSound(final LockOutcome outcome, final String expected) {
@@ -73,7 +75,9 @@ class LockFeedbackTest {
         "PICK_GIVEN_UP",
         "ALREADY_FITTED",
         "BUILT_IN",
-        "DISABLED"
+        "DISABLED",
+        "SEALED",
+        "SEAL_UNPICKABLE"
       },
       mode = EnumSource.Mode.EXCLUDE)
   @DisplayName("an outcome that changes nothing about the door makes no sound")

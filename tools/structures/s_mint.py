@@ -16,15 +16,16 @@ def head(variant):
     t.fill(2, 7, 2, 8, 7, 8, st('polished_blackstone_slab', type='bottom'))
     t.fill(3, 7, 3, 7, 7, 7, 'polished_blackstone_bricks')
     t.fill(4, 8, 4, 6, 9, 6, 'polished_blackstone_bricks')
-    t.set(5, 10, 5, st('iron_bars'))
+    t.set(5, 10, 5, st('polished_blackstone_brick_slab', type='bottom'))
     t.air(5, 8, 5, 5, 9, 5)
-    t.air(5, 1, 3, 5, 3, 3)
+    t.air(5, 1, 3, 5, 2, 3)
+    t.air(4, 1, 1, 6, 1, 2)
+    t.set(5, 3, 3, base)
     door(t, 5, 1, 3, 'spruce_door', 'south')
     t.fill(5, 0, 5, 5, 0, 5, AIR)
-    for y in range(1, 6):
-        t.set(5, y, 6, st('ladder', facing='north'))
-    t.set(5, 0, 6, st('ladder', facing='north'))
-    t.set(5, 0, 7, base)
+    for y in range(0, 6):
+        t.set(5, y, 6, base)
+        t.set(5, y, 5, st('ladder', facing='north'))
     t.set(5, 5, 4, st('lantern', hanging='true'))
     t.jigsaw(5, 0, 4, 'down', 'mint_head', 'mint_vent_top', pool=MD + 'vault/mint/vent', final='minecraft:' + base)
     return t
@@ -41,9 +42,9 @@ def vent(variant):
     for y in range(H):
         t.set(3, y, 4, st('ladder', facing='north'))
     for y in range(4, H, 8):
-        t.fill(2, y, 2, 4, y, 2, 'iron_bars')
-        t.set(2, y, 3, st('chain', axis='y'))
-        t.set(2, y + 1, 2, st('soul_lantern', hanging='false')) if variant == 'b' else None
+        for x in (2, 4):
+            t.set(x, y, 2, 'deepslate_bricks')
+            t.set(x, y + 1, 2, st('soul_lantern' if variant == 'b' else 'lantern', hanging='false'))
     t.jigsaw(3, H - 1, 3, 'up', 'mint_vent_top', 'mint_head', final='minecraft:air')
     t.jigsaw(3, 0, 3, 'down', 'mint_vent_bottom', 'mint_foundry_top', pool=MD + 'vault/mint/foundry', final='minecraft:air')
     return t
@@ -83,6 +84,8 @@ def foundry(variant):
     t.fill(1, 9, 9, W - 2, 9, 9, 'iron_bars')
     stair_flight(t, 28, 8, 2, 0, 1, 6, 'polished_blackstone_brick_stairs', width=2, wx=1, wz=0, clear=3, fill=None)
     t.fill(26, 8, 2, 29, 8, 2, st('polished_blackstone_slab', type='top'))
+    for x in (26, 29):
+        t.fill(x, 2, 2, x, 7, 2, 'polished_blackstone_bricks')
     for x in (10, 11, 22, 23, 30, 31):
         t.set(x, 2, 4, st('anvil', facing='east'))
     t.fill(13, 2, 16, 15, 3, 18, 'cobbled_deepslate')
@@ -106,7 +109,9 @@ def foundry(variant):
     t.set(24, 2, 16, 'lava_cauldron')
     for x in (10, 18, 26, 34):
         t.set(x, 10, 12, st('chain', axis='y')) if t.get(x, 10, 12) == AIR else None
-    t.fill(1, 2, 19, 6, H - 8, 19, wall)
+    t.fill(1, 2, 19, 6, 10, 19, wall)
+    t.fill(7, 2, 19, 7, 10, 23, wall)
+    t.fill(1, 10, 19, 7, H - 3, 23, wall)
     t.air(4, 2, 19, 5, 4, 19)
     for x in (4, 5):
         for yy in (2, 3, 4):
@@ -118,6 +123,8 @@ def foundry(variant):
     t.fill(37, 6, 7, 37, 7, 7, st('chain', axis='y'))
     t.set(37, 5, 7, st('bell', facing='east', attachment='ceiling'))
     t.fixtures.append(('bell', (37, 5, 7)))
+    t.bell_pull((37, 5, 7), 37, 3, 7, 'south', top=5)
+    t.bell_pull((13, 5, 7), 13, 3, 7, 'south', top=5)
     t.fill(21, 2, 5, 21, 3, 5, 'polished_blackstone_bricks')
     t.set(13, 5, 7, st('bell', facing='east', attachment='ceiling'))
     t.fixtures.append(('bell', (13, 5, 7)))
@@ -129,6 +136,7 @@ def foundry(variant):
     t.fill(14, 9, 15, 14, 15, 15, st('chain', axis='y'))
     t.fill(30, 9, 15, 30, 15, 15, st('chain', axis='y'))
     t.lamp(38, 5, 12)
+    t.fill(38, 6, 12, 38, 11, 12, st('chain', axis='y'))
     t.marker(24, 2, 12, 'route')
     t.marker(10, 2, 14, 'route')
     t.marker(35, 2, 11, 'route')
@@ -145,6 +153,10 @@ def foundry(variant):
     t.air(2, H - 1, 2, 4, H - 1, 4)
     t.fill(2, H - 2, 2, 4, H - 2, 4, AIR)
     t.fill(3, 2, 3, 3, H - 1, 3, AIR)
+    for y in range(2, H):
+        t.set(3, y, 4, st('ladder', facing='north'))
+    for y in range(2, H - 1):
+        t.set(3, y, 5, 'deepslate_bricks')
     t.jigsaw(3, H - 1, 3, 'up', 'mint_foundry_top', 'mint_vent_bottom', final='minecraft:air')
     t.jigsaw(0, 1, 12, 'west', 'mint_adit_in', 'mint_adit_out', pool=MD + 'vault/mint/adit', final='minecraft:stone_bricks')
     t.air(W - 1, 2, 11, W - 1, 4, 12)
@@ -231,7 +243,7 @@ def vault_room(variant):
     for (x, z) in ((4, 9), (12, 9), (18, 9)):
         t.set(x, H - 3, z, st('lantern', hanging='true'))
         t.set(x, H - 2, z, st('chain', axis='y'))
-    t.lamp(8, H - 2, 9)
+    t.lamp(8, H - 2, 9, high=True)
     lockers(t, 2, 3, 1, W - 3, 6, 1, 'south')
     lockers(t, 2, 3, D - 2, W - 3, 6, D - 2, 'north')
     lockers(t, W - 2, 3, 2, W - 2, 6, D - 3, 'west')

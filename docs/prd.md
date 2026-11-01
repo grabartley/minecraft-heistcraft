@@ -34,7 +34,7 @@ More Doors makes doors match the buildings players actually build. A single door
 
 More Doors is not a protection mod. It has no claims, no player regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
 
-It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in knocking, in locking unless a style's own rule says otherwise, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture.
+It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in knocking, in locking unless a style's own rule says otherwise, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture. Nor are the decorative blocks that dress generated structures, which have no recipe and are never sold.
 
 It does not notify players who are not there. Knocking and doorbells are sound, audible to players in range at the time, and nothing in the mod delivers a message to an offline player.
 
@@ -72,6 +72,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | Pet doors for untamed animals | An open flap for any animal is a door that lets everything in |
 | A drawbridge that lowers onto blocks | Deciding what happens to a block in the deck's path is a griefing question the mod has no ownership model to answer |
 | Stained glass patterns and banners on doors | One colour per door keeps the dye rule to a single value |
+| Moving shadows from vault lamps | Block light cannot cast them, and the red beams and room pulse carry the alarm without them |
 
 ## 3. Actors
 
@@ -106,6 +107,8 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Trapdoor** | Any block the game treats as a trapdoor, whether vanilla or from another mod. It is one cell, and is never resized. It takes a lock the way a door does |
 | **Hatch** | A door for a horizontal opening, sized by what it fills. It is not a door style, and has no motion from the door list |
 | **Vault structure** | A generated structure holding one or more sealed vaults |
+| **Vault lamp** | A structure's lamp, which turns a red beam and pulses while its structure is at alarm or failsafe |
+| **Bell pull** | A rope from a bell down to a cleat at chest height on the floor, where a bell is rung or cut off |
 | **Reinforced shell** | The unbreakable, unobtainable blocks enclosing a vault room |
 | **Sealed vault door** | A vault door in a vault structure, which cannot be broken |
 | **Ward** | The space a vault structure protects from teleporting in |
@@ -119,10 +122,14 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Sovereign Key** | An item forged from Seals, which opens a netherite vault door |
 | **Deed** | A rare item that retires the structure it came from |
 | **Heist kit** | The survey map, stethoscope, rope cutters, and thermal drill |
+| **Stolen emeralds** | Emeralds paid by a deposit box, stamped as stolen, which only a Fence takes |
+| **Fence** | A villager profession that trades in stolen emeralds |
+| **Hideout** | A hidden room under a village building, home to one Fence |
 | **Key** | An item carrying a UUID. Any key whose UUID matches a lock operates that lock |
 | **Locksmith** | A villager profession that sells locks and picks and copies keys |
 | **Keyring** | A container item holding keys, whose contents grant access exactly as loose keys do |
-| **Lockpick** | An item enabling an attempt to unlock a lock without its key |
+| **Lockpick** | An item enabling an attempt to unlock a lock without its key. Lockpicks come in the tiers 5.6 lists |
+| **Rating** | The highest metal a pick works at its best on |
 | **Metal tier** | The ordered difficulty axis shared by locks, keys, and picking: gold, copper, iron, diamond, netherite |
 | **Server configuration** | The authoritative option values, stored per world, owned and written only by the server |
 | **Client state** | Per-installation interface preferences, stored in the client's configuration directory and sent nowhere |
@@ -375,14 +382,27 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 Holding a lockpick and lacking a matching key, the player shift right-clicks a locked door. By default this opens the minigame, where the player aims the pick to find a hidden sweet spot and turns the lock. With the minigame off, a timer scaled by the lock's metal runs while the player stays near the door with the pick in hand, and they do not need to keep holding use. In both modes a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
 
+| Pick | Rated for | Durability | Comes from |
+|---|---|---|---|
+| Lockpick | Copper | 24 | Crafting, locksmiths, loot |
+| Steel Pick | Iron | 16 | A Fence |
+| Master Pick | Diamond | 10 | A Fence, and rarely deep vault loot |
+| Whisper Pick | Diamond | 24 | The Black Treasury |
+
+| Pick against lock | Effect |
+|---|---|
+| Matched or better | The lock's own numbers. A better pick than needed adds a little hint reach |
+| One tier under | A sweet spot about half as wide, two thirds of the hint reach, slips about 1.5 times as fast, double wear |
+| Two or more under | A one degree sweet spot, almost no hint, slips in a few ticks, triple wear |
+
 | Requirement | Statement |
 |---|---|
 | PICK-1 | Picking difficulty scales across the metal tiers from gold, through copper, iron, and diamond, to netherite |
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
-| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier, or, with the minigame off, a timed attempt whose duration is set by the tier |
+| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier and the pick's rating, or, with the minigame off, a timed attempt whose duration is set by the tier |
 | PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
-| PICK-5 | A lockpick wears as a tool: forcing a stuck lock until it slips costs one to three points by metal, abandoning an attempt costs four, and at zero the pick snaps. An attempt ended by something other than the player, such as an operator changing the picking settings, or by disconnecting, costs nothing. A creative player's pick never wears |
-| PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing |
+| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. Strain never eases during an attempt. A slip costs one to three points by metal and clears the strain, abandoning an attempt costs four, and strain left when the player opens the lock or gives up becomes wear, rounded up, so only a clean pick costs nothing. At zero the pick snaps. An attempt ended by something other than the player, such as an operator changing the picking settings, or by disconnecting, costs nothing. A creative player's pick never wears |
+| PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing but the wear PICK-5 sets |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
 | PICK-8 | A player disconnecting mid-attempt leaves no residual state |
 | PICK-9 | A picking animation plays for the picking player and for every other player who can see them |
@@ -391,6 +411,9 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 | PICK-12 | Picking can be disabled independently of locks |
 | PICK-13 | The interactive minigame replaces the timer against the same server-side validation, and a server can fall back to the timer |
 | PICK-14 | The server holds the solution and validates every attempt. The client renders and sends input only |
+| PICK-15 | Any pick can try any lock but netherite, on the terms the table above sets, whether the lock is a player's or a vault's |
+| PICK-16 | The server reads the rating from the held pick, so a client cannot claim a better one |
+| PICK-17 | A locksmith sells Steel and Master Picks at a high price while the Fence is off, so they stay reachable |
 
 **Not supported:** picking a netherite lock; picking without a lockpick; picking invisibly; a client declaring an attempt successful; picking a door that carries no lock.
 
@@ -505,9 +528,9 @@ A vault door takes its time. It swings open slowly, visibly, and can be seen com
 
 | Requirement | Statement |
 |---|---|
-| VAULT-1 | A vault door takes two seconds to swing fully open or fully closed, animating the whole way |
+| VAULT-1 | A vault door takes `vaultDoorSeconds`, six by default, to open or close, animating the whole way: the wheel turns, the bolts draw, a short pause, then the leaf swings with a slow start and a heavy stop. Its sounds run the whole length. A placed vault door and a sealed one take the same time |
 | VAULT-2 | Interacting with a vault door mid-swing reverses it from where it is |
-| VAULT-3 | Collision during the swing is coherent, and a player can never be trapped inside a vault door as it moves |
+| VAULT-3 | Collision during the swing matches what is drawn, a player cannot walk through until the leaf has moved far enough, and a player can never be trapped inside a vault door as it moves |
 | VAULT-4 | Two clients observing the same vault door see the same swing, driven by the server |
 
 **Not supported:** a vault door that snaps open; a swing speed set per door.
@@ -590,7 +613,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 #### Feature Sections
 
-Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.16 to 5.25 are these defaults.
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.11 and 5.16 to 5.26 are these defaults.
 
 | Section | Option | Default | Range |
 |---|---|---|---|
@@ -609,6 +632,7 @@ Every feature below has one settings section, following the same shape: one type
 | `builtInLocks` | `netheriteDoorMetal` | Netherite | Any metal |
 | `builtInLocks` | `vaultHatchMetal` | Iron | Any metal |
 | `builtInLocks` | `builtInStartsLocked` | Off | |
+| `builtInLocks` | `vaultDoorSeconds` | 6 | 2 to 20 |
 | `switches` | `keyholesEnabled` | On | |
 | `switches` | `keyholePulseTicks` | 100 | 20 to 1200 |
 | `switches` | `keyholeLatchEnabled` | On | |
@@ -651,6 +675,10 @@ Every feature below has one settings section, following the same shape: one type
 | `vaults` | `deedsEnabled` | On | |
 | `vaults` | `deedChance` | 5% | 0 to 100% |
 | `vaults` | `skeletonKeyEnabled` | On | |
+| `fence` | `fenceEnabled` | On | |
+| `fence` | `hideoutChance` | 33% | 0 to 100% |
+| `fence` | `fencePriceScale` | 100% | 25 to 400% |
+| `fence` | `stolenOnly` | On | |
 
 | Requirement | Statement |
 |---|---|
@@ -686,7 +714,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
 | UI-10 | Editability follows the player's permission level, not the player count. A player who holds operator permission in the world they are connected to may edit server-owned values, which in a world they host is ordinarily the case |
-| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, hatch, lock, and key, the keyring, the lockpick, the doorbell, the alarm tumbler, the keyhole switch, the Gate Lever, the Locksmith's Bench, and every heist item |
+| UI-11 | Every item the mod ships has a recipe viewer info entry that says what it does: each door, hatch, lock, and key, the keyring, each lockpick, the doorbell, the alarm tumbler, the keyhole switch, the Gate Lever, the Locksmith's Bench, and every heist item |
 
 **Not supported:** a screen-only option; a client changing a server-owned value; a recipe viewer being required.
 
@@ -810,7 +838,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | The heist kit, on worlds with vaults enabled | Diamonds |
+| Master | Lockpicks, a stethoscope, and Waystation survey maps, on worlds with vaults enabled | Diamonds |
 
 | Requirement | Statement |
 |---|---|
@@ -826,7 +854,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | SMITH-10 | A locksmith offers every trade of a level, not a random two |
 | SMITH-11 | One shift click on a result buys one lock with one key, or one copied key. A full inventory refuses a lock and gives no key |
 | SMITH-12 | Key copying takes a key of any metal, and the copy is the same metal. A key not cut to any lock cannot be copied |
-| SMITH-13 | With vaults off, the master level sells nothing and buys diamonds. With `vaultsEnabled` on, it also sells a stethoscope, rope cutters, a thermal drill while `drillEnabled` is on, and one survey map for each structure type that generates. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
+| SMITH-13 | With vaults off, the master level sells nothing and buys diamonds. With `vaultsEnabled` on, it sells the kit the table lists. With `fenceEnabled` off as well, it also sells rope cutters, a thermal drill while `drillEnabled` is on, one survey map for each structure type that generates, and the picks PICK-17 names. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
 | SMITH-14 | `locksmithShopsEnabled` and `locksmithEnabled` apply to chunks generated after a change, with no restart |
 
 **Not supported:** a villager that copies a key it has not been handed; shops in existing villages; a locksmith who picks locks for the player.
@@ -961,7 +989,7 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 | HATCH-8 | Hatches work with knocking, and every lock rule that applies to a door applies to a hatch |
 | HATCH-9 | A vanilla trapdoor keeps its size |
 | HATCH-10 | A hatch identifier ends in `_hatch`, and the STYLE rules do not apply to hatches |
-| HATCH-11 | A vault hatch takes two seconds to open or close, as VAULT-1 to VAULT-4 say of a vault door |
+| HATCH-11 | A vault hatch takes `vaultDoorSeconds` to open or close, as VAULT-1 to VAULT-4 say of a vault door |
 | HATCH-12 | A cell can hold a hatch if it and the cell above it are open. The clicked level needs a floor block within reach, which is a solid block with open space above it |
 | HATCH-13 | An opening wider than the maximum gets the largest hatch centred on the click, as SIZE-9 says of a door |
 | HATCH-14 | An even longer side splits, and the leaves hinge at its two ends. Otherwise one leaf hinges along the longer side. A square leaf hinges on the side away from the placer |
@@ -1012,9 +1040,11 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
 | HEIST-11 | Slips, or giving up part way in timer mode, snapped picks, being seen, tripwires, loud movement, and each box looted past the first add heat. A harder lock's slip adds more |
 | HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
-| HEIST-13 | Heat is shown through bells, lamps, music, and enemy behaviour, with no meter on the screen |
-| HEIST-14 | At stirring, where a structure has guards, they walk to the last noise, and a Bellringer runs for a bell. Stopping the Bellringer lets heat cool. A rung bell raises heat to alarm |
+| HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, and enemy behaviour, with no meter on the screen |
+| HEIST-14 | At stirring, where a structure has guards, they walk to the last noise, and a Bellringer runs for a bell pull. Stopping the Bellringer lets heat cool. A rung bell raises heat to alarm |
 | HEIST-15 | At alarm, where a structure has them, bells ring, shutters fall on side routes, and squads leave barracks doors, scaled by the number of players nearby |
+| HEIST-56 | In every structure, a klaxon sounds from the lamps through alarm and failsafe, and stops when heat falls below alarm. It is heard inside the building and near its outside, and no alarm cue depends on the music slider |
+| HEIST-57 | Through alarm and failsafe, each vault lamp turns red beams that stop at walls and sweep a red patch across them, surfaces lit by block light pulse red for a player inside the structure, and the lamp's own light beats slowly. All of it falls away as heat falls |
 | HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs. Both wait while no player is at the structure, and go on from where they stopped |
 | HEIST-17 | Taking a vault's top prize always raises heat to alarm. Clean run rewards judge heat as it stood just before |
 | HEIST-18 | Levels of one structure share one heat value |
@@ -1035,7 +1065,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 |---|---|
 | HEIST-23 | Picking a sealed vault door follows the normal picking rules for its metal |
 | HEIST-24 | A thermal drill opens any sealed vault door but netherite. It takes three minutes, always raises heat to alarm, and stops if it is not defended, which means no player in survival or adventure is within 8 blocks. It resumes when one returns, and is used up when it breaks through |
-| HEIST-25 | Rope cutters disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type |
+| HEIST-25 | Rope cutters on its pull disable a bell for that structure's run, a stethoscope gives a short sound when a pick is nearer the sweet spot, and a survey map points to the nearest vault of its structure type |
 | HEIST-26 | A netherite vault door opens only with a Sovereign Key, forged from Seals, three by default. A player gets one Seal from each Deep Reserve they rob |
 | HEIST-27 | PICK-2 holds: a netherite vault door can never be picked |
 
@@ -1060,8 +1090,9 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-53 | With `deepReserveEnabled` off, Seals come from a Bank's lowest level. With both off, the Black Treasury does not generate |
 | HEIST-54 | A sealed vault door is a `vault_door` placed by the structure, whatever its metal, and opens by use like one |
 | HEIST-55 | A survey map skips vaults its holder has taken a share from, and is bought for one structure type |
-| HEIST-49 | The Whisper Pick is a lockpick that makes no scrape and never slips faster than a plain pick |
+| HEIST-49 | The Whisper Pick is a lockpick that makes no scrape |
 | HEIST-50 | The Vault Crown is worn in the head slot, as a trophy with no armour value |
+| HEIST-58 | Vault loot pays about one lockpick per ten shares. A deposit box pays emeralds as stolen emeralds |
 
 #### Keeping A Vault
 
@@ -1080,8 +1111,24 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 |---|---|
 | HEIST-33 | The Counting Order is an illager faction. Its members are the Turnkey, the Bellringer, the Clerk, the Bailiff, and the Auditor |
 | HEIST-34 | The Auditor is the Black Treasury's boss, and scales to the stolen goods the player carries |
+| HEIST-59 | Every bell has a pull a Bellringer can reach on foot, on a route that crosses the room so a player can stop him. A short ring at the pull swings the bell. A blocked Bellringer stands down, and a cut pull looks cut |
+| HEIST-60 | A Bailiff stands at his post until he sees a player or the structure reaches alarm, then walks after them until they die or leave. He never sprints or leaps, so a sprinting player escapes and a player who stops is caught. With no player inside, he walks back |
+| HEIST-61 | A Bailiff's heavy armoured tread is heard through walls at short range |
+| HEIST-62 | Each Counting Order member has its own walk, idle actions, action or attack, hit reaction, and death |
+| HEIST-63 | Every attack has a wind up a player can read, and its hit lands when the animation shows it |
 
-**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist.
+#### Building The Structures
+
+| Requirement | Statement |
+|---|---|
+| HEIST-64 | In every variant, biome, and rotation, every room and fixture can be reached on foot from every way in, and guards can walk every route a player can |
+| HEIST-65 | A stair rises one block per run and meets the ground at any site. A door joins two different spaces, and a pair of leaves has nothing between them |
+| HEIST-66 | A shut shutter or cage closes what it guards, so no walkable route gets round it. The way out HEIST-19 keeps is the one exception |
+| HEIST-67 | Nothing floats, no barrier stands without a reason, and no shell or jacket shows above ground without a building around it |
+| HEIST-68 | Every room can be named by looking at it, and every structure holds lore books and a room built around a story |
+| HEIST-69 | A structure's decorative blocks have no effect on play |
+
+**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist; ringing a bell by any means but its pull or a rung alarm.
 
 **Enforcement:** the server owns heat, the seal, every failsafe, and each player's share. A client cannot report that it was unseen.
 
@@ -1113,6 +1160,38 @@ A portcullis takes no padlock. A Gate Lever raises and lowers it with no wire, s
 **Not supported:** a Gate Lever on any door but the portcullis; a padlock on a lever or a portcullis; linking a vanilla lever; a lever that links to several gates.
 
 **Enforcement:** the server stores each link and moves the portcullis. A client cannot move a gate it has no lever for.
+
+### 5.26 Fence Stolen Goods
+
+**Actor:** the player.
+
+Honest villagers refuse the emeralds a vault pays. The player finds a hidden hideout under a village, where a Fence takes stolen emeralds and sells the gear for the next vault, so small vaults pay for what opens big ones.
+
+| Level | Comes after | Sells |
+|---|---|---|
+| Novice | A Waystation | Laundering, rope cutters, Customs House and Mint survey maps |
+| Apprentice | A Customs House or Mint | Steel Picks, Bank survey maps |
+| Journeyman | A Bank | Master Picks, thermal drills, Deep Reserve survey maps, a one use item that eases strain on a lock |
+| Expert | A Deep Reserve | Quiet footwear that lowers noise heat, a tool that holds a Bellringer back |
+| Master | A Black Treasury | Black Treasury survey maps, and a unique trophy |
+
+| Requirement | Statement |
+|---|---|
+| FENCE-1 | A trade with any villager but a Fence refuses a stolen stack, in the trade screen and through autofill |
+| FENCE-2 | A Fence trades in stolen emeralds only, and goods he sells are never stamped |
+| FENCE-3 | A Fence launders stolen emeralds into ordinary ones at a poor rate, so a player is never stuck with them |
+| FENCE-4 | A Fence levels by trading. His prices are set from what vaults pay, so a level takes about two raids of the tier below, and `fencePriceScale` scales them |
+| FENCE-5 | With `stolenOnly` off, stolen emeralds spend anywhere and a Fence takes both kinds |
+| FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled` |
+| FENCE-7 | With `vaultsEnabled` and `fenceEnabled` on, `hideoutChance` of newly generated villages hold one hideout, in the village's style, in plains, desert, savanna, snowy, and taiga villages |
+| FENCE-8 | A hideout is reached by a hidden way down from an ordinary building, with a clue above ground. It stays dry and survives a raid |
+| FENCE-9 | A hideout holds one persistent Fence, who never despawns, and his job site block |
+| FENCE-10 | With vaults or the Fence off, a new village has no reachable hideout and no Fence. Fences already in the world keep trading |
+| FENCE-11 | Hideouts are added without overriding vanilla's village data, and a data pack can change them |
+
+**Not supported:** hideouts in existing villages; a Fence taken up by a villager outside a hideout; a stolen stamp on goods a player did not steal.
+
+**Enforcement:** the server owns trades and the stolen stamp.
 
 ## 6. Permissions
 
@@ -1171,7 +1250,8 @@ Operator permission carries no authority over locks. An operator holds no master
 | Which players are in range of an automatic door | Draws the door opening |
 | Which entities pass through a pet door, and whether a drawbridge may lower | Draws the flap and the deck |
 | A camouflage door's look per cell | Draws the copied block |
-| Heat, failsafes, and each player's vault share | Plays the sounds and lights it is sent |
+| Heat, failsafes, and each player's vault share | Plays the sounds it is sent, and draws the siren light for the heat band it is told, timed from world time so every client matches |
+| Each enemy's state, and when its attack lands | Plays that state's animation |
 
 | Requirement | Statement |
 |---|---|
@@ -1241,6 +1321,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-10 | A vault structure costs nothing while no player is inside its ward |
 | PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
 | PERF-12 | Advancements add no per-tick cost, except one distance check per tick for the five seconds after a player rings a doorbell |
+| PERF-13 | Vault lamps cost nothing to draw while their structure is quiet, and a lamp's light changes on its beat and never between. Six active lamps in a room, or thirty enemies in view, stay close to normal frame time |
 
 ### Persistence
 
@@ -1282,6 +1363,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
+| A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off |
 
 ### Compatibility
 
@@ -1289,7 +1371,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 |---|---|
 | COMPAT-1 | A vanilla door carrying a lock remains a completely vanilla block |
 | COMPAT-2 | The mod never replaces a vanilla block to attach behaviour to it |
-| COMPAT-3 | Uninstalling the mod leaves an ordinary world of ordinary doors. Generated vaults and shops lose their mod blocks |
+| COMPAT-3 | Uninstalling the mod leaves an ordinary world of ordinary doors. Generated vaults, shops, and hideouts lose their mod blocks |
 | COMPAT-4 | Other mods inspecting vanilla doors continue to work |
 | COMPAT-5 | The mod's surface against vanilla stays minimal, so mods touching doors are not gratuitously conflicted with |
 | COMPAT-6 | Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none installed |
@@ -1301,6 +1383,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-12 | A trapdoor carrying a lock remains the block it was |
 | COMPAT-14 | A camouflage door draws through the Fabric renderer API only, and tells connected texture mods what it looks like through Fabric's block appearance call. A renderer without that API draws it as plain stone |
 | COMPAT-13 | Mods that add items through loot tables, such as Artifacts, work with vault boxes with no integration written for them |
+| COMPAT-15 | Siren light reads correctly with Sodium, and with Iris and a common shader pack. No dynamic lights mod is needed |
 
 ## 9. Release Criteria
 
@@ -1319,6 +1402,7 @@ A release ships when these hold, whatever the schedule.
 | REL-9 | Every command node and configuration option is documented with its default and valid range |
 | REL-10 | Every behaviour that only exists in a running world is covered by a test that runs in one |
 | REL-11 | Every operation that moves or grants items is covered by a test asserting conservation |
+| REL-12 | No generated structure has an open fault from the structure audit in [`design/vault-heists.md`](design/vault-heists.md) |
 
 ## 10. References
 
@@ -1330,5 +1414,5 @@ This document holds no status, no reasoning, and no acceptance criteria. Those l
 | Acceptance criteria for a specific piece of work | The issue that owns it |
 | Why the mod is built this way | [`adr/`](adr/) |
 | How the code is expected to be written and tested | [`standards.md`](standards.md) |
-| What the features in 5.16 to 5.25 look like | [`design/`](design/) |
+| What the features in 5.16 to 5.26 look like | [`design/`](design/) |
 | How to build, run, and test the mod | [`../README.md`](../README.md) |

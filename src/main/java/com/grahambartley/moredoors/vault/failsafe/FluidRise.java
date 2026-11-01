@@ -17,6 +17,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -108,9 +109,15 @@ public final class FluidRise {
       final ServerWorld world, final List<BlockPos> found, final Set<BlockPos> standing) {
     for (final BlockPos pos : found) {
       if (!standing.contains(pos)) {
-        world.setBlockState(pos, Blocks.AIR.getDefaultState());
+        world.setBlockState(pos, emptied(world.getBlockState(pos)));
       }
     }
+  }
+
+  private static BlockState emptied(final BlockState state) {
+    return state.contains(Properties.WATERLOGGED)
+        ? state.with(Properties.WATERLOGGED, false)
+        : Blocks.AIR.getDefaultState();
   }
 
   private static Optional<BlockBox> clipped(final BlockBox ward, final ChunkPos chunk) {
@@ -153,11 +160,18 @@ public final class FluidRise {
             box.getMaxX(),
             box.getMaxY(),
             box.getMaxZ())) {
-      if (world.getBlockState(pos).isOf(fluid)) {
+      if (holdsFluid(world.getBlockState(pos))) {
         found.add(pos.toImmutable());
       }
     }
     return found;
+  }
+
+  private boolean holdsFluid(final BlockState state) {
+    return state.isOf(fluid)
+        || (fluid == Blocks.WATER
+            && state.contains(Properties.WATERLOGGED)
+            && state.get(Properties.WATERLOGGED));
   }
 
   private void openSources(final ServerWorld world, final VaultSite site, final long seconds) {

@@ -33,6 +33,7 @@ import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
@@ -127,6 +128,29 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
                     countInWard(context, FluidTags.WATER) == 0, "The ward should drain");
                 rig.finish();
               });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void drainingAlsoDriesBlocksTheWaterSoakedInto(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
+    final BlockPos soaked = new BlockPos(4, 1, 5);
+    context.setBlockState(soaked, Blocks.IRON_TRAPDOOR.getDefaultState());
+    final BlockPos dry = context.getAbsolutePos(soaked);
+    final ServerWorld world = context.getWorld();
+    runFor(rig, context, 1);
+    world.setBlockState(dry, world.getBlockState(dry).with(Properties.WATERLOGGED, true));
+    restore(rig, context);
+    context.waitAndRun(
+        RESTORE_TICKS,
+        () -> {
+          context.assertTrue(
+              world.getBlockState(dry).isOf(Blocks.IRON_TRAPDOOR), "The trapdoor stays");
+          context.assertTrue(
+              !world.getBlockState(dry).get(Properties.WATERLOGGED), "The trapdoor dries out");
+          context.assertTrue(countInWard(context, FluidTags.WATER) == 0, "Nothing keeps running");
+          rig.finish();
         });
   }
 

@@ -312,7 +312,12 @@ public final class VaultSiteAuditGameTest implements FabricGameTest {
     final KnownFaults.Verdict verdict = KnownFaults.compare(faults, KnownFaults.keys(knownLines()));
     MoreDoors.LOGGER.info("Site audit verdict:\n{}", verdict.report());
     context.assertTrue(
-        verdict.fresh().isEmpty(), verdict.fresh().size() + " new faults, see " + REPORT);
+        verdict.passes(),
+        verdict.fresh().size()
+            + " new faults and "
+            + verdict.fixed().size()
+            + " stale known lines, see "
+            + REPORT);
     context.complete();
   }
 }

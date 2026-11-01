@@ -4,6 +4,12 @@ def door(t, x, y, z, block, facing, hinge='left'):
     t.set(x, y, z, st(block, facing=facing, half='lower', hinge=hinge, open='false', powered='false'))
     t.set(x, y + 1, z, st(block, facing=facing, half='upper', hinge=hinge, open='false', powered='false'))
 
+def door_pair(t, x, y, z, block, facing):
+    low_left = facing in ('north', 'east')
+    (dx, dz) = (1, 0) if facing in ('north', 'south') else (0, 1)
+    door(t, x, y, z, block, facing, 'left' if low_left else 'right')
+    door(t, x + dx, y, z + dz, block, facing, 'right' if low_left else 'left')
+
 def gable_x(t, x0, x1, z0, z1, y, stairs, slab, fill, fill_end=None, over=1):
     h = 0
     (a, b) = (z0, z1)

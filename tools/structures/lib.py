@@ -173,9 +173,28 @@ class Tpl:
         s.set(x, y, z, st('bell', facing=facing, attachment=attachment))
         s.fixtures.append(('bell', (x, y, z)))
 
-    def lamp(s, x, y, z):
+    def lamp(s, x, y, z, high=False):
         s.set(x, y, z, MD + 'vault_lamp')
         s.fixtures.append(('lamp', (x, y, z)))
+        if high:
+            s.exempt(x, y, z, 'REACH', 'an alarm lamp hangs from the ceiling out of hand reach so its beams clear heads, and no player action touches it')
+
+    def bell_pull(s, bell, px, py, pz, side, top=None):
+        (bx, by, bz) = bell
+        step = DIR[side]
+        s.set(px, py, pz, st(MD + 'vault_bell_pull', facing=side, cut='false'))
+        s.fixtures.append(('bell_pull', (px, py, pz)))
+        rope_top = by + 1 if top is None else top
+        for y in range(py + 1, rope_top):
+            s.set(px, y, pz, st(MD + 'vault_bell_rope', facing=side))
+        axis = 'x' if pz == bz else 'z'
+        (ax, az) = (1 if bx > px else -1, 1 if bz > pz else -1)
+        if axis == 'x':
+            for x in range(px, bx, ax):
+                s.set(x, rope_top, pz, st('chain', axis='x'))
+        else:
+            for z in range(pz, bz, az):
+                s.set(px, rope_top, z, st('chain', axis='z'))
 
     def shutter(s, x, y, z, facing):
         s.set(x, y, z, st(MD + 'vault_shutter', facing=facing))
@@ -200,7 +219,7 @@ class Tpl:
 
     def save(s, root):
         s.connect()
-        want = {'door_seed': 'sealed_door_seed', 'side_door': 'side_door_seed', 'bell': 'minecraft:bell', 'lamp': 'vault_lamp', 'shutter': 'vault_shutter'}
+        want = {'door_seed': 'sealed_door_seed', 'side_door': 'side_door_seed', 'bell': 'minecraft:bell', 'bell_pull': 'vault_bell_pull', 'lamp': 'vault_lamp', 'shutter': 'vault_shutter'}
         for f in s.fixtures:
             cell = s.cells.get(f[1], '')
             need = want.get(f[0], 'deposit_box' if f[0].startswith('box_') else 'vault_marker')

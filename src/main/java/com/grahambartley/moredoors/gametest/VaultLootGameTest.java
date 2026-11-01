@@ -282,7 +282,7 @@ public final class VaultLootGameTest implements FabricGameTest {
         20,
         () -> {
           context.assertTrue(loaded.isEmpty(), "The dropper should have fired");
-          final Box around = new Box(context.getAbsolutePos(BOX)).expand(2.0);
+          final Box around = context.getTestBox().expand(2.0);
           context.assertTrue(
               world.getEntitiesByClass(ItemEntity.class, around, ItemEntity::isAlive).stream()
                       .mapToInt(item -> item.getStack().getCount())

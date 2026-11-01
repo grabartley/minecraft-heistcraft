@@ -62,6 +62,7 @@
       "com.grahambartley.moredoors.gametest.VaultAdoptionGameTest",
       "com.grahambartley.moredoors.gametest.AuditorGameTest",
       "com.grahambartley.moredoors.gametest.HideoutGameTest",
+      "com.grahambartley.moredoors.gametest.HideoutGenerationGameTest",
       "com.grahambartley.moredoors.gametest.OpenDoorHandlerGameTest",
       "com.grahambartley.moredoors.gametest.CamouflageDoorGameTest",
       "com.grahambartley.moredoors.gametest.CamouflageRenderingGameTest",

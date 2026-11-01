@@ -89,7 +89,7 @@ public final class HideoutGameTest implements FabricGameTest {
       final ServerWorld world, final Hideout hideout) {
     final Structure structure =
         world.getRegistryManager().get(RegistryKeys.STRUCTURE).getOrThrow(VILLAGES.get(hideout));
-    final List<StructurePiece> village =
+    final List<StructurePiece> townCentre =
         structure
             .createStructureStart(
                 world.getRegistryManager(),
@@ -102,10 +102,12 @@ public final class HideoutGameTest implements FabricGameTest {
                 0,
                 world,
                 biome -> true)
-            .getChildren();
+            .getChildren()
+            .subList(0, 1);
     final StructurePool houses =
         world.getRegistryManager().get(RegistryKeys.TEMPLATE_POOL).getOrThrow(hideout.houses());
-    return Hideouts.placeable(houses.getElementIndicesInRandomOrder(Random.create(SEED)), village);
+    return Hideouts.placeable(
+        houses.getElementIndicesInRandomOrder(Random.create(SEED)), townCentre);
   }
 
   private void fullChancePlacesOne(final TestContext context, final Hideout hideout) {

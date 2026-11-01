@@ -21,10 +21,14 @@ import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 
 public final class Hideouts {
 
   private static final int WEIGHT = 1;
+  private static final int ROWS_UNDERGROUND = 8;
 
   private static final Set<Identifier> TEMPLATES =
       Arrays.stream(Hideout.values())
@@ -57,6 +61,15 @@ public final class Hideouts {
     final List<StructurePoolElement> hideoutFirst = new ArrayList<>(hideouts);
     hideoutFirst.addAll(others);
     return hideoutFirst;
+  }
+
+  public static VoxelShape spaceNeeded(
+      final StructurePoolElement element, final VoxelShape wholePiece) {
+    if (!isHideout(element)) {
+      return wholePiece;
+    }
+    final Box box = wholePiece.getBoundingBox();
+    return VoxelShapes.cuboid(box.withMinY(box.minY + ROWS_UNDERGROUND));
   }
 
   public static boolean isHideout(final StructurePoolElement element) {

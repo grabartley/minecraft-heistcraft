@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.advancement.LockAdvancements;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
+import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -11,6 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.event.GameEvent;
 
 public final class LockFeedback {
 
@@ -28,6 +30,7 @@ public final class LockFeedback {
       final PlayerEntity player,
       final LockOutcome outcome) {
     soundFor(outcome)
+        .filter(sound -> outcome != LockOutcome.PICKING || Lockpicks.scrapes(player))
         .ifPresent(
             sound -> {
               final SoundCue cue = SoundCue.block(sound, VOLUME, PITCH);
@@ -49,8 +52,14 @@ public final class LockFeedback {
         || outcome == LockOutcome.DISABLED;
   }
 
-  public static void scrape(final ServerWorld world, final BlockPos pos) {
-    SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
+  public static void scrape(
+      final ServerWorld world, final BlockPos pos, final PlayerEntity picker) {
+    if (Lockpicks.scrapes(picker)) {
+      SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
+      if (VaultSites.of(world).at(pos).isPresent()) {
+        world.emitGameEvent(picker, GameEvent.BLOCK_ACTIVATE, pos);
+      }
+    }
   }
 
   public static void stuck(final ServerWorld world, final BlockPos pos) {
@@ -79,7 +88,9 @@ public final class LockFeedback {
               PICK_GIVEN_UP,
               ALREADY_FITTED,
               BUILT_IN,
-              DISABLED ->
+              DISABLED,
+              SEALED,
+              SEAL_UNPICKABLE ->
           Optional.of(ModSounds.rattle());
       case PICKING -> Optional.of(ModSounds.pick());
       case PICK_BROKEN -> Optional.of(ModSounds.pickBreak());

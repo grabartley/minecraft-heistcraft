@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bell",
+    "more-doors:sealed_door_seed",
+    "more-doors:vault_marker",
+    "more-doors:vault_lamp",
+    "more-doors:side_door_seed",
+    "minecraft:sculk_catalyst",
+    "more-doors:vault_shutter",
+    {
+      "id": "more-doors:deposit_box",
+      "required": false
+    }
+  ]
+}

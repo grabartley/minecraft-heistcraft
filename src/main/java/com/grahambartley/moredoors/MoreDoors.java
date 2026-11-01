@@ -47,6 +47,9 @@ import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.structure.DoorOpenings;
 import com.grahambartley.moredoors.structure.DoorStructures;
+import com.grahambartley.moredoors.vault.Vaults;
+import com.grahambartley.moredoors.vault.kit.VaultKit;
+import com.grahambartley.moredoors.vault.loot.VaultItems;
 import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.api.ModInitializer;
@@ -67,6 +70,7 @@ public class MoreDoors implements ModInitializer {
     CamouflageLooks.register();
     SaloonRests.register();
     ModDoors.register();
+    Vaults.registerBlocks();
     ModBlockEntities.register(ModDoors.doors());
     ModHatches.register();
     ModBlockEntities.registerHatches(ModHatches.hatches());
@@ -117,13 +121,16 @@ public class MoreDoors implements ModInitializer {
                     ModHatches.hatches().stream().<Item>map(RegisteredHatch::item).toList(),
                     LockItems.all(),
                     List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
-                    KeyholeSwitches.items())
+                    KeyholeSwitches.items(),
+                    VaultItems.all(),
+                    VaultKit.all())
                 .flatMap(List::stream)
                 .toList());
     ServerConfigSync.register();
     DoorLockSync.register();
     CamouflageSync.register();
     PickingSync.register();
+    Vaults.register();
     MoreDoorsCommands.register();
     ConfigEditRequests.register();
     LOGGER.info("More Doors initialized");

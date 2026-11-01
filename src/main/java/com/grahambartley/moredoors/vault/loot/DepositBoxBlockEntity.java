@@ -1,0 +1,176 @@
+package com.grahambartley.moredoors.vault.loot;
+
+import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.SoundPlayer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ViewerCountManager;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public final class DepositBoxBlockEntity extends BlockEntity {
+
+  public static final UUID SHARED_SHARE = new UUID(0L, 0L);
+
+  private static final String KEY_SHARES = "shares";
+  private static final String KEY_OWNER = "owner";
+  private static final String KEY_ITEMS = "items";
+  private static final String KEY_TAKEN = "taken";
+  private static final float LID_VOLUME = 0.6f;
+  private static final float LID_PITCH = 0.75f;
+
+  private final Map<UUID, BoxShare> shares = new HashMap<>();
+  private final Set<UUID> takenBy = new HashSet<>();
+  private final ViewerCountManager viewers =
+      new ViewerCountManager() {
+        @Override
+        protected void onContainerOpen(
+            final World world, final BlockPos pos, final BlockState state) {
+          lid(world, pos, state, true, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN);
+        }
+
+        @Override
+        protected void onContainerClose(
+            final World world, final BlockPos pos, final BlockState state) {
+          lid(world, pos, state, false, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE);
+        }
+
+        @Override
+        protected void onViewerCountUpdate(
+            final World world,
+            final BlockPos pos,
+            final BlockState state,
+            final int oldCount,
+            final int newCount) {}
+
+        @Override
+        protected boolean isPlayerViewing(final PlayerEntity player) {
+          return player.currentScreenHandler instanceof DepositBoxScreenHandler handler
+              && handler.box() == DepositBoxBlockEntity.this;
+        }
+      };
+
+  public DepositBoxBlockEntity(final BlockPos pos, final BlockState state) {
+    super(DepositBoxes.blockEntity(), pos, state);
+  }
+
+  private static void lid(
+      final World world,
+      final BlockPos pos,
+      final BlockState state,
+      final boolean open,
+      final SoundEvent sound) {
+    if (world instanceof ServerWorld server) {
+      SoundPlayer.shared().atBlock(server, pos, SoundCue.block(sound, LID_VOLUME, LID_PITCH));
+    }
+    world.setBlockState(pos, state.with(DepositBoxBlock.OPEN, open));
+  }
+
+  public Optional<BoxShare> share(final UUID owner) {
+    return Optional.ofNullable(shares.get(owner));
+  }
+
+  public BoxShare hold(final UUID owner, final List<ItemStack> rolled) {
+    final BoxShare share = BoxShare.of(rolled);
+    shares.put(owner, share);
+    markDirty();
+    return share;
+  }
+
+  public void deposit(final UUID owner, final ItemStack stack) {
+    shares.computeIfAbsent(owner, ignored -> BoxShare.of(List.of())).add(stack);
+    markDirty();
+  }
+
+  public Map<UUID, List<ItemStack>> leftovers() {
+    final Map<UUID, List<ItemStack>> left = new HashMap<>();
+    for (final Map.Entry<UUID, BoxShare> share : shares.entrySet()) {
+      if (takenBy.contains(share.getKey()) && !share.getValue().isEmpty()) {
+        left.put(share.getKey(), share.getValue().stacks());
+      }
+    }
+    return left;
+  }
+
+  void opened(final PlayerEntity player) {
+    if (!removed && !player.isSpectator() && world != null) {
+      viewers.openContainer(player, world, pos, getCachedState());
+    }
+  }
+
+  void closed(final PlayerEntity player) {
+    if (!removed && !player.isSpectator() && world != null) {
+      viewers.closeContainer(player, world, pos, getCachedState());
+    }
+  }
+
+  void tickViewers() {
+    if (!removed && world != null) {
+      viewers.updateViewerCount(world, pos, getCachedState());
+    }
+  }
+
+  void taken(final PlayerEntity player) {
+    markDirty();
+    if (takenBy.add(player.getUuid())
+        && world instanceof ServerWorld server
+        && player instanceof ServerPlayerEntity taker) {
+      BoxTakings.taken(server, pos, getCachedState().get(DepositBoxBlock.KIND), taker);
+    }
+  }
+
+  @Override
+  protected void writeNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
+    super.writeNbt(nbt, registries);
+    final NbtList saved = new NbtList();
+    for (final Map.Entry<UUID, BoxShare> share : shares.entrySet()) {
+      final NbtCompound entry = new NbtCompound();
+      entry.putUuid(KEY_OWNER, share.getKey());
+      final NbtList items = new NbtList();
+      share.getValue().stacks().forEach(stack -> items.add(stack.encode(registries)));
+      entry.put(KEY_ITEMS, items);
+      saved.add(entry);
+    }
+    nbt.put(KEY_SHARES, saved);
+    final NbtList taken = new NbtList();
+    takenBy.forEach(player -> taken.add(NbtHelper.fromUuid(player)));
+    nbt.put(KEY_TAKEN, taken);
+  }
+
+  @Override
+  protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
+    super.readNbt(nbt, registries);
+    shares.clear();
+    takenBy.clear();
+    for (final NbtElement saved : nbt.getList(KEY_SHARES, NbtElement.COMPOUND_TYPE)) {
+      final NbtCompound entry = (NbtCompound) saved;
+      final List<ItemStack> items = new ArrayList<>();
+      for (final NbtElement item : entry.getList(KEY_ITEMS, NbtElement.COMPOUND_TYPE)) {
+        ItemStack.fromNbt(registries, item).ifPresent(items::add);
+      }
+      shares.put(entry.getUuid(KEY_OWNER), BoxShare.of(items));
+    }
+    for (final NbtElement taken : nbt.getList(KEY_TAKEN, NbtElement.INT_ARRAY_TYPE)) {
+      takenBy.add(NbtHelper.toUuid(taken));
+    }
+  }
+}

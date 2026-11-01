@@ -1,0 +1,34 @@
+package com.grahambartley.moredoors.vault.world;
+
+import com.grahambartley.moredoors.MoreDoors;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.gen.chunk.placement.StructurePlacementType;
+import net.minecraft.world.gen.structure.StructureType;
+
+public final class VaultWorldgen {
+
+  private static StructureType<VaultStructure> structureType;
+  private static StructurePlacementType<VaultPlacement> placementType;
+
+  private VaultWorldgen() {}
+
+  public static synchronized void register() {
+    if (structureType != null) {
+      return;
+    }
+    final Identifier id = Identifier.of(MoreDoors.MOD_ID, "vault");
+    structureType = Registry.register(Registries.STRUCTURE_TYPE, id, () -> VaultStructure.CODEC);
+    placementType =
+        Registry.register(Registries.STRUCTURE_PLACEMENT, id, () -> VaultPlacement.CODEC);
+  }
+
+  public static StructureType<VaultStructure> structureType() {
+    return structureType;
+  }
+
+  public static StructurePlacementType<VaultPlacement> placementType() {
+    return placementType;
+  }
+}

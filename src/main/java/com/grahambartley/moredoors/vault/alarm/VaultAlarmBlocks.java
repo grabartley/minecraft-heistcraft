@@ -1,0 +1,74 @@
+package com.grahambartley.moredoors.vault.alarm;
+
+import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.vault.seal.VaultBlocks;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.util.Identifier;
+
+public final class VaultAlarmBlocks {
+
+  private static final float LAMP_HARDNESS = 2.0f;
+  private static VaultLampBlock lamp;
+  private static VaultShutterBlock shutter;
+  private static VaultCageBlock cage;
+
+  private VaultAlarmBlocks() {}
+
+  public static synchronized void register() {
+    if (lamp != null) {
+      return;
+    }
+    lamp =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_lamp"),
+            new VaultLampBlock(
+                AbstractBlock.Settings.create()
+                    .mapColor(MapColor.IRON_GRAY)
+                    .strength(LAMP_HARDNESS)
+                    .sounds(BlockSoundGroup.LANTERN)
+                    .luminance(VaultLampBlock::lightOf)
+                    .dropsNothing()
+                    .pistonBehavior(PistonBehavior.BLOCK)));
+    shutter =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_shutter"),
+            new VaultShutterBlock(
+                VaultBlocks.sealed(MapColor.IRON_GRAY, BlockSoundGroup.METAL).nonOpaque().solid()));
+    cage =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_cage"),
+            new VaultCageBlock(
+                VaultBlocks.sealed(MapColor.IRON_GRAY, BlockSoundGroup.CHAIN).nonOpaque()));
+  }
+
+  private static Identifier id(final String name) {
+    return Identifier.of(MoreDoors.MOD_ID, name);
+  }
+
+  public static VaultLampBlock lamp() {
+    return require(lamp);
+  }
+
+  public static VaultShutterBlock shutter() {
+    return require(shutter);
+  }
+
+  public static VaultCageBlock cage() {
+    return require(cage);
+  }
+
+  private static <T> T require(final T value) {
+    if (value == null) {
+      throw new IllegalStateException("Vault alarm blocks are not registered yet");
+    }
+    return value;
+  }
+}

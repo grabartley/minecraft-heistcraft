@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "more-doors:mint",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "more-doors:vault",
+    "vault": "mint",
+    "spacing": 96,
+    "separation": 30,
+    "salt": 1740213
+  }
+}

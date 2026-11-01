@@ -1,0 +1,352 @@
+package com.grahambartley.moredoors.gametest;
+
+import static com.grahambartley.moredoors.gametest.VaultEnemySupport.stationed;
+import static com.grahambartley.moredoors.gametest.VaultEnemySupport.when;
+
+import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.enemy.BailiffEntity;
+import com.grahambartley.moredoors.vault.enemy.BellringerEntity;
+import com.grahambartley.moredoors.vault.enemy.ClerkEntity;
+import com.grahambartley.moredoors.vault.enemy.ClerkPatience;
+import com.grahambartley.moredoors.vault.enemy.TurnkeyEntity;
+import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
+import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
+import com.grahambartley.moredoors.vault.enemy.VaultNoise;
+import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
+import com.grahambartley.moredoors.vault.site.VaultFixture;
+import com.grahambartley.moredoors.vault.site.VaultSites;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.entity.BellBlockEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
+
+public final class VaultEnemyGameTest implements FabricGameTest {
+
+  private static final String TEMPLATE = VaultTestRig.TEMPLATE;
+  private static final String BATCH = "vault-enemy";
+  private static final int LIMIT = 300;
+  private static final BlockPos LEFT = new BlockPos(1, 1, 2);
+  private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
+  private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
+  private static final BlockPos RIGHT_FAR = new BlockPos(7, 1, 1);
+  private static final BlockPos WARDED_BELL = new BlockPos(1, 1, 7);
+  private static final int ALMOST_ONE_HEAT_IN_TENTHS = 9;
+  private static final int HOLDS_FOR_TICKS = 60;
+
+  private static VaultTestRig rig(final TestContext context) {
+    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+  }
+
+  private static ServerPlayerEntity survivor(final TestContext context, final BlockPos pos) {
+    return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, pos).player();
+  }
+
+  private static boolean near(
+      final TestContext context,
+      final net.minecraft.entity.Entity entity,
+      final BlockPos pos,
+      final double reach) {
+    return entity.squaredDistanceTo(context.getAbsolutePos(pos).toCenterPos()) <= reach * reach;
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTurnkeyWalksItsRoute(TestContext context) {
+    final VaultTestRig rig =
+        rig(context).with(VaultFixture.ROUTE, LEFT).with(VaultFixture.ROUTE, RIGHT);
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
+    when(
+        context,
+        100,
+        () -> near(context, turnkey, LEFT, 2.5),
+        "The Turnkey should reach one end of the route",
+        () ->
+            when(
+                context,
+                160,
+                () -> near(context, turnkey, RIGHT, 2.5),
+                "The Turnkey should walk on to the other end",
+                rig::finish));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTurnkeyClosesADoorLeftOpenAndReportsIt(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    context.setBlockState(RIGHT, Blocks.OAK_DOOR.getDefaultState().with(DoorBlock.OPEN, true));
+    context.setBlockState(
+        RIGHT.up(),
+        Blocks.OAK_DOOR
+            .getDefaultState()
+            .with(DoorBlock.OPEN, true)
+            .with(DoorBlock.HALF, net.minecraft.block.enums.DoubleBlockHalf.UPPER));
+    stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    when(
+        context,
+        200,
+        () -> !context.getBlockState(RIGHT).get(DoorBlock.OPEN),
+        "The Turnkey should shut the open door",
+        () -> {
+          context.assertTrue(rig.site().run().heat() > 0, "A door left open should raise heat");
+          rig.finish();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTurnkeyHitsAPlayerItFinds(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    when(
+        context,
+        200,
+        () -> player.getHealth() < player.getMaxHealth(),
+        "The Turnkey should land a blow",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTurnkeyNeverOpensTheSealedDoor(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, VaultTestRig.INSIDE);
+    stationed(context, rig, VaultEnemies.TURNKEY, VaultTestRig.OUTSIDE);
+    context.waitAndRun(
+        120,
+        () -> {
+          rig.assertSealed();
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void atStirringAGuardWalksToTheLastNoise(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    VaultNoise.hear(context.getWorld(), rig.site(), context.getAbsolutePos(RIGHT));
+    rig.heatTo(30);
+    when(
+        context,
+        160,
+        () -> near(context, turnkey, RIGHT, 3.0),
+        "The guard should go to the noise",
+        rig::finish);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardThatSeesAPlayerAddsHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    stationed(context, rig, VaultEnemies.TURNKEY, RIGHT);
+    when(
+        context,
+        80,
+        () -> rig.site().run().heat() >= HeatSource.SEEN.heat(),
+        "Being seen should add heat",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCreativePlayerIsNotSeen(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    player.changeGameMode(GameMode.CREATIVE);
+    stationed(context, rig, VaultEnemies.TURNKEY, RIGHT);
+    context.waitAndRun(
+        80,
+        () -> {
+          context.assertTrue(rig.site().run().heat() == 0, "A creative player adds no heat");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBellringerSprintsToTheBellAndRingsTheAlarm(TestContext context) {
+    context.setBlockState(RIGHT_FAR, Blocks.BELL);
+    final VaultTestRig rig = rig(context).with(VaultFixture.BELL, RIGHT_FAR);
+    context.setBlockState(RIGHT_FAR, Blocks.BELL);
+    final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
+    rig.heatTo(30);
+    when(
+        context,
+        40,
+        ringer::isRunning,
+        "The Bellringer should start running at stirring",
+        () ->
+            when(
+                context,
+                160,
+                () -> rig.site().run().band().atLeast(HeatBand.ALARM),
+                "A rung bell should raise the alarm",
+                () -> {
+                  context.assertTrue(
+                      ((BellBlockEntity) context.getBlockEntity(RIGHT_FAR)).ringing,
+                      "The bell should swing");
+                  rig.finish();
+                }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCutBellDoesNotSendTheBellringer(TestContext context) {
+    context.setBlockState(RIGHT_FAR, Blocks.BELL);
+    final VaultTestRig rig = rig(context).with(VaultFixture.BELL, RIGHT_FAR);
+    context.setBlockState(RIGHT_FAR, Blocks.BELL);
+    final BlockPos bell = context.getAbsolutePos(RIGHT_FAR);
+    VaultSites.of(context.getWorld()).updateRun(rig.site().key(), run -> run.withCutBell(bell));
+    final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
+    rig.heatTo(30);
+    context.waitAndRun(
+        30,
+        () -> {
+          context.assertTrue(!ringer.isRunning(), "No uncut bell, so nothing to run for");
+          rig.finish();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void heatHoldsWhileABellringerRunsAndCoolsOnceHeIsStopped(TestContext context) {
+    context.setBlockState(WARDED_BELL, Blocks.BELL);
+    final VaultTestRig rig = rig(context).with(VaultFixture.BELL, WARDED_BELL);
+    context.setBlockState(WARDED_BELL, Blocks.BELL);
+    final ServerPlayerEntity player = survivor(context, VaultTestRig.INSIDE);
+    final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
+    rig.heatTo(40);
+    final int heat = rig.site().run().heat();
+    VaultSites.of(context.getWorld())
+        .updateRun(rig.site().key(), run -> run.withCooling(ALMOST_ONE_HEAT_IN_TENTHS));
+    context.waitAndRun(
+        HOLDS_FOR_TICKS,
+        () -> {
+          context.assertTrue(
+              VaultGarrison.bellringerRunning(context.getWorld(), rig.site()),
+              "A Bellringer cut off from the bell should still be running");
+          context.assertTrue(rig.site().run().heat() == heat, "Heat holds while he runs");
+          ringer.kill();
+          context.assertTrue(
+              !VaultGarrison.bellringerRunning(context.getWorld(), rig.site()),
+              "A dead Bellringer is not running");
+          when(
+              context,
+              40,
+              () -> rig.site().run().heat() < heat,
+              "Heat should cool once the Bellringer is stopped",
+              () -> rig.finish(player));
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aClerkHidesThenCallsForHelpIfIgnored(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, LEFT);
+    final ClerkEntity clerk = stationed(context, rig, VaultEnemies.CLERK, MIDDLE);
+    when(
+        context,
+        20,
+        clerk::isHiding,
+        "The Clerk should hide from a nearby player",
+        () -> {
+          context.assertTrue(rig.site().run().heat() == 0, "A Clerk waits before calling");
+          when(
+              context,
+              ClerkPatience.IGNORED_TICKS + 20,
+              () -> rig.site().run().heat() >= HeatSource.SEEN.heat(),
+              "An ignored Clerk should call for help",
+              () -> {
+                context.assertTrue(
+                    VaultNoise.last(context.getWorld(), rig.site()).isPresent(),
+                    "The call should give guards somewhere to go");
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffAppearsOnlyAtAlarmAndHoldsItsPost(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.BAILIFF_POST, RIGHT);
+    final ServerPlayerEntity player = survivor(context, LEFT);
+    rig.heatTo(30);
+    context.assertTrue(bailiffs(context, rig) == 0, "No Bailiff before the alarm");
+    rig.heatTo(70);
+    context.assertTrue(bailiffs(context, rig) == 1, "One Bailiff per post at the alarm");
+    context.waitAndRun(
+        60,
+        () -> {
+          final BailiffEntity bailiff =
+              context
+                  .getWorld()
+                  .getEntitiesByClass(
+                      BailiffEntity.class,
+                      net.minecraft.util.math.Box.from(rig.site().bounds()),
+                      entity -> true)
+                  .getFirst();
+          context.assertTrue(
+              near(context, bailiff, RIGHT, 2.0), "A Bailiff should stand and block its post");
+          rig.finish(player);
+        });
+  }
+
+  private static long bailiffs(final TestContext context, final VaultTestRig rig) {
+    return VaultGarrison.enemies(context.getWorld(), rig.site()).stream()
+        .filter(BailiffEntity.class::isInstance)
+        .count();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTowerShieldStopsBlowsFromTheFrontOnly(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, MIDDLE);
+    bailiff.setAiDisabled(true);
+    bailiff.setHeadYaw(-90.0f);
+    final ServerPlayerEntity player = survivor(context, RIGHT);
+    final DamageSource blow = context.getWorld().getDamageSources().playerAttack(player);
+    final float full = bailiff.getHealth();
+    context.assertTrue(!bailiff.damage(blow, 6.0f), "The shield should stop a blow from the front");
+    context.assertTrue(bailiff.getHealth() == full, "A blocked blow should do nothing");
+    player.teleport(
+        context.getWorld(),
+        context.getAbsolutePos(LEFT).getX() + 0.5,
+        context.getAbsolutePos(LEFT).getY(),
+        context.getAbsolutePos(LEFT).getZ() + 0.5,
+        0.0f,
+        0.0f);
+    context.assertTrue(bailiff.damage(blow, 6.0f), "A blow from behind should land");
+    context.assertTrue(bailiff.getHealth() < full, "A blow from behind should hurt");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anAxeKnocksTheTowerShieldDown(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, MIDDLE);
+    bailiff.setAiDisabled(true);
+    bailiff.setHeadYaw(-90.0f);
+    final ServerPlayerEntity player = survivor(context, RIGHT);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+    final DamageSource blow = context.getWorld().getDamageSources().playerAttack(player);
+    bailiff.damage(blow, 6.0f);
+    context.assertTrue(!bailiff.isShieldUp(), "An axe should knock the shield down");
+    context.assertTrue(bailiff.damage(blow, 6.0f), "With the shield down a blow lands");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aNoiseIsOnlyHeardInItsOwnDimension(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerWorld world = context.getWorld();
+    final ServerWorld nether = world.getServer().getWorld(World.NETHER);
+    VaultNoise.hear(world, rig.site(), context.getAbsolutePos(RIGHT));
+    context.assertTrue(VaultNoise.last(world, rig.site()).isPresent(), "It was heard here");
+    context.assertTrue(VaultNoise.last(nether, rig.site()).isEmpty(), "Not in the Nether");
+    rig.finish();
+  }
+}

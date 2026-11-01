@@ -7,8 +7,9 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.util.StringIdentifiable;
 
-public enum LockMetal {
+public enum LockMetal implements StringIdentifiable {
   GOLD("gold"),
   COPPER("copper"),
   IRON("iron"),
@@ -36,6 +37,11 @@ public enum LockMetal {
   }
 
   public String metal() {
+    return metal;
+  }
+
+  @Override
+  public String asString() {
     return metal;
   }
 

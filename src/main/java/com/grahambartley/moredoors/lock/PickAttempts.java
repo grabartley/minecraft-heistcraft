@@ -85,7 +85,8 @@ public final class PickAttempts {
       attempts.remove(player.getUuid());
       return;
     }
-    final LockConfig locks = ServerConfigHolder.current().locks();
+    final LockConfig locks =
+        TrapdoorLocks.rulesFor(ServerConfigHolder.current(), world.getBlockState(attempt.anchor()));
     final Optional<DoorLock> carrying =
         PickTargets.stillPickable(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
@@ -106,7 +107,7 @@ public final class PickAttempts {
         LockFeedback.progress(player, advanced.percent());
       }
       if (advanced.elapsedTicks() % SCRAPE_EVERY_TICKS == 0) {
-        LockFeedback.scrape(world, attempt.anchor());
+        LockFeedback.scrape(world, attempt.anchor(), player);
       }
       return;
     }

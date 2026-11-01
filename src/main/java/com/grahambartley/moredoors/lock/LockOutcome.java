@@ -17,12 +17,22 @@ public enum LockOutcome {
   PICK_UNPICKABLE("more-doors.lock.feedback.pick_unpickable"),
   PICKED("more-doors.lock.feedback.picked"),
   PICK_BROKEN("more-doors.lock.feedback.pick_broken"),
-  PICK_GIVEN_UP("more-doors.lock.feedback.pick_given_up");
+  PICK_GIVEN_UP("more-doors.lock.feedback.pick_given_up"),
+  SEALED("more-doors.lock.feedback.sealed"),
+  SEAL_UNPICKABLE("more-doors.lock.feedback.seal_unpickable");
 
   private final String translationKey;
 
   LockOutcome(final String translationKey) {
     this.translationKey = translationKey;
+  }
+
+  public LockOutcome onSealedDoor() {
+    return switch (this) {
+      case REFUSED, NO_KEY -> SEALED;
+      case PICK_UNPICKABLE -> SEAL_UNPICKABLE;
+      default -> this;
+    };
   }
 
   public boolean speaks() {

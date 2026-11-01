@@ -4,10 +4,12 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"AdvancementExperienceMixin",
+		"ChorusFruitWardMixin",
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
 		"KeyCuttingInventoryMixin",
 		"KeyCuttingOfferMixin",
+		"LavaItemRescueMixin",
 		"LockBenchQuickMoveMixin",
 		"LocksmithProfessionMixin",
 		"LocksmithQuickBuyMixin",
@@ -16,10 +18,16 @@
 		"PetDoorPathMixin",
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
+		"SealedDoorBreakMixin",
 		"SinglePoolElementAccessor",
 		"StructurePoolAccessor",
 		"TrapdoorFlip",
-		"TrapdoorOpeningMixin"
+		"TrapdoorOpeningMixin",
+		"VaultBellMixin",
+		"VaultPostedMobMixin",
+		"VaultSculkSensorMixin",
+		"VaultTripwireMixin",
+		"WardFluidMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

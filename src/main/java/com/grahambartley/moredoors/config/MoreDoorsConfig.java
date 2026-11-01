@@ -15,7 +15,8 @@ public record MoreDoorsConfig(
     GateLeverConfig gateLevers,
     SwitchConfig switches,
     AlarmConfig alarms,
-    LocksmithConfig locksmith) {
+    LocksmithConfig locksmith,
+    VaultConfig vaults) {
 
   public static final MoreDoorsConfig DEFAULT = new Edit().finished();
 
@@ -71,6 +72,10 @@ public record MoreDoorsConfig(
     return edited(edit -> edit.locksmith = updated);
   }
 
+  public MoreDoorsConfig withVaults(final VaultConfig updated) {
+    return edited(edit -> edit.vaults = updated);
+  }
+
   private MoreDoorsConfig edited(final Consumer<Edit> change) {
     final Edit edit = new Edit(this);
     change.accept(edit);
@@ -92,6 +97,7 @@ public record MoreDoorsConfig(
     private SwitchConfig switches = SwitchConfig.DEFAULT;
     private AlarmConfig alarms = AlarmConfig.DEFAULT;
     private LocksmithConfig locksmith = LocksmithConfig.DEFAULT;
+    private VaultConfig vaults = VaultConfig.DEFAULT;
 
     private Edit() {}
 
@@ -109,6 +115,7 @@ public record MoreDoorsConfig(
       switches = config.switches;
       alarms = config.alarms;
       locksmith = config.locksmith;
+      vaults = config.vaults;
     }
 
     private MoreDoorsConfig finished() {
@@ -125,7 +132,8 @@ public record MoreDoorsConfig(
           gateLevers,
           switches,
           alarms,
-          locksmith);
+          locksmith,
+          vaults);
     }
   }
 }

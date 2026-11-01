@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "more-doors:waystation_plains",
+      "weight": 1
+    },
+    {
+      "structure": "more-doors:waystation_taiga",
+      "weight": 1
+    },
+    {
+      "structure": "more-doors:waystation_meadow",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "more-doors:vault",
+    "vault": "waystation",
+    "spacing": 66,
+    "separation": 22,
+    "salt": 1740211
+  }
+}

@@ -44,6 +44,20 @@ public final class DoorStructurePlacer {
     return Optional.of(structure);
   }
 
+  public static void placeRegardless(
+      final ServerWorld world, final StructureBlock block, final DoorStructure structure) {
+    for (int column = 0; column < structure.width(); column++) {
+      for (int row = 0; row < structure.height(); row++) {
+        world.setBlockState(
+            structure.posAt(column, row),
+            block.closedCell(structure, column, row),
+            Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+      }
+    }
+    DoorStructures.attach(world, structure);
+    block.onStructurePlaced(world, structure);
+  }
+
   public static Optional<RefusalReason> refusalFor(
       final ServerWorld world, final DoorStructure structure) {
     for (final BlockPos pos : structure.positions()) {

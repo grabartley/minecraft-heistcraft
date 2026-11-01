@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "more-doors:reinforced_stone_bricks",
+    "more-doors:reinforced_deepslate_bricks",
+    "more-doors:reinforced_quartz",
+    "more-doors:reinforced_cut_copper",
+    "more-doors:reinforced_iron",
+    "more-doors:reinforced_blackstone",
+    "more-doors:reinforced_sculk_deepslate",
+    "more-doors:sealed_vault_door",
+    "more-doors:sealed_door_seed",
+    "more-doors:vault_marker",
+    "more-doors:vault_shutter",
+    "more-doors:vault_cage",
+    "more-doors:deposit_box"
+  ]
+}

@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.config.option.HatchOptions;
 import com.grahambartley.moredoors.config.option.LocksmithOptions;
 import com.grahambartley.moredoors.config.option.LootOptions;
 import com.grahambartley.moredoors.config.option.SwitchOptions;
+import com.grahambartley.moredoors.config.option.VaultOptions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -42,7 +43,8 @@ public final class MoreDoorsCommands {
             new OptionSectionCommands(executor, GateLeverOptions.section()),
             new OptionSectionCommands(executor, SwitchOptions.section()),
             new OptionSectionCommands(executor, AlarmOptions.section()),
-            new OptionSectionCommands(executor, LocksmithOptions.section()));
+            new OptionSectionCommands(executor, LocksmithOptions.section()),
+            new OptionSectionCommands(executor, VaultOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

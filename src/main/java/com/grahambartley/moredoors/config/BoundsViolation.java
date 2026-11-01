@@ -5,7 +5,8 @@ public enum BoundsViolation {
   WIDTH_BELOW_FLOOR("more-doors.bounds.width_below_floor"),
   MIN_HEIGHT_ABOVE_MAX_HEIGHT("more-doors.bounds.min_height_above_max_height"),
   MIN_WIDTH_ABOVE_MAX_WIDTH("more-doors.bounds.min_width_above_max_width"),
-  MIN_HATCH_ABOVE_MAX_HATCH("more-doors.bounds.min_hatch_above_max_hatch");
+  MIN_HATCH_ABOVE_MAX_HATCH("more-doors.bounds.min_hatch_above_max_hatch"),
+  HEAT_BANDS_OUT_OF_ORDER("more-doors.bounds.heat_bands_out_of_order");
 
   private final String translationKey;
 

@@ -15,6 +15,9 @@ public final class PuzzleResolution {
       final DoorLock lock,
       final PickTier tier) {
     final PuzzleAttempt worked = attempt.worked();
+    if (worked.heldAngle() != attempt.heldAngle()) {
+      PuzzleEvents.PICK_MOVED.invoker().onPickMoved(player, worked.puzzle(), worked.heldAngle());
+    }
     if (worked.isSolved()) {
       return solved(world, player, worked, lock);
     }
@@ -72,7 +75,7 @@ public final class PuzzleResolution {
     }
     PuzzleAttempts.shared().replace(player.getUuid(), released);
     LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SLIPPED);
-    LockFeedback.scrape(world, attempt.anchor());
+    LockFeedback.scrape(world, attempt.anchor(), player);
     return new PuzzleStep(released, PickFinish.NONE);
   }
 }

@@ -1,0 +1,29 @@
+{
+  "parent": "more-doors:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "more-doors:iron_lock"
+    },
+    "title": {
+      "translate": "advancements.more-doors.the_floor_is_lava.title"
+    },
+    "description": {
+      "translate": "advancements.more-doors.the_floor_is_lava.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "more-doors:milestone",
+      "conditions": {
+        "milestone": "pour_escaped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

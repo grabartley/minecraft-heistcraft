@@ -9,8 +9,11 @@ import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
 import com.grahambartley.moredoors.hatch.RegisteredHatch;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
+import com.grahambartley.moredoors.vault.seal.VaultBlocks;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
@@ -76,7 +79,10 @@ public final class ModBlockEntities {
         register(
             ANIMATED_LEAF_ID,
             AnimatedLeafBlockEntity::new,
-            blocks(doors, AnimatedLeafDoor.class::isInstance));
+            Stream.concat(
+                    Arrays.stream(blocks(doors, AnimatedLeafDoor.class::isInstance)),
+                    Stream.of(VaultBlocks.sealedDoor()))
+                .toArray(Block[]::new));
   }
 
   public static void registerHatches(final List<RegisteredHatch> hatches) {

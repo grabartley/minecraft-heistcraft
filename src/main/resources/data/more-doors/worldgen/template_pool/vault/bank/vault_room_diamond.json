@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "more-doors:vault/bank/vault_room_diamond_a",
+        "processors": "more-doors:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "more-doors:vault/bank/vault_room_diamond_b",
+        "processors": "more-doors:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

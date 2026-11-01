@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.registry.ModDoors;
+import com.grahambartley.moredoors.vault.seal.SealedVaultDoorBlock;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -36,7 +37,8 @@ public final class BuiltInLocks {
   }
 
   public static boolean isBuiltIn(final Block block, final MoreDoorsConfig config) {
-    return config.builtInLocks().builtInLocksEnabled() && slotOf(block).isPresent();
+    return block instanceof SealedVaultDoorBlock
+        || (config.builtInLocks().builtInLocksEnabled() && slotOf(block).isPresent());
   }
 
   public static void onPlaced(

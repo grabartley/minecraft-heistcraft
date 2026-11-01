@@ -74,7 +74,44 @@ final class BlockShapes {
     if (FIXED.containsKey(block)) {
       return BlockShape.ofBoxes(FIXED.get(block));
     }
+    if (block.equals("minecraft:cake")) {
+      return cake(Integer.parseInt(properties.getOrDefault("bites", "0")));
+    }
+    if (block.endsWith("_bed")) {
+      return bed(properties);
+    }
     return byFamily(block, properties);
+  }
+
+  private static BlockShape cake(final int bites) {
+    return BlockShape.ofBoxes(1 + 2 * bites, 0, 1, 15, 8, 15);
+  }
+
+  private static BlockShape bed(final Map<String, String> properties) {
+    final boolean head = "head".equals(properties.get("part"));
+    final String facing = properties.getOrDefault("facing", "north");
+    final String legsAt = head ? facing : opposite(facing);
+    final double[][] legs =
+        switch (legsAt) {
+          case "south" -> new double[][] {{0, 0, 13, 3, 3, U}, {13, 0, 13, U, 3, U}};
+          case "east" -> new double[][] {{13, 0, 0, U, 3, 3}, {13, 0, 13, U, 3, U}};
+          case "west" -> new double[][] {{0, 0, 0, 3, 3, 3}, {0, 0, 13, 3, 3, U}};
+          default -> new double[][] {{0, 0, 0, 3, 3, 3}, {13, 0, 0, U, 3, 3}};
+        };
+    final double[] edges = new double[18];
+    System.arraycopy(new double[] {0, 3, 0, U, 9, U}, 0, edges, 0, 6);
+    System.arraycopy(legs[0], 0, edges, 6, 6);
+    System.arraycopy(legs[1], 0, edges, 12, 6);
+    return BlockShape.ofBoxes(edges);
+  }
+
+  private static String opposite(final String facing) {
+    return switch (facing) {
+      case "north" -> "south";
+      case "south" -> "north";
+      case "east" -> "west";
+      default -> "east";
+    };
   }
 
   private static BlockShape byFamily(final String block, final Map<String, String> properties) {

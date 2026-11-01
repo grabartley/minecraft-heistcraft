@@ -144,7 +144,7 @@ def cut_approach(t):
     (W, H, D) = t.size
     t.size = (W, H, D + APPROACH_CUT)
     for z in range(FORECOURT_Z, D + APPROACH_CUT):
-        floor = 3 if z < D - 3 else 2 if z == D - 2 else 1 if z == D - 1 else 1 + z - D
+        floor = 3 if z <= D - 3 else 2 if z == D - 2 else 1 if z == D - 1 else 1 + z - D
         for x in range(4, 31):
             for y in range(floor, APPROACH_TOP):
                 t.cells.setdefault((x, y, z), AIR)

@@ -1,0 +1,341 @@
+from lib import *
+from decor import *
+from world import *
+SHELL = MD + 'reinforced_quartz'
+GILT = 'waxed_cut_copper'
+PAL = {'plains': dict(wall='quartz_bricks', pillar='quartz_pillar', smooth='smooth_quartz', trim='yellow_terracotta', stairs='quartz_stairs', slab='quartz_slab', base='polished_diorite', roof='yellow_terracotta', floor2='polished_andesite', door='dark_oak_door', yard='stone_bricks'), 'desert': dict(wall='smooth_sandstone', pillar='quartz_pillar', smooth='cut_sandstone', trim='orange_terracotta', stairs='smooth_sandstone_stairs', slab='smooth_sandstone_slab', base='chiseled_sandstone', roof='orange_terracotta', floor2='smooth_quartz', door='acacia_door', yard='cut_sandstone'), 'savanna': dict(wall='white_terracotta', pillar='quartz_pillar', smooth='smooth_quartz', trim='orange_terracotta', stairs='quartz_stairs', slab='quartz_slab', base='polished_granite', roof='orange_terracotta', floor2='polished_granite', door='acacia_door', yard='polished_granite')}
+(LX, LZ) = (6, 3)
+(OX, OZ) = (20, 5)
+(SX, SZ) = (8, 6)
+RING = 12
+LEDGER = written_book('Bank Rules', 'The Counting Order', [f'book.more-doors.ledger.bank.page{i}' for i in (1, 2)])
+
+def shaft_well(t, ox, oz, y0, y1):
+    t.fill(ox, y0, oz, ox + 4, y1, oz + 4, 'smooth_stone')
+    t.air(ox + 1, y0, oz + 1, ox + 3, y1, oz + 3)
+    for y in range(y0, y1 + 1):
+        t.set(ox + 1, y, oz + 2, st('ladder', facing='east'))
+        t.set(ox + 3, y, oz + 2, st('chain', axis='y'))
+        t.set(ox + 2, y, oz + 3, st('chain', axis='y'))
+
+def cage_row(t, x, y0, z0, z1):
+    for z in range(z0, z1 + 1):
+        for y in range(y0, y0 + 3):
+            t.marker(x, y, z, 'cage')
+
+def hall(biome, variant):
+    p = PAL[biome]
+    (W, H, D) = (35, 26, 31)
+    t = Tpl(f'vault/bank/{biome}/hall_{variant}', W, H, D)
+    (x0, x1, z0, z1) = (4, 30, 4, 23)
+    t.fill(x0 - 1, 0, z0 - 1, x1 + 1, 1, z1 + 1, p['base'])
+    t.fill(x0, 2, z0, x1, 14, z1, p['wall'])
+    t.air(x0 + 1, 3, z0 + 1, x1 - 1, 14, z1 - 1)
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1):
+            t.set(x, 2, z, p['smooth'] if (x + z) % 2 else p['floor2'])
+    t.fill(x0, 8, z0, x1, 8, z0, p['trim'])
+    t.fill(x0, 8, z1, x1, 8, z1, p['trim'])
+    t.fill(x0, 8, z0, x0, 8, z1, p['trim'])
+    t.fill(x1, 8, z0, x1, 8, z1, p['trim'])
+    t.fill(x0, 14, z0, x1, 14, z1, p['smooth'])
+    t.fill(x0 - 1, 15, z0 - 1, x1 + 1, 15, z1 + 1, p['roof'])
+    t.fill(x0 - 1, 15, z0 - 1, x1 + 1, 15, z0 - 1, p['smooth'])
+    t.fill(x0 - 1, 15, z1 + 1, x1 + 1, 15, z1 + 1, p['smooth'])
+    t.fill(x0 - 1, 15, z0 - 1, x0 - 1, 15, z1 + 1, p['smooth'])
+    t.fill(x1 + 1, 15, z0 - 1, x1 + 1, 15, z1 + 1, p['smooth'])
+    t.air(x0 + 1, 3, z0 + 1, x1 - 1, 13, z1 - 1)
+    t.fill(x0 + 1, 14, z0 + 1, x1 - 1, 14, z1 - 1, p['roof'])
+    for x in range(x0, x1 + 1, 4):
+        t.fill(x, 2, z0, x, 13, z0, p['pillar'])
+        t.fill(x, 2, z1, x, 13, z1, p['pillar'])
+    for x in range(x0 + 2, x1, 4):
+        t.fill(x, 4, z0, x, 11, z0, st('glass_pane'))
+        t.fill(x, 4, z1, x, 11, z1, st('glass_pane'))
+    for z in range(z0 + 2, z1, 4):
+        t.fill(x0, 4, z, x0, 7, z, st('glass_pane'))
+        t.fill(x1, 4, z, x1, 7, z, st('glass_pane'))
+    t.fill(x0, 0, z1 + 1, x1, 1, z1 + 5, p['base'])
+    t.fill(x0, 2, z1 + 1, x1, 2, z1 + 4, p['smooth'])
+    for (i, z) in enumerate((z1 + 5, z1 + 6)):
+        t.fill(x0, 1 - i, z, x1, 1 - i, z, st(p['stairs'], facing='north', half='bottom'))
+    t.fill(x0, 2, z1 + 5, x1, 2, z1 + 5, st(p['stairs'], facing='north', half='bottom'))
+    for x in range(x0, x1 + 1, 4):
+        t.fill(x, 3, z1 + 4, x, 13, z1 + 4, p['pillar'])
+        t.set(x, 14, z1 + 4, p['base'])
+    t.fill(x0, 14, z1 + 1, x1, 14, z1 + 3, p['smooth'])
+    t.fill(x0, 15, z1 + 1, x1, 15, z1 + 4, p['smooth'])
+    t.fill(x0, 14, z1 + 4, x1, 14, z1 + 4, p['trim'])
+    if variant == 'a':
+        cx = 17
+        top = 21
+        for k in range(0, 14):
+            (xa, xb) = (x0 - 1 + k, x1 + 1 - k)
+            if xa > xb:
+                break
+            y = 16 + k // 2
+            t.fill(xa, y, z1 + 4, xb, y, z1 + 4, p['smooth'])
+            t.set(xa, y + 1, z1 + 4, st(p['stairs'], facing='east', half='bottom'))
+            t.set(xb, y + 1, z1 + 4, st(p['stairs'], facing='west', half='bottom'))
+        t.set(cx, 20, z1 + 5, st('black_wall_banner', facing='south'))
+        t.nbt.pop((cx, 20, z1 + 5), None)
+    else:
+        for x in range(x0 - 1, x1 + 2):
+            for z in (z0 - 1, z1 + 4):
+                t.set(x, 16, z, p['smooth'] if x % 2 else p['trim'])
+        for z in range(z0, z1 + 4):
+            t.set(x0 - 1, 16, z, p['smooth'] if z % 2 else p['trim'])
+            t.set(x1 + 1, 16, z, p['smooth'] if z % 2 else p['trim'])
+        t.fill(14, 16, 8, 20, 18, 18, p['wall'])
+        t.fill(15, 16, 9, 19, 18, 17, st('glass'))
+        t.fill(14, 19, 8, 20, 19, 18, p['smooth'])
+    for x in range(x0 + 1, x1 - 1, 6):
+        if variant == 'a':
+            t.set(x, 16, z0 - 1, st(p['stairs'], facing='south', half='bottom'))
+    t.air(16, 3, z1, 18, 7, z1)
+    t.fill(15, 3, z1, 15, 8, z1, p['pillar'])
+    t.fill(19, 3, z1, 19, 8, z1, p['pillar'])
+    t.fill(15, 8, z1, 19, 8, z1, p['trim'])
+    door(t, 16, 3, z1, p['door'], 'north', 'left')
+    door(t, 18, 3, z1, p['door'], 'north', 'right')
+    z = 14
+    t.fill(x0 + 1, 3, z, x1 - 1, 3, z, st(p['slab'], type='top'))
+    t.fill(x0 + 1, 4, z, x1 - 1, 5, z, 'iron_bars')
+    t.fill(x0 + 1, 6, z, x1 - 1, 6, z, p['trim'])
+    t.fill(x0 + 1, 7, z, x1 - 1, 7, z, p['wall'])
+    t.air(16, 3, z, 18, 6, z)
+    for x in (9, 14, 20, 25):
+        t.fill(x, 3, z, x, 5, z, p['pillar'])
+        t.fill(x, 3, z - 1, x, 5, z - 1, 'iron_bars')
+    for x in (7, 12, 22, 27):
+        t.set(x, 4, z, AIR)
+        t.set(x, 3, z - 1, st('dark_oak_stairs', facing='north', half='bottom'))
+        t.set(x, 3, z + 1, st('dark_oak_stairs', facing='south', half='bottom'))
+    t.marker(7, 3, 12, 'clerk_post')
+    t.marker(12, 3, 12, 'clerk_post')
+    t.marker(22, 3, 12, 'clerk_post')
+    t.marker(27, 3, 12, 'clerk_post')
+    t.fill(x0 + 1, 8, z, x1 - 1, 13, z, p['wall'])
+    t.air(16, 7, z, 18, 11, z)
+    t.fill(15, 7, z, 15, 12, z, p['pillar'])
+    t.fill(19, 7, z, 19, 12, z, p['pillar'])
+    t.fill(16, 12, z, 18, 12, z, p['trim'])
+    for x in (10, 24):
+        t.fill(x, 11, 18, x, 13, 18, st('chain', axis='y'))
+        t.bell(x, 10, 18, 'east')
+    for (x, z2) in ((17, 7), (10, 21), (24, 21), (17, 18)):
+        t.fill(x, 12, z2, x, 13, z2, st('chain', axis='y'))
+        t.set(x, 11, z2, st('lantern', hanging='true'))
+    t.lamp(17, 13, 11)
+    t.lamp(7, 13, 18)
+    t.lamp(26, 13, 18)
+    shaft_well(t, SX, SZ, 0, 13)
+    t.fill(SX, 0, SZ, SX + 4, 1, SZ, 'smooth_stone')
+    t.air(SX + 4, 3, SZ + 1, SX + 4, 5, SZ + 2)
+    cage_row(t, SX + 4, 3, SZ + 1, SZ + 2)
+    t.fill(SX + 3, 2, SZ + 1, SX + 3, 2, SZ + 2, 'smooth_stone_slab')
+    t.air(OX + 2, 0, OZ, OX + 6, 2, OZ + 1)
+    t.air(OX, 0, OZ, OX + 1, 2, OZ + 1)
+    t.air(OX + 5, 0, OZ + 2, OX + 6, 2, OZ + 4)
+    spiral(t, OX, OZ, 2, 1, 'stone_brick_stairs', 'polished_andesite')
+    t.fill(OX + 2, 3, OZ + 2, OX + 4, 3, OZ + 2, 'iron_bars')
+    t.fill(OX + 4, 3, OZ + 2, OX + 4, 3, OZ + 5, 'iron_bars')
+    t.fill(OX + 4, 3, OZ + 5, OX + 6, 3, OZ + 5, 'iron_bars')
+    t.marker(OX - 3, 3, OZ + 1, 'way_out')
+    t.fill(28, 3, 5, 29, 3, 12, st(p['slab'], type='top'))
+    t.set(28, 3, 13, 'barrel')
+    t.marker(27, 3, 9, 'barracks')
+    t.marker(13, 3, 12, 'turnkey_post')
+    t.marker(20, 3, 18, 'turnkey_post')
+    t.marker(10, 3, 17, 'turnkey_post')
+    t.marker(17, 3, 11, 'bellringer_post')
+    t.marker(17, 3, 9, 'bailiff_post')
+    t.marker(17, 3, 21, 'route')
+    t.marker(7, 3, 18, 'route')
+    t.marker(26, 3, 16, 'route')
+    t.marker(17, 3, 7, 'route')
+    t.marker(24, 3, 12, 'route')
+    t.marker(17, 3, 22, 'entrance')
+    lectern(t, 19, 3, 11, 'south', LEDGER)
+    only_air(t, 16, 3, 15, 18, 3, 22, 'red_carpet')
+    for x in (6, 28):
+        for z in (17, 21):
+            t.fill(x, 3, z, x, 3, z + 1, st('dark_oak_stairs', facing='east' if x == 6 else 'west', half='bottom'))
+    for (x, z) in ((6, 16), (6, 19), (25, 21)):
+        t.set(x, 3, z, 'flower_pot')
+    t.fill(27, 3, 19, 27, 8, 22, p['wall'])
+    t.air(27, 3, 20, 27, 5, 21)
+    for z in (20, 21):
+        for y in (3, 4, 5):
+            t.shutter(27, y, z, 'east')
+    for y in range(3, 16):
+        t.set(29, y, 21, st('ladder', facing='west'))
+    t.set(29, 16, 21, st('iron_trapdoor', facing='east', half='bottom', open='false'))
+    t.fill(28, 9, 19, 29, 9, 22, p['wall'])
+    t.set(29, 9, 21, st('ladder', facing='west'))
+    t.jigsaw(10, 0, 7, 'down', 'bank_hall', 'bank_level_top', pool=MD + 'vault/bank/level_gold', final='minecraft:smooth_stone')
+    return t
+
+def level(metal, k, variant, door_w, door_h, next_pool):
+    (W, H, D) = (23, 12, 11)
+    t = Tpl(f'vault/bank/level_{metal}_{variant}', W, H, D)
+    wall = 'smooth_quartz' if metal != 'diamond' else 'polished_deepslate'
+    t.fill(0, 0, 0, W - 1, H - 1, D - 1, 'stone_bricks')
+    t.fill(0, 2, 0, W - 1, H - 1, D - 1, wall)
+    t.air(1, 3, 1, W - 2, 8, D - 2)
+    t.fill(1, 2, 1, W - 2, 2, D - 2, 'polished_andesite' if metal != 'diamond' else 'deepslate_tiles')
+    t.fill(1, 2, 9, W - 2, 2, 9, 'smooth_stone')
+    (ox, oz) = (OX - LX, OZ - LZ)
+    (wx, wz) = (SX - LX, SZ - LZ)
+    shaft_well(t, wx, wz, 0, H - 1)
+    t.air(wx + 4, 3, wz + 1, wx + 4, 5, wz + 2)
+    cage_row(t, wx + 4, 3, wz + 1, wz + 2)
+    t.fill(wx + 3, 2, wz + 1, wx + 3, 2, wz + 2, 'smooth_stone_slab')
+    if metal == 'diamond':
+        t.fill(wx + 1, 0, wz + 1, wx + 3, 1, wz + 3, 'stone_bricks')
+        t.fill(wx + 1, 2, wz + 1, wx + 3, 2, wz + 3, 'smooth_stone')
+    t.air(ox, 0, oz, ox + 6, H - 1, oz + 6)
+    t.fill(ox + 2, 0, oz + 2, ox + 4, H - 1, oz + 4, wall)
+    spiral(t, ox, oz, 2 - RING * (k - 1), 4, 'stone_brick_stairs', 'polished_andesite', dy=RING * k)
+    if metal != 'diamond':
+        spiral(t, ox, oz, 2 - RING * k, 1, 'stone_brick_stairs', 'polished_andesite', dy=RING * k)
+    for x in (9, 12):
+        t.set(x, 8, 5, st('lantern', hanging='true'))
+    t.lamp(10, 8, 8)
+    t.fill(7, 3, 1, 8, 3, 1, 'polished_andesite')
+    for x in (7, 13):
+        t.fill(x, 3, 1, x, 7, 1, 'quartz_pillar')
+    t.marker(10, 3, 3, 'route')
+    t.marker(ox - 3, 3, oz + 1, 'way_out')
+    (a, b) = (10 - (door_w - 1) // 2 - (0 if door_w % 2 else 0), None)
+    t.air(10 - (door_w - 1) // 2 + (1 if door_w % 2 == 0 else 0) - 1 + 0, 3, D - 1, 10 + door_w // 2 + (0 if door_w % 2 else 0), 2 + door_h, D - 1)
+    t.jigsaw(10, 2, D - 1, 'south', f'bank_{metal}_door', f'bank_{metal}_room', pool=MD + f'vault/bank/vault_room_{metal}', final='minecraft:smooth_stone')
+    t.jigsaw(4, H - 1, 4, 'up', 'bank_level_top', 'bank_hall', final='minecraft:smooth_stone')
+    if next_pool:
+        t.jigsaw(4, 0, 4, 'down', 'bank_hall', 'bank_level_top', pool=MD + next_pool, final='minecraft:smooth_stone')
+    if k == 1:
+        t.air(W - 1, 3, 9, W - 1, 5, 9)
+        for y in (3, 4, 5):
+            t.shutter(W - 1, y, 9, 'east')
+        t.jigsaw(W - 1, 2, 9, 'east', 'bank_coal_door', 'bank_coal', pool=MD + 'vault/bank/coal_cellar', final='minecraft:smooth_stone')
+    return t
+
+def coal_cellar(variant):
+    (W, H, D) = (8, 11, 7)
+    t = Tpl(f'vault/bank/coal_cellar_{variant}', W, H, D)
+    t.fill(0, 0, 0, W - 1, H - 1, D - 1, 'stone_bricks')
+    t.air(0, 3, 1, W - 1, 7, 5)
+    t.fill(0, 2, 1, W - 1, 2, 5, 'cobblestone')
+    t.fill(0, 3, 1, 0, 7, 5, 'stone_bricks')
+    t.air(0, 3, 3, 0, 5, 3)
+    t.fill(W - 1, 3, 1, W - 1, 7, 5, 'stone_bricks')
+    t.air(W - 1, 3, 2, W - 1, 6, 4)
+    t.fill(2, 3, 5, 5, 3, 5, st('smooth_stone_slab', type='bottom'))
+    t.fill(3, 3, 1, 5, 4, 1, 'barrel')
+    if variant == 'b':
+        t.fill(2, 3, 1, 2, 3, 1, 'coal_block')
+    t.set(4, 7, 3, st('lantern', hanging='true'))
+    t.marker(3, 3, 3, 'route')
+    t.jigsaw(0, 2, 3, 'west', 'bank_coal', 'bank_coal_door', final='minecraft:smooth_stone')
+    t.jigsaw(W - 1, 2, 3, 'east', 'bank_coal_ramp', 'bank_ramp', pool=MD + 'vault/bank/coal_ramp', final='minecraft:smooth_stone')
+    return t
+
+def coal_ramp(variant):
+    (W, H, D) = (15, 22, 7)
+    t = Tpl(f'vault/bank/coal_ramp_{variant}', W, H, D)
+    t.fill(0, 2, 1, 1, 7, 5, 'stone_bricks')
+    t.air(0, 3, 2, 1, 6, 4)
+    t.fill(0, 2, 2, 1, 2, 4, 'cobblestone')
+    for k in range(13):
+        (x, y) = (2 + k, 3 + k)
+        for z in (1, 2, 3, 4, 5):
+            t.set(x, y - 1, z, 'stone_bricks')
+            t.set(x, y + 5, z, 'stone_bricks')
+        for up in range(0, 6):
+            t.set(x, y + up, 1, 'stone_bricks')
+            t.set(x, y + up, 5, 'stone_bricks')
+        for z in (2, 3, 4):
+            t.set(x, y, z, st('stone_brick_stairs', facing='east', half='bottom', shape='straight'))
+            for up in range(1, 5):
+                t.set(x, y + up, z, AIR)
+    t.jigsaw(0, 2, 3, 'west', 'bank_ramp', 'bank_coal_ramp', final='minecraft:smooth_stone')
+    return t
+
+def room(metal, variant, w, h, tops):
+    (W, H, D) = (23, 10, 19)
+    t = Tpl(f'vault/bank/vault_room_{metal}_{variant}', W, H, D)
+    t.fill(0, 0, 0, W - 1, H - 1, D - 1, SHELL)
+    t.air(1, 1, 1, W - 2, H - 2, D - 2)
+    floor = {'gold': 'smooth_quartz', 'iron': 'polished_andesite', 'diamond': 'polished_deepslate'}[metal]
+    t.fill(1, 1, 1, W - 2, 1, D - 2, floor)
+    t.fill(10, 1, 1, 12, 1, D - 2, 'chiseled_quartz_block' if metal == 'gold' else 'smooth_stone')
+    s = 11 + w // 2 if w % 2 == 0 else 11 + (w - 1) // 2
+    t.seed(s, 2, 0, 'south', metal, w, h)
+    for x in range(s - w + 1, s + 1):
+        for y in range(2, 2 + h):
+            if (x, y) != (s, 2):
+                t.set(x, y, 0, AIR)
+    t.air(s - w + 2, 2, 1, s, 1 + h, 1)
+    for x in (4, 18):
+        for z in (4, 9, 14):
+            t.fill(x, 2, z, x, H - 2, z, 'quartz_pillar' if metal != 'diamond' else 'polished_deepslate')
+    for (x, z) in ((7, 6), (15, 6), (7, 13), (15, 13)):
+        t.set(x, H - 2, z, st('lantern', hanging='true'))
+    t.lamp(11, H - 2, 9)
+    n = 0
+    for z in (6, 11):
+        t.box(2, 2, z, 'east')
+        t.box(20, 2, z, 'west')
+    if metal == 'gold':
+        t.box(2, 2, 15, 'east')
+        t.box(20, 2, 15, 'west', 'bonus')
+    elif metal == 'iron':
+        t.box(2, 2, 15, 'east')
+        t.box(20, 2, 15, 'west')
+    else:
+        t.fill(6, 2, 15, 9, 4, 15, 'iron_bars')
+        t.fill(13, 2, 15, 16, 4, 15, 'iron_bars')
+        t.fill(9, 1, 16, 13, 1, 17, 'chiseled_deepslate')
+        t.box(11, 2, 17, 'north', 'top')
+        for (x, z) in ((8, 12), (14, 12)):
+            t.fill(x, 2, z, x, 7, z, 'polished_deepslate')
+        for (x, z) in ((3, 16), (19, 16), (6, 17), (16, 17)):
+            t.set(x, 1, z, 'waxed_copper_grate')
+            t.marker(x, 2, z, 'fluid_source')
+        t.jigsaw(11, 0, 9, 'down', 'bank_room_floor', 'bank_cistern_top', pool=MD + 'vault/bank/cistern', final=SHELL)
+    lockers(t, 1, 3, 2, 1, 7, D - 3, 'east')
+    lockers(t, W - 2, 3, 2, W - 2, 7, D - 3, 'west')
+    lockers(t, 3, 2, D - 2, W - 4, 6, D - 2, 'north')
+    t.jigsaw(11, 1, 0, 'north', f'bank_{metal}_room', f'bank_{metal}_door', final=SHELL)
+    return t
+
+def cistern(variant):
+    (W, H, D) = (25, 8, 21)
+    t = Tpl(f'vault/bank/cistern_{variant}', W, H, D)
+    t.fill(0, 0, 0, W - 1, H - 1, D - 1, 'prismarine_bricks')
+    t.fill(1, 1, 1, W - 2, 5, D - 2, 'water')
+    t.air(1, 6, 1, W - 2, 6, D - 2)
+    for x in (5, 11, 17):
+        for z in (5, 13):
+            t.fill(x, 1, z, x, 6, z, 'dark_prismarine' if variant == 'b' else 'prismarine_bricks')
+    t.jigsaw(12, H - 1, 10, 'up', 'bank_cistern_top', 'bank_room_floor', final='minecraft:prismarine_bricks')
+    return t
+
+def build():
+    P = Pools()
+    w = MD + 'vault/weathered_masonry'
+    starts = {}
+    specs = [('gold', 1, 2, 3, 'vault/bank/level_iron'), ('iron', 2, 3, 4, 'vault/bank/level_diamond'), ('diamond', 3, 5, 5, None)]
+    for v in 'ab':
+        for (metal, k, dw, dh, nxt) in specs:
+            P.add(MD + f'vault/bank/level_{metal}', level(metal, k, v, dw, dh, nxt), 1, w)
+            P.add(MD + f'vault/bank/vault_room_{metal}', jacket(room(metal, v, dw, dh, 1), 'stone_bricks'), 1, w)
+        P.add(MD + 'vault/bank/coal_cellar', coal_cellar(v), 1, w)
+        P.add(MD + 'vault/bank/coal_ramp', coal_ramp(v), 1, w)
+        P.add(MD + 'vault/bank/cistern', cistern(v), 1)
+    for b in PAL:
+        for v in 'ab':
+            t = hall(b, v)
+            P.add(MD + f'vault/bank/{b}/hall', t, 1)
+            starts[b, v] = t
+    return (P, starts)

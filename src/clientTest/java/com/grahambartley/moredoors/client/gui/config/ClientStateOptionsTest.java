@@ -23,11 +23,17 @@ class ClientStateOptionsTest {
         ClientStateOptions.section().option(ClientStateOptions.SHOW_SETTINGS_HINT).orElseThrow());
   }
 
+  private static BooleanOption<ClientState> sirenLights() {
+    return assertInstanceOf(
+        BooleanOption.class,
+        ClientStateOptions.section().option(ClientStateOptions.SIREN_LIGHTS).orElseThrow());
+  }
+
   @Test
   @DisplayName("the client section holds every client state option")
   void holdsEveryClientStateOption() {
     assertEquals("client", ClientStateOptions.section().id());
-    assertEquals(List.of(settingsHint()), ClientStateOptions.options());
+    assertEquals(List.of(settingsHint(), sirenLights()), ClientStateOptions.options());
     assertEquals(ClientStateOptions.options(), ClientStateOptions.section().options());
   }
 
@@ -35,7 +41,8 @@ class ClientStateOptionsTest {
   @ValueSource(booleans = {true, false})
   @DisplayName("the settings hint shows as on exactly when it has not been shown yet")
   void readsTheHintAsStillToCome(final boolean shown) {
-    assertEquals(!shown, settingsHint().read(new ClientState(shown)));
+    assertEquals(
+        !shown, settingsHint().read(new ClientState(shown, ClientState.DEFAULT_SIREN_LIGHTS)));
   }
 
   @ParameterizedTest
@@ -55,5 +62,14 @@ class ClientStateOptionsTest {
     assertTrue(EnglishText.hasTextFor(OptionLabels.sectionKey(ClientStateOptions.section())));
     assertTrue(
         EnglishText.hasTextFor(OptionLabels.sectionDescriptionKey(ClientStateOptions.section())));
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  @DisplayName("the siren lights option reads and writes the stored choice")
+  void readsAndWritesTheSirenLights(final boolean on) {
+    final ClientState written = sirenLights().write(ClientState.DEFAULT, on);
+    assertEquals(on, written.sirenLights());
+    assertEquals(on, sirenLights().read(written));
   }
 }

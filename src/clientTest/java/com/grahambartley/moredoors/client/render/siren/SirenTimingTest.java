@@ -13,7 +13,7 @@ class SirenTimingTest {
   private static final double TOLERANCE = 1.0e-9;
 
   @ParameterizedTest
-  @CsvSource({"0,0", "10,60", "60,0", "1000,120"})
+  @CsvSource({"0,0", "10,60", "60,0", "1000,240"})
   @DisplayName("every lamp reads its angle from world time alone")
   void beamsTurnWithWorldTime(final double ticks, final double degrees) {
     assertEquals(degrees, SirenTiming.beamDegrees(ticks), TOLERANCE);

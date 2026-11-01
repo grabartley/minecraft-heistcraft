@@ -6,7 +6,6 @@ import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.LocksmithConfig;
 import com.grahambartley.moredoors.config.SwitchConfig;
-import com.grahambartley.moredoors.fence.Fences;
 import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.keyhole.KeyholeSwitches;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
@@ -51,11 +50,6 @@ public final class AccessoryInfo {
   static final String STEEL_PICK_SOURCE_KEY = KEY_PREFIX + "steel_pick.source";
   static final String MASTER_PICK_RATING_KEY = KEY_PREFIX + "master_pick.rating";
   static final String MASTER_PICK_SOURCE_KEY = KEY_PREFIX + "master_pick.source";
-  static final String FENCE_WHO_KEY = KEY_PREFIX + "fence.who";
-  static final String LOCK_OIL_KEY = KEY_PREFIX + "lock_oil";
-  static final String SOFT_BOOTS_KEY = KEY_PREFIX + "soft_boots";
-  static final String MANACLES_KEY = KEY_PREFIX + "manacles";
-  static final String FENCE_SIGNET_KEY = KEY_PREFIX + "fence_signet";
   static final String RATED_PICK_FIT_KEY = KEY_PREFIX + "rated_pick.fit";
   static final String DOORBELL_PLACING_KEY = KEY_PREFIX + "doorbell.placing";
   static final String DOORBELL_CHIME_KEY = KEY_PREFIX + "doorbell.chime";
@@ -92,11 +86,6 @@ public final class AccessoryInfo {
     pages.add(forLockpick());
     pages.add(forSteelPick());
     pages.add(forMasterPick());
-    pages.add(forFenceItem("fence_ledger", Fences.ledgerItem(), FENCE_WHO_KEY));
-    pages.add(forFenceItem("lock_oil", Fences.lockOil(), LOCK_OIL_KEY));
-    pages.add(forFenceItem("soft_boots", Fences.softBoots(), SOFT_BOOTS_KEY));
-    pages.add(forFenceItem("manacles", Fences.manacles(), MANACLES_KEY));
-    pages.add(forFenceItem("fence_signet", Fences.signet(), FENCE_SIGNET_KEY));
     pages.add(forAlarmTumbler());
     pages.add(forDoorbell(items.doorbell()));
     pages.add(forGateLever(items.gateLever()));
@@ -152,10 +141,6 @@ public final class AccessoryInfo {
             Text.translatable(LOCKPICK_METALS_KEY),
             Text.translatable(LOCKPICK_WEAR_KEY),
             Text.translatable(LOCKPICK_SUCCESS_KEY)));
-  }
-
-  static RecipeViewerInfo forFenceItem(final String name, final Item item, final String key) {
-    return new RecipeViewerInfo(name, item, List.of(Text.translatable(key)));
   }
 
   static RecipeViewerInfo forSteelPick() {

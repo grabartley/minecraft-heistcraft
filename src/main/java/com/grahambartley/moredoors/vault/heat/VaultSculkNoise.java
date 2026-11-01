@@ -20,7 +20,7 @@ public final class VaultSculkNoise {
 
   private static boolean isAPlayersDoing(final Entity source) {
     final Entity maker = source instanceof Ownable thrown ? thrown.getOwner() : source;
-    return maker != null && (isHeard(maker) || isHeard(maker.getControllingPassenger()));
+    return maker != null && maker.streamSelfAndPassengers().anyMatch(VaultSculkNoise::isHeard);
   }
 
   private static boolean isHeard(final Entity entity) {

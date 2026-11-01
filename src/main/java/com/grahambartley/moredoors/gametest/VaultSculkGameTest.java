@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.projectile.thrown.SnowballEntity;
+import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -110,6 +111,29 @@ public final class VaultSculkGameTest implements FabricGameTest {
                 context.assertTrue(rig.site().run().heat() == 0, "A guard is not a noise");
                 turnkey.discard();
                 rig.finish();
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aPlayerInAMinecartIsHeard(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    final ServerPlayerEntity player = picker(context, ItemStack.EMPTY);
+    final MinecartEntity cart = context.spawnEntity(EntityType.MINECART, NOISE);
+    player.startRiding(cart, true);
+    context.waitAndRun(
+        2,
+        () -> {
+          context
+              .getWorld()
+              .emitGameEvent(cart, GameEvent.BLOCK_ACTIVATE, context.getAbsolutePos(NOISE));
+          context.waitAndRun(
+              HEARD_TICKS,
+              () -> {
+                context.assertTrue(rig.site().run().heat() > 0, "A rider should be heard");
+                player.stopRiding();
+                cart.discard();
+                rig.finish(player);
               });
         });
   }

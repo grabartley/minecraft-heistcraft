@@ -13,7 +13,7 @@ The Deep Reserve also makes noise a mechanic through vanilla sculk sensors, and 
 
 **`VaultEvents.NOISE` is the one way to say something was heard at a site.** `VaultHeat` fires it when heat comes from a place, and the drill fires it for itself. `VaultNoise` listens and keeps the last noise per site, per dimension, in memory. It is forgotten after 30 seconds, and it is lost on a restart, which is fine because guards simply go back to their routes. A rise with no noise behind it, reaching stirring with no noise on record, makes the nearest player the noise.
 
-**A sensor counts only what a player caused.** The sensor reports the entity that made the sound. If that entity has an owner, as a projectile, a dropped item or lit TNT does, the owner counts. A player riding a mob counts for it. Creative and spectator players do not count.
+**A sensor counts only what a player caused.** The sensor reports the entity that made the sound. If that entity has an owner, as a projectile, a dropped item or lit TNT does, the owner counts. A passenger counts for what they ride, such as a mob or a minecart. Creative and spectator players do not count.
 
 **A thrown snowball still counts**, because the design names it as a tool. It adds heat where it lands, so it trades a little heat for drawing the creep away from you.
 

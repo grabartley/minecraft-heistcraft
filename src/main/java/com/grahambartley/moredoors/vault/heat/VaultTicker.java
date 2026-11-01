@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.alarm.VaultAlarm;
+import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
 import com.grahambartley.moredoors.vault.seal.SealedDoorKeeper;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
@@ -159,6 +160,6 @@ public final class VaultTicker {
   }
 
   private static boolean bellringerRunning(final ServerWorld world, final VaultSite site) {
-    return false;
+    return VaultGarrison.bellringerRunning(world, site);
   }
 }

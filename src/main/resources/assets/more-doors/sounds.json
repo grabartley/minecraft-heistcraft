@@ -391,5 +391,233 @@
         "pitch": 1.6
       }
     ]
+  },
+  "entity.turnkey.ambient": {
+    "subtitle": "more-doors.subtitles.turnkey.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "entity.turnkey.hurt": {
+    "subtitle": "more-doors.subtitles.turnkey.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.turnkey.death": {
+    "subtitle": "more-doors.subtitles.turnkey.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.bellringer.ambient": {
+    "subtitle": "more-doors.subtitles.bellringer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.bellringer.hurt": {
+    "subtitle": "more-doors.subtitles.bellringer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.bellringer.death": {
+    "subtitle": "more-doors.subtitles.bellringer.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.clerk.ambient": {
+    "subtitle": "more-doors.subtitles.clerk.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.clerk.hurt": {
+    "subtitle": "more-doors.subtitles.clerk.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.clerk.death": {
+    "subtitle": "more-doors.subtitles.clerk.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.bailiff.ambient": {
+    "subtitle": "more-doors.subtitles.bailiff.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.bailiff.hurt": {
+    "subtitle": "more-doors.subtitles.bailiff.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.65
+      }
+    ]
+  },
+  "entity.bailiff.death": {
+    "subtitle": "more-doors.subtitles.bailiff.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.65
+      }
+    ]
+  },
+  "entity.auditor.ambient": {
+    "subtitle": "more-doors.subtitles.auditor.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.auditor.hurt": {
+    "subtitle": "more-doors.subtitles.auditor.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.auditor.death": {
+    "subtitle": "more-doors.subtitles.auditor.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.clerk.call": {
+    "subtitle": "more-doors.subtitles.clerk.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:entity.pillager.celebrate",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "entity.auditor.phase": {
+    "subtitle": "more-doors.subtitles.auditor.phase",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.prepare_summon",
+        "type": "event",
+        "volume": 1.5,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "entity.auditor.levy": {
+    "subtitle": "more-doors.subtitles.auditor.levy",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.prepare_attack",
+        "type": "event",
+        "volume": 1.2,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
   }
 }

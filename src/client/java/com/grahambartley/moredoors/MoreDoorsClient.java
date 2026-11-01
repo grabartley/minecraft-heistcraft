@@ -24,6 +24,7 @@ import com.grahambartley.moredoors.client.render.GateLeverRenderer;
 import com.grahambartley.moredoors.client.render.HatchRenderer;
 import com.grahambartley.moredoors.client.render.MechanismModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
+import com.grahambartley.moredoors.client.render.enemy.CountingOrderRenderers;
 import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.menu.ModScreenHandlers;
@@ -78,6 +79,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     CamouflageTints.register(ModDoors.doors(), camouflage);
     CamouflageAppearance.useClientLooks(pos -> camouflage.at(pos).map(ClientCamouflage.Cell::look));
     MechanismModels.register();
+    CountingOrderRenderers.register();
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
     BlockEntityRendererFactories.register(

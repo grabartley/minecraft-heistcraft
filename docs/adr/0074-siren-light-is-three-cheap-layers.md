@@ -1,8 +1,7 @@
 # ADR 0074: Siren light is three cheap layers
 
-## Status
-
-Accepted.
+- **Status:** Accepted
+- **Date:** 2026-11-01
 
 ## Context
 

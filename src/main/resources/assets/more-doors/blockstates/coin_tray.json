@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "more-doors:block/coin_tray"
+    },
+    "facing=east": {
+      "model": "more-doors:block/coin_tray",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "more-doors:block/coin_tray",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "more-doors:block/coin_tray",
+      "y": 270
+    }
+  }
+}

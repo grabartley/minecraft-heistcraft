@@ -27,7 +27,8 @@ final class BlockShapes {
           "more-doors:sealed_door_seed",
           "more-doors:side_door_seed",
           "more-doors:vault_bell_pull",
-          "more-doors:vault_bell_rope");
+          "more-doors:vault_bell_rope",
+          "more-doors:key_rack");
   private static final Map<String, double[]> FIXED =
       Map.ofEntries(
           Map.entry("minecraft:dirt_path", new double[] {0, 0, 0, U, 15, U}),
@@ -38,6 +39,8 @@ final class BlockShapes {
           Map.entry("minecraft:stonecutter", new double[] {0, 0, 0, U, 9, U}),
           Map.entry("minecraft:sculk_sensor", new double[] {0, 0, 0, U, 8, U}),
           Map.entry("minecraft:sculk_shrieker", new double[] {0, 0, 0, U, 8, U}),
+          Map.entry("more-doors:ledger_stack", new double[] {2, 0, 3, 14, 7, 13}),
+          Map.entry("more-doors:coin_tray", new double[] {1, 0, 2, 15, 3, 14}),
           Map.entry("more-doors:deposit_box", new double[] {1, 0, 1, 15, 11, 15}),
           Map.entry(
               "minecraft:lectern",

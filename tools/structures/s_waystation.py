@@ -100,6 +100,8 @@ def cabin(name, biome, variant):
     t.set(13, 2, 11, st(p['fence']))
     t.fill(12, 2, 11, 14, 2, 12, st(p['slab'], type='top'))
     t.set(13, 3, 11, st('candle', candles=3, lit='true'))
+    t.decor(14, 3, 12, 'ledger_stack', 'north')
+    t.decor(10, 4, 9, 'key_rack', 'south')
     t.set(12, 3, 12, st('flower_pot'))
     t.set(11, 2, 11, st(p['stairs'], facing='west', half='bottom'))
     t.set(15, 2, 12, st(p['stairs'], facing='east', half='bottom'))

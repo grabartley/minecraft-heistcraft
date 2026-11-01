@@ -147,6 +147,7 @@ def side_room(variant):
     if variant == 'a':
         t.fill(1, 2, 3, 1, 3, 5, 'bookshelf')
         t.fill(7, 2, 4, 7, 2, 5, st('dark_oak_slab', type='top'))
+        t.decor(7, 3, 4, 'ledger_stack', 'west')
     else:
         t.fill(1, 2, 4, 2, 2, 5, st('dark_oak_slab', type='top'))
         t.fill(7, 2, 2, 7, 3, 5, 'bookshelf')

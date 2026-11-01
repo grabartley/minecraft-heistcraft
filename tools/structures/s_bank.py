@@ -116,6 +116,11 @@ def hall(biome, variant):
         t.set(x, 4, z, AIR)
         t.set(x, 3, z - 1, st('dark_oak_stairs', facing='north', half='bottom'))
         t.set(x, 3, z + 1, st('dark_oak_stairs', facing='south', half='bottom'))
+    for x in (7, 12, 22, 27):
+        t.decor(x, 4, z, 'teller_grille', 'south')
+    t.decor(28, 4, 6, 'ledger_stack', 'west')
+    t.decor(29, 4, 10, 'ledger_stack', 'west')
+    t.decor(29, 6, 8, 'key_rack', 'west')
     t.marker(7, 3, 12, 'clerk_post')
     t.marker(12, 3, 12, 'clerk_post')
     t.marker(22, 3, 12, 'clerk_post')

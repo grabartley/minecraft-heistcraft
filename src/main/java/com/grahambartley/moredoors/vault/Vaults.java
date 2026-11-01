@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.vault;
 
 import com.grahambartley.moredoors.vault.alarm.VaultAlarm;
 import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
+import com.grahambartley.moredoors.vault.decor.VaultDecorBlocks;
 import com.grahambartley.moredoors.vault.deed.VaultRetirement;
 import com.grahambartley.moredoors.vault.enemy.StolenGoods;
 import com.grahambartley.moredoors.vault.enemy.VaultDrowned;
@@ -32,6 +33,7 @@ public final class Vaults {
   public static void registerBlocks() {
     VaultBlocks.register();
     VaultAlarmBlocks.register();
+    VaultDecorBlocks.register();
     VaultWorldgen.register();
     VaultEnemies.register();
     DepositBoxes.register();

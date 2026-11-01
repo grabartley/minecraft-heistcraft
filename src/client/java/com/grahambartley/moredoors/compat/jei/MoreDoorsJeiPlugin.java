@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.compat.FenceInfo;
 import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.compat.VaultDecorInfo;
 import com.grahambartley.moredoors.compat.VaultItemInfo;
 import com.grahambartley.moredoors.compat.VaultKitInfo;
 import com.grahambartley.moredoors.hatch.ModHatches;
@@ -53,6 +54,7 @@ public final class MoreDoorsJeiPlugin implements IModPlugin {
                     HatchInfo.forHatches(ModHatches.hatches()),
                     VaultItemInfo.forShippedItems(),
                     VaultKitInfo.forShippedItems(),
+                    VaultDecorInfo.forShippedItems(),
                     FenceInfo.forShippedItems())
                 .flatMap(List::stream)
                 .toList(),

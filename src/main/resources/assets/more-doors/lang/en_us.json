@@ -754,5 +754,17 @@
   "advancements.more-doors.tax_evasion.title": "Tax Evasion",
   "advancements.more-doors.tax_evasion.description": "Defeat the Auditor",
   "advancements.more-doors.home_sweet_vault.title": "Home Sweet Vault",
-  "advancements.more-doors.home_sweet_vault.description": "Retire a structure with a Deed"
+  "advancements.more-doors.home_sweet_vault.description": "Retire a structure with a Deed",
+  "block.more-doors.ledger_stack": "Ledger Stack",
+  "more-doors.info.ledger_stack.use": "A stack of account books for desks and counters in the raid structures. Decoration only.",
+  "more-doors.info.ledger_stack.source": "Found only in the creative tab. It has no recipe and drops nothing when broken.",
+  "block.more-doors.coin_tray": "Coin Tray",
+  "more-doors.info.coin_tray.use": "A shallow tray of stamped coins for benches and counters. Decoration only.",
+  "more-doors.info.coin_tray.source": "Found only in the creative tab. It has no recipe and drops nothing when broken.",
+  "block.more-doors.key_rack": "Key Rack",
+  "more-doors.info.key_rack.use": "A wall board of hooks and keys for clerks and guards. Decoration only.",
+  "more-doors.info.key_rack.source": "Found only in the creative tab. It has no recipe and drops nothing when broken.",
+  "block.more-doors.teller_grille": "Teller Grille",
+  "more-doors.info.teller_grille.use": "A brass grille for a teller window. Decoration only.",
+  "more-doors.info.teller_grille.source": "Found only in the creative tab. It has no recipe and drops nothing when broken."
 }

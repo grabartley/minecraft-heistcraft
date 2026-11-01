@@ -219,6 +219,8 @@ def gatehouse(variant):
     t.fill(X(25), deck + 1, Z(2), X(25), deck + 2, Z(6), 'blackstone_slab')
     t.fill(X(10), deck + 1, Z(2), X(18), deck + 1, Z(2), st('polished_blackstone_slab', type='top'))
     lectern(t, X(14), deck + 1, Z(3), 'south', ORDER)
+    t.decor(X(11), deck + 2, Z(2), 'ledger_stack', 'south')
+    t.decor(X(17), deck + 2, Z(2), 'ledger_stack', 'south')
     t.fill(X(3), deck + 1, Z(23), X(7), deck + 2, Z(24), 'polished_basalt')
     t.fill(X(21), deck + 1, Z(23), X(25), deck + 2, Z(24), 'polished_basalt')
     for (x, z) in ((10, 13), (16, 13)):

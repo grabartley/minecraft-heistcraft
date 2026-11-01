@@ -216,6 +216,9 @@ class Tpl:
         if high:
             s.exempt(x, y, z, 'REACH', 'an alarm lamp hangs from the ceiling out of hand reach so its beams clear heads, and no player action touches it')
 
+    def decor(s, x, y, z, name, facing='north'):
+        s.set(x, y, z, st(MD + name, facing=facing))
+
     def bell_pull(s, bell, px, py, pz, side, top=None):
         (bx, by, bz) = bell
         step = DIR[side]

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "more-doors:block/teller_grille"
+    },
+    "facing=east": {
+      "model": "more-doors:block/teller_grille",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "more-doors:block/teller_grille",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "more-doors:block/teller_grille",
+      "y": 270
+    }
+  }
+}

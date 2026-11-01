@@ -49,6 +49,7 @@ import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.structure.DoorOpenings;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.Vaults;
+import com.grahambartley.moredoors.vault.decor.VaultDecorBlocks;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
 import java.util.List;
@@ -126,6 +127,7 @@ public class MoreDoors implements ModInitializer {
                     KeyholeSwitches.items(),
                     VaultItems.all(),
                     VaultKit.all(),
+                    VaultDecorBlocks.items(),
                     Fences.items())
                 .flatMap(List::stream)
                 .toList());

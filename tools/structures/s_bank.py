@@ -3,7 +3,7 @@ from decor import *
 from world import *
 SHELL = MD + 'reinforced_quartz'
 GILT = 'waxed_cut_copper'
-PAL = {'plains': dict(wall='quartz_bricks', pillar='quartz_pillar', smooth='smooth_quartz', trim='yellow_terracotta', stairs='quartz_stairs', slab='quartz_slab', base='polished_diorite', roof='yellow_terracotta', floor2='polished_andesite', door='dark_oak_door', yard='stone_bricks'), 'desert': dict(wall='smooth_sandstone', pillar='quartz_pillar', smooth='cut_sandstone', trim='orange_terracotta', stairs='smooth_sandstone_stairs', slab='smooth_sandstone_slab', base='chiseled_sandstone', roof='orange_terracotta', floor2='smooth_quartz', door='acacia_door', yard='cut_sandstone'), 'savanna': dict(wall='white_terracotta', pillar='quartz_pillar', smooth='smooth_quartz', trim='orange_terracotta', stairs='quartz_stairs', slab='quartz_slab', base='polished_granite', roof='orange_terracotta', floor2='polished_granite', door='acacia_door', yard='polished_granite')}
+PAL = {'plains': dict(wall='quartz_bricks', pillar='quartz_pillar', smooth='smooth_quartz', trim='yellow_terracotta', stairs='quartz_stairs', slab='quartz_slab', base='polished_diorite', roof='yellow_terracotta', floor2='polished_andesite', door='dark_oak_door', yard='stone_bricks', staff='spruce', rug='green_carpet'), 'desert': dict(wall='smooth_sandstone', pillar='quartz_pillar', smooth='cut_sandstone', trim='orange_terracotta', stairs='smooth_sandstone_stairs', slab='smooth_sandstone_slab', base='chiseled_sandstone', roof='orange_terracotta', floor2='smooth_quartz', door='acacia_door', yard='cut_sandstone', staff='birch', rug='blue_carpet'), 'savanna': dict(wall='white_terracotta', pillar='quartz_pillar', smooth='smooth_quartz', trim='orange_terracotta', stairs='quartz_stairs', slab='quartz_slab', base='polished_granite', roof='orange_terracotta', floor2='polished_granite', door='acacia_door', yard='polished_granite', staff='acacia', rug='brown_carpet')}
 (LX, LZ) = (6, 3)
 (OX, OZ) = (20, 5)
 (SX, SZ) = (8, 6)
@@ -22,6 +22,118 @@ def cage_row(t, x, y0, z0, z1):
     for z in range(z0, z1 + 1):
         for y in range(y0, y0 + 3):
             t.marker(x, y, z, 'cage')
+
+def in_shaft(x, z):
+    return SX <= x <= SX + 4 and SZ <= z <= SZ + 4
+
+def staff_deck(t, y, block, beam=None):
+    for x in range(5, 30):
+        for z in range(5, 14):
+            if not in_shaft(x, z):
+                t.set(x, y, z, beam if beam and x % 4 == 1 else block)
+
+def queue_rails(t):
+    for (x, end) in ((6, 17), (8, 17), (11, 17), (13, 16), (21, 17), (23, 17), (26, 15), (28, 16)):
+        t.fill(x, 3, 15, x, 3, end, 'dark_oak_fence')
+
+def teller_desks(t, p):
+    for (x, ware) in ((8, 'coin_tray'), (13, 'ledger_stack'), (23, 'coin_tray'), (26, 'coin_tray')):
+        t.set(x, 3, 13, st(p['slab'], type='top'))
+        t.decor(x, 4, 13, ware, 'north')
+
+def table(t, x0, y, z0, x1, z1, wood):
+    t.fill(x0, y, z0, x1, y, z1, st(f'{wood}_slab', type='top'))
+
+def kitchen(t, p, variant):
+    wood = p['staff']
+    t.fill(5, 3, 11, 7, 7, 11, f'{wood}_planks')
+    t.air(6, 3, 11, 6, 4, 11)
+    t.set(5, 3, 5, st('smoker', facing='south', lit='false'))
+    t.set(6, 3, 5, 'barrel')
+    t.set(7, 3, 5, st('smoker', facing='south', lit='false') if variant == 'b' else 'cauldron')
+    for x in range(8, 12):
+        t.set(x, 3, 5, 'barrel' if x % 2 else 'composter')
+    t.set(9, 4, 5, 'barrel')
+    table(t, 5, 3, 8, 5, 9, wood)
+    t.set(5, 4, 8, st('cake', bites='3' if variant == 'a' else '5'))
+    t.set(5, 4, 9, 'decorated_pot')
+    t.set(6, 3, 8, st(f'{wood}_stairs', facing='east', half='bottom'))
+    t.set(6, 3, 10, st(f'{wood}_stairs', facing='north', half='bottom'))
+    t.set(6, 7, 7, st('lantern', hanging='true'))
+
+def stair_to_offices(t, p):
+    wood = p['staff']
+    t.fill(27, 3, 5, 27, 7, 10, f'{wood}_planks')
+    t.air(28, 3, 5, 29, 7, 13)
+    t.set(28, 3, 13, 'barrel')
+    t.set(28, 4, 13, st('lantern', hanging='false'))
+    for k in range(6):
+        if k:
+            t.fill(28, 3, 11 - k, 29, 2 + k, 11 - k, f'{wood}_planks')
+        t.fill(28, 3 + k, 11 - k, 29, 3 + k, 11 - k, st(f'{wood}_stairs', facing='north', half='bottom', shape='straight'))
+    t.fill(28, 3, 5, 29, 7, 5, f'{wood}_planks')
+    t.air(28, 9, 6, 29, 12, 10)
+
+def counting_room(t, p, variant):
+    wood = p['staff']
+    table(t, 22, 9, 9, 25, 10, wood)
+    for (x, z, name) in ((22, 9, 'coin_tray'), (23, 10, 'coin_tray'), (25, 9, 'ledger_stack')):
+        t.decor(x, 10, z, name, 'south')
+    t.set(23, 9, 8, st(f'{wood}_stairs', facing='south', half='bottom'))
+    t.set(25, 9, 11, st(f'{wood}_stairs', facing='west' if variant == 'a' else 'north', half='bottom'))
+    t.decor(26, 11, 9, 'key_rack', 'west')
+    t.set(23, 12, 9, st('lantern', hanging='true'))
+
+def managers_office(t, p, variant):
+    wood = p['staff']
+    t.fill(16, 7, 14, 18, 8, 14, p['trim'])
+    t.fill(16, 9, 14, 18, 11, 14, st('glass_pane'))
+    only_air(t, 15, 9, 8, 18, 9, 12, p['rug'])
+    table(t, 15, 9, 10, 17, 10, 'dark_oak')
+    t.decor(15, 10, 10, 'ledger_stack', 'north')
+    t.decor(17, 10, 10, 'coin_tray', 'north')
+    t.set(16, 9, 11, st('dark_oak_stairs', facing='north', half='bottom'))
+    t.set(14, 9, 5, 'bookshelf')
+    t.set(15, 9, 5, 'bookshelf')
+    t.set(19, 9, 13, 'flower_pot')
+    t.set(18, 9, 7 if variant == 'a' else 8, st('dark_oak_stairs', facing='west', half='bottom'))
+    t.set(16, 12, 8, st('lantern', hanging='true'))
+    lore_lectern(t, 19, 9, 11, 'west', 'bank', 'manager', "Manager's Memo")
+
+def records_room(t, p, variant):
+    t.fill(8, 9, 11, 12, 11, 11, 'bookshelf')
+    t.fill(5, 9, 5, 5, 11, 10, 'bookshelf')
+    t.set(10, 10, 11, 'chiseled_bookshelf')
+    t.set(5, 10, 7, 'chiseled_bookshelf')
+    for (x, z) in ((5, 12), (9, 13)):
+        t.set(x, 9, z, 'barrel')
+        t.decor(x, 10, z, 'ledger_stack', 'south')
+    t.set(7, 12, 12, st('lantern', hanging='true'))
+    lore_lectern(t, 7, 9, 5, 'south', 'bank', 'register', 'Transfer Register')
+
+def back_of_house(t, p, variant):
+    wood = p['staff']
+    (planks, log) = (f'{wood}_planks', st(f'stripped_{wood}_log', axis='z'))
+    for x in range(5, 30):
+        for z in range(5, 14):
+            if t.get(x, 2, z) in (MC + p['smooth'], MC + p['floor2']):
+                t.set(x, 2, z, planks)
+    staff_deck(t, 8, planks, log)
+    staff_deck(t, 13, planks)
+    t.fill(13, 9, 5, 13, 12, 13, planks)
+    t.air(13, 9, 12, 13, 10, 12)
+    t.fill(20, 9, 5, 20, 12, 13, planks)
+    t.air(20, 9, 6, 20, 10, 6)
+    t.fill(27, 9, 5, 27, 12, 13, planks)
+    t.air(27, 9, 5, 27, 10, 5)
+    t.fill(28, 9, 11, 29, 12, 13, planks)
+    kitchen(t, p, variant)
+    stair_to_offices(t, p)
+    counting_room(t, p, variant)
+    managers_office(t, p, variant)
+    records_room(t, p, variant)
+    for (x, z) in ((14, 11), (22, 11), (17, 10)):
+        t.set(x, 7, z, st('lantern', hanging='true'))
 
 def hall(biome, variant):
     p = PAL[biome]
@@ -118,9 +230,7 @@ def hall(biome, variant):
         t.set(x, 3, z + 1, st('dark_oak_stairs', facing='south', half='bottom'))
     for x in (7, 12, 22, 27):
         t.decor(x, 4, z, 'teller_grille', 'south')
-    t.decor(28, 4, 6, 'ledger_stack', 'west')
-    t.decor(29, 4, 10, 'ledger_stack', 'west')
-    t.decor(29, 6, 8, 'key_rack', 'west')
+    teller_desks(t, p)
     t.marker(7, 3, 12, 'clerk_post')
     t.marker(12, 3, 12, 'clerk_post')
     t.marker(22, 3, 12, 'clerk_post')
@@ -134,10 +244,10 @@ def hall(biome, variant):
         t.fill(x, 11, 18, x, 13, 18, st('chain', axis='y'))
         t.bell(x, 10, 18, 'east')
         t.bell_pull((x, 10, 18), x, 4, 15, side)
-    for (x, z2) in ((17, 7), (10, 21), (24, 21), (17, 18)):
+    for (x, z2) in ((10, 21), (24, 21), (17, 18)):
         t.fill(x, 12, z2, x, 13, z2, st('chain', axis='y'))
         t.set(x, 11, z2, st('lantern', hanging='true'))
-    t.lamp(17, 13, 11, high=True)
+    t.lamp(20, 13, 17, high=True)
     t.lamp(7, 13, 18, high=True)
     t.lamp(26, 13, 18, high=True)
     shaft_well(t, SX, SZ, 0, 13)
@@ -153,9 +263,7 @@ def hall(biome, variant):
     t.fill(OX + 4, 3, OZ + 2, OX + 4, 3, OZ + 5, 'iron_bars')
     t.fill(OX + 4, 3, OZ + 5, OX + 6, 3, OZ + 5, 'iron_bars')
     t.marker(OX - 3, 3, OZ + 1, 'way_out')
-    t.fill(28, 3, 5, 29, 3, 12, st(p['slab'], type='top'))
-    t.set(28, 3, 13, 'barrel')
-    t.marker(27, 3, 9, 'barracks')
+    t.marker(27, 3, 11, 'barracks')
     t.marker(13, 3, 12, 'turnkey_post')
     t.marker(20, 3, 18, 'turnkey_post')
     t.marker(10, 3, 17, 'turnkey_post')
@@ -169,10 +277,10 @@ def hall(biome, variant):
     t.marker(17, 3, 22, 'entrance')
     lectern(t, 19, 3, 11, 'south', LEDGER)
     only_air(t, 16, 3, 15, 18, 3, 22, 'red_carpet')
-    for (x, z) in ((6, 17), (6, 21), (28, 15)):
-        t.fill(x, 3, z, x, 3, z + 1, st('dark_oak_stairs', facing='east' if x == 6 else 'west', half='bottom'))
-    for (x, z) in ((6, 16), (6, 19), (25, 21)):
+    t.fill(6, 3, 20, 6, 3, 21, st('dark_oak_stairs', facing='east', half='bottom'))
+    for (x, z) in ((6, 19), (25, 21)):
         t.set(x, 3, z, 'flower_pot')
+    queue_rails(t)
     t.fill(27, 3, 19, 27, 8, 22, p['wall'])
     t.fill(28, 3, 18, 29, 8, 18, p['wall'])
     t.air(27, 3, 20, 27, 5, 21)
@@ -184,6 +292,7 @@ def hall(biome, variant):
     t.set(29, 16, 21, st('iron_trapdoor', facing='east', half='bottom', open='false'))
     t.fill(28, 9, 19, 29, 9, 22, p['wall'])
     t.set(29, 9, 21, st('ladder', facing='west'))
+    back_of_house(t, p, variant)
     t.jigsaw(10, 0, 7, 'down', 'bank_hall', 'bank_level_top', pool=MD + 'vault/bank/level_gold', final='minecraft:smooth_stone')
     return t
 

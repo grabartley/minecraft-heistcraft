@@ -18,6 +18,10 @@ The first command writes the files. The second builds them in a temporary folder
 | `data.py` | Structures, structure sets, biome tags and processors |
 | `s_*.py` | One file for each of the six structures |
 
+## Lore books
+
+Call `lore_lectern(t, x, y, z, facing, place, slug, title, pages=2)` from `decor.py` to place a book on a lectern. Its text comes from `book.more-doors.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. The generator fails if one of those keys is missing. Use `lore_book` alone for a book in a chest or other container.
+
 ## Exemptions from the structure audit
 
 A template can be excused from one audit rule at one position, with a reason, by calling `t.exempt(x, y, z, 'RULE', 'reason')`. The reason is stored in the template as `audit_exemptions`. Use it only when a rule is wrong for that spot, and fix the structure in every other case. See [`docs/design/vault-heists.md`](../../docs/design/vault-heists.md) for the rules.

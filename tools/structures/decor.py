@@ -76,6 +76,23 @@ def written_book(title, author, page_keys):
 def lectern(t, x, y, z, facing, book):
     t.set(x, y, z, st('lectern', facing=facing, has_book='true', powered='false'), {'id': MC + 'lectern', 'Book': book, 'Page': I(0)})
 
+LORE_AUTHOR = 'The Counting Order'
+LORE_KEYS = set()
+
+def lore_book(place, slug, title, pages=2):
+    root = f'book.more-doors.lore.{place}.{slug}'
+    keys = [f'{root}.page{i}' for i in range(1, pages + 1)]
+    LORE_KEYS.update(keys + [f'{root}.title'])
+    book = written_book(title, LORE_AUTHOR, keys)
+    book['components'][MC + 'custom_name'] = '{"translate":"' + root + '.title","italic":false}'
+    return book
+
+def lore_lectern(t, x, y, z, facing, place, slug, title, pages=2):
+    lectern(t, x, y, z, facing, lore_book(place, slug, title, pages))
+
+def missing_lore_keys(lang):
+    return sorted(LORE_KEYS - lang.keys())
+
 def banner(t, x, y, z, facing, base='black', patterns=()):
     nbt = {'id': MC + 'banner', 'patterns': L(10, [{'pattern': MC + p, 'color': c} for (p, c) in patterns])}
     t.set(x, y, z, st(f'{base}_wall_banner', facing=facing), nbt)

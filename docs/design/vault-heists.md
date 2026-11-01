@@ -135,6 +135,7 @@ The one players will talk about. A quartz hall with gold trim, standing alone on
 
 1. **Colonnade.** Three ways in: grand front steps to a framed double door, the roof hatch, or the coal cellar. The roof hatch can be used from outside before an alarm, and its closet is a closed room whose shutter shuts the route from inside at alarm. The coal ramp comes up in a low delivery yard, with a cart, spilled coal and a loading chute, in the Bank's palette and tied to it by a wall or worn path, so it reads as a sneaky way in with no text.
 2. **Banking hall.** Teller cages, clerks, bell pulls under the high bells, and a Bailiff. The clerks run for help first.
+   Queue rails lead to each teller window. Behind the counter the marble stops: a low wooden back of house holds the staff kitchen, and a stair climbs to the counting room, the manager's office with its window over the hall, and the records room. The office and the records room each hold a lore book.
 3. **Lift shaft.** A chain lift and service stairs. The only link to every level.
 4. **Level one, gold.** Rows of deposit boxes. Fast money, and it is easy to stop here.
 5. **Level two, iron.** Strongroom. Heat carried from level one follows you down.

@@ -70,9 +70,14 @@ public final class StructureAudit {
 
   private static Layout shopAlone(final Template template) {
     final StructureDef alone =
-        new StructureDef(template.path(), template.path(), 0, OptionalInt.of(0), false);
+        new StructureDef(
+            template.path(), template.path(), 0, OptionalInt.of(streetLevel(template)), false);
     return new Layout(
         template.path(), alone, List.of(new PlacedPiece(template, 0, 0, 0, 0)), List.of());
+  }
+
+  private static int streetLevel(final Template template) {
+    return template.jigsaws().stream().mapToInt(Template.Block::y).min().orElse(0);
   }
 
   private static int widestPool(final TemplateLibrary library, final Layout layout) {

@@ -11,6 +11,7 @@
 		"KeyCuttingOfferMixin",
 		"LavaItemRescueMixin",
 		"LockBenchQuickMoveMixin",
+		"HideoutLimitMixin",
 		"LocksmithProfessionMixin",
 		"LocksmithQuickBuyMixin",
 		"LocksmithShopLimitMixin",

@@ -9,15 +9,17 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 
-public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
+public final class BailiffModel extends ClipEnemyModel<BailiffEntity> {
+
+  private static final float WALK_LIMBS = 5.25f;
 
   public BailiffModel(final ModelPart root) {
-    super(root);
+    super(root, "bailiff", WALK_LIMBS, WALK_LIMBS);
   }
 
   public static TexturedModelData getTexturedModelData() {
     ModelData modelData = new ModelData();
-    ModelPartData modelPartData = modelData.getRoot();
+    ModelPartData modelPartData = wholeBody(modelData);
     ModelPartData head =
         modelPartData.addChild(
             "head",
@@ -32,7 +34,7 @@ public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
                 .cuboid(-1.0F, -17.0F, -7.0F, 2.0F, 6.0F, 14.0F, new Dilation(0.0F))
                 .uv(220, 63)
                 .cuboid(-1.0F, -15.0F, 7.0F, 2.0F, 11.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, -2.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -26.0F, 0.0F));
 
     ModelPartData body =
         modelPartData.addChild(
@@ -46,7 +48,7 @@ public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
                 .cuboid(-8.0F, 13.0F, -6.0F, 16.0F, 7.0F, 12.0F, new Dilation(0.0F))
                 .uv(0, 84)
                 .cuboid(-6.0F, 1.0F, 5.0F, 12.0F, 11.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, -2.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -26.0F, 0.0F));
 
     ModelPartData right_arm =
         modelPartData.addChild(
@@ -64,7 +66,7 @@ public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
                 .cuboid(-3.0F, 13.0F, -11.0F, 3.0F, 3.0F, 17.0F, new Dilation(0.0F))
                 .uv(29, 84)
                 .cuboid(-5.0F, 11.0F, -16.0F, 7.0F, 7.0F, 6.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-8.0F, 1.0F, 0.0F));
+            ModelTransform.pivot(-8.0F, -23.0F, 0.0F));
 
     ModelPartData left_arm =
         modelPartData.addChild(
@@ -78,7 +80,7 @@ public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
                 .cuboid(2.0F, -11.0F, -1.0F, 2.0F, 4.0F, 2.0F, new Dilation(0.0F))
                 .uv(54, 63)
                 .cuboid(-2.0F, 11.0F, -4.0F, 7.0F, 6.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(8.0F, 1.0F, 0.0F));
+            ModelTransform.pivot(8.0F, -23.0F, 0.0F));
 
     ModelPartData shield =
         left_arm.addChild(
@@ -112,7 +114,7 @@ public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
                 .cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 9.0F, 6.0F, new Dilation(0.0F))
                 .uv(85, 63)
                 .cuboid(-4.0F, 9.0F, -5.0F, 7.0F, 3.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-3.0F, 12.0F, 0.0F));
+            ModelTransform.pivot(-3.0F, -12.0F, 0.0F));
 
     ModelPartData left_leg =
         modelPartData.addChild(
@@ -122,17 +124,7 @@ public final class BailiffModel extends CountingOrderModel<BailiffEntity> {
                 .cuboid(-3.0F, 0.0F, -3.0F, 6.0F, 9.0F, 6.0F, new Dilation(0.0F))
                 .uv(116, 63)
                 .cuboid(-3.0F, 9.0F, -5.0F, 7.0F, 3.0F, 8.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(3.0F, 12.0F, 0.0F));
+            ModelTransform.pivot(3.0F, -12.0F, 0.0F));
     return TexturedModelData.of(modelData, 256, 256);
-  }
-
-  @Override
-  protected void pose(
-      final BailiffEntity entity,
-      final float limbAngle,
-      final float limbDistance,
-      final float age) {
-    leftArm.pitch = entity.isAttacking() ? GaitCurves.BRACED : 0.0f;
-    rightArm.pitch += GaitCurves.overhead(handSwingProgress);
   }
 }

@@ -316,6 +316,24 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTurnkeyWindsUpBeforeHisSwing(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
+    final ServerPlayerEntity player = survivor(context, MIDDLE.east(2));
+    final float full = player.getHealth();
+    turnkey.setTarget(player);
+    when(
+        context,
+        60,
+        turnkey::isWindingUp,
+        "He should wind up in reach",
+        () -> {
+          context.assertTrue(player.getHealth() == full, "The wind up leaves time to dodge");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aBailiffWalksBackOnceTheSiteIsEmpty(TestContext context) {
     final VaultTestRig rig = rig(context);
     final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, RIGHT);

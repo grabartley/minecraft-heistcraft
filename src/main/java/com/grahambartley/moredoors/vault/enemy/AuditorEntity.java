@@ -14,7 +14,6 @@ import java.util.List;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -25,10 +24,12 @@ import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -44,11 +45,15 @@ public final class AuditorEntity extends CountingOrderEntity {
   private static final int STAND_DOWN_TICKS = 200;
   private static final int FELL_BELOW_POST = 4;
   private static final double CHASE_SPEED = 1.0;
+  private static final int WIND_UP_TICKS = 16;
+  private static final int REACT_TICKS = 24;
+  private static final byte PHASE_CHANGED = 66;
 
   private final ServerBossBar bar =
       new ServerBossBar(getDisplayName(), BossBar.Color.YELLOW, BossBar.Style.NOTCHED_10);
   private AuditorPhase phase = AuditorPhase.READING;
   private int unwatched;
+  private int reactingUntil;
 
   public AuditorEntity(final EntityType<? extends AuditorEntity> type, final World world) {
     super(type, world);
@@ -69,9 +74,23 @@ public final class AuditorEntity extends CountingOrderEntity {
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new AuditorLevyGoal(this));
-    goalSelector.add(4, new MeleeAttackGoal(this, CHASE_SPEED, true));
+    goalSelector.add(4, new WindUpMeleeGoal(this, CHASE_SPEED, WIND_UP_TICKS));
     goalSelector.add(9, new LookAroundGoal(this));
     targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, false));
+  }
+
+  @Override
+  public void handleStatus(final byte status) {
+    if (status == PHASE_CHANGED) {
+      reactingUntil = age + REACT_TICKS;
+    } else {
+      super.handleStatus(status);
+    }
+  }
+
+  @Override
+  protected boolean cuesReact() {
+    return age < reactingUntil;
   }
 
   public AuditorPhase phase() {
@@ -148,6 +167,7 @@ public final class AuditorEntity extends CountingOrderEntity {
     }
     phase = next;
     playSound(EnemySoundEvents.AUDITOR_PHASE, 3.0f, 1.0f);
+    world.sendEntityStatus(this, PHASE_CHANGED);
     VaultHeat.raiseToBand(
         world, site, next == AuditorPhase.FORECLOSURE ? HeatBand.FAILSAFE : HeatBand.ALARM);
   }
@@ -204,5 +224,12 @@ public final class AuditorEntity extends CountingOrderEntity {
   @Override
   protected SoundEvent getDeathSound() {
     return EnemySoundEvents.AUDITOR_DEATH;
+  }
+
+  @Override
+  protected void onClipStarted(final EnemyClip clip) {
+    if (clip == EnemyClip.DEATH) {
+      ClipBurst.of(this, Items.GOLD_NUGGET, 24, SoundEvents.BLOCK_CHAIN_BREAK);
+    }
   }
 }

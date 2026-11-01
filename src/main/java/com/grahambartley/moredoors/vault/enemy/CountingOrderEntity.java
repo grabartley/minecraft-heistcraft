@@ -9,6 +9,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
@@ -28,6 +31,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final String KEY_CALLED_OUT = "vault_called_out";
   private static final int TICKS_PER_SECOND = 20;
 
+  private static final float MOVING_LIMB_SPEED = 0.08f;
+  private static final TrackedData<Boolean> WINDING_UP =
+      DataTracker.registerData(CountingOrderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
+  private final EnemyAnimations animations = new EnemyAnimations();
   private VaultPosting posting;
   private BlockPos post;
 
@@ -48,6 +56,61 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     goalSelector.add(0, new SwimGoal(this));
     goalSelector.add(1, new StayInsideGoal(this));
     goalSelector.add(2, new net.minecraft.entity.ai.goal.LongDoorInteractGoal(this, true));
+  }
+
+  @Override
+  protected void initDataTracker(final DataTracker.Builder builder) {
+    super.initDataTracker(builder);
+    builder.add(WINDING_UP, false);
+  }
+
+  public final boolean isWindingUp() {
+    return dataTracker.get(WINDING_UP);
+  }
+
+  final void setWindingUp(final boolean windingUp) {
+    dataTracker.set(WINDING_UP, windingUp);
+  }
+
+  public final EnemyAnimations animations() {
+    return animations;
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    if (getWorld().isClient) {
+      animations.tick(age, getId(), cues()).forEach(this::onClipStarted);
+    }
+  }
+
+  private EnemyCues cues() {
+    return new EnemyCues(
+        isDead(),
+        hurtTime > 0,
+        cuesWindUp(),
+        cuesAction(),
+        cuesReact(),
+        cuesRun(),
+        limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
+  }
+
+  protected void onClipStarted(final EnemyClip clip) {}
+
+  protected boolean cuesWindUp() {
+    return isWindingUp();
+  }
+
+  protected boolean cuesAction() {
+    return handSwinging;
+  }
+
+  protected boolean cuesReact() {
+    return false;
+  }
+
+  protected boolean cuesRun() {
+    return false;
   }
 
   public final void stationAt(final VaultSite site, final BlockPos station) {

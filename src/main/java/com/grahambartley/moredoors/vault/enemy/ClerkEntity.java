@@ -15,8 +15,10 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 public final class ClerkEntity extends CountingOrderEntity {
@@ -27,8 +29,10 @@ public final class ClerkEntity extends CountingOrderEntity {
   private static final float HIDES_FROM = 8.0f;
   private static final double HIDE_SPEED = 1.0;
   private static final double BOLT_SPEED = 1.3;
+  private static final int DIVE_TICKS = 8;
 
   private final ClerkPatience patience = new ClerkPatience();
+  private int hidingFor;
 
   public ClerkEntity(final EntityType<? extends ClerkEntity> type, final World world) {
     super(type, world);
@@ -71,6 +75,22 @@ public final class ClerkEntity extends CountingOrderEntity {
 
   public boolean isHiding() {
     return dataTracker.get(HIDING);
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    hidingFor = isHiding() ? hidingFor + 1 : 0;
+  }
+
+  @Override
+  protected boolean cuesWindUp() {
+    return isHiding() && hidingFor < DIVE_TICKS;
+  }
+
+  @Override
+  protected boolean cuesAction() {
+    return isHiding() && hidingFor >= DIVE_TICKS;
   }
 
   @Override
@@ -117,5 +137,12 @@ public final class ClerkEntity extends CountingOrderEntity {
   @Override
   protected SoundEvent getDeathSound() {
     return EnemySoundEvents.CLERK_DEATH;
+  }
+
+  @Override
+  protected void onClipStarted(final EnemyClip clip) {
+    if (clip == EnemyClip.WINDUP || clip == EnemyClip.DEATH) {
+      ClipBurst.of(this, Items.PAPER, 10, SoundEvents.ITEM_BOOK_PAGE_TURN);
+    }
   }
 }

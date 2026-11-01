@@ -58,6 +58,16 @@ public final class BellringerEntity extends CountingOrderEntity {
     return dataTracker.get(RINGING);
   }
 
+  @Override
+  protected boolean cuesAction() {
+    return isRinging();
+  }
+
+  @Override
+  protected boolean cuesRun() {
+    return isRunning();
+  }
+
   void setRinging(final boolean ringing) {
     dataTracker.set(RINGING, ringing);
   }

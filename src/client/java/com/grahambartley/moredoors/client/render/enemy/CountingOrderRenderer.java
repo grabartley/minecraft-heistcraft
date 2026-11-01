@@ -20,6 +20,11 @@ public final class CountingOrderRenderer<T extends CountingOrderEntity>
   }
 
   @Override
+  protected float getLyingAngle(final T entity) {
+    return getModel().authorsItsDeath() ? 0.0f : super.getLyingAngle(entity);
+  }
+
+  @Override
   public Identifier getTexture(final T entity) {
     return texture;
   }

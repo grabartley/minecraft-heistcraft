@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.vault.failsafe.ItemRescues;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafe;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafes;
 import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
+import com.grahambartley.moredoors.vault.failsafe.VaultRestores;
 import com.grahambartley.moredoors.vault.failsafe.WardenCall;
 import com.grahambartley.moredoors.vault.site.VaultExits;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
@@ -46,7 +47,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   private static final int LIMIT = 200;
   private static final BlockPos FAR_SOURCE = new BlockPos(8, 5, 8);
   private static final int RUN_STEPS = 80;
-  private static final int RESTORE_TICKS = 12;
+  private static final int RESTORE_LIMIT = 120;
 
   private static void runFor(final VaultTestRig rig, final TestContext context, final int steps) {
     final ServerWorld world = context.getWorld();
@@ -63,6 +64,17 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
         .updateRun(rig.site().key(), run -> run.withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
     VaultFailsafes.of(rig.site().type()).onQuiet(context.getWorld(), rig.site());
     VaultRestoration.afterFailsafe(context.getWorld(), rig.site());
+  }
+
+  private static void afterRestore(
+      final TestContext context, final VaultTestRig rig, final Runnable check) {
+    final ServerWorld world = context.getWorld();
+    VaultEnemySupport.when(
+        context,
+        RESTORE_LIMIT,
+        () -> !VaultRestores.of(world).isRunning(rig.site().key()),
+        "The restore should finish",
+        check);
   }
 
   private static int countInWard(final TestContext context, final TagKey<Fluid> tag) {
@@ -121,8 +133,9 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
           context.assertTrue(countInWard(context, FluidTags.WATER) > 0, "Water should fill");
           assertNothingOutsideTheWard(context, FluidTags.WATER);
           restore(rig, context);
-          context.waitAndRun(
-              RESTORE_TICKS,
+          afterRestore(
+              context,
+              rig,
               () -> {
                 context.assertTrue(
                     countInWard(context, FluidTags.WATER) == 0, "The ward should drain");
@@ -142,8 +155,9 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     runFor(rig, context, 1);
     world.setBlockState(dry, world.getBlockState(dry).with(Properties.WATERLOGGED, true));
     restore(rig, context);
-    context.waitAndRun(
-        RESTORE_TICKS,
+    afterRestore(
+        context,
+        rig,
         () -> {
           context.assertTrue(
               world.getBlockState(dry).isOf(Blocks.IRON_TRAPDOOR), "The trapdoor stays");
@@ -166,8 +180,9 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
           assertNothingOutsideTheWard(context, FluidTags.LAVA);
           assertWayOutClear(rig, context);
           restore(rig, context);
-          context.waitAndRun(
-              RESTORE_TICKS,
+          afterRestore(
+              context,
+              rig,
               () -> {
                 context.assertTrue(
                     countInWard(context, FluidTags.LAVA) == 0, "The ward should clear");
@@ -184,8 +199,9 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     runFor(rig, context, 6);
     restore(rig, context);
-    context.waitAndRun(
-        RESTORE_TICKS,
+    afterRestore(
+        context,
+        rig,
         () -> {
           context.assertTrue(context.getBlockState(moat).isOf(Blocks.LAVA), "The moat should stay");
           context.assertTrue(
@@ -220,8 +236,9 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     runFor(rig, context, RUN_STEPS);
     context.assertTrue(countInWard(context, FluidTags.WATER) > 0, "The cistern should open");
     restore(rig, context);
-    context.waitAndRun(
-        RESTORE_TICKS,
+    afterRestore(
+        context,
+        rig,
         () -> {
           context.assertTrue(context.getBlockState(cage).isAir(), "The cage should lift");
           context.assertTrue(countInWard(context, FluidTags.WATER) == 0, "The cistern drains");
@@ -273,8 +290,9 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     context.assertTrue(
         !context.getBlockState(underDoor).isAir(), "Floor at the way out should stay");
     restore(rig, context);
-    context.waitAndRun(
-        RESTORE_TICKS,
+    afterRestore(
+        context,
+        rig,
         () -> {
           context.assertTrue(
               context.getBlockState(farFloor).equals(before), "The floor should return");

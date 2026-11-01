@@ -30,8 +30,9 @@ def head(variant):
     t.fill(4, 13, 10, 10, 13, 10, st('dark_oak_log', axis='x'))
     t.fill(7, 13, 4, 7, 13, 10, st('dark_oak_log', axis='z'))
     t.fill(7, 3, 7, 7, 12, 7, st('chain', axis='y'))
-    for y in range(0, 3):
+    for y in range(0, 2):
         t.set(7, y, 9, st('ladder', facing='north'))
+    t.set(7, 1, 11, st('polished_deepslate_stairs', facing='north', half='bottom'))
     t.fill(5, 2, 4, 9, 2, 4, 'dark_oak_fence')
     t.fill(4, 2, 5, 4, 2, 9, 'dark_oak_fence')
     t.fill(10, 2, 5, 10, 2, 9, 'dark_oak_fence')
@@ -41,6 +42,9 @@ def head(variant):
     t.set(11, 1, 11, 'barrel')
     lectern(t, 11, 1, 8, 'west', NOTE)
     t.set(7, 0, 10, 'polished_deepslate')
+    if True:
+        for x in (1, 13):
+            t.exempt(x, 11, 7, 'OVERHANG', 'the ridge end of the roof overhangs like an eave')
     t.jigsaw(7, 0, 7, 'down', 'reserve_head', 'reserve_shaft_top', pool=MD + 'vault/deep_reserve/shaft_upper', final='minecraft:air')
     return t
 
@@ -55,6 +59,8 @@ def shaft(name, pool, variant):
     t.fill(4, 0, 7, 4, H - 1, 7, 'polished_deepslate')
     for y in range(4, H, 9):
         t.fill(2, y, 2, 6, y, 2, st('dark_oak_log', axis='x'))
+        t.fill(2, y, 3, 2, y, 5, st('dark_oak_log', axis='z'))
+        t.fill(6, y, 3, 6, y, 5, st('dark_oak_log', axis='z'))
         t.fill(2, y, 6, 3, y, 6, st('dark_oak_log', axis='x'))
         t.fill(5, y, 6, 6, y, 6, st('dark_oak_log', axis='x'))
         t.set(2, y - 1, 2, st('soul_lantern', hanging='true'))
@@ -63,8 +69,7 @@ def shaft(name, pool, variant):
         for y in range(0, H, 5):
             t.set(6, y, 3, st('sculk_vein', west='true', down='false'))
     t.fill(2, 0, 2, 6, 0, 6, AIR)
-    for y in range(H):
-        t.set(4, y, 4, st('chain', axis='y')) if variant == 'a' else None
+    t.set(4, 0, 6, st('ladder', facing='north'))
     t.jigsaw(4, H - 1, 4, 'up', 'reserve_shaft_top', 'reserve_shaft_join', final='minecraft:air')
     t.jigsaw(4, 0, 4, 'down', 'reserve_shaft_join', 'reserve_shaft_top', pool=MD + pool, final='minecraft:air')
     return t
@@ -101,9 +106,9 @@ def gallery(variant):
         t.set(x, 1, z, 'sculk_catalyst')
     for x in range(10, W - 3, 3):
         t.set(x, 2, 1 + x % 2 * 11 + 1, st('sculk_vein', down='true', waterlogged='false')) if t.get(x, 2, 1 + x % 2 * 11 + 1) == AIR else None
-    t.lamp(8, H - 3, 7)
+    t.lamp(8, H - 3, 7, high=True)
     t.set(8, H - 2, 7, 'polished_deepslate')
-    t.lamp(38, H - 3, 7)
+    t.lamp(38, H - 3, 7, high=True)
     t.set(38, H - 2, 7, 'polished_deepslate')
     (north, south) = (12, 30) if variant == 'a' else (20, 36)
     t.fill(north - 1, 1, 0, north + 1, 4, 0, 'polished_deepslate')
@@ -120,6 +125,10 @@ def gallery(variant):
     t.marker(14, 2, 7, 'way_out')
     t.air(W - 1, 2, 6, W - 1, 5, 8)
     t.air(3, H - 2, 3, 5, H - 1, 5)
+    for y in range(2, H):
+        t.set(4, y, 6, st('ladder', facing='north'))
+    for y in range(2, H - 1):
+        t.set(4, y, 7, 'polished_deepslate')
     t.jigsaw(4, H - 1, 4, 'up', 'reserve_shaft_top', 'reserve_shaft_join', final='minecraft:air')
     t.jigsaw(W - 1, 1, 6, 'east', 'reserve_door', 'reserve_room', pool=MD + 'vault/deep_reserve/vault_room', final='minecraft:deepslate_tiles')
     return t
@@ -142,6 +151,8 @@ def side_room(variant):
         t.fill(1, 2, 4, 2, 2, 5, st('dark_oak_slab', type='top'))
         t.fill(7, 2, 2, 7, 3, 5, 'bookshelf')
     t.set(4, 4, 3, st('soul_lantern', hanging='true'))
+    for (x, z) in ((1, 1), (7, 6)):
+        t.exempt(x, 2, z, 'ROOM', 'the room is behind a side door that only grows from its seed when the structure is placed')
     t.jigsaw(4, 1, D - 1, 'south', 'reserve_side_room', 'reserve_side', final='minecraft:polished_deepslate')
     return t
 
@@ -163,6 +174,7 @@ def vault_room(variant):
     for (x, z) in ((6, 6), (6, 16), (18, 6), (18, 16), (12, 6), (12, 16)):
         t.fill(x, 3, z, x, H - 2, z, 'polished_deepslate' if variant == 'a' else 'deepslate_bricks')
     for (x, z) in ((8, 11), (14, 8), (14, 14), (19, 11)):
+        t.set(x, 1, z, 'deepslate_bricks')
         t.set(x, 2, z, 'iron_bars')
         t.marker(x, 3, z, 'fluid_source')
     t.box(8, 3, 5, 'south')
@@ -175,7 +187,7 @@ def vault_room(variant):
     t.box(20, 3, 11, 'west', 'top')
     for (x, z) in ((9, 11), (16, 11)):
         t.set(x, H - 2, z, st('soul_lantern', hanging='true'))
-    t.lamp(13, H - 2, 11)
+    t.lamp(13, H - 2, 11, high=True)
     for (x, z) in ((6, 6), (6, 16), (12, 6), (12, 16), (18, 6), (18, 16)):
         t.set(x, 3, z, 'chiseled_deepslate')
         t.set(x, H - 2, z, 'chiseled_deepslate')

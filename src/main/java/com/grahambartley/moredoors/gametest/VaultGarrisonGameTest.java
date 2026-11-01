@@ -17,6 +17,7 @@ import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
@@ -121,6 +122,48 @@ public final class VaultGarrisonGameTest implements FabricGameTest {
     final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, POST);
     VaultSites.of(context.getWorld()).updateRun(rig.site().key(), VaultRun::asRetired);
     when(context, 40, turnkey::isRemoved, "A guard of a retired site should leave", rig::finish);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardTheReArmCouldNotReachStandsDownByItself(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, POST);
+    VaultSites.of(context.getWorld())
+        .update(rig.site().key(), site -> site.withShift(site.shift().nextArming()));
+    when(context, 40, turnkey::isRemoved, "A guard of the last shift should leave", rig::finish);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSquadFromTheLastAlarmGoesButTheGarrisonStays(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity called = stationed(context, rig, VaultEnemies.TURNKEY, POST);
+    final TurnkeyEntity standing = stationed(context, rig, VaultEnemies.TURNKEY, OTHER_POST);
+    called.callOut();
+    VaultSites.of(context.getWorld())
+        .update(rig.site().key(), site -> site.withShift(site.shift().nextAlarm()));
+    when(
+        context,
+        40,
+        called::isRemoved,
+        "The squad should leave",
+        () -> {
+          context.assertTrue(!standing.isRemoved(), "The garrison should stay");
+          rig.finish();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardRemembersItsShiftAcrossASave(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, POST);
+    turnkey.callOut();
+    final TurnkeyEntity reloaded = VaultEnemies.TURNKEY.create(context.getWorld());
+    reloaded.readNbt(turnkey.writeNbt(new NbtCompound()));
+    VaultSites.of(context.getWorld())
+        .update(rig.site().key(), site -> site.withShift(site.shift().nextAlarm()));
+    turnkey.discard();
+    context.getWorld().spawnEntity(reloaded);
+    when(context, 40, reloaded::isRemoved, "The saved stamp should still be stale", rig::finish);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

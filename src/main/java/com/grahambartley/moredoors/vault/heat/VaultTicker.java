@@ -158,7 +158,12 @@ public final class VaultTicker {
     }
     if (to == HeatBand.QUIET) {
       final VaultSite cleared =
-          sites.updateRun(site.key(), run -> run.withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
+          sites.update(
+              site.key(),
+              current ->
+                  current
+                      .withRun(current.run().withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L))
+                      .withShift(current.shift().nextAlarm()));
       VaultFailsafes.of(site.type()).onQuiet(world, cleared);
       VaultRestoration.afterFailsafe(world, cleared);
     }
@@ -173,7 +178,14 @@ public final class VaultTicker {
         || VaultRestores.of(world).isRunning(site.key())) {
       return;
     }
-    final VaultSite rearmed = VaultSites.of(world).updateRun(site.key(), VaultRun::rearmed);
+    final VaultSite rearmed =
+        VaultSites.of(world)
+            .update(
+                site.key(),
+                current ->
+                    current
+                        .withRun(current.run().rearmed())
+                        .withShift(current.shift().nextArming()));
     VaultEvents.ARMED.invoker().onSiteChanged(world, rearmed);
   }
 

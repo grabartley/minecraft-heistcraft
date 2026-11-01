@@ -33,6 +33,7 @@ public final class VaultGarrison {
 
   public static void register() {
     VaultEvents.ENTERED.register(VaultGarrison::onEntered);
+    VaultEvents.FIXTURE_FOUND.register(VaultGarrison::onFixtureFound);
     VaultEvents.BAND_CHANGED.register(VaultGarrison::onBandChanged);
     VaultEvents.ARMED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultEvents.RETIRED.register((world, site) -> dismiss(world, site, guard -> true));
@@ -59,6 +60,16 @@ public final class VaultGarrison {
   private static void onEntered(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
     garrison(world, site.key());
+  }
+
+  private static void onFixtureFound(
+      final ServerWorld world,
+      final VaultSite site,
+      final VaultFixture fixture,
+      final BlockPos pos) {
+    if (POSTS.containsKey(fixture) && site.run().garrisoned() && !site.run().retired()) {
+      station(world, site, POSTS.get(fixture), pos);
+    }
   }
 
   private static void garrison(final ServerWorld world, final long key) {
@@ -107,7 +118,7 @@ public final class VaultGarrison {
 
   private static void calledOut(final CountingOrderEntity guard) {
     if (guard != null) {
-      guard.addCommandTag(CALLED_OUT);
+      guard.callOut();
     }
   }
 

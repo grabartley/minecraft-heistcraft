@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.vault.enemy;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
+import com.grahambartley.moredoors.vault.site.VaultPosting;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.List;
@@ -24,12 +25,14 @@ public final class VaultDrowned {
 
   public static void register() {
     VaultEvents.ENTERED.register((world, site, player) -> patrol(world, site));
+    VaultEvents.FIXTURE_FOUND.register(VaultDrowned::onFixtureFound);
     VaultEvents.ARMED.register(VaultDrowned::dismiss);
     VaultEvents.RETIRED.register(VaultDrowned::dismiss);
   }
 
   public static void riseWithTheTide(final ServerWorld world, final VaultSite site) {
-    site.fixtures(VaultFixture.FLUID_SOURCE).forEach(source -> spawn(world, source));
+    site.fixtures(VaultFixture.FLUID_SOURCE)
+        .forEach(source -> spawn(world, source, VaultPosting.calledOutAt(site)));
   }
 
   private static void patrol(final ServerWorld world, final VaultSite site) {
@@ -42,8 +45,21 @@ public final class VaultDrowned {
         || !presentAt(world, site).isEmpty()) {
       return;
     }
-    site.fixtures(VaultFixture.DROWNED_POST)
-        .forEach(post -> waterBelow(world, post).ifPresent(pos -> spawn(world, pos)));
+    site.fixtures(VaultFixture.DROWNED_POST).forEach(post -> stand(world, site, post));
+  }
+
+  private static void onFixtureFound(
+      final ServerWorld world,
+      final VaultSite site,
+      final VaultFixture fixture,
+      final BlockPos pos) {
+    if (fixture == VaultFixture.DROWNED_POST && site.run().garrisoned() && !site.run().retired()) {
+      stand(world, site, pos);
+    }
+  }
+
+  private static void stand(final ServerWorld world, final VaultSite site, final BlockPos post) {
+    waterBelow(world, post).ifPresent(pos -> spawn(world, pos, VaultPosting.at(site)));
   }
 
   private static Optional<BlockPos> waterBelow(final ServerWorld world, final BlockPos post) {
@@ -56,11 +72,13 @@ public final class VaultDrowned {
     return Optional.empty();
   }
 
-  private static void spawn(final ServerWorld world, final BlockPos pos) {
+  private static void spawn(
+      final ServerWorld world, final BlockPos pos, final VaultPosting posting) {
     final DrownedEntity drowned = EntityType.DROWNED.spawn(world, pos, SpawnReason.STRUCTURE);
     if (drowned != null) {
       drowned.addCommandTag(TAG);
       drowned.setPersistent();
+      VaultPostings.post(drowned, posting);
     }
   }
 

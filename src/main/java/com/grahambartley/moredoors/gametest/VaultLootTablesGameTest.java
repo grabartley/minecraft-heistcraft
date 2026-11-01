@@ -59,7 +59,8 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
         site.wards(),
         site.entrance(),
         site.fixtures(),
-        site.run());
+        site.run(),
+        site.shift());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-tables", tickLimit = LIMIT)

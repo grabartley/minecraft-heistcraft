@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault.world;
 
 import com.grahambartley.moredoors.mixin.SinglePoolElementAccessor;
+import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.seal.SealedDoorSeedBlock;
 import com.grahambartley.moredoors.vault.seal.SealedDoors;
 import com.grahambartley.moredoors.vault.seal.SideDoorSeedBlock;
@@ -245,10 +246,14 @@ public final class VaultAdoption {
     } else if (state.getBlock() instanceof VaultMarkerBlock) {
       final VaultFixture kind = state.get(VaultMarkerBlock.KIND);
       world.setBlockState(pos, Blocks.AIR.getDefaultState());
-      sites.update(
-          key,
-          site ->
-              kind == VaultFixture.ENTRANCE ? site.withEntrance(pos) : site.withFixture(kind, pos));
+      final VaultSite marked =
+          sites.update(
+              key,
+              site ->
+                  kind == VaultFixture.ENTRANCE
+                      ? site.withEntrance(pos)
+                      : site.withFixture(kind, pos));
+      VaultEvents.FIXTURE_FOUND.invoker().onFixtureFound(world, marked, kind, pos);
     } else if (state.getBlock() instanceof SideDoorSeedBlock) {
       SealedDoors.growSideDoor(world, pos, state);
     } else if (state.isOf(Blocks.SCULK_CATALYST)) {

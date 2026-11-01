@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault;
 
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -110,6 +111,16 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<FixtureFound> FIXTURE_FOUND =
+      EventFactory.createArrayBacked(
+          FixtureFound.class,
+          listeners ->
+              (world, site, fixture, pos) -> {
+                for (final FixtureFound listener : listeners) {
+                  listener.onFixtureFound(world, site, fixture, pos);
+                }
+              });
+
   private VaultEvents() {}
 
   @FunctionalInterface
@@ -127,6 +138,12 @@ public final class VaultEvents {
         ServerPlayerEntity player,
         BlockPos box,
         boolean topPrize);
+  }
+
+  @FunctionalInterface
+  public interface FixtureFound {
+
+    void onFixtureFound(ServerWorld world, VaultSite site, VaultFixture fixture, BlockPos pos);
   }
 
   @FunctionalInterface

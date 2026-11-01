@@ -59,6 +59,7 @@ final class VaultEnemySupport {
                 site.wards(),
                 site.entrance(),
                 site.fixtures(),
-                site.run()));
+                site.run(),
+                site.shift()));
   }
 }

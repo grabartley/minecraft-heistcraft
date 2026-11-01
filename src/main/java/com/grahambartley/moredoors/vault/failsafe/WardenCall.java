@@ -3,8 +3,10 @@ package com.grahambartley.moredoors.vault.failsafe;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.vault.alarm.VaultAudience;
+import com.grahambartley.moredoors.vault.enemy.VaultPostings;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
+import com.grahambartley.moredoors.vault.site.VaultPosting;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import java.util.List;
 import net.minecraft.entity.EntityType;
@@ -30,6 +32,7 @@ public final class WardenCall {
       final WardenEntity warden = EntityType.WARDEN.spawn(world, post, SpawnReason.TRIGGERED);
       if (warden != null) {
         warden.addCommandTag(TAG);
+        VaultPostings.post(warden, VaultPosting.calledOutAt(site));
         SoundPlayer.shared()
             .atBlock(
                 world,

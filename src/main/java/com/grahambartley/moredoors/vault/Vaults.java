@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.vault.enemy.StolenGoods;
 import com.grahambartley.moredoors.vault.enemy.VaultDrowned;
 import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
+import com.grahambartley.moredoors.vault.enemy.VaultPostings;
 import com.grahambartley.moredoors.vault.failsafe.ItemRescues;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafeInstall;
 import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
@@ -49,6 +50,7 @@ public final class Vaults {
     VaultAlarm.register();
     VaultFailsafeInstall.register();
     VaultRestoration.register();
+    VaultPostings.register();
     VaultDrowned.register();
     VaultGarrison.register();
     VaultSculkCreep.register();

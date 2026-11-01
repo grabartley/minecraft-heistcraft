@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.vault.enemy;
 
+import com.grahambartley.moredoors.vault.site.VaultPosting;
+import com.grahambartley.moredoors.vault.site.VaultShift;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.Optional;
@@ -21,10 +23,12 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   private static final String KEY_SITE = "vault_site";
   private static final String KEY_POST = "vault_post";
+  private static final String KEY_ARMED = "vault_shift_armed";
+  private static final String KEY_ALARM = "vault_shift_alarm";
+  private static final String KEY_CALLED_OUT = "vault_called_out";
   private static final int TICKS_PER_SECOND = 20;
 
-  private boolean sited;
-  private long siteKey;
+  private VaultPosting posting;
   private BlockPos post;
 
   protected CountingOrderEntity(
@@ -47,20 +51,24 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   }
 
   public final void stationAt(final VaultSite site, final BlockPos station) {
-    sited = true;
-    siteKey = site.key();
+    posting = VaultPosting.at(site);
     post = station.toImmutable();
   }
 
+  public final void callOut() {
+    addCommandTag(VaultGarrison.CALLED_OUT);
+    posting = posting.asCalledOut();
+  }
+
   public final Optional<VaultSite> site() {
-    if (!sited || !(getWorld() instanceof ServerWorld world)) {
+    if (posting == null || !(getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }
-    return VaultSites.of(world).byKey(siteKey);
+    return VaultSites.of(world).byKey(posting.site());
   }
 
   public final boolean isStationed() {
-    return sited;
+    return posting != null;
   }
 
   public final BlockPos post() {
@@ -93,13 +101,9 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   @Override
   protected void mobTick() {
     super.mobTick();
-    if (sited && age % TICKS_PER_SECOND == 0 && standsDown()) {
+    if (posting != null && age % TICKS_PER_SECOND == 0 && posting.standsDown(site())) {
       discard();
     }
-  }
-
-  private boolean standsDown() {
-    return site().map(site -> site.run().retired()).orElse(true);
   }
 
   @Override
@@ -138,8 +142,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   @Override
   public void writeCustomDataToNbt(final NbtCompound nbt) {
     super.writeCustomDataToNbt(nbt);
-    if (sited) {
-      nbt.putLong(KEY_SITE, siteKey);
+    if (posting != null) {
+      nbt.putLong(KEY_SITE, posting.site());
+      nbt.putLong(KEY_ARMED, posting.shift().armed());
+      nbt.putLong(KEY_ALARM, posting.shift().alarm());
+      nbt.putBoolean(KEY_CALLED_OUT, posting.calledOut());
       nbt.put(KEY_POST, NbtHelper.fromBlockPos(post()));
     }
   }
@@ -148,8 +155,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
     if (nbt.contains(KEY_SITE)) {
-      sited = true;
-      siteKey = nbt.getLong(KEY_SITE);
+      posting =
+          new VaultPosting(
+              nbt.getLong(KEY_SITE),
+              new VaultShift(nbt.getLong(KEY_ARMED), nbt.getLong(KEY_ALARM)),
+              nbt.getBoolean(KEY_CALLED_OUT));
       post = NbtHelper.toBlockPos(nbt, KEY_POST).orElse(getBlockPos());
     }
   }

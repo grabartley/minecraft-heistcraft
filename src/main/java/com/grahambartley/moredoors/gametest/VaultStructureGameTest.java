@@ -3,6 +3,8 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.enemy.ClerkEntity;
+import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
 import com.grahambartley.moredoors.vault.failsafe.TreasuryChains;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlock;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
@@ -11,8 +13,10 @@ import com.grahambartley.moredoors.vault.seal.SealedDoors;
 import com.grahambartley.moredoors.vault.seal.ShellBlock;
 import com.grahambartley.moredoors.vault.seal.VaultMarkerBlock;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.site.SiteChunks;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
+import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -407,6 +411,42 @@ public final class VaultStructureGameTest implements FabricGameTest {
               site.fixtures(VaultFixture.CLERK_POST).size() == 4, "Clerk posts were missed");
           context.assertTrue(
               site.fixtures(VaultFixture.SEALED_DOOR).size() == 3, "Doors were missed");
+          rig.remove();
+          context.complete();
+        });
+  }
+
+  private static void force(final ServerWorld world, final long chunk, final boolean forced) {
+    final ChunkPos pos = new ChunkPos(chunk);
+    world.setChunkForced(pos.x, pos.z, forced);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aPostFoundAfterTheGarrisonStillGetsItsGuard(TestContext context) {
+    final ChunkPos chunk = new ChunkPos(FAR + (SEEDS + 1) * GAP, FAR);
+    final VaultStructureRig rig =
+        VaultStructureRig.build(
+            context.getWorld(), "bank_plains", "vault/bank/plains/hall", chunk, 150, 1L);
+    final ServerWorld world = context.getWorld();
+    rig.adoptOneChunk();
+    final List<Long> chunks = SiteChunks.of(rig.site().bounds());
+    chunks.forEach(pos -> force(world, pos, true));
+    final long key = rig.site().key();
+    final int known = rig.site().fixtures(VaultFixture.CLERK_POST).size();
+    VaultSites.of(world).updateRun(key, run -> run.withGarrisoned(true));
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          final VaultSite site = rig.site();
+          final int found = site.fixtures(VaultFixture.CLERK_POST).size();
+          final int guards =
+              (int)
+                  VaultGarrison.enemies(context.getWorld(), site).stream()
+                      .filter(ClerkEntity.class::isInstance)
+                      .count();
+          chunks.forEach(pos -> force(world, pos, false));
+          context.assertTrue(found > known, "The test needs a post found late, got " + found);
+          context.assertTrue(guards == found - known, "One clerk per late post, got " + guards);
           rig.remove();
           context.complete();
         });

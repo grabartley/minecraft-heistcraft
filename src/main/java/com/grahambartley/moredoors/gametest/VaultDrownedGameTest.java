@@ -4,14 +4,23 @@ import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.enemy.VaultDrowned;
+import com.grahambartley.moredoors.vault.enemy.VaultPostings;
+import com.grahambartley.moredoors.vault.failsafe.WardenCall;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
+import com.grahambartley.moredoors.vault.site.VaultSites;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.DrownedEntity;
+import net.minecraft.entity.mob.WardenEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 
 public final class VaultDrownedGameTest implements FabricGameTest {
 
@@ -54,5 +63,37 @@ public final class VaultDrownedGameTest implements FabricGameTest {
     context.assertTrue(VaultDrowned.presentAt(world, rig.site()).size() == 2, "One per sluice");
     VaultDrowned.presentAt(world, rig.site()).forEach(drowned -> drowned.discard());
     rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDrownedTheReArmCouldNotReachLeavesByItselfAndKeepsItsStampWhenSaved(
+      TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final ServerWorld world = context.getWorld();
+    rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(3, 2, 7));
+    VaultDrowned.riseWithTheTide(world, rig.site());
+    final DrownedEntity drowned = VaultDrowned.presentAt(world, rig.site()).getFirst();
+    final DrownedEntity reloaded = EntityType.DROWNED.create(world);
+    reloaded.readNbt(drowned.writeNbt(new NbtCompound()));
+    context.assertTrue(
+        VaultPostings.of(reloaded).equals(VaultPostings.of(drowned)), "The stamp should be saved");
+    VaultSites.of(world)
+        .update(rig.site().key(), site -> site.withShift(site.shift().nextArming()));
+    VaultEnemySupport.when(
+        context, 40, drowned::isRemoved, "A stale drowned should leave", rig::finish);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aWardenCalledByALastAlarmLeavesByItself(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final ServerWorld world = context.getWorld();
+    rig.with(VaultFixture.WARDEN_POST, new BlockPos(2, 1, 2));
+    WardenCall.call(world, rig.site());
+    final List<WardenEntity> called =
+        world.getEntitiesByClass(WardenEntity.class, Box.from(rig.site().bounds()), warden -> true);
+    context.assertTrue(called.size() == 1, "One warden should come");
+    VaultSites.of(world).update(rig.site().key(), site -> site.withShift(site.shift().nextAlarm()));
+    VaultEnemySupport.when(
+        context, 40, called.getFirst()::isRemoved, "A stale warden should leave", rig::finish);
   }
 }

@@ -996,7 +996,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | Requirement | Statement |
 |---|---|
 | HEIST-1 | Vaults are a per-world option, off by default, and only ever affect newly generated chunks. Turning it off stops new vaults, and vaults that already generated keep working |
-| HEIST-2 | A vault room is enclosed on all six sides by a reinforced shell |
+| HEIST-2 | A vault room is enclosed on all six sides by a reinforced shell. A structure whose vault room would reach a chunk older than it retires when it is found, with no key and no loot |
 | HEIST-3 | A shell block and a sealed vault door cannot be broken in survival or adventure, cannot be moved by a piston, and resist explosions, withers, and dragons as bedrock does |
 | HEIST-4 | Shell blocks have no item, no recipe, and no drop, so a player can never obtain or place one |
 | HEIST-5 | A sealed vault door has a built-in lock of its level's metal. It cannot be taken, and no key for it exists in the world except where this section says. It stays locked with `locksEnabled` off, and can be picked with `lockpickingEnabled` off |
@@ -1015,7 +1015,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-13 | Heat is shown through bells, lamps, music, and enemy behaviour, with no meter on the screen |
 | HEIST-14 | At stirring, where a structure has guards, they walk to the last noise, and a Bellringer runs for a bell. Stopping the Bellringer lets heat cool. A rung bell raises heat to alarm |
 | HEIST-15 | At alarm, where a structure has them, bells ring, shutters fall on side routes, and squads leave barracks doors, scaled by the number of players nearby |
-| HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs |
+| HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs. Both wait while no player is at the structure, and go on from where they stopped |
 | HEIST-17 | Taking a vault's top prize always raises heat to alarm. Clean run rewards judge heat as it stood just before |
 | HEIST-18 | Levels of one structure share one heat value |
 
@@ -1027,7 +1027,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-20 | Every failsafe is warned of, and starts at the far end from the way out |
 | HEIST-21 | Fluids from a failsafe stay inside the vault's ward |
 | HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a rescue box at the structure's entrance that only their owner can open |
-| HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was |
+| HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was. A held place stops heat resetting, and does not let it cool |
 
 #### Getting In
 
@@ -1045,7 +1045,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
 | HEIST-29 | Each player gets their own share of a vault once, however many others robbed it |
-| HEIST-30 | A structure re-arms after seven in-game days by default, for players who have not yet taken their share: guards, bells, and traps return, and its doors lock again |
+| HEIST-30 | A structure re-arms after seven in-game days by default, for players who have not yet taken their share: guards, bells, and traps return, and its doors lock again. A re-arm waits for any restore still in progress |
 | HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
 | HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
@@ -1055,7 +1055,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-47 | A box opens as a normal container screen, showing the viewing player's own items |
 | HEIST-36 | A Skeleton Key has one use, and opens one sealed vault door below netherite. It does nothing to a player's lock |
 | HEIST-48 | With no player inside, a structure's heat falls to quiet after `heatResetMinutes`. A player who disconnected inside counts as inside for `disconnectHoldMinutes` |
-| HEIST-51 | When heat falls to quiet after a failsafe, the structure restores itself: fluids drain, and shutters, cages, and floors return. This does not depend on `rearmDays` |
+| HEIST-51 | When heat falls to quiet after a failsafe, the structure restores itself: fluids drain, and shutters, cages, and floors return. This does not depend on `rearmDays`, carries on after a restart, and waits if heat climbs back to alarm |
 | HEIST-52 | A Sovereign Key is forged by using a Seal on a Locksmith's Bench while carrying `sealsRequired` Seals, which are used up. The key is used up when it opens a netherite vault door |
 | HEIST-53 | With `deepReserveEnabled` off, Seals come from a Bank's lowest level. With both off, the Black Treasury does not generate |
 | HEIST-54 | A sealed vault door is a `vault_door` placed by the structure, whatever its metal, and opens by use like one |

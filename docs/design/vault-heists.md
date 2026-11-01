@@ -46,13 +46,13 @@ Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You r
 
 90 to 100
 
-**Failsafe** A 30 second klaxon, then the building's own trap runs: water, lava, sculk, falling floors.
+**Failsafe** A 30 second klaxon, then the building's own trap runs: water, lava, sculk, falling floors. Both wait while nobody is there.
 
 **What adds heat** Lock slips, which harder locks punish more. A snapped pick is a big jump. Being seen. Tripwires. Sprinting on stone. Ringing a bell. Every box looted past your first.
 
 **What buys it back** Waiting in the dark. Cutting bell ropes before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
-**Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world.
+**Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world. A reset walks the structure one chunk a tick, carries on after a restart, and holds back the re-arm until it is done.
 
 ## The six structures
 
@@ -167,7 +167,7 @@ No guards at all. The illagers sealed this vault and let sculk grow over the app
 5. **The vault.** Stacks of everything, plus one Seal, needed for the Black Treasury.
 6. **Moat.** Lava held under the floor.
 
-**Failsafe, the wake:** heat here is noise. The pick scrape counts, so a slip is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms.
+**Failsafe, the wake:** heat here is noise. The pick scrape counts, so a slip is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms. Sensors only count noise a player caused, directly or with something they threw, so an empty Reserve stays quiet.
 
 ## Netherite: The Black Treasury
 
@@ -218,7 +218,7 @@ Sold by the master locksmith, so the villager and the heist feed each other.
 
 A pick is quiet and takes skill. A drill is loud and takes a strong team. Both work, so groups plan around the players they have.
 
-A survey map searches the structure grid over several ticks, with a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, and every guard present at the end earns Loud And Proud.
+A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, and every guard present at the end earns Loud And Proud.
 
 A run, for Bank Job, lasts from entering a structure until leaving it or until it re-arms. Levels looted are kept per player in a saved ledger beside the sites. Swim For It and The Floor Is Lava are checked when a player leaves after the failsafe has begun, and the ledger's record of a death in the structure rules them out, because a respawn looks like leaving.
 
@@ -256,7 +256,7 @@ Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to
 | Chorus fruit | No teleport into the ward from outside | The random teleport is the one real hole, so the ward blocks it |
 | Hoppers, minecarts, droppers | A box's items are private to its viewer | Rolled from normal loot tables, so other mods' items still appear |
 | Logging out mid-heist | Heat stays. You return where you left | State is saved with the structure |
-| Creative and spectator players | Allowed on purpose | Same as bedrock. Needed for testing and repairs |
+| Creative and spectator players | Allowed on purpose | Same as bedrock. Needed for testing and repairs. A locked door opens for them and stays locked for everyone else |
 
 Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
 
@@ -278,7 +278,9 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/more-doors`, with templates in `structure/vault`. A data pack can change or replace any of it. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#more-doors:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
 
-A template marks what a site needs with fixtures. A vault room's piece path contains `/vault_room`, and its bounding box is the ward. A sealed door seed spans clockwise from its facing, so the door still fits when the jigsaw rotates the piece. When any chunk of a site loads, the site's other chunks are loaded a few at a time, so guards are posted before anyone gets there.
+A template marks what a site needs with fixtures. A vault room's piece path contains `/vault_room`, and its bounding box is the ward. A sealed door seed spans clockwise from its facing, so the door still fits when the jigsaw rotates the piece. When any chunk of a site loads, the site's other chunks are loaded a few at a time, so guards are posted before anyone gets there. A chunk is only scanned once the chunks around it are loaded, because a door at its edge reaches into them. A post found after the garrison arrived gets its guard then.
+
+A structure can reach chunks older than it, and those get none of its pieces. If a vault room does, the site retires itself as a Deed would, with no owner and no key, because a ward over ground with no shell would break the seal.
 
 A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there.
 

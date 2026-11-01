@@ -72,6 +72,12 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0062](0062-a-hatch-shares-the-door-core-and-is-not-a-door.md) | A hatch shares the door core and is not a door |
 | [0063](0063-vanilla-materials-draw-vanilla-textures.md) | Vanilla materials draw vanilla textures |
 | [0065](0065-vault-rarity-is-read-by-the-placement-as-chunks-generate.md) | Vault rarity is read by the placement as chunks generate |
+| [0066](0066-enemies-out-of-reach-stand-down-by-generation.md) | Enemies out of reach stand down by generation |
+| [0067](0067-a-vault-restores-itself-a-chunk-at-a-time.md) | A vault restores itself a chunk at a time |
+| [0068](0068-a-vault-that-reaches-an-older-chunk-is-retired.md) | A vault that reaches an older chunk is retired |
+| [0069](0069-noise-is-a-site-event-and-a-sensor-only-hears-players.md) | Noise is a site event and a sensor only hears players |
+| [0070](0070-counting-order-models-are-plain-exported-entity-models.md) | Counting Order models are plain exported entity models |
+| [0071](0071-a-survey-checks-layouts-away-from-the-main-thread.md) | A survey checks layouts away from the main thread |
 
 ## Writing A New Record
 

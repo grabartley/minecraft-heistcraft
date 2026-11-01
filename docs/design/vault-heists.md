@@ -256,6 +256,20 @@ Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to
 
 Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
 
+## Deposit boxes
+
+A deposit box has no inventory of its own. It keeps one list of items for each player, in its block entity, so hoppers, minecarts and droppers find nothing to reach. Opening a box shows a normal container screen over that player's list. Slots only give items out.
+
+**When a box rolls.** A box rolls the first time a player opens it, and the list is saved, so it shows the same items on every open and survives a restart. Looking is free. Heat, the share, and the top prize alarm all happen when the first item leaves the box.
+
+**Which table a box rolls.** Each box rolls `more-doors:chests/vault_<metal>`. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays.
+
+**What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `more-doors:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `more-doors:seal_due` and `more-doors:deed_roll` conditions, so a data pack can move them.
+
+**Too much loot.** A screen holds 54 stacks. If a table returns more, the rest wait, and move into the screen as slots free up. Nothing is capped or dropped.
+
+**Retiring.** A box a player has taken from may still hold items. Those move to a rescue box for that player. Boxes nobody has taken from are lost, as the Deed warns. The walk over a retired structure does one chunk a tick, loads chunks with a ticket rather than blocking the server, and carries on after a restart.
+
 ## Build plan and decisions
 
 ### Build order

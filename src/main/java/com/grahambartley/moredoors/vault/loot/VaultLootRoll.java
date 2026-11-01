@@ -1,0 +1,54 @@
+package com.grahambartley.moredoors.vault.loot;
+
+import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.vault.site.VaultSite;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.item.ItemStack;
+import net.minecraft.loot.LootTable;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.loot.context.LootContextTypes;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+public final class VaultLootRoll {
+
+  private static final String TABLE_PREFIX = "chests/vault_";
+
+  private VaultLootRoll() {}
+
+  public static RegistryKey<LootTable> tableFor(final LockMetal metal) {
+    return RegistryKey.of(
+        RegistryKeys.LOOT_TABLE, Identifier.of(MoreDoors.MOD_ID, TABLE_PREFIX + metal.metal()));
+  }
+
+  public static List<ItemStack> roll(
+      final ServerWorld world,
+      final VaultSite site,
+      final BlockPos box,
+      final ServerPlayerEntity player,
+      final UUID owner) {
+    final LootTable table =
+        world
+            .getServer()
+            .getReloadableRegistries()
+            .getLootTable(tableFor(BoxLevels.metalAt(world, site, box)));
+    final LootContextParameterSet parameters =
+        new LootContextParameterSet.Builder(world)
+            .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(box))
+            .add(LootContextParameters.THIS_ENTITY, player)
+            .luck(player.getLuck())
+            .build(LootContextTypes.CHEST);
+    final List<ItemStack> rolled =
+        table.generateLoot(parameters, ShareSeed.of(site.key(), box.asLong(), owner));
+    rolled.forEach(StolenStamp::stamp);
+    return rolled;
+  }
+}

@@ -177,7 +177,7 @@ public final class VaultAdoption {
     } else if (state.getBlock() instanceof BellBlock) {
       sites.update(key, site -> site.withFixture(VaultFixture.BELL, pos));
     } else if (state.getBlock() instanceof VaultFixtureBlock block) {
-      sites.update(key, site -> site.withFixture(block.fixture(), pos));
+      sites.update(key, site -> site.withFixture(block.fixture(state), pos));
     }
   }
 }

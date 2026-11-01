@@ -48,6 +48,7 @@ import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.structure.DoorOpenings;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.Vaults;
+import com.grahambartley.moredoors.vault.loot.VaultItems;
 import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.api.ModInitializer;
@@ -119,7 +120,8 @@ public class MoreDoors implements ModInitializer {
                     ModHatches.hatches().stream().<Item>map(RegisteredHatch::item).toList(),
                     LockItems.all(),
                     List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
-                    KeyholeSwitches.items())
+                    KeyholeSwitches.items(),
+                    VaultItems.all())
                 .flatMap(List::stream)
                 .toList());
     ServerConfigSync.register();

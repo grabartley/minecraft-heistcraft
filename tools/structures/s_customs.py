@@ -8,6 +8,7 @@ PAL = {'temperate': dict(base='stone_bricks', basew='stone_brick_wall', bases='s
 PLINTH = 14
 PILINGS = 16
 APPROACH = 6
+LOW_TIDE_STEPS = 5
 STAIR_ROWS = 44
 TAX = written_book('Tide Book', 'The Counting Order', [f'book.more-doors.ledger.customs.page{i}' for i in (1, 2)])
 
@@ -193,6 +194,10 @@ def on_plinth(t, p):
         row = y - (STAIR_ROWS - PLINTH)
         if row >= 0:
             n.cells[x + 19, row, z + 6] = base if s == st('stone_bricks') else s
+    for step in range(1, LOW_TIDE_STEPS + 1):
+        for x in range(13, 19):
+            n.set(x, PLINTH + 1 - step, 20 + step, st(p['bases'], facing='north', half='bottom'))
+            n.fill(x, 0, 20 + step, x, PLINTH - step, 20 + step, p['base'])
     door_row = PLINTH + 3
     for z in range(18, 20 + APPROACH):
         floor = door_row + max(0, z - 19)

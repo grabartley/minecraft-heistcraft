@@ -110,6 +110,16 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<SiteNoise> NOISE =
+      EventFactory.createArrayBacked(
+          SiteNoise.class,
+          listeners ->
+              (world, site, pos) -> {
+                for (final SiteNoise listener : listeners) {
+                  listener.onNoise(world, site, pos);
+                }
+              });
+
   private VaultEvents() {}
 
   @FunctionalInterface
@@ -127,6 +137,12 @@ public final class VaultEvents {
         ServerPlayerEntity player,
         BlockPos box,
         boolean topPrize);
+  }
+
+  @FunctionalInterface
+  public interface SiteNoise {
+
+    void onNoise(ServerWorld world, VaultSite site, BlockPos pos);
   }
 
   @FunctionalInterface

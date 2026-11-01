@@ -14,11 +14,16 @@ public final class VaultHeat {
   private VaultHeat() {}
 
   public static void add(final ServerWorld world, final BlockPos pos, final HeatSource source) {
-    siteAt(world, pos).ifPresent(site -> raise(world, site, source.heat()));
+    addAmount(world, pos, source.heat());
   }
 
   public static void addAmount(final ServerWorld world, final BlockPos pos, final int amount) {
-    siteAt(world, pos).ifPresent(site -> raise(world, site, amount));
+    siteAt(world, pos)
+        .ifPresent(
+            site -> {
+              VaultEvents.NOISE.invoker().onNoise(world, site, pos);
+              raise(world, site, amount);
+            });
   }
 
   public static void raise(final ServerWorld world, final VaultSite site, final int amount) {

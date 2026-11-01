@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.sound;
 
 import com.grahambartley.moredoors.MoreDoors;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
@@ -28,26 +29,29 @@ public final class DoorSoundEvents {
   public static final SoundEvent VAULT_KLAXON = of("vault.klaxon");
 
   public static final List<SoundEvent> ALL =
-      List.of(
-          STONE_DOOR_OPEN,
-          STONE_DOOR_CLOSE,
-          GLASS_DOOR_OPEN,
-          GLASS_DOOR_CLOSE,
-          SHOJI_SLIDE,
-          CURTAIN_DRAW,
-          AUTOMATIC_GLIDE,
-          VAULT_TURN,
-          VAULT_SEAT,
-          DRAWBRIDGE_CHAIN,
-          GATE_LEVER_PULL,
-          GATE_LEVER_LINK,
-          ALARM,
-          LOCKSMITH_WORK,
-          VAULT_CUE_QUIET,
-          VAULT_CUE_STIRRING,
-          VAULT_CUE_ALARM,
-          VAULT_CUE_FAILSAFE,
-          VAULT_KLAXON);
+      Stream.concat(
+              Stream.of(
+                  STONE_DOOR_OPEN,
+                  STONE_DOOR_CLOSE,
+                  GLASS_DOOR_OPEN,
+                  GLASS_DOOR_CLOSE,
+                  SHOJI_SLIDE,
+                  CURTAIN_DRAW,
+                  AUTOMATIC_GLIDE,
+                  VAULT_TURN,
+                  VAULT_SEAT,
+                  DRAWBRIDGE_CHAIN,
+                  GATE_LEVER_PULL,
+                  GATE_LEVER_LINK,
+                  ALARM,
+                  LOCKSMITH_WORK,
+                  VAULT_CUE_QUIET,
+                  VAULT_CUE_STIRRING,
+                  VAULT_CUE_ALARM,
+                  VAULT_CUE_FAILSAFE,
+                  VAULT_KLAXON),
+              EnemySoundEvents.ALL.stream())
+          .toList();
 
   private DoorSoundEvents() {}
 

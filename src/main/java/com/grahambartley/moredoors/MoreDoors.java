@@ -14,6 +14,8 @@ import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.dye.DoorDyeRecipes;
 import com.grahambartley.moredoors.fence.Fences;
+import com.grahambartley.moredoors.fence.HideoutFences;
+import com.grahambartley.moredoors.fence.Hideouts;
 import com.grahambartley.moredoors.gate.GateLeverCatchUp;
 import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.hatch.HatchFalls;
@@ -107,6 +109,8 @@ public class MoreDoors implements ModInitializer {
     Fences.register();
     LocksmithTrades.register();
     LocksmithShops.register();
+    Hideouts.register();
+    HideoutFences.register();
     AlarmListener.register();
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
     DoorKnocking.register();

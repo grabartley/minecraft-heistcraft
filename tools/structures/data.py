@@ -84,3 +84,4 @@ def write_all():
         P, starts = importlib.import_module('s_' + m).build()
         P.write()
     importlib.import_module('s_village').write_all()
+    importlib.import_module('s_hideout').write_all()

@@ -41,6 +41,9 @@ def head(variant):
     t.fill(3, 1, 3, 3, 2, 4, 'barrel')
     t.set(11, 1, 11, 'barrel')
     lectern(t, 11, 1, 8, 'west', NOTE)
+    notice(t, 3, 3, 10, 'east', 'dark_oak', 'reserve', 'evacuate', 4)
+    t.set(8, 1, 11, st('lantern', hanging='false'))
+    t.set(9, 1, 3, 'barrel')
     t.set(7, 0, 10, 'polished_deepslate')
     if True:
         for x in (1, 13):
@@ -87,8 +90,9 @@ def gallery(variant):
         t.set(x, H - 3, 2, 'polished_deepslate')
         t.set(x, H - 3, D - 3, 'polished_deepslate')
     for x in (9, 27) if variant == 'a' else (15, 33):
-        t.fill(x, 2, 1, x + 3, 7, 1, 'cobbled_deepslate')
-        t.fill(x, 2, D - 2, x + 3, 7, D - 2, 'cobbled_deepslate')
+        for z in (1, D - 2):
+            t.fill(x, 2, z, x + 3, 5, z, 'bookshelf')
+            t.fill(x, 6, z, x + 3, 7, z, 'cobbled_deepslate')
     for x in range(8, W - 3):
         for z in range(1, D - 1):
             if (x * 7 + z * 13) % 11 < (x - 4) / 7:
@@ -104,6 +108,10 @@ def gallery(variant):
         t.set(x, 1, z, 'sculk')
     for (x, z) in ((16, 2), (32, 12)):
         t.set(x, 1, z, 'sculk_catalyst')
+    t.set(6, 2, 12, st('barrel', facing='up', open='true'))
+    t.set(7, 2, 12, st('lantern', hanging='false'))
+    t.set(6, 2, 2, st('lantern', hanging='false'))
+    notice(t, 3, 4, 2, 'south', 'dark_oak', 'reserve', 'stacks', 3)
     for x in range(10, W - 3, 3):
         t.set(x, 2, 1 + x % 2 * 11 + 1, st('sculk_vein', down='true', waterlogged='false')) if t.get(x, 2, 1 + x % 2 * 11 + 1) == AIR else None
     t.lamp(8, H - 3, 7, high=True)
@@ -145,17 +153,36 @@ def side_room(variant):
     t.fill(5, 2, 1, 6, 2, 1, 'barrel')
     t.set(6, 3, 1, 'barrel')
     if variant == 'a':
-        t.fill(1, 2, 3, 1, 3, 5, 'bookshelf')
-        t.fill(7, 2, 4, 7, 2, 5, st('dark_oak_slab', type='top'))
-        t.decor(7, 3, 4, 'ledger_stack', 'west')
+        record_stacks(t)
     else:
-        t.fill(1, 2, 4, 2, 2, 5, st('dark_oak_slab', type='top'))
-        t.fill(7, 2, 2, 7, 3, 5, 'bookshelf')
+        survey_camp(t)
     t.set(4, 4, 3, st('soul_lantern', hanging='true'))
     for (x, z) in ((1, 1), (7, 6)):
         t.exempt(x, 2, z, 'ROOM', 'the room is behind a side door that only grows from its seed when the structure is placed')
     t.jigsaw(4, 1, D - 1, 'south', 'reserve_side_room', 'reserve_side', final='minecraft:polished_deepslate')
     return t
+
+def record_stacks(t):
+    for x in (1, 7):
+        t.fill(x, 2, 2, x, 4, 5, 'bookshelf')
+        t.fill(x, 4, 2, x, 4, 5, st('chiseled_bookshelf', facing='east' if x == 1 else 'west'))
+    t.fill(2, 3, 2, 2, 3, 5, st('chain', axis='z'))
+    t.fill(6, 3, 2, 6, 3, 5, st('chain', axis='z'))
+    lore_lectern(t, 4, 2, 1, 'south', 'reserve', 'stacks', 'Stack Register')
+    t.fill(5, 1, 5, 6, 1, 6, 'sculk')
+    t.set(6, 2, 6, st('sculk_vein', down='true', waterlogged='false'))
+
+def survey_camp(t):
+    t.fill(1, 4, 3, 2, 4, 6, 'white_wool')
+    t.set(1, 2, 4, st('brown_bed', facing='south', part='foot', occupied='false'))
+    t.set(1, 2, 5, st('brown_bed', facing='south', part='head', occupied='false'))
+    t.set(5, 2, 4, st('campfire', lit='false', facing='north', signal_fire='false', waterlogged='false'))
+    t.set(7, 2, 2, 'cartography_table')
+    lore_lectern(t, 7, 2, 3, 'west', 'reserve', 'survey', 'Survey Notes')
+    t.set(7, 2, 5, 'barrel')
+    t.set(7, 3, 5, st('lantern', hanging='false'))
+    t.fill(1, 1, 5, 3, 1, 6, 'sculk')
+    t.set(3, 2, 5, st('sculk_vein', down='true', waterlogged='false'))
 
 def vault_room(variant):
     (W, H, D) = (25, 12, 23)

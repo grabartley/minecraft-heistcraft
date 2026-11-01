@@ -59,27 +59,23 @@ def hall(group, variant):
     for x in range(13, 18):
         for y in range(3, 7):
             t.shutter(x, y, z0, 'north')
+    inspection_floor(t, p, variant)
     t.fill(10, 3, 9, 18, 3, 9, st(p['slab'], type='top'))
     t.fill(10, 4, 9, 13, 5, 9, 'iron_bars')
     t.fill(16, 4, 9, 18, 5, 9, 'iron_bars')
     t.air(14, 3, 9, 15, 3, 9)
     lectern(t, 17, 3, 11, 'north', TAX)
-    for (x, z, h) in ((5, 5, 2), (6, 5, 1), (5, 6, 1), (24, 15, 2), (25, 15, 1), (23, 15, 1), (10, 15, 2), (11, 15, 1)):
-        t.fill(x, 3, z, x, 2 + h, z, 'barrel')
-    t.set(7, 3, 5, st('hay_block', axis='x'))
-    t.set(8, 3, 5, 'composter')
     t.fill(9, 3, z0 + 1, 9, 8, z1 - 1, p['wood'])
     t.air(9, 3, 11, 9, 4, 11)
     door(t, 9, 3, 11, p['door'], 'east', 'left')
-    t.fill(4, 3, 13, 7, 3, 13, st(p['slab'], type='top'))
-    t.fill(4, 3, 16, 7, 3, 16, st(p['slab'], type='top'))
     t.marker(6, 3, 10, 'barracks')
-    t.decor(5, 4, 13, 'ledger_stack', 'east')
-    t.decor(6, 4, 16, 'ledger_stack', 'south')
-    t.decor(4, 5, 10, 'key_rack', 'east')
+    net_store(t, p)
+    harbour_office(t, p, variant)
     t.fill(19, 3, z0 + 1, 19, 8, z1 - 1, p['wood'])
     t.air(19, 3, 5, 19, 5, 6)
     t.air(19, 3, 14, 19, 5, 15)
+    bonded_store(t, p, variant)
+    seized_cage(t, p)
     t.fill(13, 2, 0, 17, 2, 2, p['base'])
     t.fill(13, 0, 0, 17, 1, 2, p['base'])
     t.air(20, 0, 7, 26, 2, 13)
@@ -110,9 +106,68 @@ def hall(group, variant):
     t.lamp(18, 8, 15)
     t.set(18, 9, 15, st('chain', axis='y'))
     t.marker(15, 3, 15, 'entrance')
+    only_air(t, 13, 3, 12, 17, 3, 15, 'cyan_carpet')
     t.jigsaw(15, 2, 0, 'north', 'customs_pier', 'customs_pier', pool=MD + 'vault/customs_house/pier', final=p['base'])
     t.fill(22, 0, 9, 24, 2, 11, p['base'])
     return on_plinth(t, p)
+
+def inspection_floor(t, p, variant):
+    wood = p['slab'].removesuffix('_slab')
+    for (x, z) in ((13, 4), (14, 5), (15, 4), (16, 6), (17, 5), (14, 7), (11, 7)):
+        t.set(x, 2, z, 'calcite')
+    t.fill(10, 3, 5, 11, 3, 6, st(p['slab'], type='top'))
+    t.set(10, 4, 5, st('barrel', facing='up', open='true'))
+    t.decor(11, 4, 5, 'coin_tray' if variant == 'a' else 'ledger_stack', 'east')
+    t.decor(10, 4, 6, 'ledger_stack' if variant == 'a' else 'coin_tray', 'east')
+    t.fill(18, 3, 4, 18, 4, 4, 'barrel')
+    t.set(18, 3, 5, 'barrel')
+    notice(t, 17, 3, 5, 'west', wood, 'customs', 'tagged', 3)
+    t.fill(10, 3, 13, 10, 3, 15, st(p['stairs'], facing='west', half='bottom'))
+    notice(t, 18, 5, 12, 'west', wood, 'customs', 'tide_morning', 4)
+    notice(t, 18, 5, 11, 'west', wood, 'customs', 'tide_evening', 4)
+
+def net_store(t, p):
+    t.fill(4, 3, 8, 8, 8, 8, p['wood'])
+    t.air(7, 3, 8, 7, 4, 8)
+    door(t, 7, 3, 8, p['door'], 'south')
+    wall_rack(t, 4, 8, 3, 4, 'south', ('barrel', None, 'decorated_pot'), post=p['log'], shelf=p['slab'])
+    t.fill(4, 5, 5, 4, 7, 7, 'cobweb')
+    t.fill(4, 7, 6, 8, 7, 6, st(p['log'], axis='x'))
+    for x in (5, 7):
+        t.set(x, 6, 6, st('chain', axis='y'))
+        t.set(x, 5, 6, st('dried_kelp_block'))
+
+def harbour_office(t, p, variant):
+    wood = p['slab'].removesuffix('_slab')
+    t.decor(4, 5, 10, 'key_rack', 'east')
+    only_air(t, 5, 3, 10, 7, 3, 12, 'cyan_carpet')
+    t.fill(5, 3, 14, 7, 3, 14, st(p['slab'], type='top'))
+    t.set(6, 3, 15, st(p['stairs'], facing='south', half='bottom'))
+    t.decor(5, 4, 14, 'ledger_stack', 'south')
+    t.set(7, 4, 14, st('candle', candles=2, lit='true'))
+    lore_lectern(t, 8, 3, 15, 'west', 'customs', 'harbour', "Harbour Master's Log")
+    t.fill(4, 3, 15, 4, 3, 16, 'barrel')
+    t.set(4, 4, 16, 'barrel')
+    notice(t, 4, 5, 12, 'east', wood, 'customs', 'tide_chart', 4)
+    banner(t, 8 if variant == 'a' else 4, 6, 16, 'north', 'black', [('rhombus', 'yellow'), ('border', 'gray')])
+    coat_stand(t, 8, 3, 9)
+
+def bonded_store(t, p, variant):
+    wares = ('barrel', 'ledger_stack', 'barrel') if variant == 'a' else ('ledger_stack', 'barrel', 'barrel')
+    wall_rack(t, 21, 26, 3, 4, 'south', wares, post=p['log'], shelf=p['slab'])
+
+def seized_cage(t, p):
+    wood = p['slab'].removesuffix('_slab')
+    t.fill(22, 3, 14, 22, 7, 16, 'iron_bars')
+    t.fill(23, 3, 14, 26, 7, 14, 'iron_bars')
+    t.air(22, 3, 15, 22, 4, 15)
+    door(t, 22, 3, 15, p['door'], 'east')
+    t.fill(23, 3, 16, 26, 3, 16, 'barrel')
+    t.fill(25, 3, 15, 26, 3, 15, 'barrel')
+    t.set(26, 4, 16, 'barrel')
+    t.set(25, 4, 16, 'barrel')
+    notice(t, 24, 3, 15, 'north', wood, 'customs', 'seized', 3)
+    lore_lectern(t, 21, 3, 16, 'east', 'customs', 'seizures', 'Seizure Register')
 
 def on_plinth(t, p):
     (W, H, D) = t.size
@@ -122,6 +177,9 @@ def on_plinth(t, p):
     n.nbt = {(x, y + PLINTH, z): v for ((x, y, z), v) in t.nbt.items()}
     n.fixtures = [(f[0], (f[1][0], f[1][1] + PLINTH, f[1][2])) + tuple(f[2:]) for f in t.fixtures]
     n.exemptions = [(x, y + PLINTH, z, rule, reason) for (x, y, z, rule, reason) in t.exemptions]
+    for e in t.entities:
+        q = e['blockPos'].items
+        n.entity(int(q[0]), int(q[1]) + PLINTH, int(q[2]), e['nbt'])
     for j in t.jigsaws:
         q = j['pos']
         n.jigsaws.append(dict(j, pos=(q[0], q[1] + PLINTH, q[2])))

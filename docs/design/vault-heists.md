@@ -107,6 +107,8 @@ A working toll post on a quiet road. Small enough to finish in ten minutes, and 
 4. **Strongroom.** Three deposit boxes. Reinforced shell on every side.
 5. **Yard bell.** One Bellringer, running for the bell pull. Reach it and two more guards come. That is the only failsafe.
 
+The clerk works behind a counter in the corner of the cabin, with the toll box, key rack and duty board in reach. Past it the guards left a meal on the table, two bunks fill the back room, and iron straps from the cellar hatch lean against the wall.
+
 **Why it matters:** players meet heat here first, and find they can stop an alarm by reaching the Bellringer. Every later structure builds on this one lesson.
 
 ## Copper: Tidewatch Customs House
@@ -122,6 +124,8 @@ A damp government office by the sea, a green-roofed hall and pier where smuggled
 3. **Copper vault door.** Picked in a low tunnel with guards above you.
 4. **The vault.** Crates of seized cargo. Rare tridents sit behind the last row.
 5. **Sluices.** Three copper grates in the roof.
+
+A barred counter splits the hall into the public side, with its rug, bench and tide tables, and the inspection floor, stained with salt by the sea door. The west wing holds the net store, with its drying rack, and the harbour master's office. The east wing holds the bonded store and the seized goods cage, full of tagged crates.
 
 **Failsafe, the tide:** a warning, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
 
@@ -179,6 +183,8 @@ No guards at all. An abandoned deep archive, cold and silent: sealed record stac
 4. **Diamond vault door.** Five degrees. The hardest pick in the game, in silence.
 5. **The vault.** Stacks of everything, plus one Seal, needed for the Black Treasury.
 6. **Moat.** Lava held under the floor.
+
+The gallery walls carry the record stacks, and the staff left in a hurry: open crates and lanterns still lie on the floor. A side room is either a chained records store or a lost survey camp, and sculk is coming through the floor of both.
 
 **Failsafe, the wake:** heat here is noise. The pick scrape counts, so a slip is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms. Sensors only count noise a player caused, directly or with something they threw, so an empty Reserve stays quiet.
 

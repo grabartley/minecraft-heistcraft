@@ -15,6 +15,7 @@ import com.grahambartley.moredoors.client.lock.ClientDoorLocks;
 import com.grahambartley.moredoors.client.lock.ClientLockUse;
 import com.grahambartley.moredoors.client.lock.ClientPicking;
 import com.grahambartley.moredoors.client.lock.DoorLockRenderer;
+import com.grahambartley.moredoors.client.lock.StolenTooltip;
 import com.grahambartley.moredoors.client.registry.DoorRenderLayers;
 import com.grahambartley.moredoors.client.registry.DyedDoorTints;
 import com.grahambartley.moredoors.client.registry.VaultRenderLayers;
@@ -73,6 +74,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     DoorRenderLayers.register(ModDoors.doors());
     DoorRenderLayers.registerHatches(ModHatches.hatches());
     VaultRenderLayers.register();
+    StolenTooltip.register();
     DyedDoorTints.register(ModDoors.doors());
     DyedDoorModels.register(ModDoors.doors());
     CamouflageModels.register(ModDoors.doors());

@@ -28,6 +28,7 @@ public final class LockFeedback {
       final PlayerEntity player,
       final LockOutcome outcome) {
     soundFor(outcome)
+        .filter(sound -> outcome != LockOutcome.PICKING || Lockpicks.scrapes(player))
         .ifPresent(
             sound -> {
               final SoundCue cue = SoundCue.block(sound, VOLUME, PITCH);
@@ -49,8 +50,11 @@ public final class LockFeedback {
         || outcome == LockOutcome.DISABLED;
   }
 
-  public static void scrape(final ServerWorld world, final BlockPos pos) {
-    SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
+  public static void scrape(
+      final ServerWorld world, final BlockPos pos, final PlayerEntity picker) {
+    if (Lockpicks.scrapes(picker)) {
+      SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
+    }
   }
 
   public static void stuck(final ServerWorld world, final BlockPos pos) {

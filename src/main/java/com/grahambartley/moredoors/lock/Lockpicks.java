@@ -14,6 +14,12 @@ public final class Lockpicks {
     return stack != null && !stack.isEmpty() && stack.getItem() instanceof LockpickItem;
   }
 
+  public static boolean scrapes(final PlayerEntity player) {
+    return player == null
+        || !(heldPick(player).getItem() instanceof LockpickItem pick)
+        || pick.scrapes();
+  }
+
   public static boolean chip(final PlayerEntity player, final int wear) {
     if (!(player instanceof ServerPlayerEntity picker) || wear <= 0) {
       return false;

@@ -107,7 +107,7 @@ public final class PickAttempts {
         LockFeedback.progress(player, advanced.percent());
       }
       if (advanced.elapsedTicks() % SCRAPE_EVERY_TICKS == 0) {
-        LockFeedback.scrape(world, attempt.anchor());
+        LockFeedback.scrape(world, attempt.anchor(), player);
       }
       return;
     }

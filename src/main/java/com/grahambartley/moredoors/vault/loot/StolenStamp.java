@@ -1,0 +1,31 @@
+package com.grahambartley.moredoors.vault.loot;
+
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Unit;
+
+public final class StolenStamp {
+
+  private StolenStamp() {}
+
+  public static void stamp(final ItemStack stack) {
+    stack.set(VaultItems.stolen(), Unit.INSTANCE);
+  }
+
+  public static boolean isStolen(final ItemStack stack) {
+    return stack.contains(VaultItems.stolen());
+  }
+
+  public static int carriedBy(final PlayerEntity player) {
+    final PlayerInventory inventory = player.getInventory();
+    int stolen = 0;
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      final ItemStack stack = inventory.getStack(slot);
+      if (isStolen(stack)) {
+        stolen += stack.getCount();
+      }
+    }
+    return stolen;
+  }
+}

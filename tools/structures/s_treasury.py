@@ -572,19 +572,25 @@ def under(variant):
     t.jigsaw(17, H - 1, 17, 'up', 'treasury_keel', 'treasury_room_bottom', final='minecraft:blackstone')
     return t
 
+def railed(t):
+    for ((x, y, z), state) in t.cells.items():
+        if state.split('[')[0].endswith('_wall'):
+            t.exempt(x, y, z, 'BARRIER_NO_REASON', 'a battlement or deck rail over the lava sea, which Nether terrain can rise to meet on a real site')
+    return t
+
 def build():
     P = Pools()
     ruin = MD + 'vault/scorched_blackstone'
     starts = {}
     for v in 'ab':
-        P.add(MD + 'vault/black_treasury/bridge', bridge(v), 1, ruin)
-        P.add(MD + 'vault/black_treasury/landing', landing(v), 1, ruin)
+        P.add(MD + 'vault/black_treasury/bridge', railed(bridge(v)), 1, ruin)
+        P.add(MD + 'vault/black_treasury/landing', railed(landing(v)), 1, ruin)
         P.add(MD + 'vault/black_treasury/vault_room', jacket(vault_room(v), stone), 1)
         P.add(MD + 'vault/black_treasury/vault_keel', under(v), 1, ruin)
-        P.add(MD + 'vault/black_treasury/vault_roof', roof(v), 1, ruin)
-        P.add(MD + 'vault/black_treasury/skin_side', skin_side(v), 1, ruin)
-        P.add(MD + 'vault/black_treasury/skin_end', skin_end(v), 1, ruin)
-        t = gatehouse(v)
+        P.add(MD + 'vault/black_treasury/vault_roof', railed(roof(v)), 1, ruin)
+        P.add(MD + 'vault/black_treasury/skin_side', railed(skin_side(v)), 1, ruin)
+        P.add(MD + 'vault/black_treasury/skin_end', railed(skin_end(v)), 1, ruin)
+        t = railed(gatehouse(v))
         P.add(MD + 'vault/black_treasury/gatehouse', t, 1, ruin)
         starts[v] = t
     return (P, starts)

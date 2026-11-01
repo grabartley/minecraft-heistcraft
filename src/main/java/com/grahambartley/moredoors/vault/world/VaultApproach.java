@@ -39,25 +39,22 @@ public record VaultApproach(BlockPos floor, Direction out) {
         final BlockPos at = floor.offset(out, away).offset(side, across);
         if (Math.abs((at.getX() >> 4) - here.x) <= 1
             && Math.abs((at.getZ() >> 4) - here.z) <= 1
-            && !isBuilt(all, at)) {
+            && !isBuilt(all, at, away)) {
           column(world, at, away);
         }
       }
     }
   }
 
-  private static boolean isBuilt(final List<StructurePiece> pieces, final BlockPos at) {
-    return pieces.stream()
-        .anyMatch(
-            piece ->
-                piece
-                    .getBoundingBox()
-                    .contains(
-                        at.withY(
-                            Math.clamp(
-                                at.getY(),
-                                piece.getBoundingBox().getMinY(),
-                                piece.getBoundingBox().getMaxY()))));
+  private static boolean isBuilt(
+      final List<StructurePiece> pieces, final BlockPos at, final int away) {
+    return pieces.stream().anyMatch(piece -> standsInTheWay(piece.getBoundingBox(), at, away));
+  }
+
+  static boolean standsInTheWay(final BlockBox piece, final BlockPos at, final int away) {
+    return piece.contains(at.withY(piece.getMinY()))
+        && piece.getMinY() <= at.getY() + away + 1 + HEADROOM
+        && piece.getMaxY() >= at.getY() - away;
   }
 
   private void column(final StructureWorldAccess world, final BlockPos at, final int away) {

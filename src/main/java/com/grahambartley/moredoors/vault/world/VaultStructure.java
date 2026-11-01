@@ -263,6 +263,7 @@ public final class VaultStructure extends Structure {
               room ->
                   VaultGroundCap.lay(
                       world, chunkBox, room.getBoundingBox(), rules.cover(), pieces.pieces()));
+      pieces.pieces().forEach(piece -> VaultLightWell.cut(world, chunkBox, piece.getBoundingBox()));
     }
     for (final VaultApproachSpec approach : rules.approaches()) {
       for (final StructurePiece piece : pieces.pieces()) {

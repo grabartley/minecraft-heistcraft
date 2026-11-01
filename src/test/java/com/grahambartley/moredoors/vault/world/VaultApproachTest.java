@@ -2,6 +2,8 @@ package com.grahambartley.moredoors.vault.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,5 +22,20 @@ class VaultApproachTest {
   void stepsFollowTheGround(
       final int away, final boolean rock, final int ground, final VaultApproach.Step step) {
     assertEquals(step, VaultApproach.stepAt(away, 64, rock, ground));
+  }
+
+  @ParameterizedTest(name = "piece from y {0} to {1}, column at x {2}: {3}")
+  @DisplayName("only a piece at the height of the stair stands in its way")
+  @CsvSource({
+    "-50, -30, 0, false",
+    "90, 100, 0, false",
+    "60, 70, 0, true",
+    "70, 80, 0, true",
+    "60, 70, 20, false"
+  })
+  void onlyPiecesAtTheStairsHeightBlockIt(
+      final int minY, final int maxY, final int x, final boolean blocked) {
+    final BlockBox piece = new BlockBox(-4, minY, -4, 4, maxY, 4);
+    assertEquals(blocked, VaultApproach.standsInTheWay(piece, new BlockPos(x, 64, 0), 3));
   }
 }

@@ -289,7 +289,7 @@ Clean runs pay more. Finish with heat under Stirring and a bonus box opens. Any 
 
 Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.26.
 
-A hideout is a jigsaw piece added to the vanilla village pools with Fabric's structure pool event, one house per village style, carrying its own stairs and room. If a pool piece cannot be gated on `vaultsEnabled`, the Fence spawns and the way down opens when the chunk is adopted instead. A master locksmith sells a survey map to the nearest one.
+A hideout is a jigsaw piece added to the vanilla village house pools when the server starts, one house per village style, carrying its own stairs and room. A village places at most one, and only when `vaultsEnabled` and `fenceEnabled` are on and it rolls `hideoutChance`. A pool slot normally requires a house to fit inside its street's box, so a hideout is checked only on the rows above its jigsaw, because it reaches eight rows below.
 
 ## No shortcuts
 

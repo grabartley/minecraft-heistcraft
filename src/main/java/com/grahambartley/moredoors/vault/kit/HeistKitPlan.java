@@ -50,7 +50,7 @@ public final class HeistKitPlan {
   }
 
   public static boolean noFenceCanBeFound(final VaultConfig config, final FenceConfig fence) {
-    return !config.vaultsEnabled() || !fence.fenceEnabled();
+    return !config.vaultsEnabled() || !fence.fenceEnabled() || fence.hideoutChance() == 0;
   }
 
   static int surveyPrice(final VaultType type) {

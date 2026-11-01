@@ -64,6 +64,12 @@ class HeistKitPlanTest {
   }
 
   @Test
+  @DisplayName("no Fence can be found when no village holds a hideout")
+  void readsNoHideoutsAsNoFence() {
+    assertTrue(HeistKitPlan.noFenceCanBeFound(ON, FenceConfig.DEFAULT.withHideoutChance(0)));
+  }
+
+  @Test
   @DisplayName("with a Fence to be found a master keeps only the honest starter kit")
   void onSellsTheStarterKit() {
     assertEquals(

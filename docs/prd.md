@@ -1173,7 +1173,7 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 | Apprentice | A Customs House or Mint | Steel Picks, Bank survey maps |
 | Journeyman | A Bank | Master Picks, thermal drills, Deep Reserve survey maps, a one use item that eases strain on a lock |
 | Expert | A Deep Reserve | Quiet footwear that lowers noise heat, a tool that holds a Bellringer back |
-| Master | A Black Treasury | Black Treasury survey maps, and a unique trophy |
+| Master | A second Deep Reserve | Black Treasury survey maps, and a unique trophy |
 
 | Requirement | Statement |
 |---|---|

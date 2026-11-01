@@ -114,15 +114,10 @@ public final class VaultSculkGameTest implements FabricGameTest {
         });
   }
 
-  private void throwSnowball(
-      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity owner) {
-    final ServerWorld world = context.getWorld();
-    final SnowballEntity snowball = new SnowballEntity(EntityType.SNOWBALL, world);
+  private void throwSnowball(final TestContext context, final ServerPlayerEntity owner) {
+    final SnowballEntity snowball = context.spawnEntity(EntityType.SNOWBALL, NOISE.up(2));
     snowball.setOwner(owner);
-    final BlockPos from = context.getAbsolutePos(NOISE.up(2));
-    snowball.refreshPositionAndAngles(from, 0.0f, 0.0f);
     snowball.setVelocity(0.0, -0.5, 0.0);
-    world.spawnEntity(snowball);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -132,7 +127,7 @@ public final class VaultSculkGameTest implements FabricGameTest {
     context.waitAndRun(
         2,
         () -> {
-          throwSnowball(context, rig, player);
+          throwSnowball(context, player);
           context.waitAndRun(
               HEARD_TICKS,
               () -> {
@@ -148,7 +143,7 @@ public final class VaultSculkGameTest implements FabricGameTest {
     context.waitAndRun(
         2,
         () -> {
-          throwSnowball(context, rig, null);
+          throwSnowball(context, null);
           context.waitAndRun(
               HEARD_TICKS,
               () -> {

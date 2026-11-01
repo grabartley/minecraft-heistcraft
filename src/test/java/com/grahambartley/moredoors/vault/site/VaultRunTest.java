@@ -101,4 +101,13 @@ class VaultRunTest {
     final JsonElement saved = VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow();
     assertEquals(run, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }
+
+  @Test
+  @DisplayName("delaying a failsafe keeps its stage and progress and moves only its clock")
+  void delayingAFailsafe() {
+    final VaultRun delayed = VaultRun.quiet().withFailsafe(100L, 3, 7L).withFailsafeDelayedBy(20L);
+    assertEquals(120L, delayed.failsafeAtTick());
+    assertEquals(3, delayed.failsafeStage());
+    assertEquals(7L, delayed.failsafeProgress());
+  }
 }

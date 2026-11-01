@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.config.option.AdvancementOptions;
 import com.grahambartley.moredoors.config.option.AlarmOptions;
 import com.grahambartley.moredoors.config.option.BuiltInLockOptions;
 import com.grahambartley.moredoors.config.option.CamouflageOptions;
+import com.grahambartley.moredoors.config.option.FenceOptions;
 import com.grahambartley.moredoors.config.option.GateLeverOptions;
 import com.grahambartley.moredoors.config.option.HatchOptions;
 import com.grahambartley.moredoors.config.option.LocksmithOptions;
@@ -44,7 +45,8 @@ public final class MoreDoorsCommands {
             new OptionSectionCommands(executor, SwitchOptions.section()),
             new OptionSectionCommands(executor, AlarmOptions.section()),
             new OptionSectionCommands(executor, LocksmithOptions.section()),
-            new OptionSectionCommands(executor, VaultOptions.section()));
+            new OptionSectionCommands(executor, VaultOptions.section()),
+            new OptionSectionCommands(executor, FenceOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

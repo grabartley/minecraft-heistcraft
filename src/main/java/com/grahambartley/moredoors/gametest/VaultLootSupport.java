@@ -107,4 +107,15 @@ final class VaultLootSupport {
       service.update(original);
     }
   }
+
+  static void withVaultsAndNoFence(final UnaryOperator<VaultConfig> change, final Runnable body) {
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    final MoreDoorsConfig original = service.get();
+    service.update(original.withFence(original.fence().withFenceEnabled(false)));
+    try {
+      withVaults(change, body);
+    } finally {
+      service.update(original);
+    }
+  }
 }

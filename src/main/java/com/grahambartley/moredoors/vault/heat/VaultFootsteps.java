@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.heat;
 
+import com.grahambartley.moredoors.fence.FenceSoftFooting;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -46,7 +47,8 @@ public final class VaultFootsteps {
                 LoudMovement.isLoud(
                     player.isSprinting(),
                     player.isOnGround(),
-                    world.getBlockState(feet.down()).isIn(BlockTags.DAMPENS_VIBRATIONS),
+                    world.getBlockState(feet.down()).isIn(BlockTags.DAMPENS_VIBRATIONS)
+                        || FenceSoftFooting.walksSoftly(player),
                     isMasked(world, site, feet)))
         .ifPresent(site -> VaultHeat.add(world, feet, HeatSource.LOUD_MOVEMENT));
   }

@@ -23,6 +23,7 @@ public final class ConfigSerializer {
           ConfigJsonSections.HATCHES,
           ConfigJsonSections.BUILT_IN_LOCKS,
           ConfigJsonSections.GATE_LEVERS,
+          ConfigJsonSections.FENCE,
           ConfigJsonSections.SWITCHES,
           ConfigJsonSections.ALARMS,
           ConfigJsonSections.LOCKSMITH,

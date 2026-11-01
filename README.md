@@ -273,7 +273,9 @@ Vaults are off by default. Turn on `vaultsEnabled` before you create a world, be
 
 **The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
 
-**The kit.** A master locksmith sells survey maps, a stethoscope, rope cutters and the thermal drill. Every bell has a pull on the wall below it, where a Bellringer rings it. Rope cutters used on the pull silence that bell for the run.
+**The kit.** A master locksmith sells a stethoscope and Waystation maps. A Fence sells the rest. Every bell has a pull on the wall below it, where a Bellringer rings it. Rope cutters used on the pull silence that bell for the run.
+
+**The Fence.** Everything a vault pays is stolen, and honest villagers refuse it. A Fence takes stolen emeralds and nothing else. He launders them at three for one, and as he levels up he sells rope cutters, better picks, the drill, the maps for bigger vaults, Lock Oil, Soft Boots and Manacles. Find him in a hideout under some villages. With `fenceEnabled` off, stolen goods spend anywhere and a master locksmith sells the lot.
 
 **The Bailiff.** He waits at his post until he sees you or the alarm sounds, then walks after you. He never runs, so you can get away, but he keeps coming. His bash winds up slowly, so you can dodge it.
 
@@ -372,6 +374,10 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `deedsEnabled` | On | Off stops top prizes rolling Deeds |
 | `deedChance` | 5 | The chance of a Deed, from 0 to 100% |
 | `skeletonKeyEnabled` | On | Off stops a Skeleton Key opening sealed vault doors |
+| `fenceEnabled` | On | Off means no Fences or new hideouts, stolen goods spend anywhere, and a master locksmith sells the heist gear |
+| `hideoutChance` | 33 | Percent of new villages with a hideout |
+| `fencePriceScale` | 100 | How much a Fence charges, from 25 to 400% |
+| `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -445,6 +451,10 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors vaults bankEnabled <true|false>
 /moredoors vaults deepReserveEnabled <true|false>
 /moredoors vaults blackTreasuryEnabled <true|false>
+/moredoors fence fenceEnabled <true|false>
+/moredoors fence hideoutChance <0..100>
+/moredoors fence fencePriceScale <25..400>
+/moredoors fence stolenOnly <true|false>
 /moredoors vaults vaultRarity <25..400>
 /moredoors vaults waystationRarity <25..400>
 /moredoors vaults customsHouseRarity <25..400>

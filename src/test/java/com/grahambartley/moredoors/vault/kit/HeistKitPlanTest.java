@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.config.FenceConfig;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultType;
 import java.util.List;
@@ -18,7 +19,9 @@ class HeistKitPlanTest {
   private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
 
   private static List<VaultType> surveys(final VaultConfig config) {
-    return HeistKitPlan.deals(config).stream().flatMap(deal -> deal.survey().stream()).toList();
+    return HeistKitPlan.deals(config, FenceConfig.DEFAULT.withFenceEnabled(false)).stream()
+        .flatMap(deal -> deal.survey().stream())
+        .toList();
   }
 
   @Test
@@ -26,13 +29,15 @@ class HeistKitPlanTest {
   void offSellsOnlyThePicks() {
     assertEquals(
         List.of(KitItem.STEEL_PICK, KitItem.MASTER_PICK),
-        HeistKitPlan.deals(VaultConfig.DEFAULT).stream().map(KitDeal::item).toList());
+        HeistKitPlan.deals(VaultConfig.DEFAULT, FenceConfig.DEFAULT).stream()
+            .map(KitDeal::item)
+            .toList());
   }
 
   @Test
   @DisplayName("the picks are dear, and a Master Pick is dearer than a Steel Pick")
   void picksCostAHighPrice() {
-    final List<KitDeal> deals = HeistKitPlan.deals(VaultConfig.DEFAULT);
+    final List<KitDeal> deals = HeistKitPlan.deals(VaultConfig.DEFAULT, FenceConfig.DEFAULT);
 
     assertTrue(deals.get(0).emeralds() > 16);
     assertTrue(deals.get(1).emeralds() > deals.get(0).emeralds());
@@ -43,7 +48,7 @@ class HeistKitPlanTest {
   @DisplayName("with vaults on a Fence can be found, so a master sells no picks")
   void onSellsNoPicks() {
     assertTrue(
-        HeistKitPlan.deals(ON).stream()
+        HeistKitPlan.deals(ON, FenceConfig.DEFAULT).stream()
             .noneMatch(
                 deal -> deal.item() == KitItem.STEEL_PICK || deal.item() == KitItem.MASTER_PICK));
   }
@@ -51,15 +56,27 @@ class HeistKitPlanTest {
   @Test
   @DisplayName("a Fence can be found exactly when vaults are on")
   void readsWhetherAFenceCanBeFound() {
-    assertTrue(HeistKitPlan.noFenceCanBeFound(VaultConfig.DEFAULT));
-    assertFalse(HeistKitPlan.noFenceCanBeFound(ON));
+    assertTrue(HeistKitPlan.noFenceCanBeFound(VaultConfig.DEFAULT, FenceConfig.DEFAULT));
+    assertFalse(HeistKitPlan.noFenceCanBeFound(ON, FenceConfig.DEFAULT));
   }
 
   @Test
-  @DisplayName("with vaults on a master sells each tool and one map per structure")
-  void onSellsEverything() {
-    assertEquals(List.of(VaultType.values()), surveys(ON));
-    assertEquals(3, HeistKitPlan.deals(ON).stream().filter(d -> d.survey().isEmpty()).count());
+  @DisplayName("with a Fence to be found a master keeps only the honest starter kit")
+  void onSellsTheStarterKit() {
+    assertEquals(
+        List.of(KitItem.STETHOSCOPE, KitItem.SURVEY_MAP),
+        HeistKitPlan.deals(ON, FenceConfig.DEFAULT).stream().map(KitDeal::item).toList());
+  }
+
+  @Test
+  @DisplayName("with the Fence off a master sells every tool and one map per structure")
+  void noFenceSellsEverything() {
+    final FenceConfig off = FenceConfig.DEFAULT.withFenceEnabled(false);
+    final List<KitDeal> deals = HeistKitPlan.deals(ON, off);
+    assertEquals(
+        List.of(VaultType.values()),
+        deals.stream().flatMap(deal -> deal.survey().stream()).toList());
+    assertEquals(5, deals.stream().filter(deal -> deal.survey().isEmpty()).count());
   }
 
   @Test
@@ -75,7 +92,7 @@ class HeistKitPlanTest {
   @DisplayName("drillEnabled off takes the drill off the shelf")
   void noDrillOff() {
     assertTrue(
-        HeistKitPlan.deals(ON.withDrillEnabled(false)).stream()
+        HeistKitPlan.deals(ON.withDrillEnabled(false), FenceConfig.DEFAULT).stream()
             .noneMatch(deal -> deal.item() == KitItem.THERMAL_DRILL));
   }
 

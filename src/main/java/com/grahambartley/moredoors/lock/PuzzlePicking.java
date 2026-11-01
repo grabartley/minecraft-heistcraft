@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.lock;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.fence.LockOil;
 import com.grahambartley.moredoors.menu.LockpickingScreenData;
 import com.grahambartley.moredoors.menu.LockpickingScreenFactory;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
@@ -144,6 +145,9 @@ public final class PuzzlePicking {
       return;
     }
     report(player, PuzzleResolution.work(world, player, attempt, lock.get()));
+    PuzzleAttempts.shared()
+        .of(player.getUuid())
+        .ifPresent(worked -> easeStrain(player, LockOil.easing(player, worked)));
   }
 
   private static void report(final ServerPlayerEntity player, final PuzzleStep step) {

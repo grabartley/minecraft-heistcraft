@@ -13,6 +13,7 @@ import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.dye.DoorDyeRecipes;
+import com.grahambartley.moredoors.fence.Fences;
 import com.grahambartley.moredoors.gate.GateLeverCatchUp;
 import com.grahambartley.moredoors.gate.GateLevers;
 import com.grahambartley.moredoors.hatch.HatchFalls;
@@ -102,6 +103,7 @@ public class MoreDoors implements ModInitializer {
     KeyholeSwitches.register();
     KeyholeUse.register();
     Locksmiths.register();
+    Fences.register();
     LocksmithTrades.register();
     LocksmithShops.register();
     AlarmListener.register();
@@ -123,7 +125,8 @@ public class MoreDoors implements ModInitializer {
                     List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
                     KeyholeSwitches.items(),
                     VaultItems.all(),
-                    VaultKit.all())
+                    VaultKit.all(),
+                    Fences.items())
                 .flatMap(List::stream)
                 .toList());
     ServerConfigSync.register();

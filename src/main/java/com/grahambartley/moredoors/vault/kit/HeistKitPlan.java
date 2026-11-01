@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.kit;
 
+import com.grahambartley.moredoors.config.FenceConfig;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultType;
 import java.util.ArrayList;
@@ -19,9 +20,10 @@ public final class HeistKitPlan {
 
   private HeistKitPlan() {}
 
-  public static List<KitDeal> deals(final VaultConfig config) {
+  public static List<KitDeal> deals(final VaultConfig config, final FenceConfig fence) {
     final List<KitDeal> deals = new ArrayList<>();
-    if (noFenceCanBeFound(config)) {
+    final boolean noFence = noFenceCanBeFound(config, fence);
+    if (noFence) {
       deals.add(KitDeal.tool(KitItem.STEEL_PICK, STEEL_PICK_EMERALDS, PICK_STOCK));
       deals.add(KitDeal.tool(KitItem.MASTER_PICK, MASTER_PICK_EMERALDS, PICK_STOCK));
     }
@@ -29,20 +31,22 @@ public final class HeistKitPlan {
       return List.copyOf(deals);
     }
     deals.add(KitDeal.tool(KitItem.STETHOSCOPE, STETHOSCOPE_EMERALDS, TOOL_STOCK));
-    deals.add(KitDeal.tool(KitItem.ROPE_CUTTERS, ROPE_CUTTERS_EMERALDS, TOOL_STOCK));
-    if (config.drillEnabled()) {
+    if (noFence) {
+      deals.add(KitDeal.tool(KitItem.ROPE_CUTTERS, ROPE_CUTTERS_EMERALDS, TOOL_STOCK));
+    }
+    if (noFence && config.drillEnabled()) {
       deals.add(KitDeal.tool(KitItem.THERMAL_DRILL, THERMAL_DRILL_EMERALDS, DRILL_STOCK));
     }
     for (final VaultType type : VaultType.values()) {
-      if (type.generates(config)) {
+      if (type.generates(config) && (noFence || type == VaultType.WAYSTATION)) {
         deals.add(KitDeal.surveyOf(type, surveyPrice(type), SURVEY_STOCK));
       }
     }
     return List.copyOf(deals);
   }
 
-  public static boolean noFenceCanBeFound(final VaultConfig config) {
-    return !config.vaultsEnabled();
+  public static boolean noFenceCanBeFound(final VaultConfig config, final FenceConfig fence) {
+    return !config.vaultsEnabled() || !fence.fenceEnabled();
   }
 
   static int surveyPrice(final VaultType type) {

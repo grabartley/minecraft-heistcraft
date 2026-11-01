@@ -135,7 +135,7 @@ public final class VaultKitGameTest implements FabricGameTest {
     context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
     player.closeHandledScreen();
 
-    VaultLootSupport.withVaults(
+    VaultLootSupport.withVaultsAndNoFence(
         vaults -> vaults.withVaultsEnabled(true).withBankEnabled(false),
         () -> {
           LocksmithTestSupport.trade(player, master);
@@ -148,12 +148,6 @@ public final class VaultKitGameTest implements FabricGameTest {
           context.assertTrue(
               kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.ropeCutters())),
               "A master should sell the cutters");
-          context.assertTrue(
-              kitSoldBy(master).stream()
-                  .noneMatch(
-                      sold ->
-                          sold.isOf(LockItems.steelPick()) || sold.isOf(LockItems.masterPick())),
-              "With vaults on the picks leave a master's shelf");
           context.assertTrue(
               surveysSoldBy(master).contains(VaultType.WAYSTATION),
               "A structure that generates has a map");
@@ -191,7 +185,7 @@ public final class VaultKitGameTest implements FabricGameTest {
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
     LocksmithTestSupport.giveEmeralds(player, PLENTY);
 
-    VaultLootSupport.withVaults(
+    VaultLootSupport.withVaultsAndNoFence(
         vaults -> vaults.withVaultsEnabled(true),
         () -> {
           final MerchantScreenHandler handler = LocksmithTestSupport.trade(player, master);

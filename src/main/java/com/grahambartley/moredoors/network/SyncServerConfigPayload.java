@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.config.AutomaticDoorConfig;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.CamouflageConfig;
 import com.grahambartley.moredoors.config.DoorbellConfig;
+import com.grahambartley.moredoors.config.FenceConfig;
 import com.grahambartley.moredoors.config.GateLeverConfig;
 import com.grahambartley.moredoors.config.HatchConfig;
 import com.grahambartley.moredoors.config.KnockConfig;
@@ -187,6 +188,18 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
           BuiltInLockConfig::vaultDoorSeconds,
           BuiltInLockConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          FenceConfig::fenceEnabled,
+          PacketCodecs.VAR_INT,
+          FenceConfig::hideoutChance,
+          PacketCodecs.VAR_INT,
+          FenceConfig::fencePriceScale,
+          PacketCodecs.BOOL,
+          FenceConfig::stolenOnly,
+          FenceConfig::new);
+
   private static final PacketCodec<PacketByteBuf, GateLeverConfig> GATE_LEVERS =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -258,7 +271,8 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
               SWITCHES, MoreDoorsConfig::switches, MoreDoorsConfig::withSwitches),
           new ConfigWireSection<>(ALARMS, MoreDoorsConfig::alarms, MoreDoorsConfig::withAlarms),
           new ConfigWireSection<>(
-              LOCKSMITH, MoreDoorsConfig::locksmith, MoreDoorsConfig::withLocksmith));
+              LOCKSMITH, MoreDoorsConfig::locksmith, MoreDoorsConfig::withLocksmith),
+          new ConfigWireSection<>(FENCE, MoreDoorsConfig::fence, MoreDoorsConfig::withFence));
 
   private static final PacketCodec<PacketByteBuf, MoreDoorsConfig> CONFIG =
       PacketCodec.ofStatic(

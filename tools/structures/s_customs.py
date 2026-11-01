@@ -8,7 +8,7 @@ PAL = {'temperate': dict(base='stone_bricks', basew='stone_brick_wall', bases='s
 PLINTH = 14
 PILINGS = 16
 APPROACH = 6
-STAIR_ROWS = 32
+STAIR_ROWS = 44
 TAX = written_book('Tide Book', 'The Counting Order', [f'book.more-doors.ledger.customs.page{i}' for i in (1, 2)])
 
 def hall(group, variant):
@@ -260,7 +260,7 @@ def stairwell(variant, H=STAIR_ROWS - PLINTH):
     t.air(1, 1, 1, 8, H - 1, 8)
     t.fill(4 - 1 + 0, 0, 3 + 0, 5, H - 1, 5, 'stone_bricks' if variant == 'a' else 'prismarine_bricks')
     t.fill(1, 0, 1, 8, 0, 8, 'smooth_stone')
-    (corner, y) = spiral(t, 1, 1, 2, 11, 'stone_brick_stairs', 'smooth_stone', dy=STAIR_ROWS)
+    (corner, y) = spiral(t, 1, 1, 2, 15, 'stone_brick_stairs', 'smooth_stone', dy=STAIR_ROWS)
     return (t, corner, y)
 
 def tunnel(variant):

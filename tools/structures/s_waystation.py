@@ -4,6 +4,8 @@ from world import *
 SHELL_BLOCK = MD + 'reinforced_stone_bricks'
 SHELL_DEEP = MD + 'reinforced_deepslate_bricks'
 PAL = {'plains': dict(log='oak_log', planks='oak_planks', stairs='oak_stairs', slab='oak_slab', fence='oak_fence', door='oak_door', trap='oak_trapdoor', roof='spruce_stairs', roofslab='spruce_slab', roofill='spruce_planks', base='cobblestone', basestair='cobblestone_stairs', path='dirt_path', yard='coarse_dirt'), 'taiga': dict(log='spruce_log', planks='spruce_planks', stairs='spruce_stairs', slab='spruce_slab', fence='spruce_fence', door='spruce_door', trap='spruce_trapdoor', roof='dark_oak_stairs', roofslab='dark_oak_slab', roofill='dark_oak_planks', base='mossy_cobblestone', basestair='mossy_cobblestone_stairs', path='dirt_path', yard='podzol'), 'meadow': dict(log='spruce_log', planks='birch_planks', stairs='birch_stairs', slab='birch_slab', fence='spruce_fence', door='birch_door', trap='birch_trapdoor', roof='spruce_stairs', roofslab='spruce_slab', roofill='spruce_planks', base='stone_bricks', basestair='stone_brick_stairs', path='dirt_path', yard='coarse_dirt')}
+STAIR_SIDES = 9
+STAIR_LIGHTS = {0: (0, 2), 1: (8, 2), 2: (8, 7), 3: (0, 7)}
 LEDGER = written_book('Toll Ledger', 'The Counting Order', [f'book.more-doors.ledger.waystation.page{i}' for i in (1, 2, 3)])
 
 def yard(t, p, W, D):
@@ -244,7 +246,29 @@ def cellar(variant):
     t.marker(12, 2, 6, 'way_out')
     t.marker(8, 2, 6, 'way_out')
     t.jigsaw(8, H - 1, 10, 'up', 'waystation_cellar_top', 'waystation_stairs', final='minecraft:stone')
-    t.jigsaw(W - 1, 1, 5, 'east', 'waystation_room_door', 'waystation_room', pool=MD + 'vault/waystation/vault_room', final=st('stone_bricks'))
+    t.jigsaw(W - 1, 1, 5, 'east', 'waystation_stair_door', 'waystation_stair_top', pool=MD + 'vault/waystation/vault_stair', final=st('stone_bricks'))
+    return t
+
+def vault_stair(variant):
+    (W, D) = (9, 9)
+    (bottom, top) = (1, 1 + STAIR_SIDES * 3)
+    H = top + 6
+    t = Tpl(f'vault/waystation/vault_stair_{variant}', W, H, D)
+    t.fill(0, 0, 0, W - 1, H - 1, D - 1, 'stone_bricks')
+    t.air(1, bottom + 1, 1, W - 2, H - 2, D - 2)
+    t.fill(1, bottom, 1, W - 2, bottom, D - 2, 'polished_andesite' if variant == 'a' else 'polished_deepslate')
+    t.fill(3, 0, 3, 5, H - 1, 5, 'stone_bricks' if variant == 'a' else 'deepslate_bricks')
+    spiral(t, 1, 1, top, STAIR_SIDES, 'stone_brick_stairs', 'smooth_stone')
+    for side in range(1, STAIR_SIDES):
+        (x, z) = STAIR_LIGHTS[side % 4]
+        t.set(x, top - side * 3 + 3, z, 'sea_lantern')
+    t.air(0, top + 1, 1, 0, top + 3, 2)
+    t.air(W - 1, bottom + 1, 1, W - 1, bottom + 3, 2)
+    t.marker(2, top + 1, 2, 'route')
+    t.marker(7, bottom + 1, 1, 'route')
+    t.marker(7, bottom + 1, 2, 'way_out')
+    t.jigsaw(0, top, 1, 'west', 'waystation_stair_top', 'waystation_stair_door', final=st('stone_bricks'))
+    t.jigsaw(W - 1, bottom, 1, 'east', 'waystation_room_door', 'waystation_room', pool=MD + 'vault/waystation/vault_room', final=st('stone_bricks'))
     return t
 
 def vault_room(variant):
@@ -299,6 +323,8 @@ def build():
     c = [cellar('a'), cellar('b')]
     for x in c:
         P.add(MD + 'vault/waystation/cellar', x, 1, weather)
+    for x in 'ab':
+        P.add(MD + 'vault/waystation/vault_stair', vault_stair(x), 1, weather)
     v = [vault_room('a'), vault_room('b')]
     for x in v:
         P.add(MD + 'vault/waystation/vault_room', jacket(x, 'stone_bricks'), 1, weather)

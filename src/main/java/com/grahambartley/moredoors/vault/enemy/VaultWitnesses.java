@@ -1,53 +1,38 @@
 package com.grahambartley.moredoors.vault.enemy;
 
-import com.grahambartley.moredoors.lock.PickAttempts;
-import com.grahambartley.moredoors.vault.alarm.VaultAudience;
-import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultSite;
-import java.util.Optional;
+import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
 public final class VaultWitnesses {
 
-  private static final double NEAR_ANCHOR = PickAttempts.STRAY_ALLOWANCE + 2.0;
-
   private VaultWitnesses() {}
 
-  public static boolean seen(
+  public static List<CountingOrderEntity> of(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    return seenBesides(world, site, player, Optional.empty());
+    return world.getEntitiesByClass(
+        CountingOrderEntity.class,
+        Box.from(site.bounds()),
+        npc -> npc.isAlive() && sees(npc, player));
   }
 
-  public static boolean seenBesides(
+  public static List<CountingOrderEntity> besides(
       final ServerWorld world,
       final VaultSite site,
       final ServerPlayerEntity player,
-      final Optional<Entity> excluded) {
-    final boolean[] witnessed = {false};
-    world
-        .getEntitiesByClass(
-            CountingOrderEntity.class,
-            Box.from(site.bounds()),
-            npc -> npc.isAlive() && excluded.filter(npc::equals).isEmpty() && sees(npc, player))
-        .forEach(
-            npc -> {
-              npc.witnessedCrime();
-              witnessed[0] = true;
-            });
-    return witnessed[0];
+      final Entity victim) {
+    return of(world, site, player).stream().filter(npc -> !npc.equals(victim)).toList();
   }
 
-  public static boolean seenNear(
-      final ServerWorld world, final VaultSite site, final BlockPos anchor) {
-    return VaultAudience.of(world, site).stream()
-        .filter(player -> !VaultWards.isExempt(player))
-        .filter(player -> player.getBlockPos().isWithinDistance(anchor, NEAR_ANCHOR))
-        .anyMatch(player -> seen(world, site, player));
+  public static boolean caught(
+      final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
+    final List<CountingOrderEntity> witnesses = of(world, site, player);
+    witnesses.forEach(CountingOrderEntity::witnessedCrime);
+    return !witnesses.isEmpty();
   }
 
   private static boolean sees(final CountingOrderEntity npc, final ServerPlayerEntity player) {

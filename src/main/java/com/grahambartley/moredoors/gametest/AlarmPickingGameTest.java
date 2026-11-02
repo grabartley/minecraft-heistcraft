@@ -73,7 +73,7 @@ public final class AlarmPickingGameTest implements FabricGameTest {
     if (!listening) {
       listening = true;
       LockTamperEvents.TAMPERED.register(
-          (world, anchor, tamper) ->
+          (world, anchor, tamper, player) ->
               TAMPERS.computeIfAbsent(anchor, ignored -> new ArrayList<>()).add(tamper));
     }
   }

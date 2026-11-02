@@ -6,6 +6,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 
@@ -112,11 +113,21 @@ public final class Lockpicks {
       return false;
     }
     inventory.setStack(inventory.selectedSlot, inventory.getStack(chosen));
-    if (chosen != inventory.selectedSlot) {
-      inventory.setStack(chosen, ItemStack.EMPTY);
+    inventory.setStack(chosen, ItemStack.EMPTY);
+    if (player instanceof ServerPlayerEntity server) {
+      syncSlot(server, inventory.selectedSlot);
+      syncSlot(server, chosen);
     }
-    player.playerScreenHandler.sendContentUpdates();
     return true;
+  }
+
+  private static void syncSlot(final ServerPlayerEntity player, final int slot) {
+    player.networkHandler.sendPacket(
+        new ScreenHandlerSlotUpdateS2CPacket(
+            ScreenHandlerSlotUpdateS2CPacket.UPDATE_PLAYER_INVENTORY_SYNC_ID,
+            0,
+            slot,
+            player.getInventory().getStack(slot)));
   }
 
   public static ItemStack heldPick(final PlayerEntity player) {

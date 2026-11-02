@@ -195,12 +195,12 @@ Any pick can try any lock but netherite. The rating decides how that goes.
 |---|---|
 | Better than needed | The lock's own numbers, with a little more hint |
 | Matched | The lock's own numbers |
-| One tier under | A narrower sweet spot, two thirds of the hint, slips about 1.5 times as fast, double wear |
-| Two or more under | A one degree sweet spot, almost no hint, slips in a few ticks, triple wear |
+| One tier under | A narrower sweet spot, two thirds of the hint, the bar fills about 1.5 times as fast |
+| Two or more under | A one degree sweet spot, almost no hint, the bar fills in a few ticks |
 
 While vaults are off, so no Fence can be found, a master locksmith sells Steel and Master Picks.
 
-- Strain builds while you hold a stuck lock and stays for the whole attempt, so letting go does not ease it. Full strain slips the pick, wears it, and clears the strain.
+- Strain builds while you hold a stuck lock and stays for the whole attempt, so letting go does not ease it. A full strain bar breaks the pick, and the next pick loads if you have one. A worn pick fills the bar sooner. Leaving with a part-full bar still wears the pick.
 - Strain left when you open the lock, give up or log out becomes wear, rounded up. Only a clean pick costs nothing. A pick snaps at zero, and creative players never wear one down.
 - Giving up part way costs a further 4 points.
 - Walking more than two blocks away, putting the pick away or closing the screen gives up the attempt.
@@ -216,7 +216,7 @@ While vaults are off, so no Fence can be found, a master locksmith sells Steel a
 
 An alarm tells you someone is picking your lock. Craft a copper ingot and redstone dust into an Alarm Tumbler, then craft that with any unfitted lock. You get the same lock, alarmed. It keeps its id and metal, and its keys still work. The item tooltip says Alarmed. Once fitted it looks like any other lock, apart from one copper pixel on its side.
 
-A slip, a snapped pick, or giving up part way rings a loud bell heard within 32 blocks. Doorbells within 8 blocks ring too, and loaded keyhole switches with the same key inside the bell's radius pulse once. A clean pick stays silent. One lock rings at most once every 10 seconds. It is sound only: there is no chat message and no notice to offline players.
+A snapped pick or giving up part way rings a loud bell heard within 32 blocks. Doorbells within 8 blocks ring too, and loaded keyhole switches with the same key inside the bell's radius pulse once. A clean pick stays silent. One lock rings at most once every 10 seconds. It is sound only: there is no chat message and no notice to offline players.
 
 ## Keyhole switches
 

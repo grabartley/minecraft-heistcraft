@@ -42,18 +42,19 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final PickEnding ending) {
+    final boolean letGo = ending == PickEnding.ABANDONED && !attempt.isReloading();
     final boolean broke =
-        ending == PickEnding.ABANDONED
-            && Lockpicks.chip(player, PickWear.LETTING_GO + attempt.leftoverWear());
+        letGo && Lockpicks.chip(player, PickWear.LETTING_GO + attempt.leftoverWear());
     LockFeedback.give(
         world,
         attempt.anchor(),
         player,
         broke ? LockOutcome.PICK_BROKEN : LockOutcome.PICK_GIVEN_UP);
-    if (ending == PickEnding.ABANDONED) {
+    if (letGo) {
       LockTamperEvents.TAMPERED
           .invoker()
-          .onTampered(world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP);
+          .onTampered(
+              world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP, player);
     }
   }
 
@@ -70,7 +71,9 @@ public final class PuzzleResolution {
     PickTargets.sprung(world, attempt.anchor(), lock);
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
     if (Lockpicks.chip(player, attempt.leftoverWear())) {
-      LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SNAPPED);
+      LockTamperEvents.TAMPERED
+          .invoker()
+          .onTampered(world, attempt.anchor(), LockTamper.SNAPPED, player);
     }
     return new PuzzleStep(attempt, PickFinish.UNLOCKED);
   }
@@ -80,10 +83,17 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final DoorLock lock) {
+    if (player.isInCreativeMode()) {
+      final PuzzleAttempt eased = attempt.eased(attempt.strain());
+      PuzzleAttempts.shared().replace(player.getUuid(), eased);
+      return new PuzzleStep(eased, PickFinish.NONE);
+    }
     final Item snapped = Lockpicks.heldPick(player).getItem();
     Lockpicks.snap(player);
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
-    LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SNAPPED);
+    LockTamperEvents.TAMPERED
+        .invoker()
+        .onTampered(world, attempt.anchor(), LockTamper.SNAPPED, player);
     final Optional<PickTier> rating =
         Lockpicks.loadNext(player, snapped)
             ? Lockpicks.ratingOf(player.getMainHandStack())

@@ -380,7 +380,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 **Actor:** the player without the key.
 
-Holding a lockpick and lacking a matching key, the player shift right-clicks a locked door. By default this opens the minigame, where the player aims the pick to find a hidden sweet spot and turns the lock. With the minigame off, a timer scaled by the lock's metal runs while the player stays near the door with the pick in hand, and they do not need to keep holding use. In both modes a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
+Holding a lockpick, the player right-clicks a locked door. Shift right-clicking with a matching key unlocks it instead. By default this opens the minigame, where the player aims the pick to find a hidden sweet spot and turns the lock. With the minigame off, a timer scaled by the lock's metal runs while the player stays near the door with the pick in hand, and they do not need to keep holding use. In both modes a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
 
 | Pick | Rated for | Durability | Comes from |
 |---|---|---|---|
@@ -928,7 +928,7 @@ An alarmed lock rings out when a pick fails on it. It takes one crafting step, n
 | ALARM-1 | Crafting an unfitted lock with an alarm tumbler gives the same lock, alarmed. It keeps its id and metal, and its keys still work |
 | ALARM-2 | An alarm tumbler is crafted from a copper ingot and redstone dust |
 | ALARM-3 | An alarmed lock looks like any other from a few blocks away. It carries one small detail seen close up, and its item tooltip says so |
-| ALARM-4 | A slip, a snapped pick, and giving up part way each set it off. A clean pick does not |
+| ALARM-4 | A snapped pick and giving up part way each set it off. A clean pick does not |
 | ALARM-5 | Timer picking sets it off by giving up part way |
 | ALARM-6 | An alarm plays a bell to every player in a configured radius, rings doorbells within eight blocks, and pulses loaded keyhole switches sharing the lock's id within that radius |
 | ALARM-7 | One lock alarms at most once every ten seconds by default |
@@ -1042,7 +1042,7 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 | HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
 | HEIST-11 | Being seen is not a crime. An NPC adds heat only when it sees a crime: trespassing in a vault room or barracks, picking a lock, fighting, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, and loud movement add heat without a witness |
-| HEIST-73 | Killing an NPC adds no heat unless another NPC sees it. Guards attack on sight only once a structure is at stirring or above, or when hurt |
+| HEIST-73 | Killing an NPC adds no heat unless another NPC sees it. Guards attack on sight only once a structure is at stirring or above. A struck guard fights back alone, and does not call others who did not see it |
 | HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
 | HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, enemy behaviour, and the heat panel |
 | HEIST-70 | Inside a structure, a small panel in vanilla tooltip style sits in the top left of the screen. It shows the heat on a bar with the band limits marked, the band as a short line of text, and an item that stands for the band. It hides with the HUD and the debug screen, and when the player leaves |

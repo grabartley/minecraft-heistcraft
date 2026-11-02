@@ -3,6 +3,8 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.enemy.TurnkeyEntity;
+import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
@@ -298,7 +300,7 @@ public final class VaultLootGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void greedAddsHeatAndACleanTopPrizeOpensTheBonus(TestContext context) {
+  public void unseenGreedAddsNoHeatAndACleanTopPrizeOpensTheBonus(TestContext context) {
     final VaultTestRig rig = rig(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     VaultLootSupport.place(context, SECOND_BOX, DepositBoxKind.ORDINARY);
@@ -345,6 +347,25 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, FOURTH_BOX);
     context.assertTrue(VaultLootSupport.isViewing(player), "A clean run opens the bonus box");
     player.closeHandledScreen();
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTopPrizeTakenInFrontOfAGuardRaisesTheAlarm(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
+    final ServerPlayerEntity player = survivor(context);
+    final TurnkeyEntity guard = VaultEnemies.TURNKEY.create(context.getWorld());
+    guard.setAiDisabled(true);
+    guard.refreshPositionAndAngles(player.getX() + 3.0, player.getY(), player.getZ(), 90.0f, 0.0f);
+    guard.setHeadYaw(90.0f);
+    guard.stationAt(rig.site(), guard.getBlockPos());
+    context.getWorld().spawnEntity(guard);
+    VaultLootSupport.use(context, player, BOX);
+    VaultLootSupport.takeOne(player);
+    player.closeHandledScreen();
+    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A seen prize raises the alarm");
+    guard.discard();
     rig.finish(player);
   }
 

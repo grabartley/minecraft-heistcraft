@@ -11,7 +11,6 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
@@ -44,7 +43,7 @@ public final class TurnkeyEntity extends CountingOrderEntity {
     goalSelector.add(6, new WalkRouteGoal(this));
     goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
     goalSelector.add(9, new LookAroundGoal(this));
-    targetSelector.add(1, new RevengeGoal(this, RaiderEntity.class).setGroupRevenge());
+    targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(
         2,
         new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, target -> isOnAlert()));

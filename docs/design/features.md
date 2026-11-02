@@ -88,7 +88,7 @@ An upgrade to a lock you already own. Nothing new to place, nothing to wire, and
 
 **Looks:** one copper-coloured pixel on the side of the fitted lock. Fine up close, invisible from a few blocks away. The item tooltip says Alarmed.
 
-**Trigger:** a slip, a snapped pick, or giving up part way. A clean pick stays silent, so skill still beats it.
+**Trigger:** a snapped pick or giving up part way. A clean pick stays silent, so skill still beats it.
 
 **Effect:** a loud bell heard 32 blocks away, doorbells within 8 blocks ring, and keyhole switches with the same id send a pulse for your own traps or lamps. A 10 second cooldown stops it being spammed. Heard only, like knocking: no chat message and no offline notice.
 

@@ -52,7 +52,13 @@ public final class AlarmLockGameTest implements FabricGameTest {
   }
 
   private static void tamper(final TestContext context, final BlockPos anchor) {
-    LockTamperEvents.TAMPERED.invoker().onTampered(context.getWorld(), anchor, LockTamper.SNAPPED);
+    LockTamperEvents.TAMPERED
+        .invoker()
+        .onTampered(
+            context.getWorld(),
+            anchor,
+            LockTamper.SNAPPED,
+            context.createMockCreativeServerPlayerInWorld());
   }
 
   private static CraftingRecipeInput lockAndTumbler(final ItemStack lock) {

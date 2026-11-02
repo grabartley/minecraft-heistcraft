@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.vault.site.DimensionKey;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -34,12 +35,17 @@ public final class GuardSight {
       final ServerWorld world,
       final VaultSite site,
       final ServerPlayerEntity player,
-      final HeatSource crime) {
+      final HeatSource crime,
+      final List<CountingOrderEntity> witnesses) {
+    if (witnesses.isEmpty()) {
+      return;
+    }
     final DimensionKey key = DimensionKey.of(world, site);
     if (world.getTime() - LAST_SEEN.getOrDefault(key, Long.MIN_VALUE / 2) < SEEN_EVERY_TICKS) {
       return;
     }
     LAST_SEEN.put(key, world.getTime());
+    witnesses.forEach(CountingOrderEntity::witnessedCrime);
     VaultNoise.hear(world, site, player.getBlockPos());
     VaultHeat.add(world, site, crime);
   }
@@ -59,8 +65,9 @@ public final class GuardSight {
     for (final ServerPlayerEntity player : VaultAudience.of(world, site)) {
       if (!VaultWards.isExempt(player)) {
         crimeOf(site, player)
-            .filter(crime -> VaultWitnesses.seen(world, site, player))
-            .ifPresent(crime -> report(world, site, player, crime));
+            .ifPresent(
+                crime ->
+                    report(world, site, player, crime, VaultWitnesses.of(world, site, player)));
       }
     }
   }

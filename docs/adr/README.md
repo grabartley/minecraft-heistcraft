@@ -79,6 +79,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0070](0070-counting-order-models-are-plain-exported-entity-models.md) | Counting Order models are plain exported entity models |
 | [0071](0071-a-survey-checks-layouts-away-from-the-main-thread.md) | A survey checks layouts away from the main thread |
 | [0072](0072-a-picks-terms-come-from-the-gap-to-the-lock.md) | A pick's terms come from the gap between its rating and the lock, and strain stays for the attempt |
+| [0079](0079-a-crime-needs-a-witness-and-a-full-bar-breaks-the-pick.md) | A crime needs a witness, and a full bar breaks the pick |
 
 ## Writing A New Record
 

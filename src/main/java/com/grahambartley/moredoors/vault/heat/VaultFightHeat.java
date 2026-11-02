@@ -4,9 +4,7 @@ import com.grahambartley.moredoors.vault.enemy.CountingOrderEntity;
 import com.grahambartley.moredoors.vault.enemy.GuardSight;
 import com.grahambartley.moredoors.vault.enemy.VaultWitnesses;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
-import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -29,9 +27,14 @@ public final class VaultFightHeat {
         && npc.getWorld() instanceof ServerWorld world) {
       npc.site()
           .filter(site -> !site.run().retired())
-          .filter(
-              site -> VaultWitnesses.seenBesides(world, site, player, Optional.<Entity>of(victim)))
-          .ifPresent(site -> GuardSight.report(world, site, player, HeatSource.FIGHTING));
+          .ifPresent(
+              site ->
+                  GuardSight.report(
+                      world,
+                      site,
+                      player,
+                      HeatSource.FIGHTING,
+                      VaultWitnesses.besides(world, site, player, victim)));
     }
   }
 }

@@ -302,7 +302,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void lettingGoBeforeTheSlipCostsNothingYet(TestContext context) {
+  public void lettingGoOfTheTurnBeforeAFullBarCostsNothingYet(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
     context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));

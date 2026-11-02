@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -11,9 +12,9 @@ public final class LockTamperEvents {
       EventFactory.createArrayBacked(
           Tampered.class,
           listeners ->
-              (world, anchor, tamper) -> {
+              (world, anchor, tamper, player) -> {
                 for (final Tampered listener : listeners) {
-                  listener.onTampered(world, anchor, tamper);
+                  listener.onTampered(world, anchor, tamper, player);
                 }
               });
 
@@ -22,6 +23,7 @@ public final class LockTamperEvents {
   @FunctionalInterface
   public interface Tampered {
 
-    void onTampered(ServerWorld world, BlockPos anchor, LockTamper tamper);
+    void onTampered(
+        ServerWorld world, BlockPos anchor, LockTamper tamper, ServerPlayerEntity player);
   }
 }

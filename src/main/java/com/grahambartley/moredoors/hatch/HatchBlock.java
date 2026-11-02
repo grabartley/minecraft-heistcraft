@@ -297,10 +297,7 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
   private static void toggleOnce(final ServerWorld world, final BlockPos pos) {
     DoorStructures.at(world, pos)
         .filter(structure -> OneBurstOneToggle.claims(structure.origin()))
-        .ifPresent(
-            structure ->
-                DoorStructureToggle.setOpen(
-                    world, structure, !DoorStructureToggle.isOpen(world, structure), null));
+        .ifPresent(structure -> DoorStructureToggle.flip(world, structure, null));
   }
 
   @Override

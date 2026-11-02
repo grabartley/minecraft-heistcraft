@@ -64,6 +64,7 @@ class VaultTravelSoundsTest {
   void landingDependsOnTheWayItMoved() {
     assertEquals(DoorSoundEvents.VAULT_SEAT, VaultTravelSounds.landing(true).sound());
     assertEquals(SoundEvents.BLOCK_IRON_DOOR_CLOSE, VaultTravelSounds.landing(false).sound());
+    assertEquals(0.6f, VaultTravelSounds.landing(false).pitch());
   }
 
   @Test

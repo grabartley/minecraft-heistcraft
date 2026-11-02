@@ -228,13 +228,4 @@ public final class AdvancementLockGameTest implements FabricGameTest {
     }
     ConnectedTestPlayer.finish(context, player);
   }
-
-  private static ServerPlayerEntity knownLockPicker(
-      final TestContext context, final LockMetal metal) {
-    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
-    MinigameTestSupport.lockedDoor(context, metal);
-    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
-    return player;
-  }
 }

@@ -610,13 +610,4 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   private static ServerPlayerEntity knownLockPicker(final TestContext context) {
     return MinigameTestSupport.knownLockPicker(context, LockMetal.GOLD, KNOWN_LOCK, START_TICK);
   }
-
-  private static ServerPlayerEntity knownLockPicker(
-      final TestContext context, final LockMetal metal) {
-    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
-    MinigameTestSupport.lockedDoor(context, metal);
-    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
-    return player;
-  }
 }

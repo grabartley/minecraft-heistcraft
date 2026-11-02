@@ -33,7 +33,7 @@ public final class LocksmithShopGameTest implements FabricGameTest {
 
   private static final String BATCH = "locksmith-shops";
   private static final int SEEDS = 80;
-  private static final int JOB_TICK_LIMIT = 20;
+  private static final int BENCH_TICK_LIMIT = 20;
   private static final int LANDED_TICKS = 5;
   private static final int REACH = 1;
   private static final double BESIDE = 2.0;
@@ -83,17 +83,17 @@ public final class LocksmithShopGameTest implements FabricGameTest {
       tests.add(
           new TestFunction(
               BATCH,
-              "locksmithshopgametest.benchgivesthejob." + shop.name().toLowerCase(),
+              "locksmithshopgametest.benchistheonlyjobsite." + shop.name().toLowerCase(),
               shop.template().toString(),
-              JOB_TICK_LIMIT,
+              BENCH_TICK_LIMIT,
               0L,
               true,
-              context -> benchInTheShopGivesTheJob(context)));
+              context -> benchIsTheOnlyJobSite(context)));
     }
     return tests;
   }
 
-  private static void benchInTheShopGivesTheJob(final TestContext context) {
+  private static void benchIsTheOnlyJobSite(final TestContext context) {
     final List<BlockPos> benches = new ArrayList<>();
     context.forEachRelativePos(
         pos -> {
@@ -124,7 +124,7 @@ public final class LocksmithShopGameTest implements FabricGameTest {
               path != null
                   && path.getEnd() != null
                   && path.getEnd().getBlockPos().isWithinDistance(workstation, BESIDE),
-              "A villager in the shop should reach the bench");
+              "A villager beside the bench should have a path to it");
           context.complete();
         });
   }

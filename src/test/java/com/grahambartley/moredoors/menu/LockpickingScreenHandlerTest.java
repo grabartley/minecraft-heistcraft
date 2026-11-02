@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.PickFinish;
-import com.grahambartley.moredoors.lock.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
 import net.minecraft.item.ItemStack;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

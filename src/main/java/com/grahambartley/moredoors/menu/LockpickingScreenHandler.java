@@ -1,8 +1,8 @@
 package com.grahambartley.moredoors.menu;
 
-import com.grahambartley.moredoors.lock.PickFinish;
-import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzlePicking;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PuzzlePicking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;

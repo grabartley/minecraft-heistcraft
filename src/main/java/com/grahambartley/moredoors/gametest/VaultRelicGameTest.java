@@ -5,7 +5,7 @@ import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockFeedback;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.Lockpicks;
+import com.grahambartley.moredoors.lock.pick.Lockpicks;
 import com.grahambartley.moredoors.locksmith.Locksmiths;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
@@ -117,8 +117,10 @@ public final class VaultRelicGameTest implements FabricGameTest {
     rig.use(whisperer);
     context.assertTrue(rig.lock().locked(), "No pick opens netherite");
     context.assertFalse(
-        com.grahambartley.moredoors.lock.PuzzleAttempts.shared().of(player.getUuid()).isPresent()
-            || com.grahambartley.moredoors.lock.PickAttempts.shared()
+        com.grahambartley.moredoors.lock.pick.PuzzleAttempts.shared()
+                .of(player.getUuid())
+                .isPresent()
+            || com.grahambartley.moredoors.lock.pick.PickAttempts.shared()
                 .isPickingAt(player.getUuid(), rig.door().origin()),
         "No picking should even start");
     rig.finish(player, whisperer);

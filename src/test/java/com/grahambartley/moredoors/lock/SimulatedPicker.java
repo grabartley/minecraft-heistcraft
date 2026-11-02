@@ -1,6 +1,12 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.lock.pick.PickCondition;
+import com.grahambartley.moredoors.lock.pick.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PickPuzzles;
+import com.grahambartley.moredoors.lock.pick.PuzzleAttempt;
+import com.grahambartley.moredoors.lock.pick.PuzzleDifficulty;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;

@@ -1,10 +1,10 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.PickAttempts;
-import com.grahambartley.moredoors.lock.Pickers;
-import com.grahambartley.moredoors.lock.PickingBroadcaster;
-import com.grahambartley.moredoors.lock.PuzzleAttempts;
+import com.grahambartley.moredoors.lock.pick.PickAttempts;
+import com.grahambartley.moredoors.lock.pick.Pickers;
+import com.grahambartley.moredoors.lock.pick.PickingBroadcaster;
+import com.grahambartley.moredoors.lock.pick.PuzzleAttempts;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;

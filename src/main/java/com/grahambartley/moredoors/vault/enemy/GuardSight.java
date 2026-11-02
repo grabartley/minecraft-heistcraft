@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.vault.enemy;
 
-import com.grahambartley.moredoors.lock.PickAttempts;
-import com.grahambartley.moredoors.lock.PuzzleAttempts;
+import com.grahambartley.moredoors.lock.pick.PickAttempts;
+import com.grahambartley.moredoors.lock.pick.PuzzleAttempts;
 import com.grahambartley.moredoors.vault.alarm.VaultAudience;
 import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;

@@ -1,10 +1,10 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.PickControl;
-import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzleAttempts;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.lock.pick.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PuzzleAttempts;
+import com.grahambartley.moredoors.lock.pick.PuzzleDifficulty;
 import com.grahambartley.moredoors.sound.KitSoundEvents;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;

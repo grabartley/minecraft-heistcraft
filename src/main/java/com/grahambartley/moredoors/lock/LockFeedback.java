@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.advancement.LockAdvancements;
+import com.grahambartley.moredoors.lock.pick.Lockpicks;
 import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;

@@ -1,10 +1,10 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.Lockpicks;
-import com.grahambartley.moredoors.lock.PickControl;
-import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
+import com.grahambartley.moredoors.lock.pick.Lockpicks;
+import com.grahambartley.moredoors.lock.pick.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PuzzleDifficulty;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;

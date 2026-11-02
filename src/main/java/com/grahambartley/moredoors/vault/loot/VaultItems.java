@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.vault.loot;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.lock.LockpickItem;
+import com.grahambartley.moredoors.lock.pick.LockpickItem;
 import com.grahambartley.moredoors.vault.deed.DeedItem;
 import com.grahambartley.moredoors.vault.deed.DeedRecord;
 import com.grahambartley.moredoors.vault.relic.SealItem;

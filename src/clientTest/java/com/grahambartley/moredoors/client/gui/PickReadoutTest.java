@@ -3,7 +3,7 @@ package com.grahambartley.moredoors.client.gui;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.moredoors.lock.PickFinish;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -11,7 +11,7 @@ import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockTamper;
 import com.grahambartley.moredoors.lock.LockTamperEvents;
-import com.grahambartley.moredoors.lock.PickTargets;
+import com.grahambartley.moredoors.lock.pick.PickTargets;
 import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;

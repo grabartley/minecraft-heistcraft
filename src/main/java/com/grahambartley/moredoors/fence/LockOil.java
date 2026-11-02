@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.fence;
 
-import com.grahambartley.moredoors.lock.PuzzleAttempt;
+import com.grahambartley.moredoors.lock.pick.PuzzleAttempt;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;

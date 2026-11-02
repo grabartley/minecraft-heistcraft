@@ -1,9 +1,9 @@
 package com.grahambartley.moredoors.client.gui;
 
 import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
-import com.grahambartley.moredoors.lock.Lockpicks;
-import com.grahambartley.moredoors.lock.PickControl;
-import com.grahambartley.moredoors.lock.PickFinish;
+import com.grahambartley.moredoors.lock.pick.Lockpicks;
+import com.grahambartley.moredoors.lock.pick.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import com.grahambartley.moredoors.network.PickControlPayload;
 import com.grahambartley.moredoors.sound.ModSounds;

@@ -10,7 +10,7 @@ import com.grahambartley.moredoors.lock.LockIdentity;
 import com.grahambartley.moredoors.lock.LockItem;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.PickAttempts;
+import com.grahambartley.moredoors.lock.pick.PickAttempts;
 import com.grahambartley.moredoors.mixin.TrapdoorFlip;
 import java.util.Collection;
 import java.util.List;

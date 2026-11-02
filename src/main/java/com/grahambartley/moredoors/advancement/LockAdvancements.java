@@ -4,7 +4,7 @@ import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockOutcome;
-import com.grahambartley.moredoors.lock.PickTargets;
+import com.grahambartley.moredoors.lock.pick.PickTargets;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;

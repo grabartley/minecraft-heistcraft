@@ -1,13 +1,13 @@
 package com.grahambartley.moredoors.vault.heat;
 
-import com.grahambartley.moredoors.lock.LockMetal;
 import java.util.Locale;
 
 public enum HeatSource {
-  SLIP(0),
   GAVE_UP(6),
   SNAPPED_PICK(20),
-  SEEN(15),
+  TRESPASS(15),
+  PICKING_SEEN(15),
+  FIGHTING(15),
   TRIPWIRE(12),
   LOUD_MOVEMENT(1),
   EXTRA_BOX(8),
@@ -30,14 +30,5 @@ public enum HeatSource {
 
   public String key() {
     return name().toLowerCase(Locale.ROOT);
-  }
-
-  public static int slipHeat(final LockMetal metal) {
-    return switch (metal) {
-      case GOLD -> 5;
-      case COPPER -> 7;
-      case IRON -> 10;
-      case DIAMOND, NETHERITE -> 14;
-    };
   }
 }

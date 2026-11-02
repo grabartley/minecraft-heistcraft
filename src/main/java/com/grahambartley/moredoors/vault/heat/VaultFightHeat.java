@@ -1,0 +1,37 @@
+package com.grahambartley.moredoors.vault.heat;
+
+import com.grahambartley.moredoors.vault.enemy.CountingOrderEntity;
+import com.grahambartley.moredoors.vault.enemy.GuardSight;
+import com.grahambartley.moredoors.vault.enemy.VaultWitnesses;
+import com.grahambartley.moredoors.vault.seal.VaultWards;
+import java.util.Optional;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+
+public final class VaultFightHeat {
+
+  private VaultFightHeat() {}
+
+  public static void register() {
+    ServerLivingEntityEvents.AFTER_DAMAGE.register(
+        (entity, source, base, taken, blocked) -> onHurt(entity, source));
+    ServerLivingEntityEvents.AFTER_DEATH.register(VaultFightHeat::onHurt);
+  }
+
+  private static void onHurt(final LivingEntity victim, final DamageSource source) {
+    if (victim instanceof CountingOrderEntity npc
+        && source.getAttacker() instanceof ServerPlayerEntity player
+        && !VaultWards.isExempt(player)
+        && npc.getWorld() instanceof ServerWorld world) {
+      npc.site()
+          .filter(site -> !site.run().retired())
+          .filter(
+              site -> VaultWitnesses.seenBesides(world, site, player, Optional.<Entity>of(victim)))
+          .ifPresent(site -> GuardSight.report(world, site, player, HeatSource.FIGHTING));
+    }
+  }
+}

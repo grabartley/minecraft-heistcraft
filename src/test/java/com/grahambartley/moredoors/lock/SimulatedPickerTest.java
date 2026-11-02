@@ -15,13 +15,13 @@ class SimulatedPickerTest {
 
   @ParameterizedTest
   @CsvSource({
-    "GOLD,COPPER,24,0.97,1.00",
-    "COPPER,COPPER,24,0.90,1.00",
-    "IRON,COPPER,24,0.25,0.42",
+    "GOLD,COPPER,24,0.92,1.00",
+    "COPPER,COPPER,24,0.45,0.65",
+    "IRON,COPPER,24,0.005,0.04",
     "DIAMOND,COPPER,24,0.00,0.05",
-    "IRON,IRON,16,0.75,1.00",
-    "DIAMOND,IRON,16,0.22,0.42",
-    "DIAMOND,DIAMOND,10,0.60,0.92"
+    "IRON,IRON,16,0.07,0.16",
+    "DIAMOND,IRON,16,0.003,0.03",
+    "DIAMOND,DIAMOND,10,0.04,0.11"
   })
   @DisplayName("a fresh pick opens its lock as often as the balance table says")
   void holdsTheBalanceTable(

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PuzzleAttempt;
@@ -35,7 +36,7 @@ public final class AdvancementLockGameTest implements FabricGameTest {
   private static final int SWEET_ANGLE = 60;
   private static final int MISSED_ANGLE = 170;
   private static final PickPuzzle KNOWN_LOCK =
-      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10, 1));
+      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10));
   private static final BlockPos BESIDE = KnockTestSupport.BESIDE_THE_DOOR;
 
   private record Picked(LockMetal metal, List<String> earned) {}
@@ -119,7 +120,7 @@ public final class AdvancementLockGameTest implements FabricGameTest {
         START_TICK,
         () -> {
           final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
-          pick.setDamage(pick.getMaxDamage() - 1);
+          Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
         });
 
     context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
@@ -138,7 +139,7 @@ public final class AdvancementLockGameTest implements FabricGameTest {
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     MinigameTestSupport.lockedDoor(context, LockMetal.DIAMOND);
     final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
-    pick.setDamage(pick.getMaxDamage() - 1);
+    Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
 
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(START_TICK + 1, () -> player.setPosition(player.getPos().add(8.0, 0.0, 0.0)));
@@ -245,7 +246,8 @@ public final class AdvancementLockGameTest implements FabricGameTest {
                 attempt.anchor(),
                 attempt.origin(),
                 KNOWN_LOCK,
-                attempt.rating()));
+                attempt.rating(),
+                attempt.condition()));
   }
 
   private static void steer(final ServerPlayerEntity player, final PickControl control) {

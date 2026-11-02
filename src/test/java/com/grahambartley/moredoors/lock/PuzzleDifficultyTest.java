@@ -9,7 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class PuzzleDifficultyTest {
 
@@ -23,7 +22,7 @@ class PuzzleDifficultyTest {
 
       assertTrue(harder.sweetSpread() < softer.sweetSpread(), tiers[index] + " is too forgiving");
       assertTrue(harder.reach() < softer.reach(), tiers[index] + " hints from too far");
-      assertTrue(harder.ticksToSlip() < softer.ticksToSlip(), tiers[index] + " slips too late");
+      assertTrue(harder.ticksToSnap() < softer.ticksToSnap(), tiers[index] + " slips too late");
     }
   }
 
@@ -35,19 +34,17 @@ class PuzzleDifficultyTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"-1,10,10,1", "46,10,10,1", "1,0,10,1", "1,91,10,1", "1,10,0,1", "1,10,10,0"})
+  @CsvSource({"-1,10,10", "46,10,10", "1,0,10", "1,91,10", "1,10,0"})
   @DisplayName("a difficulty the lock could not play is refused")
-  void refusesImpossibleDifficulties(
-      final int spread, final int reach, final int ticks, final int wear) {
-    assertThrows(
-        IllegalArgumentException.class, () -> new PuzzleDifficulty(spread, reach, ticks, wear));
+  void refusesImpossibleDifficulties(final int spread, final int reach, final int ticks) {
+    assertThrows(IllegalArgumentException.class, () -> new PuzzleDifficulty(spread, reach, ticks));
   }
 
   @ParameterizedTest
-  @EnumSource(PickTier.class)
-  @DisplayName("a lock on its own charges its metal's wear for a slip")
-  void aLockChargesItsMetal(final PickTier tier) {
-    assertEquals(PickWear.strainOn(tier), PuzzleDifficulty.of(tier).wearPerSlip());
+  @CsvSource({"GOLD,24", "COPPER,18", "IRON,15", "DIAMOND,14"})
+  @DisplayName("the strain bar fills quickly on every metal")
+  void fillsQuickly(final PickTier tier, final int ticks) {
+    assertEquals(ticks, PuzzleDifficulty.of(tier).ticksToSnap());
   }
 
   @ParameterizedTest

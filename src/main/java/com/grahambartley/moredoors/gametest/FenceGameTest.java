@@ -7,6 +7,8 @@ import com.grahambartley.moredoors.fence.FenceOffers;
 import com.grahambartley.moredoors.fence.FenceSoftFooting;
 import com.grahambartley.moredoors.fence.Fences;
 import com.grahambartley.moredoors.fence.LockOil;
+import com.grahambartley.moredoors.lock.LockItems;
+import com.grahambartley.moredoors.lock.PickCondition;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PuzzleAttempt;
@@ -167,12 +169,14 @@ public final class FenceGameTest implements FabricGameTest {
         World.OVERWORLD,
         BlockPos.ORIGIN,
         Vec3d.ZERO,
-        new PickPuzzle(0, new PuzzleDifficulty(1, 1, SLIP_TICKS, 1)),
+        new PickPuzzle(0, new PuzzleDifficulty(1, 1, SLIP_TICKS)),
         PickTier.IRON,
+        new PickCondition(LockItems.lockpick().durability(), LockItems.lockpick().durability()),
         PickControl.RESTING,
         0,
         0,
-        strain);
+        strain,
+        0);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context) {

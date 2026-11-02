@@ -26,11 +26,14 @@ public final class LockUseDecision {
       return LockOutcome.PASS;
     }
     final LockOutcome interaction = LockInteraction.decide(fitted.get(), sneaking, hasMatchingKey);
-    if (interaction != LockOutcome.NO_KEY) {
+    if (interaction != LockOutcome.NO_KEY && interaction != LockOutcome.REFUSED) {
       return interaction;
     }
     final LockOutcome picking =
         PickDecision.decide(Lockpicks.isLockpick(held), fitted.get(), locks.lockpickingEnabled());
-    return picking == LockOutcome.PASS ? interaction : picking;
+    final boolean starts =
+        picking == LockOutcome.PICKING
+            || (interaction == LockOutcome.NO_KEY && picking != LockOutcome.PASS);
+    return starts ? picking : interaction;
   }
 }

@@ -58,7 +58,8 @@ public final class PuzzlePicking {
                 anchor,
                 player.getPos(),
                 PickPuzzles.generate(PuzzleDifficulty.of(tier, rating.get()), player.getRandom()),
-                rating.get()));
+                rating.get(),
+                Lockpicks.conditionOf(player.getMainHandStack())));
   }
 
   public static void abandoned(final ServerPlayerEntity player) {

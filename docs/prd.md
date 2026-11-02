@@ -353,7 +353,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | Right-click | Unlocked | Door opens normally |
 | Right-click | Locked | Lock rattle and feedback, **even when the player holds a matching key** |
 | Shift right-click | Matching key available | Toggles locked and unlocked |
-| Shift right-click | No matching key, holding a lockpick | Lockpick attempt |
+| Right-click or shift right-click | Holding a lockpick, on a lock that can be picked, unless shift right-clicking with a matching key | Lockpick attempt |
 
 | Requirement | Statement |
 |---|---|
@@ -392,16 +392,19 @@ Holding a lockpick and lacking a matching key, the player shift right-clicks a l
 | Pick against lock | Effect |
 |---|---|
 | Matched or better | The lock's own numbers. A better pick than needed adds a little hint reach |
-| One tier under | A sweet spot about half as wide, two thirds of the hint reach, slips about 1.5 times as fast, double wear |
-| Two or more under | A one degree sweet spot, almost no hint, slips in a few ticks, triple wear |
+| One tier under | A sweet spot about half as wide, two thirds of the hint reach, the bar fills about 1.5 times as fast |
+| Two or more under | A one degree sweet spot, almost no hint, the bar fills in a few ticks |
 
 | Requirement | Statement |
 |---|---|
 | PICK-1 | Picking difficulty scales across the metal tiers from gold, through copper, iron, and diamond, to netherite |
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
-| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and time to slip are set by the lock's metal tier and the pick's rating, or, with the minigame off, a timed attempt whose duration is set by the tier |
+| PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and strain limit are set by the lock's metal tier and the pick's rating, or, with the minigame off, a timed attempt whose duration is set by the tier |
 | PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
-| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. Strain never eases during an attempt, except by the Fence's one use item for it. A slip costs one to three points by metal and clears the strain, and abandoning an attempt costs four. Strain left when the player opens the lock, abandons it, or disconnects becomes wear, scaled by metal and rounded up, so only a clean pick costs nothing. At zero the pick snaps. An attempt ended by something other than the player, such as an operator changing the picking settings, costs nothing. A creative player's pick never wears |
+| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. A full strain bar breaks the pick outright. The bar fills faster on a worn pick, in step with the durability it has left. Strain never eases during an attempt, except by the Fence's one use item for it. Abandoning an attempt costs four. Strain left when the player opens the lock, abandons it, or disconnects spends that share of the durability left, rounded up, so only a clean pick costs nothing. An attempt ended by something other than the player, such as an operator changing the picking settings, costs nothing. A creative player's pick never wears |
+| PICK-18 | When a pick breaks, a snap animation plays and the next pick loads for another try at the same sweet spot, preferring one of the same kind. With no picks left the attempt ends |
+| PICK-19 | Picks of one kind stack to 16 when equally worn. A stack's wear belongs to its top pick |
+| PICK-20 | The picking screen shows how many lockpicks the player has for this lock |
 | PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing but the wear PICK-5 sets |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |
 | PICK-8 | A player disconnecting mid-attempt leaves no residual state |
@@ -1038,7 +1041,8 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 |---|---|
 | HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
-| HEIST-11 | Slips, or giving up part way in timer mode, snapped picks, being seen, tripwires, loud movement, and each box looted past the first add heat. A harder lock's slip adds more |
+| HEIST-11 | Being seen is not a crime. An NPC adds heat only when it sees a crime: trespassing in a vault room or barracks, picking a lock, fighting, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, and loud movement add heat without a witness |
+| HEIST-73 | Killing an NPC adds no heat unless another NPC sees it. Guards attack on sight only once a structure is at stirring or above, or when hurt |
 | HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
 | HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, enemy behaviour, and the heat panel |
 | HEIST-70 | Inside a structure, a small panel in vanilla tooltip style sits in the top left of the screen. It shows the heat on a bar with the band limits marked, the band as a short line of text, and an item that stands for the band. It hides with the HUD and the debug screen, and when the player leaves |
@@ -1049,7 +1053,7 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 | HEIST-56 | In every structure, a klaxon, a recording of a real submarine dive alarm, sounds from the lamps through alarm and failsafe, and stops when heat falls below alarm. It is heard inside the building and near its outside, and no alarm cue depends on the music slider |
 | HEIST-57 | Through alarm and failsafe, each vault lamp turns red beams that stop at walls and sweep a red patch across them, surfaces lit by block light pulse red for a player inside the structure, and the lamp's own light beats slowly. The pulse is drawn on the world only, so the first person hand, held items, and the interface keep their colours. All of it falls away as heat falls |
 | HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs. Both wait while no player is at the structure, and go on from where they stopped |
-| HEIST-17 | Taking a vault's top prize always raises heat to alarm. Clean run rewards judge heat as it stood just before |
+| HEIST-17 | A vault's top prize raises heat to alarm if an NPC sees it taken. Clean run rewards judge heat as it stood just before |
 | HEIST-18 | Levels of one structure share one heat value |
 
 #### Fairness

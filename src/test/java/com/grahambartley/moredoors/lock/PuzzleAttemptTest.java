@@ -20,14 +20,14 @@ class PuzzleAttemptTest {
   private static final Vec3d STOOD = new Vec3d(4.5, 65.0, 10.5);
   private static final int SWEET_SPOT = 100;
   private static final int TICKS_TO_SLIP = 10;
-  private static final int WEAR_PER_SLIP = 3;
+  private static final PickCondition FRESH = new PickCondition(24, 24);
   private static final int MISS = 10;
   private static final PickTier RATING = PickTier.IRON;
   private static final PickPuzzle PUZZLE =
-      new PickPuzzle(SWEET_SPOT, new PuzzleDifficulty(5, 20, TICKS_TO_SLIP, WEAR_PER_SLIP));
+      new PickPuzzle(SWEET_SPOT, new PuzzleDifficulty(5, 20, TICKS_TO_SLIP));
 
   private static PuzzleAttempt starting() {
-    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING);
+    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH);
   }
 
   private static PuzzleAttempt worked(final PuzzleAttempt from, final int ticks) {
@@ -118,12 +118,12 @@ class PuzzleAttemptTest {
   }
 
   @Test
-  @DisplayName("holding a stuck lock builds strain until it slips")
+  @DisplayName("holding a stuck lock builds strain until it snaps")
   void strainBuildsOnlyWhileStuck() {
-    final PuzzleAttempt nearlySlipped = worked(stuckAt(MISS), TICKS_TO_SLIP - 1);
+    final PuzzleAttempt nearlySnapped = worked(stuckAt(MISS), TICKS_TO_SLIP - 1);
 
-    assertFalse(nearlySlipped.hasSlipped());
-    assertTrue(nearlySlipped.worked().hasSlipped());
+    assertFalse(nearlySnapped.hasSnapped());
+    assertTrue(nearlySnapped.worked().hasSnapped());
     assertEquals(0.5f, worked(stuckAt(MISS), TICKS_TO_SLIP / 2).strainProgress());
   }
 
@@ -145,17 +145,17 @@ class PuzzleAttemptTest {
   }
 
   @Test
-  @DisplayName("short presses on a stuck lock add up to a slip")
-  void shortPressesAddUpToASlip() {
+  @DisplayName("short presses on a stuck lock add up to a snap")
+  void shortPressesAddUpToASnap() {
     PuzzleAttempt attempt = starting();
     final int presses = TICKS_TO_SLIP / 2;
     for (int press = 0; press < presses; press++) {
-      assertFalse(attempt.hasSlipped(), "Slipped too soon at press " + press);
+      assertFalse(attempt.hasSnapped(), "Snapped too soon at press " + press);
       attempt = worked(attempt.steer(new PickControl(MISS, true)), 3);
       attempt = worked(attempt.steer(new PickControl(MISS, false)), 40);
     }
 
-    assertTrue(attempt.hasSlipped());
+    assertTrue(attempt.hasSnapped());
   }
 
   @Test
@@ -185,24 +185,54 @@ class PuzzleAttemptTest {
       "strain left on the pick becomes wear at the lock's rate, and a clean pick owes none")
   void leftoverStrainIsWear() {
     assertEquals(0, starting().leftoverWear());
-    assertEquals(1, worked(stuckAt(MISS), 1).leftoverWear());
-    assertEquals(WEAR_PER_SLIP, worked(stuckAt(MISS), TICKS_TO_SLIP - 1).leftoverWear());
+    assertEquals(
+        PickWear.leftOver(1, TICKS_TO_SLIP, FRESH), worked(stuckAt(MISS), 1).leftoverWear());
+    assertTrue(worked(stuckAt(MISS), TICKS_TO_SLIP - 1).leftoverWear() < FRESH.left());
   }
 
   @Test
   @DisplayName("an attempt remembers the rating it was started with")
   void keepsItsRating() {
-    assertEquals(RATING, stuckAt(MISS).steer(null).slipped().rating());
+    assertEquals(RATING, stuckAt(MISS).steer(null).rating());
   }
 
   @Test
-  @DisplayName("a slip clears the strain and drops the lock back to rest")
-  void aSlipResets() {
-    final PuzzleAttempt slipped = worked(stuckAt(MISS), TICKS_TO_SLIP).slipped();
+  @DisplayName("reloading clears the strain, keeps the sweet spot, and takes on the next pick")
+  void reloadingStartsTheNextPick() {
+    final PickCondition next = new PickCondition(5, 10);
+    final PuzzleDifficulty harder = new PuzzleDifficulty(1, 5, 8);
+    final PuzzleAttempt reloading =
+        worked(stuckAt(MISS), TICKS_TO_SLIP).reloading(harder, PickTier.DIAMOND, next);
 
-    assertEquals(0, slipped.turn());
-    assertEquals(0, slipped.strain());
-    assertFalse(slipped.hasSlipped());
+    assertEquals(0, reloading.turn());
+    assertEquals(0, reloading.strain());
+    assertEquals(SWEET_SPOT, reloading.puzzle().sweetSpot());
+    assertEquals(harder, reloading.puzzle().difficulty());
+    assertEquals(PickTier.DIAMOND, reloading.rating());
+    assertEquals(next, reloading.condition());
+    assertTrue(reloading.isReloading());
+  }
+
+  @Test
+  @DisplayName("reloading runs out after its ticks")
+  void reloadingRunsOut() {
+    PuzzleAttempt attempt = worked(stuckAt(MISS), 1).reloading(PUZZLE.difficulty(), RATING, FRESH);
+    for (int tick = 0; tick < PuzzleAttempt.RELOAD_TICKS; tick++) {
+      assertTrue(attempt.isReloading());
+      attempt = attempt.reloadTicked();
+    }
+
+    assertFalse(attempt.isReloading());
+  }
+
+  @Test
+  @DisplayName("a worn pick reaches a full bar in fewer ticks")
+  void aWornPickSnapsSooner() {
+    final PuzzleAttempt worn =
+        PuzzleAttempt.starting(
+            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, new PickCondition(6, 24));
+
+    assertTrue(worn.strainLimit() < starting().strainLimit());
   }
 
   @Test
@@ -215,7 +245,8 @@ class PuzzleAttemptTest {
   @DisplayName("strain and turn are kept inside what the lock can show")
   void clampsItsNumbers() {
     final PuzzleAttempt attempt =
-        new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, null, 0, 400, -3);
+        new PuzzleAttempt(
+            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH, null, 0, 400, -3, 0);
 
     assertEquals(PickPuzzle.OPEN_TURN, attempt.turn());
     assertEquals(0, attempt.strain());
@@ -235,12 +266,12 @@ class PuzzleAttemptTest {
   void refusesAPartialAttempt() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING));
+        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, FRESH));
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null, RATING));
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null, RATING, FRESH));
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, null));
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, null, FRESH));
   }
 }

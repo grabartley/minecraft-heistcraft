@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.LockpickItem;
+import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PickWear;
@@ -40,7 +41,7 @@ public final class PickRatingGameTest implements FabricGameTest {
   private static final int PRESSES_TO_SLIP = 4;
   private static final int SWEET_ANGLE = 60;
   private static final int MISSED_ANGLE = 170;
-  private static final PuzzleDifficulty KNOWN_DIFFICULTY = new PuzzleDifficulty(5, 20, 10, 2);
+  private static final PuzzleDifficulty KNOWN_DIFFICULTY = new PuzzleDifficulty(5, 20, 10);
   private static final PickPuzzle KNOWN_LOCK = new PickPuzzle(SWEET_ANGLE, KNOWN_DIFFICULTY);
 
   @BeforeBatch(batchId = BATCH)
@@ -109,10 +110,9 @@ public final class PickRatingGameTest implements FabricGameTest {
     context.runAtTick(
         FORCED_TICK + PRESSES_TO_SLIP * (PRESS_TICKS + PAUSE_TICKS),
         () -> {
-          context.assertEquals(
-              KNOWN_DIFFICULTY.wearPerSlip(),
-              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
-              "Enough short presses should slip the pick once");
+          context.assertTrue(
+              player.getStackInHand(Hand.MAIN_HAND).isEmpty(),
+              "Enough short presses should break the pick");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -128,8 +128,11 @@ public final class PickRatingGameTest implements FabricGameTest {
           context.assertFalse(
               MinigameTestSupport.lockOn(context).orElseThrow().locked(), "The lock should open");
           context.assertEquals(
-              PickWear.leftOver(strain.get(), KNOWN_DIFFICULTY),
-              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              PickWear.leftOver(
+                  strain.get(),
+                  KNOWN_DIFFICULTY.ticksToSnap(),
+                  Lockpicks.conditionOf(new ItemStack(LockItems.lockpick()))),
+              Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "Strain left on opening should become wear");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -142,7 +145,7 @@ public final class PickRatingGameTest implements FabricGameTest {
         KNOWN_TICK + 1,
         () -> {
           final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
-          pick.setDamage(pick.getMaxDamage() - 1);
+          Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
         });
     forceThenRest(context, player);
     context.runAtTick(RESTED_TICK + 1, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
@@ -166,8 +169,12 @@ public final class PickRatingGameTest implements FabricGameTest {
         () -> {
           player.closeHandledScreen();
           context.assertEquals(
-              PickWear.LETTING_GO + PickWear.leftOver(strain.get(), KNOWN_DIFFICULTY),
-              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              PickWear.LETTING_GO
+                  + PickWear.leftOver(
+                      strain.get(),
+                      KNOWN_DIFFICULTY.ticksToSnap(),
+                      Lockpicks.conditionOf(new ItemStack(LockItems.lockpick()))),
+              Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "Giving up should cost both");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -187,8 +194,11 @@ public final class PickRatingGameTest implements FabricGameTest {
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "Leaving should end the attempt");
           context.assertEquals(
-              PickWear.leftOver(strain.get(), KNOWN_DIFFICULTY),
-              player.getStackInHand(Hand.MAIN_HAND).getDamage(),
+              PickWear.leftOver(
+                  strain.get(),
+                  KNOWN_DIFFICULTY.ticksToSnap(),
+                  Lockpicks.conditionOf(new ItemStack(LockItems.lockpick()))),
+              Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "Leaving should turn strain into wear and charge nothing more");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -259,7 +269,8 @@ public final class PickRatingGameTest implements FabricGameTest {
                 attempt.anchor(),
                 attempt.origin(),
                 KNOWN_LOCK,
-                attempt.rating()));
+                attempt.rating(),
+                attempt.condition()));
   }
 
   private static void steer(final ServerPlayerEntity player, final PickControl control) {

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class HeatRiseLineTest {
 
-  private static final HeatRiseLine LINE = new HeatRiseLine(HeatSource.SEEN, 15, 100L);
+  private static final HeatRiseLine LINE = new HeatRiseLine(HeatSource.TRESPASS, 15, 100L);
 
   @Test
   @DisplayName("a line stays solid, then fades over its last second")
@@ -30,6 +30,6 @@ class HeatRiseLineTest {
   @Test
   @DisplayName("adding to a line sums the rise and restarts its time")
   void adds() {
-    assertEquals(new HeatRiseLine(HeatSource.SEEN, 30, 150L), LINE.plus(15, 150L));
+    assertEquals(new HeatRiseLine(HeatSource.TRESPASS, 30, 150L), LINE.plus(15, 150L));
   }
 }

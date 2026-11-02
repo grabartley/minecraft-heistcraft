@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.LockTamper;
 import com.grahambartley.moredoors.lock.LockTamperEvents;
+import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PuzzleAttempt;
@@ -39,7 +40,7 @@ public final class AlarmPickingGameTest implements FabricGameTest {
   private static final int SWEET_ANGLE = 60;
   private static final int MISSED_ANGLE = 170;
   private static final PickPuzzle KNOWN_LOCK =
-      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10, 1));
+      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10));
   private static final Map<BlockPos, List<LockTamper>> TAMPERS = new ConcurrentHashMap<>();
 
   private static boolean listening;
@@ -97,7 +98,8 @@ public final class AlarmPickingGameTest implements FabricGameTest {
                 attempt.anchor(),
                 attempt.origin(),
                 KNOWN_LOCK,
-                attempt.rating()));
+                attempt.rating(),
+                attempt.condition()));
   }
 
   private static void steer(final ServerPlayerEntity player, final int angle) {
@@ -125,8 +127,8 @@ public final class AlarmPickingGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               !TAMPERS.getOrDefault(anchor, List.of()).isEmpty()
-                  && TAMPERS.get(anchor).stream().allMatch(LockTamper.SLIPPED::equals),
-              "A forced miss should slip, saw " + TAMPERS.get(anchor));
+                  && TAMPERS.get(anchor).stream().allMatch(LockTamper.SNAPPED::equals),
+              "A forced miss should snap, saw " + TAMPERS.get(anchor));
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -154,7 +156,7 @@ public final class AlarmPickingGameTest implements FabricGameTest {
     final BlockPos anchor = alarmedDoor(context, LockMetal.GOLD);
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
-    pick.setDamage(pick.getMaxDamage() - 1);
+    Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(START_TICK + 1L, () -> knownLock(player));
     context.runAtTick(WORK_TICK, () -> steer(player, MISSED_ANGLE));

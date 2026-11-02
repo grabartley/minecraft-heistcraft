@@ -16,7 +16,8 @@ class PickReadoutTest {
     "NONE,false,more-doors.screen.lockpicking.aim",
     "NONE,true,more-doors.screen.lockpicking.stuck",
     "UNLOCKED,false,more-doors.screen.lockpicking.unlocked",
-    "SNAPPED,true,more-doors.screen.lockpicking.snapped"
+    "SNAPPED,true,more-doors.screen.lockpicking.snapped",
+    "RELOADING,false,more-doors.screen.lockpicking.reloading"
   })
   @DisplayName("the label says what the player should do or how it ended")
   void labelsTheMoment(final PickFinish finish, final boolean stuck, final String key) {

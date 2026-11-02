@@ -52,7 +52,10 @@ class LockUseDecisionTest {
     "PICK,LOCKED,true,true,false,true,true,PICKING",
     "PICK,LOCKED,true,true,false,true,false,NO_KEY",
     "PICK,NETHERITE_LOCKED,true,true,false,true,true,PICK_UNPICKABLE",
-    "PICK,LOCKED,true,false,false,true,true,REFUSED",
+    "PICK,LOCKED,true,false,false,true,true,PICKING",
+    "PICK,LOCKED,true,false,true,true,true,PICKING",
+    "PICK,LOCKED,true,false,false,true,false,REFUSED",
+    "PICK,NETHERITE_LOCKED,true,false,false,true,true,REFUSED",
     "PICK,UNLOCKED,true,false,false,true,true,PASS"
   })
   @DisplayName("every use of a door resolves to the outcome both sides expect")

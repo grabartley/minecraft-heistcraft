@@ -1,8 +1,6 @@
 package com.grahambartley.moredoors.vault.enemy;
 
 import com.grahambartley.moredoors.sound.EnemySoundEvents;
-import com.grahambartley.moredoors.vault.heat.HeatSource;
-import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -15,7 +13,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
@@ -30,7 +27,6 @@ public final class ClerkEntity extends CountingOrderEntity {
   private static final double BOLT_SPEED = 1.3;
   private static final int DIVE_TICKS = 8;
 
-  private final ClerkPatience patience = new ClerkPatience();
   private int hidingFor;
 
   public ClerkEntity(final EntityType<? extends ClerkEntity> type, final World world) {
@@ -68,8 +64,8 @@ public final class ClerkEntity extends CountingOrderEntity {
   }
 
   @Override
-  public boolean watchesForPlayers() {
-    return false;
+  public void witnessedCrime() {
+    playSound(EnemySoundEvents.CLERK_CALL, 2.0f, 1.0f);
   }
 
   public boolean isHiding() {
@@ -95,11 +91,7 @@ public final class ClerkEntity extends CountingOrderEntity {
   @Override
   protected void mobTick() {
     super.mobTick();
-    final boolean nearby = playerNearby();
-    dataTracker.set(HIDING, nearby);
-    if (patience.tick(nearby, hurtTime > 0)) {
-      callForHelp();
-    }
+    dataTracker.set(HIDING, playerNearby());
   }
 
   private boolean playerNearby() {
@@ -108,19 +100,6 @@ public final class ClerkEntity extends CountingOrderEntity {
     return player != null
         && !VaultWards.isExempt(player)
         && site().map(site -> site.contains(player.getBlockPos())).orElse(false);
-  }
-
-  private void callForHelp() {
-    if (!(getWorld() instanceof ServerWorld world)) {
-      return;
-    }
-    playSound(EnemySoundEvents.CLERK_CALL, 2.0f, 1.0f);
-    site()
-        .ifPresent(
-            site -> {
-              VaultNoise.hear(world, site, getBlockPos());
-              VaultHeat.add(world, site, HeatSource.SEEN);
-            });
   }
 
   @Override

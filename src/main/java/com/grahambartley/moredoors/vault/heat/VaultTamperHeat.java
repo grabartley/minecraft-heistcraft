@@ -1,8 +1,9 @@
 package com.grahambartley.moredoors.vault.heat;
 
-import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockTamper;
 import com.grahambartley.moredoors.lock.LockTamperEvents;
+import com.grahambartley.moredoors.vault.enemy.VaultWitnesses;
+import com.grahambartley.moredoors.vault.site.VaultSites;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -16,15 +17,16 @@ public final class VaultTamperHeat {
 
   private static void onTampered(
       final ServerWorld world, final BlockPos anchor, final LockTamper tamper) {
-    switch (tamper) {
-      case SNAPPED -> VaultHeat.add(world, anchor, HeatSource.SNAPPED_PICK);
-      case GAVE_UP -> VaultHeat.add(world, anchor, HeatSource.GAVE_UP);
-      case SLIPPED ->
-          DoorLocks.at(world, anchor)
-              .ifPresent(
-                  lock ->
-                      VaultHeat.addAmount(
-                          world, anchor, HeatSource.SLIP, HeatSource.slipHeat(lock.metal())));
+    final boolean seen =
+        VaultSites.of(world)
+            .at(anchor)
+            .filter(site -> VaultWitnesses.seenNear(world, site, anchor))
+            .isPresent();
+    if (seen) {
+      VaultHeat.add(
+          world,
+          anchor,
+          tamper == LockTamper.SNAPPED ? HeatSource.SNAPPED_PICK : HeatSource.GAVE_UP);
     }
   }
 }

@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors.lock;
 
+import com.grahambartley.moredoors.config.PickTier;
+import java.util.Optional;
+import net.minecraft.item.Item;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -12,6 +15,11 @@ public final class PuzzleResolution {
       final ServerPlayerEntity player,
       final PuzzleAttempt attempt,
       final DoorLock lock) {
+    if (attempt.isReloading()) {
+      final PuzzleAttempt ticked = attempt.reloadTicked();
+      PuzzleAttempts.shared().replace(player.getUuid(), ticked);
+      return new PuzzleStep(ticked, ticked.isReloading() ? PickFinish.RELOADING : PickFinish.NONE);
+    }
     final PuzzleAttempt worked = attempt.worked();
     if (worked.heldAngle() != attempt.heldAngle()) {
       PuzzleEvents.PICK_MOVED.invoker().onPickMoved(player, worked.puzzle(), worked.heldAngle());
@@ -19,8 +27,8 @@ public final class PuzzleResolution {
     if (worked.isSolved()) {
       return solved(world, player, worked, lock);
     }
-    if (worked.hasSlipped()) {
-      return slipped(world, player, worked);
+    if (worked.hasSnapped()) {
+      return snapped(world, player, worked, lock);
     }
     if (worked.isStuck() && !attempt.isStuck()) {
       LockFeedback.stuck(world, attempt.anchor());
@@ -67,18 +75,30 @@ public final class PuzzleResolution {
     return new PuzzleStep(attempt, PickFinish.UNLOCKED);
   }
 
-  private static PuzzleStep slipped(
-      final ServerWorld world, final ServerPlayerEntity player, final PuzzleAttempt attempt) {
-    final PuzzleAttempt released = attempt.slipped();
-    if (Lockpicks.chip(player, attempt.puzzle().difficulty().wearPerSlip())) {
+  private static PuzzleStep snapped(
+      final ServerWorld world,
+      final ServerPlayerEntity player,
+      final PuzzleAttempt attempt,
+      final DoorLock lock) {
+    final Item snapped = Lockpicks.heldPick(player).getItem();
+    Lockpicks.snap(player);
+    LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
+    LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SNAPPED);
+    final Optional<PickTier> rating =
+        Lockpicks.loadNext(player, snapped)
+            ? Lockpicks.ratingOf(player.getMainHandStack())
+            : Optional.empty();
+    final Optional<PickTier> tier = PickTiers.of(lock.metal());
+    if (rating.isEmpty() || tier.isEmpty()) {
       PuzzleAttempts.shared().close(player.getUuid());
-      LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICK_BROKEN);
-      LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SNAPPED);
-      return new PuzzleStep(released, PickFinish.SNAPPED);
+      return new PuzzleStep(attempt, PickFinish.SNAPPED);
     }
-    PuzzleAttempts.shared().replace(player.getUuid(), released);
-    LockTamperEvents.TAMPERED.invoker().onTampered(world, attempt.anchor(), LockTamper.SLIPPED);
-    LockFeedback.scrape(world, attempt.anchor(), player);
-    return new PuzzleStep(released, PickFinish.NONE);
+    final PuzzleAttempt reloading =
+        attempt.reloading(
+            PuzzleDifficulty.of(tier.get(), rating.get()),
+            rating.get(),
+            Lockpicks.conditionOf(player.getMainHandStack()));
+    PuzzleAttempts.shared().replace(player.getUuid(), reloading);
+    return new PuzzleStep(reloading, PickFinish.RELOADING);
   }
 }

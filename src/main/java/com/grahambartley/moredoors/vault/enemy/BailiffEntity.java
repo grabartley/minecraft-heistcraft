@@ -46,7 +46,9 @@ public final class BailiffEntity extends CountingOrderEntity {
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new BailiffPursuitGoal(this));
-    targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+    targetSelector.add(
+        1,
+        new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, target -> isOnAlert()));
   }
 
   @Override

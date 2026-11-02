@@ -7,7 +7,8 @@ import net.minecraft.util.Identifier;
 public enum LockpickingSheet {
   PANEL(0, 0, 176, 166),
   PICK(176, 64, 32, 64),
-  PICK_BROKEN(208, 64, 32, 64),
+  PICK_BROKEN_TIP(208, 64, 32, 32),
+  PICK_BROKEN_STUB(208, 96, 32, 32),
   WRENCH_SLACK(176, 128, 40, 48),
   WRENCH_APPLIED(216, 128, 40, 48),
   TOLERANCE_TRACK(0, 168, 152, 10),

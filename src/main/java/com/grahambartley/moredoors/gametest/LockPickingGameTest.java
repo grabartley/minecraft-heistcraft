@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickAttempts;
 import com.grahambartley.moredoors.lock.PickWear;
 import java.util.Collection;
@@ -168,7 +169,7 @@ public final class LockPickingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               0,
-              player.getMainHandStack().getDamage(),
+              Lockpicks.wearOf(player.getMainHandStack()),
               "A pick that turned the lock should come away unworn");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -269,7 +270,7 @@ public final class LockPickingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               PickWear.LETTING_GO,
-              player.getInventory().getStack(POCKET_SLOT).getDamage(),
+              Lockpicks.wearOf(player.getInventory().getStack(POCKET_SLOT)),
               "Stowing the pick mid-attempt should still wear the pick in the bag");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -309,7 +310,7 @@ public final class LockPickingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               0,
-              player.getMainHandStack().getDamage(),
+              Lockpicks.wearOf(player.getMainHandStack()),
               "A creative player's pick should never wear");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -332,7 +333,7 @@ public final class LockPickingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               0,
-              player.getMainHandStack().getDamage(),
+              Lockpicks.wearOf(player.getMainHandStack()),
               "A door broken out from under a player should never wear their pick");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -351,7 +352,7 @@ public final class LockPickingGameTest implements FabricGameTest {
         () -> {
           context.assertEquals(
               PickWear.LETTING_GO,
-              player.getMainHandStack().getDamage(),
+              Lockpicks.wearOf(player.getMainHandStack()),
               "Letting go of an attempt should wear the pick");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -360,9 +361,9 @@ public final class LockPickingGameTest implements FabricGameTest {
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void abandoningWithAWornOutPickSnapsIt(TestContext context) {
     final ServerPlayerEntity player = picker(context);
-    player
-        .getMainHandStack()
-        .setDamage(player.getMainHandStack().getMaxDamage() - PickWear.LETTING_GO);
+    Lockpicks.setWear(
+        player.getMainHandStack(),
+        Lockpicks.conditionOf(player.getMainHandStack()).total() - PickWear.LETTING_GO);
     lockedDoor(context, LockMetal.DIAMOND, true);
 
     context.runAtTick(START_TICK, () -> use(context, player));

@@ -27,7 +27,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Fill a floor with a hatch.** A hatch does for a hole in a floor what a door does for a doorway. One item fills it, up to five by five, and an even length splits into a pair of leaves. Oak and glass open by hand, iron by redstone, and the vault hatch is slow and has its own lock.
 - **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then sneak and use it with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
 - **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
-- **Pick a lock.** Lost the key? Sneak and use the door with a lockpick and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
+- **Pick a lock.** Lost the key? Use the door with a lockpick in hand and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
 - **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
 - **Open redstone doors with a key.** A keyhole switch gives a signal for the right key, so a portcullis or barred door can have a keyed entry.
@@ -137,7 +137,7 @@ Vault doors and netherite doors have their lock built in. A new one has no id, s
 | Use | Door is locked | It rattles and stays shut, even if you hold the key |
 | Sneak and use | You have its key, loose or on a keyring | Locks or unlocks it |
 | Sneak and use | Door is locked and you have no key | It rattles and tells you it is locked |
-| Sneak and use | Door is locked, no key, lockpick in hand | You start picking it |
+| Use or sneak and use | Door is locked, lockpick in hand | You start picking it. Sneaking with a matching key unlocks instead |
 | Sneak and use | Door is netherite locked, lockpick in hand | Refused. Netherite cannot be picked |
 | Sneak and use | Door is unlocked and you have no key | Nothing |
 | Use or sneak and use, lock in hand | Door has no lock | Fits the lock. It starts unlocked |
@@ -269,7 +269,7 @@ Vaults are on by default, and `vaultsEnabled` turns them off. They only grow in 
 
 **Getting in.** A vault room sits in a shell that cannot be mined, blown up or moved, and its door is sealed to the building. Pick the lock, or mount a thermal drill on the door and defend it for three minutes. Netherite cannot be picked or drilled. Its door needs a Sovereign Key, forged by using a Seal on a Locksmith's Bench while you carry three Seals. A Deep Reserve gives each player one Seal.
 
-**Heat.** Slips, noise, broken things and being seen all raise a building's heat. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm a klaxon sounds, the lamps turn red beams and the room pulses red, and the garrison comes out. You can turn the beams and pulse off with the client setting Siren lights. Inside a vault, a small panel shows the heat, what raised it, and whether your clean run is alive. The client setting Vault heat panel turns it off. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
+**Heat.** Walking around in plain sight is fine. Heat rises when an NPC catches you doing something wrong: trespassing in a vault room or barracks, picking a lock, fighting, or looting. A kill nobody else sees adds no heat. Tripwires, sculk and loud footsteps raise heat too. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm a klaxon sounds, the lamps turn red beams and the room pulses red, and the garrison comes out. You can turn the beams and pulse off with the client setting Siren lights. Inside a vault, a small panel shows the heat, what raised it, and whether your clean run is alive. The client setting Vault heat panel turns it off. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
 
 **The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
 

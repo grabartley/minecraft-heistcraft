@@ -32,7 +32,7 @@ public final class VaultKitPickingGameTest implements FabricGameTest {
   private static final int SWEET_ANGLE = 60;
   private static final BlockPos BYSTANDER = new BlockPos(3, 1, 3);
   private static final PickPuzzle KNOWN_LOCK =
-      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10, 1));
+      new PickPuzzle(SWEET_ANGLE, new PuzzleDifficulty(5, 20, 10));
 
   @BeforeBatch(batchId = BATCH)
   public void openTheMinigame(ServerWorld world) {
@@ -61,7 +61,8 @@ public final class VaultKitPickingGameTest implements FabricGameTest {
                 attempt.anchor(),
                 attempt.origin(),
                 KNOWN_LOCK,
-                attempt.rating()));
+                attempt.rating(),
+                attempt.condition()));
   }
 
   private static void moveThePick(final ServerPlayerEntity player, final int angle) {

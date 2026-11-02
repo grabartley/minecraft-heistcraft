@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -96,12 +97,12 @@ class LockItemsTest {
   }
 
   @Test
-  @DisplayName("a lockpick wears out rather than stacking, so its condition is visible")
-  void keepsLockpicksDamageable() {
-    assertEquals(
-        LockpickItem.PICKS_BEFORE_IT_SNAPS,
-        LockItems.lockpick().getComponents().get(DataComponentTypes.MAX_DAMAGE));
-    assertEquals(1, LockItems.lockpick().getMaxCount());
+  @DisplayName("a lockpick stacks to 16 and carries its own wear, not vanilla damage")
+  void lockpicksStack() {
+    assertEquals(LockpickItem.MAX_STACK, LockItems.lockpick().getMaxCount());
+    assertEquals(16, LockpickItem.MAX_STACK);
+    assertFalse(LockItems.lockpick().getComponents().contains(DataComponentTypes.MAX_DAMAGE));
+    assertEquals(LockpickItem.PICKS_BEFORE_IT_SNAPS, LockItems.lockpick().durability());
   }
 
   @ParameterizedTest
@@ -112,8 +113,8 @@ class LockItemsTest {
         (LockpickItem) registrations.items().get(Identifier.of(MoreDoors.MOD_ID, name));
 
     assertEquals(rating, pick.rating());
-    assertEquals(durability, pick.getComponents().get(DataComponentTypes.MAX_DAMAGE));
-    assertEquals(1, pick.getMaxCount());
+    assertEquals(durability, pick.durability());
+    assertEquals(LockpickItem.MAX_STACK, pick.getMaxCount());
   }
 
   @Test

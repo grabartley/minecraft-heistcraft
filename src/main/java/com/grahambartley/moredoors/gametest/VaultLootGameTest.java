@@ -4,7 +4,6 @@ import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
-import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
 import com.grahambartley.moredoors.vault.loot.RescueBoxes;
@@ -331,13 +330,12 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, SECOND_BOX);
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(
-        rig.site().run().heat() == HeatSource.EXTRA_BOX.heat(), "A second box should add heat");
+    context.assertTrue(rig.site().run().heat() == 0, "Looting a box nobody sees adds no heat");
     VaultLootSupport.use(context, player, THIRD_BOX);
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "Looking at a prize is free");
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A top prize raises the alarm");
+    context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "An unseen prize stays quiet");
     context.assertTrue(
         rig.site().run().cleanRuns().contains(player.getUuid()),
         "Heat is judged as it stood before the prize");
@@ -360,7 +358,7 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, BOX);
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A top prize raises the alarm");
+    context.assertTrue(rig.site().run().heat() == 30, "An unseen prize adds no heat");
     VaultLootSupport.use(context, player, SECOND_BOX);
     context.assertFalse(VaultLootSupport.isViewing(player), "A hot run opens no bonus box");
     rig.finish(player);

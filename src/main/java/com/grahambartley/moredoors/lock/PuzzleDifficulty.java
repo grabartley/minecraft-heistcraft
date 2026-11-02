@@ -2,7 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
 
-public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip, int wearPerSlip) {
+public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
 
   public static final int WIDEST_SPREAD = 45;
   public static final int WIDEST_REACH = 90;
@@ -14,20 +14,17 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSlip, int 
     if (reach < 1 || reach > WIDEST_REACH) {
       throw new IllegalArgumentException("A lock answers a near miss within its reach: " + reach);
     }
-    if (ticksToSlip < 1) {
-      throw new IllegalArgumentException("A stuck lock takes time to slip: " + ticksToSlip);
-    }
-    if (wearPerSlip < 1) {
-      throw new IllegalArgumentException("A slip always costs the pick: " + wearPerSlip);
+    if (ticksToSnap < 1) {
+      throw new IllegalArgumentException("A stuck lock takes time to snap: " + ticksToSnap);
     }
   }
 
   public static PuzzleDifficulty of(final PickTier tier) {
     return switch (tier) {
-      case GOLD -> new PuzzleDifficulty(10, 40, 30, PickWear.strainOn(tier));
-      case COPPER -> new PuzzleDifficulty(6, 28, 22, PickWear.strainOn(tier));
-      case IRON -> new PuzzleDifficulty(3, 7, 19, PickWear.strainOn(tier));
-      case DIAMOND -> new PuzzleDifficulty(2, 6, 18, PickWear.strainOn(tier));
+      case GOLD -> new PuzzleDifficulty(10, 40, 24);
+      case COPPER -> new PuzzleDifficulty(6, 28, 18);
+      case IRON -> new PuzzleDifficulty(3, 7, 15);
+      case DIAMOND -> new PuzzleDifficulty(2, 6, 14);
     };
   }
 

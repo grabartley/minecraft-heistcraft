@@ -103,7 +103,9 @@ public final class AdvancementLockGameTest implements FabricGameTest {
                     0L,
                     true,
                     context -> {
-                      final ServerPlayerEntity player = knownLockPicker(context, picked.metal());
+                      final ServerPlayerEntity player =
+                          MinigameTestSupport.knownLockPicker(
+                              context, picked.metal(), KNOWN_LOCK, START_TICK);
                       context.runAtTick(
                           WORK_TICK,
                           () ->

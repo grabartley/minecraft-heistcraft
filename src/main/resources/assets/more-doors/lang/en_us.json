@@ -657,7 +657,7 @@
   "advancements.more-doors.master_craftsman.description": "Trade with a master locksmith",
   "more-doors.bounds.heat_bands_out_of_order": "Heat bands must rise in order: stirring, then alarm, then failsafe.",
   "more-doors.config.section.vaults": "Vaults",
-  "more-doors.config.section.vaults.description": "Rare generated structures to rob. Off by default, and only new chunks are touched.",
+  "more-doors.config.section.vaults.description": "Rare generated structures to rob. On by default, and only new chunks are touched.",
   "more-doors.command.status.vaults": "Vaults: vaultsEnabled %s, waystationEnabled %s, customsHouseEnabled %s, mintEnabled %s, bankEnabled %s, deepReserveEnabled %s, blackTreasuryEnabled %s, vaultRarity %s, waystationRarity %s, customsHouseRarity %s, mintRarity %s, bankRarity %s, deepReserveRarity %s, blackTreasuryRarity %s, heatStirring %s, heatAlarm %s, heatFailsafe %s, heatResetMinutes %s, disconnectHoldMinutes %s, sealsPerReserve %s, heatGain %s, heatCooling %s, enemyScale %s, failsafesEnabled %s, failsafeWarningSeconds %s, failsafeLavaDestroysItems %s, rearmDays %s, perPlayerLoot %s, vaultLootScale %s, drillEnabled %s, drillSeconds %s, sealsRequired %s, deedsEnabled %s, deedChance %s, skeletonKeyEnabled %s",
   "more-doors.config.option.vaults.vaultsEnabled": "Vaults enabled",
   "more-doors.config.option.vaults.vaultsEnabled.description": "Whether vault structures generate. Only affects new chunks. Vaults that already generated keep working when this is off, and stolen goods spend anywhere.",

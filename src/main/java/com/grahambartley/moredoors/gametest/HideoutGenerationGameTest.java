@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.fence.Hideout;
 import com.grahambartley.moredoors.fence.Hideouts;
+import com.grahambartley.moredoors.mixin.SinglePoolElementAccessor;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructureSetKeys;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Identifier;
@@ -140,6 +142,14 @@ public final class HideoutGenerationGameTest implements FabricGameTest {
 
   private static boolean isLivingVillage(final StructureStart start) {
     final PoolStructurePiece centre = (PoolStructurePiece) start.getChildren().getFirst();
-    return !VaultSiteSearch.templatePath(centre).contains(ZOMBIE_TOWN);
+    return !templatePath(centre).contains(ZOMBIE_TOWN);
+  }
+
+  private static String templatePath(final PoolStructurePiece piece) {
+    return ((SinglePoolElementAccessor) (SinglePoolElement) piece.getPoolElement())
+        .moreDoors$location()
+        .left()
+        .orElseThrow()
+        .getPath();
   }
 }

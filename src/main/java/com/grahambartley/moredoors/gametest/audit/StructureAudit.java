@@ -25,7 +25,7 @@ public final class StructureAudit {
     BellRule.check(site);
   }
 
-  public static void shapeRules(final AuditSite site) {
+  private static void shapeRules(final AuditSite site) {
     SupportRule.check(site);
     EnclosureRule.check(site);
   }

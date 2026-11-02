@@ -28,9 +28,7 @@ final class SupportRule {
         });
     final List<int[]> largest = largestOf(parts);
     for (final List<int[]> part : parts) {
-      if (part != largest
-          && !standsOnWhatIsBelowIt(site, part)
-          && !part.stream().allMatch(cell -> site.grewIn(cell[0], cell[1], cell[2]))) {
+      if (part != largest && !standsOnWhatIsBelowIt(site, part)) {
         site.reportOne(AuditRule.FLOATING, part, part.size() + " blocks touch nothing that stands");
       }
     }

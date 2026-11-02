@@ -1405,7 +1405,7 @@ A release ships when these hold, whatever the schedule.
 | REL-9 | Every command node and configuration option is documented with its default and valid range |
 | REL-10 | Every behaviour that only exists in a running world is covered by a test that runs in one |
 | REL-11 | Every operation that moves or grants items is covered by a test asserting conservation |
-| REL-12 | No generated structure has an open fault from the structure audit in [`design/vault-heists.md`](design/vault-heists.md) |
+| REL-12 | No structure template has an open fault from the structure audit in [`design/vault-heists.md`](design/vault-heists.md) |
 
 ## 10. References
 

@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
+import com.grahambartley.moredoors.gametest.lock.MinigameTestSupport;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.pick.Lockpicks;
 import com.grahambartley.moredoors.lock.pick.PickControl;

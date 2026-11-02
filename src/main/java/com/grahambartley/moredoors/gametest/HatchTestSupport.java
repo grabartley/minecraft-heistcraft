@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
 import com.grahambartley.moredoors.hatch.HatchItem;

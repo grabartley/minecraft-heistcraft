@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.DoorbellConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.knock.DoorbellBlock;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.sound.ModSounds;

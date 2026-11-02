@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.SoundReach;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.knock.DoorKnocking;
 import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.structure.DoorStructure;

@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;

@@ -12,6 +12,7 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigLoader;
 import com.grahambartley.moredoors.config.ServerConfigService;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import java.time.Instant;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.test.GameTest;

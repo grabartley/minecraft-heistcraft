@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.pet.PetFlapColumn;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;

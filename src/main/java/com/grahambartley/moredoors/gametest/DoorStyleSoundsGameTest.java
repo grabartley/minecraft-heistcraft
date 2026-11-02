@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.sound.ModSounds;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

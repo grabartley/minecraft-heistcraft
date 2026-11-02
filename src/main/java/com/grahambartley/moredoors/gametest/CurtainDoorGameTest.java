@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.entity.DyedSlidingDoorBlockEntity;
 import com.grahambartley.moredoors.dye.DoorDye;
 import com.grahambartley.moredoors.dye.DoorDyeingRecipe;
 import com.grahambartley.moredoors.dye.DoorPainting;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import java.util.List;

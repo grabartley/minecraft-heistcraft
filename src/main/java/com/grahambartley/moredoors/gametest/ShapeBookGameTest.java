@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.gametest.audit.BlockShape;
 import com.grahambartley.moredoors.gametest.audit.ShapeBook;
+import com.grahambartley.moredoors.gametest.vault.VaultTestRig;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;

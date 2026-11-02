@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault.alarm;
 
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -57,7 +58,9 @@ public final class VaultBells {
   }
 
   public static void rung(final ServerWorld world, final BlockPos bell) {
-    bellSite(world, bell).ifPresent(site -> VaultHeat.raiseToBand(world, site, HeatBand.ALARM));
+    bellSite(world, bell)
+        .ifPresent(
+            site -> VaultHeat.raiseToBand(world, site, HeatBand.ALARM, HeatSource.BELL_RUNG));
   }
 
   public static void ringAll(final ServerWorld world, final VaultSite site) {

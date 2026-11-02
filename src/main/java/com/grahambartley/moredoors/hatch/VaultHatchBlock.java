@@ -6,12 +6,14 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.sound.VaultTravelSounds;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.server.world.ServerWorld;
@@ -86,5 +88,15 @@ public class VaultHatchBlock extends HatchBlock {
   @Override
   public Optional<SoundCue> travelAt(final double progress) {
     return VaultTravelSounds.at(progress);
+  }
+
+  @Override
+  public TravelChange travelBetween(final double before, final double now) {
+    return VaultTravelSounds.between(before, now);
+  }
+
+  @Override
+  public List<SoundCue> travelAll() {
+    return VaultTravelSounds.all();
   }
 }

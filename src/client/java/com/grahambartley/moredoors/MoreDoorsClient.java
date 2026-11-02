@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.client.config.ClientStatePaths;
 import com.grahambartley.moredoors.client.config.SettingsHint;
 import com.grahambartley.moredoors.client.config.SyncedServerConfig;
 import com.grahambartley.moredoors.client.gui.LockpickingScreen;
+import com.grahambartley.moredoors.client.gui.heat.VaultHeatHud;
 import com.grahambartley.moredoors.client.lock.ClientDoorLocks;
 import com.grahambartley.moredoors.client.lock.ClientLockUse;
 import com.grahambartley.moredoors.client.lock.ClientPicking;
@@ -100,6 +101,7 @@ public class MoreDoorsClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();
+    VaultHeatHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);
     UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));

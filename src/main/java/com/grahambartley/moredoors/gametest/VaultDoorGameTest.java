@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
@@ -23,6 +24,7 @@ import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -84,6 +86,33 @@ public final class VaultDoorGameTest implements FabricGameTest {
     return ((AnimatedLeafBlockEntity) context.getWorld().getBlockEntity(door.origin()))
         .motion()
         .progressAt(context.getWorld().getTime());
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void theRumbleIsCutAsTheLeafStops(final TestContext context) {
+    final ConnectedTestPlayer listener =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, new BlockPos(4, 1, 2));
+    final DoorStructure door = place(context, 2, 3);
+    final Identifier rumble = DoorSoundEvents.VAULT_RUMBLE.getId();
+    toggle(context, door);
+    context.waitAndRun(
+        SWING + 5L,
+        () -> {
+          context.assertTrue(
+              listener.receivedStops().contains(rumble), "Landing should cut the opening rumble");
+          listener.forgetReceived();
+          toggle(context, door);
+          final long leafEnds = (long) Math.ceil(SWING * (1.0 - VaultSwing.LEAF_STARTS)) + 2L;
+          context.waitAndRun(
+              leafEnds,
+              () -> {
+                context.assertTrue(isMoving(context, door), "The handle should still be turning");
+                context.assertTrue(
+                    listener.receivedStops().contains(rumble),
+                    "The rumble should stop with the leaf, before the handle ends");
+                ConnectedTestPlayer.finish(context, listener.player());
+              });
+        });
   }
 
   @CustomTestProvider

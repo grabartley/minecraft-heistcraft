@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.network.RangedSoundPayload;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -15,10 +16,20 @@ public final class SoundPlayer {
 
   private static final SoundPlayer SHARED = playNetworking();
 
+  private static final int STOP_MARGIN = 16;
+
   private final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender;
+  private final BiConsumer<ServerPlayerEntity, StopSoundS2CPacket> stopper;
 
   public SoundPlayer(final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender) {
+    this(sender, (listener, packet) -> listener.networkHandler.sendPacket(packet));
+  }
+
+  public SoundPlayer(
+      final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender,
+      final BiConsumer<ServerPlayerEntity, StopSoundS2CPacket> stopper) {
     this.sender = sender;
+    this.stopper = stopper;
   }
 
   public static SoundPlayer playNetworking() {
@@ -52,6 +63,16 @@ public final class SoundPlayer {
 
   public void toPlayerFrom(final ServerPlayerEntity player, final Vec3d pos, final SoundCue cue) {
     sender.accept(player, RangedSoundPayload.of(cue, pos));
+  }
+
+  public void stopAtBlock(final ServerWorld world, final BlockPos pos, final SoundCue cue) {
+    final Vec3d source = Vec3d.ofCenter(pos);
+    final StopSoundS2CPacket packet = new StopSoundS2CPacket(cue.sound().getId(), cue.category());
+    for (final ServerPlayerEntity listener : world.getPlayers()) {
+      if (hears(listener.getEyePos(), source, cue.radius() + STOP_MARGIN)) {
+        stopper.accept(listener, packet);
+      }
+    }
   }
 
   private int at(

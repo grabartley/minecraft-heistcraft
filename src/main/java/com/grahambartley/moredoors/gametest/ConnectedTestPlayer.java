@@ -12,11 +12,13 @@ import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -79,6 +81,17 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return sounds;
+  }
+
+  public List<Identifier> receivedStops() {
+    channel.flushOutbound();
+    final List<Identifier> stops = new ArrayList<>();
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof StopSoundS2CPacket packet) {
+        stops.add(packet.getSoundId());
+      }
+    }
+    return stops;
   }
 
   public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {

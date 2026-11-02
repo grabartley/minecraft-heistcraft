@@ -12,6 +12,7 @@ public final class ClientStateOptions {
   public static final String SECTION = "client";
   public static final String SHOW_SETTINGS_HINT = OptionIds.of(SECTION, "showSettingsHint");
   public static final String SIREN_LIGHTS = OptionIds.of(SECTION, "sirenLights");
+  public static final String HEAT_HUD = OptionIds.of(SECTION, "heatHud");
 
   private static final List<ConfigOption<ClientState>> OPTIONS = buildOptions();
   private static final ConfigSection<ClientState> CLIENT_SECTION =
@@ -33,6 +34,7 @@ public final class ClientStateOptions {
             SHOW_SETTINGS_HINT,
             state -> !state.configScreenHintShown(),
             (state, show) -> state.withConfigScreenHintShown(!show)),
-        new BooleanOption<>(SIREN_LIGHTS, ClientState::sirenLights, ClientState::withSirenLights));
+        new BooleanOption<>(SIREN_LIGHTS, ClientState::sirenLights, ClientState::withSirenLights),
+        new BooleanOption<>(HEAT_HUD, ClientState::heatHud, ClientState::withHeatHud));
   }
 }

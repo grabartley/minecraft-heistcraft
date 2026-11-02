@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.client.camouflage.CamouflageRebuilds;
+import com.grahambartley.moredoors.client.gui.heat.VaultHeatHud;
 import com.grahambartley.moredoors.client.render.siren.VaultSiren;
 import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
@@ -39,6 +40,8 @@ public final class ModNetworkingClient {
         });
     ClientPlayNetworking.registerGlobalReceiver(
         VaultBandPayload.ID, (payload, context) -> VaultSiren.receive(payload.band()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        VaultHeatPayload.ID, (payload, context) -> VaultHeatHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         RangedSoundPayload.ID,
         (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));

@@ -16,6 +16,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class VaultTypeTest {
 
   private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
+  private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
 
   @ParameterizedTest
   @CsvSource({
@@ -39,7 +40,7 @@ class VaultTypeTest {
   @DisplayName("a structure is found by its id, and nothing generates with vaults off")
   void named(final VaultType type) {
     assertEquals(Optional.of(type), VaultType.named(type.id()));
-    assertFalse(type.generates(VaultConfig.DEFAULT));
+    assertFalse(type.generates(OFF));
     assertTrue(type.generates(ON));
     assertEquals(100, type.rarityPercent(ON));
   }

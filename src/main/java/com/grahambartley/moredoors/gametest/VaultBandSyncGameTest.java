@@ -1,8 +1,15 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.network.VaultBandPayload;
+import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.alarm.VaultBandSync;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
+import com.grahambartley.moredoors.vault.heat.VaultHeat;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -10,6 +17,31 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 
 public final class VaultBandSyncGameTest implements FabricGameTest {
+
+  private static final List<Integer> RISES = new ArrayList<>();
+  private static final List<HeatSource> SOURCES = new ArrayList<>();
+
+  static {
+    VaultEvents.HEAT_CHANGED.register(
+        (world, site, source, rise) -> {
+          RISES.add(rise);
+          source.ifPresent(SOURCES::add);
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = "vault-heat-event", tickLimit = 20)
+  public void aRiseReportsItsSizeAndCause(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    RISES.clear();
+    SOURCES.clear();
+    VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE);
+    context.assertTrue(RISES.equals(List.of(12)), "The rise should be the tripwire's heat");
+    context.assertTrue(
+        SOURCES.equals(List.of(HeatSource.TRIPWIRE)), "The cause should be the tripwire");
+    VaultHeat.setHeat(context.getWorld(), rig.site(), rig.site().run().heat());
+    context.assertTrue(RISES.size() == 1, "No change in heat should report nothing");
+    rig.finish();
+  }
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, tickLimit = 20)
   public void aPlayerWithoutTheModIsNeverSentTheBand(final TestContext context) {

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.vault.heat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.EnglishText;
 import com.grahambartley.moredoors.lock.LockMetal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,16 @@ class HeatSourceTest {
   void snappedPickOutweighsASlip() {
     for (final LockMetal metal : LockMetal.values()) {
       assertTrue(HeatSource.SNAPPED_PICK.heat() > HeatSource.slipHeat(metal));
+    }
+  }
+
+  @Test
+  @DisplayName("every source is named in English for the heat panel")
+  void everySourceHasText() {
+    for (final HeatSource source : HeatSource.values()) {
+      assertTrue(
+          EnglishText.hasTextFor("more-doors.hud.heat.source." + source.key()),
+          "No text for " + source);
     }
   }
 

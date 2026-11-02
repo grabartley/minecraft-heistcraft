@@ -6,7 +6,7 @@ This is the design behind [PRD sections 5.24 and 5.26](../prd.md), and the pick 
 
 Illagers bank the loot from their raids. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you slip, the bells start, the shutters drop, and the building tries to kill you.
 
-Off by default. Only new chunks. Your existing locks, picks and vault doors become the whole game loop, so it feels like what the mod was always building toward.
+On by default, with a setting to turn it off. Only new chunks. Your existing locks, picks and vault doors become the whole game loop, so it feels like what the mod was always building toward.
 
 - Six structures: one for each metal, plus a bank with three tiers.
 - Two ways in: quietly with a pick, or loudly with a drill.
@@ -18,7 +18,7 @@ Off by default. Only new chunks. Your existing locks, picks and vault doors beco
 
 ### One heist, six beats
 
-Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You read it from bells, the klaxon, lamps, music and footsteps.
+Each structure keeps one shared heat value, 0 to 100. You read it from bells, the klaxon, lamps, music, footsteps and the heat panel.
 
 **1 Find** Buy a survey map from a master locksmith or a Fence, or stumble on one
 
@@ -52,15 +52,17 @@ Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You r
 
 **What buys it back** Waiting in the dark. Cutting bell pulls before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
-**Klaxon** A dedicated sound that does not read as a raid horn, played from the lamps so it has direction, in a sound category players do not usually mute. It runs for as long as the band holds.
+**Klaxon** A recording of a real WWII US Navy submarine dive alarm, which does not read as a raid horn, played from the lamps so it has direction, in a sound category players do not usually mute. It runs for as long as the band holds.
 
 **Siren light** Vanilla block light is white, stored per block and slow to change, so the siren is three cheap layers that work together:
 
 1. **Rotating beams.** A block entity renderer on the lamp draws a spinning reflector and two opposite cone beams, additive and full bright. A raycast stops each beam at a wall, where a soft red patch sweeps across it.
-2. **Red room pulse.** While a player is inside an alarmed site, the block light colours in the lightmap tint red on a smooth pulse, so every torch lit surface reacts. One client class drives the strength.
+2. **Red room pulse.** While a player is inside an alarmed site, the block light colours in the lightmap tint red on a smooth pulse, so every torch lit surface reacts. One client class drives the strength. The lightmap is redrawn without the tint once the world is finished, because the hand and the interface read the same texture.
 3. **Block light pulse.** The lamp's own light level beats on the server's 2 second pulse, and changes state only on that beat, so there is no lighting storm.
 
 The server sends each client the band for the site it is in, on entry and on change. All other timing comes from world time, so lamps turn together on every client.
+
+**Heat panel** A small tooltip style panel in the top left shows the player what the game is thinking. A feather, spyglass, bell or TNT stands for the band, next to a line such as "Someone heard that...". A bar shows the heat, with the band limits marked. Below it, the clean run line tells them what the run needs. Each rise pops up a line under the panel with its cause, such as "+10 Butterfingers! A pick slipped", and gives the panel a small jolt. It only shows inside a vault, and players can turn it off.
 
 **Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world. A reset walks the structure one chunk a tick, carries on after a restart, and holds back the re-arm until it is done.
 
@@ -402,7 +404,7 @@ Every vault room piece has a one block jacket of ordinary blocks round its shell
 
 Models and animation use the bbmodel MCP, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.
 
-**World options:** vaultsEnabled is off by default, per world, and affects new chunks only. Turning it off later leaves generated vaults in place. Deeds and lava item loss are on by default.
+**World options:** vaultsEnabled is on by default, per world, and affects new chunks only. Turning it off later leaves generated vaults in place. Deeds and lava item loss are on by default.
 
 ### Decided
 

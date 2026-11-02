@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.block.StructureBlock;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import java.util.EnumSet;
@@ -21,7 +22,6 @@ import net.minecraft.world.RaycastContext;
 
 public final class CheckOpenDoorGoal extends Goal {
 
-  public static final int FOUND_OPEN_HEAT = 6;
   private static final int LOOK_EVERY_CHECKS = 20;
   private static final int REACH = 7;
   private static final int RISE = 2;
@@ -88,7 +88,7 @@ public final class CheckOpenDoorGoal extends Goal {
 
   private void report(final ServerWorld world, final VaultSite site) {
     VaultNoise.hear(world, site, door);
-    VaultHeat.raise(world, site, FOUND_OPEN_HEAT);
+    VaultHeat.add(world, site, HeatSource.FOUND_OPEN);
   }
 
   private Optional<BlockPos> findOpenDoor() {

@@ -19,7 +19,7 @@ class VaultConfigTest {
   @Test
   @DisplayName("the defaults are the ones the PRD states")
   void documentedDefaults() {
-    assertFalse(DEFAULT.vaultsEnabled());
+    assertTrue(DEFAULT.vaultsEnabled());
     assertTrue(DEFAULT.waystationEnabled());
     assertEquals(100, DEFAULT.vaultRarity());
     assertEquals(25, DEFAULT.heatStirring());

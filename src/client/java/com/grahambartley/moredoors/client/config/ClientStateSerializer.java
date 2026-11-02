@@ -13,6 +13,7 @@ public final class ClientStateSerializer {
 
   static final String KEY_CONFIG_SCREEN_HINT_SHOWN = "configScreenHintShown";
   static final String KEY_SIREN_LIGHTS = "sirenLights";
+  static final String KEY_HEAT_HUD = "heatHud";
 
   private ClientStateSerializer() {}
 
@@ -20,6 +21,7 @@ public final class ClientStateSerializer {
     final JsonObject root = new JsonObject();
     root.addProperty(KEY_CONFIG_SCREEN_HINT_SHOWN, state.configScreenHintShown());
     root.addProperty(KEY_SIREN_LIGHTS, state.sirenLights());
+    root.addProperty(KEY_HEAT_HUD, state.heatHud());
     return GSON.toJson(root);
   }
 
@@ -37,7 +39,8 @@ public final class ClientStateSerializer {
         new ClientState(
             readBoolean(
                 root, KEY_CONFIG_SCREEN_HINT_SHOWN, ClientState.DEFAULT_CONFIG_SCREEN_HINT_SHOWN),
-            readBoolean(root, KEY_SIREN_LIGHTS, ClientState.DEFAULT_SIREN_LIGHTS)));
+            readBoolean(root, KEY_SIREN_LIGHTS, ClientState.DEFAULT_SIREN_LIGHTS),
+            readBoolean(root, KEY_HEAT_HUD, ClientState.DEFAULT_HEAT_HUD)));
   }
 
   private static boolean readBoolean(

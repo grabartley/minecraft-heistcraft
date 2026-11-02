@@ -652,7 +652,7 @@ Every feature below has one settings section, following the same shape: one type
 | `hatches` | `maxHatchSize` | 5 | 1 or more |
 | `hatches` | `splitWideHatches` | On | |
 | `hatches` | `trapdoorLocksEnabled` | On | |
-| `vaults` | `vaultsEnabled` | Off | |
+| `vaults` | `vaultsEnabled` | On | |
 | `vaults` | `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | |
 | `vaults` | `vaultRarity` | 100% | 25 to 400%, of the spacing and separation in 5.24 |
 | `vaults` | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100% | 25 to 400%, on top of `vaultRarity` |
@@ -1008,7 +1008,7 @@ Locks fit trapdoors. A hatch fills a floor opening with one item, the way a door
 
 Rare structures hide illager treasuries behind sealed vault doors. The player finds one, cases it, picks the lock or drills the door, takes their share, and gets out. Slip up and the bells ring, enemies flood in, and the building's own trap starts.
 
-Vaults are off by default. Each structure can be turned off on its own, and every number here can be set, as the `vaults` section lists.
+Vaults are on by default. They can be turned off with `vaultsEnabled`, each structure can be turned off on its own, and every number here can be set, as the `vaults` section lists.
 
 | Structure | Lock | Found in | Spacing and separation, in chunks | Failsafe |
 |---|---|---|---|---|
@@ -1023,7 +1023,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 
 | Requirement | Statement |
 |---|---|
-| HEIST-1 | Vaults are a per-world option, off by default, and only ever affect newly generated chunks. Turning it off stops new vaults, and vaults that already generated keep working |
+| HEIST-1 | Vaults are a per-world option, on by default, and only ever affect newly generated chunks. Turning it off stops new vaults, and vaults that already generated keep working |
 | HEIST-2 | A vault room is enclosed on all six sides by a reinforced shell. A structure whose vault room would reach a chunk older than it retires when it is found, with no key and no loot |
 | HEIST-3 | A shell block and a sealed vault door cannot be broken in survival or adventure, cannot be moved by a piston, and resist explosions, withers, and dragons as bedrock does |
 | HEIST-4 | Shell blocks have no item, no recipe, and no drop, so a player can never obtain or place one |
@@ -1040,11 +1040,14 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
 | HEIST-11 | Slips, or giving up part way in timer mode, snapped picks, being seen, tripwires, loud movement, and each box looted past the first add heat. A harder lock's slip adds more |
 | HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
-| HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, and enemy behaviour, with no meter on the screen |
+| HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, enemy behaviour, and the heat panel |
+| HEIST-70 | Inside a structure, a small panel in vanilla tooltip style sits in the top left of the screen. It shows the heat on a bar with the band limits marked, the band as a short line of text, and an item that stands for the band. It hides with the HUD and the debug screen, and when the player leaves |
+| HEIST-71 | Each rise in heat shows a short line under the panel with its size and cause. Repeats of one cause share a line, at most three lines show, each fades after four seconds, and the panel gives a small jolt. Cooling shows no line |
+| HEIST-72 | The panel shows the state of the player's clean run: still possible while quiet, needs heat to fall while stirring, blown at alarm or above, and banked once they have taken the top prize at quiet heat |
 | HEIST-14 | At stirring, where a structure has guards, they walk to the last noise, and a Bellringer runs for a bell pull. Stopping the Bellringer lets heat cool. A rung bell raises heat to alarm |
 | HEIST-15 | At alarm, where a structure has them, bells ring, shutters fall on side routes, and squads leave barracks doors, scaled by the number of players nearby |
-| HEIST-56 | In every structure, a klaxon sounds from the lamps through alarm and failsafe, and stops when heat falls below alarm. It is heard inside the building and near its outside, and no alarm cue depends on the music slider |
-| HEIST-57 | Through alarm and failsafe, each vault lamp turns red beams that stop at walls and sweep a red patch across them, surfaces lit by block light pulse red for a player inside the structure, and the lamp's own light beats slowly. All of it falls away as heat falls |
+| HEIST-56 | In every structure, a klaxon, a recording of a real submarine dive alarm, sounds from the lamps through alarm and failsafe, and stops when heat falls below alarm. It is heard inside the building and near its outside, and no alarm cue depends on the music slider |
+| HEIST-57 | Through alarm and failsafe, each vault lamp turns red beams that stop at walls and sweep a red patch across them, surfaces lit by block light pulse red for a player inside the structure, and the lamp's own light beats slowly. The pulse is drawn on the world only, so the first person hand, held items, and the interface keep their colours. All of it falls away as heat falls |
 | HEIST-16 | At failsafe, a thirty second warning plays, then the structure's failsafe runs. Both wait while no player is at the structure, and go on from where they stopped |
 | HEIST-17 | Taking a vault's top prize always raises heat to alarm. Clean run rewards judge heat as it stood just before |
 | HEIST-18 | Levels of one structure share one heat value |
@@ -1128,7 +1131,7 @@ Vaults are off by default. Each structure can be turned off on its own, and ever
 | HEIST-68 | Every room can be named by looking at it, and every structure holds lore books and a room built around a story |
 | HEIST-69 | A structure's decorative blocks, which do not include bell pulls, have no effect on play, sit in the creative tab, and drop nothing when broken |
 
-**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; a heat meter on the screen; vaults in chunks that already exist; a Bellringer ringing a bell any way but by its pull.
+**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; vaults in chunks that already exist; a Bellringer ringing a bell any way but by its pull.
 
 **Enforcement:** the server owns heat, the seal, every failsafe, and each player's share. A client cannot report that it was unseen.
 
@@ -1250,7 +1253,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Which players are in range of an automatic door | Draws the door opening |
 | Which entities pass through a pet door, and whether a drawbridge may lower | Draws the flap and the deck |
 | A camouflage door's look per cell | Draws the copied block |
-| Heat, failsafes, and each player's vault share | Plays the sounds it is sent, and draws the siren light for the heat band it is told, timed from world time so every client matches |
+| Heat, failsafes, and each player's vault share | Plays the sounds it is sent, draws the siren light for the heat band it is told, timed from world time so every client matches, and draws the heat panel from the reading it is sent |
 | Each enemy's state, and when its attack lands | Plays that state's animation |
 
 | Requirement | Statement |
@@ -1363,7 +1366,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
-| A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off |
+| A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off |
 
 ### Compatibility
 

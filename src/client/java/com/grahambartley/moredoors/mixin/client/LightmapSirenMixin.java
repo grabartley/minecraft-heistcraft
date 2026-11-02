@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.mixin.client;
 
+import com.grahambartley.moredoors.client.render.siren.SirenLightmap;
 import com.grahambartley.moredoors.client.render.siren.SirenTint;
 import com.grahambartley.moredoors.client.render.siren.VaultSiren;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -8,10 +9,23 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.texture.NativeImage;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(LightmapTextureManager.class)
-abstract class LightmapSirenMixin {
+abstract class LightmapSirenMixin implements SirenLightmap {
+
+  @Shadow private boolean dirty;
+
+  @Shadow
+  public abstract void update(float tickDelta);
+
+  @Override
+  public void moreDoors$redraw(final float tickDelta) {
+    dirty = true;
+    update(tickDelta);
+    dirty = true;
+  }
 
   @WrapOperation(
       method = "update",
@@ -27,7 +41,7 @@ abstract class LightmapSirenMixin {
       final Operation<Void> original) {
     final MinecraftClient client = MinecraftClient.getInstance();
     final double strength =
-        client.world == null ? 0.0 : VaultSiren.roomStrength(client.world.getTime());
+        client.world == null ? 0.0 : VaultSiren.lightmapStrength(client.world.getTime());
     original.call(
         image,
         blockLight,

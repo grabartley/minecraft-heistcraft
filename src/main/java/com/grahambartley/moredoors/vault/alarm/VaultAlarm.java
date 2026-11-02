@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.vault.alarm;
 
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.VaultTicker;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -20,6 +21,9 @@ public final class VaultAlarm {
     VaultEvents.ENTERED.register(VaultAlarm::onEntered);
     VaultEvents.ARMED.register(VaultBells::matchPulls);
     VaultEvents.LEFT.register((world, site, player) -> VaultBandSync.left(player));
+    VaultEvents.RETIRED.register(
+        (world, site) -> VaultTicker.occupants(world, site).forEach(VaultBandSync::left));
+    VaultHeatSync.register();
   }
 
   private static void onBandChanged(

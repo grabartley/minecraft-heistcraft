@@ -116,7 +116,6 @@ OVERHANG vault/waystation/taiga/cabin_a 6,7,3 | minecraft:spruce_leaves sticks o
 OVERHANG vault/waystation/taiga/cabin_a 6,7,5 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_a turned 0 on SHORE]
 OVERHANG vault/waystation/taiga/cabin_a 7,7,4 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_a turned 0 on SHORE]
 OVERHANG vault/waystation/taiga/cabin_a 8,7,0 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_a turned 0 on SHORE]
-OVERHANG vault/waystation/taiga/cabin_b 14,8,1 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_b turned 2 on FLAT]
 OVERHANG vault/waystation/taiga/cabin_b 23,8,19 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_b turned 3 on FLAT]
 OVERHANG vault/waystation/taiga/cabin_b 24,8,18 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_b turned 3 on FLAT]
 OVERHANG vault/waystation/taiga/cabin_b 24,8,20 | minecraft:spruce_leaves sticks out with nothing under it [waystation_taiga vault/waystation/taiga/cabin_b turned 3 on FLAT]

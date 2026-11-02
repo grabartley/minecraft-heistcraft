@@ -18,6 +18,7 @@ import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -42,6 +43,11 @@ public final class VaultTicker {
         (handler, server) -> holdPlace(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
     VaultEvents.BAND_CHANGED.register(VaultTicker::onBandChanged);
+  }
+
+  public static List<ServerPlayerEntity> occupants(final ServerWorld world, final VaultSite site) {
+    final Set<UUID> inside = OCCUPANTS.getOrDefault(DimensionKey.of(world, site), Set.of());
+    return world.getPlayers(player -> inside.contains(player.getUuid()));
   }
 
   private static void tick(final ServerWorld world) {

@@ -27,6 +27,7 @@ public final class HeatReadout {
   }
 
   private void add(final HeatSource source, final int rise, final long now) {
+    lines.removeIf(line -> line.goneBy(now));
     for (int index = 0; index < lines.size(); index++) {
       if (lines.get(index).source() == source) {
         lines.add(lines.remove(index).plus(rise, now));

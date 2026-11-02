@@ -16,10 +16,20 @@ public final class SoundPlayer {
 
   private static final SoundPlayer SHARED = playNetworking();
 
+  private static final int STOP_MARGIN = 16;
+
   private final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender;
+  private final BiConsumer<ServerPlayerEntity, StopSoundS2CPacket> stopper;
 
   public SoundPlayer(final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender) {
+    this(sender, (listener, packet) -> listener.networkHandler.sendPacket(packet));
+  }
+
+  public SoundPlayer(
+      final BiConsumer<ServerPlayerEntity, RangedSoundPayload> sender,
+      final BiConsumer<ServerPlayerEntity, StopSoundS2CPacket> stopper) {
     this.sender = sender;
+    this.stopper = stopper;
   }
 
   public static SoundPlayer playNetworking() {
@@ -59,8 +69,8 @@ public final class SoundPlayer {
     final Vec3d source = Vec3d.ofCenter(pos);
     final StopSoundS2CPacket packet = new StopSoundS2CPacket(cue.sound().getId(), cue.category());
     for (final ServerPlayerEntity listener : world.getPlayers()) {
-      if (hears(listener.getEyePos(), source, cue.radius())) {
-        listener.networkHandler.sendPacket(packet);
+      if (hears(listener.getEyePos(), source, cue.radius() + STOP_MARGIN)) {
+        stopper.accept(listener, packet);
       }
     }
   }

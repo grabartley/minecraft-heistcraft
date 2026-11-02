@@ -12,7 +12,7 @@ public enum HeatSource {
   LOUD_MOVEMENT(1),
   EXTRA_BOX(8),
   SCULK_NOISE(6),
-  FOUND_OPEN(0),
+  FOUND_OPEN(6),
   BELL_RUNG(0),
   DRILL(0),
   TOP_PRIZE(0),

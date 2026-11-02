@@ -12,9 +12,12 @@ public final class VaultTravelSounds {
     return of(VaultSwing.phaseAt(progress));
   }
 
-  public static List<SoundCue> endedBetween(final double before, final double now) {
+  public static TravelChange between(final double before, final double now) {
     final VaultSwing.Phase ended = VaultSwing.phaseAt(before);
-    return ended == VaultSwing.phaseAt(now) ? List.of() : of(ended).stream().toList();
+    final VaultSwing.Phase began = VaultSwing.phaseAt(now);
+    return ended == began
+        ? TravelChange.NONE
+        : new TravelChange(of(ended).stream().toList(), of(began));
   }
 
   public static List<SoundCue> all() {

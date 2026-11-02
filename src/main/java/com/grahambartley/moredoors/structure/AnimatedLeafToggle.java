@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
+import com.grahambartley.moredoors.sound.TravelChange;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.Block;
@@ -66,18 +67,7 @@ public final class AnimatedLeafToggle {
     final SlideMotion motion = found.get().motion();
     if (!motion.settledAt(world.getTime())) {
       if (!SilentDoors.isSilent(block)) {
-        stop(
-            world,
-            structure,
-            leaf.travelEndedBetween(
-                motion.progressAt(world.getTime() - STEP_TICKS),
-                motion.progressAt(world.getTime())));
-      }
-      if (!SilentDoors.isSilent(block)
-          && leaf.travelEveryTicks() > 0
-          && (world.getTime() - motion.startTick()) % leaf.travelEveryTicks() == 0) {
-        leaf.travelAt(motion.progressAt(world.getTime()))
-            .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
+        playTravel(world, structure, leaf, motion);
       }
       world.scheduleBlockTick(structure.origin(), block, STEP_TICKS);
       return false;
@@ -90,6 +80,23 @@ public final class AnimatedLeafToggle {
           .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
     }
     return true;
+  }
+
+  private static void playTravel(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final AnimatedLeafDoor leaf,
+      final SlideMotion motion) {
+    final long now = world.getTime();
+    final double progress = motion.progressAt(now);
+    final TravelChange change = leaf.travelBetween(motion.progressAt(now - STEP_TICKS), progress);
+    stop(world, structure, change.ended());
+    final boolean onTheBeat =
+        leaf.travelEveryTicks() > 0 && (now - motion.startTick()) % leaf.travelEveryTicks() == 0;
+    change
+        .began()
+        .or(() -> onTheBeat ? leaf.travelAt(progress) : Optional.empty())
+        .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
   }
 
   private static void stop(

@@ -27,8 +27,10 @@ Lamps gain a block entity with no saved data. A lamp from an older world gets on
 
 ## Update: the tint stays on the world
 
-The hand and every GUI item draw from the same lightmap as the world, and GUI items use full block light. So the pulse turned the hotbar, text and held items red. After `WorldRenderEvents.END` the lightmap is now redrawn without the tint, and the next frame draws it tinted again. This costs one extra 16 by 16 upload a frame, only while a siren is running.
+The hand and every GUI item draw from the same lightmap as the world, and GUI items use full block light. So the pulse turned the hotbar, text and held items red. After `WorldRenderEvents.END` the lightmap is now redrawn without the tint, and the next frame draws it tinted again. Vanilla redraws the lightmap once per game tick. This redraws it twice a frame, only while a siren is running, and each redraw is one 16 by 16 upload.
 
-We looked at the cast light pass in Hardwired (its ADR 0004). It would keep colour off the hand and interface too, and its light would come from the lamps and not from any block light. It costs about 680 lines plus tests copied between mods, a worker thread mesh, and a known fault with shader packs. It would replace about 60 lines here. It would improve the look but not simplify the code, so we did not use it.
+We looked at the cast light pass in Hardwired (its ADR 0004). It would keep colour off the hand and interface too, and its light would come from the lamps and not from any block light. It costs about 680 lines plus tests copied between mods, a worker thread mesh, and a known fault with shader packs. It would replace about 60 lines here.
 
-The klaxon is now a public domain recording of a WWII US Navy submarine dive alarm, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WWII_submarine_dive_klaxon.ogg). It is cut to two blasts of 1.85 seconds to fit the two second pulse, so `tools/sounds/klaxon.py` is gone.
+A stop for a travel sound goes out by sound id, so it also cuts the same sound from another vault door in earshot. A door broken mid-swing sends no stop, so its sound plays out. It would improve the look but not simplify the code, so we did not use it.
+
+The klaxon is now a public domain recording of a WWII US Navy submarine dive alarm, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WWII_submarine_dive_klaxon.ogg). It is cut to two blasts of 1.82 seconds to fit the two second pulse, so `tools/sounds/klaxon.py` is gone.

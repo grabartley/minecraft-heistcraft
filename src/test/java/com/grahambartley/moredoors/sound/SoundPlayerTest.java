@@ -1,13 +1,17 @@
 package com.grahambartley.moredoors.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +34,25 @@ class SoundPlayerTest {
   @DisplayName("distance is measured in three dimensions, so a floor between counts")
   void measuresInThreeDimensions(final double across, final double up, final boolean hears) {
     assertEquals(hears, SoundPlayer.hears(DOOR.add(across, up, 0), DOOR, 15));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"20,1", "32,1", "33,0"})
+  @DisplayName("a stop also reaches a player just out of earshot, who could walk back into it")
+  void aStopReachesPastTheRadius(final double distance, final int stops) {
+    final List<StopSoundS2CPacket> sent = new ArrayList<>();
+    final ServerPlayerEntity player = mock(ServerPlayerEntity.class);
+    when(player.getEyePos()).thenReturn(DOOR.add(distance, 0, 0));
+    final ServerWorld world = mock(ServerWorld.class);
+    doReturn(List.of(player)).when(world).getPlayers();
+
+    new SoundPlayer((listener, payload) -> {}, (listener, packet) -> sent.add(packet))
+        .stopAtBlock(
+            world,
+            BlockPos.ofFloored(DOOR),
+            SoundCue.block(SoundEvents.BLOCK_DISPENSER_FAIL, 1.0f, 1.0f));
+
+    assertEquals(stops, sent.size());
   }
 
   @Test

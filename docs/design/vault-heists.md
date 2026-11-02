@@ -18,7 +18,7 @@ On by default, with a setting to turn it off. Only new chunks. Your existing loc
 
 ### One heist, six beats
 
-Each structure keeps one shared heat value, 0 to 100. There is no HUD bar. You read it from bells, the klaxon, lamps, music and footsteps.
+Each structure keeps one shared heat value, 0 to 100. You read it from bells, the klaxon, lamps, music, footsteps and the heat panel.
 
 **1 Find** Buy a survey map from a master locksmith or a Fence, or stumble on one
 

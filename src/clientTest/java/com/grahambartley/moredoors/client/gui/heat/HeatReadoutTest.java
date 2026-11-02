@@ -44,6 +44,17 @@ class HeatReadoutTest {
   }
 
   @Test
+  @DisplayName("a repeat of an expired cause starts a fresh line")
+  void expiredLinesDoNotAddUp() {
+    final HeatReadout readout = new HeatReadout();
+    readout.receive(rise(HeatSource.SEEN, 15), 0L);
+    readout.receive(rise(HeatSource.SEEN, 15), HeatRiseLine.SHOWN_TICKS);
+    assertEquals(
+        List.of(new HeatRiseLine(HeatSource.SEEN, 15, HeatRiseLine.SHOWN_TICKS)),
+        readout.linesAt(HeatRiseLine.SHOWN_TICKS));
+  }
+
+  @Test
   @DisplayName("only the latest few lines stay")
   void keepsTheLatest() {
     final HeatReadout readout = new HeatReadout();

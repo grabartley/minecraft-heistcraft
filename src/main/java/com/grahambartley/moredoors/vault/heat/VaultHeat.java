@@ -27,6 +27,10 @@ public final class VaultHeat {
             });
   }
 
+  public static void add(final ServerWorld world, final VaultSite site, final HeatSource source) {
+    raise(world, site, source, source.heat());
+  }
+
   public static void raise(
       final ServerWorld world, final VaultSite site, final HeatSource source, final int amount) {
     final VaultConfig config = ServerConfigHolder.current().vaults();

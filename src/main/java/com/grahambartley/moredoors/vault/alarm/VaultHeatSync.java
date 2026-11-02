@@ -6,7 +6,7 @@ import com.grahambartley.moredoors.network.VaultHeatPayload;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.heat.CleanRun;
 import com.grahambartley.moredoors.vault.heat.HeatSource;
-import com.grahambartley.moredoors.vault.seal.VaultWards;
+import com.grahambartley.moredoors.vault.heat.VaultTicker;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import java.util.Optional;
@@ -25,7 +25,7 @@ public final class VaultHeatSync {
     VaultEvents.LEFT.register((world, site, player) -> send(player, VaultHeatPayload.OUTSIDE));
     VaultEvents.RETIRED.register(
         (world, site) ->
-            VaultAudience.of(world, site)
+            VaultTicker.occupants(world, site)
                 .forEach(player -> send(player, VaultHeatPayload.OUTSIDE)));
   }
 
@@ -34,8 +34,7 @@ public final class VaultHeatSync {
       final VaultSite site,
       final Optional<HeatSource> source,
       final int rise) {
-    VaultAudience.of(world, site).stream()
-        .filter(player -> !VaultWards.isExempt(player))
+    VaultTicker.occupants(world, site)
         .forEach(player -> send(player, reading(site, player, source, rise)));
   }
 

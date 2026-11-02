@@ -53,7 +53,7 @@ public final class GuardSight {
         if (sees(guard, player)) {
           LAST_SEEN.put(DimensionKey.of(world, site), world.getTime());
           VaultNoise.hear(world, site, player.getBlockPos());
-          VaultHeat.raise(world, site, HeatSource.SEEN, HeatSource.SEEN.heat());
+          VaultHeat.add(world, site, HeatSource.SEEN);
           return;
         }
       }

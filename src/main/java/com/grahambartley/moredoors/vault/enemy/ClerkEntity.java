@@ -119,7 +119,7 @@ public final class ClerkEntity extends CountingOrderEntity {
         .ifPresent(
             site -> {
               VaultNoise.hear(world, site, getBlockPos());
-              VaultHeat.raise(world, site, HeatSource.SEEN, HeatSource.SEEN.heat());
+              VaultHeat.add(world, site, HeatSource.SEEN);
             });
   }
 

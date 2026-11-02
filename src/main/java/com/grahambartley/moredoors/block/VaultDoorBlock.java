@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.sound.VaultTravelSounds;
 import com.grahambartley.moredoors.structure.DoorHinges;
 import com.grahambartley.moredoors.structure.DoorStructure;
@@ -140,8 +141,8 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
   }
 
   @Override
-  public List<SoundCue> travelEndedBetween(final double before, final double now) {
-    return VaultTravelSounds.endedBetween(before, now);
+  public TravelChange travelBetween(final double before, final double now) {
+    return VaultTravelSounds.between(before, now);
   }
 
   @Override

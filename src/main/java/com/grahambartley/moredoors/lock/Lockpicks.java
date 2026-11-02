@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.PickTier;
 import java.util.Optional;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -41,8 +42,10 @@ public final class Lockpicks {
   public static void setWear(final ItemStack stack, final int wear) {
     if (wear > 0) {
       stack.set(LockComponents.pickWear(), wear);
+      stack.set(DataComponentTypes.MAX_STACK_SIZE, 1);
     } else {
       stack.remove(LockComponents.pickWear());
+      stack.remove(DataComponentTypes.MAX_STACK_SIZE);
     }
   }
 
@@ -64,7 +67,13 @@ public final class Lockpicks {
       snap(picker);
       return true;
     }
-    setWear(pick, worn);
+    if (pick.getCount() > 1) {
+      final ItemStack used = pick.split(1);
+      setWear(used, worn);
+      picker.getInventory().offerOrDrop(used);
+    } else {
+      setWear(pick, worn);
+    }
     picker.playerScreenHandler.sendContentUpdates();
     return false;
   }
@@ -78,7 +87,6 @@ public final class Lockpicks {
       return;
     }
     picker.incrementStat(Stats.BROKEN.getOrCreateStat(pick.getItem()));
-    setWear(pick, 0);
     pick.decrement(1);
     picker.playerScreenHandler.sendContentUpdates();
   }

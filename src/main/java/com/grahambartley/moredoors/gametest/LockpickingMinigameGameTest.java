@@ -282,6 +282,30 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aPickWornFromAStackLeavesItAsASingleItem(TestContext context) {
+    final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
+    context.runAtTick(START_TICK, () -> player.getStackInHand(Hand.MAIN_HAND).setCount(3));
+
+    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(WORK_TICK + 4, () -> player.closeHandledScreen());
+    context.runAtTick(
+        WORK_TICK + 6,
+        () -> {
+          final ItemStack hand = player.getStackInHand(Hand.MAIN_HAND);
+          context.assertEquals(2, hand.getCount(), "The stack should give up one pick");
+          context.assertEquals(0, Lockpicks.wearOf(hand), "The stack should stay unworn");
+          final ItemStack worn =
+              player.getInventory().main.stream()
+                  .filter(stack -> Lockpicks.isLockpick(stack) && Lockpicks.wearOf(stack) > 0)
+                  .findFirst()
+                  .orElseThrow();
+          context.assertEquals(1, worn.getCount(), "The worn pick should stand alone");
+          context.assertEquals(1, worn.getMaxCount(), "A worn pick should not stack");
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aBrokenPickPullsASparePickFromTheInventory(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
     context.runAtTick(

@@ -477,12 +477,12 @@
 			"color": 0,
 			"type": "cube",
 			"from": [
-				7.25,
+				7,
 				8.5,
 				7.5
 			],
 			"to": [
-				8.75,
+				9,
 				15.5,
 				8.5
 			],
@@ -566,12 +566,12 @@
 			"color": 0,
 			"type": "cube",
 			"from": [
-				7.25,
+				7,
 				15.5,
 				7.5
 			],
 			"to": [
-				10.25,
+				11.25,
 				17,
 				8.5
 			],
@@ -655,12 +655,12 @@
 			"color": 0,
 			"type": "cube",
 			"from": [
-				8.75,
-				14,
+				9.75,
+				13.75,
 				7.5
 			],
 			"to": [
-				10.25,
+				11.25,
 				15.5,
 				8.5
 			],
@@ -771,15 +771,17 @@
 	],
 	"textures": [
 		{
-			"path": "",
+			"uuid": "dfafad6f-9176-43c7-af76-830093d002c9",
 			"name": "lockpick",
-			"folder": "",
-			"namespace": "",
-			"id": "0",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAa0lEQVR4nGM8efbSfwYouHj5GozJcOL4cQZiABNRqga1ASwf9jbDOZ9vPISzf91+RZwBV5A0nSdSE4oBOhryWCXO08sFjE+ev4KngwuXrsIl9uzZO2LSgQA/L5wjJCQIZ/PyIsRp6oKBNwAAWLImLJPkzOsAAAAASUVORK5CYII=",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
 			"uv_height": 16,
+			"folder": "",
+			"namespace": "",
+			"id": "0",
 			"particle": false,
 			"use_as_default": false,
 			"layers_enabled": false,
@@ -793,9 +795,7 @@
 			"visible": true,
 			"internal": true,
 			"saved": false,
-			"uuid": "dfafad6f-9176-43c7-af76-830093d002c9",
-			"relative_path": "",
-			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAa0lEQVR4nGM8efbSfwYouHj5GozJcOL4cQZiABNRqga1ASwf9jbDOZ9vPISzf91+RZwBV5A0nSdSE4oBOhryWCXO08sFjE+ev4KngwuXrsIl9uzZO2LSgQA/L5wjJCQIZ/PyIsRp6oKBNwAAWLImLJPkzOsAAAAASUVORK5CYII="
+			"relative_path": ""
 		}
 	],
 	"variable_placeholders": "",

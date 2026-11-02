@@ -403,7 +403,7 @@ Holding a lockpick, the player right-clicks a locked door. Shift right-clicking 
 | PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
 | PICK-5 | A lockpick wears as a tool, and wear stays on the pick. A full strain bar breaks the pick outright. The bar fills faster on a worn pick, in step with the durability it has left. Strain never eases during an attempt, except by the Fence's one use item for it. Abandoning an attempt costs four. Strain left when the player opens the lock, abandons it, or disconnects spends that share of the durability left, rounded up, so only a clean pick costs nothing. An attempt ended by something other than the player, such as an operator changing the picking settings, costs nothing. A creative player's pick never wears |
 | PICK-18 | When a pick breaks, a snap animation plays and the next pick loads for another try at the same sweet spot, preferring one of the same kind. With no picks left the attempt ends |
-| PICK-19 | Picks of one kind stack to 16 when equally worn. A stack's wear belongs to its top pick |
+| PICK-19 | Unworn picks of one kind stack to 16. A pick that takes wear leaves its stack and becomes a single item with a durability bar, as a tool does |
 | PICK-20 | The picking screen shows how many lockpicks the player has for this lock |
 | PICK-6 | Success sets the lock to unlocked and leaves it attached to the door, consuming nothing but the wear PICK-5 sets |
 | PICK-7 | Moving away, switching items, or the door being opened or broken ends the attempt cleanly |

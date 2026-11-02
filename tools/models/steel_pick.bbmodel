@@ -477,12 +477,12 @@
 			"color": 0,
 			"type": "cube",
 			"from": [
-				7.25,
+				7,
 				8.5,
 				7.5
 			],
 			"to": [
-				8.75,
+				9,
 				15.5,
 				8.5
 			],
@@ -566,12 +566,12 @@
 			"color": 0,
 			"type": "cube",
 			"from": [
-				7.25,
+				7,
 				15.5,
 				7.5
 			],
 			"to": [
-				10.25,
+				11.25,
 				17,
 				8.5
 			],
@@ -655,12 +655,12 @@
 			"color": 0,
 			"type": "cube",
 			"from": [
-				8.75,
-				14,
+				9.75,
+				13.75,
 				7.5
 			],
 			"to": [
-				10.25,
+				11.25,
 				15.5,
 				8.5
 			],
@@ -727,95 +727,6 @@
 			"render_order": "default",
 			"allow_mirror_modeling": true,
 			"autouv": 0
-		},
-		{
-			"name": "rake_tooth",
-			"box_uv": false,
-			"rescale": false,
-			"locked": false,
-			"light_emission": 0,
-			"render_order": "default",
-			"allow_mirror_modeling": true,
-			"from": [
-				8.75,
-				11.5,
-				7.5
-			],
-			"to": [
-				10,
-				12.5,
-				8.5
-			],
-			"autouv": 0,
-			"color": 0,
-			"origin": [
-				8,
-				8,
-				8
-			],
-			"rotation": [
-				0,
-				0,
-				-45
-			],
-			"faces": {
-				"north": {
-					"uv": [
-						0,
-						12,
-						8,
-						16
-					],
-					"texture": 0
-				},
-				"east": {
-					"uv": [
-						8,
-						12,
-						16,
-						16
-					],
-					"texture": 0
-				},
-				"south": {
-					"uv": [
-						0,
-						12,
-						8,
-						16
-					],
-					"texture": 0
-				},
-				"west": {
-					"uv": [
-						8,
-						12,
-						16,
-						16
-					],
-					"texture": 0
-				},
-				"up": {
-					"uv": [
-						8,
-						12,
-						16,
-						16
-					],
-					"texture": 0
-				},
-				"down": {
-					"uv": [
-						8,
-						12,
-						16,
-						16
-					],
-					"texture": 0
-				}
-			},
-			"type": "cube",
-			"uuid": "d82e8430-31b0-4d7e-a4fc-b6ac05ff5cb5"
 		}
 	],
 	"groups": [
@@ -854,8 +765,7 @@
 				"7b53978d-256f-429d-a53a-fd0f8678cdf4",
 				"55139c95-298a-4563-bc2c-5e29cf4da3c1",
 				"24861534-2be4-4a23-894e-d5aabbffd669",
-				"75e16625-c5ef-4d7f-a7ac-b975c5468cc8",
-				"d82e8430-31b0-4d7e-a4fc-b6ac05ff5cb5"
+				"75e16625-c5ef-4d7f-a7ac-b975c5468cc8"
 			]
 		}
 	],

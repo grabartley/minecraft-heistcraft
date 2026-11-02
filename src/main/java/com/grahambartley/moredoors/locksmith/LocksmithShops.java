@@ -4,9 +4,7 @@ import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.config.LocksmithConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.mixin.SinglePoolElementAccessor;
-import com.grahambartley.moredoors.mixin.StructurePoolAccessor;
-import com.mojang.datafixers.util.Pair;
-import java.util.ArrayList;
+import com.grahambartley.moredoors.village.VillagePools;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -67,7 +65,7 @@ public final class LocksmithShops {
       pools
           .getOrEmpty(shop.houses())
           .ifPresentOrElse(
-              pool -> add(pool, element(shop, registries)),
+              pool -> VillagePools.add(pool, element(shop, registries), WEIGHT),
               () -> MoreDoors.LOGGER.warn("No village pool for the {} shop", shop));
     }
   }
@@ -84,16 +82,5 @@ public final class LocksmithShops {
                 .get(RegistryKeys.PROCESSOR_LIST)
                 .entryOf(StructureProcessorLists.MOSSIFY_10_PERCENT))
         .apply(StructurePool.Projection.RIGID);
-  }
-
-  private static void add(final StructurePool pool, final StructurePoolElement element) {
-    final StructurePoolAccessor access = (StructurePoolAccessor) pool;
-    final List<Pair<StructurePoolElement, Integer>> counts =
-        new ArrayList<>(access.moreDoors$elementCounts());
-    counts.add(Pair.of(element, WEIGHT));
-    access.moreDoors$setElementCounts(counts);
-    for (int copy = 0; copy < WEIGHT; copy++) {
-      access.moreDoors$elements().add(element);
-    }
   }
 }

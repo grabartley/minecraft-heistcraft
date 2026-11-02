@@ -1,11 +1,12 @@
 package com.grahambartley.moredoors.vault.relic;
 
+import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.lock.LockpickItem;
 
 public final class WhisperPickItem extends LockpickItem {
 
   public WhisperPickItem(final Settings settings) {
-    super(settings);
+    super(settings, PickTier.DIAMOND, PICKS_BEFORE_IT_SNAPS);
   }
 
   @Override

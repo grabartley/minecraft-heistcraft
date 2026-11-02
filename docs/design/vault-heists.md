@@ -68,18 +68,20 @@ The server sends each client the band for the site it is in, on entry and on cha
 
 ### Six structures, climbing with the lock
 
-Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 3, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
+Loot tracks picking difficulty. The sweet spot narrows from 21 degrees to 5, so the prize grows with it. Netherite still cannot be picked, so its vault needs a key you earn.
 
 | Structure | Lock | Where | Rarity, chunks | Threat | Failsafe | Top prize |
 |---|---|---|---|---|---|---|
 | **Waystation Strongroom** | Gold, 21° | Roadsides in plains, taiga, meadow | 66 / 22 | 3 guards | Bell only, teaches heat | Iron, gold, emeralds, lock sets |
 | **Tidewatch Customs House** | Copper, 13° | Coasts and beaches | 84 / 27 | Patrols, drowned | Sluices flood the vault | Trident parts, tridents, gold |
-| **The Old Mint** | Iron, 5° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
+| **The Old Mint** | Iron, 7° | Inside mountains | 96 / 30 | Foundry crews, heavies | Lava pours from the crucibles | Diamonds, enchanted books |
 | **The Bank** | Gold, iron, diamond | Plains, desert, savanna | 120 / 36 | Full garrison | Shaft cage, then cistern | All three tiers in one run |
-| **The Deep Reserve** | Diamond, 3° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
+| **The Deep Reserve** | Diamond, 5° | Deep dark level | 120 / 36 | Sculk, then a warden | Moat lava rises | Netherite scrap, a Seal |
 | **The Black Treasury** | Netherite, no pick | Nether lava seas | 108 / 36 | The Auditor boss | Floors drop into lava | Unique relics |
 
 Rarity is the random spread, spacing over separation. For scale, read from the Minecraft 1.21.1 data: ancient cities 24 / 8, trial chambers 34 / 12, woodland mansions 80 / 20. So the rarest vaults sit half again as far apart as mansions, and the biome limits thin them out further.
+
+A vault keeps clear of towns and Nether fortresses. The `avoids` list on a structure names vanilla structure sets and a chunk range. A vault whose start falls within that range of a possible start in one of those sets does not generate, so a village or outpost cannot grow through it. This check uses possible starts, not built ones, so it also thins out the vaults a little.
 
 ![Waystation thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/waystation.png?raw=true)
 
@@ -107,6 +109,8 @@ A working toll post on a quiet road. Small enough to finish in ten minutes, and 
 4. **Strongroom.** Three deposit boxes. Reinforced shell on every side.
 5. **Yard bell.** One Bellringer, running for the bell pull. Reach it and two more guards come. That is the only failsafe.
 
+The clerk works behind a counter in the corner of the cabin, with the toll box, key rack and duty board in reach. Past it the guards left a meal on the table, two bunks fill the back room, and iron straps from the cellar hatch lean against the wall.
+
 **Why it matters:** players meet heat here first, and find they can stop an alarm by reaching the Bellringer. Every later structure builds on this one lesson.
 
 ## Copper: Tidewatch Customs House
@@ -123,6 +127,8 @@ A damp government office by the sea, a green-roofed hall and pier where smuggled
 4. **The vault.** Crates of seized cargo. Rare tridents sit behind the last row.
 5. **Sluices.** Three copper grates in the roof.
 
+A barred counter splits the hall into the public side, with its rug, bench and tide tables, and the inspection floor, stained with salt by the sea door. The west wing holds the net store, with its drying rack, and the harbour master's office. The east wing holds the bonded store and the seized goods cage, full of tagged crates.
+
 **Failsafe, the tide:** a warning, then the sluices open and water rises one layer every few seconds. The way out floods too. Respiration, Aqua Affinity and a Turtle Shell become real heist gear. Water stays inside the vault's ward and drains when the room resets.
 
 ## Gold to diamond: The Bank
@@ -135,6 +141,7 @@ The one players will talk about. A quartz hall with gold trim, standing alone on
 
 1. **Colonnade.** Three ways in: grand front steps to a framed double door, the roof hatch, or the coal cellar. The roof hatch can be used from outside before an alarm, and its closet is a closed room whose shutter shuts the route from inside at alarm. The coal ramp comes up in a low delivery yard, with a cart, spilled coal and a loading chute, in the Bank's palette and tied to it by a wall or worn path, so it reads as a sneaky way in with no text.
 2. **Banking hall.** Teller cages, clerks, bell pulls under the high bells, and a Bailiff. The clerks run for help first.
+Queue rails lead to each teller window. Behind the counter the marble stops: a low wooden back of house holds the staff kitchen, and a stair climbs to the counting room, the manager's office with its window over the hall, and the records room. The office and the records room each hold a lore book.
 3. **Lift shaft.** A chain lift and service stairs. The only link to every level.
 4. **Level one, gold.** Rows of deposit boxes. Fast money, and it is easy to stop here.
 5. **Level two, iron.** Strongroom. Heat carried from level one follows you down.
@@ -153,10 +160,12 @@ The one players will talk about. A quartz hall with gold trim, standing alone on
 
 A foundry bored into a mountain that stopped mid shift. Crucibles, moulds, stamped coin trays, soot, ore carts, an assay bench, and a foreman's office looking over the floor. Noise and heat everywhere, which helps you hide and also hides what is coming.
 
+The foundry floor holds fired crucibles, a casting table, mould benches, an assay bench, a coal store and an ore line with carts that runs from the adit to the ore bins. A catwalk ties the pillars together, and a stair climbs from the floor to the foreman's office, whose windows look over the hall. The crew room still has a meal on the table.
+
 1. **Adit.** A mine road in. Or find the ventilation shaft near the summit.
 2. **Foundry floor.** Blast furnaces and a work crew. Furnace noise masks your footsteps.
 3. **Crucible run.** A lava channel above the hall that you can see from the start. It is a promise.
-4. **Iron vault door.** Five degrees of sweet spot. This is where slips begin to happen.
+4. **Iron vault door.** Seven degrees of sweet spot. This is where slips begin to happen.
 5. **The vault.** Coin presses, ingots, diamonds and books.
 6. **Reservoir.** Molten metal held in the roof.
 
@@ -173,9 +182,11 @@ No guards at all. An abandoned deep archive, cold and silent: sealed record stac
 1. **Lift shaft.** A long way down. There is no quick way back.
 2. **Listening gallery.** Sensors in the floor. Wool, sneaking and thrown snowballs are your tools.
 3. **Catalysts.** Each noise grows the sculk toward you, so a careless run narrows the safe path.
-4. **Diamond vault door.** Three degrees. The hardest pick in the game, in silence.
+4. **Diamond vault door.** Five degrees. The hardest pick in the game, in silence.
 5. **The vault.** Stacks of everything, plus one Seal, needed for the Black Treasury.
 6. **Moat.** Lava held under the floor.
+
+The gallery walls carry the record stacks, and the staff left in a hurry: open crates and lanterns still lie on the floor. A side room is either a chained records store or a lost survey camp, and sculk is coming through the floor of both.
 
 **Failsafe, the wake:** heat here is noise. The pick scrape counts, so a slip is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms. Sensors only count noise a player caused, directly or with something they threw, so an empty Reserve stays quiet.
 
@@ -186,6 +197,8 @@ No guards at all. An abandoned deep archive, cold and silent: sealed record stac
 ### The Black Treasury
 
 A citadel hanging on chains over a lava sea, the seat of the Order, where it sends what it cannot bear to lose. Audit halls, chains of office, tribute racks and a throne of ledgers, in heavy basalt and gold at a scale that makes a player feel small. Netherite still cannot be picked, so the only way in is a key you assemble.
+
+The gatehouse holds a garrison room, an audit hall with clerks' desks and chains of office hung from the roof, and a tribute hall of racks before the door. The Audit ends in a throne of ledgers with the best box in the arch under its seat, and the side walkways carry more tribute racks.
 
 1. **Ash bridge.** One long approach in full view, with ghasts drawn in by noise.
 2. **Gatehouse.** Blackstone halls with the elite garrison.
@@ -202,7 +215,7 @@ A citadel hanging on chains over a lava sea, the seat of the Order, where it sen
 
 An illager guild. It gives raids a reason, and the mobs build on what players already know.
 
-**Turnkey.** Patrolling melee guard. Walks routes, and checks doors you left open. A patrol march with keys swinging on the belt. Keys scatter as he drops.
+**Turnkey.** Patrolling melee guard. Walks routes on the floor of his guard post, and checks doors you left open. Route markers stay on that floor, because a walk down to the vault is too long for him to path. A patrol march with keys swinging on the belt. Keys scatter as he drops.
 
 **Bellringer.** Unarmed and fast. Sprints for the nearest uncut bell pull at Stirring. Stop this one and the alarm stops. A nervous walk, then a panicked sprint, and both hands haul the rope.
 
@@ -220,7 +233,7 @@ Animations are vanilla keyframes, `Animation` definitions played from `Animation
 
 A master locksmith sells the honest starter kit: lockpicks, a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
 
-**Survey map.** Points to the nearest vault of one structure type.
+**Survey map.** Points to the nearest vault of one structure type, or the nearest village with a hideout.
 
 **Stethoscope.** A short click tells you if you are nearer the sweet spot. Skill still decides it.
 
@@ -232,16 +245,16 @@ A pick is quiet and takes skill. A drill is loud and takes a strong team. A play
 
 ### Picks
 
-With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are a starting point for play.
+With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A slip costs 1 point on gold and copper, and 3 on iron and diamond. Iron costs as much as diamond because double wear at 2 points would give a Lockpick six slips on iron against a Steel Pick's three on diamond, and those two match-ups could not then land near each other.
 
 | Lock | Sweet spot | Hint reach | Ticks to slip |
 |---|---|---|---|
 | Gold | 21 | 40 | 30 |
 | Copper | 13 | 28 | 22 |
-| Iron | 5 | 16 | 14 |
-| Diamond | 3 | 8 | 8 |
+| Iron | 7 | 7 | 19 |
+| Diamond | 5 | 6 | 18 |
 
-A simulated player over the puzzle maths must hit these before a playtest confirms them.
+A simulated player over the puzzle maths must hit these before a playtest confirms them. It sweeps in strides of one and a half times the hint window, lets go 4 to 8 ticks after the lock stops, and reads the hint with a 30 percent error.
 
 | Lock | Pick | Typical result |
 |---|---|---|
@@ -276,7 +289,7 @@ Clean runs pay more. Finish with heat under Stirring and a bonus box opens. Any 
 
 Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.26.
 
-A hideout is a jigsaw piece added to the vanilla village pools with Fabric's structure pool event, one house per village style, carrying its own stairs and room. If a pool piece cannot be gated on `vaultsEnabled`, the Fence spawns and the way down opens when the chunk is adopted instead. A master locksmith sells a survey map to the nearest one.
+A hideout is a jigsaw piece added to the vanilla village house pools when the server starts, one house per village style, carrying its own stairs and room. A village places at most one, and only when `vaultsEnabled` and `fenceEnabled` are on and it rolls `hideoutChance`. A pool slot normally requires a house to fit inside its street's box, so a hideout is checked only on the rows above its jigsaw, because it reaches eight rows below.
 
 ## No shortcuts
 
@@ -337,6 +350,12 @@ One audit runs in two places, and a person finishes the job.
 
 An exception is an explicit tag in the structure data with a reason, never a silent skip.
 
+The walk moves a box of the body's real size against real collision shapes, in quarter blocks. A player is 0.6 wide and 1.8 tall, and a mob uses its own size. A body climbs a step of 0.6 blocks without a jump, and a jump adds up to one block, or 1.25 when testing a barrier. It falls at most three blocks, and only a player climbs ladders. Multi-piece structures join by their jigsaws before they are walked. A door that can only be reached by jumping is a fault of its own, even if a route exists.
+
+The way out HEIST-19 keeps is the one route allowed round a shut barrier. The walk does not count a route through the ground kept clear around a `way_out` or `entrance` marker, or a route that leaves the structure's pieces.
+
+Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt` and `known_site_faults.txt`. A fault not on the list fails the build. In the template check so does a line whose fault has gone, and that list must be empty before a pull request touching a structure is ready. The site check only logs such a line, and any line left in the site list is a known fault that ships.
+
 **Worldgen check.** Grows real sites for every structure and variant, in all rotations, on flat, sloped and shore ground, then runs the same walk on the placed blocks. It also walks from open ground to every way in, runs real mob pathfinding from each guard post and from each Bellringer post to each bell pull, runs each failsafe and checks the way out, and looks for exposed shell, buried doors, doors in mid air and terrain against walls. A site that cannot pass is refused at placement, or the terrain handling is fixed.
 
 **Walkthrough.** A real client, on foot, with no teleports inside a site. Enter by every way in, visit every room, leave by every way out, and photograph each room. The report lists each room with a pass or fail.
@@ -363,7 +382,9 @@ A template marks what a site needs with fixtures. A vault room's piece path cont
 
 A structure can reach chunks older than it, and those get none of its pieces. If a vault room does, the site retires itself as a Deed would, with no owner and no key, because a ward over ground with no shell would break the seal.
 
-A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. A structure can also list a `footing`: the block it must find at a set height. The Customs House uses no terrain adaptation, because a beard would raise the sea bed under its pier, so it stands on its own stone quay and uses a footing to refuse a site with no sea bed near the quay. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there.
+A structure can list `openings`: a piece that must end somewhere open, and what it must find there. The Customs House asks for water under its pier at sea level, and the Mint asks for air at its adit mouth. `VaultStructure` tries up to eight layouts from the structure's own random, so the result is fixed by the seed, and refuses the start if none fits. A start with fewer vault rooms than its `wards` field is refused the same way. A structure can also list a `footing`: the block it must find at a set height. The Customs House uses no terrain adaptation, because a beard would raise the sea bed under its pier, so it stands on its own stone quay and uses a footing to refuse a site with no sea bed near the quay. The Treasury's two bridges run far enough to reach rock on the sides they point at, but nothing forces rock to be there. A structure can also list `shuns`: biomes that must not lie within a reach of its centre. The Treasury shuns the Nether forests, because a huge fungus in a chunk decorated after the Treasury grows its hat into the empty rooms.
+
+After placing, a structure fits its ground: it lays ground over a shallow vault room up to its `cover` height, builds a walkable approach to its door, and clears light wells for windows against rock. `avoids` keeps it clear of fortresses, outposts and villages. See ADR 0078.
 
 Every vault room piece has a one block jacket of ordinary blocks round its shell. The ward is the piece's box less that jacket, so a cave never opens straight onto Reinforced Shell. The Treasury's rooms also carry side skins, a keel and a roof as separate pieces, so a data pack can replace the look without touching the ward.
 

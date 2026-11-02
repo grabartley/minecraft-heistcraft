@@ -6,10 +6,12 @@ import com.grahambartley.moredoors.compat.AlarmLockExamples;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
+import com.grahambartley.moredoors.compat.FenceInfo;
 import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.KeyCopyingExamples;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
+import com.grahambartley.moredoors.compat.VaultDecorInfo;
 import com.grahambartley.moredoors.compat.VaultItemInfo;
 import com.grahambartley.moredoors.compat.VaultKitInfo;
 import com.grahambartley.moredoors.hatch.ModHatches;
@@ -45,7 +47,9 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
                     AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
                     HatchInfo.forHatches(ModHatches.hatches()),
                     VaultItemInfo.forShippedItems(),
-                    VaultKitInfo.forShippedItems())
+                    VaultKitInfo.forShippedItems(),
+                    VaultDecorInfo.forShippedItems(),
+                    FenceInfo.forShippedItems())
                 .flatMap(List::stream)
                 .toList(),
         DyeItem::byColor,

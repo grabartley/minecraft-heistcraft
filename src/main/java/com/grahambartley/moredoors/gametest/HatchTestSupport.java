@@ -1,10 +1,13 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.block.VaultSwing;
+import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
 import com.grahambartley.moredoors.hatch.HatchItem;
 import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.hatch.RegisteredHatch;
+import com.grahambartley.moredoors.hatch.VaultHatchBlock;
 import com.grahambartley.moredoors.structure.AnimatedLeafToggle;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
@@ -127,6 +130,10 @@ public final class HatchTestSupport {
   }
 
   public static int settleTicks(final HatchBlock hatch) {
-    return hatch.swingTicks() + AnimatedLeafToggle.STEP_TICKS + 2;
+    return (hatch instanceof VaultHatchBlock
+            ? VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS)
+            : hatch.swingTicks())
+        + AnimatedLeafToggle.STEP_TICKS
+        + 2;
   }
 }

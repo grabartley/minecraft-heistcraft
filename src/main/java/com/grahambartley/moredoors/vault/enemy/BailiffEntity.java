@@ -14,12 +14,15 @@ import net.minecraft.item.AxeItem;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public final class BailiffEntity extends CountingOrderEntity {
 
+  private static final EnemyStride STRIDE = EnemyStride.of(5.25f);
   private static final long SHIELD_DOWN_TICKS = 100L;
+  private static final float TURN_PER_TICK = 5.0f;
   private long shieldDownUntil;
 
   public BailiffEntity(final EntityType<? extends BailiffEntity> type, final World world) {
@@ -36,14 +39,24 @@ public final class BailiffEntity extends CountingOrderEntity {
         .add(EntityAttributes.GENERIC_ARMOR, 14.0)
         .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 4.0)
         .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85)
-        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0);
+        .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0);
   }
 
   @Override
   protected void initGoals() {
     super.initGoals();
-    goalSelector.add(3, new HoldCorridorGoal(this));
+    goalSelector.add(3, new BailiffPursuitGoal(this));
     targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+  }
+
+  @Override
+  public void tick() {
+    final float yaw = prevBodyYaw;
+    final float head = prevHeadYaw;
+    super.tick();
+    bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, bodyYaw, TURN_PER_TICK);
+    headYaw = MathHelper.stepUnwrappedAngleTowards(head, headYaw, TURN_PER_TICK);
+    setYaw(bodyYaw);
   }
 
   public boolean isShieldUp() {
@@ -92,5 +105,15 @@ public final class BailiffEntity extends CountingOrderEntity {
   @Override
   protected SoundEvent getDeathSound() {
     return EnemySoundEvents.BAILIFF_DEATH;
+  }
+
+  @Override
+  protected String enemyName() {
+    return "bailiff";
+  }
+
+  @Override
+  public EnemyStride stride() {
+    return STRIDE;
   }
 }

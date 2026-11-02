@@ -16,12 +16,17 @@ public record MoreDoorsConfig(
     SwitchConfig switches,
     AlarmConfig alarms,
     LocksmithConfig locksmith,
-    VaultConfig vaults) {
+    VaultConfig vaults,
+    FenceConfig fence) {
 
   public static final MoreDoorsConfig DEFAULT = new Edit().finished();
 
   public MoreDoorsConfig withMultiBlock(final MultiBlockConfig updated) {
     return edited(edit -> edit.multiBlock = updated);
+  }
+
+  public MoreDoorsConfig withFence(final FenceConfig updated) {
+    return edited(edit -> edit.fence = updated);
   }
 
   public MoreDoorsConfig withSlidingDoors(final SlidingDoorConfig updated) {
@@ -98,6 +103,7 @@ public record MoreDoorsConfig(
     private AlarmConfig alarms = AlarmConfig.DEFAULT;
     private LocksmithConfig locksmith = LocksmithConfig.DEFAULT;
     private VaultConfig vaults = VaultConfig.DEFAULT;
+    private FenceConfig fence = FenceConfig.DEFAULT;
 
     private Edit() {}
 
@@ -116,6 +122,7 @@ public record MoreDoorsConfig(
       alarms = config.alarms;
       locksmith = config.locksmith;
       vaults = config.vaults;
+      fence = config.fence;
     }
 
     private MoreDoorsConfig finished() {
@@ -133,7 +140,8 @@ public record MoreDoorsConfig(
           switches,
           alarms,
           locksmith,
-          vaults);
+          vaults,
+          fence);
     }
   }
 }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "cut=false,facing=north": {
+      "model": "more-doors:block/vault_bell_pull"
+    },
+    "cut=true,facing=north": {
+      "model": "more-doors:block/vault_bell_pull_cut"
+    },
+    "cut=false,facing=east": {
+      "model": "more-doors:block/vault_bell_pull",
+      "y": 90
+    },
+    "cut=true,facing=east": {
+      "model": "more-doors:block/vault_bell_pull_cut",
+      "y": 90
+    },
+    "cut=false,facing=south": {
+      "model": "more-doors:block/vault_bell_pull",
+      "y": 180
+    },
+    "cut=true,facing=south": {
+      "model": "more-doors:block/vault_bell_pull_cut",
+      "y": 180
+    },
+    "cut=false,facing=west": {
+      "model": "more-doors:block/vault_bell_pull",
+      "y": 270
+    },
+    "cut=true,facing=west": {
+      "model": "more-doors:block/vault_bell_pull_cut",
+      "y": 270
+    }
+  }
+}

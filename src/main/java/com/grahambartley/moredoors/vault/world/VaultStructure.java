@@ -13,6 +13,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
@@ -21,9 +22,14 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
+import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.world.gen.StructureTerrainAdaptation;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
 import net.minecraft.world.gen.structure.JigsawStructure;
@@ -34,7 +40,6 @@ public final class VaultStructure extends Structure {
 
   private static final int LARGEST_DISTANCE_FROM_CENTER = 128;
   private static final int DEEPEST_POOL_CHAIN = 20;
-  private static final int LARGEST_WARD_COUNT = 8;
   private static final int ROTATION_ATTEMPTS = 8;
 
   public static final MapCodec<VaultStructure> CODEC =
@@ -79,16 +84,7 @@ public final class VaultStructure extends Structure {
                           Codec.INT
                               .optionalFieldOf("biome_offset", 0)
                               .forGetter(structure -> structure.biomeOffset),
-                          VaultFooting.CODEC
-                              .optionalFieldOf("footing")
-                              .forGetter(structure -> structure.footing),
-                          Codec.intRange(1, LARGEST_WARD_COUNT)
-                              .optionalFieldOf("wards", 1)
-                              .forGetter(structure -> structure.wards),
-                          VaultOpening.CODEC
-                              .listOf()
-                              .optionalFieldOf("openings", List.of())
-                              .forGetter(structure -> structure.openings))
+                          VaultSiteRules.MAP_CODEC.forGetter(structure -> structure.rules))
                       .apply(instance, VaultStructure::new))
           .validate(VaultStructure::fitsItsReach);
 
@@ -104,9 +100,7 @@ public final class VaultStructure extends Structure {
   private final DimensionPadding dimensionPadding;
   private final StructureLiquidSettings liquidSettings;
   private final int biomeOffset;
-  private final Optional<VaultFooting> footing;
-  private final int wards;
-  private final List<VaultOpening> openings;
+  private final VaultSiteRules rules;
 
   public VaultStructure(
       final Config config,
@@ -122,9 +116,7 @@ public final class VaultStructure extends Structure {
       final DimensionPadding dimensionPadding,
       final StructureLiquidSettings liquidSettings,
       final int biomeOffset,
-      final Optional<VaultFooting> footing,
-      final int wards,
-      final List<VaultOpening> openings) {
+      final VaultSiteRules rules) {
     super(config);
     this.vault = vault;
     this.startPool = startPool;
@@ -138,9 +130,7 @@ public final class VaultStructure extends Structure {
     this.dimensionPadding = dimensionPadding;
     this.liquidSettings = liquidSettings;
     this.biomeOffset = biomeOffset;
-    this.footing = footing;
-    this.wards = wards;
-    this.openings = openings;
+    this.rules = rules;
   }
 
   private static DataResult<VaultStructure> fitsItsReach(final VaultStructure structure) {
@@ -159,7 +149,7 @@ public final class VaultStructure extends Structure {
   }
 
   public List<VaultOpening> openings() {
-    return openings;
+    return rules.openings();
   }
 
   public int reach() {
@@ -168,7 +158,8 @@ public final class VaultStructure extends Structure {
 
   @Override
   protected Optional<StructurePosition> getStructurePosition(final Context context) {
-    if (!vault.generates(ServerConfigHolder.current().vaults())) {
+    if (!vault.generates(ServerConfigHolder.current().vaults())
+        || !VaultClearance.isClearOf(rules.avoids(), context)) {
       return Optional.empty();
     }
     final ChunkPos chunk = context.chunkPos();
@@ -199,6 +190,7 @@ public final class VaultStructure extends Structure {
             dimensionPadding,
             liquidSettings)
         .filter(position -> hasItsFooting(context, position))
+        .filter(position -> isClearOfShunnedBiomes(context, position))
         .map(this::sampledAtBiomeOffset)
         .filter(position -> isInItsBiome(context, position))
         .flatMap(position -> whole(context, position));
@@ -225,7 +217,7 @@ public final class VaultStructure extends Structure {
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
     final boolean open =
-        openings.stream()
+        rules.openings().stream()
             .allMatch(
                 opening ->
                     opening.isOpenAmong(
@@ -234,14 +226,15 @@ public final class VaultStructure extends Structure {
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
-    return found >= wards && open && referenced
+    return found >= rules.wards() && open && referenced
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
   }
 
   private boolean hasItsFooting(final Context context, final StructurePosition position) {
     final BlockPos centre = position.position();
-    return footing
+    return rules
+        .footing()
         .map(
             required ->
                 required.standsAt(
@@ -253,8 +246,53 @@ public final class VaultStructure extends Structure {
         .orElse(true);
   }
 
+  private boolean isClearOfShunnedBiomes(final Context context, final StructurePosition position) {
+    return rules.shuns().map(shun -> shun.isClearAround(context, position.position())).orElse(true);
+  }
+
   private StructurePosition sampledAtBiomeOffset(final StructurePosition position) {
     return new StructurePosition(position.position().up(biomeOffset), position.generator());
+  }
+
+  @Override
+  public void postPlace(
+      final StructureWorldAccess world,
+      final StructureAccessor structures,
+      final ChunkGenerator generator,
+      final Random random,
+      final BlockBox chunkBox,
+      final ChunkPos chunk,
+      final StructurePiecesList pieces) {
+    if (rules.cover() > 0) {
+      final List<BlockBox> boxes =
+          pieces.pieces().stream().map(StructurePiece::getBoundingBox).toList();
+      pieces.pieces().stream()
+          .filter(VaultAdoption::isVaultRoom)
+          .forEach(
+              room ->
+                  VaultGroundCap.lay(world, chunkBox, room.getBoundingBox(), rules.cover(), boxes));
+      boxes.forEach(box -> VaultLightWell.cut(world, chunkBox, box, boxes));
+    }
+    for (final VaultApproachSpec approach : rules.approaches()) {
+      for (final StructurePiece piece : pieces.pieces()) {
+        approach
+            .on(piece)
+            .ifPresent(
+                found ->
+                    found.lay(
+                        world,
+                        chunkBox,
+                        pieces.pieces().stream().filter(other -> other != piece).toList()));
+      }
+    }
+  }
+
+  @Override
+  public BlockBox expandBoxIfShouldAdaptNoise(final BlockBox box) {
+    return getTerrainAdaptation() == StructureTerrainAdaptation.NONE
+            && !rules.approaches().isEmpty()
+        ? VaultReach.reachingApproaches(box)
+        : super.expandBoxIfShouldAdaptNoise(box);
   }
 
   @Override

@@ -20,6 +20,8 @@ public final class EnemySoundEvents {
   public static final SoundEvent BAILIFF_AMBIENT = event("entity.bailiff.ambient");
   public static final SoundEvent BAILIFF_HURT = event("entity.bailiff.hurt");
   public static final SoundEvent BAILIFF_DEATH = event("entity.bailiff.death");
+  public static final SoundEvent BAILIFF_STEP = event("entity.bailiff.step");
+  public static final SoundEvent BAILIFF_CLANK = event("entity.bailiff.clank");
   public static final SoundEvent AUDITOR_AMBIENT = event("entity.auditor.ambient");
   public static final SoundEvent AUDITOR_HURT = event("entity.auditor.hurt");
   public static final SoundEvent AUDITOR_DEATH = event("entity.auditor.death");
@@ -41,6 +43,8 @@ public final class EnemySoundEvents {
           BAILIFF_AMBIENT,
           BAILIFF_HURT,
           BAILIFF_DEATH,
+          BAILIFF_STEP,
+          BAILIFF_CLANK,
           AUDITOR_AMBIENT,
           AUDITOR_HURT,
           AUDITOR_DEATH,

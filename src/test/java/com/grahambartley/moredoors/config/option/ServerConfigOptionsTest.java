@@ -35,7 +35,8 @@ class ServerConfigOptionsTest {
             SwitchOptions.section(),
             AlarmOptions.section(),
             LocksmithOptions.section(),
-            VaultOptions.section()),
+            VaultOptions.section(),
+            FenceOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -58,7 +59,8 @@ class ServerConfigOptionsTest {
             + SwitchOptions.options().size()
             + AlarmOptions.options().size()
             + LocksmithOptions.options().size()
-            + VaultOptions.options().size(),
+            + VaultOptions.options().size()
+            + FenceOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -146,6 +148,7 @@ class ServerConfigOptionsTest {
             "builtInLocks.netheriteDoorMetal",
             "builtInLocks.vaultHatchMetal",
             "builtInLocks.builtInStartsLocked",
+            "builtInLocks.vaultDoorSeconds",
             "gateLevers.gateLeversEnabled",
             "gateLevers.gateLeverRange",
             "switches.keyholesEnabled",
@@ -196,7 +199,11 @@ class ServerConfigOptionsTest {
             "vaults.sealsRequired",
             "vaults.deedsEnabled",
             "vaults.deedChance",
-            "vaults.skeletonKeyEnabled"),
+            "vaults.skeletonKeyEnabled",
+            "fence.fenceEnabled",
+            "fence.hideoutChance",
+            "fence.fencePriceScale",
+            "fence.stolenOnly"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

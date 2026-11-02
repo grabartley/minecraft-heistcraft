@@ -94,7 +94,7 @@ The netherite door also needs a netherite upgrade smithing template. Wooden and 
 - **Shoji door.** Needs solid wall beside the doorway, as wide as the doorway, to slide into. It slides toward the side you clicked if there is room.
 - **Portcullis and roller shutter.** Rise into a thin band at the top of the doorway, which you can walk under. You can see and shoot through a shut portcullis.
 - **Curtain and automatic door.** Part from the middle at any width. The automatic door opens when a player is within 3 blocks of either side and closes a second after they leave. Mobs and villagers never open it, and redstone holds it open.
-- **Vault door and drawbridge.** Take two seconds to move, and turn back if used part way. The drawbridge only lowers over air or water and never replaces a block. Neither starts moving while someone is in the way.
+- **Vault door and drawbridge.** A vault door takes six seconds: the wheel turns, the bolts draw, then the heavy leaf swings. A drawbridge takes two. Both turn back if used part way. The drawbridge only lowers over air or water and never replaces a block. Neither starts moving while someone is in the way.
 - **Dutch door.** Use the top half to open just the top. Use the bottom half to open the whole door. Redstone and villagers always open the whole door.
 - **Pet door.** Tamed cats, dogs, parrots and other small tamed pets walk through the flap at its foot while the door is shut and unlocked. Nothing else does.
 - **Bookshelf door.** Shut, it fills its whole block, so it sits flush in a bookshelf wall.
@@ -118,7 +118,7 @@ A hatch fills a hole in a floor with one item, and sits flush with the top of th
 | Oak Hatch | 6 oak planks, in a ring with the corners out at the bottom | By hand | Takes a lock |
 | Iron Hatch | 6 iron ingots, in the same shape | Redstone only | Takes a lock |
 | Glass Hatch | 6 glass, in the same shape | By hand | Takes a lock |
-| Vault Hatch | 5 iron ingots round an iron block | By hand, taking two seconds | Has its own iron lock |
+| Vault Hatch | 5 iron ingots round an iron block | By hand, taking six seconds | Has its own iron lock |
 
 Each recipe makes two. Hatches are not in the door tables, and villagers leave them alone. A vault hatch will not start moving while anyone is in its way, and that includes anyone standing on it.
 
@@ -170,21 +170,42 @@ Vault doors and netherite doors have their lock built in. A new one has no id, s
 <details>
 <summary><b>Lockpicking</b></summary>
 
-By default picking opens a minigame. Move the mouse to aim the pick around the lock, then hold left click to turn it. The closer the pick is to the hidden sweet spot, the further the lock turns, and it opens only at the spot. If the lock sticks, let go and try another angle, because holding on strains the pick. You can also use A and D to aim and W to turn.
+By default picking opens a minigame. Move the mouse to aim the pick around the lock, then hold left click to turn it. The closer the pick is to the hidden sweet spot, the further the lock turns, and it opens only at the spot. If the lock sticks, let go and try another angle, because holding on strains the pick and that strain stays. You can also use A and D to aim and W to turn.
 
 A server can turn the minigame off with `minigameEnabled false`. Then you stay put with the pick in hand and the lock turns after a set time. You do not need to keep holding use.
 
 | Metal | Sweet spot | Timer, by default |
 |---|---|---|
-| Gold | 29 degrees | 2 seconds |
-| Copper | 19 degrees | 3 seconds |
+| Gold | 21 degrees | 2 seconds |
+| Copper | 13 degrees | 3 seconds |
 | Iron | 7 degrees | 5 seconds |
-| Diamond | 3 degrees | 8 seconds |
+| Diamond | 5 degrees | 8 seconds |
 | Netherite | Cannot be picked | Cannot be picked |
 
-- A pick has 24 points of condition. Forcing a stuck lock or giving up part way wears it, and it snaps at zero. A pick that turns its lock loses nothing, and creative players never wear one down.
+| Pick | Rated for | Condition | Comes from |
+|---|---|---|---|
+| Lockpick | Gold and copper | 24 | Crafting, locksmiths, loot |
+| Steel Pick | Iron | 16 | A Fence |
+| Master Pick | Diamond | 10 | A Fence, rarely the Deep Reserve |
+| Whisper Pick | Diamond, and makes no scrape | 24 | The Black Treasury |
+
+Any pick can try any lock but netherite. The rating decides how that goes.
+
+| Pick against lock | Effect |
+|---|---|
+| Better than needed | The lock's own numbers, with a little more hint |
+| Matched | The lock's own numbers |
+| One tier under | A narrower sweet spot, two thirds of the hint, slips about 1.5 times as fast, double wear |
+| Two or more under | A one degree sweet spot, almost no hint, slips in a few ticks, triple wear |
+
+While vaults are off, so no Fence can be found, a master locksmith sells Steel and Master Picks.
+
+- Strain builds while you hold a stuck lock and stays for the whole attempt, so letting go does not ease it. Full strain slips the pick, wears it, and clears the strain.
+- Strain left when you open the lock, give up or log out becomes wear, rounded up. Only a clean pick costs nothing. A pick snaps at zero, and creative players never wear one down.
+- Giving up part way costs a further 4 points.
 - Walking more than two blocks away, putting the pick away or closing the screen gives up the attempt.
-- Logging out part way costs the pick nothing. Neither does an operator changing the picking settings.
+- An operator changing the picking settings mid attempt costs the pick nothing.
+- Switching to a pick with a different rating ends the attempt.
 - A successful pick only unlocks the door. It does not open it or remove the lock.
 - Other players see you picking and hear the lock scrape.
 - The server decides every turn, so a modified client cannot fake a successful pick.
@@ -221,7 +242,7 @@ Craft a Locksmith's Bench from two iron ingots and a lockpick over three planks.
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | The heist kit, on worlds with vaults on | Diamonds |
+| Master | The heist kit with vaults on, Steel and Master Picks while no Fence can be found | Diamonds |
 
 New villages can also grow a small locksmith's shop, at most one per village, built to suit plains, desert, savanna, snowy and taiga villages. Villages already in your world do not change.
 
@@ -248,11 +269,15 @@ Vaults are off by default. Turn on `vaultsEnabled` before you create a world, be
 
 **Getting in.** A vault room sits in a shell that cannot be mined, blown up or moved, and its door is sealed to the building. Pick the lock, or mount a thermal drill on the door and defend it for three minutes. Netherite cannot be picked or drilled. Its door needs a Sovereign Key, forged by using a Seal on a Locksmith's Bench while you carry three Seals. A Deep Reserve gives each player one Seal.
 
-**Heat.** Slips, noise, broken things and being seen all raise a building's heat. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm the garrison comes out. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
+**Heat.** Slips, noise, broken things and being seen all raise a building's heat. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm a klaxon sounds, the lamps turn red beams and the room pulses red, and the garrison comes out. You can turn the beams and pulse off with the client setting Siren lights. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
 
 **The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
 
-**The kit.** A master locksmith sells survey maps, a stethoscope, rope cutters and the thermal drill. Rope cutters silence one bell for the run.
+**The kit.** A master locksmith sells a stethoscope and Waystation maps. A Fence sells the rest. Every bell has a pull on the wall below it, where a Bellringer rings it. Rope cutters used on the pull silence that bell for the run.
+
+**The Fence.** Everything a vault pays is stolen, and honest villagers refuse it. A Fence takes stolen emeralds and nothing else. He launders them at three for one, and as he levels up he sells rope cutters, better picks, the drill, the maps for bigger vaults, Lock Oil, Soft Boots and Manacles. Find him in a hideout under some villages. A master locksmith sells a survey map to the nearest hideout, and that map skips villages without one. With `fenceEnabled` off, stolen goods spend anywhere and a master locksmith sells the lot. With `vaultsEnabled` or `fenceEnabled` off, a Fence already in the world keeps trading and takes both kinds of emerald.
+
+**The Bailiff.** He waits at his post until he sees you or the alarm sounds, then walks after you. He never runs, so you can get away, but he keeps coming. His bash winds up slowly, so you can dodge it.
 
 Vaults re-arm after seven days. Creative and spectator players can go anywhere, for testing and repairs.
 
@@ -309,6 +334,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `netheriteDoorMetal` | Netherite | The metal of a new netherite door's lock |
 | `vaultHatchMetal` | Iron | The metal of a new vault hatch's lock |
 | `builtInStartsLocked` | Off | On starts a built-in lock locked |
+| `vaultDoorSeconds` | 6 | Seconds a vault door or vault hatch takes to move, from 2 to 20 |
 | `locksmithEnabled` | On | Off stops a bench giving the job. Locksmiths already in the world keep trading |
 | `locksmithShopsEnabled` | On | Off stops new villages growing a locksmith's shop. `locksmithEnabled` off does too |
 | `keyCopyEnabled` | On | Off removes key copying from every locksmith |
@@ -325,7 +351,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `alarmCooldownTicks` | 200 | Ticks before one lock can ring again, from 20 to 6000 |
 | `alarmDoorbellRadius` | 8 | How close a doorbell must be to ring with an alarm, from 0 to 32 blocks |
 | `alarmOnGiveUp` | On | Off stops giving up part way setting off an alarm |
-| `vaultsEnabled` | Off | On lets vaults grow in new chunks |
+| `vaultsEnabled` | Off | On lets vaults grow in new chunks. Off lets stolen goods spend anywhere |
 | `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | Off stops that structure growing |
 | `vaultRarity` | 100 | How far apart vaults are, from 25 to 400% |
 | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100 | The same for one structure, from 25 to 400%, on top of `vaultRarity` |
@@ -348,6 +374,10 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `deedsEnabled` | On | Off stops top prizes rolling Deeds |
 | `deedChance` | 5 | The chance of a Deed, from 0 to 100% |
 | `skeletonKeyEnabled` | On | Off stops a Skeleton Key opening sealed vault doors |
+| `fenceEnabled` | On | Off means no Fences or new hideouts, stolen goods spend anywhere, and a master locksmith sells the heist gear |
+| `hideoutChance` | 33 | Percent of new villages with a hideout |
+| `fencePriceScale` | 100 | How much a Fence charges, from 25 to 400% |
+| `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -397,6 +427,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
 /moredoors builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
 /moredoors builtInLocks builtInStartsLocked <true|false>
+/moredoors builtInLocks vaultDoorSeconds <2..20>
 /moredoors gateLevers gateLeversEnabled <true|false>
 /moredoors gateLevers gateLeverRange <1..64>
 /moredoors switches keyholesEnabled <true|false>
@@ -420,6 +451,10 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors vaults bankEnabled <true|false>
 /moredoors vaults deepReserveEnabled <true|false>
 /moredoors vaults blackTreasuryEnabled <true|false>
+/moredoors fence fenceEnabled <true|false>
+/moredoors fence hideoutChance <0..100>
+/moredoors fence fencePriceScale <25..400>
+/moredoors fence stolenOnly <true|false>
 /moredoors vaults vaultRarity <25..400>
 /moredoors vaults waystationRarity <25..400>
 /moredoors vaults customsHouseRarity <25..400>
@@ -460,7 +495,7 @@ Changing a setting needs operator permission. Anyone can run `status`.
 None of these are needed, and a server needs none of them.
 
 - **[Mod Menu](https://modrinth.com/mod/modmenu)** adds the settings screen to your mods list.
-- **[JEI](https://modrinth.com/mod/jei)** and **[EMI](https://modrinth.com/mod/emi)** show the recipes, including dyeing a door and copying a key, plus an info page for every door, lock and key, the keyring, the lockpick and the doorbell.
+- **[JEI](https://modrinth.com/mod/jei)** and **[EMI](https://modrinth.com/mod/emi)** show the recipes, including dyeing a door and copying a key, plus an info page for every door, lock and key, the keyring, the picks and the doorbell.
 
 </details>
 

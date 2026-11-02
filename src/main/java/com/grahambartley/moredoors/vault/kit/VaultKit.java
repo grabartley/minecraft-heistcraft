@@ -2,7 +2,9 @@ package com.grahambartley.moredoors.vault.kit;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.advancement.VaultAdvancements;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.vault.VaultType;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
@@ -24,7 +26,7 @@ public final class VaultKit {
   private static final float DRILL_HARDNESS = 3.0f;
   private static final float DRILL_RESISTANCE = 6.0f;
 
-  private static ComponentType<VaultType> surveyTarget;
+  private static ComponentType<SurveyTarget> surveyTarget;
   private static SurveyMapItem surveyMap;
   private static Item stethoscope;
   private static Item ropeCutters;
@@ -42,9 +44,9 @@ public final class VaultKit {
         Registry.register(
             Registries.DATA_COMPONENT_TYPE,
             id("survey_target"),
-            ComponentType.<VaultType>builder()
-                .codec(VaultType.CODEC)
-                .packetCodec(PacketCodecs.codec(VaultType.CODEC))
+            ComponentType.<SurveyTarget>builder()
+                .codec(SurveyTarget.CODEC)
+                .packetCodec(PacketCodecs.codec(SurveyTarget.CODEC))
                 .build());
     surveyMap =
         item(
@@ -53,7 +55,7 @@ public final class VaultKit {
                 new Item.Settings()
                     .maxCount(1)
                     .rarity(Rarity.UNCOMMON)
-                    .component(surveyTarget, VaultType.WAYSTATION)));
+                    .component(surveyTarget, SurveyTarget.of(VaultType.WAYSTATION))));
     stethoscope = item("stethoscope", new Item(new Item.Settings().maxCount(1)));
     ropeCutters = item("rope_cutters", new Item(new Item.Settings().maxDamage(ROPE_CUTTER_USES)));
     thermalDrill =
@@ -94,7 +96,7 @@ public final class VaultKit {
     return Identifier.of(MoreDoors.MOD_ID, name);
   }
 
-  public static ComponentType<VaultType> surveyTarget() {
+  public static ComponentType<SurveyTarget> surveyTarget() {
     return require(surveyTarget);
   }
 
@@ -128,6 +130,8 @@ public final class VaultKit {
       case STETHOSCOPE -> stethoscope();
       case ROPE_CUTTERS -> ropeCutters();
       case THERMAL_DRILL -> thermalDrill();
+      case STEEL_PICK -> LockItems.steelPick();
+      case MASTER_PICK -> LockItems.masterPick();
     };
   }
 
@@ -136,7 +140,7 @@ public final class VaultKit {
   }
 
   public static boolean isKit(final ItemStack stack) {
-    return all().stream().anyMatch(stack::isOf);
+    return Arrays.stream(KitItem.values()).anyMatch(kind -> stack.isOf(item(kind)));
   }
 
   private static <T> T require(final T value) {

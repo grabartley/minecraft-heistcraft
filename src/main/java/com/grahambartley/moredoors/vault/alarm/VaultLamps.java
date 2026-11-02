@@ -3,6 +3,9 @@ package com.grahambartley.moredoors.vault.alarm;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
@@ -21,6 +24,24 @@ public final class VaultLamps {
     }
   }
 
+  public static void beat(final ServerWorld world, final VaultSite site, final boolean dimmed) {
+    for (final BlockPos pos : site.fixtures(VaultFixture.LAMP)) {
+      final BlockState state = world.isChunkLoaded(pos) ? world.getBlockState(pos) : null;
+      if (state != null
+          && state.getBlock() instanceof VaultLampBlock
+          && state.get(VaultLampBlock.DIMMED) != dimmed) {
+        world.setBlockState(
+            pos,
+            state.with(VaultLampBlock.DIMMED, dimmed),
+            Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+      }
+    }
+  }
+
+  public static Optional<BlockPos> nearest(final Collection<BlockPos> lamps, final BlockPos from) {
+    return lamps.stream().min(Comparator.comparingDouble(lamp -> lamp.getSquaredDistance(from)));
+  }
+
   public static void showIn(final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
     site.fixturesIn(VaultFixture.LAMP, chunk).forEach(pos -> show(world, pos, site.run().band()));
   }
@@ -29,7 +50,9 @@ public final class VaultLamps {
     final BlockState state = world.getBlockState(pos);
     if (state.getBlock() instanceof VaultLampBlock && state.get(VaultLampBlock.BAND) != band) {
       world.setBlockState(
-          pos, state.with(VaultLampBlock.BAND, band), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+          pos,
+          state.with(VaultLampBlock.BAND, band).with(VaultLampBlock.DIMMED, false),
+          Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
     }
   }
 }

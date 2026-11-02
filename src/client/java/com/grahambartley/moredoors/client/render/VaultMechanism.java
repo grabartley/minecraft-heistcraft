@@ -1,20 +1,23 @@
 package com.grahambartley.moredoors.client.render;
 
+import com.grahambartley.moredoors.block.VaultSwing;
+
 public final class VaultMechanism {
 
   public static final double WHEEL_TURNS_DEGREES = 720.0;
   public static final double BOLT_TRAVEL = 4.0 / 16.0;
-  public static final double BOLT_SHARE = 0.8;
   public static final double GROWTH_PER_BLOCK = 0.5;
 
   private VaultMechanism() {}
 
   public static float wheelDegreesAt(final double progress) {
-    return (float) (WHEEL_TURNS_DEGREES * LeafEasing.smooth(progress / LeafEasing.VAULT_UNBOLTING));
+    return (float) (WHEEL_TURNS_DEGREES * LeafEasing.smooth(progress / VaultSwing.WHEEL_ENDS));
   }
 
   public static double boltDrawnAt(final double progress) {
-    return BOLT_TRAVEL * LeafEasing.smooth(progress / (LeafEasing.VAULT_UNBOLTING * BOLT_SHARE));
+    return BOLT_TRAVEL
+        * LeafEasing.smooth(
+            (progress - VaultSwing.WHEEL_ENDS) / (VaultSwing.BOLTS_END - VaultSwing.WHEEL_ENDS));
   }
 
   public static float wheelScale(final int leafWidth, final int height) {

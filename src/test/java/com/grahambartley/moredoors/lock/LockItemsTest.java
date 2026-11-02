@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.config.PickTier;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
@@ -17,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -61,7 +64,7 @@ class LockItemsTest {
   @Test
   @DisplayName("registration covers a lock and key per metal, the keyring, the pick, and no more")
   void registersExactlyTheLockSystem() {
-    assertEquals(LockMetal.values().length * 2 + 3, registrations.items().size());
+    assertEquals(LockMetal.values().length * 2 + 5, registrations.items().size());
     assertEquals(registrations.items().size(), LockItems.all().size());
   }
 
@@ -81,11 +84,14 @@ class LockItemsTest {
   }
 
   @Test
-  @DisplayName("the catalogue lists every key and ends with the keyring then the pick")
+  @DisplayName("the catalogue lists every key and ends with the keyring then the picks")
   void listsTheCatalogueInOrder() {
     assertEquals(LockMetal.values().length, LockItems.keys().size());
-    assertInstanceOf(LockpickItem.class, LockItems.all().get(LockItems.all().size() - 1));
-    assertInstanceOf(KeyringItem.class, LockItems.all().get(LockItems.all().size() - 2));
+    final List<Item> all = LockItems.all();
+    assertEquals(
+        List.of(LockItems.lockpick(), LockItems.steelPick(), LockItems.masterPick()),
+        all.subList(all.size() - 3, all.size()));
+    assertInstanceOf(KeyringItem.class, all.get(all.size() - 4));
     assertTrue(LockItems.all().containsAll(LockItems.keys()));
   }
 
@@ -96,6 +102,18 @@ class LockItemsTest {
         LockpickItem.PICKS_BEFORE_IT_SNAPS,
         LockItems.lockpick().getComponents().get(DataComponentTypes.MAX_DAMAGE));
     assertEquals(1, LockItems.lockpick().getMaxCount());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"lockpick,COPPER,24", "steel_pick,IRON,16", "master_pick,DIAMOND,10"})
+  @DisplayName("each pick registers under its name with its rating and durability")
+  void registersEveryPick(final String name, final PickTier rating, final int durability) {
+    final LockpickItem pick =
+        (LockpickItem) registrations.items().get(Identifier.of(MoreDoors.MOD_ID, name));
+
+    assertEquals(rating, pick.rating());
+    assertEquals(durability, pick.getComponents().get(DataComponentTypes.MAX_DAMAGE));
+    assertEquals(1, pick.getMaxCount());
   }
 
   @Test

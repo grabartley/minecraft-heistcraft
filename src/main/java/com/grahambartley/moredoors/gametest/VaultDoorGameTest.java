@@ -3,7 +3,9 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.VaultDoorBlock;
+import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
+import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
@@ -28,10 +30,11 @@ public final class VaultDoorGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
   private static final String BATCH = "vault-doors";
-  private static final int TICK_LIMIT = 160;
+  private static final int SWING =
+      VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
+  private static final int TICK_LIMIT = 300;
   private static final String STYLE = "vault_door";
   private static final Direction FACING = Direction.NORTH;
-  private static final int SWING = AnimatedLeafDoor.SWING_TICKS;
 
   private static VaultDoorBlock vault() {
     return (VaultDoorBlock) DoorTestSupport.doorNamed(STYLE);

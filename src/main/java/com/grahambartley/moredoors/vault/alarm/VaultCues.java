@@ -4,13 +4,19 @@ import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class VaultCues {
+
+  private static final int KLAXON_REACH = 48;
 
   private VaultCues() {}
 
@@ -28,12 +34,22 @@ public final class VaultCues {
   }
 
   public static void playBand(final ServerPlayerEntity player, final HeatBand band) {
-    SoundPlayer.shared()
-        .toPlayer(player, SoundCue.block(musicFor(band), 1.0f, 1.0f).in(SoundCategory.MUSIC));
+    SoundPlayer.shared().toPlayer(player, SoundCue.block(musicFor(band), 1.0f, 1.0f));
   }
 
   public static void klaxon(final ServerWorld world, final VaultSite site) {
-    final SoundCue cue = SoundCue.block(DoorSoundEvents.VAULT_KLAXON, 1.0f, 1.0f);
-    VaultAudience.of(world, site).forEach(player -> SoundPlayer.shared().toPlayer(player, cue));
+    final SoundCue cue =
+        SoundCue.block(DoorSoundEvents.VAULT_KLAXON, 1.0f, 1.0f).reaching(KLAXON_REACH);
+    final List<BlockPos> lamps = site.fixtures(VaultFixture.LAMP).stream().toList();
+    for (final ServerPlayerEntity player : world.getPlayers()) {
+      final Optional<BlockPos> lamp = VaultLamps.nearest(lamps, player.getBlockPos());
+      final boolean inside = site.contains(player.getBlockPos());
+      if (lamp.isPresent()
+          && (inside || lamp.get().isWithinDistance(player.getPos(), KLAXON_REACH))) {
+        SoundPlayer.shared().toPlayerFrom(player, Vec3d.ofCenter(lamp.get()), cue);
+      } else if (inside) {
+        SoundPlayer.shared().toPlayer(player, cue);
+      }
+    }
   }
 }

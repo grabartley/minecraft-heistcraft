@@ -38,7 +38,13 @@ class ClientStateTest {
   @Test
   @DisplayName("two states with the same value are equal, so saving compares cleanly")
   void statesWithTheSameValueAreEqual() {
-    assertEquals(new ClientState(true), ClientState.DEFAULT.withConfigScreenHintShown(true));
-    assertTrue(new ClientState(true).equals(new ClientState(true)));
+    assertEquals(new ClientState(true, true), ClientState.DEFAULT.withConfigScreenHintShown(true));
+    assertTrue(new ClientState(true, true).equals(new ClientState(true, true)));
+  }
+
+  @org.junit.jupiter.api.Test
+  void sirenLightsAreOnByDefaultAndCanBeTurnedOff() {
+    assertTrue(ClientState.DEFAULT.sirenLights());
+    assertEquals(new ClientState(false, false), ClientState.DEFAULT.withSirenLights(false));
   }
 }

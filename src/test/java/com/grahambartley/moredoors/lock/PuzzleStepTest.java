@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.moredoors.config.PickTier;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -20,7 +21,8 @@ class PuzzleStepTest {
             World.OVERWORLD,
             BlockPos.ORIGIN,
             Vec3d.ZERO,
-            new PickPuzzle(90, new PuzzleDifficulty(5, 20, 10)));
+            new PickPuzzle(90, new PuzzleDifficulty(5, 20, 10, 1)),
+            PickTier.COPPER);
 
     assertThrows(IllegalArgumentException.class, () -> new PuzzleStep(null, PickFinish.NONE));
     assertThrows(IllegalArgumentException.class, () -> new PuzzleStep(attempt, null));

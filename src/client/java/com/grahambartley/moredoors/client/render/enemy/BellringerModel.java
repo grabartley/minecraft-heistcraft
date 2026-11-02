@@ -9,20 +9,15 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 
-public final class BellringerModel extends CountingOrderModel<BellringerEntity> {
-
-  private final ModelPart hoodTip;
-  private final ModelPart backBell;
+public final class BellringerModel extends ClipEnemyModel<BellringerEntity> {
 
   public BellringerModel(final ModelPart root) {
-    super(root);
-    hoodTip = head.getChild("hood_tip");
-    backBell = body.getChild("back_bell");
+    super(root, "bellringer");
   }
 
   public static TexturedModelData getTexturedModelData() {
     ModelData modelData = new ModelData();
-    ModelPartData modelPartData = modelData.getRoot();
+    ModelPartData modelPartData = wholeBody(modelData);
     ModelPartData head =
         modelPartData.addChild(
             "head",
@@ -41,7 +36,7 @@ public final class BellringerModel extends CountingOrderModel<BellringerEntity> 
                 .cuboid(-4.0F, -9.0F, 4.0F, 8.0F, 9.0F, 1.0F, new Dilation(0.0F))
                 .uv(25, 73)
                 .cuboid(-5.0F, -9.0F, -6.0F, 10.0F, 1.0F, 1.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -24.0F, 0.0F));
 
     ModelPartData hood_tip =
         head.addChild(
@@ -71,7 +66,7 @@ public final class BellringerModel extends CountingOrderModel<BellringerEntity> 
                 .cuboid(-3.0F, 10.0F, 2.0F, 6.0F, 6.0F, 1.0F, new Dilation(0.0F))
                 .uv(85, 39)
                 .cuboid(-4.0F, 9.0F, -3.0F, 8.0F, 2.0F, 6.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -24.0F, 0.0F));
 
     ModelPartData shoulder_rope_r1 =
         body.addChild(
@@ -105,7 +100,7 @@ public final class BellringerModel extends CountingOrderModel<BellringerEntity> 
             ModelPartBuilder.create()
                 .uv(71, 20)
                 .cuboid(-3.0F, -2.0F, -1.0F, 3.0F, 14.0F, 3.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-4.0F, 2.0F, 0.0F));
+            ModelTransform.pivot(-4.0F, -22.0F, 0.0F));
 
     ModelPartData left_arm =
         modelPartData.addChild(
@@ -117,7 +112,7 @@ public final class BellringerModel extends CountingOrderModel<BellringerEntity> 
                 .cuboid(1.0F, 12.0F, 0.0F, 1.0F, 9.0F, 1.0F, new Dilation(0.0F))
                 .uv(88, 65)
                 .cuboid(0.0F, 21.0F, -1.0F, 3.0F, 2.0F, 3.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(4.0F, 2.0F, 0.0F));
+            ModelTransform.pivot(4.0F, -22.0F, 0.0F));
 
     ModelPartData right_leg =
         modelPartData.addChild(
@@ -127,7 +122,7 @@ public final class BellringerModel extends CountingOrderModel<BellringerEntity> 
                 .cuboid(-2.0F, 0.0F, -2.0F, 3.0F, 11.0F, 3.0F, new Dilation(0.0F))
                 .uv(44, 54)
                 .cuboid(-2.0F, 11.0F, -4.0F, 3.0F, 3.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-2.0F, 10.0F, 0.0F));
+            ModelTransform.pivot(-2.0F, -14.0F, 0.0F));
 
     ModelPartData left_leg =
         modelPartData.addChild(
@@ -137,24 +132,7 @@ public final class BellringerModel extends CountingOrderModel<BellringerEntity> 
                 .cuboid(-1.0F, 0.0F, -2.0F, 3.0F, 11.0F, 3.0F, new Dilation(0.0F))
                 .uv(61, 54)
                 .cuboid(-1.0F, 11.0F, -4.0F, 3.0F, 3.0F, 5.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(2.0F, 10.0F, 0.0F));
+            ModelTransform.pivot(2.0F, -14.0F, 0.0F));
     return TexturedModelData.of(modelData, 128, 128);
-  }
-
-  @Override
-  protected void pose(
-      final BellringerEntity entity,
-      final float limbAngle,
-      final float limbDistance,
-      final float age) {
-    hoodTip.pitch += GaitCurves.jingle(limbAngle, limbDistance, age);
-    backBell.pitch += GaitCurves.jingle(limbAngle, limbDistance, age) / 2.0f;
-    if (entity.isRunning()) {
-      final float lean = GaitCurves.SPRINT_LEAN;
-      body.pitch += lean;
-      head.pitch -= lean / 2.0f;
-      leftArm.pitch += GaitCurves.pump(limbAngle);
-      rightArm.pitch -= GaitCurves.pump(limbAngle);
-    }
   }
 }

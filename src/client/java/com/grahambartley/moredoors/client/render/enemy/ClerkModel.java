@@ -9,18 +9,15 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 
-public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
-
-  private final ModelPart quill;
+public final class ClerkModel extends ClipEnemyModel<ClerkEntity> {
 
   public ClerkModel(final ModelPart root) {
-    super(root);
-    quill = head.getChild("quill");
+    super(root, "clerk");
   }
 
   public static TexturedModelData getTexturedModelData() {
     ModelData modelData = new ModelData();
-    ModelPartData modelPartData = modelData.getRoot();
+    ModelPartData modelPartData = wholeBody(modelData);
     ModelPartData head =
         modelPartData.addChild(
             "head",
@@ -43,7 +40,7 @@ public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
                 .cuboid(1.0F, -7.0F, -5.0F, 3.0F, 2.0F, 1.0F, new Dilation(0.0F))
                 .uv(114, 51)
                 .cuboid(-1.0F, -7.0F, -5.0F, 2.0F, 1.0F, 1.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -18.0F, 0.0F));
 
     ModelPartData quill =
         head.addChild(
@@ -75,7 +72,7 @@ public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
                 .cuboid(-8.0F, 8.0F, -1.0F, 2.0F, 3.0F, 3.0F, new Dilation(0.0F))
                 .uv(109, 38)
                 .cuboid(6.0F, 8.0F, -2.0F, 1.0F, 5.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(0.0F, 6.0F, 0.0F));
+            ModelTransform.pivot(0.0F, -18.0F, 0.0F));
 
     ModelPartData ledger =
         body.addChild(
@@ -95,7 +92,7 @@ public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
                 .cuboid(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, new Dilation(0.0F))
                 .uv(34, 51)
                 .cuboid(-2.0F, 10.0F, -2.0F, 3.0F, 2.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-6.0F, 8.0F, 0.0F));
+            ModelTransform.pivot(-6.0F, -16.0F, 0.0F));
 
     ModelPartData left_arm =
         modelPartData.addChild(
@@ -105,7 +102,7 @@ public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
                 .cuboid(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, new Dilation(0.0F))
                 .uv(49, 51)
                 .cuboid(-1.0F, 10.0F, -2.0F, 3.0F, 2.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(6.0F, 8.0F, 0.0F));
+            ModelTransform.pivot(6.0F, -16.0F, 0.0F));
 
     ModelPartData right_leg =
         modelPartData.addChild(
@@ -115,7 +112,7 @@ public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
                 .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F))
                 .uv(9, 38)
                 .cuboid(-2.0F, 5.0F, -4.0F, 4.0F, 3.0F, 6.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(-2.0F, 16.0F, 0.0F));
+            ModelTransform.pivot(-2.0F, -8.0F, 0.0F));
 
     ModelPartData left_leg =
         modelPartData.addChild(
@@ -125,24 +122,7 @@ public final class ClerkModel extends CountingOrderModel<ClerkEntity> {
                 .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F))
                 .uv(30, 38)
                 .cuboid(-2.0F, 5.0F, -4.0F, 4.0F, 3.0F, 6.0F, new Dilation(0.0F)),
-            ModelTransform.pivot(2.0F, 16.0F, 0.0F));
+            ModelTransform.pivot(2.0F, -8.0F, 0.0F));
     return TexturedModelData.of(modelData, 128, 128);
-  }
-
-  @Override
-  protected void pose(
-      final ClerkEntity entity, final float limbAngle, final float limbDistance, final float age) {
-    leftArm.pitch = GaitCurves.CLUTCH;
-    rightArm.pitch = GaitCurves.CLUTCH;
-    leftArm.yaw = GaitCurves.CLUTCH_IN;
-    rightArm.yaw = -GaitCurves.CLUTCH_IN;
-    quill.roll += GaitCurves.jingle(limbAngle, limbDistance, age) / 2.0f;
-    if (entity.isHiding()) {
-      body.pitch += GaitCurves.COWER;
-      head.pitch += GaitCurves.COWER;
-      head.pivotZ -= GaitCurves.COWER_FORWARD;
-      leftArm.pivotZ -= GaitCurves.COWER_FORWARD;
-      rightArm.pivotZ -= GaitCurves.COWER_FORWARD;
-    }
   }
 }

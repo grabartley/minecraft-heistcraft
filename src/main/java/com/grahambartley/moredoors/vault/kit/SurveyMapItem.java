@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.vault.kit;
 
 import com.grahambartley.moredoors.vault.VaultType;
-import com.grahambartley.moredoors.vault.deed.DeedItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -35,11 +34,11 @@ public final class SurveyMapItem extends Item {
     return Text.translatable(NAME_KEY, placeName(target(stack)));
   }
 
-  static Text placeName(final VaultType type) {
-    return Text.translatable(DeedItem.STRUCTURE_KEY_PREFIX + type.id());
+  static Text placeName(final SurveyTarget target) {
+    return Text.translatable(target.nameKey());
   }
 
-  static VaultType target(final ItemStack stack) {
-    return stack.getOrDefault(VaultKit.surveyTarget(), VaultType.WAYSTATION);
+  static SurveyTarget target(final ItemStack stack) {
+    return stack.getOrDefault(VaultKit.surveyTarget(), SurveyTarget.of(VaultType.WAYSTATION));
   }
 }

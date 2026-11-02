@@ -5,6 +5,7 @@ import static com.grahambartley.moredoors.gametest.VaultEnemySupport.when;
 
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.enemy.BailiffEntity;
 import com.grahambartley.moredoors.vault.enemy.BellringerEntity;
 import com.grahambartley.moredoors.vault.enemy.ClerkEntity;
@@ -48,6 +49,16 @@ public final class VaultEnemyGameTest implements FabricGameTest {
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+  }
+
+  private static final int HIGH_BELL = 3;
+
+  private static VaultTestRig belled(
+      final TestContext context, final VaultTestRig rig, final BlockPos pull) {
+    final BlockPos bell = pull.up(HIGH_BELL);
+    context.setBlockState(bell, Blocks.BELL);
+    context.setBlockState(pull, VaultAlarmBlocks.bellPull());
+    return rig.with(VaultFixture.BELL, bell).with(VaultFixture.BELL_PULL, pull);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context, final BlockPos pos) {
@@ -172,9 +183,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aBellringerSprintsToTheBellAndRingsTheAlarm(TestContext context) {
-    context.setBlockState(RIGHT_FAR, Blocks.BELL);
-    final VaultTestRig rig = rig(context).with(VaultFixture.BELL, RIGHT_FAR);
-    context.setBlockState(RIGHT_FAR, Blocks.BELL);
+    final VaultTestRig rig = belled(context, rig(context), RIGHT_FAR);
     final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
     rig.heatTo(30);
     when(
@@ -190,7 +199,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
                 "A rung bell should raise the alarm",
                 () -> {
                   context.assertTrue(
-                      ((BellBlockEntity) context.getBlockEntity(RIGHT_FAR)).ringing,
+                      ((BellBlockEntity) context.getBlockEntity(RIGHT_FAR.up(HIGH_BELL))).ringing,
                       "The bell should swing");
                   rig.finish();
                 }));
@@ -198,10 +207,8 @@ public final class VaultEnemyGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aCutBellDoesNotSendTheBellringer(TestContext context) {
-    context.setBlockState(RIGHT_FAR, Blocks.BELL);
-    final VaultTestRig rig = rig(context).with(VaultFixture.BELL, RIGHT_FAR);
-    context.setBlockState(RIGHT_FAR, Blocks.BELL);
-    final BlockPos bell = context.getAbsolutePos(RIGHT_FAR);
+    final VaultTestRig rig = belled(context, rig(context), RIGHT_FAR);
+    final BlockPos bell = context.getAbsolutePos(RIGHT_FAR.up(HIGH_BELL));
     VaultSites.of(context.getWorld()).updateRun(rig.site().key(), run -> run.withCutBell(bell));
     final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
     rig.heatTo(30);
@@ -215,9 +222,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void heatHoldsWhileABellringerRunsAndCoolsOnceHeIsStopped(TestContext context) {
-    context.setBlockState(WARDED_BELL, Blocks.BELL);
-    final VaultTestRig rig = rig(context).with(VaultFixture.BELL, WARDED_BELL);
-    context.setBlockState(WARDED_BELL, Blocks.BELL);
+    final VaultTestRig rig = belled(context, rig(context), WARDED_BELL);
     final ServerPlayerEntity player = survivor(context, VaultTestRig.INSIDE);
     final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
     rig.heatTo(40);
@@ -271,28 +276,74 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aBailiffAppearsOnlyAtAlarmAndHoldsItsPost(TestContext context) {
+  public void aBailiffWaitsAtHisPostThenWalksAfterTheAlarm(TestContext context) {
     final VaultTestRig rig = rig(context).with(VaultFixture.BAILIFF_POST, RIGHT);
-    final ServerPlayerEntity player = survivor(context, LEFT);
-    rig.heatTo(30);
-    context.assertTrue(bailiffs(context, rig) == 0, "No Bailiff before the alarm");
-    rig.heatTo(70);
-    context.assertTrue(bailiffs(context, rig) == 1, "One Bailiff per post at the alarm");
+    final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, RIGHT);
     context.waitAndRun(
-        60,
+        20,
         () -> {
-          final BailiffEntity bailiff =
-              context
-                  .getWorld()
-                  .getEntitiesByClass(
-                      BailiffEntity.class,
-                      net.minecraft.util.math.Box.from(rig.site().bounds()),
-                      entity -> true)
-                  .getFirst();
-          context.assertTrue(
-              near(context, bailiff, RIGHT, 2.0), "A Bailiff should stand and block its post");
+          context.assertTrue(near(context, bailiff, RIGHT, 2.0), "He should wait at his post");
+          final ServerPlayerEntity player = survivor(context, LEFT);
+          rig.heatTo(70);
+          when(
+              context,
+              200,
+              () -> near(context, bailiff, LEFT, 3.5),
+              "He should walk after the player at the alarm",
+              () -> {
+                context.assertTrue(!bailiff.isSprinting(), "He never sprints");
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffWindsUpBeforeHisBash(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, MIDDLE);
+    final ServerPlayerEntity player = survivor(context, MIDDLE.east(2));
+    final float full = player.getHealth();
+    bailiff.setTarget(player);
+    when(
+        context,
+        40,
+        bailiff::isWindingUp,
+        "He should wind up in reach",
+        () -> {
+          context.assertTrue(player.getHealth() == full, "The wind up leaves time to dodge");
           rig.finish(player);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTurnkeyWindsUpBeforeHisSwing(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity turnkey = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
+    final ServerPlayerEntity player = survivor(context, MIDDLE.east(2));
+    final float full = player.getHealth();
+    turnkey.setTarget(player);
+    when(
+        context,
+        60,
+        turnkey::isWindingUp,
+        "He should wind up in reach",
+        () -> {
+          context.assertTrue(player.getHealth() == full, "The wind up leaves time to dodge");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffWalksBackOnceTheSiteIsEmpty(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, RIGHT);
+    bailiff.refreshPositionAndAngles(context.getAbsolutePos(LEFT), 0.0f, 0.0f);
+    when(
+        context,
+        200,
+        () -> near(context, bailiff, RIGHT, 2.0),
+        "He should walk back to his post",
+        rig::finish);
   }
 
   private static long bailiffs(final TestContext context, final VaultTestRig rig) {

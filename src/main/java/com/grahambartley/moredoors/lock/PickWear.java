@@ -8,11 +8,14 @@ public final class PickWear {
 
   private PickWear() {}
 
+  public static int leftOver(final int strain, final PuzzleDifficulty difficulty) {
+    return Math.ceilDiv(strain * difficulty.wearPerSlip(), difficulty.ticksToSlip());
+  }
+
   public static int strainOn(final PickTier tier) {
     return switch (tier) {
       case GOLD, COPPER -> 1;
-      case IRON -> 2;
-      case DIAMOND -> 3;
+      case IRON, DIAMOND -> 3;
     };
   }
 }

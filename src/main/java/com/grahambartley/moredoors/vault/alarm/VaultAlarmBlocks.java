@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.vault.seal.VaultBlocks;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -14,6 +15,9 @@ public final class VaultAlarmBlocks {
 
   private static final float LAMP_HARDNESS = 2.0f;
   private static VaultLampBlock lamp;
+  private static BlockEntityType<VaultLampBlockEntity> lampEntity;
+  private static BellPullBlock bellPull;
+  private static BellRopeBlock bellRope;
   private static VaultShutterBlock shutter;
   private static VaultCageBlock cage;
 
@@ -35,6 +39,27 @@ public final class VaultAlarmBlocks {
                     .luminance(VaultLampBlock::lightOf)
                     .dropsNothing()
                     .pistonBehavior(PistonBehavior.BLOCK)));
+    lampEntity =
+        Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            id("vault_lamp"),
+            BlockEntityType.Builder.create(VaultLampBlockEntity::new, lamp).build(null));
+    bellPull =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_bell_pull"),
+            new BellPullBlock(
+                VaultBlocks.sealed(MapColor.OAK_TAN, BlockSoundGroup.WOOD)
+                    .nonOpaque()
+                    .noCollision()));
+    bellRope =
+        Registry.register(
+            Registries.BLOCK,
+            id("vault_bell_rope"),
+            new BellRopeBlock(
+                VaultBlocks.sealed(MapColor.OAK_TAN, BlockSoundGroup.WOOL)
+                    .nonOpaque()
+                    .noCollision()));
     shutter =
         Registry.register(
             Registries.BLOCK,
@@ -55,6 +80,18 @@ public final class VaultAlarmBlocks {
 
   public static VaultLampBlock lamp() {
     return require(lamp);
+  }
+
+  public static BlockEntityType<VaultLampBlockEntity> lampEntity() {
+    return require(lampEntity);
+  }
+
+  public static BellPullBlock bellPull() {
+    return require(bellPull);
+  }
+
+  public static BellRopeBlock bellRope() {
+    return require(bellRope);
   }
 
   public static VaultShutterBlock shutter() {

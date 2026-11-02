@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.block.AnimatedLeafDoor;
+import com.grahambartley.moredoors.block.VaultSwing;
+import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.hatch.HatchBlock;
@@ -39,10 +42,12 @@ public final class HatchStyleGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = HatchTestSupport.TEMPLATE;
   private static final String BATCH = "hatch-styles";
-  private static final int TICK_LIMIT = 120;
   private static final int SIZE = 3;
   private static final String VAULT = "vault_hatch";
-  private static final int VAULT_TICKS = 40;
+  private static final int VAULT_TICKS = AnimatedLeafDoor.SWING_TICKS;
+  private static final int VAULT_SWING =
+      VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
+  private static final int TICK_LIMIT = 300;
 
   private static DoorStructure placed(
       final TestContext context, final PlayerEntity player, final RegisteredHatch hatch) {
@@ -152,11 +157,11 @@ public final class HatchStyleGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aVaultHatchTakesTwoSeconds(final TestContext context) {
+  public void aVaultHatchTakesItsSetTime(final TestContext context) {
     final DoorStructure structure = placed(context, vault());
     DoorStructureToggle.setOpen(context.getWorld(), structure, true, null);
     context.waitAndRun(
-        VAULT_TICKS - 2,
+        VAULT_SWING - 2,
         () -> {
           context.assertTrue(
               HatchTestSupport.isMoving(context, structure), "It should still be moving");

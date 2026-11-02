@@ -23,6 +23,11 @@ public final class ConfigJsonSections {
   static final String KEY_CAMOUFLAGE_COPIES_TINTED = "camouflageCopiesTinted";
   static final String KEY_BUILT_IN_LOCKS = "builtInLocks";
   static final String KEY_GATE_LEVERS = "gateLevers";
+  static final String KEY_FENCE = "fence";
+  static final String KEY_FENCE_ENABLED = "fenceEnabled";
+  static final String KEY_HIDEOUT_CHANCE = "hideoutChance";
+  static final String KEY_FENCE_PRICE_SCALE = "fencePriceScale";
+  static final String KEY_STOLEN_ONLY = "stolenOnly";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -81,6 +86,7 @@ public final class ConfigJsonSections {
   static final String KEY_NETHERITE_DOOR_METAL = "netheriteDoorMetal";
   static final String KEY_VAULT_HATCH_METAL = "vaultHatchMetal";
   static final String KEY_BUILT_IN_STARTS_LOCKED = "builtInStartsLocked";
+  static final String KEY_VAULT_DOOR_SECONDS = "vaultDoorSeconds";
 
   public static final ConfigJsonSection<MultiBlockConfig> MULTI_BLOCK =
       new ConfigJsonSection<>(
@@ -161,6 +167,14 @@ public final class ConfigJsonSections {
           MoreDoorsConfig::withBuiltInLocks,
           ConfigJsonSections::builtInLocksJson,
           ConfigJsonSections::readBuiltInLocks);
+
+  public static final ConfigJsonSection<FenceConfig> FENCE =
+      new ConfigJsonSection<>(
+          KEY_FENCE,
+          MoreDoorsConfig::fence,
+          MoreDoorsConfig::withFence,
+          ConfigJsonSections::fenceJson,
+          ConfigJsonSections::readFence);
 
   public static final ConfigJsonSection<GateLeverConfig> GATE_LEVERS =
       new ConfigJsonSection<>(
@@ -281,6 +295,7 @@ public final class ConfigJsonSections {
     builtIn.addProperty(KEY_NETHERITE_DOOR_METAL, config.netheriteDoorMetal().metal());
     builtIn.addProperty(KEY_VAULT_HATCH_METAL, config.vaultHatchMetal().metal());
     builtIn.addProperty(KEY_BUILT_IN_STARTS_LOCKED, config.builtInStartsLocked());
+    builtIn.addProperty(KEY_VAULT_DOOR_SECONDS, config.vaultDoorSeconds());
     return builtIn;
   }
 
@@ -371,6 +386,23 @@ public final class ConfigJsonSections {
             object, KEY_TRAPDOOR_LOCKS_ENABLED, HatchConfig.DEFAULT_TRAPDOOR_LOCKS_ENABLED));
   }
 
+  private static JsonObject fenceJson(final FenceConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_FENCE_ENABLED, config.fenceEnabled());
+    section.addProperty(KEY_HIDEOUT_CHANCE, config.hideoutChance());
+    section.addProperty(KEY_FENCE_PRICE_SCALE, config.fencePriceScale());
+    section.addProperty(KEY_STOLEN_ONLY, config.stolenOnly());
+    return section;
+  }
+
+  private static FenceConfig readFence(final JsonObject object) {
+    return new FenceConfig(
+        readBoolean(object, KEY_FENCE_ENABLED, FenceConfig.DEFAULT_FENCE_ENABLED),
+        readInt(object, KEY_HIDEOUT_CHANCE, FenceConfig.DEFAULT_HIDEOUT_CHANCE),
+        readInt(object, KEY_FENCE_PRICE_SCALE, FenceConfig.DEFAULT_FENCE_PRICE_SCALE),
+        readBoolean(object, KEY_STOLEN_ONLY, FenceConfig.DEFAULT_STOLEN_ONLY));
+  }
+
   private static JsonObject gateLeversJson(final GateLeverConfig config) {
     final JsonObject section = new JsonObject();
     section.addProperty(KEY_GATE_LEVERS_ENABLED, config.gateLeversEnabled());
@@ -386,7 +418,8 @@ public final class ConfigJsonSections {
         readMetal(object, KEY_NETHERITE_DOOR_METAL, BuiltInLockConfig.DEFAULT_NETHERITE_DOOR_METAL),
         readMetal(object, KEY_VAULT_HATCH_METAL, BuiltInLockConfig.DEFAULT_VAULT_HATCH_METAL),
         readBoolean(
-            object, KEY_BUILT_IN_STARTS_LOCKED, BuiltInLockConfig.DEFAULT_BUILT_IN_STARTS_LOCKED));
+            object, KEY_BUILT_IN_STARTS_LOCKED, BuiltInLockConfig.DEFAULT_BUILT_IN_STARTS_LOCKED),
+        readInt(object, KEY_VAULT_DOOR_SECONDS, BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS));
   }
 
   private static LockMetal readMetal(

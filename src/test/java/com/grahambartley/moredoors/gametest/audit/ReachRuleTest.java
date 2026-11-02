@@ -1,0 +1,72 @@
+package com.grahambartley.moredoors.gametest.audit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.moredoors.vault.site.VaultFixture;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class ReachRuleTest {
+
+  private static Sketch twoRooms() {
+    return new Sketch()
+        .layer(0, "#########", "#########", "#########", "#########", "#########")
+        .layer(1, "#########", "#...#...#", "#...#...#", "#...#...#", "#########")
+        .layer(2, "#########", "#...#...#", "#...#...#", "#...#...#", "#########")
+        .layer(3, "#########", "#...#...#", "#...#...#", "#...#...#", "#########")
+        .layer(4, "#########", "#########", "#########", "#########", "#########")
+        .way(1, 1, 1);
+  }
+
+  @Test
+  @DisplayName("a fixture in the room the walk reaches passes")
+  void reachedPasses() {
+    final AuditSite site = twoRooms().fixture(VaultFixture.ROUTE, 2, 1, 2).site();
+    ReachRule.check(site);
+    assertFalse(Sketch.rules(site).contains(AuditRule.REACH));
+  }
+
+  @Test
+  @DisplayName("a fixture behind a wall is named with its position")
+  void walledOffFails() {
+    final AuditSite site = twoRooms().fixture(VaultFixture.DEPOSIT_BOX, 6, 1, 2).site();
+    ReachRule.check(site);
+    assertEquals(AuditRule.REACH, site.faults().getFirst().rule());
+    assertEquals(6, site.faults().getFirst().x());
+  }
+
+  @Test
+  @DisplayName("an open floor with no way in is a room fault")
+  void aSealedRoomFails() {
+    final AuditSite site = twoRooms().site();
+    ReachRule.check(site);
+    assertTrue(Sketch.rules(site).contains(AuditRule.ROOM));
+  }
+
+  @Test
+  @DisplayName("machinery that nobody walks to is not judged")
+  void machineryIsSkipped() {
+    final AuditSite site = twoRooms().fixture(VaultFixture.FLUID_SOURCE, 6, 1, 2).site();
+    ReachRule.check(site);
+    assertFalse(Sketch.rules(site).contains(AuditRule.REACH));
+  }
+
+  @Test
+  @DisplayName("a door that can only be jumped to fails the steps check")
+  void anEntranceNeedsSteps() {
+    final Sketch sketch =
+        new Sketch()
+            .layer(0, "#########", "#########", "#########")
+            .layer(1, "#########", "....#####", "#########")
+            .layer(2, "#########", ".........", "#########")
+            .layer(3, "#########", ".........", "#########")
+            .fixture(VaultFixture.ENTRANCE, 6, 2, 1)
+            .way(0, 1, 1);
+    final AuditSite site = sketch.site();
+    ReachRule.check(site);
+    assertEquals(List.of(AuditRule.ENTRANCE_STEPS), Sketch.rules(site));
+  }
+}

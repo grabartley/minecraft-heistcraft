@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.deed.DeedRecord;
@@ -25,6 +26,12 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
   private static final int LIMIT = 100;
   private static final BlockPos BOX = new BlockPos(6, 1, 7);
   private static final int MANY_ROLLS = 60;
+  private static final int PICK_SHARES = 400;
+  private static final int FEWEST_PICKS = 15;
+  private static final int MOST_PICKS = 75;
+  private static final List<VaultType> PICK_PAYING_VAULTS =
+      List.of(
+          VaultType.WAYSTATION, VaultType.CUSTOMS_HOUSE, VaultType.MINT, VaultType.DEEP_RESERVE);
 
   private static ServerPlayerEntity survivor(final TestContext context) {
     return ConnectedTestPlayer.join(context)
@@ -81,6 +88,25 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
             count(rolled, relic) > 0 == treasury,
             relic + " should come only from the Black Treasury, but " + type + " differs");
       }
+    }
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "vault-loot-picks", tickLimit = LIMIT)
+  public void aboutOnePickPaysPerTenSharesAndMasterPicksOnlyDeep(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
+    final ServerPlayerEntity player = survivor(context);
+    for (final VaultType type : PICK_PAYING_VAULTS) {
+      final List<ItemStack> rolled = rollMany(context, as(rig.site(), type), player, PICK_SHARES);
+      final int masters = count(rolled, LockItems.masterPick());
+      final int picks = count(rolled, LockItems.lockpick()) + masters;
+      context.assertTrue(
+          picks >= FEWEST_PICKS && picks <= MOST_PICKS,
+          type + " paid " + picks + " picks over " + PICK_SHARES + " shares");
+      context.assertTrue(
+          masters > 0 == (type == VaultType.DEEP_RESERVE),
+          "Master Picks should come only from the Deep Reserve, but " + type + " differs");
     }
     rig.finish(player);
   }

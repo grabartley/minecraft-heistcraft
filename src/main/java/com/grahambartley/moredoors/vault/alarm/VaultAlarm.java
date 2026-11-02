@@ -18,12 +18,15 @@ public final class VaultAlarm {
   public static void register() {
     VaultEvents.BAND_CHANGED.register(VaultAlarm::onBandChanged);
     VaultEvents.ENTERED.register(VaultAlarm::onEntered);
+    VaultEvents.ARMED.register(VaultBells::matchPulls);
+    VaultEvents.LEFT.register((world, site, player) -> VaultBandSync.left(player));
   }
 
   private static void onBandChanged(
       final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
     VaultLamps.show(world, site, to);
     VaultCues.playBand(world, site, to);
+    VaultBandSync.send(world, site, to);
     if (to.atLeast(HeatBand.ALARM) && !from.atLeast(HeatBand.ALARM)) {
       VaultBells.ringAll(world, site);
       VaultShutters.lower(world, site);
@@ -32,8 +35,10 @@ public final class VaultAlarm {
 
   private static void onEntered(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
+    VaultBells.matchPulls(world, site);
     if (site.run().band() != HeatBand.QUIET) {
       VaultCues.playBand(player, site.run().band());
+      VaultBandSync.send(player, site.run().band());
     }
   }
 
@@ -43,19 +48,9 @@ public final class VaultAlarm {
     if (run.band().atLeast(HeatBand.ALARM) && second % BELL_EVERY_SECONDS == 0) {
       VaultBells.ringAll(world, site);
     }
-    if (run.band() == HeatBand.FAILSAFE && second % KLAXON_EVERY_SECONDS == 0) {
-      warn(world, site, now, second);
-    }
-  }
-
-  private static void warn(
-      final ServerWorld world, final VaultSite site, final long now, final long second) {
-    final VaultRun run = site.run();
-    final boolean warning = run.failsafeRunning() && now < run.failsafeAtTick();
-    if (warning) {
+    if (run.band().atLeast(HeatBand.ALARM) && second % KLAXON_EVERY_SECONDS == 0) {
       VaultCues.klaxon(world, site);
+      VaultLamps.beat(world, site, second % (KLAXON_EVERY_SECONDS * 2) == 0);
     }
-    final boolean dimmed = warning && second % (KLAXON_EVERY_SECONDS * 2) == 0;
-    VaultLamps.show(world, site, dimmed ? HeatBand.ALARM : HeatBand.FAILSAFE);
   }
 }

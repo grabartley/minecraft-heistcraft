@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.vault.kit;
 
-import com.grahambartley.moredoors.vault.VaultType;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,13 +25,17 @@ public final class SurveyJobs {
   }
 
   static void begin(
-      final ServerWorld world, final ServerPlayerEntity holder, final VaultType type) {
+      final ServerWorld world, final ServerPlayerEntity holder, final SurveyTarget target) {
     if (RUNNING.containsKey(holder.getUuid())) {
       return;
     }
     RUNNING.put(
-        holder.getUuid(), SurveyJob.start(world, holder.getUuid(), holder.getBlockPos(), type));
+        holder.getUuid(), SurveyJob.start(world, holder.getUuid(), holder.getBlockPos(), target));
     holder.sendMessage(Text.translatable(READING_KEY), true);
+  }
+
+  public static boolean isReading(final ServerPlayerEntity holder) {
+    return RUNNING.containsKey(holder.getUuid());
   }
 
   private static void tick(final MinecraftServer server) {
@@ -48,7 +51,7 @@ public final class SurveyJobs {
         job.work(stopAt);
         if (job.isOver()) {
           jobs.remove();
-          SurveyCharts.deliver(job.world(), holder, job.type(), job.best());
+          SurveyCharts.deliver(job.world(), holder, job.target(), job.best());
         }
       }
     }

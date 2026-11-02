@@ -5,6 +5,7 @@ import net.minecraft.util.StringIdentifiable;
 
 public enum VaultFixture implements StringIdentifiable {
   BELL("bell"),
+  BELL_PULL("bell_pull"),
   LAMP("lamp"),
   SHUTTER("shutter"),
   DEPOSIT_BOX("deposit_box"),

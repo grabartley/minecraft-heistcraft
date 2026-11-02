@@ -15,6 +15,7 @@ public final class BuiltInLockOptions {
   public static final String NETHERITE_DOOR_METAL = OptionIds.of(SECTION, "netheriteDoorMetal");
   public static final String VAULT_HATCH_METAL = OptionIds.of(SECTION, "vaultHatchMetal");
   public static final String STARTS_LOCKED = OptionIds.of(SECTION, "builtInStartsLocked");
+  public static final String VAULT_DOOR_SECONDS = OptionIds.of(SECTION, "vaultDoorSeconds");
 
   private static final List<String> METALS =
       LockMetal.softestFirst().stream().map(LockMetal::metal).toList();
@@ -42,7 +43,15 @@ public final class BuiltInLockOptions {
               STARTS_LOCKED,
               config -> config.builtInLocks().builtInStartsLocked(),
               (config, value) ->
-                  config.withBuiltInLocks(config.builtInLocks().withBuiltInStartsLocked(value))));
+                  config.withBuiltInLocks(config.builtInLocks().withBuiltInStartsLocked(value))),
+          new IntOption<>(
+              VAULT_DOOR_SECONDS,
+              BuiltInLockConfig.LOWEST_VAULT_DOOR_SECONDS,
+              BuiltInLockConfig.HIGHEST_VAULT_DOOR_SECONDS,
+              config -> config.builtInLocks().vaultDoorSeconds(),
+              (config, value) ->
+                  ConfigChange.accepted(
+                      config.withBuiltInLocks(config.builtInLocks().withVaultDoorSeconds(value)))));
 
   private static final ConfigSection<MoreDoorsConfig> BUILT_IN_SECTION =
       new ConfigSection<>(SECTION, OPTIONS);

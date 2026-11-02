@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.config.PickTier;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -19,12 +20,14 @@ class PuzzleAttemptTest {
   private static final Vec3d STOOD = new Vec3d(4.5, 65.0, 10.5);
   private static final int SWEET_SPOT = 100;
   private static final int TICKS_TO_SLIP = 10;
+  private static final int WEAR_PER_SLIP = 3;
   private static final int MISS = 10;
+  private static final PickTier RATING = PickTier.IRON;
   private static final PickPuzzle PUZZLE =
-      new PickPuzzle(SWEET_SPOT, new PuzzleDifficulty(5, 20, TICKS_TO_SLIP));
+      new PickPuzzle(SWEET_SPOT, new PuzzleDifficulty(5, 20, TICKS_TO_SLIP, WEAR_PER_SLIP));
 
   private static PuzzleAttempt starting() {
-    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE);
+    return PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING);
   }
 
   private static PuzzleAttempt worked(final PuzzleAttempt from, final int ticks) {
@@ -131,12 +134,65 @@ class PuzzleAttemptTest {
   }
 
   @Test
-  @DisplayName("easing off lets strain fade, a tick at a time, so repeated forcing still adds up")
-  void strainFadesSlowly() {
+  @DisplayName("letting go springs the lock back but the strain stays, however long the pause")
+  void strainStaysAtRest() {
     final PuzzleAttempt strained = worked(stuckAt(MISS), 6);
-    final PuzzleAttempt eased = strained.steer(new PickControl(MISS, false)).worked();
+    final PuzzleAttempt rested = worked(strained.steer(new PickControl(MISS, false)), 200);
 
-    assertEquals(strained.strain() - PuzzleAttempt.EASING_PER_TICK, eased.strain());
+    assertEquals(0, rested.turn());
+    assertEquals(strained.strain(), rested.strain());
+    assertEquals(strained.strainProgress(), rested.strainProgress());
+  }
+
+  @Test
+  @DisplayName("short presses on a stuck lock add up to a slip")
+  void shortPressesAddUpToASlip() {
+    PuzzleAttempt attempt = starting();
+    final int presses = TICKS_TO_SLIP / 2;
+    for (int press = 0; press < presses; press++) {
+      assertFalse(attempt.hasSlipped(), "Slipped too soon at press " + press);
+      attempt = worked(attempt.steer(new PickControl(MISS, true)), 3);
+      attempt = worked(attempt.steer(new PickControl(MISS, false)), 40);
+    }
+
+    assertTrue(attempt.hasSlipped());
+  }
+
+  @Test
+  @DisplayName("a correct turn opens the lock with its strain unchanged")
+  void aCorrectTurnKeepsItsStrain() {
+    final PuzzleAttempt strained =
+        worked(stuckAt(MISS), 4).steer(new PickControl(SWEET_SPOT, false));
+    final PuzzleAttempt opened =
+        worked(worked(strained, 2).steer(new PickControl(SWEET_SPOT, true)), 15);
+
+    assertTrue(opened.isSolved());
+    assertEquals(strained.strain(), opened.strain());
+  }
+
+  @Test
+  @DisplayName("easing strain takes off what it is given and never goes below nothing")
+  void strainCanBeEased() {
+    final PuzzleAttempt strained = worked(stuckAt(MISS), 6);
+
+    assertEquals(strained.strain() - 2, strained.eased(2).strain());
+    assertEquals(0, strained.eased(strained.strain() + 5).strain());
+    assertEquals(strained.strain(), strained.eased(-4).strain());
+  }
+
+  @Test
+  @DisplayName(
+      "strain left on the pick becomes wear at the lock's rate, and a clean pick owes none")
+  void leftoverStrainIsWear() {
+    assertEquals(0, starting().leftoverWear());
+    assertEquals(1, worked(stuckAt(MISS), 1).leftoverWear());
+    assertEquals(WEAR_PER_SLIP, worked(stuckAt(MISS), TICKS_TO_SLIP - 1).leftoverWear());
+  }
+
+  @Test
+  @DisplayName("an attempt remembers the rating it was started with")
+  void keepsItsRating() {
+    assertEquals(RATING, stuckAt(MISS).steer(null).slipped().rating());
   }
 
   @Test
@@ -159,7 +215,7 @@ class PuzzleAttemptTest {
   @DisplayName("strain and turn are kept inside what the lock can show")
   void clampsItsNumbers() {
     final PuzzleAttempt attempt =
-        new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, null, 0, 400, -3);
+        new PuzzleAttempt(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, null, 0, 400, -3);
 
     assertEquals(PickPuzzle.OPEN_TURN, attempt.turn());
     assertEquals(0, attempt.strain());
@@ -175,13 +231,16 @@ class PuzzleAttemptTest {
   }
 
   @Test
-  @DisplayName("an attempt without its lock, door, or puzzle is refused")
+  @DisplayName("an attempt without its lock, door, puzzle, or rating is refused")
   void refusesAPartialAttempt() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE));
+        () -> PuzzleAttempt.starting(null, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING));
     assertThrows(
         IllegalArgumentException.class,
-        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null));
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, null, RATING));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> PuzzleAttempt.starting(LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, null));
   }
 }

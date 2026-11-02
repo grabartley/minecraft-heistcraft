@@ -1,11 +1,15 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.alarm.BellPullBlock;
+import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.alarm.VaultBells;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.kit.SurveyTarget;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultRun;
@@ -34,13 +38,14 @@ public final class VaultKitGameTest implements FabricGameTest {
   private static final String BATCH = "vault-kit";
   private static final String TRADE_BATCH = "vault-kit-trades";
   private static final int LIMIT = 100;
-  private static final BlockPos BELL = new BlockPos(0, 1, 2);
+  private static final BlockPos BELL = new BlockPos(0, 3, 2);
+  private static final BlockPos PULL = new BlockPos(0, 1, 2);
   private static final BlockPos STALL = new BlockPos(2, 1, 2);
   private static final BlockPos BUYER = new BlockPos(1, 1, 2);
   private static final int PLENTY = 64;
   private static final int BANK_MAP_PRICE = 24;
 
-  private static void useOnTheBell(
+  private static void useOnThePull(
       final TestContext context, final ServerPlayerEntity player, final BlockPos bell) {
     player.interactionManager.interactBlock(
         player,
@@ -57,8 +62,15 @@ public final class VaultKitGameTest implements FabricGameTest {
         .toList();
   }
 
-  private static Set<VaultType> surveysSoldBy(final VillagerEntity locksmith) {
-    final Set<VaultType> types = new HashSet<>();
+  private static boolean onlyPicksSoldBy(final VillagerEntity locksmith) {
+    final List<ItemStack> sold = kitSoldBy(locksmith);
+    return sold.size() == 2
+        && sold.stream().anyMatch(stack -> stack.isOf(LockItems.steelPick()))
+        && sold.stream().anyMatch(stack -> stack.isOf(LockItems.masterPick()));
+  }
+
+  private static Set<SurveyTarget> surveysSoldBy(final VillagerEntity locksmith) {
+    final Set<SurveyTarget> types = new HashSet<>();
     for (final ItemStack sold : kitSoldBy(locksmith)) {
       if (sold.isOf(VaultKit.surveyMap())) {
         types.add(sold.get(VaultKit.surveyTarget()));
@@ -71,19 +83,23 @@ public final class VaultKitGameTest implements FabricGameTest {
   public void cuttersSilenceOneBellForTheRun(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
     context.setBlockState(BELL, Blocks.BELL);
-    rig.with(VaultFixture.BELL, BELL);
+    context.setBlockState(PULL, VaultAlarmBlocks.bellPull());
+    rig.with(VaultFixture.BELL, BELL).with(VaultFixture.BELL_PULL, PULL);
     final BlockPos bell = context.getAbsolutePos(BELL);
+    final BlockPos pull = context.getAbsolutePos(PULL);
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, BUYER).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(VaultKit.ropeCutters()));
 
-    useOnTheBell(context, player, bell);
+    useOnThePull(context, player, pull);
 
+    context.assertTrue(
+        context.getBlockState(PULL).get(BellPullBlock.CUT), "A cut pull should look cut");
     context.assertTrue(rig.site().run().cutBells().contains(bell), "The rope should be cut");
     context.assertTrue(VaultBells.isCut(context.getWorld(), bell), "The bell should read as cut");
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "Cutting should ring nothing");
     context.assertTrue(player.getMainHandStack().getDamage() == 1, "Each cut wears the cutters");
-    useOnTheBell(context, player, bell);
+    useOnThePull(context, player, pull);
     context.assertTrue(player.getMainHandStack().getDamage() == 1, "A cut rope costs nothing");
     ((BellBlock) Blocks.BELL).ring(player, context.getWorld(), bell, Direction.NORTH);
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "A cut bell stays silent");
@@ -96,12 +112,12 @@ public final class VaultKitGameTest implements FabricGameTest {
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void cuttersDoNothingToABellOutsideAVault(TestContext context) {
-    context.setBlockState(BELL, Blocks.BELL);
+    context.setBlockState(PULL, VaultAlarmBlocks.bellPull());
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, BUYER).player();
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(VaultKit.ropeCutters()));
 
-    useOnTheBell(context, player, context.getAbsolutePos(BELL));
+    useOnThePull(context, player, context.getAbsolutePos(PULL));
 
     context.assertTrue(player.getMainHandStack().getDamage() == 0, "No rope, no wear");
     ConnectedTestPlayer.finish(context, player);
@@ -117,10 +133,10 @@ public final class VaultKitGameTest implements FabricGameTest {
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
 
     LocksmithTestSupport.trade(player, master);
-    context.assertTrue(kitSoldBy(master).isEmpty(), "Vaults off should sell no kit");
+    context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
     player.closeHandledScreen();
 
-    VaultLootSupport.withVaults(
+    VaultLootSupport.withVaultsAndNoFence(
         vaults -> vaults.withVaultsEnabled(true).withBankEnabled(false),
         () -> {
           LocksmithTestSupport.trade(player, master);
@@ -134,15 +150,16 @@ public final class VaultKitGameTest implements FabricGameTest {
               kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(VaultKit.ropeCutters())),
               "A master should sell the cutters");
           context.assertTrue(
-              surveysSoldBy(master).contains(VaultType.WAYSTATION),
+              surveysSoldBy(master).contains(SurveyTarget.of(VaultType.WAYSTATION)),
               "A structure that generates has a map");
           context.assertFalse(
-              surveysSoldBy(master).contains(VaultType.BANK), "A structure turned off has no map");
+              surveysSoldBy(master).contains(SurveyTarget.of(VaultType.BANK)),
+              "A structure turned off has no map");
           player.closeHandledScreen();
         });
 
     LocksmithTestSupport.trade(player, master);
-    context.assertTrue(kitSoldBy(master).isEmpty(), "Vaults off again should clear the shelf");
+    context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
     player.closeHandledScreen();
     ConnectedTestPlayer.finish(context, player);
   }
@@ -170,7 +187,7 @@ public final class VaultKitGameTest implements FabricGameTest {
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
     LocksmithTestSupport.giveEmeralds(player, PLENTY);
 
-    VaultLootSupport.withVaults(
+    VaultLootSupport.withVaultsAndNoFence(
         vaults -> vaults.withVaultsEnabled(true),
         () -> {
           final MerchantScreenHandler handler = LocksmithTestSupport.trade(player, master);
@@ -178,7 +195,7 @@ public final class VaultKitGameTest implements FabricGameTest {
               handler,
               sold ->
                   sold.isOf(VaultKit.surveyMap())
-                      && sold.get(VaultKit.surveyTarget()) == VaultType.BANK);
+                      && SurveyTarget.of(VaultType.BANK).equals(sold.get(VaultKit.surveyTarget())));
           LocksmithTestSupport.clickTheResult(handler, player);
           player.closeHandledScreen();
         });
@@ -189,7 +206,8 @@ public final class VaultKitGameTest implements FabricGameTest {
             .findFirst()
             .orElseThrow();
     context.assertTrue(
-        bought.get(VaultKit.surveyTarget()) == VaultType.BANK, "The map should be for the Bank");
+        SurveyTarget.of(VaultType.BANK).equals(bought.get(VaultKit.surveyTarget())),
+        "The map should be for the Bank");
     context.assertTrue(
         LocksmithTestSupport.carried(player, VaultKit.surveyMap()) == 1, "One map should arrive");
     context.assertTrue(

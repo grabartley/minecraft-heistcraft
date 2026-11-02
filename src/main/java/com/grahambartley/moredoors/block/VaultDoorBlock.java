@@ -1,9 +1,11 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
+import com.grahambartley.moredoors.sound.VaultTravelSounds;
 import com.grahambartley.moredoors.structure.DoorHinges;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
@@ -124,5 +126,15 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
   @Override
   public int travelEveryTicks() {
     return TRAVEL_EVERY_TICKS;
+  }
+
+  @Override
+  public int swingTicksIn(final ServerWorld world) {
+    return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
+  }
+
+  @Override
+  public Optional<SoundCue> travelAt(final double progress) {
+    return VaultTravelSounds.at(progress);
   }
 }

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.lock;
 import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.PickTier;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.fence.LockOil;
 import com.grahambartley.moredoors.menu.LockpickingScreenData;
 import com.grahambartley.moredoors.menu.LockpickingScreenFactory;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
@@ -13,6 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -28,6 +30,8 @@ public final class PuzzlePicking {
         PickControlPayload.ID,
         (payload, context) -> context.server().execute(() -> steer(context.player(), payload)));
     ServerTickEvents.END_SERVER_TICK.register(PuzzlePicking::tick);
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> disconnected(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> PuzzleAttempts.shared().clear());
   }
 
@@ -36,7 +40,8 @@ public final class PuzzlePicking {
       final BlockPos anchor,
       final DoorLock lock,
       final PickTier tier) {
-    if (PuzzleAttempts.shared().of(player.getUuid()).isPresent()) {
+    final Optional<PickTier> rating = Lockpicks.ratingOf(player.getMainHandStack());
+    if (rating.isEmpty() || PuzzleAttempts.shared().of(player.getUuid()).isPresent()) {
       return false;
     }
     if (player
@@ -52,7 +57,8 @@ public final class PuzzlePicking {
                 player.getServerWorld().getRegistryKey(),
                 anchor,
                 player.getPos(),
-                PickPuzzles.generate(PuzzleDifficulty.of(tier), player.getRandom())));
+                PickPuzzles.generate(PuzzleDifficulty.of(tier, rating.get()), player.getRandom()),
+                rating.get()));
   }
 
   public static void abandoned(final ServerPlayerEntity player) {
@@ -64,6 +70,22 @@ public final class PuzzlePicking {
     }
     PuzzleAttempts.shared().close(player.getUuid());
     PuzzleResolution.gaveUp(world, player, attempt.get(), PickEnding.ABANDONED);
+  }
+
+  public static void disconnected(final ServerPlayerEntity player) {
+    final Optional<PuzzleAttempt> attempt = PuzzleAttempts.shared().of(player.getUuid());
+    if (attempt.isPresent()) {
+      PuzzleAttempts.shared().close(player.getUuid());
+      PuzzleResolution.walkedOff(player, attempt.get());
+    }
+  }
+
+  public static boolean easeStrain(final ServerPlayerEntity player, final int amount) {
+    final Optional<PuzzleAttempt> attempt =
+        PuzzleAttempts.shared().of(player.getUuid()).filter(open -> open.strain() > 0);
+    attempt.ifPresent(
+        open -> PuzzleAttempts.shared().replace(player.getUuid(), open.eased(amount)));
+    return attempt.isPresent();
   }
 
   public static void steer(final ServerPlayerEntity player, final PickControlPayload payload) {
@@ -101,6 +123,7 @@ public final class PuzzlePicking {
         || !(player.currentScreenHandler instanceof LockpickingScreenHandler)) {
       PuzzleAttempts.shared().close(player.getUuid());
       player.closeHandledScreen();
+      PuzzleResolution.walkedOff(player, attempt);
       return;
     }
     final LockConfig locks =
@@ -109,7 +132,7 @@ public final class PuzzlePicking {
         PickTargets.stillPickable(world, attempt.anchor(), attempt.lockId());
     final PickEnding ending =
         PickInterruption.of(
-            Lockpicks.isLockpick(player.getMainHandStack()),
+            Lockpicks.isRated(player.getMainHandStack(), attempt.rating()),
             attempt.strayedFrom(player.getPos(), PickAttempts.STRAY_ALLOWANCE),
             locks.locksEnabled() && locks.lockpickingEnabled() && locks.picking().minigameEnabled(),
             lock.isPresent());
@@ -117,12 +140,14 @@ public final class PuzzlePicking {
       end(world, player, attempt, ending);
       return;
     }
-    final Optional<PickTier> tier = lock.flatMap(fitted -> PickTiers.of(fitted.metal()));
-    if (lock.isEmpty() || tier.isEmpty()) {
+    if (lock.filter(fitted -> PickTiers.isPickable(fitted.metal())).isEmpty()) {
       end(world, player, attempt, PickEnding.TAKEN_AWAY);
       return;
     }
-    report(player, PuzzleResolution.work(world, player, attempt, lock.get(), tier.get()));
+    report(player, PuzzleResolution.work(world, player, attempt, lock.get()));
+    PuzzleAttempts.shared()
+        .of(player.getUuid())
+        .ifPresent(worked -> easeStrain(player, LockOil.easing(player, worked)));
   }
 
   private static void report(final ServerPlayerEntity player, final PuzzleStep step) {

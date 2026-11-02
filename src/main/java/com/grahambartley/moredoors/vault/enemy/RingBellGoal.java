@@ -1,32 +1,34 @@
 package com.grahambartley.moredoors.vault.enemy;
 
+import com.grahambartley.moredoors.vault.alarm.VaultBells;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
-import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.Optional;
 import net.minecraft.block.BellBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
 
 public final class RingBellGoal extends Goal {
 
   private static final double SPRINT_SPEED = 1.5;
-  private static final double RING_REACH_SQUARED = 6.25;
+  private static final double REACH_SQUARED = 4.0;
+  private static final int HAUL_TICKS = 16;
   private static final int REPATH_TICKS = 20;
   private static final int STUCK_TICKS = 100;
   private static final int STAND_DOWN_TICKS = 600;
 
   private final BellringerEntity mob;
-  private BlockPos bell;
+  private BlockPos pull;
   private int idle;
   private int standDown;
   private int sinceRepath;
+  private int hauling;
 
   public RingBellGoal(final BellringerEntity mob) {
     this.mob = mob;
@@ -39,19 +41,23 @@ public final class RingBellGoal extends Goal {
       standDown--;
       return false;
     }
-    bell = nearestBell().orElse(null);
-    return bell != null;
+    pull = nearestPull().orElse(null);
+    return pull != null;
   }
 
   @Override
   public boolean shouldContinue() {
-    return bell != null && standDown == 0 && nearestBell().isPresent() && isUncut(bell);
+    return pull != null
+        && standDown == 0
+        && nearestPull().isPresent()
+        && mob.site().filter(site -> !VaultBells.isPullCut(site, pull)).isPresent();
   }
 
   @Override
   public void start() {
     idle = 0;
     sinceRepath = 0;
+    hauling = 0;
     mob.setRunning(true);
     run();
   }
@@ -59,6 +65,7 @@ public final class RingBellGoal extends Goal {
   @Override
   public void stop() {
     mob.setRunning(false);
+    mob.setRinging(false);
     mob.getNavigation().stop();
   }
 
@@ -69,13 +76,24 @@ public final class RingBellGoal extends Goal {
 
   @Override
   public void tick() {
-    mob.getLookControl().lookAt(bell.toCenterPos());
-    if (mob.squaredDistanceTo(bell.toCenterPos()) <= RING_REACH_SQUARED) {
-      ring();
+    mob.getLookControl().lookAt(pull.toCenterPos());
+    if (hauling > 0) {
+      hauling--;
+      if (hauling == 0) {
+        ring();
+      }
+      return;
+    }
+    if (mob.squaredDistanceTo(pull.toCenterPos()) <= REACH_SQUARED) {
+      mob.getNavigation().stop();
+      mob.setRinging(true);
+      hauling = HAUL_TICKS;
       return;
     }
     sinceRepath++;
-    idle = mob.getNavigation().isIdle() ? idle + 1 : 0;
+    final Path path = mob.getNavigation().getCurrentPath();
+    final boolean getsThere = path != null && path.reachesTarget() && !mob.getNavigation().isIdle();
+    idle = getsThere ? 0 : idle + 1;
     if (idle >= STUCK_TICKS) {
       standDown = STAND_DOWN_TICKS;
     } else if (sinceRepath >= REPATH_TICKS) {
@@ -85,38 +103,35 @@ public final class RingBellGoal extends Goal {
   }
 
   private void run() {
-    mob.getNavigation().startMovingTo(bell.getX(), bell.getY(), bell.getZ(), SPRINT_SPEED);
+    mob.getNavigation().startMovingTo(pull.getX(), pull.getY(), pull.getZ(), SPRINT_SPEED);
   }
 
   private void ring() {
-    final World world = mob.getWorld();
-    final BlockState state = world.getBlockState(bell);
-    if (state.getBlock() instanceof BellBlock block) {
-      final Direction side =
-          state.contains(Properties.HORIZONTAL_FACING)
-              ? state.get(Properties.HORIZONTAL_FACING)
-              : Direction.NORTH;
-      block.ring(mob, world, bell, side);
-    }
-    bell = null;
+    final Optional<BlockPos> bell = mob.site().flatMap(site -> VaultBells.bellOf(site, pull));
+    bell.ifPresent(
+        pos -> {
+          final BlockState state = mob.getWorld().getBlockState(pos);
+          if (state.getBlock() instanceof BellBlock block) {
+            final Direction side =
+                state.contains(Properties.HORIZONTAL_FACING)
+                    ? state.get(Properties.HORIZONTAL_FACING)
+                    : Direction.NORTH;
+            block.ring(mob, mob.getWorld(), pos, side);
+          }
+        });
+    mob.setRinging(false);
+    pull = null;
   }
 
-  private Optional<BlockPos> nearestBell() {
-    return mob.site().filter(RingBellGoal::isStirring).flatMap(this::nearestUncut);
+  private Optional<BlockPos> nearestPull() {
+    return mob.getWorld() instanceof ServerWorld world
+        ? mob.site()
+            .filter(RingBellGoal::isStirring)
+            .flatMap(site -> VaultBells.nearestUncutPull(world, site, mob.getBlockPos()))
+        : Optional.empty();
   }
 
   private static boolean isStirring(final VaultSite site) {
     return site.run().band() == HeatBand.STIRRING;
-  }
-
-  private Optional<BlockPos> nearestUncut(final VaultSite site) {
-    return site.fixtures(VaultFixture.BELL).stream()
-        .filter(pos -> !site.run().cutBells().contains(pos))
-        .filter(pos -> mob.getWorld().getBlockState(pos).getBlock() instanceof BellBlock)
-        .min(Comparator.comparingDouble(pos -> pos.getSquaredDistance(mob.getPos())));
-  }
-
-  private boolean isUncut(final BlockPos pos) {
-    return mob.site().filter(site -> !site.run().cutBells().contains(pos)).isPresent();
   }
 }

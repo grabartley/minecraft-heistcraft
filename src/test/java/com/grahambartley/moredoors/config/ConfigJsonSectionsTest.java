@@ -54,7 +54,7 @@ class ConfigJsonSectionsTest {
             ConfigJsonSections.BUILT_IN_LOCKS,
             MoreDoorsConfig.DEFAULT.withBuiltInLocks(
                 new BuiltInLockConfig(
-                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true))),
+                    false, LockMetal.GOLD, LockMetal.COPPER, LockMetal.DIAMOND, true, 9))),
         Arguments.of(
             ConfigJsonSections.GATE_LEVERS,
             MoreDoorsConfig.DEFAULT.withGateLevers(new GateLeverConfig(false, 24))),

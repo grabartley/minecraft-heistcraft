@@ -46,6 +46,11 @@ public final class AccessoryInfo {
   static final String LOCKPICK_METALS_KEY = KEY_PREFIX + "lockpick.metals";
   static final String LOCKPICK_WEAR_KEY = KEY_PREFIX + "lockpick.wear";
   static final String LOCKPICK_SUCCESS_KEY = KEY_PREFIX + "lockpick.success";
+  static final String STEEL_PICK_RATING_KEY = KEY_PREFIX + "steel_pick.rating";
+  static final String STEEL_PICK_SOURCE_KEY = KEY_PREFIX + "steel_pick.source";
+  static final String MASTER_PICK_RATING_KEY = KEY_PREFIX + "master_pick.rating";
+  static final String MASTER_PICK_SOURCE_KEY = KEY_PREFIX + "master_pick.source";
+  static final String RATED_PICK_FIT_KEY = KEY_PREFIX + "rated_pick.fit";
   static final String DOORBELL_PLACING_KEY = KEY_PREFIX + "doorbell.placing";
   static final String DOORBELL_CHIME_KEY = KEY_PREFIX + "doorbell.chime";
   static final String DOORBELL_NO_SIGNAL_KEY = KEY_PREFIX + "doorbell.no_signal";
@@ -79,6 +84,8 @@ public final class AccessoryInfo {
     }
     pages.add(forKeyring());
     pages.add(forLockpick());
+    pages.add(forSteelPick());
+    pages.add(forMasterPick());
     pages.add(forAlarmTumbler());
     pages.add(forDoorbell(items.doorbell()));
     pages.add(forGateLever(items.gateLever()));
@@ -134,6 +141,26 @@ public final class AccessoryInfo {
             Text.translatable(LOCKPICK_METALS_KEY),
             Text.translatable(LOCKPICK_WEAR_KEY),
             Text.translatable(LOCKPICK_SUCCESS_KEY)));
+  }
+
+  static RecipeViewerInfo forSteelPick() {
+    return new RecipeViewerInfo(
+        LockItems.STEEL_PICK_NAME,
+        LockItems.steelPick(),
+        List.of(
+            Text.translatable(STEEL_PICK_RATING_KEY),
+            Text.translatable(RATED_PICK_FIT_KEY),
+            Text.translatable(STEEL_PICK_SOURCE_KEY)));
+  }
+
+  static RecipeViewerInfo forMasterPick() {
+    return new RecipeViewerInfo(
+        LockItems.MASTER_PICK_NAME,
+        LockItems.masterPick(),
+        List.of(
+            Text.translatable(MASTER_PICK_RATING_KEY),
+            Text.translatable(RATED_PICK_FIT_KEY),
+            Text.translatable(MASTER_PICK_SOURCE_KEY)));
   }
 
   static RecipeViewerInfo forDoorbell(final Item doorbell) {

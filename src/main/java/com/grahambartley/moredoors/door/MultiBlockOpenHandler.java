@@ -19,11 +19,7 @@ public final class MultiBlockOpenHandler implements DoorInteractionHandler {
     return DoorStructures.at(world, context.pos())
         .map(
             structure ->
-                DoorStructureToggle.setOpen(
-                        world,
-                        structure,
-                        !DoorStructureToggle.isOpen(world, structure),
-                        context.player())
+                DoorStructureToggle.flip(world, structure, context.player())
                     ? ActionResult.SUCCESS
                     : refuse(world, structure, context))
         .orElse(ActionResult.PASS);

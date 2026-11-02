@@ -40,6 +40,11 @@ public final class DoorStructureToggle {
     RefusalFeedback.give(player, RefusalReason.NO_ROOM_TO_SWING);
   }
 
+  public static boolean flip(
+      final ServerWorld world, final DoorStructure structure, final Entity opener) {
+    return setOpen(world, structure, !isOpen(world, structure), opener);
+  }
+
   public static boolean setOpen(
       final ServerWorld world,
       final DoorStructure structure,

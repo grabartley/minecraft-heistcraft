@@ -1,10 +1,8 @@
 package com.grahambartley.moredoors.hatch;
 
-import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.RefusalReason;
-import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.sound.VaultTravelSounds;
@@ -17,11 +15,8 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 
 public class VaultHatchBlock extends HatchBlock {
-
-  private static final int TRAVEL_EVERY_TICKS = 12;
 
   public static final MapCodec<VaultHatchBlock> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -63,21 +58,17 @@ public class VaultHatchBlock extends HatchBlock {
 
   @Override
   public Optional<SoundCue> landing(final boolean open) {
-    return Optional.of(
-        open
-            ? SoundCue.block(DoorSoundEvents.VAULT_SEAT, 1.0f, 1.0f)
-            : SoundCue.block(
-                SoundEvents.BLOCK_IRON_DOOR_CLOSE, 1.0f, VaultDoorBlock.LANDING_PITCH));
+    return Optional.of(VaultTravelSounds.landing(open));
   }
 
   @Override
   public SoundCue travel() {
-    return SoundCue.block(DoorSoundEvents.VAULT_TURN, 1.0f, 1.0f);
+    return VaultTravelSounds.turn();
   }
 
   @Override
   public int travelEveryTicks() {
-    return TRAVEL_EVERY_TICKS;
+    return VaultTravelSounds.TURN_EVERY_TICKS;
   }
 
   @Override

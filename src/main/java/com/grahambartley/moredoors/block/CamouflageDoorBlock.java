@@ -6,12 +6,10 @@ import com.grahambartley.moredoors.camouflage.LeafSide;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -30,15 +28,7 @@ public class CamouflageDoorBlock extends BaseDoorBlock {
   public static final double LEAF_THICKNESS = LEAF_PIXELS / 16.0;
 
   public static final MapCodec<CamouflageDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, CamouflageDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), CamouflageDoorBlock::new);
 
   private static final Map<Direction, VoxelShape> LEAVES = leavesBySide();
 

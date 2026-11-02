@@ -8,11 +8,7 @@ import com.grahambartley.moredoors.lock.LockTamperEvents;
 import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzleAttempt;
-import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
-import com.grahambartley.moredoors.lock.PuzzlePicking;
-import com.grahambartley.moredoors.network.PickControlPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -87,27 +83,6 @@ public final class AlarmPickingGameTest implements FabricGameTest {
     return anchor;
   }
 
-  private static void knownLock(final ServerPlayerEntity player) {
-    final PuzzleAttempt attempt = PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
-    PuzzleAttempts.shared()
-        .replace(
-            player.getUuid(),
-            PuzzleAttempt.starting(
-                attempt.lockId(),
-                attempt.world(),
-                attempt.anchor(),
-                attempt.origin(),
-                KNOWN_LOCK,
-                attempt.rating(),
-                attempt.condition()));
-  }
-
-  private static void steer(final ServerPlayerEntity player, final int angle) {
-    PuzzlePicking.steer(
-        player,
-        new PickControlPayload(player.currentScreenHandler.syncId, new PickControl(angle, true)));
-  }
-
   private static void assertTampers(
       final TestContext context, final BlockPos anchor, final List<LockTamper> expected) {
     context.assertTrue(
@@ -120,8 +95,9 @@ public final class AlarmPickingGameTest implements FabricGameTest {
     final BlockPos anchor = alarmedDoor(context, LockMetal.GOLD);
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1L, () -> knownLock(player));
-    context.runAtTick(WORK_TICK, () -> steer(player, MISSED_ANGLE));
+    context.runAtTick(START_TICK + 1L, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         CHECK_TICK,
         () -> {
@@ -138,8 +114,9 @@ public final class AlarmPickingGameTest implements FabricGameTest {
     final BlockPos anchor = alarmedDoor(context, LockMetal.GOLD);
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1L, () -> knownLock(player));
-    context.runAtTick(WORK_TICK, () -> steer(player, SWEET_ANGLE));
+    context.runAtTick(START_TICK + 1L, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
         CHECK_TICK,
         () -> {
@@ -158,8 +135,9 @@ public final class AlarmPickingGameTest implements FabricGameTest {
     final ItemStack pick = player.getStackInHand(Hand.MAIN_HAND);
     Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1L, () -> knownLock(player));
-    context.runAtTick(WORK_TICK, () -> steer(player, MISSED_ANGLE));
+    context.runAtTick(START_TICK + 1L, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         CHECK_TICK,
         () -> {

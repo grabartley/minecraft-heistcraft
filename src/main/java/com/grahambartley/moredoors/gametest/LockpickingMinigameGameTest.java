@@ -155,7 +155,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               PuzzleDifficulty.of(PickTier.DIAMOND, LockItems.lockpick().rating())
-                  .equals(attemptOf(player).puzzle().difficulty()),
+                  .equals(MinigameTestSupport.attemptOf(player).puzzle().difficulty()),
               "A diamond lock should play at diamond difficulty for the pick in hand");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -165,7 +165,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   public void turningInTheSweetSpotUnlocksTheDoor(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -190,7 +191,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   public void theSolvedScreenStaysUpWithNoPenaltyWhenClosed(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -211,7 +213,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     final ServerPlayerEntity player = knownLockPicker(context);
     context.runAtTick(START_TICK, () -> player.getStackInHand(Hand.MAIN_HAND).setCount(16));
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(NEAR_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(NEAR_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -219,7 +222,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               MinigameTestSupport.lockOn(context).orElseThrow().locked(),
               "A miss should leave the lock shut");
           context.assertTrue(
-              attemptOf(player).turn() < PickPuzzle.OPEN_TURN,
+              MinigameTestSupport.attemptOf(player).turn() < PickPuzzle.OPEN_TURN,
               "A miss should stop short of the open turn");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -229,14 +232,16 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   public void movingThePickMidTurnCannotCheatTheSweetSpot(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
-    context.runAtTick(CHECK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        CHECK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
         CHECK_TICK + 3,
         () -> {
           context.assertEquals(
               MISSED_ANGLE,
-              attemptOf(player).heldAngle(),
+              MinigameTestSupport.attemptOf(player).heldAngle(),
               "Aiming at the sweet spot while the lock is turned should count for nothing");
           ConnectedTestPlayer.finish(context, player);
         });
@@ -244,9 +249,11 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aFullStrainBarBreaksThePickAndEndsTheAttemptWhenNoneAreLeft(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
+    final ServerPlayerEntity player =
+        MinigameTestSupport.knownLockPicker(context, LockMetal.IRON, KNOWN_LOCK, START_TICK);
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         WORK_TICK + 2 + KNOWN_DIFFICULTY.ticksToSnap() + 1,
         () -> {
@@ -261,10 +268,12 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aBrokenPickLoadsTheNextOneFromTheStackForAnotherTry(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
+    final ServerPlayerEntity player =
+        MinigameTestSupport.knownLockPicker(context, LockMetal.IRON, KNOWN_LOCK, START_TICK);
     context.runAtTick(START_TICK, () -> player.getStackInHand(Hand.MAIN_HAND).setCount(3));
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         WORK_TICK + 2 + KNOWN_DIFFICULTY.ticksToSnap() + 1,
         () -> {
@@ -275,18 +284,19 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "The next pick should be fresh");
           context.assertTrue(
-              PuzzleAttempts.shared().of(player.getUuid()).orElseThrow().isReloading(),
-              "The next pick should load");
+              MinigameTestSupport.attemptOf(player).isReloading(), "The next pick should load");
           ConnectedTestPlayer.finish(context, player);
         });
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aPickWornFromAStackLeavesItAsASingleItem(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
+    final ServerPlayerEntity player =
+        MinigameTestSupport.knownLockPicker(context, LockMetal.IRON, KNOWN_LOCK, START_TICK);
     context.runAtTick(START_TICK, () -> player.getStackInHand(Hand.MAIN_HAND).setCount(3));
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(WORK_TICK + 4, () -> player.closeHandledScreen());
     context.runAtTick(
         WORK_TICK + 6,
@@ -307,11 +317,13 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aBrokenPickPullsASparePickFromTheInventory(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context, LockMetal.IRON);
+    final ServerPlayerEntity player =
+        MinigameTestSupport.knownLockPicker(context, LockMetal.IRON, KNOWN_LOCK, START_TICK);
     context.runAtTick(
         START_TICK, () -> player.getInventory().setStack(9, new ItemStack(LockItems.lockpick())));
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         WORK_TICK + 2 + KNOWN_DIFFICULTY.ticksToSnap() + 1,
         () -> {
@@ -329,10 +341,11 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   public void lettingGoOfTheTurnBeforeAFullBarCostsNothingYet(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         WORK_TICK + KNOWN_DIFFICULTY.ticksToSnap() / 2,
-        () -> steer(player, new PickControl(MISSED_ANGLE, false)));
+        () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, false)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -354,7 +367,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
         });
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -381,7 +395,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
         });
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -403,8 +418,10 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   public void aimingCostsNothing(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, false)));
-    context.runAtTick(CHECK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, false)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, false)));
+    context.runAtTick(
+        CHECK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, false)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -412,7 +429,8 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
               0,
               Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
               "Moving the pick around should be free");
-          context.assertEquals(0, attemptOf(player).turn(), "Aiming should not turn the lock");
+          context.assertEquals(
+              0, MinigameTestSupport.attemptOf(player).turn(), "Aiming should not turn the lock");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -432,7 +450,9 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
         OPENED_TICK,
         () -> {
           context.assertEquals(
-              0, attemptOf(player).turn(), "Control quoting somebody else's screen moves nothing");
+              0,
+              MinigameTestSupport.attemptOf(player).turn(),
+              "Control quoting somebody else's screen moves nothing");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -587,7 +607,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   private static ServerPlayerEntity knownLockPicker(final TestContext context) {
-    return knownLockPicker(context, LockMetal.GOLD);
+    return MinigameTestSupport.knownLockPicker(context, LockMetal.GOLD, KNOWN_LOCK, START_TICK);
   }
 
   private static ServerPlayerEntity knownLockPicker(
@@ -595,31 +615,7 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     MinigameTestSupport.lockedDoor(context, metal);
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1, () -> knownLockFor(player));
+    context.runAtTick(START_TICK + 1, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
     return player;
-  }
-
-  private static void knownLockFor(final ServerPlayerEntity player) {
-    final PuzzleAttempt attempt = attemptOf(player);
-    PuzzleAttempts.shared()
-        .replace(
-            player.getUuid(),
-            PuzzleAttempt.starting(
-                attempt.lockId(),
-                attempt.world(),
-                attempt.anchor(),
-                attempt.origin(),
-                KNOWN_LOCK,
-                attempt.rating(),
-                attempt.condition()));
-  }
-
-  private static void steer(final ServerPlayerEntity player, final PickControl control) {
-    PuzzlePicking.steer(
-        player, new PickControlPayload(player.currentScreenHandler.syncId, control));
-  }
-
-  private static PuzzleAttempt attemptOf(final ServerPlayerEntity player) {
-    return PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
   }
 }

@@ -6,7 +6,12 @@ import com.grahambartley.moredoors.lock.DoorLocks;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickAttempts;
+import com.grahambartley.moredoors.lock.PickControl;
+import com.grahambartley.moredoors.lock.PickPuzzle;
+import com.grahambartley.moredoors.lock.PuzzleAttempt;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
+import com.grahambartley.moredoors.lock.PuzzlePicking;
+import com.grahambartley.moredoors.network.PickControlPayload;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Blocks;
@@ -81,5 +86,41 @@ public final class MinigameTestSupport {
     PickAttempts.shared().clear();
     PuzzleAttempts.shared().clear();
     LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+  }
+
+  public static ServerPlayerEntity knownLockPicker(
+      final TestContext context,
+      final LockMetal metal,
+      final PickPuzzle lock,
+      final int startTick) {
+    final ServerPlayerEntity player = picker(context);
+    lockedDoor(context, metal);
+    context.runAtTick(startTick, () -> use(context, player));
+    context.runAtTick(startTick + 1, () -> knownLock(player, lock));
+    return player;
+  }
+
+  public static void knownLock(final ServerPlayerEntity player, final PickPuzzle lock) {
+    final PuzzleAttempt attempt = attemptOf(player);
+    PuzzleAttempts.shared()
+        .replace(
+            player.getUuid(),
+            PuzzleAttempt.starting(
+                attempt.lockId(),
+                attempt.world(),
+                attempt.anchor(),
+                attempt.origin(),
+                lock,
+                attempt.rating(),
+                attempt.condition()));
+  }
+
+  public static void steer(final ServerPlayerEntity player, final PickControl control) {
+    PuzzlePicking.steer(
+        player, new PickControlPayload(player.currentScreenHandler.syncId, control));
+  }
+
+  public static PuzzleAttempt attemptOf(final ServerPlayerEntity player) {
+    return PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
   }
 }

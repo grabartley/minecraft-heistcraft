@@ -6,11 +6,9 @@ import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.structure.DutchDoorState;
 import com.grahambartley.moredoors.structure.DutchDoorToggle;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
@@ -24,15 +22,7 @@ public class DutchDoorBlock extends BaseDoorBlock {
   public static final EnumProperty<DutchSplit> SPLIT = EnumProperty.of("split", DutchSplit.class);
 
   public static final MapCodec<DutchDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, DutchDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), DutchDoorBlock::new);
 
   public DutchDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.DUTCH);

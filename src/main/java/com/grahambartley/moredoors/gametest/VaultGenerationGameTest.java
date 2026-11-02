@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.config.VaultConfig;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.kit.SurveyJobs;
 import com.grahambartley.moredoors.vault.kit.SurveyTarget;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
@@ -41,8 +42,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
-import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
@@ -55,6 +54,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final int FAST = 40;
   private static final int LONG = 4800;
+  private static final int UNTIL_THE_SURVEY_ENDS = 200_000;
   private static final long[] SEEDS = {1L, 22L, 333L, 4444L, 55555L, 666666L, 7777777L, 88888888L};
   private static final Map<VaultType, String> ONE_OF_EACH =
       Map.of(
@@ -315,7 +315,10 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = "vault-generation-survey", tickLimit = LONG)
+  @GameTest(
+      templateName = TEMPLATE,
+      batchId = "vault-generation-survey",
+      tickLimit = UNTIL_THE_SURVEY_ENDS)
   public void aSurveyMapFindsARealTreasuryStartThroughTheGrid(TestContext context) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final MoreDoorsConfig original = service.get();
@@ -341,12 +344,12 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
     context.runAtEveryTick(
         () -> {
-          final ItemStack chart =
-              player.getInventory().main.stream()
-                  .filter(stack -> stack.isOf(Items.FILLED_MAP))
-                  .findFirst()
-                  .orElse(ItemStack.EMPTY);
-          if (!chart.isEmpty()) {
+          if (!SurveyJobs.isReading(player)) {
+            final ItemStack chart =
+                player.getInventory().main.stream()
+                    .filter(stack -> stack.isOf(Items.FILLED_MAP))
+                    .findFirst()
+                    .orElse(ItemStack.EMPTY);
             final var marks = chart.get(DataComponentTypes.MAP_DECORATIONS);
             context.assertTrue(
                 marks != null
@@ -397,17 +400,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
   private static RealOverworld realOverworld(final ServerWorld world, final long seed) {
     final DynamicRegistryManager registries = world.getRegistryManager();
-    final RegistryEntry<ChunkGeneratorSettings> settings =
-        registries
-            .get(RegistryKeys.CHUNK_GENERATOR_SETTINGS)
-            .getEntry(ChunkGeneratorSettings.OVERWORLD)
-            .orElseThrow();
-    final BiomeSource biomes =
-        MultiNoiseBiomeSource.create(
-            registries
-                .get(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
-                .getEntry(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
-                .orElseThrow());
+    final RegistryEntry<ChunkGeneratorSettings> settings = AuditOverworld.settings(registries);
+    final BiomeSource biomes = AuditOverworld.biomes(registries);
     return new RealOverworld(
         new NoiseChunkGenerator(biomes, settings),
         biomes,

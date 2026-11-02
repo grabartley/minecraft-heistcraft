@@ -1,20 +1,13 @@
 package com.grahambartley.moredoors.compat.emi;
 
-import com.grahambartley.moredoors.compat.AccessoryInfo;
-import com.grahambartley.moredoors.compat.AccessoryItems;
 import com.grahambartley.moredoors.compat.AlarmLockExamples;
 import com.grahambartley.moredoors.compat.CraftingExample;
 import com.grahambartley.moredoors.compat.DoorDyeingExamples;
 import com.grahambartley.moredoors.compat.ExampleStacks;
-import com.grahambartley.moredoors.compat.FenceInfo;
-import com.grahambartley.moredoors.compat.HatchInfo;
 import com.grahambartley.moredoors.compat.KeyCopyingExamples;
 import com.grahambartley.moredoors.compat.MinecraftExampleStacks;
 import com.grahambartley.moredoors.compat.RecipeViewerInfo;
-import com.grahambartley.moredoors.compat.VaultDecorInfo;
-import com.grahambartley.moredoors.compat.VaultItemInfo;
-import com.grahambartley.moredoors.compat.VaultKitInfo;
-import com.grahambartley.moredoors.hatch.ModHatches;
+import com.grahambartley.moredoors.compat.ShippedItemInfo;
 import com.grahambartley.moredoors.lock.KeyCopyingRecipe;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
@@ -23,7 +16,6 @@ import dev.emi.emi.api.EmiRegistry;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import net.minecraft.item.DyeItem;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
@@ -42,16 +34,7 @@ public final class MoreDoorsEmiPlugin implements EmiPlugin {
   public MoreDoorsEmiPlugin() {
     this(
         ModDoors::doors,
-        () ->
-            Stream.of(
-                    AccessoryInfo.forShippedItems(AccessoryItems.shipped()),
-                    HatchInfo.forHatches(ModHatches.hatches()),
-                    VaultItemInfo.forShippedItems(),
-                    VaultKitInfo.forShippedItems(),
-                    VaultDecorInfo.forShippedItems(),
-                    FenceInfo.forShippedItems())
-                .flatMap(List::stream)
-                .toList(),
+        ShippedItemInfo::all,
         DyeItem::byColor,
         new MinecraftExampleStacks(),
         new StandardEmiRecipeBuilder(),

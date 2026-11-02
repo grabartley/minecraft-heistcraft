@@ -48,7 +48,7 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 **Failsafe** A 30 second warning, then the building's own trap runs: water, lava, sculk, falling floors. Both wait while nobody is there.
 
-**What adds heat** Crimes an NPC sees: trespassing in a vault room or barracks, picking a lock, fighting, a snapped pick, and every box looted past your first. Being seen on its own adds nothing, and a kill no other NPC sees is free. Tripwires, sprinting on stone, and ringing a bell add heat with no witness.
+**What adds heat** Crimes an NPC sees: trespassing in a vault room or barracks, picking a lock, fighting, a snapped pick, and every box looted past your first. Being seen on its own adds nothing, and a kill no other NPC sees is free. Tripwires, sculk, sprinting on stone, and ringing a bell add heat with no witness.
 
 **What buys it back** Waiting in the dark. Cutting bell pulls before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
@@ -233,7 +233,7 @@ Animations are vanilla keyframes, `Animation` definitions played from `Animation
 
 ### Heist kit
 
-A master locksmith sells the honest starter kit: lockpicks, a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
+A master locksmith sells the honest starter kit: a stethoscope and Waystation maps. A Fence sells the rest, so the villagers and the heist feed each other.
 
 **Survey map.** Points to the nearest vault of one structure type, or the nearest village with a hideout.
 

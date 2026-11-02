@@ -3,11 +3,8 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzleAttempt;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
-import com.grahambartley.moredoors.lock.PuzzlePicking;
-import com.grahambartley.moredoors.network.PickControlPayload;
 import com.grahambartley.moredoors.sound.KitSoundEvents;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -50,33 +47,13 @@ public final class VaultKitPickingGameTest implements FabricGameTest {
         .count();
   }
 
-  private static void knowTheLock(final ServerPlayerEntity player) {
-    final PuzzleAttempt attempt = PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
-    PuzzleAttempts.shared()
-        .replace(
-            player.getUuid(),
-            PuzzleAttempt.starting(
-                attempt.lockId(),
-                attempt.world(),
-                attempt.anchor(),
-                attempt.origin(),
-                KNOWN_LOCK,
-                attempt.rating(),
-                attempt.condition()));
-  }
-
-  private static void moveThePick(final ServerPlayerEntity player, final int angle) {
-    PuzzlePicking.steer(
-        player,
-        new PickControlPayload(player.currentScreenHandler.syncId, new PickControl(angle, false)));
-  }
-
   private static ConnectedTestPlayer pickerAtTheDoor(final TestContext context) {
     final ConnectedTestPlayer picker = MinigameTestSupport.joinAt(context);
     MinigameTestSupport.readyToPick(context, picker.player());
     MinigameTestSupport.lockedDoor(context, LockMetal.GOLD);
     context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, picker.player()));
-    context.runAtTick(START_TICK + 1, () -> knowTheLock(picker.player()));
+    context.runAtTick(
+        START_TICK + 1, () -> MinigameTestSupport.knownLock(picker.player(), KNOWN_LOCK));
     return picker;
   }
 
@@ -88,18 +65,19 @@ public final class VaultKitPickingGameTest implements FabricGameTest {
     final ConnectedTestPlayer bystander = KnockTestSupport.listener(context, BYSTANDER);
     bystander.player().setStackInHand(Hand.OFF_HAND, new ItemStack(VaultKit.stethoscope()));
 
-    context.runAtTick(10, () -> moveThePick(player, FAR_ANGLE));
+    context.runAtTick(
+        10, () -> MinigameTestSupport.steer(player, new PickControl(FAR_ANGLE, false)));
     context.runAtTick(
         16,
         () -> {
           context.assertTrue(clicksHeardBy(picker) == 0, "Moving away should stay silent");
-          moveThePick(player, NEARER_ANGLE);
+          MinigameTestSupport.steer(player, new PickControl(NEARER_ANGLE, false));
         });
     context.runAtTick(
         22,
         () -> {
           context.assertTrue(clicksHeardBy(picker) == 1, "Moving nearer should click once");
-          moveThePick(player, FAR_ANGLE);
+          MinigameTestSupport.steer(player, new PickControl(FAR_ANGLE, false));
         });
     context.runAtTick(
         28,
@@ -118,8 +96,10 @@ public final class VaultKitPickingGameTest implements FabricGameTest {
     final ConnectedTestPlayer picker = pickerAtTheDoor(context);
     final ServerPlayerEntity player = picker.player();
 
-    context.runAtTick(10, () -> moveThePick(player, FAR_ANGLE));
-    context.runAtTick(16, () -> moveThePick(player, NEARER_ANGLE));
+    context.runAtTick(
+        10, () -> MinigameTestSupport.steer(player, new PickControl(FAR_ANGLE, false)));
+    context.runAtTick(
+        16, () -> MinigameTestSupport.steer(player, new PickControl(NEARER_ANGLE, false)));
     context.runAtTick(
         22,
         () -> {

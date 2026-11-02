@@ -13,7 +13,7 @@
 
 # More Doors
 
-More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you place it in, from one block wide up to five by five, and some slide, rise, part or lower instead of swinging. You can also fit a lock to almost any door, vanilla ones included, carry the key, pick the lock if you lost it, knock, and ring a doorbell.
+More Doors adds 35 new doors to Minecraft. Each one fills whatever doorway you place it in, from one block wide up to five by five, and some slide, rise, part or lower instead of swinging. You can also fit a lock to almost any door, vanilla ones included, carry the key, pick the lock if you lost it, knock, and ring a doorbell.
 
 > **Alpha:** More Doors is in alpha and we would love your feedback.
 > [Open an issue](https://github.com/grabartley/minecraft-more-doors/issues/new) and tell us what you think.
@@ -269,7 +269,7 @@ Vaults are on by default, and `vaultsEnabled` turns them off. They only grow in 
 
 **Getting in.** A vault room sits in a shell that cannot be mined, blown up or moved, and its door is sealed to the building. Pick the lock, or mount a thermal drill on the door and defend it for three minutes. Netherite cannot be picked or drilled. Its door needs a Sovereign Key, forged by using a Seal on a Locksmith's Bench while you carry three Seals. A Deep Reserve gives each player one Seal.
 
-**Heat.** Walking around in plain sight is fine. Heat rises when an NPC catches you doing something wrong: trespassing in a vault room or barracks, picking a lock, fighting, or looting. A kill nobody else sees adds no heat. Tripwires, sculk and loud footsteps raise heat too. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm a klaxon sounds, the lamps turn red beams and the room pulses red, and the garrison comes out. You can turn the beams and pulse off with the client setting Siren lights. Inside a vault, a small panel shows the heat, what raised it, and whether your clean run is alive. The client setting Vault heat panel turns it off. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
+**Heat.** Walking around in plain sight is fine. Heat rises when an NPC catches you doing something wrong: trespassing in a vault room or barracks, picking a lock, fighting, or looting past your first box. A kill nobody else sees adds no heat. Tripwires, sculk and loud footsteps raise heat too. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm a klaxon sounds, the lamps turn red beams and the room pulses red, and the garrison comes out. You can turn the beams and pulse off with the client setting Siren lights. Inside a vault, a small panel shows the heat, what raised it, and whether your clean run is alive. The client setting Vault heat panel turns it off. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
 
 **The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
 
@@ -302,6 +302,9 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `minDoorHeight` | 2 | Shortest door that can be placed. 2 or more |
 | `maxDoorHeight` | 5 | Tallest door that can be placed. 2 or more, with no upper limit |
 | `splitWideDoorsIntoDoubleDoors` | On | Whether even widths become a double door |
+| `camouflageHidesLock` | On | Whether a lock on a shut camouflage door is left undrawn. Locking rules do not change |
+| `camouflagePickByHand` | On | Whether sneaking and using a camouflage door with a block in hand sets that cell's look |
+| `camouflageCopiesTinted` | On | Whether blocks that take their colour from the biome, such as grass, can be copied. Looks already on a door stay |
 | `slidingDoorsEnabled` | On | Off stops new sliding, rising and parting doors being placed. Placed ones open and shut at once, and automatic doors stop opening on approach and open by hand |
 | `slideTicksPerBlock` | 10 | How long a panel takes to move one block, from 4 to 40 ticks |
 | `automaticOpeningEnabled` | On | Off makes automatic doors open by hand |
@@ -395,6 +398,9 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors size minDoorHeight <2..>
 /moredoors size maxDoorHeight <2..>
 /moredoors size splitWideDoorsIntoDoubleDoors <true|false>
+/moredoors camouflage camouflageHidesLock <true|false>
+/moredoors camouflage camouflagePickByHand <true|false>
+/moredoors camouflage camouflageCopiesTinted <true|false>
 /moredoors sliding slidingDoorsEnabled <true|false>
 /moredoors sliding slideTicksPerBlock <4..40>
 /moredoors sliding automaticOpeningEnabled <true|false>

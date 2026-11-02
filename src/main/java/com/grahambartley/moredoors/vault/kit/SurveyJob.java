@@ -163,7 +163,6 @@ final class SurveyJob {
   }
 
   private void confirm(final Candidate candidate) {
-    final Route route = candidate.route();
     final ChunkPos start = candidate.start();
     if (target.isHideout() ? generatedHideoutAt(candidate) : mayStartAt(candidate)) {
       search.found(new SurveySearch.Chunk(start.x, start.z));

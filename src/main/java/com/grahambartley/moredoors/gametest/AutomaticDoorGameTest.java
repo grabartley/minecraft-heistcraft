@@ -110,7 +110,7 @@ public final class AutomaticDoorGameTest implements FabricGameTest {
         SEEN_BY + 10,
         () ->
             context.assertTrue(
-                PartingTestSupport.isOpen(context, door.origin()),
+                DoorTestSupport.isOpenAt(context, door.origin()),
                 "The door should wait a second before closing"));
     context.runAtTick(
         SEEN_BY + CLOSED_BY,

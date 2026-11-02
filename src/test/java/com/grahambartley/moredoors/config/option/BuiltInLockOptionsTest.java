@@ -46,17 +46,8 @@ class BuiltInLockOptionsTest {
     "builtInLocks.builtInStartsLocked,false"
   })
   @DisplayName("each option writes its own value")
-  @SuppressWarnings("unchecked")
   void writesItsOwnValue(final String id, final String value) {
-    final ConfigChange<MoreDoorsConfig> change = option(id).propose(CUSTOM, value);
-
-    assertEquals(
-        value,
-        option(id)
-            .displayValue(
-                ((ConfigChange.Accepted<MoreDoorsConfig>)
-                        assertInstanceOf(ConfigChange.Accepted.class, change))
-                    .value()));
+    OptionWrites.assertWrites(option(id), CUSTOM, value);
   }
 
   @ParameterizedTest

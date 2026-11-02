@@ -8,11 +8,9 @@ import com.grahambartley.moredoors.lock.Lockpicks;
 import com.grahambartley.moredoors.lock.PickControl;
 import com.grahambartley.moredoors.lock.PickPuzzle;
 import com.grahambartley.moredoors.lock.PickWear;
-import com.grahambartley.moredoors.lock.PuzzleAttempt;
 import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.lock.PuzzleDifficulty;
 import com.grahambartley.moredoors.lock.PuzzlePicking;
-import com.grahambartley.moredoors.network.PickControlPayload;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -97,15 +95,21 @@ public final class PickRatingGameTest implements FabricGameTest {
     final ServerPlayerEntity player = knownPicker(context, LockItems.steelPick());
     for (int press = 0; press < PRESSES_TO_SLIP; press++) {
       final int pressed = FORCED_TICK + press * (PRESS_TICKS + PAUSE_TICKS);
-      context.runAtTick(pressed, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
       context.runAtTick(
-          pressed + PRESS_TICKS, () -> steer(player, new PickControl(MISSED_ANGLE, false)));
+          pressed, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
+      context.runAtTick(
+          pressed + PRESS_TICKS,
+          () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, false)));
     }
     context.runAtTick(
         FORCED_TICK + PRESS_TICKS + PAUSE_TICKS - 1,
         () -> {
-          context.assertTrue(attemptOf(player).turn() == 0, "The lock should have sprung back");
-          context.assertTrue(attemptOf(player).strain() > 0, "A long pause should keep the strain");
+          context.assertTrue(
+              MinigameTestSupport.attemptOf(player).turn() == 0,
+              "The lock should have sprung back");
+          context.assertTrue(
+              MinigameTestSupport.attemptOf(player).strain() > 0,
+              "A long pause should keep the strain");
         });
     context.runAtTick(
         FORCED_TICK + PRESSES_TO_SLIP * (PRESS_TICKS + PAUSE_TICKS),
@@ -121,7 +125,9 @@ public final class PickRatingGameTest implements FabricGameTest {
   public void aPickForcedThenOpenedComesAwayWorn(TestContext context) {
     final ServerPlayerEntity player = knownPicker(context, LockItems.lockpick());
     final AtomicInteger strain = forceThenRest(context, player);
-    context.runAtTick(RESTED_TICK + 1, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
+    context.runAtTick(
+        RESTED_TICK + 1,
+        () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -148,7 +154,9 @@ public final class PickRatingGameTest implements FabricGameTest {
           Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
         });
     forceThenRest(context, player);
-    context.runAtTick(RESTED_TICK + 1, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
+    context.runAtTick(
+        RESTED_TICK + 1,
+        () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
     context.runAtTick(
         OPENED_TICK,
         () -> {
@@ -213,7 +221,9 @@ public final class PickRatingGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(PuzzlePicking.easeStrain(player, 1), "There is strain to ease");
           context.assertEquals(
-              strain.get() - 1, attemptOf(player).strain(), "One point should come off");
+              strain.get() - 1,
+              MinigameTestSupport.attemptOf(player).strain(),
+              "One point should come off");
           PuzzleAttempts.shared().close(player.getUuid());
           context.assertFalse(
               PuzzlePicking.easeStrain(player, 1), "Nothing to ease with no attempt open");
@@ -228,7 +238,7 @@ public final class PickRatingGameTest implements FabricGameTest {
         KNOWN_TICK,
         () -> {
           context.assertTrue(
-              expected.equals(attemptOf(player).puzzle().difficulty()),
+              expected.equals(MinigameTestSupport.attemptOf(player).puzzle().difficulty()),
               pick + " should play at " + expected);
           ConnectedTestPlayer.finish(context, player);
         });
@@ -245,40 +255,19 @@ public final class PickRatingGameTest implements FabricGameTest {
   private static ServerPlayerEntity knownPicker(
       final TestContext context, final LockpickItem pick) {
     final ServerPlayerEntity player = picker(context, pick);
-    context.runAtTick(KNOWN_TICK, () -> knowTheLock(player));
+    context.runAtTick(KNOWN_TICK, () -> MinigameTestSupport.knownLock(player, KNOWN_LOCK));
     return player;
   }
 
   private static AtomicInteger forceThenRest(
       final TestContext context, final ServerPlayerEntity player) {
     final AtomicInteger strain = new AtomicInteger();
-    context.runAtTick(FORCED_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
-    context.runAtTick(LET_GO_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, false)));
-    context.runAtTick(RESTED_TICK, () -> strain.set(attemptOf(player).strain()));
+    context.runAtTick(
+        FORCED_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        LET_GO_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, false)));
+    context.runAtTick(
+        RESTED_TICK, () -> strain.set(MinigameTestSupport.attemptOf(player).strain()));
     return strain;
-  }
-
-  private static void knowTheLock(final ServerPlayerEntity player) {
-    final PuzzleAttempt attempt = attemptOf(player);
-    PuzzleAttempts.shared()
-        .replace(
-            player.getUuid(),
-            PuzzleAttempt.starting(
-                attempt.lockId(),
-                attempt.world(),
-                attempt.anchor(),
-                attempt.origin(),
-                KNOWN_LOCK,
-                attempt.rating(),
-                attempt.condition()));
-  }
-
-  private static void steer(final ServerPlayerEntity player, final PickControl control) {
-    PuzzlePicking.steer(
-        player, new PickControlPayload(player.currentScreenHandler.syncId, control));
-  }
-
-  private static PuzzleAttempt attemptOf(final ServerPlayerEntity player) {
-    return PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
   }
 }

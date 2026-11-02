@@ -143,7 +143,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
         !SlidingTestSupport.isSettled(context, door, true),
         "A sliding door must not be fully open the tick it is clicked");
     context.assertTrue(
-        SlidingTestSupport.isOpen(context, door.origin()),
+        DoorTestSupport.isOpenAt(context, door.origin()),
         "The door should count as open at once, so villagers and locks see it opening");
     context.runAtTick(
         slide / 2,
@@ -185,7 +185,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
           SlidingTestSupport.interact(context, door.origin());
         });
     context.assertTrue(
-        SlidingTestSupport.isOpen(context, door.origin()) == open,
+        DoorTestSupport.isOpenAt(context, door.origin()) == open,
         "The click should have set the door " + (open ? "opening" : "closing"));
 
     context.runAtEveryTick(
@@ -194,7 +194,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
           final int[] expected = table[Math.min(elapsed, table.length - 1)];
           for (int column = 0; column < door.width(); column++) {
             for (int row = 0; row < door.height(); row++) {
-              final int felt = SlidingTestSupport.coverAt(context, door.posAt(column, row));
+              final int felt = DoorTestSupport.coverAt(context, door.posAt(column, row));
               context.assertTrue(
                   felt == expected[column],
                   elapsed
@@ -318,7 +318,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
     context.runAtTick(
         clicks + slide + 2L,
         () -> {
-          final boolean open = SlidingTestSupport.isOpen(context, door.origin());
+          final boolean open = DoorTestSupport.isOpenAt(context, door.origin());
           context.assertTrue(open, "An odd number of clicks should leave the door open");
           context.assertTrue(
               entity.motion().open() == open

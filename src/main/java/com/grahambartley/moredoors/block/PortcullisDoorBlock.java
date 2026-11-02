@@ -6,11 +6,9 @@ import com.grahambartley.moredoors.sound.ModSounds;
 import com.grahambartley.moredoors.sound.PanelSoundSet;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.EntityShapeContext;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -25,15 +23,7 @@ public class PortcullisDoorBlock extends RisingDoorBlock {
   public static final int CHAIN_EVERY_TICKS = 8;
 
   public static final MapCodec<PortcullisDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, PortcullisDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), PortcullisDoorBlock::new);
 
   public PortcullisDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.STANDARD);

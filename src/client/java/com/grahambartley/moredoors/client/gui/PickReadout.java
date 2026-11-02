@@ -13,8 +13,8 @@ public final class PickReadout {
   public static final String RELOADING_KEY = "more-doors.screen.lockpicking.reloading";
   public static final String PICKS_KEY = "more-doors.screen.lockpicking.picks";
   public static final String LAST_PICK_KEY = "more-doors.screen.lockpicking.last_pick";
-  public static final int PICKS_COLOUR = 0xFFFFFF;
-  public static final int LAST_PICK_COLOUR = 0xFF7755;
+  public static final int PICKS_COLOUR = 0x404040;
+  public static final int LAST_PICK_COLOUR = 0xA02010;
 
   private PickReadout() {}
 

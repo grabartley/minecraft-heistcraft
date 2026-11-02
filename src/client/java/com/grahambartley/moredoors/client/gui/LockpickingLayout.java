@@ -28,7 +28,8 @@ public final class LockpickingLayout {
   public static final int CONDITION_X = 151;
   public static final int CONDITION_Y = 142;
   public static final int HINT_Y = -12;
-  public static final int PICKS_Y = PANEL_HEIGHT + 4;
+  public static final int PICKS_RIGHT = PANEL_WIDTH - 8;
+  public static final int PICKS_Y = 6;
   public static final float MOST_SHUDDER = 1.5f;
 
   private LockpickingLayout() {}

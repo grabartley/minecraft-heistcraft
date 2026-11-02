@@ -148,10 +148,10 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     context.drawText(
         this.textRenderer,
         line,
-        (LockpickingLayout.PANEL_WIDTH - this.textRenderer.getWidth(line)) / 2,
+        LockpickingLayout.PICKS_RIGHT - this.textRenderer.getWidth(line),
         LockpickingLayout.PICKS_Y,
         PickReadout.picksColour(picks),
-        true);
+        false);
   }
 
   @Override

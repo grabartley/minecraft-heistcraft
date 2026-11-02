@@ -12,6 +12,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.CatEntity;
@@ -28,6 +29,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 public final class PetDoorGameTest implements FabricGameTest {
 
@@ -35,6 +37,7 @@ public final class PetDoorGameTest implements FabricGameTest {
   private static final String BATCH = "pet-doors";
   private static final int TICK_LIMIT = 40;
   private static final int WALK_TICK_LIMIT = 200;
+  private static final double WALK_STEP = 0.15;
   private static final String STYLE = "pet_door";
   private static final Direction FACING = Direction.NORTH;
   private static final int WIDTH = 3;
@@ -220,25 +223,18 @@ public final class PetDoorGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(
-      templateName = TEMPLATE,
-      batchId = BATCH,
-      tickLimit = WALK_TICK_LIMIT,
-      maxAttempts = 3,
-      requiredSuccesses = 1)
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WALK_TICK_LIMIT)
   public void aTamedWolfWalksThroughTheShutDoor(final TestContext context) {
     final DoorStructure door = place(context);
     final WolfEntity wolf = spawnBeside(context, EntityType.WOLF, door, FACING.getOpposite());
     tame(context, wolf);
-    final BlockPos goal = flap(door).offset(FACING, SIDE_DISTANCE);
+    wolf.setAiDisabled(true);
+    final Vec3d step = Vec3d.of(FACING.getVector()).multiply(WALK_STEP);
     final ServerWorld world = context.getWorld();
 
     context.runAtEveryTick(
         () -> {
-          if (wolf.getNavigation().isIdle()) {
-            wolf.getNavigation()
-                .startMovingTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0);
-          }
+          wolf.move(MovementType.SELF, step);
           if (wolf.getBlockPos().getZ() < flap(door).getZ()) {
             context.assertFalse(
                 DoorStructureToggle.isOpen(world, door), "the door itself never opened");

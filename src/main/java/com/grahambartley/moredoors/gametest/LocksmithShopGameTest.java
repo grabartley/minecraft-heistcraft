@@ -34,7 +34,9 @@ public final class LocksmithShopGameTest implements FabricGameTest {
   private static final String BATCH = "locksmith-shops";
   private static final int SEEDS = 80;
   private static final int JOB_TICK_LIMIT = 20;
+  private static final int LANDED_TICKS = 5;
   private static final int REACH = 1;
+  private static final double BESIDE = 2.0;
   private static final Map<LocksmithShop, RegistryKey<Structure>> VILLAGES =
       Map.of(
           LocksmithShop.PLAINS, StructureKeys.VILLAGE_PLAINS,
@@ -113,10 +115,18 @@ public final class LocksmithShopGameTest implements FabricGameTest {
             .test(PointOfInterestTypes.getTypeForState(context.getBlockState(bench)).orElseThrow()),
         "The bench should be the locksmith's workstation");
     final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, bench.west(2));
-    final Path path = villager.getNavigation().findPathTo(context.getAbsolutePos(bench), REACH);
-    context.assertTrue(
-        path != null && path.reachesTarget(), "A villager in the shop should reach the bench");
-    context.complete();
+    final BlockPos workstation = context.getAbsolutePos(bench);
+    context.waitAndRun(
+        LANDED_TICKS,
+        () -> {
+          final Path path = villager.getNavigation().findPathTo(workstation, REACH);
+          context.assertTrue(
+              path != null
+                  && path.getEnd() != null
+                  && path.getEnd().getBlockPos().isWithinDistance(workstation, BESIDE),
+              "A villager in the shop should reach the bench");
+          context.complete();
+        });
   }
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = 200)

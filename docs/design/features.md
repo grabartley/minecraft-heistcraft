@@ -19,7 +19,7 @@ One section per feature, as in Dogs Unleashed: a typed record, a /moredoors bran
 | gateLevers | On or off, range |
 | camouflage | Hidden lock, picking by hand, tinted blocks |
 | hatches | Sizes, splitting, trapdoor locks |
-| vaults | Off by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds |
+| vaults | On by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds |
 | fence | On or off, hideout chance, prices, the stolen only rule |
 
 One thing is deliberately not a setting: nothing makes a vault shell breakable.

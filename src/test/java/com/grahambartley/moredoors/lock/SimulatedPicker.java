@@ -42,7 +42,8 @@ final class SimulatedPicker {
             BlockPos.ORIGIN,
             Vec3d.ZERO,
             PickPuzzles.generate(difficulty, random),
-            rating);
+            rating,
+            new PickCondition(durability, durability));
   }
 
   record Result(boolean opened, int wear) {}
@@ -121,9 +122,8 @@ final class SimulatedPicker {
     while (reactionLeft > 0 && !finished()) {
       final int before = attempt.turn();
       attempt = attempt.worked();
-      if (attempt.hasSlipped()) {
-        wear += difficulty.wearPerSlip();
-        attempt = attempt.slipped();
+      if (attempt.hasSnapped()) {
+        wear = durability;
         return felt;
       }
       felt = Math.max(felt, attempt.turn());

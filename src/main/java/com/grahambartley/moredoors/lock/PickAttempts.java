@@ -133,7 +133,8 @@ public final class PickAttempts {
     if (ending == PickEnding.ABANDONED) {
       LockTamperEvents.TAMPERED
           .invoker()
-          .onTampered(world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP);
+          .onTampered(
+              world, attempt.anchor(), broke ? LockTamper.SNAPPED : LockTamper.GAVE_UP, player);
     }
   }
 }

@@ -15,10 +15,12 @@ public final class LockComponents {
   public static final String LOCK_ID_NAME = "lock_id";
   public static final String BUILT_IN_METAL_NAME = "built_in_metal";
   public static final String ALARMED_NAME = "alarmed";
+  public static final String PICK_WEAR_NAME = "pick_wear";
 
   private static volatile ComponentType<UUID> lockId;
   private static volatile ComponentType<LockMetal> builtInMetal;
   private static volatile ComponentType<Boolean> alarmed;
+  private static volatile ComponentType<Integer> pickWear;
 
   private LockComponents() {}
 
@@ -42,6 +44,14 @@ public final class LockComponents {
                 .codec(LockMetal.CODEC)
                 .packetCodec(LockMetal.PACKET_CODEC)
                 .build());
+    pickWear =
+        Registry.register(
+            Registries.DATA_COMPONENT_TYPE,
+            Identifier.of(MoreDoors.MOD_ID, PICK_WEAR_NAME),
+            ComponentType.<Integer>builder()
+                .codec(Codec.intRange(0, Integer.MAX_VALUE))
+                .packetCodec(PacketCodecs.VAR_INT)
+                .build());
     alarmed =
         Registry.register(
             Registries.DATA_COMPONENT_TYPE,
@@ -50,6 +60,13 @@ public final class LockComponents {
                 .codec(Codec.BOOL)
                 .packetCodec(PacketCodecs.BOOL)
                 .build());
+  }
+
+  public static ComponentType<Integer> pickWear() {
+    if (pickWear == null) {
+      throw new IllegalStateException("The pick wear component is not registered yet");
+    }
+    return pickWear;
   }
 
   public static ComponentType<Boolean> alarmed() {

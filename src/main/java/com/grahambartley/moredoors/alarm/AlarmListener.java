@@ -28,7 +28,8 @@ public final class AlarmListener {
   private AlarmListener() {}
 
   public static void register() {
-    LockTamperEvents.TAMPERED.register(AlarmListener::onTampered);
+    LockTamperEvents.TAMPERED.register(
+        (world, anchor, tamper, player) -> onTampered(world, anchor, tamper));
   }
 
   static void onTampered(final ServerWorld world, final BlockPos anchor, final LockTamper tamper) {

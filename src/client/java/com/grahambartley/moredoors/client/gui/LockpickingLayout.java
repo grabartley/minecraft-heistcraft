@@ -17,7 +17,8 @@ public final class LockpickingLayout {
   public static final int PICK_SEAT_X = 23;
   public static final int PICK_SEAT_Y = 10;
   public static final float PICK_LEAN = 110.9f;
-  public static final int BROKEN_PICK_Y = -40;
+  public static final int BROKEN_TIP_Y = -24;
+  public static final int BROKEN_STUB_Y = 32;
   public static final int TRACK_X = 12;
   public static final int TRACK_Y = 126;
   public static final int FRAME_X = 11;
@@ -27,6 +28,8 @@ public final class LockpickingLayout {
   public static final int CONDITION_X = 151;
   public static final int CONDITION_Y = 142;
   public static final int HINT_Y = -12;
+  public static final int PICKS_RIGHT = PANEL_WIDTH - 8;
+  public static final int PICKS_Y = 6;
   public static final float MOST_SHUDDER = 1.5f;
 
   private LockpickingLayout() {}

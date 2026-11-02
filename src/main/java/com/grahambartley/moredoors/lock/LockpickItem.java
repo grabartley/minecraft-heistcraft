@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.math.MathHelper;
 
 public class LockpickItem extends Item {
 
@@ -15,11 +16,37 @@ public class LockpickItem extends Item {
   public static final int MASTER_PICK_DURABILITY = 10;
   public static final String RATING_KEY_PREFIX = "more-doors.pick.rating.";
 
+  public static final int MAX_STACK = 16;
+
+  private static final int BAR_STEPS = 13;
+  private static final float BAR_HUE_THIRD = 3.0f;
+
   private final PickTier rating;
+  private final int durability;
 
   public LockpickItem(final Settings settings, final PickTier rating, final int durability) {
-    super(settings.maxDamage(durability));
+    super(settings.maxCount(MAX_STACK));
     this.rating = rating;
+    this.durability = durability;
+  }
+
+  public int durability() {
+    return durability;
+  }
+
+  @Override
+  public boolean isItemBarVisible(final ItemStack stack) {
+    return Lockpicks.conditionOf(stack).isWorn();
+  }
+
+  @Override
+  public int getItemBarStep(final ItemStack stack) {
+    return Math.round(BAR_STEPS * Lockpicks.conditionOf(stack).fraction());
+  }
+
+  @Override
+  public int getItemBarColor(final ItemStack stack) {
+    return MathHelper.hsvToRgb(Lockpicks.conditionOf(stack).fraction() / BAR_HUE_THIRD, 1.0f, 1.0f);
   }
 
   public PickTier rating() {

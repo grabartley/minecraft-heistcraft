@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.vault.enemy;
 
+import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.site.VaultPosting;
 import com.grahambartley.moredoors.vault.site.VaultShift;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -159,9 +160,11 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     return site().map(site -> site.contains(getBlockPos())).orElse(true);
   }
 
-  public boolean watchesForPlayers() {
-    return true;
+  public final boolean isOnAlert() {
+    return site().map(site -> site.run().band().atLeast(HeatBand.STIRRING)).orElse(true);
   }
+
+  public void witnessedCrime() {}
 
   public final Vec3d facing() {
     return getRotationVector(0.0f, getHeadYaw());

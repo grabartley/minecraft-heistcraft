@@ -3,13 +3,21 @@ package com.grahambartley.moredoors.gametest;
 import static com.grahambartley.moredoors.gametest.VaultEnemySupport.stationed;
 import static com.grahambartley.moredoors.gametest.VaultEnemySupport.when;
 
+import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.lock.DoorLock;
+import com.grahambartley.moredoors.lock.DoorLocks;
+import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.lock.LockTamper;
+import com.grahambartley.moredoors.lock.LockTamperEvents;
+import com.grahambartley.moredoors.lock.PuzzleAttempts;
+import com.grahambartley.moredoors.lock.PuzzlePicking;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.moredoors.vault.enemy.BailiffEntity;
 import com.grahambartley.moredoors.vault.enemy.BellringerEntity;
 import com.grahambartley.moredoors.vault.enemy.ClerkEntity;
-import com.grahambartley.moredoors.vault.enemy.ClerkPatience;
+import com.grahambartley.moredoors.vault.enemy.CountingOrderEntity;
 import com.grahambartley.moredoors.vault.enemy.TurnkeyEntity;
 import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.enemy.VaultGarrison;
@@ -39,6 +47,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-enemy";
   private static final int LIMIT = 300;
+  private static final float FACING_THE_MIDDLE = 90.0f;
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
@@ -118,6 +127,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   public void aTurnkeyHitsAPlayerItFinds(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context, MIDDLE);
+    rig.heatTo(30);
     stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
     when(
         context,
@@ -155,24 +165,142 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aGuardThatSeesAPlayerAddsHeat(TestContext context) {
+  public void aGuardThatSeesAPlayerWalkingAddsNoHeat(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = survivor(context, MIDDLE);
     stationed(context, rig, VaultEnemies.TURNKEY, RIGHT);
+    context.waitAndRun(
+        80,
+        () -> {
+          context.assertTrue(rig.site().run().heat() == 0, "Being seen is not a crime");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardThatSeesATrespasserAddsHeat(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
     when(
         context,
         80,
-        () -> rig.site().run().heat() >= HeatSource.SEEN.heat(),
-        "Being seen should add heat",
+        () -> rig.site().run().heat() >= HeatSource.TRESPASS.heat(),
+        "Being seen in a staff only area should add heat",
         () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardHoldsFireAtQuietHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    context.waitAndRun(
+        80,
+        () -> {
+          context.assertTrue(
+              player.getHealth() == player.getMaxHealth(), "A quiet guard should leave you be");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffHitAtQuietHeatFightsBack(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    final BailiffEntity bailiff = stationed(context, rig, VaultEnemies.BAILIFF, RIGHT);
+    context.waitAndRun(
+        2, () -> bailiff.damage(player.getDamageSources().playerAttack(player), 1.0f));
+    when(
+        context,
+        40,
+        () -> player.equals(bailiff.getTarget()),
+        "A struck Bailiff should turn on the player",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSeenPickerAddsHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
+    final BlockPos door = new BlockPos(4, 1, 3);
+    LockTestSupport.placeVanillaDoor(context, door);
+    final DoorLock lock = new DoorLock(LockTestSupport.FIRST, LockMetal.GOLD, true, false);
+    DoorLocks.put(context.getWorld(), context.getAbsolutePos(door), lock);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
+    PuzzlePicking.open(player, context.getAbsolutePos(door), lock, PickTier.GOLD);
+    when(
+        context,
+        80,
+        () -> rig.site().run().heat() >= HeatSource.PICKING_SEEN.heat(),
+        "A guard watching a lock get picked should add heat",
+        () -> {
+          PuzzleAttempts.shared().close(player.getUuid());
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSnappedPickAddsHeatOnlyIfSeen(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    final BlockPos door = context.getAbsolutePos(MIDDLE);
+    LockTamperEvents.TAMPERED
+        .invoker()
+        .onTampered(context.getWorld(), door, LockTamper.SNAPPED, player);
+    context.assertTrue(rig.site().run().heat() == 0, "An unseen snap adds no heat");
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
+    context.waitAndRun(
+        2,
+        () -> {
+          LockTamperEvents.TAMPERED
+              .invoker()
+              .onTampered(context.getWorld(), door, LockTamper.SNAPPED, player);
+          context.assertTrue(
+              rig.site().run().heat() >= HeatSource.SNAPPED_PICK.heat(), "A seen snap adds heat");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aKillNobodySeesAddsNoHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    final ClerkEntity clerk = stationed(context, rig, VaultEnemies.CLERK, RIGHT);
+    context.waitAndRun(
+        5,
+        () -> {
+          clerk.damage(player.getDamageSources().playerAttack(player), 100.0f);
+          context.assertTrue(clerk.isDead(), "The hit should kill");
+          context.assertTrue(rig.site().run().heat() == 0, "An unseen kill adds no heat");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aKillAnotherGuardSeesAddsHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = survivor(context, MIDDLE);
+    final ClerkEntity clerk = stationed(context, rig, VaultEnemies.CLERK, LEFT);
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
+    context.waitAndRun(
+        5,
+        () -> {
+          clerk.damage(player.getDamageSources().playerAttack(player), 100.0f);
+          context.assertTrue(
+              rig.site().run().heat() >= HeatSource.FIGHTING.heat(), "A seen kill adds heat");
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aCreativePlayerIsNotSeen(TestContext context) {
     final VaultTestRig rig = rig(context);
+    rig.with(VaultFixture.BARRACKS, MIDDLE);
     final ServerPlayerEntity player = survivor(context, MIDDLE);
     player.changeGameMode(GameMode.CREATIVE);
-    stationed(context, rig, VaultEnemies.TURNKEY, RIGHT);
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
     context.waitAndRun(
         80,
         () -> {
@@ -260,18 +388,8 @@ public final class VaultEnemyGameTest implements FabricGameTest {
         clerk::isHiding,
         "The Clerk should hide from a nearby player",
         () -> {
-          context.assertTrue(rig.site().run().heat() == 0, "A Clerk waits before calling");
-          when(
-              context,
-              ClerkPatience.IGNORED_TICKS + 20,
-              () -> rig.site().run().heat() >= HeatSource.SEEN.heat(),
-              "An ignored Clerk should call for help",
-              () -> {
-                context.assertTrue(
-                    VaultNoise.last(context.getWorld(), rig.site()).isPresent(),
-                    "The call should give guards somewhere to go");
-                rig.finish(player);
-              });
+          context.assertTrue(rig.site().run().heat() == 0, "A nearby Clerk adds no heat");
+          rig.finish(player);
         });
   }
 
@@ -399,5 +517,10 @@ public final class VaultEnemyGameTest implements FabricGameTest {
     context.assertTrue(VaultNoise.last(world, rig.site()).isPresent(), "It was heard here");
     context.assertTrue(VaultNoise.last(nether, rig.site()).isEmpty(), "Not in the Nether");
     rig.finish();
+  }
+
+  private static void watching(final CountingOrderEntity guard) {
+    guard.setAiDisabled(true);
+    guard.setHeadYaw(FACING_THE_MIDDLE);
   }
 }

@@ -62,7 +62,23 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     PickCues.creak(heardStrain, handler.strain(), ticks).ifPresent(this::play);
     heardAngle = input.control().angle();
     heardStrain = handler.strain();
-    if (isFinished() && ++finishedTicks >= FINISH_HOLD_TICKS && this.client != null) {
+    trackFinish();
+  }
+
+  private void trackFinish() {
+    if (!isFinished()) {
+      if (finishedTicks > 0) {
+        finishedTicks = 0;
+        sent = null;
+      }
+      return;
+    }
+    if (finishedTicks++ == 0) {
+      input.release();
+    }
+    if (handler.finish().closesTheScreen()
+        && finishedTicks >= FINISH_HOLD_TICKS
+        && this.client != null) {
       this.client.player.closeHandledScreen();
     }
   }
@@ -117,6 +133,25 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
         LockpickingLayout.HINT_Y,
         HINT_COLOUR,
         true);
+    drawPicksLeft(context);
+  }
+
+  private void drawPicksLeft(final DrawContext context) {
+    if (this.client == null || this.client.player == null) {
+      return;
+    }
+    final int picks = Lockpicks.countFor(this.client.player, handler.data().metal());
+    if (picks == 0) {
+      return;
+    }
+    final Text line = Text.translatable(PickReadout.picksKey(picks), picks);
+    context.drawText(
+        this.textRenderer,
+        line,
+        LockpickingLayout.PICKS_RIGHT - this.textRenderer.getWidth(line),
+        LockpickingLayout.PICKS_Y,
+        PickReadout.picksColour(picks),
+        false);
   }
 
   @Override
@@ -240,14 +275,8 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
   }
 
   private void drawPick(final DrawContext context) {
-    if (handler.finish() == PickFinish.SNAPPED) {
-      final SheetRegion broken = LockpickingSheet.PICK_BROKEN.region();
-      drawRegion(
-          context,
-          LockpickingSheet.TEXTURE,
-          broken,
-          x + LockpickingLayout.LOCK_X - broken.width() / 2,
-          y + LockpickingLayout.LOCK_Y + LockpickingLayout.BROKEN_PICK_Y + finishedTicks);
+    if (isFinished() && handler.finish() != PickFinish.UNLOCKED) {
+      drawSnap(context);
       return;
     }
     final float shudder =
@@ -264,6 +293,31 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
         LockpickingSheet.PICK.region(),
         -LockpickingLayout.PICK_SEAT_X,
         -LockpickingLayout.PICK_SEAT_Y);
+    matrices.pop();
+  }
+
+  private void drawSnap(final DrawContext context) {
+    final float ticks = finishedTicks + tickProgress();
+    final float held = LockpickingLayout.pickRotation(input.control().angle(), 0.0f);
+    final MatrixStack matrices = context.getMatrices();
+    matrices.push();
+    matrices.translate(x + LockpickingLayout.LOCK_X, y + LockpickingLayout.LOCK_Y, 0.0);
+    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(held + PickSnap.stubTurn(ticks)));
+    drawRegion(
+        context,
+        LockpickingSheet.TEXTURE,
+        LockpickingSheet.PICK_BROKEN_STUB.region(),
+        -LockpickingLayout.PICK_SEAT_X,
+        LockpickingLayout.BROKEN_STUB_Y - LockpickingLayout.PICK_SEAT_Y);
+    matrices.pop();
+    matrices.push();
+    matrices.translate(
+        x + LockpickingLayout.LOCK_X + PickSnap.tipAcross(ticks),
+        y + LockpickingLayout.LOCK_Y + LockpickingLayout.BROKEN_TIP_Y + PickSnap.tipDrop(ticks),
+        0.0);
+    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(PickSnap.tipTurn(ticks)));
+    final SheetRegion tip = LockpickingSheet.PICK_BROKEN_TIP.region();
+    drawRegion(context, LockpickingSheet.TEXTURE, tip, -tip.width() / 2, -tip.height() / 2);
     matrices.pop();
   }
 

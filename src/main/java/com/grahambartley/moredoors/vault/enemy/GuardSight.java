@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.vault.enemy;
 
+import com.grahambartley.moredoors.lock.PickAttempts;
+import com.grahambartley.moredoors.lock.PuzzleAttempts;
 import com.grahambartley.moredoors.vault.alarm.VaultAudience;
 import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
@@ -10,12 +12,11 @@ import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
 
 public final class GuardSight {
 
@@ -30,6 +31,25 @@ public final class GuardSight {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_SEEN.clear());
   }
 
+  public static void report(
+      final ServerWorld world,
+      final VaultSite site,
+      final ServerPlayerEntity player,
+      final HeatSource crime,
+      final List<CountingOrderEntity> witnesses) {
+    if (witnesses.isEmpty()) {
+      return;
+    }
+    final DimensionKey key = DimensionKey.of(world, site);
+    if (world.getTime() - LAST_SEEN.getOrDefault(key, Long.MIN_VALUE / 2) < SEEN_EVERY_TICKS) {
+      return;
+    }
+    LAST_SEEN.put(key, world.getTime());
+    witnesses.forEach(CountingOrderEntity::witnessedCrime);
+    VaultNoise.hear(world, site, player.getBlockPos());
+    VaultHeat.add(world, site, crime);
+  }
+
   private static void tick(final ServerWorld world) {
     if (world.getTime() % TICKS_PER_SECOND != 0) {
       return;
@@ -42,36 +62,21 @@ public final class GuardSight {
   }
 
   private static void watch(final ServerWorld world, final VaultSite site) {
-    final List<ServerPlayerEntity> players =
-        VaultAudience.of(world, site).stream().filter(p -> !VaultWards.isExempt(p)).toList();
-    final long last = LAST_SEEN.getOrDefault(DimensionKey.of(world, site), Long.MIN_VALUE / 2);
-    if (players.isEmpty() || world.getTime() - last < SEEN_EVERY_TICKS) {
-      return;
-    }
-    for (final CountingOrderEntity guard : guards(world, site)) {
-      for (final ServerPlayerEntity player : players) {
-        if (sees(guard, player)) {
-          LAST_SEEN.put(DimensionKey.of(world, site), world.getTime());
-          VaultNoise.hear(world, site, player.getBlockPos());
-          VaultHeat.add(world, site, HeatSource.SEEN);
-          return;
-        }
+    for (final ServerPlayerEntity player : VaultAudience.of(world, site)) {
+      if (!VaultWards.isExempt(player)) {
+        crimeOf(site, player)
+            .ifPresent(
+                crime ->
+                    report(world, site, player, crime, VaultWitnesses.of(world, site, player)));
       }
     }
   }
 
-  private static List<CountingOrderEntity> guards(final ServerWorld world, final VaultSite site) {
-    return world.getEntitiesByClass(
-        CountingOrderEntity.class,
-        Box.from(site.bounds()),
-        guard -> guard.isAlive() && guard.watchesForPlayers());
-  }
-
-  private static boolean sees(final CountingOrderEntity guard, final ServerPlayerEntity player) {
-    final Vec3d facing = guard.facing();
-    final Vec3d toward = player.getPos().subtract(guard.getPos());
-    return SightRules.inView(
-            facing.x, facing.z, toward.x, toward.z, player.isSneaking(), player.isInvisible())
-        && guard.canSee(player);
+  private static Optional<HeatSource> crimeOf(
+      final VaultSite site, final ServerPlayerEntity player) {
+    return VaultCrimes.of(
+        PuzzleAttempts.shared().of(player.getUuid()).isPresent()
+            || PickAttempts.shared().of(player.getUuid()).isPresent(),
+        VaultCrimes.isStaffOnly(site, player.getBlockPos()));
   }
 }

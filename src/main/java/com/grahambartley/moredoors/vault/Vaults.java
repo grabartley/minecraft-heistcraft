@@ -12,6 +12,7 @@ import com.grahambartley.moredoors.vault.enemy.VaultPostings;
 import com.grahambartley.moredoors.vault.failsafe.ItemRescues;
 import com.grahambartley.moredoors.vault.failsafe.VaultFailsafeInstall;
 import com.grahambartley.moredoors.vault.failsafe.VaultRestoration;
+import com.grahambartley.moredoors.vault.heat.VaultFightHeat;
 import com.grahambartley.moredoors.vault.heat.VaultFootsteps;
 import com.grahambartley.moredoors.vault.heat.VaultTamperHeat;
 import com.grahambartley.moredoors.vault.heat.VaultTicker;
@@ -46,6 +47,7 @@ public final class Vaults {
     VaultAdoption.register();
     VaultTicker.register();
     VaultTamperHeat.register();
+    VaultFightHeat.register();
     VaultFootsteps.register();
     SealedDoorKeeper.register();
     VaultAlarm.register();

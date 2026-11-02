@@ -15,13 +15,16 @@ public record PuzzleAttempt(
     Vec3d origin,
     PickPuzzle puzzle,
     PickTier rating,
+    PickCondition condition,
     PickControl control,
     int heldAngle,
     int turn,
-    int strain) {
+    int strain,
+    int reloadTicks) {
 
   public static final int TURN_PER_TICK = 6;
   public static final int SPRING_PER_TICK = 12;
+  public static final int RELOAD_TICKS = 24;
 
   public PuzzleAttempt {
     if (lockId == null
@@ -29,7 +32,8 @@ public record PuzzleAttempt(
         || anchor == null
         || origin == null
         || puzzle == null
-        || rating == null) {
+        || rating == null
+        || condition == null) {
       throw new IllegalArgumentException(
           "A puzzle attempt needs a lock, a world, a door, a player, a puzzle, and a rated pick");
     }
@@ -44,9 +48,10 @@ public record PuzzleAttempt(
       final BlockPos anchor,
       final Vec3d origin,
       final PickPuzzle puzzle,
-      final PickTier rating) {
+      final PickTier rating,
+      final PickCondition condition) {
     return new PuzzleAttempt(
-        lockId, world, anchor, origin, puzzle, rating, PickControl.RESTING, 0, 0, 0);
+        lockId, world, anchor, origin, puzzle, rating, condition, PickControl.RESTING, 0, 0, 0, 0);
   }
 
   public boolean isIn(final ServerWorld candidate) {
@@ -81,12 +86,51 @@ public record PuzzleAttempt(
     return control.turning() && !isSolved() && turn > 0 && turn >= puzzle.turnLimit(heldAngle);
   }
 
-  public boolean hasSlipped() {
-    return strain >= puzzle.difficulty().ticksToSlip();
+  public boolean hasSnapped() {
+    return strain >= strainLimit();
   }
 
-  public PuzzleAttempt slipped() {
-    return with(control, heldAngle, 0, 0);
+  public int strainLimit() {
+    return PickWear.strainLimit(puzzle.difficulty(), condition);
+  }
+
+  public boolean isReloading() {
+    return reloadTicks > 0;
+  }
+
+  public PuzzleAttempt reloading(
+      final PuzzleDifficulty nextDifficulty,
+      final PickTier nextRating,
+      final PickCondition nextCondition) {
+    return new PuzzleAttempt(
+        lockId,
+        world,
+        anchor,
+        origin,
+        new PickPuzzle(puzzle.sweetSpot(), nextDifficulty),
+        nextRating,
+        nextCondition,
+        PickControl.RESTING,
+        0,
+        0,
+        0,
+        RELOAD_TICKS);
+  }
+
+  public PuzzleAttempt reloadTicked() {
+    return new PuzzleAttempt(
+        lockId,
+        world,
+        anchor,
+        origin,
+        puzzle,
+        rating,
+        condition,
+        PickControl.RESTING,
+        0,
+        0,
+        0,
+        reloadTicks - 1);
   }
 
   public PuzzleAttempt eased(final int amount) {
@@ -94,11 +138,11 @@ public record PuzzleAttempt(
   }
 
   public int leftoverWear() {
-    return PickWear.leftOver(strain, puzzle.difficulty());
+    return PickWear.leftOver(strain, strainLimit(), condition);
   }
 
   public float strainProgress() {
-    return Math.clamp((float) strain / puzzle.difficulty().ticksToSlip(), 0.0f, 1.0f);
+    return Math.clamp((float) strain / strainLimit(), 0.0f, 1.0f);
   }
 
   private PuzzleAttempt with(
@@ -113,9 +157,11 @@ public record PuzzleAttempt(
         origin,
         puzzle,
         rating,
+        condition,
         replacement,
         replacementAngle,
         replacementTurn,
-        replacementStrain);
+        replacementStrain,
+        reloadTicks);
   }
 }

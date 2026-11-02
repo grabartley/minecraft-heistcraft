@@ -3,8 +3,9 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.VaultType;
+import com.grahambartley.moredoors.vault.enemy.TurnkeyEntity;
+import com.grahambartley.moredoors.vault.enemy.VaultEnemies;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
-import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
 import com.grahambartley.moredoors.vault.loot.RescueBoxes;
@@ -299,7 +300,7 @@ public final class VaultLootGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void greedAddsHeatAndACleanTopPrizeOpensTheBonus(TestContext context) {
+  public void unseenGreedAddsNoHeatAndACleanTopPrizeOpensTheBonus(TestContext context) {
     final VaultTestRig rig = rig(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     VaultLootSupport.place(context, SECOND_BOX, DepositBoxKind.ORDINARY);
@@ -331,13 +332,12 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, SECOND_BOX);
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(
-        rig.site().run().heat() == HeatSource.EXTRA_BOX.heat(), "A second box should add heat");
+    context.assertTrue(rig.site().run().heat() == 0, "Looting a box nobody sees adds no heat");
     VaultLootSupport.use(context, player, THIRD_BOX);
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "Looking at a prize is free");
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A top prize raises the alarm");
+    context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "An unseen prize stays quiet");
     context.assertTrue(
         rig.site().run().cleanRuns().contains(player.getUuid()),
         "Heat is judged as it stood before the prize");
@@ -351,6 +351,25 @@ public final class VaultLootGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aTopPrizeTakenInFrontOfAGuardRaisesTheAlarm(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
+    final ServerPlayerEntity player = survivor(context);
+    final TurnkeyEntity guard = VaultEnemies.TURNKEY.create(context.getWorld());
+    guard.setAiDisabled(true);
+    guard.refreshPositionAndAngles(player.getX() + 3.0, player.getY(), player.getZ(), 90.0f, 0.0f);
+    guard.setHeadYaw(90.0f);
+    guard.stationAt(rig.site(), guard.getBlockPos());
+    context.getWorld().spawnEntity(guard);
+    VaultLootSupport.use(context, player, BOX);
+    VaultLootSupport.takeOne(player);
+    player.closeHandledScreen();
+    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A seen prize raises the alarm");
+    guard.discard();
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aHotTopPrizeEarnsNoBonus(TestContext context) {
     final VaultTestRig rig = rig(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
@@ -360,7 +379,7 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, BOX);
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A top prize raises the alarm");
+    context.assertTrue(rig.site().run().heat() == 30, "An unseen prize adds no heat");
     VaultLootSupport.use(context, player, SECOND_BOX);
     context.assertFalse(VaultLootSupport.isViewing(player), "A hot run opens no bonus box");
     rig.finish(player);

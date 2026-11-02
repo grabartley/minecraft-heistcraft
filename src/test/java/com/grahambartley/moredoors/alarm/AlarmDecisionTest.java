@@ -12,14 +12,14 @@ class AlarmDecisionTest {
 
   @ParameterizedTest(name = "{0}, alarms on {1}, on give up {2}, alarmed {3}")
   @CsvSource({
-    "SLIPPED,true,true,true,true",
+    "SNAPPED,true,true,true,true",
     "SNAPPED,true,true,true,true",
     "GAVE_UP,true,true,true,true",
-    "SLIPPED,true,false,true,true",
+    "SNAPPED,true,false,true,true",
     "SNAPPED,true,false,true,true",
     "GAVE_UP,true,false,true,false",
-    "SLIPPED,false,true,true,false",
-    "SLIPPED,true,true,false,false"
+    "SNAPPED,false,true,true,false",
+    "SNAPPED,true,true,false,false"
   })
   @DisplayName("an alarmed lock rings for failure, unless a setting says not to")
   void decides(

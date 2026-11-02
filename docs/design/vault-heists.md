@@ -4,7 +4,7 @@ This is the design behind [PRD sections 5.24 and 5.26](../prd.md), and the pick 
 
 ## The pitch
 
-Illagers bank the loot from their raids. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you slip, the bells start, the shutters drop, and the building tries to kill you.
+Illagers bank the loot from their raids. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you get caught, the bells start, the shutters drop, and the building tries to kill you.
 
 On by default, with a setting to turn it off. Only new chunks. Your existing locks, picks and vault doors become the whole game loop, so it feels like what the mod was always building toward.
 
@@ -30,7 +30,7 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 **5 Loot** Your share is yours alone. Greed adds heat: each extra box is noisy
 
-**6 Get out** Taking the top prize always trips the alarm. Now run, then sell your stolen emeralds to a Fence
+**6 Get out** Taking the top prize in front of an NPC trips the alarm. Now run, then sell your stolen emeralds to a Fence
 
 0 to 24
 
@@ -48,7 +48,7 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 **Failsafe** A 30 second warning, then the building's own trap runs: water, lava, sculk, falling floors. Both wait while nobody is there.
 
-**What adds heat** Lock slips, which harder locks punish more. A snapped pick is a big jump. Being seen. Tripwires. Sprinting on stone. Ringing a bell. Every box looted past your first.
+**What adds heat** Crimes an NPC sees: trespassing in a vault room or barracks, picking a lock, fighting, a snapped pick, and every box looted past your first. Being seen on its own adds nothing, and a kill no other NPC sees is free. Tripwires, sprinting on stone, and ringing a bell add heat with no witness.
 
 **What buys it back** Waiting in the dark. Cutting bell pulls before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
@@ -167,7 +167,7 @@ The foundry floor holds fired crucibles, a casting table, mould benches, an assa
 1. **Adit.** A mine road in. Or find the ventilation shaft near the summit.
 2. **Foundry floor.** Blast furnaces and a work crew. Furnace noise masks your footsteps.
 3. **Crucible run.** A lava channel above the hall that you can see from the start. It is a promise.
-4. **Iron vault door.** Seven degrees of sweet spot. This is where slips begin to happen.
+4. **Iron vault door.** Seven degrees of sweet spot. This is where picks begin to break.
 5. **The vault.** Coin presses, ingots, diamonds and books.
 6. **Reservoir.** Molten metal held in the roof.
 
@@ -190,7 +190,7 @@ No guards at all. An abandoned deep archive, cold and silent: sealed record stac
 
 The gallery walls carry the record stacks, and the staff left in a hurry: open crates and lanterns still lie on the floor. A side room is either a chained records store or a lost survey camp, and sculk is coming through the floor of both.
 
-**Failsafe, the wake:** heat here is noise. The pick scrape counts, so a slip is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms. Sensors only count noise a player caused, directly or with something they threw, so an empty Reserve stays quiet.
+**Failsafe, the wake:** heat here is noise. The pick scrape counts, so a careless pick is heard. At alarm, shriekers call a warden into the gallery between you and the lift. At full heat, the moat rises through the vault floor. The sculk door from the base mod is silent, which makes a fun cross-feature trick in the side rooms. Sensors only count noise a player caused, directly or with something they threw, so an empty Reserve stays quiet.
 
 ## Netherite: The Black Treasury
 
@@ -221,7 +221,7 @@ An illager guild. It gives raids a reason, and the mobs build on what players al
 
 **Bellringer.** Unarmed and fast. Sprints for the nearest uncut bell pull at Stirring. Stop this one and the alarm stops. A nervous walk, then a panicked sprint, and both hands haul the rope.
 
-**Clerk.** Bank only. Hides, then calls for help if you ignore them. A hurried shuffle with papers clutched. Drops them and dives to hide, then peeks and trembles.
+**Clerk.** Bank only. Hides from you, and calls out when they see a crime. A hurried shuffle with papers clutched. Drops them and dives to hide, then peeks and trembles.
 
 **Bailiff.** Armoured heavy with a tower shield, and the slow, unstoppable threat of the Bank. Once he sees you, or at Alarm, he walks after you, always a few steps behind. He has a long follow range, keeps your last known position, and turns slowly, so getting behind his shield takes work. A shield bash with a wind up can be dodged. Long planted strides with the shield swaying, and each step is a plate clank you hear through walls. He falls like a wall.
 
@@ -247,14 +247,14 @@ A pick is quiet and takes skill. A drill is loud and takes a strong team. A play
 
 ### Picks
 
-With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A slip costs 1 point on gold and copper, and 3 on iron and diamond. Iron costs as much as diamond because double wear at 2 points would give a Lockpick six slips on iron against a Steel Pick's three on diamond, and those two match-ups could not then land near each other.
+With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A full strain bar breaks the pick, and the bar shrinks with the durability the pick has left.
 
-| Lock | Sweet spot | Hint reach | Ticks to slip |
+| Lock | Sweet spot | Hint reach | Ticks to break |
 |---|---|---|---|
-| Gold | 21 | 40 | 30 |
-| Copper | 13 | 28 | 22 |
-| Iron | 7 | 7 | 19 |
-| Diamond | 5 | 6 | 18 |
+| Gold | 21 | 40 | 24 |
+| Copper | 13 | 28 | 18 |
+| Iron | 7 | 7 | 15 |
+| Diamond | 5 | 6 | 14 |
 
 A simulated player over the puzzle maths must hit these before a playtest confirms them. It sweeps in strides of one and a half times the hint window, lets go 4 to 8 ticks after the lock stops, and reads the hint with a 30 percent error.
 

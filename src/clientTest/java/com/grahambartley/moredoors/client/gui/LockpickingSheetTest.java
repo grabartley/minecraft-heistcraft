@@ -98,7 +98,7 @@ class LockpickingSheetTest {
     final BufferedImage sheet = read();
 
     assertNotEquals(
-        glyph(sheet, LockpickingSheet.PICK), glyph(sheet, LockpickingSheet.PICK_BROKEN));
+        glyph(sheet, LockpickingSheet.PICK), glyph(sheet, LockpickingSheet.PICK_BROKEN_STUB));
     assertNotEquals(
         glyph(sheet, LockpickingSheet.WRENCH_SLACK), glyph(sheet, LockpickingSheet.WRENCH_APPLIED));
   }

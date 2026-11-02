@@ -30,8 +30,8 @@ class HeatReadoutTest {
   @DisplayName("each rise adds a line naming its cause")
   void risesAddLines() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 15), 10L);
-    assertEquals(List.of(new HeatRiseLine(HeatSource.SEEN, 15, 10L)), readout.linesAt(10L));
+    readout.receive(rise(HeatSource.TRESPASS, 15), 10L);
+    assertEquals(List.of(new HeatRiseLine(HeatSource.TRESPASS, 15, 10L)), readout.linesAt(10L));
   }
 
   @Test
@@ -47,10 +47,10 @@ class HeatReadoutTest {
   @DisplayName("a repeat of an expired cause starts a fresh line")
   void expiredLinesDoNotAddUp() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 15), 0L);
-    readout.receive(rise(HeatSource.SEEN, 15), HeatRiseLine.SHOWN_TICKS);
+    readout.receive(rise(HeatSource.TRESPASS, 15), 0L);
+    readout.receive(rise(HeatSource.TRESPASS, 15), HeatRiseLine.SHOWN_TICKS);
     assertEquals(
-        List.of(new HeatRiseLine(HeatSource.SEEN, 15, HeatRiseLine.SHOWN_TICKS)),
+        List.of(new HeatRiseLine(HeatSource.TRESPASS, 15, HeatRiseLine.SHOWN_TICKS)),
         readout.linesAt(HeatRiseLine.SHOWN_TICKS));
   }
 
@@ -58,12 +58,12 @@ class HeatReadoutTest {
   @DisplayName("only the latest few lines stay")
   void keepsTheLatest() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 1), 1L);
+    readout.receive(rise(HeatSource.TRESPASS, 1), 1L);
     readout.receive(rise(HeatSource.TRIPWIRE, 1), 2L);
-    readout.receive(rise(HeatSource.SLIP, 1), 3L);
+    readout.receive(rise(HeatSource.FIGHTING, 1), 3L);
     readout.receive(rise(HeatSource.DRILL, 1), 4L);
     assertEquals(
-        List.of(HeatSource.TRIPWIRE, HeatSource.SLIP, HeatSource.DRILL),
+        List.of(HeatSource.TRIPWIRE, HeatSource.FIGHTING, HeatSource.DRILL),
         readout.linesAt(4L).stream().map(HeatRiseLine::source).toList());
   }
 
@@ -71,7 +71,7 @@ class HeatReadoutTest {
   @DisplayName("lines drop off after their time")
   void linesExpire() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 15), 0L);
+    readout.receive(rise(HeatSource.TRESPASS, 15), 0L);
     assertTrue(readout.linesAt(HeatRiseLine.SHOWN_TICKS).isEmpty());
   }
 
@@ -89,7 +89,7 @@ class HeatReadoutTest {
   @DisplayName("a rise jolts the panel briefly")
   void risesJolt() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 15), 10L);
+    readout.receive(rise(HeatSource.TRESPASS, 15), 10L);
     assertNotEquals(0, readout.joltAt(10L));
     assertEquals(0, readout.joltAt(10L + HeatReadout.JOLT_TICKS));
   }
@@ -98,7 +98,7 @@ class HeatReadoutTest {
   @DisplayName("leaving hides the panel and forgets the lines")
   void leavingClears() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 15), 10L);
+    readout.receive(rise(HeatSource.TRESPASS, 15), 10L);
     readout.receive(VaultHeatPayload.OUTSIDE, 11L);
     assertFalse(readout.reading().inside());
     assertTrue(readout.linesAt(11L).isEmpty());
@@ -108,7 +108,7 @@ class HeatReadoutTest {
   @DisplayName("clearing returns to outside")
   void clearing() {
     final HeatReadout readout = new HeatReadout();
-    readout.receive(rise(HeatSource.SEEN, 15), 10L);
+    readout.receive(rise(HeatSource.TRESPASS, 15), 10L);
     readout.clear();
     assertEquals(VaultHeatPayload.OUTSIDE, readout.reading());
   }

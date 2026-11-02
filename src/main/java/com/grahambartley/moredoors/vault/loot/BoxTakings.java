@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault.loot;
 
 import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.enemy.VaultWitnesses;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
 import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
@@ -38,10 +39,12 @@ public final class BoxTakings {
     final BoxTakeRules rules =
         BoxTakeRules.of(kind, before.run().band(), before.run().boxesLootedBy(id));
     sites.updateRun(before.key(), run -> recorded(run, id, rules, world));
-    if (rules.extraBox()) {
+    final boolean seen =
+        (rules.extraBox() || rules.topPrize()) && VaultWitnesses.caught(world, before, player);
+    if (seen && rules.extraBox()) {
       VaultHeat.add(world, box, HeatSource.EXTRA_BOX);
     }
-    if (rules.topPrize()) {
+    if (seen && rules.topPrize()) {
       VaultHeat.raiseToBand(
           world, sites.byKey(before.key()).orElseThrow(), HeatBand.ALARM, HeatSource.TOP_PRIZE);
     }

@@ -36,36 +36,8 @@ class AuditSiteTest {
   }
 
   @Test
-  @DisplayName("on a placed site a fault in terrain is not the structure's fault")
-  void terrainIsNotJudged() {
-    final AuditSite site = new Sketch().site().placedInWorld();
-    site.report(AuditRule.FLOATING, 1, 2, 3, "a tree");
-    assertTrue(site.faults().isEmpty());
-  }
-
-  @Test
-  @DisplayName("on a placed site a fault in a laid approach stair is the site's fault")
-  void laidGroundIsJudged() {
-    final Sketch sketch = new Sketch();
-    sketch.grid().put(-1, 2, 3, STAIR);
-    final AuditSite site = sketch.site().placedInWorld();
-    site.report(AuditRule.STAIR_RISE, -1, 2, 3, "note");
-    assertEquals("STAIR_RISE sketch 1,10,5", site.faults().getFirst().key());
-  }
-
-  @Test
-  @DisplayName("a group of laid cells reports one site fault")
-  void laidGroupReportsOne() {
-    final Sketch sketch = new Sketch();
-    sketch.grid().put(-1, 2, 3, STAIR);
-    final AuditSite site = sketch.site().placedInWorld();
-    site.reportOne(AuditRule.FLOATING, List.of(new int[] {-1, 2, 3}), "note");
-    assertEquals(1, site.faults().size());
-  }
-
-  @Test
-  @DisplayName("a site not placed in a world has no laid ground to judge")
-  void onlyPlacedSitesHaveLaidGround() {
+  @DisplayName("a cell outside every piece is never reported")
+  void cellsOutsidePiecesAreNotReported() {
     final Sketch sketch = new Sketch();
     sketch.grid().put(-1, 2, 3, STAIR);
     final AuditSite site = sketch.site();

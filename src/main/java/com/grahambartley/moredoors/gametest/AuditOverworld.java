@@ -27,10 +27,6 @@ public final class AuditOverworld {
 
   private AuditOverworld() {}
 
-  public static void generateStructures(final MinecraftServer server, final boolean generate) {
-    server.getSaveProperties().getGeneratorOptions().generateStructures = generate;
-  }
-
   public static ServerWorld of(final MinecraftServer server) {
     final ServerWorld existing = server.getWorld(KEY);
     return existing != null ? existing : create(server);

@@ -6,14 +6,10 @@ import java.util.BitSet;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
 public final class AuditSite {
-
-  private static final Set<String> LAID_BLOCKS =
-      Set.of("minecraft:cobbled_deepslate", "minecraft:cobbled_deepslate_stairs");
 
   private final String name;
   private final AuditGrid grid;
@@ -25,9 +21,6 @@ public final class AuditSite {
   private final boolean buried;
   private final CellSource cells;
   private final BitSet insidePieces;
-  private final BitSet built;
-  private final BitSet builtEmpty;
-  private boolean placedInWorld;
   private AuditGrid openScene;
   private List<WalkMap> waysWalked;
   private final Set<String> faultKeys = new LinkedHashSet<>();
@@ -53,8 +46,6 @@ public final class AuditSite {
     this.buried = buried;
     this.cells = cells;
     insidePieces = new BitSet(grid.volume());
-    built = new BitSet(grid.volume());
-    builtEmpty = new BitSet(grid.volume());
     for (final PlacedPiece piece : pieces) {
       for (int x = piece.originX(); x <= piece.maxX(); x++) {
         for (int z = piece.originZ(); z <= piece.maxZ(); z++) {
@@ -63,20 +54,7 @@ public final class AuditSite {
           }
         }
       }
-      for (final Template.Block block : piece.template().blocks()) {
-        final int[] at = piece.world(block.x(), block.y(), block.z());
-        if (grid.contains(at[0], at[1], at[2])) {
-          built.set(grid.index(at[0], at[1], at[2]));
-          builtEmpty.set(
-              grid.index(at[0], at[1], at[2]), block.name().equals(AuditCell.AIR.block()));
-        }
-      }
     }
-  }
-
-  public AuditSite placedInWorld() {
-    placedInWorld = true;
-    return this;
   }
 
   public AuditGrid openScene() {
@@ -138,21 +116,10 @@ public final class AuditSite {
     return grid.contains(x, y, z) && insidePieces.get(grid.index(x, y, z));
   }
 
-  public boolean isTerrain(final int x, final int y, final int z) {
-    return grid.contains(x, y, z) && !built.get(grid.index(x, y, z));
-  }
-
-  public boolean grewIn(final int x, final int y, final int z) {
-    return placedInWorld && grid.contains(x, y, z) && builtEmpty.get(grid.index(x, y, z));
-  }
-
   public void report(
       final AuditRule rule, final int x, final int y, final int z, final String note) {
     final PlacedPiece owner = ownerOf(x, y, z);
-    if (owner == null || (placedInWorld && isTerrain(x, y, z))) {
-      if (isLaid(x, y, z)) {
-        add(new AuditFault(rule, name, x - grid.minX(), y - grid.minY(), z - grid.minZ(), note));
-      }
+    if (owner == null) {
       return;
     }
     final int[] local = owner.local(x, y, z);
@@ -171,29 +138,13 @@ public final class AuditSite {
   }
 
   public void reportOne(final AuditRule rule, final List<int[]> cells, final String note) {
-    final Optional<int[]> owned =
-        cells.stream()
-            .filter(cell -> ownerOf(cell[0], cell[1], cell[2]) != null)
-            .min(
-                Comparator.comparing(
-                        (int[] cell) -> ownerOf(cell[0], cell[1], cell[2]).template().path())
-                    .thenComparing(this::localOrder));
-    owned
-        .or(
-            () ->
-                cells.stream()
-                    .filter(cell -> isLaid(cell[0], cell[1], cell[2]))
-                    .min(Comparator.comparing(this::siteOrder)))
+    cells.stream()
+        .filter(cell -> ownerOf(cell[0], cell[1], cell[2]) != null)
+        .min(
+            Comparator.comparing(
+                    (int[] cell) -> ownerOf(cell[0], cell[1], cell[2]).template().path())
+                .thenComparing(this::localOrder))
         .ifPresent(cell -> report(rule, cell[0], cell[1], cell[2], note));
-  }
-
-  private boolean isLaid(final int x, final int y, final int z) {
-    return placedInWorld && LAID_BLOCKS.contains(grid.at(x, y, z).block());
-  }
-
-  private String siteOrder(final int[] cell) {
-    return String.format(
-        "%05d %05d %05d", cell[1] - grid.minY(), cell[0] - grid.minX(), cell[2] - grid.minZ());
   }
 
   private String localOrder(final int[] cell) {

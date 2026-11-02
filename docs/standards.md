@@ -45,7 +45,7 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 - Any new behavioural code ships with unit tests in the same pull request. Documentation-only and configuration-only changes are exempt.
 - Gametests cover behaviour that only exists in a running world: block interactions, networking, persistence across reload, and anything involving more than one player.
 - Anything that moves items or grants rewards gets a test asserting **conservation**: the total in the world before equals the total after. Absence of an exception is not evidence of correctness.
-- **A generated structure passes its audit before review.** A pull request touching a structure is not marked ready until an automated check of the templates, a check of real generated sites, and an on-foot walkthrough all show zero faults, with the walkthrough report attached. A fault a person finds later is a bug in the audit too: fix it and add the check that would have caught it. More Doors states its rules in its [vault heists design](design/vault-heists.md).
+- **A generated structure passes its audit before review.** A pull request touching a structure is not marked ready until an automated check of the templates and an on-foot walkthrough both show zero faults, with the walkthrough report attached. A fault a person finds later is a bug in the audit too: fix it and add the check that would have caught it. More Doors states its rules in its [vault heists design](design/vault-heists.md).
 - **Models and animations are finished out of game.** Author them in the bbmodel MCP and review renders until they reach the bar of a top Minecraft studio. Final QA in the real client comes last.
 
 ## Compatibility

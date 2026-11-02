@@ -34,7 +34,7 @@ More Doors adds 34 new doors to Minecraft. Each one fills whatever doorway you p
 - **Hear a lock being picked.** An alarm tumbler turns any lock into one that rings out when a pick fails on it.
 - **Trade with a locksmith.** Give a villager a Locksmith's Bench and buy picks, locks with their keys, and spare keys.
 - **Raise a portcullis with a lever.** A portcullis takes no padlock. Link a Gate Lever to it instead, then put the lever inside your walls.
-- **Rob a vault.** Turn on `vaultsEnabled` and new worlds grow six illager vaults behind sealed doors. Pick the lock or drill it, take your share, and get out before the trap starts.
+- **Rob a vault.** New worlds grow six illager vaults behind sealed doors. Pick the lock or drill it, take your share, and get out before the trap starts.
 - **Work through the advancements.** The mod has its own tab, full of side goals and a few secrets. Goals give 50 experience and challenges give 100.
 
 ## The doors
@@ -256,7 +256,7 @@ A doorbell is crafted from a copper ingot and a stone button and goes on any wal
 
 ## Vaults
 
-Vaults are off by default. Turn on `vaultsEnabled` before you create a world, because they only grow in chunks that are new. Each structure has its own setting, and `/locate structure #more-doors:bank` and the like will find one.
+Vaults are on by default, and `vaultsEnabled` turns them off. They only grow in chunks that are new. Each structure has its own setting, and `/locate structure #more-doors:bank` and the like will find one.
 
 | Structure | Lock | Found in | When it all goes wrong |
 |---|---|---|---|
@@ -351,7 +351,7 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `alarmCooldownTicks` | 200 | Ticks before one lock can ring again, from 20 to 6000 |
 | `alarmDoorbellRadius` | 8 | How close a doorbell must be to ring with an alarm, from 0 to 32 blocks |
 | `alarmOnGiveUp` | On | Off stops giving up part way setting off an alarm |
-| `vaultsEnabled` | Off | On lets vaults grow in new chunks. Off lets stolen goods spend anywhere |
+| `vaultsEnabled` | On | On lets vaults grow in new chunks. Off lets stolen goods spend anywhere |
 | `waystationEnabled`, `customsHouseEnabled`, `mintEnabled`, `bankEnabled`, `deepReserveEnabled`, `blackTreasuryEnabled` | On | Off stops that structure growing |
 | `vaultRarity` | 100 | How far apart vaults are, from 25 to 400% |
 | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100 | The same for one structure, from 25 to 400%, on top of `vaultRarity` |

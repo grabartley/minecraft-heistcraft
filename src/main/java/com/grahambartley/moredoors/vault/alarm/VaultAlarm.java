@@ -20,6 +20,7 @@ public final class VaultAlarm {
     VaultEvents.ENTERED.register(VaultAlarm::onEntered);
     VaultEvents.ARMED.register(VaultBells::matchPulls);
     VaultEvents.LEFT.register((world, site, player) -> VaultBandSync.left(player));
+    VaultHeatSync.register();
   }
 
   private static void onBandChanged(

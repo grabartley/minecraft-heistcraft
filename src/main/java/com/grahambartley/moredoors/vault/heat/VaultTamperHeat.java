@@ -22,7 +22,9 @@ public final class VaultTamperHeat {
       case SLIPPED ->
           DoorLocks.at(world, anchor)
               .ifPresent(
-                  lock -> VaultHeat.addAmount(world, anchor, HeatSource.slipHeat(lock.metal())));
+                  lock ->
+                      VaultHeat.addAmount(
+                          world, anchor, HeatSource.SLIP, HeatSource.slipHeat(lock.metal())));
     }
   }
 }

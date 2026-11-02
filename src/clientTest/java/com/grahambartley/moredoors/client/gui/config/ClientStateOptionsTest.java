@@ -29,11 +29,26 @@ class ClientStateOptionsTest {
         ClientStateOptions.section().option(ClientStateOptions.SIREN_LIGHTS).orElseThrow());
   }
 
+  private static BooleanOption<ClientState> heatHud() {
+    return assertInstanceOf(
+        BooleanOption.class,
+        ClientStateOptions.section().option(ClientStateOptions.HEAT_HUD).orElseThrow());
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  @DisplayName("the heat panel option reads and writes its own setting")
+  void heatHudRoundTrips(final boolean on) {
+    final ClientState written = heatHud().write(ClientState.DEFAULT, on);
+    assertEquals(on, written.heatHud());
+    assertEquals(on, heatHud().read(written));
+  }
+
   @Test
   @DisplayName("the client section holds every client state option")
   void holdsEveryClientStateOption() {
     assertEquals("client", ClientStateOptions.section().id());
-    assertEquals(List.of(settingsHint(), sirenLights()), ClientStateOptions.options());
+    assertEquals(List.of(settingsHint(), sirenLights(), heatHud()), ClientStateOptions.options());
     assertEquals(ClientStateOptions.options(), ClientStateOptions.section().options());
   }
 
@@ -42,7 +57,8 @@ class ClientStateOptionsTest {
   @DisplayName("the settings hint shows as on exactly when it has not been shown yet")
   void readsTheHintAsStillToCome(final boolean shown) {
     assertEquals(
-        !shown, settingsHint().read(new ClientState(shown, ClientState.DEFAULT_SIREN_LIGHTS)));
+        !shown,
+        settingsHint().read(new ClientState(shown, ClientState.DEFAULT_SIREN_LIGHTS, true)));
   }
 
   @ParameterizedTest

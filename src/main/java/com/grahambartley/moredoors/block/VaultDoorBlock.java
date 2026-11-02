@@ -12,6 +12,7 @@ import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -136,5 +137,15 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
   @Override
   public Optional<SoundCue> travelAt(final double progress) {
     return VaultTravelSounds.at(progress);
+  }
+
+  @Override
+  public List<SoundCue> travelEndedBetween(final double before, final double now) {
+    return VaultTravelSounds.endedBetween(before, now);
+  }
+
+  @Override
+  public List<SoundCue> travelAll() {
+    return VaultTravelSounds.all();
   }
 }

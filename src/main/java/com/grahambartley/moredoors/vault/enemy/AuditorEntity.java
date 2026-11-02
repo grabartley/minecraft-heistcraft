@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.vault.alarm.VaultAudience;
 import com.grahambartley.moredoors.vault.failsafe.ChainSchedule;
 import com.grahambartley.moredoors.vault.failsafe.TreasuryChains;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -168,7 +169,10 @@ public final class AuditorEntity extends CountingOrderEntity {
     playSound(EnemySoundEvents.AUDITOR_PHASE, 3.0f, 1.0f);
     world.sendEntityStatus(this, PHASE_CHANGED);
     VaultHeat.raiseToBand(
-        world, site, next == AuditorPhase.FORECLOSURE ? HeatBand.FAILSAFE : HeatBand.ALARM);
+        world,
+        site,
+        next == AuditorPhase.FORECLOSURE ? HeatBand.FAILSAFE : HeatBand.ALARM,
+        HeatSource.AUDITOR);
   }
 
   @Override

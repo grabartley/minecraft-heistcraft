@@ -1,8 +1,10 @@
 package com.grahambartley.moredoors.vault;
 
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
+import java.util.Optional;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -18,6 +20,16 @@ public final class VaultEvents {
               (world, site, from, to) -> {
                 for (final BandChanged listener : listeners) {
                   listener.onBandChanged(world, site, from, to);
+                }
+              });
+
+  public static final Event<HeatChanged> HEAT_CHANGED =
+      EventFactory.createArrayBacked(
+          HeatChanged.class,
+          listeners ->
+              (world, site, source, rise) -> {
+                for (final HeatChanged listener : listeners) {
+                  listener.onHeatChanged(world, site, source, rise);
                 }
               });
 
@@ -127,6 +139,12 @@ public final class VaultEvents {
   public interface BandChanged {
 
     void onBandChanged(ServerWorld world, VaultSite site, HeatBand from, HeatBand to);
+  }
+
+  @FunctionalInterface
+  public interface HeatChanged {
+
+    void onHeatChanged(ServerWorld world, VaultSite site, Optional<HeatSource> source, int rise);
   }
 
   @FunctionalInterface

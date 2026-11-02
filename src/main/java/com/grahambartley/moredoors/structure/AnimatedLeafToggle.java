@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.List;
 import java.util.Optional;
@@ -64,6 +65,14 @@ public final class AnimatedLeafToggle {
     }
     final SlideMotion motion = found.get().motion();
     if (!motion.settledAt(world.getTime())) {
+      if (!SilentDoors.isSilent(block)) {
+        stop(
+            world,
+            structure,
+            leaf.travelEndedBetween(
+                motion.progressAt(world.getTime() - STEP_TICKS),
+                motion.progressAt(world.getTime())));
+      }
       if (!SilentDoors.isSilent(block)
           && leaf.travelEveryTicks() > 0
           && (world.getTime() - motion.startTick()) % leaf.travelEveryTicks() == 0) {
@@ -76,10 +85,16 @@ public final class AnimatedLeafToggle {
     final boolean open = found.get().motion().open();
     DoorStructureEdits.run(() -> rest(world, structure, block, leaf, open));
     if (!SilentDoors.isSilent(block)) {
+      stop(world, structure, leaf.travelAll());
       leaf.landing(open)
           .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
     }
     return true;
+  }
+
+  private static void stop(
+      final ServerWorld world, final DoorStructure structure, final List<SoundCue> cues) {
+    cues.forEach(cue -> SoundPlayer.shared().stopAtBlock(world, structure.origin(), cue));
   }
 
   private static void rest(

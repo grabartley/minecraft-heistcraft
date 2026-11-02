@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.locksmith.LocksmithTrades;
@@ -125,16 +124,17 @@ public final class VaultKitGameTest implements FabricGameTest {
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = TRADE_BATCH, tickLimit = LIMIT)
   public void theKitIsOnTheShelfOnlyWithVaultsOn(TestContext context) {
-    context.assertFalse(
-        ServerConfigHolder.current().vaults().vaultsEnabled(),
-        "An earlier test left vaults on, so this test cannot run");
     final ServerPlayerEntity player = AdvancementTestSupport.survivorAt(context, BUYER);
     final VillagerEntity master =
         LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
 
-    LocksmithTestSupport.trade(player, master);
-    context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
-    player.closeHandledScreen();
+    VaultLootSupport.withVaultsAndNoFence(
+        vaults -> vaults.withVaultsEnabled(false),
+        () -> {
+          LocksmithTestSupport.trade(player, master);
+          context.assertTrue(onlyPicksSoldBy(master), "Vaults off should sell only the picks");
+          player.closeHandledScreen();
+        });
 
     VaultLootSupport.withVaultsAndNoFence(
         vaults -> vaults.withVaultsEnabled(true).withBankEnabled(false),
@@ -158,9 +158,13 @@ public final class VaultKitGameTest implements FabricGameTest {
           player.closeHandledScreen();
         });
 
-    LocksmithTestSupport.trade(player, master);
-    context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
-    player.closeHandledScreen();
+    VaultLootSupport.withVaultsAndNoFence(
+        vaults -> vaults.withVaultsEnabled(false),
+        () -> {
+          LocksmithTestSupport.trade(player, master);
+          context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
+          player.closeHandledScreen();
+        });
     ConnectedTestPlayer.finish(context, player);
   }
 

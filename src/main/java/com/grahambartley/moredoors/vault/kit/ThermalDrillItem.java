@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.relic.SealedDoorTool;
 import com.grahambartley.moredoors.vault.site.VaultSite;
@@ -86,7 +87,7 @@ public final class ThermalDrillItem extends Item implements SealedDoorTool {
       drill.aimAt(anchor);
     }
     held.decrementUnlessCreative(1, player);
-    VaultHeat.raiseToBand(world, site.get(), HeatBand.ALARM);
+    VaultHeat.raiseToBand(world, site.get(), HeatBand.ALARM, HeatSource.DRILL);
     SoundPlayer.shared()
         .atBlock(world, spot, SoundCue.block(KitSoundEvents.DRILL_MOUNT, VOLUME, PITCH));
   }

@@ -42,7 +42,8 @@ public final class BoxTakings {
       VaultHeat.add(world, box, HeatSource.EXTRA_BOX);
     }
     if (rules.topPrize()) {
-      VaultHeat.raiseToBand(world, sites.byKey(before.key()).orElseThrow(), HeatBand.ALARM);
+      VaultHeat.raiseToBand(
+          world, sites.byKey(before.key()).orElseThrow(), HeatBand.ALARM, HeatSource.TOP_PRIZE);
     }
     VaultEvents.BOX_TAKEN
         .invoker()

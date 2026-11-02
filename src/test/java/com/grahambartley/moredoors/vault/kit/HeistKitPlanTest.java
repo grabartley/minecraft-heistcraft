@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class HeistKitPlanTest {
 
   private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
+  private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
 
   private static List<VaultType> surveys(final VaultConfig config) {
     return HeistKitPlan.deals(config, FenceConfig.DEFAULT.withFenceEnabled(false)).stream()
@@ -32,15 +33,13 @@ class HeistKitPlanTest {
   void offSellsOnlyThePicks() {
     assertEquals(
         List.of(KitItem.STEEL_PICK, KitItem.MASTER_PICK),
-        HeistKitPlan.deals(VaultConfig.DEFAULT, FenceConfig.DEFAULT).stream()
-            .map(KitDeal::item)
-            .toList());
+        HeistKitPlan.deals(OFF, FenceConfig.DEFAULT).stream().map(KitDeal::item).toList());
   }
 
   @Test
   @DisplayName("the picks are dear, and a Master Pick is dearer than a Steel Pick")
   void picksCostAHighPrice() {
-    final List<KitDeal> deals = HeistKitPlan.deals(VaultConfig.DEFAULT, FenceConfig.DEFAULT);
+    final List<KitDeal> deals = HeistKitPlan.deals(OFF, FenceConfig.DEFAULT);
 
     assertTrue(deals.get(0).emeralds() > 16);
     assertTrue(deals.get(1).emeralds() > deals.get(0).emeralds());
@@ -59,7 +58,7 @@ class HeistKitPlanTest {
   @Test
   @DisplayName("a Fence can be found exactly when vaults are on")
   void readsWhetherAFenceCanBeFound() {
-    assertTrue(HeistKitPlan.noFenceCanBeFound(VaultConfig.DEFAULT, FenceConfig.DEFAULT));
+    assertTrue(HeistKitPlan.noFenceCanBeFound(OFF, FenceConfig.DEFAULT));
     assertFalse(HeistKitPlan.noFenceCanBeFound(ON, FenceConfig.DEFAULT));
   }
 
@@ -92,7 +91,7 @@ class HeistKitPlanTest {
   void noFenceNoHideoutMap() {
     final List<KitDeal> fenceOff =
         HeistKitPlan.deals(ON, FenceConfig.DEFAULT.withFenceEnabled(false));
-    final List<KitDeal> vaultsOff = HeistKitPlan.deals(VaultConfig.DEFAULT, FenceConfig.DEFAULT);
+    final List<KitDeal> vaultsOff = HeistKitPlan.deals(OFF, FenceConfig.DEFAULT);
     assertTrue(
         Stream.concat(fenceOff.stream(), vaultsOff.stream())
             .noneMatch(deal -> deal.survey().equals(Optional.of(SurveyTarget.HIDEOUT))));

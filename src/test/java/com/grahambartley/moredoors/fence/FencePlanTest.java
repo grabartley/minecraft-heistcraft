@@ -16,6 +16,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class FencePlanTest {
 
   private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
+  private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
 
   private static List<FenceGood> goods(final int level, final VaultConfig vaults) {
     return FencePlan.deals(level, vaults, FenceConfig.DEFAULT).stream()
@@ -42,7 +43,7 @@ class FencePlanTest {
             FenceGood.SOFT_BOOTS,
             FenceGood.MANACLES,
             FenceGood.SIGNET),
-        goods(5, VaultConfig.DEFAULT));
+        goods(5, OFF));
   }
 
   @Test

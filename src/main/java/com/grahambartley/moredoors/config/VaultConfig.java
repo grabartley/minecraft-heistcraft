@@ -40,7 +40,7 @@ public record VaultConfig(
     int deedChance,
     boolean skeletonKeyEnabled) {
 
-  public static final boolean DEFAULT_VAULTS_ENABLED = false;
+  public static final boolean DEFAULT_VAULTS_ENABLED = true;
   public static final boolean DEFAULT_WAYSTATION_ENABLED = true;
   public static final boolean DEFAULT_CUSTOMS_HOUSE_ENABLED = true;
   public static final boolean DEFAULT_MINT_ENABLED = true;

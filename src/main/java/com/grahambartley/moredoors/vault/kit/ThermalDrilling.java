@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.vault.VaultEvents;
 import com.grahambartley.moredoors.vault.heat.HeatBand;
+import com.grahambartley.moredoors.vault.heat.HeatSource;
 import com.grahambartley.moredoors.vault.heat.VaultHeat;
 import com.grahambartley.moredoors.vault.seal.SealedDoors;
 import com.grahambartley.moredoors.vault.seal.VaultWards;
@@ -58,7 +59,7 @@ public final class ThermalDrilling {
     }
     final int seconds = drill.seconds() + 1;
     drill.advanceTo(seconds);
-    VaultHeat.raiseToBand(world, site.get(), HeatBand.ALARM);
+    VaultHeat.raiseToBand(world, site.get(), HeatBand.ALARM, HeatSource.DRILL);
     if (DrillRules.isThrough(seconds, config.drillSeconds())) {
       breakThrough(world, pos, door.get(), lock.get(), site.get(), guards);
     } else if (DrillRules.makesNoise(seconds)) {

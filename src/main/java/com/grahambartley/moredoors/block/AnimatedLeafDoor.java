@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.block;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.world.ServerWorld;
@@ -37,6 +38,14 @@ public interface AnimatedLeafDoor extends StructureBlock {
 
   default Optional<SoundCue> travelAt(final double progress) {
     return Optional.of(travel());
+  }
+
+  default List<SoundCue> travelEndedBetween(final double before, final double now) {
+    return List.of();
+  }
+
+  default List<SoundCue> travelAll() {
+    return List.of();
   }
 
   default BlockState swungCell(final BlockState cell) {

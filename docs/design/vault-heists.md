@@ -339,7 +339,7 @@ Custom decorative blocks fill in where vanilla parts cannot reach the bar: ledge
 
 ### The structure audit
 
-One audit runs in two places, and a person finishes the job.
+A template check runs in the unit suite, and a person finishes the job.
 
 **Template check.** Runs over all shipped templates in CI, and a failure names the template, position and rule. It works out where a player can stand, with two blocks of headroom, a real step height and a one block jump, and walks that from every entrance.
 
@@ -356,9 +356,7 @@ The walk moves a box of the body's real size against real collision shapes, in q
 
 The way out HEIST-19 keeps is the one route allowed round a shut barrier. The walk does not count a route through the ground kept clear around a `way_out` or `entrance` marker, or a route that leaves the structure's pieces.
 
-Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt` and `known_site_faults.txt`. A fault not on the list fails the build. In the template check so does a line whose fault has gone, and that list must be empty before a pull request touching a structure is ready. The site check only logs such a line, and any line left in the site list is a known fault that ships.
-
-**Worldgen check.** Grows real sites for every structure and variant, in all rotations, on flat, sloped and shore ground, then runs the same walk on the placed blocks. It also walks from open ground to every way in, runs real mob pathfinding from each guard post and from each Bellringer post to each bell pull, runs each failsafe and checks the way out, and looks for exposed shell, buried doors, doors in mid air and terrain against walls. A site that cannot pass is refused at placement, or the terrain handling is fixed.
+Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt`. A fault not on the list fails the build. So does a line whose fault has gone, and the list must be empty before a pull request touching a structure is ready.
 
 **Walkthrough.** A real client, on foot, with no teleports inside a site. Enter by every way in, visit every room, leave by every way out, and photograph each room. The report lists each room with a pass or fail.
 

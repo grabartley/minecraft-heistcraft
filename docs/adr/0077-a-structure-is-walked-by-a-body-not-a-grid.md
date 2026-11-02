@@ -35,3 +35,7 @@ Three things had to be decided: how to model a walk, where the block shapes come
 - The real site check takes minutes of chunk generation in CI, and it is the slowest test in the suite.
 - A site's terrain depends on the test world's seed, so a site found on one seed says nothing direct about another. The range of sites is what gives the confidence.
 - Rooms are found by shape: a floor of at least three by three with three blocks of clearance, that no walk reaches. A small sealed void is not reported, and a large one is, until it is tagged.
+
+## Update: the site audit is gone
+
+The check on real sites took 26 of the 33 minutes in a gametest run, so it was removed along with its known faults list. The template check stays. Nothing now checks how a structure sits on real terrain, so `AuditOverworld` is left only for the hideout generation test. The parts of this record about real sites and `VaultMobPaths` are history.

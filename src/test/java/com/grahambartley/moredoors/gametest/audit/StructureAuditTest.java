@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -19,9 +18,6 @@ import org.junit.jupiter.api.Test;
 class StructureAuditTest {
 
   private static final Path DATA = Path.of("src/main/resources/data/more-doors");
-  private static final Path KNOWN =
-      Path.of("src/main/resources/structure_audit/known_template_faults.txt");
-  private static final Path REPORT = Path.of("build/reports/structure-audit/template-faults.txt");
   private static final String BANK_HALL = "vault/bank/plains/hall_a";
 
   private static TemplateLibrary library;
@@ -33,17 +29,12 @@ class StructureAuditTest {
     library = TemplateFiles.library(DATA);
     faults = StructureAudit.run(library, new ShapeBook());
     keys = faults.stream().map(AuditFault::key).collect(Collectors.toSet());
-    Files.createDirectories(REPORT.getParent());
-    Files.write(REPORT, faults.stream().map(AuditFault::line).toList());
   }
 
   @Test
-  @DisplayName(
-      "every shipped template fault is on the known list, and every listed one still fires")
-  void shippedTemplatesMatchTheKnownFaults() throws IOException {
-    final KnownFaults.Verdict verdict =
-        KnownFaults.compare(faults, KnownFaults.keys(Files.readAllLines(KNOWN)));
-    assertTrue(verdict.passes(), verdict::report);
+  @DisplayName("no shipped template has a fault")
+  void shippedTemplatesHaveNoFaults() {
+    assertEquals(List.of(), faults.stream().map(AuditFault::line).toList());
   }
 
   @Test

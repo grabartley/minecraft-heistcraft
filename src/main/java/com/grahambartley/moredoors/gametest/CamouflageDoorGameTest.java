@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.config.CamouflageConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.knock.DoorKnocking;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;

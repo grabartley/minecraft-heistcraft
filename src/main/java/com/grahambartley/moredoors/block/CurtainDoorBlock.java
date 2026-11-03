@@ -7,10 +7,8 @@ import com.grahambartley.moredoors.dye.DoorPainting;
 import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -23,15 +21,7 @@ public class CurtainDoorBlock extends PartingDoorBlock {
   public static final double ROD_DEPTH = 1.0 / 16.0;
 
   public static final MapCodec<CurtainDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, CurtainDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), CurtainDoorBlock::new);
 
   public CurtainDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.STANDARD);

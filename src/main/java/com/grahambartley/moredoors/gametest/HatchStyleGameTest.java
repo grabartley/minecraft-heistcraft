@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.HatchDefinition;
 import com.grahambartley.moredoors.hatch.ModHatches;

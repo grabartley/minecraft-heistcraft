@@ -1,14 +1,12 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
+import com.grahambartley.moredoors.gametest.lock.MinigameTestSupport;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.Lockpicks;
-import com.grahambartley.moredoors.lock.PickControl;
-import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzleAttempt;
-import com.grahambartley.moredoors.lock.PuzzleAttempts;
-import com.grahambartley.moredoors.lock.PuzzleDifficulty;
-import com.grahambartley.moredoors.lock.PuzzlePicking;
-import com.grahambartley.moredoors.network.PickControlPayload;
+import com.grahambartley.moredoors.lock.pick.Lockpicks;
+import com.grahambartley.moredoors.lock.pick.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PuzzleDifficulty;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -105,9 +103,14 @@ public final class AdvancementLockGameTest implements FabricGameTest {
                     0L,
                     true,
                     context -> {
-                      final ServerPlayerEntity player = knownLockPicker(context, picked.metal());
+                      final ServerPlayerEntity player =
+                          MinigameTestSupport.knownLockPicker(
+                              context, picked.metal(), KNOWN_LOCK, START_TICK);
                       context.runAtTick(
-                          WORK_TICK, () -> steer(player, new PickControl(SWEET_ANGLE, true)));
+                          WORK_TICK,
+                          () ->
+                              MinigameTestSupport.steer(
+                                  player, new PickControl(SWEET_ANGLE, true)));
                       context.runAtTick(SETTLED_TICK, () -> assertPicked(context, player, picked));
                     }))
         .toList();
@@ -115,7 +118,8 @@ public final class AdvancementLockGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = MINIGAME_BATCH, tickLimit = TICK_LIMIT)
   public void snappingAPickInTheMinigameIsSnapDecision(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context, LockMetal.GOLD);
+    final ServerPlayerEntity player =
+        MinigameTestSupport.knownLockPicker(context, LockMetal.GOLD, KNOWN_LOCK, START_TICK);
     context.runAtTick(
         START_TICK,
         () -> {
@@ -123,7 +127,8 @@ public final class AdvancementLockGameTest implements FabricGameTest {
           Lockpicks.setWear(pick, Lockpicks.conditionOf(pick).total() - 1);
         });
 
-    context.runAtTick(WORK_TICK, () -> steer(player, new PickControl(MISSED_ANGLE, true)));
+    context.runAtTick(
+        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
     context.runAtTick(
         SETTLED_TICK,
         () -> {
@@ -224,34 +229,5 @@ public final class AdvancementLockGameTest implements FabricGameTest {
           picked.metal().metal() + " got " + advancement + " wrong");
     }
     ConnectedTestPlayer.finish(context, player);
-  }
-
-  private static ServerPlayerEntity knownLockPicker(
-      final TestContext context, final LockMetal metal) {
-    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
-    MinigameTestSupport.lockedDoor(context, metal);
-    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(START_TICK + 1, () -> knownLockFor(player));
-    return player;
-  }
-
-  private static void knownLockFor(final ServerPlayerEntity player) {
-    final PuzzleAttempt attempt = PuzzleAttempts.shared().of(player.getUuid()).orElseThrow();
-    PuzzleAttempts.shared()
-        .replace(
-            player.getUuid(),
-            PuzzleAttempt.starting(
-                attempt.lockId(),
-                attempt.world(),
-                attempt.anchor(),
-                attempt.origin(),
-                KNOWN_LOCK,
-                attempt.rating(),
-                attempt.condition()));
-  }
-
-  private static void steer(final ServerPlayerEntity player, final PickControl control) {
-    PuzzlePicking.steer(
-        player, new PickControlPayload(player.currentScreenHandler.syncId, control));
   }
 }

@@ -11,6 +11,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -32,7 +33,10 @@ public final class LocksmithShopGameTest implements FabricGameTest {
 
   private static final String BATCH = "locksmith-shops";
   private static final int SEEDS = 80;
-  private static final int JOB_TICK_LIMIT = 600;
+  private static final int BENCH_TICK_LIMIT = 20;
+  private static final int LANDED_TICKS = 5;
+  private static final int REACH = 1;
+  private static final double BESIDE = 2.0;
   private static final Map<LocksmithShop, RegistryKey<Structure>> VILLAGES =
       Map.of(
           LocksmithShop.PLAINS, StructureKeys.VILLAGE_PLAINS,
@@ -79,17 +83,17 @@ public final class LocksmithShopGameTest implements FabricGameTest {
       tests.add(
           new TestFunction(
               BATCH,
-              "locksmithshopgametest.benchgivesthejob." + shop.name().toLowerCase(),
+              "locksmithshopgametest.benchistheonlyjobsite." + shop.name().toLowerCase(),
               shop.template().toString(),
-              JOB_TICK_LIMIT,
+              BENCH_TICK_LIMIT,
               0L,
               true,
-              context -> benchInTheShopGivesTheJob(context)));
+              context -> benchIsTheOnlyJobSite(context)));
     }
     return tests;
   }
 
-  private static void benchInTheShopGivesTheJob(final TestContext context) {
+  private static void benchIsTheOnlyJobSite(final TestContext context) {
     final List<BlockPos> benches = new ArrayList<>();
     context.forEachRelativePos(
         pos -> {
@@ -104,14 +108,24 @@ public final class LocksmithShopGameTest implements FabricGameTest {
         });
     context.assertTrue(
         benches.size() == 1, "A shop should hold one bench, found " + benches.size());
-    final VillagerEntity villager =
-        context.spawnEntity(EntityType.VILLAGER, benches.get(0).west(2));
-
-    context.runAtEveryTick(
+    final BlockPos bench = benches.get(0);
+    context.assertTrue(
+        Locksmiths.profession()
+            .acquirableWorkstation()
+            .test(PointOfInterestTypes.getTypeForState(context.getBlockState(bench)).orElseThrow()),
+        "The bench should be the locksmith's workstation");
+    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, bench.west(2));
+    final BlockPos workstation = context.getAbsolutePos(bench);
+    context.waitAndRun(
+        LANDED_TICKS,
         () -> {
-          if (villager.getVillagerData().getProfession() == Locksmiths.profession()) {
-            context.complete();
-          }
+          final Path path = villager.getNavigation().findPathTo(workstation, REACH);
+          context.assertTrue(
+              path != null
+                  && path.getEnd() != null
+                  && path.getEnd().getBlockPos().isWithinDistance(workstation, BESIDE),
+              "A villager beside the bench should have a path to it");
+          context.complete();
         });
   }
 

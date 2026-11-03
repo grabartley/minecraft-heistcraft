@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.LockIdentity;

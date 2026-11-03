@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,5 +57,19 @@ class VaultTravelSoundsTest {
         List.of(
             DoorSoundEvents.VAULT_TURN, DoorSoundEvents.VAULT_BOLT, DoorSoundEvents.VAULT_RUMBLE),
         sounds(VaultTravelSounds.all()));
+  }
+
+  @Test
+  @DisplayName("a door seats when it opens and clangs at a low pitch when it shuts")
+  void landingDependsOnTheWayItMoved() {
+    assertEquals(DoorSoundEvents.VAULT_SEAT, VaultTravelSounds.landing(true).sound());
+    assertEquals(SoundEvents.BLOCK_IRON_DOOR_CLOSE, VaultTravelSounds.landing(false).sound());
+    assertEquals(0.6f, VaultTravelSounds.landing(false).pitch());
+  }
+
+  @Test
+  @DisplayName("the wheel phase plays the same turn the door plays as it travels")
+  void wheelPlaysTheTurn() {
+    assertEquals(VaultTravelSounds.turn(), VaultTravelSounds.at(0.0).orElseThrow());
   }
 }

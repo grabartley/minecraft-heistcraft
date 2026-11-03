@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import java.util.ArrayList;
@@ -27,25 +28,14 @@ public final class PartingDoorGameTest implements FabricGameTest {
 
   @CustomTestProvider
   public Collection<TestFunction> placesShutAtEverySize() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (final String style : STYLES) {
-      for (int width = 1; width <= MAX_WIDTH; width++) {
-        for (final int height : HEIGHTS) {
-          final int placedWidth = width;
-          final int placedHeight = height;
-          tests.add(
-              new TestFunction(
-                  BATCH,
-                  BATCH + ".placesatsize." + style + "." + width + "x" + height,
-                  TEMPLATE,
-                  TICK_LIMIT,
-                  0L,
-                  true,
-                  context -> assertPlacesShut(context, style, placedWidth, placedHeight)));
-        }
-      }
-    }
-    return tests;
+    return DoorTestSupport.everySizeUpTo(
+        BATCH,
+        TEMPLATE,
+        TICK_LIMIT,
+        STYLES,
+        MAX_WIDTH,
+        HEIGHTS,
+        PartingDoorGameTest::assertPlacesShut);
   }
 
   private static void assertPlacesShut(
@@ -126,8 +116,8 @@ public final class PartingDoorGameTest implements FabricGameTest {
     context.runAtTick(
         6,
         () -> {
-          final int outer = PartingTestSupport.coverAt(context, door.posAt(0, 0));
-          final int inner = PartingTestSupport.coverAt(context, door.posAt(1, 0));
+          final int outer = DoorTestSupport.coverAt(context, door.posAt(0, 0));
+          final int inner = DoorTestSupport.coverAt(context, door.posAt(1, 0));
           context.assertTrue(
               outer == 4, "Part way open, the outer cells should still be covered, got " + outer);
           context.assertTrue(

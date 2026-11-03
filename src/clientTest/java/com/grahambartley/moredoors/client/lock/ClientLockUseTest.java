@@ -11,7 +11,7 @@ import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLockEntry;
 import com.grahambartley.moredoors.lock.LockItem;
 import com.grahambartley.moredoors.lock.LockMetal;
-import com.grahambartley.moredoors.lock.LockpickItem;
+import com.grahambartley.moredoors.lock.pick.LockpickItem;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.Block;

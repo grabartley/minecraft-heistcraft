@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.advancement.DoorbellGetaways;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.knock.DoorKnocking;
 import com.grahambartley.moredoors.knock.Doorbells;
 import com.grahambartley.moredoors.lock.LockItems;

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.when;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.lock.pick.LockpickItem;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.item.Item;

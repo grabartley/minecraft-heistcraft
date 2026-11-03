@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.locksmith.Locksmiths;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;

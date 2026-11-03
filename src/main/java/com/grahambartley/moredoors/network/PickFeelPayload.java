@@ -1,8 +1,8 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.lock.PickFinish;
-import com.grahambartley.moredoors.lock.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;

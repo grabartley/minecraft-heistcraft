@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.attachment.DoorAttachmentStore;
 import com.grahambartley.moredoors.attachment.DoorAttachmentType;
 import com.grahambartley.moredoors.attachment.DoorAttachments;
 import com.grahambartley.moredoors.attachment.DoorRemovalCause;
+import com.grahambartley.moredoors.gametest.lock.RecordedRemovals;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;

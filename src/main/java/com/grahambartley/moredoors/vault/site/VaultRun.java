@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 
@@ -133,83 +134,28 @@ public record VaultRun(
   }
 
   public VaultRun withHeat(final int updatedHeat, final HeatBand updatedBand) {
-    return new VaultRun(
-        updatedHeat,
-        coolingTenths,
-        updatedBand,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(
+        edit -> {
+          edit.heat = updatedHeat;
+          edit.band = updatedBand;
+        });
   }
 
   public VaultRun withCooling(final int tenths) {
-    return new VaultRun(
-        heat,
-        tenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.coolingTenths = tenths);
   }
 
   public VaultRun withLastInside(final long tick) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        tick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.lastInsideTick = tick);
   }
 
   public VaultRun withFailsafe(final long at, final int stage, final long progress) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        at,
-        stage,
-        progress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(
+        edit -> {
+          edit.failsafeAtTick = at;
+          edit.failsafeStage = stage;
+          edit.failsafeProgress = progress;
+        });
   }
 
   public VaultRun withFailsafeDelayedBy(final long ticks) {
@@ -217,223 +163,60 @@ public record VaultRun(
   }
 
   public VaultRun withLastRobbedDay(final long day) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        day,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.lastRobbedDay = day);
   }
 
   public VaultRun asRetired() {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        true,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.retired = true);
   }
 
   public VaultRun withGarrisoned(final boolean updated) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        updated,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.garrisoned = updated);
   }
 
   public VaultRun withShare(final UUID player) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        added(sharesTaken, player),
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.sharesTaken = added(sharesTaken, player));
   }
 
   public VaultRun withTopPrize(final UUID player) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        added(topPrizeTaken, player),
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.topPrizeTaken = added(topPrizeTaken, player));
   }
 
   public VaultRun withBoxLooted(final UUID player) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        counted(boxesLooted, player),
-        heldUntil,
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.boxesLooted = counted(boxesLooted, player));
   }
 
   public VaultRun withHeldUntil(final UUID player, final long tick) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        held(heldUntil, player, tick),
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.heldUntil = held(heldUntil, player, tick));
   }
 
   public VaultRun withoutHold(final UUID player) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        released(heldUntil, player),
-        cutBells,
-        cleanRuns);
+    return edited(edit -> edit.heldUntil = released(heldUntil, player));
   }
 
   public VaultRun withCutBell(final BlockPos bell) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        added(cutBells, bell.toImmutable()),
-        cleanRuns);
+    return edited(edit -> edit.cutBells = added(cutBells, bell.toImmutable()));
   }
 
   public VaultRun withCleanRun(final UUID player) {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        lastRobbedDay,
-        retired,
-        garrisoned,
-        sharesTaken,
-        topPrizeTaken,
-        boxesLooted,
-        heldUntil,
-        cutBells,
-        added(cleanRuns, player));
+    return edited(edit -> edit.cleanRuns = added(cleanRuns, player));
   }
 
   public VaultRun rearmed() {
-    return new VaultRun(
-        heat,
-        coolingTenths,
-        band,
-        lastInsideTick,
-        failsafeAtTick,
-        failsafeStage,
-        failsafeProgress,
-        NEVER_ROBBED,
-        retired,
-        false,
-        sharesTaken,
-        topPrizeTaken,
-        Map.of(),
-        heldUntil,
-        Set.of(),
-        Set.of());
+    return edited(
+        edit -> {
+          edit.lastRobbedDay = NEVER_ROBBED;
+          edit.garrisoned = false;
+          edit.boxesLooted = Map.of();
+          edit.cutBells = Set.of();
+          edit.cleanRuns = Set.of();
+        });
+  }
+
+  private VaultRun edited(final Consumer<VaultRunEdit> change) {
+    final VaultRunEdit edit = new VaultRunEdit(this);
+    change.accept(edit);
+    return edit.toRun();
   }
 
   public int boxesLootedBy(final UUID player) {

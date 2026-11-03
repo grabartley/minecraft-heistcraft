@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.vault.kit;
 
-import com.grahambartley.moredoors.lock.PickPuzzle;
-import com.grahambartley.moredoors.lock.PuzzleEvents;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PuzzleEvents;
 import com.grahambartley.moredoors.sound.KitSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;

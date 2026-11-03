@@ -8,10 +8,8 @@ import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.structure.AutomaticDoorSensor;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -26,15 +24,7 @@ public class AutomaticDoorBlock extends PartingDoorBlock {
   public static final double HEADER_DEPTH = 3.0 / 16.0;
 
   public static final MapCodec<AutomaticDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, AutomaticDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), AutomaticDoorBlock::new);
 
   public AutomaticDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.AUTOMATIC);

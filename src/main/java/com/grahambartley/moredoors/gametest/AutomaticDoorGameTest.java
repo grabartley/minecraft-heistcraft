@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -110,7 +111,7 @@ public final class AutomaticDoorGameTest implements FabricGameTest {
         SEEN_BY + 10,
         () ->
             context.assertTrue(
-                PartingTestSupport.isOpen(context, door.origin()),
+                DoorTestSupport.isOpenAt(context, door.origin()),
                 "The door should wait a second before closing"));
     context.runAtTick(
         SEEN_BY + CLOSED_BY,

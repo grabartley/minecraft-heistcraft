@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
 import java.util.Optional;
 
 public final class PickCues {

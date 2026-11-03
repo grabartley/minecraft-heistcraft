@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.dye.DoorDye;
 import com.grahambartley.moredoors.dye.DoorDyeing;
 import com.grahambartley.moredoors.dye.DoorDyeingRecipe;
 import com.grahambartley.moredoors.dye.DoorPainting;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.item.DyedDoorItem;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;

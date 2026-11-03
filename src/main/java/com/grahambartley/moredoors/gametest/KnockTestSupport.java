@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.config.KnockingConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.network.RangedSoundPayload;
 import java.util.List;
 import java.util.function.UnaryOperator;

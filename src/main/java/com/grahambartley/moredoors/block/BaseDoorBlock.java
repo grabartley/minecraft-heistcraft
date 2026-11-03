@@ -15,7 +15,6 @@ import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.block.Block;
@@ -50,15 +49,7 @@ public class BaseDoorBlock extends DoorBlock implements StructureBlock {
   public static final EnumProperty<DoorColumn> COLUMN = EnumProperty.of("column", DoorColumn.class);
 
   public static final MapCodec<BaseDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, BaseDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), BaseDoorBlock::new);
 
   private final DoorInteractionPipeline interactionPipeline;
 

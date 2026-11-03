@@ -2,10 +2,10 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.block.RisingDoorBlock;
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.SlidingPanel;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -41,25 +41,14 @@ public final class RisingDoorGameTest implements FabricGameTest {
 
   @CustomTestProvider
   public Collection<TestFunction> placesShutAtEverySize() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (final String style : STYLES) {
-      for (int width = 1; width <= MAX_WIDTH; width++) {
-        for (final int height : HEIGHTS) {
-          final int placedWidth = width;
-          final int placedHeight = height;
-          tests.add(
-              new TestFunction(
-                  BATCH,
-                  BATCH + ".placesatsize." + style + "." + width + "x" + height,
-                  TEMPLATE,
-                  TICK_LIMIT,
-                  0L,
-                  true,
-                  context -> assertPlacesShut(context, style, placedWidth, placedHeight)));
-        }
-      }
-    }
-    return tests;
+    return DoorTestSupport.everySizeUpTo(
+        BATCH,
+        TEMPLATE,
+        TICK_LIMIT,
+        STYLES,
+        MAX_WIDTH,
+        HEIGHTS,
+        RisingDoorGameTest::assertPlacesShut);
   }
 
   private static void assertPlacesShut(
@@ -84,10 +73,10 @@ public final class RisingDoorGameTest implements FabricGameTest {
     context.runAtTick(
         8,
         () -> {
-          final int bottom = RisingTestSupport.coverAt(context, door.posAt(0, 0));
-          final int top = RisingTestSupport.coverAt(context, door.posAt(0, 1));
+          final int bottom = DoorTestSupport.coverAt(context, door.posAt(0, 0));
+          final int top = DoorTestSupport.coverAt(context, door.posAt(0, 1));
           context.assertTrue(
-              RisingTestSupport.isOpen(context, door.origin()),
+              DoorTestSupport.isOpenAt(context, door.origin()),
               "The door should count as open as soon as it starts to rise");
           context.assertTrue(
               bottom > 0 && bottom < RisingTestSupport.SHUT_COVER,

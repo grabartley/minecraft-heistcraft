@@ -1,10 +1,15 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.block.BaseDoorBlock;
+import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.door.DoorInteractionContext;
+import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
@@ -14,6 +19,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.test.TestContext;
+import net.minecraft.test.TestFunction;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -125,5 +131,60 @@ public final class DoorTestSupport {
         new BlockHitResult(Vec3d.ofCenter(absolutePos), Direction.UP, absolutePos, false);
     return ((BlockItem) stack.getItem())
         .place(new ItemPlacementContext(context.getWorld(), player, Hand.MAIN_HAND, stack, hit));
+  }
+
+  public static ActionResult interact(
+      final TestContext context,
+      final DoorInteractionPipeline pipeline,
+      final BlockPos absolutePos,
+      final Direction facing) {
+    return pipeline.resolve(
+        new DoorInteractionContext(
+            context.getWorld(),
+            absolutePos,
+            context.getWorld().getBlockState(absolutePos),
+            survivalPlayer(context),
+            new BlockHitResult(Vec3d.ofCenter(absolutePos), facing, absolutePos, false)));
+  }
+
+  public static int coverAt(final TestContext context, final BlockPos absolutePos) {
+    return context.getWorld().getBlockState(absolutePos).get(SlidingDoorBlock.COVER);
+  }
+
+  public static boolean isOpenAt(final TestContext context, final BlockPos absolutePos) {
+    return context.getWorld().getBlockState(absolutePos).get(DoorBlock.OPEN);
+  }
+
+  public static List<TestFunction> everySizeUpTo(
+      final String batch,
+      final String template,
+      final int tickLimit,
+      final List<String> styles,
+      final int maxWidth,
+      final List<Integer> heights,
+      final SizedDoorCheck check) {
+    final List<TestFunction> tests = new ArrayList<>();
+    for (final String style : styles) {
+      for (int width = 1; width <= maxWidth; width++) {
+        for (final int height : heights) {
+          final int placedWidth = width;
+          tests.add(
+              new TestFunction(
+                  batch,
+                  batch + ".placesatsize." + style + "." + width + "x" + height,
+                  template,
+                  tickLimit,
+                  0L,
+                  true,
+                  context -> check.run(context, style, placedWidth, height)));
+        }
+      }
+    }
+    return tests;
+  }
+
+  @FunctionalInterface
+  public interface SizedDoorCheck {
+    void run(TestContext context, String style, int width, int height);
   }
 }

@@ -3,7 +3,7 @@ package com.grahambartley.moredoors.keyhole;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockComponents;
-import com.grahambartley.moredoors.lock.PickTarget;
+import com.grahambartley.moredoors.lock.pick.PickTarget;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.block.BlockState;

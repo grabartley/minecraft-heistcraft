@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.lock.pick.LockpickItem;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;

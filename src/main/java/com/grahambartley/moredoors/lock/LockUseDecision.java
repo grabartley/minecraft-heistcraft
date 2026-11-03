@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.lock;
 
 import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.lock.pick.Lockpicks;
+import com.grahambartley.moredoors.lock.pick.PickDecision;
 import java.util.Optional;
 import net.minecraft.item.ItemStack;
 

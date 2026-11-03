@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.camouflage.CamouflageLooks;
 import com.grahambartley.moredoors.frame.DoorOrientation;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import net.minecraft.block.Block;

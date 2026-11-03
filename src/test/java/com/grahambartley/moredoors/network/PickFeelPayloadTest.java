@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
-import com.grahambartley.moredoors.lock.PickFinish;
-import com.grahambartley.moredoors.lock.PickPuzzle;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
+import com.grahambartley.moredoors.lock.pick.PickPuzzle;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;

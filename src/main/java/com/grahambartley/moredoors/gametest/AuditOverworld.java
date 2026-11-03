@@ -32,19 +32,26 @@ public final class AuditOverworld {
     return existing != null ? existing : create(server);
   }
 
+  public static RegistryEntry<ChunkGeneratorSettings> settings(
+      final DynamicRegistryManager registries) {
+    return registries
+        .get(RegistryKeys.CHUNK_GENERATOR_SETTINGS)
+        .getEntry(ChunkGeneratorSettings.OVERWORLD)
+        .orElseThrow();
+  }
+
+  public static BiomeSource biomes(final DynamicRegistryManager registries) {
+    return MultiNoiseBiomeSource.create(
+        registries
+            .get(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+            .getEntry(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
+            .orElseThrow());
+  }
+
   private static ServerWorld create(final MinecraftServer server) {
     final DynamicRegistryManager registries = server.getRegistryManager();
-    final RegistryEntry<ChunkGeneratorSettings> settings =
-        registries
-            .get(RegistryKeys.CHUNK_GENERATOR_SETTINGS)
-            .getEntry(ChunkGeneratorSettings.OVERWORLD)
-            .orElseThrow();
-    final BiomeSource biomes =
-        MultiNoiseBiomeSource.create(
-            registries
-                .get(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
-                .getEntry(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
-                .orElseThrow());
+    final RegistryEntry<ChunkGeneratorSettings> settings = settings(registries);
+    final BiomeSource biomes = biomes(registries);
     final DimensionOptions options =
         new DimensionOptions(
             registries

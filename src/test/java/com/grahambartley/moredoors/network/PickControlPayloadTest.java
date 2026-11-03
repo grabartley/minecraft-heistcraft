@@ -3,7 +3,7 @@ package com.grahambartley.moredoors.network;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
-import com.grahambartley.moredoors.lock.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickControl;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketByteBuf;
 import org.junit.jupiter.api.DisplayName;

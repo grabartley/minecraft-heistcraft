@@ -7,7 +7,6 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -40,15 +39,7 @@ public class SaloonDoorBlock extends DoorBlock {
   public static final int LEAF_TOP_EDGE = 11;
 
   public static final MapCodec<SaloonDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, SaloonDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), SaloonDoorBlock::new);
 
   private static final int SETTLE_FLAGS = Block.NOTIFY_LISTENERS | Block.REDRAW_ON_MAIN_THREAD;
   private static final VoxelShape LOWER_LEAF =

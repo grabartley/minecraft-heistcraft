@@ -58,7 +58,7 @@ A new profession. Any unemployed villager near a Locksmith's Bench takes the job
 | Apprentice | Gold lock and key, copper lock and key | Copper ingots |
 | Journeyman | Iron lock and key | Gold ingots |
 | Expert | Diamond lock and key, doorbell | Tripwire hooks |
-| Master | Lockpicks, a stethoscope and Waystation maps, if vaults are on | Diamonds |
+| Master | A stethoscope and Waystation maps, if vaults are on | Diamonds |
 
 **Selling keys:** a key only means something with its lock, so a bought lock comes with its key, using the same rule as crafting. Every purchase gets a fresh id, so two buyers never share a lock.
 

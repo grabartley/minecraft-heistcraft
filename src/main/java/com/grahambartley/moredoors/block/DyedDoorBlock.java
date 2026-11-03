@@ -5,11 +5,9 @@ import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.dye.DoorPainting;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -19,15 +17,7 @@ import net.minecraft.world.BlockView;
 public class DyedDoorBlock extends BaseDoorBlock implements BlockEntityProvider {
 
   public static final MapCodec<DyedDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, DyedDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), DyedDoorBlock::new);
 
   public DyedDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.STANDARD);

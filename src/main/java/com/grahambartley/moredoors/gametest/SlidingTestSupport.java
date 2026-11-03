@@ -6,22 +6,19 @@ import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.config.ServerConfigService;
 import com.grahambartley.moredoors.config.SlidingDoorConfig;
-import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
+import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.SlidingDoorLayout;
 import com.grahambartley.moredoors.structure.SlidingPanel;
 import java.util.function.UnaryOperator;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 
 public final class SlidingTestSupport {
 
@@ -60,10 +57,6 @@ public final class SlidingTestSupport {
                     "A " + width + "x" + height + " shoji door should place"));
   }
 
-  public static boolean isOpen(final TestContext context, final BlockPos absolutePos) {
-    return context.getWorld().getBlockState(absolutePos).get(DoorBlock.OPEN);
-  }
-
   public static SlidingDoorBlockEntity entityOf(
       final TestContext context, final DoorStructure door) {
     if (context.getWorld().getBlockEntity(door.origin()) instanceof SlidingDoorBlockEntity entity) {
@@ -73,26 +66,14 @@ public final class SlidingTestSupport {
   }
 
   public static ActionResult interact(final TestContext context, final BlockPos absolutePos) {
-    return shoji()
-        .getInteractionPipeline()
-        .resolve(
-            new DoorInteractionContext(
-                context.getWorld(),
-                absolutePos,
-                context.getWorld().getBlockState(absolutePos),
-                DoorTestSupport.survivalPlayer(context),
-                new BlockHitResult(Vec3d.ofCenter(absolutePos), FACING, absolutePos, false)));
-  }
-
-  public static int coverAt(final TestContext context, final BlockPos absolutePos) {
-    return context.getWorld().getBlockState(absolutePos).get(SlidingDoorBlock.COVER);
+    return DoorTestSupport.interact(context, shoji().getInteractionPipeline(), absolutePos, FACING);
   }
 
   public static String coversOf(final TestContext context, final DoorStructure door) {
     final StringBuilder covers = new StringBuilder();
     for (int column = 0; column < door.width(); column++) {
-      covers.append(coverAt(context, door.posAt(column, 0)));
-      covers.append(isOpen(context, door.posAt(column, 0)) ? "o " : "s ");
+      covers.append(DoorTestSupport.coverAt(context, door.posAt(column, 0)));
+      covers.append(DoorTestSupport.isOpenAt(context, door.posAt(column, 0)) ? "o " : "s ");
     }
     return covers.toString().strip();
   }
@@ -109,8 +90,9 @@ public final class SlidingTestSupport {
       final TestContext context, final DoorStructure door, final boolean open) {
     for (int column = 0; column < door.width(); column++) {
       for (int row = 0; row < door.height(); row++) {
-        if (coverAt(context, door.posAt(column, row)) != settledCover(door, column, open)
-            || isOpen(context, door.posAt(column, row)) != open) {
+        if (DoorTestSupport.coverAt(context, door.posAt(column, row))
+                != settledCover(door, column, open)
+            || DoorTestSupport.isOpenAt(context, door.posAt(column, row)) != open) {
           return false;
         }
       }

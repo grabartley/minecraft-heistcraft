@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.lock.pick.LockpickItem;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.component.DataComponentTypes;

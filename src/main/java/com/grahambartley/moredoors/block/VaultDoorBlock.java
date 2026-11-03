@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.block;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.RefusalReason;
-import com.grahambartley.moredoors.sound.DoorSoundEvents;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.sound.VaultTravelSounds;
@@ -12,15 +11,12 @@ import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -29,20 +25,8 @@ import net.minecraft.world.WorldAccess;
 
 public class VaultDoorBlock extends AnimatedLeafDoorBlock {
 
-  private static final int TRAVEL_EVERY_TICKS = 12;
-
   public static final MapCodec<VaultDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, VaultDoorBlock::new));
-
-  public static final float LANDING_PITCH = 0.6f;
+      DoorCodecs.of(createSettingsCodec(), VaultDoorBlock::new);
 
   public VaultDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.STANDARD);
@@ -114,20 +98,17 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
 
   @Override
   public Optional<SoundCue> landing(final boolean open) {
-    return Optional.of(
-        open
-            ? SoundCue.block(DoorSoundEvents.VAULT_SEAT, 1.0f, 1.0f)
-            : SoundCue.block(SoundEvents.BLOCK_IRON_DOOR_CLOSE, 1.0f, LANDING_PITCH));
+    return Optional.of(VaultTravelSounds.landing(open));
   }
 
   @Override
   public SoundCue travel() {
-    return SoundCue.block(DoorSoundEvents.VAULT_TURN, 1.0f, 1.0f);
+    return VaultTravelSounds.turn();
   }
 
   @Override
   public int travelEveryTicks() {
-    return TRAVEL_EVERY_TICKS;
+    return VaultTravelSounds.TURN_EVERY_TICKS;
   }
 
   @Override

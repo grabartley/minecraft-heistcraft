@@ -13,14 +13,12 @@ import com.grahambartley.moredoors.structure.SlidingDoorLayout;
 import com.grahambartley.moredoors.structure.SlidingDoorToggle;
 import com.grahambartley.moredoors.structure.SlidingPanel;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -43,15 +41,7 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
   public static final IntProperty COVER = IntProperty.of("cover", 0, SlidingPanel.FULL_COVER);
 
   public static final MapCodec<SlidingDoorBlock> CODEC =
-      RecordCodecBuilder.mapCodec(
-          instance ->
-              instance
-                  .group(
-                      BlockSetType.CODEC
-                          .fieldOf("block_set_type")
-                          .forGetter(DoorBlock::getBlockSetType),
-                      createSettingsCodec())
-                  .apply(instance, SlidingDoorBlock::new));
+      DoorCodecs.of(createSettingsCodec(), SlidingDoorBlock::new);
 
   public SlidingDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.STANDARD);

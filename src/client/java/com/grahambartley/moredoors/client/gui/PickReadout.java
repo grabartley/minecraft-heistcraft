@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.PickFinish;
+import com.grahambartley.moredoors.lock.pick.PickFinish;
 import java.util.Optional;
 
 public final class PickReadout {

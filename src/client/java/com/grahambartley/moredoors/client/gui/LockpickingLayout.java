@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.client.gui;
 
-import com.grahambartley.moredoors.lock.PickControl;
+import com.grahambartley.moredoors.lock.pick.PickControl;
 
 public final class LockpickingLayout {
 

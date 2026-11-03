@@ -39,3 +39,7 @@ Three things had to be decided: how to model a walk, where the block shapes come
 ## Update: the site audit is gone
 
 The check on real sites took 26 of the 33 minutes in a gametest run, so it was removed along with its known faults list. The template check stays. Nothing now checks how a structure sits on real terrain, so `AuditOverworld` is left only for the hideout generation test, and the `GeneratorOptions` access widener is gone. The parts of this record about real sites and `VaultMobPaths` are history.
+
+## Update: the known faults list is gone
+
+The template list had to be empty before a structure pull request was ready, so it never held anything for long. It was removed, and now any template fault fails the build. A real exception is still a tag written with `exempt` in the generator.

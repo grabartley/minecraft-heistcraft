@@ -131,10 +131,6 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
 }
 
-jar {
-	exclude 'structure_audit/**'
-}
-
 java {
 	withSourcesJar()
 

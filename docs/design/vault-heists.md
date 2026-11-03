@@ -356,7 +356,7 @@ The walk moves a box of the body's real size against real collision shapes, in q
 
 The way out HEIST-19 keeps is the one route allowed round a shut barrier. The walk does not count a route through the ground kept clear around a `way_out` or `entrance` marker, or a route that leaves the structure's pieces.
 
-Faults that have not been fixed yet are listed in `structure_audit/known_template_faults.txt`. A fault not on the list fails the build. So does a line whose fault has gone, and the list must be empty before a pull request touching a structure is ready.
+Any fault fails the build. A spot where a rule is wrong is excused with `exempt` in the structure generator, as `tools/structures/README.md` explains.
 
 **Walkthrough.** A real client, on foot, with no teleports inside a site. Enter by every way in, visit every room, leave by every way out, and photograph each room. The report lists each room with a pass or fail.
 

@@ -48,7 +48,7 @@ public final class VaultLootRoll {
             .build(LootContextTypes.CHEST);
     final List<ItemStack> rolled =
         table.generateLoot(parameters, ShareSeed.of(site.key(), box.asLong(), owner));
-    rolled.forEach(StolenStamp::stamp);
+    rolled.forEach(StolenStamp::stampLoot);
     return rolled;
   }
 }

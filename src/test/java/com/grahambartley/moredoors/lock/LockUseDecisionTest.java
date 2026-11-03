@@ -24,7 +24,9 @@ class LockUseDecisionTest {
   enum Held {
     NOTHING,
     LOCK,
-    PICK
+    PICK,
+    KEY,
+    KEYRING
   }
 
   enum Fitted {
@@ -34,38 +36,37 @@ class LockUseDecisionTest {
     NETHERITE_LOCKED
   }
 
-  @ParameterizedTest(
-      name = "{0} on {1}, lockable {2}, sneaking {3}, key {4}, locks {5}, picking {6}")
+  @ParameterizedTest(name = "{0} on {1}, lockable {2}, key fits {3}, locks {4}, picking {5}")
   @CsvSource({
-    "NOTHING,NONE,true,false,false,true,true,PASS",
-    "LOCK,NONE,true,false,false,true,true,FITTED",
-    "LOCK,NONE,false,false,false,true,true,NOT_LOCKABLE",
-    "LOCK,UNLOCKED,true,false,false,true,true,ALREADY_FITTED",
-    "LOCK,LOCKED,true,true,true,true,true,UNLOCKED",
-    "LOCK,NONE,true,false,false,false,true,DISABLED",
-    "NOTHING,LOCKED,true,false,false,false,true,PASS",
-    "NOTHING,UNLOCKED,true,false,false,true,true,PASS",
-    "NOTHING,LOCKED,true,false,false,true,true,REFUSED",
-    "NOTHING,LOCKED,true,false,true,true,true,REFUSED",
-    "NOTHING,LOCKED,true,true,true,true,true,UNLOCKED",
-    "NOTHING,UNLOCKED,true,true,true,true,true,LOCKED",
-    "NOTHING,LOCKED,true,true,false,true,true,NO_KEY",
-    "PICK,LOCKED,true,true,false,true,true,PICKING",
-    "PICK,LOCKED,true,true,false,true,false,NO_KEY",
-    "PICK,NETHERITE_LOCKED,true,true,false,true,true,PICK_UNPICKABLE",
-    "PICK,LOCKED,true,false,false,true,true,PICKING",
-    "PICK,LOCKED,true,false,true,true,true,PICKING",
-    "PICK,LOCKED,true,false,false,true,false,REFUSED",
-    "PICK,NETHERITE_LOCKED,true,false,false,true,true,REFUSED",
-    "PICK,UNLOCKED,true,false,false,true,true,PASS"
+    "NOTHING,NONE,true,false,true,true,PASS",
+    "LOCK,NONE,true,false,true,true,FITTED",
+    "LOCK,NONE,false,false,true,true,NOT_LOCKABLE",
+    "LOCK,UNLOCKED,true,false,true,true,ALREADY_FITTED",
+    "LOCK,LOCKED,true,false,true,true,ALREADY_FITTED",
+    "LOCK,NONE,true,false,false,true,DISABLED",
+    "NOTHING,LOCKED,true,false,false,true,PASS",
+    "NOTHING,UNLOCKED,true,false,true,true,PASS",
+    "NOTHING,LOCKED,true,false,true,true,REFUSED",
+    "KEY,LOCKED,true,true,true,true,UNLOCKED",
+    "KEY,UNLOCKED,true,true,true,true,LOCKED",
+    "KEY,LOCKED,true,false,true,true,NO_KEY",
+    "KEY,UNLOCKED,true,false,true,true,PASS",
+    "KEY,NONE,true,false,true,true,PASS",
+    "KEYRING,LOCKED,true,true,true,true,UNLOCKED",
+    "KEYRING,UNLOCKED,true,true,true,true,LOCKED",
+    "KEYRING,LOCKED,true,false,true,true,NO_KEY",
+    "KEY,LOCKED,true,true,false,true,PASS",
+    "PICK,LOCKED,true,false,true,true,PICKING",
+    "PICK,LOCKED,true,false,true,false,REFUSED",
+    "PICK,NETHERITE_LOCKED,true,false,true,true,PICK_UNPICKABLE",
+    "PICK,UNLOCKED,true,false,true,true,PASS"
   })
   @DisplayName("every use of a door resolves to the outcome both sides expect")
   void theUseTable(
       final Held held,
       final Fitted fitted,
       final boolean lockable,
-      final boolean sneaking,
-      final boolean hasKey,
+      final boolean keyFits,
       final boolean locksEnabled,
       final boolean pickingEnabled,
       final LockOutcome expected) {
@@ -78,26 +79,26 @@ class LockUseDecisionTest {
             stackOf(held),
             lockOf(fitted),
             lockable ? LockFitting.TAKES_A_LOCK : LockFitting.NOT_LOCKABLE,
-            sneaking,
-            hasKey,
+            KeyAccess.isKey(stackOf(held)),
+            keyFits,
             locks));
   }
 
-  @ParameterizedTest(name = "{0} on {1}, sneaking {2}, locks {3}")
+  @ParameterizedTest(name = "{0} on {1}, key fits {2}, locks {3}")
   @CsvSource({
     "LOCK,NONE,false,true,BUILT_IN",
     "LOCK,UNLOCKED,false,true,BUILT_IN",
-    "LOCK,NONE,true,true,BUILT_IN",
-    "LOCK,UNLOCKED,true,true,PASS",
     "LOCK,NONE,false,false,DISABLED",
     "NOTHING,LOCKED,false,true,REFUSED",
-    "NOTHING,NONE,false,true,PASS"
+    "NOTHING,NONE,false,true,PASS",
+    "KEY,LOCKED,true,true,UNLOCKED",
+    "KEY,UNLOCKED,true,true,LOCKED"
   })
   @DisplayName("a door with a built-in lock refuses a padlock and otherwise behaves like a lock")
   void builtInLocksRefuseAPadlock(
       final Held held,
       final Fitted fitted,
-      final boolean sneaking,
+      final boolean keyFits,
       final boolean locksEnabled,
       final LockOutcome expected) {
     assertEquals(
@@ -106,8 +107,8 @@ class LockUseDecisionTest {
             stackOf(held),
             lockOf(fitted),
             LockFitting.BUILT_IN,
-            sneaking,
-            false,
+            KeyAccess.isKey(stackOf(held)),
+            keyFits,
             LockConfig.DEFAULT.withLocksEnabled(locksEnabled)));
   }
 
@@ -115,7 +116,13 @@ class LockUseDecisionTest {
     if (held == Held.NOTHING) {
       return ItemStack.EMPTY;
     }
-    final Item item = held == Held.LOCK ? mock(LockItem.class) : mock(LockpickItem.class);
+    final Item item =
+        switch (held) {
+          case LOCK -> mock(LockItem.class);
+          case PICK -> mock(LockpickItem.class);
+          case KEY -> mock(KeyItem.class);
+          default -> mock(KeyringItem.class);
+        };
     final ItemStack stack = mock(ItemStack.class);
     when(stack.getItem()).thenReturn(item);
     return stack;

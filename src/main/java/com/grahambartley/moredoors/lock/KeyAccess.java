@@ -27,6 +27,12 @@ public final class KeyAccess {
     return false;
   }
 
+  public static boolean isKey(final ItemStack stack) {
+    return stack != null
+        && !stack.isEmpty()
+        && (stack.getItem() instanceof KeyItem || stack.getItem() instanceof KeyringItem);
+  }
+
   public static boolean grantsAccess(final ItemStack stack, final UUID lockId) {
     if (stack == null || stack.isEmpty() || lockId == null) {
       return false;

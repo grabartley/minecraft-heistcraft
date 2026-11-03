@@ -25,7 +25,7 @@ public record VaultRun(
     boolean retired,
     boolean garrisoned,
     Set<UUID> sharesTaken,
-    Set<UUID> topPrizeTaken,
+    Set<UUID> getawaysOwed,
     Map<UUID, Integer> boxesLooted,
     Map<UUID, Long> heldUntil,
     Set<BlockPos> cutBells,
@@ -58,7 +58,7 @@ public record VaultRun(
                       Uuids.CODEC
                           .listOf()
                           .fieldOf("top_prizes")
-                          .forGetter((VaultRun run) -> list(run.topPrizeTaken())),
+                          .forGetter((VaultRun run) -> list(run.getawaysOwed())),
                       Codec.unboundedMap(Uuids.CODEC, Codec.INT)
                           .fieldOf("boxes")
                           .forGetter(VaultRun::boxesLooted),
@@ -179,7 +179,15 @@ public record VaultRun(
   }
 
   public VaultRun withTopPrize(final UUID player) {
-    return edited(edit -> edit.topPrizeTaken = added(topPrizeTaken, player));
+    return edited(edit -> edit.getawaysOwed = added(getawaysOwed, player));
+  }
+
+  public boolean owesGetaway(final UUID player) {
+    return getawaysOwed.contains(player);
+  }
+
+  public VaultRun withGetawayPaid(final UUID player) {
+    return edited(edit -> edit.getawaysOwed = removed(getawaysOwed, player));
   }
 
   public VaultRun withBoxLooted(final UUID player) {
@@ -227,6 +235,12 @@ public record VaultRun(
     final Set<T> grown = new HashSet<>(set);
     grown.add(value);
     return Set.copyOf(grown);
+  }
+
+  private static <T> Set<T> removed(final Set<T> set, final T value) {
+    final Set<T> shrunk = new HashSet<>(set);
+    shrunk.remove(value);
+    return Set.copyOf(shrunk);
   }
 
   private static Map<UUID, Integer> counted(final Map<UUID, Integer> counts, final UUID player) {

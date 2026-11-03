@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.gametest.DoorTestSupport;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLocks;
+import com.grahambartley.moredoors.lock.KeyAccess;
 import com.grahambartley.moredoors.lock.KeyItem;
 import com.grahambartley.moredoors.lock.KeyringContents;
 import com.grahambartley.moredoors.lock.LockIdentity;
@@ -24,10 +25,12 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -65,6 +68,18 @@ public final class LockTestSupport {
         .filter(stack -> LockIdentity.matches(stack, id))
         .mapToInt(ItemStack::getCount)
         .sum();
+  }
+
+  public static void holdKeyFor(final PlayerEntity player, final UUID id) {
+    final PlayerInventory inventory = player.getInventory();
+    for (int slot = 0; slot < inventory.main.size(); slot++) {
+      if (KeyAccess.grantsAccess(inventory.main.get(slot), id)) {
+        final ItemStack key = inventory.removeStack(slot);
+        player.setStackInHand(Hand.MAIN_HAND, key);
+        return;
+      }
+    }
+    throw new IllegalStateException("The player carries no key for " + id);
   }
 
   public static ItemStack keyring(final ItemStack... keys) {

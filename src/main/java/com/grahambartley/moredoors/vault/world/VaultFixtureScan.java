@@ -88,7 +88,9 @@ final class VaultFixtureScan {
     } else if (state.getBlock() instanceof BellBlock) {
       sites.update(key, site -> site.withFixture(VaultFixture.BELL, pos));
     } else if (state.getBlock() instanceof VaultFixtureBlock block) {
-      sites.update(key, site -> site.withFixture(block.fixture(state), pos));
+      final VaultSite site =
+          sites.update(key, found -> found.withFixture(block.fixture(state), pos));
+      block.found(world, site, pos, state);
     }
   }
 

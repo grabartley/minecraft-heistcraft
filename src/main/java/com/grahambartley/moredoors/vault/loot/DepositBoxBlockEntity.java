@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors.vault.loot;
 
+import com.grahambartley.moredoors.config.ServerConfigHolder;
+import com.grahambartley.moredoors.lock.DoorLock;
+import com.grahambartley.moredoors.lock.pick.PickTarget;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.ArrayList;
@@ -27,9 +30,11 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public final class DepositBoxBlockEntity extends BlockEntity {
+public final class DepositBoxBlockEntity extends BlockEntity implements PickTarget {
 
   public static final UUID SHARED_SHARE = new UUID(0L, 0L);
+
+  private static final long LOCK_ID_HIGH_BITS = 0x6465706f73697442L;
 
   private static final String KEY_SHARES = "shares";
   private static final String KEY_OWNER = "owner";
@@ -83,6 +88,30 @@ public final class DepositBoxBlockEntity extends BlockEntity {
       SoundPlayer.shared().atBlock(server, pos, SoundCue.block(sound, LID_VOLUME, LID_PITCH));
     }
     world.setBlockState(pos, state.with(DepositBoxBlock.OPEN, open));
+  }
+
+  public UUID lockId() {
+    return new UUID(LOCK_ID_HIGH_BITS, pos.asLong());
+  }
+
+  @Override
+  public Optional<DoorLock> asLock() {
+    return getCachedState()
+        .getOrEmpty(DepositBoxBlock.LOCK)
+        .flatMap(BoxLock::metal)
+        .map(metal -> new DoorLock(lockId(), metal, true));
+  }
+
+  @Override
+  public boolean isPickable() {
+    return ServerConfigHolder.current().locks().lockpickingEnabled();
+  }
+
+  @Override
+  public void spring() {
+    if (world != null) {
+      world.setBlockState(pos, getCachedState().with(DepositBoxBlock.LOCK, BoxLock.NONE));
+    }
   }
 
   public Optional<BoxShare> share(final UUID owner) {

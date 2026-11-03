@@ -18,6 +18,7 @@ import com.grahambartley.moredoors.vault.heat.VaultTamperHeat;
 import com.grahambartley.moredoors.vault.heat.VaultTicker;
 import com.grahambartley.moredoors.vault.kit.VaultKit;
 import com.grahambartley.moredoors.vault.loot.DepositBoxes;
+import com.grahambartley.moredoors.vault.loot.GetawayReward;
 import com.grahambartley.moredoors.vault.loot.RescueBoxes;
 import com.grahambartley.moredoors.vault.loot.VaultItems;
 import com.grahambartley.moredoors.vault.loot.VaultLootTypes;
@@ -58,6 +59,7 @@ public final class Vaults {
     VaultGarrison.register();
     SealedDoorTools.register();
     VaultRetirement.register();
+    GetawayReward.register();
     StolenGoods.install(VaultItems::stolenCount);
     ItemRescues.install(RescueBoxes::deposit);
     VaultKit.registerBehaviour();

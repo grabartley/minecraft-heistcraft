@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -24,19 +25,19 @@ public final class ClientLockUse implements UseBlockCallback {
 
   private final ClientDoorLocks locks;
   private final Supplier<MoreDoorsConfig> config;
-  private final BiPredicate<PlayerEntity, UUID> keyAccess;
+  private final BiPredicate<ItemStack, UUID> keyFits;
 
   public ClientLockUse(final ClientDoorLocks locks, final Supplier<MoreDoorsConfig> config) {
-    this(locks, config, KeyAccess::hasAccess);
+    this(locks, config, KeyAccess::grantsAccess);
   }
 
   public ClientLockUse(
       final ClientDoorLocks locks,
       final Supplier<MoreDoorsConfig> config,
-      final BiPredicate<PlayerEntity, UUID> keyAccess) {
+      final BiPredicate<ItemStack, UUID> keyFits) {
     this.locks = locks;
     this.config = config;
-    this.keyAccess = keyAccess;
+    this.keyFits = keyFits;
   }
 
   @Override
@@ -50,13 +51,14 @@ public final class ClientLockUse implements UseBlockCallback {
       return ActionResult.PASS;
     }
     final Optional<DoorLock> fitted = locks.guarding(hit.getBlockPos());
+    final ItemStack held = player.getStackInHand(hand);
     final LockOutcome expected =
         LockUseDecision.decide(
-            player.getStackInHand(hand),
+            held,
             fitted,
             LockFitting.of(state, config.get()),
-            player.isSneaking(),
-            fitted.filter(lock -> keyAccess.test(player, lock.id())).isPresent(),
+            KeyAccess.isKey(held),
+            fitted.filter(lock -> keyFits.test(held, lock.id())).isPresent(),
             TrapdoorLocks.rulesFor(config.get(), state));
     return expected == LockOutcome.PASS ? ActionResult.PASS : ActionResult.SUCCESS;
   }

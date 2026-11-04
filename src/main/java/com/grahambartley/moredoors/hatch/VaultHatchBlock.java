@@ -72,7 +72,7 @@ public class VaultHatchBlock extends HatchBlock {
   }
 
   @Override
-  public int swingTicksIn(final ServerWorld world) {
+  public int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
     return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
   }
 

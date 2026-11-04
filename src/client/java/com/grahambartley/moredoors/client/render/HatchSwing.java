@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.hatch.HatchSwings;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.LeafHinge;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.math.Direction;
@@ -26,9 +27,9 @@ public final class HatchSwing {
     final Direction.Axis axis = columns.rotateYClockwise().getAxis();
     final Vec3d lying = Vec3d.of(columns.getVector());
     final float degrees =
-        LeafSwing.turned(lying, axis, LeafSwing.QUARTER_TURN).getY() > 0.0
-            ? LeafSwing.QUARTER_TURN
-            : -LeafSwing.QUARTER_TURN;
+        LeafHinge.turned(lying, axis, LeafHinge.QUARTER_TURN).getY() > 0.0
+            ? LeafHinge.QUARTER_TURN
+            : -LeafHinge.QUARTER_TURN;
     return new LeafSwing(pivot, axis, degrees, structure.leafWidth(leaf));
   }
 }

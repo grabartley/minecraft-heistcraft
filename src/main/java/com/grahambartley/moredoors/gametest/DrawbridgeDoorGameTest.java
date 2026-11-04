@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.DoorTravelTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -35,7 +36,8 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 200;
   private static final String STYLE = "drawbridge_door";
   private static final Direction FACING = Direction.NORTH;
-  private static final int SETTLED = AnimatedLeafDoor.SWING_TICKS + 5;
+  private static final int LARGEST = 3;
+  private static final int SETTLED = DoorTravelTime.heavyTicks(LARGEST, LARGEST) + 5;
 
   private static DrawbridgeDoorBlock drawbridge() {
     return (DrawbridgeDoorBlock) DoorTestSupport.doorNamed(STYLE);
@@ -91,8 +93,8 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
   @CustomTestProvider
   public Collection<TestFunction> lowersAtEverySize() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= 3; width++) {
-      for (int height = 2; height <= 3; height++) {
+    for (int width = 1; width <= LARGEST; width++) {
+      for (int height = 2; height <= LARGEST; height++) {
         final int placedWidth = width;
         final int placedHeight = height;
         tests.add(
@@ -121,6 +123,27 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
           context.assertTrue(
               isLoweredFlat(context, door),
               "a " + width + "x" + height + " drawbridge should lie flat as long as it is tall");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLargerDrawbridgeTakesAsLongAsItsSizeSays(final TestContext context) {
+    final DoorStructure door = place(context, LARGEST, LARGEST);
+    final int travel = DoorTravelTime.heavyTicks(LARGEST, LARGEST);
+    lower(context, door);
+
+    context.runAtTick(
+        travel - 2,
+        () ->
+            context.assertTrue(
+                context.getWorld().getBlockState(door.origin()).get(AnimatedLeafDoor.MOVING),
+                "a " + LARGEST + "x" + LARGEST + " drawbridge should still be lowering"));
+    context.runAtTick(
+        travel + 2,
+        () -> {
+          context.assertTrue(
+              isLoweredFlat(context, door), "the drawbridge should have landed by now");
           context.complete();
         });
   }

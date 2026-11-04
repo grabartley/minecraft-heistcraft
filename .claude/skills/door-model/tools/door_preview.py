@@ -133,7 +133,36 @@ def stage_wall(stage, block, width, height, at_x):
                 stage.add(doc, 0, [at_x + column * 16, row * 16, 0])
 
 
-def stage_door(stage, style, width, height, at_x, opened, split=True):
+def bounds(doc, y_rot):
+    boxes = [turn_y(json.loads(json.dumps(e)), (y_rot // 90) % 4) for e in doc.get("elements", [])]
+    return ([min(e["from"][i] for e in boxes) for i in range(3)],
+            [max(e["to"][i] for e in boxes) for i in range(3)])
+
+
+def hinge_turn(states, stage, want, leaf_x):
+    closed = lookup(states, **want, open="false")
+    swung = lookup(states, **want, open="true")
+    closed = closed[0] if isinstance(closed, list) else closed
+    swung = swung[0] if isinstance(swung, list) else swung
+    (c0, c1) = bounds(resolve(closed["model"], stage.assets), closed.get("y", 0))
+    (o0, o1) = bounds(resolve(swung["model"], stage.assets), swung.get("y", 0))
+    pivot = [(max(c0[i], o0[i]) + min(c1[i], o1[i])) / 2 for i in (0, 2)]
+    shut = [(c0[i] + c1[i]) / 2 - pivot[k] for k, i in enumerate((0, 2))]
+    gone = [(o0[i] + o1[i]) / 2 - pivot[k] for k, i in enumerate((0, 2))]
+    cross = shut[0] * gone[1] - shut[1] * gone[0]
+    return [leaf_x + pivot[0], pivot[1]], (1 if cross < 0 else -1)
+
+
+def swing_cubes(cubes, pivot, sign, degrees):
+    for cube in cubes:
+        if any(cube.get("rotation") or [0, 0, 0]):
+            cube["hidden"] = True
+            continue
+        cube["origin"] = [pivot[0], cube["from"][1], pivot[1]]
+        cube["rotation"] = [0, sign * degrees, 0]
+
+
+def stage_door(stage, style, width, height, at_x, opened, split=True, degrees=0.0):
     states = json.load(open(os.path.join(stage.assets, "blockstates", style + ".json")))["variants"]
     swings = any("hinge=" in k for k in states)
     double = swings and split and width % 2 == 0
@@ -149,7 +178,15 @@ def stage_door(stage, style, width, height, at_x, opened, split=True):
             v = lookup(states, **want)
             variant = v[0] if isinstance(v, list) else v
             doc = resolve(variant["model"], stage.assets)
-            if swings and opened:
+            if swings and degrees and not opened:
+                hinge = 0 if leaf == 0 else width - 1
+                pivot, sign = hinge_turn(
+                    states, stage, {k: val for k, val in want.items() if k != "open"} | {
+                        "column": column_name(0, leaf_w)}, at_x + hinge * 16)
+                start = len(stage.elements)
+                stage.add(doc, variant.get("y", 0), [at_x + column * 16, row * 16, 0])
+                swing_cubes(stage.elements[start:], pivot, sign, degrees)
+            elif swings and opened:
                 hinge = 0 if leaf == 0 else width - 1
                 stage.add(doc, variant.get("y", 0), [at_x + hinge * 16, row * 16, local * 16])
             else:
@@ -163,6 +200,7 @@ def main():
     p.add_argument("--sizes", default="1x2,2x3,3x3,4x4,5x5")
     p.add_argument("--open", action="store_true")
     p.add_argument("--no-split", action="store_true")
+    p.add_argument("--degrees", type=float, default=0.0, help="draw each leaf turned part way open")
     p.add_argument("--wall", help="a vanilla texture to set the door into, such as block/sandstone")
     p.add_argument("--out")
     a = p.parse_args()
@@ -170,7 +208,7 @@ def main():
     x = 0
     for size in a.sizes.split(","):
         w, h = map(int, size.split("x"))
-        stage_door(stage, a.style, w, h, x, a.open, not a.no_split)
+        stage_door(stage, a.style, w, h, x, a.open, not a.no_split, a.degrees)
         if a.wall:
             stage_wall(stage, a.wall, w, h, x)
         x += (w + 3) * 16 if a.wall else (w + 1) * 16

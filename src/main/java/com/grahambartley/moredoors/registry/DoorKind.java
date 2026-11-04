@@ -36,6 +36,10 @@ public enum DoorKind {
     return this == CURTAIN || this == AUTOMATIC;
   }
 
+  public boolean drawnInTheWorld() {
+    return !rises() && !parts() && this != SLIDING && this != VAULT && this != DRAWBRIDGE;
+  }
+
   public DoorInteractionPipeline defaultPipeline() {
     return defaultPipeline;
   }

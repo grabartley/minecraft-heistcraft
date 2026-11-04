@@ -33,7 +33,7 @@ public interface AnimatedLeafDoor extends StructureBlock {
     return SWING_TICKS;
   }
 
-  default int swingTicksIn(final ServerWorld world) {
+  default int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
     return swingTicks();
   }
 

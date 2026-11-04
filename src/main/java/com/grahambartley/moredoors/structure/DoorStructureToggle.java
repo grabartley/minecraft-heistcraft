@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.door.SilentDoors;
 import com.grahambartley.moredoors.frame.RefusalFeedback;
 import com.grahambartley.moredoors.frame.RefusalReason;
+import com.grahambartley.moredoors.network.DoorSwingBroadcaster;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import java.util.List;
@@ -94,9 +95,14 @@ public final class DoorStructureToggle {
       return true;
     }
     final boolean powered = origin.get(DoorBlock.POWERED);
+    final boolean[] wasOpen = openRows(world, structure);
     if (!DoorStructureEdits.run(() -> relocate(world, structure, block, openRows, powered))) {
       return false;
     }
+    DoorSwingBroadcaster.shared()
+        .swung(
+            world,
+            DoorSwings.between(block, structure, row -> wasOpen[row], openRows, world.getTime()));
     if (openRows.test(0)) {
       world.scheduleBlockTick(structure.origin(), block, POWER_RECHECK_TICKS);
     }
@@ -112,6 +118,14 @@ public final class DoorStructureToggle {
       }
     }
     return true;
+  }
+
+  private static boolean[] openRows(final ServerWorld world, final DoorStructure structure) {
+    final boolean[] open = new boolean[structure.height()];
+    for (int row = 0; row < structure.height(); row++) {
+      open[row] = isRowOpen(world, structure, row);
+    }
+    return open;
   }
 
   public static boolean isDoorwayClear(final ServerWorld world, final DoorStructure structure) {

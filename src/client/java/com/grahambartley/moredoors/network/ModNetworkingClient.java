@@ -1,8 +1,8 @@
 package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoorsClient;
-import com.grahambartley.moredoors.client.camouflage.CamouflageRebuilds;
 import com.grahambartley.moredoors.client.gui.heat.VaultHeatHud;
+import com.grahambartley.moredoors.client.render.CellRebuilds;
 import com.grahambartley.moredoors.client.render.siren.VaultSiren;
 import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
@@ -24,7 +24,7 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.registerGlobalReceiver(
         CamouflageSyncPayload.ID,
         (payload, context) ->
-            CamouflageRebuilds.rebuild(
+            CellRebuilds.rebuild(
                 context.client().world,
                 MoreDoorsClient.camouflage()
                     .receive(payload.replacesEverything(), payload.entries())));
@@ -43,6 +43,11 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.registerGlobalReceiver(
         VaultHeatPayload.ID, (payload, context) -> VaultHeatHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
+        DoorSwingPayload.ID,
+        (payload, context) ->
+            CellRebuilds.rebuild(
+                context.client().world, MoreDoorsClient.doorSwings().receive(payload.swing())));
+    ClientPlayNetworking.registerGlobalReceiver(
         RangedSoundPayload.ID,
         (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));
     ClientPlayConnectionEvents.DISCONNECT.register(
@@ -51,6 +56,7 @@ public final class ModNetworkingClient {
           MoreDoorsClient.doorLocks().clear();
           MoreDoorsClient.camouflage().clear();
           MoreDoorsClient.picking().clear();
+          MoreDoorsClient.doorSwings().clear();
         });
   }
 }

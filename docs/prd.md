@@ -233,6 +233,8 @@ Right-clicking a door opens or closes it. Every part of a multi-block door moves
 | DOOR-5 | Redstone applies to a multi-block door as a whole, not to individual blocks |
 | DOOR-6 | Breaking any part of a multi-block door removes the whole door and returns exactly one door item |
 | DOOR-7 | Two players interacting with the same door in the same tick leave it in a coherent state, and both see the same result |
+| DOOR-8 | Every swinging door, including the Dutch door's halves and the saloon door, is drawn turning on its hinge as it opens and closes. Its collision changes the tick it is used, so the animation never holds a doorway shut or open. [ADR 0080](adr/0080-a-swinging-door-is-drawn-turning-and-its-collision-moves-at-once.md) records why |
+| DOOR-9 | How long a leaf takes depends on the size fixed when it was placed: one moving leaf's width, and its height. Each leaf of a double door takes as long as a single door of its own width. The drawbridge is heavy and takes three times as long as a leaf of its size. The vault door keeps its own timing |
 
 **Not supported:** opening one leaf of a double door independently; opening part of a multi-block door, other than the upper part of a Dutch door; other mods inserting their own handlers into the pipeline.
 
@@ -1254,6 +1256,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Which players hear a knock or a chime | Plays the sounds it is sent |
 | Configuration, and every write to it | Mirrors configuration for display and prediction |
 | Animation state for doors whose motion is animated: slide, part, rise, lower, and the vault door's swing | Interpolates and draws the motion |
+| When a swinging door turns, which cells move, and how long it takes | Hides those cells and draws them turning on the hinge, then hands them back to the world |
 | Which players are in range of an automatic door | Draws the door opening |
 | Which entities pass through a pet door, and whether a drawbridge may lower | Draws the flap and the deck |
 | A camouflage door's look per cell | Draws the copied block |

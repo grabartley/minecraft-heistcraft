@@ -22,11 +22,14 @@ import com.grahambartley.moredoors.client.registry.DoorRenderLayers;
 import com.grahambartley.moredoors.client.registry.DyedDoorTints;
 import com.grahambartley.moredoors.client.registry.VaultRenderLayers;
 import com.grahambartley.moredoors.client.render.AnimatedLeafRenderer;
+import com.grahambartley.moredoors.client.render.ClientDoorSwings;
+import com.grahambartley.moredoors.client.render.DoorSwingRenderer;
 import com.grahambartley.moredoors.client.render.DyedDoorModels;
 import com.grahambartley.moredoors.client.render.GateLeverRenderer;
 import com.grahambartley.moredoors.client.render.HatchRenderer;
 import com.grahambartley.moredoors.client.render.MechanismModels;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
+import com.grahambartley.moredoors.client.render.SwingHiddenModels;
 import com.grahambartley.moredoors.client.render.ThermalDrillRenderer;
 import com.grahambartley.moredoors.client.render.enemy.CountingOrderRenderers;
 import com.grahambartley.moredoors.client.render.siren.VaultLampRenderer;
@@ -49,6 +52,7 @@ public class MoreDoorsClient implements ClientModInitializer {
   private static final ClientDoorLocks doorLocks = new ClientDoorLocks();
   private static final ClientPicking picking = new ClientPicking();
   private static final ClientCamouflage camouflage = new ClientCamouflage();
+  private static final ClientDoorSwings doorSwings = new ClientDoorSwings();
 
   private static ClientStateManager clientState;
 
@@ -66,6 +70,10 @@ public class MoreDoorsClient implements ClientModInitializer {
 
   public static ClientCamouflage camouflage() {
     return camouflage;
+  }
+
+  public static ClientDoorSwings doorSwings() {
+    return doorSwings;
   }
 
   public static ClientPicking picking() {
@@ -89,6 +97,8 @@ public class MoreDoorsClient implements ClientModInitializer {
     CamouflageTints.register(ModDoors.doors(), camouflage);
     CamouflageAppearance.useClientLooks(pos -> camouflage.at(pos).map(ClientCamouflage.Cell::look));
     MechanismModels.register();
+    SwingHiddenModels.register(ModDoors.doors(), doorSwings::hides);
+    DoorSwingRenderer.register(doorSwings);
     CountingOrderRenderers.register();
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);

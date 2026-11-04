@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.DoorTravelTime;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
@@ -201,5 +202,10 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
   @Override
   public int travelEveryTicks() {
     return TRAVEL_EVERY_TICKS;
+  }
+
+  @Override
+  public int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
+    return DoorTravelTime.heavyTicks(structure.width(), structure.height());
   }
 }

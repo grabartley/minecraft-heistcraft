@@ -78,6 +78,7 @@
       "com.grahambartley.moredoors.gametest.lock.BuiltInLockGameTest",
       "com.grahambartley.moredoors.gametest.FrameDetectionGameTest",
       "com.grahambartley.moredoors.gametest.DoorStylesGameTest",
+      "com.grahambartley.moredoors.gametest.DoorSwingGameTest",
       "com.grahambartley.moredoors.gametest.DoorStyleSoundsGameTest",
       "com.grahambartley.moredoors.gametest.MultiBlockDoorGameTest",
       "com.grahambartley.moredoors.gametest.MultiBlockDoorSwingGameTest",

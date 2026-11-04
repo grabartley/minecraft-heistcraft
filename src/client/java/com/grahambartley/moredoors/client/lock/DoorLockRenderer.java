@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.MoreDoorsClient;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.client.render.LeafSwing;
 import com.grahambartley.moredoors.client.render.SlidingPanelOffsets;
+import com.grahambartley.moredoors.client.render.SwingPose;
 import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.LockFace;
@@ -25,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Quaternionf;
 
 public final class DoorLockRenderer {
 
@@ -93,6 +95,28 @@ public final class DoorLockRenderer {
     }
   }
 
+  private static void renderSwinging(
+      final ClientWorld world,
+      final MatrixStack matrices,
+      final VertexConsumerProvider consumers,
+      final Vec3d camera,
+      final BlockPos pos,
+      final DoorLock lock,
+      final LockFace face,
+      final SwingPose pose) {
+    final Direction facing = pose.state().get(DoorBlock.FACING);
+    draw(
+        world,
+        matrices,
+        consumers,
+        pose.place(LockPlacement.offsetFor(pose.state(), LockLeaf.widthAt(world, pos), face))
+            .subtract(camera),
+        Optional.of(pose.rotation()),
+        -facing.asRotation() + face.turnDegrees(),
+        pos.offset(face.litFrom(facing)),
+        lock);
+  }
+
   private static void renderFace(
       final ClientWorld world,
       final MatrixStack matrices,
@@ -103,6 +127,11 @@ public final class DoorLockRenderer {
       final DoorLock lock,
       final BlockState state,
       final LockFace face) {
+    final Optional<SwingPose> swingPose = MoreDoorsClient.doorSwings().poseAt(pos, tick);
+    if (swingPose.isPresent()) {
+      renderSwinging(world, matrices, consumers, camera, pos, lock, face, swingPose.get());
+      return;
+    }
     final Direction facing = state.get(DoorBlock.FACING);
     final Optional<LeafSwing> leafSwing = LeafSwing.firstLeafAt(world, pos);
     final boolean slides = state.getBlock() instanceof SlidingDoorBlock;
@@ -118,22 +147,34 @@ public final class DoorLockRenderer {
             : leafSwing
                 .map(leaf -> leaf.swing(offset, progress))
                 .orElseGet(() -> offset.add(SlidingPanelOffsets.at(world, pos, tick)));
-    matrices.push();
-    matrices.translate(
-        pos.getX() + swung.getX() - camera.getX(),
-        pos.getY() + swung.getY() - camera.getY(),
-        pos.getZ() + swung.getZ() - camera.getZ());
-    leafSwing.ifPresent(leaf -> matrices.multiply(leaf.rotationAt(progress)));
-    matrices.multiply(
-        RotationAxis.POSITIVE_Y.rotationDegrees(
-            -facing.asRotation()
-                + face.turnDegrees()
-                + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE))));
-    FittedLockDrawing.draw(
+    draw(
+        world,
         matrices,
         consumers,
-        lock,
-        WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))));
+        Vec3d.of(pos).add(swung).subtract(camera),
+        leafSwing.map(leaf -> leaf.rotationAt(progress)),
+        -facing.asRotation()
+            + face.turnDegrees()
+            + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE)),
+        pos.offset(face.litFrom(facing)),
+        lock);
+  }
+
+  private static void draw(
+      final ClientWorld world,
+      final MatrixStack matrices,
+      final VertexConsumerProvider consumers,
+      final Vec3d fromCamera,
+      final Optional<Quaternionf> leafTurn,
+      final float yawDegrees,
+      final BlockPos litFrom,
+      final DoorLock lock) {
+    matrices.push();
+    matrices.translate(fromCamera.x, fromCamera.y, fromCamera.z);
+    leafTurn.ifPresent(matrices::multiply);
+    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yawDegrees));
+    FittedLockDrawing.draw(
+        matrices, consumers, lock, WorldRenderer.getLightmapCoordinates(world, litFrom));
     matrices.pop();
   }
 }

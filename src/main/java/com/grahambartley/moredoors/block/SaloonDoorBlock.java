@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.block;
 import com.grahambartley.moredoors.advancement.ModCriteria;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
+import com.grahambartley.moredoors.network.DoorSwingBroadcaster;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorMotion;
@@ -129,6 +130,13 @@ public class SaloonDoorBlock extends DoorBlock {
       return;
     }
     final BlockPos lower = lowerHalf(pos, state);
+    final BlockState lowerState = world.getBlockState(lower);
+    if (world instanceof ServerWorld serverWorld && lowerState.isOf(this)) {
+      DoorSwingBroadcaster.shared()
+          .swung(
+              serverWorld,
+              SaloonSwings.between(lowerState, lower, state.get(SWING), swing, world.getTime()));
+    }
     settle(world, pos, swing);
     settle(world, otherHalf(pos, state), swing);
     playSwingSound(world, pos, swing.isOpen(), pusher);

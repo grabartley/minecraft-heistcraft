@@ -26,6 +26,7 @@ import com.grahambartley.moredoors.client.render.DyedDoorModels;
 import com.grahambartley.moredoors.client.render.GateLeverRenderer;
 import com.grahambartley.moredoors.client.render.HatchRenderer;
 import com.grahambartley.moredoors.client.render.MechanismModels;
+import com.grahambartley.moredoors.client.render.SaloonDoorRenderer;
 import com.grahambartley.moredoors.client.render.SlidingDoorRenderer;
 import com.grahambartley.moredoors.client.render.ThermalDrillRenderer;
 import com.grahambartley.moredoors.client.render.enemy.CountingOrderRenderers;
@@ -100,6 +101,8 @@ public class MoreDoorsClient implements ClientModInitializer {
         ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
     BlockEntityRendererFactories.register(
         ModBlockEntities.dyedAnimatedLeaf(), AnimatedLeafRenderer::new);
+    BlockEntityRendererFactories.register(ModBlockEntities.petDoor(), AnimatedLeafRenderer::new);
+    BlockEntityRendererFactories.register(ModBlockEntities.saloonDoor(), SaloonDoorRenderer::new);
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();

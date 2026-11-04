@@ -9,8 +9,11 @@ import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.sound.TravelChange;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -29,58 +32,105 @@ public final class AnimatedLeafToggle {
       final DoorStructure structure,
       final boolean open,
       final Entity opener) {
+    return arrange(world, structure, band -> open, opener);
+  }
+
+  public static boolean arrange(
+      final ServerWorld world,
+      final DoorStructure structure,
+      final IntPredicate opensBand,
+      final Entity opener) {
     final BlockState origin = world.getBlockState(structure.origin());
     final Optional<MovingDoorBlockEntity> found = entityAt(world, structure);
     if (!(origin.getBlock() instanceof AnimatedLeafDoor leaf)
         || found.isEmpty()
-        || found.get().motion().open() == open
-        || DoorStructureEdits.inProgress()
-        || (leaf.isHeldByItsLock(open)
-            && !DoorOperationGates.shared().allowsOpening(world, structure.origin()))) {
+        || DoorStructureEdits.inProgress()) {
       return false;
     }
     final MovingDoorBlockEntity entity = found.get();
-    final boolean reversing = !entity.motion().settledAt(world.getTime());
+    final List<LeafBand> bands = leaf.bands(structure);
+    final List<Integer> moving = new ArrayList<>();
+    for (int band = 0; band < bands.size(); band++) {
+      if (entity.motion(band).open() != opensBand.test(band)) {
+        moving.add(band);
+      }
+    }
+    if (moving.isEmpty()) {
+      return false;
+    }
+    final boolean opening = moving.stream().anyMatch(opensBand::test);
+    if (leaf.isHeldByItsLock(opening)
+        && !DoorOperationGates.shared().allowsOpening(world, structure.origin())) {
+      return false;
+    }
+    final boolean reversing =
+        moving.stream().anyMatch(band -> !entity.motion(band).settledAt(world.getTime()));
     final Optional<RefusalReason> refusal =
-        reversing ? Optional.empty() : leaf.refusalToHeadFor(world, structure, open);
+        reversing ? Optional.empty() : leaf.refusalToHeadFor(world, structure, opening);
     if (refusal.isPresent()) {
       RefusalFeedback.give(opener, refusal.get());
       return false;
     }
-    entity.setMotion(
-        entity.motion().toward(open, world.getTime(), leaf.swingTicksIn(world, structure, open)));
+    for (final int band : moving) {
+      entity.setMotion(
+          band,
+          entity
+              .motion(band)
+              .toward(
+                  opensBand.test(band),
+                  world.getTime(),
+                  leaf.swingTicksIn(world, structure, bands.get(band))));
+    }
     final boolean powered = origin.get(DoorBlock.POWERED);
-    DoorStructureEdits.run(() -> spread(world, structure, leaf, open, powered));
-    DoorStructureToggle.announce(world, structure, leaf, open, opener);
+    DoorStructureEdits.run(
+        () ->
+            moving.forEach(
+                band ->
+                    spread(
+                        world, structure, leaf, bands.get(band), opensBand.test(band), powered)));
+    DoorStructureToggle.announce(world, structure, leaf, opening, opener);
     world.scheduleBlockTick(structure.origin(), origin.getBlock(), STEP_TICKS);
     return true;
   }
 
   public static boolean settle(final ServerWorld world, final DoorStructure structure) {
     final Optional<MovingDoorBlockEntity> found = entityAt(world, structure);
-    final BlockState origin = world.getBlockState(structure.origin());
-    final Block block = origin.getBlock();
+    final Block block = world.getBlockState(structure.origin()).getBlock();
     if (found.isEmpty()
         || !(block instanceof AnimatedLeafDoor leaf)
-        || !origin.get(AnimatedLeafDoor.MOVING)) {
+        || !isAnyCellMoving(world, structure)) {
       return true;
     }
-    final SlideMotion motion = found.get().motion();
-    if (!motion.settledAt(world.getTime())) {
+    final MovingDoorBlockEntity entity = found.get();
+    final List<LeafBand> bands = leaf.bands(structure);
+    final long now = world.getTime();
+    final Optional<SlideMotion> travelling =
+        IntStream.range(0, bands.size())
+            .mapToObj(entity::motion)
+            .filter(motion -> !motion.settledAt(now))
+            .findFirst();
+    if (travelling.isPresent()) {
       if (!SilentDoors.isSilent(block)) {
-        playTravel(world, structure, leaf, motion);
+        playTravel(world, structure, leaf, travelling.get());
       }
       world.scheduleBlockTick(structure.origin(), block, STEP_TICKS);
       return false;
     }
-    final boolean open = found.get().motion().open();
-    DoorStructureEdits.run(() -> rest(world, structure, block, leaf, open));
+    final IntPredicate openRows = row -> entity.motion(LeafBand.indexOf(bands, row)).open();
+    DoorStructureEdits.run(() -> rest(world, structure, block, leaf, openRows));
     if (!SilentDoors.isSilent(block)) {
       stop(world, structure, leaf.travelAll());
-      leaf.landing(open)
+      leaf.landing(entity.motion().open())
           .ifPresent(cue -> SoundPlayer.shared().atBlock(world, structure.origin(), cue));
     }
     return true;
+  }
+
+  private static boolean isAnyCellMoving(final ServerWorld world, final DoorStructure structure) {
+    return structure.reservedPositions().stream()
+        .map(world::getBlockState)
+        .anyMatch(
+            state -> state.contains(AnimatedLeafDoor.MOVING) && state.get(AnimatedLeafDoor.MOVING));
   }
 
   private static void playTravel(
@@ -110,8 +160,8 @@ public final class AnimatedLeafToggle {
       final DoorStructure structure,
       final Block block,
       final AnimatedLeafDoor leaf,
-      final boolean open) {
-    final List<BlockPos> kept = structure.positionsWhen(open);
+      final IntPredicate openRows) {
+    final List<BlockPos> kept = structure.positionsWith(openRows);
     for (final BlockPos pos : structure.reservedPositions()) {
       if (!kept.contains(pos) && DoorStructureToggle.isOwnedBy(world, structure, pos)) {
         world.setBlockState(pos, world.getFluidState(pos).getBlockState(), Block.NOTIFY_LISTENERS);
@@ -131,10 +181,11 @@ public final class AnimatedLeafToggle {
       final ServerWorld world,
       final DoorStructure structure,
       final AnimatedLeafDoor leaf,
+      final LeafBand band,
       final boolean open,
       final boolean powered) {
     for (int column = 0; column < structure.width(); column++) {
-      for (int row = 0; row < structure.height(); row++) {
+      for (int row = band.firstRow(); row < band.firstRow() + band.rows(); row++) {
         final BlockState cell =
             leaf.closedCell(structure, column, row).with(DoorBlock.POWERED, powered);
         final BlockPos closed = structure.posAt(column, row);

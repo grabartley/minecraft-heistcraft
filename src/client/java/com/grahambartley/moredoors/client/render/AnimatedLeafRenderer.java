@@ -5,8 +5,11 @@ import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.block.VaultDoorBlock;
 import com.grahambartley.moredoors.block.entity.AnimatedLeafBlockEntity;
+import com.grahambartley.moredoors.block.entity.PetDoorBlockEntity;
+import com.grahambartley.moredoors.pet.PetFlapColumn;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import com.grahambartley.moredoors.structure.LeafBand;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -43,29 +46,32 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
     if (world == null
         || entity.structure().isEmpty()
         || !(entity.getCachedState().getBlock() instanceof BaseDoorBlock block)
-        || !(block instanceof AnimatedLeafDoor)) {
+        || !(block instanceof AnimatedLeafDoor animated)) {
       return;
     }
     final DoorStructure structure = entity.structure().get();
     final List<LeafSwing> leaves = LeafSwing.of(block, structure);
     final double progress = entity.motion().progressAt(world.getTime() + tickDelta);
-    final double swing = LeafEasing.eased(block, progress);
+    final double tick = world.getTime() + tickDelta;
+    final double swing = entity.shownAt(tick);
+    final List<LeafBand> bands = animated.bands(structure);
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     final BlockPos controller = entity.getPos();
     for (int column = 0; column < structure.width(); column++) {
       final LeafSwing leaf = leaves.get(structure.leafOf(column));
       for (int row = 0; row < structure.height(); row++) {
+        final double turn = entity.shownAt(LeafBand.indexOf(bands, row), tick);
         final BlockPos closed = structure.posAt(column, row);
         final BlockState state =
             DoorStructurePlacer.stateFor(block, structure, column, row).with(DoorBlock.OPEN, false);
         matrices.push();
         matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-        matrices.multiply(leaf.rotationAt(swing));
+        matrices.multiply(leaf.rotationAt(turn));
         matrices.translate(
             closed.getX() - controller.getX() - leaf.pivot().x,
             closed.getY() - controller.getY() - leaf.pivot().y,
             closed.getZ() - controller.getZ() - leaf.pivot().z);
-        final BlockPos lit = swing < HALF_WAY ? closed : structure.openPosAt(column, row);
+        final BlockPos lit = turn < HALF_WAY ? closed : structure.openPosAt(column, row);
         blocks
             .getModelRenderer()
             .render(
@@ -79,6 +85,16 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
                 random,
                 state.getRenderingSeed(lit),
                 OverlayTexture.DEFAULT_UV);
+        if (entity instanceof PetDoorBlockEntity pet
+            && row == 0
+            && column == PetFlapColumn.of(structure.width(), structure.facing())) {
+          PetFlapRenderer.render(
+              state,
+              pet.flapDegreesAt(tick),
+              matrices,
+              consumers,
+              WorldRenderer.getLightmapCoordinates(world, lit));
+        }
         matrices.pop();
       }
     }

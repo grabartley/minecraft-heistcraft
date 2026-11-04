@@ -465,7 +465,7 @@ A sliding door moves along the wall rather than swinging, visibly rather than sn
 | SLIDE-4 | Two clients observing the same door see the same animation |
 | SLIDE-5 | Animation state is driven by the server, and the client renders it |
 | SLIDE-6 | Sliding works with the mod's sizing, so a wide sliding door behaves correctly |
-| SLIDE-7 | Slide speed is configurable, within a range where the animation reads correctly and collision stays coherent |
+| SLIDE-7 | How long a slide takes comes from the door's animation and its size, not from a config option |
 | SLIDE-8 | Sliding doors can be disabled, with documented behaviour for doors already placed. The toggle covers every door whose motion is slide, part, or rise: the shoji door, curtain, automatic door, portcullis, and roller shutter. With sliding disabled an automatic door does not open on approach either |
 | SLIDE-9 | A sliding door moves sideways, apart from the middle, or upward, as its style's motion says. Every rule in this section applies to all three |
 | SLIDE-10 | An open door that rises is stowed as a thin band at the top of its opening, has no collision, and leaves the opening's full height walkable |
@@ -610,7 +610,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 | Area | Options |
 |---|---|
 | Sizing | Minimum and maximum door height, minimum and maximum door width, whether wide doors split |
-| Sliding | Sliding enabled, slide speed |
+| Sliding | Sliding enabled |
 | Automatic doors | Automatic opening enabled, detection distance |
 | Locks | Locks enabled, lockpicking enabled, keyring capacity, pick duration per metal tier, whether a broken door drops or destroys its lock, whether the minigame is used |
 | Knocking | Knocking enabled, doorbells enabled, knock radius, doorbell radius, knock volume, doorbell volume, doorbell cooldown |

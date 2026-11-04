@@ -29,10 +29,7 @@ public final class SlidingCommands implements ConfigCommandSection {
   public List<Text> statusLines(final MoreDoorsConfig config) {
     final SlidingDoorConfig sliding = config.slidingDoors();
     return List.of(
-        Text.translatable(
-            STATUS_KEY,
-            Boolean.toString(sliding.slidingDoorsEnabled()),
-            sliding.slideTicksPerBlock()),
+        Text.translatable(STATUS_KEY, Boolean.toString(sliding.slidingDoorsEnabled())),
         Text.translatable(
             AUTOMATIC_STATUS_KEY,
             Boolean.toString(sliding.automatic().enabled()),

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.AnimatedLeafDoorBlock;
 import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.BookshelfDoorBlock;
@@ -91,7 +92,7 @@ class DoorRegistrarTest {
 
   private static Stream<Arguments> kinds() {
     return Stream.of(
-        Arguments.of(DoorKind.MULTI_BLOCK, BaseDoorBlock.class),
+        Arguments.of(DoorKind.MULTI_BLOCK, AnimatedLeafDoorBlock.class),
         Arguments.of(DoorKind.BOOKSHELF, BookshelfDoorBlock.class),
         Arguments.of(DoorKind.CAMOUFLAGE, CamouflageDoorBlock.class),
         Arguments.of(DoorKind.DYED, DyedDoorBlock.class),

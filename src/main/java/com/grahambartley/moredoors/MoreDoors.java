@@ -11,6 +11,7 @@ import com.grahambartley.moredoors.camouflage.CamouflagePick;
 import com.grahambartley.moredoors.camouflage.CamouflageSync;
 import com.grahambartley.moredoors.command.ConfigEditRequests;
 import com.grahambartley.moredoors.command.MoreDoorsCommands;
+import com.grahambartley.moredoors.door.DoorEntityAdoption;
 import com.grahambartley.moredoors.door.DoorOperationGates;
 import com.grahambartley.moredoors.dye.DoorDyeRecipes;
 import com.grahambartley.moredoors.fence.Fences;
@@ -48,7 +49,6 @@ import com.grahambartley.moredoors.network.ServerConfigSync;
 import com.grahambartley.moredoors.registry.DoorItemGroup;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.sound.ModSounds;
-import com.grahambartley.moredoors.structure.AnimatedLeafAdoption;
 import com.grahambartley.moredoors.structure.DoorOpenings;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.vault.Vaults;
@@ -71,7 +71,7 @@ public class MoreDoors implements ModInitializer {
   public void onInitialize() {
     ModNetworking.registerPayloads();
     DoorStructures.register();
-    AnimatedLeafAdoption.register();
+    DoorEntityAdoption.register();
     DoorLocks.register();
     CamouflageLooks.register();
     SaloonRests.register();

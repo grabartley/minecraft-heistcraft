@@ -21,6 +21,12 @@ public final class VaultSwing {
     return seconds * TICKS_PER_SECOND;
   }
 
+  public static double leafAt(final double progress) {
+    final double leaf =
+        Math.max(0.0, Math.min(1.0, (progress - LEAF_STARTS) / (1.0 - LEAF_STARTS)));
+    return leaf * leaf * leaf * (leaf * (leaf * 6.0 - 15.0) + 10.0);
+  }
+
   public static Phase phaseAt(final double progress) {
     if (progress < WHEEL_ENDS) {
       return Phase.WHEEL;

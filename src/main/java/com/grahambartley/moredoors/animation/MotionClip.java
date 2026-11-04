@@ -50,6 +50,10 @@ public record MotionClip(float seconds, List<MotionClip.Key> keys) {
     return valueAt(progress * seconds).dotProduct(end) / end.lengthSquared();
   }
 
+  public double amountAt(final double progress) {
+    return fractionAt(progress) * keys.getLast().value().length();
+  }
+
   Vec3d valueAt(final double time) {
     int next = 0;
     while (next < keys.size() && keys.get(next).time() < time) {

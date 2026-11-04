@@ -3,9 +3,12 @@ package com.grahambartley.moredoors.block;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructures;
+import com.grahambartley.moredoors.structure.DutchDoorParts;
 import com.grahambartley.moredoors.structure.DutchDoorState;
 import com.grahambartley.moredoors.structure.DutchDoorToggle;
+import com.grahambartley.moredoors.structure.LeafBand;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
@@ -61,6 +64,11 @@ public class DutchDoorBlock extends AnimatedLeafDoorBlock {
       return own;
     }
     return super.keptThroughNeighborUpdate(world, pos, updated, own).with(SPLIT, own.get(SPLIT));
+  }
+
+  @Override
+  public List<LeafBand> bands(final DoorStructure structure) {
+    return DutchDoorParts.bands(structure.height());
   }
 
   @Override

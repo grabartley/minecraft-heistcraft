@@ -5,6 +5,7 @@ import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
+import com.grahambartley.moredoors.block.PetDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
 import com.grahambartley.moredoors.hatch.RegisteredHatch;
@@ -39,6 +40,10 @@ public final class ModBlockEntities {
   public static final Identifier DYED_ANIMATED_LEAF_ID =
       Identifier.of(MoreDoors.MOD_ID, "dyed_animated_leaf");
 
+  public static final Identifier PET_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "pet_door");
+
+  public static final Identifier SALOON_DOOR_ID = Identifier.of(MoreDoors.MOD_ID, "saloon_door");
+
   public static final Identifier HATCH_ID = Identifier.of(MoreDoors.MOD_ID, "hatch");
 
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
@@ -47,6 +52,8 @@ public final class ModBlockEntities {
   private static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor;
   private static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf;
   private static BlockEntityType<DyedAnimatedLeafBlockEntity> dyedAnimatedLeaf;
+  private static BlockEntityType<PetDoorBlockEntity> petDoor;
+  private static BlockEntityType<SaloonDoorBlockEntity> saloonDoor;
   private static BlockEntityType<HatchBlockEntity> hatch;
 
   private ModBlockEntities() {}
@@ -89,7 +96,8 @@ public final class ModBlockEntities {
                             doors,
                             block ->
                                 block instanceof AnimatedLeafDoor
-                                    && !(block instanceof DyedDoorBlock))),
+                                    && !(block instanceof DyedDoorBlock)
+                                    && !(block instanceof PetDoorBlock))),
                     Stream.of(VaultBlocks.sealedDoor()))
                 .toArray(Block[]::new));
     dyedAnimatedLeaf =
@@ -97,6 +105,9 @@ public final class ModBlockEntities {
             DYED_ANIMATED_LEAF_ID,
             DyedAnimatedLeafBlockEntity::new,
             blocks(doors, DyedDoorBlock.class::isInstance));
+    petDoor =
+        register(
+            PET_DOOR_ID, PetDoorBlockEntity::new, blocks(doors, PetDoorBlock.class::isInstance));
   }
 
   public static void registerHatches(final List<RegisteredHatch> hatches) {
@@ -143,6 +154,14 @@ public final class ModBlockEntities {
 
   public static BlockEntityType<DyedAnimatedLeafBlockEntity> dyedAnimatedLeaf() {
     return registered(dyedAnimatedLeaf);
+  }
+
+  public static BlockEntityType<PetDoorBlockEntity> petDoor() {
+    return registered(petDoor);
+  }
+
+  public static BlockEntityType<SaloonDoorBlockEntity> saloonDoor() {
+    return registered(saloonDoor);
   }
 
   public static BlockEntityType<HatchBlockEntity> hatch() {

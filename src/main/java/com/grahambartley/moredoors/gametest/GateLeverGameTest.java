@@ -124,7 +124,7 @@ public final class GateLeverGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void twoPlayersWorkAGateWithNoRedstoneAndTheFirstEarnsGatekeeper(TestContext context) {
     final DoorStructure gate = RisingTestSupport.place(context, GATE, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(gate);
+    final int rise = RisingTestSupport.fullRiseTicks(context, gate);
     final BlockPos lever = leverAt(context, FIRST_LEVER, gate);
     final ServerPlayerEntity raiser = AdvancementTestSupport.survivorAt(context, PLAYER_SPOT);
     final ServerPlayerEntity lowerer =
@@ -179,7 +179,7 @@ public final class GateLeverGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void twoLeversStayInStepWithThePullAndWithRedstone(TestContext context) {
     final DoorStructure gate = RisingTestSupport.place(context, GATE, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(gate);
+    final int rise = RisingTestSupport.fullRiseTicks(context, gate);
     final BlockPos first = leverAt(context, FIRST_LEVER, gate);
     final BlockPos second = leverAt(context, SECOND_LEVER, gate);
     final ServerPlayerEntity puller = AdvancementTestSupport.survivorAt(context, PLAYER_SPOT);
@@ -208,7 +208,7 @@ public final class GateLeverGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aPullHoldsUntilTheSignalNextChanges(TestContext context) {
     final DoorStructure gate = RisingTestSupport.place(context, GATE, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(gate);
+    final int rise = RisingTestSupport.fullRiseTicks(context, gate);
     final BlockPos lever = leverAt(context, FIRST_LEVER, gate);
     final ServerPlayerEntity player = AdvancementTestSupport.survivorAt(context, PLAYER_SPOT);
     final BlockPos beside = DoorTestSupport.relative(context, gate.origin()).south();
@@ -249,7 +249,7 @@ public final class GateLeverGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aGateClosingOntoSomeoneStopsAndReturnsAndTheLeverShowsIt(TestContext context) {
     final DoorStructure gate = RisingTestSupport.place(context, GATE, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(gate);
+    final int rise = RisingTestSupport.fullRiseTicks(context, gate);
     final BlockPos lever = leverAt(context, FIRST_LEVER, gate);
     final ServerPlayerEntity player = AdvancementTestSupport.survivorAt(context, PLAYER_SPOT);
 

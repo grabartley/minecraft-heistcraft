@@ -11,7 +11,7 @@ public final class ConfigFixtures {
 
   public static final MoreDoorsConfig SLIDING_OFF =
       MoreDoorsConfig.DEFAULT.withSlidingDoors(
-          new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 6)));
+          new SlidingDoorConfig(false, new AutomaticDoorConfig(false, 6)));
 
   private ConfigFixtures() {}
 }

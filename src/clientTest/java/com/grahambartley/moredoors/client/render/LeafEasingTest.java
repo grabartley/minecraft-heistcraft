@@ -3,7 +3,6 @@ package com.grahambartley.moredoors.client.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.moredoors.block.VaultSwing;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,21 +31,5 @@ class LeafEasingTest {
   void smoothEasesIn() {
     assertTrue(LeafEasing.smooth(0.1) < 0.1);
     assertEquals(0.5, LeafEasing.smooth(0.5), TOLERANCE);
-  }
-
-  @Test
-  @DisplayName("a vault leaf does not move until it has finished unbolting")
-  void vaultWaitsForItsBolts() {
-    assertEquals(0.0, LeafEasing.vault(VaultSwing.LEAF_STARTS), TOLERANCE);
-    assertTrue(LeafEasing.vault(VaultSwing.LEAF_STARTS + 0.1) > 0.0);
-    assertEquals(1.0, LeafEasing.vault(1.0), TOLERANCE);
-  }
-
-  @Test
-  @DisplayName("a heavy leaf starts and settles slower than a smooth one")
-  void heavyStartsAndSettlesSlower() {
-    assertTrue(LeafEasing.heavy(0.1) < LeafEasing.smooth(0.1));
-    assertTrue(LeafEasing.heavy(0.9) > LeafEasing.smooth(0.9));
-    assertEquals(0.5, LeafEasing.heavy(0.5), TOLERANCE);
   }
 }

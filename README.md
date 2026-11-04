@@ -305,7 +305,6 @@ Settings belong to the world. With [Mod Menu](https://modrinth.com/mod/modmenu) 
 | `camouflagePickByHand` | On | Whether sneaking and using a camouflage door with a block in hand sets that cell's look |
 | `camouflageCopiesTinted` | On | Whether blocks that take their colour from the biome, such as grass, can be copied. Looks already on a door stay |
 | `slidingDoorsEnabled` | On | Off stops new sliding, rising and parting doors being placed. Placed ones open and shut at once, and automatic doors stop opening on approach and open by hand |
-| `slideTicksPerBlock` | 10 | How long a panel takes to move one block, from 4 to 40 ticks |
 | `automaticOpeningEnabled` | On | Off makes automatic doors open by hand |
 | `automaticDetectionDistance` | 3 | How close a player must be to open an automatic door, from 1 to 8 blocks |
 | `locksEnabled` | On | Off ignores every lock. Fitted locks are kept and come back when it is turned on |
@@ -401,7 +400,6 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /moredoors camouflage camouflagePickByHand <true|false>
 /moredoors camouflage camouflageCopiesTinted <true|false>
 /moredoors sliding slidingDoorsEnabled <true|false>
-/moredoors sliding slideTicksPerBlock <4..40>
 /moredoors sliding automaticOpeningEnabled <true|false>
 /moredoors sliding automaticDetectionDistance <1..8>
 /moredoors locks locksEnabled <true|false>

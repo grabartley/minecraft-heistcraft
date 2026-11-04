@@ -8,6 +8,10 @@ public final class DoorTravelTime {
 
   private DoorTravelTime() {}
 
+  public static int ticks(final MotionClip clip) {
+    return ticks(clip, 1, (int) AUTHORED_LEAF_AREA);
+  }
+
   public static int ticks(final MotionClip clip, final int leafWidth, final int height) {
     final double scale = Math.pow(leafWidth * height / AUTHORED_LEAF_AREA, SIZE_EXPONENT);
     return Math.max(1, (int) Math.round(clip.seconds() * TICKS_PER_SECOND * scale));

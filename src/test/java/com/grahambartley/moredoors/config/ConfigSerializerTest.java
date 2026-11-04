@@ -27,7 +27,7 @@ class ConfigSerializerTest {
                     MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                     2,
                     false))
-            .withSlidingDoors(new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))
+            .withSlidingDoors(new SlidingDoorConfig(false, new AutomaticDoorConfig(false, 7)))
             .withLocks(
                 new LockConfig(
                     false,
@@ -246,12 +246,25 @@ class ConfigSerializerTest {
   @DisplayName("a file written before automatic doors existed opens them on approach")
   void aFileWithoutAutomaticOptionsLoadsTheDefaults() {
     final MoreDoorsConfig loaded =
-        ConfigSerializer.fromJson(
-                "{\"slidingDoors\": {\"slidingDoorsEnabled\": true, \"slideTicksPerBlock\": 12}}")
+        ConfigSerializer.fromJson("{\"slidingDoors\": {\"slidingDoorsEnabled\": false}}")
             .orElseThrow();
 
-    assertEquals(12, loaded.slidingDoors().slideTicksPerBlock());
-    assertEquals(AutomaticDoorConfig.DEFAULT, loaded.slidingDoors().automatic());
+    assertEquals(new SlidingDoorConfig(false), loaded.slidingDoors());
+  }
+
+  @Test
+  @DisplayName("a file that still holds the retired slide time setting loads and ignores it")
+  void aFileWithTheRetiredSlideTimeLoads() {
+    final MoreDoorsConfig loaded =
+        ConfigSerializer.fromJson(
+                "{\"slidingDoors\": {\"slidingDoorsEnabled\": false, \"slideTicksPerBlock\": 12,"
+                    + " \"automaticDetectionDistance\": 5}}")
+            .orElseThrow();
+
+    assertEquals(
+        new SlidingDoorConfig(false, AutomaticDoorConfig.DEFAULT.withDetectionDistance(5)),
+        loaded.slidingDoors());
+    assertEquals(MoreDoorsConfig.DEFAULT.locks(), loaded.locks());
   }
 
   @Test

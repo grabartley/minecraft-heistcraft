@@ -19,7 +19,7 @@ class SlidingOptionsTest {
 
   private static final MoreDoorsConfig CUSTOM =
       MoreDoorsConfig.DEFAULT.withSlidingDoors(
-          new SlidingDoorConfig(false, 17, new AutomaticDoorConfig(false, 5)));
+          new SlidingDoorConfig(false, new AutomaticDoorConfig(false, 5)));
 
   private static ConfigOption<MoreDoorsConfig> option(final String id) {
     return SlidingOptions.section().option(id).orElseThrow();
@@ -28,7 +28,6 @@ class SlidingOptionsTest {
   private static Stream<Arguments> readings() {
     return Stream.of(
         Arguments.of(SlidingOptions.SLIDING_DOORS_ENABLED, "false"),
-        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "17"),
         Arguments.of(SlidingOptions.AUTOMATIC_OPENING_ENABLED, "false"),
         Arguments.of(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE, "5"));
   }
@@ -36,8 +35,6 @@ class SlidingOptionsTest {
   private static Stream<Arguments> changes() {
     return Stream.of(
         Arguments.of(SlidingOptions.SLIDING_DOORS_ENABLED, "true"),
-        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "4"),
-        Arguments.of(SlidingOptions.SLIDE_TICKS_PER_BLOCK, "40"),
         Arguments.of(SlidingOptions.AUTOMATIC_OPENING_ENABLED, "true"),
         Arguments.of(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE, "1"),
         Arguments.of(SlidingOptions.AUTOMATIC_DETECTION_DISTANCE, "8"));
@@ -71,15 +68,6 @@ class SlidingOptionsTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"3", "41", "0", "-10"})
-  @DisplayName("a slide time outside the range that reads correctly is rejected")
-  void anOutOfRangeSlideTimeIsRejected(final String value) {
-    assertInstanceOf(
-        ConfigChange.Rejected.class,
-        option(SlidingOptions.SLIDE_TICKS_PER_BLOCK).propose(CUSTOM, value));
-  }
-
-  @ParameterizedTest
   @ValueSource(strings = {"0", "9", "-1"})
   @DisplayName("a detection distance outside the range the config allows is rejected")
   void anOutOfRangeDetectionDistanceIsRejected(final String value) {
@@ -99,23 +87,12 @@ class SlidingOptionsTest {
   }
 
   @Test
-  @DisplayName("the slide time option advertises the same range the config holds it to")
-  void theRangeMatchesTheConfig() {
-    final IntOption<MoreDoorsConfig> slideTime =
-        assertInstanceOf(IntOption.class, option(SlidingOptions.SLIDE_TICKS_PER_BLOCK));
-
-    assertEquals(SlidingDoorConfig.FASTEST_SLIDE_TICKS_PER_BLOCK, slideTime.min());
-    assertEquals(SlidingDoorConfig.SLOWEST_SLIDE_TICKS_PER_BLOCK, slideTime.max());
-  }
-
-  @Test
-  @DisplayName("the section is called sliding and holds exactly its four options")
+  @DisplayName("the section is called sliding and holds exactly its three options")
   void theSectionHoldsItsOptions() {
     assertEquals("sliding", SlidingOptions.section().id());
     assertEquals(
         List.of(
             SlidingOptions.SLIDING_DOORS_ENABLED,
-            SlidingOptions.SLIDE_TICKS_PER_BLOCK,
             SlidingOptions.AUTOMATIC_OPENING_ENABLED,
             SlidingOptions.AUTOMATIC_DETECTION_DISTANCE),
         SlidingOptions.options().stream().map(ConfigOption::id).toList());

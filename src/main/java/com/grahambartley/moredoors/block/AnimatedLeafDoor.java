@@ -4,6 +4,7 @@ import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.LeafBand;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
@@ -27,7 +28,11 @@ public interface AnimatedLeafDoor extends StructureBlock {
     return 0;
   }
 
-  int swingTicksIn(ServerWorld world, DoorStructure structure, boolean open);
+  int swingTicksIn(ServerWorld world, DoorStructure structure, LeafBand band);
+
+  default List<LeafBand> bands(final DoorStructure structure) {
+    return List.of(LeafBand.whole(structure));
+  }
 
   default Optional<SoundCue> travelAt(final double progress) {
     return Optional.empty();

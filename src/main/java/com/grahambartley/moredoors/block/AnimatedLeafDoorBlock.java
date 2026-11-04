@@ -10,6 +10,7 @@ import com.grahambartley.moredoors.structure.AnimatedLeafToggle;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
+import com.grahambartley.moredoors.structure.LeafBand;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.block.Block;
@@ -148,8 +149,8 @@ public class AnimatedLeafDoorBlock extends BaseDoorBlock
 
   @Override
   public int swingTicksIn(
-      final ServerWorld world, final DoorStructure structure, final boolean open) {
-    return DoorTravelTime.ticks(MotionClips.of(this), structure.leafWidth(0), structure.height());
+      final ServerWorld world, final DoorStructure structure, final LeafBand band) {
+    return DoorTravelTime.ticks(MotionClips.of(this), structure.leafWidth(0), band.rows());
   }
 
   @Override

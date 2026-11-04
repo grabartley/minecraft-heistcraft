@@ -1,18 +1,21 @@
 package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.advancement.PetDoorWitnesses;
+import com.grahambartley.moredoors.block.entity.PetDoorBlockEntity;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.pet.PetFlapColumn;
 import com.grahambartley.moredoors.pet.PetPassage;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.DoorStructures;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.EntityShapeContext;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -54,6 +57,20 @@ public class PetDoorBlock extends AnimatedLeafDoorBlock {
 
   public static SoundEvent flapSound() {
     return SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value();
+  }
+
+  @Override
+  public BlockEntity createBlockEntity(final BlockPos pos, final BlockState state) {
+    return isController(state) ? new PetDoorBlockEntity(pos, state) : null;
+  }
+
+  private static void swingFlap(
+      final ServerWorld world, final BlockPos flap, final boolean open, final boolean forward) {
+    DoorStructures.at(world, flap)
+        .map(structure -> world.getBlockEntity(structure.origin()))
+        .filter(PetDoorBlockEntity.class::isInstance)
+        .map(PetDoorBlockEntity.class::cast)
+        .ifPresent(entity -> entity.swingFlap(open, forward, world.getTime()));
   }
 
   @Override
@@ -109,6 +126,7 @@ public class PetDoorBlock extends AnimatedLeafDoorBlock {
       final BlockPos flap = pos.toImmutable();
       serverWorld.setBlockState(
           flap, state.with(FLAP, PetFlap.swingingWith(along)), Block.NOTIFY_LISTENERS);
+      swingFlap(serverWorld, flap, true, along >= 0);
       serverWorld.scheduleBlockTick(flap, this, FLAP_SETTLE_TICKS);
       SoundPlayer.shared()
           .atBlock(
@@ -133,6 +151,7 @@ public class PetDoorBlock extends AnimatedLeafDoorBlock {
         .getEntitiesByClass(Entity.class, new Box(pos), pet -> PetPassage.passes(state, pet, pos))
         .isEmpty()) {
       world.setBlockState(pos, state.with(FLAP, PetFlap.SHUT), Block.NOTIFY_LISTENERS);
+      swingFlap(world, pos, false, true);
     } else {
       world.scheduleBlockTick(pos, this, FLAP_SETTLE_TICKS);
     }

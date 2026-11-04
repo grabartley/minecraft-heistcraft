@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.sound.VaultTravelSounds;
 import com.grahambartley.moredoors.structure.DoorHinges;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
+import com.grahambartley.moredoors.structure.LeafBand;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -80,7 +81,7 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
 
   @Override
   public int swingTicksIn(
-      final ServerWorld world, final DoorStructure structure, final boolean open) {
+      final ServerWorld world, final DoorStructure structure, final LeafBand band) {
     return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
   }
 

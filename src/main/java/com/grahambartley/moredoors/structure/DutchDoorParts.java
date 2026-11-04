@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
+import java.util.List;
+
 public final class DutchDoorParts {
 
   private DutchDoorParts() {}
@@ -17,5 +19,10 @@ public final class DutchDoorParts {
 
   public static boolean isUpper(final int row, final int height) {
     return row >= firstUpperRow(height);
+  }
+
+  public static List<LeafBand> bands(final int height) {
+    final int firstUpper = firstUpperRow(height);
+    return List.of(new LeafBand(0, firstUpper), new LeafBand(firstUpper, height - firstUpper));
   }
 }

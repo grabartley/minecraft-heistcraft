@@ -83,7 +83,7 @@ public final class PartingDoorGameTest implements FabricGameTest {
 
   private static void assertPartsFromTheMiddle(final TestContext context, final int width) {
     final DoorStructure door = PartingTestSupport.place(context, CURTAIN, width, 2);
-    final int travel = PartingTestSupport.fullTravelTicks(door);
+    final int travel = PartingTestSupport.fullTravelTicks(context, door);
     PartingTestSupport.interact(context, CURTAIN, door.origin());
 
     context.runAtTick(
@@ -130,7 +130,7 @@ public final class PartingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aCurtainClosingOntoAMobGoesBackOpen(final TestContext context) {
     final DoorStructure door = PartingTestSupport.place(context, CURTAIN, 1, 2);
-    final int travel = PartingTestSupport.fullTravelTicks(door);
+    final int travel = PartingTestSupport.fullTravelTicks(context, door);
     PartingTestSupport.interact(context, CURTAIN, door.origin());
 
     context.runAtTick(

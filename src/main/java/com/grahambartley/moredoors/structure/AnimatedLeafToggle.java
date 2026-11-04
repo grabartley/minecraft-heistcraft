@@ -82,6 +82,12 @@ public final class AnimatedLeafToggle {
                   leaf.swingTicksIn(world, structure, bands.get(band))));
     }
     final boolean powered = origin.get(DoorBlock.POWERED);
+    final IntPredicate openRows =
+        row -> {
+          final int band = LeafBand.indexOf(bands, row);
+          return moving.contains(band) ? opensBand.test(band) : entity.motion(band).open();
+        };
+    DoorStructureToggle.reclaimDoorway(world, structure, openRows);
     DoorStructureEdits.run(
         () ->
             moving.forEach(

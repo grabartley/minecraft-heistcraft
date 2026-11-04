@@ -233,6 +233,8 @@ Right-clicking a door opens or closes it. Every part of a multi-block door moves
 | DOOR-5 | Redstone applies to a multi-block door as a whole, not to individual blocks |
 | DOOR-6 | Breaking any part of a multi-block door removes the whole door and returns exactly one door item |
 | DOOR-7 | Two players interacting with the same door in the same tick leave it in a coherent state, and both see the same result |
+| DOOR-8 | Every door, hatch, pet flap and gate lever animates when it opens and closes. Each movement has one animation authored in Blockbench, and closing plays it backwards. The vault door keeps its own animation |
+| DOOR-9 | How long a door takes comes from its animation's length, scaled by the size of the part that moves: one leaf's width (half for a double door, the whole width for a panel) and its height. A 1x2 door opens in a few ticks. While it moves, a door holds both its shut and open spaces, so nothing passes a part-open leaf |
 
 **Not supported:** opening one leaf of a double door independently; opening part of a multi-block door, other than the upper part of a Dutch door; other mods inserting their own handlers into the pipeline.
 

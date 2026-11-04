@@ -127,14 +127,9 @@ public class AnimatedLeafDoorBlock extends BaseDoorBlock
   @Override
   public Optional<RefusalReason> refusalToHeadFor(
       final ServerWorld world, final DoorStructure structure, final boolean open) {
-    if (open) {
-      return DoorStructureToggle.hasRoomToSwing(world, structure)
-          ? Optional.empty()
-          : Optional.of(RefusalReason.NO_ROOM_TO_SWING);
-    }
-    return DoorStructureToggle.isDoorwayClear(world, structure)
+    return !open || DoorStructureToggle.hasRoomToSwing(world, structure)
         ? Optional.empty()
-        : Optional.of(RefusalReason.DOORWAY_OBSTRUCTED);
+        : Optional.of(RefusalReason.NO_ROOM_TO_SWING);
   }
 
   @Override

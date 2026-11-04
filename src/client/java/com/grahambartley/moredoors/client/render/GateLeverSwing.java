@@ -1,15 +1,20 @@
 package com.grahambartley.moredoors.client.render;
 
+import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClip;
+import com.grahambartley.moredoors.animation.MotionClips;
+
 public final class GateLeverSwing {
 
-  public static final double PULL_TICKS = 6.0;
+  public static final String CLIP = "gate_lever";
   public static final float THROW_DEGREES = 32.0f;
 
   private GateLeverSwing() {}
 
   public static float tiltDegrees(final boolean raised, final double ticksSinceSwing) {
+    final MotionClip clip = MotionClips.named(CLIP);
     final float target = raised ? THROW_DEGREES : -THROW_DEGREES;
-    final double moved = LeafEasing.smooth(ticksSinceSwing / PULL_TICKS);
+    final double moved = clip.fractionAt(ticksSinceSwing / DoorTravelTime.ticks(clip));
     return (float) (-target + 2.0 * target * moved);
   }
 }

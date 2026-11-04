@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.AnimatedLeafDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import net.minecraft.block.AbstractBlock;
@@ -23,7 +24,7 @@ class RegisteredDoorTest {
 
   private static RegisteredDoor registeredDoor() {
     final BaseDoorBlock block =
-        new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
     return new RegisteredDoor(DEFINITION, block, new BaseDoorItem(block, new Item.Settings()));
   }
 
@@ -41,7 +42,7 @@ class RegisteredDoorTest {
   @DisplayName("a door missing its definition, block, or item is refused")
   void refusesIncompleteDoors() {
     final BaseDoorBlock block =
-        new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
     final BaseDoorItem item = new BaseDoorItem(block, new Item.Settings());
 
     assertThrows(IllegalArgumentException.class, () -> new RegisteredDoor(null, block, item));

@@ -14,7 +14,6 @@ import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
-import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.block.Block;
@@ -41,23 +40,20 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 
-public class BaseDoorBlock extends DoorBlock implements StructureBlock {
+public abstract class BaseDoorBlock extends DoorBlock implements StructureBlock {
 
   public static final EnumProperty<DoorSegment> SEGMENT =
       EnumProperty.of("segment", DoorSegment.class);
 
   public static final EnumProperty<DoorColumn> COLUMN = EnumProperty.of("column", DoorColumn.class);
 
-  public static final MapCodec<BaseDoorBlock> CODEC =
-      DoorCodecs.of(createSettingsCodec(), BaseDoorBlock::new);
-
   private final DoorInteractionPipeline interactionPipeline;
 
-  public BaseDoorBlock(final BlockSetType blockSetType, final Settings settings) {
+  protected BaseDoorBlock(final BlockSetType blockSetType, final Settings settings) {
     this(blockSetType, settings, DoorInteractionPipeline.STANDARD);
   }
 
-  public BaseDoorBlock(
+  protected BaseDoorBlock(
       final BlockSetType blockSetType,
       final Settings settings,
       final DoorInteractionPipeline interactionPipeline) {
@@ -72,11 +68,6 @@ public class BaseDoorBlock extends DoorBlock implements StructureBlock {
     super.appendProperties(builder);
     builder.add(SEGMENT);
     builder.add(COLUMN);
-  }
-
-  @Override
-  public MapCodec<? extends BaseDoorBlock> getCodec() {
-    return CODEC;
   }
 
   public DoorInteractionPipeline getInteractionPipeline() {
@@ -127,15 +118,6 @@ public class BaseDoorBlock extends DoorBlock implements StructureBlock {
   @Override
   public ItemStack getPickStack(final WorldView world, final BlockPos pos, final BlockState state) {
     return droppedStack(world, pos, state);
-  }
-
-  @Override
-  public boolean setStructureOpen(
-      final ServerWorld world,
-      final DoorStructure structure,
-      final boolean open,
-      final Entity opener) {
-    return DoorStructureToggle.swing(world, structure, open, opener);
   }
 
   @Override

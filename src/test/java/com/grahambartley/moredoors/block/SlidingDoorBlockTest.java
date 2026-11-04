@@ -114,7 +114,7 @@ class SlidingDoorBlockTest {
   @DisplayName("a swinging door is not held back by the sliding switch")
   void swingingDoorsIgnoreTheSlidingSwitch() {
     final BaseDoorBlock swinging =
-        new BaseDoorBlock(
+        new AnimatedLeafDoorBlock(
             BlockSetType.OAK,
             DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.WOOD_STRENGTH).get());
 

@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.block;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
@@ -44,5 +45,11 @@ class AnimatedLeafDoorBlockTest {
         null,
         door.createBlockEntity(
             BlockPos.ORIGIN, door.getDefaultState().with(BaseDoorBlock.SEGMENT, DoorSegment.TOP)));
+  }
+
+  @Test
+  @DisplayName("the block serialises as itself rather than as a vanilla door")
+  void usesItsOwnCodec() {
+    assertSame(AnimatedLeafDoorBlock.CODEC, door.getCodec());
   }
 }

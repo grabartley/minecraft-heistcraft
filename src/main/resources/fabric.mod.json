@@ -133,6 +133,7 @@
       "com.grahambartley.moredoors.gametest.HatchStyleGameTest",
       "com.grahambartley.moredoors.gametest.HatchAdvancementGameTest",
       "com.grahambartley.moredoors.gametest.DrawbridgeDoorGameTest",
+      "com.grahambartley.moredoors.gametest.DoorMotionGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementTreeGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementCriteriaGameTest",
       "com.grahambartley.moredoors.gametest.AdvancementLockGameTest",

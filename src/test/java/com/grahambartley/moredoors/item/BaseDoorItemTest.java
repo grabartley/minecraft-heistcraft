@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.item;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.AnimatedLeafDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockSetType;
@@ -17,7 +18,8 @@ class BaseDoorItemTest {
   @Test
   @DisplayName("the item places the door block it was built for")
   void placesItsOwnDoorBlock() {
-    final BaseDoorBlock door = new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
+    final BaseDoorBlock door =
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
 
     final BaseDoorItem item = new BaseDoorItem(door, new Item.Settings());
 

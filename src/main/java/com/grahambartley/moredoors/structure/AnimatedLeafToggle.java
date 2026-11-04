@@ -47,7 +47,8 @@ public final class AnimatedLeafToggle {
       RefusalFeedback.give(opener, refusal.get());
       return false;
     }
-    entity.setMotion(entity.motion().toward(open, world.getTime(), leaf.swingTicksIn(world)));
+    entity.setMotion(
+        entity.motion().toward(open, world.getTime(), leaf.swingTicksIn(world, structure, open)));
     final boolean powered = origin.get(DoorBlock.POWERED);
     DoorStructureEdits.run(() -> spread(world, structure, leaf, open, powered));
     DoorStructureToggle.announce(world, structure, leaf, open, opener);

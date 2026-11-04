@@ -37,6 +37,11 @@ public interface AnimatedLeafDoor extends StructureBlock {
     return swingTicks();
   }
 
+  default int swingTicksIn(
+      final ServerWorld world, final DoorStructure structure, final boolean open) {
+    return swingTicksIn(world);
+  }
+
   default Optional<SoundCue> travelAt(final double progress) {
     return Optional.of(travel());
   }

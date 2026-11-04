@@ -41,7 +41,7 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
     final DoorStructure structure = entity.structure().get();
     final List<LeafSwing> leaves = HatchSwing.of(structure);
     final double progress = entity.motion().progressAt(world.getTime() + tickDelta);
-    final double swing = LeafEasing.ofHatch(block, progress);
+    final double swing = LeafEasing.eased(block, progress);
     final BlockPos controller = entity.getPos();
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     for (int column = 0; column < structure.width(); column++) {

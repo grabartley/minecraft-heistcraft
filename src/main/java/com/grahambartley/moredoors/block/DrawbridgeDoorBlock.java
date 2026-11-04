@@ -1,6 +1,8 @@
 package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.advancement.DrawbridgeCrossings;
+import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.frame.RefusalReason;
@@ -57,6 +59,12 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
       final DoorInteractionPipeline interactionPipeline) {
     super(blockSetType, settings, interactionPipeline);
     setDefaultState(getDefaultState().with(WATERLOGGED, false));
+  }
+
+  @Override
+  public int swingTicksIn(
+      final ServerWorld world, final DoorStructure structure, final boolean open) {
+    return DoorTravelTime.ticks(MotionClips.of(this), structure.width(), structure.height());
   }
 
   @Override

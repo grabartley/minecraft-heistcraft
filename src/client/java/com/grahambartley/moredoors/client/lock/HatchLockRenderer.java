@@ -37,7 +37,7 @@ final class HatchLockRenderer {
     final LeafSwing leaf = HatchSwing.of(structure).get(0);
     final double swing =
         entity.getCachedState().getBlock() instanceof HatchBlock block
-            ? LeafEasing.ofHatch(block, entity.motion().progressAt(tick))
+            ? LeafEasing.eased(block, entity.motion().progressAt(tick))
             : 0.0;
     for (final LockFace face : LockFace.values()) {
       final HatchLockPose pose = HatchLockPose.of(structure, face);

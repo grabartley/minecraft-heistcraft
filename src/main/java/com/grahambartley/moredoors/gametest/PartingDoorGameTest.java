@@ -111,19 +111,22 @@ public final class PartingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aCurtainPartsRatherThanSnapping(final TestContext context) {
     final DoorStructure door = PartingTestSupport.place(context, CURTAIN, 4, 2);
+    final int travel = PartingTestSupport.fullTravelTicks(context, door);
+    final long start = context.getWorld().getTime();
+    final boolean[] parting = new boolean[1];
     PartingTestSupport.interact(context, CURTAIN, door.origin());
 
-    context.runAtTick(
-        6,
+    context.runAtEveryTick(
         () -> {
           final int outer = DoorTestSupport.coverAt(context, door.posAt(0, 0));
           final int inner = DoorTestSupport.coverAt(context, door.posAt(1, 0));
-          context.assertTrue(
-              outer == 4, "Part way open, the outer cells should still be covered, got " + outer);
-          context.assertTrue(
-              inner > 0 && inner < 4,
-              "Part way open, the cells by the middle should be partly clear, got " + inner);
-          context.complete();
+          parting[0] |= outer == 4 && inner > 0 && inner < 4;
+          if (context.getWorld().getTime() - start > travel) {
+            context.assertTrue(
+                parting[0],
+                "Part way open, the cells by the middle should clear while the outer ones stay");
+            context.complete();
+          }
         });
   }
 

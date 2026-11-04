@@ -157,11 +157,12 @@ public final class DyedDoorGameTest implements FabricGameTest {
   public void theColourIsSavedWithTheChunk(final TestContext context) {
     final DoorStructure door = place(context, door(DyeColor.BROWN), 1, 2);
     final DyedDoorBlockEntity saved =
-        (DyedDoorBlockEntity) context.getWorld().getBlockEntity(door.origin());
+        (DyedDoorBlockEntity) context.getWorld().getBlockEntity(door.posAt(0, 1));
     final NbtCompound nbt = saved.createNbt(context.getWorld().getRegistryManager());
 
     final DyedDoorBlockEntity loaded =
-        new DyedDoorBlockEntity(door.origin(), context.getWorld().getBlockState(door.origin()));
+        new DyedDoorBlockEntity(
+            door.posAt(0, 1), context.getWorld().getBlockState(door.posAt(0, 1)));
     loaded.read(nbt, context.getWorld().getRegistryManager());
 
     context.assertTrue(loaded.dye() == DoorDye.BROWN, "the colour should survive a save and load");

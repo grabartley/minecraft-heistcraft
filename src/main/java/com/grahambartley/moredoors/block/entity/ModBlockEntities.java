@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.block.AutomaticDoorBlock;
 import com.grahambartley.moredoors.block.CurtainDoorBlock;
 import com.grahambartley.moredoors.block.DyedDoorBlock;
 import com.grahambartley.moredoors.block.PetDoorBlock;
+import com.grahambartley.moredoors.block.SaloonDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.hatch.HatchBlockEntity;
 import com.grahambartley.moredoors.hatch.RegisteredHatch;
@@ -108,6 +109,11 @@ public final class ModBlockEntities {
     petDoor =
         register(
             PET_DOOR_ID, PetDoorBlockEntity::new, blocks(doors, PetDoorBlock.class::isInstance));
+    saloonDoor =
+        register(
+            SALOON_DOOR_ID,
+            SaloonDoorBlockEntity::new,
+            blocks(doors, SaloonDoorBlock.class::isInstance));
   }
 
   public static void registerHatches(final List<RegisteredHatch> hatches) {

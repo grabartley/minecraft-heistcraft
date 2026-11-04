@@ -209,6 +209,7 @@ public final class AnimatedLeafToggle {
       }
     }
     DoorStructures.attachAt(world, structure, structure.reservedPositions());
+    leaf.onCellsArranged(world, structure);
   }
 
   private static void place(

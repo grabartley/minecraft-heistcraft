@@ -71,7 +71,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
     RisingTestSupport.interact(context, SHUTTER, door.origin());
 
     context.runAtTick(
-        8,
+        RisingTestSupport.fullRiseTicks(context, door) / 2,
         () -> {
           final int bottom = DoorTestSupport.coverAt(context, door.posAt(0, 0));
           final int top = DoorTestSupport.coverAt(context, door.posAt(0, 1));

@@ -219,7 +219,7 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyPartChangesInTheSameTick(TestContext context) {
+  public void everyPartSwingsTogetherAndFreesTheDoorwayOnceTurned(TestContext context) {
     final DoorStructure door = MultiBlockTestSupport.place(context, 4, 3, true);
     final ServerWorld world = context.getWorld();
 
@@ -237,12 +237,16 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
           "The leaf should occupy the space it swung into: " + pos);
     }
     final Set<BlockPos> stillHeld = Set.copyOf(door.openPositions());
-    for (final BlockPos pos : door.positions()) {
-      context.assertTrue(
-          stillHeld.contains(pos) || world.getBlockState(pos).isAir(),
-          "The leaf should have left the doorway behind it: " + pos);
-    }
-    context.complete();
+    context.runAtTick(
+        DoorTestSupport.settledAfterLongestSwing(world.getBlockState(door.origin()).getBlock()),
+        () -> {
+          for (final BlockPos pos : door.positions()) {
+            context.assertTrue(
+                stillHeld.contains(pos) || world.getBlockState(pos).isAir(),
+                "The leaf should have left the doorway behind it once turned: " + pos);
+          }
+          context.complete();
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

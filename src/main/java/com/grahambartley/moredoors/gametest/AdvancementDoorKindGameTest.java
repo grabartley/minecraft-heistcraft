@@ -27,8 +27,6 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
   private static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
   private static final Direction FACING = Direction.NORTH;
   private static final int TICK_LIMIT = 80;
-  private static final int SETTLED =
-      DoorTestSupport.settledAfterLongestSwing(DoorTestSupport.doorNamed("drawbridge_door"));
   private static final int DECK_LENGTH = 3;
   private static final int WIDTH = 3;
   private static final int TOO_FAR = 20;
@@ -41,7 +39,7 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
     final ServerPlayerEntity player = ConnectedTestPlayer.join(context).inSurvival().player();
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           walk(context, player, bridge, 0, DECK_LENGTH - 1);
           context.assertTrue(
@@ -57,7 +55,7 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
     final ServerPlayerEntity player = ConnectedTestPlayer.join(context).inSurvival().player();
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           walk(context, player, bridge, 0, DECK_LENGTH - 2);
           context.assertFalse(
@@ -73,7 +71,7 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
     final ServerPlayerEntity player = ConnectedTestPlayer.join(context).inSurvival().player();
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           walk(context, player, bridge, 0, DECK_LENGTH - 1);
           context.assertFalse(
@@ -185,5 +183,9 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
     wolf.setOwnerUuid(owner.getUuid());
     wolf.setTamed(true, true);
     world.getBlockState(flap).onEntityCollision(world, flap, wolf);
+  }
+
+  private static int settled() {
+    return DoorTestSupport.settledAfterLongestSwing(DoorTestSupport.doorNamed("drawbridge_door"));
   }
 }

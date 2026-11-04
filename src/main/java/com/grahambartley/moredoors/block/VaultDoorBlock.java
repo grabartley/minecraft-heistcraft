@@ -15,13 +15,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldAccess;
 
 public class VaultDoorBlock extends AnimatedLeafDoorBlock {
 
@@ -41,35 +35,13 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
 
   @Override
   public boolean isController(final BlockState state) {
-    final DoorColumn column = state.get(COLUMN);
-    return state.get(SEGMENT) == DoorSegment.BOTTOM
-        && (column == DoorColumn.ONLY || column == DoorColumn.FIRST)
+    return super.isController(state)
         && state.get(HINGE) == DoorHinges.hingedAtFirstColumn(state.get(FACING));
   }
 
   @Override
   public MapCodec<? extends VaultDoorBlock> getCodec() {
     return CODEC;
-  }
-
-  @Override
-  protected VoxelShape getOutlineShape(
-      final BlockState state,
-      final BlockView world,
-      final BlockPos pos,
-      final ShapeContext context) {
-    if (!state.get(MOVING)) {
-      return super.getOutlineShape(state, world, pos, context);
-    }
-    return VoxelShapes.union(
-        super.getOutlineShape(state.with(OPEN, false), world, pos, context),
-        super.getOutlineShape(state.with(OPEN, true), world, pos, context));
-  }
-
-  @Override
-  protected BlockState keptThroughNeighborUpdate(
-      final WorldAccess world, final BlockPos pos, final BlockState updated, final BlockState own) {
-    return super.keptThroughNeighborUpdate(world, pos, updated, own).with(MOVING, own.get(MOVING));
   }
 
   @Override
@@ -102,17 +74,13 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
   }
 
   @Override
-  public SoundCue travel() {
-    return VaultTravelSounds.turn();
-  }
-
-  @Override
   public int travelEveryTicks() {
     return VaultTravelSounds.TURN_EVERY_TICKS;
   }
 
   @Override
-  public int swingTicksIn(final ServerWorld world) {
+  public int swingTicksIn(
+      final ServerWorld world, final DoorStructure structure, final boolean open) {
     return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
   }
 

@@ -47,14 +47,8 @@ public final class ModHatches {
       final HatchDefinition definition, final DoorRegistrations registrations) {
     final HatchBlock block =
         definition.heavy()
-            ? new VaultHatchBlock(
-                definition.blockSetType(),
-                definition.swingTicks(),
-                definition.blockSettings().get())
-            : new HatchBlock(
-                definition.blockSetType(),
-                definition.swingTicks(),
-                definition.blockSettings().get());
+            ? new VaultHatchBlock(definition.blockSetType(), definition.blockSettings().get())
+            : new HatchBlock(definition.blockSetType(), definition.blockSettings().get());
     final HatchItem item = new HatchItem(block, new Item.Settings());
     registrations.registerBlock(definition.id(), block);
     registrations.registerItem(definition.id(), item);

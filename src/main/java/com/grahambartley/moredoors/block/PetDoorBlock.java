@@ -29,7 +29,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
-public class PetDoorBlock extends BaseDoorBlock {
+public class PetDoorBlock extends AnimatedLeafDoorBlock {
 
   public static final EnumProperty<PetFlap> FLAP = EnumProperty.of("flap", PetFlap.class);
   public static final int FLAP_SETTLE_TICKS = 10;

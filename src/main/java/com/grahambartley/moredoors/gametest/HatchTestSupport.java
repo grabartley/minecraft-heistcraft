@@ -142,10 +142,10 @@ public final class HatchTestSupport {
   }
 
   public static int settleTicks(final HatchBlock hatch) {
-    return (hatch instanceof VaultHatchBlock
-            ? VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS)
-            : hatch.swingTicks())
-        + AnimatedLeafToggle.STEP_TICKS
-        + 2;
+    return hatch instanceof VaultHatchBlock
+        ? VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS)
+            + AnimatedLeafToggle.STEP_TICKS
+            + 2
+        : DoorTestSupport.settledAfterLongestSwing(hatch);
   }
 }

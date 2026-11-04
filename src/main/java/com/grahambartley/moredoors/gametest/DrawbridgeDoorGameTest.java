@@ -35,7 +35,8 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 200;
   private static final String STYLE = "drawbridge_door";
   private static final Direction FACING = Direction.NORTH;
-  private static final int SETTLED = AnimatedLeafDoor.SWING_TICKS + 5;
+  private static final int SETTLED =
+      DoorTestSupport.settledAfterLongestSwing(DoorTestSupport.doorNamed(STYLE));
 
   private static DrawbridgeDoorBlock drawbridge() {
     return (DrawbridgeDoorBlock) DoorTestSupport.doorNamed(STYLE);

@@ -98,6 +98,8 @@ public class MoreDoorsClient implements ClientModInitializer {
         ModBlockEntities.automaticDoor(), SlidingDoorRenderer::new);
     BlockEntityRendererFactories.register(
         ModBlockEntities.animatedLeaf(), AnimatedLeafRenderer::new);
+    BlockEntityRendererFactories.register(
+        ModBlockEntities.dyedAnimatedLeaf(), AnimatedLeafRenderer::new);
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();

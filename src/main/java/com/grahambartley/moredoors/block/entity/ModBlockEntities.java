@@ -36,6 +36,9 @@ public final class ModBlockEntities {
   public static final Identifier ANIMATED_LEAF_ID =
       Identifier.of(MoreDoors.MOD_ID, "animated_leaf_door");
 
+  public static final Identifier DYED_ANIMATED_LEAF_ID =
+      Identifier.of(MoreDoors.MOD_ID, "dyed_animated_leaf");
+
   public static final Identifier HATCH_ID = Identifier.of(MoreDoors.MOD_ID, "hatch");
 
   private static BlockEntityType<SlidingDoorBlockEntity> slidingDoor;
@@ -43,6 +46,7 @@ public final class ModBlockEntities {
   private static BlockEntityType<DyedSlidingDoorBlockEntity> dyedSlidingDoor;
   private static BlockEntityType<AutomaticDoorBlockEntity> automaticDoor;
   private static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf;
+  private static BlockEntityType<DyedAnimatedLeafBlockEntity> dyedAnimatedLeaf;
   private static BlockEntityType<HatchBlockEntity> hatch;
 
   private ModBlockEntities() {}
@@ -80,9 +84,19 @@ public final class ModBlockEntities {
             ANIMATED_LEAF_ID,
             AnimatedLeafBlockEntity::new,
             Stream.concat(
-                    Arrays.stream(blocks(doors, AnimatedLeafDoor.class::isInstance)),
+                    Arrays.stream(
+                        blocks(
+                            doors,
+                            block ->
+                                block instanceof AnimatedLeafDoor
+                                    && !(block instanceof DyedDoorBlock))),
                     Stream.of(VaultBlocks.sealedDoor()))
                 .toArray(Block[]::new));
+    dyedAnimatedLeaf =
+        register(
+            DYED_ANIMATED_LEAF_ID,
+            DyedAnimatedLeafBlockEntity::new,
+            blocks(doors, DyedDoorBlock.class::isInstance));
   }
 
   public static void registerHatches(final List<RegisteredHatch> hatches) {
@@ -125,6 +139,10 @@ public final class ModBlockEntities {
 
   public static BlockEntityType<AnimatedLeafBlockEntity> animatedLeaf() {
     return registered(animatedLeaf);
+  }
+
+  public static BlockEntityType<DyedAnimatedLeafBlockEntity> dyedAnimatedLeaf() {
+    return registered(dyedAnimatedLeaf);
   }
 
   public static BlockEntityType<HatchBlockEntity> hatch() {

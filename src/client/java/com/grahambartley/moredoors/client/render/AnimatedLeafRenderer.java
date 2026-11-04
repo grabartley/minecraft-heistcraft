@@ -20,11 +20,14 @@ import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedLeafBlockEntity> {
 
   private static final double HALF_WAY = 0.5;
+
+  private final Random random = Random.create();
 
   public AnimatedLeafRenderer(final BlockEntityRendererFactory.Context context) {}
 
@@ -62,18 +65,19 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
             closed.getX() - controller.getX() - leaf.pivot().x,
             closed.getY() - controller.getY() - leaf.pivot().y,
             closed.getZ() - controller.getZ() - leaf.pivot().z);
+        final BlockPos lit = swing < HALF_WAY ? closed : structure.openPosAt(column, row);
         blocks
             .getModelRenderer()
             .render(
-                matrices.peek(),
-                consumers.getBuffer(RenderLayers.getEntityBlockLayer(state, false)),
-                state,
+                world,
                 blocks.getModel(state),
-                1.0f,
-                1.0f,
-                1.0f,
-                WorldRenderer.getLightmapCoordinates(
-                    world, swing < HALF_WAY ? closed : structure.openPosAt(column, row)),
+                state,
+                lit,
+                matrices,
+                consumers.getBuffer(RenderLayers.getMovingBlockLayer(state)),
+                false,
+                random,
+                state.getRenderingSeed(lit),
                 OverlayTexture.DEFAULT_UV);
         matrices.pop();
       }

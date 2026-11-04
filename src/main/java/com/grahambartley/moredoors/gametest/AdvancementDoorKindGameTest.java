@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.DrawbridgeDoorBlock;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
@@ -28,7 +27,8 @@ public final class AdvancementDoorKindGameTest implements FabricGameTest {
   private static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
   private static final Direction FACING = Direction.NORTH;
   private static final int TICK_LIMIT = 80;
-  private static final int SETTLED = AnimatedLeafDoor.SWING_TICKS + 5;
+  private static final int SETTLED =
+      DoorTestSupport.settledAfterLongestSwing(DoorTestSupport.doorNamed("drawbridge_door"));
   private static final int DECK_LENGTH = 3;
   private static final int WIDTH = 3;
   private static final int TOO_FAR = 20;

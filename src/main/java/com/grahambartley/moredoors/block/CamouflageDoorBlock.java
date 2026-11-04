@@ -22,7 +22,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-public class CamouflageDoorBlock extends BaseDoorBlock {
+public class CamouflageDoorBlock extends AnimatedLeafDoorBlock {
 
   public static final int LEAF_PIXELS = 4;
   public static final double LEAF_THICKNESS = LEAF_PIXELS / 16.0;
@@ -63,7 +63,7 @@ public class CamouflageDoorBlock extends BaseDoorBlock {
   }
 
   @Override
-  protected VoxelShape getOutlineShape(
+  protected VoxelShape restingShape(
       final BlockState state,
       final BlockView world,
       final BlockPos pos,

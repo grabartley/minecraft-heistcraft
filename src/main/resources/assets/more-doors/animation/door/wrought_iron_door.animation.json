@@ -1,0 +1,45 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"open": {
+			"animation_length": 0.25,
+			"bones": {
+				"leaf": {
+					"rotation": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"0.075": [
+							"0",
+							"-13.5",
+							"0"
+						],
+						"0.1833": {
+							"pre": [
+								"0",
+								"-77.4",
+								"0"
+							],
+							"post": [
+								"0",
+								"-77.4",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.25": {
+							"post": [
+								"0",
+								"-90",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

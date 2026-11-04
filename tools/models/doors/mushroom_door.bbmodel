@@ -1,0 +1,217 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "free",
+		"box_uv": false
+	},
+	"name": "mushroom_door",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"name": "leaf_panel",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				3,
+				32,
+				16
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.5,
+				16,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						3,
+						16
+					]
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						3,
+						16
+					]
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						16
+					]
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						3,
+						16
+					]
+				}
+			},
+			"type": "cube",
+			"uuid": "09c14d65-c765-4272-bcdd-9c988bb3d1c0"
+		}
+	],
+	"groups": [
+		{
+			"name": "leaf",
+			"uuid": "54e92165-e9b5-4060-8f0c-9b8ed1ae8788",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"export": true,
+			"visibility": true,
+			"mirror_uv": false,
+			"reset": false,
+			"color": 0,
+			"autouv": 0,
+			"shade": true,
+			"locked": false
+		}
+	],
+	"outliner": [
+		{
+			"uuid": "54e92165-e9b5-4060-8f0c-9b8ed1ae8788",
+			"isOpen": false,
+			"children": [
+				"09c14d65-c765-4272-bcdd-9c988bb3d1c0"
+			]
+		}
+	],
+	"textures": [],
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "local-agent-mode-bbmodel",
+	"animations": [
+		{
+			"uuid": "c799688d-fa77-4896-9920-3354ce0e47ce",
+			"name": "open",
+			"loop": "once",
+			"override": false,
+			"length": 0.15,
+			"snapping": 120,
+			"selected": false,
+			"anim_time_update": "",
+			"blend_weight": "",
+			"start_delay": "",
+			"loop_delay": "",
+			"animators": {
+				"54e92165-e9b5-4060-8f0c-9b8ed1ae8788": {
+					"name": "leaf",
+					"type": "bone",
+					"keyframes": [
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "0",
+									"z": "0"
+								}
+							],
+							"uuid": "3d6f00cb-150d-491f-91dc-b9cc4588c4ae",
+							"time": 0,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "54",
+									"z": "0"
+								}
+							],
+							"uuid": "a69317ad-cb75-45ed-ba8f-310e7891722e",
+							"time": 0.05,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "83.7",
+									"z": "0"
+								}
+							],
+							"uuid": "d34a53bd-58db-4842-9c9a-303999553aff",
+							"time": 0.1083,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "90",
+									"z": "0"
+								}
+							],
+							"uuid": "0b2fe199-964b-4341-8cb4-963264eff2bb",
+							"time": 0.15,
+							"color": -1,
+							"interpolation": "catmullrom"
+						}
+					]
+				}
+			}
+		}
+	]
+}

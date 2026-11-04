@@ -56,7 +56,7 @@ public record MotionClip(float seconds, List<MotionClip.Key> keys) {
 
   Vec3d valueAt(final double time) {
     int next = 0;
-    while (next < keys.size() && keys.get(next).time() < time) {
+    while (next < keys.size() && keys.get(next).time() <= time) {
       next++;
     }
     if (next == 0) {

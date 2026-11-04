@@ -1,0 +1,45 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"open": {
+			"animation_length": 0.3,
+			"bones": {
+				"panel": {
+					"position": {
+						"0.0": [
+							"0",
+							"0",
+							"0"
+						],
+						"0.075": [
+							"-1.92",
+							"0",
+							"0"
+						],
+						"0.225": {
+							"pre": [
+								"-14.08",
+								"0",
+								"0"
+							],
+							"post": [
+								"-14.08",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.3": {
+							"post": [
+								"-16",
+								"0",
+								"0"
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		}
+	}
+}

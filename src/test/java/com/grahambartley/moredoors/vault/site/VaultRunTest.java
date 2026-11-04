@@ -47,12 +47,12 @@ class VaultRunTest {
   }
 
   @Test
-  @DisplayName("taking the top prize owes that player a getaway, paid only once")
+  @DisplayName("taking the top prize owes that player a getaway, until it is paid or lost")
   void getaways() {
     final VaultRun owed = VaultRun.quiet().withTopPrize(PLAYER);
     assertTrue(owed.owesGetaway(PLAYER));
     assertFalse(owed.owesGetaway(UUID.randomUUID()));
-    assertFalse(owed.withGetawayPaid(PLAYER).owesGetaway(PLAYER));
+    assertFalse(owed.withoutGetaway(PLAYER).owesGetaway(PLAYER));
     assertFalse(VaultRun.quiet().owesGetaway(PLAYER));
   }
 

@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault.loot;
 
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.vault.VaultType;
 import java.util.List;
 import net.minecraft.util.math.random.Random;
 
@@ -10,12 +11,11 @@ public final class BoxLockRules {
 
   private BoxLockRules() {}
 
-  public static BoxLock roll(
-      final DepositBoxKind kind, final List<LockMetal> siteMetals, final Random random) {
-    final LockMetal top = siteMetals.getLast();
+  public static BoxLock roll(final DepositBoxKind kind, final VaultType type, final Random random) {
+    final List<LockMetal> siteMetals = type.metals();
     return switch (kind) {
-      case TOP -> BoxLock.of(top);
-      case BONUS -> BoxLock.of(top).harder();
+      case TOP -> BoxLock.of(type.topMetal());
+      case BONUS -> BoxLock.of(type.topMetal()).harder();
       case RESCUE -> BoxLock.NONE;
       case ORDINARY ->
           random.nextFloat() < ORDINARY_LOCK_CHANCE

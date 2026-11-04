@@ -22,4 +22,4 @@ Taking the top prize marks the player as owed a getaway. Leaving the structure a
 
 ## Consequences
 
-Boxes in vaults scanned before this change have no locks. Holding a key at a door now turns its lock instead of opening the door, so a player who wants to walk through switches to another item first.
+Boxes in vaults scanned before this change have no locks. The owed getaway is saved in the field that used to record top prizes, so a player who took a top prize before this change is paid a getaway the next time they leave that vault alive. Dying inside a vault loses the getaway. Holding a key at a door now turns its lock instead of opening the door, so a player who wants to walk through switches to another item first.

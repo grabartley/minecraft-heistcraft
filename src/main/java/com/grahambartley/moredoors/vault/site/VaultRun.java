@@ -186,7 +186,7 @@ public record VaultRun(
     return getawaysOwed.contains(player);
   }
 
-  public VaultRun withGetawayPaid(final UUID player) {
+  public VaultRun withoutGetaway(final UUID player) {
     return edited(edit -> edit.getawaysOwed = removed(getawaysOwed, player));
   }
 

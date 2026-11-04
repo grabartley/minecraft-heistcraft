@@ -5,6 +5,9 @@ import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -14,6 +17,17 @@ public final class GetawayReward {
 
   public static void register() {
     VaultEvents.LEFT.register(GetawayReward::onLeft);
+    ServerLivingEntityEvents.AFTER_DEATH.register(GetawayReward::onDeath);
+  }
+
+  private static void onDeath(final LivingEntity entity, final DamageSource source) {
+    if (entity instanceof ServerPlayerEntity player) {
+      final VaultSites sites = VaultSites.of(player.getServerWorld());
+      sites
+          .at(player.getBlockPos())
+          .ifPresent(
+              site -> sites.updateRun(site.key(), run -> run.withoutGetaway(player.getUuid())));
+    }
   }
 
   private static void onLeft(
@@ -24,7 +38,7 @@ public final class GetawayReward {
     if (!GetawayRules.pays(run, id, player.isAlive() && !player.isRemoved())) {
       return;
     }
-    sites.updateRun(site.key(), current -> current.withGetawayPaid(id));
+    sites.updateRun(site.key(), current -> current.withoutGetaway(id));
     GetawayLootRoll.roll(world, player, run.cleanRuns().contains(id))
         .forEach(stack -> player.getInventory().offerOrDrop(stack));
     GetawayCelebration.celebrate(world, player);

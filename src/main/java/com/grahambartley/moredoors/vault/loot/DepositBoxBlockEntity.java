@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.vault.loot;
 
-import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.pick.PickTarget;
 import com.grahambartley.moredoors.sound.SoundCue;
@@ -104,7 +103,7 @@ public final class DepositBoxBlockEntity extends BlockEntity implements PickTarg
 
   @Override
   public boolean isPickable() {
-    return ServerConfigHolder.current().locks().lockpickingEnabled();
+    return BoxPicking.locksApply();
   }
 
   @Override

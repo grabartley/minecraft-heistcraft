@@ -32,7 +32,11 @@ public enum BoxLock implements StringIdentifiable {
   }
 
   public BoxLock harder() {
-    return this == NONE || this == DIAMOND ? this : values()[ordinal() + 1];
+    if (metal == null) {
+      return this;
+    }
+    final LockMetal[] metals = LockMetal.values();
+    return of(metals[Math.min(metal.ordinal() + 1, metals.length - 1)]);
   }
 
   @Override

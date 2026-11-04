@@ -64,6 +64,18 @@ public final class GetawayRewardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void dyingInsideLosesTheGetaway(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final ServerPlayerEntity player = looting(context, rig, DepositBoxKind.TOP);
+
+    player.kill();
+
+    context.assertFalse(
+        rig.site().run().owesGetaway(player.getUuid()), "Dying inside should lose the getaway");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void leavingWithoutTheTopPrizePaysNothing(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = looting(context, rig, DepositBoxKind.ORDINARY);

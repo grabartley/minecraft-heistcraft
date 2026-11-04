@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.vault.loot;
 
-import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.vault.site.VaultFixture;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.world.VaultFixtureBlock;
@@ -91,11 +90,10 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
   @Override
   public void found(
       final ServerWorld world, final VaultSite site, final BlockPos pos, final BlockState state) {
-    if (ServerConfigHolder.current().locks().lockpickingEnabled()) {
+    if (BoxPicking.locksApply()) {
       world.setBlockState(
           pos,
-          state.with(
-              LOCK, BoxLockRules.roll(state.get(KIND), site.type().metals(), world.getRandom())),
+          state.with(LOCK, BoxLockRules.roll(state.get(KIND), site.type(), world.getRandom())),
           Block.NOTIFY_LISTENERS);
     }
   }
@@ -128,7 +126,7 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
       final BlockHitResult hit) {
     if (world instanceof ServerWorld server
         && player instanceof ServerPlayerEntity opener
-        && !BoxPicking.claims(server, pos, state, opener)) {
+        && !BoxPicking.claims(server, pos, opener)) {
       DepositBoxOpening.open(server, pos, state, opener);
     }
     return ActionResult.success(world.isClient());

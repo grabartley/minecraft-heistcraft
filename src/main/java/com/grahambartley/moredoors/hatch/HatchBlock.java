@@ -109,9 +109,13 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
     return blockSetType;
   }
 
-  @Override
   public int swingTicks() {
     return swingTicks;
+  }
+
+  @Override
+  public int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
+    return swingTicks();
   }
 
   @Override

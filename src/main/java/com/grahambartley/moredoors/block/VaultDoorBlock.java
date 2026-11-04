@@ -82,7 +82,7 @@ public class VaultDoorBlock extends AnimatedLeafDoorBlock {
     if (!roomy) {
       return Optional.of(open ? RefusalReason.NO_ROOM_TO_SWING : RefusalReason.DOORWAY_OBSTRUCTED);
     }
-    final int leaves = structure.isDouble() ? 2 : 1;
+    final int leaves = structure.leafCount();
     for (int leaf = 0; leaf < leaves; leaf++) {
       if (!LeafSweeps.isClear(world, LeafSweeps.swing(structure, leaf))) {
         return Optional.of(RefusalReason.SOMEONE_IN_THE_WAY);

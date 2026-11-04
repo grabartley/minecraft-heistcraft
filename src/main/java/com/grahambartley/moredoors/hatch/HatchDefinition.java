@@ -1,7 +1,6 @@
 package com.grahambartley.moredoors.hatch;
 
 import com.grahambartley.moredoors.MoreDoors;
-import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.lock.BuiltInLockSlot;
 import com.grahambartley.moredoors.registry.DoorTransparency;
 import java.util.Optional;
@@ -54,13 +53,7 @@ public record HatchDefinition(
 
   public HatchDefinition heavyWith(final BuiltInLockSlot slot) {
     return new HatchDefinition(
-        name,
-        blockSetType,
-        blockSettings,
-        AnimatedLeafDoor.SWING_TICKS,
-        transparency,
-        Optional.of(slot),
-        true);
+        name, blockSetType, blockSettings, swingTicks, transparency, Optional.of(slot), true);
   }
 
   public Identifier id() {

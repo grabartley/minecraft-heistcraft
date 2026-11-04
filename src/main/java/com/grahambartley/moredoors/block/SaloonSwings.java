@@ -2,7 +2,7 @@ package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.structure.DoorSwing;
 import com.grahambartley.moredoors.structure.DoorTravelTime;
-import com.grahambartley.moredoors.structure.LeafHinge;
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingCell;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.util.List;
@@ -41,8 +41,7 @@ public final class SaloonSwings {
         lowerPos,
         List.of(
             new SwingLeaf(
-                pivot(lower.get(DoorBlock.FACING), hinge),
-                Direction.Axis.Y,
+                new Hinge(pivot(lower.get(DoorBlock.FACING), hinge), Direction.Axis.Y),
                 degrees(hinge, from),
                 degrees(hinge, to),
                 DoorTravelTime.swingTicks(1, HEIGHT),
@@ -61,6 +60,6 @@ public final class SaloonSwings {
   public static Vec3d pivot(final Direction facing, final DoorHinge hinge) {
     final Vec3d inModel = new Vec3d(0.5, 0.0, hinge == DoorHinge.LEFT ? 0.0 : 1.0);
     final float modelTurn = (facing.asRotation() + MODEL_TURN_FROM_EAST) % WHOLE_TURN;
-    return LeafHinge.turned(inModel.subtract(CENTRE), Direction.Axis.Y, -modelTurn).add(CENTRE);
+    return new Hinge(CENTRE, Direction.Axis.Y).turned(inModel, -modelTurn);
   }
 }

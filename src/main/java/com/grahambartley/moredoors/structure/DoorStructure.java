@@ -79,6 +79,10 @@ public record DoorStructure(
     return DoorLeafSplit.isDouble(width, leftLeafWidth);
   }
 
+  public int leafCount() {
+    return isDouble() ? 2 : 1;
+  }
+
   public int rightLeafWidth() {
     return width - leftLeafWidth;
   }

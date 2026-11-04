@@ -56,12 +56,11 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
         final BlockState state =
             DoorStructurePlacer.stateFor(block, structure, column, row).with(DoorBlock.OPEN, false);
         matrices.push();
-        matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-        matrices.multiply(leaf.rotationAt(swing));
+        leaf.turn(matrices, swing);
         matrices.translate(
-            closed.getX() - controller.getX() - leaf.pivot().x,
-            closed.getY() - controller.getY() - leaf.pivot().y,
-            closed.getZ() - controller.getZ() - leaf.pivot().z);
+            closed.getX() - controller.getX(),
+            closed.getY() - controller.getY(),
+            closed.getZ() - controller.getZ());
         blocks
             .getModelRenderer()
             .render(

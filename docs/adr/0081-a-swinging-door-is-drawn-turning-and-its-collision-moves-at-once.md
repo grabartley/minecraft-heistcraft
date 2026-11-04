@@ -25,4 +25,4 @@ The collision does not follow the leaf. A player can step through a door that is
 
 The chunk is rebuilt off the main thread, so its timing is not exact. A swing can start with a frame of the door at rest under the drawn leaf, and at the end the drawn leaf and the rebuilt chunk can overlap for up to two ticks, or the leaf can pop if the rebuild takes longer.
 
-A player who comes into range during a swing sees the door at rest, and a client that misses the packet sees the door snap as before. The pet door's flap still snaps between its poses.
+A door broken part way through a swing is still drawn turning until the swing ends, about a second at most. A player who comes into range during a swing sees the door at rest, and a client that misses the packet sees the door snap as before. The pet door's flap still snaps between its poses.

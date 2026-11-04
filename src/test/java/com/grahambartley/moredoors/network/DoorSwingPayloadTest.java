@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.registry.DoorSettings;
 import com.grahambartley.moredoors.structure.DoorSwing;
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingCell;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import io.netty.buffer.Unpooled;
@@ -49,9 +50,14 @@ class DoorSwingPayloadTest {
         new DoorSwing(
             new BlockPos(-30_000, 70, 12),
             List.of(
-                new SwingLeaf(new Vec3d(0.5, 0.0, 0.1875), axis, 0.0f, -90.0f, 10, List.of(cell)),
                 new SwingLeaf(
-                    new Vec3d(3.5, 0.0, 0.1875), axis, 90.0f, 0.0f, 10, List.of(cell, cell))));
+                    new Hinge(new Vec3d(0.5, 0.0, 0.1875), axis), 0.0f, -90.0f, 10, List.of(cell)),
+                new SwingLeaf(
+                    new Hinge(new Vec3d(3.5, 0.0, 0.1875), axis),
+                    90.0f,
+                    0.0f,
+                    10,
+                    List.of(cell, cell))));
     final RegistryByteBuf buf =
         new RegistryByteBuf(Unpooled.buffer(), DynamicRegistryManager.EMPTY);
 

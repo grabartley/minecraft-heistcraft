@@ -60,6 +60,11 @@ class AnimatedLeafDoorBlockTest {
         public int travelEveryTicks() {
           return 1;
         }
+
+        @Override
+        public int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
+          return 1;
+        }
       };
 
   @Test

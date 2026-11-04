@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import com.grahambartley.moredoors.structure.Hinge;
+import com.grahambartley.moredoors.structure.LeafOpening;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -18,7 +20,8 @@ class DrawbridgeChainRendererTest {
   private final DoorStructure door =
       DoorStructurePlacer.structureFor(new Opening(BlockPos.ORIGIN, Direction.NORTH, 3, 3), false);
   private final LeafSwing leaf =
-      new LeafSwing(new Vec3d(0.5, 0.0, 0.9), Direction.Axis.X, 90.0f, 3);
+      new LeafSwing(
+          new LeafOpening(new Hinge(new Vec3d(0.5, 0.0, 0.9), Direction.Axis.X), 90.0f), 3);
 
   @Test
   @DisplayName("a chain's anchor stays in the doorway head however far the deck has lowered")

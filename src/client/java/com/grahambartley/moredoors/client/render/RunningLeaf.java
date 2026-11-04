@@ -5,6 +5,8 @@ import net.minecraft.util.math.BlockPos;
 
 public record RunningLeaf(BlockPos key, SwingLeaf leaf, double startTick) {
 
+  public static final int HOLD_TICKS = 2;
+
   public float degreesAt(final double now) {
     return leaf.degreesAt(LeafEasing.smooth(leaf.progressAt(now - startTick)));
   }
@@ -14,7 +16,7 @@ public record RunningLeaf(BlockPos key, SwingLeaf leaf, double startTick) {
   }
 
   public boolean isDrawnAt(final double now) {
-    return now - startTick < leaf.ticks() + ClientDoorSwings.HOLD_TICKS;
+    return now - startTick < leaf.ticks() + HOLD_TICKS;
   }
 
   public RunningLeaf carriedOnBy(final SwingLeaf next, final double now) {

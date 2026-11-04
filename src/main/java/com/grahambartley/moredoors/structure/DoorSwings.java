@@ -26,8 +26,7 @@ public final class DoorSwings {
       if (rows.isEmpty()) {
         continue;
       }
-      final int leafCount = structure.isDouble() ? 2 : 1;
-      for (int leaf = 0; leaf < leafCount; leaf++) {
+      for (int leaf = 0; leaf < structure.leafCount(); leaf++) {
         leaves.add(leafSwing(block, structure, leaf, rows, opening));
       }
     }
@@ -40,7 +39,7 @@ public final class DoorSwings {
       final int leaf,
       final List<Integer> rows,
       final boolean opening) {
-    final LeafHinge hinge = LeafHinge.of(block, structure, leaf);
+    final LeafOpening turn = LeafOpening.of(block, structure, leaf);
     final List<SwingCell> cells = new ArrayList<>();
     for (int column = 0; column < structure.width(); column++) {
       if (structure.leafOf(column) != leaf) {
@@ -54,10 +53,9 @@ public final class DoorSwings {
                 block.closedCell(structure, column, row).with(DoorBlock.OPEN, false)));
       }
     }
-    final float open = hinge.degreesWhenOpen();
+    final float open = turn.degreesWhenOpen();
     return new SwingLeaf(
-        hinge.pivot(),
-        hinge.axis(),
+        turn.hinge(),
         opening ? 0.0f : open,
         opening ? open : 0.0f,
         DoorTravelTime.swingTicks(structure.leafWidth(leaf), rows.size()),

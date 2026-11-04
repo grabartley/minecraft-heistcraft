@@ -3,19 +3,17 @@ package com.grahambartley.moredoors.client.render;
 import com.grahambartley.moredoors.structure.DoorSwing;
 import com.grahambartley.moredoors.structure.SwingCell;
 import com.grahambartley.moredoors.structure.SwingLeaf;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.util.math.BlockPos;
 
 public final class ClientDoorSwings {
 
-  public static final int HOLD_TICKS = 2;
-
-  private final List<RunningLeaf> running = new CopyOnWriteArrayList<>();
+  private final List<RunningLeaf> running = new ArrayList<>();
   private final Set<BlockPos> hidden = ConcurrentHashMap.newKeySet();
   private Object world;
 

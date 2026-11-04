@@ -14,13 +14,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.EmptyBlockView;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class LeafHingeTest {
+class LeafOpeningTest {
 
   private static final double EPSILON = 1.0e-4;
 
@@ -45,27 +44,16 @@ class LeafHingeTest {
   @DisplayName("a quarter turn about the hinge carries the shut hinge cell onto its open shape")
   void aQuarterTurnLandsOnTheOpenShape(final Direction facing) {
     final DoorStructure door = new DoorStructure(BlockPos.ORIGIN, facing, 4, 2, 2);
-    for (int leaf = 0; leaf < 2; leaf++) {
-      final LeafHinge hinge = LeafHinge.of(block, door, leaf);
+    for (int leaf = 0; leaf < door.leafCount(); leaf++) {
+      final LeafOpening opening = LeafOpening.of(block, door, leaf);
       final Vec3d landed =
-          LeafHinge.turned(
-                  hingeCellCentre(door, leaf, false).subtract(hinge.pivot()),
-                  hinge.axis(),
-                  hinge.degreesWhenOpen())
-              .add(hinge.pivot());
+          opening.hinge().turned(hingeCellCentre(door, leaf, false), opening.degreesWhenOpen());
 
-      assertEquals(Direction.Axis.Y, hinge.axis());
+      assertEquals(Direction.Axis.Y, opening.hinge().axis());
+      assertEquals(LeafOpening.QUARTER_TURN, Math.abs(opening.degreesWhenOpen()));
       assertTrue(
           landed.distanceTo(hingeCellCentre(door, leaf, true)) < EPSILON,
           facing + " leaf " + leaf + " landed at " + landed);
     }
-  }
-
-  @Test
-  @DisplayName("a quarter turn about y carries east onto north, as the game turns blocks")
-  void turnedFollowsTheRightHandRule() {
-    final Vec3d turned = LeafHinge.turned(new Vec3d(1, 0, 0), Direction.Axis.Y, 90.0f);
-
-    assertTrue(turned.distanceTo(new Vec3d(0, 0, -1)) < EPSILON, turned.toString());
   }
 }

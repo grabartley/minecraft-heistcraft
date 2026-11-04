@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.structure.DoorSwing;
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingCell;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.util.List;
@@ -27,7 +28,7 @@ class ClientDoorSwingsTest {
 
   private static SwingLeaf leaf(final float from, final float to, final SwingCell... cells) {
     return new SwingLeaf(
-        new Vec3d(0.5, 0.0, 0.5), Direction.Axis.Y, from, to, TICKS, List.of(cells));
+        new Hinge(new Vec3d(0.5, 0.0, 0.5), Direction.Axis.Y), from, to, TICKS, List.of(cells));
   }
 
   private static SwingCell opening(final BlockPos shut) {
@@ -71,7 +72,7 @@ class ClientDoorSwingsTest {
     assertFalse(swings.hides(BOTTOM.north()));
     assertEquals(1, swings.drawable().size());
 
-    swings.tick(WORLD, 100.0 + TICKS + ClientDoorSwings.HOLD_TICKS);
+    swings.tick(WORLD, 100.0 + TICKS + RunningLeaf.HOLD_TICKS);
     assertTrue(swings.drawable().isEmpty());
   }
 
@@ -112,7 +113,7 @@ class ClientDoorSwingsTest {
     final SwingPose pose = swings.poseAt(BOTTOM.north(), 105.0).orElseThrow();
 
     assertEquals(BOTTOM, pose.drawnAt());
-    assertEquals(new Vec3d(4.5, 64.0, 4.5), pose.pivot());
+    assertEquals(new Vec3d(4.5, 64.0, 4.5), pose.hinge().pivot());
     assertTrue(swings.poseAt(BOTTOM, 105.0).isEmpty());
   }
 

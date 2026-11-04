@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.util.List;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class RunningLeafTest {
 
   private static SwingLeaf leaf(final float from, final float to) {
-    return new SwingLeaf(Vec3d.ZERO, Direction.Axis.Y, from, to, 10, List.of());
+    return new SwingLeaf(Hinge.at(Direction.Axis.Y), from, to, 10, List.of());
   }
 
   private final RunningLeaf opening = new RunningLeaf(BlockPos.ORIGIN, leaf(0, 90), 100.0);
@@ -34,8 +34,8 @@ class RunningLeafTest {
   void turnsThenHolds() {
     assertTrue(opening.isTurningAt(109.9));
     assertFalse(opening.isTurningAt(110.0));
-    assertTrue(opening.isDrawnAt(110.0 + ClientDoorSwings.HOLD_TICKS - 0.1));
-    assertFalse(opening.isDrawnAt(110.0 + ClientDoorSwings.HOLD_TICKS));
+    assertTrue(opening.isDrawnAt(110.0 + RunningLeaf.HOLD_TICKS - 0.1));
+    assertFalse(opening.isDrawnAt(110.0 + RunningLeaf.HOLD_TICKS));
   }
 
   @Test

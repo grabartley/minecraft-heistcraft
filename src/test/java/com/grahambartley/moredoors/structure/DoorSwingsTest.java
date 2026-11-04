@@ -42,8 +42,7 @@ class DoorSwingsTest {
   }
 
   private static Vec3d turned(final DoorSwing swing, final SwingLeaf leaf, final Vec3d point) {
-    final Vec3d pivot = Vec3d.of(swing.key()).add(leaf.pivot());
-    return LeafHinge.turned(point.subtract(pivot), leaf.axis(), leaf.toDegrees()).add(pivot);
+    return leaf.hinge().movedBy(Vec3d.of(swing.key())).turned(point, leaf.toDegrees());
   }
 
   @ParameterizedTest

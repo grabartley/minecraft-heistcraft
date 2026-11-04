@@ -64,13 +64,8 @@ public final class DoorSwingRenderer {
       final SwingCell cell,
       final SwingPose pose) {
     matrices.push();
-    matrices.translate(
-        pose.pivot().x - camera.x, pose.pivot().y - camera.y, pose.pivot().z - camera.z);
-    matrices.multiply(pose.rotation());
-    matrices.translate(
-        cell.drawnAt().getX() - pose.pivot().x,
-        cell.drawnAt().getY() - pose.pivot().y,
-        cell.drawnAt().getZ() - pose.pivot().z);
+    matrices.translate(-camera.x, -camera.y, -camera.z);
+    pose.applyTo(matrices);
     blocks
         .getModelRenderer()
         .render(

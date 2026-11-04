@@ -50,9 +50,7 @@ public final class VaultHatchParts {
               .add(along.multiply((structure.height() - 1) / 2.0));
       final float scale = VaultMechanism.wheelScale(leafWidth, structure.height());
       matrices.push();
-      matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-      matrices.multiply(leaf.rotationAt(swing));
-      matrices.translate(-leaf.pivot().x, -leaf.pivot().y, -leaf.pivot().z);
+      leaf.turn(matrices, swing);
       drawFaces(buffer, matrices, centre, scale, spin, light);
       final double edge = leafWidth / 2.0 - VaultMechanism.boltDrawnAt(progress);
       for (int row = 0; row < structure.height(); row++) {

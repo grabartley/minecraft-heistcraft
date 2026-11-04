@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.network;
 
 import com.grahambartley.moredoors.MoreDoors;
 import com.grahambartley.moredoors.structure.DoorSwing;
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingCell;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.util.function.IntFunction;
@@ -43,12 +44,18 @@ public record DoorSwingPayload(DoorSwing swing) implements CustomPayload {
           SwingCell::state,
           SwingCell::new);
 
-  private static final PacketCodec<RegistryByteBuf, SwingLeaf> LEAF =
+  private static final PacketCodec<RegistryByteBuf, Hinge> HINGE =
       PacketCodec.tuple(
           PIVOT,
-          SwingLeaf::pivot,
+          Hinge::pivot,
           PacketCodecs.indexed(AXIS_BY_INDEX, Direction.Axis::ordinal),
-          SwingLeaf::axis,
+          Hinge::axis,
+          Hinge::new);
+
+  private static final PacketCodec<RegistryByteBuf, SwingLeaf> LEAF =
+      PacketCodec.tuple(
+          HINGE,
+          SwingLeaf::hinge,
           PacketCodecs.FLOAT,
           SwingLeaf::fromDegrees,
           PacketCodecs.FLOAT,

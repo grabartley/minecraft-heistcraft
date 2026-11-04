@@ -5,23 +5,17 @@ import com.grahambartley.moredoors.block.CamouflageDoorBlock;
 import com.grahambartley.moredoors.client.render.DoorWorldModels;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.util.Identifier;
 
 public final class CamouflageModels implements ModelLoadingPlugin {
 
-  private final Set<Identifier> doors;
+  private final List<RegisteredDoor> doors;
 
   public CamouflageModels(final List<RegisteredDoor> doors) {
     this.doors =
-        doors.stream()
-            .filter(door -> door.block() instanceof CamouflageDoorBlock)
-            .map(door -> door.definition().id())
-            .collect(Collectors.toUnmodifiableSet());
+        doors.stream().filter(door -> door.block() instanceof CamouflageDoorBlock).toList();
   }
 
   public static void register(final List<RegisteredDoor> doors) {
@@ -35,7 +29,7 @@ public final class CamouflageModels implements ModelLoadingPlugin {
 
   private BakedModel wrapped(
       final BakedModel model, final ModelModifier.AfterBake.Context context) {
-    if (model == null || !DoorWorldModels.isPlacedModelOf(context.topLevelId(), doors)) {
+    if (model == null || DoorWorldModels.placedDoor(context.topLevelId(), doors).isEmpty()) {
       return model;
     }
     return new CamouflageBakedModel(model, MoreDoorsClient.camouflage());

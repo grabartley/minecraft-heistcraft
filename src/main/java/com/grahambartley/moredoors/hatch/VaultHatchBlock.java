@@ -47,7 +47,7 @@ public class VaultHatchBlock extends HatchBlock {
     if (refusal.isPresent()) {
       return refusal;
     }
-    final int leaves = structure.isDouble() ? 2 : 1;
+    final int leaves = structure.leafCount();
     for (int leaf = 0; leaf < leaves; leaf++) {
       if (!LeafSweeps.isClear(world, LeafSweeps.hatchSwing(structure, leaf))) {
         return Optional.of(RefusalReason.SOMEONE_IN_THE_WAY);
@@ -72,7 +72,7 @@ public class VaultHatchBlock extends HatchBlock {
   }
 
   @Override
-  public int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
+  public int swingTicks() {
     return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
   }
 

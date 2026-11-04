@@ -53,12 +53,11 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
             WorldRenderer.getLightmapCoordinates(
                 world, swing < HALF_WAY ? closed : structure.openPosAt(column, row));
         matrices.push();
-        matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-        matrices.multiply(leaf.rotationAt(swing));
+        leaf.turn(matrices, swing);
         matrices.translate(
-            closed.getX() - controller.getX() - leaf.pivot().x,
-            closed.getY() - controller.getY() - leaf.pivot().y,
-            closed.getZ() - controller.getZ() - leaf.pivot().z);
+            closed.getX() - controller.getX(),
+            closed.getY() - controller.getY(),
+            closed.getZ() - controller.getZ());
         draw(blocks, state, matrices, consumers, cellLight);
         matrices.pop();
         if (swing > 0.0 && structure.keepsClosedCell(column, row)) {

@@ -61,9 +61,7 @@ public final class HatchHandles {
       final Direction columns = index == 0 ? structure.facing() : structure.facing().getOpposite();
       final Vec3d cell = cellOfHandle(structure, index);
       matrices.push();
-      matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-      matrices.multiply(leaf.rotationAt(swing));
-      matrices.translate(-leaf.pivot().x, -leaf.pivot().y, -leaf.pivot().z);
+      leaf.turn(matrices, swing);
       matrices.translate(cell.x + 0.5, cell.y, cell.z + 0.5);
       matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(HatchSwings.yawDegrees(columns)));
       matrices.translate(-0.5, 0.0, -0.5);

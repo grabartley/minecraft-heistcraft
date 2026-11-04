@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.structure.DoorSwing;
-import com.grahambartley.moredoors.structure.LeafHinge;
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -82,13 +82,14 @@ class SaloonSwingsTest {
     final Vec3d centre = new Vec3d(0.5, 0.0, 0.5);
     final Vec3d modelHinge =
         new Vec3d(origin.get(0).getAsDouble() / 16.0, 0.0, origin.get(2).getAsDouble() / 16.0);
-    final Vec3d expectedPivot =
-        LeafHinge.turned(modelHinge.subtract(centre), Direction.Axis.Y, -stateTurn).add(centre);
+    final Vec3d expectedPivot = new Hinge(centre, Direction.Axis.Y).turned(modelHinge, -stateTurn);
 
     final SwingLeaf leaf = swingFor(facing, hinge, SaloonSwing.RESTING, swing).leaves().get(0);
 
     assertEquals(rotation.get("angle").getAsFloat(), leaf.toDegrees(), 1.0e-6, variant);
-    assertTrue(expectedPivot.distanceTo(leaf.pivot()) < EPSILON, variant + " " + leaf.pivot());
+    assertTrue(
+        expectedPivot.distanceTo(leaf.hinge().pivot()) < EPSILON,
+        variant + " " + leaf.hinge().pivot());
   }
 
   private DoorSwing swingFor(

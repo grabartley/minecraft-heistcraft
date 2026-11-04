@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.List;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,7 +17,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class SwingLeafTest {
 
   private static SwingLeaf leaf(final float from, final float to, final int ticks) {
-    return new SwingLeaf(Vec3d.ZERO, Direction.Axis.Y, from, to, ticks, List.of());
+    return new SwingLeaf(Hinge.at(Direction.Axis.Y), from, to, ticks, List.of());
   }
 
   @ParameterizedTest
@@ -53,8 +52,7 @@ class SwingLeafTest {
 
   private static SwingLeaf moving(final BlockPos... drawnAt) {
     return new SwingLeaf(
-        Vec3d.ZERO,
-        Direction.Axis.Y,
+        Hinge.at(Direction.Axis.Y),
         0.0f,
         90.0f,
         10,

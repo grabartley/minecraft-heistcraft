@@ -59,9 +59,7 @@ public final class VaultPartsRenderer {
               .add(Vec3d.of(width.getVector()).multiply(along * (leafWidth - 1) / 2.0))
               .add(0.0, (structure.height() - 1) / 2.0, 0.0);
       matrices.push();
-      matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
-      matrices.multiply(leaf.rotationAt(swing));
-      matrices.translate(-leaf.pivot().x, -leaf.pivot().y, -leaf.pivot().z);
+      leaf.turn(matrices, swing);
       final float scale = VaultMechanism.wheelScale(leafWidth, structure.height());
       final float spin = VaultMechanism.wheelDegreesAt(progress);
       drawWheel(

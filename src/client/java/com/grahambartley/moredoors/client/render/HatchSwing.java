@@ -2,7 +2,8 @@ package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.hatch.HatchSwings;
 import com.grahambartley.moredoors.structure.DoorStructure;
-import com.grahambartley.moredoors.structure.LeafHinge;
+import com.grahambartley.moredoors.structure.Hinge;
+import com.grahambartley.moredoors.structure.LeafOpening;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.math.Direction;
@@ -14,7 +15,7 @@ public final class HatchSwing {
 
   public static List<LeafSwing> of(final DoorStructure structure) {
     final List<LeafSwing> leaves = new ArrayList<>(2);
-    final int count = structure.isDouble() ? 2 : 1;
+    final int count = structure.leafCount();
     for (int leaf = 0; leaf < count; leaf++) {
       leaves.add(ofLeaf(structure, leaf));
     }
@@ -27,9 +28,10 @@ public final class HatchSwing {
     final Direction.Axis axis = columns.rotateYClockwise().getAxis();
     final Vec3d lying = Vec3d.of(columns.getVector());
     final float degrees =
-        LeafHinge.turned(lying, axis, LeafHinge.QUARTER_TURN).getY() > 0.0
-            ? LeafHinge.QUARTER_TURN
-            : -LeafHinge.QUARTER_TURN;
-    return new LeafSwing(pivot, axis, degrees, structure.leafWidth(leaf));
+        Hinge.at(axis).turned(lying, LeafOpening.QUARTER_TURN).getY() > 0.0
+            ? LeafOpening.QUARTER_TURN
+            : -LeafOpening.QUARTER_TURN;
+    return new LeafSwing(
+        new LeafOpening(new Hinge(pivot, axis), degrees), structure.leafWidth(leaf));
   }
 }

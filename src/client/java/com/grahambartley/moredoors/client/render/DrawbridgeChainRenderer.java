@@ -29,7 +29,11 @@ public final class DrawbridgeChainRenderer {
     final Vec3d along = Vec3d.of(structure.widthDirection().getVector());
     final double side = last ? structure.width() - 0.5 - SIDE_INSET : SIDE_INSET - 0.5;
     final Vec3d eyeShut =
-        leaf.pivot().add(along.multiply(side)).add(0.0, structure.height() - EYE_DROP, 0.0);
+        leaf.opening()
+            .hinge()
+            .pivot()
+            .add(along.multiply(side))
+            .add(0.0, structure.height() - EYE_DROP, 0.0);
     return new ChainSpan(leaf.swing(eyeShut, swing), eyeShut.add(0.0, EYE_DROP, 0.0));
   }
 

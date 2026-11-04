@@ -6,13 +6,11 @@ import com.grahambartley.moredoors.registry.RegisteredDoor;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.json.ModelVariant;
 import net.minecraft.client.render.model.json.WeightedUnbakedModel;
-import net.minecraft.client.util.ModelIdentifier;
 
 public final class DyedDoorModels implements ModelLoadingPlugin {
 
@@ -34,23 +32,15 @@ public final class DyedDoorModels implements ModelLoadingPlugin {
 
   private BakedModel recolourable(
       final BakedModel model, final ModelModifier.AfterBake.Context context) {
-    final ModelIdentifier topLevel = context.topLevelId();
     if (model == null
-        || topLevel == null
         || !(context.sourceModel() instanceof WeightedUnbakedModel weighted)
         || weighted.getVariants().size() != 1) {
       return model;
     }
-    return styleOf(topLevel)
+    return DoorWorldModels.placedDoor(context.topLevelId(), dyedDoors)
+        .map(RegisteredDoor::name)
         .map(style -> bakeEveryDye(model, style, weighted.getVariants().get(0), context))
         .orElse(model);
-  }
-
-  private Optional<String> styleOf(final ModelIdentifier topLevel) {
-    return dyedDoors.stream()
-        .filter(door -> door.definition().id().equals(topLevel.id()))
-        .map(RegisteredDoor::name)
-        .findFirst();
   }
 
   private static BakedModel bakeEveryDye(

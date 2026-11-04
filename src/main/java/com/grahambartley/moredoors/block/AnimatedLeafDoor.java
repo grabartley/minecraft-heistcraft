@@ -16,8 +16,6 @@ public interface AnimatedLeafDoor extends StructureBlock {
 
   BooleanProperty MOVING = BooleanProperty.of("moving");
 
-  int SWING_TICKS = 40;
-
   Optional<RefusalReason> refusalToHeadFor(
       ServerWorld world, DoorStructure structure, boolean open);
 
@@ -29,13 +27,7 @@ public interface AnimatedLeafDoor extends StructureBlock {
 
   int travelEveryTicks();
 
-  default int swingTicks() {
-    return SWING_TICKS;
-  }
-
-  default int swingTicksIn(final ServerWorld world, final DoorStructure structure) {
-    return swingTicks();
-  }
+  int swingTicksIn(ServerWorld world, DoorStructure structure);
 
   default Optional<SoundCue> travelAt(final double progress) {
     return Optional.of(travel());

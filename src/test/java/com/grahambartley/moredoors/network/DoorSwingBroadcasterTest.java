@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.structure.DoorSwing;
+import com.grahambartley.moredoors.structure.Hinge;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,7 +41,7 @@ class DoorSwingBroadcasterTest {
 
   private static DoorSwing swing() {
     return new DoorSwing(
-        DOOR, List.of(new SwingLeaf(Vec3d.ZERO, Direction.Axis.Y, 0.0f, 90.0f, 7, List.of())));
+        DOOR, List.of(new SwingLeaf(Hinge.at(Direction.Axis.Y), 0.0f, 90.0f, 7, List.of())));
   }
 
   @Test

@@ -4,16 +4,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 
 public record SwingLeaf(
-    Vec3d pivot,
-    Direction.Axis axis,
-    float fromDegrees,
-    float toDegrees,
-    int ticks,
-    List<SwingCell> cells) {
+    Hinge hinge, float fromDegrees, float toDegrees, int ticks, List<SwingCell> cells) {
 
   public SwingLeaf {
     if (ticks < 1) {
@@ -34,7 +27,7 @@ public record SwingLeaf(
     final float whole = Math.abs(toDegrees - fromDegrees);
     final float left = Math.abs(toDegrees - degrees);
     final int remaining = whole == 0.0f ? ticks : Math.max(1, Math.round(ticks * left / whole));
-    return new SwingLeaf(pivot, axis, degrees, toDegrees, remaining, cells);
+    return new SwingLeaf(hinge, degrees, toDegrees, remaining, cells);
   }
 
   public boolean movesTheSameCellsAs(final SwingLeaf other) {

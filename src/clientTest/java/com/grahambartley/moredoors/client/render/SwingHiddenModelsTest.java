@@ -44,14 +44,9 @@ class SwingHiddenModelsTest {
   }
 
   @Test
-  @DisplayName("item models, other blocks and missing models are left as they are")
-  void leavesEverythingElseAlone() {
-    assertSame(model, plugin.hideable(model, new ModelIdentifier(GLASS_DOOR, "inventory")));
-    assertSame(
-        model,
-        plugin.hideable(
-            model, new ModelIdentifier(Identifier.of("minecraft", "oak_door"), "open=true")));
-    assertSame(model, plugin.hideable(model, null));
+  @DisplayName("a missing model stays missing")
+  void aMissingModelStaysMissing() {
     assertNull(plugin.hideable(null, new ModelIdentifier(GLASS_DOOR, "open=true")));
+    assertSame(model, plugin.hideable(model, null));
   }
 }

@@ -14,6 +14,7 @@ import com.grahambartley.moredoors.lock.LockSwing;
 import com.grahambartley.moredoors.lock.LockVisibility;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -26,7 +27,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Quaternionf;
 
 public final class DoorLockRenderer {
 
@@ -104,16 +104,20 @@ public final class DoorLockRenderer {
       final DoorLock lock,
       final LockFace face,
       final SwingPose pose) {
-    final Direction facing = pose.state().get(DoorBlock.FACING);
+    final Vec3d offset = LockPlacement.offsetFor(pose.state(), LockLeaf.widthAt(world, pos), face);
     draw(
         world,
         matrices,
         consumers,
-        pose.place(LockPlacement.offsetFor(pose.state(), LockLeaf.widthAt(world, pos), face))
-            .subtract(camera),
-        Optional.of(pose.rotation()),
-        -facing.asRotation() + face.turnDegrees(),
-        pos.offset(face.litFrom(facing)),
+        placed -> {
+          placed.translate(-camera.x, -camera.y, -camera.z);
+          pose.applyTo(placed);
+          placed.translate(offset.x, offset.y, offset.z);
+        },
+        pose.state().get(DoorBlock.FACING),
+        face,
+        0.0f,
+        pos,
         lock);
   }
 
@@ -151,12 +155,15 @@ public final class DoorLockRenderer {
         world,
         matrices,
         consumers,
-        Vec3d.of(pos).add(swung).subtract(camera),
-        leafSwing.map(leaf -> leaf.rotationAt(progress)),
-        -facing.asRotation()
-            + face.turnDegrees()
-            + LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE)),
-        pos.offset(face.litFrom(facing)),
+        placed -> {
+          final Vec3d fromCamera = Vec3d.of(pos).add(swung).subtract(camera);
+          placed.translate(fromCamera.x, fromCamera.y, fromCamera.z);
+          leafSwing.ifPresent(leaf -> placed.multiply(leaf.rotationAt(progress)));
+        },
+        facing,
+        face,
+        LockSwing.turnDegrees(swings, facing, state.get(DoorBlock.HINGE)),
+        pos,
         lock);
   }
 
@@ -164,17 +171,22 @@ public final class DoorLockRenderer {
       final ClientWorld world,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
-      final Vec3d fromCamera,
-      final Optional<Quaternionf> leafTurn,
-      final float yawDegrees,
-      final BlockPos litFrom,
+      final Consumer<MatrixStack> place,
+      final Direction facing,
+      final LockFace face,
+      final float swungDegrees,
+      final BlockPos pos,
       final DoorLock lock) {
     matrices.push();
-    matrices.translate(fromCamera.x, fromCamera.y, fromCamera.z);
-    leafTurn.ifPresent(matrices::multiply);
-    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yawDegrees));
+    place.accept(matrices);
+    matrices.multiply(
+        RotationAxis.POSITIVE_Y.rotationDegrees(
+            -facing.asRotation() + face.turnDegrees() + swungDegrees));
     FittedLockDrawing.draw(
-        matrices, consumers, lock, WorldRenderer.getLightmapCoordinates(world, litFrom));
+        matrices,
+        consumers,
+        lock,
+        WorldRenderer.getLightmapCoordinates(world, pos.offset(face.litFrom(facing))));
     matrices.pop();
   }
 }

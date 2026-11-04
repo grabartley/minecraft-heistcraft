@@ -73,7 +73,8 @@ class LeafSwingTest {
     final List<LeafSwing> leaves = LeafSwing.of(vault, door);
 
     assertEquals(2, leaves.size());
-    assertEquals(-leaves.get(0).degreesWhenOpen(), leaves.get(1).degreesWhenOpen());
+    assertEquals(
+        -leaves.get(0).opening().degreesWhenOpen(), leaves.get(1).opening().degreesWhenOpen());
     for (int column = 0; column < 4; column++) {
       assertNear(
           panelCentre(door, column, true),
@@ -89,8 +90,8 @@ class LeafSwingTest {
     final LeafSwing leaf = LeafSwing.of(vault, door).get(0);
 
     assertNear(panelCentre(door, 0, false), leaf.swing(panelCentre(door, 0, false), 0.0), "shut");
-    assertEquals(leaf.degreesWhenOpen() / 2.0f, leaf.degreesAt(0.5), EPSILON);
-    assertEquals(leaf.degreesWhenOpen(), leaf.degreesAt(3.0), EPSILON);
+    assertEquals(leaf.opening().degreesWhenOpen() / 2.0f, leaf.degreesAt(0.5), EPSILON);
+    assertEquals(leaf.opening().degreesWhenOpen(), leaf.degreesAt(3.0), EPSILON);
     assertEquals(1, leaf.width());
   }
 
@@ -116,7 +117,7 @@ class LeafSwingTest {
             com.grahambartley.moredoors.structure.DoorMotion.LOWER);
     final LeafSwing leaf = LeafSwing.of(drawbridge, door).get(0);
 
-    assertEquals(door.widthDirection().getAxis(), leaf.axis());
+    assertEquals(door.widthDirection().getAxis(), leaf.opening().hinge().axis());
     for (int column = 0; column < 2; column++) {
       for (int row = 0; row < 3; row++) {
         final BlockState state = DoorStructurePlacer.stateFor(drawbridge, door, column, row);

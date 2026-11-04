@@ -106,6 +106,16 @@ class ClientDoorSwingsTest {
   }
 
   @Test
+  @DisplayName("the same swing arriving twice in one tick still turns, once")
+  void aRepeatedSwingInOneTickKeepsTurning() {
+    swings.receive(WORLD, swing(leaf(0, 90, opening(BOTTOM))), 100.0);
+    swings.receive(WORLD, swing(leaf(0, 90, opening(BOTTOM))), 100.0);
+
+    assertEquals(1, swings.drawable().size());
+    assertTrue(swings.hides(BOTTOM.north()));
+  }
+
+  @Test
   @DisplayName("a cell in a swing reports where its leaf is turned to and where it is drawn from")
   void aLiveCellReportsItsPose() {
     swings.receive(WORLD, swing(leaf(0, 90, opening(BOTTOM))), 100.0);

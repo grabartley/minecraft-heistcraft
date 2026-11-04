@@ -44,8 +44,6 @@ public final class HatchStyleGameTest implements FabricGameTest {
   private static final String BATCH = "hatch-styles";
   private static final int SIZE = 3;
   private static final String VAULT = "vault_hatch";
-  private static final int VAULT_TICKS =
-      VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
   private static final int VAULT_SWING =
       VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
   private static final int TICK_LIMIT = 300;
@@ -266,7 +264,7 @@ public final class HatchStyleGameTest implements FabricGameTest {
     for (final RegisteredHatch hatch : ModHatches.hatches()) {
       final HatchBlock block = hatch.block();
       context.assertTrue(
-          block.swingTicks() == (block instanceof VaultHatchBlock ? VAULT_TICKS : 10),
+          block.swingTicks() == (block instanceof VaultHatchBlock ? VAULT_SWING : 10),
           hatch.name() + " has the wrong motion time");
     }
     context.complete();

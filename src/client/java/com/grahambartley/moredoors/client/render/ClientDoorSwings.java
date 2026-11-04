@@ -31,8 +31,8 @@ public final class ClientDoorSwings {
               .findFirst()
               .map(old -> old.carriedOnBy(leaf, now))
               .orElseGet(() -> new RunningLeaf(swing.key(), leaf, now));
-      running.add(next);
       running.removeAll(replaced);
+      running.add(next);
       touched.addAll(leaf.livePositions());
       replaced.forEach(old -> touched.addAll(old.leaf().livePositions()));
     }

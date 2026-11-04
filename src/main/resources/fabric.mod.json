@@ -43,6 +43,8 @@
       "com.grahambartley.moredoors.gametest.vault.VaultEnemyGameTest",
       "com.grahambartley.moredoors.gametest.vault.VaultGarrisonGameTest",
       "com.grahambartley.moredoors.gametest.vault.VaultLootGameTest",
+      "com.grahambartley.moredoors.gametest.vault.GetawayRewardGameTest",
+      "com.grahambartley.moredoors.gametest.vault.BoxPickingGameTest",
       "com.grahambartley.moredoors.gametest.vault.VaultLootTablesGameTest",
       "com.grahambartley.moredoors.gametest.vault.VaultDeedGameTest",
       "com.grahambartley.moredoors.gametest.vault.VaultKitGameTest",

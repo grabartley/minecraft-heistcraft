@@ -106,7 +106,7 @@ public final class LockUseGameTest implements FabricGameTest {
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
   public void theOffHandFollowUpLeavesTheLockAloneSoOneUseIsOneToggle(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
+    final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
@@ -123,8 +123,8 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void sneakingWithTheMatchingKeyLocksAnUnlockedDoor(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
+  public void usingTheMatchingKeyLocksAnUnlockedDoor(TestContext context) {
+    final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
@@ -132,7 +132,7 @@ public final class LockUseGameTest implements FabricGameTest {
 
     context.assertTrue(
         DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
-        "Sneaking with the key should latch the door");
+        "Using the key should latch the door");
     context.complete();
   }
 
@@ -140,9 +140,32 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void holdingASpareLockDoesNotStopTheKeyFromWorking(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lock(LockMetal.GOLD)));
+  public void aKeyInAPocketDoesNotTurnTheLock(TestContext context) {
+    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+    player
+        .getInventory()
+        .setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
+    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
+    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
+
+    context.assertTrue(use(context, player) == ActionResult.SUCCESS, "The refusal is consumed");
+    context.assertTrue(
+        DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
+        "The key has to be in hand to turn the lock");
+    context.complete();
+  }
+
+  @GameTest(
+      templateName = LockTestSupport.DOOR_TEMPLATE,
+      batchId = BATCH,
+      tickLimit = LockTestSupport.TICK_LIMIT)
+  public void aKeyringInHandTurnsTheLock(TestContext context) {
+    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
+    player.setStackInHand(
+        Hand.MAIN_HAND,
+        LockTestSupport.keyring(
+            LockTestSupport.key(LockMetal.GOLD, LockTestSupport.SECOND),
+            LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST)));
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
@@ -150,7 +173,7 @@ public final class LockUseGameTest implements FabricGameTest {
 
     context.assertTrue(
         !DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
-        "A spare lock in hand should not shadow the key that fits this door");
+        "A keyring holding the key should turn the lock on a plain use");
     context.complete();
   }
 
@@ -159,7 +182,7 @@ public final class LockUseGameTest implements FabricGameTest {
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
   public void unlockingUnderAStandingSignalOpensTheDoorStraightAway(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
+    final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
     context.setBlockState(LockTestSupport.LOWER_HALF.west(), Blocks.REDSTONE_BLOCK);
@@ -183,7 +206,7 @@ public final class LockUseGameTest implements FabricGameTest {
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
   public void lockingADoorThatStandsOpenLeavesItOpen(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
+    final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
     context.setBlockState(LockTestSupport.LOWER_HALF.west(), Blocks.REDSTONE_BLOCK);
@@ -207,7 +230,7 @@ public final class LockUseGameTest implements FabricGameTest {
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
   public void unlockingADoorThatStandsOpenLeavesItOpen(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
+    final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
     for (final BlockPos half :
@@ -227,8 +250,8 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void sneakingWithTheMatchingKeyUnlocksALockedDoor(TestContext context) {
-    final PlayerEntity player = sneakingWithKey(context);
+  public void usingTheMatchingKeyUnlocksALockedDoor(TestContext context) {
+    final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
@@ -236,7 +259,7 @@ public final class LockUseGameTest implements FabricGameTest {
 
     context.assertTrue(
         !DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
-        "Sneaking with the key should unlatch the door");
+        "Using the key should unlatch the door");
     context.complete();
   }
 
@@ -244,15 +267,14 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void sneakingAtAnUnlockedDoorWithoutAKeyIsLeftAlone(TestContext context) {
+  public void usingAnUnlockedDoorWithoutAKeyIsLeftAlone(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player.setSneaking(true);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
 
     context.assertTrue(
         use(context, player) == ActionResult.PASS,
-        "A door left unlocked should not swallow a sneaking player's interaction");
+        "A door left unlocked should not swallow the interaction");
     context.complete();
   }
 
@@ -260,9 +282,8 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void sneakingWithoutAKeyChangesNothing(TestContext context) {
+  public void usingALockedDoorWithoutAKeyChangesNothing(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player.setSneaking(true);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
 
@@ -409,13 +430,8 @@ public final class LockUseGameTest implements FabricGameTest {
     return player;
   }
 
-  private static PlayerEntity sneakingWithKey(final TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player
-        .getInventory()
-        .setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
-    player.setSneaking(true);
-    return player;
+  private static PlayerEntity holdingKey(final TestContext context) {
+    return holding(context, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
   }
 
   private static ActionResult use(final TestContext context, final PlayerEntity player) {

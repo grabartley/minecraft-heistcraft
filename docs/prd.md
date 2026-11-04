@@ -233,7 +233,7 @@ Right-clicking a door opens or closes it. Every part of a multi-block door moves
 | DOOR-5 | Redstone applies to a multi-block door as a whole, not to individual blocks |
 | DOOR-6 | Breaking any part of a multi-block door removes the whole door and returns exactly one door item |
 | DOOR-7 | Two players interacting with the same door in the same tick leave it in a coherent state, and both see the same result |
-| DOOR-8 | Every swinging door, including the Dutch door's halves and the saloon door, is drawn turning on its hinge as it opens and closes. Its collision changes the tick it is used, so the animation never holds a doorway shut or open. [ADR 0080](adr/0080-a-swinging-door-is-drawn-turning-and-its-collision-moves-at-once.md) records why |
+| DOOR-8 | Every swinging door, including the Dutch door's halves and the saloon door, is drawn turning on its hinge as it opens and closes. Its collision changes the tick it is used, so the animation never holds a doorway shut or open. [ADR 0081](adr/0081-a-swinging-door-is-drawn-turning-and-its-collision-moves-at-once.md) records why |
 | DOOR-9 | How long a leaf takes depends on the size fixed when it was placed: one moving leaf's width, and the height of the part that moves. Each leaf of a double door takes as long as a single door of its own width. The drawbridge is heavy and takes three times as long as a leaf of its size. The vault door and hatches keep their own timing |
 
 **Not supported:** opening one leaf of a double door independently; opening part of a multi-block door, other than the upper part of a Dutch door; other mods inserting their own handlers into the pipeline.
@@ -340,7 +340,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-3 | A lock is crafted in a metal tier and ships with one matching key. A lock with no id, from the creative tab or a command, gets a fresh id and hands over one matching key each time it is fitted |
 | LOCK-4 | Keys are copied by crafting a key with a metal bar, or by a locksmith, preserving the UUID and changing only the style |
 | LOCK-5 | Lock state is tracked independently of door state, so a door may be locked while open |
-| LOCK-6 | A key grants access from anywhere in the player's loose inventory, including the hotbar and offhand, without being held |
+| LOCK-6 | A key carried anywhere in the player's loose inventory, including the hotbar and offhand, grants access where nothing turns a lock: a keyhole switch, a silenced alarm, a camouflage door's look. Turning a door's lock needs the key in hand, as LOCK-15 says |
 | LOCK-7 | A key inside a keyring grants access exactly as a loose key does |
 | LOCK-8 | Keyring capacity is configurable |
 | LOCK-9 | A keyring cannot contain a keyring |
@@ -352,16 +352,17 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 | Input | Condition | Result |
 |---|---|---|
-| Right-click | Unlocked | Door opens normally |
-| Right-click | Locked | Lock rattle and feedback, **even when the player holds a matching key** |
-| Shift right-click | Matching key available | Toggles locked and unlocked |
-| Right-click or shift right-click | Holding a lockpick, on a lock that can be picked, unless shift right-clicking with a matching key | Lockpick attempt |
+| Right-click | Unlocked, matching key not in hand | Door opens normally |
+| Right-click | Locked, matching key not in hand | Lock rattle and feedback, **even when the key is in the inventory** |
+| Right-click | Holding the matching key, loose or on a keyring | Toggles locked and unlocked. The door does not open |
+| Right-click | Holding a key that does not fit a locked door | Lock rattle and a no key line |
+| Right-click | Holding a lockpick, on a lock that can be picked | Lockpick attempt |
 
 | Requirement | Statement |
 |---|---|
 | LOCK-13 | Holding a key never opens a door by itself. Unlocking and opening are two deliberate steps |
-| LOCK-14 | A locked door gives rattle feedback rather than opening, including for a player carrying its key |
-| LOCK-15 | Shift right-click operates the lock in every case, so unlocking and picking are one gesture with different requirements |
+| LOCK-14 | A locked door gives rattle feedback rather than opening, including for a player carrying its key without holding it |
+| LOCK-15 | A plain right-click with the tool in hand operates the lock: a key, or a keyring holding it, locks and unlocks, and a lockpick picks. Sneaking changes nothing, so every lock action is one gesture |
 
 #### Removing A Lock
 
@@ -374,7 +375,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
-**Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch; a lock surviving its door's removal.
+**Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch, other than the locks a vault puts on its own deposit boxes; a lock surviving its door's removal.
 
 **Enforcement:** the server. Lock state, the access check, and every interaction outcome are decided server-side. A client cannot assert that it holds a key.
 
@@ -382,7 +383,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 
 **Actor:** the player without the key.
 
-Holding a lockpick, the player right-clicks a locked door. Shift right-clicking with a matching key unlocks it instead. By default this opens the minigame, where the player aims the pick to find a hidden sweet spot and turns the lock. With the minigame off, a timer scaled by the lock's metal runs while the player stays near the door with the pick in hand, and they do not need to keep holding use. In both modes a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
+Holding a lockpick, the player right-clicks a locked door. By default this opens the minigame, where the player aims the pick to find a hidden sweet spot and turns the lock. With the minigame off, a timer scaled by the lock's metal runs while the player stays near the door with the pick in hand, and they do not need to keep holding use. In both modes a picking animation plays for everyone who can see them. On success the lock is unlocked and stays on the door.
 
 | Pick | Rated for | Durability | Comes from |
 |---|---|---|---|
@@ -403,7 +404,7 @@ Holding a lockpick, the player right-clicks a locked door. Shift right-clicking 
 | PICK-2 | A netherite lock cannot be picked at all, and an attempt fails immediately with feedback rather than running a timer that can never succeed |
 | PICK-3 | Picking is either the interactive minigame, where the player aims the pick to find a hidden sweet spot and turns the lock to test it, and whose sweet spot width, hint reach, and strain limit are set by the lock's metal tier and the pick's rating, or, with the minigame off, a timed attempt whose duration is set by the tier |
 | PICK-4 | The picking player is shown progress for the duration of the attempt: how far the lock turns and the strain building in the minigame, or the action bar on the timer |
-| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. A full strain bar breaks the pick outright. The bar fills faster on a worn pick, in step with the durability it has left. Strain never eases during an attempt, except by the Fence's one use item for it. Abandoning an attempt costs four. Strain left when the player opens the lock, abandons it, or disconnects spends that share of the durability left, rounded up, so only a clean pick costs nothing. An attempt ended by something other than the player, such as an operator changing the picking settings, costs nothing. A creative player's pick never wears |
+| PICK-5 | A lockpick wears as a tool, and wear stays on the pick. A full strain bar breaks the pick outright. A worn pick starts an attempt with the share of durability it has already lost shown on the bar, so the bar has less room to fill, in step with the durability it has left. Strain never eases during an attempt, except by the Fence's one use item for it. Abandoning an attempt costs four. Strain left when the player opens the lock, abandons it, or disconnects spends that share of the durability left, rounded up, so only a clean pick costs nothing. An attempt ended by something other than the player, such as an operator changing the picking settings, costs nothing. A creative player's pick never wears |
 | PICK-18 | When a pick breaks, a snap animation plays and the next pick loads for another try at the same sweet spot, preferring one of the same kind. With no picks left the attempt ends |
 | PICK-19 | Unworn picks of one kind stack to 16. A pick that takes wear leaves its stack and becomes a single item with a durability bar, as a tool does |
 | PICK-20 | The picking screen shows how many lockpicks the player has for this lock |
@@ -472,6 +473,7 @@ A sliding door moves along the wall rather than swinging, visibly rather than sn
 | SLIDE-10 | An open door that rises is stowed as a thin band at the top of its opening, has no collision, and leaves the opening's full height walkable |
 | SLIDE-11 | A sliding door closing onto an entity, sideways or downward, stops and returns to open. It never damages, pushes, or traps the entity. It closes again on the next interaction, for a redstone door on the next change of signal, and for an automatic door once no player has been in range for one second, as AUTO-1 says |
 | SLIDE-12 | A portcullis is drawn as a grid that can be seen and shot through when closed, and blocks movement like any closed door |
+| SLIDE-13 | A panel that slides sideways is drawn only inside its doorway. The part that has slid into the wall is never drawn, so it cannot show through glass panes, bars, fences, or anything else in the wall beside the door |
 
 **Not supported:** sliding on vanilla doors; a sliding door that swings; sliding driven by the client; a door that slides downward to open; a portcullis or shutter that damages what it lands on.
 
@@ -514,10 +516,10 @@ A player walks up to an automatic door and it slides open. When the last player 
 |---|---|
 | AUTO-1 | An automatic door opens when a player is within a configured distance of either face of its opening, and closes once no player has been in range for one second |
 | AUTO-2 | Only players open an automatic door. Mobs, items, projectiles, and spectators do not |
-| AUTO-3 | A locked automatic door stays shut for every player, including one carrying its key. It is unlocked by the same shift right-click as any door. A keyholder who unlocks it while in range sees it open at once, because being in range is what opens it |
+| AUTO-3 | A locked automatic door stays shut for every player, including one carrying its key. It is unlocked by the same right-click with its key in hand as any door. A keyholder who unlocks it while in range sees it open at once, because being in range is what opens it |
 | AUTO-4 | A locked automatic door gives no rattle to a player who merely walks up to it |
 | AUTO-5 | Redstone power holds an automatic door open. Removing power returns it to opening on approach |
-| AUTO-6 | Right-clicking an unlocked automatic door does nothing. Right-clicking a locked one rattles as LOCK-14 says, and shift right-click operates the lock as on any door |
+| AUTO-6 | Right-clicking an unlocked automatic door does nothing. Right-clicking a locked one rattles as LOCK-14 says, and a right-click with its key in hand operates the lock as on any door |
 | AUTO-7 | The detection distance is configurable, and automatic opening can be disabled, leaving automatic doors that open by hand |
 | AUTO-8 | An automatic door closing onto a player follows SLIDE-11 |
 
@@ -953,7 +955,7 @@ The player sets a camouflage door into a brick wall. Shut, it is a brick wall, w
 |---|---|
 | CAMO-1 | On placement, each cell of a camouflage door takes the look of the nearest block beside it in its row, and the top row may take the look of the block above it |
 | CAMO-2 | Only full, solid, opaque cube blocks can be copied. A cell with nothing to copy uses the closest allowed cell, then plain stone |
-| CAMO-3 | Sneak and use with a block item in hand sets the look, and does not use up the item. This wins over a key carried in the inventory, as a stated exception to LOCK-15 and DOOR-2. On a locked door it needs a matching key. Without one, it acts as a normal use of a locked door and reveals nothing new. With any other item, sneak and use operates the lock as usual |
+| CAMO-3 | Sneak and use with a block item in hand sets the look, and does not use up the item. This is a stated exception to DOOR-2. On a locked door it needs a matching key carried anywhere in the inventory. Without one, it acts as a normal use of a locked door and reveals nothing new. With any other item, sneak and use acts as a plain use, so a key in hand operates the lock as LOCK-15 says |
 | CAMO-4 | A shut camouflage door fills its whole block, so it sits flush in the wall |
 | CAMO-5 | Open, its leaf is a quarter of a block thick and shows the same look on both faces. Its edges are strips of the copied block |
 | CAMO-6 | Biome colours on a copied block follow the door's position |
@@ -1101,7 +1103,10 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 | HEIST-55 | A survey map skips vaults its holder has taken a share from, and is bought for one structure type |
 | HEIST-49 | The Whisper Pick is a lockpick that makes no scrape |
 | HEIST-50 | The Vault Crown is worn in the head slot, as a trophy with no armour value |
-| HEIST-58 | Vault loot pays about one lockpick per ten shares. A deposit box pays emeralds as stolen emeralds |
+| HEIST-58 | Vault loot pays about one lockpick per ten shares. A deposit box pays emeralds as stolen emeralds, and only emeralds carry the stolen mark, so other loot stacks with ordinary items |
+| HEIST-74 | Some deposit boxes carry a lock that must be picked before the box opens. The top prize and the bonus box always do, and about a third of ordinary boxes do. The top prize takes the vault's hardest metal, the bonus box one tier harder, and an ordinary box one of the vault's own metals. A box lock is never netherite, so it can always be picked |
+| HEIST-75 | A box lock is drawn on the box as a padlock in its metal, so its tier can be read before trying it. Picking it removes the padlock and leaves the box open to everyone |
+| HEIST-76 | A player who took the top prize is paid once more when they leave the structure alive, at the moment the heat panel hides. The payment is rolled from the data-driven `gameplay/vault_getaway` table, always includes stolen emeralds, gets one extra roll on a clean run, and plays a sound and a burst of particles |
 
 #### Keeping A Vault
 

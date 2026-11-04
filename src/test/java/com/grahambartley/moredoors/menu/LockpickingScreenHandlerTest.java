@@ -17,7 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class LockpickingScreenHandlerTest {
 
-  private static final LockpickingScreenData DATA = new LockpickingScreenData(LockMetal.IRON);
+  private static final LockpickingScreenData DATA = new LockpickingScreenData(LockMetal.IRON, 0.0f);
 
   private static LockpickingScreenHandler handler() {
     return new LockpickingScreenHandler(3, null, DATA);
@@ -33,6 +33,15 @@ class LockpickingScreenHandlerTest {
     assertFalse(handler.isStuck());
     assertEquals(PickFinish.NONE, handler.finish());
     assertSame(DATA, handler.data());
+  }
+
+  @Test
+  @DisplayName("a worn pick's screen opens with its spent share already on the bar")
+  void startsAtTheStrainItWasOpenedWith() {
+    final LockpickingScreenHandler handler =
+        new LockpickingScreenHandler(3, null, new LockpickingScreenData(LockMetal.IRON, 0.75f));
+
+    assertEquals(0.75f, handler.strain());
   }
 
   @Test

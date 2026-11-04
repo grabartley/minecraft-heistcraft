@@ -80,7 +80,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0071](0071-a-survey-checks-layouts-away-from-the-main-thread.md) | A survey checks layouts away from the main thread |
 | [0072](0072-a-picks-terms-come-from-the-gap-to-the-lock.md) | A pick's terms come from the gap between its rating and the lock, and strain stays for the attempt |
 | [0079](0079-a-crime-needs-a-witness-and-a-full-bar-breaks-the-pick.md) | A crime needs a witness, and a full bar breaks the pick |
-| [0080](0080-a-swinging-door-is-drawn-turning-and-its-collision-moves-at-once.md) | A swinging door is drawn turning, and its collision moves at once |
+| [0080](0080-a-held-key-turns-the-lock-and-a-vault-locks-its-own-boxes.md) | A held key turns the lock, and a vault locks its own boxes |
+| [0081](0081-a-swinging-door-is-drawn-turning-and-its-collision-moves-at-once.md) | A swinging door is drawn turning, and its collision moves at once |
 
 ## Writing A New Record
 

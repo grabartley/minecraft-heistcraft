@@ -55,7 +55,7 @@ class VaultRunEditTest {
     assertEquals(true, run.retired());
     assertEquals(true, run.garrisoned());
     assertEquals(Set.of(SHARE), run.sharesTaken());
-    assertEquals(Set.of(PRIZE), run.topPrizeTaken());
+    assertEquals(Set.of(PRIZE), run.getawaysOwed());
     assertEquals(Map.of(BOX, 8), run.boxesLooted());
     assertEquals(Map.of(HELD, 9L), run.heldUntil());
     assertEquals(Set.of(BELL), run.cutBells());

@@ -14,28 +14,22 @@ public final class LockUseDecision {
       final ItemStack held,
       final Optional<DoorLock> fitted,
       final LockFitting fitting,
-      final boolean sneaking,
-      final boolean hasMatchingKey,
+      final boolean holdingKey,
+      final boolean keyFits,
       final LockConfig locks) {
-    final LockOutcome application =
-        sneaking && fitted.isPresent()
-            ? LockOutcome.PASS
-            : LockApplication.decide(held, fitted, fitting);
+    final LockOutcome application = LockApplication.decide(held, fitted, fitting);
     if (application != LockOutcome.PASS) {
       return locks.locksEnabled() ? application : LockOutcome.DISABLED;
     }
     if (!locks.locksEnabled() || fitted.isEmpty()) {
       return LockOutcome.PASS;
     }
-    final LockOutcome interaction = LockInteraction.decide(fitted.get(), sneaking, hasMatchingKey);
+    final LockOutcome interaction = LockInteraction.decide(fitted.get(), holdingKey, keyFits);
     if (interaction != LockOutcome.NO_KEY && interaction != LockOutcome.REFUSED) {
       return interaction;
     }
     final LockOutcome picking =
         PickDecision.decide(Lockpicks.isLockpick(held), fitted.get(), locks.lockpickingEnabled());
-    final boolean starts =
-        picking == LockOutcome.PICKING
-            || (interaction == LockOutcome.NO_KEY && picking != LockOutcome.PASS);
-    return starts ? picking : interaction;
+    return picking == LockOutcome.PASS ? interaction : picking;
   }
 }

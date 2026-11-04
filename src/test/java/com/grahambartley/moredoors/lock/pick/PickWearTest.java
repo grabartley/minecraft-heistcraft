@@ -18,6 +18,26 @@ class PickWearTest {
   }
 
   @ParameterizedTest
+  @CsvSource({
+    "0,24,24,0.0",
+    "5,24,24,0.5",
+    "0,12,24,0.5",
+    "5,12,24,1.0",
+    "2,12,24,0.7",
+    "0,6,24,0.7",
+    "9,6,24,1.0",
+    "0,0,24,0.9"
+  })
+  @DisplayName("the bar starts with the share a pick has already spent and fills from there")
+  void showsWornShareOnTheBar(
+      final int strain, final int left, final int total, final float shown) {
+    assertEquals(
+        shown,
+        PickWear.shownStrain(
+            strain, new PuzzleDifficulty(1, 10, 10), new PickCondition(left, total)));
+  }
+
+  @ParameterizedTest
   @CsvSource({"0,10,24,0", "1,10,24,3", "5,10,24,12", "10,10,24,24", "1,5,12,3", "20,10,24,24"})
   @DisplayName("a part full bar spends that share of what the pick has left, rounded up")
   void chargesLeftoverStrain(final int strain, final int limit, final int left, final int wear) {

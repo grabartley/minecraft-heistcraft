@@ -236,6 +236,19 @@ class PuzzleAttemptTest {
   }
 
   @Test
+  @DisplayName("a worn pick starts with its wear on the bar and still snaps when it is full")
+  void aWornPickShowsItsWearFromTheStart() {
+    final PuzzleAttempt worn =
+        PuzzleAttempt.starting(
+            LOCK, World.OVERWORLD, DOOR, STOOD, PUZZLE, RATING, new PickCondition(12, 24));
+
+    assertEquals(0.5f, worn.shownStrain());
+    assertEquals(0.0f, starting().shownStrain());
+    assertEquals(1.0f, worked(worn.steer(new PickControl(MISS, true)), 6).shownStrain());
+    assertTrue(worked(worn.steer(new PickControl(MISS, true)), 6).hasSnapped());
+  }
+
+  @Test
   @DisplayName("a missing control reads as a resting pick")
   void aMissingControlRests() {
     assertEquals(PickControl.RESTING, stuckAt(MISS).steer(null).control());

@@ -19,9 +19,7 @@ class LockInteractionTest {
   @ParameterizedTest
   @CsvSource({
     "false,false,false,PASS",
-    "false,false,true,PASS",
     "true,false,false,REFUSED",
-    "true,false,true,REFUSED",
     "true,true,true,UNLOCKED",
     "false,true,true,LOCKED",
     "true,true,false,NO_KEY",
@@ -30,29 +28,29 @@ class LockInteractionTest {
   @DisplayName("every row of the lock interaction table resolves to its documented outcome")
   void theInteractionTable(
       final boolean locked,
-      final boolean sneaking,
-      final boolean hasKey,
+      final boolean holdingKey,
+      final boolean keyFits,
       final LockOutcome expected) {
-    assertEquals(expected, LockInteraction.decide(lock(locked), sneaking, hasKey));
+    assertEquals(expected, LockInteraction.decide(lock(locked), holdingKey, keyFits));
   }
 
   @Test
-  @DisplayName("a door left unlocked is nobody's business but the door's, key or no key")
-  void anUnlockedDoorIsLeftAloneWithoutAKey() {
+  @DisplayName("an unlocked door opens as usual unless the key that fits it is in hand")
+  void anUnlockedDoorIsLeftAloneWithoutItsKey() {
     assertEquals(LockOutcome.PASS, LockInteraction.decide(lock(false), true, false));
     assertEquals(LockOutcome.PASS, LockInteraction.decide(lock(false), false, false));
   }
 
   @Test
-  @DisplayName("holding the matching key never opens a locked door on its own")
-  void holdingTheKeyStillRattlesALockedDoor() {
-    assertEquals(LockOutcome.REFUSED, LockInteraction.decide(lock(true), false, true));
+  @DisplayName("using the fitting key turns the lock and never opens the door")
+  void theFittingKeyInHandTurnsTheLock() {
+    assertEquals(LockOutcome.UNLOCKED, LockInteraction.decide(lock(true), true, true));
   }
 
   @ParameterizedTest
   @CsvSource({"false,false", "false,true", "true,false", "true,true"})
   @DisplayName("a door carrying no lock is left entirely to the door itself")
-  void noLockMeansNoOpinion(final boolean sneaking, final boolean hasKey) {
-    assertEquals(LockOutcome.PASS, LockInteraction.decide(null, sneaking, hasKey));
+  void noLockMeansNoOpinion(final boolean holdingKey, final boolean keyFits) {
+    assertEquals(LockOutcome.PASS, LockInteraction.decide(null, holdingKey, keyFits));
   }
 }

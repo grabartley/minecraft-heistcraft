@@ -40,6 +40,7 @@ public class LockpickingScreen extends HandledScreen<LockpickingScreenHandler> {
     super(handler, inventory, title);
     this.backgroundWidth = LockpickingLayout.PANEL_WIDTH;
     this.backgroundHeight = LockpickingLayout.PANEL_HEIGHT;
+    this.heardStrain = handler.strain();
   }
 
   @Override

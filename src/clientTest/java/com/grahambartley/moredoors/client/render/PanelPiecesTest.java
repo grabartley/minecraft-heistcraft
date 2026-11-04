@@ -35,16 +35,38 @@ class PanelPiecesTest {
   }
 
   @Test
-  @DisplayName("a sideways panel draws every cell whole, moved into the wall")
-  void aSidewaysPanelIsDrawnWhole() {
+  @DisplayName("a shut sideways panel draws every cell whole, where it stands")
+  void aShutSidewaysPanelIsDrawnWhole() {
     final List<PanelPiece> pieces =
-        PanelPieces.of(door(DoorMotion.SLIDE_TOWARD_FIRST, 2, 2), 0.5, 0.0);
+        PanelPieces.of(door(DoorMotion.SLIDE_TOWARD_FIRST, 2, 2), 0.0, 0.0);
 
     assertEquals(4, pieces.size());
     for (final PanelPiece piece : pieces) {
-      assertEquals(new Vec3d(-0.5, 0, 0), piece.shift());
+      assertEquals(Vec3d.ZERO, piece.shift());
       assertEquals(CellCut.WHOLE, piece.cut());
     }
+  }
+
+  @Test
+  @DisplayName("a panel sliding toward the first column is cut where it leaves the doorway")
+  void aPanelSlidingTowardTheFirstColumnIsCutAtTheDoorway() {
+    final List<PanelPiece> pieces =
+        PanelPieces.of(door(DoorMotion.SLIDE_TOWARD_FIRST, 2, 1), 0.5, 0.0);
+
+    assertEquals(
+        List.of(
+            moving(ORIGIN, new Vec3d(-0.5, 0, 0), across(0.5, 1.0)),
+            moving(ORIGIN.east(), new Vec3d(-0.5, 0, 0), CellCut.WHOLE)),
+        pieces);
+  }
+
+  @Test
+  @DisplayName("a panel sliding toward the last column is never drawn inside the wall")
+  void aPanelSlidingTowardTheLastColumnStaysOutOfTheWall() {
+    final List<PanelPiece> pieces =
+        PanelPieces.of(door(DoorMotion.SLIDE_TOWARD_LAST, 2, 1), 1.5, 0.0);
+
+    assertEquals(List.of(moving(ORIGIN, new Vec3d(1.5, 0, 0), across(0.0, 0.5))), pieces);
   }
 
   @Test

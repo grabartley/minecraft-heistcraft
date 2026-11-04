@@ -287,7 +287,7 @@ public final class WorldLootGameTest implements FabricGameTest {
         1, LockTestSupport.keysMatching(player, fitted.id()), "Fitting should hand over its key");
     context.assertTrue(player.getMainHandStack().isEmpty(), "The lock should leave the hand");
 
-    player.setSneaking(true);
+    LockTestSupport.holdKeyFor(player, fitted.id());
     MinigameTestSupport.use(context, player);
     context.assertTrue(
         MinigameTestSupport.lockOn(context).orElseThrow().locked(), "Its key should lock the door");

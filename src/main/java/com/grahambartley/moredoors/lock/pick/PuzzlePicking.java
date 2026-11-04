@@ -46,22 +46,21 @@ public final class PuzzlePicking {
     if (rating.isEmpty() || PuzzleAttempts.shared().of(player.getUuid()).isPresent()) {
       return false;
     }
-    if (player
-        .openHandledScreen(new LockpickingScreenFactory(new LockpickingScreenData(lock.metal())))
-        .isEmpty()) {
+    final PuzzleAttempt attempt =
+        PuzzleAttempt.starting(
+            lock.id(),
+            player.getServerWorld().getRegistryKey(),
+            anchor,
+            player.getPos(),
+            PickPuzzles.generate(PuzzleDifficulty.of(tier, rating.get()), player.getRandom()),
+            rating.get(),
+            Lockpicks.conditionOf(player.getMainHandStack()));
+    final LockpickingScreenData data =
+        new LockpickingScreenData(lock.metal(), attempt.shownStrain());
+    if (player.openHandledScreen(new LockpickingScreenFactory(data)).isEmpty()) {
       return false;
     }
-    return PuzzleAttempts.shared()
-        .open(
-            player.getUuid(),
-            PuzzleAttempt.starting(
-                lock.id(),
-                player.getServerWorld().getRegistryKey(),
-                anchor,
-                player.getPos(),
-                PickPuzzles.generate(PuzzleDifficulty.of(tier, rating.get()), player.getRandom()),
-                rating.get(),
-                Lockpicks.conditionOf(player.getMainHandStack())));
+    return PuzzleAttempts.shared().open(player.getUuid(), attempt);
   }
 
   public static void abandoned(final ServerPlayerEntity player) {
@@ -159,7 +158,7 @@ public final class PuzzlePicking {
       ServerPlayNetworking.send(
           player,
           new PickFeelPayload(
-              attempt.turn(), attempt.strainProgress(), attempt.isStuck(), step.finish()));
+              attempt.turn(), attempt.shownStrain(), attempt.isStuck(), step.finish()));
     }
   }
 

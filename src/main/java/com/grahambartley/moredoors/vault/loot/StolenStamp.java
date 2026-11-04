@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.vault.loot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.Unit;
 
 public final class StolenStamp {
@@ -11,6 +12,12 @@ public final class StolenStamp {
 
   public static void stamp(final ItemStack stack) {
     stack.set(VaultItems.stolen(), Unit.INSTANCE);
+  }
+
+  public static void stampLoot(final ItemStack stack) {
+    if (stack.isOf(Items.EMERALD)) {
+      stamp(stack);
+    }
   }
 
   public static boolean isStolen(final ItemStack stack) {

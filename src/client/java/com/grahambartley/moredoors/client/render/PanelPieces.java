@@ -39,6 +39,11 @@ public final class PanelPieces {
       final double offset,
       final CellCut rows) {
     final BlockPos pos = structure.posAt(column, row);
+    if (structure.motion().slidesSideways() && !structure.motion().parts()) {
+      final boolean towardLast = structure.pocketDirection() == structure.widthDirection();
+      addPart(pieces, structure, pos, column, offset, rows, 0.0, 1.0, towardLast);
+      return;
+    }
     if (!structure.motion().parts()) {
       pieces.add(
           PanelPiece.moving(pos, SlidingPanelOffsets.slide(structure, column, offset), rows));

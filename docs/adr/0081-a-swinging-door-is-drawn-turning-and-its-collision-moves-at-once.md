@@ -1,4 +1,4 @@
-# ADR 0080: A swinging door is drawn turning, and its collision moves at once
+# ADR 0081: A swinging door is drawn turning, and its collision moves at once
 
 - **Status:** Accepted
 - **Date:** 2026-11-04

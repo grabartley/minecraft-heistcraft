@@ -277,24 +277,21 @@ public final class CamouflageDoorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aNonCubeItemOperatesTheLockAsUsual(final TestContext context) {
+  public void theKeyInHandOperatesTheLockAsUsual(final TestContext context) {
     final DoorStructure door = CamouflageTestSupport.placeIn(context, 1, 2);
     final BlockPos anchor = door.origin();
     DoorLocks.put(
         context.getWorld(), anchor, new DoorLock(LockTestSupport.FIRST, LockMetal.IRON, true));
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player
-        .getInventory()
-        .setStack(KEY_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
 
-    sneakUse(context, player, anchor, new ItemStack(Items.TORCH));
+    sneakUse(context, player, anchor, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
 
     context.assertFalse(
         DoorLocks.at(context.getWorld(), anchor).orElseThrow().locked(),
-        "a torch should fall through to the key");
+        "the key is not a block, so it should fall through to the lock");
     context.assertTrue(
         CamouflageTestSupport.lookAt(context, anchor).isOf(Blocks.STONE),
-        "a torch should not change the look");
+        "the key should not change the look");
     context.complete();
   }
 

@@ -22,6 +22,7 @@ public class LockpickingScreenHandler extends ScreenHandler {
       final int syncId, final PlayerInventory inventory, final LockpickingScreenData data) {
     super(ModScreenHandlers.LOCKPICKING, syncId);
     this.data = data;
+    this.strain = data.strain();
   }
 
   public LockpickingScreenData data() {

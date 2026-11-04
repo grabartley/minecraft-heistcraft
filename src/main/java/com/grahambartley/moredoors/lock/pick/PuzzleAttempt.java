@@ -145,6 +145,10 @@ public record PuzzleAttempt(
     return Math.clamp((float) strain / strainLimit(), 0.0f, 1.0f);
   }
 
+  public float shownStrain() {
+    return PickWear.shownStrain(strain, puzzle.difficulty(), condition);
+  }
+
   private PuzzleAttempt with(
       final PickControl replacement,
       final int replacementAngle,

@@ -1,124 +1,520 @@
 {
-  "variants": {
-    "facing=north,kind=ordinary,open=false": {
-      "model": "more-doors:block/deposit_box_ordinary"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "kind": "ordinary",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary"
+      }
     },
-    "facing=north,kind=ordinary,open=true": {
-      "model": "more-doors:block/deposit_box_ordinary_open"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "ordinary",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary_open"
+      }
     },
-    "facing=north,kind=top,open=false": {
-      "model": "more-doors:block/deposit_box_top"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "top",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top"
+      }
     },
-    "facing=north,kind=top,open=true": {
-      "model": "more-doors:block/deposit_box_top_open"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "top",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top_open"
+      }
     },
-    "facing=north,kind=bonus,open=false": {
-      "model": "more-doors:block/deposit_box_bonus"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "bonus",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus"
+      }
     },
-    "facing=north,kind=bonus,open=true": {
-      "model": "more-doors:block/deposit_box_bonus_open"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "bonus",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus_open"
+      }
     },
-    "facing=north,kind=rescue,open=false": {
-      "model": "more-doors:block/deposit_box_rescue"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "rescue",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue"
+      }
     },
-    "facing=north,kind=rescue,open=true": {
-      "model": "more-doors:block/deposit_box_rescue_open"
+    {
+      "when": {
+        "facing": "north",
+        "kind": "rescue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue_open"
+      }
     },
-    "facing=east,kind=ordinary,open=false": {
-      "model": "more-doors:block/deposit_box_ordinary",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "ordinary",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary",
+        "y": 90
+      }
     },
-    "facing=east,kind=ordinary,open=true": {
-      "model": "more-doors:block/deposit_box_ordinary_open",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "ordinary",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary_open",
+        "y": 90
+      }
     },
-    "facing=east,kind=top,open=false": {
-      "model": "more-doors:block/deposit_box_top",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "top",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top",
+        "y": 90
+      }
     },
-    "facing=east,kind=top,open=true": {
-      "model": "more-doors:block/deposit_box_top_open",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "top",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top_open",
+        "y": 90
+      }
     },
-    "facing=east,kind=bonus,open=false": {
-      "model": "more-doors:block/deposit_box_bonus",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "bonus",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus",
+        "y": 90
+      }
     },
-    "facing=east,kind=bonus,open=true": {
-      "model": "more-doors:block/deposit_box_bonus_open",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "bonus",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus_open",
+        "y": 90
+      }
     },
-    "facing=east,kind=rescue,open=false": {
-      "model": "more-doors:block/deposit_box_rescue",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "rescue",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue",
+        "y": 90
+      }
     },
-    "facing=east,kind=rescue,open=true": {
-      "model": "more-doors:block/deposit_box_rescue_open",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "kind": "rescue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue_open",
+        "y": 90
+      }
     },
-    "facing=south,kind=ordinary,open=false": {
-      "model": "more-doors:block/deposit_box_ordinary",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "ordinary",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary",
+        "y": 180
+      }
     },
-    "facing=south,kind=ordinary,open=true": {
-      "model": "more-doors:block/deposit_box_ordinary_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "ordinary",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary_open",
+        "y": 180
+      }
     },
-    "facing=south,kind=top,open=false": {
-      "model": "more-doors:block/deposit_box_top",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "top",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top",
+        "y": 180
+      }
     },
-    "facing=south,kind=top,open=true": {
-      "model": "more-doors:block/deposit_box_top_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "top",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top_open",
+        "y": 180
+      }
     },
-    "facing=south,kind=bonus,open=false": {
-      "model": "more-doors:block/deposit_box_bonus",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "bonus",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus",
+        "y": 180
+      }
     },
-    "facing=south,kind=bonus,open=true": {
-      "model": "more-doors:block/deposit_box_bonus_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "bonus",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus_open",
+        "y": 180
+      }
     },
-    "facing=south,kind=rescue,open=false": {
-      "model": "more-doors:block/deposit_box_rescue",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "rescue",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue",
+        "y": 180
+      }
     },
-    "facing=south,kind=rescue,open=true": {
-      "model": "more-doors:block/deposit_box_rescue_open",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "kind": "rescue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue_open",
+        "y": 180
+      }
     },
-    "facing=west,kind=ordinary,open=false": {
-      "model": "more-doors:block/deposit_box_ordinary",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "ordinary",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary",
+        "y": 270
+      }
     },
-    "facing=west,kind=ordinary,open=true": {
-      "model": "more-doors:block/deposit_box_ordinary_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "ordinary",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_ordinary_open",
+        "y": 270
+      }
     },
-    "facing=west,kind=top,open=false": {
-      "model": "more-doors:block/deposit_box_top",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "top",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top",
+        "y": 270
+      }
     },
-    "facing=west,kind=top,open=true": {
-      "model": "more-doors:block/deposit_box_top_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "top",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_top_open",
+        "y": 270
+      }
     },
-    "facing=west,kind=bonus,open=false": {
-      "model": "more-doors:block/deposit_box_bonus",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "bonus",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus",
+        "y": 270
+      }
     },
-    "facing=west,kind=bonus,open=true": {
-      "model": "more-doors:block/deposit_box_bonus_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "bonus",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_bonus_open",
+        "y": 270
+      }
     },
-    "facing=west,kind=rescue,open=false": {
-      "model": "more-doors:block/deposit_box_rescue",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "rescue",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue",
+        "y": 270
+      }
     },
-    "facing=west,kind=rescue,open=true": {
-      "model": "more-doors:block/deposit_box_rescue_open",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "kind": "rescue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_rescue_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "gold",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_gold"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "copper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_copper"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "iron",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_iron"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lock": "diamond",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_diamond"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "gold",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_gold",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "copper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_copper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "iron",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_iron",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lock": "diamond",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_diamond",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "gold",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_gold",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "copper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_copper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "iron",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_iron",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lock": "diamond",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_diamond",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "gold",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_gold",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "copper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_copper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "iron",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_iron",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lock": "diamond",
+        "open": "false"
+      },
+      "apply": {
+        "model": "more-doors:block/deposit_box_lock_diamond",
+        "y": 270
+      }
     }
-  }
+  ]
 }

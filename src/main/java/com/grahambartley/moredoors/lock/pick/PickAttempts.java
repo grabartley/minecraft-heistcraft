@@ -119,8 +119,8 @@ public final class PickAttempts {
     }
 
     attempts.remove(player.getUuid());
-    PickTargets.sprung(world, attempt.anchor(), carrying.orElseThrow());
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
+    PickTargets.sprung(world, attempt.anchor(), carrying.orElseThrow());
   }
 
   private void giveUp(

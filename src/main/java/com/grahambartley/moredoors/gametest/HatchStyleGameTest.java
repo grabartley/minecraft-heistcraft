@@ -104,23 +104,13 @@ public final class HatchStyleGameTest implements FabricGameTest {
       context.complete();
       return;
     }
-    context.waitAndRun(
-        HatchTestSupport.settleTicks(hatch.block()),
-        () -> {
-          HatchTestSupport.assertRestingAs(context, structure, true);
-          context.complete();
-        });
+    HatchTestSupport.completeOnceResting(context, structure, true);
   }
 
   private static void redstoneOpensIt(final TestContext context, final RegisteredHatch hatch) {
     final DoorStructure structure = placed(context, hatch);
     context.setBlockState(HatchTestSupport.firstCell().west(), Blocks.REDSTONE_BLOCK);
-    context.waitAndRun(
-        HatchTestSupport.settleTicks(hatch.block()),
-        () -> {
-          HatchTestSupport.assertRestingAs(context, structure, true);
-          context.complete();
-        });
+    HatchTestSupport.completeOnceResting(context, structure, true);
   }
 
   private static void takesItsLock(final TestContext context, final RegisteredHatch hatch) {

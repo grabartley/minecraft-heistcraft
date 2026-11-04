@@ -449,7 +449,6 @@ public final class LockPickingGameTest implements FabricGameTest {
     player.setNoGravity(true);
     player.refreshPositionAndAngles(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
-    player.setSneaking(true);
     return player;
   }
 

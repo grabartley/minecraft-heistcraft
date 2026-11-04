@@ -62,8 +62,8 @@ public final class LockUse {
             held,
             fitted,
             LockFitting.of(state, config),
-            player.isSneaking(),
-            fitted.filter(lock -> KeyAccess.hasAccess(player, lock.id())).isPresent(),
+            KeyAccess.isKey(held),
+            fitted.filter(lock -> KeyAccess.grantsAccess(held, lock.id())).isPresent(),
             locks);
     final LockOutcome decided = SealedDoors.isSealed(state) ? ruled.onSealedDoor() : ruled;
     return switch (decided) {

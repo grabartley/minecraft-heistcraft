@@ -48,6 +48,9 @@ public final class DepositBoxOpening {
       refuse(player, access);
       return;
     }
+    if (!VaultWards.isExempt(player) && BoxPicking.claims(world, pos, player)) {
+      return;
+    }
     show(
         box,
         rolled.orElseGet(

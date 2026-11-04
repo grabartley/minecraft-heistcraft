@@ -19,7 +19,7 @@ final class VaultRunEdit {
   boolean retired;
   boolean garrisoned;
   Set<UUID> sharesTaken;
-  Set<UUID> topPrizeTaken;
+  Set<UUID> getawaysOwed;
   Map<UUID, Integer> boxesLooted;
   Map<UUID, Long> heldUntil;
   Set<BlockPos> cutBells;
@@ -37,7 +37,7 @@ final class VaultRunEdit {
     this.retired = run.retired();
     this.garrisoned = run.garrisoned();
     this.sharesTaken = run.sharesTaken();
-    this.topPrizeTaken = run.topPrizeTaken();
+    this.getawaysOwed = run.getawaysOwed();
     this.boxesLooted = run.boxesLooted();
     this.heldUntil = run.heldUntil();
     this.cutBells = run.cutBells();
@@ -57,7 +57,7 @@ final class VaultRunEdit {
         retired,
         garrisoned,
         sharesTaken,
-        topPrizeTaken,
+        getawaysOwed,
         boxesLooted,
         heldUntil,
         cutBells,

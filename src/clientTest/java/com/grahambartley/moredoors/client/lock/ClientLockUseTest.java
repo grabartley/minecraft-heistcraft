@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.config.LockConfig;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.lock.DoorLock;
 import com.grahambartley.moredoors.lock.DoorLockEntry;
+import com.grahambartley.moredoors.lock.KeyItem;
 import com.grahambartley.moredoors.lock.LockItem;
 import com.grahambartley.moredoors.lock.LockMetal;
 import com.grahambartley.moredoors.lock.pick.LockpickItem;
@@ -42,7 +43,8 @@ class ClientLockUseTest {
   enum Held {
     NOTHING,
     LOCK,
-    PICK
+    PICK,
+    KEY
   }
 
   enum Clicked {
@@ -59,24 +61,26 @@ class ClientLockUseTest {
   }
 
   @ParameterizedTest(
-      name = "{0} at {1}, locked {2}, door {3}, client {4}, {5}, sneaking {6}, key {7}, locks {8}")
+      name = "{0} at {1}, locked {2}, door {3}, client {4}, {5}, key fits {6}, locks {7}")
   @CsvSource({
-    "NOTHING,LOWER_HALF,true,true,true,MAIN_HAND,false,false,true,SUCCESS",
-    "NOTHING,UPPER_HALF,true,true,true,MAIN_HAND,false,false,true,SUCCESS",
-    "NOTHING,WIDE_DOOR_CELL,true,true,true,MAIN_HAND,false,false,true,SUCCESS",
-    "NOTHING,LOWER_HALF,true,true,true,MAIN_HAND,false,true,true,SUCCESS",
-    "NOTHING,LOWER_HALF,false,true,true,MAIN_HAND,true,true,true,SUCCESS",
-    "NOTHING,LOWER_HALF,false,true,true,MAIN_HAND,false,false,true,PASS",
-    "NOTHING,BESIDE_THE_DOOR,true,true,true,MAIN_HAND,false,false,true,PASS",
-    "NOTHING,LOWER_HALF,true,false,true,MAIN_HAND,false,false,true,PASS",
-    "NOTHING,LOWER_HALF,true,true,false,MAIN_HAND,false,false,true,PASS",
-    "NOTHING,LOWER_HALF,true,true,true,OFF_HAND,false,false,true,PASS",
-    "NOTHING,LOWER_HALF,true,true,true,MAIN_HAND,false,false,false,PASS",
-    "LOCK,BESIDE_THE_DOOR,true,true,true,MAIN_HAND,false,false,true,SUCCESS",
-    "LOCK,LOWER_HALF,false,true,true,MAIN_HAND,false,false,true,SUCCESS",
-    "PICK,UPPER_HALF,true,true,true,MAIN_HAND,true,false,true,SUCCESS",
-    "PICK,LOWER_HALF,false,true,true,MAIN_HAND,false,false,true,PASS",
-    "NOTHING,LOWER_HALF,false,true,true,MAIN_HAND,false,true,true,PASS"
+    "NOTHING,LOWER_HALF,true,true,true,MAIN_HAND,false,true,SUCCESS",
+    "NOTHING,UPPER_HALF,true,true,true,MAIN_HAND,false,true,SUCCESS",
+    "NOTHING,WIDE_DOOR_CELL,true,true,true,MAIN_HAND,false,true,SUCCESS",
+    "NOTHING,LOWER_HALF,true,true,true,MAIN_HAND,true,true,SUCCESS",
+    "KEY,LOWER_HALF,false,true,true,MAIN_HAND,true,true,SUCCESS",
+    "KEY,LOWER_HALF,true,true,true,MAIN_HAND,true,true,SUCCESS",
+    "KEY,LOWER_HALF,false,true,true,MAIN_HAND,false,true,PASS",
+    "NOTHING,LOWER_HALF,false,true,true,MAIN_HAND,false,true,PASS",
+    "NOTHING,BESIDE_THE_DOOR,true,true,true,MAIN_HAND,false,true,PASS",
+    "NOTHING,LOWER_HALF,true,false,true,MAIN_HAND,false,true,PASS",
+    "NOTHING,LOWER_HALF,true,true,false,MAIN_HAND,false,true,PASS",
+    "NOTHING,LOWER_HALF,true,true,true,OFF_HAND,false,true,PASS",
+    "NOTHING,LOWER_HALF,true,true,true,MAIN_HAND,false,false,PASS",
+    "LOCK,BESIDE_THE_DOOR,true,true,true,MAIN_HAND,false,true,SUCCESS",
+    "LOCK,LOWER_HALF,false,true,true,MAIN_HAND,false,true,SUCCESS",
+    "PICK,UPPER_HALF,true,true,true,MAIN_HAND,false,true,SUCCESS",
+    "PICK,LOWER_HALF,false,true,true,MAIN_HAND,false,true,PASS",
+    "NOTHING,LOWER_HALF,false,true,true,MAIN_HAND,true,true,PASS"
   })
   @DisplayName("the client withholds its guess exactly where the server would refuse or act")
   void theClientUseTable(
@@ -86,8 +90,7 @@ class ClientLockUseTest {
       final boolean isDoor,
       final boolean isClient,
       final Hand hand,
-      final boolean sneaking,
-      final boolean hasKey,
+      final boolean keyFits,
       final boolean locksEnabled,
       final ActionResult expected) {
     final ClientDoorLocks locks = new ClientDoorLocks();
@@ -104,22 +107,21 @@ class ClientLockUseTest {
             () ->
                 MoreDoorsConfig.DEFAULT.withLocks(
                     LockConfig.DEFAULT.withLocksEnabled(locksEnabled)),
-            (player, lockId) -> hasKey && lockId.equals(ID));
+            (stack, lockId) -> keyFits && lockId.equals(ID));
 
     assertEquals(
         expected,
         use.interact(
-            player(held, sneaking),
+            player(held),
             world(clicked.pos, isDoor, isClient),
             hand,
             new BlockHitResult(Vec3d.ofCenter(clicked.pos), Direction.NORTH, clicked.pos, false)));
   }
 
-  private static PlayerEntity player(final Held held, final boolean sneaking) {
+  private static PlayerEntity player(final Held held) {
     final ItemStack stack = stackOf(held);
     final PlayerEntity player = mock(PlayerEntity.class);
     when(player.getStackInHand(Hand.MAIN_HAND)).thenReturn(stack);
-    when(player.isSneaking()).thenReturn(sneaking);
     return player;
   }
 
@@ -127,7 +129,12 @@ class ClientLockUseTest {
     if (held == Held.NOTHING) {
       return ItemStack.EMPTY;
     }
-    final Item item = held == Held.LOCK ? mock(LockItem.class) : mock(LockpickItem.class);
+    final Item item =
+        switch (held) {
+          case LOCK -> mock(LockItem.class);
+          case KEY -> mock(KeyItem.class);
+          default -> mock(LockpickItem.class);
+        };
     final ItemStack stack = mock(ItemStack.class);
     when(stack.getItem()).thenReturn(item);
     return stack;

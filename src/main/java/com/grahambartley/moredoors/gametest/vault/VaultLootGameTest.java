@@ -343,7 +343,7 @@ public final class VaultLootGameTest implements FabricGameTest {
         rig.site().run().cleanRuns().contains(player.getUuid()),
         "Heat is judged as it stood before the prize");
     context.assertTrue(
-        rig.site().run().topPrizeTaken().contains(player.getUuid()), "The prize is recorded");
+        rig.site().run().getawaysOwed().contains(player.getUuid()), "The prize is recorded");
     context.assertTrue(prizes.get() == 1, "The top prize should say so on BOX_TAKEN");
     VaultLootSupport.use(context, player, FOURTH_BOX);
     context.assertTrue(VaultLootSupport.isViewing(player), "A clean run opens the bonus box");
@@ -387,17 +387,22 @@ public final class VaultLootGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void itemsLeavingABoxAreStolen(TestContext context) {
+  public void onlyEmeraldsLeavingABoxAreStolen(TestContext context) {
     final VaultTestRig rig = rig(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     final ServerPlayerEntity player = survivor(context);
     player.getInventory().insertStack(new ItemStack(Items.OAK_LOG, 5));
     VaultLootSupport.use(context, player, BOX);
-    final int rolled = VaultLootSupport.total(VaultLootSupport.shown(player));
+    final List<ItemStack> shown = VaultLootSupport.shown(player);
+    final int emeralds =
+        VaultLootSupport.total(shown.stream().filter(stack -> stack.isOf(Items.EMERALD)).toList());
+    context.assertTrue(
+        shown.stream().allMatch(stack -> StolenStamp.isStolen(stack) == stack.isOf(Items.EMERALD)),
+        "Only emeralds from a box are stamped stolen");
     VaultLootSupport.takeEverything(player);
     player.closeHandledScreen();
     context.assertTrue(
-        VaultItems.stolenCount(player) == rolled, "Only what came from a box counts as stolen");
+        VaultItems.stolenCount(player) == emeralds, "Only emeralds from a box count as stolen");
     context.assertFalse(
         StolenStamp.isStolen(new ItemStack(Items.OAK_LOG)), "Plain items stay plain");
     rig.finish(player);

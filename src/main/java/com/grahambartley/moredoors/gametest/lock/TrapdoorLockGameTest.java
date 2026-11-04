@@ -57,7 +57,6 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
   private static final int PISTON_SETTLE_TICK = 30;
   private static final long POWERED_TICKS = 10L;
   private static final double DROP_REACH = 4.0;
-  private static final int POCKET_SLOT = 8;
   private static final BlockPos TRAPDOOR = LockTestSupport.LOWER_HALF;
   private static final BlockPos SIGNAL = new BlockPos(1, 1, 2);
   private static final BlockPos PISTON_POWER = new BlockPos(0, 1, 2);
@@ -170,7 +169,7 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
 
   private static void theKeyLocksAndUnlocks(final TestContext context, final Block trapdoor) {
     fitted(context, trapdoor, false);
-    final PlayerEntity player = sneakingWithKey(context, LockTestSupport.FIRST);
+    final PlayerEntity player = holdingKey(context, LockTestSupport.FIRST);
 
     use(context, player);
     context.assertTrue(lockOn(context).orElseThrow().locked(), "The key should lock it");
@@ -183,7 +182,7 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
   private static void anotherKeyDoesNothing(final TestContext context, final Block trapdoor) {
     fitted(context, trapdoor, true);
 
-    use(context, sneakingWithKey(context, LockTestSupport.SECOND));
+    use(context, holdingKey(context, LockTestSupport.SECOND));
 
     context.assertTrue(
         lockOn(context).orElseThrow().locked(), "Another lock's key should turn nothing");
@@ -242,7 +241,7 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
     context.runAtTick(
         SETTLE_TICKS,
         () -> {
-          use(context, sneakingWithKey(context, LockTestSupport.FIRST));
+          use(context, holdingKey(context, LockTestSupport.FIRST));
           context.assertTrue(
               isOpen(context), "Unlocking under a live signal should open it there and then");
           context.complete();
@@ -370,7 +369,6 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
     player.setNoGravity(true);
     player.refreshPositionAndAngles(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
-    player.setSneaking(true);
 
     context.runAtTick(PICK_START_TICK, () -> use(context, player));
     context.runAtTick(
@@ -408,10 +406,9 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
     return player;
   }
 
-  private static PlayerEntity sneakingWithKey(final TestContext context, final UUID id) {
+  private static PlayerEntity holdingKey(final TestContext context, final UUID id) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player.getInventory().setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, id));
-    player.setSneaking(true);
+    player.setStackInHand(Hand.MAIN_HAND, LockTestSupport.key(LockMetal.IRON, id));
     return player;
   }
 

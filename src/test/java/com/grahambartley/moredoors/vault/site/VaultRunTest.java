@@ -47,6 +47,16 @@ class VaultRunTest {
   }
 
   @Test
+  @DisplayName("taking the top prize owes that player a getaway, until it is paid or lost")
+  void getaways() {
+    final VaultRun owed = VaultRun.quiet().withGetawayOwed(PLAYER);
+    assertTrue(owed.owesGetaway(PLAYER));
+    assertFalse(owed.owesGetaway(UUID.randomUUID()));
+    assertFalse(owed.withoutGetaway(PLAYER).owesGetaway(PLAYER));
+    assertFalse(VaultRun.quiet().owesGetaway(PLAYER));
+  }
+
+  @Test
   @DisplayName("boxes are counted per player")
   void boxes() {
     final VaultRun run = VaultRun.quiet().withBoxLooted(PLAYER).withBoxLooted(PLAYER);
@@ -92,7 +102,7 @@ class VaultRunTest {
             .withHeat(95, HeatBand.FAILSAFE)
             .withFailsafe(100L, 4, 5L)
             .withShare(PLAYER)
-            .withTopPrize(PLAYER)
+            .withGetawayOwed(PLAYER)
             .withBoxLooted(PLAYER)
             .withHeldUntil(PLAYER, 77L)
             .withCutBell(BELL)

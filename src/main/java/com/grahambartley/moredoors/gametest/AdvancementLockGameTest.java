@@ -24,6 +24,8 @@ import net.minecraft.util.math.BlockPos;
 
 public final class AdvancementLockGameTest implements FabricGameTest {
 
+  private static final int POCKET_SLOT = 8;
+
   private static final String TIMER_BATCH = "advancement-locks-timer";
   private static final String MINIGAME_BATCH = "advancement-locks-minigame";
   private static final String TEMPLATE = LockTestSupport.DOOR_TEMPLATE;
@@ -177,7 +179,7 @@ public final class AdvancementLockGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = TIMER_BATCH, tickLimit = TICK_LIMIT)
   public void lockingADoorWithItsKeyIsLockedAndLoaded(TestContext context) {
     final ServerPlayerEntity player = keyHolder(context, false);
-    player.setSneaking(true);
+    LockTestSupport.holdKeyFor(player, LockTestSupport.FIRST);
 
     MinigameTestSupport.use(context, player);
 
@@ -216,7 +218,9 @@ public final class AdvancementLockGameTest implements FabricGameTest {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, locked);
     final ServerPlayerEntity player = AdvancementTestSupport.survivorAt(context, BESIDE);
-    player.getInventory().insertStack(LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
+    player
+        .getInventory()
+        .setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
     return player;
   }
 

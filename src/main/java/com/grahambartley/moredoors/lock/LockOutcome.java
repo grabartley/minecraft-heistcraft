@@ -19,6 +19,7 @@ public enum LockOutcome {
   PICK_BROKEN("more-doors.lock.feedback.pick_broken"),
   PICK_GIVEN_UP("more-doors.lock.feedback.pick_given_up"),
   SEALED("more-doors.lock.feedback.sealed"),
+  BOX_LOCKED("more-doors.lock.feedback.box_locked"),
   SEAL_UNPICKABLE("more-doors.lock.feedback.seal_unpickable");
 
   private final String translationKey;

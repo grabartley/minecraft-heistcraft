@@ -94,6 +94,17 @@ public final class HatchTestSupport {
         && entity.motion().open();
   }
 
+  public static void completeOnceResting(
+      final TestContext context, final DoorStructure hatch, final boolean open) {
+    context.runAtEveryTick(
+        () -> {
+          if (!isMoving(context, hatch) && isOpen(context, hatch) == open) {
+            assertRestingAs(context, hatch, open);
+            context.complete();
+          }
+        });
+  }
+
   public static void assertRestingAs(
       final TestContext context, final DoorStructure hatch, final boolean open) {
     context.assertFalse(isMoving(context, hatch), "The hatch should have settled");

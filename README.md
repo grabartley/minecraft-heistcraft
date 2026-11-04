@@ -25,8 +25,8 @@ More Doors adds 35 new doors to Minecraft. Each one fills whatever doorway you p
 - **Use doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise into the top of the doorway. The curtain and the automatic door part from the middle, and the automatic door opens by itself when a player walks up. The vault door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them ever closes on anyone.
 - **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall, and the camouflage door hides in any wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
 - **Fill a floor with a hatch.** A hatch does for a hole in a floor what a door does for a doorway. One item fills it, up to five by five, and an even length splits into a pair of leaves. Oak and glass open by hand, iron by redstone, and the vault hatch is slow and has its own lock.
-- **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then sneak and use it with the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
-- **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. Keys work from anywhere in your inventory, and a keyring holds up to 12 of them.
+- **Lock almost any door or trapdoor.** Craft a lock and you get its key. Fit the lock to a door or trapdoor, then use it while holding the key to lock or unlock it. A locked door stays shut to players, redstone and villagers. Locks come in gold, copper, iron, diamond and netherite.
+- **Share keys and keep them tidy.** Copy a key with one ingot of any lock metal, or a diamond. A keyring holds up to 12 keys, and holding it works the same as holding the key you need.
 - **Pick a lock.** Lost the key? Use the door with a lockpick in hand and find the lock's sweet spot in a minigame. Harder metals have a narrower spot, and netherite cannot be picked. Anyone nearby can see and hear you picking.
 - **Knock and ring.** Hit any door with an empty hand to knock, and everyone nearby hears it. Place a doorbell beside your door for a chime that carries further.
 - **Find locks in the world.** Dungeons, temples, strongholds, mansions and more can hold a lock, a keyring or a lockpick. A found lock has no key yet: fitting it hands you one.
@@ -133,22 +133,21 @@ Vault doors and netherite doors have their lock built in. A new one has no id, s
 
 | You do | When | What happens |
 |---|---|---|
-| Use | Door is unlocked | The door opens |
-| Use | Door is locked | It rattles and stays shut, even if you hold the key |
-| Sneak and use | You have its key, loose or on a keyring | Locks or unlocks it |
-| Sneak and use | Door is locked and you have no key | It rattles and tells you it is locked |
-| Use or sneak and use | Door is locked, lockpick in hand | You start picking it. Sneaking with a matching key unlocks instead |
-| Sneak and use | Door is netherite locked, lockpick in hand | Refused. Netherite cannot be picked |
-| Sneak and use | Door is unlocked and you have no key | Nothing |
-| Use or sneak and use, lock in hand | Door has no lock | Fits the lock. It starts unlocked |
+| Use | Door is unlocked, its key not in hand | The door opens |
+| Use | Door is locked, its key not in hand | It rattles and stays shut, even if the key is in your inventory |
+| Use, key in hand | The key fits, loose or on a held keyring | Locks or unlocks it. The door does not open |
+| Use, key in hand | The key does not fit a locked door | It rattles and tells you that you have no key for it |
+| Use, lockpick in hand | Door is locked | You start picking it |
+| Use, lockpick in hand | Door is netherite locked | Refused. Netherite cannot be picked |
+| Use, lock in hand | Door has no lock | Fits the lock. It starts unlocked |
 | Use, lock in hand | Door already has a lock | Refused. A door takes one lock |
 | Use, lock in hand | Saloon door | Refused. It cannot take a lock |
 | Use, lock in hand | Vault door or netherite door | Refused. It has a lock built in |
-| Sneak and use | Automatic door, you have its key | Locks or unlocks it. Locked, it stays shut when a player walks up. Unlocked, it opens for them again |
+| Use, key in hand | Automatic door | Locks or unlocks it. Locked, it stays shut when a player walks up. Unlocked, it opens for them again |
 | Anything | `locksEnabled` is off | Every lock is ignored, so doors open as normal, and a lock in hand is refused |
-| Sneak and use, lockpick in hand | `lockpickingEnabled` is off | The pick does nothing, so the door rattles as if you had no key |
+| Use, lockpick in hand | `lockpickingEnabled` is off | The pick does nothing, so the door rattles as if you had no key |
 
-- Unlocking and opening are two separate actions on purpose, so you can leave your own door unlocked for someone else.
+- Unlocking and opening are two separate actions on purpose, so you can leave your own door unlocked for someone else. Sneaking changes nothing here.
 - A lock from the creative tab or a command has no id yet. Fitting it to a door gives you a key cut for it, and in creative the lock you hold stays as it was, so the next door gets its own lock and key. A key from the creative tab is blank and opens nothing.
 - A fitted lock starts unlocked. A door takes one lock however big it is, and you can see the lock on the closed door.
 - Only you see the message when a door refuses you, but anyone nearby hears it rattle.
@@ -271,11 +270,11 @@ Vaults are on by default, and `vaultsEnabled` turns them off. They only grow in 
 
 **Heat.** Walking around in plain sight is fine. Heat rises when an NPC catches you doing something wrong: trespassing in a vault room or barracks, picking a lock, fighting, or looting past your first box. A kill nobody else sees adds no heat. Tripwires, sculk and loud footsteps raise heat too. At Stirring the guards look for you and a Bellringer runs for a bell. At Alarm a klaxon sounds, the lamps turn red beams and the room pulses red, and the garrison comes out. You can turn the beams and pulse off with the client setting Siren lights. Inside a vault, a small panel shows the heat, what raised it, and whether your clean run is alive. The client setting Vault heat panel turns it off. At full heat the building's trap starts after a warning. Stop the Bellringer and the alarm stops. Heat cools if you stay quiet.
 
-**The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Leave with heat under Stirring and a bonus box opens. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
+**The loot.** Each player rolls their own items from each deposit box, so friends never fight over one, and nothing can be pulled out with a hopper. Some boxes carry a padlock you can see, in the metal you need to pick: the top prize and the bonus box always do. Use a lockpick on one to open it. Once picked, a box stays open. Leave with heat under Stirring and a bonus box opens. Get out of the vault with the top prize and, when the heat panel goes away, a cut of the haul lands in your inventory: stolen emeralds and a few rolls of gold, diamonds, pearls and better. A top prize can roll a rare Deed, which lets you keep that vault. The Black Treasury holds three relics: the Whisper Pick, the Vault Crown and the Skeleton Key.
 
 **The kit.** A master locksmith sells a stethoscope and Waystation maps. A Fence sells the rest. Every bell has a pull on the wall below it, where a Bellringer rings it. Rope cutters used on the pull silence that bell for the run.
 
-**The Fence.** Everything a vault pays is stolen, and honest villagers refuse it. A Fence takes stolen emeralds and nothing else. He launders them at three for one, and as he levels up he sells rope cutters, better picks, the drill, the maps for bigger vaults, Lock Oil, Soft Boots and Manacles. Find him in a hideout under some villages. A master locksmith sells a survey map to the nearest hideout, and that map skips villages without one. With `fenceEnabled` off, stolen goods spend anywhere and a master locksmith sells the lot. With `vaultsEnabled` or `fenceEnabled` off, a Fence already in the world keeps trading and takes both kinds of emerald.
+**The Fence.** Emeralds from a vault are stolen, and honest villagers refuse them. Everything else a vault pays is ordinary and stacks with what you already have. A Fence takes stolen emeralds and nothing else. He launders them at three for one, and as he levels up he sells rope cutters, better picks, the drill, the maps for bigger vaults, Lock Oil, Soft Boots and Manacles. Find him in a hideout under some villages. A master locksmith sells a survey map to the nearest hideout, and that map skips villages without one. With `fenceEnabled` off, stolen goods spend anywhere and a master locksmith sells the lot. With `vaultsEnabled` or `fenceEnabled` off, a Fence already in the world keeps trading and takes both kinds of emerald.
 
 **The Bailiff.** He waits at his post until he sees you or the alarm sounds, then walks after you. He never runs, so you can get away, but he keeps coming. His bash winds up slowly, so you can dodge it.
 

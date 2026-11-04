@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault.loot;
 
 import com.grahambartley.moredoors.vault.site.VaultFixture;
+import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.world.VaultFixtureBlock;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
@@ -36,6 +37,7 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
   public static final EnumProperty<DepositBoxKind> KIND =
       EnumProperty.of("kind", DepositBoxKind.class);
   public static final BooleanProperty OPEN = Properties.OPEN;
+  public static final EnumProperty<BoxLock> LOCK = EnumProperty.of("lock", BoxLock.class);
 
   private static final VoxelShape SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 11.0, 15.0);
 
@@ -46,7 +48,8 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
             .getDefaultState()
             .with(FACING, Direction.NORTH)
             .with(KIND, DepositBoxKind.ORDINARY)
-            .with(OPEN, false));
+            .with(OPEN, false)
+            .with(LOCK, BoxLock.NONE));
   }
 
   @Override
@@ -56,7 +59,7 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
 
   @Override
   protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
-    builder.add(FACING, KIND, OPEN);
+    builder.add(FACING, KIND, OPEN, LOCK);
   }
 
   @Override
@@ -82,6 +85,17 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
   @Override
   public VaultFixture fixture(final BlockState state) {
     return state.get(KIND).fixture();
+  }
+
+  @Override
+  public void found(
+      final ServerWorld world, final VaultSite site, final BlockPos pos, final BlockState state) {
+    if (BoxPicking.locksApply()) {
+      world.setBlockState(
+          pos,
+          state.with(LOCK, BoxLockRules.roll(state.get(KIND), site.type(), world.getRandom())),
+          Block.NOTIFY_LISTENERS);
+    }
   }
 
   @Override

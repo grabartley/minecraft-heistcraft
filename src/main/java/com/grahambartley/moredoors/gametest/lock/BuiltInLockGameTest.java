@@ -50,7 +50,6 @@ public final class BuiltInLockGameTest implements FabricGameTest {
   private static final String NETHERITE = "netherite_door";
   private static final Direction FACING = Direction.NORTH;
   private static final double DROP_REACH = 4.0;
-  private static final int POCKET_SLOT = 8;
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aStackOfNewDoorsHasNoIdsAndStacks(TestContext context) {
@@ -92,7 +91,7 @@ public final class BuiltInLockGameTest implements FabricGameTest {
                 new ItemStack(LockItems.lockpick()),
                 Optional.of(lock),
                 LockFitting.BUILT_IN,
-                true,
+                false,
                 false,
                 ServerConfigHolder.current().locks())
             == LockOutcome.PICK_UNPICKABLE,
@@ -105,11 +104,9 @@ public final class BuiltInLockGameTest implements FabricGameTest {
     final PlayerEntity placer = DoorTestSupport.survivalPlayer(context);
     final BlockPos anchor = place(context, placer, doorItem(VAULT, 1));
     final PlayerEntity stranger = DoorTestSupport.survivalPlayer(context);
-    stranger
-        .getInventory()
-        .setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.SECOND));
-    stranger.setSneaking(true);
-    placer.setSneaking(true);
+    stranger.setStackInHand(
+        Hand.MAIN_HAND, LockTestSupport.key(LockMetal.IRON, LockTestSupport.SECOND));
+    LockTestSupport.holdKeyFor(placer, lockAt(context, anchor).id());
 
     use(context, stranger, anchor);
     context.assertTrue(!lockAt(context, anchor).locked(), "Another key should turn nothing");

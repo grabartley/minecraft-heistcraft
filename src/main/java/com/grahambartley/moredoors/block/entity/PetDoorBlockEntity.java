@@ -4,7 +4,6 @@ import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.structure.SidedMotion;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.math.BlockPos;
 
@@ -32,19 +31,12 @@ public class PetDoorBlockEntity extends AnimatedLeafBlockEntity {
   @Override
   protected void writeNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.writeNbt(nbt, registries);
-    SidedMotion.CODEC
-        .encodeStart(NbtOps.INSTANCE, flap)
-        .result()
-        .ifPresent(encoded -> nbt.put(FLAP_KEY, encoded));
+    flap.writeTo(nbt, FLAP_KEY);
   }
 
   @Override
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
-    flap =
-        SidedMotion.CODEC
-            .parse(NbtOps.INSTANCE, nbt.get(FLAP_KEY))
-            .result()
-            .orElse(SidedMotion.SHUT);
+    flap = SidedMotion.readFrom(nbt, FLAP_KEY);
   }
 }

@@ -105,9 +105,8 @@ public final class SlidingDoorToggle {
     if (!ServerConfigHolder.current().slidingDoors().slidingDoorsEnabled()) {
       return 0;
     }
-    final int panelWidth =
-        structure.motion().parts() ? Math.max(1, structure.width() / 2) : structure.width();
-    return DoorTravelTime.ticks(MotionClips.of(block), panelWidth, structure.height());
+    return DoorTravelTime.ticks(
+        MotionClips.of(block), SlidingPanel.movingWidth(structure), structure.height());
   }
 
   private static void head(

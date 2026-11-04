@@ -23,6 +23,10 @@ public record SlidingPanel(double length) {
         : new SlidingPanel(structure.width());
   }
 
+  public static int movingWidth(final DoorStructure structure) {
+    return structure.motion().parts() ? Math.max(1, structure.width() / 2) : structure.width();
+  }
+
   public double travel() {
     return length - EDGE_LEFT_SHOWING;
   }

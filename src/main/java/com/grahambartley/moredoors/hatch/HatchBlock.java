@@ -1,6 +1,6 @@
 package com.grahambartley.moredoors.hatch;
 
-import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClip;
 import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
@@ -19,7 +19,6 @@ import com.grahambartley.moredoors.structure.DoorStructureEdits;
 import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
-import com.grahambartley.moredoors.structure.LeafBand;
 import com.grahambartley.moredoors.structure.LeafSweeps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -108,9 +107,8 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
   }
 
   @Override
-  public int swingTicksIn(
-      final ServerWorld world, final DoorStructure structure, final LeafBand band) {
-    return DoorTravelTime.ticks(MotionClips.of(this), structure.leafWidth(0), band.rows());
+  public MotionClip clip() {
+    return MotionClips.of(this);
   }
 
   @Override

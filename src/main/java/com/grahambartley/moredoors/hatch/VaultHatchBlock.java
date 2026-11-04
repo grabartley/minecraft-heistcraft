@@ -65,6 +65,11 @@ public class VaultHatchBlock extends HatchBlock {
   }
 
   @Override
+  public double shownAt(final double progress) {
+    return VaultSwing.leafAt(progress);
+  }
+
+  @Override
   public int swingTicksIn(
       final ServerWorld world, final DoorStructure structure, final LeafBand band) {
     return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());

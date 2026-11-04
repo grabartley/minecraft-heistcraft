@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClip;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.TravelChange;
@@ -28,7 +30,16 @@ public interface AnimatedLeafDoor extends StructureBlock {
     return 0;
   }
 
-  int swingTicksIn(ServerWorld world, DoorStructure structure, LeafBand band);
+  MotionClip clip();
+
+  default int swingTicksIn(
+      final ServerWorld world, final DoorStructure structure, final LeafBand band) {
+    return DoorTravelTime.ticks(clip(), structure, band);
+  }
+
+  default double shownAt(final double progress) {
+    return clip().fractionAt(progress);
+  }
 
   default List<LeafBand> bands(final DoorStructure structure) {
     return List.of(LeafBand.whole(structure));

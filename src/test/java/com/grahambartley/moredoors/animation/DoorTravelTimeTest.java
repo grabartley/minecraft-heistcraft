@@ -2,7 +2,11 @@ package com.grahambartley.moredoors.animation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.LeafBand;
 import java.util.List;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,8 +42,21 @@ class DoorTravelTimeTest {
   @Test
   void aFourWideDoubleDoorTakesAsLongAsATwoWideSingleOne() {
     final MotionClip clip = lasting(0.2f);
+    final DoorStructure doubleDoor = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 3, 2);
+    final DoorStructure singleDoor = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 3, 2);
 
-    assertEquals(DoorTravelTime.ticks(clip, 2, 3), DoorTravelTime.ticks(clip, 4 / 2, 3));
+    assertEquals(
+        DoorTravelTime.ticks(clip, singleDoor, LeafBand.whole(singleDoor)),
+        DoorTravelTime.ticks(clip, doubleDoor, LeafBand.whole(doubleDoor)));
+  }
+
+  @Test
+  void aBandIsTimedByItsOwnRows() {
+    final MotionClip clip = lasting(0.15f);
+    final DoorStructure dutch = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 1, 4, 1);
+
+    assertEquals(3, DoorTravelTime.ticks(clip, dutch, new LeafBand(2, 2)));
+    assertEquals(4, DoorTravelTime.ticks(clip, dutch, LeafBand.whole(dutch)));
   }
 
   @Test

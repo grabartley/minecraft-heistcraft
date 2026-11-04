@@ -4,6 +4,8 @@ import com.grahambartley.moredoors.animation.DoorTravelTime;
 import com.grahambartley.moredoors.animation.MotionClip;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 
 public record SidedMotion(SlideMotion motion, boolean forward) {
 
@@ -17,6 +19,14 @@ public record SidedMotion(SlideMotion motion, boolean forward) {
                   .apply(instance, SidedMotion::new));
 
   public static final SidedMotion SHUT = new SidedMotion(SlideMotion.CLOSED, true);
+
+  public static SidedMotion readFrom(final NbtCompound nbt, final String key) {
+    return CODEC.parse(NbtOps.INSTANCE, nbt.get(key)).result().orElse(SHUT);
+  }
+
+  public void writeTo(final NbtCompound nbt, final String key) {
+    CODEC.encodeStart(NbtOps.INSTANCE, this).result().ifPresent(encoded -> nbt.put(key, encoded));
+  }
 
   public SidedMotion toward(
       final boolean open, final boolean towardForward, final long tick, final MotionClip clip) {

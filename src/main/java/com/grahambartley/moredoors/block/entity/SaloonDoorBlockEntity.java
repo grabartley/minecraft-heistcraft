@@ -10,7 +10,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -22,12 +21,14 @@ public class SaloonDoorBlockEntity extends BlockEntity {
   static final String SWING_KEY = "swing";
 
   private SidedMotion swing = SidedMotion.SHUT;
+  private boolean known;
 
   public SaloonDoorBlockEntity(final BlockPos pos, final BlockState state) {
     super(ModBlockEntities.saloonDoor(), pos, state);
   }
 
   public void swingTo(final SaloonSwing target, final long tick) {
+    known = true;
     swing =
         swing.toward(
             target.isOpen(),
@@ -37,7 +38,11 @@ public class SaloonDoorBlockEntity extends BlockEntity {
     publish();
   }
 
-  public void restAt(final SaloonSwing resting) {
+  public void adoptResting(final SaloonSwing resting) {
+    if (known) {
+      return;
+    }
+    known = true;
     swing = new SidedMotion(SlideMotion.resting(resting.isOpen()), resting != SaloonSwing.BACK);
     publish();
   }
@@ -57,20 +62,14 @@ public class SaloonDoorBlockEntity extends BlockEntity {
   @Override
   protected void writeNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.writeNbt(nbt, registries);
-    SidedMotion.CODEC
-        .encodeStart(NbtOps.INSTANCE, swing)
-        .result()
-        .ifPresent(encoded -> nbt.put(SWING_KEY, encoded));
+    swing.writeTo(nbt, SWING_KEY);
   }
 
   @Override
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
-    swing =
-        SidedMotion.CODEC
-            .parse(NbtOps.INSTANCE, nbt.get(SWING_KEY))
-            .result()
-            .orElse(SidedMotion.SHUT);
+    swing = SidedMotion.readFrom(nbt, SWING_KEY);
+    known = nbt.contains(SWING_KEY);
   }
 
   @Override

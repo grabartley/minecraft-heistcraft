@@ -1,9 +1,7 @@
 package com.grahambartley.moredoors.block.entity;
 
 import com.grahambartley.moredoors.animation.MotionClips;
-import com.grahambartley.moredoors.block.VaultDoorBlock;
-import com.grahambartley.moredoors.block.VaultSwing;
-import com.grahambartley.moredoors.hatch.VaultHatchBlock;
+import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.SlideMotion;
 import com.mojang.serialization.Codec;
@@ -59,8 +57,8 @@ public abstract class MovingDoorBlockEntity extends BlockEntity {
   public double shownAt(final int band, final double tick) {
     final Block block = getCachedState().getBlock();
     final double progress = motion(band).progressAt(tick);
-    return block instanceof VaultDoorBlock || block instanceof VaultHatchBlock
-        ? VaultSwing.leafAt(progress)
+    return block instanceof AnimatedLeafDoor leaf
+        ? leaf.shownAt(progress)
         : MotionClips.of(block).fractionAt(progress);
   }
 

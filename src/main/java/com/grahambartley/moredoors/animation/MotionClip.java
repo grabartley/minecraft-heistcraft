@@ -8,7 +8,6 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.util.math.Vec3d;
 
 public record MotionClip(float seconds, List<MotionClip.Key> keys) {
@@ -31,11 +30,15 @@ public record MotionClip(float seconds, List<MotionClip.Key> keys) {
             .getAsJsonObject()
             .getAsJsonObject("animations")
             .getAsJsonObject(CLIP);
-    final Map.Entry<String, JsonElement> bone =
-        clip.getAsJsonObject("bones").entrySet().iterator().next();
-    final JsonObject channels = bone.getValue().getAsJsonObject();
-    final JsonElement channel =
-        channels.has("rotation") ? channels.get("rotation") : channels.get("position");
+    final JsonObject bones = clip.getAsJsonObject("bones");
+    if (bones.size() != 1) {
+      throw new IllegalArgumentException("a motion clip moves exactly one bone");
+    }
+    final JsonObject channels = bones.entrySet().iterator().next().getValue().getAsJsonObject();
+    if (channels.size() != 1) {
+      throw new IllegalArgumentException("a motion clip moves its bone on exactly one channel");
+    }
+    final JsonElement channel = channels.entrySet().iterator().next().getValue();
     final List<Key> keys = new ArrayList<>();
     channel
         .getAsJsonObject()

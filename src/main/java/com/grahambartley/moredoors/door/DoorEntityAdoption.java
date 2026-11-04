@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.door;
 
 import com.grahambartley.moredoors.block.AnimatedLeafDoorBlock;
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
+import com.grahambartley.moredoors.block.entity.DyedCell;
 import com.grahambartley.moredoors.block.entity.MovingDoorBlockEntity;
 import com.grahambartley.moredoors.block.entity.SaloonDoorBlockEntity;
 import com.grahambartley.moredoors.structure.DoorStructure;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -65,7 +67,7 @@ public final class DoorEntityAdoption {
     return false;
   }
 
-  static void adoptIn(final ServerWorld world, final WorldChunk chunk) {
+  public static void adoptIn(final ServerWorld world, final WorldChunk chunk) {
     final ChunkSection[] sections = chunk.getSectionArray();
     for (int index = 0; index < sections.length; index++) {
       if (sections[index].isEmpty() || !sections[index].hasAny(ADOPTABLE)) {
@@ -89,7 +91,7 @@ public final class DoorEntityAdoption {
     if (state.getBlock() instanceof SaloonDoorBlock) {
       if (state.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER
           && world.getBlockEntity(pos) instanceof SaloonDoorBlockEntity entity) {
-        entity.restAt(state.get(SaloonDoorBlock.SWING));
+        entity.adoptResting(state.get(SaloonDoorBlock.SWING));
       }
       return;
     }
@@ -99,10 +101,29 @@ public final class DoorEntityAdoption {
             structure -> adoptLeaf(world, structure, (AnimatedLeafDoorBlock) state.getBlock()));
   }
 
+  private static boolean replaceWithMovingEntity(
+      final ServerWorld world, final DoorStructure structure, final AnimatedLeafDoorBlock leaf) {
+    final BlockPos origin = structure.origin();
+    final BlockEntity old = world.getBlockEntity(origin);
+    final BlockEntity fresh = leaf.createBlockEntity(origin, world.getBlockState(origin));
+    if (!(fresh instanceof MovingDoorBlockEntity)) {
+      return false;
+    }
+    world.removeBlockEntity(origin);
+    world.addBlockEntity(fresh);
+    if (old instanceof DyedCell dyed && fresh instanceof DyedCell repainted) {
+      repainted.setDye(dyed.dye());
+    }
+    return true;
+  }
+
   private static void adoptLeaf(
       final ServerWorld world, final DoorStructure structure, final AnimatedLeafDoorBlock leaf) {
     if (world.getBlockEntity(structure.origin()) instanceof MovingDoorBlockEntity entity
-        && entity.structure().isEmpty()) {
+        ? entity.structure().isEmpty()
+        : replaceWithMovingEntity(world, structure, leaf)) {
+      final MovingDoorBlockEntity entity =
+          (MovingDoorBlockEntity) world.getBlockEntity(structure.origin());
       entity.install(structure);
       final List<LeafBand> bands = leaf.bands(structure);
       for (int band = 0; band < bands.size(); band++) {

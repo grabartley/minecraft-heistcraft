@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.client.render;
 
 import com.grahambartley.moredoors.MoreDoors;
+import com.grahambartley.moredoors.block.DoorModelTurn;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.client.MinecraftClient;
@@ -20,7 +21,6 @@ public final class PetFlapRenderer {
   private static final float PIVOT_X = 1.5f * PIXEL;
   private static final float PIVOT_Y = 7.0f * PIXEL;
   private static final float PIVOT_Z = 8.0f * PIXEL;
-  private static final float MODEL_TURN_PER_FACING = 90.0f;
 
   private PetFlapRenderer() {}
 
@@ -34,7 +34,7 @@ public final class PetFlapRenderer {
     matrices.translate(CENTRE, CENTRE, CENTRE);
     matrices.multiply(
         RotationAxis.POSITIVE_Y.rotationDegrees(
-            -((cell.get(DoorBlock.FACING).getHorizontal() + 1) % 4) * MODEL_TURN_PER_FACING));
+            -DoorModelTurn.degrees(cell.get(DoorBlock.FACING))));
     matrices.translate(PIVOT_X - CENTRE, PIVOT_Y - CENTRE, PIVOT_Z - CENTRE);
     matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) degrees));
     matrices.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);

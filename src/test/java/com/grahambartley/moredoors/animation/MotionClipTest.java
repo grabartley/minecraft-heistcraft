@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MotionClipTest {
 
@@ -51,5 +52,20 @@ class MotionClipTest {
         """;
 
     assertThrows(IllegalArgumentException.class, () -> MotionClip.parse(new StringReader(still)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"leaf\": {\"rotation\": {\"0.0\": [\"0\", \"0\", \"0\"], \"1.0\": [\"0\", \"90\", \"0\"]}},"
+            + " \"flap\": {\"rotation\": {\"0.0\": [\"0\", \"0\", \"0\"], \"1.0\": [\"0\", \"0\", \"45\"]}}}",
+        "{\"leaf\": {\"rotation\": {\"0.0\": [\"0\", \"0\", \"0\"], \"1.0\": [\"0\", \"90\", \"0\"]},"
+            + " \"position\": {\"0.0\": [\"0\", \"0\", \"0\"], \"1.0\": [\"16\", \"0\", \"0\"]}}}"
+      })
+  void refusesAClipThatMovesMoreThanOneBoneOrChannel(final String bones) {
+    final String clip =
+        "{\"animations\": {\"open\": {\"animation_length\": 1.0, \"bones\": " + bones + "}}}";
+
+    assertThrows(IllegalArgumentException.class, () -> MotionClip.parse(new StringReader(clip)));
   }
 }

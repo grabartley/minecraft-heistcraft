@@ -1,9 +1,14 @@
 package com.grahambartley.moredoors.gametest.vault;
 
+import com.grahambartley.moredoors.config.LockConfig;
+import com.grahambartley.moredoors.config.PickTier;
+import com.grahambartley.moredoors.config.PickingConfig;
+import com.grahambartley.moredoors.gametest.AdvancementTestSupport;
 import com.grahambartley.moredoors.gametest.ConnectedTestPlayer;
 import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.lock.LockItems;
 import com.grahambartley.moredoors.lock.LockMetal;
+import com.grahambartley.moredoors.lock.pick.PickAttempts;
 import com.grahambartley.moredoors.lock.pick.PuzzleAttempts;
 import com.grahambartley.moredoors.vault.VaultType;
 import com.grahambartley.moredoors.vault.loot.BoxLock;
@@ -11,10 +16,14 @@ import com.grahambartley.moredoors.vault.loot.DepositBoxBlock;
 import com.grahambartley.moredoors.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.moredoors.vault.loot.DepositBoxKind;
 import com.grahambartley.moredoors.vault.loot.DepositBoxes;
+import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -25,7 +34,49 @@ public final class BoxPickingGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-box-picking";
   private static final int LIMIT = 120;
+  private static final String TIMER_BATCH = "vault-box-picking-timer";
+  private static final int START_TICK = 2;
+  private static final int SETTLE_TICKS = 10;
   private static final BlockPos BOX = new BlockPos(6, 1, 7);
+
+  @BeforeBatch(batchId = TIMER_BATCH)
+  public void pickOnATimer(ServerWorld world) {
+    PickAttempts.shared().clear();
+    LockTestSupport.applyLockConfig(
+        locks ->
+            locks.withPicking(
+                locks
+                    .picking()
+                    .withDurations(LockTestSupport.FAST_PICKS)
+                    .withMinigameEnabled(false)));
+  }
+
+  @AfterBatch(batchId = TIMER_BATCH)
+  public void pickWithTheMinigameAgain(ServerWorld world) {
+    PickAttempts.shared().clear();
+    LockTestSupport.applyLockConfig(locks -> locks.withPicking(PickingConfig.DEFAULT));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = TIMER_BATCH, tickLimit = LIMIT)
+  public void aFinishedPickTakesThePadlockOffAndCountsAsPicked(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    lockedBox(context);
+    final ServerPlayerEntity player = survivor(context);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
+
+    context.runAtTick(START_TICK, () -> VaultLootSupport.use(context, player, BOX));
+    context.runAtTick(
+        START_TICK + LockTestSupport.FAST_PICKS.ticksFor(PickTier.GOLD) + SETTLE_TICKS,
+        () -> {
+          context.assertTrue(lockOn(context) == BoxLock.NONE, "A finished pick removes the lock");
+          context.assertTrue(
+              AdvancementTestSupport.earned(context, player, "sweet_spot"),
+              "Picking a box counts as picking a lock");
+          VaultLootSupport.use(context, player, BOX);
+          context.assertTrue(VaultLootSupport.isViewing(player), "A picked box opens");
+          rig.finish(player);
+        });
+  }
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
@@ -93,15 +144,25 @@ public final class BoxPickingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void withPickingOffABoxIgnoresItsLockAndRollsNone(TestContext context) {
+    boxLocksSwitchedOff(context, locks -> locks.withLockpickingEnabled(false));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void withLocksOffABoxIgnoresItsLockAndRollsNone(TestContext context) {
+    boxLocksSwitchedOff(context, locks -> locks.withLocksEnabled(false));
+  }
+
+  private static void boxLocksSwitchedOff(
+      final TestContext context, final UnaryOperator<LockConfig> change) {
     final VaultTestRig rig = rig(context);
     lockedBox(context);
     final ServerPlayerEntity player = survivor(context);
     LockTestSupport.withLockConfig(
-        locks -> locks.withLockpickingEnabled(false),
+        change,
         () -> {
           VaultLootSupport.use(context, player, BOX);
           context.assertTrue(
-              VaultLootSupport.isViewing(player), "With picking off a box lock is ignored");
+              VaultLootSupport.isViewing(player), "With box locks off a box lock is ignored");
           player.closeHandledScreen();
           VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
           DepositBoxes.block()
@@ -110,7 +171,8 @@ public final class BoxPickingGameTest implements FabricGameTest {
                   rig.site(),
                   context.getAbsolutePos(BOX),
                   context.getBlockState(BOX));
-          context.assertTrue(lockOn(context) == BoxLock.NONE, "With picking off no lock is rolled");
+          context.assertTrue(
+              lockOn(context) == BoxLock.NONE, "With box locks off no lock is rolled");
         });
     rig.finish(player);
   }

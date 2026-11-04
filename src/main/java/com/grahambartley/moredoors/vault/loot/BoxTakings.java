@@ -57,7 +57,7 @@ public final class BoxTakings {
       final VaultRun run, final UUID id, final BoxTakeRules rules, final ServerWorld world) {
     final VaultRun robbed =
         run.withShare(id).withBoxLooted(id).withLastRobbedDay(world.getTimeOfDay() / TICKS_PER_DAY);
-    final VaultRun prized = rules.topPrize() ? robbed.withTopPrize(id) : robbed;
+    final VaultRun prized = rules.topPrize() ? robbed.withGetawayOwed(id) : robbed;
     return rules.cleanRun() ? prized.withCleanRun(id) : prized;
   }
 }

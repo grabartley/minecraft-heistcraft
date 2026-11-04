@@ -178,7 +178,7 @@ public record VaultRun(
     return edited(edit -> edit.sharesTaken = added(sharesTaken, player));
   }
 
-  public VaultRun withTopPrize(final UUID player) {
+  public VaultRun withGetawayOwed(final UUID player) {
     return edited(edit -> edit.getawaysOwed = added(getawaysOwed, player));
   }
 

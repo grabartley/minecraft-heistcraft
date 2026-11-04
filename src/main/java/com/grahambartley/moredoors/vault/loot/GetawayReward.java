@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.vault.loot;
 
 import com.grahambartley.moredoors.vault.VaultEvents;
+import com.grahambartley.moredoors.vault.seal.VaultWards;
 import com.grahambartley.moredoors.vault.site.VaultRun;
 import com.grahambartley.moredoors.vault.site.VaultSite;
 import com.grahambartley.moredoors.vault.site.VaultSites;
@@ -35,7 +36,8 @@ public final class GetawayReward {
     final VaultSites sites = VaultSites.of(world);
     final VaultRun run = sites.byKey(site.key()).orElse(site).run();
     final UUID id = player.getUuid();
-    if (!GetawayRules.pays(run, id, player.isAlive() && !player.isRemoved())) {
+    final boolean gotAway = player.isAlive() && !player.isRemoved() && !VaultWards.isExempt(player);
+    if (!GetawayRules.pays(run, id, gotAway)) {
       return;
     }
     sites.updateRun(site.key(), current -> current.withoutGetaway(id));

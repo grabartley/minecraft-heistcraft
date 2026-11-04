@@ -124,9 +124,7 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
       final BlockPos pos,
       final PlayerEntity player,
       final BlockHitResult hit) {
-    if (world instanceof ServerWorld server
-        && player instanceof ServerPlayerEntity opener
-        && !BoxPicking.claims(server, pos, opener)) {
+    if (world instanceof ServerWorld server && player instanceof ServerPlayerEntity opener) {
       DepositBoxOpening.open(server, pos, state, opener);
     }
     return ActionResult.success(world.isClient());

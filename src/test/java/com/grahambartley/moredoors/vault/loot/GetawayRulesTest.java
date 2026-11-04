@@ -17,7 +17,7 @@ class GetawayRulesTest {
   @DisplayName("only a player who took the top prize and got out alive is paid")
   void paysOnlyAGetawayWithThePrize(
       final boolean tookPrize, final boolean gotAway, final boolean pays) {
-    final VaultRun run = tookPrize ? VaultRun.quiet().withTopPrize(PLAYER) : VaultRun.quiet();
+    final VaultRun run = tookPrize ? VaultRun.quiet().withGetawayOwed(PLAYER) : VaultRun.quiet();
 
     assertEquals(pays, GetawayRules.pays(run, PLAYER, gotAway));
   }

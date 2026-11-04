@@ -75,6 +75,7 @@ public class CamouflageDoorBlock extends AnimatedLeafDoorBlock {
 
   @Override
   public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {
+    super.onStructurePlaced(world, structure);
     CamouflageCapture.capture(world, structure);
   }
 

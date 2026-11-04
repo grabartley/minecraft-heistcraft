@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.gametest;
 import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.block.AnimatedLeafDoorBlock;
 import com.grahambartley.moredoors.block.VaultDoorBlock;
+import com.grahambartley.moredoors.block.entity.MovingDoorBlockEntity;
 import com.grahambartley.moredoors.block.entity.PetDoorBlockEntity;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.hatch.ModHatches;
@@ -90,7 +91,11 @@ public final class DoorMotionGameTest implements FabricGameTest {
         DoorStructurePlacer.place(
                 world, block, block.planStructure(world, opening, false, opening.origin()))
             .orElseThrow(() -> new IllegalStateException(door.name() + " should place"));
-    final BlockPos latch = structure.posAt(WIDTH - 1, 0);
+    context.assertTrue(
+        world.getBlockEntity(structure.origin()) instanceof MovingDoorBlockEntity entity
+            && entity.structure().isPresent(),
+        door.name() + " should hand its block entity the door it draws");
+    final BlockPos latch = structure.posAt(WIDTH - 1, HEIGHT - 1);
     final int turning = block.swingTicksIn(world, structure, LeafBand.whole(structure));
     context.assertTrue(
         DoorStructureToggle.setOpen(world, structure, true, null), door.name() + " should open");

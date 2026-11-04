@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.block.entity.MovingDoorBlockEntity;
 import com.grahambartley.moredoors.config.MoreDoorsConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
@@ -88,7 +89,11 @@ public abstract class BaseDoorBlock extends DoorBlock implements StructureBlock 
   }
 
   @Override
-  public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {}
+  public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {
+    if (world.getBlockEntity(structure.origin()) instanceof MovingDoorBlockEntity entity) {
+      entity.install(structure);
+    }
+  }
 
   public void applyItem(
       final ServerWorld world, final DoorStructure structure, final ItemStack stack) {}

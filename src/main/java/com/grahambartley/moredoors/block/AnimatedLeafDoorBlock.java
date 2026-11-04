@@ -104,13 +104,6 @@ public class AnimatedLeafDoorBlock extends BaseDoorBlock
   }
 
   @Override
-  public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {
-    if (world.getBlockEntity(structure.origin()) instanceof AnimatedLeafBlockEntity entity) {
-      entity.install(structure);
-    }
-  }
-
-  @Override
   public boolean setStructureOpen(
       final ServerWorld world,
       final DoorStructure structure,

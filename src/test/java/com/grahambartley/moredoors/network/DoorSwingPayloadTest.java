@@ -48,7 +48,6 @@ class DoorSwingPayloadTest {
     final DoorSwing swing =
         new DoorSwing(
             new BlockPos(-30_000, 70, 12),
-            123_456_789L,
             List.of(
                 new SwingLeaf(new Vec3d(0.5, 0.0, 0.1875), axis, 0.0f, -90.0f, 10, List.of(cell)),
                 new SwingLeaf(

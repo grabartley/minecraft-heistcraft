@@ -8,7 +8,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
 import com.grahambartley.moredoors.structure.DoorSwing;
-import com.grahambartley.moredoors.structure.DoorTravelTime;
 import com.grahambartley.moredoors.structure.LeafHinge;
 import com.grahambartley.moredoors.structure.SwingLeaf;
 import java.io.IOException;
@@ -101,7 +100,7 @@ class SaloonSwingsTest {
             .with(DoorBlock.HINGE, hinge)
             .with(DoorBlock.HALF, DoubleBlockHalf.LOWER)
             .with(SaloonDoorBlock.SWING, from);
-    return SaloonSwings.between(lower, new BlockPos(3, 70, 9), from, to, 100L);
+    return SaloonSwings.between(lower, new BlockPos(3, 70, 9), from, to);
   }
 
   @Test
@@ -115,7 +114,7 @@ class SaloonSwingsTest {
     assertEquals(2, leaf.cells().size());
     assertEquals(SaloonSwings.OPEN_DEGREES, leaf.fromDegrees());
     assertEquals(0.0f, leaf.toDegrees());
-    assertEquals(DoorTravelTime.swingTicks(1, 2), leaf.ticks());
+    assertEquals(7, leaf.ticks());
     leaf.cells()
         .forEach(
             cell -> {

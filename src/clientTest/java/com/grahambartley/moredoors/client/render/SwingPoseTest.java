@@ -1,7 +1,11 @@
 package com.grahambartley.moredoors.client.render;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.structure.SwingCell;
+import com.grahambartley.moredoors.structure.SwingLeaf;
+import java.util.List;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -38,5 +42,22 @@ class SwingPoseTest {
     assertTrue(
         PIVOT.add(turned.x(), turned.y(), turned.z()).distanceTo(pose(degrees).place(inCell))
             < EPSILON);
+  }
+
+  @Test
+  @DisplayName("a pose taken from a running leaf turns about its hinge in the world")
+  void aPoseFromARunningLeafUsesTheWorldHinge() {
+    final RunningLeaf running =
+        new RunningLeaf(
+            new BlockPos(10, 64, 5),
+            new SwingLeaf(new Vec3d(0.5, 0, 0.5), Direction.Axis.Y, 0, 90, 10, List.of()),
+            0.0);
+
+    final SwingPose pose =
+        SwingPose.of(running, new SwingCell(new BlockPos(11, 64, 5), BlockPos.ORIGIN, null), 10.0);
+
+    assertEquals(new Vec3d(10.5, 64.0, 5.5), pose.pivot());
+    assertEquals(90.0f, pose.degrees());
+    assertEquals(new BlockPos(11, 64, 5), pose.drawnAt());
   }
 }

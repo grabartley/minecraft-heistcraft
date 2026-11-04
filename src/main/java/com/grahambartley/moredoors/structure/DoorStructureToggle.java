@@ -100,9 +100,7 @@ public final class DoorStructureToggle {
       return false;
     }
     DoorSwingBroadcaster.shared()
-        .swung(
-            world,
-            DoorSwings.between(block, structure, row -> wasOpen[row], openRows, world.getTime()));
+        .swung(world, DoorSwings.between(block, structure, row -> wasOpen[row], openRows));
     if (openRows.test(0)) {
       world.scheduleBlockTick(structure.origin(), block, POWER_RECHECK_TICKS);
     }

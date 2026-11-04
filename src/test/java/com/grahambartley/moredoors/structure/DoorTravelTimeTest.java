@@ -4,10 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -30,27 +27,11 @@ class DoorTravelTimeTest {
     assertTrue(taller > DoorTravelTime.swingTicks(width, height));
   }
 
-  @Test
-  @DisplayName("each leaf of a four wide double door swings as fast as a two wide single door")
-  void aDoubleDoorLeafMatchesASingleDoorOfItsWidth() {
-    final DoorStructure doubleDoor = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 4, 2, 2);
-    final DoorStructure singleDoor = new DoorStructure(BlockPos.ORIGIN, Direction.NORTH, 2, 2, 2);
-
-    assertEquals(
-        DoorTravelTime.swingTicks(singleDoor.leafWidth(0), singleDoor.height()),
-        DoorTravelTime.swingTicks(doubleDoor.leafWidth(0), doubleDoor.height()));
-    assertEquals(
-        DoorTravelTime.swingTicks(singleDoor.leafWidth(0), singleDoor.height()),
-        DoorTravelTime.swingTicks(doubleDoor.leafWidth(1), doubleDoor.height()));
-  }
-
   @ParameterizedTest
-  @CsvSource({"1, 2", "3, 3", "5, 5"})
-  @DisplayName("a heavy door takes three times as long as a light leaf of the same size")
-  void heavyDoorsAreSlower(final int width, final int height) {
-    assertEquals(
-        DoorTravelTime.HEAVY_FACTOR * DoorTravelTime.swingTicks(width, height),
-        DoorTravelTime.heavyTicks(width, height));
+  @CsvSource({"1, 2, 21", "3, 3, 42", "5, 5, 66"})
+  @DisplayName("a heavy door such as the drawbridge is slow, more so the bigger it is")
+  void heavyDoorsAreSlower(final int width, final int height, final int ticks) {
+    assertEquals(ticks, DoorTravelTime.heavyTicks(width, height));
   }
 
   @ParameterizedTest

@@ -3,51 +3,52 @@ package com.grahambartley.moredoors.client.render;
 import com.grahambartley.moredoors.structure.DoorSwing;
 import com.grahambartley.moredoors.structure.SwingCell;
 import com.grahambartley.moredoors.structure.SwingLeaf;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.util.math.BlockPos;
 
 public final class ClientDoorSwings {
 
   public static final int HOLD_TICKS = 2;
 
-  private final Map<BlockPos, DoorSwing> active = new ConcurrentHashMap<>();
+  private final List<RunningLeaf> running = new CopyOnWriteArrayList<>();
   private final Set<BlockPos> hidden = ConcurrentHashMap.newKeySet();
+  private Object world;
 
-  public Set<BlockPos> receive(final DoorSwing swing) {
-    final Set<BlockPos> changed = new HashSet<>();
-    final DoorSwing running = active.get(swing.key());
-    final DoorSwing next = running == null ? swing : continued(running, swing);
-    if (running != null) {
-      changed.addAll(livePositions(running));
-      hidden.removeAll(livePositions(running));
+  public Set<BlockPos> receive(final Object in, final DoorSwing swing, final double now) {
+    enter(in);
+    final Set<BlockPos> touched = new HashSet<>();
+    for (final SwingLeaf leaf : swing.leaves()) {
+      final List<RunningLeaf> replaced =
+          running.stream()
+              .filter(old -> old.key().equals(swing.key()) && old.leaf().sharesACellWith(leaf))
+              .toList();
+      final RunningLeaf next =
+          replaced.stream()
+              .filter(old -> old.leaf().movesTheSameCellsAs(leaf))
+              .findFirst()
+              .map(old -> old.carriedOnBy(leaf, now))
+              .orElseGet(() -> new RunningLeaf(swing.key(), leaf, now));
+      running.add(next);
+      running.removeAll(replaced);
+      touched.addAll(leaf.livePositions());
+      replaced.forEach(old -> touched.addAll(old.leaf().livePositions()));
     }
-    active.put(swing.key(), next);
-    hidden.addAll(livePositions(next));
-    changed.addAll(livePositions(next));
-    return changed;
+    hideOnlyWhatTurnsAt(now);
+    return touched;
   }
 
-  public Set<BlockPos> tick(final double now) {
-    final Set<BlockPos> shown = new HashSet<>();
-    for (final DoorSwing swing : List.copyOf(active.values())) {
-      final double age = now - swing.startTick();
-      if (age >= swing.ticks()) {
-        final List<BlockPos> live = livePositions(swing);
-        if (hidden.removeAll(live)) {
-          shown.addAll(live);
-        }
-      }
-      if (age >= swing.ticks() + HOLD_TICKS) {
-        active.remove(swing.key(), swing);
-      }
-    }
+  public Set<BlockPos> tick(final Object in, final double now) {
+    enter(in);
+    final Set<BlockPos> before = Set.copyOf(hidden);
+    running.removeIf(leaf -> !leaf.isDrawnAt(now));
+    hideOnlyWhatTurnsAt(now);
+    final Set<BlockPos> shown = new HashSet<>(before);
+    shown.removeAll(hidden);
     return shown;
   }
 
@@ -55,17 +56,15 @@ public final class ClientDoorSwings {
     return hidden.contains(pos);
   }
 
-  public Collection<DoorSwing> drawable() {
-    return List.copyOf(active.values());
+  public List<RunningLeaf> drawable() {
+    return List.copyOf(running);
   }
 
   public Optional<SwingPose> poseAt(final BlockPos livePos, final double now) {
-    for (final DoorSwing swing : active.values()) {
-      for (final SwingLeaf leaf : swing.leaves()) {
-        for (final SwingCell cell : leaf.cells()) {
-          if (cell.livePos().equals(livePos)) {
-            return Optional.of(SwingPose.of(swing, leaf, cell, now));
-          }
+    for (final RunningLeaf leaf : running) {
+      for (final SwingCell cell : leaf.leaf().cells()) {
+        if (cell.livePos().equals(livePos)) {
+          return Optional.of(SwingPose.of(leaf, cell, now));
         }
       }
     }
@@ -73,31 +72,27 @@ public final class ClientDoorSwings {
   }
 
   public void clear() {
-    active.clear();
+    running.clear();
     hidden.clear();
+    world = null;
   }
 
-  static float degreesAt(final DoorSwing swing, final SwingLeaf leaf, final double now) {
-    return leaf.degreesAt(LeafEasing.smooth(leaf.progressAt(now - swing.startTick())));
-  }
-
-  private static DoorSwing continued(final DoorSwing running, final DoorSwing next) {
-    final List<SwingLeaf> leaves = new ArrayList<>(next.leaves().size());
-    for (final SwingLeaf leaf : next.leaves()) {
-      leaves.add(
-          running.leaves().stream()
-              .filter(leaf::turnsAbout)
-              .findFirst()
-              .map(old -> leaf.from(degreesAt(running, old, next.startTick())))
-              .orElse(leaf));
+  private void enter(final Object in) {
+    if (world != in) {
+      running.clear();
+      hidden.clear();
+      world = in;
     }
-    return new DoorSwing(next.key(), next.startTick(), leaves);
   }
 
-  private static List<BlockPos> livePositions(final DoorSwing swing) {
-    return swing.leaves().stream()
-        .flatMap(leaf -> leaf.cells().stream())
-        .map(SwingCell::livePos)
-        .toList();
+  private void hideOnlyWhatTurnsAt(final double now) {
+    final Set<BlockPos> turning = new HashSet<>();
+    for (final RunningLeaf leaf : running) {
+      if (leaf.isTurningAt(now)) {
+        turning.addAll(leaf.leaf().livePositions());
+      }
+    }
+    hidden.addAll(turning);
+    hidden.retainAll(turning);
   }
 }

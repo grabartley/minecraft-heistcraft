@@ -8,20 +8,18 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public final class SwingHiddenModels implements ModelLoadingPlugin {
 
-  private final Set<Identifier> swingingDoors;
+  private final Set<Identifier> doors;
   private final Predicate<BlockPos> swinging;
 
   public SwingHiddenModels(final List<RegisteredDoor> doors, final Predicate<BlockPos> swinging) {
-    this.swingingDoors =
-        doors.stream()
-            .filter(door -> door.definition().kind().drawnInTheWorld())
-            .map(door -> door.definition().id())
-            .collect(Collectors.toUnmodifiableSet());
+    this.doors =
+        doors.stream().map(door -> door.definition().id()).collect(Collectors.toUnmodifiableSet());
     this.swinging = swinging;
   }
 
@@ -32,11 +30,15 @@ public final class SwingHiddenModels implements ModelLoadingPlugin {
 
   @Override
   public void onInitializeModelLoader(final Context context) {
-    context.modifyModelAfterBake().register(this::hideable);
+    context
+        .modifyModelAfterBake()
+        .register(
+            ModelModifier.WRAP_LAST_PHASE,
+            (model, modified) -> hideable(model, modified.topLevelId()));
   }
 
-  BakedModel hideable(final BakedModel model, final ModelModifier.AfterBake.Context context) {
-    return model != null && DoorWorldModels.isPlacedModelOf(context.topLevelId(), swingingDoors)
+  BakedModel hideable(final BakedModel model, final ModelIdentifier topLevel) {
+    return model != null && DoorWorldModels.isPlacedModelOf(topLevel, doors)
         ? new SwingHiddenModel(model, swinging)
         : model;
   }

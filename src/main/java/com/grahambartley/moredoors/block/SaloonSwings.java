@@ -28,8 +28,7 @@ public final class SaloonSwings {
       final BlockState lower,
       final BlockPos lowerPos,
       final SaloonSwing from,
-      final SaloonSwing to,
-      final long tick) {
+      final SaloonSwing to) {
     final DoorHinge hinge = lower.get(DoorBlock.HINGE);
     final BlockState resting =
         lower.with(SaloonDoorBlock.SWING, SaloonSwing.RESTING).with(DoorBlock.OPEN, false);
@@ -40,7 +39,6 @@ public final class SaloonSwings {
                 lowerPos.up(), lowerPos.up(), resting.with(DoorBlock.HALF, DoubleBlockHalf.UPPER)));
     return new DoorSwing(
         lowerPos,
-        tick,
         List.of(
             new SwingLeaf(
                 pivot(lower.get(DoorBlock.FACING), hinge),

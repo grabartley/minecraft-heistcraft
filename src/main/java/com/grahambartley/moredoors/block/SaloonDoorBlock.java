@@ -133,9 +133,7 @@ public class SaloonDoorBlock extends DoorBlock {
     final BlockState lowerState = world.getBlockState(lower);
     if (world instanceof ServerWorld serverWorld && lowerState.isOf(this)) {
       DoorSwingBroadcaster.shared()
-          .swung(
-              serverWorld,
-              SaloonSwings.between(lowerState, lower, state.get(SWING), swing, world.getTime()));
+          .swung(serverWorld, SaloonSwings.between(lowerState, lower, state.get(SWING), swing));
     }
     settle(world, pos, swing);
     settle(world, otherHalf(pos, state), swing);

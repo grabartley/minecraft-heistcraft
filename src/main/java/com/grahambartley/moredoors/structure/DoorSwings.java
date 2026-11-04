@@ -14,8 +14,7 @@ public final class DoorSwings {
       final BaseDoorBlock block,
       final DoorStructure structure,
       final IntPredicate wasOpen,
-      final IntPredicate nowOpen,
-      final long tick) {
+      final IntPredicate nowOpen) {
     final List<SwingLeaf> leaves = new ArrayList<>(4);
     for (final boolean opening : new boolean[] {true, false}) {
       final List<Integer> rows = new ArrayList<>(structure.height());
@@ -32,7 +31,7 @@ public final class DoorSwings {
         leaves.add(leafSwing(block, structure, leaf, rows, opening));
       }
     }
-    return new DoorSwing(structure.origin(), tick, leaves);
+    return new DoorSwing(structure.origin(), leaves);
   }
 
   private static SwingLeaf leafSwing(

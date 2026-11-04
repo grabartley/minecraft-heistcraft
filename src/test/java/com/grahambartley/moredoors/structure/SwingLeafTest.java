@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
@@ -49,16 +51,43 @@ class SwingLeafTest {
     assertEquals(1, leaf(0.0f, 90.0f, 10).from(90.0f).ticks());
   }
 
-  @Test
-  @DisplayName("leaves match only when they turn about the same hinge")
-  void leavesMatchOnTheirHinge() {
-    final SwingLeaf leaf = leaf(0.0f, 90.0f, 10);
+  private static SwingLeaf moving(final BlockPos... drawnAt) {
+    return new SwingLeaf(
+        Vec3d.ZERO,
+        Direction.Axis.Y,
+        0.0f,
+        90.0f,
+        10,
+        Arrays.stream(drawnAt).map(pos -> new SwingCell(pos, pos.north(), null)).toList());
+  }
 
-    assertTrue(leaf.turnsAbout(leaf(90.0f, 0.0f, 4)));
-    assertFalse(
-        leaf.turnsAbout(
-            new SwingLeaf(new Vec3d(1.0, 0.0, 0.0), Direction.Axis.Y, 0, 90, 10, List.of())));
-    assertFalse(leaf.turnsAbout(new SwingLeaf(Vec3d.ZERO, Direction.Axis.X, 0, 90, 10, List.of())));
+  @Test
+  @DisplayName("two leaves are the same leaf only when they move exactly the same cells")
+  void sameCellsMeansTheSameLeaf() {
+    final BlockPos top = new BlockPos(0, 2, 0);
+    final BlockPos bottom = new BlockPos(0, 1, 0);
+
+    assertTrue(moving(top, bottom).movesTheSameCellsAs(moving(bottom, top)));
+    assertFalse(moving(top).movesTheSameCellsAs(moving(bottom)));
+    assertFalse(moving(top, bottom).movesTheSameCellsAs(moving(top)));
+  }
+
+  @Test
+  @DisplayName("leaves that move any one cell in common overlap, halves that do not stay apart")
+  void sharingOneCellIsAnOverlap() {
+    final BlockPos top = new BlockPos(0, 2, 0);
+    final BlockPos bottom = new BlockPos(0, 1, 0);
+
+    assertTrue(moving(top, bottom).sharesACellWith(moving(top)));
+    assertFalse(moving(top).sharesACellWith(moving(bottom)));
+  }
+
+  @Test
+  @DisplayName("a leaf's live cells are where each moving cell now stands")
+  void livePositionsAreWhereTheCellsStand() {
+    assertEquals(
+        List.of(new BlockPos(0, 1, -1), new BlockPos(1, 1, -1)),
+        moving(new BlockPos(0, 1, 0), new BlockPos(1, 1, 0)).livePositions());
   }
 
   @Test

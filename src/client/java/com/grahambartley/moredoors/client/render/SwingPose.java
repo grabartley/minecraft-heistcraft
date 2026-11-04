@@ -1,9 +1,7 @@
 package com.grahambartley.moredoors.client.render;
 
-import com.grahambartley.moredoors.structure.DoorSwing;
 import com.grahambartley.moredoors.structure.LeafHinge;
 import com.grahambartley.moredoors.structure.SwingCell;
-import com.grahambartley.moredoors.structure.SwingLeaf;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -13,12 +11,11 @@ import org.joml.Quaternionf;
 public record SwingPose(
     Vec3d pivot, Direction.Axis axis, float degrees, BlockPos drawnAt, BlockState state) {
 
-  public static SwingPose of(
-      final DoorSwing swing, final SwingLeaf leaf, final SwingCell cell, final double now) {
+  public static SwingPose of(final RunningLeaf running, final SwingCell cell, final double now) {
     return new SwingPose(
-        Vec3d.of(swing.key()).add(leaf.pivot()),
-        leaf.axis(),
-        ClientDoorSwings.degreesAt(swing, leaf, now),
+        Vec3d.of(running.key()).add(running.leaf().pivot()),
+        running.leaf().axis(),
+        running.degreesAt(now),
         cell.drawnAt(),
         cell.state());
   }

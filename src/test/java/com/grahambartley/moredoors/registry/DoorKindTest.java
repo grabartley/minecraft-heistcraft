@@ -71,17 +71,4 @@ class DoorKindTest {
             || kind == DoorKind.CAMOUFLAGE,
         kind.villagersLeaveIt());
   }
-
-  @ParameterizedTest
-  @EnumSource(DoorKind.class)
-  @DisplayName("only doors whose cells stay in the world's own block models are drawn there")
-  void onlySwingingNonBlockEntityDoorsAreDrawnInTheWorld(final DoorKind kind) {
-    assertEquals(
-        !kind.rises()
-            && !kind.parts()
-            && kind != DoorKind.SLIDING
-            && kind != DoorKind.VAULT
-            && kind != DoorKind.DRAWBRIDGE,
-        kind.drawnInTheWorld());
-  }
 }

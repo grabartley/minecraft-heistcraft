@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.client.sound.ClientSoundPlayer;
 import com.grahambartley.moredoors.menu.LockpickingScreenHandler;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.world.ClientWorld;
 
 public final class ModNetworkingClient {
 
@@ -44,9 +45,14 @@ public final class ModNetworkingClient {
         VaultHeatPayload.ID, (payload, context) -> VaultHeatHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         DoorSwingPayload.ID,
-        (payload, context) ->
+        (payload, context) -> {
+          final ClientWorld world = context.client().world;
+          if (world != null) {
             CellRebuilds.rebuild(
-                context.client().world, MoreDoorsClient.doorSwings().receive(payload.swing())));
+                world,
+                MoreDoorsClient.doorSwings().receive(world, payload.swing(), world.getTime()));
+          }
+        });
     ClientPlayNetworking.registerGlobalReceiver(
         RangedSoundPayload.ID,
         (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));

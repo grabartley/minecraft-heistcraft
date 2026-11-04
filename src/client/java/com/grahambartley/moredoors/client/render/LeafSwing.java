@@ -14,7 +14,24 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.joml.Quaternionf;
 
-public record LeafSwing(Vec3d pivot, Direction.Axis axis, float degreesWhenOpen, int width) {
+public record LeafSwing(LeafHinge hinge, int width) {
+
+  public LeafSwing(
+      final Vec3d pivot, final Direction.Axis axis, final float degreesWhenOpen, final int width) {
+    this(new LeafHinge(pivot, axis, degreesWhenOpen), width);
+  }
+
+  public Vec3d pivot() {
+    return hinge.pivot();
+  }
+
+  public Direction.Axis axis() {
+    return hinge.axis();
+  }
+
+  public float degreesWhenOpen() {
+    return hinge.degreesWhenOpen();
+  }
 
   public static List<LeafSwing> of(final BaseDoorBlock block, final DoorStructure structure) {
     final List<LeafSwing> leaves = new ArrayList<>(2);
@@ -45,20 +62,18 @@ public record LeafSwing(Vec3d pivot, Direction.Axis axis, float degreesWhenOpen,
 
   private static LeafSwing ofLeaf(
       final BaseDoorBlock block, final DoorStructure structure, final int leaf) {
-    final LeafHinge hinge = LeafHinge.of(block, structure, leaf);
-    return new LeafSwing(
-        hinge.pivot(), hinge.axis(), hinge.degreesWhenOpen(), structure.leafWidth(leaf));
+    return new LeafSwing(LeafHinge.of(block, structure, leaf), structure.leafWidth(leaf));
   }
 
   public float degreesAt(final double progress) {
-    return (float) (degreesWhenOpen * Math.max(0.0, Math.min(1.0, progress)));
+    return (float) (degreesWhenOpen() * Math.max(0.0, Math.min(1.0, progress)));
   }
 
   public Quaternionf rotationAt(final double progress) {
-    return LeafHinge.rotation(axis, degreesAt(progress));
+    return LeafHinge.rotation(axis(), degreesAt(progress));
   }
 
   public Vec3d swing(final Vec3d point, final double progress) {
-    return LeafHinge.turned(point.subtract(pivot), axis, degreesAt(progress)).add(pivot);
+    return LeafHinge.turned(point.subtract(pivot()), axis(), degreesAt(progress)).add(pivot());
   }
 }

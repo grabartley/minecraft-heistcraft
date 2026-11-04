@@ -53,7 +53,7 @@ class DoorSwingsTest {
   @DisplayName("an opening leaf ends with every cell lying on the panel it opens onto")
   void anOpeningLeafLandsOnItsOpenPanels(final Direction facing) {
     final DoorStructure door = new DoorStructure(ORIGIN, facing, 3, 2, 3);
-    final DoorSwing swing = DoorSwings.between(block, door, row -> false, row -> true, 40L);
+    final DoorSwing swing = DoorSwings.between(block, door, row -> false, row -> true);
 
     assertEquals(1, swing.leaves().size());
     final SwingLeaf leaf = swing.leaves().get(0);
@@ -75,7 +75,7 @@ class DoorSwingsTest {
     final DoorStructure door = new DoorStructure(ORIGIN, Direction.NORTH, 2, 2, 2);
 
     for (final boolean opening : new boolean[] {true, false}) {
-      final DoorSwing swing = DoorSwings.between(block, door, row -> !opening, row -> opening, 0L);
+      final DoorSwing swing = DoorSwings.between(block, door, row -> !opening, row -> opening);
       for (final SwingCell cell : swing.leaves().get(0).cells()) {
         assertFalse(cell.state().get(DoorBlock.OPEN));
         assertTrue(door.positions().contains(cell.drawnAt()));
@@ -89,9 +89,9 @@ class DoorSwingsTest {
   void aClosingLeafTurnsBackToShut() {
     final DoorStructure door = new DoorStructure(ORIGIN, Direction.EAST, 2, 3, 2);
     final SwingLeaf opening =
-        DoorSwings.between(block, door, row -> false, row -> true, 0L).leaves().get(0);
+        DoorSwings.between(block, door, row -> false, row -> true).leaves().get(0);
     final SwingLeaf closing =
-        DoorSwings.between(block, door, row -> true, row -> false, 0L).leaves().get(0);
+        DoorSwings.between(block, door, row -> true, row -> false).leaves().get(0);
 
     assertEquals(opening.toDegrees(), closing.fromDegrees());
     assertEquals(0.0f, closing.toDegrees());
@@ -99,15 +99,15 @@ class DoorSwingsTest {
   }
 
   @Test
-  @DisplayName("each leaf of a double door turns on its own hinge at its own width's pace")
+  @DisplayName("each leaf of a four wide double door swings as fast as a two wide single door")
   void aDoubleDoorSwingsBothLeaves() {
     final DoorStructure door = new DoorStructure(ORIGIN, Direction.SOUTH, 4, 2, 2);
-    final DoorSwing swing = DoorSwings.between(block, door, row -> false, row -> true, 0L);
+    final DoorSwing swing = DoorSwings.between(block, door, row -> false, row -> true);
 
     assertEquals(2, swing.leaves().size());
     assertEquals(-swing.leaves().get(0).toDegrees(), swing.leaves().get(1).toDegrees());
     for (final SwingLeaf leaf : swing.leaves()) {
-      assertEquals(DoorTravelTime.swingTicks(2, 2), leaf.ticks());
+      assertEquals(10, leaf.ticks());
       assertEquals(4, leaf.cells().size());
     }
   }
@@ -116,10 +116,10 @@ class DoorSwingsTest {
   @DisplayName("only the rows that change move, and their height alone sets the pace")
   void onlyChangedRowsMove() {
     final DoorStructure door = new DoorStructure(ORIGIN, Direction.WEST, 2, 4, 2);
-    final DoorSwing swing = DoorSwings.between(block, door, row -> row < 2, row -> true, 0L);
+    final DoorSwing swing = DoorSwings.between(block, door, row -> row < 2, row -> true);
 
     final SwingLeaf leaf = swing.leaves().get(0);
-    assertEquals(DoorTravelTime.swingTicks(2, 2), leaf.ticks());
+    assertEquals(10, leaf.ticks());
     assertEquals(
         List.of(door.posAt(0, 2), door.posAt(0, 3), door.posAt(1, 2), door.posAt(1, 3)),
         leaf.cells().stream().map(SwingCell::drawnAt).toList());
@@ -129,7 +129,7 @@ class DoorSwingsTest {
   @DisplayName("halves heading opposite ways each get their own leaf")
   void halvesHeadingOppositeWaysAreSeparateLeaves() {
     final DoorStructure door = new DoorStructure(ORIGIN, Direction.NORTH, 1, 2, 1);
-    final DoorSwing swing = DoorSwings.between(block, door, row -> row == 0, row -> row == 1, 0L);
+    final DoorSwing swing = DoorSwings.between(block, door, row -> row == 0, row -> row == 1);
 
     assertEquals(2, swing.leaves().size());
     assertEquals(0.0f, swing.leaves().get(0).fromDegrees());
@@ -141,7 +141,7 @@ class DoorSwingsTest {
   void anUnchangedDoorHasNothingToSwing() {
     final DoorStructure door = new DoorStructure(ORIGIN, Direction.NORTH, 3, 3, 3);
 
-    assertTrue(DoorSwings.between(block, door, row -> true, row -> true, 0L).isEmpty());
-    assertEquals(ORIGIN, DoorSwings.between(block, door, row -> false, row -> true, 0L).key());
+    assertTrue(DoorSwings.between(block, door, row -> true, row -> true).isEmpty());
+    assertEquals(ORIGIN, DoorSwings.between(block, door, row -> false, row -> true).key());
   }
 }

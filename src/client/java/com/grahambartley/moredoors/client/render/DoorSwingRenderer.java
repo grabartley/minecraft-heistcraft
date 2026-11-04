@@ -1,8 +1,6 @@
 package com.grahambartley.moredoors.client.render;
 
-import com.grahambartley.moredoors.structure.DoorSwing;
 import com.grahambartley.moredoors.structure.SwingCell;
-import com.grahambartley.moredoors.structure.SwingLeaf;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
@@ -27,7 +25,7 @@ public final class DoorSwingRenderer {
   public static void register(final ClientDoorSwings swings) {
     final DoorSwingRenderer renderer = new DoorSwingRenderer(swings);
     ClientTickEvents.END_WORLD_TICK.register(
-        world -> CellRebuilds.rebuild(world, swings.tick(world.getTime())));
+        world -> CellRebuilds.rebuild(world, swings.tick(world, world.getTime())));
     WorldRenderEvents.AFTER_ENTITIES.register(
         context -> {
           if (context.world() != null
@@ -50,34 +48,42 @@ public final class DoorSwingRenderer {
       final Vec3d camera,
       final double now) {
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
-    for (final DoorSwing swing : swings.drawable()) {
-      for (final SwingLeaf leaf : swing.leaves()) {
-        for (final SwingCell cell : leaf.cells()) {
-          final SwingPose pose = SwingPose.of(swing, leaf, cell, now);
-          matrices.push();
-          matrices.translate(
-              pose.pivot().x - camera.x, pose.pivot().y - camera.y, pose.pivot().z - camera.z);
-          matrices.multiply(pose.rotation());
-          matrices.translate(
-              cell.drawnAt().getX() - pose.pivot().x,
-              cell.drawnAt().getY() - pose.pivot().y,
-              cell.drawnAt().getZ() - pose.pivot().z);
-          blocks
-              .getModelRenderer()
-              .render(
-                  world,
-                  SwingHiddenModel.unwrapped(blocks.getModel(cell.state())),
-                  cell.state(),
-                  cell.livePos(),
-                  matrices,
-                  consumers.getBuffer(RenderLayers.getMovingBlockLayer(cell.state())),
-                  false,
-                  random,
-                  cell.state().getRenderingSeed(cell.livePos()),
-                  OverlayTexture.DEFAULT_UV);
-          matrices.pop();
-        }
+    for (final RunningLeaf running : swings.drawable()) {
+      for (final SwingCell cell : running.leaf().cells()) {
+        draw(world, matrices, consumers, camera, blocks, cell, SwingPose.of(running, cell, now));
       }
     }
+  }
+
+  private void draw(
+      final ClientWorld world,
+      final MatrixStack matrices,
+      final VertexConsumerProvider consumers,
+      final Vec3d camera,
+      final BlockRenderManager blocks,
+      final SwingCell cell,
+      final SwingPose pose) {
+    matrices.push();
+    matrices.translate(
+        pose.pivot().x - camera.x, pose.pivot().y - camera.y, pose.pivot().z - camera.z);
+    matrices.multiply(pose.rotation());
+    matrices.translate(
+        cell.drawnAt().getX() - pose.pivot().x,
+        cell.drawnAt().getY() - pose.pivot().y,
+        cell.drawnAt().getZ() - pose.pivot().z);
+    blocks
+        .getModelRenderer()
+        .render(
+            world,
+            SwingHiddenModel.unwrapped(blocks.getModel(cell.state())),
+            cell.state(),
+            cell.livePos(),
+            matrices,
+            consumers.getBuffer(RenderLayers.getMovingBlockLayer(cell.state())),
+            false,
+            random,
+            cell.state().getRenderingSeed(cell.livePos()),
+            OverlayTexture.DEFAULT_UV);
+    matrices.pop();
   }
 }

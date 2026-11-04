@@ -1,6 +1,9 @@
 package com.grahambartley.moredoors.structure;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
@@ -34,7 +37,19 @@ public record SwingLeaf(
     return new SwingLeaf(pivot, axis, degrees, toDegrees, remaining, cells);
   }
 
-  public boolean turnsAbout(final SwingLeaf other) {
-    return pivot.equals(other.pivot) && axis == other.axis;
+  public boolean movesTheSameCellsAs(final SwingLeaf other) {
+    return drawnAt().equals(other.drawnAt());
+  }
+
+  public boolean sharesACellWith(final SwingLeaf other) {
+    return other.cells.stream().anyMatch(cell -> drawnAt().contains(cell.drawnAt()));
+  }
+
+  public List<BlockPos> livePositions() {
+    return cells.stream().map(SwingCell::livePos).toList();
+  }
+
+  private Set<BlockPos> drawnAt() {
+    return cells.stream().map(SwingCell::drawnAt).collect(Collectors.toUnmodifiableSet());
   }
 }

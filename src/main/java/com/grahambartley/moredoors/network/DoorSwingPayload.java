@@ -63,8 +63,6 @@ public record DoorSwingPayload(DoorSwing swing) implements CustomPayload {
       PacketCodec.tuple(
           BlockPos.PACKET_CODEC,
           DoorSwing::key,
-          PacketCodecs.VAR_LONG,
-          DoorSwing::startTick,
           LEAF.collect(PacketCodecs.toList()),
           DoorSwing::leaves,
           DoorSwing::new);

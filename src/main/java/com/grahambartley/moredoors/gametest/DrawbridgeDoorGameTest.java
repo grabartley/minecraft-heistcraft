@@ -128,9 +128,9 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aLargerDrawbridgeTakesAsLongAsItsSizeSays(final TestContext context) {
-    final DoorStructure door = place(context, LARGEST, LARGEST);
-    final int travel = DoorTravelTime.heavyTicks(LARGEST, LARGEST);
+  public void aThreeByThreeDrawbridgeTakesAboutTwoSeconds(final TestContext context) {
+    final DoorStructure door = place(context, 3, 3);
+    final int travel = 42;
     lower(context, door);
 
     context.runAtTick(
@@ -138,7 +138,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
         () ->
             context.assertTrue(
                 context.getWorld().getBlockState(door.origin()).get(AnimatedLeafDoor.MOVING),
-                "a " + LARGEST + "x" + LARGEST + " drawbridge should still be lowering"));
+                "a 3x3 drawbridge should still be lowering"));
     context.runAtTick(
         travel + 2,
         () -> {

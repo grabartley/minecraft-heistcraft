@@ -1,6 +1,5 @@
 package com.grahambartley.moredoors.structure;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,23 +12,14 @@ import org.junit.jupiter.api.Test;
 
 class DoorSwingTest {
 
-  private static SwingLeaf leaf(final int ticks) {
-    return new SwingLeaf(Vec3d.ZERO, Direction.Axis.Y, 0.0f, 90.0f, ticks, List.of());
-  }
-
   @Test
-  @DisplayName("a swing lasts as long as its slowest leaf")
-  void lastsAsLongAsItsSlowestLeaf() {
-    assertEquals(12, new DoorSwing(BlockPos.ORIGIN, 0L, List.of(leaf(7), leaf(12))).ticks());
-  }
-
-  @Test
-  @DisplayName("a swing with no leaves is empty and takes no time")
+  @DisplayName("a swing with no leaves is empty")
   void aSwingWithNoLeavesIsEmpty() {
-    final DoorSwing swing = new DoorSwing(BlockPos.ORIGIN, 0L, List.of());
-
-    assertTrue(swing.isEmpty());
-    assertEquals(0, swing.ticks());
-    assertFalse(new DoorSwing(BlockPos.ORIGIN, 0L, List.of(leaf(7))).isEmpty());
+    assertTrue(new DoorSwing(BlockPos.ORIGIN, List.of()).isEmpty());
+    assertFalse(
+        new DoorSwing(
+                BlockPos.ORIGIN,
+                List.of(new SwingLeaf(Vec3d.ZERO, Direction.Axis.Y, 0, 90, 7, List.of())))
+            .isEmpty());
   }
 }

@@ -79,7 +79,7 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner cell, from `glint_group()` in `door_cells.py`, never in `inner` or `middle`. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Judge glass against a light backdrop, because the sky is what sits behind it in game.
 - The split multiplies cubes. `Door.frame` draws a two sided frame as one cube right through the leaf, which saves two thirds of them. Slice such a door with `--framed`, so the panel gives up its edges to the frame.
 - Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
-- A swatch is for hardware only: hinges, handles, studs, straps, and thin bands. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
+- A swatch is for hardware only: handles, studs, straps, thin bands, and the vault door's hinges. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
 - A mod texture needs a reason: vanilla has no equal. The list lives in `VanillaMaterialTexturesTest`, and a new block texture fails that test until it is added with its reason in the ADR. Item sprites are not block surfaces and stay ours.
 
 ## Quality Bar
@@ -89,7 +89,7 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **Every door has a job.** [door-briefs.md](door-briefs.md) says the build each door belongs in and the one idea that sets it apart. Add a line there for a new door before modelling it.
 - **One idea per door.** A strong frame and that one feature. Everything else stays quiet.
 - **No two doors blur together.** Check with `door_lineup.py`, which stands every door side by side.
-- **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame, the hinges, and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
+- **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
 - **No grid.** A 5x5 reads as one smooth door. If you can count the blocks in it, the tile or the geometry is wrong. Bordered tiles use the quad split above, and a tile with a motif, such as the arches in prismarine bricks, does not belong in a field.
 - **One motif appears once.** `inner` and `middle` repeat, so nothing that reads as a motif goes in them, including a band in every row. Put a crest, a scroll, or a corner detail in `last` and `only` of one row. A double door then shows a matched pair at its meeting edge. Bars, ribs, and pleats are the door's one idea and may repeat, as a run of even lines. Check 5x5 and 4x4 before calling it done.
 - **Low contrast.** Relief stays close to the door's own material. Keep bright or saturated colour to small accents.
@@ -98,10 +98,11 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 
 - **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up.
 - **A frame runs unbroken** round the whole door, with stepped depth.
-- **Nothing pokes into the wall.** A door sits in a doorway, so hinges and frames stay inside the door's edge. A hinge is a slim barrel in the door's own metal, not a block on its side.
-- **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size. One hinge per row.
+- **Nothing pokes into the wall.** A door sits in a doorway, so frames stay inside the door's edge.
+- **No hinge barrels.** A hinge barrel stands off the door's edge and clips into the wall as the leaf turns. Only the vault door keeps its hinges. A flat strap hinge on the face, as on the barn and keep doors, is relief like any other and stays.
+- **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size.
 - **Both faces have relief.** The back is never flat.
-- **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands 1 to 2 pixels proud, never more than 3.
+- **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands at most 0.6 pixels proud of each face, so a closed door is about 4 pixels deep, close to a vanilla door's 3, and does not stand out of the wall. A handle may stand 0.75 pixels proud of what it sits on, so it still reads head on. Apart from handles, only the vault door and the Dutch door's shelf stand further out. A flat skin of a second block, such as a slit of sea lantern, stays at least 0.15 pixels thick so it does not flicker.
 - **Identity is geometry.** A door's look comes from its shape and its choice of vanilla blocks, never from paint on a panel. A slit of light is a cube of sea lantern, a porthole is a real hole with glass in it, and a rib is a cube of bone.
 - **Vanilla does the contrast.** Models have no ambient occlusion, so a relief in the panel's own texture vanishes head on. Give a frame or a band a second vanilla block, or a thin hardware edge. Check every vanilla door head on, not just three-quarter.
 - **Collision and outlines do not change.** Keep every model file name.

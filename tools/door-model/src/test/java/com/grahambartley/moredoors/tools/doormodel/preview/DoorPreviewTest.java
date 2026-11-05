@@ -29,9 +29,12 @@ class DoorPreviewTest {
         "panel_door",
         fixture.assets,
         Size.parseList("1x1,1x1"),
-        false,
+        Opening.CLOSED,
         true,
         wall,
+        List.of(),
+        DoorPreview.DEFAULT_FLAP,
+        false,
         root.resolve("out/door.bbmodel"),
         fixture.vanilla);
   }
@@ -54,6 +57,10 @@ class DoorPreviewTest {
     assertEquals(Size.parseList("1x2,2x3,3x3,4x4,5x5"), defaults.sizes());
     assertEquals(true, defaults.split());
     assertEquals(null, defaults.wall());
+    assertEquals(Opening.CLOSED, defaults.opening());
+    assertEquals(List.of(), defaults.dyes());
+    assertEquals("shut", defaults.flap());
+    assertEquals(false, defaults.mechanism());
     assertEquals(ArtFolder.preview("oak_door"), defaults.out());
   }
 }

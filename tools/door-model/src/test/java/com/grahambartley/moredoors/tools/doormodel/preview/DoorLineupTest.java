@@ -29,7 +29,13 @@ class DoorLineupTest {
             .blockstate("c_hatch", "{}");
     final DoorLineup.Options options =
         new DoorLineup.Options(
-            fixture.assets, Size.parse("1x1"), 1, root.resolve("lineup.bbmodel"), fixture.vanilla);
+            fixture.assets,
+            Size.parse("1x1"),
+            1,
+            List.of(),
+            null,
+            root.resolve("lineup.bbmodel"),
+            fixture.vanilla);
     assertEquals(options.out() + " 2 cubes", DoorLineup.render(options));
     final List<Object> elements = Docs.list(JsonReader.object(options.out()).get("elements"));
     final List<Object> origins = elements.stream().map(e -> Docs.map(e).get("origin")).toList();

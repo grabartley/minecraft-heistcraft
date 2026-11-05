@@ -1,6 +1,7 @@
 package com.grahambartley.moredoors.block;
 
 import com.grahambartley.moredoors.advancement.ModCriteria;
+import com.grahambartley.moredoors.block.entity.SaloonDoorBlockEntity;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.sound.SoundCue;
@@ -8,10 +9,13 @@ import com.grahambartley.moredoors.sound.SoundPlayer;
 import com.grahambartley.moredoors.structure.DoorMotion;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockEntityProvider;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -30,7 +34,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public class SaloonDoorBlock extends DoorBlock {
+public class SaloonDoorBlock extends DoorBlock implements BlockEntityProvider {
 
   public static final EnumProperty<SaloonSwing> SWING = EnumProperty.of("swing", SaloonSwing.class);
 
@@ -60,6 +64,16 @@ public class SaloonDoorBlock extends DoorBlock {
     super(blockSetType, settings);
     this.interactionPipeline = interactionPipeline;
     setDefaultState(getDefaultState().with(SWING, SaloonSwing.RESTING));
+  }
+
+  @Override
+  public BlockEntity createBlockEntity(final BlockPos pos, final BlockState state) {
+    return state.get(HALF) == DoubleBlockHalf.LOWER ? new SaloonDoorBlockEntity(pos, state) : null;
+  }
+
+  @Override
+  protected BlockRenderType getRenderType(final BlockState state) {
+    return BlockRenderType.INVISIBLE;
   }
 
   @Override
@@ -129,6 +143,9 @@ public class SaloonDoorBlock extends DoorBlock {
       return;
     }
     final BlockPos lower = lowerHalf(pos, state);
+    if (!world.isClient() && world.getBlockEntity(lower) instanceof SaloonDoorBlockEntity entity) {
+      entity.swingTo(swing, world.getTime());
+    }
     settle(world, pos, swing);
     settle(world, otherHalf(pos, state), swing);
     playSwingSound(world, pos, swing.isOpen(), pusher);

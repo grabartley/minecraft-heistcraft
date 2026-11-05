@@ -29,9 +29,9 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final List<String> HINGES = List.of("left", "right");
   private static final List<String> SWINGS = List.of("", "_open");
   private static final List<String> SALOON_SEGMENTS = List.of("bottom", "top");
-  private static final List<String> SALOON_SWINGS = List.of("", "_forward", "_back");
+  private static final List<String> SALOON_SWINGS = List.of("");
 
-  private static final List<String> FLAP_POSES = List.of("", "_open", "_forward", "_back");
+  private static final List<String> FLAP_POSES = List.of("", "_open");
   private static final int TALLEST_CHECKED_DOOR = 8;
   private static final String MOD_TEXTURE_PREFIX = MoreDoors.MOD_ID + ":";
 

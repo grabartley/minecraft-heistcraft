@@ -87,7 +87,7 @@ public final class CurtainDoorGameTest implements FabricGameTest {
     PartingTestSupport.interact(context, STYLE, door.origin());
 
     context.runAtTick(
-        PartingTestSupport.fullTravelTicks(door) + 3,
+        PartingTestSupport.fullTravelTicks(context, door) + 3,
         () -> {
           context.assertTrue(
               PartingTestSupport.isSettled(context, door, true), "the curtain should part");

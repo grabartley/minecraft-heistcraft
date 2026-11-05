@@ -21,4 +21,10 @@ class VaultSwingTest {
   void secondsBecomeTicks() {
     assertEquals(120, VaultSwing.ticksFor(6));
   }
+
+  @ParameterizedTest
+  @CsvSource({"0.0, 0.0", "0.42, 0.0", "0.71, 0.5", "1.0, 1.0", "1.5, 1.0"})
+  void turnsTheLeafOnlyOnceItHasUnbolted(final double progress, final double expected) {
+    assertEquals(expected, VaultSwing.leafAt(progress), 1.0e-9);
+  }
 }

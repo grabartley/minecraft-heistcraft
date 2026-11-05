@@ -1,15 +1,20 @@
 package com.grahambartley.moredoors.gametest;
 
+import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
+import com.grahambartley.moredoors.config.MultiBlockConfig;
 import com.grahambartley.moredoors.door.DoorInteractionContext;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.frame.DoorOrientation;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.registry.ModDoors;
 import com.grahambartley.moredoors.registry.RegisteredDoor;
+import com.grahambartley.moredoors.structure.AnimatedLeafToggle;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
@@ -101,6 +106,15 @@ public final class DoorTestSupport {
 
   public static String english(final String translationKey) {
     return Text.translatable(translationKey).getString();
+  }
+
+  public static int settledAfterLongestSwing(final Block block) {
+    return DoorTravelTime.ticks(
+            MotionClips.of(block),
+            MultiBlockConfig.DEFAULT_MAX_DOOR_WIDTH,
+            MultiBlockConfig.DEFAULT_MAX_DOOR_HEIGHT)
+        + AnimatedLeafToggle.STEP_TICKS
+        + 2;
   }
 
   public static DoorBlock doorNamed(final String style) {

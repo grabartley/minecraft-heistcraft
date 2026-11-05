@@ -35,7 +35,6 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 200;
   private static final String STYLE = "drawbridge_door";
   private static final Direction FACING = Direction.NORTH;
-  private static final int SETTLED = AnimatedLeafDoor.SWING_TICKS + 5;
 
   private static DrawbridgeDoorBlock drawbridge() {
     return (DrawbridgeDoorBlock) DoorTestSupport.doorNamed(STYLE);
@@ -116,7 +115,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     context.assertTrue(door.leftLeafWidth() == width, "a drawbridge should never split");
     context.assertTrue(lower(context, door), "the drawbridge should start to lower");
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           context.assertTrue(
               isLoweredFlat(context, door),
@@ -134,7 +133,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           context.assertTrue(
               isLoweredFlat(context, door), "the drawbridge should lower over water");
@@ -146,7 +145,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
           raise(context, door);
         });
     context.runAtTick(
-        2 * SETTLED,
+        2 * settled(),
         () -> {
           for (final BlockPos deck : door.swingOnlyPositions()) {
             context.assertTrue(
@@ -182,14 +181,14 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final Vec3d deckTop =
               Vec3d.ofBottomCenter(door.openPosAt(0, 2)).add(0, DrawbridgeDoorBlock.THICKNESS, 0);
           final ArmorStandEntity stand =
               context.spawnEntity(EntityType.ARMOR_STAND, context.getRelative(deckTop));
           context.runAtTick(
-              SETTLED + 20,
+              settled() + 20,
               () -> {
                 context.assertTrue(
                     Math.abs(stand.getY() - deckTop.y) < 0.05,
@@ -207,19 +206,19 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final Vec3d deckTop =
               Vec3d.ofBottomCenter(door.openPosAt(0, 2)).add(0, DrawbridgeDoorBlock.THICKNESS, 0);
           final ArmorStandEntity stand =
               context.spawnEntity(EntityType.ARMOR_STAND, context.getRelative(deckTop));
           context.runAtTick(
-              SETTLED + 5,
+              settled() + 5,
               () ->
                   context.assertTrue(
                       raise(context, door), "a stand on the deck should not stop it rising"));
           context.runAtTick(
-              2 * SETTLED + 10,
+              2 * settled() + 10,
               () -> {
                 context.assertTrue(
                     stand.getY() < deckTop.y - 0.5,
@@ -239,7 +238,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final ZombieEntity zombie =
               context.spawnEntity(
@@ -260,7 +259,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final BlockPos deck = door.openPosAt(1, 1);
           drawbridge()
@@ -303,7 +302,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           LockTestSupport.fit(context, DoorTestSupport.relative(context, door.origin()), true);
           context.assertFalse(raise(context, door), "a locked drawbridge should stay lowered");
@@ -318,7 +317,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final BlockPos blocked = door.posAt(0, 1);
           context.setBlockState(DoorTestSupport.relative(context, blocked), Blocks.STONE);
@@ -337,7 +336,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final BlockPos flooded = door.posAt(0, 1);
           context.setBlockState(DoorTestSupport.relative(context, flooded), Blocks.WATER);
@@ -358,7 +357,7 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
     lower(context, door);
 
     context.runAtTick(
-        SETTLED,
+        settled(),
         () -> {
           final BlockPos deck = door.openPosAt(0, 2);
           drawbridge()
@@ -375,5 +374,9 @@ public final class DrawbridgeDoorGameTest implements FabricGameTest {
           }
           context.complete();
         });
+  }
+
+  private static int settled() {
+    return DoorTestSupport.settledAfterLongestSwing(DoorTestSupport.doorNamed(STYLE));
   }
 }

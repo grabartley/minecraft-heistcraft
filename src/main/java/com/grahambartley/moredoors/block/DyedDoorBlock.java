@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.block.entity.DyedAnimatedLeafBlockEntity;
 import com.grahambartley.moredoors.block.entity.DyedDoorBlockEntity;
 import com.grahambartley.moredoors.door.DoorInteractionPipeline;
 import com.grahambartley.moredoors.dye.DoorPainting;
@@ -14,7 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
-public class DyedDoorBlock extends BaseDoorBlock implements BlockEntityProvider {
+public class DyedDoorBlock extends AnimatedLeafDoorBlock implements BlockEntityProvider {
 
   public static final MapCodec<DyedDoorBlock> CODEC =
       DoorCodecs.of(createSettingsCodec(), DyedDoorBlock::new);
@@ -37,7 +38,9 @@ public class DyedDoorBlock extends BaseDoorBlock implements BlockEntityProvider 
 
   @Override
   public BlockEntity createBlockEntity(final BlockPos pos, final BlockState state) {
-    return new DyedDoorBlockEntity(pos, state);
+    return isController(state)
+        ? new DyedAnimatedLeafBlockEntity(pos, state)
+        : new DyedDoorBlockEntity(pos, state);
   }
 
   @Override

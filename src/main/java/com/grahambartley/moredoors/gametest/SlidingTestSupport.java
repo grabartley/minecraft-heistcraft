@@ -13,7 +13,7 @@ import com.grahambartley.moredoors.structure.DoorMotion;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
 import com.grahambartley.moredoors.structure.SlidingDoorLayout;
-import com.grahambartley.moredoors.structure.SlidingPanel;
+import com.grahambartley.moredoors.structure.SlidingDoorToggle;
 import java.util.function.UnaryOperator;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
@@ -100,12 +100,9 @@ public final class SlidingTestSupport {
     return true;
   }
 
-  public static int fullSlideTicks(final DoorStructure door) {
-    return (int)
-        Math.ceil(
-            ServerConfigHolder.current()
-                .slidingDoors()
-                .fullTravelTicks(new SlidingPanel(door.width()).travel()));
+  public static int fullSlideTicks(final TestContext context, final DoorStructure door) {
+    return SlidingDoorToggle.travelTicks(
+        door, context.getWorld().getBlockState(door.origin()).getBlock());
   }
 
   public static void withSliding(

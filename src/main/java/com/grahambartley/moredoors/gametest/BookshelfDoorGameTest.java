@@ -59,13 +59,18 @@ public final class BookshelfDoorGameTest implements FabricGameTest {
     DoorStructureToggle.setOpen(context.getWorld(), door, true, null);
 
     context.assertTrue(DoorStructureToggle.isOpen(context.getWorld(), door), "it should open");
-    for (final BlockPos pos : door.openPositions()) {
-      final Box box = boundsAt(context, pos);
-      context.assertTrue(
-          Math.abs(Math.min(box.getLengthX(), box.getLengthZ()) - DOOR_THICKNESS) < 1.0e-6,
-          "open, " + pos + " should be a thin door, not " + box);
-    }
-    context.complete();
+    context.runAtTick(
+        DoorTestSupport.settledAfterLongestSwing(
+            context.getWorld().getBlockState(door.origin()).getBlock()),
+        () -> {
+          for (final BlockPos pos : door.openPositions()) {
+            final Box box = boundsAt(context, pos);
+            context.assertTrue(
+                Math.abs(Math.min(box.getLengthX(), box.getLengthZ()) - DOOR_THICKNESS) < 1.0e-6,
+                "open, " + pos + " should be a thin door once turned, not " + box);
+          }
+          context.complete();
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

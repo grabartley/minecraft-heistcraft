@@ -14,12 +14,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class HatchDefinitionTest {
 
-  private static HatchDefinition named(final String name, final int ticks) {
+  private static HatchDefinition named(final String name) {
     return new HatchDefinition(
         name,
         BlockSetType.OAK,
         AbstractBlock.Settings::create,
-        ticks,
         DoorTransparency.CUTOUT,
         Optional.empty(),
         false);
@@ -29,18 +28,12 @@ class HatchDefinitionTest {
   @ValueSource(strings = {"oak_door", "_hatch", "Oak_hatch", "hatch"})
   @DisplayName("a hatch name ends in _hatch")
   void refusesOtherNames(final String name) {
-    assertThrows(IllegalArgumentException.class, () -> named(name, 10));
+    assertThrows(IllegalArgumentException.class, () -> named(name));
   }
 
   @Test
   @DisplayName("a hatch name that ends in _hatch is accepted")
   void acceptsAHatchName() {
-    assertDoesNotThrow(() -> named("oak_hatch", 10));
-  }
-
-  @Test
-  @DisplayName("a hatch has to take some time to move")
-  void refusesAnInstantHatch() {
-    assertThrows(IllegalArgumentException.class, () -> named("oak_hatch", 0));
+    assertDoesNotThrow(() -> named("oak_hatch"));
   }
 }

@@ -53,7 +53,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
   public void aRollerShutterRattlesAsItRollsUpAndStowsOnce(TestContext context) {
     final DoorStructure door =
         RisingTestSupport.place(context, RisingTestSupport.ROLLER_SHUTTER, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     final ConnectedTestPlayer listener =
         KnockTestSupport.listener(context, inFrontOf(context, door));
     RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());
@@ -77,7 +77,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aPortcullisClanksUpAndSlamsDownOnTheFloor(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, RisingTestSupport.PORTCULLIS, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     final ConnectedTestPlayer listener =
         KnockTestSupport.listener(context, inFrontOf(context, door));
     final BlockPos power =
@@ -118,7 +118,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
   public void aRollerShutterShutsWithABangOnTheFloor(TestContext context) {
     final DoorStructure door =
         RisingTestSupport.place(context, RisingTestSupport.ROLLER_SHUTTER, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());
     final ConnectedTestPlayer listener =
         KnockTestSupport.listener(context, inFrontOf(context, door));
@@ -142,7 +142,7 @@ public final class RisingDoorSoundsGameTest implements FabricGameTest {
   public void aShutterTurningBackForSomeoneNeverSoundsShut(TestContext context) {
     final DoorStructure door =
         RisingTestSupport.place(context, RisingTestSupport.ROLLER_SHUTTER, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     RisingTestSupport.interact(context, RisingTestSupport.ROLLER_SHUTTER, door.origin());
     final ConnectedTestPlayer listener =
         KnockTestSupport.listener(context, inFrontOf(context, door));

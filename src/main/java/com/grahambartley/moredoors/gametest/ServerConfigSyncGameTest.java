@@ -22,7 +22,7 @@ public final class ServerConfigSyncGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
 
   private static final MoreDoorsConfig SLIDING_OFF =
-      MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false, 20));
+      MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false));
 
   private static final MoreDoorsConfig LOCKS_OFF =
       MoreDoorsConfig.DEFAULT.withLocks(

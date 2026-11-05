@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.MinecraftBootstrapExtension;
+import com.grahambartley.moredoors.block.AnimatedLeafDoorBlock;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.item.BaseDoorItem;
 import java.util.List;
@@ -23,7 +24,7 @@ class DoorItemGroupTest {
     final DoorDefinition definition =
         DoorDefinition.of(name, BlockSetType.OAK, AbstractBlock.Settings::create);
     final BaseDoorBlock block =
-        new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
     return new RegisteredDoor(definition, block, new BaseDoorItem(block, new Item.Settings()));
   }
 

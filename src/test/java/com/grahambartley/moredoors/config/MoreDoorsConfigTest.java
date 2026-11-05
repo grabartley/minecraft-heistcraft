@@ -26,7 +26,7 @@ class MoreDoorsConfigTest {
             MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
             2,
             false);
-    final SlidingDoorConfig slidingDoors = new SlidingDoorConfig(false, 20);
+    final SlidingDoorConfig slidingDoors = new SlidingDoorConfig(false);
     final LockConfig locks =
         new LockConfig(false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true));
     final KnockingConfig knocking =
@@ -51,7 +51,7 @@ class MoreDoorsConfigTest {
   void replacingTheSizingSectionLeavesTheRestAlone() {
     final MoreDoorsConfig original =
         MoreDoorsConfig.DEFAULT
-            .withSlidingDoors(new SlidingDoorConfig(false, 20))
+            .withSlidingDoors(new SlidingDoorConfig(false))
             .withLocks(
                 new LockConfig(
                     false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)))
@@ -75,7 +75,7 @@ class MoreDoorsConfigTest {
     final MoreDoorsConfig original =
         MoreDoorsConfig.DEFAULT
             .withMultiBlock(new MultiBlockConfig(3, 4, 2, 4, false))
-            .withSlidingDoors(new SlidingDoorConfig(false, 20))
+            .withSlidingDoors(new SlidingDoorConfig(false))
             .withLocks(
                 new LockConfig(
                     false, true, 7, true, new PickingConfig(PickDurations.DEFAULT, true)));

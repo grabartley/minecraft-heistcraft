@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.structure;
 
+import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -22,11 +23,11 @@ public final class DutchDoorToggle {
     if (current == target) {
       return false;
     }
-    return DoorStructureToggle.arrange(
+    final List<LeafBand> bands = DutchDoorParts.bands(structure.height());
+    return AnimatedLeafToggle.arrange(
         world,
         structure,
-        row -> target.opensRow(row, structure.height()),
-        target.isMoreOpenThan(current),
+        band -> target.opensRow(bands.get(band).firstRow(), structure.height()),
         opener);
   }
 }

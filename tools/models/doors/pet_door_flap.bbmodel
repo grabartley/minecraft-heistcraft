@@ -1,0 +1,203 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "free",
+		"box_uv": false
+	},
+	"name": "pet_door_flap",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"name": "flap_cube",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				1,
+				0.5,
+				5.25
+			],
+			"to": [
+				2,
+				7,
+				10.75
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				1.5,
+				7,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						1,
+						6.5
+					]
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						5.5,
+						6.5
+					]
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						1,
+						6.5
+					]
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						5.5,
+						6.5
+					]
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						1,
+						5.5
+					]
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						1,
+						5.5
+					]
+				}
+			},
+			"type": "cube",
+			"uuid": "a53d592b-308c-416d-84cd-6254e7169f10"
+		}
+	],
+	"groups": [
+		{
+			"name": "flap",
+			"uuid": "06cbc669-1322-4246-b488-fb650228a156",
+			"origin": [
+				1.5,
+				7,
+				8
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"export": true,
+			"visibility": true,
+			"mirror_uv": false,
+			"reset": false,
+			"color": 0,
+			"autouv": 0,
+			"shade": true,
+			"locked": false
+		}
+	],
+	"outliner": [
+		{
+			"uuid": "06cbc669-1322-4246-b488-fb650228a156",
+			"isOpen": false,
+			"children": [
+				"a53d592b-308c-416d-84cd-6254e7169f10"
+			]
+		}
+	],
+	"textures": [],
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "local-agent-mode-bbmodel",
+	"animations": [
+		{
+			"uuid": "4c8ea5b6-6c8a-4e0c-a19b-aa1ae3755f16",
+			"name": "open",
+			"loop": "once",
+			"override": false,
+			"length": 0.125,
+			"snapping": 120,
+			"selected": false,
+			"anim_time_update": "",
+			"blend_weight": "",
+			"start_delay": "",
+			"loop_delay": "",
+			"animators": {
+				"06cbc669-1322-4246-b488-fb650228a156": {
+					"name": "flap",
+					"type": "bone",
+					"keyframes": [
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "0",
+									"z": "0"
+								}
+							],
+							"uuid": "1e39e389-273f-4d5b-81f6-425fbc472242",
+							"time": 0,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "0",
+									"z": "36"
+								}
+							],
+							"uuid": "790ddbef-7673-4fdc-88cc-055eba8027c5",
+							"time": 0.05,
+							"color": -1,
+							"interpolation": "catmullrom"
+						},
+						{
+							"channel": "rotation",
+							"data_points": [
+								{
+									"x": "0",
+									"y": "0",
+									"z": "45"
+								}
+							],
+							"uuid": "86a7473a-f0de-40c0-bc6e-cc5e1b539a77",
+							"time": 0.125,
+							"color": -1,
+							"interpolation": "catmullrom"
+						}
+					]
+				}
+			}
+		}
+	]
+}

@@ -132,13 +132,6 @@ public class SlidingDoorBlock extends BaseDoorBlock implements BlockEntityProvid
   }
 
   @Override
-  public void onStructurePlaced(final ServerWorld world, final DoorStructure structure) {
-    if (world.getBlockEntity(structure.origin()) instanceof SlidingDoorBlockEntity entity) {
-      entity.install(structure);
-    }
-  }
-
-  @Override
   public boolean setStructureOpen(
       final ServerWorld world,
       final DoorStructure structure,

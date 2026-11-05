@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.hatch;
 
+import com.grahambartley.moredoors.animation.MotionClip;
+import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.block.AnimatedLeafDoor;
 import com.grahambartley.moredoors.block.BaseDoorBlock;
 import com.grahambartley.moredoors.block.DoorColumn;
@@ -18,7 +20,6 @@ import com.grahambartley.moredoors.structure.DoorStructureRedstone;
 import com.grahambartley.moredoors.structure.DoorStructureToggle;
 import com.grahambartley.moredoors.structure.DoorStructures;
 import com.grahambartley.moredoors.structure.LeafSweeps;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -69,20 +70,16 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
                       BlockSetType.CODEC
                           .fieldOf("block_set_type")
                           .forGetter(HatchBlock::getBlockSetType),
-                      Codec.INT.fieldOf("swing_ticks").forGetter(HatchBlock::swingTicks),
                       createSettingsCodec())
                   .apply(instance, HatchBlock::new));
 
   public static final float HEAVY_PITCH = 0.8f;
 
   private final BlockSetType blockSetType;
-  private final int swingTicks;
 
-  public HatchBlock(
-      final BlockSetType blockSetType, final int swingTicks, final Settings settings) {
+  public HatchBlock(final BlockSetType blockSetType, final Settings settings) {
     super(settings.sounds(blockSetType.soundType()));
     this.blockSetType = blockSetType;
-    this.swingTicks = swingTicks;
     setDefaultState(
         getDefaultState()
             .with(FACING, Direction.NORTH)
@@ -110,8 +107,8 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
   }
 
   @Override
-  public int swingTicks() {
-    return swingTicks;
+  public MotionClip clip() {
+    return MotionClips.of(this);
   }
 
   @Override
@@ -197,8 +194,8 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
   }
 
   @Override
-  public SoundCue travel() {
-    return SoundCue.block(blockSetType.doorOpen(), 1.0f, HEAVY_PITCH);
+  public Optional<SoundCue> travelAt(final double progress) {
+    return Optional.of(SoundCue.block(blockSetType.doorOpen(), 1.0f, HEAVY_PITCH));
   }
 
   @Override

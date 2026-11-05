@@ -59,13 +59,6 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
     setDefaultState(getDefaultState().with(WATERLOGGED, false));
   }
 
-  @Override
-  public boolean isController(final BlockState state) {
-    final DoorColumn column = state.get(COLUMN);
-    return state.get(SEGMENT) == DoorSegment.BOTTOM
-        && (column == DoorColumn.ONLY || column == DoorColumn.FIRST);
-  }
-
   public static VoxelShape panelShape(final Direction facing) {
     return switch (facing) {
       case NORTH -> VoxelShapes.cuboid(0.0, 0.0, 0.0, 1.0, 1.0, THICKNESS);
@@ -93,16 +86,12 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
   }
 
   @Override
-  protected VoxelShape getOutlineShape(
+  protected VoxelShape restingShape(
       final BlockState state,
       final BlockView world,
       final BlockPos pos,
       final ShapeContext context) {
-    final VoxelShape panel = panelShape(state.get(FACING));
-    if (state.get(MOVING)) {
-      return VoxelShapes.union(panel, DECK);
-    }
-    return state.get(OPEN) ? DECK : panel;
+    return state.get(OPEN) ? DECK : panelShape(state.get(FACING));
   }
 
   @Override
@@ -129,7 +118,6 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
       world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
     }
     return super.keptThroughNeighborUpdate(world, pos, updated, own)
-        .with(MOVING, own.get(MOVING))
         .with(WATERLOGGED, own.get(WATERLOGGED))
         .with(OPEN, own.get(OPEN));
   }
@@ -194,8 +182,8 @@ public class DrawbridgeDoorBlock extends AnimatedLeafDoorBlock {
   }
 
   @Override
-  public SoundCue travel() {
-    return SoundCue.block(DoorSoundEvents.DRAWBRIDGE_CHAIN, 1.0f, 1.0f);
+  public Optional<SoundCue> travelAt(final double progress) {
+    return Optional.of(SoundCue.block(DoorSoundEvents.DRAWBRIDGE_CHAIN, 1.0f, 1.0f));
   }
 
   @Override

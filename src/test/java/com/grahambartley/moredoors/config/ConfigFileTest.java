@@ -94,7 +94,7 @@ class ConfigFileTest {
                     MultiBlockConfig.DEFAULT_MIN_DOOR_WIDTH,
                     2,
                     false))
-            .withSlidingDoors(new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))
+            .withSlidingDoors(new SlidingDoorConfig(false, new AutomaticDoorConfig(false, 7)))
             .withLocks(
                 new LockConfig(
                     false,

@@ -1,7 +1,9 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.block.SaloonDoorBlock;
+import com.grahambartley.moredoors.block.SaloonHinge;
 import com.grahambartley.moredoors.block.SaloonSwing;
+import com.grahambartley.moredoors.block.entity.SaloonDoorBlockEntity;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -29,6 +31,9 @@ public final class SaloonDoorGameTest implements FabricGameTest {
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   private static final Direction FACING = Direction.NORTH;
   private static final double A_BLOCK_AWAY = 1.5;
+  private static final float SWUNG_DEGREES = 45.0f;
+  private static final float CLOSE = 0.01f;
+  private static final long SWUNG_TICK = 10L;
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aLeafPushedFromTheFacingSideSwingsAwayFromThePusher(final TestContext context) {
@@ -233,6 +238,39 @@ public final class SaloonDoorGameTest implements FabricGameTest {
           context.assertTrue(
               swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
               "a leaf should rest once the signal it was placed into drops");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLeafPushedFromTheFacingSideIsDrawnSwungBack(final TestContext context) {
+    assertDrawnSwung(context, FACING, -1);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aLeafPushedFromBehindIsDrawnSwungForward(final TestContext context) {
+    assertDrawnSwung(context, FACING.getOpposite(), 1);
+  }
+
+  private static void assertDrawnSwung(
+      final TestContext context, final Direction side, final int way) {
+    placeLeaf(context);
+    pushFrom(context, side);
+
+    context.runAtTick(
+        SWUNG_TICK,
+        () -> {
+          final BlockPos lower = context.getAbsolutePos(LOWER_HALF);
+          final float expected =
+              way
+                  * SWUNG_DEGREES
+                  * SaloonHinge.forwardSign(context.getBlockState(LOWER_HALF).get(DoorBlock.HINGE));
+          context.assertTrue(
+              context.getWorld().getBlockEntity(lower) instanceof SaloonDoorBlockEntity entity
+                  && Math.abs(entity.degreesAt(context.getWorld().getTime()) - expected) < CLOSE,
+              "a swung leaf should be drawn turned "
+                  + expected
+                  + " degrees, the way it swung, once its clip has played");
           context.complete();
         });
   }

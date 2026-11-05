@@ -26,21 +26,16 @@ class BaseDoorBlockTest {
   private static final BlockPos POS = new BlockPos(1, 2, 3);
 
   private static BaseDoorBlock doorWith(final DoorInteractionPipeline pipeline) {
-    return new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create(), pipeline);
+    return new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create(), pipeline);
   }
 
   @Test
   @DisplayName("a door built without a pipeline still opens, matching vanilla out of the box")
   void defaultsToTheStandardPipeline() {
-    final BaseDoorBlock door = new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
+    final BaseDoorBlock door =
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create());
 
     assertSame(DoorInteractionPipeline.STANDARD, door.getInteractionPipeline());
-  }
-
-  @Test
-  @DisplayName("the block serialises as itself rather than as a vanilla door")
-  void usesItsOwnCodec() {
-    assertSame(BaseDoorBlock.CODEC, doorWith(DoorInteractionPipeline.STANDARD).getCodec());
   }
 
   @Test
@@ -85,7 +80,7 @@ class BaseDoorBlockTest {
   @DisplayName("a subclass supplying only its block set type inherits every door behaviour")
   void subclassNeedsOnlyItsBlockSetType() {
     final BaseDoorBlock spruce =
-        new BaseDoorBlock(BlockSetType.SPRUCE, AbstractBlock.Settings.create()) {};
+        new AnimatedLeafDoorBlock(BlockSetType.SPRUCE, AbstractBlock.Settings.create()) {};
 
     assertSame(BlockSetType.SPRUCE, spruce.getBlockSetType());
     assertSame(DoorInteractionPipeline.STANDARD, spruce.getInteractionPipeline());
@@ -96,7 +91,7 @@ class BaseDoorBlockTest {
   @DisplayName("a plain door leaves its open and close sound to its block set")
   void aPlainDoorUsesItsBlockSetSound() {
     assertFalse(
-        new BaseDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create())
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, AbstractBlock.Settings.create())
             .soundsItsOwnMovement());
   }
 }

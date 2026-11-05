@@ -297,10 +297,15 @@ public final class PetDoorGameTest implements FabricGameTest {
         context.getWorld().getBlockState(door.openPosAt(1, 0)).get(PetDoorBlock.FLAP)
             == PetFlap.SHUT,
         "the flap should stay drawn on the open door, resting");
-    context.assertTrue(
-        context.getWorld().getBlockState(door.posAt(1, 0)).isAir(),
-        "the doorway should be clear for anyone");
-    context.assertTrue(wild.isAlive(), "nothing is hurt");
-    context.complete();
+    context.runAtTick(
+        DoorTestSupport.settledAfterLongestSwing(
+            context.getWorld().getBlockState(door.origin()).getBlock()),
+        () -> {
+          context.assertTrue(
+              context.getWorld().getBlockState(door.posAt(1, 0)).isAir(),
+              "the doorway should be clear for anyone once turned");
+          context.assertTrue(wild.isAlive(), "nothing is hurt");
+          context.complete();
+        });
   }
 }

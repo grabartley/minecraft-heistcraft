@@ -22,7 +22,7 @@ class ConfigJsonSectionsTest {
         Arguments.of(
             ConfigJsonSections.SLIDING_DOORS,
             MoreDoorsConfig.DEFAULT.withSlidingDoors(
-                new SlidingDoorConfig(false, 20, new AutomaticDoorConfig(false, 7)))),
+                new SlidingDoorConfig(false, new AutomaticDoorConfig(false, 7)))),
         Arguments.of(
             ConfigJsonSections.LOCKS,
             MoreDoorsConfig.DEFAULT.withLocks(

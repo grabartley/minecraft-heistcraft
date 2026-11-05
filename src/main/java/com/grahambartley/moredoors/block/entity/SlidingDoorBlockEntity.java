@@ -24,6 +24,6 @@ public class SlidingDoorBlockEntity extends MovingDoorBlockEntity {
   }
 
   public double offsetAt(final double tick) {
-    return panel().map(found -> found.offset(motion().progressAt(tick))).orElse(0.0);
+    return panel().map(found -> found.offset(shownAt(tick))).orElse(0.0);
   }
 }

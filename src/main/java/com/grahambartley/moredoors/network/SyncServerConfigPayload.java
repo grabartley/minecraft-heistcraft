@@ -60,8 +60,6 @@ public record SyncServerConfigPayload(MoreDoorsConfig config) implements CustomP
       PacketCodec.tuple(
           PacketCodecs.BOOL,
           SlidingDoorConfig::slidingDoorsEnabled,
-          PacketCodecs.VAR_INT,
-          SlidingDoorConfig::slideTicksPerBlock,
           AUTOMATIC,
           SlidingDoorConfig::automatic,
           SlidingDoorConfig::new);

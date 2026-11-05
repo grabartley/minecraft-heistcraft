@@ -1,5 +1,7 @@
 package com.grahambartley.moredoors.structure;
 
+import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.block.SlidingDoorBlock;
 import com.grahambartley.moredoors.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
@@ -51,8 +53,8 @@ public final class SlidingDoorToggle {
     final SlidingDoorBlockEntity entity = found.get();
     final long now = world.getTime();
     final SlidingPanel panel = SlidingPanel.of(structure);
-    final double progress = entity.motion().progressAt(now);
-    final double nextProgress = entity.motion().progressAt(now + STEP_TICKS);
+    final double progress = entity.shownAt(now);
+    final double nextProgress = entity.shownAt(now + STEP_TICKS);
     final Map<BlockPos, Integer> covers = new LinkedHashMap<>();
     boolean obstructed = false;
     for (int column = 0; column < structure.width(); column++) {
@@ -99,16 +101,26 @@ public final class SlidingDoorToggle {
     }
   }
 
+  public static int travelTicks(final DoorStructure structure, final Block block) {
+    if (!ServerConfigHolder.current().slidingDoors().slidingDoorsEnabled()) {
+      return 0;
+    }
+    return DoorTravelTime.ticks(
+        MotionClips.of(block), SlidingPanel.movingWidth(structure), structure.height());
+  }
+
   private static void head(
       final ServerWorld world,
       final DoorStructure structure,
       final SlidingDoorBlockEntity entity,
       final boolean open) {
-    final double travelTicks =
-        ServerConfigHolder.current()
-            .slidingDoors()
-            .fullTravelTicks(SlidingPanel.of(structure).travel());
-    entity.setMotion(entity.motion().toward(open, world.getTime(), travelTicks));
+    entity.setMotion(
+        entity
+            .motion()
+            .toward(
+                open,
+                world.getTime(),
+                travelTicks(structure, world.getBlockState(structure.origin()).getBlock())));
     DoorStructureEdits.run(
         () -> {
           for (final BlockPos pos : structure.positions()) {

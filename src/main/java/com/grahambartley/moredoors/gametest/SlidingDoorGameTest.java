@@ -45,19 +45,8 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   private static final int HEIGHT = 2;
   private static final int MAX_POCKETED_WIDTH = 4;
   private static final List<Integer> HEIGHTS = List.of(2, 3);
-  private static final int TEN_TICKS_PER_BLOCK = 10;
-  private static final int[][] OPENING_COVER = {
-    {4, 4, 4}, {4, 4, 4}, {4, 4, 4}, {4, 4, 3}, {4, 4, 3}, {4, 4, 2}, {4, 4, 2}, {4, 4, 2},
-    {4, 4, 1}, {4, 4, 1}, {4, 4, 0}, {4, 4, 0}, {4, 4, 0}, {4, 3, 0}, {4, 3, 0}, {4, 2, 0},
-    {4, 2, 0}, {4, 2, 0}, {4, 1, 0}, {4, 1, 0}, {4, 0, 0}, {4, 0, 0}, {4, 0, 0}, {3, 0, 0},
-    {3, 0, 0}, {2, 0, 0}, {2, 0, 0}, {2, 0, 0}, {1, 0, 0}, {1, 0, 0}
-  };
-  private static final int[][] CLOSING_COVER = {
-    {2, 0, 0}, {2, 0, 0}, {3, 0, 0}, {3, 0, 0}, {3, 0, 0}, {4, 0, 0}, {4, 0, 0}, {4, 1, 0},
-    {4, 1, 0}, {4, 1, 0}, {4, 2, 0}, {4, 2, 0}, {4, 3, 0}, {4, 3, 0}, {4, 3, 0}, {4, 4, 0},
-    {4, 4, 0}, {4, 4, 1}, {4, 4, 1}, {4, 4, 1}, {4, 4, 2}, {4, 4, 2}, {4, 4, 3}, {4, 4, 3},
-    {4, 4, 3}, {4, 4, 4}, {4, 4, 4}, {4, 4, 4}, {4, 4, 4}, {4, 4, 4}
-  };
+  private static final int[] OPEN_COVER = {1, 0, 0};
+  private static final int[] SHUT_COVER = {4, 4, 4};
 
   @CustomTestProvider
   public Collection<TestFunction> placesAtEveryWidthItHasAWallFor() {
@@ -113,7 +102,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
 
   private static void assertSlidesOpenAndShut(final TestContext context, final int width) {
     final DoorStructure door = SlidingTestSupport.place(context, width, HEIGHT);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     SlidingTestSupport.interact(context, door.origin());
 
     context.runAtTick(
@@ -137,7 +126,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aDoorSlidesRatherThanSnapping(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     SlidingTestSupport.interact(context, door.origin());
 
     context.assertTrue(
@@ -160,7 +149,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void collisionFollowsThePanelEveryTickOfTheSlide(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
-    assertCoverFollows(context, door, true, OPENING_COVER);
+    assertCoverFollows(context, door, true, OPEN_COVER);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -169,18 +158,15 @@ public final class SlidingDoorGameTest implements FabricGameTest {
     SlidingTestSupport.withSliding(
         sliding -> sliding.withSlidingDoorsEnabled(false),
         () -> SlidingTestSupport.interact(context, door.origin()));
-    assertCoverFollows(context, door, false, CLOSING_COVER);
+    assertCoverFollows(context, door, false, SHUT_COVER);
   }
 
   private static void assertCoverFollows(
-      final TestContext context,
-      final DoorStructure door,
-      final boolean open,
-      final int[][] table) {
+      final TestContext context, final DoorStructure door, final boolean open, final int[] last) {
     final long[] clicked = new long[1];
+    final boolean[] partly = new boolean[1];
     SlidingTestSupport.withSliding(
-        sliding ->
-            sliding.withSlidingDoorsEnabled(true).withSlideTicksPerBlock(TEN_TICKS_PER_BLOCK),
+        sliding -> sliding.withSlidingDoorsEnabled(true),
         () -> {
           clicked[0] = context.getWorld().getTime();
           SlidingTestSupport.interact(context, door.origin());
@@ -188,26 +174,38 @@ public final class SlidingDoorGameTest implements FabricGameTest {
     context.assertTrue(
         DoorTestSupport.isOpenAt(context, door.origin()) == open,
         "The click should have set the door " + (open ? "opening" : "closing"));
+    final SlidingDoorBlockEntity entity =
+        (SlidingDoorBlockEntity) context.getWorld().getBlockEntity(door.origin());
+    final SlidingPanel panel = SlidingPanel.of(door);
+    final int travel = SlidingTestSupport.fullSlideTicks(context, door);
 
     context.runAtEveryTick(
         () -> {
-          final int elapsed = (int) (context.getWorld().getTime() - clicked[0]);
-          final int[] expected = table[Math.min(elapsed, table.length - 1)];
+          final long now = context.getWorld().getTime();
+          final int elapsed = (int) (now - clicked[0]);
           for (int column = 0; column < door.width(); column++) {
             for (int row = 0; row < door.height(); row++) {
               final int felt = DoorTestSupport.coverAt(context, door.posAt(column, row));
+              final int drawn = panel.cellCover(door, column, row, entity.shownAt(now));
+              partly[0] |= felt > 0 && felt < SlidingPanel.FULL_COVER;
               context.assertTrue(
-                  felt == expected[column],
+                  felt >= drawn,
                   elapsed
                       + " ticks into the slide, column "
                       + column
-                      + " should be "
-                      + expected[column]
-                      + " quarters covered but is "
+                      + " is drawn "
+                      + drawn
+                      + " quarters covered but only blocks "
                       + felt);
+              if (elapsed > travel) {
+                context.assertTrue(
+                    felt == last[column],
+                    "once settled, column " + column + " should be " + last[column]);
+              }
             }
           }
-          if (elapsed >= table.length) {
+          if (elapsed > travel) {
+            context.assertTrue(partly[0], "the panel should pass through part-covered cells");
             context.complete();
           }
         });
@@ -240,7 +238,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aClosingDoorGoesBackOpenForSomeoneInTheWay(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, WIDTH, HEIGHT);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     final BlockPos farCell = door.posAt(door.width() - 1, 0);
     SlidingTestSupport.interact(context, door.origin());
 
@@ -277,7 +275,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aDoorThatWentBackOpenClosesOnTheNextClickOnceClear(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, WIDTH, HEIGHT);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     final BlockPos farCell = door.posAt(door.width() - 1, 0);
     SlidingTestSupport.interact(context, door.origin());
 
@@ -310,7 +308,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   public void rapidClickingNeverLeavesTheDoorDisagreeingWithItself(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
     final SlidingDoorBlockEntity entity = SlidingTestSupport.entityOf(context, door);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     final int clicks = 7;
     for (int click = 0; click < clicks; click++) {
       context.runAtTick(click + 1L, () -> SlidingTestSupport.interact(context, door.origin()));
@@ -337,7 +335,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   public void aPlayerJoiningMidSlideSeesThePanelWhereItIs(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, 3, HEIGHT);
     final SlidingDoorBlockEntity entity = SlidingTestSupport.entityOf(context, door);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     SlidingTestSupport.interact(context, door.origin());
 
     context.runAtTick(
@@ -365,7 +363,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void redstoneSlidesTheDoorOpenAndShut(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, WIDTH, HEIGHT);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     final BlockPos beside = door.posAt(0, 0).offset(SlidingTestSupport.FACING.getOpposite());
     context
         .getWorld()
@@ -392,7 +390,7 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aVillagerOpeningOneCellSlidesTheWholeDoor(TestContext context) {
     final DoorStructure door = SlidingTestSupport.place(context, WIDTH, HEIGHT);
-    final int slide = SlidingTestSupport.fullSlideTicks(door);
+    final int slide = SlidingTestSupport.fullSlideTicks(context, door);
     final BlockPos cell = door.posAt(1, 1);
     final BlockState state = context.getWorld().getBlockState(cell);
 

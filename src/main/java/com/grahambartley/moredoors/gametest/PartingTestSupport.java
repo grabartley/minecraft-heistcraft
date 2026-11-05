@@ -1,11 +1,11 @@
 package com.grahambartley.moredoors.gametest;
 
 import com.grahambartley.moredoors.block.PartingDoorBlock;
-import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.Opening;
 import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
 import com.grahambartley.moredoors.structure.DoorStructure;
 import com.grahambartley.moredoors.structure.DoorStructurePlacer;
+import com.grahambartley.moredoors.structure.SlidingDoorToggle;
 import com.grahambartley.moredoors.structure.SlidingPanel;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.ActionResult;
@@ -79,11 +79,8 @@ public final class PartingTestSupport {
     return covers.toString();
   }
 
-  public static int fullTravelTicks(final DoorStructure door) {
-    return (int)
-        Math.ceil(
-            ServerConfigHolder.current()
-                .slidingDoors()
-                .fullTravelTicks(SlidingPanel.of(door).travel()));
+  public static int fullTravelTicks(final TestContext context, final DoorStructure door) {
+    return SlidingDoorToggle.travelTicks(
+        door, context.getWorld().getBlockState(door.origin()).getBlock());
   }
 }

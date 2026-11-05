@@ -77,32 +77,37 @@ public final class CamouflageRenderingGameTest implements FabricGameTest {
 
     DoorStructureToggle.setOpen(context.getWorld(), door, true, null);
 
-    final BlockPos hinge = door.openPosAt(0, 0);
-    final BlockState state = world.getBlockState(hinge);
-    final Box leaf = state.getOutlineShape(world, hinge).getBoundingBox();
-    context.assertTrue(
-        Math.abs(leaf.getLengthX() - CamouflageDoorBlock.LEAF_THICKNESS) < 1.0e-6
-            && leaf.getLengthZ() == 1.0,
-        "open, the leaf should be thick against its hinge side, not " + leaf);
-    context.assertTrue(leaf.minX == 0.0, "the leaf should sit on the hinge side");
-    context.assertTrue(state.getOpacity(world, hinge) == 0, "open it should pass light");
-    final BlockPos jamb = hinge.west();
-    context.assertFalse(
-        Block.shouldDrawSide(world.getBlockState(hinge), world, hinge, Direction.WEST, jamb),
-        "the hinge face of the leaf should cull against the jamb");
-    context.assertTrue(
-        Block.shouldDrawSide(
-            world.getBlockState(lastColumnJamb),
-            world,
-            lastColumnJamb,
-            Direction.WEST,
-            door.posAt(2, 0)),
-        "the wall beside the empty doorway should draw again");
-    final BlockPos nextCell = door.openPosAt(1, 0);
-    context.assertFalse(
-        Block.shouldDrawSide(world.getBlockState(hinge), world, hinge, Direction.NORTH, nextCell),
-        "cells of a wide leaf should meet with no inner face");
-    context.complete();
+    context.runAtTick(
+        DoorTestSupport.settledAfterLongestSwing(world.getBlockState(door.origin()).getBlock()),
+        () -> {
+          final BlockPos hinge = door.openPosAt(0, 0);
+          final BlockState state = world.getBlockState(hinge);
+          final Box leaf = state.getOutlineShape(world, hinge).getBoundingBox();
+          context.assertTrue(
+              Math.abs(leaf.getLengthX() - CamouflageDoorBlock.LEAF_THICKNESS) < 1.0e-6
+                  && leaf.getLengthZ() == 1.0,
+              "open, the leaf should be thick against its hinge side, not " + leaf);
+          context.assertTrue(leaf.minX == 0.0, "the leaf should sit on the hinge side");
+          context.assertTrue(state.getOpacity(world, hinge) == 0, "open it should pass light");
+          final BlockPos jamb = hinge.west();
+          context.assertFalse(
+              Block.shouldDrawSide(world.getBlockState(hinge), world, hinge, Direction.WEST, jamb),
+              "the hinge face of the leaf should cull against the jamb");
+          context.assertTrue(
+              Block.shouldDrawSide(
+                  world.getBlockState(lastColumnJamb),
+                  world,
+                  lastColumnJamb,
+                  Direction.WEST,
+                  door.posAt(2, 0)),
+              "the wall beside the empty doorway should draw again");
+          final BlockPos nextCell = door.openPosAt(1, 0);
+          context.assertFalse(
+              Block.shouldDrawSide(
+                  world.getBlockState(hinge), world, hinge, Direction.NORTH, nextCell),
+              "cells of a wide leaf should meet with no inner face");
+          context.complete();
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)

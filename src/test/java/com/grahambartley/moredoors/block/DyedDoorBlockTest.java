@@ -19,8 +19,8 @@ class DyedDoorBlockTest {
   void colourCostsNoBlockStates() {
     final DyedDoorBlock dyed =
         new DyedDoorBlock(ModBlockSetTypes.GLASS_DOOR, DoorSettings.glass(MapColor.CLEAR).get());
-    final BaseDoorBlock plain =
-        new BaseDoorBlock(BlockSetType.OAK, DoorSettings.glass(MapColor.CLEAR).get());
+    final AnimatedLeafDoorBlock plain =
+        new AnimatedLeafDoorBlock(BlockSetType.OAK, DoorSettings.glass(MapColor.CLEAR).get());
 
     assertEquals(
         plain.getStateManager().getStates().size(), dyed.getStateManager().getStates().size());

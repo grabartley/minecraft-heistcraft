@@ -71,7 +71,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
     RisingTestSupport.interact(context, SHUTTER, door.origin());
 
     context.runAtTick(
-        8,
+        RisingTestSupport.fullRiseTicks(context, door) / 2,
         () -> {
           final int bottom = DoorTestSupport.coverAt(context, door.posAt(0, 0));
           final int top = DoorTestSupport.coverAt(context, door.posAt(0, 1));
@@ -91,7 +91,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void anOpenDoorHasNoCollisionAndLeavesTheFullHeightWalkable(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, SHUTTER, 2, 3);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     RisingTestSupport.interact(context, SHUTTER, door.origin());
 
     context.runAtTick(
@@ -128,7 +128,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aPlayerAimingAtTheBandOfAnOpenShutterPullsItDown(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, SHUTTER, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     RisingTestSupport.interact(context, SHUTTER, door.origin());
 
     context.runAtTick(
@@ -200,7 +200,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aDoorComingDownOnSomeoneStopsAndGoesBackUp(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, SHUTTER, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     RisingTestSupport.interact(context, SHUTTER, door.origin());
 
     context.runAtTick(
@@ -232,7 +232,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aDoorThatWentBackUpComesDownOnTheNextClickOnceClear(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, SHUTTER, 1, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     RisingTestSupport.interact(context, SHUTTER, door.origin());
 
     context.runAtTick(
@@ -302,7 +302,7 @@ public final class RisingDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void redstoneRaisesAndLowersAPortcullis(TestContext context) {
     final DoorStructure door = RisingTestSupport.place(context, PORTCULLIS, 2, 2);
-    final int rise = RisingTestSupport.fullRiseTicks(door);
+    final int rise = RisingTestSupport.fullRiseTicks(context, door);
     final BlockPos inFront =
         DoorTestSupport.relative(context, door.origin())
             .offset(RisingTestSupport.FACING.getOpposite());

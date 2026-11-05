@@ -55,7 +55,6 @@ public final class ConfigJsonSections {
   static final String KEY_MAX_DOOR_WIDTH = "maxDoorWidth";
   static final String KEY_SPLIT_WIDE_DOORS = "splitWideDoorsIntoDoubleDoors";
   static final String KEY_SLIDING_DOORS_ENABLED = "slidingDoorsEnabled";
-  static final String KEY_SLIDE_TICKS_PER_BLOCK = "slideTicksPerBlock";
   static final String KEY_AUTOMATIC_OPENING_ENABLED = "automaticOpeningEnabled";
   static final String KEY_AUTOMATIC_DETECTION_DISTANCE = "automaticDetectionDistance";
   static final String KEY_LOCKS_ENABLED = "locksEnabled";
@@ -223,7 +222,6 @@ public final class ConfigJsonSections {
   private static JsonObject slidingDoorsJson(final SlidingDoorConfig config) {
     final JsonObject slidingDoors = new JsonObject();
     slidingDoors.addProperty(KEY_SLIDING_DOORS_ENABLED, config.slidingDoorsEnabled());
-    slidingDoors.addProperty(KEY_SLIDE_TICKS_PER_BLOCK, config.slideTicksPerBlock());
     slidingDoors.addProperty(KEY_AUTOMATIC_OPENING_ENABLED, config.automatic().enabled());
     slidingDoors.addProperty(
         KEY_AUTOMATIC_DETECTION_DISTANCE, config.automatic().detectionDistance());
@@ -315,7 +313,6 @@ public final class ConfigJsonSections {
     return new SlidingDoorConfig(
         readBoolean(
             object, KEY_SLIDING_DOORS_ENABLED, SlidingDoorConfig.DEFAULT_SLIDING_DOORS_ENABLED),
-        readInt(object, KEY_SLIDE_TICKS_PER_BLOCK, SlidingDoorConfig.DEFAULT_SLIDE_TICKS_PER_BLOCK),
         new AutomaticDoorConfig(
             readBoolean(object, KEY_AUTOMATIC_OPENING_ENABLED, AutomaticDoorConfig.DEFAULT_ENABLED),
             readInt(

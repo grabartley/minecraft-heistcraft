@@ -10,7 +10,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
-public class BookshelfDoorBlock extends BaseDoorBlock {
+public class BookshelfDoorBlock extends AnimatedLeafDoorBlock {
 
   public static final MapCodec<BookshelfDoorBlock> CODEC =
       DoorCodecs.of(createSettingsCodec(), BookshelfDoorBlock::new);
@@ -32,13 +32,13 @@ public class BookshelfDoorBlock extends BaseDoorBlock {
   }
 
   @Override
-  protected VoxelShape getOutlineShape(
+  protected VoxelShape restingShape(
       final BlockState state,
       final BlockView world,
       final BlockPos pos,
       final ShapeContext context) {
     return state.get(OPEN)
-        ? super.getOutlineShape(state, world, pos, context)
+        ? super.restingShape(state, world, pos, context)
         : VoxelShapes.fullCube();
   }
 }

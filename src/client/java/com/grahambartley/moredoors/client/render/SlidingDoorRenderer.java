@@ -46,10 +46,7 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
     final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     final BlockPos controller = entity.getPos();
     for (final PanelPiece piece :
-        PanelPieces.of(
-            structure,
-            SlidingPanelOffsets.drawnOffset(entity, world.getTime() + tickDelta),
-            door.headDepth())) {
+        PanelPieces.of(structure, entity.offsetAt(world.getTime() + tickDelta), door.headDepth())) {
       final BlockState state = world.getBlockState(piece.pos());
       if (state.getBlock() instanceof SlidingDoorBlock) {
         final BakedModel model = clippedModels.cut(blocks.getModel(state), piece.cut());

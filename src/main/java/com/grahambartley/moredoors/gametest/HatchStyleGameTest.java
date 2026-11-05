@@ -1,12 +1,11 @@
 package com.grahambartley.moredoors.gametest;
 
-import com.grahambartley.moredoors.block.AnimatedLeafDoor;
+import com.grahambartley.moredoors.animation.MotionClips;
 import com.grahambartley.moredoors.block.VaultSwing;
 import com.grahambartley.moredoors.config.BuiltInLockConfig;
 import com.grahambartley.moredoors.config.ServerConfigHolder;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.gametest.lock.LockTestSupport;
-import com.grahambartley.moredoors.hatch.HatchBlock;
 import com.grahambartley.moredoors.hatch.HatchDefinition;
 import com.grahambartley.moredoors.hatch.ModHatches;
 import com.grahambartley.moredoors.hatch.RegisteredHatch;
@@ -45,7 +44,6 @@ public final class HatchStyleGameTest implements FabricGameTest {
   private static final String BATCH = "hatch-styles";
   private static final int SIZE = 3;
   private static final String VAULT = "vault_hatch";
-  private static final int VAULT_TICKS = AnimatedLeafDoor.SWING_TICKS;
   private static final int VAULT_SWING =
       VaultSwing.ticksFor(BuiltInLockConfig.DEFAULT_VAULT_DOOR_SECONDS);
   private static final int TICK_LIMIT = 300;
@@ -262,12 +260,12 @@ public final class HatchStyleGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void everyStyleKeepsItsOwnMotionTime(final TestContext context) {
+  public void everyStyleHasAMotionClip(final TestContext context) {
     for (final RegisteredHatch hatch : ModHatches.hatches()) {
-      final HatchBlock block = hatch.block();
       context.assertTrue(
-          block.swingTicks() == (block instanceof VaultHatchBlock ? VAULT_TICKS : 10),
-          hatch.name() + " has the wrong motion time");
+          hatch.block() instanceof VaultHatchBlock
+              || MotionClips.of(hatch.block()).seconds() > 0.0f,
+          hatch.name() + " has no motion clip");
     }
     context.complete();
   }

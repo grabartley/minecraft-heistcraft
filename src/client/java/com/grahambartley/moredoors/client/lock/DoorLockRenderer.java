@@ -109,7 +109,9 @@ public final class DoorLockRenderer {
     final boolean swings = state.get(DoorBlock.OPEN) && !slides && leafSwing.isEmpty();
     final int leafWidth =
         leafSwing.map(LeafSwing::width).orElseGet(() -> LockLeaf.widthAt(world, pos));
-    final Vec3d offset = LockPlacement.offsetFor(state, leafWidth, face);
+    final Vec3d offset =
+        LockPlacement.offsetFor(
+            leafSwing.isPresent() ? state.with(DoorBlock.OPEN, false) : state, leafWidth, face);
     final double progress = LeafSwing.progressAt(world, pos, tick);
     final Vec3d swung =
         swings

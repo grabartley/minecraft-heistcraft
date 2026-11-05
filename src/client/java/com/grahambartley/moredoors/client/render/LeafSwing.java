@@ -48,7 +48,7 @@ public record LeafSwing(Vec3d pivot, Direction.Axis axis, float degreesWhenOpen,
     return world != null
             && world.getBlockEntity(origin) instanceof AnimatedLeafBlockEntity entity
             && entity.getCachedState().getBlock() instanceof BaseDoorBlock block
-        ? LeafEasing.eased(block, entity.motion().progressAt(tick))
+        ? entity.shownAt(tick)
         : 0.0;
   }
 

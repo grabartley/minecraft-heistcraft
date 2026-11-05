@@ -1,9 +1,12 @@
 package com.grahambartley.moredoors.block;
 
+import com.grahambartley.moredoors.animation.DoorTravelTime;
+import com.grahambartley.moredoors.animation.MotionClip;
 import com.grahambartley.moredoors.frame.RefusalReason;
 import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.LeafBand;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
@@ -16,8 +19,6 @@ public interface AnimatedLeafDoor extends StructureBlock {
 
   BooleanProperty MOVING = BooleanProperty.of("moving");
 
-  int SWING_TICKS = 40;
-
   Optional<RefusalReason> refusalToHeadFor(
       ServerWorld world, DoorStructure structure, boolean open);
 
@@ -25,20 +26,27 @@ public interface AnimatedLeafDoor extends StructureBlock {
 
   Optional<SoundCue> landing(boolean open);
 
-  SoundCue travel();
-
-  int travelEveryTicks();
-
-  default int swingTicks() {
-    return SWING_TICKS;
+  default int travelEveryTicks() {
+    return 0;
   }
 
-  default int swingTicksIn(final ServerWorld world) {
-    return swingTicks();
+  MotionClip clip();
+
+  default int swingTicksIn(
+      final ServerWorld world, final DoorStructure structure, final LeafBand band) {
+    return DoorTravelTime.ticks(clip(), structure, band);
+  }
+
+  default double shownAt(final double progress) {
+    return clip().fractionAt(progress);
+  }
+
+  default List<LeafBand> bands(final DoorStructure structure) {
+    return List.of(LeafBand.whole(structure));
   }
 
   default Optional<SoundCue> travelAt(final double progress) {
-    return Optional.of(travel());
+    return Optional.empty();
   }
 
   default TravelChange travelBetween(final double before, final double now) {

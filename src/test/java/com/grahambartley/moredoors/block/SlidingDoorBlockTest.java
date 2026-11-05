@@ -107,22 +107,20 @@ class SlidingDoorBlockTest {
   void refusedWhileDisabled() {
     assertEquals(
         Optional.of(RefusalReason.SLIDING_DOORS_DISABLED),
-        DOOR.refusalUnder(
-            MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false, 10))));
+        DOOR.refusalUnder(MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false))));
   }
 
   @Test
   @DisplayName("a swinging door is not held back by the sliding switch")
   void swingingDoorsIgnoreTheSlidingSwitch() {
     final BaseDoorBlock swinging =
-        new BaseDoorBlock(
+        new AnimatedLeafDoorBlock(
             BlockSetType.OAK,
             DoorSettings.wood(MapColor.OAK_TAN, DoorSettings.WOOD_STRENGTH).get());
 
     assertFalse(
         swinging
-            .refusalUnder(
-                MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false, 10)))
+            .refusalUnder(MoreDoorsConfig.DEFAULT.withSlidingDoors(new SlidingDoorConfig(false)))
             .isPresent());
   }
 

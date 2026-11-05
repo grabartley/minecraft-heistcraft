@@ -7,8 +7,8 @@ import com.grahambartley.moredoors.sound.SoundCue;
 import com.grahambartley.moredoors.sound.TravelChange;
 import com.grahambartley.moredoors.sound.VaultTravelSounds;
 import com.grahambartley.moredoors.structure.DoorStructure;
+import com.grahambartley.moredoors.structure.LeafBand;
 import com.grahambartley.moredoors.structure.LeafSweeps;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -26,13 +26,11 @@ public class VaultHatchBlock extends HatchBlock {
                       BlockSetType.CODEC
                           .fieldOf("block_set_type")
                           .forGetter(VaultHatchBlock::getBlockSetType),
-                      Codec.INT.fieldOf("swing_ticks").forGetter(VaultHatchBlock::swingTicks),
                       createSettingsCodec())
                   .apply(instance, VaultHatchBlock::new));
 
-  public VaultHatchBlock(
-      final BlockSetType blockSetType, final int swingTicks, final Settings settings) {
-    super(blockSetType, swingTicks, settings);
+  public VaultHatchBlock(final BlockSetType blockSetType, final Settings settings) {
+    super(blockSetType, settings);
   }
 
   @Override
@@ -62,17 +60,18 @@ public class VaultHatchBlock extends HatchBlock {
   }
 
   @Override
-  public SoundCue travel() {
-    return VaultTravelSounds.turn();
-  }
-
-  @Override
   public int travelEveryTicks() {
     return VaultTravelSounds.TURN_EVERY_TICKS;
   }
 
   @Override
-  public int swingTicksIn(final ServerWorld world) {
+  public double shownAt(final double progress) {
+    return VaultSwing.leafAt(progress);
+  }
+
+  @Override
+  public int swingTicksIn(
+      final ServerWorld world, final DoorStructure structure, final LeafBand band) {
     return VaultSwing.ticksFor(ServerConfigHolder.current().builtInLocks().vaultDoorSeconds());
   }
 

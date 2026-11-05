@@ -97,7 +97,7 @@ class VaultDoorBlockTest {
   void aRestingVaultDoorIsShapedLikeAnyDoor() {
     final BlockState shut = vault.getDefaultState().with(DoorBlock.FACING, Direction.EAST);
     final BaseDoorBlock plain =
-        new BaseDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
+        new AnimatedLeafDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
 
     assertEquals(
         plain
@@ -109,14 +109,14 @@ class VaultDoorBlockTest {
   }
 
   @Test
-  @DisplayName("a vault door starts at rest, and moving costs one flag on top of a plain door")
-  void movingCostsOneFlag() {
+  @DisplayName("a vault door starts at rest and has the same states as any swinging door")
+  void hasTheStatesOfAnySwingingDoor() {
     final BaseDoorBlock plain =
-        new BaseDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
+        new AnimatedLeafDoorBlock(BlockSetType.IRON, DoorSettings.metal(MapColor.IRON_GRAY).get());
 
     assertFalse(vault.getDefaultState().get(AnimatedLeafDoor.MOVING));
     assertEquals(
-        2 * plain.getStateManager().getStates().size(), vault.getStateManager().getStates().size());
+        plain.getStateManager().getStates().size(), vault.getStateManager().getStates().size());
     assertTrue(vault.getDefaultState().contains(AnimatedLeafDoor.MOVING));
   }
 

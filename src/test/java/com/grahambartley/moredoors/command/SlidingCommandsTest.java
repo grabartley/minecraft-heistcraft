@@ -28,13 +28,13 @@ class SlidingCommandsTest {
     final List<Text> lines =
         COMMANDS.statusLines(
             MoreDoorsConfig.DEFAULT.withSlidingDoors(
-                new SlidingDoorConfig(false, 25, new AutomaticDoorConfig(false, 6))));
+                new SlidingDoorConfig(false, new AutomaticDoorConfig(false, 6))));
 
     assertEquals(2, lines.size());
     final TranslatableTextContent sliding = (TranslatableTextContent) lines.get(0).getContent();
     assertEquals(SlidingCommands.STATUS_KEY, sliding.getKey());
     assertEquals("false", sliding.getArgs()[0]);
-    assertEquals(25, sliding.getArgs()[1]);
+    assertEquals(1, sliding.getArgs().length);
     final TranslatableTextContent automatic = (TranslatableTextContent) lines.get(1).getContent();
     assertEquals(SlidingCommands.AUTOMATIC_STATUS_KEY, automatic.getKey());
     assertEquals("false", automatic.getArgs()[0]);

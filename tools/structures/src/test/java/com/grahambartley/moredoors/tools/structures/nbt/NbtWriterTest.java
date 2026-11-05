@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures.nbt;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -22,8 +23,7 @@ class NbtWriterTest {
   @Test
   void writesAnEmptyListWithItsDeclaredKind() {
     final byte[] expected = {10, 0, 0, 9, 0, 1, 'e', 10, 0, 0, 0, 0, 0};
-    assertArrayEquals(
-        expected, NbtWriter.bytes(Nbt.compound("e", NbtList.compounds(java.util.List.of()))));
+    assertArrayEquals(expected, NbtWriter.bytes(Nbt.compound("e", NbtList.compounds(List.of()))));
   }
 
   @Test

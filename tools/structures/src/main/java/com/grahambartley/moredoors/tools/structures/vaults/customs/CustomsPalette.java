@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.structures.vaults.customs;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -52,6 +53,6 @@ record CustomsPalette(
             "spruce_fence",
             "spruce_door",
             "spruce_trapdoor"));
-    return java.util.Collections.unmodifiableMap(groups);
+    return Collections.unmodifiableMap(groups);
   }
 }

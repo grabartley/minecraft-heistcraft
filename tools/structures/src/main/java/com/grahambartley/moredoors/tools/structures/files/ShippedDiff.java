@@ -1,11 +1,8 @@
 package com.grahambartley.moredoors.tools.structures.files;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -23,7 +20,7 @@ public final class ShippedDiff {
       final Path theirs = shipped.resolve(relative);
       if (!Files.exists(theirs)) {
         found.add("not shipped: " + relative);
-      } else if (!same(generated.resolve(relative), theirs)) {
+      } else if (!SameContent.of(generated.resolve(relative), theirs)) {
         found.add("differs: " + relative);
       }
     }
@@ -31,16 +28,5 @@ public final class ShippedDiff {
       found.add("not generated: " + relative);
     }
     return found;
-  }
-
-  static boolean same(final Path ours, final Path theirs) {
-    if (ours.toString().endsWith(".nbt")) {
-      return Arrays.equals(OutputTree.uncompressed(ours), OutputTree.uncompressed(theirs));
-    }
-    try {
-      return Arrays.equals(Files.readAllBytes(ours), Files.readAllBytes(theirs));
-    } catch (final IOException e) {
-      throw new UncheckedIOException(e);
-    }
   }
 }

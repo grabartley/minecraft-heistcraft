@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
+import com.grahambartley.moredoors.tools.structures.nbt.NbtFiles;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtReader;
 import com.grahambartley.moredoors.tools.structures.template.TemplateSaver;
@@ -56,7 +57,7 @@ class LocksmithShopsTest {
     LocksmithShops.write(tree, shipped);
     assertEquals(5, tree.written().size());
     final Map<String, Object> plains =
-        NbtReader.read(OutputTree.uncompressed(out.resolve(path("plains"))));
+        NbtReader.read(NbtFiles.payload(out.resolve(path("plains"))));
     assertEquals("minecraft:cobblestone", entrance(plains).get("final_state"));
   }
 

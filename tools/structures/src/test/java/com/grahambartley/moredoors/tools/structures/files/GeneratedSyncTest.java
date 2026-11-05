@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
+import com.grahambartley.moredoors.tools.structures.nbt.NbtFiles;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -41,8 +42,7 @@ class GeneratedSyncTest {
     assertEquals(new GeneratedSync.Result(2, 0), result);
     assertEquals("{}", Files.readString(target.resolve("worldgen/a.json")));
     assertArrayEquals(
-        NbtWriter.bytes(Nbt.compound("x", 1)),
-        OutputTree.uncompressed(target.resolve("structure/t.nbt")));
+        NbtWriter.bytes(Nbt.compound("x", 1)), NbtFiles.payload(target.resolve("structure/t.nbt")));
   }
 
   @Test

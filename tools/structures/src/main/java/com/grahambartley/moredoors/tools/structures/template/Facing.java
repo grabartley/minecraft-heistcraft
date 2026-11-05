@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.structures.template;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -25,6 +26,6 @@ public final class Facing {
     steps.put("west", new Pos(-1, 0, 0));
     steps.put("up", new Pos(0, 1, 0));
     steps.put("down", new Pos(0, -1, 0));
-    return java.util.Collections.unmodifiableMap(steps);
+    return Collections.unmodifiableMap(steps);
   }
 }

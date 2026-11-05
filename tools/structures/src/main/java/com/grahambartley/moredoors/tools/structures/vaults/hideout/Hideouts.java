@@ -13,6 +13,7 @@ import com.grahambartley.moredoors.tools.structures.files.OutputTree;
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import com.grahambartley.moredoors.tools.structures.template.TemplateSaver;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -84,7 +85,7 @@ public final class Hideouts {
             "spruce",
             "spruce",
             "stone_bricks"));
-    return java.util.Collections.unmodifiableMap(biomes);
+    return Collections.unmodifiableMap(biomes);
   }
 
   public static void write(final OutputTree out, final Set<String> loreKeys) {

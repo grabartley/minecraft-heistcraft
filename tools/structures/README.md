@@ -47,7 +47,7 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 | `not generated: <path>` | A file sits in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes |
 | `lore keys missing from en_us.json: ...` | As for `generateStructures` |
 
-`./gradlew check` runs this task, so CI fails if a generated file and its code are out of step. It is skipped when neither the generator nor the files it checks have changed. To fix any failure other than a missing lore key, run `generateStructures` and commit what it changed.
+`./gradlew check` runs this task, so CI fails if a generated file and its code are out of step. It is skipped when the generator, the files it checks and `en_us.json` are all unchanged. To fix any failure other than a missing lore key, run `generateStructures` and commit what it changed.
 
 ## Making a change
 

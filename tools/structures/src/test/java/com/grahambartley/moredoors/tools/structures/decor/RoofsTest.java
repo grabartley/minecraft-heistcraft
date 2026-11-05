@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RoofsTest {
@@ -14,7 +15,7 @@ class RoofsTest {
     Roofs.tread(t, 0, 0, 0, "south", "oak_stairs");
     assertEquals("minecraft:oak_stairs[facing=south,half=bottom,shape=straight]", t.get(0, 0, 0));
     assertEquals(
-        java.util.List.of("STAIR_RISE", "STAIR_DEAD_END", "STAIR_HEADROOM"),
+        List.of("STAIR_RISE", "STAIR_DEAD_END", "STAIR_HEADROOM"),
         t.exemptions().stream().map(e -> e.rule()).toList());
     t.exemptions().forEach(e -> assertEquals(new Pos(0, 0, 0), e.pos()));
   }

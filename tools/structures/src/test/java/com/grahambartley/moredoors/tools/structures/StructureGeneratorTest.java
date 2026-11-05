@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.tools.structures.files.GeneratedSync;
-import com.grahambartley.moredoors.tools.structures.files.OutputTree;
+import com.grahambartley.moredoors.tools.structures.nbt.NbtFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -73,8 +73,8 @@ class StructureGeneratorTest {
         StandardCopyOption.REPLACE_EXISTING);
     StructureGenerator.write(root, LANG, scratch.resolve("out"));
     assertArrayEquals(
-        OutputTree.uncompressed(DATA.resolve("structure/vault/bank/cistern_b.nbt")),
-        OutputTree.uncompressed(changed));
+        NbtFiles.payload(DATA.resolve("structure/vault/bank/cistern_b.nbt")),
+        NbtFiles.payload(changed));
   }
 
   @Test

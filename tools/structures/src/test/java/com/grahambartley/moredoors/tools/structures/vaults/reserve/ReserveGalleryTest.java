@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.tools.structures.template.Fixture;
 import com.grahambartley.moredoors.tools.structures.template.Template;
+import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -33,7 +34,6 @@ class ReserveGalleryTest {
   @CsvSource({"a"})
   void hasAnEntranceAWayOutAndARescueBox(final String variant) {
     final var kinds = ReserveGallery.build(variant).fixtures().stream().map(Fixture::kind).toList();
-    assertTrue(
-        kinds.containsAll(java.util.List.of("entrance", "way_out", "warden_post", "box_rescue")));
+    assertTrue(kinds.containsAll(List.of("entrance", "way_out", "warden_post", "box_rescue")));
   }
 }

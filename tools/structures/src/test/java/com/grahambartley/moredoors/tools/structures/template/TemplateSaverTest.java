@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
+import com.grahambartley.moredoors.tools.structures.nbt.NbtFiles;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtReader;
 import java.nio.file.Path;
@@ -79,7 +80,7 @@ class TemplateSaverTest {
     t.set(1, 0, 0, "stone");
     TemplateSaver.save(t, new OutputTree(root));
     final Map<String, Object> read =
-        NbtReader.read(OutputTree.uncompressed(root.resolve("structure/vault/x/piece.nbt")));
+        NbtReader.read(NbtFiles.payload(root.resolve("structure/vault/x/piece.nbt")));
     final Map<?, ?> fence = (Map<?, ?>) ((NbtList) read.get("palette")).items().get(0);
     assertEquals("true", ((Map<?, ?>) fence.get("Properties")).get("east"));
   }

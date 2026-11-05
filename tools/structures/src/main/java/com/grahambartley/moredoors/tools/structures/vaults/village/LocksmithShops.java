@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.village;
 
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
+import com.grahambartley.moredoors.tools.structures.nbt.NbtFiles;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtReader;
 import com.grahambartley.moredoors.tools.structures.template.TemplateSaver;
@@ -24,8 +25,7 @@ public final class LocksmithShops {
     for (final String biome : BIOMES) {
       final String relative = "structure/village/" + biome + "/locksmith_shop.nbt";
       out.nbt(
-          relative,
-          patch(biome, NbtReader.read(OutputTree.uncompressed(shippedRoot.resolve(relative)))));
+          relative, patch(biome, NbtReader.read(NbtFiles.payload(shippedRoot.resolve(relative)))));
     }
   }
 

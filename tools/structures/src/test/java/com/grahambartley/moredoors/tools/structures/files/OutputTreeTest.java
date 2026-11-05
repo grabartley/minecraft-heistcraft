@@ -2,8 +2,10 @@ package com.grahambartley.moredoors.tools.structures.files;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
+import com.grahambartley.moredoors.tools.structures.nbt.NbtFiles;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,35 +31,14 @@ class OutputTreeTest {
   void writesGzippedNbtThatReadsBackAsTheSamePayload() {
     new OutputTree(root).nbt("t.nbt", Nbt.compound("x", 1));
     assertArrayEquals(
-        NbtWriter.bytes(Nbt.compound("x", 1)), OutputTree.uncompressed(root.resolve("t.nbt")));
+        NbtWriter.bytes(Nbt.compound("x", 1)), NbtFiles.payload(root.resolve("t.nbt")));
   }
 
   @Test
-  void leavesAnUnchangedJsonFileAlone() throws IOException {
-    final Path file = root.resolve("same.json");
-    Files.writeString(file, "[]");
-    Files.setLastModifiedTime(file, OLD);
-    new OutputTree(root).json("same.json", "[]");
-    assertEquals(OLD, Files.getLastModifiedTime(file));
-  }
-
-  @Test
-  void leavesAnNbtFileAloneWhenOnlyItsCompressionDiffers() throws IOException {
-    final Path file = root.resolve("same.nbt");
-    new OutputTree(root).nbt("same.nbt", Nbt.compound("x", 1));
-    final byte[] before = Files.readAllBytes(file);
-    Files.setLastModifiedTime(file, OLD);
-    new OutputTree(root).nbt("same.nbt", Nbt.compound("x", 1));
-    assertEquals(OLD, Files.getLastModifiedTime(file));
-    assertArrayEquals(before, Files.readAllBytes(file));
-  }
-
-  @Test
-  void rewritesAFileWhoseContentChanged() throws IOException {
-    new OutputTree(root).nbt("t.nbt", Nbt.compound("x", 1));
-    new OutputTree(root).nbt("t.nbt", Nbt.compound("x", 2));
-    assertArrayEquals(
-        NbtWriter.bytes(Nbt.compound("x", 2)), OutputTree.uncompressed(root.resolve("t.nbt")));
+  void refusesASecondWriteToTheSamePath() {
+    final OutputTree tree = new OutputTree(root);
+    tree.json("a.json", "{}");
+    assertThrows(IllegalStateException.class, () -> tree.json("a.json", "[]"));
   }
 
   @Test

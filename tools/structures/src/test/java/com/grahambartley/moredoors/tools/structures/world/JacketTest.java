@@ -9,6 +9,7 @@ import com.grahambartley.moredoors.tools.structures.template.Exemption;
 import com.grahambartley.moredoors.tools.structures.template.Jigsaw;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
+import java.util.LinkedHashMap;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +59,7 @@ class JacketTest {
   @Test
   void leavesEntitiesBehind() {
     final Template inner = new Template("r", 1, 1, 1);
-    inner.entity(0, 0, 0, new java.util.LinkedHashMap<>());
+    inner.entity(0, 0, 0, new LinkedHashMap<>());
     assertTrue(Jacket.wrap(inner, "stone").entities().isEmpty());
   }
 }

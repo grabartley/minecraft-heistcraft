@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
+import java.util.LinkedHashMap;
 import org.junit.jupiter.api.Test;
 
 class PlinthTest {
@@ -16,7 +17,7 @@ class PlinthTest {
     final Template hall = new Template("h", 31, 22, 21);
     VaultFixtures.marker(hall, 5, 3, 5, "route");
     hall.exempt(1, 1, 1, "ROOM", "r");
-    hall.entity(2, 3, 4, new java.util.LinkedHashMap<>());
+    hall.entity(2, 3, 4, new LinkedHashMap<>());
     hall.jigsaw(15, 2, 0, "north", "a", "b");
     final Template n = Plinth.raise(hall, p);
     assertEquals(new Pos(5, 3 + Stairwell.PLINTH, 5), n.fixtures().get(0).pos());

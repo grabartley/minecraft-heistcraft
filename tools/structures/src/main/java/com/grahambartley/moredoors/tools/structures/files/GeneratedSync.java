@@ -23,7 +23,7 @@ public final class GeneratedSync {
     for (final String relative : written) {
       final Path ours = generated.resolve(relative);
       final Path theirs = target.resolve(relative);
-      if (!Files.exists(theirs) || !ShippedDiff.same(ours, theirs)) {
+      if (!Files.exists(theirs) || !SameContent.of(ours, theirs)) {
         copy(ours, theirs);
         rewritten++;
       }

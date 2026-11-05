@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.structures.vaults.bank;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -70,6 +71,6 @@ record BankPalette(
             "polished_granite",
             "acacia",
             "brown_carpet"));
-    return java.util.Collections.unmodifiableMap(biomes);
+    return Collections.unmodifiableMap(biomes);
   }
 }

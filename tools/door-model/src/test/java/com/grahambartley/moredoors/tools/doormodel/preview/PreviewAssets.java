@@ -13,6 +13,10 @@ final class PreviewAssets {
   static final String CUBE =
       "{\"from\":[0,0,0],\"to\":[16,16,16],\"faces\":{\"north\":{\"texture\":\"#all\"}}}";
 
+  static final String UV_CUBE =
+      "{\"from\":[0,0,0],\"to\":[16,16,16],\"faces\":{\"north\":"
+          + "{\"uv\":[0,0,16,16],\"texture\":\"#all\"}}}";
+
   final Path assets;
   final Path vanilla;
 
@@ -51,9 +55,13 @@ final class PreviewAssets {
   }
 
   PreviewAssets cell(final String name, final String texture) {
+    return cell(name, texture, CUBE);
+  }
+
+  PreviewAssets cell(final String name, final String texture, final String cube) {
     return model(
         "block/" + name,
-        "{\"textures\":{\"all\":\"" + texture + "\"},\"elements\":[" + CUBE + "]}");
+        "{\"textures\":{\"all\":\"" + texture + "\"},\"elements\":[" + cube + "]}");
   }
 
   static void png(final Path file, final int width, final int height) {

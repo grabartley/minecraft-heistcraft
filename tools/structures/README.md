@@ -1,27 +1,77 @@
-# Structure generators
+# Structure generator
 
-These Python scripts write every vault heist template and its worldgen data under `src/main/resources/data/more-doors`. A template is never edited by hand. Change the script for its structure and run the generator again.
+This Gradle module writes every vault heist template, every village hideout, and their worldgen data under `src/main/resources/data/more-doors`. It also adds the audit exemption and the paved entrance to the five village locksmith shops. A generated file is never edited by hand. Change the Java that builds it and run the generator again.
 
-Python 3 with no extra packages is enough.
+The module is plain Java with no Minecraft dependency. It is not part of the mod jar. You only need the JDK the mod already uses.
 
-	python3 tools/structures/generate.py
-	python3 tools/structures/generate.py --check
+## Tasks
 
-The first command writes the files. The second builds them in a temporary folder and fails if anything differs from what is in the repo. CI runs the second one, so a template and its script stay in step.
+Both tasks are in the `more-doors tools` group, so `./gradlew tasks --group "more-doors tools"` lists them. Neither takes any parameters. Both read the repo's own files, so run them from the repo root.
 
-| File | What it builds |
+### generateStructures
+
+```bash
+./gradlew :tools:structures:generateStructures
+```
+
+Writes every generated file:
+
+| Folder under `src/main/resources/data/more-doors` | What is in it |
 |---|---|
-| `generate.py` | The entry point |
-| `lib.py` | The template class and the NBT writer |
-| `decor.py` | Shared parts: doors, stairs, roofs, books |
-| `world.py` | The jacket around a vault room, and the template pools |
-| `data.py` | Structures, structure sets, biome tags and processors |
-| `s_*.py` | One file for each of the six structures |
+| `structure/vault/` | Every vault template (`.nbt`) |
+| `structure/village/<biome>/hideout.nbt` | The five village hideouts |
+| `structure/village/<biome>/locksmith_shop.nbt` | The five locksmith shops, read from the repo and patched |
+| `worldgen/structure/`, `worldgen/structure_set/`, `worldgen/template_pool/vault/`, `worldgen/processor_list/vault/` | Each vault's structure, placement, pools and weathering |
+| `tags/worldgen/structure/`, `tags/worldgen/biome/has_structure/` | The structure and biome tags |
+
+A file is only rewritten when its content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. When it finishes it prints `Wrote <n> generated files.`
+
+It fails, with the missing keys listed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/more-doors/lang/en_us.json` does not have:
+
+```
+lore keys missing from en_us.json: book.more-doors.lore.bank.manager.page2
+```
+
+### checkStructures
+
+```bash
+./gradlew :tools:structures:checkStructures
+```
+
+Builds everything into `tools/structures/build/structures-check/` and compares it with the repo. It changes nothing in `src`. On success it prints `Generated files match what ships.` Otherwise it fails and prints one line per problem:
+
+| Line | Meaning |
+|---|---|
+| `differs: <path>` | The generator writes something different from the file in the repo |
+| `not shipped: <path>` | The generator writes a file the repo does not have |
+| `not generated: <path>` | A file sits in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes |
+| `lore keys missing from en_us.json: ...` | As for `generateStructures` |
+
+`./gradlew check` runs this task, so CI fails if a generated file and its code are out of step. To fix a failure, run `generateStructures` and commit what it wrote, or delete a stray file.
+
+## Making a change
+
+1. Edit the builder for the structure in `src/main/java/com/grahambartley/moredoors/tools/structures/vaults/`.
+2. Run `./gradlew :tools:structures:generateStructures`.
+3. Look at the changed files with `git status`. Load the template in the dev client to see it, with a structure block or `/place template more-doors:<path>`.
+4. Run `./gradlew :tools:structures:test :tools:structures:checkStructures` and commit the code and the generated files together.
+
+## Layout
+
+| Package | What it holds |
+|---|---|
+| `nbt` | The NBT reader and writer |
+| `files` | Writing the output folder, Python-compatible JSON, and the shipped-file diff |
+| `template` | The template being built, block states, fence and wall connections, and saving to NBT |
+| `decor` | Shared parts: doors, roofs, stairs, books, signs, furnishing, and the lore key check |
+| `world` | The reinforced jacket around a vault room, and template pools |
+| `data` | Each vault's structure, placement, biome tags and processor lists |
+| `vaults` | One package per structure: `waystation`, `customs`, `mint`, `bank`, `reserve`, `treasury`, `hideout` and `village` |
 
 ## Lore books
 
-Call `lore_lectern(t, x, y, z, facing, place, slug, title, pages=2)` from `decor.py` to place a book on a lectern. Its text comes from `book.more-doors.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. The generator fails if one of those keys is missing. Use `lore_book` alone for a book in a chest or other container.
+Call `Books.loreLectern(t, x, y, z, facing, place, slug, title)` to put a book on a lectern. Its text comes from `book.more-doors.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. `Books.notice` does the same for a sign, with `sign.more-doors.notice.<place>.<slug>.line1` onward. The generator fails if one of those keys is missing.
 
 ## Exemptions from the structure audit
 
-A template can be excused from one audit rule at one position, with a reason, by calling `t.exempt(x, y, z, 'RULE', 'reason')`. The reason is stored in the template as `audit_exemptions`. Use it only when a rule is wrong for that spot, and fix the structure in every other case. See [`docs/design/vault-heists.md`](../../docs/design/vault-heists.md) for the rules.
+A template can be excused from one audit rule at one position, with a reason, by calling `t.exempt(x, y, z, "RULE", "reason")`. The reason is stored in the template as `audit_exemptions`. Use it only when a rule is wrong for that spot, and fix the structure in every other case. See [`docs/design/vault-heists.md`](../../docs/design/vault-heists.md) for the rules.

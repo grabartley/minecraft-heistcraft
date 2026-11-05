@@ -34,6 +34,7 @@ replay_pid*
 .gradle/
 run/
 /build/
+/tools/*/build/
 AGENTS.md
 CLAUDE.md
 TODO.md
@@ -41,4 +42,3 @@ TODO.md
 .claude/tmp/
 .claude/worktrees/
 .codex/
-__pycache__/

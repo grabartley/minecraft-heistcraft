@@ -1,0 +1,27 @@
+# ADR 0082: Build tools are Java Gradle modules
+
+- **Status:** Accepted
+- **Date:** 2026-11-05
+- **Amends:** [ADR 0077](0077-a-structure-is-walked-by-a-body-not-a-grid.md)
+
+## Context
+
+The vault and hideout templates and their worldgen data were written by a Python generator in `tools/structures`, and CI ran it with `python3`. That made Python a second toolchain next to the JDK, with its own install and its own way of running, and none of its code was covered by the repo's formatting, Checkstyle or unit tests. [Issue #238](https://github.com/grabartley/minecraft-more-doors/issues/238) moves it to Java under the epic [#237](https://github.com/grabartley/minecraft-more-doors/issues/237), which removes all Python from the repo.
+
+The generator stays a generator. Some templates are taller than the 48 blocks a structure block can save, and every biome and variant is built from one palette, so building them by hand in game would mean splitting templates and changing the structures.
+
+## Decision
+
+**A build tool is a plain Java Gradle subproject under `tools/`.** It is included from `settings.gradle`, has no Loom and no Minecraft dependency, and is never packed into the mod jar, because the jar only holds the root project's source sets. It is covered by Spotless, the no-comments Checkstyle gate and its own unit tests, like the mod.
+
+**Each tool runs as a task in the `more-doors tools` group.** `./gradlew tasks --group "more-doors tools"` lists them, and each module's README says what each task does, what it takes and what it writes.
+
+**The structure generator writes the files it owns and checks them in CI.** `:tools:structures:generateStructures` writes every file under `structure/`, `worldgen/` and `tags/worldgen/`, and only rewrites a file whose content changed. `:tools:structures:checkStructures` builds into `build/` and fails on any file that differs, is not shipped, or sits in one of those folders without being generated. `check` depends on it.
+
+**The port changed no shipped file.** The Java writes the same decoded NBT and the same JSON bytes as the Python did. That was proved before the Python was deleted, by comparing all 199 files against the shipped ones, which CI had proved match the Python.
+
+## Consequences
+
+- A contributor needs only the JDK. CI no longer calls `python3`.
+- The JSON writer copies the format of Python's `json.dump` with an indent of two, so the shipped files did not change. A later change may switch to another format, at the cost of rewriting every worldgen file once.
+- Template files are compared by decoded NBT, because Java and Python write different gzip headers for the same payload.

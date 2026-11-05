@@ -25,14 +25,16 @@ class DoorFamiliesTest {
     "bookshelf_door,BookshelfDoor",
     "saloon_door,SaloonDoor",
     "stained_glass_door,StainedGlassDoor",
-    "camouflage_door,CamouflageDoor"
+    "camouflage_door,CamouflageDoor",
+    "shoji_door,PanelDoorFamily",
+    "drawbridge_door,PanelDoorFamily"
   })
   void namesTheFamilyForEachSpecialStyle(final String style, final String family) {
     assertEquals(family, DoorFamilies.of(style, root).orElseThrow().getClass().getSimpleName());
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"oak_vault_door", "sandstone_door", "shoji_door", ""})
+  @ValueSource(strings = {"vault_door", "sandstone_door", "glass_door", ""})
   void otherStylesUseThePlainSlicer(final String style) {
     assertTrue(DoorFamilies.of(style, root).isEmpty());
   }

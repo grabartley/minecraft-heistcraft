@@ -59,7 +59,7 @@ class DoorStagerTest {
   @CsvSource({"true, 2", "false, 1"})
   void splitsEvenSwingDoorsIntoTwoLeaves(final boolean split, final int textures) {
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 2, 1, 0L, false, split);
+    DoorStager.stageDoor(stage, "swing", 2, 1, 0L, Opening.CLOSED, split, CellState.NONE);
     assertEquals(List.of(List.of(0L, 0L, 0L), List.of(16L, 0L, 0L)), froms(stage));
     assertEquals(textures, stage.textures().size());
   }
@@ -67,7 +67,7 @@ class DoorStagerTest {
   @Test
   void opensEachLeafAboutItsHinge() {
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 4, 1, 16L, true, true);
+    DoorStager.stageDoor(stage, "swing", 4, 1, 16L, Opening.OPEN, true, CellState.NONE);
     assertEquals(
         List.of(
             List.of(16L, 0L, 0L),
@@ -94,7 +94,7 @@ class DoorStagerTest {
                     + "{\"model\":\"more-doors:block/top\",\"y\":180}"
                     + "}}")
             .stage();
-    DoorStager.stageDoor(stage, "panel", 1, 2, 48L, true, true);
+    DoorStager.stageDoor(stage, "panel", 1, 2, 48L, Opening.OPEN, true, CellState.NONE);
     assertEquals(List.of(List.of(48L, 0L, 0L), List.of(48L, 16L, 0L)), froms(stage));
     assertEquals(
         1L, Docs.map(Docs.map(stage.elements().get(1).get("faces")).get("south")).get("texture"));

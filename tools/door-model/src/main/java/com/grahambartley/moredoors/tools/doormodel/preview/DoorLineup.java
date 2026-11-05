@@ -15,13 +15,24 @@ public final class DoorLineup {
   public static final String DEFAULT_SIZE = "1x2";
   public static final int DEFAULT_PER_ROW = 12;
 
-  public record Options(Path assets, Size size, int perRow, Path out, Path vanilla) {
+  public record Entry(String style, ModelSwap swap) {}
+
+  public record Options(
+      Path assets,
+      Size size,
+      int perRow,
+      List<Entry> entries,
+      String wall,
+      Path out,
+      Path vanilla) {
 
     public static Options defaults(final Path assets) {
       return new Options(
           assets,
           Size.parse(DEFAULT_SIZE),
           DEFAULT_PER_ROW,
+          List.of(),
+          null,
           ArtFolder.preview("lineup"),
           ArtFolder.vanilla());
     }
@@ -33,12 +44,23 @@ public final class DoorLineup {
     final int width = options.size().width();
     final int height = options.size().height();
     final Stage stage = new Stage(options.assets(), options.vanilla());
-    final List<String> styles = styles(options.assets());
-    for (int index = 0; index < styles.size(); index++) {
-      final long stageX = (long) (index % options.perRow()) * (width + 1) * 16;
+    final List<Entry> entries =
+        options.entries().isEmpty()
+            ? styles(options.assets()).stream().map(s -> new Entry(s, ModelSwap.NONE)).toList()
+            : options.entries();
+    final int gap = options.wall() != null ? 2 : 1;
+    for (int index = 0; index < entries.size(); index++) {
+      final Entry entry = entries.get(index);
+      final long stageX = (long) (index % options.perRow()) * (width + gap) * 16;
       final int before = stage.elements().size();
-      DoorStager.stageDoor(stage, styles.get(index), width, height, stageX, false, true);
-      final long rise = (long) (index / options.perRow()) * (height + 1) * 16;
+      stage.useSwap(entry.swap());
+      DoorStager.stageDoor(
+          stage, entry.style(), width, height, stageX, Opening.CLOSED, true, CellState.NONE);
+      stage.useSwap(ModelSwap.NONE);
+      if (options.wall() != null) {
+        DoorStager.stageWall(stage, options.wall(), width, height, stageX);
+      }
+      final long rise = (long) (index / options.perRow()) * (height + gap) * 16;
       for (final Map<String, Object> cube :
           stage.elements().subList(before, stage.elements().size())) {
         for (final String key : List.of("from", "to", "origin")) {

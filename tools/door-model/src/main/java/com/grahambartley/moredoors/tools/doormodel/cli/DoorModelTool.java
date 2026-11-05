@@ -23,6 +23,8 @@ public final class DoorModelTool {
       case "previewDoor" -> PreviewCommands.previewDoor(args);
       case "previewHatch" -> PreviewCommands.previewHatch(args);
       case "doorLineup" -> PreviewCommands.doorLineup(args);
+      case "previewSaloon" -> PreviewCommands.previewSaloon(args);
+      case "previewPanelDoor" -> PreviewCommands.previewPanelDoor(args);
       default -> throw new UsageException("Unknown command " + args.command());
     };
   }

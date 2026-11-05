@@ -17,7 +17,10 @@ public final class DoorFamilies {
           case SaloonDoor.STYLE -> new SaloonDoor();
           case StainedGlassDoor.STYLE -> new StainedGlassDoor();
           case CamouflageDoor.STYLE -> new CamouflageDoor();
-          default -> null;
+          default ->
+              PanelDoors.DOORS.containsKey(style)
+                  ? new PanelDoorFamily(style, PanelDoors.DOORS.get(style).head())
+                  : null;
         });
   }
 }

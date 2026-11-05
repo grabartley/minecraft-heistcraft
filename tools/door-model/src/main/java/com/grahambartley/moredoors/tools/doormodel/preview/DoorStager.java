@@ -27,8 +27,9 @@ public final class DoorStager {
       final int width,
       final int height,
       final long atX,
-      final boolean opened,
-      final boolean split) {
+      final Opening opening,
+      final boolean split,
+      final CellState cellState) {
     final Map<String, Object> states =
         Docs.map(
             JsonReader.object(stage.assets().resolve("blockstates").resolve(style + ".json"))
@@ -41,6 +42,7 @@ public final class DoorStager {
       final int leafWidth = leaf == 0 ? left : width - left;
       final int local = leaf == 0 ? column : width - 1 - column;
       for (int row = 0; row < height; row++) {
+        final boolean opened = opening.open(row, height);
         final Map<String, String> want = new LinkedHashMap<>();
         want.put("facing", "south");
         want.put("segment", CellNames.segment(row, height));
@@ -49,6 +51,7 @@ public final class DoorStager {
           want.put("hinge", leaf == 0 ? "right" : "left");
           want.put("open", Boolean.toString(opened));
         }
+        cellState.add(want, row, column, width, height);
         final Object found = Variants.lookup(states, want);
         final Map<String, Object> variant =
             Docs.map(found instanceof List<?> options ? options.get(0) : found);

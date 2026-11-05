@@ -24,6 +24,7 @@ public final class Stage {
   private final List<Map<String, Object>> elements = new ArrayList<>();
   private final List<Map<String, Object>> textures = new ArrayList<>();
   private final Map<String, Long> index = new HashMap<>();
+  private ModelSwap swap = ModelSwap.NONE;
 
   public Stage(final Path assets, final Path vanilla) {
     this.assets = assets;
@@ -46,8 +47,12 @@ public final class Stage {
     return textures;
   }
 
+  public void useSwap(final ModelSwap swap) {
+    this.swap = swap;
+  }
+
   public Map<String, Object> resolve(final String ref) {
-    return ModelResolver.resolve(ref, assets, vanilla);
+    return swap.doc(ModelResolver.resolve(swap.ref(ref), assets, vanilla));
   }
 
   public long texture(final String textureId) {

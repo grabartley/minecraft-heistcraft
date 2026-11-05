@@ -1,9 +1,15 @@
 package com.grahambartley.moredoors.tools.doormodel.cli;
 
 import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
+import com.grahambartley.moredoors.tools.doormodel.families.PanelDoors;
+import com.grahambartley.moredoors.tools.doormodel.families.PetDoor;
+import com.grahambartley.moredoors.tools.doormodel.families.SaloonDoor;
 import com.grahambartley.moredoors.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.moredoors.tools.doormodel.preview.DoorPreview;
 import com.grahambartley.moredoors.tools.doormodel.preview.HatchPreview;
+import com.grahambartley.moredoors.tools.doormodel.preview.Opening;
+import com.grahambartley.moredoors.tools.doormodel.preview.PanelPreview;
+import com.grahambartley.moredoors.tools.doormodel.preview.SaloonPreview;
 import com.grahambartley.moredoors.tools.doormodel.preview.Size;
 import java.nio.file.Path;
 import java.util.List;
@@ -11,20 +17,73 @@ import java.util.List;
 final class PreviewCommands {
 
   private static final String ASSETS_EXAMPLE = "src/main/resources/assets/more-doors";
+  private static final String VAULT_DOOR = "vault_door";
 
   private PreviewCommands() {}
 
   static String previewDoor(final Args args) {
     final String style = args.required("style", "oak_vault_door");
+    final List<Size> sizes = PreviewArgs.sizes(args, "sizes", DoorPreview.DEFAULT_SIZES);
+    final Opening opening = PreviewArgs.opening(args, style);
+    final List<String> dyes = PreviewArgs.dyes(args, style, sizes.size());
+    if (args.given("flap") && !style.equals(PetDoor.STYLE)) {
+      throw new UsageException("-Pflap is for " + PetDoor.STYLE + " only.");
+    }
+    final boolean mechanism = args.flag("mechanism");
+    if (mechanism && !style.equals(VAULT_DOOR)) {
+      throw new UsageException("-Pmechanism is for " + VAULT_DOOR + " only.");
+    }
     return DoorPreview.render(
         new DoorPreview.Options(
             style,
             Path.of(args.required("assets", ASSETS_EXAMPLE)),
-            sizes(args, "sizes", DoorPreview.DEFAULT_SIZES),
-            args.flag("open"),
+            sizes,
+            opening,
             !args.flag("noSplit"),
             args.optional("wall", null),
+            dyes,
+            args.optional("flap", DoorPreview.DEFAULT_FLAP),
+            mechanism,
             out(args, style),
+            ArtFolder.vanilla()));
+  }
+
+  static String previewSaloon(final Args args) {
+    final String swing = args.optional("swing", "resting");
+    if (!SaloonPreview.SWINGS.contains(swing)) {
+      throw new UsageException("-Pswing takes one of " + SaloonPreview.SWINGS + ", not " + swing);
+    }
+    return SaloonPreview.render(
+        new SaloonPreview.Options(
+            Path.of(args.required("assets", ASSETS_EXAMPLE)),
+            swing,
+            out(args, SaloonDoor.STYLE + (swing.equals("resting") ? "" : "_" + swing)),
+            ArtFolder.vanilla()));
+  }
+
+  static String previewPanelDoor(final Args args) {
+    final String style = args.required("style", "shoji_door");
+    if (!PanelDoors.DOORS.containsKey(style)) {
+      throw new UsageException(
+          "-Pstyle takes a panel door, one of "
+              + PanelDoors.DOORS.keySet().stream().sorted().toList()
+              + ", not "
+              + style);
+    }
+    final double progress = args.decimal("progress", 0);
+    if (progress < 0 || progress > 1) {
+      throw new UsageException(
+          "-Pprogress takes how far open the door is, from 0 to 1, not " + progress);
+    }
+    return PanelPreview.render(
+        new PanelPreview.Options(
+            style,
+            Path.of(args.required("assets", ASSETS_EXAMPLE)),
+            PreviewArgs.sizes(args, "sizes", PanelPreview.DEFAULT_SIZES),
+            progress,
+            args.optional("wall", null),
+            PreviewArgs.tint(args),
+            out(args, style + "_stage_" + Math.round(progress * 100)),
             ArtFolder.vanilla()));
   }
 
@@ -38,7 +97,7 @@ final class PreviewCommands {
         new HatchPreview.Options(
             style,
             Path.of(args.required("assets", ASSETS_EXAMPLE)),
-            sizes(args, "sizes", HatchPreview.DEFAULT_SIZES),
+            PreviewArgs.sizes(args, "sizes", HatchPreview.DEFAULT_SIZES),
             degrees,
             !args.flag("noSplit"),
             args.optional("floor", HatchPreview.DEFAULT_FLOOR),
@@ -58,38 +117,12 @@ final class PreviewCommands {
     return DoorLineup.render(
         new DoorLineup.Options(
             Path.of(args.required("assets", ASSETS_EXAMPLE)),
-            sizes(args, "size", DoorLineup.DEFAULT_SIZE).get(0),
+            PreviewArgs.sizes(args, "size", DoorLineup.DEFAULT_SIZE).get(0),
             perRow,
+            PreviewArgs.entries(args),
+            args.optional("wall", null),
             out(args, "lineup"),
             ArtFolder.vanilla()));
-  }
-
-  private static List<Size> sizes(final Args args, final String key, final String fallback) {
-    final String text = args.optional(key, fallback);
-    try {
-      final List<Size> sizes = Size.parseList(text);
-      if (key.equals("size") && sizes.size() != 1) {
-        throw new IllegalArgumentException(text);
-      }
-      for (final Size size : sizes) {
-        if (size.width() < 1 || size.height() < 1) {
-          throw new IllegalArgumentException(text);
-        }
-      }
-      return sizes;
-    } catch (final IllegalArgumentException e) {
-      throw new UsageException(
-          "-P"
-              + key
-              + " takes "
-              + (key.equals("size") ? "one size" : "sizes")
-              + " such as -P"
-              + key
-              + "="
-              + fallback
-              + ", not "
-              + text);
-    }
   }
 
   private static Path out(final Args args, final String name) {

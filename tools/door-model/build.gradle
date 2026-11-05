@@ -86,7 +86,7 @@ doorModelTask('sliceHatch',
 	[assets: shippedAssets.absolutePath])
 doorModelTask('previewDoor',
 	'Builds a .bbmodel of a door at several sizes from its shipped models, for the bbmodel MCP to render.',
-	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'out'],
+	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'out'],
 	[assets: shippedAssets.absolutePath])
 doorModelTask('previewHatch',
 	'Builds a .bbmodel of a hatch at several sizes, set in a floor, from its shipped models.',
@@ -94,7 +94,15 @@ doorModelTask('previewHatch',
 	[assets: shippedAssets.absolutePath])
 doorModelTask('doorLineup',
 	'Builds one .bbmodel with every door side by side at one size.',
-	['assets', 'size', 'perRow', 'out'],
+	['assets', 'size', 'perRow', 'styles', 'wall', 'out'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('previewSaloon',
+	'Builds a .bbmodel of the saloon door in one swing, both hinges and a single leaf, from its shipped models.',
+	['assets', 'swing', 'out'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('previewPanelDoor',
+	'Builds a .bbmodel of a sliding, parting, rising or drawbridge door part way open, set in a wall.',
+	['style', 'assets', 'sizes', 'progress', 'wall', 'tint', 'out'],
 	[assets: shippedAssets.absolutePath])
 doorModelTask('hardwareSheet',
 	'Draws door_hardware.png, the 64x64 sheet of metal swatches the door materials read.',

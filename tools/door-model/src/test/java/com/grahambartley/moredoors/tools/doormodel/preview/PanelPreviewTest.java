@@ -50,7 +50,7 @@ class PanelPreviewTest {
     final PreviewAssets fixture = fixture("curtain_door");
     final Path out = root.resolve("a.bbmodel");
     assertEquals(
-        out + " 9 cubes", PanelPreview.render(options(fixture, "curtain_door", null, null, out)));
+        out + " 11 cubes", PanelPreview.render(options(fixture, "curtain_door", null, null, out)));
     final List<Object> textures = Docs.list(JsonReader.object(out).get("textures"));
     assertEquals("oak_planks", Docs.map(textures.get(0)).get("name"));
   }

@@ -65,6 +65,9 @@ public final class DoorMaterials {
 
   public static final Set<String> BORDERED = bordered();
 
+  public static final String GLINT_LONG = "@v:block/glass[2,2,5,5]^";
+  public static final String GLINT_SHORT = "@v:block/glass[12,12,14,14]^";
+
   private DoorMaterials() {}
 
   public static String panelTexture(final String style, final String seg, final String col) {

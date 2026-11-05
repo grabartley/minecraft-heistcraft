@@ -100,3 +100,7 @@ doorModelTask('hardwareSheet',
 	'Draws door_hardware.png, the 64x64 sheet of metal swatches the door materials read.',
 	['out'],
 	[out: new File(shippedAssets, 'textures/block/door_hardware.png').absolutePath])
+doorModelTask('doorMaterials',
+	'Writes the door material tables (panels, turned planks, bordered tiles, dyes, glint) as JSON for authoring scripts.',
+	['out'],
+	[:])

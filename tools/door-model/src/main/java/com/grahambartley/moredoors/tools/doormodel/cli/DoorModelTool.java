@@ -19,6 +19,7 @@ public final class DoorModelTool {
       case "doorEdges" -> SliceCommands.doorEdges(args);
       case "sliceHatch" -> SliceCommands.sliceHatch(args);
       case "hardwareSheet" -> SliceCommands.hardwareSheet(args);
+      case "doorMaterials" -> SliceCommands.doorMaterials(args);
       case "previewDoor" -> PreviewCommands.previewDoor(args);
       case "previewHatch" -> PreviewCommands.previewHatch(args);
       case "doorLineup" -> PreviewCommands.doorLineup(args);

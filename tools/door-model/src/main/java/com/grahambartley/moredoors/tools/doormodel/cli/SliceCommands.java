@@ -6,6 +6,7 @@ import com.grahambartley.moredoors.tools.doormodel.families.DoorFamilies;
 import com.grahambartley.moredoors.tools.doormodel.families.DoorFamily;
 import com.grahambartley.moredoors.tools.doormodel.hardware.HardwareSheet;
 import com.grahambartley.moredoors.tools.doormodel.hatch.HatchSlicer;
+import com.grahambartley.moredoors.tools.doormodel.materials.MaterialsExport;
 import com.grahambartley.moredoors.tools.doormodel.slice.DoorSlicer;
 import com.grahambartley.moredoors.tools.doormodel.slice.Project;
 import java.nio.file.Path;
@@ -42,6 +43,13 @@ final class SliceCommands {
 
   static final List<String> GENERIC_OPTIONS =
       List.of("profile", "noPanel", "framed", "cull", "head");
+
+  static String doorMaterials(final Args args) {
+    final Path out =
+        Path.of(args.optional("out", ArtFolder.root().resolve("door_materials.json").toString()));
+    MaterialsExport.write(out);
+    return "wrote " + out;
+  }
 
   static String sliceDoor(final Args args) {
     final String style = args.required("style", "oak_vault_door");

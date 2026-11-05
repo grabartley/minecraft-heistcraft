@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -24,7 +23,7 @@ public final class MaterialsExport {
     final Map<String, Object> values = new LinkedHashMap<>();
     values.put("panels", panels);
     values.put("turned", DoorMaterials.TURNED.stream().sorted().toList());
-    values.put("bordered", List.copyOf(DoorMaterials.BORDERED));
+    values.put("bordered", DoorMaterials.BORDERED.stream().sorted().toList());
     values.put("dyes", DoorMaterials.DYES);
     values.put("glint", glint);
     return values;

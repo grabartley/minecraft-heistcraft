@@ -58,6 +58,7 @@ class MaterialsExportTest {
     final List<Object> bordered = (List<Object>) values.get("bordered");
     assertEquals(31, bordered.size());
     assertEquals(DoorMaterials.BORDERED, new HashSet<>(bordered));
+    assertEquals(bordered.stream().map(String.class::cast).sorted().toList(), bordered);
     assertEquals(
         Map.of("long", "@v:block/glass[2,2,5,5]^", "short", "@v:block/glass[12,12,14,14]^"),
         values.get("glint"));

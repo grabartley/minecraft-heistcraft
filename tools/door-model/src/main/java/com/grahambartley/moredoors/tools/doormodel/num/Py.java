@@ -62,7 +62,8 @@ public final class Py {
     if (Double.isNaN(v) || Double.isInfinite(v)) {
       return v;
     }
-    return new BigDecimal(v).setScale(places, RoundingMode.HALF_EVEN).doubleValue();
+    final double rounded = new BigDecimal(v).setScale(places, RoundingMode.HALF_EVEN).doubleValue();
+    return rounded == 0 ? Math.copySign(0.0, v) : rounded;
   }
 
   public static Object rounded(final Object value) {
@@ -71,7 +72,13 @@ public final class Py {
       return r;
     }
     final double v = (Double) r;
-    return v == Math.rint(v) && Math.abs(v) < 9.0e15 ? (Object) (long) v : (Object) v;
+    if (v != Math.rint(v)) {
+      return v;
+    }
+    if (v >= 0x1p63 || v < -0x1p63) {
+      throw new IllegalArgumentException("A whole number past the range of a long: " + v);
+    }
+    return (long) v;
   }
 
   public static boolean truthy(final Object value) {

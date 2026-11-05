@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.doormodel.num;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -95,7 +96,20 @@ class PyTest {
         Arguments.of(2.00015, 2.0002),
         Arguments.of(-1.99996, -2L),
         Arguments.of(0.1 + 0.2, 0.3),
-        Arguments.of(-0.00001, 0L));
+        Arguments.of(-0.00001, 0L),
+        Arguments.of(1e16, 10000000000000000L),
+        Arguments.of(9.2e18, 9200000000000000000L));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"-0.00001,-0.0", "0.00001,0.0", "-0.00005,-0.0001"})
+  void roundKeepsTheSignOfARoundedZero(final double value, final double expected) {
+    assertEquals(expected, Py.round(value, 4));
+  }
+
+  @Test
+  void roundedRejectsAWholeNumberPastTheRangeOfALong() {
+    assertThrows(IllegalArgumentException.class, () -> Py.rounded(1e19));
   }
 
   @ParameterizedTest

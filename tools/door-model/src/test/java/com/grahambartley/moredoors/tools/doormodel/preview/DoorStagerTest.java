@@ -1,0 +1,102 @@
+package com.grahambartley.moredoors.tools.doormodel.preview;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class DoorStagerTest {
+
+  @TempDir Path root;
+
+  private Stage swingDoor() {
+    final StringBuilder states = new StringBuilder("{\"variants\":{");
+    String separator = "";
+    for (final String hinge : List.of("left", "right")) {
+      for (final String open : List.of("false", "true")) {
+        states
+            .append(separator)
+            .append("\"facing=south,hinge=")
+            .append(hinge)
+            .append(",open=")
+            .append(open)
+            .append("\":{\"model\":\"more-doors:block/leaf_")
+            .append(hinge)
+            .append("\"")
+            .append(open.equals("true") ? ",\"y\":90" : "")
+            .append("}");
+        separator = ",";
+      }
+    }
+    return new PreviewAssets(root)
+        .texture("block/oak", 16, 16)
+        .texture("block/pine", 16, 16)
+        .cell("leaf_left", "more-doors:block/pine")
+        .cell("leaf_right", "more-doors:block/oak")
+        .blockstate("swing", states.append("}}").toString())
+        .stage();
+  }
+
+  private static List<Object> froms(final Stage stage) {
+    return stage.elements().stream().map(c -> c.get("from")).toList();
+  }
+
+  @Test
+  void wallsRingTheOpeningButLeaveItClear() {
+    final Stage stage = new PreviewAssets(root).vanillaTexture("block/stone", 16, 16).stage();
+    DoorStager.stageWall(stage, "block/stone", 1, 2, 32L);
+    assertEquals(10, stage.elements().size());
+    assertFalse(froms(stage).contains(List.of(32L, 0L, 0L)));
+    assertFalse(froms(stage).contains(List.of(32L, 16L, 0L)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"true, 2", "false, 1"})
+  void splitsEvenSwingDoorsIntoTwoLeaves(final boolean split, final int textures) {
+    final Stage stage = swingDoor();
+    DoorStager.stageDoor(stage, "swing", 2, 1, 0L, false, split);
+    assertEquals(List.of(List.of(0L, 0L, 0L), List.of(16L, 0L, 0L)), froms(stage));
+    assertEquals(textures, stage.textures().size());
+  }
+
+  @Test
+  void opensEachLeafAboutItsHinge() {
+    final Stage stage = swingDoor();
+    DoorStager.stageDoor(stage, "swing", 4, 1, 16L, true, true);
+    assertEquals(
+        List.of(
+            List.of(16L, 0L, 0L),
+            List.of(16L, 0L, 16L),
+            List.of(64L, 0L, 16L),
+            List.of(64L, 0L, 0L)),
+        froms(stage));
+  }
+
+  @Test
+  void picksPanelCellsBySegmentAndColumn() {
+    final Stage stage =
+        new PreviewAssets(root)
+            .texture("block/oak", 16, 16)
+            .texture("block/pine", 16, 16)
+            .cell("bottom", "more-doors:block/oak")
+            .cell("top", "more-doors:block/pine")
+            .blockstate(
+                "panel",
+                "{\"variants\":{"
+                    + "\"facing=south,segment=bottom,column=only\":"
+                    + "[{\"model\":\"more-doors:block/bottom\"}],"
+                    + "\"facing=south,segment=top,column=only\":"
+                    + "{\"model\":\"more-doors:block/top\",\"y\":180}"
+                    + "}}")
+            .stage();
+    DoorStager.stageDoor(stage, "panel", 1, 2, 48L, true, true);
+    assertEquals(List.of(List.of(48L, 0L, 0L), List.of(48L, 16L, 0L)), froms(stage));
+    assertEquals(
+        1L, Docs.map(Docs.map(stage.elements().get(1).get("faces")).get("south")).get("texture"));
+  }
+}

@@ -99,10 +99,10 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up.
 - **A frame runs unbroken** round the whole door, with stepped depth.
 - **Nothing pokes into the wall.** A door sits in a doorway, so frames stay inside the door's edge.
-- **No hinges.** A hinge barrel stands off the door's edge and clips into the wall as the leaf turns. Only the vault door keeps its hinges.
+- **No hinge barrels.** A hinge barrel stands off the door's edge and clips into the wall as the leaf turns. Only the vault door keeps its hinges. A flat strap hinge on the face, as on the barn and keep doors, is relief like any other and stays.
 - **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size.
 - **Both faces have relief.** The back is never flat.
-- **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands at most 0.6 pixels proud of each face, so a closed door is about 4 pixels deep, close to a vanilla door's 3, and does not stand out of the wall. A handle may stand 0.75 pixels proud of what it sits on, so it still reads head on. Only the vault door and the Dutch door's shelf stand further out. A flat skin of a second block, such as a slit of sea lantern, stays at least 0.15 pixels thick so it does not flicker.
+- **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands at most 0.6 pixels proud of each face, so a closed door is about 4 pixels deep, close to a vanilla door's 3, and does not stand out of the wall. A handle may stand 0.75 pixels proud of what it sits on, so it still reads head on. Apart from handles, only the vault door and the Dutch door's shelf stand further out. A flat skin of a second block, such as a slit of sea lantern, stays at least 0.15 pixels thick so it does not flicker.
 - **Identity is geometry.** A door's look comes from its shape and its choice of vanilla blocks, never from paint on a panel. A slit of light is a cube of sea lantern, a porthole is a real hole with glass in it, and a rib is a cube of bone.
 - **Vanilla does the contrast.** Models have no ambient occlusion, so a relief in the panel's own texture vanishes head on. Give a frame or a band a second vanilla block, or a thin hardware edge. Check every vanilla door head on, not just three-quarter.
 - **Collision and outlines do not change.** Keep every model file name.

@@ -25,7 +25,7 @@ Three things had to be decided: how to model a walk, where the block shapes come
 
 **A known faults list is the only way a fault passes.** A fault not on the list fails the build. In the template check a listed fault that no longer fires also fails, so that list can only shrink, and it must be empty before a structure pull request is ready. The site check only logs such a line, because a site can differ a little between runs. Any line left in the site list is a known fault that ships. An exception is a tag in the template with a reason, written with `exempt` in the generator.
 
-**The generators live in the repo.** `tools/structures/generate.py --check` rebuilds every template and fails if one differs from what ships, and CI runs it.
+**The generators live in the repo.** `./gradlew :tools:structures:checkStructures` rebuilds every template and fails if one differs from what ships, and `./gradlew check` runs it. [ADR 0082](0082-build-tools-are-java-gradle-modules.md) moved the generators from Python to Java.
 
 ## Consequences
 

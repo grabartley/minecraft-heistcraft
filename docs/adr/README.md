@@ -82,6 +82,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0079](0079-a-crime-needs-a-witness-and-a-full-bar-breaks-the-pick.md) | A crime needs a witness, and a full bar breaks the pick |
 | [0080](0080-a-held-key-turns-the-lock-and-a-vault-locks-its-own-boxes.md) | A held key turns the lock, and a vault locks its own boxes |
 | [0081](0081-every-door-plays-a-blockbench-clip.md) | Every door plays a Blockbench clip |
+| [0082](0082-build-tools-are-java-gradle-modules.md) | Build tools are Java Gradle modules |
 
 ## Writing A New Record
 

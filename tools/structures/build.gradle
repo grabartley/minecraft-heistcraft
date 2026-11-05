@@ -1,0 +1,76 @@
+plugins {
+	id 'java'
+	id 'checkstyle'
+}
+
+repositories {
+	mavenCentral()
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+dependencies {
+	implementation "com.google.code.gson:gson:${rootProject.gson_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+checkstyle {
+	toolVersion = rootProject.checkstyle_version
+	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	maxWarnings = 0
+	maxErrors = 0
+}
+
+test {
+	useJUnitPlatform()
+	inputs.files(fileTree(rootProject.layout.projectDirectory.dir('src/main/resources/data/more-doors')) {
+		include 'structure/**', 'worldgen/**', 'tags/worldgen/**'
+	}).withPropertyName('shippedFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+	inputs.file(rootProject.layout.projectDirectory.file('src/main/resources/assets/more-doors/lang/en_us.json')).withPropertyName('langFile').withPathSensitivity(PathSensitivity.RELATIVE)
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+}
+
+def dataRoot = rootProject.layout.projectDirectory.dir('src/main/resources/data/more-doors')
+def langFile = rootProject.layout.projectDirectory.file('src/main/resources/assets/more-doors/lang/en_us.json')
+
+tasks.register('generateStructures', JavaExec) {
+	group = 'more-doors tools'
+	description = 'Writes every generated structure template and worldgen file under src/main/resources/data/more-doors.'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.grahambartley.moredoors.tools.structures.StructureGenerator'
+	def scratch = layout.buildDirectory.dir('structures-generate')
+	args 'write', dataRoot.asFile.absolutePath, langFile.asFile.absolutePath, scratch.get().asFile.absolutePath
+}
+
+def checkStructures = tasks.register('checkStructures', JavaExec) {
+	group = 'more-doors tools'
+	description = 'Fails if any generated structure file differs from what is in the repo.'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.grahambartley.moredoors.tools.structures.StructureGenerator'
+	def scratch = layout.buildDirectory.dir('structures-check')
+	def marker = layout.buildDirectory.file('structures-check.ok')
+	args 'check', dataRoot.asFile.absolutePath, langFile.asFile.absolutePath, scratch.get().asFile.absolutePath
+	inputs.files(sourceSets.main.runtimeClasspath).withPropertyName('generator').withNormalizer(ClasspathNormalizer)
+	inputs.files(fileTree(dataRoot) {
+		include 'structure/**', 'worldgen/**', 'tags/worldgen/**'
+	}).withPropertyName('shippedFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+	inputs.file(langFile).withPropertyName('langFile').withPathSensitivity(PathSensitivity.RELATIVE)
+	outputs.dir(scratch).withPropertyName('scratch')
+	outputs.file(marker).withPropertyName('marker')
+	def markerFile = marker.get().asFile
+	doLast {
+		markerFile.text = 'Generated files match what ships.\n'
+	}
+}
+
+tasks.named('check') {
+	dependsOn checkStructures
+}

@@ -33,3 +33,21 @@ test {
 		exceptionFormat 'full'
 	}
 }
+
+def artFolder = new File(System.getProperty('user.home'), 'blockbench/more_doors')
+def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.minecraft_version}/minecraft-client.jar")
+
+tasks.register('setupDoorArt', Copy) {
+	group = 'more-doors tools'
+	description = 'Unpacks vanilla block textures and models into ~/blockbench/more_doors/vanilla for the previews.'
+	def jar = clientJar
+	doFirst {
+		if (!jar.exists()) {
+			throw new GradleException("No Minecraft client jar at ${jar}. Run ./gradlew genSources (or any build of the mod) once so Loom downloads it, then try again.")
+		}
+	}
+	from({ jar.exists() ? zipTree(jar) : files() }) {
+		include 'assets/minecraft/textures/block/**', 'assets/minecraft/models/block/**'
+	}
+	into new File(artFolder, 'vanilla')
+}

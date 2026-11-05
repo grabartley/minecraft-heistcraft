@@ -57,11 +57,13 @@ class ArgsTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"", " "})
-  void requiredNamesTheMissingOptionWithAnExample(final String blank) {
-    final String expected = "Missing -Pstyle. For example: -Pstyle=barn_door";
-    assertEquals(expected, failure(() -> Args.parse("x").required("style", "barn_door")));
+  void requiredNamesTheMissingOrBlankOptionWithAnExample(final String blank) {
     assertEquals(
-        expected, failure(() -> Args.parse("x", "--style", blank).required("style", "barn_door")));
+        "Missing -Pstyle. For example: -Pstyle=barn_door",
+        failure(() -> Args.parse("x").required("style", "barn_door")));
+    assertEquals(
+        "-Pstyle needs a value. For example: -Pstyle=barn_door",
+        failure(() -> Args.parse("x", "--style", blank).required("style", "barn_door")));
   }
 
   @Test
@@ -105,11 +107,25 @@ class ArgsTest {
 
   @Test
   void aGivenOptionWithNoValueIsAnError() {
-    final Args args = Args.parse("x", "--wall", " ", "--ring", "", "--cull", " ", "--head", "");
+    final Args args = Args.parse("x", "--wall", " ", "--ring", "", "--head", "");
     assertEquals("-Pwall needs a value.", failure(() -> args.optional("wall", "fb")));
     assertEquals("-Pring needs a value.", failure(() -> args.number("ring", 2)));
-    assertEquals("-Pcull needs a value.", failure(() -> args.flag("cull")));
     assertEquals("-Phead needs a value.", failure(() -> args.decimal("head", 0)));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", " "})
+  void aFlagGivenWithNoValueIsOn(final String blank) {
+    assertTrue(Args.parse("x", "--cull", blank).flag("cull"));
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      value = {"NONE, false", "'', true", "upper, upper", "false, false"},
+      nullValues = "NONE")
+  void flagOrValueReadsAFlagThatCanAlsoTakeAWord(final String value, final String expected) {
+    final Args args = value == null ? Args.parse("x") : Args.parse("x", "--open", value);
+    assertEquals(expected, args.flagOrValue("open", "false"));
   }
 
   @ParameterizedTest

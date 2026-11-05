@@ -39,8 +39,12 @@ public final class Args {
 
   public String required(final String key, final String example) {
     final String value = values.get(key);
-    if (value == null || value.isBlank()) {
+    if (value == null) {
       throw new UsageException("Missing -P" + key + ". For example: -P" + key + "=" + example);
+    }
+    if (value.isBlank()) {
+      throw new UsageException(
+          "-P" + key + " needs a value. For example: -P" + key + "=" + example);
     }
     return value;
   }
@@ -49,17 +53,25 @@ public final class Args {
     return values.containsKey(key);
   }
 
+  public String flagOrValue(final String key, final String fallback) {
+    final String value = values.get(key);
+    if (value == null) {
+      return fallback;
+    }
+    return value.isBlank() ? "true" : value;
+  }
+
   public String optional(final String key, final String fallback) {
     final String value = value(key);
     return value == null ? fallback : value;
   }
 
   public boolean flag(final String key) {
-    final String value = value(key);
+    final String value = values.get(key);
     if (value == null || value.equals("false")) {
       return false;
     }
-    if (value.equals("true")) {
+    if (value.isBlank() || value.equals("true")) {
       return true;
     }
     throw new UsageException("-P" + key + " takes true or false, not " + value);

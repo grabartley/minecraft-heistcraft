@@ -49,7 +49,7 @@ final class PreviewArgs {
   }
 
   static Opening opening(final Args args, final String style) {
-    final String open = args.optional("open", "false");
+    final String open = args.flagOrValue("open", "false");
     return switch (open) {
       case "false" -> Opening.CLOSED;
       case "true" -> Opening.OPEN;

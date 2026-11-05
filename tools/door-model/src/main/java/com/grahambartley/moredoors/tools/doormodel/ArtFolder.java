@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors.tools.doormodel.cli;
+package com.grahambartley.moredoors.tools.doormodel;
 
 import java.nio.file.Path;
 

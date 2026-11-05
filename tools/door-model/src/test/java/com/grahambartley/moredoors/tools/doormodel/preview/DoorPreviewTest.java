@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.doormodel.preview;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.tools.common.JsonReader;
+import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,6 @@ class DoorPreviewTest {
     assertEquals(Size.parseList("1x2,2x3,3x3,4x4,5x5"), defaults.sizes());
     assertEquals(true, defaults.split());
     assertEquals(null, defaults.wall());
-    assertEquals(PreviewPaths.defaultOut("oak_door"), defaults.out());
+    assertEquals(ArtFolder.preview("oak_door"), defaults.out());
   }
 }

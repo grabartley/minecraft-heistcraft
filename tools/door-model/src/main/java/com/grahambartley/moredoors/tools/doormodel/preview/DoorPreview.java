@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.doormodel.preview;
 
+import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -25,8 +26,8 @@ public final class DoorPreview {
           false,
           true,
           null,
-          PreviewPaths.defaultOut(style),
-          PreviewPaths.DEFAULT_VANILLA);
+          ArtFolder.preview(style),
+          ArtFolder.vanilla());
     }
   }
 

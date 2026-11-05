@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.doormodel.preview;
 
+import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import com.grahambartley.moredoors.tools.doormodel.num.Py;
 import java.nio.file.Path;
 import java.util.List;
@@ -38,8 +39,8 @@ public final class HatchPreview {
           DEFAULT_RING,
           DEFAULT_SHAFT,
           false,
-          PreviewPaths.defaultOut(style),
-          PreviewPaths.DEFAULT_VANILLA);
+          ArtFolder.preview(style),
+          ArtFolder.vanilla());
     }
   }
 

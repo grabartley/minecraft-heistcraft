@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.doormodel.preview;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.moredoors.tools.common.JsonReader;
+import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +79,7 @@ class HatchPreviewTest {
     assertEquals(0.0, defaults.degrees());
     assertEquals(2, defaults.ring());
     assertEquals(2, defaults.shaft());
-    assertEquals(PreviewPaths.defaultOut("oak_hatch"), defaults.out());
-    assertEquals(PreviewPaths.DEFAULT_VANILLA, defaults.vanilla());
+    assertEquals(ArtFolder.preview("oak_hatch"), defaults.out());
+    assertEquals(ArtFolder.vanilla(), defaults.vanilla());
   }
 }

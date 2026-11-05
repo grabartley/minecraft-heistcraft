@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.doormodel.preview;
 
+import com.grahambartley.moredoors.tools.common.JsonCopy;
 import com.grahambartley.moredoors.tools.common.JsonWriter;
 import com.grahambartley.moredoors.tools.doormodel.num.Py;
 import java.io.IOException;
@@ -65,7 +66,7 @@ public final class Stage {
     final Map<String, Object> slots = Docs.map(doc.getOrDefault("textures", Map.of()));
     final int quarters = (int) Math.floorMod(Math.floorDiv(yRotation, 90L), 4L);
     for (final Object raw : Docs.list(doc.getOrDefault("elements", List.of()))) {
-      final Map<String, Object> element = YTurn.turn(Docs.map(Docs.copy(raw)), quarters);
+      final Map<String, Object> element = YTurn.turn(Docs.map(JsonCopy.deep(raw)), quarters);
       elements.add(cube(element, faces(element, slots), at));
     }
   }

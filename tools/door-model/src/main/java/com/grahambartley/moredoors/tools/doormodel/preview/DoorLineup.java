@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.doormodel.preview;
 
+import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import com.grahambartley.moredoors.tools.doormodel.num.Py;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,8 +22,8 @@ public final class DoorLineup {
           assets,
           Size.parse(DEFAULT_SIZE),
           DEFAULT_PER_ROW,
-          PreviewPaths.defaultOut("lineup"),
-          PreviewPaths.DEFAULT_VANILLA);
+          ArtFolder.preview("lineup"),
+          ArtFolder.vanilla());
     }
   }
 

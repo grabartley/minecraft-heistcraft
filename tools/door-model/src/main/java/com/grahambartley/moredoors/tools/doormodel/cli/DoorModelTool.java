@@ -1,5 +1,6 @@
 package com.grahambartley.moredoors.tools.doormodel.cli;
 
+import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import com.grahambartley.moredoors.tools.doormodel.edges.DoorEdges;
 import com.grahambartley.moredoors.tools.doormodel.families.DoorFamilies;
 import com.grahambartley.moredoors.tools.doormodel.families.DoorFamily;

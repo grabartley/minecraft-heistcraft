@@ -4,9 +4,7 @@ import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
 import com.grahambartley.moredoors.tools.doormodel.edges.DoorEdges;
 import com.grahambartley.moredoors.tools.doormodel.families.DoorFamilies;
 import com.grahambartley.moredoors.tools.doormodel.families.DoorFamily;
-import com.grahambartley.moredoors.tools.doormodel.hardware.HardwareSheet;
 import com.grahambartley.moredoors.tools.doormodel.hatch.HatchSlicer;
-import com.grahambartley.moredoors.tools.doormodel.materials.MaterialsExport;
 import com.grahambartley.moredoors.tools.doormodel.slice.DoorSlicer;
 import com.grahambartley.moredoors.tools.doormodel.slice.Project;
 import java.nio.file.Path;
@@ -15,60 +13,51 @@ import java.util.Optional;
 
 final class SliceCommands {
 
+  static final List<String> GENERIC_OPTIONS =
+      List.of("profile", "noPanel", "framed", "cull", "head");
+
   private SliceCommands() {}
 
   static String doorEdges(final Args args) {
-    final Path assets = Path.of(args.required("assets", "src/main/resources/assets/more-doors"));
+    final Path assets = Inputs.assets(args);
     return "edge pull-in changed " + DoorEdges.run(assets) + " models";
   }
 
   static String sliceHatch(final Args args) {
-    final String style = args.required("style", "oak_hatch");
-    final Path assets = Path.of(args.required("assets", "src/main/resources/assets/more-doors"));
+    final String style = args.required("style", Inputs.HATCH_EXAMPLE);
     final String particle = args.required("particle", "minecraft:block/oak_planks");
-    final Path project = Path.of(args.optional("project", ArtFolder.project(style).toString()));
+    final Path assets = Inputs.assets(args);
     return style
         + ": wrote "
-        + HatchSlicer.slice(style, Project.load(project), assets, particle)
+        + HatchSlicer.slice(style, Inputs.project(args, style), assets, particle)
         + " models";
   }
 
-  static String hardwareSheet(final Args args) {
-    final Path out =
-        Path.of(
-            args.required(
-                "out", "src/main/resources/assets/more-doors/textures/block/door_hardware.png"));
-    return (HardwareSheet.write(out) ? "wrote " : "unchanged, the pixels already match: ") + out;
-  }
-
-  static final List<String> GENERIC_OPTIONS =
-      List.of("profile", "noPanel", "framed", "cull", "head");
-
-  static String doorMaterials(final Args args) {
-    final Path out =
-        Path.of(args.optional("out", ArtFolder.root().resolve("door_materials.json").toString()));
-    MaterialsExport.write(out);
-    return "wrote " + out;
-  }
-
   static String sliceDoor(final Args args) {
-    final String style = args.required("style", "oak_vault_door");
-    final Path assets = Path.of(args.required("assets", "src/main/resources/assets/more-doors"));
-    final Path project = Path.of(args.optional("project", ArtFolder.project(style).toString()));
+    final String style = args.required("style", Inputs.DOOR_EXAMPLE);
     final Optional<DoorFamily> family = DoorFamilies.of(style, ArtFolder.root());
-    final int written;
-    if (family.isPresent()) {
-      for (final String option : GENERIC_OPTIONS) {
-        if (args.given(option)) {
-          throw new UsageException(
-              style + " is sliced by its own family, so -P" + option + " does not apply.");
-        }
-      }
-      written = family.get().slice(Project.load(project), assets);
-    } else {
-      written = DoorSlicer.slice(style, Project.load(project), assets, options(args));
-    }
+    final int written =
+        family.isPresent() ? sliceFamily(args, style, family.get()) : slicePlain(args, style);
     return style + ": wrote " + written + " models; " + doorEdges(args);
+  }
+
+  private static int sliceFamily(final Args args, final String style, final DoorFamily family) {
+    for (final String option : GENERIC_OPTIONS) {
+      if (args.given(option)) {
+        throw new UsageException(
+            style + " is sliced by its own family, so -P" + option + " does not apply.");
+      }
+    }
+    final Path assets = Inputs.assets(args);
+    final Project project = Inputs.project(args, style);
+    family.sources().forEach(source -> Inputs.source(style, source));
+    return family.slice(project, assets);
+  }
+
+  private static int slicePlain(final Args args, final String style) {
+    final DoorSlicer.Options options = options(args);
+    final Path assets = Inputs.assets(args);
+    return DoorSlicer.slice(style, Inputs.project(args, style), assets, options);
   }
 
   private static DoorSlicer.Options options(final Args args) {

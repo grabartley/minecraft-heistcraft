@@ -2,6 +2,9 @@ package com.grahambartley.moredoors.tools.doormodel.num;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Objects;
 
 public final class Py {
 
@@ -87,8 +90,8 @@ public final class Py {
       case Boolean b -> b;
       case Number n -> n.doubleValue() != 0;
       case String s -> !s.isEmpty();
-      case java.util.Collection<?> c -> !c.isEmpty();
-      case java.util.Map<?, ?> m -> !m.isEmpty();
+      case Collection<?> c -> !c.isEmpty();
+      case Map<?, ?> m -> !m.isEmpty();
       default -> true;
     };
   }
@@ -97,7 +100,7 @@ public final class Py {
     if (a instanceof Number x && b instanceof Number y) {
       return x.doubleValue() == y.doubleValue();
     }
-    return java.util.Objects.equals(a, b);
+    return Objects.equals(a, b);
   }
 
   private static long lng(final Object value) {

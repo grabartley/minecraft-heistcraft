@@ -58,11 +58,10 @@ class ArgsTest {
   @ParameterizedTest
   @ValueSource(strings = {"", " "})
   void requiredNamesTheMissingOptionWithAnExample(final String blank) {
-    final String expected = "Missing -Pstyle. For example: -Pstyle=oak_vault_door";
-    assertEquals(expected, failure(() -> Args.parse("x").required("style", "oak_vault_door")));
+    final String expected = "Missing -Pstyle. For example: -Pstyle=barn_door";
+    assertEquals(expected, failure(() -> Args.parse("x").required("style", "barn_door")));
     assertEquals(
-        expected,
-        failure(() -> Args.parse("x", "--style", blank).required("style", "oak_vault_door")));
+        expected, failure(() -> Args.parse("x", "--style", blank).required("style", "barn_door")));
   }
 
   @Test

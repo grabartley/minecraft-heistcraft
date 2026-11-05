@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,7 +43,14 @@ class PanelPreviewTest {
       final int[] tint,
       final Path out) {
     return new PanelPreview.Options(
-        style, fixture.assets, Size.parseList("1x1"), 0, wall, tint, out, fixture.vanilla);
+        style,
+        fixture.assets,
+        Size.parseList("1x1"),
+        0,
+        wall,
+        Optional.ofNullable(tint),
+        out,
+        fixture.vanilla);
   }
 
   @Test

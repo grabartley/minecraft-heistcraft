@@ -42,11 +42,10 @@ class DoorModelToolTest {
       value = {
         "sliceDoor --style dutch_door --assets a --profile panel"
             + "|dutch_door is sliced by its own family, so -Pprofile does not apply.",
-        "doorEdges|Missing -Passets. For example: -Passets=src/main/resources/assets/more-doors",
+        "doorEdges --assets /no/such/assets"
+            + "|No assets folder at /no/such/assets. Pass -Passets=<folder>, or run the task from the repo.",
         "sliceHatch --style h --assets a"
             + "|Missing -Pparticle. For example: -Pparticle=minecraft:block/oak_planks",
-        "hardwareSheet|Missing -Pout. For example: "
-            + "-Pout=src/main/resources/assets/more-doors/textures/block/door_hardware.png",
         "previewDoor --style barn_door --open upper|-Popen=upper is for dutch_door only.",
         "previewHatch --style h --degrees 91|-Pdegrees takes an angle from 0 to 90, not 91.0",
         "doorLineup --perRow 0|-PperRow takes a whole number of 1 or more, not 0",
@@ -58,6 +57,13 @@ class DoorModelToolTest {
       })
   void eachCommandGoesToItsOwnHandler(final String line, final String message) {
     assertEquals(message, failure(line));
+  }
+
+  @Test
+  void hardwareSheetIsRunToo() {
+    final Path out = root.resolve("sheet.png");
+    assertEquals(
+        "wrote " + out, DoorModelTool.run(Args.parse("hardwareSheet", "--out", out.toString())));
   }
 
   @Test

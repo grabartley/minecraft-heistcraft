@@ -109,11 +109,13 @@ class PreviewCommandsTest {
   }
 
   @Test
-  void previewDoorNeedsAStyleAndAssets() {
+  void previewDoorNeedsAStyleAndAnAssetsFolder() {
     assertEquals(
-        "Missing -Pstyle. For example: -Pstyle=oak_vault_door", failure(() -> run("previewDoor")));
+        "Missing -Pstyle. For example: -Pstyle=barn_door", failure(() -> run("previewDoor")));
     assertEquals(
-        "Missing -Passets. For example: -Passets=src/main/resources/assets/more-doors",
+        "No assets folder at "
+            + Path.of(Inputs.SHIPPED_ASSETS).toAbsolutePath()
+            + ". Pass -Passets=<folder>, or run the task from the repo.",
         failure(() -> run("previewDoor", "--style", "barn_door")));
   }
 
@@ -136,7 +138,9 @@ class PreviewCommandsTest {
         "-Pswing takes one of [resting, forward, back], not sideways",
         failure(() -> withAssets("previewSaloon", "--swing", "sideways")));
     assertEquals(
-        "Missing -Passets. For example: -Passets=src/main/resources/assets/more-doors",
+        "No assets folder at "
+            + Path.of(Inputs.SHIPPED_ASSETS).toAbsolutePath()
+            + ". Pass -Passets=<folder>, or run the task from the repo.",
         failure(() -> run("previewSaloon")));
   }
 
@@ -172,7 +176,7 @@ class PreviewCommandsTest {
     "perRow, many, '-PperRow takes a whole number, not many'",
     "size, '1x2,2x3', '-Psize takes one size such as -Psize=1x2, not 1x2,2x3'",
     "styles, a=b, '-Pstyles takes styles, each optionally with a texture swap, such as "
-        + "-Pstyles=oak_vault_door,stone_door=stone=deepslate, not a=b'"
+        + "-Pstyles=barn_door,sandstone_door=sandstone=red_sandstone, not a=b'"
   })
   void doorLineupRejectsBadOptions(final String key, final String value, final String message) {
     assertEquals(message, failure(() -> withAssets("doorLineup", "--" + key, value)));

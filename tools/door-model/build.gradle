@@ -52,9 +52,7 @@ tasks.register('setupDoorArt', Copy) {
 	into new File(artFolder, 'vanilla')
 }
 
-def shippedAssets = rootProject.file('src/main/resources/assets/more-doors')
-
-def doorModelTask = { String name, String text, List<String> params, Map<String, String> defaults ->
+def doorModelTask = { String name, String text, List<String> params ->
 	tasks.register(name, JavaExec) {
 		group = 'more-doors tools'
 		description = text
@@ -64,7 +62,7 @@ def doorModelTask = { String name, String text, List<String> params, Map<String,
 		def given = params.collectEntries { key -> [(key): providers.gradleProperty(key).orNull] }
 		args name
 		params.each { key ->
-			def value = given[key] != null ? given[key] : defaults[key]
+			def value = given[key]
 			if (value != null) {
 				args "--${key}", value.isEmpty() ? 'true' : value
 			}
@@ -74,41 +72,31 @@ def doorModelTask = { String name, String text, List<String> params, Map<String,
 
 doorModelTask('sliceDoor',
 	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges.',
-	['style', 'assets', 'project', 'profile', 'noPanel', 'framed', 'cull', 'head'],
-	[assets: shippedAssets.absolutePath])
+	['style', 'assets', 'project', 'profile', 'noPanel', 'framed', 'cull', 'head'])
 doorModelTask('doorEdges',
 	'Pulls frame ends in off the outer edges of every door cell model. Safe to run twice.',
-	['assets'],
-	[assets: shippedAssets.absolutePath])
+	['assets'])
 doorModelTask('sliceHatch',
 	'Slices a hatch project into its cell, rail, handle and item models and its blockstate.',
-	['style', 'assets', 'particle', 'project'],
-	[assets: shippedAssets.absolutePath])
+	['style', 'assets', 'particle', 'project'])
 doorModelTask('previewDoor',
 	'Builds a .bbmodel of a door at several sizes from its shipped models, for the bbmodel MCP to render.',
-	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'out'],
-	[assets: shippedAssets.absolutePath])
+	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'out'])
 doorModelTask('previewHatch',
 	'Builds a .bbmodel of a hatch at several sizes, set in a floor, from its shipped models.',
-	['style', 'assets', 'sizes', 'degrees', 'noSplit', 'floor', 'wall', 'ring', 'shaft', 'underside', 'out'],
-	[assets: shippedAssets.absolutePath])
+	['style', 'assets', 'sizes', 'degrees', 'noSplit', 'floor', 'wall', 'ring', 'shaft', 'underside', 'out'])
 doorModelTask('doorLineup',
 	'Builds one .bbmodel with every door side by side at one size.',
-	['assets', 'size', 'perRow', 'styles', 'wall', 'out'],
-	[assets: shippedAssets.absolutePath])
+	['assets', 'size', 'perRow', 'styles', 'wall', 'out'])
 doorModelTask('previewSaloon',
 	'Builds a .bbmodel of the saloon door in one swing, both hinges and a single leaf, from its shipped models.',
-	['assets', 'swing', 'out'],
-	[assets: shippedAssets.absolutePath])
+	['assets', 'swing', 'out'])
 doorModelTask('previewPanelDoor',
 	'Builds a .bbmodel of a sliding, parting, rising or drawbridge door part way open, set in a wall.',
-	['style', 'assets', 'sizes', 'progress', 'wall', 'tint', 'out'],
-	[assets: shippedAssets.absolutePath])
+	['style', 'assets', 'sizes', 'progress', 'wall', 'tint', 'out'])
 doorModelTask('hardwareSheet',
 	'Draws door_hardware.png, the 64x64 sheet of metal swatches the door materials read.',
-	['out'],
-	[out: new File(shippedAssets, 'textures/block/door_hardware.png').absolutePath])
+	['out'])
 doorModelTask('doorMaterials',
 	'Writes the door material tables (panels, turned planks, bordered tiles, dyes, glint) as JSON for authoring scripts.',
-	['out'],
-	[:])
+	['out'])

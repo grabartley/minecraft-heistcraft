@@ -9,10 +9,11 @@ The module is plain Java with no Minecraft dependency. It is not part of the mod
 Every task is in the `more-doors tools` group, so `./gradlew tasks --group "more-doors tools"` lists them with a one line description.
 
 - Parameters are Gradle properties: `-Pstyle=barn_door`. A flag is on when given with no value (`-PnoPanel`) or `=true`.
-- A missing or bad parameter fails the task with a message that names it and shows an example, such as `Missing -Pstyle. For example: -Pstyle=oak_vault_door`.
+- A missing or bad parameter fails the task with a message that names it and shows an example, such as `Missing -Pstyle. For example: -Pstyle=barn_door`.
 - Relative paths are read from the repo root, so the tasks work from any folder.
 - `-Passets` defaults to the repo's `src/main/resources/assets/more-doors`. Point it at a copy to try a change without touching what ships.
 - Blockbench projects and previews live outside the repo, in the art folder `~/blockbench/more_doors`. A door's project is `~/blockbench/more_doors/<style>/<style>.bbmodel` unless `-Pproject` says otherwise. A preview is written to `~/blockbench/more_doors/previews/<name>.bbmodel` unless `-Pout` says otherwise.
+- A missing project, assets folder or other input fails with a message naming the file.
 - When a task finishes it prints one line saying what it wrote.
 
 ## Setup
@@ -68,7 +69,7 @@ Slices one door project into its cell block models under `<assets>/models/block`
 
 A swing door writes four files per cell: `<style>_<segment>_<column>_left.json`, `_right.json` (the mirror), and `_left_open.json` and `_right_open.json`, which point at the other hinge's closed model. A panel door writes one `<style>_<segment>_<column>.json` per cell. It prints `<style>: wrote <n> models; edge pull-in changed <m> models`.
 
-Some doors need more than these options. Their slicing lives in a family class in the `families` package, and `sliceDoor` picks it from the style. For these styles `sliceDoor` takes only `style`, `assets` and `project`, and fails if any other option is given.
+Some doors need more than these options. Their slicing lives in a family class in the `families` package, and `sliceDoor` picks it from the style. For these styles `sliceDoor` takes only `style`, `assets` and `project`, and fails if any other option is given at all, even as `=false`.
 
 | Style | What its family does |
 |---|---|

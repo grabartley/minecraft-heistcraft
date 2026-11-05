@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.doormodel.preview;
 import com.grahambartley.moredoors.tools.doormodel.families.PanelDoors;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 public final class PanelPreview {
 
@@ -14,7 +15,7 @@ public final class PanelPreview {
       List<Size> sizes,
       double progress,
       String wall,
-      int[] tint,
+      Optional<int[]> tint,
       Path out,
       Path vanilla) {}
 
@@ -50,9 +51,9 @@ public final class PanelPreview {
       }
       x += (size.width() + 3L) * 16;
     }
-    if (options.tint() != null) {
-      TextureTint.apply(stage.textures(), options.style() + "_", options.tint());
-    }
+    options
+        .tint()
+        .ifPresent(rgb -> TextureTint.apply(stage.textures(), options.style() + "_", rgb));
     return stage.save(options.out());
   }
 }

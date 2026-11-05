@@ -1,5 +1,8 @@
 package com.grahambartley.moredoors.tools.doormodel.cli;
 
+import java.io.UncheckedIOException;
+import java.nio.file.NoSuchFileException;
+
 public final class DoorModelTool {
 
   private DoorModelTool() {}
@@ -10,6 +13,12 @@ public final class DoorModelTool {
     } catch (final UsageException e) {
       System.err.println(e.getMessage());
       System.exit(2);
+    } catch (final UncheckedIOException e) {
+      if (!(e.getCause() instanceof NoSuchFileException missing)) {
+        throw e;
+      }
+      System.err.println("Missing file: " + missing.getFile());
+      System.exit(2);
     }
   }
 
@@ -18,8 +27,8 @@ public final class DoorModelTool {
       case "sliceDoor" -> SliceCommands.sliceDoor(args);
       case "doorEdges" -> SliceCommands.doorEdges(args);
       case "sliceHatch" -> SliceCommands.sliceHatch(args);
-      case "hardwareSheet" -> SliceCommands.hardwareSheet(args);
-      case "doorMaterials" -> SliceCommands.doorMaterials(args);
+      case "hardwareSheet" -> AssetCommands.hardwareSheet(args);
+      case "doorMaterials" -> AssetCommands.doorMaterials(args);
       case "previewDoor" -> PreviewCommands.previewDoor(args);
       case "previewHatch" -> PreviewCommands.previewHatch(args);
       case "doorLineup" -> PreviewCommands.doorLineup(args);

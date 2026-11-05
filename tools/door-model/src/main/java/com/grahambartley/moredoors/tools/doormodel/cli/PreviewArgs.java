@@ -6,11 +6,11 @@ import com.grahambartley.moredoors.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.moredoors.tools.doormodel.preview.ModelSwap;
 import com.grahambartley.moredoors.tools.doormodel.preview.Opening;
 import com.grahambartley.moredoors.tools.doormodel.preview.Size;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 final class PreviewArgs {
-
-  private static final String VAULT_DOOR = "vault_door";
 
   private PreviewArgs() {}
 
@@ -78,9 +78,9 @@ final class PreviewArgs {
     return dyes;
   }
 
-  static int[] tint(final Args args) {
+  static Optional<int[]> tint(final Args args) {
     if (!args.given("tint")) {
-      return null;
+      return Optional.empty();
     }
     final String text = args.required("tint", "200,60,60");
     final String[] parts = text.split(",", -1);
@@ -99,15 +99,17 @@ final class PreviewArgs {
       throw new UsageException(
           "-Ptint takes red,green,blue from 0 to 255, such as -Ptint=200,60,60, not " + text);
     }
-    return rgb;
+    return Optional.of(rgb);
   }
 
   static List<DoorLineup.Entry> entries(final Args args) {
     if (!args.given("styles")) {
       return List.of();
     }
-    final List<DoorLineup.Entry> entries = new java.util.ArrayList<>();
-    for (final String item : args.required("styles", "oak_vault_door,stone_door").split(",", -1)) {
+    final List<DoorLineup.Entry> entries = new ArrayList<>();
+    for (final String item :
+        args.required("styles", "barn_door,sandstone_door=sandstone=red_sandstone")
+            .split(",", -1)) {
       final String[] parts = item.split("=", -1);
       if (parts.length == 1 && !parts[0].isBlank()) {
         entries.add(new DoorLineup.Entry(parts[0], ModelSwap.NONE));
@@ -116,7 +118,7 @@ final class PreviewArgs {
       } else {
         throw new UsageException(
             "-Pstyles takes styles, each optionally with a texture swap, such as "
-                + "-Pstyles=oak_vault_door,stone_door=stone=deepslate, not "
+                + "-Pstyles=barn_door,sandstone_door=sandstone=red_sandstone, not "
                 + item);
       }
     }

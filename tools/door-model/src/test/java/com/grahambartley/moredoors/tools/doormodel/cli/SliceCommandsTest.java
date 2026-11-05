@@ -128,7 +128,9 @@ class SliceCommandsTest {
   @Test
   void aMissingProjectFailsBeforeAnythingIsWritten() {
     project = root.resolve("projects/missing.bbmodel");
-    assertThrows(RuntimeException.class, () -> slice());
+    assertEquals(
+        "No project at " + project + ". Pass -Pproject=<file.bbmodel>, or create that project.",
+        failure(() -> slice()));
     assertFalse(Files.exists(folders.assets.resolve("models")));
   }
 
@@ -147,12 +149,39 @@ class SliceCommandsTest {
   }
 
   @Test
-  void sliceDoorNeedsAStyleAndAssets() {
+  void sliceDoorNeedsAStyleAnAssetsFolderAndAProject() {
     assertEquals(
-        "Missing -Pstyle. For example: -Pstyle=oak_vault_door", failure(() -> run("sliceDoor")));
+        "Missing -Pstyle. For example: -Pstyle=barn_door", failure(() -> run("sliceDoor")));
+    final Path missing = root.resolve("missing");
     assertEquals(
-        "Missing -Passets. For example: -Passets=src/main/resources/assets/more-doors",
-        failure(() -> run("sliceDoor", "--style", "test_door")));
+        "No assets folder at "
+            + missing
+            + ". Pass -Passets=<folder>, or run the task from the repo.",
+        failure(() -> run("sliceDoor", "--style", "test_door", "--assets", missing.toString())));
+    assertEquals(
+        "No project at "
+            + folders.art.resolve("test_door/test_door.bbmodel")
+            + ". Pass -Pproject=<file.bbmodel>, or create that project.",
+        failure(
+            () -> run("sliceDoor", "--style", "test_door", "--assets", folders.assets.toString())));
+  }
+
+  @Test
+  void thePetDoorNeedsItsFlapSource() {
+    assertEquals(
+        "pet_door is sliced from "
+            + folders.art.resolve("pet_door/source/flap_cut_source.json")
+            + ", which is missing.",
+        failure(
+            () ->
+                run(
+                    "sliceDoor",
+                    "--style",
+                    "pet_door",
+                    "--assets",
+                    folders.assets.toString(),
+                    "--project",
+                    project.toString())));
   }
 
   @ParameterizedTest
@@ -191,10 +220,11 @@ class SliceCommandsTest {
   @Test
   void doorEdgesOnAnEmptyFolderChangesNothing() {
     assertEquals(
-        "edge pull-in changed 0 models",
-        run("doorEdges", "--assets", root.resolve("e").toString()));
+        "edge pull-in changed 0 models", run("doorEdges", "--assets", folders.assets.toString()));
     assertEquals(
-        "Missing -Passets. For example: -Passets=src/main/resources/assets/more-doors",
+        "No assets folder at "
+            + Path.of(Inputs.SHIPPED_ASSETS).toAbsolutePath()
+            + ". Pass -Passets=<folder>, or run the task from the repo.",
         failure(() -> run("doorEdges")));
   }
 
@@ -245,47 +275,26 @@ class SliceCommandsTest {
   }
 
   @Test
-  void sliceHatchNeedsAStyleAssetsAndParticle() {
+  void sliceHatchNeedsAStyleAParticleAndAssets() {
     assertEquals(
         "Missing -Pstyle. For example: -Pstyle=oak_hatch", failure(() -> run("sliceHatch")));
     assertEquals(
-        "Missing -Passets. For example: -Passets=src/main/resources/assets/more-doors",
+        "Missing -Pparticle. For example: -Pparticle=minecraft:block/oak_planks",
         failure(() -> run("sliceHatch", "--style", "oak_hatch")));
     assertEquals(
-        "Missing -Pparticle. For example: -Pparticle=minecraft:block/oak_planks",
-        failure(() -> run("sliceHatch", "--style", "oak_hatch", "--assets", "a")));
-  }
-
-  @Test
-  void hardwareSheetWritesOnceThenLeavesMatchingPixelsAlone() {
-    final Path out = root.resolve("out/door_hardware.png");
-    assertEquals("wrote " + out, run("hardwareSheet", "--out", out.toString()));
-    assertTrue(Files.exists(out));
-    assertEquals(
-        "unchanged, the pixels already match: " + out,
-        run("hardwareSheet", "--out", out.toString()));
-  }
-
-  @Test
-  void hardwareSheetNeedsAnOut() {
-    assertEquals(
-        "Missing -Pout. For example: "
-            + "-Pout=src/main/resources/assets/more-doors/textures/block/door_hardware.png",
-        failure(() -> run("hardwareSheet")));
-  }
-
-  @Test
-  void doorMaterialsWritesWhereAsked() {
-    final Path out = root.resolve("out/materials.json");
-    assertEquals("wrote " + out, run("doorMaterials", "--out", out.toString()));
-    assertTrue(JsonReader.object(out).containsKey("panels"));
-  }
-
-  @Test
-  void doorMaterialsDefaultsToTheArtFolder() {
-    final Path out = folders.art.resolve("door_materials.json");
-    assertEquals("wrote " + out, run("doorMaterials"));
-    assertTrue(Files.exists(out));
+        "No assets folder at "
+            + Path.of("a").toAbsolutePath()
+            + ". Pass -Passets=<folder>, or run the task from the repo.",
+        failure(
+            () ->
+                run(
+                    "sliceHatch",
+                    "--style",
+                    "oak_hatch",
+                    "--particle",
+                    "minecraft:block/oak_planks",
+                    "--assets",
+                    "a")));
   }
 
   @ParameterizedTest

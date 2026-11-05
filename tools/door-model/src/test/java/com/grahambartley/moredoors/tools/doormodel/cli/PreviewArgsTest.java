@@ -2,8 +2,8 @@ package com.grahambartley.moredoors.tools.doormodel.cli;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.moredoors.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.moredoors.tools.doormodel.preview.ModelSwap;
@@ -124,14 +124,16 @@ class PreviewArgsTest {
   }
 
   @Test
-  void tintIsNullWhenNotGiven() {
-    assertNull(PreviewArgs.tint(Args.parse("x")));
+  void tintIsEmptyWhenNotGiven() {
+    assertTrue(PreviewArgs.tint(Args.parse("x")).isEmpty());
   }
 
   @Test
   void tintReadsRedGreenBlue() {
-    assertArrayEquals(new int[] {200, 60, 60}, PreviewArgs.tint(with("tint", "200, 60,60")));
-    assertArrayEquals(new int[] {0, 255, 0}, PreviewArgs.tint(with("tint", "0,255,0")));
+    assertArrayEquals(
+        new int[] {200, 60, 60}, PreviewArgs.tint(with("tint", "200, 60,60")).orElseThrow());
+    assertArrayEquals(
+        new int[] {0, 255, 0}, PreviewArgs.tint(with("tint", "0,255,0")).orElseThrow());
   }
 
   @ParameterizedTest
@@ -167,7 +169,7 @@ class PreviewArgsTest {
   void entriesRejectABadItem(final String text, final String item) {
     assertEquals(
         "-Pstyles takes styles, each optionally with a texture swap, such as "
-            + "-Pstyles=oak_vault_door,stone_door=stone=deepslate, not "
+            + "-Pstyles=barn_door,sandstone_door=sandstone=red_sandstone, not "
             + item,
         failure(() -> PreviewArgs.entries(with("styles", text))));
   }

@@ -26,6 +26,11 @@ final class CliFolders implements AutoCloseable {
     this.assets = root.resolve("assets");
     this.vanilla = art.resolve("vanilla/assets");
     this.realHome = System.getProperty("user.home");
+    try {
+      Files.createDirectories(assets);
+    } catch (final IOException e) {
+      throw new UncheckedIOException(e);
+    }
     System.setProperty("user.home", home.toString());
   }
 

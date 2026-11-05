@@ -26,6 +26,11 @@ public final class PetDoor implements DoorFamily {
   }
 
   @Override
+  public List<Path> sources() {
+    return List.of(flapSource);
+  }
+
+  @Override
   public int slice(final Project project, final Path assets) {
     final Path out = assets.resolve("models/block");
     final Map<String, Object> source = JsonReader.object(flapSource);

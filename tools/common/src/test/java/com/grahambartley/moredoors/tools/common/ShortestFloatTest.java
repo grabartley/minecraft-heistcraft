@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors.tools.structures.files;
+package com.grahambartley.moredoors.tools.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

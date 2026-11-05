@@ -9,4 +9,6 @@ pluginManagement {
 	}
 }
 
+include ':tools:common'
+include ':tools:door-model'
 include ':tools:structures'

@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors.tools.structures.files;
+package com.grahambartley.moredoors.tools.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class IndentedJsonTest {
+class JsonWriterTest {
 
   @Test
   void indentsNestedObjectsAndArraysByTwoSpaces() {
@@ -25,7 +25,7 @@ class IndentedJsonTest {
     assertEquals(
         "{\n  \"a\": [\n    1,\n    \"b\"\n  ],\n  \"o\": {\n    \"y\": 1\n  },\n  \"f\": 0.5,\n"
             + "  \"t\": true\n}",
-        IndentedJson.dump(root));
+        JsonWriter.indented(root));
   }
 
   @Test
@@ -33,7 +33,7 @@ class IndentedJsonTest {
     final Map<String, Object> root = new LinkedHashMap<>();
     root.put("l", new ArrayList<>());
     root.put("m", new LinkedHashMap<>());
-    assertEquals("{\n  \"l\": [],\n  \"m\": {}\n}", IndentedJson.dump(root));
+    assertEquals("{\n  \"l\": [],\n  \"m\": {}\n}", JsonWriter.indented(root));
   }
 
   @ParameterizedTest
@@ -41,23 +41,55 @@ class IndentedJsonTest {
       delimiter = '|',
       value = {"plain|\"plain\"", "café|\"caf\\u00e9\"", "a\"b|\"a\\\"b\"", "a\\b|\"a\\\\b\""})
   void escapesStringsLikeEnsureAscii(final String text, final String json) {
-    assertEquals(json, IndentedJson.dump(text));
+    assertEquals(json, JsonWriter.indented(text));
   }
 
   @Test
   void escapesControlCharacters() {
-    assertEquals("\"\\n\\t\\u0001\"", IndentedJson.dump("\n\t\u0001"));
+    assertEquals("\"\\n\\t\\u0001\"", JsonWriter.indented("\n\t\u0001"));
   }
 
   @Test
   void writesNullAsNull() {
     final List<Object> list = new ArrayList<>();
     list.add(null);
-    assertEquals("[\n  null\n]", IndentedJson.dump(list));
+    assertEquals("[\n  null\n]", JsonWriter.indented(list));
   }
 
   @Test
   void rejectsValuesJsonCannotHold() {
-    assertThrows(IllegalArgumentException.class, () -> IndentedJson.dump(new Object()));
+    assertThrows(IllegalArgumentException.class, () -> JsonWriter.indented(new Object()));
+  }
+
+  private static Map<String, Object> sample() {
+    final Map<String, Object> inner = new LinkedHashMap<>();
+    inner.put("b", null);
+    final List<Object> list = new ArrayList<>();
+    list.add(1L);
+    list.add(2.5);
+    list.add(inner);
+    final Map<String, Object> root = new LinkedHashMap<>();
+    root.put("a", list);
+    root.put("c", "caf\u00e9");
+    root.put("d", new LinkedHashMap<>());
+    root.put("e", new ArrayList<>());
+    root.put("f", true);
+    root.put("g", 16.0);
+    return root;
+  }
+
+  @Test
+  void compactMatchesPythonSeparatorsWithoutSpaces() {
+    assertEquals(
+        "{\"a\":[1,2.5,{\"b\":null}],\"c\":\"caf\\u00e9\",\"d\":{},\"e\":[],\"f\":true,\"g\":16.0}",
+        JsonWriter.compact(sample()));
+  }
+
+  @Test
+  void spacedMatchesPythonDefaultSeparators() {
+    assertEquals(
+        "{\"a\": [1, 2.5, {\"b\": null}], \"c\": \"caf\\u00e9\", \"d\": {}, \"e\": [], \"f\": true,"
+            + " \"g\": 16.0}",
+        JsonWriter.spaced(sample()));
   }
 }

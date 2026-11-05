@@ -1,0 +1,99 @@
+package com.grahambartley.moredoors.tools.doormodel.num;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public final class Py {
+
+  private Py() {}
+
+  public static double d(final Object value) {
+    return ((Number) value).doubleValue();
+  }
+
+  public static boolean isInt(final Object value) {
+    return value instanceof Long || value instanceof Integer;
+  }
+
+  public static Object num(final Object value) {
+    return value instanceof Integer i ? (Object) (long) i : value;
+  }
+
+  public static Object add(final Object a, final Object b) {
+    return isInt(a) && isInt(b) ? (Object) (lng(a) + lng(b)) : (Object) (d(a) + d(b));
+  }
+
+  public static Object sub(final Object a, final Object b) {
+    return isInt(a) && isInt(b) ? (Object) (lng(a) - lng(b)) : (Object) (d(a) - d(b));
+  }
+
+  public static Object mul(final Object a, final Object b) {
+    return isInt(a) && isInt(b) ? (Object) (lng(a) * lng(b)) : (Object) (d(a) * d(b));
+  }
+
+  public static Object neg(final Object a) {
+    return isInt(a) ? (Object) (-lng(a)) : (Object) (-d(a));
+  }
+
+  public static Object mod(final Object a, final Object b) {
+    if (isInt(a) && isInt(b)) {
+      return Math.floorMod(lng(a), lng(b));
+    }
+    return floatMod(d(a), d(b));
+  }
+
+  public static double floatMod(final double x, final double y) {
+    double mod = x % y;
+    if (mod != 0) {
+      if ((y < 0) != (mod < 0)) {
+        mod += y;
+      }
+    } else {
+      mod = Math.copySign(0.0, y);
+    }
+    return mod;
+  }
+
+  public static Object round(final Object value, final int places) {
+    if (isInt(value)) {
+      return num(value);
+    }
+    final double v = d(value);
+    if (Double.isNaN(v) || Double.isInfinite(v)) {
+      return v;
+    }
+    return new BigDecimal(v).setScale(places, RoundingMode.HALF_EVEN).doubleValue();
+  }
+
+  public static Object rounded(final Object value) {
+    final Object r = round(value, 4);
+    if (isInt(r)) {
+      return r;
+    }
+    final double v = (Double) r;
+    return v == Math.rint(v) && Math.abs(v) < 9.0e15 ? (Object) (long) v : (Object) v;
+  }
+
+  public static boolean truthy(final Object value) {
+    return switch (value) {
+      case null -> false;
+      case Boolean b -> b;
+      case Number n -> n.doubleValue() != 0;
+      case String s -> !s.isEmpty();
+      case java.util.Collection<?> c -> !c.isEmpty();
+      case java.util.Map<?, ?> m -> !m.isEmpty();
+      default -> true;
+    };
+  }
+
+  public static boolean eq(final Object a, final Object b) {
+    if (a instanceof Number x && b instanceof Number y) {
+      return x.doubleValue() == y.doubleValue();
+    }
+    return java.util.Objects.equals(a, b);
+  }
+
+  private static long lng(final Object value) {
+    return ((Number) value).longValue();
+  }
+}

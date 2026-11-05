@@ -3,7 +3,7 @@ package com.grahambartley.moredoors.tools.structures.data;
 import static com.grahambartley.moredoors.tools.structures.data.Json.array;
 import static com.grahambartley.moredoors.tools.structures.data.Json.object;
 
-import com.grahambartley.moredoors.tools.structures.files.IndentedJson;
+import com.grahambartley.moredoors.tools.common.JsonWriter;
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ public final class WorldgenData {
   }
 
   void write(final String relative, final Map<String, Object> json) {
-    out.json(relative + ".json", IndentedJson.dump(json) + "\n");
+    out.json(relative + ".json", JsonWriter.indented(json) + "\n");
   }
 
   static Map<String, Object> optional(final String tag) {

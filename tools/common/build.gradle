@@ -1,0 +1,35 @@
+plugins {
+	id 'java-library'
+	id 'checkstyle'
+}
+
+repositories {
+	mavenCentral()
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+dependencies {
+	api "com.google.code.gson:gson:${rootProject.gson_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+checkstyle {
+	toolVersion = rootProject.checkstyle_version
+	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	maxWarnings = 0
+	maxErrors = 0
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+}

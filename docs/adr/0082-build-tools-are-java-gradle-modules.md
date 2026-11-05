@@ -20,6 +20,8 @@ The generator stays a generator. Some templates are taller than the 48 blocks a 
 
 **The port changed no shipped file.** The Java writes the same decoded NBT and the same JSON bytes as the Python did. That was proved before the Python was deleted, by comparing all 199 files against the shipped ones, which CI had proved match the Python.
 
+**The door model tools follow the same pattern.** The `door-model` skill's Python slicer, edge pull-in, hatch slicer, previews and hardware sheet are the `tools/door-model` module ([issue #239](https://github.com/grabartley/minecraft-more-doors/issues/239)). So are the door families whose slicing had lived in scripts beside the Blockbench projects, outside the repo: Dutch, pet, bookshelf, saloon, stained glass, camouflage and the panel doors. Those scripts now only write cubes into a project and call the Gradle tasks. Before the Python was deleted, every family and every preview kind was run through both and compared: slicing byte for byte, previews with their random UUIDs masked, and a re-tinted texture by its decoded pixels. These tools write into `assets/` only when run, so no CI check runs them. The JSON reader, the Python-style JSON writer and its float format that both modules need live in a third module, `tools/common`.
+
 ## Consequences
 
 - A contributor needs only the JDK. CI no longer calls `python3`.

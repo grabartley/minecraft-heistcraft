@@ -1,0 +1,102 @@
+plugins {
+	id 'java'
+	id 'checkstyle'
+}
+
+repositories {
+	mavenCentral()
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+dependencies {
+	implementation project(':tools:common')
+	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+checkstyle {
+	toolVersion = rootProject.checkstyle_version
+	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	maxWarnings = 0
+	maxErrors = 0
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+}
+
+def artFolder = new File(System.getProperty('user.home'), 'blockbench/more_doors')
+def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.minecraft_version}/minecraft-client.jar")
+
+tasks.register('setupDoorArt', Copy) {
+	group = 'more-doors tools'
+	description = 'Unpacks vanilla block textures and models into ~/blockbench/more_doors/vanilla for the previews.'
+	def jar = clientJar
+	doFirst {
+		if (!jar.exists()) {
+			throw new GradleException("No Minecraft client jar at ${jar}. Run ./gradlew genSources (or any build of the mod) once so Loom downloads it, then try again.")
+		}
+	}
+	from({ jar.exists() ? zipTree(jar) : files() }) {
+		include 'assets/minecraft/textures/block/**', 'assets/minecraft/models/block/**'
+	}
+	into new File(artFolder, 'vanilla')
+}
+
+def doorModelTask = { String name, String text, List<String> params ->
+	tasks.register(name, JavaExec) {
+		group = 'more-doors tools'
+		description = text
+		classpath = sourceSets.main.runtimeClasspath
+		mainClass = 'com.grahambartley.moredoors.tools.doormodel.cli.DoorModelTool'
+		workingDir = rootProject.projectDir
+		def given = params.collectEntries { key -> [(key): providers.gradleProperty(key).orNull] }
+		args name
+		params.each { key ->
+			def value = given[key]
+			if (value != null) {
+				args "--${key}", value
+			}
+		}
+	}
+}
+
+doorModelTask('sliceDoor',
+	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges.',
+	['style', 'assets', 'project', 'profile', 'noPanel', 'framed', 'cull', 'head'])
+doorModelTask('doorEdges',
+	'Pulls frame ends in off the outer edges of every door cell model. Safe to run twice.',
+	['assets'])
+doorModelTask('sliceHatch',
+	'Slices a hatch project into its cell, rail, handle and item models and its blockstate.',
+	['style', 'assets', 'particle', 'project'])
+doorModelTask('previewDoor',
+	'Builds a .bbmodel of a door at several sizes from its shipped models, for the bbmodel MCP to render.',
+	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'out'])
+doorModelTask('previewHatch',
+	'Builds a .bbmodel of a hatch at several sizes, set in a floor, from its shipped models.',
+	['style', 'assets', 'sizes', 'degrees', 'noSplit', 'floor', 'wall', 'ring', 'shaft', 'underside', 'out'])
+doorModelTask('doorLineup',
+	'Builds one .bbmodel with every door side by side at one size.',
+	['assets', 'size', 'perRow', 'styles', 'wall', 'out'])
+doorModelTask('previewSaloon',
+	'Builds a .bbmodel of the saloon door in one swing, both hinges and a single leaf, from its shipped models.',
+	['assets', 'swing', 'out'])
+doorModelTask('previewPanelDoor',
+	'Builds a .bbmodel of a sliding, parting, rising or drawbridge door part way open, set in a wall.',
+	['style', 'assets', 'sizes', 'progress', 'wall', 'tint', 'out'])
+doorModelTask('hardwareSheet',
+	'Draws door_hardware.png, the 64x64 sheet of metal swatches the door materials read.',
+	['out'])
+doorModelTask('doorMaterials',
+	'Writes the door material tables (panels, turned planks, bordered tiles, dyes, glint) as JSON for authoring scripts.',
+	['out'])

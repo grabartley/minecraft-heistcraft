@@ -7,11 +7,7 @@ description: Model a door style or block in More Doors as real 3D geometry. Use 
 
 A door is not one model. It is one block model per cell, for every row, column, and hinge. Every renderer draws those same models, so better cell models improve every door path with no Java change. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning.
 
-Run `tools/setup.sh` once. In the commands below:
-
-- `PY` is `~/blockbench/more_doors/.venv/bin/python`
-- `TOOLS` is `.claude/skills/door-model/tools`
-- `ASSETS` is `src/main/resources/assets/more-doors`
+The tools are Gradle tasks in the `:tools:door-model` module. [tools/door-model/README.md](../../../tools/door-model/README.md) lists every task with its parameters, defaults and output. Run `./gradlew :tools:door-model:setupDoorArt` once, so previews can read vanilla textures.
 
 ## The Loop
 
@@ -19,11 +15,11 @@ Stay out of the game until the end. A render takes about a second. A game launch
 
 1. Create the project at `~/blockbench/more_doors/<style>/<style>.bbmodel` with `bbmodel_create`, format `free`. Projects stay outside the repo.
 2. Add cubes. Use `bbmodel_edit` for a few. When a door needs loops, write the cubes into the project with a script, because edit responses are long.
-3. Slice: `$PY $TOOLS/door_cells.py <style> --assets $ASSETS`, then `$PY $TOOLS/door_edges.py --assets $ASSETS`. The second step pulls frame ends off the door's outer edges, so they do not go black in a wall or z-fight with it when the door stands open.
-4. Preview what ships: `$PY $TOOLS/door_preview.py <style> --assets $ASSETS --sizes 1x2,3x3,5x5 --wall block/stone_bricks`
+3. Slice: `./gradlew :tools:door-model:sliceDoor -Pstyle=<style>`. After writing the cell models it pulls frame ends off the door's outer edges, so they do not go black in a wall or z-fight with it when the door stands open.
+4. Preview what ships: `./gradlew :tools:door-model:previewDoor -Pstyle=<style> -Psizes=1x2,3x3,5x5 -Pwall=block/stone_bricks`
 5. Render `~/blockbench/more_doors/previews/<style>.bbmodel` with `bbmodel_render`, three-quarter, lighting outdoor, about 1000x470. Look at the image.
 6. Repeat from step 2. Stop after three passes on one door and note what is unresolved.
-7. Check `--open` and the `back` view. A player sees the inside as often as the outside.
+7. Check `-Popen` and the `back` view. A player sees the inside as often as the outside.
 8. Run `bbmodel_validate` with the `outliner` and `degenerate` gates.
 
 The preview reads the shipped JSON, not the project, so it also catches slicing faults.
@@ -36,9 +32,9 @@ Rows along y: bottom 0 to 16, middle 16 to 32, top 32 to 48.
 
 Columns along the leaf: first 0 to 16 (hinge side), inner 16 to 32, last 32 to 48 (handle side), only 64 to 80.
 
-- **Swing doors:** the leaf runs along z, the panel is x 0 to 3, and the outer face looks toward -x. The slicer adds the textured panel, so draw only what stands proud of it. Use `--no-panel` for a door made of bars.
-- **Panel doors** (sliding, parting, rising): use `--profile panel`. The leaf runs along x, the panel is z 6.5 to 9.5, and you draw the panel yourself.
-- **Other families** (Dutch, saloon, pet, bookshelf, dyed): `DoorStyleResources` names the files they must have. Write a small helper beside the project that imports `door_cells.py` and reuses `cell_elements`, `mirror_z`, `model`, and `write`.
+- **Swing doors:** the leaf runs along z, the panel is x 0 to 3, and the outer face looks toward -x. The slicer adds the textured panel, so draw only what stands proud of it. Use `-PnoPanel` for a door made of bars.
+- **Panel doors** (sliding, parting, rising): use `-Pprofile=panel`, and `-Phead` for a head that stays put. The leaf runs along x, the panel is z 6.5 to 9.5, and you draw the panel yourself.
+- **Other families** (Dutch, saloon, pet, bookshelf, dyed, camouflage, and the panel doors): `DoorStyleResources` names the files they must have. Each has a family class in `tools/door-model`, which `sliceDoor` picks from the style, and the preview tasks take their extra states (`-Popen=upper`, `-Pflap`, `-Pdyes`, `previewSaloon`, `previewPanelDoor`). A new family is a new class there, as the README describes.
 
 One leaf covers both hinges: the right hinge mirrors the left, and an open model links to the other hinge's closed model.
 
@@ -50,8 +46,8 @@ A hatch lies flat, so it has its own slicer. Author it the same way, as a flat l
 
 - The leaf is y 13 to 16, with its hinge at x 0. Columns run along x, rows along z, and each runs first, inner, last, with only at 64. So the project holds a three by three leaf, a one wide strip, a one long strip, and a one by one, as `~/blockbench/more_doors/hatches/kit.py` lays out.
 - A cube named `#rail` from x 96 is the hinge rail left in the floor. A cube named `#handle` from x 112 is the handle, drawn at the centre of the free edge. A cube named `#item` from x 128 is added to the item model only.
-- Slice: `$PY $TOOLS/hatch_cells.py <style> --assets $ASSETS --particle <texture>`. This writes the cell models, the rail, the handle, the item model, and the blockstate.
-- Preview: `$PY $TOOLS/hatch_preview.py <style> --assets $ASSETS --sizes 5x5,4x4 --floor block/stone_bricks`. Add `--degrees 45` or `--degrees 90` for the swing and `--underside` to see it from below. Render it from the `top` view with `orthographic` on, and set it into the floor it would really be built in.
+- Slice: `./gradlew :tools:door-model:sliceHatch -Pstyle=<style> -Pparticle=<texture>`. This writes the cell models, the rail, the handle, the item model, and the blockstate.
+- Preview: `./gradlew :tools:door-model:previewHatch -Pstyle=<style> -Psizes=5x5,4x4 -Pfloor=block/stone_bricks`. Add `-Pdegrees=45` or `-Pdegrees=90` for the swing and `-Punderside` to see it from below. Render it from the `top` view with `orthographic` on, and set it into the floor it would really be built in.
 
 A closed hatch is walked on, so a 5x5 from above is the main view. The underside is seen as often.
 
@@ -72,23 +68,23 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 
 **Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning, and [ADR 0064](../../../docs/adr/0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) covers tiles with a border.
 
-- A style names its panel in `tools/door_materials.py`. `PANELS` gives the vanilla texture and `TURNED` lists the styles whose planks run upright. The slicer reads both, for the panel and the particle.
+- A style names its panel in `DoorMaterials` in `tools/door-model`. `PANELS` gives the vanilla texture and `TURNED` lists the styles whose planks run upright. The slicer reads both, for the panel and the particle. `./gradlew :tools:door-model:doorMaterials` writes these tables to `~/blockbench/more_doors/door_materials.json` for scripts that author cubes.
 - A tile with its own pattern, such as bricks, planks, stone, and purpur, tiles as the vanilla block does. Each cell shows one whole tile, so seams line up at every size.
-- A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `door_materials.py` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `model()` in the slicer cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every family and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
+- A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `DoorMaterials` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `BlockModels.model` in the slicer cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every family and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
 - A new vanilla texture with a border goes in `BORDERED` here and in `VanillaMaterialTexturesTest`. Tile it at 5x5 next to the same tile in this mode before choosing. A pattern that sits in the middle of the tile, as in cut copper or emerald block, does not suit it. The middle of glass is empty, so a pane reads as clear and any frame must be geometry.
-- A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner cell, from `glint_group()` in `door_cells.py`, never in `inner` or `middle`. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Judge glass against a light backdrop, because the sky is what sits behind it in game.
-- The split multiplies cubes. `Door.frame` draws a two sided frame as one cube right through the leaf, which saves two thirds of them. Slice such a door with `--framed`, so the panel gives up its edges to the frame.
+- A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner cell, never in `inner` or `middle`. A group is a few diagonal strokes of the `glint` materials in `door_materials.json`: long strokes 3 pixels square, stepped 3 along and 3 up, then short strokes 2 pixels square starting 5 along and stepped 2 along and 2 up. A thick group adds a second long stroke one pixel along from each. A full group is 4 long and 3 short strokes, thick. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Judge glass against a light backdrop, because the sky is what sits behind it in game.
+- The split multiplies cubes. `Door.frame` draws a two sided frame as one cube right through the leaf, which saves two thirds of them. Slice such a door with `-Pframed`, so the panel gives up its edges to the frame.
 - Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
 - A swatch is for hardware only: handles, studs, straps, thin bands, and the vault door's hinges. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
 - A mod texture needs a reason: vanilla has no equal. The list lives in `VanillaMaterialTexturesTest`, and a new block texture fails that test until it is added with its reason in the ADR. Item sprites are not block surfaces and stay ours.
 
 ## Quality Bar
 
-**People have to want this door in their build.** A door is a building block, not a showpiece. It sits in a wall beside vanilla blocks, usually at a big size, so calm beats clever. Always judge it set into a wall of the blocks it would really be built with, using `--wall`, in `outdoor` light, and ask whether you would place it.
+**People have to want this door in their build.** A door is a building block, not a showpiece. It sits in a wall beside vanilla blocks, usually at a big size, so calm beats clever. Always judge it set into a wall of the blocks it would really be built with, using `-Pwall`, in `outdoor` light, and ask whether you would place it.
 
 - **Every door has a job.** [door-briefs.md](door-briefs.md) says the build each door belongs in and the one idea that sets it apart. Add a line there for a new door before modelling it.
 - **One idea per door.** A strong frame and that one feature. Everything else stays quiet.
-- **No two doors blur together.** Check with `door_lineup.py`, which stands every door side by side.
+- **No two doors blur together.** Check with `./gradlew :tools:door-model:doorLineup`, which stands every door side by side.
 - **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
 - **No grid.** A 5x5 reads as one smooth door. If you can count the blocks in it, the tile or the geometry is wrong. Bordered tiles use the quad split above, and a tile with a motif, such as the arches in prismarine bricks, does not belong in a field.
 - **One motif appears once.** `inner` and `middle` repeat, so nothing that reads as a motif goes in them, including a band in every row. Put a crest, a scroll, or a corner detail in `last` and `only` of one row. A double door then shows a matched pair at its meeting edge. Bars, ribs, and pleats are the door's one idea and may repeat, as a run of even lines. Check 5x5 and 4x4 before calling it done.
@@ -111,4 +107,4 @@ A detail that must sit at the true centre of a leaf cannot live in a cell. It is
 
 ## Many Doors At Once
 
-Group styles by look and give each group to an agent, one at a time if the session limits agents. Each brief names its styles, this skill, the files it may touch, and that it must not run gradle or commit. Review the final renders on one sheet before starting the next group.
+Group styles by look and give each group to an agent, one at a time if the session limits agents. Each brief names its styles, this skill, the files it may touch, and that it must not commit or run the mod's build. It may run the `:tools:door-model` tasks. Review the final renders on one sheet before starting the next group.

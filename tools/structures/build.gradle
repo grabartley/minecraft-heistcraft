@@ -14,7 +14,7 @@ java {
 }
 
 dependencies {
-	implementation "com.google.code.gson:gson:${rootProject.gson_version}"
+	implementation project(':tools:common')
 	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

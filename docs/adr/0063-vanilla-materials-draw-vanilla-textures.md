@@ -11,7 +11,7 @@
 
 **Any surface made of a vanilla material draws that material's vanilla texture by reference.** That is every door, hatch, and block, and every surface large enough to read as a body or a frame.
 
-**A style names its panel in one table.** `door_materials.py` in the `door-model` tools maps a style to its vanilla panel, and the slicer uses that for the panel and for the particle. Each cell shows one whole tile, so seams line up at every size and a resource pack's tile still tiles. A style in `TURNED` shows its tile a quarter turn round, so planks run upright the way door boards do. A tile with a border is drawn as [ADR 0064](0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) says.
+**A style names its panel in one table.** `DoorMaterials` in the `tools/door-model` Gradle module maps a style to its vanilla panel, and the slicer uses that for the panel and for the particle. Each cell shows one whole tile, so seams line up at every size and a resource pack's tile still tiles. A style in `TURNED` shows its tile a quarter turn round, so planks run upright the way door boards do. A tile with a border is drawn as [ADR 0064](0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) says.
 
 **Painted detail became geometry.** The prismarine slit is a cube of sea lantern. The porthole is a hole in the panel with vanilla glass in it. The tread on the iron hatch is raised bars. The purpur rod is a window onto the vanilla end rod.
 

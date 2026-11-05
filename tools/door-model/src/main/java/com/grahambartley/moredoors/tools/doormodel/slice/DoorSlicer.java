@@ -13,7 +13,8 @@ public final class DoorSlicer {
     PANEL
   }
 
-  public record Options(Profile profile, boolean panel, boolean framed) {}
+  public record Options(
+      Profile profile, boolean panel, boolean framed, boolean cull, double head) {}
 
   private DoorSlicer() {}
 
@@ -26,8 +27,11 @@ public final class DoorSlicer {
       for (final String col : CellSlicer.COLUMNS.keySet()) {
         final Slots slots = new Slots();
         final String cell = DoorMaterials.panelTexture(style, seg, col);
-        final List<Map<String, Object>> elements =
+        List<Map<String, Object>> elements =
             new ArrayList<>(CellSlicer.cell(project, seg, col, along, slots));
+        if (options.head() > 0 && seg.equals("top")) {
+          elements = HeadCut.apply(elements, options.head());
+        }
         final String base = style + "_" + seg + "_" + col;
         if (options.profile() == Profile.SWING) {
           if (options.panel()) {
@@ -39,13 +43,20 @@ public final class DoorSlicer {
                     DoorMaterials.TURNED.contains(style),
                     options.framed()));
           }
-          written += SwingSet.write(out, base, elements, slots, cell);
+          written += SwingSet.write(out, base, culled(elements, slots, options), slots, cell);
         } else {
-          BlockModels.write(out.resolve(base + ".json"), BlockModels.model(elements, slots, cell));
+          BlockModels.write(
+              out.resolve(base + ".json"),
+              BlockModels.model(culled(elements, slots, options), slots, cell));
           written++;
         }
       }
     }
     return written;
+  }
+
+  private static List<Map<String, Object>> culled(
+      final List<Map<String, Object>> elements, final Slots slots, final Options options) {
+    return options.cull() ? FaceCull.cull(elements, slots) : elements;
   }
 }

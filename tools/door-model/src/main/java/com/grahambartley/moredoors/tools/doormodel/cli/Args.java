@@ -45,6 +45,10 @@ public final class Args {
     return value;
   }
 
+  public boolean given(final String key) {
+    return values.containsKey(key);
+  }
+
   public String optional(final String key, final String fallback) {
     final String value = values.get(key);
     return value == null || value.isBlank() ? fallback : value;

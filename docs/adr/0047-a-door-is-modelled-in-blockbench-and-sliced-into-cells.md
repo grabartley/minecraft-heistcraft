@@ -26,7 +26,7 @@ A door is not one model. A door style ships a block model per cell: three rows, 
 
 ## Consequences
 
-The Blockbench projects live outside this repository, as projects do for every mod in this family, and the repository holds what ships. The slicing and preview scripts live in the `door-model` skill under `.claude/skills`, so a contributor has the whole pipeline apart from the projects, which [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md) showed matters.
+The Blockbench projects live outside this repository, as projects do for every mod in this family, and the repository holds what ships. The slicing and preview tools are Gradle tasks in the `tools/door-model` module, kept out of the mod jar as [ADR 0082](0082-build-tools-are-java-gradle-modules.md) describes, and the `door-model` skill under `.claude/skills` says how to use them. So a contributor has the whole pipeline apart from the projects, which [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md) showed matters.
 
 The drawbacks accepted:
 

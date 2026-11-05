@@ -83,7 +83,7 @@ final class PreviewCommands {
             progress,
             args.optional("wall", null),
             PreviewArgs.tint(args),
-            out(args, style + "_stage_" + Math.round(progress * 100)),
+            out(args, style + "_stage_" + (int) (progress * 100)),
             ArtFolder.vanilla()));
   }
 

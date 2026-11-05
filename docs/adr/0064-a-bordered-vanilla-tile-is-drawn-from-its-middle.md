@@ -13,7 +13,7 @@ Painting a borderless copy would break ADR 0063, since a resource pack would no 
 
 **Each 16 by 16 face of a bordered tile is four 8 by 8 quads, all reading uv 4 to 12 of the same vanilla file.** Neighbouring quads are turned 180 degrees, in a checkerboard. The edge of one quad then meets the same edge of its neighbour, so no seam shows and the pixels stay at scale. The face still names the vanilla `minecraft:` texture, so a resource pack reaches it.
 
-**The slicer does this, not the author.** `BORDERED` in `door_materials.py` lists the textures. `model()` in `door_cells.py` cuts any cube drawn from one on an 8 pixel grid, for every family that goes through it: swing, panel, Dutch, pet, saloon, and hatches. A cube is cut only along a side longer than 8, and works out its uv from where it sits, so the right hinge model is checked the same way as the left instead of being mirrored from it.
+**The slicer does this, not the author.** `BORDERED` in `DoorMaterials` lists the textures. `BlockModels.model` in the `tools/door-model` slicer cuts any cube drawn from one on an 8 pixel grid, for every family that goes through it: swing, panel, Dutch, pet, saloon, and hatches. A cube is cut only along a side longer than 8, and works out its uv from where it sits, so the right hinge model is checked the same way as the left instead of being mirrored from it.
 
 **The turn is written as a reversed uv rectangle.** A reversed rectangle on both axes is a 180 degree turn. It needs no `rotation` key, and `ClippedModel` already handles it, because it interpolates baked vertices.
 

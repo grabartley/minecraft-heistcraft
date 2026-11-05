@@ -8,7 +8,8 @@ import static com.grahambartley.moredoors.tools.structures.vaults.mint.FoundryHa
 import static com.grahambartley.moredoors.tools.structures.vaults.mint.FoundryHall.W;
 
 import com.grahambartley.moredoors.tools.structures.decor.Books;
-import com.grahambartley.moredoors.tools.structures.template.Fixture;
+import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.Map;
@@ -52,13 +53,13 @@ final class Foundry {
     }
     CrewRoom.walls(t, H);
     CrewRoom.furnish(t, variant);
-    t.marker(5, 2, 21, "barracks");
+    VaultFixtures.marker(t, 5, 2, 21, "barracks");
     t.air(0, 2, 11, 0, 5, 13);
     Books.lectern(t, 12, 2, 8, "south", PAY);
-    t.decor(27, 3, 17, "coin_tray", "west");
-    t.decor(27, 3, 19, "coin_tray", "west");
+    Furnishing.decor(t, 27, 3, 17, "coin_tray", "west");
+    Furnishing.decor(t, 27, 3, 19, "coin_tray", "west");
     t.set(13, 2, 9, "barrel");
-    t.decor(13, 3, 9, "ledger_stack", "north");
+    Furnishing.decor(t, 13, 3, 9, "ledger_stack", "north");
     bells(t);
     lamps(t);
     markers(t);
@@ -68,40 +69,38 @@ final class Foundry {
 
   private static void bells(final Template t) {
     t.fill(37, 6, 7, 37, 7, 7, of("chain", "axis", "y"));
-    t.set(37, 5, 7, of("bell", "facing", "east", "attachment", "ceiling"));
-    t.fixtures().add(Fixture.at("bell", new Pos(37, 5, 7)));
-    t.bellPull(new Pos(37, 5, 7), 37, 3, 7, "south", 5);
-    t.bellPull(new Pos(13, 5, 7), 13, 3, 7, "south", 5);
-    t.set(13, 5, 7, of("bell", "facing", "east", "attachment", "ceiling"));
-    t.fixtures().add(Fixture.at("bell", new Pos(13, 5, 7)));
+    VaultFixtures.bell(t, 37, 5, 7, "east", "ceiling");
+    VaultFixtures.bellPull(t, new Pos(37, 5, 7), 37, 3, 7, "south", 5);
+    VaultFixtures.bellPull(t, new Pos(13, 5, 7), 13, 3, 7, "south", 5);
+    VaultFixtures.bell(t, 13, 5, 7, "east", "ceiling");
     t.fill(13, 6, 7, 13, 7, 7, of("chain", "axis", "y"));
   }
 
   private static void lamps(final Template t) {
-    t.lamp(14, 7, 15);
+    VaultFixtures.lamp(t, 14, 7, 15);
     t.set(14, 8, 15, of("chain", "axis", "y"));
-    t.lamp(30, 7, 15);
+    VaultFixtures.lamp(t, 30, 7, 15);
     t.set(30, 8, 15, of("chain", "axis", "y"));
     t.fill(14, 9, 15, 14, 15, 15, of("chain", "axis", "y"));
     t.fill(30, 9, 15, 30, 15, 15, of("chain", "axis", "y"));
-    t.lamp(38, 5, 12);
+    VaultFixtures.lamp(t, 38, 5, 12);
     t.fill(38, 6, 12, 38, 11, 12, of("chain", "axis", "y"));
   }
 
   private static void markers(final Template t) {
-    t.marker(24, 2, 11, "route");
-    t.marker(10, 2, 14, "route");
-    t.marker(35, 2, 11, "route");
-    t.marker(17, 2, 7, "route");
-    t.marker(8, 2, 10, "turnkey_post");
-    t.marker(16, 2, 9, "turnkey_post");
-    t.marker(32, 2, 10, "turnkey_post");
-    t.marker(26, 2, 11, "bellringer_post");
-    t.marker(36, 2, 8, "bailiff_post");
-    t.marker(3, 2, 7, "entrance");
-    t.box(1, 2, 6, "east", "rescue");
-    t.marker(2, 2, 11, "way_out");
-    t.marker(7, 2, 11, "way_out");
+    VaultFixtures.marker(t, 24, 2, 11, "route");
+    VaultFixtures.marker(t, 10, 2, 14, "route");
+    VaultFixtures.marker(t, 35, 2, 11, "route");
+    VaultFixtures.marker(t, 17, 2, 7, "route");
+    VaultFixtures.marker(t, 8, 2, 10, "turnkey_post");
+    VaultFixtures.marker(t, 16, 2, 9, "turnkey_post");
+    VaultFixtures.marker(t, 32, 2, 10, "turnkey_post");
+    VaultFixtures.marker(t, 26, 2, 11, "bellringer_post");
+    VaultFixtures.marker(t, 36, 2, 8, "bailiff_post");
+    VaultFixtures.marker(t, 3, 2, 7, "entrance");
+    VaultFixtures.box(t, 1, 2, 6, "east", "rescue");
+    VaultFixtures.marker(t, 2, 2, 11, "way_out");
+    VaultFixtures.marker(t, 7, 2, 11, "way_out");
   }
 
   private static void shaftAndJigsaws(final Template t) {

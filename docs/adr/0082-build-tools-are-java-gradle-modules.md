@@ -16,7 +16,7 @@ The generator stays a generator. Some templates are taller than the 48 blocks a 
 
 **Each tool runs as a task in the `more-doors tools` group.** `./gradlew tasks --group "more-doors tools"` lists them, and each module's README says what each task does, what it takes and what it writes.
 
-**The structure generator writes the files it owns and checks them in CI.** `:tools:structures:generateStructures` writes every file under `structure/`, `worldgen/` and `tags/worldgen/`, and only rewrites a file whose content changed. `:tools:structures:checkStructures` builds into `build/` and fails on any file that differs, is not shipped, or sits in one of those folders without being generated. `check` depends on it.
+**The structure generator writes the files it owns and checks them in CI.** `:tools:structures:generateStructures` writes every file under `structure/`, `worldgen/` and `tags/worldgen/`, only rewrites a file whose content changed, and deletes a file there that no code writes any more. `:tools:structures:checkStructures` builds into `build/` and fails on any file that differs, is not shipped, or sits in one of those folders without being generated. `check` depends on it, and it is skipped when neither the generator nor those files have changed. This check covers all three folders, where the Python one only looked for stray files in `structure/vault`.
 
 **The port changed no shipped file.** The Java writes the same decoded NBT and the same JSON bytes as the Python did. That was proved before the Python was deleted, by comparing all 199 files against the shipped ones, which CI had proved match the Python.
 

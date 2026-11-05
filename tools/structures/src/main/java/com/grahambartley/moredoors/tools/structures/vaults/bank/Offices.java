@@ -13,15 +13,15 @@ final class Offices {
   static void countingRoom(final Template t, final BankPalette p, final String variant) {
     final String wood = p.staff();
     BackOfHouse.table(t, 22, 9, 9, 25, 10, wood);
-    t.decor(22, 10, 9, "coin_tray", "south");
-    t.decor(23, 10, 10, "coin_tray", "south");
-    t.decor(25, 10, 9, "ledger_stack", "south");
+    Furnishing.decor(t, 22, 10, 9, "coin_tray", "south");
+    Furnishing.decor(t, 23, 10, 10, "coin_tray", "south");
+    Furnishing.decor(t, 25, 10, 9, "ledger_stack", "south");
     t.set(
         25,
         9,
         11,
         of(wood + "_stairs", "facing", variant.equals("a") ? "west" : "north", "half", "bottom"));
-    t.decor(26, 11, 9, "key_rack", "west");
+    Furnishing.decor(t, 26, 11, 9, "key_rack", "west");
     t.set(23, 12, 9, of("lantern", "hanging", "true"));
   }
 
@@ -30,8 +30,8 @@ final class Offices {
     t.fill(16, 9, 14, 18, 11, 14, of("glass_pane"));
     Furnishing.onlyAir(t, 15, 9, 8, 18, 9, 12, p.rug());
     BackOfHouse.table(t, 15, 9, 10, 17, 10, "dark_oak");
-    t.decor(15, 10, 10, "ledger_stack", "north");
-    t.decor(17, 10, 10, "coin_tray", "north");
+    Furnishing.decor(t, 15, 10, 10, "ledger_stack", "north");
+    Furnishing.decor(t, 17, 10, 10, "coin_tray", "north");
     t.set(16, 9, 11, of("dark_oak_stairs", "facing", "north", "half", "bottom"));
     t.set(14, 9, 5, "bookshelf");
     t.set(15, 9, 5, "bookshelf");
@@ -52,7 +52,7 @@ final class Offices {
     t.set(5, 10, 7, "chiseled_bookshelf");
     for (final int[] shelf : new int[][] {{5, 12}, {9, 13}}) {
       t.set(shelf[0], 9, shelf[1], "barrel");
-      t.decor(shelf[0], 10, shelf[1], "ledger_stack", "south");
+      Furnishing.decor(t, shelf[0], 10, shelf[1], "ledger_stack", "south");
     }
     t.set(7, 12, 12, of("lantern", "hanging", "true"));
     Books.loreLectern(t, 7, 9, 5, "south", "bank", "register", "Transfer Register");

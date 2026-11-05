@@ -5,6 +5,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.o
 
 import com.grahambartley.moredoors.tools.structures.decor.Doors;
 import com.grahambartley.moredoors.tools.structures.decor.Roofs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class HallShell {
@@ -79,7 +80,7 @@ final class HallShell {
     t.fill(12, 7, Z0, 18, 7, Z0, p.base());
     for (int x = 13; x < 18; x++) {
       for (int y = 3; y < 7; y++) {
-        t.shutter(x, y, Z0, "north");
+        VaultFixtures.shutter(t, x, y, Z0, "north");
       }
     }
   }

@@ -7,6 +7,8 @@ import static com.grahambartley.moredoors.tools.structures.vaults.treasury.Gateh
 import static com.grahambartley.moredoors.tools.structures.vaults.treasury.GatehouseGrid.z;
 
 import com.grahambartley.moredoors.tools.structures.decor.Books;
+import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.Map;
 
@@ -47,14 +49,14 @@ final class GatehouseInterior {
     t.air(x(13), DECK + 1, z(19), x(15), DECK + 5, z(19));
     for (final int px : new int[] {5, 6, 21, 22}) {
       for (int y = DECK + 1; y < DECK + 4; y++) {
-        t.shutter(x(px), y, z(7), "north");
+        VaultFixtures.shutter(t, x(px), y, z(7), "north");
       }
     }
   }
 
   private static void barracks(final Template t) {
-    t.marker(x(8), DECK + 1, z(4), "barracks");
-    t.marker(x(20), DECK + 1, z(4), "barracks");
+    VaultFixtures.marker(t, x(8), DECK + 1, z(4), "barracks");
+    VaultFixtures.marker(t, x(20), DECK + 1, z(4), "barracks");
     t.fill(
         x(10),
         DECK + 1,
@@ -64,7 +66,7 @@ final class GatehouseInterior {
         z(2),
         of("polished_blackstone_slab", "type", "top"));
     Books.lectern(t, x(14), DECK + 1, z(3), "south", standingOrder());
-    t.decor(x(11), DECK + 2, z(2), "ledger_stack", "south");
-    t.decor(x(17), DECK + 2, z(2), "ledger_stack", "south");
+    Furnishing.decor(t, x(11), DECK + 2, z(2), "ledger_stack", "south");
+    Furnishing.decor(t, x(17), DECK + 2, z(2), "ledger_stack", "south");
   }
 }

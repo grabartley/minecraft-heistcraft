@@ -93,7 +93,7 @@ class TemplateTest {
 
   @Test
   void shellHollowsTheBoxAndLaysFloorAndCeiling() {
-    t.shell(0, 0, 0, 4, 4, 4, "stone", "oak_planks", "glass", true);
+    t.shell(0, 0, 0, 4, 4, 4, "stone", "oak_planks", "glass");
     assertEquals("minecraft:stone", t.get(0, 2, 2));
     assertEquals("minecraft:air", t.get(2, 2, 2));
     assertEquals("minecraft:oak_planks", t.get(2, 0, 2));
@@ -140,54 +140,55 @@ class TemplateTest {
   }
 
   @Test
-  void fixturePlacersSetTheirBlockAndRecordAFixture() {
-    t.marker(0, 0, 0, "entrance");
-    t.seed(1, 0, 0, "east", "iron", 2, 3);
-    t.sideDoor(2, 0, 0, "north");
-    t.box(3, 0, 0, "south", "bonus");
-    t.bell(4, 0, 0);
-    t.shutter(5, 0, 0, "west");
-    assertEquals(
-        List.of("entrance", "door_seed", "side_door", "box_bonus", "bell", "shutter"),
-        t.fixtures().stream().map(Fixture::kind).toList());
-    assertEquals(
-        "more-doors:sealed_door_seed[facing=east,height=3,metal=iron,width=2]", t.get(1, 0, 0));
-    assertEquals("minecraft:bell[attachment=ceiling,facing=north]", t.get(4, 0, 0));
+  void placeAndPlaceIfEmptyWriteRawCells() {
+    t.place(new Pos(0, 0, 0), "minecraft:stone");
+    t.placeIfEmpty(new Pos(0, 0, 0), "minecraft:dirt");
+    t.placeIfEmpty(new Pos(1, 0, 0), "minecraft:dirt");
+    assertEquals("minecraft:stone", t.get(0, 0, 0));
+    assertEquals("minecraft:dirt", t.get(1, 0, 0));
   }
 
   @Test
-  void onlyAHighLampIsExemptFromReach() {
-    t.lamp(0, 0, 0);
-    t.lamp(1, 0, 0, true);
-    assertEquals(
-        List.of(new Exemption(new Pos(1, 0, 0), "REACH", Template.HIGH_LAMP_REASON)),
-        t.exemptions());
+  void clearDataDropsOnlyTheBlockData() {
+    t.set(1, 1, 1, "barrel", Nbt.compound("id", "minecraft:barrel"));
+    t.clearData(new Pos(1, 1, 1));
+    assertNull(t.blockData().get(new Pos(1, 1, 1)));
+    assertEquals("minecraft:barrel", t.get(1, 1, 1));
   }
 
   @Test
-  void decorFacesNorthUnlessTold() {
-    t.decor(0, 0, 0, "coin_tray");
-    assertEquals("more-doors:coin_tray[facing=north]", t.get(0, 0, 0));
+  void recordsFixturesJigsawsAndLoreKeys() {
+    t.addFixture(Fixture.at("route", new Pos(1, 1, 1)));
+    t.addJigsaw(new Jigsaw(new Pos(0, 0, 0), "up", "a", "b", "p", "minecraft:air"));
+    t.addLoreKeys(List.of("k1", "k2"));
+    assertEquals(1, t.fixtures().size());
+    assertEquals(1, t.jigsaws().size());
+    assertEquals(List.of("k1", "k2"), List.copyOf(t.loreKeys()));
   }
 
   @Test
-  void bellPullRunsRopeUpAndChainAcrossToTheBell() {
-    t.bellPull(new Pos(3, 4, 1), 1, 1, 1, "east");
-    assertEquals("more-doors:vault_bell_pull[cut=false,facing=east]", t.get(1, 1, 1));
-    for (int y = 2; y < 5; y++) {
-      assertEquals("more-doors:vault_bell_rope[facing=east]", t.get(1, y, 1));
-    }
-    assertEquals("minecraft:chain[axis=x]", t.get(1, 5, 1));
-    assertEquals("minecraft:chain[axis=x]", t.get(2, 5, 1));
-    assertNull(t.get(3, 5, 1));
+  void embedCopiesAnotherTemplateShifted() {
+    final Template inner = new Template("i", 2, 2, 2);
+    inner.set(0, 0, 0, "stone", Nbt.compound("id", "x"));
+    inner.addFixture(Fixture.at("route", new Pos(1, 1, 1)));
+    inner.exempt(0, 1, 0, "ROOM", "why");
+    inner.addLoreKeys(List.of("k"));
+    inner.entity(0, 0, 0, Nbt.compound());
+    t.embed(inner, 1, 2, 3);
+    assertEquals("minecraft:stone", t.get(1, 2, 3));
+    assertEquals(Nbt.compound("id", "x"), t.blockData().get(new Pos(1, 2, 3)));
+    assertEquals(new Pos(2, 3, 4), t.fixtures().get(0).pos());
+    assertEquals(new Pos(1, 3, 3), t.exemptions().get(0).pos());
+    assertTrue(t.loreKeys().contains("k"));
+    assertTrue(t.entities().isEmpty());
   }
 
   @Test
-  void bellPullRunsChainAlongZBackwards() {
-    t.bellPull(new Pos(1, 1, 0), 1, 0, 3, "north", 2);
-    assertEquals("minecraft:chain[axis=z]", t.get(1, 2, 3));
-    assertEquals("minecraft:chain[axis=z]", t.get(1, 2, 1));
-    assertNull(t.get(1, 2, 0));
+  void itsCollectionsCannotBeChangedFromOutside() {
+    assertThrows(UnsupportedOperationException.class, () -> t.cells().put(new Pos(0, 0, 0), "x"));
+    assertThrows(UnsupportedOperationException.class, () -> t.fixtures().add(null));
+    assertThrows(UnsupportedOperationException.class, () -> t.loreKeys().add("k"));
+    assertThrows(UnsupportedOperationException.class, () -> t.blockData().clear());
   }
 
   @Test

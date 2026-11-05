@@ -67,7 +67,7 @@ final class AuditHall {
     for (int i = 0, xx = x0; xx <= x1; i++, xx++) {
       final String ware = cycle.get(i % cycle.size());
       if (ware != null && !ware.isEmpty()) {
-        t.decor(xx, y + 1, deskZ, ware, facing);
+        Furnishing.decor(t, xx, y + 1, deskZ, ware, facing);
       }
       if (i % 2 == 0) {
         t.set(

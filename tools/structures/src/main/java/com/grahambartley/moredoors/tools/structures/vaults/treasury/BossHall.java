@@ -27,7 +27,7 @@ final class BossHall {
     for (final int[] span : new int[][] {{6, 12}, {20, 26}}) {
       t.fill(span[0], 9, 1, span[1], 9, 1, of("polished_blackstone_slab", "type", "top"));
       for (int x = span[0]; x <= span[1]; x++) {
-        t.decor(x, 10, 1, x % 3 != 0 ? "ledger_stack" : "coin_tray", "south");
+        Furnishing.decor(t, x, 10, 1, x % 3 != 0 ? "ledger_stack" : "coin_tray", "south");
         if (x % 2 == 0) {
           t.set(x, 9, 2, of("polished_blackstone_stairs", "facing", "south", "half", "bottom"));
         }

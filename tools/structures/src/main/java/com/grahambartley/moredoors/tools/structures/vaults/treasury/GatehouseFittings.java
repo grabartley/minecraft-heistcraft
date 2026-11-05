@@ -7,6 +7,7 @@ import static com.grahambartley.moredoors.tools.structures.vaults.treasury.Gateh
 import static com.grahambartley.moredoors.tools.structures.vaults.treasury.GatehouseGrid.y;
 import static com.grahambartley.moredoors.tools.structures.vaults.treasury.GatehouseGrid.z;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
@@ -28,31 +29,31 @@ final class GatehouseFittings {
       t.set(x(px), y(17), z(13), TreasuryLayout.HANGING_LANTERN);
     }
     for (final int px : new int[] {4, 24}) {
-      t.lamp(x(px), y(14), z(13));
+      VaultFixtures.lamp(t, x(px), y(14), z(13));
       t.fill(x(px), y(15), z(13), x(px), ROOF - 1, z(13), TreasuryLayout.CHAIN);
     }
-    t.lamp(x(13), ROOF - 1, z(13), true);
+    VaultFixtures.highLamp(t, x(13), ROOF - 1, z(13));
   }
 
   private static void bell(final Template t) {
-    t.bell(x(13), y(17), z(13), "east", "ceiling");
+    VaultFixtures.bell(t, x(13), y(17), z(13), "east", "ceiling");
     t.fill(x(13), y(18), z(13), x(13), y(20), z(13), TreasuryLayout.CHAIN);
-    t.bellPull(new Pos(x(13), y(17), z(13)), x(13), DECK + 2, z(8) + 1, "south");
+    VaultFixtures.bellPull(t, new Pos(x(13), y(17), z(13)), x(13), DECK + 2, z(8) + 1, "south");
   }
 
   private static void posts(final Template t) {
-    t.marker(x(8), DECK + 1, z(12), "turnkey_post");
-    t.marker(x(20), DECK + 1, z(14), "turnkey_post");
-    t.marker(x(14), DECK + 1, z(10), "turnkey_post");
-    t.marker(x(14), DECK + 1, z(16), "bailiff_post");
-    t.marker(x(10), DECK + 1, z(16), "bailiff_post");
-    t.marker(x(14), DECK + 1, z(12), "bellringer_post");
-    t.marker(x(4), DECK + 1, z(13), "route");
-    t.marker(x(24), DECK + 1, z(13), "route");
-    t.marker(x(10), DECK + 1, z(22), "route");
-    t.marker(x(18), DECK + 1, z(22), "route");
-    t.marker(x(4), DECK + 1, z(12), "entrance");
-    t.box(x(3), DECK + 1, z(15), "east", "rescue");
-    t.marker(x(14), DECK + 1, z(22), "way_out");
+    VaultFixtures.marker(t, x(8), DECK + 1, z(12), "turnkey_post");
+    VaultFixtures.marker(t, x(20), DECK + 1, z(14), "turnkey_post");
+    VaultFixtures.marker(t, x(14), DECK + 1, z(10), "turnkey_post");
+    VaultFixtures.marker(t, x(14), DECK + 1, z(16), "bailiff_post");
+    VaultFixtures.marker(t, x(10), DECK + 1, z(16), "bailiff_post");
+    VaultFixtures.marker(t, x(14), DECK + 1, z(12), "bellringer_post");
+    VaultFixtures.marker(t, x(4), DECK + 1, z(13), "route");
+    VaultFixtures.marker(t, x(24), DECK + 1, z(13), "route");
+    VaultFixtures.marker(t, x(10), DECK + 1, z(22), "route");
+    VaultFixtures.marker(t, x(18), DECK + 1, z(22), "route");
+    VaultFixtures.marker(t, x(4), DECK + 1, z(12), "entrance");
+    VaultFixtures.box(t, x(3), DECK + 1, z(15), "east", "rescue");
+    VaultFixtures.marker(t, x(14), DECK + 1, z(22), "way_out");
   }
 }

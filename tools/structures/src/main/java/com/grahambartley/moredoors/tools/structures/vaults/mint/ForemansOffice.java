@@ -30,8 +30,8 @@ final class ForemansOffice {
     Doors.door(t, 33, y + 1, 7, "spruce_door", "south");
     Furnishing.onlyAir(t, 31, y + 1, 3, 35, y + 1, 5, "brown_carpet");
     t.fill(32, y + 1, 3, 34, y + 1, 3, of("dark_oak_slab", "type", "top"));
-    t.decor(32, y + 2, 3, "ledger_stack", "south");
-    t.decor(34, y + 2, 3, "coin_tray", "south");
+    Furnishing.decor(t, 32, y + 2, 3, "ledger_stack", "south");
+    Furnishing.decor(t, 34, y + 2, 3, "coin_tray", "south");
     t.set(
         33,
         y + 1,
@@ -40,8 +40,8 @@ final class ForemansOffice {
     t.fill(35, y + 1, 1, 36, y + 2, 1, "bookshelf");
     t.set(36, y + 2, 1, "chiseled_bookshelf");
     t.set(30, y + 1, 1, "barrel");
-    t.decor(30, y + 2, 1, "ledger_stack", "south");
-    t.decor(32, y + 3, 1, "key_rack", "south");
+    Furnishing.decor(t, 30, y + 2, 1, "ledger_stack", "south");
+    Furnishing.decor(t, 32, y + 3, 1, "key_rack", "south");
     t.set(33, y + 4, 4, of("lantern", "hanging", "true"));
     Books.loreLectern(t, 36, y + 1, 5, "west", "mint", "foreman", "Foreman's Daybook");
   }

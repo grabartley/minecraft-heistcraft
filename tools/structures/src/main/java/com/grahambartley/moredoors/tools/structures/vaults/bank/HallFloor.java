@@ -9,6 +9,7 @@ import static com.grahambartley.moredoors.tools.structures.vaults.bank.BankShaft
 import com.grahambartley.moredoors.tools.structures.decor.Books;
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.Map;
@@ -23,16 +24,16 @@ final class HallFloor {
   static void bellsAndLights(final Template t) {
     for (final int x : new int[] {9, 25}) {
       t.fill(x, 11, 18, x, 13, 18, of("chain", "axis", "y"));
-      t.bell(x, 10, 18, "east", "ceiling");
-      t.bellPull(new Pos(x, 10, 18), x, 4, 15, "south");
+      VaultFixtures.bell(t, x, 10, 18, "east", "ceiling");
+      VaultFixtures.bellPull(t, new Pos(x, 10, 18), x, 4, 15, "south");
     }
     for (final int[] lantern : new int[][] {{10, 21}, {24, 21}, {17, 18}}) {
       t.fill(lantern[0], 12, lantern[1], lantern[0], 13, lantern[1], of("chain", "axis", "y"));
       t.set(lantern[0], 11, lantern[1], of("lantern", "hanging", "true"));
     }
-    t.lamp(20, 13, 17, true);
-    t.lamp(7, 13, 18, true);
-    t.lamp(26, 13, 18, true);
+    VaultFixtures.highLamp(t, 20, 13, 17);
+    VaultFixtures.highLamp(t, 7, 13, 18);
+    VaultFixtures.highLamp(t, 26, 13, 18);
   }
 
   static void shafts(final Template t) {
@@ -51,19 +52,19 @@ final class HallFloor {
   }
 
   static void markers(final Template t) {
-    t.marker(OX - 3, 3, OZ + 1, "way_out");
-    t.marker(27, 3, 11, "barracks");
-    t.marker(13, 3, 12, "turnkey_post");
-    t.marker(19, 3, 18, "turnkey_post");
-    t.marker(10, 3, 17, "turnkey_post");
-    t.marker(17, 3, 11, "bellringer_post");
-    t.marker(17, 3, 9, "bailiff_post");
-    t.marker(17, 3, 21, "route");
-    t.marker(7, 3, 18, "route");
-    t.marker(26, 3, 16, "route");
-    t.marker(17, 3, 7, "route");
-    t.marker(24, 3, 12, "route");
-    t.marker(17, 3, 22, "entrance");
+    VaultFixtures.marker(t, OX - 3, 3, OZ + 1, "way_out");
+    VaultFixtures.marker(t, 27, 3, 11, "barracks");
+    VaultFixtures.marker(t, 13, 3, 12, "turnkey_post");
+    VaultFixtures.marker(t, 19, 3, 18, "turnkey_post");
+    VaultFixtures.marker(t, 10, 3, 17, "turnkey_post");
+    VaultFixtures.marker(t, 17, 3, 11, "bellringer_post");
+    VaultFixtures.marker(t, 17, 3, 9, "bailiff_post");
+    VaultFixtures.marker(t, 17, 3, 21, "route");
+    VaultFixtures.marker(t, 7, 3, 18, "route");
+    VaultFixtures.marker(t, 26, 3, 16, "route");
+    VaultFixtures.marker(t, 17, 3, 7, "route");
+    VaultFixtures.marker(t, 24, 3, 12, "route");
+    VaultFixtures.marker(t, 17, 3, 22, "entrance");
   }
 
   static void lobby(final Template t, final BankPalette p) {
@@ -87,7 +88,7 @@ final class HallFloor {
     t.air(27, 3, 20, 27, 5, 21);
     for (final int z : new int[] {20, 21}) {
       for (final int y : new int[] {3, 4, 5}) {
-        t.shutter(27, y, z, "east");
+        VaultFixtures.shutter(t, 27, y, z, "east");
       }
     }
     for (int y = 3; y < 16; y++) {

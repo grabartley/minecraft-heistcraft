@@ -48,7 +48,7 @@ public final class Connections {
       if (wall) {
         properties.put("up", "true");
       }
-      cells.put(cell.getKey(), BlockState.of(block, properties));
+      template.place(cell.getKey(), BlockState.of(block, properties));
     }
   }
 

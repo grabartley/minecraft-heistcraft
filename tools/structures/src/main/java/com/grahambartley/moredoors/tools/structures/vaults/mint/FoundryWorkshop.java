@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.mint;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Books;
+import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class FoundryWorkshop {
@@ -53,7 +54,7 @@ final class FoundryWorkshop {
     t.set(8, 3, 3, "brewing_stand");
     t.set(9, 3, 3, "light_weighted_pressure_plate");
     t.set(10, 3, 3, "heavy_weighted_pressure_plate");
-    t.decor(11, 3, 3, "coin_tray", "south");
+    Furnishing.decor(t, 11, 3, 3, "coin_tray", "south");
     t.set(9, 2, 4, of("spruce_stairs", "facing", "south", "half", "bottom"));
     Books.loreLectern(t, 12, 2, 3, "south", "mint", "assay", "Assay Notes");
   }

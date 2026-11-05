@@ -11,6 +11,7 @@ import static com.grahambartley.moredoors.tools.structures.vaults.bank.BankShaft
 import static com.grahambartley.moredoors.tools.structures.vaults.bank.BankShafts.SZ;
 
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class BankLevel {
@@ -57,12 +58,12 @@ final class BankLevel {
     for (final int x : new int[] {9, 12}) {
       t.set(x, 8, 5, of("lantern", "hanging", "true"));
     }
-    t.lamp(10, 8, 8, true);
+    VaultFixtures.highLamp(t, 10, 8, 8);
     t.fill(7, 3, 1, 8, 3, 1, "polished_andesite");
     for (final int x : new int[] {7, 13}) {
       t.fill(x, 3, 1, x, 7, 1, "quartz_pillar");
     }
-    t.marker(ox - 3, 3, oz + 1, "way_out");
+    VaultFixtures.marker(t, ox - 3, 3, oz + 1, "way_out");
     doorway(t, metal, spec.doorWidth(), spec.doorHeight());
     t.jigsaw(
         4,
@@ -116,7 +117,7 @@ final class BankLevel {
   private static void coalDoor(final Template t) {
     t.air(W - 1, 3, 9, W - 1, 5, 9);
     for (final int y : new int[] {3, 4, 5}) {
-      t.shutter(W - 1, y, 9, "east");
+      VaultFixtures.shutter(t, W - 1, y, 9, "east");
     }
     t.jigsaw(
         W - 1,

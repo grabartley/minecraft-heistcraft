@@ -20,7 +20,7 @@ final class Approach {
       final int floor = floor(z, d);
       for (int x = 4; x < 31; x++) {
         for (int y = floor; y < TOP; y++) {
-          t.cells().putIfAbsent(new Pos(x, y, z), AIR);
+          t.placeIfEmpty(new Pos(x, y, z), AIR);
         }
       }
     }

@@ -24,8 +24,8 @@ final class HallRooms {
     }
     t.fill(10, 3, 5, 11, 3, 6, of(p.slab(), "type", "top"));
     t.set(10, 4, 5, of("barrel", "facing", "up", "open", "true"));
-    t.decor(11, 4, 5, a ? "coin_tray" : "ledger_stack", "east");
-    t.decor(10, 4, 6, a ? "ledger_stack" : "coin_tray", "east");
+    Furnishing.decor(t, 11, 4, 5, a ? "coin_tray" : "ledger_stack", "east");
+    Furnishing.decor(t, 10, 4, 6, a ? "ledger_stack" : "coin_tray", "east");
     t.fill(18, 3, 4, 18, 4, 4, "barrel");
     t.set(18, 3, 5, "barrel");
     Books.notice(t, 17, 3, 5, "west", p.woodName(), "customs", "tagged", 3);
@@ -49,11 +49,11 @@ final class HallRooms {
   }
 
   static void harbourOffice(final Template t, final CustomsPalette p, final String variant) {
-    t.decor(4, 5, 10, "key_rack", "east");
+    Furnishing.decor(t, 4, 5, 10, "key_rack", "east");
     Furnishing.onlyAir(t, 5, 3, 10, 7, 3, 12, "cyan_carpet");
     t.fill(5, 3, 14, 7, 3, 14, of(p.slab(), "type", "top"));
     t.set(6, 3, 15, of(p.stairs(), "facing", "south", "half", "bottom"));
-    t.decor(5, 4, 14, "ledger_stack", "south");
+    Furnishing.decor(t, 5, 4, 14, "ledger_stack", "south");
     t.set(7, 4, 14, of("candle", "candles", 2, "lit", "true"));
     Books.loreLectern(t, 8, 3, 15, "west", "customs", "harbour", "Harbour Master's Log");
     t.fill(4, 3, 15, 4, 3, 16, "barrel");

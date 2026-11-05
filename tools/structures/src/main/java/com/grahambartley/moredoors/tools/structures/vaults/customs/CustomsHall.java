@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.tools.structures.decor.Books;
 import com.grahambartley.moredoors.tools.structures.decor.Doors;
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.Map;
@@ -60,7 +61,7 @@ final class CustomsHall {
     t.fill(9, 3, Z0 + 1, 9, 8, Z1 - 1, p.wood());
     t.air(9, 3, 11, 9, 4, 11);
     Doors.door(t, 9, 3, 11, p.door(), "east", "left");
-    t.marker(6, 3, 10, "barracks");
+    VaultFixtures.marker(t, 6, 3, 10, "barracks");
   }
 
   private static void bellTower(final Template t, final CustomsPalette p) {
@@ -72,9 +73,9 @@ final class CustomsHall {
     t.fill(13, 19, 9, 17, 19, 11, HallShell.ROOF_SLAB);
     t.fill(14, 19, 10, 16, 19, 10, "waxed_oxidized_cut_copper");
     t.set(15, 20, 10, "lightning_rod");
-    t.bell(15, 18, 10, "north", "ceiling");
+    VaultFixtures.bell(t, 15, 18, 10, "north", "ceiling");
     t.fill(15, 3, 11, 15, 14, 11, p.base());
-    t.bellPull(new Pos(15, 18, 10), 15, 4, 12, "south", 17);
+    VaultFixtures.bellPull(t, new Pos(15, 18, 10), 15, 4, 12, "south", 17);
   }
 
   private static void exemptions(final Template t) {
@@ -87,18 +88,18 @@ final class CustomsHall {
   }
 
   private static void fixtures(final Template t) {
-    t.marker(15, 3, 12, "turnkey_post");
-    t.marker(24, 3, 5, "turnkey_post");
-    t.marker(12, 3, 6, "bellringer_post");
-    t.marker(15, 3, 6, "route");
-    t.marker(25, 3, 5, "route");
-    t.marker(11, 3, 13, "route");
-    t.marker(18, 3, 6, "route");
-    t.lamp(12, 8, 5);
+    VaultFixtures.marker(t, 15, 3, 12, "turnkey_post");
+    VaultFixtures.marker(t, 24, 3, 5, "turnkey_post");
+    VaultFixtures.marker(t, 12, 3, 6, "bellringer_post");
+    VaultFixtures.marker(t, 15, 3, 6, "route");
+    VaultFixtures.marker(t, 25, 3, 5, "route");
+    VaultFixtures.marker(t, 11, 3, 13, "route");
+    VaultFixtures.marker(t, 18, 3, 6, "route");
+    VaultFixtures.lamp(t, 12, 8, 5);
     t.set(12, 9, 5, of("chain", "axis", "y"));
-    t.lamp(18, 8, 15);
+    VaultFixtures.lamp(t, 18, 8, 15);
     t.set(18, 9, 15, of("chain", "axis", "y"));
-    t.marker(15, 3, 15, "entrance");
+    VaultFixtures.marker(t, 15, 3, 15, "entrance");
     Furnishing.onlyAir(t, 13, 3, 12, 17, 3, 15, "cyan_carpet");
   }
 }

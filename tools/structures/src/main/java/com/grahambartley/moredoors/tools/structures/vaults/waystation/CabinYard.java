@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.waystation;
 
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
@@ -35,8 +36,8 @@ final class CabinYard {
     t.fill(gx, 1, gz + 1, gx, 4, gz + 1, of(p.log(), "axis", "y"));
     t.fill(gx, 5, gz - 1, gx, 5, gz + 1, of(p.log(), "axis", "z"));
     t.set(gx, 4, gz - 2, of(p.trap(), "facing", "north", "half", "top", "open", "true"));
-    t.bell(gx, 4, gz, "east", "ceiling");
-    t.bellPull(new Pos(gx, 4, gz - 1), gx, 2, gz - 2, "north", 5);
+    VaultFixtures.bell(t, gx, 4, gz, "east", "ceiling");
+    VaultFixtures.bellPull(t, new Pos(gx, 4, gz - 1), gx, 2, gz - 2, "north", 5);
     t.set(gx + 2, 1, gz, of("hay_block", "axis", "x"));
     t.set(gx + 2, 1, gz + 1, "barrel");
   }

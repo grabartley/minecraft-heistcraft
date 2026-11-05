@@ -2,9 +2,9 @@ package com.grahambartley.moredoors.tools.structures.files;
 
 import java.math.BigDecimal;
 
-public final class PythonFloat {
+public final class ShortestFloat {
 
-  private PythonFloat() {}
+  private ShortestFloat() {}
 
   public static String repr(final double value) {
     if (Double.isNaN(value)) {

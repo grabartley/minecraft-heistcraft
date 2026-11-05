@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.customs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import org.junit.jupiter.api.Test;
@@ -13,7 +14,7 @@ class PlinthTest {
   @Test
   void liftsEverythingByThePlinthHeight() {
     final Template hall = new Template("h", 31, 22, 21);
-    hall.marker(5, 3, 5, "route");
+    VaultFixtures.marker(hall, 5, 3, 5, "route");
     hall.exempt(1, 1, 1, "ROOM", "r");
     hall.entity(2, 3, 4, new java.util.LinkedHashMap<>());
     hall.jigsaw(15, 2, 0, "north", "a", "b");

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtReader;
@@ -58,7 +59,7 @@ class TemplateSaverTest {
   @Test
   void refusesAFixtureThatWasBuiltOver() {
     final Template t = new Template("p", 1, 1, 1);
-    t.marker(0, 0, 0, "entrance");
+    VaultFixtures.marker(t, 0, 0, 0, "entrance");
     t.set(0, 0, 0, "stone");
     assertThrows(IllegalStateException.class, () -> TemplateSaver.checkFixtures(t));
   }

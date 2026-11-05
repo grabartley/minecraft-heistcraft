@@ -12,7 +12,11 @@ class TowersTest {
 
   private static Template tower(final boolean spire) {
     final Template t = new Template("test", 21, 40, 21);
-    Towers.tower(t, 10, 10, 3, 10, 20, spire);
+    if (spire) {
+      Towers.tower(t, 10, 10, 3, 10, 20);
+    } else {
+      Towers.flatTower(t, 10, 10, 3, 10, 20);
+    }
     return t;
   }
 

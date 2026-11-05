@@ -4,6 +4,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class VaultRoom {
@@ -23,7 +24,7 @@ final class VaultRoom {
     t.fill(0, 0, 0, W - 1, H - 1, D - 1, shell);
     t.air(1, 1, 1, W - 2, H - 2, D - 2);
     t.fill(1, 1, 1, W - 2, 1, D - 2, light ? "polished_andesite" : "polished_deepslate");
-    t.seed(0, 2, 5, "east", "gold", 2, 3);
+    VaultFixtures.seed(t, 0, 2, 5, "east", "gold", 2, 3);
     t.air(0, 3, 5, 0, 4, 6);
     t.air(0, 2, 6, 0, 2, 6);
     final String pillar = light ? "stone_bricks" : "deepslate_bricks";
@@ -43,7 +44,7 @@ final class VaultRoom {
       t.set(lantern[0], 5, lantern[1], of("lantern", "hanging", "true"));
     }
     t.set(11, 5, 5, of("soul_lantern", "hanging", "true"));
-    t.lamp(7, 5, 5, false);
+    VaultFixtures.lamp(t, 7, 5, 5);
     Furnishing.lockers(t, 2, 2, 1, 12, 4, 1, "south");
     Furnishing.lockers(t, 2, 2, 10, 12, 4, 10, "north");
     t.jigsaw(
@@ -62,22 +63,22 @@ final class VaultRoom {
   }
 
   private static void stoneBoxes(final Template t) {
-    t.box(7, 2, 1, "south", "ordinary");
-    t.box(7, 2, 10, "north", "ordinary");
-    t.box(10, 2, 2, "south", "bonus");
+    VaultFixtures.box(t, 7, 2, 1, "south", "ordinary");
+    VaultFixtures.box(t, 7, 2, 10, "north", "ordinary");
+    VaultFixtures.box(t, 10, 2, 2, "south", "bonus");
     t.fill(12, 2, 4, 12, 4, 4, "iron_bars");
     t.fill(12, 2, 7, 12, 4, 7, "iron_bars");
     t.fill(13, 1, 4, 13, 1, 7, "chiseled_stone_bricks");
-    t.box(13, 2, 5, "west", "top");
+    VaultFixtures.box(t, 13, 2, 5, "west", "top");
   }
 
   private static void deepBoxes(final Template t) {
     t.fill(11, 2, 1, 11, 4, 4, "iron_bars");
     t.fill(11, 2, 7, 11, 4, 10, "iron_bars");
-    t.box(6, 2, 1, "south", "ordinary");
-    t.box(6, 2, 10, "north", "ordinary");
-    t.box(10, 2, 10, "north", "bonus");
+    VaultFixtures.box(t, 6, 2, 1, "south", "ordinary");
+    VaultFixtures.box(t, 6, 2, 10, "north", "ordinary");
+    VaultFixtures.box(t, 10, 2, 10, "north", "bonus");
     t.fill(12, 1, 3, 13, 1, 8, "chiseled_deepslate");
-    t.box(13, 2, 6, "west", "top");
+    VaultFixtures.box(t, 13, 2, 6, "west", "top");
   }
 }

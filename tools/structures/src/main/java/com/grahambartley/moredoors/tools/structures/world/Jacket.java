@@ -25,16 +25,12 @@ public final class Jacket {
     final Template outer = new Template(inner.path(), sx + 2, sy + 2, sz + 2);
     outer.processors(inner.processors());
     outer.projection(inner.projection());
-    inner.exemptions().forEach(e -> outer.exemptions().add(e.moved(1, 1, 1)));
-    outer.loreKeys().addAll(inner.loreKeys());
-    inner.cells().forEach((pos, state) -> outer.cells().put(pos.offset(1, 1, 1), state));
-    inner.blockData().forEach((pos, data) -> outer.blockData().put(pos.offset(1, 1, 1), data));
-    inner.fixtures().forEach(f -> outer.fixtures().add(f.moved(f.pos().offset(1, 1, 1))));
+    outer.embed(inner, 1, 1, 1);
     for (int x = 0; x < sx + 2; x++) {
       for (int y = 0; y < sy + 2; y++) {
         for (int z = 0; z < sz + 2; z++) {
           if (x == 0 || x == sx + 1 || y == 0 || y == sy + 1 || z == 0 || z == sz + 1) {
-            outer.cells().put(new Pos(x, y, z), block.at(x, y, z));
+            outer.place(new Pos(x, y, z), block.at(x, y, z));
           }
         }
       }
@@ -56,14 +52,10 @@ public final class Jacket {
     final Pos pos = seed.pos();
     for (int c = 0; c < seed.width(); c++) {
       for (int r = 0; r < seed.height(); r++) {
-        outer
-            .cells()
-            .put(
-                new Pos(
-                    pos.x() + span.x() * c + out.x(),
-                    pos.y() + r,
-                    pos.z() + span.z() * c + out.z()),
-                AIR);
+        outer.place(
+            new Pos(
+                pos.x() + span.x() * c + out.x(), pos.y() + r, pos.z() + span.z() * c + out.z()),
+            AIR);
       }
     }
   }
@@ -75,8 +67,8 @@ public final class Jacket {
     final Pos to = shifted.offset(step);
     final Map<String, Object> data = new LinkedHashMap<>(inner.blockData().get(jigsaw.pos()));
     outer.set(to.x(), to.y(), to.z(), inner.cells().get(jigsaw.pos()), data);
-    outer.cells().put(shifted, jigsaw.finalState());
-    outer.blockData().remove(shifted);
-    outer.jigsaws().add(jigsaw.moved(to, block.at(to.x(), to.y(), to.z())));
+    outer.place(shifted, jigsaw.finalState());
+    outer.clearData(shifted);
+    outer.addJigsaw(jigsaw.moved(to, block.at(to.x(), to.y(), to.z())));
   }
 }

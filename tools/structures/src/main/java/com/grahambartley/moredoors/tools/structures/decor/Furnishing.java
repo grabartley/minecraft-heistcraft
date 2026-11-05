@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.structures.decor;
 
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.AIR;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.MC;
+import static com.grahambartley.moredoors.tools.structures.template.BlockState.MD;
 
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
@@ -16,6 +17,21 @@ public final class Furnishing {
   public record Pattern(String pattern, String color) {}
 
   private Furnishing() {}
+
+  public static void decor(
+      final Template t, final int x, final int y, final int z, final String name) {
+    decor(t, x, y, z, name, "north");
+  }
+
+  public static void decor(
+      final Template t,
+      final int x,
+      final int y,
+      final int z,
+      final String name,
+      final String facing) {
+    t.set(x, y, z, BlockState.of(MD + name, "facing", facing));
+  }
 
   public static void hangingLantern(final Template t, final int x, final int y, final int z) {
     hangingLantern(t, x, y, z, false, 1);
@@ -130,7 +146,7 @@ public final class Furnishing {
         if ("barrel".equals(ware) || "decorated_pot".equals(ware)) {
           t.set(x, y + levels[row], z, ware);
         } else if (ware != null && !ware.isEmpty()) {
-          t.decor(x, y + levels[row], z, ware, facing);
+          Furnishing.decor(t, x, y + levels[row], z, ware, facing);
         }
       }
     }

@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures;
 import com.grahambartley.moredoors.tools.structures.data.WorldgenData;
 import com.grahambartley.moredoors.tools.structures.decor.LoreKeys;
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
+import com.grahambartley.moredoors.tools.structures.files.OwnedFiles;
 import com.grahambartley.moredoors.tools.structures.files.ShippedDiff;
 import com.grahambartley.moredoors.tools.structures.vaults.Vault;
 import com.grahambartley.moredoors.tools.structures.vaults.bank.Bank;
@@ -52,10 +53,14 @@ public final class StructureGenerator {
 
   static List<String> run(final String[] args) {
     if (args.length == 3 && args[0].equals("write")) {
-      final OutputTree out = new OutputTree(Path.of(args[1]));
-      final List<String> problems = missingLore(generate(out, Path.of(args[1])), Path.of(args[2]));
+      final Path root = Path.of(args[1]);
+      final OutputTree out = new OutputTree(root);
+      final List<String> problems = missingLore(generate(out, root), Path.of(args[2]));
+      final List<String> stale = OwnedFiles.stale(root, OWNED_FOLDERS, out.written());
+      OwnedFiles.delete(root, stale);
       if (problems.isEmpty()) {
-        System.out.println("Wrote " + out.written().size() + " generated files.");
+        System.out.println(
+            "Wrote " + out.written().size() + " generated files and deleted " + stale.size() + ".");
       }
       return problems;
     }

@@ -5,6 +5,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class MintVaultRoom {
@@ -22,14 +23,14 @@ final class MintVaultRoom {
     t.air(1, 1, 1, W - 2, H - 2, D - 2);
     t.fill(1, 1, 1, W - 2, 1, D - 2, "polished_blackstone_bricks");
     t.fill(1, 1, 8, W - 2, 1, 10, "polished_deepslate");
-    t.seed(0, 2, 8, "east", "iron", 2, 3);
+    VaultFixtures.seed(t, 0, 2, 8, "east", "iron", 2, 3);
     t.air(0, 3, 8, 0, 4, 9);
     t.air(0, 2, 9, 0, 2, 9);
     ribs(t);
     for (final int[] source :
         new int[][] {{21, 5}, {21, 13}, {16, 5}, {16, 13}, {11, 5}, {11, 13}, {22, 9}}) {
       t.set(source[0], H - 2, source[1], of("iron_bars"));
-      t.marker(source[0], H - 3, source[1], "fluid_source");
+      VaultFixtures.marker(t, source[0], H - 3, source[1], "fluid_source");
     }
     benches(t);
     boxes(t);
@@ -86,16 +87,16 @@ final class MintVaultRoom {
   }
 
   private static void boxes(final Template t) {
-    t.box(9, 2, 2, "south");
-    t.box(9, 2, D - 3, "north");
-    t.box(14, 2, 2, "south");
-    t.box(14, 2, D - 3, "north");
-    t.box(19, 2, 2, "south", "bonus");
-    t.box(19, 2, D - 3, "north");
+    VaultFixtures.box(t, 9, 2, 2, "south");
+    VaultFixtures.box(t, 9, 2, D - 3, "north");
+    VaultFixtures.box(t, 14, 2, 2, "south");
+    VaultFixtures.box(t, 14, 2, D - 3, "north");
+    VaultFixtures.box(t, 19, 2, 2, "south", "bonus");
+    VaultFixtures.box(t, 19, 2, D - 3, "north");
     t.fill(21, 2, 6, 21, 4, 8, "iron_bars");
     t.fill(21, 2, 10, 21, 4, 12, "iron_bars");
     t.fill(22, 1, 7, 23, 1, 11, "chiseled_polished_blackstone");
-    t.box(23, 2, 9, "west", "top");
+    VaultFixtures.box(t, 23, 2, 9, "west", "top");
   }
 
   private static void lights(final Template t) {
@@ -103,7 +104,7 @@ final class MintVaultRoom {
       t.set(x, H - 3, 9, of("lantern", "hanging", "true"));
       t.set(x, H - 2, 9, of("chain", "axis", "y"));
     }
-    t.lamp(8, H - 2, 9, true);
+    VaultFixtures.highLamp(t, 8, H - 2, 9);
   }
 
   private static void counters(final Template t) {
@@ -112,8 +113,8 @@ final class MintVaultRoom {
       for (int x = 5; x < 20; x += 7) {
         if (AIR.equals(t.get(x, 2, z))) {
           t.fill(x, 2, z, x + 1, 2, z, of("polished_blackstone_slab", "type", "top"));
-          t.decor(x, 3, z, "coin_tray", facing);
-          t.decor(x + 1, 3, z, "ledger_stack", facing);
+          Furnishing.decor(t, x, 3, z, "coin_tray", facing);
+          Furnishing.decor(t, x + 1, 3, z, "ledger_stack", facing);
         }
       }
     }

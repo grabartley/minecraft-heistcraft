@@ -5,6 +5,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Books;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class ReserveGallery {
@@ -101,18 +102,18 @@ final class ReserveGallery {
         t.set(x, 2, z, of("sculk_vein", "down", "true", "waterlogged", "false"));
       }
     }
-    t.lamp(8, H - 3, 7, true);
+    VaultFixtures.highLamp(t, 8, H - 3, 7);
     t.set(8, H - 2, 7, "polished_deepslate");
-    t.lamp(38, H - 3, 7, true);
+    VaultFixtures.highLamp(t, 38, H - 3, 7);
     t.set(38, H - 2, 7, "polished_deepslate");
   }
 
   private static void sideDoors(final Template t, final int north, final int south) {
     t.fill(north - 1, 1, 0, north + 1, 4, 0, "polished_deepslate");
     t.fill(south - 1, 1, D - 1, south + 1, 4, D - 1, "polished_deepslate");
-    t.sideDoor(north, 2, 0, "north");
+    VaultFixtures.sideDoor(t, north, 2, 0, "north");
     t.set(north, 3, 0, AIR);
-    t.sideDoor(south, 2, D - 1, "south");
+    VaultFixtures.sideDoor(t, south, 2, D - 1, "south");
     t.set(south, 3, D - 1, AIR);
     t.jigsaw(
         north,
@@ -141,10 +142,10 @@ final class ReserveGallery {
   }
 
   private static void fixtures(final Template t) {
-    t.marker(5, 2, 7, "entrance");
-    t.box(1, 2, 7, "east", "rescue");
-    t.marker(10, 2, 7, "warden_post");
-    t.marker(14, 2, 7, "way_out");
+    VaultFixtures.marker(t, 5, 2, 7, "entrance");
+    VaultFixtures.box(t, 1, 2, 7, "east", "rescue");
+    VaultFixtures.marker(t, 10, 2, 7, "warden_post");
+    VaultFixtures.marker(t, 14, 2, 7, "way_out");
     t.air(W - 1, 2, 6, W - 1, 5, 8);
     t.air(3, H - 2, 3, 5, H - 1, 5);
     for (int y = 2; y < H; y++) {

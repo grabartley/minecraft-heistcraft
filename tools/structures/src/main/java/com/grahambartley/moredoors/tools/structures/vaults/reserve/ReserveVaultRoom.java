@@ -4,6 +4,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.A
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.MD;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class ReserveVaultRoom {
@@ -58,7 +59,7 @@ final class ReserveVaultRoom {
   }
 
   private static void doorway(final Template t) {
-    t.seed(0, 3, 10, "east", "diamond", 3, 4);
+    VaultFixtures.seed(t, 0, 3, 10, "east", "diamond", 3, 4);
     for (int y = 3; y < 7; y++) {
       for (int z = 10; z < 13; z++) {
         if (y != 3 || z != 10) {
@@ -72,26 +73,26 @@ final class ReserveVaultRoom {
     for (final int[] source : new int[][] {{8, 11}, {14, 8}, {14, 14}, {19, 11}}) {
       t.set(source[0], 1, source[1], "deepslate_bricks");
       t.set(source[0], 2, source[1], "iron_bars");
-      t.marker(source[0], 3, source[1], "fluid_source");
+      VaultFixtures.marker(t, source[0], 3, source[1], "fluid_source");
     }
   }
 
   private static void boxes(final Template t) {
-    t.box(8, 3, 5, "south");
-    t.box(8, 3, 17, "north");
-    t.box(15, 3, 5, "south");
-    t.box(15, 3, 17, "north");
-    t.box(10, 3, 5, "south", "bonus");
+    VaultFixtures.box(t, 8, 3, 5, "south");
+    VaultFixtures.box(t, 8, 3, 17, "north");
+    VaultFixtures.box(t, 15, 3, 5, "south");
+    VaultFixtures.box(t, 15, 3, 17, "north");
+    VaultFixtures.box(t, 10, 3, 5, "south", "bonus");
     t.fill(20, 3, 8, 20, 5, 10, "iron_bars");
     t.fill(20, 3, 12, 20, 5, 14, "iron_bars");
-    t.box(20, 3, 11, "west", "top");
+    VaultFixtures.box(t, 20, 3, 11, "west", "top");
   }
 
   private static void lights(final Template t) {
     for (final int[] lantern : new int[][] {{9, 11}, {16, 11}}) {
       t.set(lantern[0], H - 2, lantern[1], of("soul_lantern", "hanging", "true"));
     }
-    t.lamp(13, H - 2, 11, true);
+    VaultFixtures.highLamp(t, 13, H - 2, 11);
     for (final int[] cap : CAPS) {
       t.set(cap[0], 3, cap[1], "chiseled_deepslate");
       t.set(cap[0], H - 2, cap[1], "chiseled_deepslate");

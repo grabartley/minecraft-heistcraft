@@ -5,6 +5,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.Map;
 
@@ -35,19 +36,19 @@ final class BankVaultRoom {
     for (final int[] lantern : new int[][] {{7, 6}, {15, 6}, {7, 13}, {15, 13}}) {
       t.set(lantern[0], H - 2, lantern[1], of("lantern", "hanging", "true"));
     }
-    t.lamp(11, H - 2, 9, true);
+    VaultFixtures.highLamp(t, 11, H - 2, 9);
     for (final int z : new int[] {6, 11}) {
-      t.box(2, 2, z, "east");
-      t.box(20, 2, z, "west");
+      VaultFixtures.box(t, 2, 2, z, "east");
+      VaultFixtures.box(t, 20, 2, z, "west");
     }
     switch (metal) {
       case "gold" -> {
-        t.box(2, 2, 15, "east");
-        t.box(20, 2, 15, "west", "bonus");
+        VaultFixtures.box(t, 2, 2, 15, "east");
+        VaultFixtures.box(t, 20, 2, 15, "west", "bonus");
       }
       case "iron" -> {
-        t.box(2, 2, 15, "east");
-        t.box(20, 2, 15, "west");
+        VaultFixtures.box(t, 2, 2, 15, "east");
+        VaultFixtures.box(t, 20, 2, 15, "west");
       }
       default -> innerVault(t);
     }
@@ -75,7 +76,7 @@ final class BankVaultRoom {
 
   private static void doorway(final Template t, final String metal, final int w, final int h) {
     final int s = seedX(w);
-    t.seed(s, 2, 0, "south", metal, w, h);
+    VaultFixtures.seed(t, s, 2, 0, "south", metal, w, h);
     for (int x = s - w + 1; x <= s; x++) {
       for (int y = 2; y < 2 + h; y++) {
         if (x != s || y != 2) {
@@ -90,13 +91,13 @@ final class BankVaultRoom {
     t.fill(6, 2, 15, 9, 4, 15, "iron_bars");
     t.fill(13, 2, 15, 16, 4, 15, "iron_bars");
     t.fill(9, 1, 16, 13, 1, 17, "chiseled_deepslate");
-    t.box(11, 2, 17, "north", "top");
+    VaultFixtures.box(t, 11, 2, 17, "north", "top");
     for (final int[] post : new int[][] {{8, 12}, {14, 12}}) {
       t.fill(post[0], 2, post[1], post[0], 7, post[1], "polished_deepslate");
     }
     for (final int[] source : new int[][] {{3, 16}, {19, 16}, {6, 17}, {16, 17}}) {
       t.set(source[0], 1, source[1], "waxed_copper_grate");
-      t.marker(source[0], 2, source[1], "fluid_source");
+      VaultFixtures.marker(t, source[0], 2, source[1], "fluid_source");
     }
     t.jigsaw(
         11,

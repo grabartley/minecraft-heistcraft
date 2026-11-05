@@ -40,7 +40,7 @@ class PoolsTest {
     final Pools pools = new Pools();
     final Template t = new Template("vault/x/a", 1, 1, 1);
     t.set(0, 0, 0, "stone");
-    t.loreKeys().add("key");
+    t.addLoreKeys(List.of("key"));
     pools.add("more-doors:vault/x/pool", t);
     final Set<String> lore = new LinkedHashSet<>();
     pools.write(new OutputTree(root), lore);

@@ -3,11 +3,11 @@ package com.grahambartley.moredoors.tools.structures.files;
 import java.util.List;
 import java.util.Map;
 
-public final class PythonJson {
+public final class IndentedJson {
 
   private static final String INDENT = "  ";
 
-  private PythonJson() {}
+  private IndentedJson() {}
 
   public static String dump(final Object value) {
     final StringBuilder out = new StringBuilder();
@@ -22,8 +22,8 @@ public final class PythonJson {
       case List<?> list -> array(out, list, indent);
       case String text -> string(out, text);
       case Boolean flag -> out.append(flag ? "true" : "false");
-      case Double number -> out.append(PythonFloat.repr(number));
-      case Float number -> out.append(PythonFloat.repr(number.doubleValue()));
+      case Double number -> out.append(ShortestFloat.repr(number));
+      case Float number -> out.append(ShortestFloat.repr(number.doubleValue()));
       case Integer number -> out.append(number);
       case Long number -> out.append(number);
       default -> throw new IllegalArgumentException("Not a JSON value: " + value);

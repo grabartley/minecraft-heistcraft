@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.waystation;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Books;
+import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class CabinRooms {
@@ -16,14 +17,14 @@ final class CabinRooms {
     t.fill(15, 2, 9, 15, 2, 11, of(p.planks()));
     t.fill(16, 2, 11, 17, 2, 11, of(p.planks()));
     t.set(15, 3, 9, "barrel");
-    t.decor(15, 3, 10, "coin_tray", "west");
-    t.decor(16, 3, 11, "ledger_stack", "north");
+    Furnishing.decor(t, 15, 3, 10, "coin_tray", "west");
+    Furnishing.decor(t, 16, 3, 11, "ledger_stack", "north");
     t.set(17, 3, 11, of("candle", "candles", 2, "lit", "true"));
     Books.notice(t, 14, 3, 9, "west", wood, PLACE, "tolls", 3);
     t.set(16, 2, 10, of(p.slab(), "type", "bottom"));
     Books.loreLectern(t, 18, 2, 9, "south", PLACE, "clerk", "Clerk's Daybook", 2);
     t.set(19, 2, 9, "barrel");
-    t.decor(19, 4, 9, "key_rack", "south");
+    Furnishing.decor(t, 19, 4, 9, "key_rack", "south");
     Books.notice(t, 19, 4, 10, "west", wood, PLACE, "duty_day", 4);
     Books.notice(t, 19, 3, 10, "west", wood, PLACE, "duty_night", 4);
   }

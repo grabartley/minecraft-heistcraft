@@ -22,7 +22,7 @@ class VaultProcessorsTest {
   }
 
   @Test
-  void writesProbabilitiesAsPythonFloats() throws IOException {
+  void writesProbabilitiesAsShortestFloats() throws IOException {
     VaultProcessors.write(new WorldgenData(new OutputTree(root)));
     final String text =
         Files.readString(root.resolve("worldgen/processor_list/vault/worn_road.json"));

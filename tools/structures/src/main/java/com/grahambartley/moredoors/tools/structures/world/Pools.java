@@ -1,7 +1,7 @@
 package com.grahambartley.moredoors.tools.structures.world;
 
+import com.grahambartley.moredoors.tools.structures.files.IndentedJson;
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
-import com.grahambartley.moredoors.tools.structures.files.PythonJson;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import com.grahambartley.moredoors.tools.structures.template.TemplateSaver;
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public final class Pools {
 
   public void write(final OutputTree out, final Set<String> loreKeys) {
     pools.forEach(
-        (pool, elements) -> out.json(poolFile(pool), PythonJson.dump(poolJson(elements))));
+        (pool, elements) -> out.json(poolFile(pool), IndentedJson.dump(poolJson(elements))));
     for (final Template template : templates) {
       TemplateSaver.save(template, out);
       loreKeys.addAll(template.loreKeys());

@@ -8,6 +8,7 @@ import com.grahambartley.moredoors.tools.structures.decor.Doors;
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
 import com.grahambartley.moredoors.tools.structures.decor.Roofs;
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.List;
 
@@ -142,15 +143,15 @@ final class Cabin {
   }
 
   private static void markers(final Template t) {
-    t.marker(14, 2, 9, "turnkey_post");
-    t.marker(10, 2, 10, "turnkey_post");
-    t.marker(4, 1, 8, "bellringer_post");
-    t.marker(18, 2, 15, "barracks");
-    t.marker(12, 1, 4, "route");
-    t.marker(22, 1, 7, "route");
-    t.marker(4, 1, 15, "route");
-    t.marker(13, 1, 19, "route");
-    t.marker(13, 2, 7, "entrance");
+    VaultFixtures.marker(t, 14, 2, 9, "turnkey_post");
+    VaultFixtures.marker(t, 10, 2, 10, "turnkey_post");
+    VaultFixtures.marker(t, 4, 1, 8, "bellringer_post");
+    VaultFixtures.marker(t, 18, 2, 15, "barracks");
+    VaultFixtures.marker(t, 12, 1, 4, "route");
+    VaultFixtures.marker(t, 22, 1, 7, "route");
+    VaultFixtures.marker(t, 4, 1, 15, "route");
+    VaultFixtures.marker(t, 13, 1, 19, "route");
+    VaultFixtures.marker(t, 13, 2, 7, "entrance");
   }
 
   private static void jigsaws(final Template t, final WaystationPalette p) {

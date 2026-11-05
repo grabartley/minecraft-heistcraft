@@ -10,24 +10,16 @@ final class Towers {
 
   static void tower(
       final Template t, final int cx, final int cz, final int r, final int y0, final int y1) {
-    tower(t, cx, cz, r, y0, y1, true);
+    flatTower(t, cx, cz, r, y0, y1);
+    spire(t, cx, cz, r, y1 + 2);
   }
 
-  static void tower(
-      final Template t,
-      final int cx,
-      final int cz,
-      final int r,
-      final int y0,
-      final int y1,
-      final boolean spire) {
+  static void flatTower(
+      final Template t, final int cx, final int cz, final int r, final int y0, final int y1) {
     footing(t, cx, cz, r, y0);
     shaft(t, cx, cz, r, y0, y1);
     for (final Octagon.Column c : Octagon.around(cx, cz, r + 1)) {
       Bounded.put(t, c.x(), y1 + 1, c.z(), of("polished_blackstone_slab", "type", "bottom"));
-    }
-    if (spire) {
-      spire(t, cx, cz, r, y1 + 2);
     }
   }
 

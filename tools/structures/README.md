@@ -6,7 +6,7 @@ The module is plain Java with no Minecraft dependency. It is not part of the mod
 
 ## Tasks
 
-Both tasks are in the `more-doors tools` group, so `./gradlew tasks --group "more-doors tools"` lists them. Neither takes any parameters. Both read the repo's own files, so run them from the repo root.
+Both tasks are in the `more-doors tools` group, so `./gradlew tasks --group "more-doors tools"` lists them. Neither takes any parameters, and both find the repo's files themselves, so they work from any folder.
 
 ### generateStructures
 
@@ -24,7 +24,7 @@ Writes every generated file:
 | `worldgen/structure/`, `worldgen/structure_set/`, `worldgen/template_pool/vault/`, `worldgen/processor_list/vault/` | Each vault's structure, placement, pools and weathering |
 | `tags/worldgen/structure/`, `tags/worldgen/biome/has_structure/` | The structure and biome tags |
 
-A file is only rewritten when its content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. When it finishes it prints `Wrote <n> generated files.`
+A file is only rewritten when its content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. A file in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes any more is deleted. When it finishes it prints `Wrote <n> generated files and deleted <m>.`
 
 It fails, with the missing keys listed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/more-doors/lang/en_us.json` does not have:
 
@@ -47,11 +47,11 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 | `not generated: <path>` | A file sits in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes |
 | `lore keys missing from en_us.json: ...` | As for `generateStructures` |
 
-`./gradlew check` runs this task, so CI fails if a generated file and its code are out of step. To fix a failure, run `generateStructures` and commit what it wrote, or delete a stray file.
+`./gradlew check` runs this task, so CI fails if a generated file and its code are out of step. It is skipped when neither the generator nor the files it checks have changed. To fix any failure other than a missing lore key, run `generateStructures` and commit what it changed.
 
 ## Making a change
 
-1. Edit the builder for the structure in `src/main/java/com/grahambartley/moredoors/tools/structures/vaults/`.
+1. Edit the builder for the structure in `src/main/java/com/grahambartley/moredoors/tools/structures/vaults/`. Parts shared by several structures live in `decor/`, the vault room jacket and pools in `world/`, and each vault's placement and biomes in `data/`.
 2. Run `./gradlew :tools:structures:generateStructures`.
 3. Look at the changed files with `git status`. Load the template in the dev client to see it, with a structure block or `/place template more-doors:<path>`.
 4. Run `./gradlew :tools:structures:test :tools:structures:checkStructures` and commit the code and the generated files together.
@@ -61,16 +61,16 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 | Package | What it holds |
 |---|---|
 | `nbt` | The NBT reader and writer |
-| `files` | Writing the output folder, Python-compatible JSON, and the shipped-file diff |
+| `files` | Writing the output folder, the indented JSON format the worldgen files use, and the shipped-file diff |
 | `template` | The template being built, block states, fence and wall connections, and saving to NBT |
-| `decor` | Shared parts: doors, roofs, stairs, books, signs, furnishing, and the lore key check |
+| `decor` | Shared parts: doors, roofs, stairs, books, signs, furnishing, vault fixtures such as markers, boxes and lamps, and the lore key check |
 | `world` | The reinforced jacket around a vault room, and template pools |
 | `data` | Each vault's structure, placement, biome tags and processor lists |
 | `vaults` | One package per structure: `waystation`, `customs`, `mint`, `bank`, `reserve`, `treasury`, `hideout` and `village` |
 
 ## Lore books
 
-Call `Books.loreLectern(t, x, y, z, facing, place, slug, title)` to put a book on a lectern. Its text comes from `book.more-doors.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. `Books.notice` does the same for a sign, with `sign.more-doors.notice.<place>.<slug>.line1` onward. The generator fails if one of those keys is missing.
+Call `Books.loreLectern(t, x, y, z, facing, place, slug, title)` to put a two page book on a lectern, or add a page count as the last argument. Its text comes from `book.more-doors.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. Use `Books.loreBook` alone for a book in a chest or other container, and add the keys it collects to the template with `addLoreKeys`. `Books.notice` does the same for a sign, with `sign.more-doors.notice.<place>.<slug>.line1` onward. The generator fails if one of those keys is missing.
 
 ## Exemptions from the structure audit
 

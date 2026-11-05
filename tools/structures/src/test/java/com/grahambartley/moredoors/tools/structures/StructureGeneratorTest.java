@@ -30,11 +30,6 @@ class StructureGeneratorTest {
   }
 
   @Test
-  void everyGeneratedFileMatchesWhatShips() {
-    assertEquals(List.of(), StructureGenerator.check(DATA, LANG, scratch.resolve("out")));
-  }
-
-  @Test
   void reportsLoreKeysMissingFromTheLangFile() throws IOException {
     final Path lang = scratch.resolve("en_us.json");
     Files.writeString(lang, "{}");

@@ -5,6 +5,8 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.o
 import static com.grahambartley.moredoors.tools.structures.vaults.bank.HallShell.X0;
 import static com.grahambartley.moredoors.tools.structures.vaults.bank.HallShell.X1;
 
+import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class TellerLine {
@@ -32,11 +34,11 @@ final class TellerLine {
       t.set(x, 3, z + 1, of("dark_oak_stairs", "facing", "south", "half", "bottom"));
     }
     for (final int x : WINDOWS) {
-      t.decor(x, 4, z, "teller_grille", "south");
+      Furnishing.decor(t, x, 4, z, "teller_grille", "south");
     }
     desks(t, p);
     for (final int x : WINDOWS) {
-      t.marker(x, 3, 12, "clerk_post");
+      VaultFixtures.marker(t, x, 3, 12, "clerk_post");
     }
     t.fill(X0 + 1, 8, z, X1 - 1, 13, z, p.wall());
     t.air(16, 7, z, 18, 11, z);
@@ -50,7 +52,7 @@ final class TellerLine {
     final String[] wares = {"coin_tray", "ledger_stack", "coin_tray", "coin_tray"};
     for (int i = 0; i < xs.length; i++) {
       t.set(xs[i], 3, 13, of(p.slab(), "type", "top"));
-      t.decor(xs[i], 4, 13, wares[i], "north");
+      Furnishing.decor(t, xs[i], 4, 13, wares[i], "north");
     }
   }
 }

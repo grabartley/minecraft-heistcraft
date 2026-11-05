@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Stream;
 
 public final class ShippedDiff {
 
@@ -28,12 +27,8 @@ public final class ShippedDiff {
         found.add("differs: " + relative);
       }
     }
-    for (final String folder : ownedFolders) {
-      for (final String relative : files(shipped, folder)) {
-        if (!written.contains(relative)) {
-          found.add("not generated: " + relative);
-        }
-      }
+    for (final String relative : OwnedFiles.stale(shipped, ownedFolders, written)) {
+      found.add("not generated: " + relative);
     }
     return found;
   }
@@ -44,21 +39,6 @@ public final class ShippedDiff {
     }
     try {
       return Arrays.equals(Files.readAllBytes(ours), Files.readAllBytes(theirs));
-    } catch (final IOException e) {
-      throw new UncheckedIOException(e);
-    }
-  }
-
-  private static List<String> files(final Path shipped, final String folder) {
-    final Path root = shipped.resolve(folder);
-    if (!Files.isDirectory(root)) {
-      return List.of();
-    }
-    try (Stream<Path> walk = Files.walk(root)) {
-      return walk.filter(Files::isRegularFile)
-          .map(file -> shipped.relativize(file).toString().replace('\\', '/'))
-          .sorted()
-          .toList();
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
     }

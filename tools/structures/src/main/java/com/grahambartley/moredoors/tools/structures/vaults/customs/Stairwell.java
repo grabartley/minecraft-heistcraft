@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.customs;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.MD;
 
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class Stairwell {
@@ -51,7 +52,7 @@ final class Stairwell {
         "north",
         0);
     t.air(9, yy + 1, z - 1, 9, yy + 3, z + 1);
-    t.marker(7, yy + 1, z + 1, "way_out");
+    VaultFixtures.marker(t, 7, yy + 1, z + 1, "way_out");
     t.jigsaw(
         4,
         h - 1,

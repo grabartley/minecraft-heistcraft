@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.customs;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.AIR;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class Pier {
@@ -29,11 +30,11 @@ final class Pier {
     }
     tollHouse(t);
     for (final int z : new int[] {7, 13, 18}) {
-      t.marker(5, DECK - 1, z, "drowned_post");
+      VaultFixtures.marker(t, 5, DECK - 1, z, "drowned_post");
     }
-    t.marker(5, DECK + 1, 21, "route");
-    t.marker(5, DECK + 1, 10, "route");
-    t.marker(4, DECK + 1, 6, "turnkey_post");
+    VaultFixtures.marker(t, 5, DECK + 1, 21, "route");
+    VaultFixtures.marker(t, 5, DECK + 1, 10, "route");
+    VaultFixtures.marker(t, 4, DECK + 1, 6, "turnkey_post");
     t.jigsaw(
         5,
         DECK,

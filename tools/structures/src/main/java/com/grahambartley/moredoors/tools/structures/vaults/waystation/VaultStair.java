@@ -4,6 +4,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class VaultStair {
@@ -32,7 +33,7 @@ final class VaultStair {
     }
     t.air(0, TOP + 1, 1, 0, TOP + 3, 2);
     t.air(W - 1, BOTTOM + 1, 1, W - 1, BOTTOM + 3, 2);
-    t.marker(7, BOTTOM + 1, 2, "way_out");
+    VaultFixtures.marker(t, 7, BOTTOM + 1, 2, "way_out");
     t.jigsaw(
         0,
         TOP,

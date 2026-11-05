@@ -3,6 +3,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.customs;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.MD;
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class CustomsTunnel {
@@ -27,9 +28,9 @@ final class CustomsTunnel {
       t.fill(x, 4, 1, x, 4, 3, "waxed_cut_copper");
     }
     t.fill(0, 4, 2, W - 1, 4, 2, "waxed_cut_copper");
-    t.lamp(9, 4, 2);
+    VaultFixtures.lamp(t, 9, 4, 2);
     t.set(5, 3, 2, of("lantern", "hanging", "true"));
-    t.marker(11, 2, 2, "way_out");
+    VaultFixtures.marker(t, 11, 2, 2, "way_out");
     t.jigsaw(
         0,
         1,

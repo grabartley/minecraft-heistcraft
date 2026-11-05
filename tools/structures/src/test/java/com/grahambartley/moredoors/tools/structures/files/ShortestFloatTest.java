@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class PythonFloatTest {
+class ShortestFloatTest {
 
   @ParameterizedTest
   @CsvSource({
@@ -22,12 +22,12 @@ class PythonFloatTest {
     "1.5e-07, 1.5e-07"
   })
   void matchesPythonRepr(final double value, final String python) {
-    assertEquals(python, PythonFloat.repr(value));
+    assertEquals(python, ShortestFloat.repr(value));
   }
 
   @ParameterizedTest
   @CsvSource({"0.0, 0.0", "-0.0, -0.0"})
   void keepsTheSignOfZero(final double value, final String python) {
-    assertEquals(python, PythonFloat.repr(value));
+    assertEquals(python, ShortestFloat.repr(value));
   }
 }

@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.mint;
 
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class CrewRoom {
@@ -16,7 +17,7 @@ final class CrewRoom {
     t.air(4, 2, 19, 5, 4, 19);
     for (final int x : new int[] {4, 5}) {
       for (final int y : new int[] {2, 3, 4}) {
-        t.shutter(x, y, 19, "north");
+        VaultFixtures.shutter(t, x, y, 19, "north");
       }
     }
   }

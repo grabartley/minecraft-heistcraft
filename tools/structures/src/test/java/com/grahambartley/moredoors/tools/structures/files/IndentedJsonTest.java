@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class PythonJsonTest {
+class IndentedJsonTest {
 
   @Test
   void indentsNestedObjectsAndArraysByTwoSpaces() {
@@ -25,7 +25,7 @@ class PythonJsonTest {
     assertEquals(
         "{\n  \"a\": [\n    1,\n    \"b\"\n  ],\n  \"o\": {\n    \"y\": 1\n  },\n  \"f\": 0.5,\n"
             + "  \"t\": true\n}",
-        PythonJson.dump(root));
+        IndentedJson.dump(root));
   }
 
   @Test
@@ -33,7 +33,7 @@ class PythonJsonTest {
     final Map<String, Object> root = new LinkedHashMap<>();
     root.put("l", new ArrayList<>());
     root.put("m", new LinkedHashMap<>());
-    assertEquals("{\n  \"l\": [],\n  \"m\": {}\n}", PythonJson.dump(root));
+    assertEquals("{\n  \"l\": [],\n  \"m\": {}\n}", IndentedJson.dump(root));
   }
 
   @ParameterizedTest
@@ -41,23 +41,23 @@ class PythonJsonTest {
       delimiter = '|',
       value = {"plain|\"plain\"", "café|\"caf\\u00e9\"", "a\"b|\"a\\\"b\"", "a\\b|\"a\\\\b\""})
   void escapesStringsLikeEnsureAscii(final String text, final String json) {
-    assertEquals(json, PythonJson.dump(text));
+    assertEquals(json, IndentedJson.dump(text));
   }
 
   @Test
   void escapesControlCharacters() {
-    assertEquals("\"\\n\\t\\u0001\"", PythonJson.dump("\n\t\u0001"));
+    assertEquals("\"\\n\\t\\u0001\"", IndentedJson.dump("\n\t\u0001"));
   }
 
   @Test
   void writesNullAsNull() {
     final List<Object> list = new ArrayList<>();
     list.add(null);
-    assertEquals("[\n  null\n]", PythonJson.dump(list));
+    assertEquals("[\n  null\n]", IndentedJson.dump(list));
   }
 
   @Test
   void rejectsValuesJsonCannotHold() {
-    assertThrows(IllegalArgumentException.class, () -> PythonJson.dump(new Object()));
+    assertThrows(IllegalArgumentException.class, () -> IndentedJson.dump(new Object()));
   }
 }

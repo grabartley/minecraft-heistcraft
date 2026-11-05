@@ -5,6 +5,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.o
 import static com.grahambartley.moredoors.tools.structures.vaults.treasury.TreasuryLayout.SHELL;
 
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class VaultRoom {
@@ -19,7 +20,7 @@ final class VaultRoom {
     final Template t = new Template("vault/black_treasury/vault_room_" + variant, W, H, D);
     floors(t);
     dropFloor(t);
-    t.seed(17, 9, 0, "south", "netherite", 3, 4);
+    VaultFixtures.seed(t, 17, 9, 0, "south", "netherite", 3, 4);
     for (int x = 15; x < 18; x++) {
       for (int y = 9; y < 13; y++) {
         if (x != 17 || y != 9) {
@@ -36,7 +37,7 @@ final class VaultRoom {
     BossHall.auditBenches(t);
     for (final int[] c : new int[][] {{4, 4}, {28, 4}, {4, 28}, {28, 28}}) {
       ChainRig.heavyChain(t, c[0], c[1], 9, H - 3);
-      t.marker(c[0], 10, c[1], "chain");
+      VaultFixtures.marker(t, c[0], 10, c[1], "chain");
     }
     jigsaws(t);
     return t;
@@ -63,7 +64,7 @@ final class VaultRoom {
       for (int j = 0, cz = 6; cz < 27; j++, cz += 3) {
         final String b = (i + j) % 2 != 0 ? "polished_blackstone" : "blackstone";
         t.fill(cx - 1, 8, cz - 1, cx + 1, 8, cz + 1, b);
-        t.marker(cx, 9, cz, "drop_floor");
+        VaultFixtures.marker(t, cx, 9, cz, "drop_floor");
       }
     }
   }
@@ -76,9 +77,9 @@ final class VaultRoom {
       t.fill(c[0], H - 6, c[1], c[0], H - 2, c[1], of("chain", "axis", "y"));
       t.set(c[0], H - 7, c[1], TreasuryLayout.HANGING_LANTERN);
     }
-    t.lamp(16, H - 2, 16, true);
-    t.lamp(8, H - 2, 30, true);
-    t.lamp(24, H - 2, 30, true);
+    VaultFixtures.highLamp(t, 16, H - 2, 16);
+    VaultFixtures.highLamp(t, 8, H - 2, 30);
+    VaultFixtures.highLamp(t, 24, H - 2, 30);
   }
 
   private static void dais(final Template t) {
@@ -88,13 +89,13 @@ final class VaultRoom {
   }
 
   private static void boxes(final Template t) {
-    t.box(8, 9, 29, "north");
-    t.box(24, 9, 29, "north");
-    t.box(6, 9, 28, "east");
-    t.box(26, 9, 28, "west");
-    t.box(10, 10, 30, "north", "bonus");
-    t.box(16, 10, 31, "north", "top");
-    t.marker(16, 9, 16, "boss_post");
+    VaultFixtures.box(t, 8, 9, 29, "north");
+    VaultFixtures.box(t, 24, 9, 29, "north");
+    VaultFixtures.box(t, 6, 9, 28, "east");
+    VaultFixtures.box(t, 26, 9, 28, "west");
+    VaultFixtures.box(t, 10, 10, 30, "north", "bonus");
+    VaultFixtures.box(t, 16, 10, 31, "north", "top");
+    VaultFixtures.marker(t, 16, 9, 16, "boss_post");
   }
 
   private static void jigsaws(final Template t) {

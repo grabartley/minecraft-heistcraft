@@ -7,7 +7,6 @@ import static com.grahambartley.moredoors.tools.structures.vaults.customs.Stairw
 import static com.grahambartley.moredoors.tools.structures.vaults.customs.Stairwell.STAIR_ROWS;
 
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
-import com.grahambartley.moredoors.tools.structures.template.Fixture;
 import com.grahambartley.moredoors.tools.structures.template.Jigsaw;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
@@ -44,7 +43,7 @@ final class Plinth {
       final int floor = doorRow + Math.max(0, z - 19);
       for (int x = 12; x < 19; x++) {
         for (int y = floor; y < doorRow + 12; y++) {
-          n.cells().putIfAbsent(new Pos(x, y, z), AIR);
+          n.placeIfEmpty(new Pos(x, y, z), AIR);
         }
       }
     }
@@ -65,12 +64,7 @@ final class Plinth {
   }
 
   private static void lift(final Template hall, final Template n) {
-    hall.cells().forEach((pos, state) -> n.cells().put(pos.offset(0, PLINTH, 0), state));
-    hall.blockData().forEach((pos, data) -> n.blockData().put(pos.offset(0, PLINTH, 0), data));
-    for (final Fixture fixture : hall.fixtures()) {
-      n.fixtures().add(fixture.moved(fixture.pos().offset(0, PLINTH, 0)));
-    }
-    hall.exemptions().forEach(e -> n.exemptions().add(e.moved(0, PLINTH, 0)));
+    n.embed(hall, 0, PLINTH, 0);
     for (final Map<String, Object> entity : hall.entities()) {
       final List<Object> at = ((NbtList) entity.get("blockPos")).items();
       @SuppressWarnings("unchecked")
@@ -78,9 +72,8 @@ final class Plinth {
       n.entity((Integer) at.get(0), (Integer) at.get(1) + PLINTH, (Integer) at.get(2), data);
     }
     for (final Jigsaw jigsaw : hall.jigsaws()) {
-      n.jigsaws().add(jigsaw.moved(jigsaw.pos().offset(0, PLINTH, 0), jigsaw.finalState()));
+      n.addJigsaw(jigsaw.moved(jigsaw.pos().offset(0, PLINTH, 0), jigsaw.finalState()));
     }
-    n.loreKeys().addAll(hall.loreKeys());
   }
 
   private static void fillPlinth(final Template n, final String base) {
@@ -97,7 +90,7 @@ final class Plinth {
     for (final int[] column : columns) {
       for (int z = column[1]; z <= column[2]; z++) {
         for (int y = 0; y <= PLINTH; y++) {
-          n.cells().putIfAbsent(new Pos(column[0], y, z), base);
+          n.placeIfEmpty(new Pos(column[0], y, z), base);
         }
       }
     }
@@ -112,10 +105,8 @@ final class Plinth {
             (pos, state) -> {
               final int row = pos.y() - (STAIR_ROWS - PLINTH);
               if (row >= 0) {
-                n.cells()
-                    .put(
-                        new Pos(pos.x() + 19, row, pos.z() + 6),
-                        state.equals(plain) ? base : state);
+                n.place(
+                    new Pos(pos.x() + 19, row, pos.z() + 6), state.equals(plain) ? base : state);
               }
             });
   }

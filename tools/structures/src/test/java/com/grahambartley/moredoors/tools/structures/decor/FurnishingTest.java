@@ -16,6 +16,12 @@ class FurnishingTest {
   private final Template t = new Template("x", 7, 7, 7);
 
   @Test
+  void decorFacesNorthUnlessTold() {
+    Furnishing.decor(t, 0, 0, 0, "coin_tray");
+    assertEquals("more-doors:coin_tray[facing=north]", t.get(0, 0, 0));
+  }
+
+  @Test
   void aHangingLanternHangsFromItsChain() {
     Furnishing.hangingLantern(t, 1, 1, 1, true, 2);
     assertEquals("minecraft:soul_lantern[hanging=true]", t.get(1, 1, 1));

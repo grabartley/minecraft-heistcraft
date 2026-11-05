@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Exemption;
 import com.grahambartley.moredoors.tools.structures.template.Jigsaw;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
@@ -19,7 +20,7 @@ class JacketTest {
     inner.set(1, 1, 1, "gold_block");
     inner.processors("p");
     inner.exempt(0, 0, 0, "ROOM", "why");
-    inner.loreKeys().add("k");
+    inner.addLoreKeys(List.of("k"));
     final Template outer = Jacket.wrap(inner, "stone");
     assertEquals(List.of(5, 5, 5), List.of(outer.sizeX(), outer.sizeY(), outer.sizeZ()));
     assertEquals("minecraft:gold_block", outer.get(2, 2, 2));
@@ -33,7 +34,7 @@ class JacketTest {
   @Test
   void opensTheShellInFrontOfADoorSeed() {
     final Template inner = new Template("r", 3, 3, 3);
-    inner.seed(0, 0, 1, "east", "iron", 1, 2);
+    VaultFixtures.seed(inner, 0, 0, 1, "east", "iron", 1, 2);
     final Template outer = Jacket.wrap(inner, "stone");
     assertEquals("minecraft:air", outer.get(0, 1, 2));
     assertEquals("minecraft:air", outer.get(0, 2, 2));

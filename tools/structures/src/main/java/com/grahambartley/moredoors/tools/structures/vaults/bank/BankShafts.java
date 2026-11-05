@@ -2,6 +2,7 @@ package com.grahambartley.moredoors.tools.structures.vaults.bank;
 
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class BankShafts {
@@ -29,7 +30,7 @@ final class BankShafts {
   static void cageRow(final Template t, final int x, final int y0, final int z0, final int z1) {
     for (int z = z0; z <= z1; z++) {
       for (int y = y0; y < y0 + 3; y++) {
-        t.marker(x, y, z, "cage");
+        VaultFixtures.marker(t, x, y, z, "cage");
       }
     }
   }

@@ -7,6 +7,7 @@ import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
 import com.grahambartley.moredoors.tools.structures.template.BlockState;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -107,7 +108,9 @@ public final class Books {
       final String slug,
       final String title,
       final int pages) {
-    lectern(t, x, y, z, facing, loreBook(t.loreKeys(), place, slug, title, pages));
+    final Set<String> keys = new LinkedHashSet<>();
+    lectern(t, x, y, z, facing, loreBook(keys, place, slug, title, pages));
+    t.addLoreKeys(keys);
   }
 
   public static void notice(
@@ -124,7 +127,7 @@ public final class Books {
     final List<String> messages = new ArrayList<>();
     for (int i = 1; i <= lines; i++) {
       final String key = root + ".line" + i;
-      t.loreKeys().add(key);
+      t.addLoreKeys(List.of(key));
       messages.add(translate(key));
     }
     while (messages.size() < 4) {

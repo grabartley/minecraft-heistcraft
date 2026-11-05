@@ -12,6 +12,7 @@ import static com.grahambartley.moredoors.tools.structures.vaults.treasury.Gateh
 import static com.grahambartley.moredoors.tools.structures.vaults.treasury.GatehouseGrid.x;
 import static com.grahambartley.moredoors.tools.structures.vaults.treasury.GatehouseGrid.z;
 
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Pos;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.List;
@@ -89,7 +90,11 @@ final class Gatehouse {
       Towers.tower(t, c[0], c[1], a ? 3 : 4, DECK - 2, ROOF + 8);
     }
     for (final int[] c : new int[][] {{HX0 + 1, HZ1 - 2}, {HX1 - 1, HZ1 - 2}}) {
-      Towers.tower(t, c[0], c[1], 3, DECK - 2, ROOF + 5, a);
+      if (a) {
+        Towers.tower(t, c[0], c[1], 3, DECK - 2, ROOF + 5);
+      } else {
+        Towers.flatTower(t, c[0], c[1], 3, DECK - 2, ROOF + 5);
+      }
     }
   }
 
@@ -107,7 +112,7 @@ final class Gatehouse {
         }
       }
       ChainRig.heavyChain(t, cx, cz, ROOF + 2, H - 7);
-      t.marker(cx, ROOF + 3, cz, "chain");
+      VaultFixtures.marker(t, cx, ROOF + 3, cz, "chain");
       ChainRig.anchor(t, cx, cz, H - 6);
     }
     ChainRig.beam(t, x(9), x(19), z(7), H - 5);

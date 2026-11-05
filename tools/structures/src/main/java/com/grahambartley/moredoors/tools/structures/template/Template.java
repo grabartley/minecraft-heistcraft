@@ -7,6 +7,8 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import com.grahambartley.moredoors.tools.structures.nbt.Nbt;
 import com.grahambartley.moredoors.tools.structures.nbt.NbtList;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,9 +18,6 @@ import java.util.Set;
 public final class Template {
 
   public static final String EMPTY_POOL = MC + "empty";
-  public static final String HIGH_LAMP_REASON =
-      "an alarm lamp hangs from the ceiling out of hand reach so its beams clear heads, and no"
-          + " player action touches it";
 
   private final String path;
   private int sizeX;
@@ -58,31 +57,31 @@ public final class Template {
   }
 
   public Map<Pos, String> cells() {
-    return cells;
+    return Collections.unmodifiableMap(cells);
   }
 
   public Map<Pos, Map<String, Object>> blockData() {
-    return blockData;
+    return Collections.unmodifiableMap(blockData);
   }
 
   public List<Jigsaw> jigsaws() {
-    return jigsaws;
+    return Collections.unmodifiableList(jigsaws);
   }
 
   public List<Fixture> fixtures() {
-    return fixtures;
+    return Collections.unmodifiableList(fixtures);
   }
 
   public List<Exemption> exemptions() {
-    return exemptions;
+    return Collections.unmodifiableList(exemptions);
   }
 
   public List<Map<String, Object>> entities() {
-    return entities;
+    return Collections.unmodifiableList(entities);
   }
 
   public Set<String> loreKeys() {
-    return loreKeys;
+    return Collections.unmodifiableSet(loreKeys);
   }
 
   public String processors() {
@@ -105,6 +104,38 @@ public final class Template {
     sizeX = x;
     sizeY = y;
     sizeZ = z;
+  }
+
+  public void place(final Pos pos, final String state) {
+    cells.put(pos, state);
+  }
+
+  public void placeIfEmpty(final Pos pos, final String state) {
+    cells.putIfAbsent(pos, state);
+  }
+
+  public void clearData(final Pos pos) {
+    blockData.remove(pos);
+  }
+
+  public void addFixture(final Fixture fixture) {
+    fixtures.add(fixture);
+  }
+
+  public void addJigsaw(final Jigsaw jigsaw) {
+    jigsaws.add(jigsaw);
+  }
+
+  public void addLoreKeys(final Collection<String> keys) {
+    loreKeys.addAll(keys);
+  }
+
+  public void embed(final Template inner, final int dx, final int dy, final int dz) {
+    inner.cells.forEach((pos, state) -> cells.put(pos.offset(dx, dy, dz), state));
+    inner.blockData.forEach((pos, data) -> blockData.put(pos.offset(dx, dy, dz), data));
+    inner.fixtures.forEach(f -> fixtures.add(f.moved(f.pos().offset(dx, dy, dz))));
+    inner.exemptions.forEach(e -> exemptions.add(e.moved(dx, dy, dz)));
+    loreKeys.addAll(inner.loreKeys);
   }
 
   public boolean inside(final int x, final int y, final int z) {
@@ -214,12 +245,9 @@ public final class Template {
       final int z1,
       final String wall,
       final String floor,
-      final String ceiling,
-      final boolean hollow) {
+      final String ceiling) {
     fill(x0, y0, z0, x1, y1, z1, wall);
-    if (hollow) {
-      air(x0 + 1, y0 + 1, z0 + 1, x1 - 1, y1 - 1, z1 - 1);
-    }
+    air(x0 + 1, y0 + 1, z0 + 1, x1 - 1, y1 - 1, z1 - 1);
     if (floor != null) {
       fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, floor);
     }
@@ -280,115 +308,5 @@ public final class Template {
   public void exempt(
       final int x, final int y, final int z, final String rule, final String reason) {
     exemptions.add(new Exemption(new Pos(x, y, z), rule, reason));
-  }
-
-  public void marker(final int x, final int y, final int z, final String kind) {
-    set(x, y, z, BlockState.of(MD + "vault_marker", "kind", kind));
-    fixtures.add(Fixture.at(kind, new Pos(x, y, z)));
-  }
-
-  public void seed(
-      final int x,
-      final int y,
-      final int z,
-      final String facing,
-      final String metal,
-      final int width,
-      final int height) {
-    set(
-        x,
-        y,
-        z,
-        BlockState.of(
-            MD + "sealed_door_seed",
-            "facing",
-            facing,
-            "metal",
-            metal,
-            "width",
-            width,
-            "height",
-            height));
-    fixtures.add(new Fixture("door_seed", new Pos(x, y, z), facing, metal, width, height));
-  }
-
-  public void sideDoor(final int x, final int y, final int z, final String facing) {
-    set(x, y, z, BlockState.of(MD + "side_door_seed", "facing", facing));
-    fixtures.add(new Fixture("side_door", new Pos(x, y, z), facing, null, 0, 0));
-  }
-
-  public void box(final int x, final int y, final int z, final String facing) {
-    box(x, y, z, facing, "ordinary");
-  }
-
-  public void box(final int x, final int y, final int z, final String facing, final String kind) {
-    set(x, y, z, BlockState.of(MD + "deposit_box", "facing", facing, "kind", kind));
-    fixtures.add(Fixture.at("box_" + kind, new Pos(x, y, z)));
-  }
-
-  public void bell(final int x, final int y, final int z) {
-    bell(x, y, z, "north", "ceiling");
-  }
-
-  public void bell(
-      final int x, final int y, final int z, final String facing, final String attachment) {
-    set(x, y, z, BlockState.of("bell", "facing", facing, "attachment", attachment));
-    fixtures.add(Fixture.at("bell", new Pos(x, y, z)));
-  }
-
-  public void lamp(final int x, final int y, final int z) {
-    lamp(x, y, z, false);
-  }
-
-  public void lamp(final int x, final int y, final int z, final boolean high) {
-    set(x, y, z, MD + "vault_lamp");
-    fixtures.add(Fixture.at("lamp", new Pos(x, y, z)));
-    if (high) {
-      exempt(x, y, z, "REACH", HIGH_LAMP_REASON);
-    }
-  }
-
-  public void decor(final int x, final int y, final int z, final String name) {
-    decor(x, y, z, name, "north");
-  }
-
-  public void decor(final int x, final int y, final int z, final String name, final String facing) {
-    set(x, y, z, BlockState.of(MD + name, "facing", facing));
-  }
-
-  public void bellPull(
-      final Pos bell, final int px, final int py, final int pz, final String side) {
-    bellPull(bell, px, py, pz, side, null);
-  }
-
-  public void bellPull(
-      final Pos bell,
-      final int px,
-      final int py,
-      final int pz,
-      final String side,
-      final Integer top) {
-    set(px, py, pz, BlockState.of(MD + "vault_bell_pull", "facing", side, "cut", "false"));
-    fixtures.add(Fixture.at("bell_pull", new Pos(px, py, pz)));
-    final int ropeTop = top == null ? bell.y() + 1 : top;
-    for (int y = py + 1; y < ropeTop; y++) {
-      set(px, y, pz, BlockState.of(MD + "vault_bell_rope", "facing", side));
-    }
-    if (pz == bell.z()) {
-      final int step = bell.x() > px ? 1 : -1;
-      for (int x = px; step > 0 ? x < bell.x() : x > bell.x(); x += step) {
-        set(x, ropeTop, pz, BlockState.of("chain", "axis", "x"));
-      }
-    } else {
-      final int step = bell.z() > pz ? 1 : -1;
-      for (int z = pz; step > 0 ? z < bell.z() : z > bell.z(); z += step) {
-        set(px, ropeTop, z, BlockState.of("chain", "axis", "z"));
-      }
-    }
-  }
-
-  public void shutter(final int x, final int y, final int z, final String facing) {
-    set(x, y, z, BlockState.of(MD + "vault_shutter", "facing", facing));
-    fixtures.add(Fixture.at("shutter", new Pos(x, y, z)));
   }
 }

@@ -4,6 +4,7 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 
 final class CustomsVaultRoom {
@@ -22,7 +23,7 @@ final class CustomsVaultRoom {
     t.air(1, 1, 1, W - 2, H - 2, D - 2);
     t.fill(1, 1, 1, W - 2, 1, D - 2, "waxed_cut_copper");
     t.fill(1, 1, 7, W - 2, 1, 9, "smooth_stone");
-    t.seed(0, 2, 8, "east", "copper", 2, 3);
+    VaultFixtures.seed(t, 0, 2, 8, "east", "copper", 2, 3);
     t.air(0, 3, 8, 0, 4, 9);
     t.air(0, 2, 9, 0, 2, 9);
     for (int x = 4; x < W - 2; x += 5) {
@@ -35,7 +36,7 @@ final class CustomsVaultRoom {
       t.set(x, H - 2, 8, "waxed_copper_grate");
       t.fill(x - 1, H - 2, 8, x - 1, H - 2, 8, "waxed_copper_grate");
       t.set(x + 1, H - 2, 8, "waxed_copper_grate");
-      t.marker(x, H - 3, 8, "fluid_source");
+      VaultFixtures.marker(t, x, H - 3, 8, "fluid_source");
     }
     final int[] rows = a ? new int[] {5, 10, 15} : new int[] {6, 11, 16};
     for (final int rx : rows) {
@@ -43,19 +44,19 @@ final class CustomsVaultRoom {
         t.fill(rx, 2, z, rx + 1, 3, z, "waxed_chiseled_copper");
       }
     }
-    t.box(rows[0], 2, 5, "south");
-    t.box(rows[0], 2, 11, "north");
-    t.box(rows[1], 2, 5, "south");
-    t.box(rows[1], 2, 11, "north");
-    t.box(rows[2], 2, 5, "south", "bonus");
+    VaultFixtures.box(t, rows[0], 2, 5, "south");
+    VaultFixtures.box(t, rows[0], 2, 11, "north");
+    VaultFixtures.box(t, rows[1], 2, 5, "south");
+    VaultFixtures.box(t, rows[1], 2, 11, "north");
+    VaultFixtures.box(t, rows[2], 2, 5, "south", "bonus");
     t.fill(20, 2, 5, 20, 4, 7, "iron_bars");
     t.fill(20, 2, 9, 20, 4, 11, "iron_bars");
     t.fill(21, 1, 6, 23, 1, 10, "waxed_oxidized_cut_copper");
-    t.box(23, 2, 8, "west", "top");
+    VaultFixtures.box(t, 23, 2, 8, "west", "top");
     for (final int[] lantern : new int[][] {{3, 3}, {3, 13}, {12, 8}, {22, 3}, {22, 13}}) {
       t.set(lantern[0], H - 2, lantern[1], of("soul_lantern", "hanging", "true"));
     }
-    t.lamp(7, H - 2, 8, true);
+    VaultFixtures.highLamp(t, 7, H - 2, 8);
     Furnishing.lockers(t, 2, 2, 1, W - 3, 5, 1, "south");
     Furnishing.lockers(t, 2, 2, D - 2, W - 3, 5, D - 2, "north");
     for (final int rx : rows) {

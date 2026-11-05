@@ -5,7 +5,9 @@ import static com.grahambartley.moredoors.tools.structures.template.BlockState.M
 import static com.grahambartley.moredoors.tools.structures.template.BlockState.of;
 
 import com.grahambartley.moredoors.tools.structures.decor.Books;
+import com.grahambartley.moredoors.tools.structures.decor.Furnishing;
 import com.grahambartley.moredoors.tools.structures.decor.Stairs;
+import com.grahambartley.moredoors.tools.structures.decor.VaultFixtures;
 import com.grahambartley.moredoors.tools.structures.template.Template;
 import java.util.Map;
 
@@ -22,7 +24,7 @@ final class Cellar {
 
   static Template build(final String variant) {
     final Template t = new Template("vault/waystation/cellar_" + variant, W, H, D);
-    t.shell(0, 0, 0, W - 1, H - 1, D - 1, of("stone_bricks"), of("cobblestone"), null, true);
+    t.shell(0, 0, 0, W - 1, H - 1, D - 1, of("stone_bricks"), of("cobblestone"), null);
     t.fill(1, 1, 1, W - 2, 1, D - 2, "cobblestone");
     t.fill(0, H - 1, 0, W - 1, H - 1, D - 1, "stone");
     for (int x = 3; x < W - 1; x += 4) {
@@ -33,24 +35,24 @@ final class Cellar {
     if (variant.equals("b")) {
       t.fill(1, 2, 4, 1, 3, 7, "bookshelf");
       t.fill(2, 2, 5, 3, 2, 6, of("spruce_slab", "type", "top"));
-      t.decor(2, 3, 5, "ledger_stack", "east");
-      t.decor(3, 3, 6, "coin_tray", "east");
+      Furnishing.decor(t, 2, 3, 5, "ledger_stack", "east");
+      Furnishing.decor(t, 3, 3, 6, "coin_tray", "east");
       t.set(4, 2, 6, of("spruce_slab", "type", "bottom"));
       t.fill(10, 2, 8, 12, 2, 8, "barrel");
     } else {
       t.fill(1, 2, 5, 2, 2, 7, "barrel");
       t.set(1, 3, 6, "barrel");
       t.fill(10, 2, 9, 12, 2, 9, of("spruce_slab", "type", "top"));
-      t.decor(10, 3, 9, "coin_tray", "north");
-      t.decor(12, 3, 9, "ledger_stack", "north");
+      Furnishing.decor(t, 10, 3, 9, "coin_tray", "north");
+      Furnishing.decor(t, 12, 3, 9, "ledger_stack", "north");
       t.set(11, 2, 8, of("spruce_slab", "type", "bottom"));
     }
     t.set(4, 5, 5, of("lantern", "hanging", "true"));
     t.set(11, 5, 4, of("lantern", "hanging", "true"));
     t.air(W - 1, 2, 5, W - 1, 4, 6);
-    t.lamp(11, 5, 7, false);
-    t.marker(12, 2, 6, "way_out");
-    t.marker(8, 2, 6, "way_out");
+    VaultFixtures.lamp(t, 11, 5, 7);
+    VaultFixtures.marker(t, 12, 2, 6, "way_out");
+    VaultFixtures.marker(t, 8, 2, 6, "way_out");
     t.jigsaw(
         8,
         H - 1,

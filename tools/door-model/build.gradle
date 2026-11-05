@@ -51,3 +51,52 @@ tasks.register('setupDoorArt', Copy) {
 	}
 	into new File(artFolder, 'vanilla')
 }
+
+def shippedAssets = rootProject.file('src/main/resources/assets/more-doors')
+
+def doorModelTask = { String name, String text, List<String> params, Map<String, String> defaults ->
+	tasks.register(name, JavaExec) {
+		group = 'more-doors tools'
+		description = text
+		classpath = sourceSets.main.runtimeClasspath
+		mainClass = 'com.grahambartley.moredoors.tools.doormodel.cli.DoorModelTool'
+		workingDir = rootProject.projectDir
+		def given = params.collectEntries { key -> [(key): providers.gradleProperty(key).orNull] }
+		args name
+		params.each { key ->
+			def value = given[key] != null ? given[key] : defaults[key]
+			if (value != null) {
+				args "--${key}", value.isEmpty() ? 'true' : value
+			}
+		}
+	}
+}
+
+doorModelTask('sliceDoor',
+	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges.',
+	['style', 'assets', 'project', 'profile', 'noPanel', 'framed', 'cull', 'head'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('doorEdges',
+	'Pulls frame ends in off the outer edges of every door cell model. Safe to run twice.',
+	['assets'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('sliceHatch',
+	'Slices a hatch project into its cell, rail, handle and item models and its blockstate.',
+	['style', 'assets', 'particle', 'project'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('previewDoor',
+	'Builds a .bbmodel of a door at several sizes from its shipped models, for the bbmodel MCP to render.',
+	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'out'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('previewHatch',
+	'Builds a .bbmodel of a hatch at several sizes, set in a floor, from its shipped models.',
+	['style', 'assets', 'sizes', 'degrees', 'noSplit', 'floor', 'wall', 'ring', 'shaft', 'underside', 'out'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('doorLineup',
+	'Builds one .bbmodel with every door side by side at one size.',
+	['assets', 'size', 'perRow', 'out'],
+	[assets: shippedAssets.absolutePath])
+doorModelTask('hardwareSheet',
+	'Draws door_hardware.png, the 64x64 sheet of metal swatches the door materials read.',
+	['out'],
+	[out: new File(shippedAssets, 'textures/block/door_hardware.png').absolutePath])

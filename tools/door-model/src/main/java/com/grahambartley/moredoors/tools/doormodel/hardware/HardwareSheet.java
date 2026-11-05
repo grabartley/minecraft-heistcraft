@@ -39,13 +39,32 @@ public final class HardwareSheet {
     return sheet;
   }
 
-  public static void write(final Path file) {
+  public static boolean write(final Path file) {
+    final BufferedImage sheet = draw();
     try {
+      if (Files.exists(file) && samePixels(sheet, ImageIO.read(file.toFile()))) {
+        return false;
+      }
       Files.createDirectories(file.toAbsolutePath().getParent());
-      ImageIO.write(draw(), "png", file.toFile());
+      ImageIO.write(sheet, "png", file.toFile());
+      return true;
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  static boolean samePixels(final BufferedImage a, final BufferedImage b) {
+    if (b == null || a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight()) {
+      return false;
+    }
+    for (int y = 0; y < a.getHeight(); y++) {
+      for (int x = 0; x < a.getWidth(); x++) {
+        if (a.getRGB(x, y) != b.getRGB(x, y)) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   static String colour(

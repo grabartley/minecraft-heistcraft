@@ -1,13 +1,14 @@
 package com.grahambartley.moredoors.tools.doormodel.preview;
 
 import com.grahambartley.moredoors.tools.doormodel.ArtFolder;
+import com.grahambartley.moredoors.tools.doormodel.families.PetDoor;
 import java.nio.file.Path;
 import java.util.List;
 
 public final class DoorPreview {
 
   public static final String DEFAULT_SIZES = "1x2,2x3,3x3,4x4,5x5";
-  public static final String DEFAULT_FLAP = "shut";
+  public static final String DEFAULT_FLAP = PetDoor.FLAPS.get(0);
 
   public record Options(
       String style,

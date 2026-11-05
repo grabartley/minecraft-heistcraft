@@ -95,6 +95,7 @@ class PreviewCommandsTest {
   @ParameterizedTest
   @CsvSource({
     "barn_door, flap, back, '-Pflap is for pet_door only.'",
+    "pet_door, flap, wobble, '-Pflap takes one of [shut, forward, back], not wobble'",
     "barn_door, mechanism, true, '-Pmechanism is for vault_door only.'",
     "vault_door, mechanism, on, '-Pmechanism takes true or false, not on'",
     "barn_door, dyes, red, '-Pdyes is for stained_glass_door only.'",
@@ -200,6 +201,8 @@ class PreviewCommandsTest {
     "degrees, 90.5, '-Pdegrees takes an angle from 0 to 90, not 90.5'",
     "degrees, wide, '-Pdegrees takes a number, not wide'",
     "ring, 1.5, '-Pring takes a whole number, not 1.5'",
+    "ring, -1, '-Pring takes a whole number of 0 or more, not -1'",
+    "shaft, -2, '-Pshaft takes a whole number of 0 or more, not -2'",
     "shaft, deep, '-Pshaft takes a whole number, not deep'",
     "underside, up, '-Punderside takes true or false, not up'",
     "sizes, 3, '-Psizes takes sizes such as -Psizes=1x1,2x2,3x3,4x4,5x5, not 3'"

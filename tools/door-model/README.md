@@ -8,12 +8,12 @@ The module is plain Java with no Minecraft dependency. It is not part of the mod
 
 Every task is in the `more-doors tools` group, so `./gradlew tasks --group "more-doors tools"` lists them with a one line description.
 
-- Parameters are Gradle properties: `-Pstyle=barn_door`. A flag is on when given with no value (`-PnoPanel`) or `=true`.
+- Parameters are Gradle properties: `-Pstyle=barn_door`. A flag is on when given with no value (`-PnoPanel`) or `=true`. Any other parameter given with no value fails.
 - A missing or bad parameter fails the task with a message that names it and shows an example, such as `Missing -Pstyle. For example: -Pstyle=barn_door`.
 - Relative paths are read from the repo root, so the tasks work from any folder.
 - `-Passets` defaults to the repo's `src/main/resources/assets/more-doors`. Point it at a copy to try a change without touching what ships.
 - Blockbench projects and previews live outside the repo, in the art folder `~/blockbench/more_doors`. A door's project is `~/blockbench/more_doors/<style>/<style>.bbmodel` unless `-Pproject` says otherwise. A preview is written to `~/blockbench/more_doors/previews/<name>.bbmodel` unless `-Pout` says otherwise.
-- A missing project, assets folder or other input fails with a message naming the file.
+- A missing project, assets folder or other input fails with a message naming the file. A preview fails with a message telling you to run `setupDoorArt` when the vanilla folder is missing.
 - When a task finishes it prints one line saying what it wrote.
 
 ## Setup
@@ -174,8 +174,8 @@ It prints `<out> <n> cubes`.
 | `noSplit` | off | Make an even width hatch one leaf |
 | `floor` | `block/oak_planks` | The floor texture round the hatch |
 | `wall` | `block/stone_bricks` | The texture of the shaft below |
-| `ring` | `2` | How many blocks of floor round the hatch |
-| `shaft` | `2` | How many blocks deep the shaft is |
+| `ring` | `2` | How many blocks of floor round the hatch, 0 or more |
+| `shaft` | `2` | How many blocks deep the shaft is, 0 or more |
 | `underside` | off | Turn the whole scene over, to see the hatch from below |
 | `out` | `~/blockbench/more_doors/previews/<style>.bbmodel` | Where to write the preview |
 

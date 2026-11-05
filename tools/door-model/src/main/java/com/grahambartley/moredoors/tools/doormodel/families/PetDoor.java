@@ -16,6 +16,7 @@ public final class PetDoor implements DoorFamily {
 
   public static final String STYLE = "pet_door";
   public static final String FLAP = "more-doors:block/pet_door_flap";
+  public static final List<String> FLAPS = List.of("shut", "forward", "back");
   public static final long FLAP_BAND = 64;
   public static final long DOOR_HEIGHT = 56;
 

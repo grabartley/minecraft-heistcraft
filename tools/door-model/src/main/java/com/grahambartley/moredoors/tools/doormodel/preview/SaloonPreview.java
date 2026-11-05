@@ -8,7 +8,8 @@ import java.util.Map;
 
 public final class SaloonPreview {
 
-  public static final List<String> SWINGS = List.of("resting", "forward", "back");
+  public static final String RESTING = "resting";
+  public static final List<String> SWINGS = List.of(RESTING, "forward", "back");
   private static final List<String> HALVES = List.of("lower", "upper");
 
   public record Options(Path assets, String swing, Path out, Path vanilla) {}

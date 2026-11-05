@@ -50,10 +50,13 @@ class PreviewArgsTest {
 
   @Test
   void sizeTakesExactlyOneSize() {
-    assertEquals(List.of(new Size(2, 3)), PreviewArgs.sizes(with("size", "2x3"), "size", "1x2"));
+    assertEquals(new Size(2, 3), PreviewArgs.size(with("size", "2x3"), "size", "1x2"));
     assertEquals(
         "-Psize takes one size such as -Psize=1x2, not 2x3,1x2",
-        failure(() -> PreviewArgs.sizes(with("size", "2x3,1x2"), "size", "1x2")));
+        failure(() -> PreviewArgs.size(with("size", "2x3,1x2"), "size", "1x2")));
+    assertEquals(
+        "-Psize takes one size such as -Psize=1x2, not 0x2",
+        failure(() -> PreviewArgs.size(with("size", "0x2"), "size", "1x2")));
   }
 
   @ParameterizedTest

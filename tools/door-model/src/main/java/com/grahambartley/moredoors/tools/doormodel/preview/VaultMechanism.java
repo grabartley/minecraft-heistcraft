@@ -7,6 +7,7 @@ import java.util.Map;
 
 public final class VaultMechanism {
 
+  public static final String STYLE = "vault_door";
   public static final double COLLAR_Z = -8.5;
   public static final double WHEEL_Z = -9.5;
 

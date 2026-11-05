@@ -16,29 +16,35 @@ final class PreviewArgs {
 
   static List<Size> sizes(final Args args, final String key, final String fallback) {
     final String text = args.optional(key, fallback);
+    final List<Size> sizes = parse(text);
+    if (sizes.isEmpty()) {
+      throw new UsageException(
+          "-P" + key + " takes sizes such as -P" + key + "=" + fallback + ", not " + text);
+    }
+    return sizes;
+  }
+
+  static Size size(final Args args, final String key, final String fallback) {
+    final String text = args.optional(key, fallback);
+    final List<Size> sizes = parse(text);
+    if (sizes.size() != 1) {
+      throw new UsageException(
+          "-P" + key + " takes one size such as -P" + key + "=" + fallback + ", not " + text);
+    }
+    return sizes.get(0);
+  }
+
+  private static List<Size> parse(final String text) {
     try {
       final List<Size> sizes = Size.parseList(text);
-      if (key.equals("size") && sizes.size() != 1) {
-        throw new IllegalArgumentException(text);
-      }
       for (final Size size : sizes) {
         if (size.width() < 1 || size.height() < 1) {
-          throw new IllegalArgumentException(text);
+          return List.of();
         }
       }
       return sizes;
     } catch (final IllegalArgumentException e) {
-      throw new UsageException(
-          "-P"
-              + key
-              + " takes "
-              + (key.equals("size") ? "one size" : "sizes")
-              + " such as -P"
-              + key
-              + "="
-              + fallback
-              + ", not "
-              + text);
+      return List.of();
     }
   }
 

@@ -11,13 +11,12 @@ import com.grahambartley.moredoors.tools.doormodel.preview.Opening;
 import com.grahambartley.moredoors.tools.doormodel.preview.PanelPreview;
 import com.grahambartley.moredoors.tools.doormodel.preview.SaloonPreview;
 import com.grahambartley.moredoors.tools.doormodel.preview.Size;
+import com.grahambartley.moredoors.tools.doormodel.preview.VaultMechanism;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
 final class PreviewCommands {
-
-  private static final String VAULT_DOOR = "vault_door";
 
   private PreviewCommands() {}
 
@@ -29,9 +28,13 @@ final class PreviewCommands {
     if (args.given("flap") && !style.equals(PetDoor.STYLE)) {
       throw new UsageException("-Pflap is for " + PetDoor.STYLE + " only.");
     }
+    final String flap = args.optional("flap", DoorPreview.DEFAULT_FLAP);
+    if (!PetDoor.FLAPS.contains(flap)) {
+      throw new UsageException("-Pflap takes one of " + PetDoor.FLAPS + ", not " + flap);
+    }
     final boolean mechanism = args.flag("mechanism");
-    if (mechanism && !style.equals(VAULT_DOOR)) {
-      throw new UsageException("-Pmechanism is for " + VAULT_DOOR + " only.");
+    if (mechanism && !style.equals(VaultMechanism.STYLE)) {
+      throw new UsageException("-Pmechanism is for " + VaultMechanism.STYLE + " only.");
     }
     final boolean split = !args.flag("noSplit");
     final Path out = out(args, style);
@@ -44,14 +47,14 @@ final class PreviewCommands {
             split,
             args.optional("wall", null),
             dyes,
-            args.optional("flap", DoorPreview.DEFAULT_FLAP),
+            flap,
             mechanism,
             out,
-            ArtFolder.vanilla()));
+            Inputs.vanilla()));
   }
 
   static String previewSaloon(final Args args) {
-    final String swing = args.optional("swing", "resting");
+    final String swing = args.optional("swing", SaloonPreview.RESTING);
     if (!SaloonPreview.SWINGS.contains(swing)) {
       throw new UsageException("-Pswing takes one of " + SaloonPreview.SWINGS + ", not " + swing);
     }
@@ -59,12 +62,12 @@ final class PreviewCommands {
         new SaloonPreview.Options(
             Inputs.assets(args),
             swing,
-            out(args, SaloonDoor.STYLE + (swing.equals("resting") ? "" : "_" + swing)),
-            ArtFolder.vanilla()));
+            out(args, SaloonDoor.STYLE + (swing.equals(SaloonPreview.RESTING) ? "" : "_" + swing)),
+            Inputs.vanilla()));
   }
 
   static String previewPanelDoor(final Args args) {
-    final String style = args.required("style", "shoji_door");
+    final String style = args.required("style", Inputs.PANEL_DOOR_EXAMPLE);
     if (!PanelDoors.DOORS.containsKey(style)) {
       throw new UsageException(
           "-Pstyle takes a panel door, one of "
@@ -89,7 +92,7 @@ final class PreviewCommands {
             args.optional("wall", null),
             tint,
             out,
-            ArtFolder.vanilla()));
+            Inputs.vanilla()));
   }
 
   static String previewHatch(final Args args) {
@@ -100,8 +103,8 @@ final class PreviewCommands {
     }
     final List<Size> sizes = PreviewArgs.sizes(args, "sizes", HatchPreview.DEFAULT_SIZES);
     final boolean split = !args.flag("noSplit");
-    final int ring = args.number("ring", HatchPreview.DEFAULT_RING);
-    final int shaft = args.number("shaft", HatchPreview.DEFAULT_SHAFT);
+    final int ring = atLeastZero("ring", args.number("ring", HatchPreview.DEFAULT_RING));
+    final int shaft = atLeastZero("shaft", args.number("shaft", HatchPreview.DEFAULT_SHAFT));
     final boolean underside = args.flag("underside");
     final Path out = out(args, style);
     return HatchPreview.render(
@@ -117,7 +120,7 @@ final class PreviewCommands {
             shaft,
             underside,
             out,
-            ArtFolder.vanilla()));
+            Inputs.vanilla()));
   }
 
   static String doorLineup(final Args args) {
@@ -125,7 +128,7 @@ final class PreviewCommands {
     if (perRow < 1) {
       throw new UsageException("-PperRow takes a whole number of 1 or more, not " + perRow);
     }
-    final Size size = PreviewArgs.sizes(args, "size", DoorLineup.DEFAULT_SIZE).get(0);
+    final Size size = PreviewArgs.size(args, "size", DoorLineup.DEFAULT_SIZE);
     final List<DoorLineup.Entry> entries = PreviewArgs.entries(args);
     final Path out = out(args, "lineup");
     return DoorLineup.render(
@@ -136,7 +139,14 @@ final class PreviewCommands {
             entries,
             args.optional("wall", null),
             out,
-            ArtFolder.vanilla()));
+            Inputs.vanilla()));
+  }
+
+  private static int atLeastZero(final String key, final int value) {
+    if (value < 0) {
+      throw new UsageException("-P" + key + " takes a whole number of 0 or more, not " + value);
+    }
+    return value;
   }
 
   private static Path out(final Args args, final String name) {

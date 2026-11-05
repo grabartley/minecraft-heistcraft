@@ -52,6 +52,8 @@ tasks.register('setupDoorArt', Copy) {
 	into new File(artFolder, 'vanilla')
 }
 
+def flags = ['noPanel', 'framed', 'cull', 'open', 'noSplit', 'mechanism', 'underside']
+
 def doorModelTask = { String name, String text, List<String> params ->
 	tasks.register(name, JavaExec) {
 		group = 'more-doors tools'
@@ -64,7 +66,7 @@ def doorModelTask = { String name, String text, List<String> params ->
 		params.each { key ->
 			def value = given[key]
 			if (value != null) {
-				args "--${key}", value.isEmpty() ? 'true' : value
+				args "--${key}", value.isEmpty() && flags.contains(key) ? 'true' : value
 			}
 		}
 	}

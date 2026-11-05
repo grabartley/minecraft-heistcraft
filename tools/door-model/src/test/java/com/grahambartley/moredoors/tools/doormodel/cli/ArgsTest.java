@@ -73,20 +73,18 @@ class ArgsTest {
   }
 
   @Test
-  void optionalFallsBackWhenMissingOrBlank() {
+  void optionalFallsBackWhenMissing() {
     assertEquals("fb", Args.parse("x").optional("wall", "fb"));
-    assertEquals("fb", Args.parse("x", "--wall", " ").optional("wall", "fb"));
     assertEquals(null, Args.parse("x").optional("wall", null));
     assertEquals("block/stone", Args.parse("x", "--wall", "block/stone").optional("wall", "fb"));
   }
 
   @ParameterizedTest
   @CsvSource(
-      value = {"NONE, false", "'', false", "false, false", "true, true"},
+      value = {"NONE, false", "false, false", "true, true"},
       nullValues = "NONE")
   void flagReadsTrueOrFalse(final String value, final boolean expected) {
-    final Args args =
-        value == null ? Args.parse("x") : Args.parse("x", "--cull", value.isEmpty() ? " " : value);
+    final Args args = value == null ? Args.parse("x") : Args.parse("x", "--cull", value);
     assertEquals(expected, args.flag("cull"));
   }
 
@@ -103,7 +101,15 @@ class ArgsTest {
     assertEquals(7, Args.parse("x", "--ring", "7").number("ring", 2));
     assertEquals(-3, Args.parse("x", "--ring", "-3").number("ring", 2));
     assertEquals(2, Args.parse("x").number("ring", 2));
-    assertEquals(2, Args.parse("x", "--ring", " ").number("ring", 2));
+  }
+
+  @Test
+  void aGivenOptionWithNoValueIsAnError() {
+    final Args args = Args.parse("x", "--wall", " ", "--ring", "", "--cull", " ", "--head", "");
+    assertEquals("-Pwall needs a value.", failure(() -> args.optional("wall", "fb")));
+    assertEquals("-Pring needs a value.", failure(() -> args.number("ring", 2)));
+    assertEquals("-Pcull needs a value.", failure(() -> args.flag("cull")));
+    assertEquals("-Phead needs a value.", failure(() -> args.decimal("head", 0)));
   }
 
   @ParameterizedTest

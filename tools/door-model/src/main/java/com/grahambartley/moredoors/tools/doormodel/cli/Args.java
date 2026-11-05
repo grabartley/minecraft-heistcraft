@@ -50,13 +50,13 @@ public final class Args {
   }
 
   public String optional(final String key, final String fallback) {
-    final String value = values.get(key);
-    return value == null || value.isBlank() ? fallback : value;
+    final String value = value(key);
+    return value == null ? fallback : value;
   }
 
   public boolean flag(final String key) {
-    final String value = values.get(key);
-    if (value == null || value.isBlank() || value.equals("false")) {
+    final String value = value(key);
+    if (value == null || value.equals("false")) {
       return false;
     }
     if (value.equals("true")) {
@@ -66,8 +66,8 @@ public final class Args {
   }
 
   public int number(final String key, final int fallback) {
-    final String value = values.get(key);
-    if (value == null || value.isBlank()) {
+    final String value = value(key);
+    if (value == null) {
       return fallback;
     }
     try {
@@ -78,8 +78,8 @@ public final class Args {
   }
 
   public double decimal(final String key, final double fallback) {
-    final String value = values.get(key);
-    if (value == null || value.isBlank()) {
+    final String value = value(key);
+    if (value == null) {
       return fallback;
     }
     try {
@@ -87,5 +87,13 @@ public final class Args {
     } catch (final NumberFormatException e) {
       throw new UsageException("-P" + key + " takes a number, not " + value);
     }
+  }
+
+  private String value(final String key) {
+    final String value = values.get(key);
+    if (value != null && value.isBlank()) {
+      throw new UsageException("-P" + key + " needs a value.");
+    }
+    return value;
   }
 }

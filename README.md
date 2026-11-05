@@ -530,7 +530,7 @@ cd minecraft-more-doors
 - `./gradlew runClient` starts the dev client. Add `-Precipe_viewers=true` to include JEI and EMI.
 - `./gradlew runGametest` runs the in-game tests.
 - `./gradlew check` runs formatting, unit tests, side-safety checks, the no-comments check, and a check that the generated structures match their code.
-- `./gradlew tasks --group "more-doors tools"` lists the build tools. They are Gradle modules under [tools/](tools/), kept out of the mod jar. [tools/structures/README.md](tools/structures/README.md) covers the structure generator.
+- `./gradlew tasks --group "more-doors tools"` lists the build tools. Build tools are Gradle modules under [tools/](tools/), such as `tools/structures`, and are kept out of the mod jar. [tools/structures/README.md](tools/structures/README.md) covers the structure generator.
 
 [docs/prd.md](docs/prd.md) says what the mod does and does not do. [docs/standards.md](docs/standards.md) covers how the code is written and tested, and [docs/adr/](docs/adr/) explains why it is built the way it is.
 

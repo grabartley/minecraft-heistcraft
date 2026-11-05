@@ -2,8 +2,8 @@ package com.grahambartley.moredoors.tools.structures;
 
 import com.grahambartley.moredoors.tools.structures.data.WorldgenData;
 import com.grahambartley.moredoors.tools.structures.decor.LoreKeys;
+import com.grahambartley.moredoors.tools.structures.files.GeneratedSync;
 import com.grahambartley.moredoors.tools.structures.files.OutputTree;
-import com.grahambartley.moredoors.tools.structures.files.OwnedFiles;
 import com.grahambartley.moredoors.tools.structures.files.ShippedDiff;
 import com.grahambartley.moredoors.tools.structures.vaults.Vault;
 import com.grahambartley.moredoors.tools.structures.vaults.bank.Bank;
@@ -28,7 +28,7 @@ import java.util.stream.Stream;
 public final class StructureGenerator {
 
   static final String USAGE =
-      "usage: StructureGenerator write <data root> <lang file>\n"
+      "usage: StructureGenerator write <data root> <lang file> <scratch folder>\n"
           + "       StructureGenerator check <data root> <lang file> <scratch folder>";
   static final List<String> OWNED_FOLDERS = List.of("structure", "worldgen", "tags/worldgen");
 
@@ -52,22 +52,36 @@ public final class StructureGenerator {
   }
 
   static List<String> run(final String[] args) {
-    if (args.length == 3 && args[0].equals("write")) {
-      final Path root = Path.of(args[1]);
-      final OutputTree out = new OutputTree(root);
-      final List<String> problems = missingLore(generate(out, root), Path.of(args[2]));
-      final List<String> stale = OwnedFiles.stale(root, OWNED_FOLDERS, out.written());
-      OwnedFiles.delete(root, stale);
-      if (problems.isEmpty()) {
-        System.out.println(
-            "Wrote " + out.written().size() + " generated files and deleted " + stale.size() + ".");
-      }
-      return problems;
+    if (args.length == 4 && args[0].equals("write")) {
+      return write(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
     }
     if (args.length == 4 && args[0].equals("check")) {
       return check(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
     }
     return List.of(USAGE);
+  }
+
+  static List<String> write(final Path root, final Path langFile, final Path scratch) {
+    clean(scratch);
+    final OutputTree out = new OutputTree(scratch);
+    final List<String> problems = missingLore(generate(out, root), langFile);
+    if (!problems.isEmpty()) {
+      return problems;
+    }
+    final GeneratedSync.Result result =
+        GeneratedSync.apply(scratch, out.written(), root, OWNED_FOLDERS);
+    System.out.println(summary(out.written().size(), result));
+    return List.of();
+  }
+
+  static String summary(final int generated, final GeneratedSync.Result result) {
+    return "Generated "
+        + generated
+        + " files, rewrote "
+        + result.rewritten()
+        + " and deleted "
+        + result.deleted()
+        + ".";
   }
 
   static List<String> check(final Path shipped, final Path langFile, final Path scratch) {

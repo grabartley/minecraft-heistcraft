@@ -24,9 +24,9 @@ Writes every generated file:
 | `worldgen/structure/`, `worldgen/structure_set/`, `worldgen/template_pool/vault/`, `worldgen/processor_list/vault/` | Each vault's structure, placement, pools and weathering |
 | `tags/worldgen/structure/`, `tags/worldgen/biome/has_structure/` | The structure and biome tags |
 
-A file is only rewritten when its content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. A file in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes any more is deleted. When it finishes it prints `Wrote <n> generated files and deleted <m>.`
+It builds everything in `tools/structures/build/structures-generate/` first, then copies into `src` only the files whose content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. A file in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes any more is deleted, so hand-made files cannot live in those folders. When it finishes it prints `Generated <n> files, rewrote <k> and deleted <m>.`
 
-It fails, with the missing keys listed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/more-doors/lang/en_us.json` does not have:
+It fails, with the missing keys listed and nothing in `src` changed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/more-doors/lang/en_us.json` does not have:
 
 ```
 lore keys missing from en_us.json: book.more-doors.lore.bank.manager.page2

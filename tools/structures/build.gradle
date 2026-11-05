@@ -28,6 +28,10 @@ checkstyle {
 
 test {
 	useJUnitPlatform()
+	inputs.files(fileTree(rootProject.layout.projectDirectory.dir('src/main/resources/data/more-doors')) {
+		include 'structure/**', 'worldgen/**', 'tags/worldgen/**'
+	}).withPropertyName('shippedFiles').withPathSensitivity(PathSensitivity.RELATIVE)
+	inputs.file(rootProject.layout.projectDirectory.file('src/main/resources/assets/more-doors/lang/en_us.json')).withPropertyName('langFile').withPathSensitivity(PathSensitivity.RELATIVE)
 	testLogging {
 		events 'failed'
 		exceptionFormat 'full'
@@ -42,7 +46,8 @@ tasks.register('generateStructures', JavaExec) {
 	description = 'Writes every generated structure template and worldgen file under src/main/resources/data/more-doors.'
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass = 'com.grahambartley.moredoors.tools.structures.StructureGenerator'
-	args 'write', dataRoot.asFile.absolutePath, langFile.asFile.absolutePath
+	def scratch = layout.buildDirectory.dir('structures-generate')
+	args 'write', dataRoot.asFile.absolutePath, langFile.asFile.absolutePath, scratch.get().asFile.absolutePath
 }
 
 def checkStructures = tasks.register('checkStructures', JavaExec) {

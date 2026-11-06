@@ -23,21 +23,13 @@ on:
         default: alpha
 
 jobs:
-  build:
+  publishing-settings:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-      checks: write
-      pull-requests: write
-      issues: write
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
 
       - name: Check publishing settings
         env:
@@ -63,6 +55,30 @@ jobs:
             exit 1
           fi
 
+  checks:
+    needs: publishing-settings
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      checks: write
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
 
@@ -76,50 +92,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-
-      - name: Check formatting (Spotless)
-        run: ./gradlew spotlessCheck --configuration-cache --build-cache
-
-      - name: Run tests with coverage
-        run: ./gradlew check --configuration-cache --build-cache
-
-      - name: Run gametests
-        timeout-minutes: 15
-        run: ./gradlew runGametest --no-daemon --stacktrace
-
-      - name: Dedicated server smoke boot
-        run: .github/scripts/server-smoke-boot.sh
-
-      - name: Publish test reports
-        uses: mikepenz/action-junit-report@v4
-        if: success() || failure()
-        with:
-          report_paths: |
-            **/build/test-results/*/TEST-*.xml
-            build/gametest-results.xml
-          check_name: |
-            JUnit Test Report
-            Gametest Report
-          detailed_summary: true
-          include_passed: true
-
-      - name: Upload gametest and server logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-run-logs-${{ github.sha }}
-          if-no-files-found: ignore
-          path: |
-            build/gametest/
-            run/logs/
-            run/crash-reports/
-
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
-        if: success() || failure()
-        with:
-          name: coverage-report
-          path: build/reports/jacoco/test/html/
 
       - name: Compute next version
         if: github.event_name == 'workflow_dispatch'
@@ -174,7 +146,7 @@ jobs:
 
       - name: Build release JAR
         if: github.event_name == 'workflow_dispatch'
-        run: ./gradlew build -Pversion=${{ steps.semver.outputs.new_version }}
+        run: ./gradlew assemble -Pversion=${{ steps.semver.outputs.new_version }}
 
       - name: Generate changelog
         if: github.event_name == 'workflow_dispatch'

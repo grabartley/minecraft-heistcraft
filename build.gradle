@@ -50,6 +50,7 @@ loom {
 			name "Game Test"
 			vmArg "-ea"
 			vmArg "-XX:+ExitOnOutOfMemoryError"
+			vmArg "-Xmx3g"
 			runDir "build/gametest"
 			programArgs "--nogui"
 			property "fabric-api.gametest", "true"
@@ -123,6 +124,7 @@ processResources {
 }
 
 tasks.named("runGametest") {
+	timeout = java.time.Duration.ofMinutes(15)
 	doFirst {
 		delete "build/gametest/world"
 	}

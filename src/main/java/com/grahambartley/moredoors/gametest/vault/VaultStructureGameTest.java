@@ -155,11 +155,14 @@ public final class VaultStructureGameTest implements FabricGameTest {
     final VaultStructureRig rig =
         VaultStructureRig.build(
             context.getWorld(), spec.structure(), spec.pool(), chunk, spec.y(), seed);
-    final VaultSite site = rig.adoptAll();
-    proves(context, spec, site);
-    provesItsOwnFittings(context, spec, site);
-    shortcutsFail(context, site);
-    rig.remove();
+    try {
+      final VaultSite site = rig.adoptAll();
+      proves(context, spec, site);
+      provesItsOwnFittings(context, spec, site);
+      shortcutsFail(context, site);
+    } finally {
+      rig.remove();
+    }
   }
 
   private static void proves(final TestContext context, final Spec spec, final VaultSite site) {

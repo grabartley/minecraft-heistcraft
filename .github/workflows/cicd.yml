@@ -22,21 +22,21 @@ on:
           - stable
         default: alpha
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  publishing-settings:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      checks: write
-      pull-requests: write
-      issues: write
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
 
       - name: Check publishing settings
         env:
@@ -62,6 +62,30 @@ jobs:
             exit 1
           fi
 
+  checks:
+    needs: publishing-settings
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      checks: write
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
 
@@ -76,51 +100,7 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      - name: Check formatting (Spotless)
-        run: ./gradlew spotlessCheck --configuration-cache --build-cache
-
-      - name: Run tests with coverage
-        run: ./gradlew check --configuration-cache --build-cache
-
-      - name: Run gametests
-        run: ./gradlew runGametest --no-daemon --stacktrace
-
-      - name: Dedicated server smoke boot
-        run: .github/scripts/server-smoke-boot.sh
-
-      - name: Publish test reports
-        uses: mikepenz/action-junit-report@v4
-        if: success() || failure()
-        with:
-          report_paths: |
-            **/build/test-results/*/TEST-*.xml
-            build/gametest-results.xml
-          check_name: |
-            JUnit Test Report
-            Gametest Report
-          detailed_summary: true
-          include_passed: true
-
-      - name: Upload gametest and server logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-run-logs-${{ github.sha }}
-          if-no-files-found: ignore
-          path: |
-            build/gametest/
-            run/logs/
-            run/crash-reports/
-
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
-        if: success() || failure()
-        with:
-          name: coverage-report
-          path: build/reports/jacoco/test/html/
-
       - name: Compute next version
-        if: github.event_name == 'workflow_dispatch'
         id: semver
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -161,7 +141,6 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Map release type to Modrinth/CurseForge version type
-        if: github.event_name == 'workflow_dispatch'
         id: release_meta
         run: |
           case "${{ inputs.release_type }}" in
@@ -171,11 +150,9 @@ jobs:
           esac
 
       - name: Build release JAR
-        if: github.event_name == 'workflow_dispatch'
-        run: ./gradlew build -Pversion=${{ steps.semver.outputs.new_version }}
+        run: ./gradlew assemble -Pversion=${{ steps.semver.outputs.new_version }}
 
       - name: Generate changelog
-        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -194,7 +171,6 @@ jobs:
           cat release-notes.md
 
       - name: Create GitHub tag
-        if: github.event_name == 'workflow_dispatch'
         uses: mathieudutour/github-tag-action@v6.2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -202,7 +178,6 @@ jobs:
           tag_prefix: v
 
       - name: Create GitHub release
-        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.semver.outputs.new_version }}
@@ -213,21 +188,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to Modrinth
-        if: github.event_name == 'workflow_dispatch'
         run: ./gradlew modrinth -Pversion=${{ steps.semver.outputs.new_version }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MOD_RELEASE_TYPE: ${{ steps.release_meta.outputs.modrinth_type }}
 
       - name: Publish to CurseForge
-        if: github.event_name == 'workflow_dispatch'
         run: ./gradlew curseforge -Pversion=${{ steps.semver.outputs.new_version }}
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           MOD_RELEASE_TYPE: ${{ steps.release_meta.outputs.modrinth_type }}
 
       - name: Create and apply release milestone
-        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 5
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

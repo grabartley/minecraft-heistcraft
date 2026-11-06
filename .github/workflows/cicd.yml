@@ -25,6 +25,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       checks: write
@@ -83,6 +84,7 @@ jobs:
         run: ./gradlew check --configuration-cache --build-cache
 
       - name: Run gametests
+        timeout-minutes: 15
         run: ./gradlew runGametest --no-daemon --stacktrace
 
       - name: Dedicated server smoke boot
@@ -227,6 +229,7 @@ jobs:
           MOD_RELEASE_TYPE: ${{ steps.release_meta.outputs.modrinth_type }}
 
       - name: Create and apply release milestone
+        timeout-minutes: 5
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:

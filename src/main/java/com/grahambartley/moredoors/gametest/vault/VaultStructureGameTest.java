@@ -418,12 +418,15 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.waitAndRun(
         SETTLE_TICKS,
         () -> {
-          final VaultSite site = rig.site();
-          context.assertTrue(
-              site.fixtures(VaultFixture.CLERK_POST).size() == 4, "Clerk posts were missed");
-          context.assertTrue(
-              site.fixtures(VaultFixture.SEALED_DOOR).size() == 3, "Doors were missed");
-          rig.remove();
+          try {
+            final VaultSite site = rig.site();
+            context.assertTrue(
+                site.fixtures(VaultFixture.CLERK_POST).size() == 4, "Clerk posts were missed");
+            context.assertTrue(
+                site.fixtures(VaultFixture.SEALED_DOOR).size() == 3, "Doors were missed");
+          } finally {
+            rig.remove();
+          }
           context.complete();
         });
   }
@@ -449,17 +452,20 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.waitAndRun(
         SETTLE_TICKS,
         () -> {
-          final VaultSite site = rig.site();
-          final int found = site.fixtures(VaultFixture.CLERK_POST).size();
-          final int guards =
-              (int)
-                  VaultGarrison.enemies(context.getWorld(), site).stream()
-                      .filter(ClerkEntity.class::isInstance)
-                      .count();
-          chunks.forEach(pos -> force(world, pos, false));
-          context.assertTrue(found > known, "The test needs a post found late, got " + found);
-          context.assertTrue(guards == found - known, "One clerk per late post, got " + guards);
-          rig.remove();
+          try {
+            final VaultSite site = rig.site();
+            final int found = site.fixtures(VaultFixture.CLERK_POST).size();
+            final int guards =
+                (int)
+                    VaultGarrison.enemies(context.getWorld(), site).stream()
+                        .filter(ClerkEntity.class::isInstance)
+                        .count();
+            context.assertTrue(found > known, "The test needs a post found late, got " + found);
+            context.assertTrue(guards == found - known, "One clerk per late post, got " + guards);
+          } finally {
+            chunks.forEach(pos -> force(world, pos, false));
+            rig.remove();
+          }
           context.complete();
         });
   }

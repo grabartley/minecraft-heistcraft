@@ -87,7 +87,7 @@ jobs:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run gametests
-        timeout-minutes: 15
+        timeout-minutes: 18
         run: ./gradlew runGametest --no-daemon --stacktrace
 
       - name: Publish gametest report

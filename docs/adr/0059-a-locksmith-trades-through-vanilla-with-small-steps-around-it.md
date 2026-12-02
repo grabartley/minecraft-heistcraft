@@ -7,7 +7,7 @@
 
 [Issue #162](https://github.com/grabartley/minecraft-heistcraft/issues/162) adds a villager who sells locks and copies keys. Five things in vanilla do not fit that, checked against the 1.21.1 source:
 
-- A villager takes two random offers from a level's pool. PRD 5.18 lists every offer a level has.
+- A villager takes two random offers from a level's pool. PRD 5.7 lists every offer a level has.
 - `TradeOffer` has a fixed result, and each buy slot takes one exact item. A key can be any of five metals.
 - `TradeOutputSlot` does call `onCraftByPlayer` on the stack, on the click path. A shift click calls it on a copy, after the real stack has moved, so a lock would go in with no id and the key would match nothing.
 - A shift click repeats while the result is the same item.

@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-RUN_DIR=run
+RUN_DIR=build/server-smoke
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
@@ -45,6 +45,7 @@ drain_log() {
   TEE_PID=
 }
 
+rm -rf "$RUN_DIR"
 mkdir -p "$RUN_DIR"
 echo "eula=true" > "$RUN_DIR/eula.txt"
 touch "$RUN_DIR/server.properties"
@@ -52,7 +53,7 @@ touch "$RUN_DIR/server.properties"
 mkfifo "$FIFO" "$OUT_FIFO"
 tee "$LOG" < "$OUT_FIFO" &
 TEE_PID=$!
-./gradlew runServer --no-daemon --stacktrace --args="nogui" < "$FIFO" > "$OUT_FIFO" 2>&1 &
+./gradlew runServerSmoke --no-daemon --stacktrace < "$FIFO" > "$OUT_FIFO" 2>&1 &
 SERVER_PID=$!
 exec 3> "$FIFO"
 

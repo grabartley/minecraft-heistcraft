@@ -83,6 +83,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0080](0080-a-held-key-turns-the-lock-and-a-vault-locks-its-own-boxes.md) | A held key turns the lock, and a vault locks its own boxes |
 | [0081](0081-every-door-plays-a-blockbench-clip.md) | Every door plays a Blockbench clip |
 | [0082](0082-build-tools-are-java-gradle-modules.md) | Build tools are Java Gradle modules |
+| [0083](0083-unit-tests-run-inside-fabrics-class-loader.md) | Unit tests run inside Fabric's class loader |
+| [0084](0084-enemies-and-moving-props-are-geckolib-models.md) | Enemies and moving props are GeckoLib models |
 
 ## Writing A New Record
 

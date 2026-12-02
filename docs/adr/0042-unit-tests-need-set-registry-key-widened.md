@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-01
+- **Amended by [ADR 0083](0083-unit-tests-run-inside-fabrics-class-loader.md):** the `test` source set now starts through Fabric Loader. This record still holds for `clientTest`.
 
 ## Context
 

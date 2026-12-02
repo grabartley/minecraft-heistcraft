@@ -35,7 +35,7 @@ public final class MinecraftBootstrapExtension implements BeforeAllCallback, Aft
     SharedConstants.createGameVersion();
     try {
       Bootstrap.initialize();
-    } catch (final Throwable yarnMappedBootstrapVerifyErrorAfterRegistriesArePopulated) {
+    } catch (final VerifyError plainJvmClientTestsStopHereAfterRegistriesArePopulated) {
     }
   }
 }

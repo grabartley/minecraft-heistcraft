@@ -1,8 +1,8 @@
-# More Doors: Product Requirements
+# HeistCraft: Product Requirements
 
 ## How To Read This Document
 
-This document states **what More Doors is**: the use cases it serves, who is allowed to do what, which side enforces each rule, and what it deliberately does not do. It is the reference for whether a proposed behaviour belongs in the mod.
+This document states **what HeistCraft is**: the use cases it serves, who is allowed to do what, which side enforces each rule, and what it deliberately does not do. It is the reference for whether a proposed behaviour belongs in the mod.
 
 It holds **no status**. Nothing here says what is built, in progress, or blocked, because progress lives on the project board and a second copy of it would drift within a week. A requirement belongs here whether it shipped months ago or has not been started. If merging a pull request would require editing this document, something in it is status and should be removed.
 
@@ -18,7 +18,7 @@ Minecraft ships one door shape. It is one block wide, two blocks high, swings on
 
 ### What The Mod Is
 
-More Doors makes doors match the buildings players actually build. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, so the player builds the shape and the door conforms to it. It adds styles vanilla lacks, doors that move in ways vanilla's cannot (sliding aside, rising into the ceiling, lowering into a bridge, opening in halves, or opening by themselves), and physical locks and keys that work on **every door in the game**, including the plain oak door a player placed long before installing the mod.
+HeistCraft makes doors match the buildings players actually build. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, so the player builds the shape and the door conforms to it. It adds styles vanilla lacks, doors that move in ways vanilla's cannot (sliding aside, rising into the ceiling, lowering into a bridge, opening in halves, or opening by themselves), and physical locks and keys that work on **every door in the game**, including the plain oak door a player placed long before installing the mod.
 
 ### What Makes It Different
 
@@ -32,7 +32,7 @@ More Doors makes doors match the buildings players actually build. A single door
 
 ### Non-Goals
 
-More Doors is not a protection mod. It has no claims, no player regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
+HeistCraft is not a protection mod. It has no claims, no player regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
 
 It is not a decoration mod that happens to include doors. Every style it adds is a working door that participates in knocking, in locking unless a style's own rule says otherwise, and in sizing unless a style's own rule fixes its size. It does not add door-adjacent furniture. Blocks that serve a lock or a door's use, such as the doorbell, the keyhole switch, and the Locksmith's Bench, are not furniture. Nor are the decorative blocks that dress generated structures, which have no recipe and are never sold.
 
@@ -620,7 +620,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 #### Feature Sections
 
-Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/moredoors <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.11 and 5.16 to 5.26 are these defaults.
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.11 and 5.16 to 5.26 are these defaults.
 
 | Section | Option | Default | Range |
 |---|---|---|---|
@@ -965,7 +965,7 @@ The player sets a camouflage door into a brick wall. Shut, it is a brick wall, w
 | CAMO-10 | The look is drawn from whatever the active resource pack supplies for the copied block |
 | CAMO-11 | Shut, a camouflage door counts as an opaque full block for light, shading and hidden faces, so nothing around it changes |
 | CAMO-12 | The look is set per cell, both on placement and by hand. Sneak and use changes the cell that was clicked |
-| CAMO-13 | Blocks tinted by biome are named by the `more-doors:camouflage_tinted` block tag, which holds grass blocks and can be added to by a data pack. `camouflageCopiesTinted` off stops those blocks being copied, and looks already on a door stay |
+| CAMO-13 | Blocks tinted by biome are named by the `heistcraft:camouflage_tinted` block tag, which holds grass blocks and can be added to by a data pack. `camouflageCopiesTinted` off stops those blocks being copied, and looks already on a door stay |
 
 **Not supported:** copying a block that is not a full cube, which rules out leaves, since they are see-through and not solid; a door that hides by sliding; a door that keeps its look on the item.
 
@@ -1209,7 +1209,7 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 
 ## 6. Permissions
 
-More Doors has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration.
+HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration.
 
 **The adversary is a modified client.** Every rule that matters is decided on the server. Hiding a control, greying out a field, or omitting a screen is never the enforcement of a rule.
 

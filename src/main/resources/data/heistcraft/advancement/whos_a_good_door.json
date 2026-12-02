@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:pet_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.whos_a_good_door.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.whos_a_good_door.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "seen": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "pet_door_seen"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "seen"
+    ]
+  ]
+}

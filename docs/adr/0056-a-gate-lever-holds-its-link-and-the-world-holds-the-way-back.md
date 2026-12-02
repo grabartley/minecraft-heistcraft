@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #187](https://github.com/grabartley/minecraft-more-doors/issues/187) stops padlocks fitting a portcullis and adds a lever that raises and lowers it with no wire. A lever must always show the real state of its gate, however the gate moved, and the issue says not to poll.
+[Issue #187](https://github.com/grabartley/minecraft-heistcraft/issues/187) stops padlocks fitting a portcullis and adds a lever that raises and lowers it with no wire. A lever must always show the real state of its gate, however the gate moved, and the issue says not to poll.
 
 That needs two directions. A pull goes from lever to gate. A gate that moves must find every lever that points at it. A lever can be in another chunk from its gate, or not loaded at all.
 

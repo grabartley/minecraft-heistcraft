@@ -13,7 +13,7 @@ Freezing the registries is not an option. Tests build blocks and items on purpos
 
 ## Decision
 
-`MinecraftBootstrapExtension` takes a snapshot of the block and item holder maps before each test class and, after the class, removes every holder the class added. `IntrusiveHolders` does the snapshot and the removal. `more-doors.accesswidener` makes `SimpleRegistry.intrusiveValueToEntry` accessible so it can.
+`MinecraftBootstrapExtension` takes a snapshot of the block and item holder maps before each test class and, after the class, removes every holder the class added. `IntrusiveHolders` does the snapshot and the removal. `heistcraft.accesswidener` makes `SimpleRegistry.intrusiveValueToEntry` accessible so it can.
 
 This is the same thing the game does at freeze time, done per test class. A block keeps its own registry entry, so a block a test still holds keeps working after its holder is removed from the map.
 

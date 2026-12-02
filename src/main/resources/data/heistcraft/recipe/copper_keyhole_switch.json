@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "heistcraft_keyhole_switch",
+  "ingredients": [
+    {
+      "item": "heistcraft:copper_lock"
+    },
+    {
+      "item": "minecraft:stone_button"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:copper_keyhole_switch",
+    "count": 1
+  }
+}

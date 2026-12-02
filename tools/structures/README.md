@@ -1,12 +1,12 @@
 # Structure generator
 
-This Gradle module writes every vault heist template, every village hideout, and their worldgen data under `src/main/resources/data/more-doors`. It also adds the audit exemption and the paved entrance to the five village locksmith shops. A generated file is never edited by hand. Change the Java that builds it and run the generator again.
+This Gradle module writes every vault heist template, every village hideout, and their worldgen data under `src/main/resources/data/heistcraft`. It also adds the audit exemption and the paved entrance to the five village locksmith shops. A generated file is never edited by hand. Change the Java that builds it and run the generator again.
 
 The module is plain Java with no Minecraft dependency. It is not part of the mod jar. You only need the JDK the mod already uses.
 
 ## Tasks
 
-Both tasks are in the `more-doors tools` group, so `./gradlew tasks --group "more-doors tools"` lists them. Neither takes any parameters, and both find the repo's files themselves, so they work from any folder.
+Both tasks are in the `heistcraft tools` group, so `./gradlew tasks --group "heistcraft tools"` lists them. Neither takes any parameters, and both find the repo's files themselves, so they work from any folder.
 
 ### generateStructures
 
@@ -16,7 +16,7 @@ Both tasks are in the `more-doors tools` group, so `./gradlew tasks --group "mor
 
 Writes every generated file:
 
-| Folder under `src/main/resources/data/more-doors` | What is in it |
+| Folder under `src/main/resources/data/heistcraft` | What is in it |
 |---|---|
 | `structure/vault/` | Every vault template (`.nbt`) |
 | `structure/village/<biome>/hideout.nbt` | The five village hideouts |
@@ -26,10 +26,10 @@ Writes every generated file:
 
 It builds everything in `tools/structures/build/structures-generate/` first, then copies into `src` only the files whose content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. A file in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes any more is deleted, so hand-made files cannot live in those folders. When it finishes it prints `Generated <n> files, rewrote <k> and deleted <m>.`
 
-It fails, with the missing keys listed and nothing in `src` changed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/more-doors/lang/en_us.json` does not have:
+It fails, with the missing keys listed and nothing in `src` changed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/heistcraft/lang/en_us.json` does not have:
 
 ```
-lore keys missing from en_us.json: book.more-doors.lore.bank.manager.page2
+lore keys missing from en_us.json: book.heistcraft.lore.bank.manager.page2
 ```
 
 ### checkStructures
@@ -51,9 +51,9 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 
 ## Making a change
 
-1. Edit the builder for the structure in `src/main/java/com/grahambartley/moredoors/tools/structures/vaults/`. Parts shared by several structures live in `decor/`, the vault room jacket and pools in `world/`, and each vault's placement and biomes in `data/`.
+1. Edit the builder for the structure in `src/main/java/com/grahambartley/heistcraft/tools/structures/vaults/`. Parts shared by several structures live in `decor/`, the vault room jacket and pools in `world/`, and each vault's placement and biomes in `data/`.
 2. Run `./gradlew :tools:structures:generateStructures`.
-3. Look at the changed files with `git status`. Load the template in the dev client to see it, with a structure block or `/place template more-doors:<path>`.
+3. Look at the changed files with `git status`. Load the template in the dev client to see it, with a structure block or `/place template heistcraft:<path>`.
 4. Run `./gradlew :tools:structures:test :tools:structures:checkStructures` and commit the code and the generated files together.
 
 ## Layout
@@ -70,7 +70,7 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 
 ## Lore books
 
-Call `Books.loreLectern(t, x, y, z, facing, place, slug, title)` to put a two page book on a lectern, or add a page count as the last argument. Its text comes from `book.more-doors.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. Use `Books.loreBook` alone for a book in a chest or other container, and add the keys it collects to the template with `addLoreKeys`. `Books.notice` does the same for a sign, with `sign.more-doors.notice.<place>.<slug>.line1` onward. The generator fails if one of those keys is missing.
+Call `Books.loreLectern(t, x, y, z, facing, place, slug, title)` to put a two page book on a lectern, or add a page count as the last argument. Its text comes from `book.heistcraft.lore.<place>.<slug>.title` and `.page1` onward in `en_us.json`. Use `Books.loreBook` alone for a book in a chest or other container, and add the keys it collects to the template with `addLoreKeys`. `Books.notice` does the same for a sign, with `sign.heistcraft.notice.<place>.<slug>.line1` onward. The generator fails if one of those keys is missing.
 
 ## Exemptions from the structure audit
 

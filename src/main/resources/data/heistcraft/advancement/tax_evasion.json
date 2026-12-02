@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:sovereign_key"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.tax_evasion.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.tax_evasion.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "auditor_defeated"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

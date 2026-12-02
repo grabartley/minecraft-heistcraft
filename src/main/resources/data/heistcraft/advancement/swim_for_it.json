@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:copper_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.swim_for_it.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.swim_for_it.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "flood_escaped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #169](https://github.com/grabartley/minecraft-more-doors/issues/169) adds a door for a horizontal opening. One item fills a rectangle of floor, up to five by five, and acts as one block (HATCH-2 to HATCH-8). `FrameDetector` only searches a vertical plane, and vanilla's `DoorBlock` is two blocks tall with a hinge and half that a hatch has no use for, so `HatchBlock` is not a `DoorBlock`. The rest of the door core still has to work: the structure record, the attachment store, the dismantler, redstone, locks, and knocking. A later style takes two seconds to move, so the motion time has to belong to the style.
+[Issue #169](https://github.com/grabartley/minecraft-heistcraft/issues/169) adds a door for a horizontal opening. One item fills a rectangle of floor, up to five by five, and acts as one block (HATCH-2 to HATCH-8). `FrameDetector` only searches a vertical plane, and vanilla's `DoorBlock` is two blocks tall with a hinge and half that a hatch has no use for, so `HatchBlock` is not a `DoorBlock`. The rest of the door core still has to work: the structure record, the attachment store, the dismantler, redstone, locks, and knocking. A later style takes two seconds to move, so the motion time has to belong to the style.
 
 ## Decision
 

@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/customs_house/temperate/hall_a",
+        "processors": "heistcraft:vault/tidewashed",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/customs_house/temperate/hall_b",
+        "processors": "heistcraft:vault/tidewashed",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

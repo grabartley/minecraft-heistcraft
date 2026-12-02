@@ -5,12 +5,12 @@
 
 ## Context
 
-[Issue #163](https://github.com/grabartley/minecraft-more-doors/issues/163) adds a locksmith's shop to new villages, at most one per village, without overriding vanilla's pool JSON. Fabric has no structure pool helper in this version.
+[Issue #163](https://github.com/grabartley/minecraft-heistcraft/issues/163) adds a locksmith's shop to new villages, at most one per village, without overriding vanilla's pool JSON. Fabric has no structure pool helper in this version.
 
 Two things needed checking against the 1.21.1 source:
 
 - Weights cannot limit a count. `StructurePool` repeats an element by its weight in one flat list, and `StructurePoolGenerator.generatePiece` walks a shuffled copy of that list for every jigsaw. Nothing counts what was placed. A test with the limit removed found two shops in the third plains seed it tried.
-- The config is per world, and `ServerConfigSync` loads it in `SERVER_STARTING`. Dynamic registries are built before that, so pools can be changed in the same event. Adding the shop only when the option is on would tie the result to listener order, and would make `/moredoors locksmith locksmithShopsEnabled` need a restart.
+- The config is per world, and `ServerConfigSync` loads it in `SERVER_STARTING`. Dynamic registries are built before that, so pools can be changed in the same event. Adding the shop only when the option is on would tie the result to listener order, and would make `/heistcraft locksmith locksmithShopsEnabled` need a restart.
 
 ## Decision
 

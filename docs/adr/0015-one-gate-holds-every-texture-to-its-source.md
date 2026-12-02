@@ -10,11 +10,11 @@
 
 > Generating the PNG in a build task would remove the duplication outright and is deliberately not done: it puts an image-writing dependency into the build for one asset. Revisit it once there is a second.
 
-There are now twenty-eight. The first-release style list agreed on [issue #19](https://github.com/grabartley/minecraft-more-doors/issues/19) is nine styles, and each carries two door half-textures and an item sprite, on top of the icon.
+There are now twenty-eight. The first-release style list agreed on [issue #19](https://github.com/grabartley/minecraft-heistcraft/issues/19) is nine styles, and each carries two door half-textures and an item sprite, on top of the icon.
 
 `ModIconTest` was written for exactly one asset. It hardcodes one source path, one manifest field, and one scale factor. Copying it nine times, or twenty-seven times, is the failure it was written to prevent, wearing a different hat: the gate stops being the thing that catches drift and becomes another thing that drifts.
 
-The drift itself is not hypothetical. Two artifacts describe every image. Editing `art/block/barn_door_top.sprite.txt` without regenerating `assets/more-doors/textures/block/barn_door_top.png` ships the old pixels behind a diff that claims otherwise, and nothing about the review path would show it.
+The drift itself is not hypothetical. Two artifacts describe every image. Editing `art/block/barn_door_top.sprite.txt` without regenerating `assets/heistcraft/textures/block/barn_door_top.png` ships the old pixels behind a diff that claims otherwise, and nothing about the review path would show it.
 
 ## Decision
 
@@ -24,9 +24,9 @@ The drift itself is not hypothetical. Two artifacts describe every image. Editin
 
 | Source | Shipped |
 |---|---|
-| `art/block/<name>.sprite.txt` | `assets/more-doors/textures/block/<name>.png` |
-| `art/item/<name>.sprite.txt` | `assets/more-doors/textures/item/<name>.png` |
-| `art/icon.sprite.txt` | `assets/more-doors/icon.png`, scaled 16x |
+| `art/block/<name>.sprite.txt` | `assets/heistcraft/textures/block/<name>.png` |
+| `art/item/<name>.sprite.txt` | `assets/heistcraft/textures/item/<name>.png` |
+| `art/icon.sprite.txt` | `assets/heistcraft/icon.png`, scaled 16x |
 
 `DoorStyleResources` in the test source set resolves, for one style name, every file that style must ship: its blockstate, its eight block models, its item model, its recipe, its loot table, and its three sprite-source-to-PNG pairs. `DoorStyleResourcesTest` runs it once per entry in `ModDoors.DEFINITIONS`, so the gate's coverage is derived from the style list rather than maintained alongside it. Adding a style to that list and forgetting its loot table fails the build naming the missing path, which is the quiet failure [ADR 0008](0008-one-registration-site-per-door-style.md) is built around avoiding.
 

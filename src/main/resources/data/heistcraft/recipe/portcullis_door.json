@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "heistcraft_door",
+  "pattern": [
+    "##",
+    "PP",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "item": "minecraft:dark_oak_planks"
+    }
+  },
+  "result": {
+    "id": "heistcraft:portcullis_door",
+    "count": 3
+  }
+}

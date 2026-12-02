@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0039 let an entity through a pet door only if it was a `TameableEntity` reporting itself tamed. COMPAT-11 says entities from other mods are treated by what they are. A tamed pet from another mod that implements vanilla's `Tameable` interface without extending `TameableEntity` counted as untamed. [Issue #156](https://github.com/grabartley/minecraft-more-doors/issues/156) asked for the docs and the behaviour to agree.
+ADR 0039 let an entity through a pet door only if it was a `TameableEntity` reporting itself tamed. COMPAT-11 says entities from other mods are treated by what they are. A tamed pet from another mod that implements vanilla's `Tameable` interface without extending `TameableEntity` counted as untamed. [Issue #156](https://github.com/grabartley/minecraft-heistcraft/issues/156) asked for the docs and the behaviour to agree.
 
 ## Decision
 

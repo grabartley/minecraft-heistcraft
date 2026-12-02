@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:trip_wire",
+  "display": {
+    "icon": {
+      "id": "heistcraft:alarm_tumbler"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.security_theatre.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.security_theatre.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "alarm_heard_with_key"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

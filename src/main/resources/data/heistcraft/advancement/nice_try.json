@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:sweet_spot",
+  "display": {
+    "icon": {
+      "id": "heistcraft:netherite_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.nice_try.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.nice_try.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "refused": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "pick_refused"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "refused"
+    ]
+  ]
+}

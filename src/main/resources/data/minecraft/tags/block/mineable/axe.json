@@ -1,19 +1,19 @@
 {
   "values": [
-    "more-doors:locksmith_bench",
-    "more-doors:barn_door",
-    "more-doors:oak_hatch",
-    "more-doors:saloon_door",
-    "more-doors:screen_door",
-    "more-doors:shoji_door",
-    "more-doors:windowed_door",
-    "more-doors:keep_door",
-    "more-doors:porthole_door",
-    "more-doors:mushroom_door",
-    "more-doors:bookshelf_door",
-    "more-doors:dutch_door",
-    "more-doors:pet_door",
-    "more-doors:curtain_door",
-    "more-doors:drawbridge_door"
+    "heistcraft:locksmith_bench",
+    "heistcraft:barn_door",
+    "heistcraft:oak_hatch",
+    "heistcraft:saloon_door",
+    "heistcraft:screen_door",
+    "heistcraft:shoji_door",
+    "heistcraft:windowed_door",
+    "heistcraft:keep_door",
+    "heistcraft:porthole_door",
+    "heistcraft:mushroom_door",
+    "heistcraft:bookshelf_door",
+    "heistcraft:dutch_door",
+    "heistcraft:pet_door",
+    "heistcraft:curtain_door",
+    "heistcraft:drawbridge_door"
   ]
 }

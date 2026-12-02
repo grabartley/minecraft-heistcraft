@@ -102,7 +102,7 @@ fi
 
 drain_log
 
-for marker in '[Server thread/INFO] (more-doors) More Doors server config loaded from ' 'All dimensions are saved'; do
+for marker in '[Server thread/INFO] (heistcraft) HeistCraft server config loaded from ' 'All dimensions are saved'; do
   if ! grep -qF "$marker" "$LOG"; then
     echo "::error::Server log is missing '${marker}'"
     exit 1

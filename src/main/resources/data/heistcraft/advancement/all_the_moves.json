@@ -1,0 +1,75 @@
+{
+  "parent": "heistcraft:door_to_door",
+  "display": {
+    "icon": {
+      "id": "heistcraft:portcullis_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.all_the_moves.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.all_the_moves.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "swing": {
+      "trigger": "heistcraft:door_opened",
+      "conditions": {
+        "motions": [
+          "swing"
+        ]
+      }
+    },
+    "slide": {
+      "trigger": "heistcraft:door_opened",
+      "conditions": {
+        "motions": [
+          "slide_toward_first",
+          "slide_toward_last"
+        ]
+      }
+    },
+    "rise": {
+      "trigger": "heistcraft:door_opened",
+      "conditions": {
+        "motions": [
+          "rise"
+        ]
+      }
+    },
+    "part": {
+      "trigger": "heistcraft:door_opened",
+      "conditions": {
+        "motions": [
+          "part"
+        ]
+      }
+    },
+    "lower": {
+      "trigger": "heistcraft:door_opened",
+      "conditions": {
+        "motions": [
+          "lower"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "swing"
+    ],
+    [
+      "slide"
+    ],
+    [
+      "rise"
+    ],
+    [
+      "part"
+    ],
+    [
+      "lower"
+    ]
+  ]
+}

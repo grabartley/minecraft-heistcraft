@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:saloon_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.anybody_home.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.anybody_home.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "knocked": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "knocked"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "knocked"
+    ]
+  ]
+}

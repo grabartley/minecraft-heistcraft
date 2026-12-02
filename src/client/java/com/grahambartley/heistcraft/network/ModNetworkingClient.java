@@ -1,0 +1,56 @@
+package com.grahambartley.heistcraft.network;
+
+import com.grahambartley.heistcraft.HeistCraftClient;
+import com.grahambartley.heistcraft.client.camouflage.CamouflageRebuilds;
+import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
+import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
+import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
+import com.grahambartley.heistcraft.menu.LockpickingScreenHandler;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+
+public final class ModNetworkingClient {
+
+  private ModNetworkingClient() {}
+
+  public static void register() {
+    ClientPlayNetworking.registerGlobalReceiver(
+        SyncServerConfigPayload.ID,
+        (payload, context) -> HeistCraftClient.serverConfig().receive(payload.config()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        DoorLockSyncPayload.ID,
+        (payload, context) ->
+            HeistCraftClient.doorLocks().receive(payload.replacesEverything(), payload.entries()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        CamouflageSyncPayload.ID,
+        (payload, context) ->
+            CamouflageRebuilds.rebuild(
+                context.client().world,
+                HeistCraftClient.camouflage()
+                    .receive(payload.replacesEverything(), payload.entries())));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PickingSyncPayload.ID,
+        (payload, context) -> HeistCraftClient.picking().receive(payload.pickers()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PickFeelPayload.ID,
+        (payload, context) -> {
+          if (context.player().currentScreenHandler instanceof LockpickingScreenHandler handler) {
+            handler.reportFeel(payload.turn(), payload.strain(), payload.stuck(), payload.finish());
+          }
+        });
+    ClientPlayNetworking.registerGlobalReceiver(
+        VaultBandPayload.ID, (payload, context) -> VaultSiren.receive(payload.band()));
+    ClientPlayNetworking.registerGlobalReceiver(
+        VaultHeatPayload.ID, (payload, context) -> VaultHeatHud.receive(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        RangedSoundPayload.ID,
+        (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (handler, client) -> {
+          HeistCraftClient.serverConfig().clear();
+          HeistCraftClient.doorLocks().clear();
+          HeistCraftClient.camouflage().clear();
+          HeistCraftClient.picking().clear();
+        });
+  }
+}

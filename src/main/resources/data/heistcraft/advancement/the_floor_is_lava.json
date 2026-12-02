@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:iron_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.the_floor_is_lava.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.the_floor_is_lava.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "pour_escaped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

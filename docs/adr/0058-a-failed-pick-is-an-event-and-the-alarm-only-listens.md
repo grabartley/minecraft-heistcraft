@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #165](https://github.com/grabartley/minecraft-more-doors/issues/165) lets a lock ring when a pick fails on it. Picking had no hook for failure. `LockFeedback.give` sees most outcomes, but it also handles rattles and refusals that have nothing to do with picking, and a slip that keeps the pick does not go through it at all.
+[Issue #165](https://github.com/grabartley/minecraft-heistcraft/issues/165) lets a lock ring when a pick fails on it. Picking had no hook for failure. `LockFeedback.give` sees most outcomes, but it also handles rattles and refusals that have nothing to do with picking, and a slip that keeps the pick does not go through it at all.
 
 An alarm reaches doorbells and keyhole switches. Neither has any record of where it is.
 
@@ -17,7 +17,7 @@ An alarm reaches doorbells and keyhole switches. Neither has any record of where
 
 **`AlarmListener` does the rest, and is a separate class.** `AlarmDecision` is the pure yes or no, and the cooldown is keyed by the lock's position in its dimension.
 
-**`alarmed` is a field on `DoorLock` with a default.** The codec reads it as optional, so a save from before this change loads as not alarmed. The item carries a `more-doors:alarmed` component. Fitting reads it, and `asItem` writes it back, so a removed lock stays alarmed.
+**`alarmed` is a field on `DoorLock` with a default.** The codec reads it as optional, so a save from before this change loads as not alarmed. The item carries a `heistcraft:alarmed` component. Fitting reads it, and `asItem` writes it back, so a removed lock stays alarmed.
 
 **The alarm finds what it reaches in loaded chunks only, and keeps no index.** `AlarmReach` walks the block entities of the loaded chunks inside the radius for switches, and asks each chunk section whether it holds a doorbell before looking at a single block. An index would need keeping in step with every chunk load, block change, and binding, to save work that happens at most once per lock every 10 seconds. A switch in an unloaded chunk cannot give a signal anyway.
 

@@ -15,7 +15,7 @@ A plain JUnit run gets neither the shared package nor Loader's fix. Without help
 
 ## Decision
 
-`more-doors.accesswidener` makes `RegistryEntry$Reference.setRegistryKey` accessible. Loom applies the widener to the named Minecraft jar it puts on the compile and test classpaths, so registry setup completes in unit tests.
+`heistcraft.accesswidener` makes `RegistryEntry$Reference.setRegistryKey` accessible. Loom applies the widener to the named Minecraft jar it puts on the compile and test classpaths, so registry setup completes in unit tests.
 
 Bootstrap still does not finish. Later in `Bootstrap.initialize()`, verifying `MobEntity` throws a `VerifyError` for a protected access that the same package split breaks. By then the registries the tests need are populated, so `MinecraftBootstrapExtension` catches and ignores that error.
 

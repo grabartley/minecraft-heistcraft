@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bell",
+    "heistcraft:sealed_door_seed",
+    "heistcraft:vault_marker",
+    "heistcraft:vault_lamp",
+    "heistcraft:vault_bell_pull",
+    "heistcraft:side_door_seed",
+    "minecraft:sculk_catalyst",
+    "heistcraft:vault_shutter",
+    {
+      "id": "heistcraft:deposit_box",
+      "required": false
+    }
+  ]
+}

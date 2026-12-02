@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #130](https://github.com/grabartley/minecraft-more-doors/issues/130) adds the curtain and [issue #131](https://github.com/grabartley/minecraft-more-doors/issues/131) the automatic door. Both part from the middle (SLIDE-9), divide at the centre line at every width, including one block and odd widths (SPLIT-9), and the automatic door opens for players who walk up to it (AUTO-1 to AUTO-8). The curtain is also a dyed door (STYLE-12 to STYLE-14).
+[Issue #130](https://github.com/grabartley/minecraft-heistcraft/issues/130) adds the curtain and [issue #131](https://github.com/grabartley/minecraft-heistcraft/issues/131) the automatic door. Both part from the middle (SLIDE-9), divide at the centre line at every width, including one block and odd widths (SPLIT-9), and the automatic door opens for players who walk up to it (AUTO-1 to AUTO-8). The curtain is also a dyed door (STYLE-12 to STYLE-14).
 
 [ADR 0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) and [ADR 0035](0035-a-rising-door-is-cut-off-at-the-top-of-its-doorway.md) already give us one block entity that draws a moving panel and collision kept in quarters in the block state. Four questions are new:
 

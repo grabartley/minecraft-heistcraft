@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:oak_hatch"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.hatch_me_if_you_can.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.hatch_me_if_you_can.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "big_hatch_placed"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:sweet_spot",
+  "display": {
+    "icon": {
+      "id": "heistcraft:lockpick"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.snap_decision.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.snap_decision.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "snapped": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "pick_snapped"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "snapped"
+    ]
+  ]
+}

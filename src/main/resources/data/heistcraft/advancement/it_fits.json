@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:door_to_door",
+  "display": {
+    "icon": {
+      "id": "heistcraft:barn_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.it_fits.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.it_fits.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "heistcraft:door_placed",
+      "conditions": {
+        "min_width": 2
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ]
+}

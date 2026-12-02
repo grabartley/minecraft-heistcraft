@@ -12,7 +12,7 @@ On by default, with a setting to turn it off. Only new chunks. Your existing loc
 - Two ways in: quietly with a pick, or loudly with a drill.
 - No pickaxe shortcuts: shells cannot be broken.
 
-![Cutaway of the bank with three vault levels underground](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/bank.png?raw=true)
+![Cutaway of the bank with three vault levels underground](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/bank.png?raw=true)
 
 ## Heat and alarms
 
@@ -85,21 +85,21 @@ Rarity is the random spread, spacing over separation. For scale, read from the M
 
 A vault keeps clear of towns and Nether fortresses. The `avoids` list on a structure names vanilla structure sets and a chunk range. A vault whose start falls within that range of a possible start in one of those sets does not generate, so a village or outpost cannot grow through it. This check uses possible starts, not built ones, so it also thins out the vaults a little.
 
-![Waystation thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/waystation.png?raw=true)
+![Waystation thumbnail](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/waystation.png?raw=true)
 
-![Customs house thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/customs.png?raw=true)
+![Customs house thumbnail](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/customs.png?raw=true)
 
-![Mint thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/mint.png?raw=true)
+![Mint thumbnail](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/mint.png?raw=true)
 
-![Bank thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/bank.png?raw=true)
+![Bank thumbnail](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/bank.png?raw=true)
 
-![Deep reserve thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/reserve.png?raw=true)
+![Deep reserve thumbnail](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/reserve.png?raw=true)
 
-![Black treasury thumbnail](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/treasury.png?raw=true)
+![Black treasury thumbnail](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/treasury.png?raw=true)
 
 ## Gold: Waystation Strongroom
 
-![Cutaway of a cabin, its cellar and a gold-doored strongroom](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/waystation.png?raw=true)
+![Cutaway of a cabin, its cellar and a gold-doored strongroom](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/waystation.png?raw=true)
 
 ### Waystation Strongroom
 
@@ -117,7 +117,7 @@ The clerk works behind a counter in the corner of the cabin, with the toll box, 
 
 ## Copper: Tidewatch Customs House
 
-![Cutaway of a coastal customs hall with a copper vault under the sea bed](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/customs.png?raw=true)
+![Cutaway of a coastal customs hall with a copper vault under the sea bed](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/customs.png?raw=true)
 
 ### Tidewatch Customs House
 
@@ -135,7 +135,7 @@ A barred counter splits the hall into the public side, with its rug, bench and t
 
 ## Gold to diamond: The Bank
 
-![Cutaway of a quartz bank with three vault levels and a cistern below ground](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/bank.png?raw=true)
+![Cutaway of a quartz bank with three vault levels and a cistern below ground](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/bank.png?raw=true)
 
 ### The Bank
 
@@ -156,7 +156,7 @@ Queue rails lead to each teller window. Behind the counter the marble stops: a l
 
 ## Iron: The Old Mint
 
-![Cutaway of a mountain holding a foundry, a lava reservoir and an iron vault](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/mint.png?raw=true)
+![Cutaway of a mountain holding a foundry, a lava reservoir and an iron vault](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/mint.png?raw=true)
 
 ### The Old Mint
 
@@ -175,7 +175,7 @@ The foundry floor holds fired crucibles, a casting table, mould benches, an assa
 
 ## Diamond: The Deep Reserve
 
-![Cutaway of a sculk gallery leading to a diamond vault above a lava moat](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/reserve.png?raw=true)
+![Cutaway of a sculk gallery leading to a diamond vault above a lava moat](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/reserve.png?raw=true)
 
 ### The Deep Reserve
 
@@ -194,7 +194,7 @@ The gallery walls carry the record stacks, and the staff left in a hurry: open c
 
 ## Netherite: The Black Treasury
 
-![Cutaway of a blackstone citadel hung on chains over a lava sea](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/treasury.png?raw=true)
+![Cutaway of a blackstone citadel hung on chains over a lava sea](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/treasury.png?raw=true)
 
 ### The Black Treasury
 
@@ -313,7 +313,7 @@ Every vault room sits in a six-sided Reinforced Shell, and the door is sealed to
 | Logging out mid-heist | Heat stays. You return where you left | State is saved with the structure |
 | Creative and spectator players | Allowed on purpose | Same as bedrock. Needed for testing and repairs. A locked door opens for them and stays locked for everyone else |
 
-Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps More Doors out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
+Reinforced Shell only ever comes from world generation. It has no item, no recipe and no drop, so players cannot build unbreakable bases with it. That keeps HeistCraft out of the protection mod space the PRD rules out. Vanilla's own vault block has hardness 50, so we go further here on purpose.
 
 ## Building the structures
 
@@ -366,9 +366,9 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **When a box rolls.** A box rolls the first time a player opens it, and the list is saved, so it shows the same items on every open and survives a restart. Looking is free. Heat, the share, and the top prize alarm all happen when the first item leaves the box.
 
-**Which table a box rolls.** Each box rolls `more-doors:chests/vault_<metal>`. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays.
+**Which table a box rolls.** Each box rolls `heistcraft:chests/vault_<metal>`. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays.
 
-**What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `more-doors:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `more-doors:seal_due` and `more-doors:deed_roll` conditions, so a data pack can move them.
+**What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
 
 **Too much loot.** A screen holds 54 stacks. If a table returns more, the rest wait, and move into the screen as slots free up. Nothing is capped or dropped.
 
@@ -376,7 +376,7 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 ## Generation
 
-Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/more-doors`, with templates in `structure/vault`. A data pack can change or replace any of it. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#more-doors:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
+Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/heistcraft`, with templates in `structure/vault`. A data pack can change or replace any of it. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#heistcraft:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
 
 A template marks what a site needs with fixtures. A vault room's piece path contains `/vault_room`, and its bounding box is the ward. A sealed door seed spans clockwise from its facing, so the door still fits when the jigsaw rotates the piece. When any chunk of a site loads, the site's other chunks are loaded a few at a time, so guards are posted before anyone gets there. A chunk is only scanned once the chunks around it are loaded, because a door at its edge reaches into them. A post found after the garrison arrived gets its guard then.
 

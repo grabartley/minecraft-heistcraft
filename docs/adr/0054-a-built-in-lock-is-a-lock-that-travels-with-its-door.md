@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #166](https://github.com/grabartley/minecraft-more-doors/issues/166) gives vault and netherite doors a lock of their own. A door item must stay stackable until it is placed, and a broken door must keep its keys working. The `vault_hatch` that shares the rule does not exist yet.
+[Issue #166](https://github.com/grabartley/minecraft-heistcraft/issues/166) gives vault and netherite doors a lock of their own. A door item must stay stackable until it is placed, and a broken door must keep its keys working. The `vault_hatch` that shares the rule does not exist yet.
 
 ## Decision
 

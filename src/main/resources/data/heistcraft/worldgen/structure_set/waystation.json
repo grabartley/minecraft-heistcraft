@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "heistcraft:waystation_plains",
+      "weight": 1
+    },
+    {
+      "structure": "heistcraft:waystation_taiga",
+      "weight": 1
+    },
+    {
+      "structure": "heistcraft:waystation_meadow",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "heistcraft:vault",
+    "vault": "waystation",
+    "spacing": 66,
+    "separation": 22,
+    "salt": 1740211
+  }
+}

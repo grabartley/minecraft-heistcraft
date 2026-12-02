@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "heistcraft_door",
+  "pattern": [
+    "TT",
+    "##",
+    "##"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:oak_trapdoor"
+    },
+    "#": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "id": "heistcraft:dutch_door",
+    "count": 3
+  }
+}

@@ -10,7 +10,7 @@
 
 A door filling a five by five opening is twenty-five blocks that have to behave as one thing. Interacting with any of them opens all of them, breaking any of them removes all of them and drops one item, and powering any of them opens the whole door.
 
-The obvious shape is a block entity per position holding the shared state. Twenty-five block entities per door, each ticking and each serialised, for a door that is not animated, is a cost paid on every door forever. [Issue #25](https://github.com/grabartley/minecraft-more-doors/issues/25) says so directly: state must not be duplicated per block, and a block entity on every position is not acceptable if something lighter works.
+The obvious shape is a block entity per position holding the shared state. Twenty-five block entities per door, each ticking and each serialised, for a door that is not animated, is a cost paid on every door forever. [Issue #25](https://github.com/grabartley/minecraft-heistcraft/issues/25) says so directly: state must not be duplicated per block, and a block entity on every position is not acceptable if something lighter works.
 
 Something lighter already exists. [ADR 0001](0001-position-keyed-attachment-store.md) established a per-world, position-keyed attachment store precisely so behaviour can hang off a position without a block entity.
 
@@ -22,7 +22,7 @@ The record is stored once, under an attachment at the structure's origin, which 
 
 `DoorStructureLink` is the sealed type that expresses this: `Controller` carries the record, `Member` carries a position. One attachment type, one codec, one store.
 
-**Splitting.** A door wider than one column splits into two leaves by default, per [ADR 0003](0003-wide-doors-split-by-default.md). [Issue #27](https://github.com/grabartley/minecraft-more-doors/issues/27) left a central mullion post as the alternative and asked for the decision to be recorded: the mullion is rejected because it is a second block with its own model and its own breaking behaviour, which is a feature rather than a tie-break. What replaced it is not the uneven split this record originally chose; see [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md).
+**Splitting.** A door wider than one column splits into two leaves by default, per [ADR 0003](0003-wide-doors-split-by-default.md). [Issue #27](https://github.com/grabartley/minecraft-heistcraft/issues/27) left a central mullion post as the alternative and asked for the decision to be recorded: the mullion is rejected because it is a second block with its own model and its own breaking behaviour, which is a feature rather than a tie-break. What replaced it is not the uneven split this record originally chose; see [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md).
 
 **Hinges.** Which `DoorHinge` value puts the hinge at a given end depends on the facing, because the blockstate rotates a single model rather than shipping four. `left` sits at the first column for doors facing east and north, and at the last column for south and west. That is derived in one place, and the test reads the rotation out of the shipped blockstate file and turns the model's own hinge edge by it, so the mapping is checked against what actually renders rather than against a second copy of itself.
 

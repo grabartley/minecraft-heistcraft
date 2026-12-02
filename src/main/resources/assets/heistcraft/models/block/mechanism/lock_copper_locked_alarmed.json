@@ -1,0 +1,7 @@
+{
+ "parent": "heistcraft:block/mechanism/lock_locked_alarmed",
+ "textures": {
+  "metal": "minecraft:block/copper_block",
+  "alarm": "minecraft:block/exposed_copper"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "heistcraft:block/mechanism/lock_locked",
+ "textures": {
+  "metal": "minecraft:block/netherite_block"
+ }
+}

@@ -1,6 +1,0 @@
-{
- "parent": "more-doors:block/mechanism/lock_locked_alarmed",
- "textures": {
-  "metal": "minecraft:block/diamond_block"
- }
-}

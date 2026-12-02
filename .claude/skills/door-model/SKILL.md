@@ -1,6 +1,6 @@
 ---
 name: door-model
-description: Model a door style or block in More Doors as real 3D geometry. Use when adding a door style, or improving how any door looks. Authors in the bbmodel MCP, slices into cell models, and judges every size out of game before any in-game QA.
+description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. Authors in the bbmodel MCP, slices into cell models, and judges every size out of game before any in-game QA.
 ---
 
 # Door Model
@@ -64,7 +64,7 @@ Name a cube and it needs no faces or UV.
 | `@v:block/glass[2,2,5,5]^#x` | The same window on the two large faces only, kept out of the quad split |
 | `@m:block/my_sheet#x` | A mod texture, world aligned |
 
-For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `more-doors:block/foo`.
+For custom parts, give a cube ordinary faces and UV and name the project texture after its id, such as `heistcraft:block/foo`.
 
 **Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning, and [ADR 0064](../../../docs/adr/0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) covers tiles with a border.
 

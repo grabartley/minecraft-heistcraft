@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #162](https://github.com/grabartley/minecraft-more-doors/issues/162) adds a villager who sells locks and copies keys. Five things in vanilla do not fit that, checked against the 1.21.1 source:
+[Issue #162](https://github.com/grabartley/minecraft-heistcraft/issues/162) adds a villager who sells locks and copies keys. Five things in vanilla do not fit that, checked against the 1.21.1 source:
 
 - A villager takes two random offers from a level's pool. PRD 5.18 lists every offer a level has.
 - `TradeOffer` has a fixed result, and each buy slot takes one exact item. A key can be any of five metals.

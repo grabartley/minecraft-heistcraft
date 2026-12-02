@@ -9,7 +9,7 @@ The mod has two crafting recipes whose result depends on what goes in. Dyeing a 
 
 ## Decision
 
-Both viewers show worked examples built once in shared code, the same way the info entries are ([issue #60](https://github.com/grabartley/minecraft-more-doors/issues/60)).
+Both viewers show worked examples built once in shared code, the same way the info entries are ([issue #60](https://github.com/grabartley/minecraft-heistcraft/issues/60)).
 
 - `DoorDyeingExamples` makes one example per dyeable door and dye: the plain door and the dye in, the door in that colour out.
 - `KeyCopyingExamples` makes one example per key copying recipe: any key cut to a sample lock and the recipe's metal in, a key of the recipe's metal cut to the same lock out.

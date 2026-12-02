@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/customs_house/pier_a",
+        "processors": "heistcraft:vault/salt_worn_timber",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/customs_house/pier_b",
+        "processors": "heistcraft:vault/salt_worn_timber",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

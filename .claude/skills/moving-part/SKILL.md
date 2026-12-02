@@ -1,6 +1,6 @@
 ---
 name: moving-part
-description: Add a part or animation that moves with a door or player in More Doors, such as a wheel, a bolt, a chain, or a pose. Use when something must move on its own, sit at a door's true centre, or be animated. Authors in the bbmodel MCP and checks poses out of game.
+description: Add a part or animation that moves with a door or player in HeistCraft, such as a wheel, a bolt, a chain, or a pose. Use when something must move on its own, sit at a door's true centre, or be animated. Authors in the bbmodel MCP and checks poses out of game.
 ---
 
 # Moving Part
@@ -30,7 +30,7 @@ The player's pose is a keyframe file on four vanilla bones, per [ADR 0025](../..
 
 1. Author it in the bbmodel MCP on a simple rig with head, body, and two arms: `add_animation`, then `set_keyframe`.
 2. Render a frame with `bbmodel_render`, passing `clip` and `time`, from the `left` and `front` views.
-3. Convert it to `assets/more-doors/animation/<name>.json`. Blockbench rotation maps to the game as pitch = -x, yaw = -y, roll = z.
+3. Convert it to `assets/heistcraft/animation/<name>.json`. Blockbench rotation maps to the game as pitch = -x, yaw = -y, roll = z.
 4. Run `clientTest`. It refuses a loop that does not close.
 
 ## A Vault Enemy
@@ -39,7 +39,7 @@ Enemies play vanilla `Animation` clips, with no library. To give an enemy clips:
 
 1. Rebuild its rig in the bbmodel MCP from its model class: x is `-javaX`, y is `24 - javaY`, and z stays. Put the six limbs under a `whole` group with its origin at the feet.
 2. Author clips named after `EnemyClip`: `idle`, `idle_one`, `idle_two`, `walk`, `run`, `windup`, `action`, `react`, `hit`, `death`. Leave out what the enemy never does. Keep `death` to 1 second, as the game removes the body then.
-3. Run `bbmodel_validate_animations`, review poses, then `bbmodel_export_bedrock_animation` to `assets/more-doors/animation/enemy/<enemy>.animation.json`. Copy the project to `tools/models/`.
+3. Run `bbmodel_validate_animations`, review poses, then `bbmodel_export_bedrock_animation` to `assets/heistcraft/animation/enemy/<enemy>.animation.json`. Copy the project to `tools/models/`.
 4. Extend `ClipEnemyModel`. Build the parts on `wholeBody(modelData)`, take 24 off each top level pivot's y, and pass the limb distance of one stride cycle, which keeps the feet from sliding.
 5. Wind ups use `setWindingUp`, and swings use `handSwinging`, so melee enemies need no overrides: use `WindUpMeleeGoal`, with the `windup` clip as long as its wind up. Override `cuesWindUp`, `cuesAction`, `cuesReact` and `cuesRun` for anything else, from tracked data, an entity status or a vanilla synced field.
 

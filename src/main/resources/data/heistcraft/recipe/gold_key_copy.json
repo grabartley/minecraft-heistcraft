@@ -1,0 +1,8 @@
+{
+  "type": "heistcraft:key_copying",
+  "category": "misc",
+  "metal": {
+    "item": "minecraft:gold_ingot"
+  },
+  "result": "heistcraft:gold_key"
+}

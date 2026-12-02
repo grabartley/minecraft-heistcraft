@@ -6,7 +6,7 @@
 
 ## Context
 
-Using a locked door showed it swinging open for a frame before it snapped shut ([#103](https://github.com/grabartley/minecraft-more-doors/issues/103)). The lock worked, since the server never opened the door. The flicker came from vanilla's client prediction: the lock logic only ran on the server, so on the client the use passed straight through to `DoorBlock.onUse`, which flipped `OPEN` locally and played the open sound until the server's correction arrived.
+Using a locked door showed it swinging open for a frame before it snapped shut ([#103](https://github.com/grabartley/minecraft-heistcraft/issues/103)). The lock worked, since the server never opened the door. The flicker came from vanilla's client prediction: the lock logic only ran on the server, so on the client the use passed straight through to `DoorBlock.onUse`, which flipped `OPEN` locally and played the open sound until the server's correction arrived.
 
 The client already mirrors every lock for drawing. What it could not do was find the lock for the cell that was clicked: a lock sits at one anchor, and for a multi-block door the anchor comes from structure data that only the server has.
 

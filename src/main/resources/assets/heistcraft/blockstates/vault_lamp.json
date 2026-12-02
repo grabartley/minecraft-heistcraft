@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "band=quiet": {
+      "model": "heistcraft:block/vault_lamp_quiet"
+    },
+    "band=stirring": {
+      "model": "heistcraft:block/vault_lamp_stirring"
+    },
+    "band=alarm": {
+      "model": "heistcraft:block/vault_lamp_alarm"
+    },
+    "band=failsafe": {
+      "model": "heistcraft:block/vault_lamp_failsafe"
+    }
+  }
+}

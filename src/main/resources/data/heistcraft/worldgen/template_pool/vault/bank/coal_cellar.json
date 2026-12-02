@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/bank/coal_cellar_a",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/bank/coal_cellar_b",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

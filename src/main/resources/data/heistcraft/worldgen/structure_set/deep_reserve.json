@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "heistcraft:deep_reserve",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "heistcraft:vault",
+    "vault": "deep_reserve",
+    "spacing": 120,
+    "separation": 36,
+    "salt": 1740215
+  }
+}

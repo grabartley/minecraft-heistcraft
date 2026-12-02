@@ -6,7 +6,7 @@ These are the designs behind [PRD sections 5.16 to 5.23 and 5.25](../prd.md). Th
 
 ### Everything is a setting
 
-One section per feature, as in Dogs Unleashed: a typed record, a /moredoors branch, a headed screen group, a tooltip per setting and a status line. Defaults are what we agreed.
+One section per feature, as in Dogs Unleashed: a typed record, a /heistcraft branch, a headed screen group, a tooltip per setting and a status line. Defaults are what we agreed.
 
 | Section | Covers |
 |---|---|
@@ -44,7 +44,7 @@ Netherite locks stay out of loot. Fitting a found lock hands you its key. Vault 
 
 A new profession. Any unemployed villager near a Locksmith's Bench takes the job, and new villages can grow a locksmith's shop. On by default, with one world setting to turn it off.
 
-![Cutaway of a small locksmith's shop with a bench and key rack](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/locksmith.png?raw=true)
+![Cutaway of a small locksmith's shop with a bench and key rack](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/locksmith.png?raw=true)
 
 **Locksmith's Bench:** a heavy bench with a vise and a rack of key blanks. Crafted from two iron ingots and a lockpick over three planks.
 
@@ -70,7 +70,7 @@ A new profession. Any unemployed villager near a Locksmith's Bench takes the job
 
 A small wall plate that gives a redstone signal when used with the right key. It finally gives your redstone-only doors, like the portcullis and barred door, a keyed entry.
 
-![A portcullis in a stone wall with a small keyhole plate beside it](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/keyhole.png?raw=true)
+![A portcullis in a stone wall with a small keyhole plate beside it](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/keyhole.png?raw=true)
 
 **Set up.** Craft a plate from any lock and a stone button, so it takes that lock's metal. Place it, then use a key on it. The first key used binds it for good, so your front door key can also run the gate.
 
@@ -100,11 +100,11 @@ World settings: alarmsEnabled on, alarmRadius 32. On keyhole switches: keyholesE
 
 Shut, it is the wall. Each cell copies the block beside it in the doorway, so a brick wall stays a brick wall with no seam or hinge.
 
-![A brick wall with no visible door](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/camo_closed.png?raw=true)
+![A brick wall with no visible door](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/camo_closed.png?raw=true)
 
 Shut: just a wall
 
-![The same wall with a door swung open](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/camo_open.png?raw=true)
+![The same wall with a door swung open](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/camo_open.png?raw=true)
 
 Open: a real doorway
 
@@ -118,11 +118,11 @@ Open: a real doorway
 
 The door trick, turned flat. One item fills any floor opening up to 5 by 5, and even widths split into a pair. Locks work on them and on vanilla trapdoors too.
 
-![A big iron hatch closed in a wooden floor](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/hatch_closed.png?raw=true)
+![A big iron hatch closed in a wooden floor](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/hatch_closed.png?raw=true)
 
 Shut, with the seam down the middle
 
-![The hatch open, showing a stone shaft below](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/hatch_open.png?raw=true)
+![The hatch open, showing a stone shaft below](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/hatch_open.png?raw=true)
 
 Open, leaves standing at the sides
 
@@ -188,7 +188,7 @@ Plus a hidden vault branch, with Smooth Criminal, Bank Job and Tax Evasion. The 
 
 A portcullis takes no padlock. Pull a Gate Lever to raise or lower it, with no wire. You protect the gate by putting the lever inside your walls.
 
-![A portcullis in a stone wall with a small block beside it, where a lever could sit](https://github.com/grabartley/minecraft-more-doors/blob/images/concept-art/design/keyhole.png?raw=true)
+![A portcullis in a stone wall with a small block beside it, where a lever could sit](https://github.com/grabartley/minecraft-heistcraft/blob/images/concept-art/design/keyhole.png?raw=true)
 
 **Link:** sneak and use the portcullis with a Gate Lever in hand, then place the lever within 16 blocks.
 

@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "heistcraft:blocks/gilded_blackstone_door",
+  "pools": []
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:camouflage_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.now_you_see_me.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.now_you_see_me.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "heistcraft:camouflage_door"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ]
+}

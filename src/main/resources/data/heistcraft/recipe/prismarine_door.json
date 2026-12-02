@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "heistcraft_door",
+  "pattern": [
+    "##",
+    "#X",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:prismarine"
+    },
+    "X": {
+      "item": "minecraft:sea_lantern"
+    }
+  },
+  "result": {
+    "id": "heistcraft:prismarine_door",
+    "count": 3
+  }
+}

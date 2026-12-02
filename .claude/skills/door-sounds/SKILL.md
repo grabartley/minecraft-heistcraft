@@ -1,6 +1,6 @@
 ---
 name: door-sounds
-description: Give a door or block in More Doors fitting sounds. Use when adding a door, when a door sounds wrong, or when a door moves in silence.
+description: Give a door or block in HeistCraft fitting sounds. Use when adding a door, when a door sounds wrong, or when a door moves in silence.
 ---
 
 # Door Sounds
@@ -13,7 +13,7 @@ A new sound does not need a new file. An entry in `sounds.json` can point at a v
 
 ```json
 "block.stone_door.open": {
-  "subtitle": "more-doors.subtitles.stone_door.open",
+  "subtitle": "heistcraft.subtitles.stone_door.open",
   "sounds": [{ "name": "minecraft:block.stone.place", "type": "event", "volume": 0.7, "pitch": 0.6 }]
 }
 ```

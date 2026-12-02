@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #168](https://github.com/grabartley/minecraft-more-doors/issues/168) lets a lock fit any vanilla or modded trapdoor. `TrapdoorBlock` is not a `DoorBlock`, so `LockAnchor`, the attachment cleanup, and the opening gate could not see one.
+[Issue #168](https://github.com/grabartley/minecraft-heistcraft/issues/168) lets a lock fit any vanilla or modded trapdoor. `TrapdoorBlock` is not a `DoorBlock`, so `LockAnchor`, the attachment cleanup, and the opening gate could not see one.
 
 A trapdoor differs from a door in four ways that matter here:
 

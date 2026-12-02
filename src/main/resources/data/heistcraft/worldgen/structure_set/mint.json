@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "heistcraft:mint",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "heistcraft:vault",
+    "vault": "mint",
+    "spacing": 96,
+    "separation": 30,
+    "salt": 1740213
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:it_fits",
+  "display": {
+    "icon": {
+      "id": "heistcraft:windowed_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.double_trouble.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.double_trouble.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "heistcraft:door_placed",
+      "conditions": {
+        "must_be_double": true
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ]
+}

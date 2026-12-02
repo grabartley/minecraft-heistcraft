@@ -1,0 +1,484 @@
+{
+  "variants": {
+    "column=first,facing=east,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_first_first"
+    },
+    "column=first,facing=east,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=first,facing=east,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_first_inner"
+    },
+    "column=first,facing=east,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=first,facing=east,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_first_last"
+    },
+    "column=first,facing=east,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=first,facing=east,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_first_only"
+    },
+    "column=first,facing=east,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=inner,facing=east,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_inner_first"
+    },
+    "column=inner,facing=east,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=inner,facing=east,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_inner_inner"
+    },
+    "column=inner,facing=east,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=inner,facing=east,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_inner_last"
+    },
+    "column=inner,facing=east,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=inner,facing=east,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_inner_only"
+    },
+    "column=inner,facing=east,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=last,facing=east,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_last_first"
+    },
+    "column=last,facing=east,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=last,facing=east,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_last_inner"
+    },
+    "column=last,facing=east,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=last,facing=east,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_last_last"
+    },
+    "column=last,facing=east,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=last,facing=east,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_last_only"
+    },
+    "column=last,facing=east,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=only,facing=east,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_only_first"
+    },
+    "column=only,facing=east,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=only,facing=east,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_only_inner"
+    },
+    "column=only,facing=east,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=only,facing=east,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_only_last"
+    },
+    "column=only,facing=east,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=only,facing=east,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_only_only"
+    },
+    "column=only,facing=east,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge"
+    },
+    "column=first,facing=south,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_first_first",
+      "y": 90
+    },
+    "column=first,facing=south,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=first,facing=south,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_first_inner",
+      "y": 90
+    },
+    "column=first,facing=south,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=first,facing=south,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_first_last",
+      "y": 90
+    },
+    "column=first,facing=south,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=first,facing=south,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_first_only",
+      "y": 90
+    },
+    "column=first,facing=south,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=inner,facing=south,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_inner_first",
+      "y": 90
+    },
+    "column=inner,facing=south,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=inner,facing=south,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_inner_inner",
+      "y": 90
+    },
+    "column=inner,facing=south,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=inner,facing=south,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_inner_last",
+      "y": 90
+    },
+    "column=inner,facing=south,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=inner,facing=south,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_inner_only",
+      "y": 90
+    },
+    "column=inner,facing=south,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=last,facing=south,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_last_first",
+      "y": 90
+    },
+    "column=last,facing=south,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=last,facing=south,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_last_inner",
+      "y": 90
+    },
+    "column=last,facing=south,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=last,facing=south,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_last_last",
+      "y": 90
+    },
+    "column=last,facing=south,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=last,facing=south,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_last_only",
+      "y": 90
+    },
+    "column=last,facing=south,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=only,facing=south,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_only_first",
+      "y": 90
+    },
+    "column=only,facing=south,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=only,facing=south,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_only_inner",
+      "y": 90
+    },
+    "column=only,facing=south,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=only,facing=south,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_only_last",
+      "y": 90
+    },
+    "column=only,facing=south,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=only,facing=south,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_only_only",
+      "y": 90
+    },
+    "column=only,facing=south,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 90
+    },
+    "column=first,facing=west,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_first_first",
+      "y": 180
+    },
+    "column=first,facing=west,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=first,facing=west,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_first_inner",
+      "y": 180
+    },
+    "column=first,facing=west,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=first,facing=west,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_first_last",
+      "y": 180
+    },
+    "column=first,facing=west,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=first,facing=west,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_first_only",
+      "y": 180
+    },
+    "column=first,facing=west,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=inner,facing=west,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_inner_first",
+      "y": 180
+    },
+    "column=inner,facing=west,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=inner,facing=west,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_inner_inner",
+      "y": 180
+    },
+    "column=inner,facing=west,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=inner,facing=west,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_inner_last",
+      "y": 180
+    },
+    "column=inner,facing=west,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=inner,facing=west,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_inner_only",
+      "y": 180
+    },
+    "column=inner,facing=west,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=last,facing=west,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_last_first",
+      "y": 180
+    },
+    "column=last,facing=west,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=last,facing=west,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_last_inner",
+      "y": 180
+    },
+    "column=last,facing=west,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=last,facing=west,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_last_last",
+      "y": 180
+    },
+    "column=last,facing=west,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=last,facing=west,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_last_only",
+      "y": 180
+    },
+    "column=last,facing=west,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=only,facing=west,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_only_first",
+      "y": 180
+    },
+    "column=only,facing=west,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=only,facing=west,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_only_inner",
+      "y": 180
+    },
+    "column=only,facing=west,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=only,facing=west,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_only_last",
+      "y": 180
+    },
+    "column=only,facing=west,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=only,facing=west,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_only_only",
+      "y": 180
+    },
+    "column=only,facing=west,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 180
+    },
+    "column=first,facing=north,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_first_first",
+      "y": 270
+    },
+    "column=first,facing=north,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=first,facing=north,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_first_inner",
+      "y": 270
+    },
+    "column=first,facing=north,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=first,facing=north,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_first_last",
+      "y": 270
+    },
+    "column=first,facing=north,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=first,facing=north,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_first_only",
+      "y": 270
+    },
+    "column=first,facing=north,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=inner,facing=north,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_inner_first",
+      "y": 270
+    },
+    "column=inner,facing=north,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=inner,facing=north,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_inner_inner",
+      "y": 270
+    },
+    "column=inner,facing=north,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=inner,facing=north,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_inner_last",
+      "y": 270
+    },
+    "column=inner,facing=north,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=inner,facing=north,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_inner_only",
+      "y": 270
+    },
+    "column=inner,facing=north,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=last,facing=north,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_last_first",
+      "y": 270
+    },
+    "column=last,facing=north,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=last,facing=north,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_last_inner",
+      "y": 270
+    },
+    "column=last,facing=north,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=last,facing=north,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_last_last",
+      "y": 270
+    },
+    "column=last,facing=north,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=last,facing=north,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_last_only",
+      "y": 270
+    },
+    "column=last,facing=north,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=only,facing=north,open=false,row=first": {
+      "model": "heistcraft:block/glass_hatch_only_first",
+      "y": 270
+    },
+    "column=only,facing=north,open=true,row=first": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=only,facing=north,open=false,row=inner": {
+      "model": "heistcraft:block/glass_hatch_only_inner",
+      "y": 270
+    },
+    "column=only,facing=north,open=true,row=inner": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=only,facing=north,open=false,row=last": {
+      "model": "heistcraft:block/glass_hatch_only_last",
+      "y": 270
+    },
+    "column=only,facing=north,open=true,row=last": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    },
+    "column=only,facing=north,open=false,row=only": {
+      "model": "heistcraft:block/glass_hatch_only_only",
+      "y": 270
+    },
+    "column=only,facing=north,open=true,row=only": {
+      "model": "heistcraft:block/glass_hatch_hinge",
+      "y": 270
+    }
+  }
+}

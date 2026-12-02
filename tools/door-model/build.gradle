@@ -38,7 +38,7 @@ def artFolder = new File(System.getProperty('user.home'), 'blockbench/more_doors
 def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.minecraft_version}/minecraft-client.jar")
 
 tasks.register('setupDoorArt', Copy) {
-	group = 'more-doors tools'
+	group = 'heistcraft tools'
 	description = 'Unpacks vanilla block textures and models into ~/blockbench/more_doors/vanilla for the previews.'
 	def jar = clientJar
 	doFirst {
@@ -54,10 +54,10 @@ tasks.register('setupDoorArt', Copy) {
 
 def doorModelTask = { String name, String text, List<String> params ->
 	tasks.register(name, JavaExec) {
-		group = 'more-doors tools'
+		group = 'heistcraft tools'
 		description = text
 		classpath = sourceSets.main.runtimeClasspath
-		mainClass = 'com.grahambartley.moredoors.tools.doormodel.cli.DoorModelTool'
+		mainClass = 'com.grahambartley.heistcraft.tools.doormodel.cli.DoorModelTool'
 		workingDir = rootProject.projectDir
 		def given = params.collectEntries { key -> [(key): providers.gradleProperty(key).orNull] }
 		args name

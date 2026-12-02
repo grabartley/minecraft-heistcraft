@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:seeing_double",
+  "display": {
+    "icon": {
+      "id": "heistcraft:keyring"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.head_janitor.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.head_janitor.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "filled": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "keyring_filled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "filled"
+    ]
+  ]
+}

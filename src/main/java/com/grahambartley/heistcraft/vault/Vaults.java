@@ -1,0 +1,67 @@
+package com.grahambartley.heistcraft.vault;
+
+import com.grahambartley.heistcraft.vault.alarm.VaultAlarm;
+import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
+import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
+import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
+import com.grahambartley.heistcraft.vault.enemy.StolenGoods;
+import com.grahambartley.heistcraft.vault.enemy.VaultDrowned;
+import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
+import com.grahambartley.heistcraft.vault.enemy.VaultPostings;
+import com.grahambartley.heistcraft.vault.failsafe.ItemRescues;
+import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafeInstall;
+import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
+import com.grahambartley.heistcraft.vault.heat.VaultFightHeat;
+import com.grahambartley.heistcraft.vault.heat.VaultFootsteps;
+import com.grahambartley.heistcraft.vault.heat.VaultTamperHeat;
+import com.grahambartley.heistcraft.vault.heat.VaultTicker;
+import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
+import com.grahambartley.heistcraft.vault.loot.GetawayReward;
+import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
+import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.vault.loot.VaultLootTypes;
+import com.grahambartley.heistcraft.vault.relic.SealedDoorTools;
+import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
+import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.heistcraft.vault.world.VaultAdoption;
+import com.grahambartley.heistcraft.vault.world.VaultWorldgen;
+
+public final class Vaults {
+
+  private Vaults() {}
+
+  public static void registerBlocks() {
+    VaultBlocks.register();
+    VaultAlarmBlocks.register();
+    VaultDecorBlocks.register();
+    VaultWorldgen.register();
+    VaultEnemies.register();
+    DepositBoxes.register();
+    VaultItems.register();
+    VaultLootTypes.register();
+    VaultKit.register();
+  }
+
+  public static void register() {
+    VaultAdoption.register();
+    VaultTicker.register();
+    VaultTamperHeat.register();
+    VaultFightHeat.register();
+    VaultFootsteps.register();
+    SealedDoorKeeper.register();
+    VaultAlarm.register();
+    VaultFailsafeInstall.register();
+    VaultRestoration.register();
+    VaultPostings.register();
+    VaultDrowned.register();
+    VaultGarrison.register();
+    SealedDoorTools.register();
+    VaultRetirement.register();
+    GetawayReward.register();
+    StolenGoods.install(VaultItems::stolenCount);
+    ItemRescues.install(RescueBoxes::deposit);
+    VaultKit.registerBehaviour();
+  }
+}

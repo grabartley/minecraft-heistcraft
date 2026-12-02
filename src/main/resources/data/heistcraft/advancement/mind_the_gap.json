@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:hatch_me_if_you_can",
+  "display": {
+    "icon": {
+      "id": "heistcraft:iron_hatch"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.mind_the_gap.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.mind_the_gap.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "fell_through_hatch"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

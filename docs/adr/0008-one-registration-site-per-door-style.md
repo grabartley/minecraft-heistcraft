@@ -21,7 +21,7 @@ Registration goes through a `DoorRegistrations` port rather than calling `Regist
 
 Settings are a `Supplier` rather than an instance. `AbstractBlock.Settings` is mutated by the block that receives it, so sharing one instance between two doors is a subtle corruption rather than an error.
 
-Identifiers are constrained at construction: lower case, and ending in `_door`. Recipes follow vanilla, six of the style's material filling the left two columns of a crafting grid to yield three doors, shipped as `data/more-doors/recipe/<name>.json`. Both rules exist so a player can guess `more-doors:glass_door` and its recipe without reading documentation.
+Identifiers are constrained at construction: lower case, and ending in `_door`. Recipes follow vanilla, six of the style's material filling the left two columns of a crafting grid to yield three doors, shipped as `data/heistcraft/recipe/<name>.json`. Both rules exist so a player can guess `heistcraft:glass_door` and its recipe without reading documentation.
 
 ## Consequences
 

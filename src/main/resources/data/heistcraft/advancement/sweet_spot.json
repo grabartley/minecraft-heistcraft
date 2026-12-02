@@ -1,0 +1,26 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:lockpick"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.sweet_spot.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.sweet_spot.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "picked": {
+      "trigger": "heistcraft:lock_picked",
+      "conditions": {}
+    }
+  },
+  "requirements": [
+    [
+      "picked"
+    ]
+  ]
+}

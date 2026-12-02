@@ -1,0 +1,149 @@
+package com.grahambartley.heistcraft;
+
+import com.grahambartley.heistcraft.advancement.DoorbellGetaways;
+import com.grahambartley.heistcraft.advancement.DrawbridgeCrossings;
+import com.grahambartley.heistcraft.advancement.ModCriteria;
+import com.grahambartley.heistcraft.alarm.AlarmListener;
+import com.grahambartley.heistcraft.block.SaloonRests;
+import com.grahambartley.heistcraft.block.entity.ModBlockEntities;
+import com.grahambartley.heistcraft.camouflage.CamouflageLooks;
+import com.grahambartley.heistcraft.camouflage.CamouflagePick;
+import com.grahambartley.heistcraft.camouflage.CamouflageSync;
+import com.grahambartley.heistcraft.command.ConfigEditRequests;
+import com.grahambartley.heistcraft.command.HeistCraftCommands;
+import com.grahambartley.heistcraft.door.DoorEntityAdoption;
+import com.grahambartley.heistcraft.door.DoorOperationGates;
+import com.grahambartley.heistcraft.dye.DoorDyeRecipes;
+import com.grahambartley.heistcraft.fence.Fences;
+import com.grahambartley.heistcraft.fence.HideoutFences;
+import com.grahambartley.heistcraft.fence.Hideouts;
+import com.grahambartley.heistcraft.gate.GateLeverCatchUp;
+import com.grahambartley.heistcraft.gate.GateLevers;
+import com.grahambartley.heistcraft.hatch.HatchFalls;
+import com.grahambartley.heistcraft.hatch.ModHatches;
+import com.grahambartley.heistcraft.hatch.RegisteredHatch;
+import com.grahambartley.heistcraft.keyhole.KeyholeCredits;
+import com.grahambartley.heistcraft.keyhole.KeyholeSwitches;
+import com.grahambartley.heistcraft.keyhole.KeyholeUse;
+import com.grahambartley.heistcraft.knock.DoorKnocking;
+import com.grahambartley.heistcraft.knock.Doorbells;
+import com.grahambartley.heistcraft.lock.DoorLockSync;
+import com.grahambartley.heistcraft.lock.DoorLocks;
+import com.grahambartley.heistcraft.lock.LockBreaking;
+import com.grahambartley.heistcraft.lock.LockComponents;
+import com.grahambartley.heistcraft.lock.LockItems;
+import com.grahambartley.heistcraft.lock.LockOpeningGate;
+import com.grahambartley.heistcraft.lock.LockPicking;
+import com.grahambartley.heistcraft.lock.LockRecipes;
+import com.grahambartley.heistcraft.lock.LockUse;
+import com.grahambartley.heistcraft.lock.pick.PickingSync;
+import com.grahambartley.heistcraft.lock.pick.PuzzlePicking;
+import com.grahambartley.heistcraft.locksmith.LocksmithShops;
+import com.grahambartley.heistcraft.locksmith.LocksmithTrades;
+import com.grahambartley.heistcraft.locksmith.Locksmiths;
+import com.grahambartley.heistcraft.loot.ModLootConditions;
+import com.grahambartley.heistcraft.loot.WorldLoot;
+import com.grahambartley.heistcraft.menu.ModScreenHandlers;
+import com.grahambartley.heistcraft.network.ModNetworking;
+import com.grahambartley.heistcraft.network.ServerConfigSync;
+import com.grahambartley.heistcraft.registry.DoorItemGroup;
+import com.grahambartley.heistcraft.registry.ModDoors;
+import com.grahambartley.heistcraft.sound.ModSounds;
+import com.grahambartley.heistcraft.structure.DoorOpenings;
+import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.vault.Vaults;
+import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
+import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import java.util.List;
+import java.util.stream.Stream;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.item.Item;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class HeistCraft implements ModInitializer {
+  public static final String MOD_ID = "heistcraft";
+  public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+  @Override
+  public void onInitialize() {
+    ModNetworking.registerPayloads();
+    DoorStructures.register();
+    DoorEntityAdoption.register();
+    DoorLocks.register();
+    CamouflageLooks.register();
+    SaloonRests.register();
+    ModDoors.register();
+    Vaults.registerBlocks();
+    ModBlockEntities.register(ModDoors.doors());
+    ModHatches.register();
+    ModBlockEntities.registerHatches(ModHatches.hatches());
+    LockComponents.register();
+    LockItems.register();
+    LockRecipes.register();
+    DoorDyeRecipes.register();
+    ModSounds.register();
+    DoorOperationGates.shared().register(new LockOpeningGate());
+    DoorOpenings.shared()
+        .register(
+            (world, structure, opener) ->
+                ModCriteria.DOOR_OPENED.trigger(opener, structure.motion()));
+    DoorOpenings.shared()
+        .register(
+            (world, structure, opener) -> {
+              if (opener == null) {
+                KeyholeCredits.shared().doorOpened(world, structure.origin());
+              }
+            });
+    CamouflagePick.register();
+    LockUse.register();
+    LockBreaking.register();
+    LockPicking.register();
+    PuzzlePicking.register();
+    Doorbells.register();
+    GateLevers.register();
+    GateLeverCatchUp.register();
+    KeyholeSwitches.register();
+    KeyholeUse.register();
+    Locksmiths.register();
+    Fences.register();
+    LocksmithTrades.register();
+    LocksmithShops.register();
+    Hideouts.register();
+    HideoutFences.register();
+    AlarmListener.register();
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
+    DoorKnocking.register();
+    ModCriteria.register();
+    DoorbellGetaways.register();
+    DrawbridgeCrossings.register();
+    HatchFalls.register();
+    ModLootConditions.register();
+    WorldLoot.register();
+    ModScreenHandlers.register();
+    DoorItemGroup.register(
+        ModDoors::doors,
+        () ->
+            Stream.of(
+                    ModHatches.hatches().stream().<Item>map(RegisteredHatch::item).toList(),
+                    LockItems.all(),
+                    List.<Item>of(Doorbells.item(), GateLevers.item(), Locksmiths.benchItem()),
+                    KeyholeSwitches.items(),
+                    VaultItems.all(),
+                    VaultKit.all(),
+                    VaultDecorBlocks.items(),
+                    Fences.items())
+                .flatMap(List::stream)
+                .toList());
+    ServerConfigSync.register();
+    DoorLockSync.register();
+    CamouflageSync.register();
+    PickingSync.register();
+    Vaults.register();
+    HeistCraftCommands.register();
+    ConfigEditRequests.register();
+    LOGGER.info("HeistCraft initialized");
+  }
+}

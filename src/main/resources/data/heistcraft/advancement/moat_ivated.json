@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:drawbridge_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.moat_ivated.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.moat_ivated.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "crossed": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "drawbridge_crossed"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crossed"
+    ]
+  ]
+}

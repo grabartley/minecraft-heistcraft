@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:heavy_metal",
+  "display": {
+    "icon": {
+      "id": "heistcraft:diamond_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.nerves_of_steel.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.nerves_of_steel.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "picked": {
+      "trigger": "heistcraft:lock_picked",
+      "conditions": {
+        "metal": "diamond"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "picked"
+    ]
+  ]
+}

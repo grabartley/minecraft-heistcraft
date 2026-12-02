@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:now_you_see_me",
+  "display": {
+    "icon": {
+      "id": "heistcraft:camouflage_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.nothing_to_see_here.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.nothing_to_see_here.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "locked": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "camouflage_locked"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "locked"
+    ]
+  ]
+}

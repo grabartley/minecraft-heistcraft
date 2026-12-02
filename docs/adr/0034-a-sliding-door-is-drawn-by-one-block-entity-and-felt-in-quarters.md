@@ -5,7 +5,7 @@
 
 ## Context
 
-[Epic #6](https://github.com/grabartley/minecraft-more-doors/issues/6) asks for a door that slides rather than swings, and the PRD names the shoji door as the first one. Every other door in the mod opens by swapping blockstates, which is instant. A sliding door built that way would jump into the wall, which reads as broken, so this is the first door in the mod that has to move over several ticks.
+[Epic #6](https://github.com/grabartley/minecraft-heistcraft/issues/6) asks for a door that slides rather than swings, and the PRD names the shoji door as the first one. Every other door in the mod opens by swapping blockstates, which is instant. A sliding door built that way would jump into the wall, which reads as broken, so this is the first door in the mod that has to move over several ticks.
 
 Moving over several ticks raises four questions the swinging doors never had to answer:
 

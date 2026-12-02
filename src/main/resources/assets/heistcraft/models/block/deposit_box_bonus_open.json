@@ -1,0 +1,9 @@
+{
+  "parent": "heistcraft:block/deposit_box_base_open",
+  "textures": {
+    "body": "minecraft:block/iron_block",
+    "trim": "minecraft:block/emerald_block",
+    "plate": "minecraft:block/gold_block",
+    "lining": "minecraft:block/green_wool"
+  }
+}

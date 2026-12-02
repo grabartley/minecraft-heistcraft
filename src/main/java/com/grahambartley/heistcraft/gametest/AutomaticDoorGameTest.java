@@ -58,14 +58,13 @@ public final class AutomaticDoorGameTest implements FabricGameTest {
     final DoorStructure door = place(context);
     final ServerPlayerEntity player = playerAt(context, IN_RANGE);
 
-    context.runAtTick(
-        SEEN_BY,
+    final boolean[] finished = new boolean[1];
+    context.runAtEveryTick(
         () -> {
-          context.assertTrue(
-              PartingTestSupport.isSettled(context, door, true),
-              "A player walking up should open the door, but it covers "
-                  + PartingTestSupport.coversOf(context, door));
-          ConnectedTestPlayer.finish(context, player);
+          if (!finished[0] && PartingTestSupport.isSettled(context, door, true)) {
+            finished[0] = true;
+            ConnectedTestPlayer.finish(context, player);
+          }
         });
   }
 

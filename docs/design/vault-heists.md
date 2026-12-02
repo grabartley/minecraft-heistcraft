@@ -335,7 +335,7 @@ Doors in templates are this mod's own: a clean two or four wide double door with
 
 Each place holds one to three lore books in the voice of the Order's staff, which link the places and may hint at routes or weak points.
 
-Custom decorative blocks fill in where vanilla parts cannot reach the bar: ledger stacks, coin trays, a teller's grille, a key rack, a duty board, filing drawers, a crucible and mould set, a brass scale, sealed archive boxes, tagged crates, wall shelves with brackets, chains of office and wall sconces. They are modelled in the bbmodel MCP with no GeckoLib, reused across places, and given a sensible hitbox and sounds.
+Custom decorative blocks fill in where vanilla parts cannot reach the bar: ledger stacks, coin trays, a teller's grille, a key rack, a duty board, filing drawers, a crucible and mould set, a brass scale, sealed archive boxes, tagged crates, wall shelves with brackets, chains of office and wall sconces. They are modelled in Blockbench with no GeckoLib, reused across places, and given a sensible hitbox and sounds.
 
 ### The structure audit
 
@@ -400,7 +400,7 @@ Every vault room piece has a one block jacket of ordinary blocks round its shell
 
 **Slice 4: Reserve and Treasury.** Noise as heat, the Auditor, Seals, relics.
 
-Models and animation use the bbmodel MCP, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.
+Models and animation are made in Blockbench, reviewed by render outside the game first. Each slice ends with a real playtest in-game. Renders here are blockouts to show layout, not final builds.
 
 **World options:** vaultsEnabled is on by default, per world, and affects new chunks only. Turning it off later leaves generated vaults in place. Deeds and lava item loss are on by default.
 

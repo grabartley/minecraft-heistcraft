@@ -1,5 +1,5 @@
-import net.darkhax.curseforgegradle.TaskPublishCurseForge
 import java.nio.charset.StandardCharsets
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
 	id 'fabric-loom' version "${loom_version}"
@@ -22,6 +22,10 @@ repositories {
 	maven {
 		name = 'Terraformers'
 		url 'https://maven.terraformersmc.com/'
+	}
+	maven {
+		name = 'GeckoLib'
+		url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
 	}
 	maven {
 		name = 'BlameJared'
@@ -60,6 +64,12 @@ loom {
 			inherit gametest
 			name "Game Test Server"
 		}
+		serverSmoke {
+			server()
+			name "Server Smoke Boot"
+			runDir "build/server-smoke"
+			programArgs "--nogui"
+		}
 	}
 }
 
@@ -75,6 +85,7 @@ dependencies {
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:${project.geckolib_version}"
 
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
@@ -86,6 +97,7 @@ dependencies {
 		modLocalRuntime "dev.emi:emi-fabric:${project.emi_version}"
 	}
 
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
 	testImplementation "com.puppycrawl.tools:checkstyle:${project.checkstyle_version}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -227,16 +239,16 @@ tasks.register("verifyMainSourceSideSafety") {
 	}
 }
 
-tasks.register("verifyNoBundledRecipeViewers") {
+tasks.register("verifyNoBundledMods") {
 	group = "verification"
-	description = "Fails if the remapped jar bundles Mod Menu, JEI, or EMI code, directly or as a nested jar"
+	description = "Fails if the remapped jar bundles Mod Menu, JEI, EMI or GeckoLib code, directly or as a nested jar"
 
 	def remappedJar = tasks.named("remapJar").flatMap { it.archiveFile }
 	inputs.file(remappedJar)
 
 	doLast {
-		def bundledPrefixes = ["mezz/jei/", "dev/emi/", "com/terraformersmc/modmenu/"]
-		def bundledModIds = ["jei", "emi", "modmenu"]
+		def bundledPrefixes = ["mezz/jei/", "dev/emi/", "com/terraformersmc/modmenu/", "software/bernie/geckolib/"]
+		def bundledModIds = ["jei", "emi", "modmenu", "geckolib"]
 		def violations = []
 
 		def scan
@@ -263,7 +275,7 @@ tasks.register("verifyNoBundledRecipeViewers") {
 
 		if (!violations.isEmpty()) {
 			throw new GradleException(
-				"Recipe viewer code bundled into the mod jar:\n" + violations.join("\n"))
+				"Optional or required mod code bundled into the mod jar:\n" + violations.join("\n"))
 		}
 	}
 }
@@ -271,7 +283,7 @@ tasks.register("verifyNoBundledRecipeViewers") {
 check {
 	dependsOn spotlessCheck
 	dependsOn verifyMainSourceSideSafety
-	dependsOn verifyNoBundledRecipeViewers
+	dependsOn verifyNoBundledMods
 	dependsOn clientTest
 }
 
@@ -298,7 +310,7 @@ publishing {
 
 spotless {
 	java {
-		target 'src/**/*.java', 'tools/*/src/**/*.java'
+		target 'src/**/*.java', 'tools/**/src/**/*.java'
 		targetExclude 'build/**'
 		googleJavaFormat('1.19.2')
 		removeUnusedImports()
@@ -327,6 +339,7 @@ modrinth {
 		: 'No changelog provided.'
 	dependencies {
 		required.project 'fabric-api'
+		required.project 'geckolib'
 		optional.project 'modmenu'
 		optional.project 'jei'
 		optional.project 'emi'
@@ -356,6 +369,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
 		mainFile.addJavaVersion('Java 21')
 		mainFile.addEnvironment('Client', 'Server')
 		mainFile.addRequirement('fabric-api')
+		mainFile.addRequirement('geckolib')
 		mainFile.addOptional('modmenu', 'jei', 'emi')
 	}
 }

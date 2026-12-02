@@ -80,7 +80,7 @@ doorModelTask('sliceHatch',
 	'Slices a hatch project into its cell, rail, handle and item models and its blockstate.',
 	['style', 'assets', 'particle', 'project'])
 doorModelTask('previewDoor',
-	'Builds a .bbmodel of a door at several sizes from its shipped models, for the bbmodel MCP to render.',
+	'Builds a .bbmodel of a door at several sizes from its shipped models, ready to render.',
 	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'out'])
 doorModelTask('previewHatch',
 	'Builds a .bbmodel of a hatch at several sizes, set in a floor, from its shipped models.',

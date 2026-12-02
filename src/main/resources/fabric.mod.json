@@ -36,7 +36,7 @@
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultGroundGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultBandSyncGameTest",
-			"com.grahambartley.heistcraft.gametest.lock.PickRatingGameTest",
+      "com.grahambartley.heistcraft.gametest.lock.PickRatingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSealGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultAlarmGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultFailsafeGameTest",
@@ -155,11 +155,7 @@
     "fabricloader": ">=0.16.5",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": ">=0.107.0+1.21.1"
-  },
-  "suggests": {
-    "modmenu": "*",
-    "jei": "*",
-    "emi": "*"
+    "fabric-api": ">=0.116.12+1.21.1",
+    "geckolib": ">=4.7"
   }
 }

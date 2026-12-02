@@ -135,8 +135,9 @@ jobs:
           name: ci-run-logs-server-smoke-${{ github.sha }}
           if-no-files-found: ignore
           path: |
-            run/logs/
-            run/crash-reports/
+            build/server-smoke/smoke.log
+            build/server-smoke/logs/
+            build/server-smoke/crash-reports/
 
   snapshot-jar:
     runs-on: ubuntu-latest

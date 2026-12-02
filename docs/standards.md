@@ -1,6 +1,6 @@
 # Engineering Standards
 
-These standards apply to every mod in this family: Dogs Unleashed, Loot Lock, HeistCraft, Not Enough Arrows, Teleport Effects, and Total Storage. They exist because the same decisions kept being re-made from memory.
+These standards apply to every mod in this family: Dogs Unleashed, Hardwired, HeistCraft, Horses Unbridled, Loot Lock, Nightborn, Teleport Effects, Total Storage, and Volley. They exist because the same decisions kept being re-made from memory.
 
 Dogs Unleashed is the reference implementation. When this document and that codebase disagree, the codebase is probably right and this document needs updating.
 
@@ -38,20 +38,22 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 - **Single Responsibility Principle.** One class, one concern. Extract a collaborator rather than growing a class sideways.
 - **No class exceeds 700 lines.** A class approaching the limit is split along responsibility seams, into small extracted helpers.
 - **Unit tests map one to one onto classes.** A test exercising `CoatRolls` is named `CoatRollsTest` and lives in the matching package under `src/test/java`. A test named after a scenario rather than a class is a test nobody can find.
+- **A test with no class behind it is named after what it checks.** Tests that check asset files or build config, rather than a class, end in `AssetsTest` or `RuleTest` and sit in the package of the feature they guard, for example `NoCommentsRuleTest`.
 - **Logic worth testing has no Minecraft dependency.** Comparators, matchers, filter evaluation, and routing decisions are pure functions over plain data, so they are unit testable without a running game. Where this is possible it is not optional.
 
 ## Testing
 
 - Any new behavioural code ships with unit tests in the same pull request. Documentation-only and configuration-only changes are exempt.
 - Gametests cover behaviour that only exists in a running world: block interactions, networking, persistence across reload, and anything involving more than one player.
+- Gametests do not use `maxAttempts` or `requiredSuccesses`. On Minecraft 1.21.1 the headless server that `runGametest` and CI use counts a failed first attempt as a failed run, even when a retry is queued, so these settings protect nothing. A test that flakes gets fixed, or tracked in its own issue.
 - Anything that moves items or grants rewards gets a test asserting **conservation**: the total in the world before equals the total after. Absence of an exception is not evidence of correctness.
 - **A generated structure passes its audit before review.** A pull request touching a structure is not marked ready until an automated check of the templates and an on-foot walkthrough both show zero faults, with the walkthrough report attached. A fault a person finds later is a bug in the audit too: fix it and add the check that would have caught it. HeistCraft states its rules in its [vault heists design](design/vault-heists.md).
-- **Models and animations are finished out of game.** Author them in the bbmodel MCP and review renders until they reach the bar of a top Minecraft studio. Final QA in the real client comes last.
+- **Models and animations are finished out of game.** Author them as Blockbench projects and review renders until they reach the bar of a top Minecraft studio. Final QA in the real client comes last.
 
 ## Compatibility
 
 - **Work with vanilla wherever possible.** A feature that only works on the mod's own blocks is worth much less than one that works on the blocks players already have. Where a feature genuinely cannot apply to vanilla content, say so explicitly rather than leaving it ambiguous.
-- **Optional integrations degrade cleanly.** Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none of them installed, and no class referencing their types loads when they are absent.
+- **Optional integrations degrade cleanly.** EMI, JEI and Mod Menu are supported without being declared as dependencies. The mod loads and runs correctly with none of them installed, and no class referencing their types loads when they are absent.
 - **Vanilla materials draw vanilla's texture files.** A block or part made of a vanilla material always uses vanilla's own texture, so a resource pack reaches it.
 - **Do not assume the player's video settings.** Particles are culled on reduced particle settings, and a meaningful number of players run Minimal. An effect whose readability depends on particles is invisible to them. Silhouettes must be geometry.
 

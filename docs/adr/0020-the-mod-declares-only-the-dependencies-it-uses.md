@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-09-13
 - **Amended by [ADR 0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md):** the sliding door shipped without GeckoLib, so the library did not come back with it.
+- **Amended by [ADR 0084](0084-enemies-and-moving-props-are-geckolib-models.md):** GeckoLib is required again for enemies and moving props, and the `suggests` block is gone.
 
 ## Context
 

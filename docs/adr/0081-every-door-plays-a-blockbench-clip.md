@@ -10,7 +10,7 @@ Only the vault door, the drawbridge, hatches and sliding doors moved. Every othe
 
 ## Decision
 
-Every movement has one animation, authored in the bbmodel MCP and exported as a Bedrock clip named `open` to `assets/heistcraft/animation/door/<id>.animation.json`. The projects live in `tools/models/doors`. A clip moves one bone on one channel. The game samples it with the same rules Blockbench uses, and reads it as a fraction of the way from shut to open. So one clip fits every size, and the open angle or distance still comes from the door's own geometry. Closing plays the clip backwards, so a door turned back part way carries on from where it is.
+Every movement has one animation, authored in Blockbench and exported as a Bedrock clip named `open` to `assets/heistcraft/animation/door/<id>.animation.json`. The projects live in `tools/models/doors`. A clip moves one bone on one channel. The game samples it with the same rules Blockbench uses, and reads it as a fraction of the way from shut to open. So one clip fits every size, and the open angle or distance still comes from the door's own geometry. Closing plays the clip backwards, so a door turned back part way carries on from where it is.
 
 A clip's length is how long the smallest door takes. A bigger door takes longer, by the area of the part that moves to the power of 0.4: one leaf for a swinging door, so a double door uses half its width, and the whole panel for a sliding or rising door. The server reads the same clip, so its timing and the drawing never disagree. The sliding speed option is gone.
 

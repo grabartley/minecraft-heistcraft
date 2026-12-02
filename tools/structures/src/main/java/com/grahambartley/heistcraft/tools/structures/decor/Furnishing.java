@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.tools.structures.decor;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MC;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.nbt.Nbt;
 import com.grahambartley.heistcraft.tools.structures.nbt.NbtList;
@@ -30,7 +30,7 @@ public final class Furnishing {
       final int z,
       final String name,
       final String facing) {
-    t.set(x, y, z, BlockState.of(MD + name, "facing", facing));
+    t.set(x, y, z, BlockState.of(NAMESPACE + name, "facing", facing));
   }
 
   public static void hangingLantern(final Template t, final int x, final int y, final int z) {

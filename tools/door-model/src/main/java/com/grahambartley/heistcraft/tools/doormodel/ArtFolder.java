@@ -7,7 +7,7 @@ public final class ArtFolder {
   private ArtFolder() {}
 
   public static Path root() {
-    return Path.of(System.getProperty("user.home"), "blockbench", "more_doors");
+    return Path.of(System.getProperty("user.home"), "blockbench", "heistcraft");
   }
 
   public static Path project(final String style) {

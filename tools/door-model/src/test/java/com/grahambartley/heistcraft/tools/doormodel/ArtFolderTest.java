@@ -26,24 +26,24 @@ class ArtFolderTest {
 
   @Test
   void rootIsTheHeistCraftFolderUnderBlockbenchInHome() {
-    assertEquals(home.resolve("blockbench/more_doors"), ArtFolder.root());
+    assertEquals(home.resolve("blockbench/heistcraft"), ArtFolder.root());
   }
 
   @Test
   void projectIsNamedAfterItsStyleInItsOwnFolder() {
     assertEquals(
-        home.resolve("blockbench/more_doors/barn_door/barn_door.bbmodel"),
+        home.resolve("blockbench/heistcraft/barn_door/barn_door.bbmodel"),
         ArtFolder.project("barn_door"));
   }
 
   @Test
   void previewLivesInThePreviewsFolder() {
     assertEquals(
-        home.resolve("blockbench/more_doors/previews/lineup.bbmodel"), ArtFolder.preview("lineup"));
+        home.resolve("blockbench/heistcraft/previews/lineup.bbmodel"), ArtFolder.preview("lineup"));
   }
 
   @Test
   void vanillaIsTheUnpackedAssetsFolder() {
-    assertEquals(home.resolve("blockbench/more_doors/vanilla/assets"), ArtFolder.vanilla());
+    assertEquals(home.resolve("blockbench/heistcraft/vanilla/assets"), ArtFolder.vanilla());
   }
 }

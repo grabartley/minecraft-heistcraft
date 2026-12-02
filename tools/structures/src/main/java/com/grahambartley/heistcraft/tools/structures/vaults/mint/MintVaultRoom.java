@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.mint;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
@@ -10,7 +10,7 @@ import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class MintVaultRoom {
 
-  static final String SHELL = MD + "reinforced_iron";
+  static final String SHELL = NAMESPACE + "reinforced_iron";
   static final int W = 25;
   static final int H = 11;
   static final int D = 19;
@@ -58,7 +58,7 @@ final class MintVaultRoom {
         "up",
         "mint_room_top",
         "mint_reservoir_floor",
-        MD + "vault/mint/reservoir",
+        NAMESPACE + "vault/mint/reservoir",
         SHELL,
         "aligned",
         "north",

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.bank;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
 import com.grahambartley.heistcraft.tools.structures.world.Jacket;
@@ -10,8 +10,8 @@ import java.util.List;
 public final class Bank implements Vault {
 
   static final List<String> VARIANTS = List.of("a", "b");
-  static final String POOLS = MD + "vault/bank/";
-  static final String WEATHERED = MD + "vault/weathered_masonry";
+  static final String POOLS = NAMESPACE + "vault/bank/";
+  static final String WEATHERED = NAMESPACE + "vault/weathered_masonry";
   static final List<BankLevel.Spec> LEVELS =
       List.of(
           new BankLevel.Spec("gold", 1, 2, 3, "vault/bank/level_iron"),

@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 import static com.grahambartley.heistcraft.tools.structures.vaults.customs.Stairwell.PLINTH;
 import static com.grahambartley.heistcraft.tools.structures.vaults.customs.Stairwell.STAIR_ROWS;
@@ -54,7 +54,7 @@ final class Plinth {
         "down",
         "customs_stairs",
         "customs_stair_top",
-        MD + "vault/customs_house/stairwell",
+        NAMESPACE + "vault/customs_house/stairwell",
         p.base(),
         "aligned",
         "north",

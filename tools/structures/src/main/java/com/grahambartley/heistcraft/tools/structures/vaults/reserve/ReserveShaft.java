@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.reserve;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
@@ -62,7 +62,7 @@ final class ReserveShaft {
         "down",
         "reserve_shaft_join",
         "reserve_shaft_top",
-        MD + pool,
+        NAMESPACE + pool,
         "minecraft:air",
         "aligned",
         "north",

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
 import com.grahambartley.heistcraft.tools.structures.world.Jacket;
@@ -9,8 +9,8 @@ import java.util.List;
 
 public final class Waystation implements Vault {
 
-  static final String WEATHER = MD + "vault/weathered_masonry";
-  static final String WORN_ROAD = MD + "vault/worn_road";
+  static final String WEATHER = NAMESPACE + "vault/weathered_masonry";
+  static final String WORN_ROAD = NAMESPACE + "vault/worn_road";
   static final String TERRAIN = "terrain_matching";
   static final List<String> VARIANTS = List.of("a", "b");
 
@@ -22,14 +22,14 @@ public final class Waystation implements Vault {
     }
     pools.add(Road.POOL, Road.end(), 2, WORN_ROAD, TERRAIN);
     for (final String variant : VARIANTS) {
-      pools.add(MD + "vault/waystation/cellar", Cellar.build(variant), 1, WEATHER);
+      pools.add(NAMESPACE + "vault/waystation/cellar", Cellar.build(variant), 1, WEATHER);
     }
     for (final String variant : VARIANTS) {
-      pools.add(MD + "vault/waystation/vault_stair", VaultStair.build(variant), 1, WEATHER);
+      pools.add(NAMESPACE + "vault/waystation/vault_stair", VaultStair.build(variant), 1, WEATHER);
     }
     for (final String variant : VARIANTS) {
       pools.add(
-          MD + "vault/waystation/vault_room",
+          NAMESPACE + "vault/waystation/vault_room",
           Jacket.wrap(VaultRoom.build(variant), "stone_bricks"),
           1,
           WEATHER);
@@ -37,7 +37,10 @@ public final class Waystation implements Vault {
     for (final String biome : WaystationPalette.BIOMES.keySet()) {
       for (final String variant : VARIANTS) {
         pools.add(
-            MD + "vault/waystation/" + biome + "/cabin", Cabin.build(biome, variant), 1, WEATHER);
+            NAMESPACE + "vault/waystation/" + biome + "/cabin",
+            Cabin.build(biome, variant),
+            1,
+            WEATHER);
       }
     }
     return pools;

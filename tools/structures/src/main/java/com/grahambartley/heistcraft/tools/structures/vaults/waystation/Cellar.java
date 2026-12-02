@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Books;
@@ -72,7 +72,7 @@ final class Cellar {
         "east",
         "waystation_stair_door",
         "waystation_stair_top",
-        MD + "vault/waystation/vault_stair",
+        NAMESPACE + "vault/waystation/vault_stair",
         of("stone_bricks"),
         "aligned",
         "north",

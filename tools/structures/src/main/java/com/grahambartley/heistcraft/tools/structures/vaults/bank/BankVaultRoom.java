@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.bank;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
@@ -11,7 +11,7 @@ import java.util.Map;
 
 final class BankVaultRoom {
 
-  static final String SHELL = MD + "reinforced_quartz";
+  static final String SHELL = NAMESPACE + "reinforced_quartz";
   static final int W = 23;
   static final int H = 10;
   static final int D = 19;
@@ -106,7 +106,7 @@ final class BankVaultRoom {
         "down",
         "bank_room_floor",
         "bank_cistern_top",
-        MD + "vault/bank/cistern",
+        NAMESPACE + "vault/bank/cistern",
         SHELL,
         "aligned",
         "north",

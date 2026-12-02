@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.mint;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Doors;
@@ -41,7 +41,7 @@ final class MintHead {
         "down",
         "mint_head",
         "mint_vent_top",
-        MD + "vault/mint/vent",
+        NAMESPACE + "vault/mint/vent",
         "minecraft:" + base,
         "aligned",
         "north",

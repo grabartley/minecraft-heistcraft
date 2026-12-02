@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Doors;
@@ -162,7 +162,7 @@ final class Cabin {
         "down",
         "waystation_stairs",
         "waystation_cellar_top",
-        MD + "vault/waystation/cellar",
+        NAMESPACE + "vault/waystation/cellar",
         of(p.base()),
         "aligned",
         "north",

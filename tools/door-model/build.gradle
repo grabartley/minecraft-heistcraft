@@ -34,12 +34,12 @@ test {
 	}
 }
 
-def artFolder = new File(System.getProperty('user.home'), 'blockbench/more_doors')
+def artFolder = new File(System.getProperty('user.home'), 'blockbench/heistcraft')
 def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.minecraft_version}/minecraft-client.jar")
 
 tasks.register('setupDoorArt', Copy) {
 	group = 'heistcraft tools'
-	description = 'Unpacks vanilla block textures and models into ~/blockbench/more_doors/vanilla for the previews.'
+	description = 'Unpacks vanilla block textures and models into ~/blockbench/heistcraft/vanilla for the previews.'
 	def jar = clientJar
 	doFirst {
 		if (!jar.exists()) {

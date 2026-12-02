@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.reserve;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Books;
@@ -19,7 +19,7 @@ final class ReserveGallery {
   static final int[][] SENSORS_B = {
     {11, 7}, {17, 3}, {17, 11}, {23, 7}, {29, 3}, {29, 11}, {35, 7}, {41, 4}, {41, 10}
   };
-  private static final String SIDE_ROOM_POOL = MD + "vault/deep_reserve/side_room";
+  private static final String SIDE_ROOM_POOL = NAMESPACE + "vault/deep_reserve/side_room";
   private static final String POLISHED = "minecraft:polished_deepslate";
 
   private ReserveGallery() {}
@@ -173,7 +173,7 @@ final class ReserveGallery {
         "east",
         "reserve_door",
         "reserve_room",
-        MD + "vault/deep_reserve/vault_room",
+        NAMESPACE + "vault/deep_reserve/vault_room",
         "minecraft:deepslate_tiles",
         "aligned",
         "north",

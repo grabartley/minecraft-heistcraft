@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public final class BlockState {
 
   public static final String MC = "minecraft:";
-  public static final String MD = "heistcraft:";
+  public static final String NAMESPACE = "heistcraft:";
   public static final String AIR = MC + "air";
 
   private static final Pattern STATE = Pattern.compile("([^\\[]+)(?:\\[(.*)\\])?$");

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.decor;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.template.BlockState;
 import com.grahambartley.heistcraft.tools.structures.template.Fixture;
@@ -17,7 +17,7 @@ public final class VaultFixtures {
 
   public static void marker(
       final Template t, final int x, final int y, final int z, final String kind) {
-    t.set(x, y, z, BlockState.of(MD + "vault_marker", "kind", kind));
+    t.set(x, y, z, BlockState.of(NAMESPACE + "vault_marker", "kind", kind));
     t.addFixture(Fixture.at(kind, new Pos(x, y, z)));
   }
 
@@ -35,7 +35,7 @@ public final class VaultFixtures {
         y,
         z,
         BlockState.of(
-            MD + "sealed_door_seed",
+            NAMESPACE + "sealed_door_seed",
             "facing",
             facing,
             "metal",
@@ -49,7 +49,7 @@ public final class VaultFixtures {
 
   public static void sideDoor(
       final Template t, final int x, final int y, final int z, final String facing) {
-    t.set(x, y, z, BlockState.of(MD + "side_door_seed", "facing", facing));
+    t.set(x, y, z, BlockState.of(NAMESPACE + "side_door_seed", "facing", facing));
     t.addFixture(new Fixture("side_door", new Pos(x, y, z), facing, null, 0, 0));
   }
 
@@ -65,7 +65,7 @@ public final class VaultFixtures {
       final int z,
       final String facing,
       final String kind) {
-    t.set(x, y, z, BlockState.of(MD + "deposit_box", "facing", facing, "kind", kind));
+    t.set(x, y, z, BlockState.of(NAMESPACE + "deposit_box", "facing", facing, "kind", kind));
     t.addFixture(Fixture.at("box_" + kind, new Pos(x, y, z)));
   }
 
@@ -85,7 +85,7 @@ public final class VaultFixtures {
   }
 
   public static void lamp(final Template t, final int x, final int y, final int z) {
-    t.set(x, y, z, MD + "vault_lamp");
+    t.set(x, y, z, NAMESPACE + "vault_lamp");
     t.addFixture(Fixture.at("lamp", new Pos(x, y, z)));
   }
 
@@ -112,10 +112,10 @@ public final class VaultFixtures {
       final int pz,
       final String side,
       final int ropeTop) {
-    t.set(px, py, pz, BlockState.of(MD + "vault_bell_pull", "facing", side, "cut", "false"));
+    t.set(px, py, pz, BlockState.of(NAMESPACE + "vault_bell_pull", "facing", side, "cut", "false"));
     t.addFixture(Fixture.at("bell_pull", new Pos(px, py, pz)));
     for (int y = py + 1; y < ropeTop; y++) {
-      t.set(px, y, pz, BlockState.of(MD + "vault_bell_rope", "facing", side));
+      t.set(px, y, pz, BlockState.of(NAMESPACE + "vault_bell_rope", "facing", side));
     }
     if (pz == bell.z()) {
       final int step = bell.x() > px ? 1 : -1;
@@ -132,7 +132,7 @@ public final class VaultFixtures {
 
   public static void shutter(
       final Template t, final int x, final int y, final int z, final String facing) {
-    t.set(x, y, z, BlockState.of(MD + "vault_shutter", "facing", facing));
+    t.set(x, y, z, BlockState.of(NAMESPACE + "vault_shutter", "facing", facing));
     t.addFixture(Fixture.at("shutter", new Pos(x, y, z)));
   }
 }

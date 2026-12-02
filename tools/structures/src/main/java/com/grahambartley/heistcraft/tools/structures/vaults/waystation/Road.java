@@ -1,12 +1,12 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class Road {
 
-  static final String POOL = MD + "vault/waystation/road";
+  static final String POOL = NAMESPACE + "vault/waystation/road";
   static final String CONNECTOR = "waystation_road";
   static final String PATH = "minecraft:dirt_path";
 

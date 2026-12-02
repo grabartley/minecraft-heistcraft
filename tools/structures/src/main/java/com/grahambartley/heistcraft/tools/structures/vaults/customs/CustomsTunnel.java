@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
@@ -50,7 +50,7 @@ final class CustomsTunnel {
         "east",
         "customs_tunnel_end",
         "customs_room",
-        MD + "vault/customs_house/vault_room",
+        NAMESPACE + "vault/customs_house/vault_room",
         "minecraft:smooth_stone",
         "aligned",
         "north",

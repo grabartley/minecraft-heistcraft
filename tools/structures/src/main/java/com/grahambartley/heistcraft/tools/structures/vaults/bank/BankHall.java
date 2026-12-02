@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.bank;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
@@ -31,7 +31,7 @@ final class BankHall {
         "down",
         "bank_hall",
         "bank_level_top",
-        MD + "vault/bank/level_gold",
+        NAMESPACE + "vault/bank/level_gold",
         "minecraft:smooth_stone",
         "aligned",
         "north",

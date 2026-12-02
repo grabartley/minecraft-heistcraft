@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.mint;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
 import com.grahambartley.heistcraft.tools.structures.world.Jacket;
@@ -10,8 +10,8 @@ import java.util.List;
 public final class Mint implements Vault {
 
   static final List<String> VARIANTS = List.of("a", "b");
-  static final String POOLS = MD + "vault/mint/";
-  static final String WEATHER = MD + "vault/sooted_masonry";
+  static final String POOLS = NAMESPACE + "vault/mint/";
+  static final String WEATHER = NAMESPACE + "vault/sooted_masonry";
 
   @Override
   public Pools build() {

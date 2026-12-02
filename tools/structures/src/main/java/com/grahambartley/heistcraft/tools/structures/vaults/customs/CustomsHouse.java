@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
 import com.grahambartley.heistcraft.tools.structures.world.Jacket;
@@ -10,14 +10,14 @@ import java.util.List;
 public final class CustomsHouse implements Vault {
 
   static final List<String> VARIANTS = List.of("a", "b");
-  static final String POOLS = MD + "vault/customs_house/";
-  static final String TIDE = MD + "vault/tidewashed";
+  static final String POOLS = NAMESPACE + "vault/customs_house/";
+  static final String TIDE = NAMESPACE + "vault/tidewashed";
 
   @Override
   public Pools build() {
     final Pools pools = new Pools();
     for (final String v : VARIANTS) {
-      pools.add(POOLS + "pier", Pier.build(v), 1, MD + "vault/salt_worn_timber");
+      pools.add(POOLS + "pier", Pier.build(v), 1, NAMESPACE + "vault/salt_worn_timber");
       pools.add(POOLS + "stairwell", Stairwell.finished(v), 1, TIDE);
       pools.add(POOLS + "tunnel", CustomsTunnel.build(v), 1, TIDE);
       pools.add(

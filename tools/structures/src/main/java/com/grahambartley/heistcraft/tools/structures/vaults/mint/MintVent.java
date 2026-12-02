@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.mint;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
@@ -50,7 +50,7 @@ final class MintVent {
         "down",
         "mint_vent_bottom",
         "mint_foundry_top",
-        MD + "vault/mint/foundry",
+        NAMESPACE + "vault/mint/foundry",
         "minecraft:air",
         "aligned",
         "north",

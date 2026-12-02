@@ -12,7 +12,7 @@ import java.util.Map;
 public final class WorldgenData {
 
   static final String MC = "minecraft:";
-  static final String MD = "heistcraft:";
+  static final String NAMESPACE = "heistcraft:";
   static final int COVER = 3;
 
   private final OutputTree out;
@@ -52,11 +52,11 @@ public final class WorldgenData {
     final Map<String, Object> json =
         object(
             "type",
-            MD + "vault",
+            NAMESPACE + "vault",
             "vault",
             vault,
             "biomes",
-            "#" + MD + "has_structure/" + tag,
+            "#" + NAMESPACE + "has_structure/" + tag,
             "step",
             step,
             "spawn_overrides",
@@ -64,7 +64,7 @@ public final class WorldgenData {
             "terrain_adaptation",
             adapt,
             "start_pool",
-            MD + pool,
+            NAMESPACE + pool,
             "size",
             size,
             "start_height",
@@ -92,8 +92,8 @@ public final class WorldgenData {
     final List<Object> structures = new ArrayList<>();
     final List<Object> values = new ArrayList<>();
     for (final String member : members) {
-      structures.add(object("structure", MD + member, "weight", 1));
-      values.add(MD + member);
+      structures.add(object("structure", NAMESPACE + member, "weight", 1));
+      values.add(NAMESPACE + member);
     }
     write(
         "worldgen/structure_set/" + name,
@@ -102,7 +102,7 @@ public final class WorldgenData {
             structures,
             "placement",
             object(
-                "type", MD + "vault",
+                "type", NAMESPACE + "vault",
                 "vault", vault,
                 "spacing", spacing,
                 "separation", separation,

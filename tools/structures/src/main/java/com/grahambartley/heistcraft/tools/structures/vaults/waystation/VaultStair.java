@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Stairs;
@@ -53,7 +53,7 @@ final class VaultStair {
         "east",
         "waystation_room_door",
         "waystation_room",
-        MD + "vault/waystation/vault_room",
+        NAMESPACE + "vault/waystation/vault_room",
         of("stone_bricks"),
         "aligned",
         "north",

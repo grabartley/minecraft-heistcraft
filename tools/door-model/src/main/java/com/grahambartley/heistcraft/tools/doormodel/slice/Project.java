@@ -6,10 +6,24 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public record Project(Map<String, Object> data, List<Texture> textures) {
 
   public record Texture(String id, double width, double height) {}
+
+  private static final Set<String> NAMESPACES = Set.of("heistcraft", "minecraft");
+
+  private static String shippable(final String id) {
+    final int colon = id.indexOf(':');
+    if (colon >= 0 && !NAMESPACES.contains(id.substring(0, colon))) {
+      throw new IllegalArgumentException(
+          "Texture "
+              + id
+              + " is in a namespace the mod does not ship. Use heistcraft or minecraft.");
+    }
+    return id;
+  }
 
   public static Project load(final Path file) {
     return of(JsonReader.object(file));
@@ -25,7 +39,7 @@ public record Project(Map<String, Object> data, List<Texture> textures) {
       final String name = (String) t.get("name");
       textures.add(
           new Texture(
-              name.endsWith(".png") ? name.substring(0, name.length() - 4) : name,
+              shippable(name.endsWith(".png") ? name.substring(0, name.length() - 4) : name),
               size(t, "uv_width", "width", resolution.get("width")),
               size(t, "uv_height", "height", resolution.get("height"))));
     }

@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Stairs;
 import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
@@ -46,7 +46,7 @@ final class Stairwell {
         "east",
         "customs_tunnel_out",
         "customs_tunnel_in",
-        MD + "vault/customs_house/tunnel",
+        NAMESPACE + "vault/customs_house/tunnel",
         "minecraft:stone_bricks",
         "aligned",
         "north",

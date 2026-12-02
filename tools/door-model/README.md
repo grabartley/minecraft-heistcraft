@@ -12,7 +12,7 @@ Every task is in the `heistcraft tools` group, so `./gradlew tasks --group "heis
 - A missing or bad parameter fails the task with a message that names it and shows an example, such as `Missing -Pstyle. For example: -Pstyle=barn_door`.
 - Relative paths are read from the repo root, so the tasks work from any folder.
 - `-Passets` defaults to the repo's `src/main/resources/assets/heistcraft`. Point it at a copy to try a change without touching what ships.
-- Blockbench projects and previews live outside the repo, in the art folder `~/blockbench/more_doors`. A door's project is `~/blockbench/more_doors/<style>/<style>.bbmodel` unless `-Pproject` says otherwise. A preview is written to `~/blockbench/more_doors/previews/<name>.bbmodel` unless `-Pout` says otherwise.
+- Blockbench projects and previews live outside the repo, in the art folder `~/blockbench/heistcraft`. A door's project is `~/blockbench/heistcraft/<style>/<style>.bbmodel` unless `-Pproject` says otherwise. A preview is written to `~/blockbench/heistcraft/previews/<name>.bbmodel` unless `-Pout` says otherwise.
 - A missing project, assets folder or other input fails with a message naming the file. A preview fails with a message telling you to run `setupDoorArt` when the vanilla folder is missing.
 - When a task finishes it prints one line saying what it wrote.
 
@@ -24,7 +24,7 @@ Every task is in the `heistcraft tools` group, so `./gradlew tasks --group "heis
 ./gradlew :tools:door-model:setupDoorArt
 ```
 
-No parameters. Unpacks the vanilla block textures and block models from the Minecraft client jar that Loom keeps in the Gradle cache into `~/blockbench/more_doors/vanilla`. Previews read vanilla textures and models from there. Run it once, and again after a Minecraft version bump. If the jar is not in the cache yet it fails and tells you to run `./gradlew genSources` (or any build of the mod) first.
+No parameters. Unpacks the vanilla block textures and block models from the Minecraft client jar that Loom keeps in the Gradle cache into `~/blockbench/heistcraft/vanilla`. Previews read vanilla textures and models from there. Run it once, and again after a Minecraft version bump. If the jar is not in the cache yet it fails and tells you to run `./gradlew genSources` (or any build of the mod) first.
 
 ### doorMaterials
 
@@ -34,7 +34,7 @@ No parameters. Unpacks the vanilla block textures and block models from the Mine
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `out` | `~/blockbench/more_doors/door_materials.json` | Where to write the file |
+| `out` | `~/blockbench/heistcraft/door_materials.json` | Where to write the file |
 
 Writes the material tables the slicer uses, as JSON, so scripts that write cubes into a project can read them instead of keeping their own copy:
 
@@ -60,7 +60,7 @@ Slices one door project into its cell block models under `<assets>/models/block`
 |---|---|---|
 | `style` | required | The door style, such as `barn_door` |
 | `assets` | the repo's assets | Assets folder to write into |
-| `project` | `~/blockbench/more_doors/<style>/<style>.bbmodel` | The Blockbench project to slice |
+| `project` | `~/blockbench/heistcraft/<style>/<style>.bbmodel` | The Blockbench project to slice |
 | `profile` | `swing` | `swing` for a door whose leaf runs along z, `panel` for a sliding, parting or rising door whose leaf runs along x |
 | `noPanel` | off | Swing doors only: leave out the textured panel, for a door made of bars |
 | `framed` | off | Swing doors only: the panel keeps only its two broad faces, because a frame drawn right through the leaf owns its edges |
@@ -74,7 +74,7 @@ Some doors need more than these options. Their slicing lives in a family class i
 | Style | What its family does |
 |---|---|
 | `dutch_door` | Seven bands of the project, one per row and split state, stacked 64 apart. Writes `dutch_door_<row>_<split>_<column>_*` |
-| `pet_door` | The door from the lower 56 pixels, and the flap cells from the band at 64. The flap pieces come from `~/blockbench/more_doors/pet_door/source/flap_cut_source.json`. Also writes `mechanism/pet_flap.json` |
+| `pet_door` | The door from the lower 56 pixels, and the flap cells from the band at 64. The flap pieces come from `~/blockbench/heistcraft/pet_door/source/flap_cut_source.json`. Also writes `mechanism/pet_flap.json` |
 | `bookshelf_door` | Open leaves only. The closed door is the vanilla bookshelf |
 | `saloon_door` | Two short bands, moved to the middle of the block, on `minecraft:block/block` |
 | `stained_glass_door` | Culled lead models with no glass of their own, and a child per dye that names its glass. Deletes its old models first and adds the `column` property to its blockstate |
@@ -118,7 +118,7 @@ Pulls frame ends in off the outer edges of every door cell model, so they do not
 | `style` | required | The hatch style |
 | `particle` | required | The texture for the break particles |
 | `assets` | the repo's assets | Assets folder to write into |
-| `project` | `~/blockbench/more_doors/<style>/<style>.bbmodel` | The Blockbench project to slice |
+| `project` | `~/blockbench/heistcraft/<style>/<style>.bbmodel` | The Blockbench project to slice |
 
 Writes the hatch's cell models, its rail, its handle, its item model and its blockstate. It prints `<style>: wrote <n> models`.
 
@@ -155,7 +155,7 @@ A preview is built from the shipped models, not from the project, so it also cat
 | `dyes` | none | `stained_glass_door` only: one dye per size, such as `red,blue,undyed` |
 | `flap` | `shut` | `pet_door` only: the state of the flap, `shut`, `forward` or `back` |
 | `mechanism` | off | `vault_door` only: add the collar and wheel at each leaf's centre |
-| `out` | `~/blockbench/more_doors/previews/<style>.bbmodel` | Where to write the preview |
+| `out` | `~/blockbench/heistcraft/previews/<style>.bbmodel` | Where to write the preview |
 
 It prints `<out> <n> cubes`.
 
@@ -177,7 +177,7 @@ It prints `<out> <n> cubes`.
 | `ring` | `2` | How many blocks of floor round the hatch, 0 or more |
 | `shaft` | `2` | How many blocks deep the shaft is, 0 or more |
 | `underside` | off | Turn the whole scene over, to see the hatch from below |
-| `out` | `~/blockbench/more_doors/previews/<style>.bbmodel` | Where to write the preview |
+| `out` | `~/blockbench/heistcraft/previews/<style>.bbmodel` | Where to write the preview |
 
 Render it from the `top` view with `orthographic` on. It prints `<out> <n> cubes`.
 
@@ -191,7 +191,7 @@ Render it from the `top` view with `orthographic` on. It prints `<out> <n> cubes
 |---|---|---|
 | `swing` | `resting` | `resting`, `forward` or `back` |
 | `assets` | the repo's assets | Assets folder to read |
-| `out` | `~/blockbench/more_doors/previews/saloon_door.bbmodel`, or `saloon_door_<swing>.bbmodel` for a swing | Where to write the preview |
+| `out` | `~/blockbench/heistcraft/previews/saloon_door.bbmodel`, or `saloon_door_<swing>.bbmodel` for a swing | Where to write the preview |
 
 Stands a pair of saloon doors, one leaf on each hinge, and a single leaf beside them, all in the chosen swing.
 
@@ -209,7 +209,7 @@ Stands a pair of saloon doors, one leaf on each hinge, and a single leaf beside 
 | `wall` | the door's own wall | The wall texture. Each panel door has one it is usually built in |
 | `tint` | none | Multiply the door's own textures by a colour, `red,green,blue`, since a preview does not apply a dye tint |
 | `assets` | the repo's assets | Assets folder to read |
-| `out` | `~/blockbench/more_doors/previews/<style>_stage_<percent>.bbmodel` | Where to write the preview |
+| `out` | `~/blockbench/heistcraft/previews/<style>_stage_<percent>.bbmodel` | Where to write the preview |
 
 Cuts and moves each cell the way the game does at that progress: a shoji door slides, a curtain or automatic door parts, a portcullis or roller shutter rises, and a drawbridge lies flat when open.
 
@@ -226,7 +226,7 @@ Cuts and moves each cell the way the game does at that progress: a shoji door sl
 | `styles` | every `*_door` blockstate | The doors to stand, in order. Each may carry a vanilla texture swap: `barn_door=mangrove_planks=spruce_planks` shows the barn door with spruce planks in place of mangrove |
 | `wall` | none | A wall texture round each door |
 | `assets` | the repo's assets | Assets folder to read |
-| `out` | `~/blockbench/more_doors/previews/lineup.bbmodel` | Where to write the preview |
+| `out` | `~/blockbench/heistcraft/previews/lineup.bbmodel` | Where to write the preview |
 
 Stands doors side by side, so you can check no two look alike, or compare a few choices for one door:
 

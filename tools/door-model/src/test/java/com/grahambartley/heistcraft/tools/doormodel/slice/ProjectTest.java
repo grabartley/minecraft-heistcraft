@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.doormodel.slice;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
 import java.io.IOException;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ProjectTest {
 
@@ -50,6 +52,20 @@ class ProjectTest {
   @MethodSource("textureCases")
   void readsATexturesIdAndUvSize(final String data, final Project.Texture texture) {
     assertEquals(List.of(texture), Project.of(json(data)).textures());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"heistcraft:block/door_hardware", "minecraft:block/oak_planks", "oak"})
+  void acceptsATextureTheModShips(final String name) {
+    final Project project = Project.of(json("{\"textures\":[{\"name\":\"" + name + "\"}]}"));
+    assertEquals(name, project.textures().getFirst().id());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"more-doors:block/door_hardware", "othermod:block/x.png", ":block/x"})
+  void refusesATextureFromAnotherNamespace(final String name) {
+    final Map<String, Object> data = json("{\"textures\":[{\"name\":\"" + name + "\"}]}");
+    assertThrows(IllegalArgumentException.class, () -> Project.of(data));
   }
 
   @Test

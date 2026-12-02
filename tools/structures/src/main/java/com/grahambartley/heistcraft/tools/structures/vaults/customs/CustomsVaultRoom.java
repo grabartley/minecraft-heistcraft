@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
@@ -9,7 +9,7 @@ import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class CustomsVaultRoom {
 
-  static final String SHELL = MD + "reinforced_cut_copper";
+  static final String SHELL = NAMESPACE + "reinforced_cut_copper";
   static final int W = 25;
   static final int H = 10;
   static final int D = 17;

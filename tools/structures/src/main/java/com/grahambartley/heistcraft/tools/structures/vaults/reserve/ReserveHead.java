@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.reserve;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Books;
@@ -31,7 +31,7 @@ final class ReserveHead {
         "down",
         "reserve_head",
         "reserve_shaft_top",
-        MD + "vault/deep_reserve/shaft_upper",
+        NAMESPACE + "vault/deep_reserve/shaft_upper",
         "minecraft:air",
         "aligned",
         "north",

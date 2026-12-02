@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
@@ -9,8 +9,8 @@ import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class VaultRoom {
 
-  static final String SHELL_STONE = MD + "reinforced_stone_bricks";
-  static final String SHELL_DEEP = MD + "reinforced_deepslate_bricks";
+  static final String SHELL_STONE = NAMESPACE + "reinforced_stone_bricks";
+  static final String SHELL_DEEP = NAMESPACE + "reinforced_deepslate_bricks";
   static final int W = 15;
   static final int H = 7;
   static final int D = 12;

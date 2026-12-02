@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.mint;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
@@ -49,7 +49,7 @@ final class MintAdit {
           "west",
           "mint_adit_next",
           "mint_adit_out",
-          MD + "vault/mint/adit_end",
+          NAMESPACE + "vault/mint/adit_end",
           "minecraft:gravel",
           "aligned",
           "north",
@@ -63,7 +63,7 @@ final class MintAdit {
           "west",
           "mint_adit_in",
           "mint_adit_out",
-          MD + next,
+          NAMESPACE + next,
           "minecraft:gravel",
           "aligned",
           "north",

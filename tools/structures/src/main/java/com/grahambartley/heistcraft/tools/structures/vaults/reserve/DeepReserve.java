@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.reserve;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
 import com.grahambartley.heistcraft.tools.structures.world.Jacket;
@@ -10,9 +10,9 @@ import java.util.List;
 public final class DeepReserve implements Vault {
 
   static final List<String> VARIANTS = List.of("a", "b");
-  static final String POOLS = MD + "vault/deep_reserve/";
-  static final String WEATHERED = MD + "vault/weathered_masonry";
-  static final String CREEP = MD + "vault/sculk_creep";
+  static final String POOLS = NAMESPACE + "vault/deep_reserve/";
+  static final String WEATHERED = NAMESPACE + "vault/weathered_masonry";
+  static final String CREEP = NAMESPACE + "vault/sculk_creep";
 
   @Override
   public Pools build() {

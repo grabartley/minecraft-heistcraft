@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.customs;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Doors;
@@ -93,7 +93,7 @@ final class HallShell {
         "north",
         "customs_pier",
         "customs_pier",
-        MD + "vault/customs_house/pier",
+        NAMESPACE + "vault/customs_house/pier",
         p.base(),
         "aligned",
         "north",

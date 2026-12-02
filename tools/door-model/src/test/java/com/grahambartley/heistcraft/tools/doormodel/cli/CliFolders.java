@@ -22,7 +22,7 @@ final class CliFolders implements AutoCloseable {
 
   CliFolders(final Path root) {
     this.home = root.resolve("home");
-    this.art = home.resolve("blockbench/more_doors");
+    this.art = home.resolve("blockbench/heistcraft");
     this.assets = root.resolve("assets");
     this.vanilla = art.resolve("vanilla/assets");
     this.realHome = System.getProperty("user.home");

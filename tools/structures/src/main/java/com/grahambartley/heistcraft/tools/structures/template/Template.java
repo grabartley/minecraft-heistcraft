@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.tools.structures.template;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MC;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.nbt.Nbt;
 import com.grahambartley.heistcraft.tools.structures.nbt.NbtList;
@@ -287,8 +287,8 @@ public final class Template {
         BlockState.of("jigsaw", "orientation", orientation),
         Nbt.compound(
             "id", MC + "jigsaw",
-            "name", MD + name,
-            "target", MD + target,
+            "name", NAMESPACE + name,
+            "target", NAMESPACE + target,
             "pool", pool,
             "joint", joint,
             "final_state", finalState,

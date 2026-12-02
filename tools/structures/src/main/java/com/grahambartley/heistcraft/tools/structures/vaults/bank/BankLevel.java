@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.bank;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 import static com.grahambartley.heistcraft.tools.structures.vaults.bank.BankShafts.LX;
 import static com.grahambartley.heistcraft.tools.structures.vaults.bank.BankShafts.LZ;
@@ -85,7 +85,7 @@ final class BankLevel {
           "down",
           "bank_hall",
           "bank_level_top",
-          MD + spec.nextPool(),
+          NAMESPACE + spec.nextPool(),
           "minecraft:smooth_stone",
           "aligned",
           "north",
@@ -107,7 +107,7 @@ final class BankLevel {
         "south",
         "bank_" + metal + "_door",
         "bank_" + metal + "_room",
-        MD + "vault/bank/vault_room_" + metal,
+        NAMESPACE + "vault/bank/vault_room_" + metal,
         "minecraft:smooth_stone",
         "aligned",
         "north",
@@ -126,7 +126,7 @@ final class BankLevel {
         "east",
         "bank_coal_door",
         "bank_coal",
-        MD + "vault/bank/coal_cellar",
+        NAMESPACE + "vault/bank/coal_cellar",
         "minecraft:smooth_stone",
         "aligned",
         "north",

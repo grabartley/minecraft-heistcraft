@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.mint;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 import static com.grahambartley.heistcraft.tools.structures.vaults.mint.FoundryHall.D;
 import static com.grahambartley.heistcraft.tools.structures.vaults.mint.FoundryHall.H;
@@ -132,7 +132,7 @@ final class Foundry {
         "west",
         "mint_adit_in",
         "mint_adit_out",
-        MD + "vault/mint/adit",
+        NAMESPACE + "vault/mint/adit",
         "minecraft:stone_bricks",
         "aligned",
         "north",
@@ -145,7 +145,7 @@ final class Foundry {
         "east",
         "mint_room_door",
         "mint_room",
-        MD + "vault/mint/vault_room",
+        NAMESPACE + "vault/mint/vault_room",
         "minecraft:stone_bricks",
         "aligned",
         "north",

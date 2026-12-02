@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.reserve;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.AIR;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
@@ -9,7 +9,7 @@ import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class ReserveVaultRoom {
 
-  static final String SHELL = MD + "reinforced_sculk_deepslate";
+  static final String SHELL = NAMESPACE + "reinforced_sculk_deepslate";
   static final int W = 25;
   static final int H = 12;
   static final int D = 23;

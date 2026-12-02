@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.hideout;
 
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MC;
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Books;
@@ -193,7 +193,7 @@ public final class Hideouts {
 
   private static void den(final Template t) {
     t.air(4, 1, 1, 7, 4, 7);
-    t.set(5, 1, 1, MD + "fence_ledger");
+    t.set(5, 1, 1, NAMESPACE + "fence_ledger");
     t.set(4, 1, 1, of("red_bed", "facing", "north", "part", "head", "occupied", "false"));
     t.set(4, 1, 2, of("red_bed", "facing", "north", "part", "foot", "occupied", "false"));
     Furnishing.crate(t, 7, 1, 1, "barrel", "barrel");

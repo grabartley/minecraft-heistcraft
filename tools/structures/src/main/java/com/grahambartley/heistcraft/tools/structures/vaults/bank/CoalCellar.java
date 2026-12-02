@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.structures.vaults.bank;
 
-import static com.grahambartley.heistcraft.tools.structures.template.BlockState.MD;
+import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
@@ -47,7 +47,7 @@ final class CoalCellar {
         "east",
         "bank_coal_ramp",
         "bank_ramp",
-        MD + "vault/bank/coal_ramp",
+        NAMESPACE + "vault/bank/coal_ramp",
         "minecraft:smooth_stone",
         "aligned",
         "north",

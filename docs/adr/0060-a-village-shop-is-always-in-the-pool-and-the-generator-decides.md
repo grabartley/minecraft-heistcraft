@@ -32,6 +32,6 @@ Structure generation goes through one more mixin, on a package-private class, ta
 
 The filter costs a walk of `children` for each jigsaw of each village. Villages are small, and it stops at the first match.
 
-Accepted drawback: chunks already generated keep what they have. Turning shops off does not remove a shop, and turning them on does not add one, as PRD 5.18 says.
+Accepted drawback: chunks already generated keep what they have. Turning shops off does not remove a shop, and turning them on does not add one, as PRD 5.7 says.
 
 Accepted drawback: the shop is always in the pool's weights, so with shops off the filter removes it from the list and vanilla's houses take its share. A village with shops off is not byte for byte what it would be without the mod.

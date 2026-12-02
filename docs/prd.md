@@ -18,18 +18,18 @@ Minecraft has plenty to fight and plenty to dig up, and nothing to break into. L
 
 ### What The Mod Is
 
-HeistCraft adds vaults to rob. Six rare structures hold illager treasuries behind sealed vault doors, in rooms that cannot be mined or blown open. The player finds one, cases it, picks the lock or drills the door, takes their share, and gets out. One heat level per structure decides whether the Counting Order's guards stay at their posts, or the bells ring and the building's own trap starts. What a vault pays is stolen, and it is spent with a Fence hidden under a village, who sells the gear for the next, harder vault.
+HeistCraft adds vaults to rob. Six rare structures hold illager treasuries behind sealed vault doors, in rooms that cannot be mined or blown open. The player finds one, cases it, picks the lock or drills the door, takes their share, and gets out. One heat level per structure decides whether it stays quiet, or its bells ring, the Counting Order comes, and the building's own trap starts. What a vault pays is stolen, and it is spent with a Fence hidden under a village, who sells the gear for the next, harder vault.
 
-The tools of a heist belong to the player too. Locks, keys, and lockpicks work on **every door in the game**, including the plain oak door a player placed long before installing the mod. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, in styles vanilla lacks and with motions vanilla's doors cannot make: sliding aside, rising into the ceiling, lowering into a bridge, opening in halves, or opening by themselves. A player who has robbed a vault can build one.
+The tools of a heist belong to the player too. Locks, keys, and lockpicks work on **every door in the game**, including the plain oak door a player placed long before installing the mod. A single door item fills whatever opening it is placed into, up to five blocks wide and five high, in styles vanilla lacks and with motions vanilla's doors cannot make: sliding aside, rising into the ceiling, lowering into a bridge, opening in halves, or opening by themselves.
 
 ### What Makes It Different
 
 | Claim | Why it holds |
 |---|---|
 | A vault is broken into, never mined into | Its shell and its sealed door cannot be broken, pushed, or teleported past, so the door is the only way in |
-| Getting caught is a level, not a switch | A structure holds one heat value, raised only by crimes that are seen or heard, so staying quiet is a skill, and a run nobody notices pays more |
+| Getting caught is a level, not a switch | A structure holds one heat value, raised by crimes that are seen and by noise, so staying quiet is a skill, and a run nobody notices pays more |
 | Every player gets their own share | A deposit box rolls its items for each player once, so nobody arrives at a vault someone else emptied |
-| Stolen goods have their own economy | Honest villagers refuse what a vault pays, and a Fence turns it into the gear for the next vault |
+| Stolen goods have their own economy | Honest villagers refuse the stolen emeralds a vault pays, and a Fence turns them into the gear for the next vault |
 | Works on doors the mod did not create | Per-door state lives beside the world, keyed by position, so a locked oak door is still a completely vanilla oak door |
 | One item per style, not one per size | The door detects its opening on placement, so item count equals style count instead of style count times twenty |
 | Access is an object, not a permission | A lock and its key share a UUID. Holding a matching key is the entire access check, so access can be given, copied, hidden, lost, or stolen |
@@ -48,13 +48,13 @@ It does not notify players who are not there. Knocking and doorbells are sound, 
 
 ## 2. Release Scope
 
-The first release is an alpha, and it is the heist from end to end. All six vault structures can be found, broken into, looted, and left alive in survival. The Counting Order guards them, the heist kit opens them, and the Fence carries a player from the Waystation Strongroom to the Black Treasury.
+The first release is an alpha, and it is the heist from end to end. All six vault structures can be found, broken into, looted, and escaped alive in survival. The Counting Order and each building's own trap defend them, the heist kit opens them, and the Fence carries a player from the Waystation Strongroom to the Black Treasury.
 
 It ships with everything a heist is made of, which a builder can use with no vault in sight: locks and keys on every door, a way through for a player without the key, doors that fill their openings, doors that slide, rise, lower, and open themselves as well as swing, and knocking and doorbells. It is configurable end to end by an operator with no client mod.
 
 | The first release accepts | The first release does not accept |
 |---|---|
-| Heat, loot, and prices that are retuned after playtests | A vault that cannot be found, broken into, looted, and left alive in survival |
+| Heat, loot, and prices that are retuned after playtests | A vault that cannot be found, broken into, looted, and escaped alive in survival |
 | Either picking mode as the default, minigame or timer | Any picking result, or any claim of being unseen, that a client can declare for itself |
 | A style list smaller than the eventual one | A style that does not work with locking and knocking, or that ignores sizing, without a rule of its own saying so |
 | Rough edges on uncommon opening shapes | A placement that consumes blocks the player did not intend to lose |
@@ -779,7 +779,7 @@ A name drops the word "Door" where the thing is not called a door in English. Th
 | STYLE-21 | The saloon door is always one block wide and two high, and never sizes or splits. Its short leaf leaves a gap above and below, swings away from whoever pushed it, swings forward under redstone, and returns to rest two seconds later |
 | STYLE-22 | Villagers path through styles that open by hand and swing, slide, or part, opening them fully, except the vault door, which they leave alone because they would stand in its sweep, and the camouflage door, which they treat as the wall it looks like. They never lower a drawbridge, raise a portcullis or roller shutter, or open only the upper half of a Dutch door, and they route around doors they will not open |
 | STYLE-23 | A door larger than one block, other than a camouflage door, is drawn as one door: its frame runs round the whole door, its handle or knocker appears once at the edge away from the hinges, and a style's motif repeats evenly across the door's width rather than being cut or crowded |
-| STYLE-26 | Every style other than a camouflage door looks designed at every size it can be built, from one by two to five by five. Its proportions, frame, and detail suit that size, and no size is a smaller door stretched or repeated. A style with a fixed size meets this at that size |
+| STYLE-26 | Every style other than a camouflage door looks designed at every size it can be built at the default bounds, from one wide by two high to five by five. Its proportions, frame, and detail suit that size, and no size is a smaller door stretched, or repeated whole. A style with a fixed size meets this at that size |
 | STYLE-27 | No style in the catalogue is removed. A style that falls short of STYLE-26 is redesigned |
 | STYLE-24 | A camouflage door draws the blocks it copies, per 5.22, instead of a look of its own. It has no frame, handle or hinge to see. With nothing copied it is plain stone |
 | STYLE-25 | Every surface made of a vanilla material draws that material's vanilla texture by reference, on every door, hatch, and block. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. The mod ships a block texture only where vanilla has no equal: paper, mesh, the dye-tinted curtain, the pet flap face, a sensor lens, keyhole escutcheons, lead, and small hardware |
@@ -1038,7 +1038,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 #### Feature Sections
 
-Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.11 and 5.16 to 5.26 are these defaults.
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.1, 5.3, 5.5 to 5.10, 5.18, 5.20, 5.22 and 5.26 are these defaults.
 
 | Section | Option | Default | Range |
 |---|---|---|---|
@@ -1432,8 +1432,8 @@ A release ships when these hold, whatever the schedule. The first alpha is a rel
 | REL-10 | Every behaviour that only exists in a running world is covered by a test that runs in one |
 | REL-11 | Every operation that moves or grants items is covered by a test asserting conservation |
 | REL-12 | No structure template has an open fault from the structure audit in [`design/vault-heists.md`](design/vault-heists.md) |
-| REL-13 | Each of the six vault structures can be found, broken into, looted, and left alive by a player in survival, with no command and no creative item |
-| REL-14 | Every style meets STYLE-26 at every size from one by two to five by five |
+| REL-13 | Each of the six vault structures can be found, broken into, looted, and escaped alive by a player in survival, with no command and no creative item |
+| REL-14 | Every style meets STYLE-26 |
 
 ## 10. References
 

@@ -6,7 +6,7 @@ This is the design behind [PRD sections 5.1 and 5.3](../prd.md), and the pick tu
 
 Illagers bank the loot from their raids. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you get caught, the bells start, the shutters drop, and the building tries to kill you.
 
-On by default, with a setting to turn it off. Only new chunks. The locks, picks and vault doors a vault uses are the same ones a player builds with.
+On by default, with a setting to turn it off. Only new chunks. The locks, picks and vault doors a vault uses are the same ones a player crafts and uses.
 
 - Six structures: one for each metal, plus a bank with three tiers.
 - Two ways in: quietly with a pick, or loudly with a drill.

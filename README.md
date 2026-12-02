@@ -42,6 +42,35 @@ end the vault's own trap starts, such as a flood or lava.
 the top prize out of the building and a cut of the haul is yours.
 - **Come back later.** A robbed vault fills up again after a while.
 
+<details>
+<summary><b>Case files: all six vaults</b></summary>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-waystation.png" alt="Case file 1, the Waystation Strongroom: a roadside cabin, plans of the cabin and its vault room, and a note that it has a gold lock" width="800">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-customs-house.png" alt="Case file 2, the Tidewatch Customs House: a hall on a pier, plans of the hall and its vault room, and a note that it has a copper lock" width="800">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-mint.png" alt="Case file 3, the Old Mint: the foundry inside a mountain, plans of the foundry and its vault room, and a note that it has an iron lock" width="800">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-bank.png" alt="Case file 4, the Bank: a columned hall on a hill, plans of the banking hall and a vault room, and a note that it has gold, iron and diamond locks" width="800">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-deep-reserve.png" alt="Case file 5, the Deep Reserve: a dark hall with sculk on the floor, plans of the gallery and its vault room, and a note that it has a diamond lock" width="800">
+</p>
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-black-treasury.png" alt="Case file 6, the Black Treasury: a blackstone fortress over a lava sea, plans of the gatehouse and its vault room, and a note that it has a netherite lock" width="800">
+</p>
+
+</details>
+
 ## Meet the Counting Order
 
 <p align="center">
@@ -71,7 +100,7 @@ redstone signal for the right key, and a Gate Lever raises a portcullis from ins
 - **Knock first.** Hit a door with an empty hand to knock, or fit a doorbell beside it.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/contacts.png" alt="A locksmith villager and a Fence villager" width="800">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/case-village.png" alt="A locksmith and a Fence, with plans of the locksmith's shop and the Fence's hideout" width="800">
 </p>
 
 - **Trade with a locksmith.** Give a villager a Locksmith's Bench and buy picks, locks with their keys and spare keys.

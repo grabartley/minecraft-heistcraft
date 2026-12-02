@@ -1,5 +1,5 @@
 <p align="center">
-<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/banner.png" alt="A planning board with photos of the Bank at dusk, a vault room lined with deposit boxes and a lock being picked, above the HeistCraft title" width="800">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/banner.png" alt="A planning board with photos of the Bank at dusk, a vault room lined with deposit boxes and the Bailiff with his shield, above the HeistCraft title" width="800">
 </p>
 
 <a href="https://github.com/grabartley/minecraft-heistcraft/stargazers"><img src="https://img.shields.io/github/stars/grabartley/minecraft-heistcraft?logo=github&label=Stars&color=4078c0" alt="GitHub stars"></a>
@@ -17,8 +17,8 @@
 
 # HeistCraft
 
-HeistCraft adds vaults to rob, and everything you need to rob them: locks, keys, lockpicks and a crew of guards to get
-past. It also adds 35 doors that fill any doorway, so you can lock up your own base afterwards.
+HeistCraft adds guarded vaults to rob, with locks, keys and lockpicks to do it. It also adds 35 doors that fill any
+doorway, and every one of them can take a lock.
 
 > **Alpha:** HeistCraft is in alpha and we would love your feedback.
 > [Open an issue](https://github.com/grabartley/minecraft-heistcraft/issues/new) and tell us what you think.
@@ -29,14 +29,15 @@ past. It also adds 35 doors that fill any doorway, so you can lock up your own b
 <img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/heist.png" alt="The Bank on a hillside, and a vault room lined with deposit boxes with two guards inside" width="800">
 </p>
 
-- **Find a target.** New worlds grow six kinds of vault, from a roadside Waystation Strongroom to the Bank, the Old
-Mint inside a mountain, the Deep Reserve far underground and the Black Treasury in the Nether. Each one is harder than
-the last.
+- **Find a target.** New worlds grow six kinds of vault. In order of difficulty they are the roadside Waystation
+Strongroom, the Tidewatch Customs House on the coast, the Old Mint inside a mountain, the Bank, the Deep Reserve far
+underground and the Black Treasury in the Nether.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
-and hold the room until it cuts through.
-- **Keep the heat down.** Nobody minds you walking around. Heat rises when a guard sees you trespass, pick a lock, fight
-or get greedy with the boxes. Let it climb and the bell rings, the guards come out, and in the end the vault's own trap
-starts: water, lava, or worse.
+and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
+the Deep Reserve.
+- **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
+fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
+end the vault's own trap starts, such as a flood or lava.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
 the top prize out of the building and a cut of the haul is yours.
 - **Come back later.** A robbed vault fills up again after a while.
@@ -50,7 +51,7 @@ the top prize out of the building and a cut of the haul is yours.
 - **Turnkeys** patrol the halls, and check the doors you left open.
 - **The Bellringer** runs for the nearest bell. Cut the bell rope first and it stays quiet.
 - **Clerks** hide from you, and call out when they see a crime.
-- **The Bailiff** never runs. He just keeps walking after you, and his shield bash is worth dodging.
+- **The Bailiff** never runs. He keeps walking after you, and his bash winds up slowly, so you can dodge it.
 - **The Auditor** is the boss of the Black Treasury. He reads what you have stolen, and fights harder the more you
 carry.
 
@@ -81,14 +82,14 @@ villages launders them, and sells the tools for bigger jobs.
 ## Fill any doorway
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/doors.png" alt="Glass, keep, gold, shoji, portcullis, vault and saloon doors in a stone wall, and a drawbridge lowered over a moat" width="800">
+<img src="https://raw.githubusercontent.com/grabartley/minecraft-heistcraft/main/docs/images/doors.png" alt="Glass, keep, gold, shoji, portcullis, vault and saloon doors in a stone wall, and a castle gate with its drawbridge lowered over a moat and a hatch open in the grass" width="800">
 </p>
 
 - **One item, any size.** Place a door into an opening and it builds a door to fit, from one block wide up to five by
 five. A wide opening gets a double door. However big it is, it is one door: use any part to open it, and break any
 part to get one item back.
 - **Build with 35 styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice,
-amethyst, stained glass and more, each crafted like a vanilla door.
+amethyst, stained glass and more.
 - **Doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise. The
 curtain and the automatic door part from the middle, and the automatic door opens by itself as you walk up. The vault
 door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them closes on anyone.
@@ -199,7 +200,7 @@ straight away with no restart.
 | `deedChance` | 5 | The chance of a Deed, from 0 to 100% |
 | `skeletonKeyEnabled` | On | Off stops a Skeleton Key opening sealed vault doors |
 | `fenceEnabled` | On | Off means no Fences or new hideouts, stolen goods spend anywhere, and a master locksmith sells the heist gear |
-| `hideoutChance` | 33 | Percent of new villages with a hideout |
+| `hideoutChance` | 33 | Percent of new villages with a hideout, from 0 to 100 |
 | `fencePriceScale` | 100 | How much a Fence charges, from 25 to 400% |
 | `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 
@@ -340,7 +341,7 @@ Minecraft `1.21.1` on Java `21`.
 
 ## Languages
 
-HeistCraft ships in English. To add a language or fix a line, copy
+HeistCraft ships in English (English). To add a language or fix a line, copy
 [en_us.json](src/main/resources/assets/heistcraft/lang/en_us.json) to a file named for your language and open a pull
 request.
 

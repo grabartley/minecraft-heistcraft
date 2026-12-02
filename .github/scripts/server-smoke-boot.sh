@@ -8,7 +8,6 @@ BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 STOP_TIMEOUT="${STOP_TIMEOUT:-60}"
 SETTLE_SECONDS="${SETTLE_SECONDS:-10}"
 FAILURE_PATTERN='Crash Report|Exception in thread|Encountered an unexpected exception|^[[:space:]]+at [A-Za-z0-9_.$]+\('
-LOG="$(mktemp)"
 FIFO="$(mktemp -u)"
 OUT_FIFO="$(mktemp -u)"
 SERVER_PID=
@@ -29,7 +28,7 @@ cleanup() {
   if [[ -n "$TEE_PID" ]]; then
     kill "$TEE_PID" 2>/dev/null || true
   fi
-  rm -f "$FIFO" "$OUT_FIFO" "$LOG"
+  rm -f "$FIFO" "$OUT_FIFO"
 }
 trap cleanup EXIT
 
@@ -47,6 +46,7 @@ drain_log() {
 
 rm -rf "$RUN_DIR"
 mkdir -p "$RUN_DIR"
+LOG="$RUN_DIR/smoke.log"
 echo "eula=true" > "$RUN_DIR/eula.txt"
 touch "$RUN_DIR/server.properties"
 

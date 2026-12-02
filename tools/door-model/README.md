@@ -1,6 +1,6 @@
 # Door model tools
 
-This Gradle module turns a door's or hatch's Blockbench project into the block models the mod ships, and builds preview `.bbmodel` files from those shipped models so they can be rendered with the bbmodel MCP. It also draws `door_hardware.png`. The `door-model` skill in `.claude/skills/door-model/` describes how a door is modelled. This file covers the tools.
+This Gradle module turns a door's or hatch's Blockbench project into the block models the mod ships, and builds preview `.bbmodel` files from those shipped models so they can be rendered and reviewed. It also draws `door_hardware.png`. The `door-model` skill in `.claude/skills/door-model/` describes how a door is modelled. This file covers the tools.
 
 The module is plain Java with no Minecraft dependency. It is not part of the mod jar. You only need the JDK the mod already uses.
 

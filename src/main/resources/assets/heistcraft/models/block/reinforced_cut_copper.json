@@ -1,0 +1,6 @@
+{
+  "parent": "heistcraft:block/reinforced_shell",
+  "textures": {
+    "all": "minecraft:block/cut_copper"
+  }
+}

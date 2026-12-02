@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:thermal_drill"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.loud_and_proud.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.loud_and_proud.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "vault_door_drilled"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

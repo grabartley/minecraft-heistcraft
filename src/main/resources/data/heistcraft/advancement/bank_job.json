@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:gold_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.bank_job.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.bank_job.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "bank_levels_looted"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

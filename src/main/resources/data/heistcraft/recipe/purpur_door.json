@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "heistcraft_door",
+  "pattern": [
+    "##",
+    "#X",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:purpur_block"
+    },
+    "X": {
+      "item": "minecraft:end_rod"
+    }
+  },
+  "result": {
+    "id": "heistcraft:purpur_door",
+    "count": 3
+  }
+}

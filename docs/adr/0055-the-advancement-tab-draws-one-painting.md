@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #160](https://github.com/grabartley/minecraft-more-doors/issues/160) gave the tab a 16 by 16 tile, as PRD ADV-2 first asked. Any 16 pixel tile reads as wallpaper, and every one tried was rejected. The chosen background is one locksmith's blueprint, 512 by 256, that wraps seamlessly on both axes.
+[Issue #160](https://github.com/grabartley/minecraft-heistcraft/issues/160) gave the tab a 16 by 16 tile, as PRD ADV-2 first asked. Any 16 pixel tile reads as wallpaper, and every one tried was rejected. The chosen background is one locksmith's blueprint, 512 by 256, that wraps seamlessly on both axes.
 
 Vanilla `AdvancementTab.render` draws the background as 16 by 16 tiles, and tells `DrawContext.drawTexture` that the texture is 16 by 16. Any larger file is squashed into each tile. An advancement's JSON can only name the file.
 

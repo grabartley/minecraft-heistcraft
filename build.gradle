@@ -32,10 +32,10 @@ repositories {
 loom {
 	splitEnvironmentSourceSets()
 
-	accessWidenerPath = file("src/main/resources/more-doors.accesswidener")
+	accessWidenerPath = file("src/main/resources/heistcraft.accesswidener")
 
 	mods {
-		"more-doors" {
+		"heistcraft" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -198,17 +198,17 @@ tasks.register("verifyMainSourceSideSafety") {
 	doLast {
 		def disallowedPatterns = [
 			"net.minecraft.client.",
-			"com.grahambartley.moredoors.client.",
-			"com.grahambartley.moredoors.compat.",
-			"com.grahambartley.moredoors.render.",
-			"com.grahambartley.moredoors.model.",
-			"com.grahambartley.moredoors.screen.",
-			"com.grahambartley.moredoors.mixin.client.",
-			"com.grahambartley.moredoors.MoreDoorsClient",
-			"com.grahambartley.moredoors.MoreDoorsDataGenerator",
-			"com.grahambartley.moredoors.MoreDoorsModMenu",
-			"com.grahambartley.moredoors.ModKeyBindings",
-			"com.grahambartley.moredoors.network.ModNetworkingClient"
+			"com.grahambartley.heistcraft.client.",
+			"com.grahambartley.heistcraft.compat.",
+			"com.grahambartley.heistcraft.render.",
+			"com.grahambartley.heistcraft.model.",
+			"com.grahambartley.heistcraft.screen.",
+			"com.grahambartley.heistcraft.mixin.client.",
+			"com.grahambartley.heistcraft.HeistCraftClient",
+			"com.grahambartley.heistcraft.HeistCraftDataGenerator",
+			"com.grahambartley.heistcraft.HeistCraftModMenu",
+			"com.grahambartley.heistcraft.ModKeyBindings",
+			"com.grahambartley.heistcraft.network.ModNetworkingClient"
 		]
 		def violations = []
 
@@ -315,9 +315,9 @@ spotless {
 }
 
 modrinth {
-	projectId = 'more-doors'
+	projectId = 'heistcraft'
 	versionNumber = project.version.toString()
-	versionName = "More Doors v${project.version}"
+	versionName = "HeistCraft v${project.version}"
 	versionType = System.getenv('MOD_RELEASE_TYPE') ?: 'alpha'
 	uploadFile = remapJar
 	gameVersions = ['1.21.1']
@@ -345,7 +345,7 @@ tasks.register('curseforge', TaskPublishCurseForge) {
 			throw new GradleException('Set curseforge_project_id in gradle.properties to the numeric CurseForge project ID.')
 		}
 		def mainFile = upload(projectId.toLong(), remapJar)
-		mainFile.displayName = "More Doors v${project.version}"
+		mainFile.displayName = "HeistCraft v${project.version}"
 		mainFile.releaseType = System.getenv('MOD_RELEASE_TYPE') ?: 'alpha'
 		mainFile.changelogType = 'markdown'
 		mainFile.changelog = rootProject.file('release-notes.md').exists()

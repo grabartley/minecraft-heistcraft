@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "heistcraft:bank_plains",
+      "weight": 1
+    },
+    {
+      "structure": "heistcraft:bank_desert",
+      "weight": 1
+    },
+    {
+      "structure": "heistcraft:bank_savanna",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "heistcraft:vault",
+    "vault": "bank",
+    "spacing": 120,
+    "separation": 36,
+    "salt": 1740214
+  }
+}

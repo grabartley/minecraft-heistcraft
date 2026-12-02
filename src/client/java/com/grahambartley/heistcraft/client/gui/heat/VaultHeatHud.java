@@ -1,0 +1,140 @@
+package com.grahambartley.heistcraft.client.gui.heat;
+
+import com.grahambartley.heistcraft.HeistCraftClient;
+import com.grahambartley.heistcraft.network.VaultHeatPayload;
+import com.grahambartley.heistcraft.vault.heat.CleanRun;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.tooltip.TooltipBackgroundRenderer;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.MathHelper;
+
+public final class VaultHeatHud {
+
+  private static final HeatReadout READOUT = new HeatReadout();
+  private static final int LEFT = 8;
+  private static final int TOP = 8;
+  private static final int ICON_SPACE = 20;
+  private static final int MIN_TEXT_WIDTH = 100;
+  private static final int PANEL_HEIGHT = 30;
+  private static final int BAR_TOP = 11;
+  private static final int BAR_HEIGHT = 4;
+  private static final int CLEAN_TOP = 19;
+  private static final int LINE_HEIGHT = 10;
+  private static final int LINES_TOP = 8;
+  private static final int MARK_COLOR = 0xFF000000;
+  private static final int TROUGH_COLOR = 0xFF1A1A1A;
+  private static final int WHITE = 0xFFFFFFFF;
+  private static final int RISE_COLOR = 0xFFFF55;
+  private static final int MIN_VISIBLE_ALPHA = 8;
+
+  private VaultHeatHud() {}
+
+  public static void register() {
+    HudRenderCallback.EVENT.register(VaultHeatHud::render);
+    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> READOUT.clear());
+  }
+
+  public static void receive(final VaultHeatPayload payload) {
+    final MinecraftClient client = MinecraftClient.getInstance();
+    READOUT.receive(payload, client.world == null ? 0L : client.world.getTime());
+  }
+
+  private static void render(final DrawContext context, final RenderTickCounter counter) {
+    final MinecraftClient client = MinecraftClient.getInstance();
+    final VaultHeatPayload reading = READOUT.reading();
+    if (!reading.inside()
+        || client.world == null
+        || client.options.hudHidden
+        || client.getDebugHud().shouldShowDebugHud()
+        || !HeistCraftClient.clientState().get().heatHud()) {
+      return;
+    }
+    final long now = client.world.getTime();
+    final TextRenderer font = client.textRenderer;
+    final Text title =
+        Text.translatable("heistcraft.hud.heat.band." + reading.band().asString())
+            .formatted(titleFormat(reading.band()));
+    final Text clean =
+        Text.translatable("heistcraft.hud.heat.clean." + reading.cleanRun().key())
+            .formatted(cleanFormat(reading.cleanRun()));
+    final int textWidth =
+        Math.max(MIN_TEXT_WIDTH, Math.max(font.getWidth(title), font.getWidth(clean)));
+    final int x = LEFT + READOUT.joltAt(now);
+    TooltipBackgroundRenderer.render(context, x, TOP, ICON_SPACE + textWidth, PANEL_HEIGHT, 0);
+    context.drawItem(icon(reading.band()), x, TOP + 3);
+    final int textLeft = x + ICON_SPACE;
+    context.drawText(font, title, textLeft, TOP, WHITE, true);
+    drawBar(context, reading, textLeft, TOP + BAR_TOP, textWidth);
+    context.drawText(font, clean, textLeft, TOP + CLEAN_TOP, WHITE, true);
+    drawLines(context, font, now, counter.getTickDelta(false));
+  }
+
+  private static void drawBar(
+      final DrawContext context,
+      final VaultHeatPayload reading,
+      final int left,
+      final int top,
+      final int width) {
+    context.fill(left, top, left + width, top + BAR_HEIGHT, TROUGH_COLOR);
+    final int filled = HeatGauge.pixelAt(reading.heat(), width);
+    context.fill(left, top, left + filled, top + BAR_HEIGHT, HeatGauge.color(reading.band()));
+    for (final int mark : List.of(reading.stirring(), reading.alarm(), reading.failsafe())) {
+      final int at = left + HeatGauge.pixelAt(mark, width);
+      context.fill(at, top, at + 1, top + BAR_HEIGHT, MARK_COLOR);
+    }
+  }
+
+  private static void drawLines(
+      final DrawContext context, final TextRenderer font, final long now, final float delta) {
+    int y = TOP + PANEL_HEIGHT + LINES_TOP;
+    for (final HeatRiseLine line : READOUT.linesAt(now)) {
+      final int alpha = MathHelper.floor(line.opacityAt(now + (double) delta) * 255.0);
+      if (alpha >= MIN_VISIBLE_ALPHA) {
+        final Text text =
+            Text.translatable(
+                "heistcraft.hud.heat.rise",
+                line.rise(),
+                Text.translatable("heistcraft.hud.heat.source." + line.source().key()));
+        context.drawText(font, text, LEFT, y, alpha << 24 | RISE_COLOR, true);
+      }
+      y += LINE_HEIGHT;
+    }
+  }
+
+  private static ItemStack icon(final HeatBand band) {
+    return switch (band) {
+      case QUIET -> Items.FEATHER.getDefaultStack();
+      case STIRRING -> Items.SPYGLASS.getDefaultStack();
+      case ALARM -> Items.BELL.getDefaultStack();
+      case FAILSAFE -> Items.TNT.getDefaultStack();
+    };
+  }
+
+  private static Formatting titleFormat(final HeatBand band) {
+    return switch (band) {
+      case QUIET -> Formatting.GREEN;
+      case STIRRING -> Formatting.YELLOW;
+      case ALARM -> Formatting.RED;
+      case FAILSAFE -> Formatting.DARK_RED;
+    };
+  }
+
+  private static Formatting cleanFormat(final CleanRun cleanRun) {
+    return switch (cleanRun) {
+      case ON -> Formatting.GRAY;
+      case SLIPPING -> Formatting.GOLD;
+      case BLOWN -> Formatting.DARK_GRAY;
+      case BANKED -> Formatting.AQUA;
+    };
+  }
+}

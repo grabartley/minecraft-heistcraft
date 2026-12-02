@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0027 made the minigame readable, and a playtest confirmed it teaches itself. The same playtest found it was a search followed by holding still. Once the wrench swung, a pin was solved by not moving, every pin played the same way, and a pick wore down silently while the player swept for the next spot. Issue [#104](https://github.com/grabartley/minecraft-more-doors/issues/104) asked for real decisions, real risk, and a skill a player visibly gets better at, with every rule still on the server.
+ADR 0027 made the minigame readable, and a playtest confirmed it teaches itself. The same playtest found it was a search followed by holding still. Once the wrench swung, a pin was solved by not moving, every pin played the same way, and a pick wore down silently while the player swept for the next spot. Issue [#104](https://github.com/grabartley/minecraft-heistcraft/issues/104) asked for real decisions, real risk, and a skill a player visibly gets better at, with every rule still on the server.
 
 ## Decision
 
@@ -34,4 +34,4 @@ The drawbacks accepted:
 - **Dropping the tension is an all or nothing reset.** A real lock can sometimes be eased without losing every pin. Modelling partial drops would add a rule the screen cannot show clearly, and the reset is what makes an overset matter.
 - **Soft metals often share a tension.** Gold and copper bands are three levels wide, so about half of gold locks and a third of copper locks have one level that binds every pin. That keeps the easy tiers easy while a player learns the lock. The band width is the tier's tension difficulty, and it is what makes iron and diamond ask for a new tension on almost every pin.
 - **Set, overset, and dropped pins are heard by everyone nearby.** The lock already scraped publicly as it was worked, and a bystander hearing a pin set learns nothing the server would act on. Only the closeness scrape and the strain creak are played to the picker alone, on their screen.
-- **No new art or audio.** The existing sprites and pick sound carry the new feedback: pins rise and shiver, the pick bends, the pick sound is pitched by closeness and strain. Dedicated click, scrape, and creak sounds belong to [#43](https://github.com/grabartley/minecraft-more-doors/issues/43).
+- **No new art or audio.** The existing sprites and pick sound carry the new feedback: pins rise and shiver, the pick bends, the pick sound is pitched by closeness and strain. Dedicated click, scrape, and creak sounds belong to [#43](https://github.com/grabartley/minecraft-heistcraft/issues/43).

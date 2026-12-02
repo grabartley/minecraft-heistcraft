@@ -1,8 +1,8 @@
 <p align="center">
-<a href="https://github.com/grabartley/minecraft-more-doors/stargazers"><img src="https://img.shields.io/github/stars/grabartley/minecraft-more-doors?logo=github&label=Stars&color=4078c0" alt="GitHub stars"></a>
-<a href="https://github.com/grabartley/minecraft-more-doors/actions/workflows/ci.yml"><img src="https://github.com/grabartley/minecraft-more-doors/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/grabartley/minecraft-heistcraft/stargazers"><img src="https://img.shields.io/github/stars/grabartley/minecraft-heistcraft?logo=github&label=Stars&color=4078c0" alt="GitHub stars"></a>
+<a href="https://github.com/grabartley/minecraft-heistcraft/actions/workflows/ci.yml"><img src="https://github.com/grabartley/minecraft-heistcraft/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"></a>
-<a href="https://ko-fi.com/grahambartley"><img src="https://img.shields.io/badge/Ko--fi-Support_More_Doors-009078?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
+<a href="https://ko-fi.com/grahambartley"><img src="https://img.shields.io/badge/Ko--fi-Support_HeistCraft-009078?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -11,17 +11,17 @@
 </a>
 </p>
 
-# More Doors
+# HeistCraft
 
-More Doors adds 35 new doors to Minecraft. Each one fills whatever doorway you place it in, from one block wide up to five by five, and some slide, rise, part or lower instead of swinging. You can also fit a lock to almost any door, vanilla ones included, carry the key, pick the lock if you lost it, knock, and ring a doorbell.
+HeistCraft adds 35 new doors to Minecraft. Each one fills whatever doorway you place it in, from one block wide up to five by five, and some slide, rise, part or lower instead of swinging. You can also fit a lock to almost any door, vanilla ones included, carry the key, pick the lock if you lost it, knock, and ring a doorbell.
 
-> **Alpha:** More Doors is in alpha and we would love your feedback.
-> [Open an issue](https://github.com/grabartley/minecraft-more-doors/issues/new) and tell us what you think.
+> **Alpha:** HeistCraft is in alpha and we would love your feedback.
+> [Open an issue](https://github.com/grabartley/minecraft-heistcraft/issues/new) and tell us what you think.
 
 ## What you can do
 
 - **Fill any doorway with one item.** Place a door into an opening and it builds a door to match, from one block by two up to five by five by default. An even width splits into a double door. Sneak while placing to get one leaf instead. However big it is, it is one door: use any part to open it, break any part and you get one item back.
-- **Build with new styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice, amethyst, bookshelf, stained glass and more. Every one is crafted like a vanilla door and sits in the **More Doors** creative tab.
+- **Build with new styles.** Glass, gold, netherite, deepslate, quartz, sandstone, prismarine, purpur, bone, ice, amethyst, bookshelf, stained glass and more. Every one is crafted like a vanilla door and sits in the **HeistCraft** creative tab.
 - **Use doors that move differently.** The shoji door slides into the wall. The portcullis and roller shutter rise into the top of the doorway. The curtain and the automatic door part from the middle, and the automatic door opens by itself when a player walks up. The vault door swings slowly, and the drawbridge lowers into a bridge you can walk across. None of them ever closes on anyone.
 - **Watch every door move.** Every door, hatch, flap and lever plays its own animation as it opens and closes, and closing plays it backwards. A normal door opens in a few ticks, so it never slows you down. Bigger and heavier doors take longer, up to a second or two for a large drawbridge. While a door is moving it blocks its whole doorway, so nothing walks through a leaf that is still turning.
 - **Use doors with their own tricks.** The Dutch door opens its top half on its own. The pet door has a flap your tamed pets walk through while it stays shut. The bookshelf door hides in a bookshelf wall, and the camouflage door hides in any wall. The saloon door swings both ways and comes back to rest. The sculk door makes no sound at all, and the amethyst door chimes.
@@ -256,7 +256,7 @@ A doorbell is crafted from a copper ingot and a stone button and goes on any wal
 
 ## Vaults
 
-Vaults are on by default, and `vaultsEnabled` turns them off. They only grow in chunks that are new. Each structure has its own setting, and `/locate structure #more-doors:bank` and the like will find one.
+Vaults are on by default, and `vaultsEnabled` turns them off. They only grow in chunks that are new. Each structure has its own setting, and `/locate structure #heistcraft:bank` and the like will find one.
 
 | Structure | Lock | Found in | When it all goes wrong |
 |---|---|---|---|
@@ -283,10 +283,10 @@ Vaults re-arm after seven days. Creative and spectator players can go anywhere, 
 
 ## Install
 
-1. Install Fabric Loader, then put More Doors and [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
-2. Open a world and find the doors in the **More Doors** creative tab, or craft them in survival.
+1. Install Fabric Loader, then put HeistCraft and [Fabric API](https://modrinth.com/mod/fabric-api) in your `mods` folder.
+2. Open a world and find the doors in the **HeistCraft** creative tab, or craft them in survival.
 
-More Doors works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every player.
+HeistCraft works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every player.
 
 ## Settings
 
@@ -391,105 +391,105 @@ A new size limit applies to the next door placed. Doors already standing keep th
 Changing a setting needs operator permission. Anyone can run `status`.
 
 ```
-/moredoors status
-/moredoors size minDoorWidth <1..>
-/moredoors size maxDoorWidth <1..>
-/moredoors size minDoorHeight <2..>
-/moredoors size maxDoorHeight <2..>
-/moredoors size splitWideDoorsIntoDoubleDoors <true|false>
-/moredoors camouflage camouflageHidesLock <true|false>
-/moredoors camouflage camouflagePickByHand <true|false>
-/moredoors camouflage camouflageCopiesTinted <true|false>
-/moredoors sliding slidingDoorsEnabled <true|false>
-/moredoors sliding automaticOpeningEnabled <true|false>
-/moredoors sliding automaticDetectionDistance <1..8>
-/moredoors locks locksEnabled <true|false>
-/moredoors locks lockpickingEnabled <true|false>
-/moredoors locks keyringCapacity <1..64>
-/moredoors locks dropLockOnBreak <true|false>
-/moredoors locks minigameEnabled <true|false>
-/moredoors locks pickDuration <gold|copper|iron|diamond> <1..>
-/moredoors knocking knockingEnabled <true|false>
-/moredoors knocking knockRadius <1..64>
-/moredoors knocking knockVolume <1..100>
-/moredoors knocking doorbellsEnabled <true|false>
-/moredoors knocking doorbellRadius <1..64>
-/moredoors knocking doorbellVolume <1..100>
-/moredoors knocking doorbellCooldown <0..1200>
-/moredoors advancements advancementGoalXp <0..1000>
-/moredoors advancements advancementChallengeXp <0..1000>
-/moredoors loot worldLootEnabled <true|false>
-/moredoors loot worldLootWeight <0..500>
-/moredoors loot lockLootEnabled <true|false>
-/moredoors loot pickLootEnabled <true|false>
-/moredoors hatches minHatchSize <1 or more>
-/moredoors hatches maxHatchSize <1 or more>
-/moredoors hatches splitWideHatches <true|false>
-/moredoors hatches trapdoorLocksEnabled <true|false>
-/moredoors builtInLocks builtInLocksEnabled <true|false>
-/moredoors builtInLocks vaultDoorMetal <gold|copper|iron|diamond|netherite>
-/moredoors builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
-/moredoors builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
-/moredoors builtInLocks builtInStartsLocked <true|false>
-/moredoors builtInLocks vaultDoorSeconds <2..20>
-/moredoors gateLevers gateLeversEnabled <true|false>
-/moredoors gateLevers gateLeverRange <1..64>
-/moredoors switches keyholesEnabled <true|false>
-/moredoors switches keyholePulseTicks <20..1200>
-/moredoors switches keyholeLatchEnabled <true|false>
-/moredoors switches keyholePickingEnabled <true|false>
-/moredoors locksmith locksmithEnabled <true|false>
-/moredoors locksmith locksmithShopsEnabled <true|false>
-/moredoors locksmith keyCopyEnabled <true|false>
-/moredoors locksmith keyCopyEmeralds <1..16>
-/moredoors alarms alarmsEnabled <true|false>
-/moredoors alarms alarmRadius <1..64>
-/moredoors alarms alarmVolume <1..100>
-/moredoors alarms alarmCooldownTicks <20..6000>
-/moredoors alarms alarmDoorbellRadius <0..32>
-/moredoors alarms alarmOnGiveUp <true|false>
-/moredoors vaults vaultsEnabled <true|false>
-/moredoors vaults waystationEnabled <true|false>
-/moredoors vaults customsHouseEnabled <true|false>
-/moredoors vaults mintEnabled <true|false>
-/moredoors vaults bankEnabled <true|false>
-/moredoors vaults deepReserveEnabled <true|false>
-/moredoors vaults blackTreasuryEnabled <true|false>
-/moredoors fence fenceEnabled <true|false>
-/moredoors fence hideoutChance <0..100>
-/moredoors fence fencePriceScale <25..400>
-/moredoors fence stolenOnly <true|false>
-/moredoors vaults vaultRarity <25..400>
-/moredoors vaults waystationRarity <25..400>
-/moredoors vaults customsHouseRarity <25..400>
-/moredoors vaults mintRarity <25..400>
-/moredoors vaults bankRarity <25..400>
-/moredoors vaults deepReserveRarity <25..400>
-/moredoors vaults blackTreasuryRarity <25..400>
-/moredoors vaults heatStirring <1..100>
-/moredoors vaults heatAlarm <1..100>
-/moredoors vaults heatFailsafe <1..100>
-/moredoors vaults heatResetMinutes <1..60>
-/moredoors vaults disconnectHoldMinutes <0..240>
-/moredoors vaults sealsPerReserve <1..3>
-/moredoors vaults heatGain <10..500>
-/moredoors vaults heatCooling <0..500>
-/moredoors vaults enemyScale <25..400>
-/moredoors vaults failsafesEnabled <true|false>
-/moredoors vaults failsafeWarningSeconds <5..120>
-/moredoors vaults failsafeLavaDestroysItems <true|false>
-/moredoors vaults rearmDays <0..100>
-/moredoors vaults perPlayerLoot <true|false>
-/moredoors vaults vaultLootScale <25..400>
-/moredoors vaults drillEnabled <true|false>
-/moredoors vaults drillSeconds <30..600>
-/moredoors vaults sealsRequired <1..9>
-/moredoors vaults deedsEnabled <true|false>
-/moredoors vaults deedChance <0..100>
-/moredoors vaults skeletonKeyEnabled <true|false>
+/heistcraft status
+/heistcraft size minDoorWidth <1..>
+/heistcraft size maxDoorWidth <1..>
+/heistcraft size minDoorHeight <2..>
+/heistcraft size maxDoorHeight <2..>
+/heistcraft size splitWideDoorsIntoDoubleDoors <true|false>
+/heistcraft camouflage camouflageHidesLock <true|false>
+/heistcraft camouflage camouflagePickByHand <true|false>
+/heistcraft camouflage camouflageCopiesTinted <true|false>
+/heistcraft sliding slidingDoorsEnabled <true|false>
+/heistcraft sliding automaticOpeningEnabled <true|false>
+/heistcraft sliding automaticDetectionDistance <1..8>
+/heistcraft locks locksEnabled <true|false>
+/heistcraft locks lockpickingEnabled <true|false>
+/heistcraft locks keyringCapacity <1..64>
+/heistcraft locks dropLockOnBreak <true|false>
+/heistcraft locks minigameEnabled <true|false>
+/heistcraft locks pickDuration <gold|copper|iron|diamond> <1..>
+/heistcraft knocking knockingEnabled <true|false>
+/heistcraft knocking knockRadius <1..64>
+/heistcraft knocking knockVolume <1..100>
+/heistcraft knocking doorbellsEnabled <true|false>
+/heistcraft knocking doorbellRadius <1..64>
+/heistcraft knocking doorbellVolume <1..100>
+/heistcraft knocking doorbellCooldown <0..1200>
+/heistcraft advancements advancementGoalXp <0..1000>
+/heistcraft advancements advancementChallengeXp <0..1000>
+/heistcraft loot worldLootEnabled <true|false>
+/heistcraft loot worldLootWeight <0..500>
+/heistcraft loot lockLootEnabled <true|false>
+/heistcraft loot pickLootEnabled <true|false>
+/heistcraft hatches minHatchSize <1 or more>
+/heistcraft hatches maxHatchSize <1 or more>
+/heistcraft hatches splitWideHatches <true|false>
+/heistcraft hatches trapdoorLocksEnabled <true|false>
+/heistcraft builtInLocks builtInLocksEnabled <true|false>
+/heistcraft builtInLocks vaultDoorMetal <gold|copper|iron|diamond|netherite>
+/heistcraft builtInLocks netheriteDoorMetal <gold|copper|iron|diamond|netherite>
+/heistcraft builtInLocks vaultHatchMetal <gold|copper|iron|diamond|netherite>
+/heistcraft builtInLocks builtInStartsLocked <true|false>
+/heistcraft builtInLocks vaultDoorSeconds <2..20>
+/heistcraft gateLevers gateLeversEnabled <true|false>
+/heistcraft gateLevers gateLeverRange <1..64>
+/heistcraft switches keyholesEnabled <true|false>
+/heistcraft switches keyholePulseTicks <20..1200>
+/heistcraft switches keyholeLatchEnabled <true|false>
+/heistcraft switches keyholePickingEnabled <true|false>
+/heistcraft locksmith locksmithEnabled <true|false>
+/heistcraft locksmith locksmithShopsEnabled <true|false>
+/heistcraft locksmith keyCopyEnabled <true|false>
+/heistcraft locksmith keyCopyEmeralds <1..16>
+/heistcraft alarms alarmsEnabled <true|false>
+/heistcraft alarms alarmRadius <1..64>
+/heistcraft alarms alarmVolume <1..100>
+/heistcraft alarms alarmCooldownTicks <20..6000>
+/heistcraft alarms alarmDoorbellRadius <0..32>
+/heistcraft alarms alarmOnGiveUp <true|false>
+/heistcraft vaults vaultsEnabled <true|false>
+/heistcraft vaults waystationEnabled <true|false>
+/heistcraft vaults customsHouseEnabled <true|false>
+/heistcraft vaults mintEnabled <true|false>
+/heistcraft vaults bankEnabled <true|false>
+/heistcraft vaults deepReserveEnabled <true|false>
+/heistcraft vaults blackTreasuryEnabled <true|false>
+/heistcraft fence fenceEnabled <true|false>
+/heistcraft fence hideoutChance <0..100>
+/heistcraft fence fencePriceScale <25..400>
+/heistcraft fence stolenOnly <true|false>
+/heistcraft vaults vaultRarity <25..400>
+/heistcraft vaults waystationRarity <25..400>
+/heistcraft vaults customsHouseRarity <25..400>
+/heistcraft vaults mintRarity <25..400>
+/heistcraft vaults bankRarity <25..400>
+/heistcraft vaults deepReserveRarity <25..400>
+/heistcraft vaults blackTreasuryRarity <25..400>
+/heistcraft vaults heatStirring <1..100>
+/heistcraft vaults heatAlarm <1..100>
+/heistcraft vaults heatFailsafe <1..100>
+/heistcraft vaults heatResetMinutes <1..60>
+/heistcraft vaults disconnectHoldMinutes <0..240>
+/heistcraft vaults sealsPerReserve <1..3>
+/heistcraft vaults heatGain <10..500>
+/heistcraft vaults heatCooling <0..500>
+/heistcraft vaults enemyScale <25..400>
+/heistcraft vaults failsafesEnabled <true|false>
+/heistcraft vaults failsafeWarningSeconds <5..120>
+/heistcraft vaults failsafeLavaDestroysItems <true|false>
+/heistcraft vaults rearmDays <0..100>
+/heistcraft vaults perPlayerLoot <true|false>
+/heistcraft vaults vaultLootScale <25..400>
+/heistcraft vaults drillEnabled <true|false>
+/heistcraft vaults drillSeconds <30..600>
+/heistcraft vaults sealsRequired <1..9>
+/heistcraft vaults deedsEnabled <true|false>
+/heistcraft vaults deedChance <0..100>
+/heistcraft vaults skeletonKeyEnabled <true|false>
 ```
 
-`<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/more-doors/server-config.json`.
+`<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/heistcraft/server-config.json`.
 
 </details>
 
@@ -522,23 +522,23 @@ The lock, unlock and rattle sounds come from [Door Lock Sounds](https://opengame
 ## For developers
 
 ```bash
-git clone https://github.com/grabartley/minecraft-more-doors.git
-cd minecraft-more-doors
+git clone https://github.com/grabartley/minecraft-heistcraft.git
+cd minecraft-heistcraft
 ./gradlew check
 ```
 
 - `./gradlew runClient` starts the dev client. Add `-Precipe_viewers=true` to include JEI and EMI.
 - `./gradlew runGametest` runs the in-game tests.
 - `./gradlew check` runs formatting, unit tests, side-safety checks, the no-comments check, and a check that the generated structures match their code.
-- `./gradlew tasks --group "more-doors tools"` lists the build tools. Build tools are Gradle modules under [tools/](tools/), such as `tools/structures`, and are kept out of the mod jar. [tools/structures/README.md](tools/structures/README.md) covers the structure generator, and [tools/door-model/README.md](tools/door-model/README.md) covers slicing door and hatch models and building their previews.
+- `./gradlew tasks --group "heistcraft tools"` lists the build tools. Build tools are Gradle modules under [tools/](tools/), such as `tools/structures`, and are kept out of the mod jar. [tools/structures/README.md](tools/structures/README.md) covers the structure generator, and [tools/door-model/README.md](tools/door-model/README.md) covers slicing door and hatch models and building their previews.
 
 [docs/prd.md](docs/prd.md) says what the mod does and does not do. [docs/standards.md](docs/standards.md) covers how the code is written and tested, and [docs/adr/](docs/adr/) explains why it is built the way it is.
 
-Got ideas or found a bug? [Open an issue](https://github.com/grabartley/minecraft-more-doors/issues).
+Got ideas or found a bug? [Open an issue](https://github.com/grabartley/minecraft-heistcraft/issues).
 
 Released under the [MIT License](LICENSE).
 
-If you enjoy More Doors, a star on GitHub or a coffee on Ko-fi helps a lot.
+If you enjoy HeistCraft, a star on GitHub or a coffee on Ko-fi helps a lot.
 
 <a href="https://ko-fi.com/grahambartley" rel="noopener nofollow ugc" target="_blank">
 <img src="https://i.imgur.com/FSNi7zk.png" alt="Support me Ko-fi">

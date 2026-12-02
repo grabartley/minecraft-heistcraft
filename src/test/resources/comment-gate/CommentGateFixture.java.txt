@@ -1,4 +1,4 @@
-package com.grahambartley.moredoors;
+package com.grahambartley.heistcraft;
 
 /** Javadoc on the type. */
 public final class CommentGateFixture {

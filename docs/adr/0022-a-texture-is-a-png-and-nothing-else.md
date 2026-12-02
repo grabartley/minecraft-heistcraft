@@ -21,7 +21,7 @@ At the time of 0014 there was one asset. At the time of 0015 there were twenty-e
 
 ## Decision
 
-**The PNG under `src/main/resources/assets/more-doors/` is the texture. There is no other representation of it in this repository.**
+**The PNG under `src/main/resources/assets/heistcraft/` is the texture. There is no other representation of it in this repository.**
 
 `art/` is deleted, along with `PaletteSprite`, `ShippedSprite`, `ItemArt`, and their tests in the test source set. Textures are produced by whatever tool suits the asset, and what lands in the repository is the image itself.
 

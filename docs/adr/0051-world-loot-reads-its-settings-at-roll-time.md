@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #161](https://github.com/grabartley/minecraft-more-doors/issues/161) adds locks, keyrings, and lockpicks to vanilla chests. All four loot settings must take effect on the next chest rolled, with no restart and no `/reload`. Loot tables are built when data loads, so anything fixed at that point would be stale until the next reload.
+[Issue #161](https://github.com/grabartley/minecraft-heistcraft/issues/161) adds locks, keyrings, and lockpicks to vanilla chests. All four loot settings must take effect on the next chest rolled, with no restart and no `/reload`. Loot tables are built when data loads, so anything fixed at that point would be stale until the next reload.
 
 Other mods add to the same chests, so a table must never be replaced.
 

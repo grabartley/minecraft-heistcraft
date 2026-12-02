@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #129](https://github.com/grabartley/minecraft-more-doors/issues/129) adds the portcullis and the roller shutter, the two doors whose motion is rise. The PRD says an open rising door is stowed as a thin band at the top of its opening, has no collision, and leaves the full height walkable (SLIDE-10). It says a portcullis can be seen and shot through when shut (SLIDE-12), and that neither door ever splits (SPLIT-10).
+[Issue #129](https://github.com/grabartley/minecraft-heistcraft/issues/129) adds the portcullis and the roller shutter, the two doors whose motion is rise. The PRD says an open rising door is stowed as a thin band at the top of its opening, has no collision, and leaves the full height walkable (SLIDE-10). It says a portcullis can be seen and shot through when shut (SLIDE-12), and that neither door ever splits (SPLIT-10).
 
 [ADR 0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) built the shoji door: one block entity draws the panel moved by an offset, collision is cover in quarters in the blockstate, and the server checks for anyone in the way before cover goes up. The panel hides inside the wall beside the doorway, so the door refuses to place without solid wall there.
 

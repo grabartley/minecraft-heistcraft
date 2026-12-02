@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:gate_lever"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.gatekeeper.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.gatekeeper.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "raised": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "gate_raised"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "raised"
+    ]
+  ]
+}

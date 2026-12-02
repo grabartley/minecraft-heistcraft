@@ -1,0 +1,268 @@
+package com.grahambartley.heistcraft.vault.site;
+
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.util.Uuids;
+import net.minecraft.util.math.BlockPos;
+
+public record VaultRun(
+    int heat,
+    int coolingTenths,
+    HeatBand band,
+    long lastInsideTick,
+    long failsafeAtTick,
+    int failsafeStage,
+    long failsafeProgress,
+    long lastRobbedDay,
+    boolean retired,
+    boolean garrisoned,
+    Set<UUID> sharesTaken,
+    Set<UUID> getawaysOwed,
+    Map<UUID, Integer> boxesLooted,
+    Map<UUID, Long> heldUntil,
+    Set<BlockPos> cutBells,
+    Set<UUID> cleanRuns) {
+
+  public static final long NO_FAILSAFE = -1L;
+  public static final long NEVER_ROBBED = -1L;
+
+  public static final Codec<VaultRun> CODEC =
+      RecordCodecBuilder.create(
+          instance ->
+              instance
+                  .group(
+                      Codec.INT.fieldOf("heat").forGetter(VaultRun::heat),
+                      Codec.INT.fieldOf("cooling").forGetter(VaultRun::coolingTenths),
+                      Codec.stringResolver(HeatBand::name, HeatBand::valueOf)
+                          .fieldOf("band")
+                          .forGetter(VaultRun::band),
+                      Codec.LONG.fieldOf("last_inside").forGetter(VaultRun::lastInsideTick),
+                      Codec.LONG.fieldOf("failsafe_at").forGetter(VaultRun::failsafeAtTick),
+                      Codec.INT.fieldOf("failsafe_stage").forGetter(VaultRun::failsafeStage),
+                      Codec.LONG.fieldOf("failsafe_progress").forGetter(VaultRun::failsafeProgress),
+                      Codec.LONG.fieldOf("last_robbed_day").forGetter(VaultRun::lastRobbedDay),
+                      Codec.BOOL.fieldOf("retired").forGetter(VaultRun::retired),
+                      Codec.BOOL.fieldOf("garrisoned").forGetter(VaultRun::garrisoned),
+                      Uuids.CODEC
+                          .listOf()
+                          .fieldOf("shares")
+                          .forGetter((VaultRun run) -> list(run.sharesTaken())),
+                      Uuids.CODEC
+                          .listOf()
+                          .fieldOf("top_prizes")
+                          .forGetter((VaultRun run) -> list(run.getawaysOwed())),
+                      Codec.unboundedMap(Uuids.CODEC, Codec.INT)
+                          .fieldOf("boxes")
+                          .forGetter(VaultRun::boxesLooted),
+                      Codec.unboundedMap(Uuids.CODEC, Codec.LONG)
+                          .fieldOf("held")
+                          .forGetter(VaultRun::heldUntil),
+                      BlockPos.CODEC
+                          .listOf()
+                          .fieldOf("cut_bells")
+                          .forGetter((VaultRun run) -> list(run.cutBells())),
+                      Uuids.CODEC
+                          .listOf()
+                          .fieldOf("clean_runs")
+                          .forGetter((VaultRun run) -> list(run.cleanRuns())))
+                  .apply(
+                      instance,
+                      (heat,
+                          cooling,
+                          band,
+                          inside,
+                          at,
+                          stage,
+                          progress,
+                          robbed,
+                          retired,
+                          garrisoned,
+                          shares,
+                          top,
+                          boxes,
+                          held,
+                          bells,
+                          clean) ->
+                          new VaultRun(
+                              heat,
+                              cooling,
+                              band,
+                              inside,
+                              at,
+                              stage,
+                              progress,
+                              robbed,
+                              retired,
+                              garrisoned,
+                              Set.copyOf(shares),
+                              Set.copyOf(top),
+                              boxes,
+                              held,
+                              Set.copyOf(bells),
+                              Set.copyOf(clean))));
+
+  public static VaultRun quiet() {
+    return new VaultRun(
+        0,
+        0,
+        HeatBand.QUIET,
+        0L,
+        NO_FAILSAFE,
+        0,
+        0L,
+        NEVER_ROBBED,
+        false,
+        false,
+        Set.of(),
+        Set.of(),
+        Map.of(),
+        Map.of(),
+        Set.of(),
+        Set.of());
+  }
+
+  public boolean failsafeRunning() {
+    return failsafeAtTick != NO_FAILSAFE;
+  }
+
+  public VaultRun withHeat(final int updatedHeat, final HeatBand updatedBand) {
+    return edited(
+        edit -> {
+          edit.heat = updatedHeat;
+          edit.band = updatedBand;
+        });
+  }
+
+  public VaultRun withCooling(final int tenths) {
+    return edited(edit -> edit.coolingTenths = tenths);
+  }
+
+  public VaultRun withLastInside(final long tick) {
+    return edited(edit -> edit.lastInsideTick = tick);
+  }
+
+  public VaultRun withFailsafe(final long at, final int stage, final long progress) {
+    return edited(
+        edit -> {
+          edit.failsafeAtTick = at;
+          edit.failsafeStage = stage;
+          edit.failsafeProgress = progress;
+        });
+  }
+
+  public VaultRun withFailsafeDelayedBy(final long ticks) {
+    return withFailsafe(failsafeAtTick + ticks, failsafeStage, failsafeProgress);
+  }
+
+  public VaultRun withLastRobbedDay(final long day) {
+    return edited(edit -> edit.lastRobbedDay = day);
+  }
+
+  public VaultRun asRetired() {
+    return edited(edit -> edit.retired = true);
+  }
+
+  public VaultRun withGarrisoned(final boolean updated) {
+    return edited(edit -> edit.garrisoned = updated);
+  }
+
+  public VaultRun withShare(final UUID player) {
+    return edited(edit -> edit.sharesTaken = added(sharesTaken, player));
+  }
+
+  public VaultRun withGetawayOwed(final UUID player) {
+    return edited(edit -> edit.getawaysOwed = added(getawaysOwed, player));
+  }
+
+  public boolean owesGetaway(final UUID player) {
+    return getawaysOwed.contains(player);
+  }
+
+  public VaultRun withoutGetaway(final UUID player) {
+    return edited(edit -> edit.getawaysOwed = removed(getawaysOwed, player));
+  }
+
+  public VaultRun withBoxLooted(final UUID player) {
+    return edited(edit -> edit.boxesLooted = counted(boxesLooted, player));
+  }
+
+  public VaultRun withHeldUntil(final UUID player, final long tick) {
+    return edited(edit -> edit.heldUntil = held(heldUntil, player, tick));
+  }
+
+  public VaultRun withoutHold(final UUID player) {
+    return edited(edit -> edit.heldUntil = released(heldUntil, player));
+  }
+
+  public VaultRun withCutBell(final BlockPos bell) {
+    return edited(edit -> edit.cutBells = added(cutBells, bell.toImmutable()));
+  }
+
+  public VaultRun withCleanRun(final UUID player) {
+    return edited(edit -> edit.cleanRuns = added(cleanRuns, player));
+  }
+
+  public VaultRun rearmed() {
+    return edited(
+        edit -> {
+          edit.lastRobbedDay = NEVER_ROBBED;
+          edit.garrisoned = false;
+          edit.boxesLooted = Map.of();
+          edit.cutBells = Set.of();
+          edit.cleanRuns = Set.of();
+        });
+  }
+
+  private VaultRun edited(final Consumer<VaultRunEdit> change) {
+    final VaultRunEdit edit = new VaultRunEdit(this);
+    change.accept(edit);
+    return edit.toRun();
+  }
+
+  public int boxesLootedBy(final UUID player) {
+    return boxesLooted.getOrDefault(player, 0);
+  }
+
+  private static <T> Set<T> added(final Set<T> set, final T value) {
+    final Set<T> grown = new HashSet<>(set);
+    grown.add(value);
+    return Set.copyOf(grown);
+  }
+
+  private static <T> Set<T> removed(final Set<T> set, final T value) {
+    final Set<T> shrunk = new HashSet<>(set);
+    shrunk.remove(value);
+    return Set.copyOf(shrunk);
+  }
+
+  private static Map<UUID, Integer> counted(final Map<UUID, Integer> counts, final UUID player) {
+    final Map<UUID, Integer> grown = new HashMap<>(counts);
+    grown.merge(player, 1, Integer::sum);
+    return Map.copyOf(grown);
+  }
+
+  private static Map<UUID, Long> held(
+      final Map<UUID, Long> holds, final UUID player, final long tick) {
+    final Map<UUID, Long> grown = new HashMap<>(holds);
+    grown.put(player, tick);
+    return Map.copyOf(grown);
+  }
+
+  private static Map<UUID, Long> released(final Map<UUID, Long> holds, final UUID player) {
+    final Map<UUID, Long> shrunk = new HashMap<>(holds);
+    shrunk.remove(player);
+    return Map.copyOf(shrunk);
+  }
+
+  private static <T> List<T> list(final Set<T> set) {
+    return List.copyOf(set);
+  }
+}

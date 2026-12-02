@@ -1,0 +1,30 @@
+{
+  "parent": "heistcraft:trade_secrets",
+  "display": {
+    "icon": {
+      "id": "heistcraft:diamond_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.master_craftsman.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.master_craftsman.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "villager": {
+          "nbt": "{VillagerData:{profession:\"heistcraft:locksmith\",level:5}}"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

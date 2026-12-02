@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:it_fits",
+  "display": {
+    "icon": {
+      "id": "heistcraft:keep_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.go_big_or_go_home.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.go_big_or_go_home.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed": {
+      "trigger": "heistcraft:door_placed",
+      "conditions": {
+        "min_width": 5,
+        "min_height": 5
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed"
+    ]
+  ]
+}

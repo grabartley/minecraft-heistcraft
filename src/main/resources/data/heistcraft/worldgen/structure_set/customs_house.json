@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "heistcraft:customs_house_temperate",
+      "weight": 1
+    },
+    {
+      "structure": "heistcraft:customs_house_cold",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "heistcraft:vault",
+    "vault": "customs_house",
+    "spacing": 84,
+    "separation": 27,
+    "salt": 1740212
+  }
+}

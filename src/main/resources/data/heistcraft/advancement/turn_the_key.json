@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:locked_and_loaded",
+  "display": {
+    "icon": {
+      "id": "heistcraft:iron_keyhole_switch"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.turn_the_key.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.turn_the_key.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "opened": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "keyhole_door_opened"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "opened"
+    ]
+  ]
+}

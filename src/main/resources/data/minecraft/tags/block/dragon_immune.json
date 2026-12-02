@@ -1,18 +1,18 @@
 {
   "replace": false,
   "values": [
-    "more-doors:reinforced_stone_bricks",
-    "more-doors:reinforced_deepslate_bricks",
-    "more-doors:reinforced_quartz",
-    "more-doors:reinforced_cut_copper",
-    "more-doors:reinforced_iron",
-    "more-doors:reinforced_blackstone",
-    "more-doors:reinforced_sculk_deepslate",
-    "more-doors:sealed_vault_door",
-    "more-doors:sealed_door_seed",
-    "more-doors:vault_marker",
-    "more-doors:vault_shutter",
-    "more-doors:vault_cage",
-    "more-doors:deposit_box"
+    "heistcraft:reinforced_stone_bricks",
+    "heistcraft:reinforced_deepslate_bricks",
+    "heistcraft:reinforced_quartz",
+    "heistcraft:reinforced_cut_copper",
+    "heistcraft:reinforced_iron",
+    "heistcraft:reinforced_blackstone",
+    "heistcraft:reinforced_sculk_deepslate",
+    "heistcraft:sealed_vault_door",
+    "heistcraft:sealed_door_seed",
+    "heistcraft:vault_marker",
+    "heistcraft:vault_shutter",
+    "heistcraft:vault_cage",
+    "heistcraft:deposit_box"
   ]
 }

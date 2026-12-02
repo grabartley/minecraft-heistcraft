@@ -1,0 +1,249 @@
+package com.grahambartley.heistcraft.vault.enemy;
+
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.site.VaultPosting;
+import com.grahambartley.heistcraft.vault.site.VaultShift;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.Optional;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.IllagerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+public abstract class CountingOrderEntity extends IllagerEntity {
+
+  private static final String KEY_SITE = "vault_site";
+  private static final String KEY_POST = "vault_post";
+  private static final String KEY_ARMED = "vault_shift_armed";
+  private static final String KEY_ALARM = "vault_shift_alarm";
+  private static final String KEY_CALLED_OUT = "vault_called_out";
+  private static final int TICKS_PER_SECOND = 20;
+
+  private static final float MOVING_LIMB_SPEED = 0.08f;
+  private static final TrackedData<Boolean> WINDING_UP =
+      DataTracker.registerData(CountingOrderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
+  private final EnemyAnimations animations = new EnemyAnimations();
+  private ClipCuePlayer cuePlayer;
+  private VaultPosting posting;
+  private BlockPos post;
+
+  protected CountingOrderEntity(
+      final EntityType<? extends CountingOrderEntity> type, final World world) {
+    super(type, world);
+    setPersistent();
+    setCanPickUpLoot(false);
+    if (getNavigation() instanceof MobNavigation navigation) {
+      navigation.setCanPathThroughDoors(true);
+      navigation.setCanEnterOpenDoors(true);
+    }
+  }
+
+  @Override
+  protected void initGoals() {
+    super.initGoals();
+    goalSelector.add(0, new SwimGoal(this));
+    goalSelector.add(1, new StayInsideGoal(this));
+    goalSelector.add(2, new net.minecraft.entity.ai.goal.LongDoorInteractGoal(this, true));
+  }
+
+  @Override
+  protected void initDataTracker(final DataTracker.Builder builder) {
+    super.initDataTracker(builder);
+    builder.add(WINDING_UP, false);
+  }
+
+  public final boolean isWindingUp() {
+    return dataTracker.get(WINDING_UP);
+  }
+
+  final void setWindingUp(final boolean windingUp) {
+    dataTracker.set(WINDING_UP, windingUp);
+  }
+
+  public final EnemyAnimations animations() {
+    return animations;
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    if (getWorld().isClient) {
+      animations.tick(age, getId(), cues());
+      cuePlayer()
+          .tick(animations.running(age), limbAnimator.getPos(), stride())
+          .forEach(cue -> EnemyCueEffects.play(this, cue));
+    }
+  }
+
+  private ClipCuePlayer cuePlayer() {
+    if (cuePlayer == null) {
+      cuePlayer = new ClipCuePlayer(ClipCueFile.of(enemyName()));
+    }
+    return cuePlayer;
+  }
+
+  @Override
+  protected final void playStepSound(final BlockPos pos, final BlockState state) {}
+
+  private EnemyCues cues() {
+    return new EnemyCues(
+        isDead(),
+        hurtTime > 0,
+        cuesWindUp(),
+        cuesAction(),
+        cuesReact(),
+        cuesRun(),
+        limbAnimator.getSpeed() > MOVING_LIMB_SPEED);
+  }
+
+  protected abstract String enemyName();
+
+  public abstract EnemyStride stride();
+
+  protected boolean cuesWindUp() {
+    return isWindingUp();
+  }
+
+  protected boolean cuesAction() {
+    return handSwinging;
+  }
+
+  protected boolean cuesReact() {
+    return false;
+  }
+
+  protected boolean cuesRun() {
+    return false;
+  }
+
+  public final void stationAt(final VaultSite site, final BlockPos station) {
+    posting = VaultPosting.at(site);
+    post = station.toImmutable();
+  }
+
+  public final void callOut() {
+    addCommandTag(VaultGarrison.CALLED_OUT);
+    posting = posting.asCalledOut();
+  }
+
+  public final Optional<VaultSite> site() {
+    if (posting == null || !(getWorld() instanceof ServerWorld world)) {
+      return Optional.empty();
+    }
+    return VaultSites.of(world).byKey(posting.site());
+  }
+
+  public final boolean isStationed() {
+    return posting != null;
+  }
+
+  public final BlockPos post() {
+    return post == null ? getBlockPos() : post;
+  }
+
+  public final boolean isInsideSite() {
+    return site().map(site -> site.contains(getBlockPos())).orElse(true);
+  }
+
+  public final boolean isOnAlert() {
+    return site().map(site -> site.run().band().atLeast(HeatBand.STIRRING)).orElse(true);
+  }
+
+  public void witnessedCrime() {}
+
+  public final Vec3d facing() {
+    return getRotationVector(0.0f, getHeadYaw());
+  }
+
+  @Override
+  public boolean canTarget(final LivingEntity target) {
+    return super.canTarget(target)
+        && site().map(site -> site.contains(target.getBlockPos())).orElse(true);
+  }
+
+  @Override
+  public boolean isInWalkTargetRange(final BlockPos pos) {
+    return site().map(site -> site.contains(pos)).orElse(true) && super.isInWalkTargetRange(pos);
+  }
+
+  @Override
+  protected void mobTick() {
+    super.mobTick();
+    if (posting != null && age % TICKS_PER_SECOND == 0 && posting.standsDown(site())) {
+      discard();
+    }
+  }
+
+  @Override
+  public boolean canJoinRaid() {
+    return false;
+  }
+
+  @Override
+  public boolean canLead() {
+    return false;
+  }
+
+  @Override
+  public boolean canBeLeashed() {
+    return false;
+  }
+
+  @Override
+  public boolean canImmediatelyDespawn(final double distanceSquared) {
+    return false;
+  }
+
+  @Override
+  public boolean cannotDespawn() {
+    return true;
+  }
+
+  @Override
+  public void addBonusForWave(final ServerWorld world, final int wave, final boolean enchanted) {}
+
+  @Override
+  public SoundEvent getCelebratingSound() {
+    return SoundEvents.ENTITY_VINDICATOR_CELEBRATE;
+  }
+
+  @Override
+  public void writeCustomDataToNbt(final NbtCompound nbt) {
+    super.writeCustomDataToNbt(nbt);
+    if (posting != null) {
+      nbt.putLong(KEY_SITE, posting.site());
+      nbt.putLong(KEY_ARMED, posting.shift().armed());
+      nbt.putLong(KEY_ALARM, posting.shift().alarm());
+      nbt.putBoolean(KEY_CALLED_OUT, posting.calledOut());
+      nbt.put(KEY_POST, NbtHelper.fromBlockPos(post()));
+    }
+  }
+
+  @Override
+  public void readCustomDataFromNbt(final NbtCompound nbt) {
+    super.readCustomDataFromNbt(nbt);
+    if (nbt.contains(KEY_SITE)) {
+      posting =
+          new VaultPosting(
+              nbt.getLong(KEY_SITE),
+              new VaultShift(nbt.getLong(KEY_ARMED), nbt.getLong(KEY_ALARM)),
+              nbt.getBoolean(KEY_CALLED_OUT));
+      post = NbtHelper.toBlockPos(nbt, KEY_POST).orElse(getBlockPos());
+    }
+  }
+}

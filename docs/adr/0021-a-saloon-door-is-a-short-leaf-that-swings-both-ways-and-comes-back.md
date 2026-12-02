@@ -5,9 +5,9 @@
 
 ## Context
 
-[Issue #19](https://github.com/grabartley/minecraft-more-doors/issues/19) agreed the first-release style list, and [ADR 0008](0008-one-registration-site-per-door-style.md) made a style one entry in one list. Every style shipped so far honours that: each is a retexture of the vanilla door model set, placed and swung by the same multi-block machinery.
+[Issue #19](https://github.com/grabartley/minecraft-heistcraft/issues/19) agreed the first-release style list, and [ADR 0008](0008-one-registration-site-per-door-style.md) made a style one entry in one list. Every style shipped so far honours that: each is a retexture of the vanilla door model set, placed and swung by the same multi-block machinery.
 
-The saloon door is the one style on the list that is not. [Issue #87](https://github.com/grabartley/minecraft-more-doors/issues/87) states the difference plainly: a short leaf that leaves a gap above and below rather than filling its block, swinging both ways depending on which side the player is on, and returning to a resting state. [Issue #23](https://github.com/grabartley/minecraft-more-doors/issues/23) is explicit that a style implying special behaviour must behave that way rather than be a retexture pretending.
+The saloon door is the one style on the list that is not. [Issue #87](https://github.com/grabartley/minecraft-heistcraft/issues/87) states the difference plainly: a short leaf that leaves a gap above and below rather than filling its block, swinging both ways depending on which side the player is on, and returning to a resting state. [Issue #23](https://github.com/grabartley/minecraft-heistcraft/issues/23) is explicit that a style implying special behaviour must behave that way rather than be a retexture pretending.
 
 Three of its open design questions had to be answered before any code could be written, and one of them turned out to have a geometric answer nobody expected.
 

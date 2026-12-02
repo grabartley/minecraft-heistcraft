@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "heistcraft_door",
+  "pattern": [
+    "GG",
+    "GS",
+    "GG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "minecraft:sculk_sensor"
+    }
+  },
+  "result": {
+    "id": "heistcraft:automatic_door",
+    "count": 3
+  }
+}

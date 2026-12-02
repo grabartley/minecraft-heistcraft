@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:glass_door"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.door_to_door.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.door_to_door.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "door_crafted"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crafted"
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:survey_map"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.casing_the_joint.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.casing_the_joint.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "vault_entered"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

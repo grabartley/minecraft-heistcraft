@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #167](https://github.com/grabartley/minecraft-more-doors/issues/167) adds a door that disappears into its wall. A head-on view of a shut door in a plain wall must show nothing. Drawing the right texture is not enough. Neighbours have to shade against it as they shade against a wall, hidden faces have to be culled, light has to stop, stone's random texture rotation has to match, and at a distance it has to mipmap like solid blocks do.
+[Issue #167](https://github.com/grabartley/minecraft-heistcraft/issues/167) adds a door that disappears into its wall. A head-on view of a shut door in a plain wall must show nothing. Drawing the right texture is not enough. Neighbours have to shade against it as they shade against a wall, hidden faces have to be culled, light has to stop, stone's random texture rotation has to match, and at a distance it has to mipmap like solid blocks do.
 
 [ADR 0037](0037-a-dyed-door-keeps-its-colour-in-a-block-entity.md) keeps a dye in a block entity on every cell and hands it to the model as render data. That does not suit this door. Cells that swing are removed and placed again, so a block entity at an open position only learns its look from a packet that arrives after the block does, and each swing would flash plain stone. Each cell here has its own look, so the look would also have to be carried across the swing.
 

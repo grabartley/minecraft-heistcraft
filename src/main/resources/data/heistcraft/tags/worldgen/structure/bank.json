@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "heistcraft:bank_plains",
+    "heistcraft:bank_desert",
+    "heistcraft:bank_savanna"
+  ]
+}

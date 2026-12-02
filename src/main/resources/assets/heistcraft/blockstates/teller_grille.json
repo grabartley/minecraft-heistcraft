@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "heistcraft:block/teller_grille"
+    },
+    "facing=east": {
+      "model": "heistcraft:block/teller_grille",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "heistcraft:block/teller_grille",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "heistcraft:block/teller_grille",
+      "y": 270
+    }
+  }
+}

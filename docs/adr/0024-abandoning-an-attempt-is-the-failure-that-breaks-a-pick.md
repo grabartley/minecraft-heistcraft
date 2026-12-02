@@ -6,7 +6,7 @@
 
 ## Context
 
-[ADR 0006](0006-lockpicking-timer-before-minigame.md) settled that lockpicking ships as a timed attempt first and the minigame second, both against the same server-side validation. [Issue #52](https://github.com/grabartley/minecraft-more-doors/issues/52) is stage one, and it asks for "pick breakage on failure, at a configurable chance".
+[ADR 0006](0006-lockpicking-timer-before-minigame.md) settled that lockpicking ships as a timed attempt first and the minigame second, both against the same server-side validation. [Issue #52](https://github.com/grabartley/minecraft-heistcraft/issues/52) is stage one, and it asks for "pick breakage on failure, at a configurable chance".
 
 A timed hold has no fail state. Left alone, it always succeeds: the timer runs out and the lock turns. So "failure" had to be given a meaning before a break chance could be rolled against anything, and the meaning chosen now is the one the minigame will inherit.
 

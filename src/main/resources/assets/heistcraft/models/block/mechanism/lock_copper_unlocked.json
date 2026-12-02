@@ -1,0 +1,6 @@
+{
+ "parent": "heistcraft:block/mechanism/lock_unlocked",
+ "textures": {
+  "metal": "minecraft:block/copper_block"
+ }
+}

@@ -6,7 +6,7 @@
 
 ## Context
 
-[Issue #127](https://github.com/grabartley/minecraft-more-doors/issues/127) adds the pet door. A tamed pet walks through its flap while the door stays shut, and nothing else does (PET-2). Pets following their owner find the way through (PET-3). Deciding who passes must cost one tamed check on the colliding entity and never a search (PERF-9).
+[Issue #127](https://github.com/grabartley/minecraft-heistcraft/issues/127) adds the pet door. A tamed pet walks through its flap while the door stays shut, and nothing else does (PET-2). Pets following their owner find the way through (PET-3). Deciding who passes must cost one tamed check on the colliding entity and never a search (PERF-9).
 
 Two things stop a pet getting through a shut door in vanilla. Movement collides with the door's collision shape. Pathfinding marks a shut wooden door as `DOOR_WOOD_CLOSED`, which wolves and cats treat as blocked, so they never plan a route through it.
 

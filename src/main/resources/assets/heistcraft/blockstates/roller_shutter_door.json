@@ -1,0 +1,172 @@
+{
+  "variants": {
+    "column=only,facing=east,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_only",
+      "y": 90
+    },
+    "column=first,facing=east,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_first",
+      "y": 90
+    },
+    "column=inner,facing=east,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_inner",
+      "y": 90
+    },
+    "column=last,facing=east,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_last",
+      "y": 90
+    },
+    "column=only,facing=east,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_only",
+      "y": 90
+    },
+    "column=first,facing=east,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_first",
+      "y": 90
+    },
+    "column=inner,facing=east,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_inner",
+      "y": 90
+    },
+    "column=last,facing=east,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_last",
+      "y": 90
+    },
+    "column=only,facing=east,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_only",
+      "y": 90
+    },
+    "column=first,facing=east,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_first",
+      "y": 90
+    },
+    "column=inner,facing=east,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_inner",
+      "y": 90
+    },
+    "column=last,facing=east,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_last",
+      "y": 90
+    },
+    "column=only,facing=north,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_only"
+    },
+    "column=first,facing=north,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_first"
+    },
+    "column=inner,facing=north,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_inner"
+    },
+    "column=last,facing=north,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_last"
+    },
+    "column=only,facing=north,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_only"
+    },
+    "column=first,facing=north,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_first"
+    },
+    "column=inner,facing=north,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_inner"
+    },
+    "column=last,facing=north,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_last"
+    },
+    "column=only,facing=north,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_only"
+    },
+    "column=first,facing=north,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_first"
+    },
+    "column=inner,facing=north,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_inner"
+    },
+    "column=last,facing=north,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_last"
+    },
+    "column=only,facing=south,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_only"
+    },
+    "column=first,facing=south,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_first"
+    },
+    "column=inner,facing=south,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_inner"
+    },
+    "column=last,facing=south,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_last"
+    },
+    "column=only,facing=south,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_only"
+    },
+    "column=first,facing=south,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_first"
+    },
+    "column=inner,facing=south,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_inner"
+    },
+    "column=last,facing=south,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_last"
+    },
+    "column=only,facing=south,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_only"
+    },
+    "column=first,facing=south,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_first"
+    },
+    "column=inner,facing=south,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_inner"
+    },
+    "column=last,facing=south,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_last"
+    },
+    "column=only,facing=west,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_only",
+      "y": 90
+    },
+    "column=first,facing=west,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_first",
+      "y": 90
+    },
+    "column=inner,facing=west,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_inner",
+      "y": 90
+    },
+    "column=last,facing=west,segment=bottom": {
+      "model": "heistcraft:block/roller_shutter_door_bottom_last",
+      "y": 90
+    },
+    "column=only,facing=west,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_only",
+      "y": 90
+    },
+    "column=first,facing=west,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_first",
+      "y": 90
+    },
+    "column=inner,facing=west,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_inner",
+      "y": 90
+    },
+    "column=last,facing=west,segment=middle": {
+      "model": "heistcraft:block/roller_shutter_door_middle_last",
+      "y": 90
+    },
+    "column=only,facing=west,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_only",
+      "y": 90
+    },
+    "column=first,facing=west,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_first",
+      "y": 90
+    },
+    "column=inner,facing=west,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_inner",
+      "y": 90
+    },
+    "column=last,facing=west,segment=top": {
+      "model": "heistcraft:block/roller_shutter_door_top_last",
+      "y": 90
+    }
+  }
+}

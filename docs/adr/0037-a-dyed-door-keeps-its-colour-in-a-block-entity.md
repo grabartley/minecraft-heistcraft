@@ -6,7 +6,7 @@
 
 ## Context
 
-[Issue #125](https://github.com/grabartley/minecraft-more-doors/issues/125) adds the stained glass door, the first dyed door. STYLE-12 to STYLE-14 say the colour is one of sixteen dyes or none, it travels from the item to the placed door and back, and every part of a large door shows it. The issue also says each colour draws the vanilla stained glass texture by reference, so a resource pack's glass applies.
+[Issue #125](https://github.com/grabartley/minecraft-heistcraft/issues/125) adds the stained glass door, the first dyed door. STYLE-12 to STYLE-14 say the colour is one of sixteen dyes or none, it travels from the item to the placed door and back, and every part of a large door shows it. The issue also says each colour draws the vanilla stained glass texture by reference, so a resource pack's glass applies.
 
 The obvious place for the colour is a block state property. Every other per-cell fact in this mod lives there: segment, column, hinge, open. Vanilla has no texture tint that turns clear glass into red stained glass, so the colour has to pick a different model, and a state property is the standard way to pick a model.
 
@@ -20,7 +20,7 @@ That was built first and measured. A door style already has 768 block states: va
 - Placing a dyed door paints every cell with the item's `BASE_COLOR` component, through a new `applyItem` hook that the door item calls once the structure is placed. Breaking it reads the colour back onto the dropped item, and picking the block does the same.
 - Opening and closing moves cells to new positions, which creates fresh block entities there. The hinge column never moves, so its cells keep their entities. After every arrangement, `onCellsArranged` repaints the whole door from the origin cell, which is on the hinge column.
 - On the client, `DyedDoorModels` is a model loading plugin. The blockstate file names the undyed model for each pose, as any door does. The plugin loads the sixteen coloured versions of every pose, bakes each with the variant's own rotation, and wraps them in `DyedDoorBakedModel`, which asks the render data for the dye and draws that colour's model.
-- Dyeing is a special crafting recipe, `more-doors:door_dyeing`, that takes exactly one dyed door item and one dye and returns one door with the new colour. Any door item that is a `DyedDoorItem` qualifies, so the curtain needs no second recipe.
+- Dyeing is a special crafting recipe, `heistcraft:door_dyeing`, that takes exactly one dyed door item and one dye and returns one door with the new colour. Any door item that is a `DyedDoorItem` qualifies, so the curtain needs no second recipe.
 - The item sprite is a frame layer and a greyscale glass layer, and the glass layer is tinted with the dye colour. That keeps the item to two textures instead of seventeen.
 
 ## Consequences

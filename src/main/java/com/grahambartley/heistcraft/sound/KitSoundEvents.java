@@ -1,0 +1,24 @@
+package com.grahambartley.heistcraft.sound;
+
+import com.grahambartley.heistcraft.HeistCraft;
+import java.util.List;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+
+public final class KitSoundEvents {
+
+  public static final SoundEvent STETHOSCOPE_CLICK = event("item.stethoscope.click");
+  public static final SoundEvent ROPE_CUT = event("item.rope_cutters.cut");
+  public static final SoundEvent DRILL_MOUNT = event("block.thermal_drill.mount");
+  public static final SoundEvent DRILL_RUN = event("block.thermal_drill.run");
+  public static final SoundEvent DRILL_THROUGH = event("block.thermal_drill.through");
+
+  public static final List<SoundEvent> ALL =
+      List.of(STETHOSCOPE_CLICK, ROPE_CUT, DRILL_MOUNT, DRILL_RUN, DRILL_THROUGH);
+
+  private KitSoundEvents() {}
+
+  private static SoundEvent event(final String name) {
+    return SoundEvent.of(Identifier.of(HeistCraft.MOD_ID, name));
+  }
+}

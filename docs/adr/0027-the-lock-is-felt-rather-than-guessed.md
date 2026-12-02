@@ -6,7 +6,7 @@
 
 ## Context
 
-The first cut of the minigame from issue [#54](https://github.com/grabartley/minecraft-more-doors/issues/54) hid a set point behind every pin and asked the player to click positions until one landed inside the tolerance. It was server-authoritative, it was solvable, and a playtest of it reported the only thing that matters: "I have no idea what I am doing, I was spam clicking until it opened."
+The first cut of the minigame from issue [#54](https://github.com/grabartley/minecraft-heistcraft/issues/54) hid a set point behind every pin and asked the player to click positions until one landed inside the tolerance. It was server-authoritative, it was solvable, and a playtest of it reported the only thing that matters: "I have no idea what I am doing, I was spam clicking until it opened."
 
 That is what a hidden number with no feedback always plays like. The player has no reading to act on, so there is no decision to make between clicks, and the optimal strategy is to sweep the track. Risk did not help either: the flat break chance fired on a roll the player never saw coming, and in creative it never fired at all, so nothing about the screen taught anyone how the lock worked.
 
@@ -33,4 +33,4 @@ The drawbacks accepted:
 - **Picks no longer stack.** Durability makes the lockpick a tool, so a burglar carrying spares now carries slots rather than a stack, and the recipe drops from two picks to one.
 - **Creative still wears nothing.** Vanilla does not damage a creative player's tools and this does not fight that, so the risk half of the design is invisible in creative. Anyone evaluating the feel of the minigame has to do it in survival.
 - **Two numbers now decide difficulty rather than one.** Tolerance sets how wide the binding band is and wear sets what a slip costs, so a tier that reads as fair on one axis can be brutal on the other. They are tuned together per metal and both live in `PuzzleDifficulty` and `PickWear`.
-- **It is readable, not yet fun.** A live playtest confirmed the loop works and teaches itself, and also that it is a search followed by holding still, with no decision in between. Making it a skill worth playing is tracked in [#104](https://github.com/grabartley/minecraft-more-doors/issues/104) and will amend this record.
+- **It is readable, not yet fun.** A live playtest confirmed the loop works and teaches itself, and also that it is a search followed by holding still, with no decision in between. Making it a skill worth playing is tracked in [#104](https://github.com/grabartley/minecraft-heistcraft/issues/104) and will amend this record.

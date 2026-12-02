@@ -11,9 +11,9 @@
 
 Two pieces of lockpicking land together, and both are the kind of feature that is trivial to build wrong.
 
-The first is the interactive minigame from issue [#54](https://github.com/grabartley/minecraft-more-doors/issues/54). A pin-and-tension puzzle is a screen, and a screen is client code. The obvious shape is for the client to generate a puzzle, let the player solve it, and tell the server it succeeded. On any server worth locking a door on, that is a packet a modified client sends without opening the screen at all.
+The first is the interactive minigame from issue [#54](https://github.com/grabartley/minecraft-heistcraft/issues/54). A pin-and-tension puzzle is a screen, and a screen is client code. The obvious shape is for the client to generate a puzzle, let the player solve it, and tell the server it succeeded. On any server worth locking a door on, that is a packet a modified client sends without opening the screen at all.
 
-The second is the picking animation from issue [#53](https://github.com/grabartley/minecraft-more-doors/issues/53). The point of the animation is that burglary is visible: someone working a door across a courtyard can be caught doing it. If each client decides whether to play its own picking pose, a modified client picks invisibly and the feature protects nobody.
+The second is the picking animation from issue [#53](https://github.com/grabartley/minecraft-heistcraft/issues/53). The point of the animation is that burglary is visible: someone working a door across a courtyard can be caught doing it. If each client decides whether to play its own picking pose, a modified client picks invisibly and the feature protects nobody.
 
 Both have the same shape. The interesting state belongs to whoever is trusted, and the client is not trusted.
 

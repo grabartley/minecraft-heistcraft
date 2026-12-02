@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #126](https://github.com/grabartley/minecraft-more-doors/issues/126) adds the Dutch door. Its upper part opens on its own, so part of the door can stand open while the rest stays shut. Every multi-block door so far opened all its cells together, and DOOR-4 now names the Dutch door as the one exception.
+[Issue #126](https://github.com/grabartley/minecraft-heistcraft/issues/126) adds the Dutch door. Its upper part opens on its own, so part of the door can stand open while the rest stays shut. Every multi-block door so far opened all its cells together, and DOOR-4 now names the Dutch door as the one exception.
 
 [ADR 0018](0018-a-leaf-is-one-door-and-it-swings-by-moving.md) records that a leaf swings by moving: an open door's cells are at different positions from a closed door's. `DoorStructureToggle` only knew two arrangements, every cell at its closed position or every cell at its open position, and several callers relied on that through `positionsWhen(open)`.
 

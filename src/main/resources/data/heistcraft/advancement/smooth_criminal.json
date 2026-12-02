@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:casing_the_joint",
+  "display": {
+    "icon": {
+      "id": "heistcraft:lockpick"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.smooth_criminal.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.smooth_criminal.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "vault_robbed_clean"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

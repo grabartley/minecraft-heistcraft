@@ -1,0 +1,15 @@
+{
+  "structures": [
+    {
+      "structure": "heistcraft:black_treasury",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "heistcraft:vault",
+    "vault": "black_treasury",
+    "spacing": 108,
+    "separation": 36,
+    "salt": 1740216
+  }
+}

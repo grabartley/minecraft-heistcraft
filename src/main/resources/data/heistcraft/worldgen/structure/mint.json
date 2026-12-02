@@ -1,0 +1,55 @@
+{
+  "type": "heistcraft:vault",
+  "vault": "mint",
+  "biomes": "#heistcraft:has_structure/mint",
+  "step": "underground_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "terrain_adaptation": "bury",
+  "start_pool": "heistcraft:vault/mint/head",
+  "size": 9,
+  "start_height": {
+    "absolute": 0
+  },
+  "max_distance_from_center": 112,
+  "use_expansion_hack": false,
+  "liquid_settings": "ignore_waterlogging",
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "avoids": [
+    {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    },
+    {
+      "other_set": "minecraft:pillager_outposts",
+      "chunk_count": 8
+    }
+  ],
+  "openings": [
+    {
+      "piece": "/mouth_",
+      "block": "minecraft:air",
+      "rise": 3
+    }
+  ],
+  "approaches": [
+    {
+      "piece": "/mouth_",
+      "x": 0,
+      "y": 1,
+      "z": 3,
+      "facing": "west"
+    },
+    {
+      "piece": "/head_",
+      "x": 5,
+      "y": 0,
+      "z": 1,
+      "facing": "north"
+    }
+  ]
+}

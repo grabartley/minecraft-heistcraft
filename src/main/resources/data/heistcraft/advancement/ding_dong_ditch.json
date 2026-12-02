@@ -1,0 +1,29 @@
+{
+  "parent": "heistcraft:ding_dong",
+  "display": {
+    "icon": {
+      "id": "heistcraft:doorbell"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.ding_dong_ditch.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.ding_dong_ditch.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "ditched": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "doorbell_ditched"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ditched"
+    ]
+  ]
+}

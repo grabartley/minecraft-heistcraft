@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "heistcraft:waystation_plains",
+    "heistcraft:waystation_taiga",
+    "heistcraft:waystation_meadow"
+  ]
+}

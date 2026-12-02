@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "heistcraft_door",
+  "pattern": [
+    "##",
+    "XX",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "X": {
+      "item": "minecraft:calcite"
+    }
+  },
+  "result": {
+    "id": "heistcraft:amethyst_door",
+    "count": 3
+  }
+}

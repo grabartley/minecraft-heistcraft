@@ -7,7 +7,7 @@
 
 [ADR 0001](0001-position-keyed-attachment-store.md) put per-door state in a position-keyed store so that a vanilla door can carry behaviour without becoming a modded block. [ADR 0005](0005-unlocking-and-opening-are-separate.md) fixed the interaction model a locked door has to honour. [ADR 0009](0009-attachments-leave-with-their-door.md) made an attachment leave when its door leaves, and said the policy for what a removal *does* belongs to the attachment type rather than to the mechanism.
 
-Fitting a real lock to a real door ([issue #47](https://github.com/grabartley/minecraft-more-doors/issues/47)) is where those three meet, and it raises two questions none of them answered: **which** of a door's cells holds the lock, and **who** gets told the door will not open.
+Fitting a real lock to a real door ([issue #47](https://github.com/grabartley/minecraft-heistcraft/issues/47)) is where those three meet, and it raises two questions none of them answered: **which** of a door's cells holds the lock, and **who** gets told the door will not open.
 
 ## A lock anchors to one cell, and every part of a door resolves to it
 
@@ -35,7 +35,7 @@ Keeping the gate in the `door` package rather than the `lock` package means knoc
 
 ## Breaking the door is how a lock comes off
 
-There is no removal tool and no unfitting interaction ([issue #55](https://github.com/grabartley/minecraft-more-doors/issues/55)). A lock comes back when its door is broken, with its id intact, so its old keys still work on the next door it goes on.
+There is no removal tool and no unfitting interaction ([issue #55](https://github.com/grabartley/minecraft-heistcraft/issues/55)). A lock comes back when its door is broken, with its id intact, so its old keys still work on the next door it goes on.
 
 This is honest about what a lock ever protected. Any player could already break any vanilla door, so making destruction the removal path takes nothing away, and it is the escape hatch for a netherite lock whose key is gone: netherite is the tier lockpicking will not open.
 

@@ -1,6 +1,6 @@
 # Engineering Standards
 
-These standards apply to every mod in this family: Dogs Unleashed, Loot Lock, More Doors, Not Enough Arrows, Teleport Effects, and Total Storage. They exist because the same decisions kept being re-made from memory.
+These standards apply to every mod in this family: Dogs Unleashed, Loot Lock, HeistCraft, Not Enough Arrows, Teleport Effects, and Total Storage. They exist because the same decisions kept being re-made from memory.
 
 Dogs Unleashed is the reference implementation. When this document and that codebase disagree, the codebase is probably right and this document needs updating.
 
@@ -26,7 +26,7 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 
 - Server configuration is an immutable `record`, with a `DEFAULT_` constant and explicit bounds beside each field.
 - It is persisted as JSON in the world save directory, so configuration is per world rather than global.
-- It loads from the `LevelStorage.Session` before the server is constructed where some values are needed earlier than server start, as biome modification requires in Dogs Unleashed. A mod with no such value loads at server start instead, which is earlier than any player can join; More Doors records that choice in [ADR 0010](adr/0010-the-server-owns-config-clients-mirror-it.md).
+- It loads from the `LevelStorage.Session` before the server is constructed where some values are needed earlier than server start, as biome modification requires in Dogs Unleashed. A mod with no such value loads at server start instead, which is earlier than any player can join; HeistCraft records that choice in [ADR 0010](adr/0010-the-server-owns-config-clients-mirror-it.md).
 - A missing file yields defaults and writes them out. A malformed file falls back to defaults, logs clearly, and preserves the broken file rather than overwriting it.
 - Out-of-range values are clamped on load rather than rejected, so a bad edit never prevents a server starting.
 - Mutating commands require **OP permission level 2**.
@@ -45,7 +45,7 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 - Any new behavioural code ships with unit tests in the same pull request. Documentation-only and configuration-only changes are exempt.
 - Gametests cover behaviour that only exists in a running world: block interactions, networking, persistence across reload, and anything involving more than one player.
 - Anything that moves items or grants rewards gets a test asserting **conservation**: the total in the world before equals the total after. Absence of an exception is not evidence of correctness.
-- **A generated structure passes its audit before review.** A pull request touching a structure is not marked ready until an automated check of the templates and an on-foot walkthrough both show zero faults, with the walkthrough report attached. A fault a person finds later is a bug in the audit too: fix it and add the check that would have caught it. More Doors states its rules in its [vault heists design](design/vault-heists.md).
+- **A generated structure passes its audit before review.** A pull request touching a structure is not marked ready until an automated check of the templates and an on-foot walkthrough both show zero faults, with the walkthrough report attached. A fault a person finds later is a bug in the audit too: fix it and add the check that would have caught it. HeistCraft states its rules in its [vault heists design](design/vault-heists.md).
 - **Models and animations are finished out of game.** Author them in the bbmodel MCP and review renders until they reach the bar of a top Minecraft studio. Final QA in the real client comes last.
 
 ## Compatibility
@@ -59,4 +59,4 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 
 - Every change updates the documentation it invalidates, in the same pull request.
 - Reasoning behind an architectural decision belongs in an architecture decision record under `docs/adr/`, not in a comment and not in a commit message.
-- **The source carries no comments at all.** Not explanatory ones, not javadoc, not "why" ones. Naming and structure carry the meaning, and anything that genuinely needs explaining is either a decision record or a sign the code should be reshaped until it does not. More Doors enforces this with Checkstyle rather than trusting memory: a single `MatchXpath` rule over the parsed comment nodes fails the build at `file:line` on any comment in Java sources in every source set, javadoc included, and never edits source to do it. Checkstyle only reads Java, so other files, such as access wideners, are not checked by the gate. They are still expected to carry no comments. See its [ADR 0013](adr/0013-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md) for why a linter does this and a formatter must not.
+- **The source carries no comments at all.** Not explanatory ones, not javadoc, not "why" ones. Naming and structure carry the meaning, and anything that genuinely needs explaining is either a decision record or a sign the code should be reshaped until it does not. HeistCraft enforces this with Checkstyle rather than trusting memory: a single `MatchXpath` rule over the parsed comment nodes fails the build at `file:line` on any comment in Java sources in every source set, javadoc included, and never edits source to do it. Checkstyle only reads Java, so other files, such as access wideners, are not checked by the gate. They are still expected to carry no comments. See its [ADR 0013](adr/0013-a-linter-forbids-comments-rather-than-a-formatter-stripping-them.md) for why a linter does this and a formatter must not.

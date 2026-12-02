@@ -1,0 +1,43 @@
+{
+  "type": "heistcraft:vault",
+  "vault": "deep_reserve",
+  "biomes": "#heistcraft:has_structure/deep_reserve",
+  "step": "underground_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "terrain_adaptation": "bury",
+  "start_pool": "heistcraft:vault/deep_reserve/head",
+  "size": 7,
+  "start_height": {
+    "absolute": 0
+  },
+  "max_distance_from_center": 116,
+  "use_expansion_hack": false,
+  "liquid_settings": "ignore_waterlogging",
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "avoids": [
+    {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    },
+    {
+      "other_set": "minecraft:pillager_outposts",
+      "chunk_count": 8
+    }
+  ],
+  "biome_offset": -100,
+  "dimension_padding": 4,
+  "approaches": [
+    {
+      "piece": "/head_",
+      "x": 7,
+      "y": 0,
+      "z": 12,
+      "facing": "south"
+    }
+  ]
+}

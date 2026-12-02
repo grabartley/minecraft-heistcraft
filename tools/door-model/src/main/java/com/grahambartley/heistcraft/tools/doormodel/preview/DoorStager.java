@@ -1,0 +1,69 @@
+package com.grahambartley.heistcraft.tools.doormodel.preview;
+
+import com.grahambartley.heistcraft.tools.common.JsonReader;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class DoorStager {
+
+  private DoorStager() {}
+
+  public static void stageWall(
+      final Stage stage, final String block, final int width, final int height, final long atX) {
+    final Map<String, Object> doc = BlockDoc.of(block);
+    for (int column = -1; column <= width; column++) {
+      for (int row = -1; row <= height; row++) {
+        if (!(0 <= column && column < width && 0 <= row && row < height)) {
+          stage.add(doc, 0L, Docs.numbers(atX + column * 16L, row * 16L, 0L));
+        }
+      }
+    }
+  }
+
+  public static void stageDoor(
+      final Stage stage,
+      final String style,
+      final int width,
+      final int height,
+      final long atX,
+      final Opening opening,
+      final boolean split,
+      final CellState cellState) {
+    final Map<String, Object> states =
+        Docs.map(
+            JsonReader.object(stage.assets().resolve("blockstates").resolve(style + ".json"))
+                .get("variants"));
+    final boolean swings = states.keySet().stream().anyMatch(k -> k.contains("hinge="));
+    final boolean twoLeaves = swings && split && width % 2 == 0;
+    final int left = twoLeaves ? width / 2 : width;
+    for (int column = 0; column < width; column++) {
+      final int leaf = column < left ? 0 : 1;
+      final int leafWidth = leaf == 0 ? left : width - left;
+      final int local = leaf == 0 ? column : width - 1 - column;
+      for (int row = 0; row < height; row++) {
+        final boolean opened = opening.open(row, height);
+        final Map<String, String> want = new LinkedHashMap<>();
+        want.put("facing", "south");
+        want.put("segment", CellNames.segment(row, height));
+        want.put("column", CellNames.column(local, leafWidth));
+        if (swings) {
+          want.put("hinge", leaf == 0 ? "right" : "left");
+          want.put("open", Boolean.toString(opened));
+        }
+        cellState.add(want, row, column, width, height);
+        final Object found = Variants.lookup(states, want);
+        final Map<String, Object> variant =
+            Docs.map(found instanceof List<?> options ? options.get(0) : found);
+        final Map<String, Object> doc = stage.resolve((String) variant.get("model"));
+        final long yRotation = ((Number) variant.getOrDefault("y", 0L)).longValue();
+        if (swings && opened) {
+          final long hinge = leaf == 0 ? 0 : width - 1;
+          stage.add(doc, yRotation, Docs.numbers(atX + hinge * 16, row * 16L, local * 16L));
+        } else {
+          stage.add(doc, yRotation, Docs.numbers(atX + column * 16L, row * 16L, 0L));
+        }
+      }
+    }
+  }
+}

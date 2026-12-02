@@ -1,6 +1,0 @@
-{
- "parent": "more-doors:block/mechanism/lock_unlocked",
- "textures": {
-  "metal": "minecraft:block/copper_block"
- }
-}

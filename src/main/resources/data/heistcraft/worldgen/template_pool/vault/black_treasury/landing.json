@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/black_treasury/landing_a",
+        "processors": "heistcraft:vault/scorched_blackstone",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault/black_treasury/landing_b",
+        "processors": "heistcraft:vault/scorched_blackstone",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

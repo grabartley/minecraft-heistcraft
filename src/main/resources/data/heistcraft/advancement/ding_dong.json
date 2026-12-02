@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:anybody_home",
+  "display": {
+    "icon": {
+      "id": "heistcraft:doorbell"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.ding_dong.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.ding_dong.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "rung": {
+      "trigger": "heistcraft:milestone",
+      "conditions": {
+        "milestone": "doorbell_rung"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rung"
+    ]
+  ]
+}

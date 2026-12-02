@@ -1,0 +1,8 @@
+{
+  "type": "heistcraft:key_copying",
+  "category": "misc",
+  "metal": {
+    "item": "minecraft:diamond"
+  },
+  "result": "heistcraft:diamond_key"
+}

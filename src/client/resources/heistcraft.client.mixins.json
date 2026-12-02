@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.grahambartley.heistcraft.mixin.client",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"AdvancementTabPaintingMixin",
+		"HatchBreakingMixin",
+		"LightmapSirenMixin",
+		"PlayerEntityModelMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

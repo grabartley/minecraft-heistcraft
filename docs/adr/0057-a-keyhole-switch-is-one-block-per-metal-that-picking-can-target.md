@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #164](https://github.com/grabartley/minecraft-more-doors/issues/164) adds a plate that gives a redstone signal for the right key. Picking was written around doors: an attempt holds a position, and `PuzzlePicking`, `PickAttempts`, and `PuzzleResolution` each read and wrote `DoorLocks` at it.
+[Issue #164](https://github.com/grabartley/minecraft-heistcraft/issues/164) adds a plate that gives a redstone signal for the right key. Picking was written around doors: an attempt holds a position, and `PuzzlePicking`, `PickAttempts`, and `PuzzleResolution` each read and wrote `DoorLocks` at it.
 
 A key has to work from any inventory slot, and sneaking has to latch. Vanilla skips a block's `onUse` when a player sneaks with an item in hand.
 

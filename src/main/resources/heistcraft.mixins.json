@@ -1,0 +1,42 @@
+{
+	"required": true,
+	"package": "com.grahambartley.heistcraft.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"AdvancementExperienceMixin",
+		"ChorusFruitWardMixin",
+		"DoorOpeningMixin",
+		"DoorRemovalMixin",
+		"KeyCuttingInventoryMixin",
+		"KeyCuttingOfferMixin",
+		"LavaItemRescueMixin",
+		"LockBenchQuickMoveMixin",
+		"HideoutLimitMixin",
+		"LocksmithProfessionMixin",
+		"LocksmithQuickBuyMixin",
+		"LocksmithShopLimitMixin",
+		"LocksmithVillagerMixin",
+		"FenceVillagerMixin",
+		"StolenTradeMixin",
+		"VillagerRestockAccessor",
+		"PetDoorPathMixin",
+		"PistonMoveMixin",
+		"PortcullisProjectileMixin",
+		"SealedDoorBreakMixin",
+		"SinglePoolElementAccessor",
+		"StructurePoolAccessor",
+		"TrapdoorFlip",
+		"TrapdoorOpeningMixin",
+		"VaultBellMixin",
+		"VaultPostedMobMixin",
+		"VaultSculkSensorMixin",
+		"VaultTripwireMixin",
+		"WardFluidMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

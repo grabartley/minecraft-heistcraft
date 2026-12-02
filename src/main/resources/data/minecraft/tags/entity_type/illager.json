@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "more-doors:turnkey",
-    "more-doors:bellringer",
-    "more-doors:clerk",
-    "more-doors:bailiff",
-    "more-doors:auditor"
+    "heistcraft:turnkey",
+    "heistcraft:bellringer",
+    "heistcraft:clerk",
+    "heistcraft:bailiff",
+    "heistcraft:auditor"
   ]
 }

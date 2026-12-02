@@ -6,7 +6,7 @@ Accepted. Supersedes the strain easing in [ADR 0048](0048-a-lock-is-picked-by-fi
 
 ## Context
 
-One pick opened every lock, and with no skills or levels nothing stopped a player opening a diamond lock with it. ADR 0048 also let strain fade while the player was not turning, so a player could force a lock, let go in time, and try again for free. Issues [#192](https://github.com/grabartley/minecraft-more-doors/issues/192) and [#204](https://github.com/grabartley/minecraft-more-doors/issues/204) ask for pick tiers and for wrong tries to cost something.
+One pick opened every lock, and with no skills or levels nothing stopped a player opening a diamond lock with it. ADR 0048 also let strain fade while the player was not turning, so a player could force a lock, let go in time, and try again for free. Issues [#192](https://github.com/grabartley/minecraft-heistcraft/issues/192) and [#204](https://github.com/grabartley/minecraft-heistcraft/issues/204) ask for pick tiers and for wrong tries to cost something.
 
 ## Decision
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-[Issue #123](https://github.com/grabartley/minecraft-more-doors/issues/123) adds the sculk door. STYLE-19 says it opens and closes without a sound and without a vibration, so a sculk sensor, a shrieker, or a warden never reacts. A11Y-5 and STYLE-20 say only opening and closing go quiet: its knock and its lock rattle stay audible.
+[Issue #123](https://github.com/grabartley/minecraft-heistcraft/issues/123) adds the sculk door. STYLE-19 says it opens and closes without a sound and without a vibration, so a sculk sensor, a shrieker, or a warden never reacts. A11Y-5 and STYLE-20 say only opening and closing go quiet: its knock and its lock rattle stay audible.
 
 A door that opens can reach the world by two routes. A door placed by its item belongs to a structure, and every swing of a structure, by hand or by redstone, goes through `DoorStructureToggle.announce`, which plays the open or close sound and emits `BLOCK_OPEN` or `BLOCK_CLOSE`. A door block with no structure, for example one set with `/setblock`, falls back to vanilla's `DoorBlock.setOpen` when used and `neighborUpdate` when powered, which play the block set's sound and emit the same game events themselves.
 
@@ -13,7 +13,7 @@ The open and close sound already has a home: it comes from the door's `BlockSetT
 
 ## Decision
 
-**A door is silent when its block is in the `more-doors:silent_doors` block tag. A silent door skips the sound and the game event at both places a door announces itself.**
+**A door is silent when its block is in the `heistcraft:silent_doors` block tag. A silent door skips the sound and the game event at both places a door announces itself.**
 
 - `DoorStructureToggle.announce` asks `SilentDoors.isSilent` and returns before playing a sound or emitting an event when the block is in the tag. This covers every structure swing, by hand and by redstone, whatever the door's size.
 - `DoorOpeningMixin` wraps the `emitGameEvent` call in vanilla's `setOpen` and `neighborUpdate` and drops it for a block in the tag. This covers a loose door outside any structure, opened by hand or by redstone.

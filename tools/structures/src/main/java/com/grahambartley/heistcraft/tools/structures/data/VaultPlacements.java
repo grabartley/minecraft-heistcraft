@@ -1,0 +1,221 @@
+package com.grahambartley.heistcraft.tools.structures.data;
+
+import static com.grahambartley.heistcraft.tools.structures.data.Json.array;
+import static com.grahambartley.heistcraft.tools.structures.data.Json.object;
+import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.COVER;
+import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.MC;
+import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.avoid;
+import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.optional;
+import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.towns;
+
+import java.util.List;
+
+final class VaultPlacements {
+
+  private static final String SURFACE = "surface_structures";
+  private static final String UNDERGROUND = "underground_structures";
+  private static final String HEIGHTMAP = "WORLD_SURFACE_WG";
+
+  private VaultPlacements() {}
+
+  static void write(final WorldgenData data) {
+    waystation(data);
+    customsHouse(data);
+    mint(data);
+    bank(data);
+    deepReserve(data);
+    blackTreasury(data);
+  }
+
+  private static void waystation(final WorldgenData data) {
+    for (final String g : List.of("plains", "taiga", "meadow")) {
+      data.structure(
+          "waystation_" + g,
+          "waystation",
+          "waystation_" + g,
+          "vault/waystation/" + g + "/cabin",
+          SURFACE,
+          "beard_thin",
+          4,
+          96,
+          0,
+          HEIGHTMAP,
+          object("cover", COVER, "avoids", towns()));
+    }
+    data.spread(
+        "waystation",
+        "waystation",
+        List.of("waystation_plains", "waystation_taiga", "waystation_meadow"),
+        66,
+        22,
+        1740211);
+    data.biomes(
+        "waystation_plains", MC + "plains", MC + "sunflower_plains", optional("#c:is_plains"));
+    data.biomes("waystation_taiga", "#" + MC + "is_taiga", optional("#c:is_taiga"));
+    data.biomes("waystation_meadow", MC + "meadow");
+  }
+
+  private static void customsHouse(final WorldgenData data) {
+    for (final String g : List.of("temperate", "cold")) {
+      data.structure(
+          "customs_house_" + g,
+          "customs_house",
+          "customs_house_" + g,
+          "vault/customs_house/" + g + "/hall",
+          SURFACE,
+          "none",
+          6,
+          96,
+          -14,
+          HEIGHTMAP,
+          object(
+              "cover", COVER,
+              "avoids", towns(),
+              "footing", object("y", 44, "block", MC + "stone", "reach", 12),
+              "openings", array(object("piece", "/pier_", "block", MC + "water", "y", 62))));
+    }
+    data.spread(
+        "customs_house",
+        "customs_house",
+        List.of("customs_house_temperate", "customs_house_cold"),
+        84,
+        27,
+        1740212);
+    data.biomes("customs_house_temperate", MC + "beach", optional("#c:is_beach"));
+    data.biomes(
+        "customs_house_cold",
+        MC + "snowy_beach",
+        MC + "stony_shore",
+        optional("#c:is_stony_shores"));
+  }
+
+  private static void mint(final WorldgenData data) {
+    data.structure(
+        "mint",
+        "mint",
+        "mint",
+        "vault/mint/head",
+        UNDERGROUND,
+        "bury",
+        9,
+        112,
+        0,
+        HEIGHTMAP,
+        object(
+            "avoids", towns(),
+            "openings", array(object("piece", "/mouth_", "block", MC + "air", "rise", 3)),
+            "approaches",
+                array(
+                    object("piece", "/mouth_", "x", 0, "y", 1, "z", 3, "facing", "west"),
+                    object("piece", "/head_", "x", 5, "y", 0, "z", 1, "facing", "north"))));
+    data.spread("mint", "mint", List.of("mint"), 96, 30, 1740213);
+    data.biomes(
+        "mint",
+        MC + "stony_peaks",
+        MC + "jagged_peaks",
+        MC + "frozen_peaks",
+        MC + "snowy_slopes",
+        MC + "grove",
+        MC + "windswept_hills",
+        MC + "windswept_gravelly_hills",
+        optional("#c:is_mountain/peak"),
+        optional("#c:is_mountain/slope"));
+  }
+
+  private static void bank(final WorldgenData data) {
+    for (final String g : List.of("plains", "desert", "savanna")) {
+      data.structure(
+          "bank_" + g,
+          "bank",
+          "bank_" + g,
+          "vault/bank/" + g + "/hall",
+          SURFACE,
+          "beard_thin",
+          7,
+          110,
+          0,
+          HEIGHTMAP,
+          object(
+              "wards",
+              3,
+              "cover",
+              COVER,
+              "avoids",
+              towns(),
+              "approaches",
+              array(object("piece", "/hall_", "x", 17, "y", 0, "z", 30, "facing", "south"))));
+    }
+    data.spread(
+        "bank", "bank", List.of("bank_plains", "bank_desert", "bank_savanna"), 120, 36, 1740214);
+    data.biomes("bank_plains", MC + "plains", MC + "sunflower_plains", optional("#c:is_plains"));
+    data.biomes("bank_desert", MC + "desert", optional("#c:is_desert"));
+    data.biomes("bank_savanna", "#" + MC + "is_savanna", optional("#c:is_savanna"));
+  }
+
+  private static void deepReserve(final WorldgenData data) {
+    data.structure(
+        "deep_reserve",
+        "deep_reserve",
+        "deep_reserve",
+        "vault/deep_reserve/head",
+        UNDERGROUND,
+        "bury",
+        7,
+        116,
+        0,
+        HEIGHTMAP,
+        object(
+            "avoids",
+            towns(),
+            "biome_offset",
+            -100,
+            "dimension_padding",
+            4,
+            "approaches",
+            array(object("piece", "/head_", "x", 7, "y", 0, "z", 12, "facing", "south"))));
+    data.spread("deep_reserve", "deep_reserve", List.of("deep_reserve"), 120, 36, 1740215);
+    data.biomes(
+        "deep_reserve",
+        MC + "deep_dark",
+        MC + "dripstone_caves",
+        MC + "lush_caves",
+        MC + "plains",
+        MC + "sunflower_plains",
+        MC + "snowy_plains",
+        MC + "desert",
+        MC + "swamp",
+        "#" + MC + "is_forest",
+        "#" + MC + "is_taiga",
+        "#" + MC + "is_savanna",
+        "#" + MC + "is_badlands",
+        optional("#c:is_plains"),
+        optional("#c:is_forest"),
+        optional("#c:is_taiga"),
+        optional("#c:is_savanna"),
+        optional("#c:is_desert"),
+        optional("#c:is_swamp"));
+  }
+
+  private static void blackTreasury(final WorldgenData data) {
+    data.structure(
+        "black_treasury",
+        "black_treasury",
+        "black_treasury",
+        "vault/black_treasury/gatehouse",
+        "top_layer_modification",
+        "none",
+        7,
+        100,
+        40,
+        null,
+        object(
+            "avoids", array(avoid("nether_complexes", 8)),
+            "shuns",
+                object("biomes", array(MC + "crimson_forest", MC + "warped_forest"), "reach", 96),
+            "footing", object("y", 31, "block", MC + "lava", "reach", 24),
+            "approaches",
+                array(object("piece", "/landing_", "x", 11, "y", 5, "z", 5, "facing", "east"))));
+    data.spread("black_treasury", "black_treasury", List.of("black_treasury"), 108, 36, 1740216);
+    data.biomes("black_treasury", "#" + MC + "is_nether", optional("#c:is_nether"));
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "heistcraft:blocks/oak_hatch",
+  "pools": []
+}

@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "more-doors:item/stained_glass_door",
-    "layer1": "more-doors:item/stained_glass_door_glass"
-  }
-}

@@ -6,7 +6,7 @@
 
 ## Context
 
-Every door was a three pixel panel with its detail painted on, so a handle, a band of iron, or a vault wheel was a few coloured pixels. That reads as flat next to anything else in a build, and worst on a large door, where the eye has room to notice. [Issue #149](https://github.com/grabartley/minecraft-more-doors/issues/149) gives every door real geometry.
+Every door was a three pixel panel with its detail painted on, so a handle, a band of iron, or a vault wheel was a few coloured pixels. That reads as flat next to anything else in a build, and worst on a large door, where the eye has room to notice. [Issue #149](https://github.com/grabartley/minecraft-heistcraft/issues/149) gives every door real geometry.
 
 A door is not one model. A door style ships a block model per cell: three rows, four columns, two hinges, open and shut. Every renderer draws those same models, whether the block renders itself or a block entity moves it. So geometry added to a cell reaches every door path with no renderer change, and geometry is the only part that has to change.
 

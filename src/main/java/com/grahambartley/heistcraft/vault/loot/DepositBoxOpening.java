@@ -1,0 +1,98 @@
+package com.grahambartley.heistcraft.vault.loot;
+
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.vault.seal.VaultWards;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.block.BlockState;
+import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+
+public final class DepositBoxOpening {
+
+  private static final String TITLE_KEY = "container.heistcraft.deposit_box.";
+  private static final String NOTHING_FOR_YOU_KEY = "heistcraft.deposit_box.nothing_for_you";
+
+  private DepositBoxOpening() {}
+
+  public static void open(
+      final ServerWorld world,
+      final BlockPos pos,
+      final BlockState state,
+      final ServerPlayerEntity player) {
+    if (!(world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box)) {
+      return;
+    }
+    final DepositBoxKind kind = state.get(DepositBoxBlock.KIND);
+    if (kind == DepositBoxKind.RESCUE) {
+      openRescue(box, kind, player);
+      return;
+    }
+    final Optional<VaultSite> site = VaultSites.of(world).at(pos);
+    if (site.isEmpty()) {
+      refuse(player, BoxAccess.EMPTY_SHELL);
+      return;
+    }
+    final boolean personal = ServerConfigHolder.current().vaults().perPlayerLoot();
+    final UUID owner = personal ? player.getUuid() : DepositBoxBlockEntity.SHARED_SHARE;
+    final Optional<BoxShare> rolled = box.share(owner);
+    final BoxAccess access =
+        BoxAccess.judge(viewer(site.get().run(), player, personal && rolled.isPresent()), kind);
+    if (access != BoxAccess.OPEN) {
+      refuse(player, access);
+      return;
+    }
+    if (!VaultWards.isExempt(player) && BoxPicking.claims(world, pos, player)) {
+      return;
+    }
+    show(
+        box,
+        rolled.orElseGet(
+            () -> box.hold(owner, VaultLootRoll.roll(world, site.get(), pos, player, owner))),
+        kind,
+        player);
+  }
+
+  private static BoxAccess.Viewer viewer(
+      final VaultRun run, final ServerPlayerEntity player, final boolean ownRoll) {
+    final UUID id = player.getUuid();
+    return new BoxAccess.Viewer(
+        ownRoll,
+        VaultWards.isExempt(player),
+        run.retired(),
+        run.sharesTaken().contains(id),
+        run.boxesLootedBy(id) > 0,
+        run.cleanRuns().contains(id));
+  }
+
+  private static void openRescue(
+      final DepositBoxBlockEntity box, final DepositBoxKind kind, final ServerPlayerEntity player) {
+    box.share(player.getUuid())
+        .filter(share -> !share.isEmpty())
+        .ifPresentOrElse(
+            share -> show(box, share, kind, player),
+            () -> player.sendMessage(Text.translatable(NOTHING_FOR_YOU_KEY), true));
+  }
+
+  private static void show(
+      final DepositBoxBlockEntity box,
+      final BoxShare share,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player) {
+    player.openHandledScreen(
+        new SimpleNamedScreenHandlerFactory(
+            (syncId, inventory, viewer) ->
+                new DepositBoxScreenHandler(syncId, inventory, box, share),
+            Text.translatable(TITLE_KEY + kind.asString())));
+  }
+
+  private static void refuse(final ServerPlayerEntity player, final BoxAccess access) {
+    player.sendMessage(Text.translatable(access.refusalKey()), true);
+  }
+}

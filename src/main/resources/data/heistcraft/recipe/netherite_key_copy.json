@@ -1,0 +1,8 @@
+{
+  "type": "heistcraft:key_copying",
+  "category": "misc",
+  "metal": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "result": "heistcraft:netherite_key"
+}

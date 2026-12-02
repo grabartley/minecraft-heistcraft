@@ -1,0 +1,724 @@
+{
+  "variants": {
+    "column=only,facing=east,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left"
+    },
+    "column=only,facing=east,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left_open",
+      "y": 90
+    },
+    "column=only,facing=east,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right"
+    },
+    "column=only,facing=east,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right_open",
+      "y": 270
+    },
+    "column=first,facing=east,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left"
+    },
+    "column=first,facing=east,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left_open",
+      "y": 90
+    },
+    "column=first,facing=east,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right"
+    },
+    "column=first,facing=east,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right_open",
+      "y": 270
+    },
+    "column=inner,facing=east,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left"
+    },
+    "column=inner,facing=east,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left_open",
+      "y": 90
+    },
+    "column=inner,facing=east,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right"
+    },
+    "column=inner,facing=east,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right_open",
+      "y": 270
+    },
+    "column=last,facing=east,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left"
+    },
+    "column=last,facing=east,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left_open",
+      "y": 90
+    },
+    "column=last,facing=east,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right"
+    },
+    "column=last,facing=east,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right_open",
+      "y": 270
+    },
+    "column=only,facing=east,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left"
+    },
+    "column=only,facing=east,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left_open",
+      "y": 90
+    },
+    "column=only,facing=east,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right"
+    },
+    "column=only,facing=east,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right_open",
+      "y": 270
+    },
+    "column=first,facing=east,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left"
+    },
+    "column=first,facing=east,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left_open",
+      "y": 90
+    },
+    "column=first,facing=east,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right"
+    },
+    "column=first,facing=east,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right_open",
+      "y": 270
+    },
+    "column=inner,facing=east,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left"
+    },
+    "column=inner,facing=east,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left_open",
+      "y": 90
+    },
+    "column=inner,facing=east,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right"
+    },
+    "column=inner,facing=east,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right_open",
+      "y": 270
+    },
+    "column=last,facing=east,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left"
+    },
+    "column=last,facing=east,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left_open",
+      "y": 90
+    },
+    "column=last,facing=east,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right"
+    },
+    "column=last,facing=east,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right_open",
+      "y": 270
+    },
+    "column=only,facing=east,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left"
+    },
+    "column=only,facing=east,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left_open",
+      "y": 90
+    },
+    "column=only,facing=east,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right"
+    },
+    "column=only,facing=east,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right_open",
+      "y": 270
+    },
+    "column=first,facing=east,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left"
+    },
+    "column=first,facing=east,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left_open",
+      "y": 90
+    },
+    "column=first,facing=east,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right"
+    },
+    "column=first,facing=east,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right_open",
+      "y": 270
+    },
+    "column=inner,facing=east,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left"
+    },
+    "column=inner,facing=east,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left_open",
+      "y": 90
+    },
+    "column=inner,facing=east,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right"
+    },
+    "column=inner,facing=east,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right_open",
+      "y": 270
+    },
+    "column=last,facing=east,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left"
+    },
+    "column=last,facing=east,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left_open",
+      "y": 90
+    },
+    "column=last,facing=east,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right"
+    },
+    "column=last,facing=east,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right_open",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left_open"
+    },
+    "column=only,facing=north,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right_open",
+      "y": 180
+    },
+    "column=first,facing=north,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left",
+      "y": 270
+    },
+    "column=first,facing=north,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left_open"
+    },
+    "column=first,facing=north,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right",
+      "y": 270
+    },
+    "column=first,facing=north,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right_open",
+      "y": 180
+    },
+    "column=inner,facing=north,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left",
+      "y": 270
+    },
+    "column=inner,facing=north,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left_open"
+    },
+    "column=inner,facing=north,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right",
+      "y": 270
+    },
+    "column=inner,facing=north,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right_open",
+      "y": 180
+    },
+    "column=last,facing=north,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left",
+      "y": 270
+    },
+    "column=last,facing=north,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left_open"
+    },
+    "column=last,facing=north,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right",
+      "y": 270
+    },
+    "column=last,facing=north,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right_open",
+      "y": 180
+    },
+    "column=only,facing=north,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left_open"
+    },
+    "column=only,facing=north,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right_open",
+      "y": 180
+    },
+    "column=first,facing=north,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left",
+      "y": 270
+    },
+    "column=first,facing=north,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left_open"
+    },
+    "column=first,facing=north,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right",
+      "y": 270
+    },
+    "column=first,facing=north,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right_open",
+      "y": 180
+    },
+    "column=inner,facing=north,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left",
+      "y": 270
+    },
+    "column=inner,facing=north,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left_open"
+    },
+    "column=inner,facing=north,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right",
+      "y": 270
+    },
+    "column=inner,facing=north,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right_open",
+      "y": 180
+    },
+    "column=last,facing=north,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left",
+      "y": 270
+    },
+    "column=last,facing=north,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left_open"
+    },
+    "column=last,facing=north,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right",
+      "y": 270
+    },
+    "column=last,facing=north,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right_open",
+      "y": 180
+    },
+    "column=only,facing=north,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left_open"
+    },
+    "column=only,facing=north,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right",
+      "y": 270
+    },
+    "column=only,facing=north,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right_open",
+      "y": 180
+    },
+    "column=first,facing=north,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left",
+      "y": 270
+    },
+    "column=first,facing=north,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left_open"
+    },
+    "column=first,facing=north,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right",
+      "y": 270
+    },
+    "column=first,facing=north,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right_open",
+      "y": 180
+    },
+    "column=inner,facing=north,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left",
+      "y": 270
+    },
+    "column=inner,facing=north,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left_open"
+    },
+    "column=inner,facing=north,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right",
+      "y": 270
+    },
+    "column=inner,facing=north,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right_open",
+      "y": 180
+    },
+    "column=last,facing=north,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left",
+      "y": 270
+    },
+    "column=last,facing=north,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left_open"
+    },
+    "column=last,facing=north,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right",
+      "y": 270
+    },
+    "column=last,facing=north,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right_open",
+      "y": 180
+    },
+    "column=only,facing=south,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left",
+      "y": 90
+    },
+    "column=only,facing=south,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left_open",
+      "y": 180
+    },
+    "column=only,facing=south,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right",
+      "y": 90
+    },
+    "column=only,facing=south,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right_open"
+    },
+    "column=first,facing=south,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left",
+      "y": 90
+    },
+    "column=first,facing=south,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left_open",
+      "y": 180
+    },
+    "column=first,facing=south,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right",
+      "y": 90
+    },
+    "column=first,facing=south,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right_open"
+    },
+    "column=inner,facing=south,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left",
+      "y": 90
+    },
+    "column=inner,facing=south,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left_open",
+      "y": 180
+    },
+    "column=inner,facing=south,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right",
+      "y": 90
+    },
+    "column=inner,facing=south,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right_open"
+    },
+    "column=last,facing=south,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left",
+      "y": 90
+    },
+    "column=last,facing=south,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left_open",
+      "y": 180
+    },
+    "column=last,facing=south,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right",
+      "y": 90
+    },
+    "column=last,facing=south,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right_open"
+    },
+    "column=only,facing=south,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left",
+      "y": 90
+    },
+    "column=only,facing=south,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left_open",
+      "y": 180
+    },
+    "column=only,facing=south,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right",
+      "y": 90
+    },
+    "column=only,facing=south,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right_open"
+    },
+    "column=first,facing=south,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left",
+      "y": 90
+    },
+    "column=first,facing=south,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left_open",
+      "y": 180
+    },
+    "column=first,facing=south,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right",
+      "y": 90
+    },
+    "column=first,facing=south,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right_open"
+    },
+    "column=inner,facing=south,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left",
+      "y": 90
+    },
+    "column=inner,facing=south,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left_open",
+      "y": 180
+    },
+    "column=inner,facing=south,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right",
+      "y": 90
+    },
+    "column=inner,facing=south,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right_open"
+    },
+    "column=last,facing=south,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left",
+      "y": 90
+    },
+    "column=last,facing=south,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left_open",
+      "y": 180
+    },
+    "column=last,facing=south,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right",
+      "y": 90
+    },
+    "column=last,facing=south,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right_open"
+    },
+    "column=only,facing=south,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left",
+      "y": 90
+    },
+    "column=only,facing=south,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left_open",
+      "y": 180
+    },
+    "column=only,facing=south,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right",
+      "y": 90
+    },
+    "column=only,facing=south,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right_open"
+    },
+    "column=first,facing=south,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left",
+      "y": 90
+    },
+    "column=first,facing=south,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left_open",
+      "y": 180
+    },
+    "column=first,facing=south,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right",
+      "y": 90
+    },
+    "column=first,facing=south,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right_open"
+    },
+    "column=inner,facing=south,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left",
+      "y": 90
+    },
+    "column=inner,facing=south,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left_open",
+      "y": 180
+    },
+    "column=inner,facing=south,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right",
+      "y": 90
+    },
+    "column=inner,facing=south,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right_open"
+    },
+    "column=last,facing=south,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left",
+      "y": 90
+    },
+    "column=last,facing=south,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left_open",
+      "y": 180
+    },
+    "column=last,facing=south,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right",
+      "y": 90
+    },
+    "column=last,facing=south,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right_open"
+    },
+    "column=only,facing=west,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left",
+      "y": 180
+    },
+    "column=only,facing=west,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_left_open",
+      "y": 270
+    },
+    "column=only,facing=west,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right",
+      "y": 180
+    },
+    "column=only,facing=west,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_only_right_open",
+      "y": 90
+    },
+    "column=first,facing=west,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left",
+      "y": 180
+    },
+    "column=first,facing=west,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_left_open",
+      "y": 270
+    },
+    "column=first,facing=west,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right",
+      "y": 180
+    },
+    "column=first,facing=west,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_first_right_open",
+      "y": 90
+    },
+    "column=inner,facing=west,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left",
+      "y": 180
+    },
+    "column=inner,facing=west,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_left_open",
+      "y": 270
+    },
+    "column=inner,facing=west,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right",
+      "y": 180
+    },
+    "column=inner,facing=west,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_inner_right_open",
+      "y": 90
+    },
+    "column=last,facing=west,hinge=left,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left",
+      "y": 180
+    },
+    "column=last,facing=west,hinge=left,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_left_open",
+      "y": 270
+    },
+    "column=last,facing=west,hinge=right,open=false,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right",
+      "y": 180
+    },
+    "column=last,facing=west,hinge=right,open=true,segment=bottom": {
+      "model": "heistcraft:block/barred_door_bottom_last_right_open",
+      "y": 90
+    },
+    "column=only,facing=west,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left",
+      "y": 180
+    },
+    "column=only,facing=west,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_left_open",
+      "y": 270
+    },
+    "column=only,facing=west,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right",
+      "y": 180
+    },
+    "column=only,facing=west,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_only_right_open",
+      "y": 90
+    },
+    "column=first,facing=west,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left",
+      "y": 180
+    },
+    "column=first,facing=west,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_left_open",
+      "y": 270
+    },
+    "column=first,facing=west,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right",
+      "y": 180
+    },
+    "column=first,facing=west,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_first_right_open",
+      "y": 90
+    },
+    "column=inner,facing=west,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left",
+      "y": 180
+    },
+    "column=inner,facing=west,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_left_open",
+      "y": 270
+    },
+    "column=inner,facing=west,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right",
+      "y": 180
+    },
+    "column=inner,facing=west,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_inner_right_open",
+      "y": 90
+    },
+    "column=last,facing=west,hinge=left,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left",
+      "y": 180
+    },
+    "column=last,facing=west,hinge=left,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_left_open",
+      "y": 270
+    },
+    "column=last,facing=west,hinge=right,open=false,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right",
+      "y": 180
+    },
+    "column=last,facing=west,hinge=right,open=true,segment=middle": {
+      "model": "heistcraft:block/barred_door_middle_last_right_open",
+      "y": 90
+    },
+    "column=only,facing=west,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left",
+      "y": 180
+    },
+    "column=only,facing=west,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_left_open",
+      "y": 270
+    },
+    "column=only,facing=west,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right",
+      "y": 180
+    },
+    "column=only,facing=west,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_only_right_open",
+      "y": 90
+    },
+    "column=first,facing=west,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left",
+      "y": 180
+    },
+    "column=first,facing=west,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_left_open",
+      "y": 270
+    },
+    "column=first,facing=west,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right",
+      "y": 180
+    },
+    "column=first,facing=west,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_first_right_open",
+      "y": 90
+    },
+    "column=inner,facing=west,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left",
+      "y": 180
+    },
+    "column=inner,facing=west,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_left_open",
+      "y": 270
+    },
+    "column=inner,facing=west,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right",
+      "y": 180
+    },
+    "column=inner,facing=west,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_inner_right_open",
+      "y": 90
+    },
+    "column=last,facing=west,hinge=left,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left",
+      "y": 180
+    },
+    "column=last,facing=west,hinge=left,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_left_open",
+      "y": 270
+    },
+    "column=last,facing=west,hinge=right,open=false,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right",
+      "y": 180
+    },
+    "column=last,facing=west,hinge=right,open=true,segment=top": {
+      "model": "heistcraft:block/barred_door_top_last_right_open",
+      "y": 90
+    }
+  }
+}

@@ -8,7 +8,7 @@
 
 [ADR 0022](0022-a-texture-is-a-png-and-nothing-else.md) kept the completeness half of the texture gate: `DoorStyleResources` named twelve block textures per style, one per segment and column, and failed the build if one was missing.
 
-The bookshelf door ([issue #124](https://github.com/grabartley/minecraft-more-doors/issues/124)) and the stained glass door ([issue #125](https://github.com/grabartley/minecraft-more-doors/issues/125)) draw vanilla textures by reference, so a resource pack's bookshelf and glass apply to them (STYLE-15, COMPAT-10). They ship no block textures at all. The Dutch door needs more than twelve, because its split rail moves with the door's height, and the pet door needs extra textures for its flap.
+The bookshelf door ([issue #124](https://github.com/grabartley/minecraft-heistcraft/issues/124)) and the stained glass door ([issue #125](https://github.com/grabartley/minecraft-heistcraft/issues/125)) draw vanilla textures by reference, so a resource pack's bookshelf and glass apply to them (STYLE-15, COMPAT-10). They ship no block textures at all. The Dutch door needs more than twelve, because its split rail moves with the door's height, and the pet door needs extra textures for its flap.
 
 ## Decision
 

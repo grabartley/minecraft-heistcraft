@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:sweet_spot",
+  "display": {
+    "icon": {
+      "id": "heistcraft:iron_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.heavy_metal.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.heavy_metal.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "picked": {
+      "trigger": "heistcraft:lock_picked",
+      "conditions": {
+        "metal": "iron"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "picked"
+    ]
+  ]
+}

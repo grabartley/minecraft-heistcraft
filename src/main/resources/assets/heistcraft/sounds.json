@@ -1,0 +1,761 @@
+{
+  "block.door.lock": {
+    "subtitle": "heistcraft.subtitles.door.lock",
+    "sounds": [
+      "heistcraft:block/door/lock"
+    ]
+  },
+  "block.door.pick": {
+    "subtitle": "heistcraft.subtitles.door.pick",
+    "sounds": [
+      "heistcraft:block/door/pick"
+    ]
+  },
+  "block.door.pick_break": {
+    "subtitle": "heistcraft.subtitles.door.pick_break",
+    "sounds": [
+      "heistcraft:block/door/pick_break"
+    ]
+  },
+  "block.door.rattle": {
+    "subtitle": "heistcraft.subtitles.door.rattle",
+    "sounds": [
+      "heistcraft:block/door/rattle"
+    ]
+  },
+  "block.door.unlock": {
+    "subtitle": "heistcraft.subtitles.door.unlock",
+    "sounds": [
+      "heistcraft:block/door/unlock"
+    ]
+  },
+  "block.door.knock.wood": {
+    "subtitle": "heistcraft.subtitles.door.knock",
+    "sounds": [
+      "heistcraft:block/door/knock/wood1",
+      "heistcraft:block/door/knock/wood2",
+      "heistcraft:block/door/knock/wood3"
+    ]
+  },
+  "block.door.knock.metal": {
+    "subtitle": "heistcraft.subtitles.door.knock",
+    "sounds": [
+      "heistcraft:block/door/knock/metal1",
+      "heistcraft:block/door/knock/metal2",
+      "heistcraft:block/door/knock/metal3"
+    ]
+  },
+  "block.door.knock.glass": {
+    "subtitle": "heistcraft.subtitles.door.knock",
+    "sounds": [
+      "heistcraft:block/door/knock/glass1",
+      "heistcraft:block/door/knock/glass2",
+      "heistcraft:block/door/knock/glass3"
+    ]
+  },
+  "block.door.knock.stone": {
+    "subtitle": "heistcraft.subtitles.door.knock",
+    "sounds": [
+      "heistcraft:block/door/knock/stone1",
+      "heistcraft:block/door/knock/stone2",
+      "heistcraft:block/door/knock/stone3"
+    ]
+  },
+  "block.door.knock.amethyst": {
+    "subtitle": "heistcraft.subtitles.door.knock",
+    "sounds": [
+      "heistcraft:block/door/knock/amethyst1",
+      "heistcraft:block/door/knock/amethyst2",
+      "heistcraft:block/door/knock/amethyst3"
+    ]
+  },
+  "block.door.knock.muffled": {
+    "subtitle": "heistcraft.subtitles.door.knock",
+    "sounds": [
+      "heistcraft:block/door/knock/muffled1",
+      "heistcraft:block/door/knock/muffled2",
+      "heistcraft:block/door/knock/muffled3"
+    ]
+  },
+  "block.doorbell.chime": {
+    "subtitle": "heistcraft.subtitles.doorbell.chime",
+    "sounds": [
+      "heistcraft:block/doorbell/chime"
+    ]
+  },
+  "block.portcullis.chain": {
+    "subtitle": "heistcraft.subtitles.portcullis.chain",
+    "sounds": [
+      "heistcraft:block/portcullis/chain1",
+      "heistcraft:block/portcullis/chain2",
+      "heistcraft:block/portcullis/chain3",
+      "heistcraft:block/portcullis/chain4"
+    ]
+  },
+  "block.portcullis.slam": {
+    "subtitle": "heistcraft.subtitles.portcullis.slam",
+    "sounds": [
+      "heistcraft:block/portcullis/slam1",
+      "heistcraft:block/portcullis/slam2",
+      "heistcraft:block/portcullis/slam3"
+    ]
+  },
+  "block.portcullis.catch": {
+    "subtitle": "heistcraft.subtitles.portcullis.catch",
+    "sounds": [
+      "heistcraft:block/portcullis/catch1",
+      "heistcraft:block/portcullis/catch2",
+      "heistcraft:block/portcullis/catch3"
+    ]
+  },
+  "block.roller_shutter.rattle": {
+    "subtitle": "heistcraft.subtitles.roller_shutter.rattle",
+    "sounds": [
+      "heistcraft:block/roller_shutter/rattle1",
+      "heistcraft:block/roller_shutter/rattle2",
+      "heistcraft:block/roller_shutter/rattle3",
+      "heistcraft:block/roller_shutter/rattle4",
+      "heistcraft:block/roller_shutter/rattle5",
+      "heistcraft:block/roller_shutter/rattle6"
+    ]
+  },
+  "block.roller_shutter.shut": {
+    "subtitle": "heistcraft.subtitles.roller_shutter.shut",
+    "sounds": [
+      "heistcraft:block/roller_shutter/shut1",
+      "heistcraft:block/roller_shutter/shut2",
+      "heistcraft:block/roller_shutter/shut3"
+    ]
+  },
+  "block.roller_shutter.stow": {
+    "subtitle": "heistcraft.subtitles.roller_shutter.stow",
+    "sounds": [
+      "heistcraft:block/roller_shutter/stow1",
+      "heistcraft:block/roller_shutter/stow2",
+      "heistcraft:block/roller_shutter/stow3"
+    ]
+  },
+  "block.stone_door.open": {
+    "subtitle": "heistcraft.subtitles.stone_door.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.place",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.deepslate.place",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "block.stone_door.close": {
+    "subtitle": "heistcraft.subtitles.stone_door.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.place",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.stone.place",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.glass_door.open": {
+    "subtitle": "heistcraft.subtitles.glass_door.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "block.glass_door.close": {
+    "subtitle": "heistcraft.subtitles.glass_door.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "block.shoji_door.slide": {
+    "subtitle": "heistcraft.subtitles.shoji.slide",
+    "sounds": [
+      {
+        "name": "minecraft:block.cherry_wood.step",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.scaffolding.step",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "block.curtain_door.draw": {
+    "subtitle": "heistcraft.subtitles.curtain.draw",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "block.automatic_door.glide": {
+    "subtitle": "heistcraft.subtitles.automatic.glide",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.15,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "block.vault_door.turn": {
+    "subtitle": "heistcraft.subtitles.vault.turn",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.vault_door.bolt": {
+    "subtitle": "heistcraft.subtitles.vault.bolt",
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.vault_door.rumble": {
+    "subtitle": "heistcraft.subtitles.vault.rumble",
+    "sounds": [
+      {
+        "name": "minecraft:entity.minecart.riding",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "block.vault_door.seat": {
+    "subtitle": "heistcraft.subtitles.vault.seat",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.drawbridge_door.chain": {
+    "subtitle": "heistcraft.subtitles.drawbridge.chain",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "block.gate_lever.pull": {
+    "subtitle": "heistcraft.subtitles.gate_lever.pull",
+    "sounds": [
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "block.gate_lever.link": {
+    "subtitle": "heistcraft.subtitles.gate_lever.link",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "block.door.alarm": {
+    "subtitle": "heistcraft.subtitles.door.alarm",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.45
+      },
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.villager.work_locksmith": {
+    "subtitle": "heistcraft.subtitles.villager.work_locksmith",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 0.55,
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 0.55,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "vault.cue.quiet": {
+    "subtitle": "heistcraft.subtitles.vault.cue.quiet",
+    "sounds": [
+      {
+        "name": "minecraft:block.vault.deactivate",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "vault.cue.stirring": {
+    "subtitle": "heistcraft.subtitles.vault.cue.stirring",
+    "sounds": [
+      {
+        "name": "minecraft:block.trial_spawner.ominous_activate",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "vault.cue.alarm": {
+    "subtitle": "heistcraft.subtitles.vault.cue.alarm",
+    "sounds": [
+      {
+        "name": "minecraft:event.raid.horn",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "vault.cue.failsafe": {
+    "subtitle": "heistcraft.subtitles.vault.cue.failsafe",
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk_shrieker.shriek",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "vault.klaxon": {
+    "subtitle": "heistcraft.subtitles.vault.klaxon",
+    "sounds": [
+      {
+        "name": "heistcraft:vault/klaxon"
+      }
+    ]
+  },
+  "entity.turnkey.ambient": {
+    "subtitle": "heistcraft.subtitles.turnkey.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.85
+      },
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "entity.turnkey.hurt": {
+    "subtitle": "heistcraft.subtitles.turnkey.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.turnkey.death": {
+    "subtitle": "heistcraft.subtitles.turnkey.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "entity.bellringer.ambient": {
+    "subtitle": "heistcraft.subtitles.bellringer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.bellringer.hurt": {
+    "subtitle": "heistcraft.subtitles.bellringer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.bellringer.death": {
+    "subtitle": "heistcraft.subtitles.bellringer.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.clerk.ambient": {
+    "subtitle": "heistcraft.subtitles.clerk.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.clerk.hurt": {
+    "subtitle": "heistcraft.subtitles.clerk.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.clerk.death": {
+    "subtitle": "heistcraft.subtitles.clerk.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.pillager.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "entity.bailiff.ambient": {
+    "subtitle": "heistcraft.subtitles.bailiff.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.bailiff.step": {
+    "subtitle": "heistcraft.subtitles.bailiff.step",
+    "sounds": [
+      {
+        "name": "minecraft:block.netherite_block.step",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "entity.bailiff.clank": {
+    "subtitle": "heistcraft.subtitles.bailiff.step",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "entity.bailiff.hurt": {
+    "subtitle": "heistcraft.subtitles.bailiff.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.65
+      }
+    ]
+  },
+  "entity.bailiff.death": {
+    "subtitle": "heistcraft.subtitles.bailiff.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.65
+      }
+    ]
+  },
+  "entity.auditor.ambient": {
+    "subtitle": "heistcraft.subtitles.auditor.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.ambient",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.auditor.hurt": {
+    "subtitle": "heistcraft.subtitles.auditor.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.hurt",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.auditor.death": {
+    "subtitle": "heistcraft.subtitles.auditor.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.death",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.clerk.call": {
+    "subtitle": "heistcraft.subtitles.clerk.call",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:entity.pillager.celebrate",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "entity.auditor.phase": {
+    "subtitle": "heistcraft.subtitles.auditor.phase",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.prepare_summon",
+        "type": "event",
+        "volume": 1.5,
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "entity.auditor.levy": {
+    "subtitle": "heistcraft.subtitles.auditor.levy",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker.prepare_attack",
+        "type": "event",
+        "volume": 1.2,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "item.stethoscope.click": {
+    "subtitle": "heistcraft.subtitles.stethoscope.click",
+    "sounds": [
+      {
+        "name": "minecraft:block.tripwire.click_on",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.8
+      },
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "item.rope_cutters.cut": {
+    "subtitle": "heistcraft.subtitles.rope_cutters.cut",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.tripwire.detach",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "block.thermal_drill.mount": {
+    "subtitle": "heistcraft.subtitles.thermal_drill.mount",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.place",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.thermal_drill.run": {
+    "subtitle": "heistcraft.subtitles.thermal_drill.run",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.furnace.fire_crackle",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "block.thermal_drill.through": {
+    "subtitle": "heistcraft.subtitles.thermal_drill.through",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
+  }
+}

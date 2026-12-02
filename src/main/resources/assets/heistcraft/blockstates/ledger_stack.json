@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "heistcraft:block/ledger_stack"
+    },
+    "facing=east": {
+      "model": "heistcraft:block/ledger_stack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "heistcraft:block/ledger_stack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "heistcraft:block/ledger_stack",
+      "y": 270
+    }
+  }
+}

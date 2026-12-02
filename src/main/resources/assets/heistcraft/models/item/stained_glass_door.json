@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heistcraft:item/stained_glass_door",
+    "layer1": "heistcraft:item/stained_glass_door_glass"
+  }
+}

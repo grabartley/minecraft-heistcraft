@@ -1,0 +1,28 @@
+{
+  "parent": "heistcraft:root",
+  "display": {
+    "icon": {
+      "id": "heistcraft:iron_lock"
+    },
+    "title": {
+      "translate": "advancements.heistcraft.locked_and_loaded.title"
+    },
+    "description": {
+      "translate": "advancements.heistcraft.locked_and_loaded.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "locked": {
+      "trigger": "heistcraft:lock_action",
+      "conditions": {
+        "action": "locked"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "locked"
+    ]
+  ]
+}

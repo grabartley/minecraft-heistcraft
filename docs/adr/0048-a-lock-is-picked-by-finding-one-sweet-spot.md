@@ -6,7 +6,7 @@
 
 ## Context
 
-The pin game from ADR 0028 worked, but it was slow to learn and most of it was a search. Finding a pin meant trying each tension level on each pin, and a slow lift could never go wrong. Issue [#151](https://github.com/grabartley/minecraft-more-doors/issues/151) asked for a game that is easy to pick up, hard to master, and looks like vanilla Minecraft.
+The pin game from ADR 0028 worked, but it was slow to learn and most of it was a search. Finding a pin meant trying each tension level on each pin, and a slow lift could never go wrong. Issue [#151](https://github.com/grabartley/minecraft-heistcraft/issues/151) asked for a game that is easy to pick up, hard to master, and looks like vanilla Minecraft.
 
 A faster pin game with a live tension gauge was prototyped first. It was rejected at design review for not looking vanilla, and the brief became a single pick feeling for one hidden sweet spot.
 

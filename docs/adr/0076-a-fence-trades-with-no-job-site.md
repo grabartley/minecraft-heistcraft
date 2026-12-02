@@ -5,7 +5,7 @@
 
 ## Context
 
-A Fence lives in a hideout and PRD 5.26 rules out any villager taking the job elsewhere. Stolen money must be refused by every other villager, on the trade screen and through autofill, and a Fence must take only stolen money.
+A Fence lives in a hideout and PRD 5.3 rules out any villager taking the job elsewhere. Stolen money must be refused by every other villager, on the trade screen and through autofill, and a Fence must take only stolen money.
 
 ## Decision
 

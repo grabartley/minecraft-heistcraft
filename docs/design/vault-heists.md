@@ -1,12 +1,12 @@
 # Vault Heists Design
 
-This is the design behind [PRD sections 5.24 and 5.26](../prd.md), and the pick tuning behind section 5.6. The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
+This is the design behind [PRD sections 5.1 and 5.3](../prd.md), and the pick tuning behind section 5.2. The structure images are cutaway blockouts that show layout and scale, not final builds. The requirements are in the PRD, and they win if the two disagree.
 
 ## The pitch
 
 Illagers bank the loot from their raids. Six rare structures hide their treasury behind real vault doors. You pick the lock. If you get caught, the bells start, the shutters drop, and the building tries to kill you.
 
-On by default, with a setting to turn it off. Only new chunks. Your existing locks, picks and vault doors become the whole game loop, so it feels like what the mod was always building toward.
+On by default, with a setting to turn it off. Only new chunks. The locks, picks and vault doors a vault uses are the same ones a player builds with.
 
 - Six structures: one for each metal, plus a bank with three tiers.
 - Two ways in: quietly with a pick, or loudly with a drill.
@@ -247,7 +247,7 @@ A pick is quiet and takes skill. A drill is loud and takes a strong team. A play
 
 ### Picks
 
-With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.6. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A full strain bar breaks the pick, and the bar shrinks with the durability the pick has left.
+With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.2. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A full strain bar breaks the pick, and the bar shrinks with the durability the pick has left.
 
 | Lock | Sweet spot | Hint reach | Ticks to break |
 |---|---|---|---|
@@ -289,7 +289,7 @@ Clean runs pay more. Finish with heat under Stirring and a bonus box opens. Any 
 
 ### The Fence
 
-Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.26.
+Vault tiers set the pace of raiding: each tier takes about two raids of the tier below, and prices come from measured payouts per vault. The levels are in PRD section 5.3.
 
 A hideout is a jigsaw piece added to the vanilla village house pools when the server starts, one house per village style, carrying its own stairs and room. A village places at most one, and only when `vaultsEnabled` and `fenceEnabled` are on and it rolls `hideoutChance`. A pool slot normally requires a house to fit inside its street's box, so a hideout is checked only on the rows above its jigsaw, because it reaches eight rows below.
 

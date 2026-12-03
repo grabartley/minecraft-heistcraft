@@ -28,7 +28,6 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
 import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.StructureTerrainAdaptation;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
@@ -167,8 +166,14 @@ public final class VaultStructure extends Structure {
         startHeight.get(
             context.random(), new HeightContext(context.chunkGenerator(), context.world()));
     final BlockPos start = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
+    if (!hasItsFooting(context, start) || !isClearOfShunnedBiomes(context, start)) {
+      return Optional.empty();
+    }
     for (int attempt = 0; attempt < ROTATION_ATTEMPTS; attempt++) {
-      final Optional<StructurePosition> whole = attemptAt(context, start);
+      final Optional<StructurePosition> whole =
+          laidOutAt(context, start)
+              .flatMap(position -> onItsGround(context, position))
+              .flatMap(position -> whole(context, position));
       if (whole.isPresent()) {
         return whole;
       }
@@ -176,7 +181,7 @@ public final class VaultStructure extends Structure {
     return Optional.empty();
   }
 
-  private Optional<StructurePosition> attemptAt(final Context context, final BlockPos start) {
+  private Optional<StructurePosition> laidOutAt(final Context context, final BlockPos start) {
     return StructurePoolBasedGenerator.generate(
             context,
             startPool,
@@ -189,11 +194,8 @@ public final class VaultStructure extends Structure {
             StructurePoolAliasLookup.create(poolAliases, start, context.seed()),
             dimensionPadding,
             liquidSettings)
-        .filter(position -> hasItsFooting(context, position))
-        .filter(position -> isClearOfShunnedBiomes(context, position))
         .map(this::sampledAtBiomeOffset)
-        .filter(position -> isInItsBiome(context, position))
-        .flatMap(position -> whole(context, position));
+        .filter(position -> isInItsBiome(context, position));
   }
 
   private static boolean isInItsBiome(final Context context, final StructurePosition position) {
@@ -231,8 +233,14 @@ public final class VaultStructure extends Structure {
         : Optional.empty();
   }
 
-  private boolean hasItsFooting(final Context context, final StructurePosition position) {
-    final BlockPos centre = position.position();
+  private Optional<StructurePosition> onItsGround(
+      final Context context, final StructurePosition position) {
+    return rules.ground().isPresent()
+        ? rules.ground().get().settle(context, position)
+        : Optional.of(position);
+  }
+
+  private boolean hasItsFooting(final Context context, final BlockPos centre) {
     return rules
         .footing()
         .map(
@@ -246,8 +254,8 @@ public final class VaultStructure extends Structure {
         .orElse(true);
   }
 
-  private boolean isClearOfShunnedBiomes(final Context context, final StructurePosition position) {
-    return rules.shuns().map(shun -> shun.isClearAround(context, position.position())).orElse(true);
+  private boolean isClearOfShunnedBiomes(final Context context, final BlockPos centre) {
+    return rules.shuns().map(shun -> shun.isClearAround(context, centre)).orElse(true);
   }
 
   private StructurePosition sampledAtBiomeOffset(final StructurePosition position) {
@@ -271,7 +279,14 @@ public final class VaultStructure extends Structure {
           .forEach(
               room ->
                   VaultGroundCap.lay(world, chunkBox, room.getBoundingBox(), rules.cover(), boxes));
-      boxes.forEach(box -> VaultLightWell.cut(world, chunkBox, box, boxes));
+      VaultLightWell.cut(
+          world,
+          chunkBox,
+          VaultWindows.near(
+              pieces.pieces(),
+              world.toServerWorld().getStructureTemplateManager(),
+              chunkBox.expand(VaultLightWell.DEPTH, 0, VaultLightWell.DEPTH)),
+          boxes);
     }
     for (final VaultApproachSpec approach : rules.approaches()) {
       for (final StructurePiece piece : pieces.pieces()) {
@@ -289,10 +304,14 @@ public final class VaultStructure extends Structure {
 
   @Override
   public BlockBox expandBoxIfShouldAdaptNoise(final BlockBox box) {
-    return getTerrainAdaptation() == StructureTerrainAdaptation.NONE
-            && !rules.approaches().isEmpty()
-        ? VaultReach.reachingApproaches(box)
-        : super.expandBoxIfShouldAdaptNoise(box);
+    final BlockBox adapted = siteBounds(box);
+    return rules.approaches().isEmpty()
+        ? adapted
+        : adapted.encompass(VaultReach.reachingApproaches(box));
+  }
+
+  public BlockBox siteBounds(final BlockBox pieces) {
+    return super.expandBoxIfShouldAdaptNoise(pieces);
   }
 
   @Override

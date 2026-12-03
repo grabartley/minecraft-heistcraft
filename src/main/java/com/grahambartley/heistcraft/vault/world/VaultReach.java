@@ -5,13 +5,11 @@ import net.minecraft.util.math.BlockBox;
 public final class VaultReach {
 
   public static final int REFERENCED_CHUNKS = 8;
-  private static final int ONE_CHUNK_PAST = 16;
-  private static final int APPROACH_MARGIN = VaultApproach.LENGTH - ONE_CHUNK_PAST;
 
   private VaultReach() {}
 
   public static BlockBox reachingApproaches(final BlockBox box) {
-    return box.expand(APPROACH_MARGIN, 0, APPROACH_MARGIN);
+    return box.expand(VaultApproach.LENGTH, 0, VaultApproach.LENGTH);
   }
 
   public static boolean isReferenced(

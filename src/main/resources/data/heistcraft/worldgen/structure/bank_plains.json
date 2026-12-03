@@ -31,13 +31,14 @@
       "chunk_count": 8
     }
   ],
-  "approaches": [
-    {
+  "ground": {
+    "entrance": {
       "piece": "/hall_",
       "x": 17,
       "y": 0,
       "z": 30,
       "facing": "south"
-    }
-  ]
+    },
+    "max_rise": 6
+  }
 }

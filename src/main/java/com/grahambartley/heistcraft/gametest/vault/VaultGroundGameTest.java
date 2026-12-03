@@ -40,6 +40,10 @@ public final class VaultGroundGameTest implements FabricGameTest {
     return BlockBox.create(context.getAbsolutePos(min), context.getAbsolutePos(max));
   }
 
+  private static List<BlockPos> window(final TestContext context) {
+    return List.of(context.getAbsolutePos(WINDOW));
+  }
+
   private static void sandstoneRing(final TestContext context) {
     for (int along = RING_MIN; along <= RING_MAX; along++) {
       context.setBlockState(RING_MIN, 1, along, Blocks.SANDSTONE);
@@ -111,7 +115,8 @@ public final class VaultGroundGameTest implements FabricGameTest {
     groundColumn(context, OUT_ONE);
     groundColumn(context, OUT_TWO);
     final BlockBox piece = box(context, PAD_MIN, WINDOW.withY(WELL_TOP).south(4));
-    VaultLightWell.cut(context.getWorld(), box(context, PAD_MIN, PAD_MAX), piece, List.of(piece));
+    VaultLightWell.cut(
+        context.getWorld(), box(context, PAD_MIN, PAD_MAX), window(context), List.of(piece));
     expectOpen(context, OUT_ONE);
     expectOpen(context, OUT_TWO);
     context.complete();
@@ -123,7 +128,7 @@ public final class VaultGroundGameTest implements FabricGameTest {
     groundColumn(context, OUT_TWO);
     final BlockBox piece = box(context, PAD_MIN, WINDOW.withY(WELL_TOP).south(4));
     final BlockBox chunkWithoutTheWindow = box(context, OUT_ONE.north(4), PAD_MAX);
-    VaultLightWell.cut(context.getWorld(), chunkWithoutTheWindow, piece, List.of(piece));
+    VaultLightWell.cut(context.getWorld(), chunkWithoutTheWindow, window(context), List.of(piece));
     expectOpen(context, OUT_TWO);
     context.complete();
   }
@@ -133,7 +138,7 @@ public final class VaultGroundGameTest implements FabricGameTest {
     context.setBlockState(WINDOW, Blocks.GLASS_PANE);
     groundColumn(context, OUT_TWO);
     final BlockBox piece = box(context, PAD_MIN, PAD_MAX);
-    VaultLightWell.cut(context.getWorld(), piece, piece, List.of(piece));
+    VaultLightWell.cut(context.getWorld(), piece, window(context), List.of(piece));
     context.expectBlock(Blocks.DIRT, OUT_TWO);
     context.complete();
   }

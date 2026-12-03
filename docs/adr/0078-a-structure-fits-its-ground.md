@@ -1,4 +1,4 @@
-# ADR 0078: A structure fits its ground after placing
+# ADR 0078: A structure fits its ground
 
 - **Status:** Accepted
 - **Date:** 2026-11-01
@@ -11,7 +11,7 @@ Refusing bad sites did not work. A site refused for shallow ground moved the str
 
 ## Decision
 
-**A vault structure changes the ground around itself in `postPlace`.** The generator does this for every chunk of a structure, so it works on any terrain and needs no refused site.
+**A vault structure changes the ground around itself in `postPlace`.** The generator does this for every chunk of a structure, so it works on any terrain.
 
 - `VaultGroundCap` lays ground over a shallow vault room and two blocks past its walls, up to the structure's `cover` height.
 - `VaultApproach` builds a walkable way from the ground to the entrance, by cutting and filling.
@@ -19,9 +19,9 @@ Refusing bad sites did not work. A site refused for shallow ground moved the str
 
 **Each pass reads and writes only the chunk being generated.** A chunk's neighbours may or may not exist yet, so a pass that looked at them built different blocks from one run to the next. The cap takes its surface from its own chunk, an approach lays only its own columns, and light wells are worked out from the window positions in the templates, not from panes already in the world.
 
-**A structure with a `ground` rule meets the ground at its door.** Before any piece is placed, `VaultGround` moves the whole layout up or down so the entrance floor is level with the ground one step outside it, then refuses the site if the ground under the entrance piece is under water or rises more than `max_rise`. The Bank and the Deep Reserve use this in place of an approach, because a stair cut to a door that sat well below a hillside looked wrong. This is the second case where a site is refused.
+**A structure with a `ground` rule meets the ground at its door.** Before any piece is placed, `VaultGround` moves the whole layout up or down so the entrance floor is level with the ground one step outside it, then refuses the site if the ground under the entrance piece is under water or rises more than `max_rise`. The Bank and the Deep Reserve use this in place of an approach, because a stair cut to a door that sat well below a hillside looked wrong.
 
-**A structure keeps clear of others.** The `avoids` setting lists the structures it must not overlap, such as fortresses, outposts and villages. This is the one case where a site is refused, because no ground change can fix two structures in one place.
+**A structure keeps clear of others.** The `avoids` setting lists the structures it must not overlap, such as fortresses, outposts and villages. A site is refused only for this and for a `ground` rule, because no ground change can fix two structures in one place or a door under a hillside.
 
 `VaultSiteRules` holds these settings beside `footing`, `wards` and `openings`, so the structure JSON stays flat.
 

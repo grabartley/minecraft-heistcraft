@@ -15,10 +15,9 @@ import net.minecraft.util.math.ColumnPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 
-public record VaultGround(
-    VaultApproachSpec entrance, boolean dry, int maxRise, int spacing, Optional<Integer> maxLift) {
+public record VaultGround(VaultApproachSpec entrance, boolean dry, int maxRise) {
 
-  private static final int WIDEST_SPACING = 16;
+  private static final int SPACING = 8;
   private static final int STEEPEST_RISE = 64;
 
   public static final Codec<VaultGround> CODEC =
@@ -30,13 +29,7 @@ public record VaultGround(
                       Codec.BOOL.optionalFieldOf("dry", true).forGetter(VaultGround::dry),
                       Codec.intRange(0, STEEPEST_RISE)
                           .fieldOf("max_rise")
-                          .forGetter(VaultGround::maxRise),
-                      Codec.intRange(1, WIDEST_SPACING)
-                          .optionalFieldOf("spacing", 8)
-                          .forGetter(VaultGround::spacing),
-                      Codec.intRange(0, STEEPEST_RISE)
-                          .optionalFieldOf("max_lift")
-                          .forGetter(VaultGround::maxLift))
+                          .forGetter(VaultGround::maxRise))
                   .apply(instance, VaultGround::new));
 
   public record Column(int surface, int floor) {
@@ -46,8 +39,10 @@ public record VaultGround(
     }
   }
 
-  public boolean allowsLift(final int lift) {
-    return maxLift.map(limit -> Math.abs(lift) <= limit).orElse(true);
+  @FunctionalInterface
+  public interface Heights {
+
+    int at(ColumnPos point, Heightmap.Type type);
   }
 
   public boolean accepts(final Stream<Column> columns) {
@@ -82,9 +77,9 @@ public record VaultGround(
     return points;
   }
 
-  private List<Integer> steps(final int min, final int max) {
+  private static List<Integer> steps(final int min, final int max) {
     final List<Integer> steps = new ArrayList<>();
-    for (int v = min; v < max; v += spacing) {
+    for (int v = min; v < max; v += SPACING) {
       steps.add(v);
     }
     steps.add(max);
@@ -93,19 +88,25 @@ public record VaultGround(
 
   public Optional<Structure.StructurePosition> settle(
       final Structure.Context context, final Structure.StructurePosition position) {
+    return settle(
+        position,
+        (point, type) ->
+            context
+                .chunkGenerator()
+                .getHeight(point.x(), point.z(), type, context.world(), context.noiseConfig()));
+  }
+
+  public Optional<Structure.StructurePosition> settle(
+      final Structure.StructurePosition position, final Heights heights) {
     final StructurePiecesCollector collector = position.generate();
     final List<StructurePiece> pieces = collector.toList().pieces();
     for (final StructurePiece piece : pieces) {
       final Optional<VaultApproach> door = entrance.on(piece);
       if (door.isPresent()) {
-        final VaultDoorstep step = new VaultDoorstep(door.get().floor(), door.get().out());
-        final int lift =
-            step.lift(height(context, step.outside(), Heightmap.Type.WORLD_SURFACE_WG));
-        if (!allowsLift(lift)) {
-          return Optional.empty();
-        }
+        final ColumnPos outside = door.get().outside();
+        final int lift = door.get().lift(heights.at(outside, Heightmap.Type.WORLD_SURFACE_WG));
         pieces.forEach(each -> each.translate(0, lift, 0));
-        return fits(context, piece.getBoundingBox(), step.outside())
+        return fits(heights, piece.getBoundingBox(), outside)
             ? Optional.of(
                 new Structure.StructurePosition(
                     position.position().up(lift), Either.right(collector)))
@@ -115,21 +116,13 @@ public record VaultGround(
     return Optional.empty();
   }
 
-  private boolean fits(
-      final Structure.Context context, final BlockBox box, final ColumnPos outside) {
+  private boolean fits(final Heights heights, final BlockBox box, final ColumnPos outside) {
     return accepts(
         samples(box, outside).stream()
             .map(
                 point ->
                     new Column(
-                        height(context, point, Heightmap.Type.WORLD_SURFACE_WG),
-                        height(context, point, Heightmap.Type.OCEAN_FLOOR_WG))));
-  }
-
-  private static int height(
-      final Structure.Context context, final ColumnPos point, final Heightmap.Type type) {
-    return context
-        .chunkGenerator()
-        .getHeight(point.x(), point.z(), type, context.world(), context.noiseConfig());
+                        heights.at(point, Heightmap.Type.WORLD_SURFACE_WG),
+                        heights.at(point, Heightmap.Type.OCEAN_FLOOR_WG))));
   }
 }

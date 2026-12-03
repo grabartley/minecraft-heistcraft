@@ -7,6 +7,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColumnPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 
@@ -27,6 +28,15 @@ public record VaultApproach(BlockPos floor, Direction out) {
       return Step.CUT_UP;
     }
     return ground < floorY - away ? Step.BUILD_DOWN : Step.NONE;
+  }
+
+  public ColumnPos outside() {
+    final BlockPos step = floor.offset(out);
+    return new ColumnPos(step.getX(), step.getZ());
+  }
+
+  public int lift(final int surface) {
+    return surface - 1 - floor.getY();
   }
 
   void lay(final StructureWorldAccess world, final BlockBox chunk, final List<StructurePiece> all) {

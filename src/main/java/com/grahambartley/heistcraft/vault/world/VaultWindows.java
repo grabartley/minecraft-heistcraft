@@ -16,19 +16,27 @@ import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
-final class VaultWindows {
+public final class VaultWindows {
+
+  private static List<Block> panes;
 
   private VaultWindows() {}
+
+  private static List<Block> panes() {
+    if (panes == null) {
+      panes = Registries.BLOCK.stream().filter(VaultWindows::isWindow).toList();
+    }
+    return panes;
+  }
 
   static boolean isWindow(final Block block) {
     return block instanceof PaneBlock && block != Blocks.IRON_BARS;
   }
 
-  static List<BlockPos> near(
+  public static List<BlockPos> near(
       final List<StructurePiece> pieces,
       final StructureTemplateManager templates,
       final BlockBox area) {
-    final List<Block> panes = Registries.BLOCK.stream().filter(VaultWindows::isWindow).toList();
     final List<BlockPos> windows = new ArrayList<>();
     for (final StructurePiece piece : pieces) {
       if (piece instanceof PoolStructurePiece pool
@@ -40,7 +48,7 @@ final class VaultWindows {
                 .map(templates::getTemplateOrBlank, found -> found);
         final StructurePlacementData turned =
             new StructurePlacementData().setRotation(pool.getRotation());
-        for (final Block pane : panes) {
+        for (final Block pane : panes()) {
           template
               .getInfosForBlock(pool.getPos(), turned, pane)
               .forEach(info -> windows.add(info.pos()));

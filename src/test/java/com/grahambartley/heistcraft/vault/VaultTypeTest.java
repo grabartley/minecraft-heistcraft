@@ -20,18 +20,15 @@ class VaultTypeTest {
 
   @ParameterizedTest
   @CsvSource({
-    "WAYSTATION,66,22,GOLD",
-    "CUSTOMS_HOUSE,84,27,COPPER",
-    "MINT,96,30,IRON",
-    "BANK,120,36,DIAMOND",
-    "DEEP_RESERVE,120,36,DIAMOND",
-    "BLACK_TREASURY,108,36,NETHERITE"
+    "WAYSTATION,GOLD",
+    "CUSTOMS_HOUSE,COPPER",
+    "MINT,IRON",
+    "BANK,DIAMOND",
+    "DEEP_RESERVE,DIAMOND",
+    "BLACK_TREASURY,NETHERITE"
   })
-  @DisplayName("each structure carries the spread and top lock the PRD states")
-  void spread(
-      final VaultType type, final int spacing, final int separation, final LockMetal metal) {
-    assertEquals(spacing, type.spacing());
-    assertEquals(separation, type.separation());
+  @DisplayName("each structure carries the top lock the PRD states")
+  void topLock(final VaultType type, final LockMetal metal) {
     assertEquals(metal, type.topMetal());
   }
 

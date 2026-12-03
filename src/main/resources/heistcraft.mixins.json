@@ -28,6 +28,7 @@
 		"TrapdoorFlip",
 		"TrapdoorOpeningMixin",
 		"VaultBellMixin",
+		"VaultLocateMixin",
 		"VaultPostedMobMixin",
 		"VaultSculkSensorMixin",
 		"VaultTripwireMixin",

@@ -31,13 +31,14 @@
   ],
   "biome_offset": -100,
   "dimension_padding": 4,
-  "approaches": [
-    {
+  "ground": {
+    "entrance": {
       "piece": "/head_",
       "x": 7,
       "y": 0,
       "z": 12,
       "facing": "south"
-    }
-  ]
+    },
+    "max_rise": 6
+  }
 }

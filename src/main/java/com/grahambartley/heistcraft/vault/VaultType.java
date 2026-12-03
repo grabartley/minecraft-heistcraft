@@ -8,38 +8,25 @@ import java.util.Optional;
 import net.minecraft.util.StringIdentifiable;
 
 public enum VaultType implements StringIdentifiable {
-  WAYSTATION("waystation", 66, 22, List.of(LockMetal.GOLD)),
-  CUSTOMS_HOUSE("customs_house", 84, 27, List.of(LockMetal.COPPER)),
-  MINT("mint", 96, 30, List.of(LockMetal.IRON)),
-  BANK("bank", 120, 36, List.of(LockMetal.GOLD, LockMetal.IRON, LockMetal.DIAMOND)),
-  DEEP_RESERVE("deep_reserve", 120, 36, List.of(LockMetal.DIAMOND)),
-  BLACK_TREASURY("black_treasury", 108, 36, List.of(LockMetal.NETHERITE));
+  WAYSTATION("waystation", List.of(LockMetal.GOLD)),
+  CUSTOMS_HOUSE("customs_house", List.of(LockMetal.COPPER)),
+  MINT("mint", List.of(LockMetal.IRON)),
+  BANK("bank", List.of(LockMetal.GOLD, LockMetal.IRON, LockMetal.DIAMOND)),
+  DEEP_RESERVE("deep_reserve", List.of(LockMetal.DIAMOND)),
+  BLACK_TREASURY("black_treasury", List.of(LockMetal.NETHERITE));
 
   public static final Codec<VaultType> CODEC = StringIdentifiable.createCodec(VaultType::values);
 
   private final String id;
-  private final int spacing;
-  private final int separation;
   private final List<LockMetal> metals;
 
-  VaultType(
-      final String id, final int spacing, final int separation, final List<LockMetal> metals) {
+  VaultType(final String id, final List<LockMetal> metals) {
     this.id = id;
-    this.spacing = spacing;
-    this.separation = separation;
     this.metals = metals;
   }
 
   public String id() {
     return id;
-  }
-
-  public int spacing() {
-    return spacing;
-  }
-
-  public int separation() {
-    return separation;
   }
 
   public List<LockMetal> metals() {

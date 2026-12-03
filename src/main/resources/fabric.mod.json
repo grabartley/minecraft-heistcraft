@@ -35,6 +35,7 @@
     "fabric-gametest": [
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultGroundGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.VaultLocateGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultBandSyncGameTest",
       "com.grahambartley.heistcraft.gametest.lock.PickRatingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSealGameTest",

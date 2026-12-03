@@ -12,8 +12,6 @@ import net.minecraft.world.StructureWorldAccess;
 
 public final class VaultGroundCap {
 
-  private static final int READY_NEIGHBOUR = 16;
-
   private VaultGroundCap() {}
 
   public static void lay(
@@ -23,7 +21,6 @@ public final class VaultGroundCap {
       final int cover,
       final List<BlockBox> pieces) {
     final BlockBox footprint = VaultCover.footprint(room);
-    final BlockBox readable = chunk.expand(READY_NEIGHBOUR, 0, READY_NEIGHBOUR);
     final int top = VaultCover.top(room, cover);
     final int minX = Math.max(footprint.getMinX(), chunk.getMinX());
     final int maxX = Math.min(footprint.getMaxX(), chunk.getMaxX());
@@ -31,7 +28,7 @@ public final class VaultGroundCap {
     final int maxZ = Math.min(footprint.getMaxZ(), chunk.getMaxZ());
     for (int x = minX; x <= maxX; x++) {
       for (int z = minZ; z <= maxZ; z++) {
-        final BlockState surface = surfaceNear(world, footprint, readable, pieces, x, z);
+        final BlockState surface = surfaceNear(world, footprint, chunk, pieces, x, z);
         fill(world, room, pieces, surface, new BlockPos(x, top, z));
       }
     }

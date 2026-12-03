@@ -15,6 +15,7 @@ final class VaultPlacements {
   private static final String SURFACE = "surface_structures";
   private static final String UNDERGROUND = "underground_structures";
   private static final String HEIGHTMAP = "WORLD_SURFACE_WG";
+  private static final int GENTLE_RISE = 6;
 
   private VaultPlacements() {}
 
@@ -142,8 +143,12 @@ final class VaultPlacements {
               COVER,
               "avoids",
               towns(),
-              "approaches",
-              array(object("piece", "/hall_", "x", 17, "y", 0, "z", 30, "facing", "south"))));
+              "ground",
+              object(
+                  "entrance",
+                  object("piece", "/hall_", "x", 17, "y", 0, "z", 30, "facing", "south"),
+                  "max_rise",
+                  GENTLE_RISE)));
     }
     data.spread(
         "bank", "bank", List.of("bank_plains", "bank_desert", "bank_savanna"), 120, 36, 1740214);
@@ -171,8 +176,12 @@ final class VaultPlacements {
             -100,
             "dimension_padding",
             4,
-            "approaches",
-            array(object("piece", "/head_", "x", 7, "y", 0, "z", 12, "facing", "south"))));
+            "ground",
+            object(
+                "entrance",
+                object("piece", "/head_", "x", 7, "y", 0, "z", 12, "facing", "south"),
+                "max_rise",
+                GENTLE_RISE)));
     data.spread("deep_reserve", "deep_reserve", List.of("deep_reserve"), 120, 36, 1740215);
     data.biomes(
         "deep_reserve",

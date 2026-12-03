@@ -7,7 +7,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ColumnPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 
@@ -30,14 +30,21 @@ public record VaultApproach(BlockPos floor, Direction out) {
     return ground < floorY - away ? Step.BUILD_DOWN : Step.NONE;
   }
 
+  public ColumnPos outside() {
+    final BlockPos step = floor.offset(out);
+    return new ColumnPos(step.getX(), step.getZ());
+  }
+
+  public int lift(final int surface) {
+    return surface - 1 - floor.getY();
+  }
+
   void lay(final StructureWorldAccess world, final BlockBox chunk, final List<StructurePiece> all) {
-    final ChunkPos here = new ChunkPos(chunk.getMinX() >> 4, chunk.getMinZ() >> 4);
     final Direction side = out.rotateYClockwise();
     for (int away = 1; away <= LENGTH; away++) {
       for (int across = -1; across <= 1; across++) {
         final BlockPos at = floor.offset(out, away).offset(side, across);
-        if (Math.abs((at.getX() >> 4) - here.x) <= 1
-            && Math.abs((at.getZ() >> 4) - here.z) <= 1
+        if (chunk.intersectsXZ(at.getX(), at.getZ(), at.getX(), at.getZ())
             && !isBuilt(all, at, away)) {
           column(world, at, away);
         }

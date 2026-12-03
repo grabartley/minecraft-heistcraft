@@ -9,6 +9,7 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacement.ExclusionZone;
 
 public record VaultSiteRules(
     Optional<VaultFooting> footing,
+    Optional<VaultGround> ground,
     int wards,
     List<VaultOpening> openings,
     int cover,
@@ -27,6 +28,7 @@ public record VaultSiteRules(
                       VaultFooting.CODEC
                           .optionalFieldOf("footing")
                           .forGetter(VaultSiteRules::footing),
+                      VaultGround.CODEC.optionalFieldOf("ground").forGetter(VaultSiteRules::ground),
                       Codec.intRange(1, LARGEST_WARD_COUNT)
                           .optionalFieldOf("wards", 1)
                           .forGetter(VaultSiteRules::wards),

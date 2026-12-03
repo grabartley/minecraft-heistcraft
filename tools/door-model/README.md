@@ -1,6 +1,6 @@
 # Door model tools
 
-This Gradle module turns a door's or hatch's Blockbench project into the block models the mod ships, and builds preview `.bbmodel` files from those shipped models so they can be rendered and reviewed. It also draws `door_hardware.png`. The `door-model` skill in `.claude/skills/door-model/` describes how a door is modelled. This file covers the tools.
+This Gradle module composes a swinging door's leaves from its recipe, turns any other door's or hatch's Blockbench project into the block models the mod ships, and builds preview `.bbmodel` files from those shipped models so they can be rendered and reviewed. It also draws `door_hardware.png`. The `door-model` skill in `.claude/skills/door-model/` describes how a door is modelled. This file covers the tools.
 
 The module is plain Java with no Minecraft dependency. It is not part of the mod jar. You only need the JDK the mod already uses.
 
@@ -45,6 +45,24 @@ Writes the material tables the slicer uses, as JSON, so scripts that write cubes
 | `bordered` | Vanilla textures with a border round their edge, which the slicer draws from their middle |
 | `dyes` | The 16 dye names in vanilla order |
 | `glint` | The two material names a glass glint is drawn with: `long` and `short` |
+
+## Composing
+
+### composeDoor
+
+```bash
+./gradlew :tools:door-model:composeDoor -Pstyle=keep_door
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `style` | required | The door style, such as `keep_door` |
+| `assets` | the repo's assets | Assets folder to write into |
+| `recipe` | `tools/door-model/recipes/<style>.json` | The recipe to compose |
+
+Composes a whole leaf for every size from one by two to five by five. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. It prints `<style>: wrote <n> leaf pieces`.
+
+A recipe that cannot be composed fails with the recipe's path and what is wrong, such as a part it does not know or a rail that does not fit a leaf. The `door-model` skill lists what a recipe may hold.
 
 ## Slicing
 
@@ -155,9 +173,10 @@ A preview is built from the shipped models, not from the project, so it also cat
 | `dyes` | none | `stained_glass_door` only: one dye per size, such as `red,blue,undyed` |
 | `flap` | `shut` | `pet_door` only: the state of the flap, `shut`, `forward` or `back` |
 | `mechanism` | off | `vault_door` only: add the collar and wheel at each leaf's centre |
+| `perRow` | `0` | Start a new row above after this many sizes, so one render can hold every size. `0` keeps one row |
 | `out` | `~/blockbench/heistcraft/previews/<style>.bbmodel` | Where to write the preview |
 
-It prints `<out> <n> cubes`.
+A style with a leaf index is staged from its whole leaf pieces, as the game draws it. It prints `<out> <n> cubes`.
 
 ### previewHatch
 
@@ -243,6 +262,7 @@ Most doors only need `sliceDoor` with the right options. A door that needs more,
 | Package | What is in it |
 |---|---|
 | `cli` | The command line entry point the tasks call, and argument checks |
+| `compose` | Composing a leaf from a recipe: sizes, rules, the layout, each part, and writing the pieces and their index |
 | `slice` | Cutting a project into cell models: cells, faces, materials, the quad split, mirroring, culling |
 | `families` | Door families with their own slicing, and the panel door table |
 | `edges` | The edge pull-in |

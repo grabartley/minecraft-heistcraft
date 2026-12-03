@@ -16,6 +16,10 @@ class DoorPreviewTest {
   @TempDir Path root;
 
   private DoorPreview.Options options(final String wall) {
+    return options(wall, 0);
+  }
+
+  private DoorPreview.Options options(final String wall, final int perRow) {
     final PreviewAssets fixture =
         new PreviewAssets(root)
             .texture("block/oak", 16, 16)
@@ -35,6 +39,7 @@ class DoorPreviewTest {
         List.of(),
         DoorPreview.DEFAULT_FLAP,
         false,
+        perRow,
         root.resolve("out/door.bbmodel"),
         fixture.vanilla);
   }
@@ -51,6 +56,18 @@ class DoorPreviewTest {
     assertEquals(List.of(gap, 0L, 0L), Docs.map(elements.get(wall == null ? 1 : 9)).get("from"));
   }
 
+  @ParameterizedTest
+  @CsvSource(
+      value = {"NULL, 1, 0, 32", "block/stone, 9, 0, 64"},
+      nullValues = "NULL")
+  void wrapsOntoRowsWhenAsked(
+      final String wall, final int second, final long along, final long up) {
+    final DoorPreview.Options options = options(wall, 1);
+    DoorPreview.render(options);
+    final List<Object> elements = Docs.list(JsonReader.object(options.out()).get("elements"));
+    assertEquals(List.of(along, up, 0L), Docs.map(elements.get(second)).get("from"));
+  }
+
   @Test
   void defaultsMatchTheDocumentedOnes() {
     final DoorPreview.Options defaults = DoorPreview.Options.defaults("oak_door", root);
@@ -61,6 +78,7 @@ class DoorPreviewTest {
     assertEquals(List.of(), defaults.dyes());
     assertEquals("shut", defaults.flap());
     assertEquals(false, defaults.mechanism());
+    assertEquals(0, defaults.perRow());
     assertEquals(ArtFolder.preview("oak_door"), defaults.out());
   }
 }

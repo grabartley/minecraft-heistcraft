@@ -1,15 +1,59 @@
 ---
 name: door-model
-description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. Authors in the bbmodel MCP, slices into cell models, and judges every size out of game before any in-game QA.
+description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. A swinging door is a recipe composed whole for each leaf size. Other doors are authored in the bbmodel MCP and sliced into cell models. Every size is judged out of game before any in-game QA.
 ---
 
 # Door Model
 
-A door is not one model. It is one block model per cell, for every row, column, and hinge. Every renderer draws those same models, so better cell models improve every door path with no Java change. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning.
+There are two ways a door gets its models.
+
+- **A recipe.** A swinging door is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. The keep, gold and glass doors are recipes. Read **Recipes** below.
+- **A sliced project.** Every other door is a Blockbench project sliced into one block model per cell, for every row, column, and hinge. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning. Read **The Loop** and **Project Layout** below. A swinging door that still has no recipe is one of these until it gets one.
+
+Never change the vault door. It is finished, and it never gets a recipe.
+
+**Materials** and **Quality Bar** apply to both.
 
 The tools are Gradle tasks in the `:tools:door-model` module. [tools/door-model/README.md](../../../tools/door-model/README.md) lists every task with its parameters, defaults and output. Run `./gradlew :tools:door-model:setupDoorArt` once, so previews can read vanilla textures.
 
+## Recipes
+
+A recipe has a `particle` texture, a `layout`, and a list of `parts`. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
+
+Any number may be a table, so the design changes with the leaf: `{"by": "height", "values": [a, b, c, d, e]}` picks by the leaf's height in blocks. `by` is `width`, `height`, `min`, `max`, or `scale`. Scale is the height, capped at one more than the width, and suits hardware. A part with `"when"` set to a table of 0 and 1 is left out at some sizes.
+
+| Layout key | Meaning |
+|---|---|
+| `stile`, `topRail`, `bottomRail` | Frame widths in pixels |
+| `rails` | Rails between, with `thickness` and either `at` (centre heights, negative counts from the top) or `count` (spread evenly) |
+| `mullions` | The same, across the leaf |
+
+| Part | Draws |
+|---|---|
+| `slab` | The leaf's body. `"within": "frame"` keeps it inside the frame, as glass needs |
+| `frame` | Stiles and top and bottom rails, right through the leaf. `stileMaterial` lets grain run up the stiles |
+| `rails` | The rails and mullions of the layout |
+| `bays` | A raised panel, a `bead` ring, or both, in each space the layout leaves. `rows` picks `top`, `bottom`, `upper`, `lower` or `all` |
+| `bands` | Straps across the leaf at given heights, with `length`, `tip` and `studs`. With no `material` it is a row of studs |
+| `handle` | A `ring`, `bar` or `knob` on both faces, at `y` and `inset` from the handle edge |
+| `crest` | One turned square with a `boss`, in the middle bay |
+| `glint` | The glass glint group, in the top `hinge` or `handle` corner |
+
+The loop:
+
+1. Edit the recipe.
+2. `./gradlew :tools:door-model:composeDoor -Pstyle=<style>`
+3. Build the sheet of every size: `./gradlew :tools:door-model:previewDoor -Pstyle=<style> -Psizes=1x2,2x2,3x2,4x2,5x2,1x3,2x3,3x3,4x3,5x3,1x4,2x4,3x4,4x4,5x4,1x5,2x5,3x5,4x5,5x5 -PperRow=5 -Pwall=block/stone_bricks`
+4. Render the preview with `bbmodel_render`, `front`, `orthographic`, lighting `outdoor`. Then again with `-Popen=true` from `three-quarter`, and the `back` view.
+5. Repeat. Stop after three passes on one door and note what is unresolved.
+
+`LeafComposerTest` checks every shipped recipe at every size: nothing leaves the leaf, and relief stays inside the limit.
+
+A double door is the same leaf twice, mirrored. Design the leaf so two of them side by side read as a pair.
+
 ## The Loop
+
+This is for a door sliced from a project.
 
 Stay out of the game until the end. A render takes about a second. A game launch takes a minute.
 

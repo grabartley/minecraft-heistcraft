@@ -20,6 +20,7 @@ public final class DoorPreview {
       List<String> dyes,
       String flap,
       boolean mechanism,
+      int perRow,
       Path out,
       Path vanilla) {
 
@@ -34,6 +35,7 @@ public final class DoorPreview {
           List.of(),
           DEFAULT_FLAP,
           false,
+          0,
           ArtFolder.preview(style),
           ArtFolder.vanilla());
     }
@@ -44,9 +46,18 @@ public final class DoorPreview {
   public static String render(final Options options) {
     final Stage stage = new Stage(options.assets(), options.vanilla());
     final CellState cellState = CellState.forStyle(options.style(), options.flap());
+    final long margin = options.wall() != null ? 3L : 1L;
     long x = 0;
+    long y = 0;
+    long tallest = 0;
     for (int i = 0; i < options.sizes().size(); i++) {
       final Size size = options.sizes().get(i);
+      if (options.perRow() > 0 && i > 0 && i % options.perRow() == 0) {
+        x = 0;
+        y += (tallest + margin) * 16;
+        tallest = 0;
+      }
+      final int first = stage.elements().size();
       stage.useSwap(
           options.dyes().isEmpty() ? ModelSwap.NONE : ModelSwap.dye(options.dyes().get(i)));
       DoorStager.stageDoor(
@@ -64,7 +75,9 @@ public final class DoorPreview {
       if (options.wall() != null) {
         DoorStager.stageWall(stage, options.wall(), size.width(), size.height(), x);
       }
-      x += (size.width() + (options.wall() != null ? 3L : 1L)) * 16;
+      stage.raise(first, y);
+      tallest = Math.max(tallest, size.height());
+      x += (size.width() + margin) * 16;
     }
     stage.useSwap(ModelSwap.NONE);
     return stage.save(options.out());

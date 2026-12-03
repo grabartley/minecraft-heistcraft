@@ -73,6 +73,9 @@ def doorModelTask = { String name, String text, List<String> params ->
 doorModelTask('sliceDoor',
 	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges.',
 	['style', 'assets', 'project', 'profile', 'noPanel', 'framed', 'cull', 'head'])
+doorModelTask('composeDoor',
+	'Composes a door style from its recipe into whole leaf models, one set per leaf size.',
+	['style', 'assets', 'recipe'])
 doorModelTask('doorEdges',
 	'Pulls frame ends in off the outer edges of every door cell model. Safe to run twice.',
 	['assets'])
@@ -81,7 +84,7 @@ doorModelTask('sliceHatch',
 	['style', 'assets', 'particle', 'project'])
 doorModelTask('previewDoor',
 	'Builds a .bbmodel of a door at several sizes from its shipped models, ready to render.',
-	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'out'])
+	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'perRow', 'out'])
 doorModelTask('previewHatch',
 	'Builds a .bbmodel of a hatch at several sizes, set in a floor, from its shipped models.',
 	['style', 'assets', 'sizes', 'degrees', 'noSplit', 'floor', 'wall', 'ring', 'shaft', 'underside', 'out'])

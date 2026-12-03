@@ -1,0 +1,67 @@
+package com.grahambartley.heistcraft.tools.doormodel.compose;
+
+import com.grahambartley.heistcraft.tools.doormodel.num.Py;
+import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class Cubes {
+
+  public static final double FRONT = 0;
+  public static final double BACK = 3;
+
+  private Cubes() {}
+
+  public static Map<String, Object> cube(
+      final String material, final Span depth, final Span up, final Span along) {
+    final Map<String, Object> cube = new LinkedHashMap<>();
+    cube.put("name", material);
+    cube.put("from", point(depth.from(), up.from(), along.from()));
+    cube.put("to", point(depth.to(), up.to(), along.to()));
+    return cube;
+  }
+
+  public static Map<String, Object> through(
+      final String material, final double proud, final Span up, final Span along) {
+    return cube(material, new Span(FRONT - proud, BACK + proud), up, along);
+  }
+
+  public static List<Map<String, Object>> bothFaces(
+      final String material,
+      final double base,
+      final double proud,
+      final Span up,
+      final Span along) {
+    return List.of(
+        cube(material, new Span(FRONT - base - proud, FRONT - base), up, along),
+        cube(material, new Span(BACK + base, BACK + base + proud), up, along));
+  }
+
+  public static Map<String, Object> keeping(
+      final Map<String, Object> cube, final List<String> faces) {
+    cube.put("keep", List.copyOf(faces));
+    return cube;
+  }
+
+  public static Map<String, Object> turned(final Map<String, Object> cube, final double degrees) {
+    final List<Object> from = Docs.list(cube.get("from"));
+    final List<Object> to = Docs.list(cube.get("to"));
+    final List<Object> origin = new ArrayList<>();
+    for (int axis = 0; axis < 3; axis++) {
+      origin.add(Py.rounded((Py.d(from.get(axis)) + Py.d(to.get(axis))) / 2));
+    }
+    cube.put("origin", origin);
+    cube.put("rotation", point(degrees, 0, 0));
+    return cube;
+  }
+
+  private static List<Object> point(final double x, final double y, final double z) {
+    final List<Object> point = new ArrayList<>();
+    point.add(Py.rounded(x));
+    point.add(Py.rounded(y));
+    point.add(Py.rounded(z));
+    return point;
+  }
+}

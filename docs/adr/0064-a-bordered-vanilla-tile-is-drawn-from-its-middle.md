@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-31
+- **Superseded by [ADR 0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md):** a style with a recipe gets its design from the composer, so the rules below about what may sit in a repeating cell no longer apply to it. The quad split of a bordered tile and the glint still hold for every door.
 
 ## Context
 

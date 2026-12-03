@@ -76,6 +76,18 @@ public final class Stage {
     }
   }
 
+  public void raise(final int first, final long by) {
+    if (by == 0) {
+      return;
+    }
+    for (final Map<String, Object> cube : elements.subList(first, elements.size())) {
+      for (final String key : List.of("from", "to", "origin")) {
+        final List<Object> point = Docs.list(cube.get(key));
+        point.set(1, Py.add(point.get(1), by));
+      }
+    }
+  }
+
   public String save(final Path path) {
     final Map<String, Object> meta = new LinkedHashMap<>();
     meta.put("format_version", "5.0");

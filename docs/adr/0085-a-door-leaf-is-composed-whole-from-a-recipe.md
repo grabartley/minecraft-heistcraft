@@ -1,0 +1,39 @@
+# ADR 0085: A door leaf is composed whole from a recipe
+
+- **Status:** Accepted
+- **Date:** 2026-12-03
+- **Supersedes:** [ADR 0047](0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) and [ADR 0064](0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md), for every style that has a recipe
+
+## Context
+
+A door was drawn from a three by three kit of cell models. The middle cell repeats to fill any size, so a five by five door was the middle cell 9 times with one small handle. Doors looked right at one by two and two by two and like a flat slab above that. ADR 0064 took the grid out of the tiles, but it could not put a design into the space the grid left.
+
+A kit cannot fix this. A real door changes with its size: a taller door has more rails, a wider door has more panels, and a big door has bigger hardware. A cell does not know how big its door is.
+
+[ADR 0081](0081-every-door-plays-a-blockbench-clip.md) moved every swinging door to a block entity, so the chunk no longer draws door cells from the blockstate. A door no longer has to be made of per-cell blockstate models.
+
+## Decision
+
+**A style is a recipe, and a tool composes a leaf for each size from it.** A recipe is a JSON file in `tools/door-model/recipes`. It holds a layout (stiles, top and bottom rail, rails and mullions between) and a list of parts: slab, frame, rails, bays, bands, handle, crest and glint. Every number in it may be a table by the leaf's width, height, or scale, so panel count, rail positions and hardware size change with the leaf. `composeDoor` lays the parts out for each leaf from one by two to five by five. The composer holds no style names: a new style is a new recipe.
+
+**The leaf is written as pieces, one per cell, and an index.** A block model element cannot be wider than three blocks, so a whole leaf cannot be one model file. The composed leaf is cut at each cell seam, as the slicer always did, and each cell is written to `models/block/leaf/<style>/`. A piece is named by a hash of what it holds, so the many cells that match share one file. `door_leaves/<style>.json` lists the pieces of every leaf size for each hinge.
+
+**The game draws the pieces the index names.** The client reads every index when models load. The swinging door renderer asks for the piece of each cell by style, leaf size, cell and hinge, turns it to the door's facing, and shades each face by where it then points. A style with no index, or a door bigger than the index covers, draws its blockstate cell models as before. The blockstate models stay for break particles and for that fallback.
+
+**What ADR 0047 and ADR 0064 decided about materials still holds.** Vanilla materials draw vanilla textures by reference ([ADR 0063](0063-vanilla-materials-draw-vanilla-textures.md)), a bordered tile is still drawn from its middle in 8 pixel quads, metal hardware still reads the shared sheet, and a glass pane still gets one glint. The composer writes its pieces through the same model writer as the slicer, so these come for free.
+
+**Collision, outlines, placement, locks and clips do not change.** Only what is drawn changes.
+
+**The keep door, gold door and glass door are the first three recipes.** Every other style keeps its sliced cells until it gets a recipe. The vault door is finished and is never given one.
+
+## Consequences
+
+A door looks designed at every size it can be built, and a new style is a data file that can be judged on a contact sheet in seconds.
+
+The drawbacks accepted:
+
+- **A swinging door is no longer modelled by hand in Blockbench.** Its look is limited to what the parts can say. A style that needs a new shape needs a new part in the composer first. Moving parts and every other model are still made in Blockbench.
+- **More model files.** The three first styles add about 800 piece files. Sharing by hash keeps that well under the 420 per style that one file per cell would need.
+- **Two ways to draw a door until every style has a recipe.** The fallback also stays for doors wider or taller than five, which a server can allow in its settings. Those still repeat the middle cell.
+- **A piece is lit from its own cell.** The old path lit a face on a cell's edge from the block beside it. The new path does not, so a leaf's edge is never black against a wall, and it also never picks up the light of the block beside it.
+- **Leaves do not know about each other.** Both leaves of a double door are the same leaf mirrored, so the two meeting stiles read as one wide stile.

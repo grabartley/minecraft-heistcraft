@@ -1,9 +1,11 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
+import com.grahambartley.heistcraft.tools.doormodel.compose.LeafIndex;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public final class DoorStager {
 
@@ -37,6 +39,8 @@ public final class DoorStager {
     final boolean swings = states.keySet().stream().anyMatch(k -> k.contains("hinge="));
     final boolean twoLeaves = swings && split && width % 2 == 0;
     final int left = twoLeaves ? width / 2 : width;
+    final Optional<LeafIndex> leaves =
+        swings ? LeafIndex.of(style, stage.assets()) : Optional.empty();
     for (int column = 0; column < width; column++) {
       final int leaf = column < left ? 0 : 1;
       final int leafWidth = leaf == 0 ? left : width - left;
@@ -55,7 +59,13 @@ public final class DoorStager {
         final Object found = Variants.lookup(states, want);
         final Map<String, Object> variant =
             Docs.map(found instanceof List<?> options ? options.get(0) : found);
-        final Map<String, Object> doc = stage.resolve((String) variant.get("model"));
+        final int cellRow = row;
+        final String side = (leaf == 0) == opened ? "left" : "right";
+        final Map<String, Object> doc =
+            stage.resolve(
+                leaves
+                    .flatMap(index -> index.model(leafWidth, height, local, cellRow, side))
+                    .orElse((String) variant.get("model")));
         final long yRotation = ((Number) variant.getOrDefault("y", 0L)).longValue();
         if (swings && opened) {
           final long hinge = leaf == 0 ? 0 : width - 1;

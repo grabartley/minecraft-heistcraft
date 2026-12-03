@@ -52,6 +52,24 @@ class StageTest {
   }
 
   @Test
+  void raisesOnlyTheCubesAddedSinceTheMark() {
+    final Stage stage = stageWithOak();
+    final Map<String, Object> model =
+        doc(
+            "{\"textures\":{\"all\":\"heistcraft:block/oak\"},\"elements\":["
+                + PreviewAssets.CUBE
+                + "]}");
+    stage.add(model, 0L, Docs.numbers(0L, 0L, 0L));
+    stage.add(model, 0L, Docs.numbers(16L, 0L, 0L));
+    stage.raise(1, 48L);
+    stage.raise(0, 0L);
+    assertEquals(List.of(0L, 0L, 0L), stage.elements().get(0).get("from"));
+    assertEquals(List.of(16L, 48L, 0L), stage.elements().get(1).get("from"));
+    assertEquals(List.of(32L, 64L, 16L), stage.elements().get(1).get("to"));
+    assertEquals(List.of(24L, 56L, 8L), stage.elements().get(1).get("origin"));
+  }
+
+  @Test
   void skipsFacesWhoseTextureNeverResolves() {
     final Stage stage = stageWithOak();
     stage.add(doc("{\"elements\":[" + PreviewAssets.CUBE + "]}"), 0L, Docs.numbers(0L, 0L, 0L));

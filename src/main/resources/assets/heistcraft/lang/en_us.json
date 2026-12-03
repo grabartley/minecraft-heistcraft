@@ -412,6 +412,7 @@
   "item.heistcraft.manacles": "Manacles",
   "item.heistcraft.fence_signet": "Fence's Signet",
   "entity.minecraft.villager.fence": "Fence",
+  "heistcraft.command.status.fence": "Fence: enabled %s, hideout chance %s%%, prices %s%%, stolen goods only %s",
   "heistcraft.config.section.fence": "Fence",
   "heistcraft.config.section.fence.description": "The Fence, his hideouts, and what happens to stolen goods on this world.",
   "heistcraft.config.option.fence.fenceEnabled": "Fence",

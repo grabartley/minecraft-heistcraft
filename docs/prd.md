@@ -1393,6 +1393,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
 | A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off |
+| A11Y-7 | Every player-facing string ships in English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese, with the same keys, placeholders and line breaks in each |
 
 ### Compatibility
 

@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class SpecTest {
 
@@ -23,10 +25,11 @@ class SpecTest {
     assertEquals(Map.of(), Spec.child(SPEC, "studs"));
   }
 
-  @Test
-  void namesThePartThatLacksAValue() {
+  @ParameterizedTest
+  @CsvSource({"kind", "proud", "bead"})
+  void namesThePartThatLacksAText(final String key) {
     final IllegalArgumentException thrown =
-        assertThrows(IllegalArgumentException.class, () -> Spec.text(SPEC, "kind"));
-    assertEquals("A frame part needs kind", thrown.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> Spec.text(SPEC, key));
+    assertEquals("A frame part needs " + key, thrown.getMessage());
   }
 }

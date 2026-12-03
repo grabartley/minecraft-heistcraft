@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ComposeCommandsTest {
 
@@ -54,13 +56,22 @@ class ComposeCommandsTest {
     assertTrue(message.startsWith("No recipe at "), message);
   }
 
-  @Test
-  void namesTheRecipeWhenAPartIsWrong() throws IOException {
-    final Path recipe = recipe("{\"particle\":\"p\",\"parts\":[{\"part\":\"hinge\"}]}");
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "{'particle':'p','parts':[{'part':'hinge'}]}|No leaf part is called hinge",
+        "{'particle':'p','parts':[{'part':'slab'}]}|A slab part needs material",
+        "{'particle':'p','layout':{'rails':{'at':[90]}}}|A divider at 90.0 does not fit a leaf 1x2",
+        "{'parts':[]}|A null part needs particle"
+      })
+  void namesTheRecipeAndWhatIsWrongWithIt(final String json, final String wrong)
+      throws IOException {
+    final Path recipe = recipe(json.replace('\'', '"'));
     final String message =
         assertThrows(UsageException.class, () -> ComposeCommands.composeDoor(args(recipe)))
             .getMessage();
-    assertTrue(message.startsWith(recipe + ": No leaf part is called hinge"), message);
+    assertTrue(message.startsWith(recipe + ": " + wrong), message);
     assertEquals(false, Files.exists(root.resolve("assets/door_leaves/test_door.json")));
   }
 }

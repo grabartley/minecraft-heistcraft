@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.client.render;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.grahambartley.heistcraft.HeistCraft;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,6 +26,10 @@ public record LeafIndex(String style, Map<String, List<String>> grids) {
     for (final Map.Entry<String, JsonElement> size : json.getAsJsonObject("sizes").entrySet()) {
       for (final DoorHinge hinge : DoorHinge.values()) {
         final JsonArray names = size.getValue().getAsJsonObject().getAsJsonArray(hinge.asString());
+        if (names == null || names.size() != cells(size.getKey())) {
+          throw new JsonParseException(
+              "Leaf " + size.getKey() + " of " + style + " needs one piece per cell on each hinge");
+        }
         final List<String> grid = new ArrayList<>(names.size());
         names.forEach(name -> grid.add(name.getAsString()));
         grids.put(key(size.getKey(), hinge), List.copyOf(grid));
@@ -53,6 +58,15 @@ public record LeafIndex(String style, Map<String, List<String>> grids) {
 
   private Identifier id(final String name) {
     return Identifier.of(HeistCraft.MOD_ID, FOLDER + style + "/" + name);
+  }
+
+  private static int cells(final String size) {
+    final String[] sides = size.split("x", -1);
+    try {
+      return sides.length == 2 ? Integer.parseInt(sides[0]) * Integer.parseInt(sides[1]) : -1;
+    } catch (final NumberFormatException e) {
+      return -1;
+    }
   }
 
   private static String key(final String size, final DoorHinge hinge) {

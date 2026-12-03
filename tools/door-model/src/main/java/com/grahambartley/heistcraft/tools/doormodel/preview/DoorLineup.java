@@ -1,13 +1,11 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.doormodel.ArtFolder;
-import com.grahambartley.heistcraft.tools.doormodel.num.Py;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 public final class DoorLineup {
@@ -61,13 +59,7 @@ public final class DoorLineup {
         DoorStager.stageWall(stage, options.wall(), width, height, stageX);
       }
       final long rise = (long) (index / options.perRow()) * (height + gap) * 16;
-      for (final Map<String, Object> cube :
-          stage.elements().subList(before, stage.elements().size())) {
-        for (final String key : List.of("from", "to", "origin")) {
-          final List<Object> point = Docs.list(cube.get(key));
-          point.set(1, Py.sub(point.get(1), rise));
-        }
-      }
+      stage.raise(before, -rise);
     }
     return stage.save(options.out());
   }

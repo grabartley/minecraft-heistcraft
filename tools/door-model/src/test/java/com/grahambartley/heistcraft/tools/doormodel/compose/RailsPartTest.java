@@ -4,8 +4,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class RailsPartTest {
+
+  @ParameterizedTest
+  @CsvSource({"0, 0, 0", "1, 0, 1", "2, 1, 5", "1, 2, 5", "0, 2, 2"})
+  void drawsOneCubePerRailAndOnePerMullionInEachRow(
+      final int rails, final int mullions, final int cubes) {
+    final LeafLayout layout =
+        LeafLayout.of(
+            Recipes.of(
+                "{'stile':2,'rails':{'count':"
+                    + rails
+                    + ",'thickness':2},'mullions':{'count':"
+                    + mullions
+                    + ",'thickness':2}}"),
+            new LeafSize(4, 4));
+    assertEquals(
+        cubes, new RailsPart().cubes(Recipes.of("{'part':'rails','material':'r'}"), layout).size());
+  }
 
   @Test
   void railsRunAcrossAndMullionsStopAtEachRail() {

@@ -1,8 +1,10 @@
 package com.grahambartley.heistcraft.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class LeafIndexTest {
 
@@ -45,6 +48,20 @@ class LeafIndexTest {
   void aSizeOrCellTheIndexLacksHasNoPiece(
       final int leafWidth, final int height, final int column, final int row) {
     assertEquals(Optional.empty(), INDEX.piece(leafWidth, height, column, row, DoorHinge.LEFT));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"sizes\":{\"2x2\":{\"left\":[\"a\"],\"right\":[\"e\",\"f\",\"g\",\"h\"]}}}",
+        "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"]}}}",
+        "{\"sizes\":{\"big\":{\"left\":[],\"right\":[]}}}"
+      })
+  @DisplayName("an index that lacks a piece for a cell is refused whole")
+  void anIndexThatLacksAPieceIsRefused(final String json) {
+    assertThrows(
+        JsonParseException.class,
+        () -> LeafIndex.parse("keep_door", JsonParser.parseString(json).getAsJsonObject()));
   }
 
   @Test

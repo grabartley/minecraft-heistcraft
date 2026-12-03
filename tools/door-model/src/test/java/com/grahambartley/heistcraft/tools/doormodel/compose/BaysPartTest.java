@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class BaysPartTest {
 
@@ -14,6 +16,19 @@ class BaysPartTest {
     assertEquals(
         List.of(Recipes.of("{'name':'m','from':[-0.3,6,4],'to':[3.3,28,12]}")),
         part.cubes(Recipes.of("{'part':'bays','material':'m','margin':2}"), Recipes.framed(1, 2)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"all, 3", "top, 1", "bottom, 1", "upper, 2", "lower, 2"})
+  void drawsOnlyTheRowsItIsAskedFor(final String rows, final int panels) {
+    final LeafLayout tiers =
+        LeafLayout.of(Recipes.of("{'rails':{'count':2,'thickness':2}}"), new LeafSize(1, 3));
+    assertEquals(
+        panels,
+        part.cubes(
+                Recipes.of("{'part':'bays','material':'m','margin':1,'rows':'" + rows + "'}"),
+                tiers)
+            .size());
   }
 
   @Test

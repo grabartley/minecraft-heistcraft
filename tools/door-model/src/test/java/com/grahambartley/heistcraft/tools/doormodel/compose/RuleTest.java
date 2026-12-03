@@ -57,6 +57,9 @@ class RuleTest {
         IllegalArgumentException.class,
         () -> Rule.number(Recipes.of("{'by':'width','values':[1,2]}"), size, 0));
     assertThrows(IllegalArgumentException.class, () -> Rule.number("wide", size, 0));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Rule.number(Recipes.of("{'by':3,'values':[1,2,3,4,5]}"), size, 0));
     assertThrows(IllegalArgumentException.class, () -> Rule.numbers("wide", size));
   }
 }

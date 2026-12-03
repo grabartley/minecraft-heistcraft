@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CrestPartTest {
 
@@ -24,17 +26,17 @@ class CrestPartTest {
     assertEquals(Recipes.of("{'name':'b','from':[-0.55,15,7],'to':[3.55,17,9]}"), cubes.get(1));
   }
 
-  @Test
-  void aCrestSitsInTheMiddleBayOfAPanelledLeaf() {
+  @ParameterizedTest
+  @CsvSource({"{}, 1", "{'row':0}, 0", "{'row':2}, 2", "{'row':7}, 2", "{'row':-3}, 0"})
+  void aCrestSitsInTheMiddleColumnOfTheRowAskedFor(final String spec, final int row) {
     final LeafLayout layout =
         LeafLayout.of(
             Recipes.of(
                 "{'rails':{'at':[16,32],'thickness':2},'mullions':{'count':2,'thickness':2}}"),
             new LeafSize(3, 3));
-    final Bay bay = CrestPart.bay(Recipes.of("{}"), layout);
-    assertEquals(1, bay.row());
+    final Bay bay = CrestPart.bay(Recipes.of(spec), layout);
+    assertEquals(row, bay.row());
     assertEquals(1, bay.column());
-    assertEquals(2, CrestPart.bay(Recipes.of("{'row':7}"), layout).row());
   }
 
   @Test

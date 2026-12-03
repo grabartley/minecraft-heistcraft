@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CubesTest {
 
@@ -18,11 +20,15 @@ class CubesTest {
         Cubes.cube("@iron.bevel", new Span(0, 3), UP, ALONG));
   }
 
-  @Test
-  void aThroughCubeStandsProudOfBothFaces() {
-    assertEquals(
-        Recipes.of("{'name':'m','from':[-0.3,2,1],'to':[3.3,6,5]}"),
-        Cubes.through("m", 0.3, UP, ALONG));
+  @ParameterizedTest
+  @CsvSource({"0.3, -0.3, 3.3", "0, 0, 3", "0.45, -0.45, 3.45"})
+  void aThroughCubeStandsProudOfBothFaces(
+      final double proud, final double front, final double back) {
+    final Map<String, Object> cube = Cubes.through("m", proud, UP, ALONG);
+    assertEquals(front, PartCubes.from(cube, 0));
+    assertEquals(back, PartCubes.to(cube, 0));
+    assertEquals(2.0, PartCubes.from(cube, 1));
+    assertEquals(5.0, PartCubes.to(cube, 2));
   }
 
   @Test

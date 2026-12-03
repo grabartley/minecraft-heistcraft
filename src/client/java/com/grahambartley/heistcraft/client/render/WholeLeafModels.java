@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.client.render;
 
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.HeistCraft;
 import java.io.IOException;
@@ -73,16 +72,18 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
         .forEach(
             (file, resource) -> {
               final String style = styleOf(file);
-              indexes.put(style, read(style, resource));
+              read(style, resource).ifPresent(index -> indexes.put(style, index));
             });
     return indexes;
   }
 
-  private static LeafIndex read(final String style, final Resource resource) {
+  private static Optional<LeafIndex> read(final String style, final Resource resource) {
     try (Reader reader = resource.getReader()) {
-      return LeafIndex.parse(style, JsonParser.parseReader(reader).getAsJsonObject());
-    } catch (final IOException | JsonParseException | IllegalStateException e) {
-      throw new IllegalStateException("The leaf index of " + style + " cannot be read", e);
+      return Optional.of(LeafIndex.parse(style, JsonParser.parseReader(reader).getAsJsonObject()));
+    } catch (final IOException | RuntimeException e) {
+      HeistCraft.LOGGER.error(
+          "The leaf index of {} cannot be read, so it draws its cells", style, e);
+      return Optional.empty();
     }
   }
 }

@@ -6,7 +6,7 @@ import java.util.Map;
 
 public final class CrestPart implements LeafPart {
 
-  private static final double QUARTER = 45;
+  private static final double DIAGONAL = 45;
 
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
@@ -22,7 +22,7 @@ public final class CrestPart implements LeafPart {
     final Span up = Span.around(y < 0 ? size.high() + y : y, side);
     final Span along = Span.around(z < 0 ? size.wide() + z : z, side);
     final List<Map<String, Object>> cubes = new ArrayList<>();
-    cubes.add(Cubes.turned(Cubes.through(Spec.text(spec, "material"), proud, up, along), QUARTER));
+    cubes.add(Cubes.turned(Cubes.through(Spec.text(spec, "material"), proud, up, along), DIAGONAL));
     if (spec.get("boss") instanceof String boss) {
       final double inner = Math.max(1, Math.rint(side / 3));
       cubes.add(
@@ -39,7 +39,10 @@ public final class CrestPart implements LeafPart {
     final List<Bay> bays = layout.bays();
     final Bay first = bays.get(0);
     final int row =
-        Math.min(first.rows() - 1, (int) Spec.number(spec, "row", layout.size(), first.rows() / 2));
+        Math.max(
+            0,
+            Math.min(
+                first.rows() - 1, (int) Spec.number(spec, "row", layout.size(), first.rows() / 2)));
     return bays.get(row * first.columns() + first.columns() / 2);
   }
 }

@@ -35,7 +35,7 @@ public final class CellSlicer {
     final boolean only = col.equals("only");
     final List<Map<String, Object>> band = new ArrayList<>();
     for (final Map<String, Object> cube : project.elements()) {
-      if ((Py.d(((List<Object>) cube.get("from")).get(longAxis)) >= 56) == only) {
+      if (cube.get("from") instanceof List<?> from && (Py.d(from.get(longAxis)) >= 56) == only) {
         band.add(cube);
       }
     }

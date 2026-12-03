@@ -52,6 +52,12 @@ class LeafComposerTest {
       assertTrue(PartCubes.from(cube, 0) >= -RELIEF - HANDLE - 1e-9, name);
       assertTrue(PartCubes.to(cube, 0) <= Cubes.BACK + RELIEF + HANDLE + 1e-9, name);
       if (cube.containsKey("rotation")) {
+        final double reach = (PartCubes.to(cube, 1) - PartCubes.from(cube, 1)) / Math.sqrt(2);
+        final double up = (PartCubes.to(cube, 1) + PartCubes.from(cube, 1)) / 2;
+        final double along = (PartCubes.to(cube, 2) + PartCubes.from(cube, 2)) / 2;
+        assertTrue(reach <= 16, name);
+        assertTrue(up - reach >= 0 && up + reach <= size.high(), name);
+        assertTrue(along - reach >= 0 && along + reach <= size.wide(), name);
         continue;
       }
       assertTrue(PartCubes.from(cube, 1) >= 0 && PartCubes.to(cube, 1) <= size.high(), name);

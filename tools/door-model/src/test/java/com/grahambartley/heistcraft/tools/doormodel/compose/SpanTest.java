@@ -4,15 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class SpanTest {
 
-  @Test
-  void sitsAroundACentre() {
-    final Span span = Span.around(10, 4);
-    assertEquals(new Span(8, 12), span);
-    assertEquals(4, span.length());
-    assertEquals(10, span.centre());
+  @ParameterizedTest
+  @CsvSource({"10, 4, 8, 12", "0.5, 1, 0, 1", "16, 0, 16, 16"})
+  void sitsAroundACentre(
+      final double centre, final double thickness, final double from, final double to) {
+    final Span span = Span.around(centre, thickness);
+    assertEquals(new Span(from, to), span);
+    assertEquals(thickness, span.length());
+    assertEquals(centre, span.centre());
   }
 
   @Test

@@ -15,7 +15,10 @@ public final class Rule {
     if (!(table.get("values") instanceof List<?> values)) {
       throw new IllegalArgumentException("A rule needs a list of values: " + spec);
     }
-    final int cells = cells((String) table.get("by"), size);
+    if (!(table.get("by") instanceof String by)) {
+      throw new IllegalArgumentException("A rule goes by a name: " + spec);
+    }
+    final int cells = cells(by, size);
     if (values.size() < cells) {
       throw new IllegalArgumentException(
           "A rule by " + table.get("by") + " has no value for " + cells + ": " + spec);

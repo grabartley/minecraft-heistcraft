@@ -28,16 +28,18 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 | `rails` | Rails between, with `thickness` and either `at` (centre heights, negative counts from the top) or `count` (spread evenly) |
 | `mullions` | The same, across the leaf |
 
-| Part | Draws |
-|---|---|
-| `slab` | The leaf's body. `"within": "frame"` keeps it inside the frame, as glass needs |
-| `frame` | Stiles and top and bottom rails, right through the leaf. `stileMaterial` lets grain run up the stiles |
-| `rails` | The rails and mullions of the layout |
-| `bays` | A raised panel, a `bead` ring, or both, in each space the layout leaves. `rows` picks `top`, `bottom`, `upper`, `lower` or `all` |
-| `bands` | Straps across the leaf at given heights, with `length`, `tip` and `studs`. With no `material` it is a row of studs |
-| `handle` | A `ring`, `bar` or `knob` on both faces, at `y` and `inset` from the handle edge |
-| `crest` | One turned square with a `boss`, in the middle bay |
-| `glint` | The glass glint group, in the top `hinge` or `handle` corner |
+| Part | Draws | Keys |
+|---|---|---|
+| `slab` | The leaf's body | `material`. `depth` as `[front, back]`, 0 to 3 by default. `"within": "frame"` keeps it inside the frame, as glass needs |
+| `frame` | Stiles and top and bottom rails, right through the leaf | `material`, `proud`. `stileMaterial` lets grain run up the stiles |
+| `rails` | The rails and mullions of the layout | `material`, `mullionMaterial`, `proud` |
+| `bays` | A raised panel, a bead ring, or both, in each space the layout leaves | `material` for a panel, `proud`, `margin` from the bay's edge, `smallest` panel worth drawing. `bead` with `material`, `width`, `proud`. `rows` is `top`, `bottom`, `upper`, `lower` or `all` |
+| `bands` | Straps across the leaf. With no `material` it is a row of studs | `at` (centre heights, negative from the top), `thickness`, `proud`, `side` (`hinge` or `handle`). `length` of 1 or less is a share of the leaf's width, more is pixels. `tip` adds a narrow end to a band thicker than 2 that stops short of the far edge. `studs` with `material`, `size`, `spacing`, `proud` |
+| `handle` | A handle on both faces | `kind`, `material`, `plate`, `y` (centre height), `inset` from the handle edge, `base` (how proud the part under it stands). `size` is the ring's width for `ring` (2.5 is the small one), the length for `bar`, and the side for `knob` |
+| `crest` | One turned square, in the middle column | `material`, `boss`, `size` (0 leaves it out), `proud`. `row` picks the row of bays, the middle one by default. `y` and `along` place it by hand |
+| `glint` | The glass glint group, inside the frame's top corner | `corner` (`hinge` or `handle`), `longs`, `shorts`, `thick`, `inset`, and the pane's `depth` |
+
+`proud` is how far a part stands out of each face, in pixels.
 
 The loop:
 

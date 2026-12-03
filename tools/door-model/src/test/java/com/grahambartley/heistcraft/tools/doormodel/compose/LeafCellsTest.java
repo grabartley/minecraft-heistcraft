@@ -7,6 +7,8 @@ import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class LeafCellsTest {
 
@@ -35,6 +37,24 @@ class LeafCellsTest {
         List.copyOf(Docs.map(element.get("faces")).keySet()));
     assertEquals(
         "minecraft:block/oak_planks", Docs.map(piece.left().get("textures")).get("particle"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, 0, 0.04, 0.04, 16, 16", "1, 0, 0, 0.04, 15.96, 16", "0, 1, 0.04, 0, 16, 15.96"})
+  void everyOuterEdgeOfTheLeafPullsAProudCubeIn(
+      final int column,
+      final int row,
+      final double fromAlong,
+      final double fromUp,
+      final double toAlong,
+      final double toUp) {
+    final List<Map<String, Object>> cubes =
+        List.of(Cubes.through(PLANKS, 0.3, new Span(0, 32), new Span(0, 32)));
+    final Map<String, Object> cell = only(LeafCells.piece(cubes, SIZE, column, row, "p").left());
+    assertEquals(fromAlong, PartCubes.from(cell, 2));
+    assertEquals(fromUp, PartCubes.from(cell, 1));
+    assertEquals(toAlong, PartCubes.to(cell, 2));
+    assertEquals(toUp, PartCubes.to(cell, 1));
   }
 
   @Test

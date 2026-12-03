@@ -10,6 +10,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 class LeafShadeTest {
 
   @ParameterizedTest
+  @CsvSource({"16777215, 16, 1.0", "16711680, 16, 1.0", "16711680, 8, 0.0", "128, 0, 0.5019608"})
+  @DisplayName("a tint colour is split into the share of each channel")
+  void aTintIsSplitIntoChannels(final int colour, final int shift, final float share) {
+    assertEquals(share, LeafShade.channel(colour, shift), 1.0e-6f);
+  }
+
+  @ParameterizedTest
   @CsvSource({
     "WEST, 0, WEST",
     "WEST, 90, NORTH",

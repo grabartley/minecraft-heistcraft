@@ -16,6 +16,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class LeafWriterTest {
 
@@ -54,6 +56,31 @@ class LeafWriterTest {
     assertEquals(named.size(), written);
     assertFalse(files.contains("stale"));
     assertTrue(written < 80, "cells that match share one piece");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"keep_door", "gold_door", "glass_door"})
+  void theShippedLeavesAreWhatTheRecipeComposesToday(final String style, @TempDir final Path assets)
+      throws IOException {
+    final Path shipped = Path.of("../../src/main/resources/assets/heistcraft");
+    LeafWriter.write(style, JsonReader.object(Path.of("recipes", style + ".json")), assets);
+    assertEquals(
+        Files.readString(shipped.resolve("door_leaves/" + style + ".json")),
+        Files.readString(assets.resolve("door_leaves/" + style + ".json")));
+    final List<String> composed = names(assets.resolve("models/block/leaf/" + style));
+    assertEquals(names(shipped.resolve("models/block/leaf/" + style)), composed);
+    for (final String name : composed) {
+      assertEquals(
+          Files.readString(shipped.resolve("models/block/leaf/" + style + "/" + name)),
+          Files.readString(assets.resolve("models/block/leaf/" + style + "/" + name)),
+          name);
+    }
+  }
+
+  private static List<String> names(final Path folder) throws IOException {
+    try (Stream<Path> listed = Files.list(folder)) {
+      return listed.map(file -> file.getFileName().toString()).sorted().toList();
+    }
   }
 
   @Test

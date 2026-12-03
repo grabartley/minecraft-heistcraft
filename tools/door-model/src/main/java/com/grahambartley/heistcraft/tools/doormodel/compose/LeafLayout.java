@@ -22,15 +22,14 @@ public record LeafLayout(
     final double stile = Rule.number(spec.get("stile"), size, 0);
     final double topRail = Rule.number(spec.get("topRail"), size, 0);
     final double bottomRail = Rule.number(spec.get("bottomRail"), size, 0);
-    final Span along = new Span(stile, size.wide() - stile);
-    final Span up = new Span(bottomRail, size.high() - topRail);
+    final LeafLayout frame = new LeafLayout(size, stile, topRail, bottomRail, List.of(), List.of());
     return new LeafLayout(
         size,
         stile,
         topRail,
         bottomRail,
-        dividers(spec.get("rails"), size, up, size.high()),
-        dividers(spec.get("mullions"), size, along, size.wide()));
+        dividers(spec.get("rails"), size, frame.openingUp(), size.high()),
+        dividers(spec.get("mullions"), size, frame.openingAlong(), size.wide()));
   }
 
   public Span openingAlong() {

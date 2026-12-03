@@ -129,7 +129,12 @@ public final class AuditSite {
         new AuditFault(rule, template.path(), local[0], local[1], local[2], note);
     final boolean exempt =
         template.exemptions().stream()
-            .anyMatch(exemption -> exemption.excuses(template.path()).equals(fault.key()));
+            .anyMatch(
+                exemption ->
+                    exemption.rule() == rule
+                        && exemption.x() == local[0]
+                        && exemption.y() == local[1]
+                        && exemption.z() == local[2]);
     if (exempt) {
       excused.add(fault.key());
     } else {

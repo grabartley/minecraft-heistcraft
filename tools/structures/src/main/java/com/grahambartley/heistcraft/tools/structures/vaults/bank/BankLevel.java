@@ -58,7 +58,7 @@ final class BankLevel {
     for (final int x : new int[] {9, 12}) {
       t.set(x, 8, 5, of("lantern", "hanging", "true"));
     }
-    VaultFixtures.highLamp(t, 10, 8, 8);
+    VaultFixtures.lamp(t, 10, 8, 8);
     t.fill(7, 3, 1, 8, 3, 1, "polished_andesite");
     for (final int x : new int[] {7, 13}) {
       t.fill(x, 3, 1, x, 7, 1, "quartz_pillar");

@@ -23,4 +23,5 @@ public enum AuditRule {
   ENCLOSURE,
   BELL_PULL,
   BELL_PULL_REACH,
+  STALE_EXEMPTION,
 }

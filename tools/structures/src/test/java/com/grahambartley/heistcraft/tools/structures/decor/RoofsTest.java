@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.tools.structures.decor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -10,14 +9,11 @@ import org.junit.jupiter.api.Test;
 class RoofsTest {
 
   @Test
-  void aTreadIsExemptFromEveryStairRule() {
+  void aTreadIsAPlainStairWithNoExemption() {
     final Template t = new Template("x", 1, 1, 1);
     Roofs.tread(t, 0, 0, 0, "south", "oak_stairs");
     assertEquals("minecraft:oak_stairs[facing=south,half=bottom,shape=straight]", t.get(0, 0, 0));
-    assertEquals(
-        List.of("STAIR_RISE", "STAIR_DEAD_END", "STAIR_HEADROOM"),
-        t.exemptions().stream().map(e -> e.rule()).toList());
-    t.exemptions().forEach(e -> assertEquals(new Pos(0, 0, 0), e.pos()));
+    assertEquals(List.of(), t.exemptions());
   }
 
   @Test

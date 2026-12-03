@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class GatehouseTest {
@@ -51,11 +52,14 @@ class GatehouseTest {
         jigsaws);
   }
 
-  @Test
-  void exemptsEveryCorbel() {
+  @ParameterizedTest
+  @CsvSource({"a,8", "b,12"})
+  void exemptsTheCorbelsItsTowersHave(final String variant, final long expected) {
     final long overhangs =
-        Gatehouse.build("a").exemptions().stream().filter(e -> e.rule().equals("OVERHANG")).count();
-    assertEquals(12, overhangs);
+        Gatehouse.build(variant).exemptions().stream()
+            .filter(e -> e.rule().equals("OVERHANG"))
+            .count();
+    assertEquals(expected, overhangs);
   }
 
   @Test

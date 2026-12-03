@@ -18,7 +18,12 @@ public record Template(
       String facing,
       String top) {}
 
-  public record Exemption(AuditRule rule, int x, int y, int z, String reason) {}
+  public record Exemption(AuditRule rule, int x, int y, int z, String reason) {
+
+    public String excuses(final String template) {
+      return new AuditFault(rule, template, x, y, z, reason).key();
+    }
+  }
 
   public boolean isVaultRoom() {
     return path.contains("/vault_room");

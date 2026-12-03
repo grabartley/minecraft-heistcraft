@@ -6,9 +6,6 @@ final class Ramparts {
 
   static final String WALL = "blackstone_wall";
   static final String BRICK_WALL = "polished_blackstone_brick_wall";
-  static final String REASON =
-      "a rail along a deck edge over the lava sea, which Nether terrain can rise to meet on a"
-          + " real site";
 
   private Ramparts() {}
 
@@ -18,7 +15,6 @@ final class Ramparts {
 
   static void rail(final Template t, final int x, final int y, final int z, final String block) {
     Bounded.put(t, x, y, z, block);
-    t.exempt(x, y, z, "BARRIER_NO_REASON", REASON);
   }
 
   static void battlements(

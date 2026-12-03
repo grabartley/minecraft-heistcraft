@@ -79,7 +79,7 @@ final class CustomsHall {
   }
 
   private static void exemptions(final Template t) {
-    for (final int x : new int[] {12, 18, 24, 6}) {
+    for (final int x : new int[] {12, 18}) {
       t.exempt(x, 11, 6, "ROOM", ROOF_VOID_REASON);
     }
     for (final int x : new int[] {2, 28}) {

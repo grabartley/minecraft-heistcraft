@@ -29,8 +29,9 @@ class ReserveSideRoomTest {
     assertTrue(t.loreKeys().contains("book.heistcraft.lore.reserve." + slug + ".title"));
   }
 
-  @Test
-  void exemptsTheSealedRoomCorners() {
-    assertEquals(2, ReserveSideRoom.build("b").exemptions().size());
+  @ParameterizedTest
+  @CsvSource({"a,2", "b,1"})
+  void exemptsEachSealedSpaceOnce(final String variant, final int expected) {
+    assertEquals(expected, ReserveSideRoom.build(variant).exemptions().size());
   }
 }

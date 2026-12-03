@@ -1,10 +1,12 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
@@ -35,19 +37,41 @@ public final class StructureAudit {
     final LayoutSites sites = new LayoutSites(cells);
     final List<Layout> layouts = layouts(library, assembler);
     final Map<String, AuditFault> faults = new TreeMap<>();
-    layouts.parallelStream()
-        .map(layout -> audited(sites, layout))
-        .toList()
-        .forEach(found -> found.forEach(fault -> faults.putIfAbsent(fault.key(), fault)));
+    final Set<String> excused = new HashSet<>();
+    for (final AuditSite site :
+        layouts.parallelStream().map(layout -> audited(sites, layout)).toList()) {
+      site.faults().forEach(fault -> faults.putIfAbsent(fault.key(), fault));
+      excused.addAll(site.excused());
+    }
     unplaced(library, layouts).forEach(fault -> faults.putIfAbsent(fault.key(), fault));
+    stale(library, excused).forEach(fault -> faults.putIfAbsent(fault.line(), fault));
     return new ArrayList<>(faults.values());
   }
 
-  private static List<AuditFault> audited(final LayoutSites sites, final Layout layout) {
+  private static AuditSite audited(final LayoutSites sites, final Layout layout) {
     final AuditSite site = sites.site(layout);
     walkRules(site);
     shapeRules(site);
-    return site.faults();
+    return site;
+  }
+
+  static List<AuditFault> stale(final TemplateLibrary library, final Set<String> excused) {
+    final List<AuditFault> stale = new ArrayList<>();
+    for (final Template template : library.templates().values()) {
+      for (final Template.Exemption exemption : template.exemptions()) {
+        if (!excused.contains(exemption.excuses(template.path()))) {
+          stale.add(
+              new AuditFault(
+                  AuditRule.STALE_EXEMPTION,
+                  template.path(),
+                  exemption.x(),
+                  exemption.y(),
+                  exemption.z(),
+                  exemption.rule() + " never fires here: " + exemption.reason()));
+        }
+      }
+    }
+    return stale;
   }
 
   private static List<Layout> layouts(

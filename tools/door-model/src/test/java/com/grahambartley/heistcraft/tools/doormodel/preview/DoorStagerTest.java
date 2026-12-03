@@ -3,6 +3,8 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -75,6 +77,26 @@ class DoorStagerTest {
             List.of(64L, 0L, 16L),
             List.of(64L, 0L, 0L)),
         froms(stage));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"CLOSED, gold", "OPEN, iron"})
+  void aStyleWithWholeLeavesDrawsThePieceItsIndexNames(final Opening opening, final String drawn)
+      throws IOException {
+    final PreviewAssets fixture =
+        new PreviewAssets(root)
+            .texture("block/gold", 16, 16)
+            .texture("block/iron", 16, 16)
+            .cell("leaf/swing/right_piece", "heistcraft:block/gold")
+            .cell("leaf/swing/left_piece", "heistcraft:block/iron");
+    Files.createDirectories(fixture.assets.resolve("door_leaves"));
+    Files.writeString(
+        fixture.assets.resolve("door_leaves/swing.json"),
+        "{\"sizes\":{\"1x1\":{\"left\":[\"left_piece\"],\"right\":[\"right_piece\"]}}}");
+    final Stage stage = swingDoor();
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, opening, true, CellState.NONE);
+    assertEquals(1, stage.elements().size());
+    assertEquals(drawn, stage.textures().get(0).get("name"));
   }
 
   @Test

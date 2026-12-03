@@ -42,6 +42,7 @@ class DoorModelToolTest {
       value = {
         "sliceDoor --style dutch_door --assets a --profile panel"
             + "|dutch_door is sliced by its own family, so -Pprofile does not apply.",
+        "composeDoor|Missing -Pstyle. For example: -Pstyle=keep_door",
         "doorEdges --assets /no/such/assets"
             + "|No assets folder at /no/such/assets. Pass -Passets=<folder>, or run the task from the repo.",
         "sliceHatch --style h --assets a"

@@ -13,12 +13,8 @@ import com.grahambartley.heistcraft.structure.LeafBand;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
@@ -55,7 +51,6 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
     final double tick = world.getTime() + tickDelta;
     final double swing = entity.shownAt(tick);
     final List<LeafBand> bands = animated.bands(structure);
-    final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
     final BlockPos controller = entity.getPos();
     for (int column = 0; column < structure.width(); column++) {
       final LeafSwing leaf = leaves.get(structure.leafOf(column));
@@ -72,19 +67,8 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
             closed.getY() - controller.getY() - leaf.pivot().y,
             closed.getZ() - controller.getZ() - leaf.pivot().z);
         final BlockPos lit = turn < HALF_WAY ? closed : structure.openPosAt(column, row);
-        blocks
-            .getModelRenderer()
-            .render(
-                world,
-                blocks.getModel(state),
-                state,
-                lit,
-                matrices,
-                consumers.getBuffer(RenderLayers.getMovingBlockLayer(state)),
-                false,
-                random,
-                state.getRenderingSeed(lit),
-                OverlayTexture.DEFAULT_UV);
+        LeafPieceRenderer.cell(
+            world, block, structure, column, row, state, lit, matrices, consumers, random);
         if (entity instanceof PetDoorBlockEntity pet
             && row == 0
             && column == PetFlapColumn.of(structure.width(), structure.facing())) {

@@ -16,6 +16,14 @@ public final class CellSlicer {
 
   private CellSlicer() {}
 
+  public record Cell(
+      long columnStart,
+      long rowStart,
+      boolean firstColumn,
+      boolean lastColumn,
+      boolean bottomRow,
+      boolean topRow) {}
+
   @SuppressWarnings("unchecked")
   public static List<Map<String, Object>> cell(
       final Project project,
@@ -24,31 +32,56 @@ public final class CellSlicer {
       final String along,
       final Slots slots) {
     final int longAxis = Faces.axis(along);
-    final long c0 = COLUMNS.get(col);
-    final long s0 = SEGMENTS.get(seg);
     final boolean only = col.equals("only");
-    final List<Map<String, Object>> out = new ArrayList<>();
+    final List<Map<String, Object>> band = new ArrayList<>();
     for (final Map<String, Object> cube : project.elements()) {
+      if (cube.get("from") instanceof List<?> from && (Py.d(from.get(longAxis)) >= 56) == only) {
+        band.add(cube);
+      }
+    }
+    return cut(
+        band,
+        project.textures(),
+        longAxis,
+        new Cell(
+            COLUMNS.get(col),
+            SEGMENTS.get(seg),
+            col.equals("first") || only,
+            col.equals("last") || only,
+            seg.equals("bottom"),
+            seg.equals("top")),
+        slots);
+  }
+
+  @SuppressWarnings("unchecked")
+  public static List<Map<String, Object>> cut(
+      final List<Map<String, Object>> cubes,
+      final List<Project.Texture> textures,
+      final int longAxis,
+      final Cell cell,
+      final Slots slots) {
+    final long c0 = cell.columnStart();
+    final long s0 = cell.rowStart();
+    final List<Map<String, Object>> out = new ArrayList<>();
+    for (final Map<String, Object> cube : cubes) {
       if (!"cube".equals(cube.getOrDefault("type", "cube"))
           || Boolean.FALSE.equals(cube.get("visibility"))) {
         continue;
       }
       final List<Object> from = new ArrayList<>((List<Object>) cube.get("from"));
       final List<Object> to = new ArrayList<>((List<Object>) cube.get("to"));
-      if ((Py.d(from.get(longAxis)) >= 56) != only) {
-        continue;
-      }
       final List<Object> shift = new ArrayList<>(List.of(0L, s0, 0L));
       shift.set(longAxis, c0);
+      final Set<String> wanted =
+          cube.get("keep") instanceof List<?> named
+              ? new HashSet<>((List<String>) named)
+              : CubeElement.ALL_FACES;
       if (rotated(cube)) {
         final List<Object> o = (List<Object>) cube.get("origin");
         final double ol = Py.d(o.get(longAxis));
         final double oy = Py.d(o.get(1));
         if (c0 <= ol && ol <= c0 + 16 && s0 <= oy && oy <= s0 + 16) {
-          add(
-              out,
-              CubeElement.element(
-                  cube, project.textures(), from, to, CubeElement.ALL_FACES, slots, shift));
+          add(out, CubeElement.element(cube, textures, from, to, wanted, slots, shift));
         }
         continue;
       }
@@ -58,10 +91,9 @@ public final class CellSlicer {
               to.get(longAxis),
               c0,
               c0 + 16,
-              col.equals("first") || only,
-              col.equals("last") || only);
-      final Object[] cd =
-          cut(from.get(1), to.get(1), s0, s0 + 16, seg.equals("bottom"), seg.equals("top"));
+              cell.firstColumn(),
+              cell.lastColumn());
+      final Object[] cd = cut(from.get(1), to.get(1), s0, s0 + 16, cell.bottomRow(), cell.topRow());
       final double a = Py.d(ab[0]);
       final double b = Py.d(ab[1]);
       final double c = Py.d(cd[0]);
@@ -71,7 +103,7 @@ public final class CellSlicer {
       if (a > b || c > d || (a == b && !flatLong) || (c == d && !flatY)) {
         continue;
       }
-      if (b <= c0 && !flatLong && !(col.equals("first") || only)) {
+      if (b <= c0 && !flatLong && !cell.firstColumn()) {
         continue;
       }
       final List<Object> newFrom = new ArrayList<>(from);
@@ -80,7 +112,7 @@ public final class CellSlicer {
       newTo.set(longAxis, ab[1]);
       newFrom.set(1, cd[0]);
       newTo.set(1, cd[1]);
-      final Set<String> keep = new HashSet<>(CubeElement.ALL_FACES);
+      final Set<String> keep = new HashSet<>(wanted);
       for (final String name : Faces.ORDER) {
         final Faces.Normal normal = Faces.NORMALS.get(name);
         final int k = Faces.axis(normal.axis());
@@ -94,7 +126,7 @@ public final class CellSlicer {
           }
         }
       }
-      add(out, CubeElement.element(cube, project.textures(), newFrom, newTo, keep, slots, shift));
+      add(out, CubeElement.element(cube, textures, newFrom, newTo, keep, slots, shift));
     }
     return out;
   }

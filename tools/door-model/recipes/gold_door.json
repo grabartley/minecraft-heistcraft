@@ -1,0 +1,43 @@
+{
+  "particle": "minecraft:block/gold_block",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 3, 3, 4, 4]},
+    "topRail": {"by": "scale", "values": [2, 3, 3, 4, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 3, 4, 5, 5]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [12], [16, 37], [21, 51], [25, 63]]},
+      "thickness": {"by": "scale", "values": [2, 2, 2, 3, 3]}
+    },
+    "mullions": {
+      "count": {"by": "width", "values": [0, 0, 0, 2, 2]},
+      "thickness": {"by": "scale", "values": [2, 2, 2, 3, 3]}
+    }
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/gold_block", "within": "frame"},
+    {"part": "frame", "material": "@v:block/gold_block", "proud": 0.3},
+    {"part": "rails", "material": "@v:block/gold_block", "proud": 0.3},
+    {
+      "part": "bays",
+      "margin": {"by": "scale", "values": [1, 1.5, 2, 2, 2]},
+      "bead": {"material": "@bronze.flat", "width": {"by": "scale", "values": [0.5, 0.5, 1, 1, 1]}, "proud": 0.2}
+    },
+    {
+      "part": "crest",
+      "material": "@brass.bevel",
+      "boss": "@gold.stud",
+      "size": {"by": "scale", "values": [4, 5, 7, 9, 11]},
+      "proud": 0.4
+    },
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@bronze.bevel",
+      "plate": "@bronze.flat",
+      "y": {"by": "height", "values": [16, 16, 19, 23, 26]},
+      "inset": {"by": "scale", "values": [1, 1.5, 1.5, 2, 2]},
+      "size": {"by": "height", "values": [6, 6, 9, 13, 16]},
+      "base": 0.3
+    }
+  ]
+}

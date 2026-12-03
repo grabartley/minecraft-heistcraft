@@ -169,6 +169,26 @@ class CellSlicerTest {
   }
 
   @Test
+  @SuppressWarnings("unchecked")
+  void cutsAnyCellOfAnyGridAndKeepsOnlyTheFacesACubeAsksFor() {
+    final String cubes =
+        """
+        [{"name":"@v:block/oak_planks","from":[0,0,0],"to":[3,80,80],"keep":["west","east"]}]""";
+    assertEquals(
+        json(
+            """
+            [{"from":[0,0,0],"to":[3,16,16],"faces":{
+              "east":{"uv":[0,0,16,16],"texture":"#t0"},
+              "west":{"uv":[0,0,16,16],"texture":"#t0"}}}]"""),
+        CellSlicer.cut(
+            (List<Map<String, Object>>) json(cubes),
+            List.of(),
+            2,
+            new CellSlicer.Cell(64, 48, false, true, false, false),
+            new Slots()));
+  }
+
+  @Test
   void refusesToCutACubeWithRotatedFacesAtASeam() {
     final String text =
         """

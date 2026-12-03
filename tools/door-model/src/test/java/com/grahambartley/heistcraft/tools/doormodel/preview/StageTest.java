@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class StageTest {
 
@@ -49,6 +51,41 @@ class StageTest {
     assertEquals(List.of(0L, 0L, 16L, 16L), Docs.map(faces.get("north")).get("uv"));
     assertEquals(null, Docs.map(faces.get("up")).get("texture"));
     assertEquals(List.of(0L, 0L, 0L, 0L), Docs.map(faces.get("up")).get("uv"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, 48, 48, 48", "1, 48, 0, 48", "2, 48, 0, 0", "0, -16, -16, -16", "0, 0, 0, 0"})
+  void raisesEveryCubeFromTheMarkOn(
+      final int first, final long by, final long firstCube, final long secondCube) {
+    final Stage stage = stageWithOak();
+    final Map<String, Object> model =
+        doc(
+            "{\"textures\":{\"all\":\"heistcraft:block/oak\"},\"elements\":["
+                + PreviewAssets.CUBE
+                + "]}");
+    stage.add(model, 0L, Docs.numbers(0L, 0L, 0L));
+    stage.add(model, 0L, Docs.numbers(16L, 0L, 0L));
+    stage.raise(first, by);
+    assertEquals(firstCube, Docs.list(stage.elements().get(0).get("from")).get(1));
+    assertEquals(secondCube, Docs.list(stage.elements().get(1).get("from")).get(1));
+  }
+
+  @Test
+  void raisesOnlyTheCubesAddedSinceTheMark() {
+    final Stage stage = stageWithOak();
+    final Map<String, Object> model =
+        doc(
+            "{\"textures\":{\"all\":\"heistcraft:block/oak\"},\"elements\":["
+                + PreviewAssets.CUBE
+                + "]}");
+    stage.add(model, 0L, Docs.numbers(0L, 0L, 0L));
+    stage.add(model, 0L, Docs.numbers(16L, 0L, 0L));
+    stage.raise(1, 48L);
+    stage.raise(0, 0L);
+    assertEquals(List.of(0L, 0L, 0L), stage.elements().get(0).get("from"));
+    assertEquals(List.of(16L, 48L, 0L), stage.elements().get(1).get("from"));
+    assertEquals(List.of(32L, 64L, 16L), stage.elements().get(1).get("to"));
+    assertEquals(List.of(24L, 56L, 8L), stage.elements().get(1).get("origin"));
   }
 
   @Test

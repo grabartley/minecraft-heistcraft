@@ -49,6 +49,7 @@ final class PreviewCommands {
             dyes,
             flap,
             mechanism,
+            atLeastZero("perRow", args.number("perRow", 0)),
             out,
             Inputs.vanilla()));
   }

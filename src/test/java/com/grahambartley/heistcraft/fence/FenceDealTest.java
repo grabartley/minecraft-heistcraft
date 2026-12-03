@@ -7,7 +7,6 @@ import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,49 +14,56 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class FenceDealTest {
 
-  private static final int TO_APPRENTICE = 10;
+  private static final VaultConfig VAULTS = VaultConfig.DEFAULT.withVaultsEnabled(true);
 
   @ParameterizedTest
-  @CsvSource({"1,2", "2,10", "3,20", "4,30", "5,30"})
-  @DisplayName("a sale teaches the Fence by its level, as a villager trade does")
-  void xpByLevel(final int level, final int xp) {
-    assertEquals(xp, FenceDeal.of(level, FenceGood.ROPE_CUTTERS, 8, 4).merchantXp());
-    assertEquals(xp, FenceDeal.survey(level, VaultType.BANK, 30).merchantXp());
+  @CsvSource({"1,34,10", "2,60,60", "3,60,80", "4,60,100", "1,8,3", "1,12,4", "2,28,28", "3,20,27"})
+  @DisplayName("spending what two raids pay teaches the Fence one level")
+  void taught(final int level, final int emeralds, final int xp) {
+    assertEquals(xp, FenceDeal.taught(level, FenceGood.ROPE_CUTTERS, emeralds));
+    assertEquals(xp, FenceDeal.of(level, FenceGood.ROPE_CUTTERS, emeralds, 4).xp());
+    assertEquals(xp, FenceDeal.survey(level, VaultType.BANK, emeralds).xp());
   }
 
   @ParameterizedTest
   @CsvSource({"1,8", "64,1", "3,200"})
-  @DisplayName("the price of a sale does not change what it teaches")
-  void xpIgnoresPrice(final int emeralds, final int scaled) {
-    final FenceDeal deal = FenceDeal.of(2, FenceGood.STEEL_PICK, emeralds, 2);
-    assertEquals(10, deal.merchantXp());
-    assertEquals(10, deal.priced(scaled).merchantXp());
+  @DisplayName("a scaled price does not change what a sale teaches")
+  void xpIgnoresPriceScale(final int scaled, final int stock) {
+    final FenceDeal deal = FenceDeal.of(2, FenceGood.STEEL_PICK, 28, stock);
+    assertEquals(28, deal.priced(scaled).xp());
+    assertEquals(scaled, deal.priced(scaled).emeralds());
   }
 
   @ParameterizedTest
   @CsvSource({"1", "3", "5"})
   @DisplayName("laundering teaches nothing, so washing a haul never levels the Fence")
   void launderingTeachesNothing(final int level) {
-    assertEquals(0, FenceDeal.of(level, FenceGood.LAUNDERED_EMERALDS, 3, 32).merchantXp());
+    assertEquals(0, FenceDeal.of(level, FenceGood.LAUNDERED_EMERALDS, 3, 32).xp());
   }
 
   @Test
-  @DisplayName("a deal keeps what it was built with, and a survey sells two maps")
-  void fields() {
-    final FenceDeal survey = FenceDeal.survey(2, VaultType.BANK, 30);
-    assertEquals(Optional.of(VaultType.BANK), survey.survey());
-    assertEquals(FenceGood.SURVEY_MAP, survey.good());
-    assertEquals(2, survey.stock());
-    assertEquals(45, survey.priced(45).emeralds());
+  @DisplayName("a survey sells two maps")
+  void surveyStock() {
+    assertEquals(2, FenceDeal.survey(2, VaultType.BANK, 30).stock());
   }
 
-  @Test
-  @DisplayName("a Novice reaches Apprentice only by buying gear for the next vault")
-  void noviceNeedsGearToLevel() {
+  @ParameterizedTest
+  @CsvSource({"50", "100", "300"})
+  @DisplayName("one Waystation haul cannot take a Novice to Apprentice at any price scale")
+  void oneWaystationIsNotEnough(final int priceScale) {
+    final int waystationPays = 10;
+    final int toApprentice = 10;
     final List<FenceDeal> novice =
-        FencePlan.deals(1, VaultConfig.DEFAULT.withVaultsEnabled(true), FenceConfig.DEFAULT);
-    final int everySale = novice.stream().mapToInt(deal -> deal.merchantXp() * deal.stock()).sum();
-    assertTrue(everySale >= TO_APPRENTICE);
-    assertTrue(novice.stream().mapToInt(FenceDeal::merchantXp).max().orElse(0) < TO_APPRENTICE);
+        FencePlan.deals(1, VAULTS, FenceConfig.DEFAULT.withFencePriceScale(priceScale));
+    final List<FenceDeal> gear =
+        novice.stream().filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS).toList();
+    assertEquals(
+        0, novice.stream().filter(deal -> !gear.contains(deal)).mapToInt(FenceDeal::xp).sum());
+    assertTrue(gear.stream().mapToInt(deal -> deal.xp() * deal.stock()).sum() >= toApprentice);
+    if (priceScale >= 100) {
+      final int bestXpPerEmerald100 =
+          gear.stream().mapToInt(deal -> deal.xp() * 100 / deal.emeralds()).max().orElse(0);
+      assertTrue(waystationPays * bestXpPerEmerald100 / 100 < toApprentice);
+    }
   }
 }

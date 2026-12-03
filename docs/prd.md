@@ -375,7 +375,7 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 | FENCE-1 | A trade with any villager but a Fence refuses a stolen stack, in the trade screen and through autofill |
 | FENCE-2 | A Fence trades in stolen emeralds only, and goods he sells are never stamped |
 | FENCE-3 | A Fence launders stolen emeralds into ordinary ones at a poor rate, so a player is never stuck with them |
-| FENCE-4 | A Fence levels by trading. His prices are set from what vaults pay, so a level takes about two raids of the tier below, and `fencePriceScale` scales them |
+| FENCE-4 | A Fence levels by selling gear. What a sale teaches is set from what vaults pay, so a level takes about two raids of the tier below. Laundering teaches nothing. `fencePriceScale` scales his prices, not how fast he learns |
 | FENCE-5 | With `vaultsEnabled`, `stolenOnly` or `fenceEnabled` off, stolen emeralds spend anywhere, and a Fence still standing takes both kinds |
 | FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled`. With vaults off he drops survey maps, drills and laundering, and keeps the rest of his shelf |
 | FENCE-7 | With `vaultsEnabled` and `fenceEnabled` on, `hideoutChance` of newly generated villages hold one hideout, in the village's style, in plains, desert, savanna, snowy, and taiga villages |

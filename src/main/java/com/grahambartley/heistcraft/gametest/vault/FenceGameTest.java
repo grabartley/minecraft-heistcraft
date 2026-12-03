@@ -217,6 +217,17 @@ public final class FenceGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void softBootsWearOutLikeLeatherBoots(final TestContext context) {
+    final ItemStack soft = new ItemStack(Fences.softBoots());
+    context.assertTrue(soft.isDamageable(), "Soft boots wear out");
+    context.assertTrue(
+        soft.getMaxDamage() == new ItemStack(Items.LEATHER_BOOTS).getMaxDamage(),
+        "They last as long as leather boots");
+    context.assertTrue(soft.getMaxCount() == 1, "They do not stack");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void manaclesHoldABellringerAndAreUsedUp(final TestContext context) {
     final BellringerEntity ringer = context.spawnEntity(VaultEnemies.BELLRINGER, WHERE);
     ringer.setAiDisabled(true);

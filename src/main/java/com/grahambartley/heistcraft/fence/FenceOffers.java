@@ -59,7 +59,7 @@ public final class FenceOffers {
         StolenMoney.price(Items.EMERALD, deal.emeralds(), stolenOnly),
         sold,
         deal.stock(),
-        deal.emeralds(),
+        deal.merchantXp(),
         PRICE_MULTIPLIER);
   }
 

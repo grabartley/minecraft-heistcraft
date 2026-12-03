@@ -14,6 +14,12 @@ public record FenceDeal(
     return new FenceDeal(level, FenceGood.SURVEY_MAP, Optional.of(type), emeralds, 2);
   }
 
+  private static final int[] XP_BY_LEVEL = {2, 10, 20, 30, 30};
+
+  public int merchantXp() {
+    return good == FenceGood.LAUNDERED_EMERALDS ? 0 : XP_BY_LEVEL[level - 1];
+  }
+
   FenceDeal priced(final int scaled) {
     return new FenceDeal(level, good, survey, scaled, stock);
   }

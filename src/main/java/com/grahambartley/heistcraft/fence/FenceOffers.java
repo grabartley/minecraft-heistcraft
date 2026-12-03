@@ -49,6 +49,7 @@ public final class FenceOffers {
 
   private static boolean same(final TradeOffer offer, final TradeOffer want) {
     return ItemStack.areItemsAndComponentsEqual(offer.getSellItem(), want.getSellItem())
+        && offer.getMerchantExperience() == want.getMerchantExperience()
         && offer.getFirstBuyItem().count() == want.getFirstBuyItem().count()
         && offer.getFirstBuyItem().components().equals(want.getFirstBuyItem().components());
   }
@@ -59,7 +60,7 @@ public final class FenceOffers {
         StolenMoney.price(Items.EMERALD, deal.emeralds(), stolenOnly),
         sold,
         deal.stock(),
-        deal.emeralds(),
+        deal.xp(),
         PRICE_MULTIPLIER);
   }
 

@@ -27,6 +27,7 @@ public final class Fences {
 
   private static final float LEDGER_STRENGTH = 2.5f;
   private static final int KEEPS_HIS_JOB_EXPERIENCE = 1;
+  private static final int LEATHER_DURABILITY = 5;
 
   private static Block ledger;
   private static Item ledgerItem;
@@ -74,7 +75,9 @@ public final class Fences {
             new ArmorItem(
                 ArmorMaterials.LEATHER,
                 ArmorItem.Type.BOOTS,
-                new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+                new Item.Settings()
+                    .maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(LEATHER_DURABILITY))
+                    .rarity(Rarity.UNCOMMON)));
     manacles = item("manacles", new ManaclesItem(new Item.Settings().maxCount(4)));
     signet = item("fence_signet", new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
   }

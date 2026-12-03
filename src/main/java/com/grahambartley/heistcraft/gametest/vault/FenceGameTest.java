@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.lock.pick.PuzzleAttempt;
 import com.grahambartley.heistcraft.lock.pick.PuzzleDifficulty;
 import com.grahambartley.heistcraft.vault.enemy.BellringerEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.loot.StolenStamp;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -36,6 +37,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.TradeOffer;
+import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradedItem;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
@@ -206,6 +208,43 @@ public final class FenceGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aFenceWithOldLessonsLearnsTheNewOnes(final TestContext context) {
+    vaultsOn(context, true);
+    final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
+    fence.setAiDisabled(true);
+    FenceOffers.settle(fence);
+    final TradeOfferList offers = fence.getOffers();
+    final int count = offers.size();
+    final TradeOffer cutters =
+        offers.stream()
+            .filter(offer -> offer.getSellItem().isOf(VaultKit.ropeCutters()))
+            .findFirst()
+            .orElseThrow();
+    context.assertTrue(cutters.getMerchantExperience() == 3, "Rope cutters teach three");
+    context.assertTrue(
+        offers.stream()
+            .filter(offer -> offer.getSellItem().isOf(Items.EMERALD))
+            .allMatch(offer -> offer.getMerchantExperience() == 0),
+        "Laundering teaches nothing");
+    offers.remove(cutters);
+    offers.add(
+        new TradeOffer(
+            cutters.getFirstBuyItem(),
+            cutters.getSellItem(),
+            cutters.getMaxUses(),
+            8,
+            cutters.getPriceMultiplier()));
+    FenceOffers.settle(fence);
+    context.assertTrue(offers.size() == count, "The old offer is swapped, not kept beside the new");
+    context.assertTrue(
+        offers.stream()
+            .filter(offer -> offer.getSellItem().isOf(VaultKit.ropeCutters()))
+            .allMatch(offer -> offer.getMerchantExperience() == 3),
+        "The old lesson is gone");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
   public void softBootsWalkSoftly(final TestContext context) {
     final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
     context.assertFalse(FenceSoftFooting.walksSoftly(player), "Bare feet are not soft");
@@ -213,6 +252,17 @@ public final class FenceGameTest implements FabricGameTest {
     context.assertFalse(FenceSoftFooting.walksSoftly(player), "Leather boots are not soft");
     player.equipStack(EquipmentSlot.FEET, new ItemStack(Fences.softBoots()));
     context.assertTrue(FenceSoftFooting.walksSoftly(player), "Soft boots are");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void softBootsWearOutLikeLeatherBoots(final TestContext context) {
+    final ItemStack soft = new ItemStack(Fences.softBoots());
+    context.assertTrue(soft.isDamageable(), "Soft boots wear out");
+    context.assertTrue(
+        soft.getMaxDamage() == new ItemStack(Items.LEATHER_BOOTS).getMaxDamage(),
+        "They last as long as leather boots");
+    context.assertTrue(soft.getMaxCount() == 1, "They do not stack");
     context.complete();
   }
 

@@ -370,12 +370,12 @@ Minecraft `1.21.1` on Java `21`.
 
 ## Languages
 
-HeistCraft is in English, Simplified Chinese (简体中文), German (Deutsch), French (Français), Portuguese (Português do
-Brasil), Russian (Русский) and Spanish (Español).
+HeistCraft is in English, Brazilian Portuguese (Português do Brasil), French (Français), German (Deutsch), Russian
+(Русский), Simplified Chinese (简体中文) and Spanish (Español).
 
 Want to add your language or fix a line? Copy
 [en_us.json](src/main/resources/assets/heistcraft/lang/en_us.json), translate the text, and open a pull request. Keep
-the keys, the `%s` placeholders and the line breaks as they are.
+the keys, the `%s` and `%%` placeholders and the line breaks as they are.
 
 ## Credits
 

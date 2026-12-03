@@ -25,6 +25,7 @@ import com.grahambartley.heistcraft.config.option.GateLeverOptions;
 import com.grahambartley.heistcraft.config.option.HatchOptions;
 import com.grahambartley.heistcraft.config.option.LocksmithOptions;
 import com.grahambartley.heistcraft.config.option.LootOptions;
+import com.grahambartley.heistcraft.config.option.ServerConfigOptions;
 import com.grahambartley.heistcraft.config.option.SwitchOptions;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import java.util.List;
@@ -81,6 +82,17 @@ class OptionSectionCommandsTest {
             LocksmithOptions.section(),
             HeistCraftConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, false, 4)),
             new Object[] {"false", "false", "false", "4"}));
+  }
+
+  private static List<ConfigSection<HeistCraftConfig>> everySection() {
+    return ServerConfigOptions.sections();
+  }
+
+  @ParameterizedTest
+  @MethodSource("everySection")
+  @DisplayName("every settings section has English text for its status line")
+  void everySectionHasItsStatusLine(final ConfigSection<HeistCraftConfig> section) {
+    assertTrue(EnglishText.hasTextFor(OptionSectionCommands.statusKey(section)));
   }
 
   @ParameterizedTest

@@ -74,4 +74,4 @@ Call `Books.loreLectern(t, x, y, z, facing, place, slug, title)` to put a two pa
 
 ## Exemptions from the structure audit
 
-A template can be excused from one audit rule at one position, with a reason, by calling `t.exempt(x, y, z, "RULE", "reason")`. The reason is stored in the template as `audit_exemptions`. Use it only when a rule is wrong for that spot, and fix the structure in every other case. See [`docs/design/vault-heists.md`](../../docs/design/vault-heists.md) for the rules.
+A template can be excused from one audit rule at one position, with a reason, by calling `t.exempt(x, y, z, "RULE", "reason")`. The reason is stored in the template as `audit_exemptions`. Use it only when a rule is wrong for that spot, and fix the structure in every other case. The audit fails on an exemption that excuses nothing, so tag only the exact position and rule that fire, and remove the tag when the fault goes away. See [`docs/design/vault-heists.md`](../../docs/design/vault-heists.md) for the rules.

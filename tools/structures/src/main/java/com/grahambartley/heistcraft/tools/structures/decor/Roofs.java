@@ -4,13 +4,8 @@ import static com.grahambartley.heistcraft.tools.structures.template.BlockState.
 
 import com.grahambartley.heistcraft.tools.structures.template.BlockState;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
-import java.util.List;
 
 public final class Roofs {
-
-  public static final String ROOF_SLOPE = "a roof slope, not a stair anyone is meant to climb";
-  private static final List<String> SLOPE_RULES =
-      List.of("STAIR_RISE", "STAIR_DEAD_END", "STAIR_HEADROOM");
 
   private Roofs() {}
 
@@ -22,9 +17,6 @@ public final class Roofs {
       final String facing,
       final String stairs) {
     t.set(x, y, z, BlockState.of(stairs, "facing", facing, "half", "bottom", "shape", "straight"));
-    for (final String rule : SLOPE_RULES) {
-      t.exempt(x, y, z, rule, ROOF_SLOPE);
-    }
   }
 
   public static int gableX(

@@ -299,8 +299,8 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 
 | Requirement | Statement |
 |---|---|
-| HEIST-64 | In every variant, biome, and rotation, every room and fixture can be reached on foot from every way in, and guards can walk every route a player can |
-| HEIST-65 | A stair rises one block per run and meets the ground at any site. A door joins two different spaces, and a pair of leaves has nothing between them |
+| HEIST-64 | In every variant, biome, and rotation, every room and fixture can be reached on foot from a way in, apart from an alarm lamp hung out of reach, and guards can walk every route a player can |
+| HEIST-65 | A stair rises one block per run and meets the ground at any site. A door joins two different spaces, unless the building has another way in round it, and a pair of leaves has nothing between them |
 | HEIST-66 | A shut shutter or cage closes what it guards, so no walkable route gets round it. The way out HEIST-19 keeps is the one exception |
 | HEIST-67 | Nothing floats, no barrier stands without a reason, and no shell or jacket shows above ground without a building around it |
 | HEIST-68 | Every room can be named by looking at it, and every structure holds lore books and a room built around a story |

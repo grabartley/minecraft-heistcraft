@@ -14,7 +14,7 @@ class HallFloorTest {
   void hangsTwoBellsWithPulls() {
     HallFloor.bellsAndLights(t);
     assertEquals(2, t.fixtures().stream().filter(f -> f.kind().equals("bell_pull")).count());
-    assertEquals(3, t.exemptions().size());
+    assertEquals(1, t.exemptions().size());
   }
 
   @Test

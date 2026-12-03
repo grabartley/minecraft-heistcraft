@@ -43,3 +43,7 @@ The check on real sites took 26 of the 33 minutes in a gametest run, so it was r
 ## Update: the known faults list is gone
 
 The template list had to be empty before a structure pull request was ready, so it never held anything for long. It was removed, and now any template fault fails the build. A real exception is still a tag written with `exempt` in the generator.
+
+## Update: a stale exemption is a fault
+
+Templates carried about 7,900 exemptions that excused nothing. Most came from tagging every roof stair for every stair rule, and every Treasury rail for a rule that only fired on real sites. A tag like that can hide a real fault later. The audit now reports any exemption that no fault used as `STALE_EXEMPTION`, and the generator writes only the tags that fire. About 110 are left.

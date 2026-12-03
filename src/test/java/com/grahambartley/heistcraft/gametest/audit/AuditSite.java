@@ -25,6 +25,7 @@ public final class AuditSite {
   private List<WalkMap> waysWalked;
   private final Set<String> faultKeys = new LinkedHashSet<>();
   private final List<AuditFault> faults = new ArrayList<>();
+  private final Set<String> excused = new LinkedHashSet<>();
 
   public AuditSite(
       final String name,
@@ -124,6 +125,8 @@ public final class AuditSite {
     }
     final int[] local = owner.local(x, y, z);
     final Template template = owner.template();
+    final AuditFault fault =
+        new AuditFault(rule, template.path(), local[0], local[1], local[2], note);
     final boolean exempt =
         template.exemptions().stream()
             .anyMatch(
@@ -132,8 +135,10 @@ public final class AuditSite {
                         && exemption.x() == local[0]
                         && exemption.y() == local[1]
                         && exemption.z() == local[2]);
-    if (!exempt) {
-      add(new AuditFault(rule, template.path(), local[0], local[1], local[2], note));
+    if (exempt) {
+      excused.add(fault.key());
+    } else {
+      add(fault);
     }
   }
 
@@ -164,5 +169,9 @@ public final class AuditSite {
 
   public List<AuditFault> faults() {
     return List.copyOf(faults);
+  }
+
+  public Set<String> excused() {
+    return Set.copyOf(excused);
   }
 }

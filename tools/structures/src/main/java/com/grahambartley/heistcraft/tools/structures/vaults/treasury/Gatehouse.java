@@ -16,10 +16,14 @@ import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
 import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.List;
+import java.util.stream.Stream;
 
 final class Gatehouse {
 
   record Corbels(List<Pos> cells, String reason) {}
+
+  private static final String TOWER_BASE_REASON =
+      "the underside of a tower base steps in like a corbel";
 
   static final List<Corbels> CORBELS =
       List.of(
@@ -30,17 +34,20 @@ final class Gatehouse {
           new Corbels(
               List.of(new Pos(15, 13, 3), new Pos(21, 13, 3)),
               "the foot of a buttress steps out from the hull like a corbel"),
-          new Corbels(
-              List.of(
-                  new Pos(3, 12, 26),
-                  new Pos(33, 12, 26),
-                  new Pos(2, 11, 8),
-                  new Pos(34, 11, 8),
-                  new Pos(27, 11, 1),
-                  new Pos(9, 11, 1)),
-              "the underside of a tower base steps in like a corbel"));
+          new Corbels(List.of(new Pos(3, 12, 26), new Pos(33, 12, 26)), TOWER_BASE_REASON));
+
+  static final Corbels WIDE_TOWER_CORBELS =
+      new Corbels(
+          List.of(new Pos(2, 11, 8), new Pos(34, 11, 8), new Pos(27, 11, 1), new Pos(9, 11, 1)),
+          TOWER_BASE_REASON);
 
   private Gatehouse() {}
+
+  static List<Corbels> corbelsOf(final String variant) {
+    return variant.equals("a")
+        ? CORBELS
+        : Stream.concat(CORBELS.stream(), Stream.of(WIDE_TOWER_CORBELS)).toList();
+  }
 
   static Template build(final String variant) {
     final Template t = new Template("vault/black_treasury/gatehouse_" + variant, W, H, D);
@@ -49,7 +56,7 @@ final class Gatehouse {
     GatehouseFittings.build(t);
     towers(t, variant);
     chainAnchors(t);
-    for (final Corbels corbels : CORBELS) {
+    for (final Corbels corbels : corbelsOf(variant)) {
       for (final Pos cell : corbels.cells()) {
         t.exempt(cell.x(), cell.y(), cell.z(), "OVERHANG", corbels.reason());
       }

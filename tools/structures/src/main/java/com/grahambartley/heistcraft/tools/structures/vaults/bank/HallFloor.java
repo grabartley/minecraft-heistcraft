@@ -31,9 +31,9 @@ final class HallFloor {
       t.fill(lantern[0], 12, lantern[1], lantern[0], 13, lantern[1], of("chain", "axis", "y"));
       t.set(lantern[0], 11, lantern[1], of("lantern", "hanging", "true"));
     }
-    VaultFixtures.highLamp(t, 20, 13, 17);
+    VaultFixtures.lamp(t, 20, 13, 17);
     VaultFixtures.highLamp(t, 7, 13, 18);
-    VaultFixtures.highLamp(t, 26, 13, 18);
+    VaultFixtures.lamp(t, 26, 13, 18);
   }
 
   static void shafts(final Template t) {

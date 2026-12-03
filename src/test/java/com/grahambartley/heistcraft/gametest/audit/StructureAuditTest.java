@@ -8,9 +8,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class StructureAuditTest {
 
@@ -117,5 +120,50 @@ class StructureAuditTest {
     assertEquals(
         List.of("ASSEMBLY vault/lost 0,0,0"),
         StructureAudit.run(small, new ShapeBook()).stream().map(AuditFault::key).toList());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"ROOM vault/lost 1:2:3,0", "ROOM vault/lost 1:2:4,1", "REACH vault/lost 1:2:3,1"})
+  @DisplayName("an exemption no fault ever used is a fault of its own")
+  void aStaleExemptionIsAFault(final String used, final int expected) {
+    final Template lost =
+        new Template(
+            "vault/lost",
+            1,
+            1,
+            1,
+            List.of(),
+            List.of(new Template.Exemption(AuditRule.ROOM, 1, 2, 3, "a void")));
+    final TemplateLibrary small =
+        new TemplateLibrary(Map.of("vault/lost", lost), Map.of(), List.of());
+    final List<AuditFault> stale = StructureAudit.stale(small, Set.of(used.replace(':', ',')));
+    assertEquals(expected, stale.size());
+    stale.forEach(
+        fault -> {
+          assertEquals("STALE_EXEMPTION vault/lost 1,2,3", fault.key());
+          assertEquals("ROOM never fires here: a void", fault.note());
+        });
+  }
+
+  @Test
+  @DisplayName("two stale exemptions at one position are both reported")
+  void staleExemptionsAtOnePositionAreAllReported() {
+    final Template lost =
+        new Template(
+            "vault/lost",
+            1,
+            1,
+            1,
+            List.of(),
+            List.of(
+                new Template.Exemption(AuditRule.ROOM, 0, 0, 0, "a void"),
+                new Template.Exemption(AuditRule.REACH, 0, 0, 0, "a lamp")));
+    final TemplateLibrary small =
+        new TemplateLibrary(Map.of("vault/lost", lost), Map.of(), List.of());
+    assertEquals(
+        2,
+        StructureAudit.run(small, new ShapeBook()).stream()
+            .filter(fault -> fault.rule() == AuditRule.STALE_EXEMPTION)
+            .count());
   }
 }

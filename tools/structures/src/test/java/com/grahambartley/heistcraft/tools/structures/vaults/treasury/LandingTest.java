@@ -31,6 +31,6 @@ class LandingTest {
     assertEquals("vault/black_treasury/landing_b", t.path());
     assertEquals(new Pos(0, 10, 5), t.jigsaws().get(0).pos());
     assertEquals("treasury_bridge_far", t.jigsaws().get(0).target());
-    assertEquals(List.of(new Pos(8, 6, 2)), t.exemptions().stream().map(e -> e.pos()).toList());
+    assertEquals(List.of(), t.exemptions());
   }
 }

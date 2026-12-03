@@ -35,9 +35,10 @@ final class ReserveSideRoom {
       surveyCamp(t);
     }
     t.set(4, 4, 3, of("soul_lantern", "hanging", "true"));
-    for (final int[] corner : new int[][] {{1, 1}, {7, 6}}) {
-      t.exempt(corner[0], 2, corner[1], "ROOM", SEALED_REASON);
+    if (variant.equals("a")) {
+      t.exempt(1, 2, 1, "ROOM", SEALED_REASON);
     }
+    t.exempt(7, 2, 6, "ROOM", SEALED_REASON);
     t.jigsaw(
         4,
         1,

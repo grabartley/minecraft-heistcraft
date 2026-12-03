@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.structures.vaults.treasury;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import org.junit.jupiter.api.Test;
@@ -42,11 +43,7 @@ class GatehouseHullTest {
   }
 
   @Test
-  void everyGateRailIsExempt() {
-    final long rails =
-        hull().exemptions().stream()
-            .filter(e -> e.rule().equals("BARRIER_NO_REASON") && e.pos().y() == 15)
-            .count();
-    assertEquals(12, rails);
+  void noRailIsExempt() {
+    assertTrue(hull().exemptions().stream().noneMatch(e -> e.rule().equals("BARRIER_NO_REASON")));
   }
 }

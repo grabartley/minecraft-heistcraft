@@ -68,7 +68,6 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
-      checks: write
 
   build:
     needs: checks

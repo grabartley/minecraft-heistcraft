@@ -1,0 +1,56 @@
+package com.grahambartley.heistcraft.tools.doormodel.compose;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public final class BarsPart implements LeafPart {
+
+  @Override
+  public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
+    final LeafSize size = layout.size();
+    final String material = Spec.text(spec, "material");
+    final double thickness = Spec.number(spec, "thickness", size, 1);
+    final boolean upright = !Spec.text(spec, "direction", "up").equals("across");
+    final String which = Spec.text(spec, "rows", "all");
+    final List<Double> depth = Rule.numbers(spec.get("depth"), size);
+    final double proud = Spec.number(spec, "proud", size, 0.3);
+    final Span through =
+        depth.size() == 2
+            ? new Span(depth.get(0), depth.get(1))
+            : new Span(Cubes.FRONT - proud, Cubes.BACK + proud);
+    final List<Map<String, Object>> cubes = new ArrayList<>();
+    for (final Bay bay : layout.bays()) {
+      if (!bay.matches(which)) {
+        continue;
+      }
+      final Span across = upright ? bay.along() : bay.up();
+      for (final double centre : centres(spec, size, across, thickness)) {
+        final Span bar = Span.around(centre, thickness);
+        cubes.add(
+            upright
+                ? Cubes.cube(material, through, bay.up(), bar)
+                : Cubes.cube(material, through, bar, bay.along()));
+      }
+    }
+    return cubes;
+  }
+
+  static List<Double> centres(
+      final Map<String, Object> spec,
+      final LeafSize size,
+      final Span across,
+      final double thickness) {
+    final int count =
+        spec.containsKey("spacing")
+            ? (int) Math.rint(across.length() / Spec.number(spec, "spacing", size, 4)) - 1
+            : (int) Spec.number(spec, "count", size, 1);
+    final double gap = (across.length() - count * thickness) / (count + 1);
+    final List<Double> centres = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      centres.add(
+          Math.rint((across.from() + gap * (i + 1) + thickness * i + thickness / 2) * 2) / 2);
+    }
+    return centres;
+  }
+}

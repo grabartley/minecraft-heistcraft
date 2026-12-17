@@ -1,0 +1,110 @@
+package com.grahambartley.heistcraft.tools.doormodel.compose;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public final class PortholePart implements LeafPart {
+
+  private static final List<String> BROAD_FACES = List.of("west", "east");
+  private static final String GLASS = "@v:block/glass";
+
+  record Band(Span up, double outer, double inner) {}
+
+  @Override
+  public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
+    final LeafSize size = layout.size();
+    final double radius = Spec.number(spec, "size", size, 10) / 2;
+    final double inner = radius - Spec.number(spec, "rim", size, 2);
+    final double y = Spec.number(spec, "y", size, size.high() * 2 / 3);
+    final double up = y < 0 ? size.high() + y : y;
+    final double along = Spec.number(spec, "along", size, size.wide() / 2);
+    final double proud = Spec.number(spec, "proud", size, 0.45);
+    final String rim = Spec.text(spec, "material");
+    final List<Map<String, Object>> cubes = new ArrayList<>();
+    for (final Band band : bands(up, radius, inner, Spec.number(spec, "step", size, 1))) {
+      cubes.add(Cubes.hole(band.up(), Span.around(along, 2 * band.outer())));
+      if (band.inner() == 0) {
+        cubes.add(Cubes.through(rim, proud, band.up(), Span.around(along, 2 * band.outer())));
+        continue;
+      }
+      cubes.add(
+          Cubes.through(
+              rim, proud, band.up(), new Span(along - band.outer(), along - band.inner())));
+      cubes.add(
+          Cubes.through(
+              rim, proud, band.up(), new Span(along + band.inner(), along + band.outer())));
+    }
+    final Span pane = new Span(1, 2);
+    cubes.add(
+        Cubes.keeping(
+            Cubes.cube(
+                Spec.text(spec, "glass", GLASS),
+                pane,
+                Span.around(up, 2 * inner),
+                Span.around(along, 2 * inner)),
+            BROAD_FACES));
+    cubes.addAll(
+        GlintPart.group(
+            new GlintPart.Group(
+                (int) Spec.number(spec, "longs", size, 2),
+                (int) Spec.number(spec, "shorts", size, 1),
+                Spec.number(spec, "thick", size, 0) > 0),
+            new Span(pane.from() - GlintPart.CLEAR, pane.to() + GlintPart.CLEAR),
+            up + inner - Spec.number(spec, "inset", size, 1),
+            along - inner + Spec.number(spec, "inset", size, 1),
+            false));
+    final Map<String, Object> bolts = Spec.child(spec, "bolts");
+    if (!bolts.isEmpty()) {
+      cubes.addAll(bolts(bolts, size, proud, up, along, (radius + inner) / 2));
+    }
+    return cubes;
+  }
+
+  static List<Band> bands(
+      final double centre, final double radius, final double inner, final double step) {
+    final List<Band> bands = new ArrayList<>();
+    for (double from = centre - radius; from < centre + radius - 1e-9; from += step) {
+      final double to = Math.min(from + step, centre + radius);
+      final double reach = Math.abs((from + to) / 2 - centre);
+      final double outer = half(radius, reach);
+      final double hollow = reach < inner ? half(inner, reach) : 0;
+      final Band last = bands.isEmpty() ? null : bands.get(bands.size() - 1);
+      if (last != null && last.outer() == outer && last.inner() == hollow) {
+        bands.set(bands.size() - 1, new Band(new Span(last.up().from(), to), outer, hollow));
+      } else {
+        bands.add(new Band(new Span(from, to), outer, hollow));
+      }
+    }
+    return bands;
+  }
+
+  private static double half(final double radius, final double reach) {
+    return Math.rint(Math.sqrt(radius * radius - reach * reach) * 2) / 2;
+  }
+
+  static List<Map<String, Object>> bolts(
+      final Map<String, Object> spec,
+      final LeafSize size,
+      final double base,
+      final double up,
+      final double along,
+      final double reach) {
+    final int count = (int) Spec.number(spec, "count", size, 4);
+    final double side = Spec.number(spec, "size", size, 1);
+    final String material = Spec.text(spec, "material");
+    final double proud = Spec.number(spec, "proud", size, 0.15);
+    final List<Map<String, Object>> cubes = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      final double angle = Math.PI / 4 + 2 * Math.PI * i / count;
+      cubes.addAll(
+          Cubes.bothFaces(
+              material,
+              base,
+              proud,
+              Span.around(Math.rint((up + reach * Math.sin(angle)) * 2) / 2, side),
+              Span.around(Math.rint((along + reach * Math.cos(angle)) * 2) / 2, side)));
+    }
+    return cubes;
+  }
+}

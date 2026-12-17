@@ -1,0 +1,37 @@
+{
+  "particle": "minecraft:block/oak_planks",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "bottomRail": {"by": "height", "values": [3, 3, 4, 5, 6]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [20], [31], [43], [55]]},
+      "thickness": {"by": "scale", "values": [2, 2, 2, 3, 3]}
+    }
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/glass", "depth": [1, 2], "within": "frame", "rows": "top"},
+    {"part": "slab", "material": "@v:block/oak_planks~", "within": "frame", "rows": "lower"},
+    {"part": "frame", "material": "@v:block/spruce_planks", "stileMaterial": "@v:block/spruce_planks~", "proud": 0.3},
+    {"part": "rails", "material": "@v:block/spruce_planks", "proud": 0.3},
+    {"part": "bars", "material": "@v:block/spruce_planks~", "rows": "top", "count": {"by": "width", "values": [1, 1, 2, 3, 4]}, "thickness": 1, "proud": 0.15},
+    {"part": "bars", "material": "@v:block/spruce_planks", "rows": "top", "direction": "across", "count": 1, "thickness": 1, "proud": 0.15, "when": {"by": "width", "values": [1, 0, 0, 0, 0]}},
+    {
+      "part": "glint",
+      "corner": "hinge",
+      "longs": {"by": "width", "values": [1, 2, 3, 3, 3]},
+      "shorts": {"by": "width", "values": [1, 2, 2, 2, 2]},
+      "thick": {"by": "width", "values": [0, 0, 1, 1, 1]}
+    },
+    {
+      "part": "handle",
+      "kind": "knob",
+      "material": "@brass.bevel",
+      "plate": "@brass.flat",
+      "y": {"by": "height", "values": [15, 15, 17, 19, 21]},
+      "inset": {"by": "scale", "values": [3, 3.5, 4.5, 5, 5]},
+      "size": {"by": "scale", "values": [1, 1, 2, 2, 2]},
+      "base": 0
+    }
+  ]
+}

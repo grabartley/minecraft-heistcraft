@@ -19,16 +19,18 @@ public final class SlabPart implements LeafPart {
     final String material = Spec.text(spec, "material");
     if (!Spec.text(spec, "within", "leaf").equals("frame")) {
       return List.of(
-          Cubes.cube(material, through, new Span(0, size.high()), new Span(0, size.wide())));
+          Cubes.carved(
+              Cubes.cube(material, through, new Span(0, size.high()), new Span(0, size.wide()))));
     }
     return List.of(
-        Cubes.keeping(
-            Cubes.cube(
-                material,
-                through,
-                tucked(layout.openingUp(), size.high()),
-                tucked(layout.openingAlong(), size.wide())),
-            BROAD_FACES));
+        Cubes.carved(
+            Cubes.keeping(
+                Cubes.cube(
+                    material,
+                    through,
+                    tucked(layout.rowsUp(Spec.text(spec, "rows", "all")), size.high()),
+                    tucked(layout.openingAlong(), size.wide())),
+                BROAD_FACES)));
   }
 
   static Span tucked(final Span opening, final double whole) {

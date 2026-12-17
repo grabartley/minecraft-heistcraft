@@ -19,6 +19,6 @@ public final class LeafComposer {
         cubes.addAll(LeafParts.of(Spec.text(spec, "part")).cubes(spec, layout));
       }
     }
-    return cubes;
+    return Carving.carve(cubes);
   }
 }

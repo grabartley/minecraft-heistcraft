@@ -7,7 +7,7 @@ description: Model a door style or block in HeistCraft as real 3D geometry. Use 
 
 There are two ways a door gets its models.
 
-- **A recipe.** A swinging door is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. The keep, gold and glass doors are recipes. Read **Recipes** below.
+- **A recipe.** A swinging door is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. Every swinging door with a file there is a recipe. Read **Recipes** below.
 - **A sliced project.** Every other door is a Blockbench project sliced into one block model per cell, for every row, column, and hinge. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning. Read **The Loop** and **Project Layout** below. A swinging door that still has no recipe is one of these until it gets one.
 
 Never change the vault door. It is finished, and it never gets a recipe.
@@ -30,7 +30,7 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 
 | Part | Draws | Keys |
 |---|---|---|
-| `slab` | The leaf's body | `material`. `depth` as `[front, back]`, 0 to 3 by default. `"within": "frame"` keeps it inside the frame, as glass needs |
+| `slab` | The leaf's body | `material`. `depth` as `[front, back]`, 0 to 3 by default. `"within": "frame"` keeps it inside the frame, as glass needs. `rows` (`top`, `bottom`, `upper`, `lower` or `all`) fills only those rows of bays, so one leaf can hold glass over boards. A slab is carved round any `porthole` |
 | `frame` | Stiles and top and bottom rails, right through the leaf | `material`, `proud`. `stileMaterial` lets grain run up the stiles |
 | `rails` | The rails and mullions of the layout | `material`, `mullionMaterial`, `proud` |
 | `bays` | A raised panel, a bead ring, or both, in each space the layout leaves | `material` for a panel, `proud`, `margin` from the bay's edge, `smallest` panel worth drawing. `bead` with `material`, `width`, `proud`. `rows` is `top`, `bottom`, `upper`, `lower` or `all` |
@@ -38,6 +38,8 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 | `handle` | A handle on both faces | `kind`, `material`, `plate`, `y` (centre height), `inset` from the handle edge, `base` (how proud the part under it stands). `size` is the ring's width for `ring` (2.5 is the small one), the length for `bar`, and the side for `knob` |
 | `crest` | One turned square, in the middle column | `material`, `boss`, `size` (0 leaves it out), `proud`. `row` picks the row of bays, the middle one by default. `y` and `along` place it by hand |
 | `glint` | The glass glint group, inside the frame's top corner | `corner` (`hinge` or `handle`), `longs`, `shorts`, `thick`, `inset`, and the pane's `depth` |
+| `bars` | A run of evenly spaced bars in each bay, such as glazing bars | `material`, `thickness`, `count` or `spacing`, `direction` (`up` or `across`), `rows`, `proud`, or `depth` as `[front, back]` to sit inside the leaf |
+| `porthole` | A round window: a stepped rim right through the leaf, a hole carved out of the slab, glass, and a small glint | `material` for the rim, `size` across, `rim` width, `y` (centre height, negative from the top), `along`, `step` (band height), `proud`, `glass`, `longs`, `shorts`, `thick`, `inset`. `bolts` with `material`, `count`, `size`, `proud` |
 
 `proud` is how far a part stands out of each face, in pixels.
 

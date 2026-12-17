@@ -45,6 +45,17 @@ public final class Cubes {
     return cube;
   }
 
+  public static Map<String, Object> carved(final Map<String, Object> cube) {
+    cube.put(Carving.CARVED, true);
+    return cube;
+  }
+
+  public static Map<String, Object> hole(final Span up, final Span along) {
+    final Map<String, Object> hole = cube(Carving.HOLE, new Span(FRONT, BACK), up, along);
+    hole.put(Carving.HOLE, true);
+    return hole;
+  }
+
   public static Map<String, Object> turned(final Map<String, Object> cube, final double degrees) {
     final List<Object> from = Docs.list(cube.get("from"));
     final List<Object> to = Docs.list(cube.get("to"));

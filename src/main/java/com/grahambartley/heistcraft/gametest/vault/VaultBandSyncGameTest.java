@@ -4,7 +4,7 @@ import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.VaultBandPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.alarm.VaultBandSync;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
@@ -32,7 +32,7 @@ public final class VaultBandSyncGameTest implements FabricGameTest {
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = "vault-heat-event", tickLimit = 20)
   public void aRiseReportsItsSizeAndCause(final TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     RISES.clear();
     SOURCES.clear();
     VaultHeat.add(context.getWorld(), rig.site(), HeatSource.TRIPWIRE);

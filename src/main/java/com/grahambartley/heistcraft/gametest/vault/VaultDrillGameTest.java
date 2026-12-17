@@ -6,7 +6,7 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlock;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlockEntity;
@@ -65,7 +65,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void mountingUsesTheDrillAndRaisesTheAlarm(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
 
     rig.use(player);
@@ -83,7 +83,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aSecondDrillIsRefused(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
     rig.use(player);
     final BlockPos other =
@@ -109,7 +109,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void netheriteRefusesTheDrill(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = holdingADrill(context);
 
     rig.use(player);
@@ -123,7 +123,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void drillEnabledOffRefusesTheDrill(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
 
     VaultLootSupport.withVaults(vaults -> vaults.withDrillEnabled(false), () -> rig.use(player));
@@ -135,7 +135,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void anUndefendedDrillStopsAndResumesWhereItLeftOff(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
     final ServerWorld world = context.getWorld();
     rig.use(player);
@@ -161,7 +161,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aCreativePlayerDoesNotDefendADrill(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
     rig.use(player);
     final ThermalDrillBlockEntity drill = drillOn(context, rig);
@@ -180,7 +180,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aDrillSpringsTheLockAndCreditsEveryGuard(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
     final ServerPlayerEntity friend =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, NEAR).player();
@@ -205,7 +205,7 @@ public final class VaultDrillGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aDoorOpenedAnotherWayShedsTheDrillIntact(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = holdingADrill(context);
     final ServerWorld world = context.getWorld();
     rig.use(player);

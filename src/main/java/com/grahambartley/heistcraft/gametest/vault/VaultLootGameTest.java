@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -70,7 +70,7 @@ public final class VaultLootGameTest implements FabricGameTest {
   }
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context) {
@@ -189,7 +189,7 @@ public final class VaultLootGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void anItemAddedByAnotherModReachesTheBox(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     final ServerPlayerEntity player = survivor(context);
     VaultLootSupport.use(context, player, BOX);

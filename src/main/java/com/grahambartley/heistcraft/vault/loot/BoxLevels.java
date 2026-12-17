@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ public final class BoxLevels {
 
   public static LockMetal metalAt(
       final ServerWorld world, final VaultSite site, final BlockPos box) {
-    final List<LockMetal> metals = site.type().metals();
+    final List<LockMetal> metals = VaultTypes.of(world, site.type()).metals();
     if (metals.size() == 1) {
       return metals.getFirst();
     }

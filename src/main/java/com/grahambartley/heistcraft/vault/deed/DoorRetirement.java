@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.registry.RegisteredDoor;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
 import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,7 +37,11 @@ final class DoorRetirement {
                   DoorLocks.store(world)
                       .get(door.origin())
                       .orElseGet(
-                          () -> new DoorLock(UUID.randomUUID(), site.type().topMetal(), true));
+                          () ->
+                              new DoorLock(
+                                  UUID.randomUUID(),
+                                  VaultTypes.of(world, site.type()).topMetal(),
+                                  true));
               DoorStructureDismantler.shared().dismantle(world, door, false);
               place(world, door, plainDoor());
               DoorLocks.put(

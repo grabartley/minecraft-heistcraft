@@ -7,7 +7,7 @@ import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.when
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.SquadSize;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
@@ -39,7 +39,7 @@ public final class VaultGarrisonGameTest implements FabricGameTest {
   private static final BlockPos OUTSIDE_THE_BOUNDS = new BlockPos(7, 1, 2);
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context, final BlockPos pos) {

@@ -2,9 +2,15 @@ package com.grahambartley.heistcraft.fence;
 
 import com.grahambartley.heistcraft.vault.VaultType;
 import java.util.Optional;
+import net.minecraft.registry.RegistryKey;
 
 public record FenceDeal(
-    int level, FenceGood good, Optional<VaultType> survey, int emeralds, int stock, int xp) {
+    int level,
+    FenceGood good,
+    Optional<RegistryKey<VaultType>> survey,
+    int emeralds,
+    int stock,
+    int xp) {
 
   private static final int[] XP_TO_NEXT_LEVEL = {10, 60, 80, 100, 100};
   private static final int[] TWO_RAIDS_PAY = {34, 60, 60, 60, 60};
@@ -14,7 +20,7 @@ public record FenceDeal(
         level, good, Optional.empty(), emeralds, stock, taught(level, good, emeralds));
   }
 
-  static FenceDeal survey(final int level, final VaultType type, final int emeralds) {
+  static FenceDeal survey(final int level, final RegistryKey<VaultType> type, final int emeralds) {
     return new FenceDeal(
         level,
         FenceGood.SURVEY_MAP,

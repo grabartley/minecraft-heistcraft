@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirements;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorSeedBlock;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
@@ -121,7 +121,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
     final ChunkPos next = new ChunkPos(FAR + 41, FAR);
     final BlockPos corner = home.getStartPos().withY(-60);
     final BlockBox bounds = BlockBox.create(corner, corner.add(20, 4, 4));
-    final VaultSite site = VaultSite.fresh(home, VaultType.WAYSTATION, bounds, List.of(), corner);
+    final VaultSite site = VaultSite.fresh(home, VaultTypes.WAYSTATION, bounds, List.of(), corner);
     final VaultSites sites = VaultSites.of(world);
     sites.put(site);
     final Structure structure = VaultStructureRig.structure(world, "waystation_plains");
@@ -171,7 +171,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
     final ChunkPos home = new ChunkPos(FAR + 120, FAR);
     final BlockPos corner = home.getStartPos().withY(-60);
     final BlockBox bounds = BlockBox.create(corner, corner.add(8, 8, 8));
-    final VaultSite fresh = VaultSite.fresh(home, VaultType.WAYSTATION, bounds, List.of(), corner);
+    final VaultSite fresh = VaultSite.fresh(home, VaultTypes.WAYSTATION, bounds, List.of(), corner);
     final VaultSite site = fresh.withRun(fresh.run().asRetired());
     final VaultSites sites = VaultSites.of(world);
     sites.put(site);
@@ -202,7 +202,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
     final BlockPos corner = home.getStartPos().withY(-60);
     final BlockBox bounds =
         BlockBox.create(corner, corner.add(QUEUE_CHUNKS * 16 - 1, 4, QUEUE_CHUNKS * 16 - 1));
-    final VaultSite site = VaultSite.fresh(home, VaultType.WAYSTATION, bounds, List.of(), corner);
+    final VaultSite site = VaultSite.fresh(home, VaultTypes.WAYSTATION, bounds, List.of(), corner);
     final VaultSites sites = VaultSites.of(world);
     sites.put(site);
     world

@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.JsonOps;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SurveyTargetTest {
 
@@ -19,20 +19,22 @@ class SurveyTargetTest {
   }
 
   @ParameterizedTest
-  @EnumSource(VaultType.class)
-  @DisplayName("a stack saved before hideout maps still loads with its vault")
-  void oldStacksLoad(final VaultType type) {
-    final JsonElement stored = VaultType.CODEC.encodeStart(JsonOps.INSTANCE, type).getOrThrow();
-    assertEquals(SurveyTarget.of(type), decode(stored));
+  @ValueSource(
+      strings = {"waystation", "customs_house", "mint", "bank", "deep_reserve", "black_treasury"})
+  @DisplayName("a stack saved with a bare vault name still loads with its vault")
+  void oldStacksLoad(final String name) {
+    assertEquals(SurveyTarget.of(VaultTypes.key(name)), decode(new JsonPrimitive(name)));
   }
 
-  @ParameterizedTest
-  @EnumSource(VaultType.class)
-  @DisplayName("a vault target saves exactly as a plain vault type did")
-  void vaultTargetsSaveTheOldWay(final VaultType type) {
-    assertEquals(
-        VaultType.CODEC.encodeStart(JsonOps.INSTANCE, type).getOrThrow(),
-        SurveyTarget.CODEC.encodeStart(JsonOps.INSTANCE, SurveyTarget.of(type)).getOrThrow());
+  @Test
+  @DisplayName("a vault target survives a save and a load, with its namespace")
+  void vaultRoundTrips() {
+    final JsonElement saved =
+        SurveyTarget.CODEC
+            .encodeStart(JsonOps.INSTANCE, SurveyTarget.of(VaultTypes.MINT))
+            .getOrThrow();
+    assertEquals(new JsonPrimitive("heistcraft:mint"), saved);
+    assertEquals(SurveyTarget.of(VaultTypes.MINT), decode(saved));
   }
 
   @Test
@@ -45,18 +47,24 @@ class SurveyTargetTest {
   }
 
   @Test
-  @DisplayName("an unknown id does not load")
-  void unknownIdFails() {
-    assertTrue(
-        SurveyTarget.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive("no_such_place")).isError());
+  @DisplayName("a vault a data pack names loads, so its maps survive a reload")
+  void dataPackVaultLoads() {
+    assertEquals(
+        SurveyTarget.of(VaultTypes.key("lighthouse")), decode(new JsonPrimitive("lighthouse")));
   }
 
-  @ParameterizedTest
-  @EnumSource(VaultType.class)
+  @Test
+  @DisplayName("an id that is not an identifier does not load")
+  void badIdFails() {
+    assertTrue(
+        SurveyTarget.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive("No Such Place")).isError());
+  }
+
+  @Test
   @DisplayName("a vault target is named after its structure and shares the vault message")
-  void vaultKeys(final VaultType type) {
-    final SurveyTarget target = SurveyTarget.of(type);
-    assertEquals("heistcraft.deed.structure." + type.id(), target.nameKey());
+  void vaultKeys() {
+    final SurveyTarget target = SurveyTarget.of(VaultTypes.DEEP_RESERVE);
+    assertEquals("heistcraft.deed.structure.deep_reserve", target.nameKey());
     assertEquals("heistcraft.survey_map.none", target.noneKey());
   }
 

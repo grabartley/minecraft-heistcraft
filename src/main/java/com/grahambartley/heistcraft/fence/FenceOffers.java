@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.mixin.VillagerRestockAccessor;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import java.util.List;
@@ -27,7 +28,11 @@ public final class FenceOffers {
     }
     final HeistCraftConfig config = ServerConfigHolder.current();
     final List<FenceDeal> deals =
-        FencePlan.deals(fence.getVillagerData().getLevel(), config.vaults(), config.fence());
+        FencePlan.deals(
+            fence.getVillagerData().getLevel(),
+            config.vaults(),
+            config.fence(),
+            VaultTypes.all(fence.getWorld().getRegistryManager()));
     final TradeOfferList offers = fence.getOffers();
     final List<TradeOffer> wanted =
         deals.stream()

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.site;
 
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
@@ -8,13 +9,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 
 public record VaultSite(
     long key,
-    VaultType type,
+    RegistryKey<VaultType> type,
     BlockBox bounds,
     List<BlockBox> wards,
     BlockPos entrance,
@@ -28,7 +30,7 @@ public record VaultSite(
               instance
                   .group(
                       Codec.LONG.fieldOf("key").forGetter(VaultSite::key),
-                      VaultType.CODEC.fieldOf("type").forGetter(VaultSite::type),
+                      VaultTypes.KEY_CODEC.fieldOf("type").forGetter(VaultSite::type),
                       BlockBox.CODEC.fieldOf("bounds").forGetter(VaultSite::bounds),
                       BlockBox.CODEC.listOf().fieldOf("wards").forGetter(VaultSite::wards),
                       BlockPos.CODEC.fieldOf("entrance").forGetter(VaultSite::entrance),
@@ -43,7 +45,7 @@ public record VaultSite(
 
   public static VaultSite fresh(
       final ChunkPos start,
-      final VaultType type,
+      final RegistryKey<VaultType> type,
       final BlockBox bounds,
       final List<BlockBox> wards,
       final BlockPos entrance) {

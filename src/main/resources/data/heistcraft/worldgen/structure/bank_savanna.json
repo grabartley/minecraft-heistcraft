@@ -1,6 +1,6 @@
 {
   "type": "heistcraft:vault",
-  "vault": "bank",
+  "vault": "heistcraft:bank",
   "biomes": "#heistcraft:has_structure/bank_savanna",
   "step": "surface_structures",
   "spawn_overrides": {

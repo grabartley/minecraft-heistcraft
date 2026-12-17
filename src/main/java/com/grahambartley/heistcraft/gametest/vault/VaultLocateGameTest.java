@@ -6,10 +6,12 @@ import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.world.VaultLocate;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
@@ -36,9 +38,11 @@ public final class VaultLocateGameTest implements FabricGameTest {
     return RegistryEntryList.of(all);
   }
 
-  private static long vaults(final RegistryEntryList<Structure> structures, final VaultType type) {
+  private static long vaults(
+      final RegistryEntryList<Structure> structures, final RegistryKey<VaultType> type) {
     return structures.stream()
-        .filter(entry -> entry.value() instanceof VaultStructure vault && vault.vault() == type)
+        .filter(
+            entry -> entry.value() instanceof VaultStructure vault && vault.vaultKey().equals(type))
         .count();
   }
 
@@ -58,7 +62,8 @@ public final class VaultLocateGameTest implements FabricGameTest {
     final RegistryEntryList<Structure> all = everyStructure(context);
     final RegistryEntryList<Structure> kept =
         VaultLocate.searchable(all, ON.withVaultsEnabled(false));
-    for (final VaultType type : VaultType.values()) {
+    for (final RegistryKey<VaultType> type :
+        VaultTypes.all(context.getWorld().getRegistryManager()).keySet()) {
       context.assertTrue(vaults(all, type) > 0, type + " is registered");
       context.assertTrue(vaults(kept, type) == 0, type + " is not searched for");
     }
@@ -71,9 +76,9 @@ public final class VaultLocateGameTest implements FabricGameTest {
     final RegistryEntryList<Structure> all = everyStructure(context);
     final RegistryEntryList<Structure> kept =
         VaultLocate.searchable(all, ON.withMintEnabled(false));
-    context.assertTrue(vaults(kept, VaultType.MINT) == 0, "The Mint is not searched for");
+    context.assertTrue(vaults(kept, VaultTypes.MINT) == 0, "The Mint is not searched for");
     context.assertTrue(
-        vaults(kept, VaultType.BANK) == vaults(all, VaultType.BANK), "The Bank still is");
+        vaults(kept, VaultTypes.BANK) == vaults(all, VaultTypes.BANK), "The Bank still is");
     context.complete();
   }
 

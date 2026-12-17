@@ -13,22 +13,13 @@ public final class HeistMilestones {
     final List<DoorMilestone> earned = new ArrayList<>();
     if (clean) {
       earned.add(DoorMilestone.VAULT_ROBBED_CLEAN);
-      if (type == VaultType.DEEP_RESERVE) {
-        earned.add(DoorMilestone.RESERVE_ROBBED_QUIET);
-      }
+      type.milestones().quietTopPrize().ifPresent(earned::add);
     }
     return List.copyOf(earned);
   }
 
   public static Optional<DoorMilestone> ofEscape(
       final VaultType type, final boolean failsafeBegun, final boolean fell) {
-    if (!failsafeBegun || fell) {
-      return Optional.empty();
-    }
-    return switch (type) {
-      case CUSTOMS_HOUSE -> Optional.of(DoorMilestone.FLOOD_ESCAPED);
-      case MINT -> Optional.of(DoorMilestone.POUR_ESCAPED);
-      default -> Optional.empty();
-    };
+    return !failsafeBegun || fell ? Optional.empty() : type.milestones().escape();
   }
 }

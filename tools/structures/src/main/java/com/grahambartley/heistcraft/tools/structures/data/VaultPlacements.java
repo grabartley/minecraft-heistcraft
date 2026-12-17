@@ -4,6 +4,7 @@ import static com.grahambartley.heistcraft.tools.structures.data.Json.array;
 import static com.grahambartley.heistcraft.tools.structures.data.Json.object;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.COVER;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.MC;
+import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.avoid;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.optional;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.towns;
@@ -19,6 +20,10 @@ final class VaultPlacements {
 
   private VaultPlacements() {}
 
+  private static Object fence(final int level, final int emeralds) {
+    return object("level", level, "emeralds", emeralds);
+  }
+
   static void write(final WorldgenData data) {
     waystation(data);
     customsHouse(data);
@@ -29,6 +34,12 @@ final class VaultPlacements {
   }
 
   private static void waystation(final WorldgenData data) {
+    data.vaultType(
+        "waystation",
+        object(
+            "metals", array("gold"),
+            "switches", "waystation",
+            "survey", object("kit_emeralds", 8, "kit_sells_beside_fence", true)));
     for (final String g : List.of("plains", "taiga", "meadow")) {
       data.structure(
           "waystation_" + g,
@@ -57,6 +68,14 @@ final class VaultPlacements {
   }
 
   private static void customsHouse(final WorldgenData data) {
+    data.vaultType(
+        "customs_house",
+        object(
+            "metals", array("copper"),
+            "switches", "customs_house",
+            "survey", object("kit_emeralds", 12, "fence", fence(1, 12)),
+            "failsafe", NAMESPACE + "tidewatch",
+            "milestones", object("escape", "flood_escaped")));
     for (final String g : List.of("temperate", "cold")) {
       data.structure(
           "customs_house_" + g,
@@ -91,6 +110,21 @@ final class VaultPlacements {
   }
 
   private static void mint(final WorldgenData data) {
+    data.vaultType(
+        "mint",
+        object(
+            "metals",
+            array("iron"),
+            "switches",
+            "mint",
+            "survey",
+            object("kit_emeralds", 16, "fence", fence(1, 14)),
+            "failsafe",
+            NAMESPACE + "pour",
+            "milestones",
+            object("escape", "pour_escaped"),
+            "furnaces_mask_footsteps",
+            true));
     data.structure(
         "mint",
         "mint",
@@ -124,6 +158,15 @@ final class VaultPlacements {
   }
 
   private static void bank(final WorldgenData data) {
+    data.vaultType(
+        "bank",
+        object(
+            "metals", array("gold", "iron", "diamond"),
+            "switches", "bank",
+            "survey", object("kit_emeralds", 24, "fence", fence(2, 30)),
+            "seals", object("unless", "deep_reserve"),
+            "failsafe", NAMESPACE + "cistern",
+            "milestones", object("every_metal", "bank_levels_looted")));
     for (final String g : List.of("plains", "desert", "savanna")) {
       data.structure(
           "bank_" + g,
@@ -158,6 +201,15 @@ final class VaultPlacements {
   }
 
   private static void deepReserve(final WorldgenData data) {
+    data.vaultType(
+        "deep_reserve",
+        object(
+            "metals", array("diamond"),
+            "switches", "deep_reserve",
+            "survey", object("kit_emeralds", 28, "fence", fence(3, 44)),
+            "seals", object(),
+            "failsafe", NAMESPACE + "moat",
+            "milestones", object("quiet_top_prize", "reserve_robbed_quiet")));
     data.structure(
         "deep_reserve",
         "deep_reserve",
@@ -206,6 +258,17 @@ final class VaultPlacements {
   }
 
   private static void blackTreasury(final WorldgenData data) {
+    data.vaultType(
+        "black_treasury",
+        object(
+            "metals",
+            array("netherite"),
+            "switches",
+            "black_treasury",
+            "survey",
+            object("kit_emeralds", 32, "fence", fence(5, 60)),
+            "failsafe",
+            NAMESPACE + "chains"));
     data.structure(
         "black_treasury",
         "black_treasury",

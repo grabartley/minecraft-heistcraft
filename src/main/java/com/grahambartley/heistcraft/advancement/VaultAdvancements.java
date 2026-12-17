@@ -3,13 +3,13 @@ package com.grahambartley.heistcraft.advancement;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.HeistLedger;
 import com.grahambartley.heistcraft.vault.kit.HeistTally;
 import com.grahambartley.heistcraft.vault.loot.BoxLevels;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
-import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -46,19 +46,23 @@ public final class VaultAdvancements {
       final ServerPlayerEntity player,
       final BlockPos box,
       final boolean topPrize) {
+    final VaultType type = VaultTypes.of(world, site.type());
     if (topPrize) {
-      HeistMilestones.ofTopPrize(site.type(), site.run().cleanRuns().contains(player.getUuid()))
+      HeistMilestones.ofTopPrize(type, site.run().cleanRuns().contains(player.getUuid()))
           .forEach(milestone -> ModCriteria.MILESTONE.trigger(player, milestone));
     }
-    if (site.type() == VaultType.BANK) {
-      final LockMetal level = BoxLevels.metalAt(world, site, box);
-      final HeistTally tally =
-          HeistLedger.of(world).update(site.key(), player.getUuid(), run -> run.looted(level));
-      final List<LockMetal> levels = site.type().metals();
-      if (tally.hasLooted(levels)) {
-        ModCriteria.MILESTONE.trigger(player, DoorMilestone.BANK_LEVELS_LOOTED);
-      }
-    }
+    type.milestones()
+        .everyMetal()
+        .ifPresent(
+            milestone -> {
+              final LockMetal level = BoxLevels.metalAt(world, site, box);
+              final HeistTally tally =
+                  HeistLedger.of(world)
+                      .update(site.key(), player.getUuid(), run -> run.looted(level));
+              if (tally.hasLooted(type.metals())) {
+                ModCriteria.MILESTONE.trigger(player, milestone);
+              }
+            });
   }
 
   private static void onLeft(
@@ -67,7 +71,7 @@ public final class VaultAdvancements {
     final VaultRun run = VaultSites.of(world).byKey(site.key()).orElse(site).run();
     final boolean failsafeBegun = run.failsafeRunning() && world.getTime() >= run.failsafeAtTick();
     final boolean fell = ledger.tally(site.key(), player.getUuid()).fell() || !player.isAlive();
-    HeistMilestones.ofEscape(site.type(), failsafeBegun, fell)
+    HeistMilestones.ofEscape(VaultTypes.of(world, site.type()), failsafeBegun, fell)
         .ifPresent(milestone -> ModCriteria.MILESTONE.trigger(player, milestone));
     ledger.close(site.key(), player.getUuid());
   }

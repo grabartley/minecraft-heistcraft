@@ -4,7 +4,10 @@ import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.registry.RegistryKey;
 
 public final class HeistKitPlan {
 
@@ -21,7 +24,10 @@ public final class HeistKitPlan {
 
   private HeistKitPlan() {}
 
-  public static List<KitDeal> deals(final VaultConfig config, final FenceConfig fence) {
+  public static List<KitDeal> deals(
+      final VaultConfig config,
+      final FenceConfig fence,
+      final Map<RegistryKey<VaultType>, VaultType> vaults) {
     final List<KitDeal> deals = new ArrayList<>();
     final boolean noFence = noFenceCanBeFound(config, fence);
     if (noFence) {
@@ -38,11 +44,20 @@ public final class HeistKitPlan {
     if (noFence && config.drillEnabled()) {
       deals.add(KitDeal.tool(KitItem.THERMAL_DRILL, THERMAL_DRILL_EMERALDS, DRILL_STOCK));
     }
-    for (final VaultType type : VaultType.values()) {
-      if (type.generates(config) && (noFence || type == VaultType.WAYSTATION)) {
-        deals.add(KitDeal.surveyOf(SurveyTarget.of(type), surveyPrice(type), SURVEY_STOCK));
-      }
-    }
+    vaults.entrySet().stream()
+        .filter(vault -> vault.getValue().generates(config))
+        .filter(vault -> noFence || vault.getValue().survey().kitSellsBesideFence())
+        .sorted(
+            Comparator.comparingInt(
+                (Map.Entry<RegistryKey<VaultType>, VaultType> vault) ->
+                    vault.getValue().survey().kitEmeralds()))
+        .forEach(
+            vault ->
+                deals.add(
+                    KitDeal.surveyOf(
+                        SurveyTarget.of(vault.getKey()),
+                        vault.getValue().survey().kitEmeralds(),
+                        SURVEY_STOCK)));
     if (!noFence) {
       deals.add(KitDeal.surveyOf(SurveyTarget.HIDEOUT, HIDEOUT_SURVEY_EMERALDS, SURVEY_STOCK));
     }
@@ -51,16 +66,5 @@ public final class HeistKitPlan {
 
   public static boolean noFenceCanBeFound(final VaultConfig config, final FenceConfig fence) {
     return !config.vaultsEnabled() || !fence.fenceEnabled() || fence.hideoutChance() == 0;
-  }
-
-  static int surveyPrice(final VaultType type) {
-    return switch (type) {
-      case WAYSTATION -> 8;
-      case CUSTOMS_HOUSE -> 12;
-      case MINT -> 16;
-      case BANK -> 24;
-      case DEEP_RESERVE -> 28;
-      case BLACK_TREASURY -> 32;
-    };
   }
 }

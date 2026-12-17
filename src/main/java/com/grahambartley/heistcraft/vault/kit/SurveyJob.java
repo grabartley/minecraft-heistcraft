@@ -100,7 +100,7 @@ final class SurveyJob {
       return structure.isIn(StructureTags.VILLAGE);
     }
     return structure.value() instanceof VaultStructure vault
-        && target.equals(SurveyTarget.of(vault.vault()));
+        && target.equals(SurveyTarget.of(vault.vaultKey()));
   }
 
   private void noteKnownSites() {

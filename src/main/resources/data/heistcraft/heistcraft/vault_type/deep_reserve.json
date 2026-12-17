@@ -1,0 +1,18 @@
+{
+  "metals": [
+    "diamond"
+  ],
+  "switches": "deep_reserve",
+  "survey": {
+    "kit_emeralds": 28,
+    "fence": {
+      "level": 3,
+      "emeralds": 44
+    }
+  },
+  "seals": {},
+  "failsafe": "heistcraft:moat",
+  "milestones": {
+    "quiet_top_prize": "reserve_robbed_quiet"
+  }
+}

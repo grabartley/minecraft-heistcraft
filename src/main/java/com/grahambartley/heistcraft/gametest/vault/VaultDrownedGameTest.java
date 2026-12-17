@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.VaultDrowned;
 import com.grahambartley.heistcraft.vault.enemy.VaultPostings;
 import com.grahambartley.heistcraft.vault.failsafe.WardenCall;
@@ -33,7 +33,8 @@ public final class VaultDrownedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void postsInWaterFillAtFirstEntryAndGoWhenTheVaultReArms(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     final ServerWorld world = context.getWorld();
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context)
@@ -56,7 +57,8 @@ public final class VaultDrownedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theFloodBringsOneDrownedThroughEachSluice(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     final ServerWorld world = context.getWorld();
     rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(3, 2, 7));
     rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(5, 2, 7));
@@ -69,7 +71,8 @@ public final class VaultDrownedGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aDrownedTheReArmCouldNotReachLeavesByItselfAndKeepsItsStampWhenSaved(
       TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     final ServerWorld world = context.getWorld();
     rig.with(VaultFixture.FLUID_SOURCE, new BlockPos(3, 2, 7));
     VaultDrowned.riseWithTheTide(world, rig.site());
@@ -86,7 +89,8 @@ public final class VaultDrownedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aWardenCalledByALastAlarmLeavesByItself(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.DIAMOND);
     final ServerWorld world = context.getWorld();
     rig.with(VaultFixture.WARDEN_POST, new BlockPos(2, 1, 2));
     WardenCall.call(world, rig.site());
@@ -100,7 +104,8 @@ public final class VaultDrownedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aFallToQuietSendsTheTideHomeAndLeavesThePatrol(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     final ServerWorld world = context.getWorld();
     context.setBlockState(WATER, Blocks.WATER);
     rig.with(VaultFixture.DROWNED_POST, WATER.up());
@@ -124,7 +129,8 @@ public final class VaultDrownedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void anAlarmBeforeAnyEntryStillPostsThePatrol(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     final ServerWorld world = context.getWorld();
     context.setBlockState(WATER, Blocks.WATER);
     rig.with(VaultFixture.DROWNED_POST, WATER.up());

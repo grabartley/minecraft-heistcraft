@@ -67,7 +67,7 @@ public final class VaultRestoration {
   private static void restore(
       final ServerWorld world, final VaultSite site, final RestoreJob job, final ChunkPos chunk) {
     if (job.afterFailsafe()) {
-      VaultFailsafes.of(site.type()).restoreIn(world, site, chunk);
+      VaultFailsafes.at(world, site).restoreIn(world, site, chunk);
       VaultShutters.raiseIn(world, site, chunk);
       VaultLamps.showIn(world, site, chunk);
     }

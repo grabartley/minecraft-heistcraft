@@ -9,7 +9,7 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.Lockpicks;
 import com.grahambartley.heistcraft.locksmith.Locksmiths;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
@@ -41,7 +41,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aSkeletonKeyOpensOneSealedDoorAndBreaks(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.skeletonKey()));
     rig.use(player);
     context.assertFalse(rig.lock().locked(), "The key should turn a sealed lock");
@@ -52,7 +52,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aSkeletonKeyCannotTurnNetherite(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.skeletonKey()));
     rig.use(player);
     context.assertTrue(rig.lock().locked(), "Netherite stays locked");
@@ -77,7 +77,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-relic-off", tickLimit = LIMIT)
   public void aSkeletonKeyTurnedOffDoesNothing(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.skeletonKey()));
     VaultLootSupport.withVaults(
         vaults -> vaults.withSkeletonKeyEnabled(false), () -> rig.use(player));
@@ -89,7 +89,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aSovereignKeyOpensNetheriteAndIsUsedUp(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.sovereignKey()));
     rig.use(player);
     context.assertFalse(rig.lock().locked(), "The Sovereign Key should open netherite");
@@ -99,7 +99,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aSovereignKeyFitsOnlyNetherite(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerPlayerEntity player = holder(context, new ItemStack(VaultItems.sovereignKey()));
     rig.use(player);
     context.assertTrue(rig.lock().locked(), "Iron stays locked");
@@ -110,7 +110,7 @@ public final class VaultRelicGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aPickIsRefusedAtANetheriteDoor(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = holder(context, new ItemStack(LockItems.lockpick()));
     final ServerPlayerEntity whisperer = holder(context, new ItemStack(VaultItems.whisperPick()));
     player.setSneaking(true);

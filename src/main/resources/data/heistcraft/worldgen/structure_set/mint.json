@@ -7,7 +7,7 @@
   ],
   "placement": {
     "type": "heistcraft:vault",
-    "vault": "mint",
+    "vault": "heistcraft:mint",
     "spacing": 96,
     "separation": 30,
     "salt": 1740213

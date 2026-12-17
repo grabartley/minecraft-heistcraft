@@ -6,7 +6,7 @@ import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.when
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.AuditorEntity;
 import com.grahambartley.heistcraft.vault.enemy.AuditorPhase;
 import com.grahambartley.heistcraft.vault.enemy.AuditorScaling;
@@ -57,7 +57,7 @@ public final class AuditorGameTest implements FabricGameTest {
   }
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+    return VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context, final BlockPos pos) {

@@ -5,7 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,7 @@ class FenceDealTest {
   void taught(final int level, final int emeralds, final int xp) {
     assertEquals(xp, FenceDeal.taught(level, FenceGood.ROPE_CUTTERS, emeralds));
     assertEquals(xp, FenceDeal.of(level, FenceGood.ROPE_CUTTERS, emeralds, 4).xp());
-    assertEquals(xp, FenceDeal.survey(level, VaultType.BANK, emeralds).xp());
+    assertEquals(xp, FenceDeal.survey(level, VaultTypes.BANK, emeralds).xp());
   }
 
   @ParameterizedTest
@@ -44,7 +45,7 @@ class FenceDealTest {
   @Test
   @DisplayName("a survey sells two maps")
   void surveyStock() {
-    assertEquals(2, FenceDeal.survey(2, VaultType.BANK, 30).stock());
+    assertEquals(2, FenceDeal.survey(2, VaultTypes.BANK, 30).stock());
   }
 
   @ParameterizedTest
@@ -54,7 +55,11 @@ class FenceDealTest {
     final int waystationPays = 10;
     final int toApprentice = 10;
     final List<FenceDeal> novice =
-        FencePlan.deals(1, VAULTS, FenceConfig.DEFAULT.withFencePriceScale(priceScale));
+        FencePlan.deals(
+            1,
+            VAULTS,
+            FenceConfig.DEFAULT.withFencePriceScale(priceScale),
+            ShippedVaultTypes.all());
     final List<FenceDeal> gear =
         novice.stream().filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS).toList();
     assertEquals(

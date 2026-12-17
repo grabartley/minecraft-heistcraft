@@ -36,6 +36,7 @@ public final class Vaults {
     VaultBlocks.register();
     VaultAlarmBlocks.register();
     VaultDecorBlocks.register();
+    VaultTypes.register();
     VaultWorldgen.register();
     VaultEnemies.register();
     DepositBoxes.register();

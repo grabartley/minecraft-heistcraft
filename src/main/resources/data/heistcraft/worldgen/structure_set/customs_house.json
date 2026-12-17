@@ -11,7 +11,7 @@
   ],
   "placement": {
     "type": "heistcraft:vault",
-    "vault": "customs_house",
+    "vault": "heistcraft:customs_house",
     "spacing": 84,
     "separation": 27,
     "salt": 1740212

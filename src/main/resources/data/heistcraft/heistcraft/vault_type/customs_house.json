@@ -1,0 +1,17 @@
+{
+  "metals": [
+    "copper"
+  ],
+  "switches": "customs_house",
+  "survey": {
+    "kit_emeralds": 12,
+    "fence": {
+      "level": 1,
+      "emeralds": 12
+    }
+  },
+  "failsafe": "heistcraft:tidewatch",
+  "milestones": {
+    "escape": "flood_escaped"
+  }
+}

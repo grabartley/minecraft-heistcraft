@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.kit;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.locksmith.LocksmithTrades;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -25,7 +26,11 @@ public final class HeistKitOffers {
     }
     final TradeOfferList offers = locksmith.getOffers();
     final HeistCraftConfig config = ServerConfigHolder.current();
-    final List<KitDeal> deals = HeistKitPlan.deals(config.vaults(), config.fence());
+    final List<KitDeal> deals =
+        HeistKitPlan.deals(
+            config.vaults(),
+            config.fence(),
+            VaultTypes.all(locksmith.getWorld().getRegistryManager()));
     offers.removeIf(
         offer ->
             VaultKit.isKit(offer.getSellItem())

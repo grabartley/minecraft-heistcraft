@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import java.util.List;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -22,7 +22,7 @@ class VaultExitsTest {
   private static final VaultSite SITE =
       VaultSite.fresh(
               new ChunkPos(0, 0),
-              VaultType.MINT,
+              VaultTypes.MINT,
               new BlockBox(0, 0, 0, 200, 100, 200),
               List.of(WARD),
               ENTRANCE)
@@ -58,7 +58,7 @@ class VaultExitsTest {
   @DisplayName("with no door the way out is the entrance")
   void noDoor() {
     final VaultSite bare =
-        VaultSite.fresh(new ChunkPos(0, 0), VaultType.MINT, WARD, List.of(WARD), ENTRANCE);
+        VaultSite.fresh(new ChunkPos(0, 0), VaultTypes.MINT, WARD, List.of(WARD), ENTRANCE);
     assertEquals(ENTRANCE, VaultExits.wayOutOf(bare, WARD));
     assertTrue(VaultExits.keptClear(bare, ENTRANCE));
     assertFalse(VaultExits.keptClear(bare, DOOR));

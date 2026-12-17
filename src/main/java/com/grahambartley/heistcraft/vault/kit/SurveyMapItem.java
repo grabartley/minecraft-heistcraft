@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit;
 
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -39,6 +39,6 @@ public final class SurveyMapItem extends Item {
   }
 
   static SurveyTarget target(final ItemStack stack) {
-    return stack.getOrDefault(VaultKit.surveyTarget(), SurveyTarget.of(VaultType.WAYSTATION));
+    return stack.getOrDefault(VaultKit.surveyTarget(), SurveyTarget.of(VaultTypes.WAYSTATION));
   }
 }

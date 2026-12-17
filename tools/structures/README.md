@@ -23,8 +23,9 @@ Writes every generated file:
 | `structure/village/<biome>/locksmith_shop.nbt` | The five locksmith shops, read from the repo and patched |
 | `worldgen/structure/`, `worldgen/structure_set/`, `worldgen/template_pool/vault/`, `worldgen/processor_list/vault/` | Each vault's structure, placement, pools and weathering |
 | `tags/worldgen/structure/`, `tags/worldgen/biome/has_structure/` | The structure and biome tags |
+| `heistcraft/vault_type/` | Each vault's facts: lock metals, survey prices, Seals, failsafe and advancements |
 
-It builds everything in `tools/structures/build/structures-generate/` first, then copies into `src` only the files whose content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. A file in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes any more is deleted, so hand-made files cannot live in those folders. When it finishes it prints `Generated <n> files, rewrote <k> and deleted <m>.`
+It builds everything in `tools/structures/build/structures-generate/` first, then copies into `src` only the files whose content changed. A template counts as changed when its decoded NBT differs, so different gzip bytes alone never touch a file. A file in `structure/`, `worldgen/`, `tags/worldgen/` or `heistcraft/vault_type/` that no code writes any more is deleted, so hand-made files cannot live in those folders. When it finishes it prints `Generated <n> files, rewrote <k> and deleted <m>.`
 
 It fails, with the missing keys listed and nothing in `src` changed, if a lore book or notice sign uses a translation key that `src/main/resources/assets/heistcraft/lang/en_us.json` does not have:
 
@@ -44,7 +45,7 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 |---|---|
 | `differs: <path>` | The generator writes something different from the file in the repo |
 | `not shipped: <path>` | The generator writes a file the repo does not have |
-| `not generated: <path>` | A file sits in `structure/`, `worldgen/` or `tags/worldgen/` that no code writes |
+| `not generated: <path>` | A file sits in `structure/`, `worldgen/`, `tags/worldgen/` or `heistcraft/vault_type/` that no code writes |
 | `lore keys missing from en_us.json: ...` | As for `generateStructures` |
 
 `./gradlew check` runs this task, so CI fails if a generated file and its code are out of step. It is skipped when the generator, the files it checks and `en_us.json` are all unchanged. To fix any failure other than a missing lore key, run `generateStructures` and commit what it changed.
@@ -65,7 +66,7 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 | `template` | The template being built, block states, fence and wall connections, and saving to NBT |
 | `decor` | Shared parts: doors, roofs, stairs, books, signs, furnishing, vault fixtures such as markers, boxes and lamps, and the lore key check |
 | `world` | The reinforced jacket around a vault room, and template pools |
-| `data` | Each vault's structure, placement, biome tags and processor lists |
+| `data` | Each vault's facts, structure, placement, biome tags and processor lists |
 | `vaults` | One package per structure: `waystation`, `customs`, `mint`, `bank`, `reserve`, `treasury`, `hideout` and `village` |
 
 ## Lore books

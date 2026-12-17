@@ -1,15 +1,18 @@
 package com.grahambartley.heistcraft.vault.deed;
 
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
-public record DeedRecord(long site, VaultType type, Identifier dimension, BlockPos entrance) {
+public record DeedRecord(
+    long site, RegistryKey<VaultType> type, Identifier dimension, BlockPos entrance) {
 
   public static final Codec<DeedRecord> CODEC =
       RecordCodecBuilder.create(
@@ -17,7 +20,7 @@ public record DeedRecord(long site, VaultType type, Identifier dimension, BlockP
               instance
                   .group(
                       Codec.LONG.fieldOf("site").forGetter(DeedRecord::site),
-                      VaultType.CODEC.fieldOf("type").forGetter(DeedRecord::type),
+                      VaultTypes.KEY_CODEC.fieldOf("type").forGetter(DeedRecord::type),
                       Identifier.CODEC.fieldOf("dimension").forGetter(DeedRecord::dimension),
                       BlockPos.CODEC.fieldOf("entrance").forGetter(DeedRecord::entrance))
                   .apply(instance, DeedRecord::new));
@@ -26,7 +29,7 @@ public record DeedRecord(long site, VaultType type, Identifier dimension, BlockP
       PacketCodec.tuple(
           PacketCodecs.VAR_LONG,
           DeedRecord::site,
-          PacketCodecs.STRING.xmap(id -> VaultType.named(id).orElseThrow(), VaultType::id),
+          VaultTypes.KEY_PACKET_CODEC,
           DeedRecord::type,
           Identifier.PACKET_CODEC,
           DeedRecord::dimension,

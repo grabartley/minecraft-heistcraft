@@ -8,7 +8,7 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirements;
@@ -58,7 +58,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
   private static final BlockPos RESCUE = new BlockPos(7, 1, 6);
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static ServerPlayerEntity holder(final TestContext context, final ItemStack deed) {
@@ -299,14 +299,15 @@ public final class VaultDeedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-deed-abandon", tickLimit = LIMIT)
   public void anAbandonedVaultStopsItsFailsafeAndDrains(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerWorld world = context.getWorld();
     final BlockPos source = new BlockPos(8, 5, 8);
     rig.with(VaultFixture.FLUID_SOURCE, source);
     rig.heatTo(95);
     final long at = world.getTime();
     VaultSites.of(world).updateRun(rig.site().key(), run -> run.withFailsafe(at, 0, 0L));
-    VaultFailsafes.of(VaultType.MINT).run(world, rig.site(), 0L);
+    VaultFailsafes.of(VaultTypes.of(context.getWorld(), VaultTypes.MINT))
+        .run(world, rig.site(), 0L);
     context.assertTrue(context.getBlockState(source).isOf(Blocks.LAVA), "The pour should start");
     final long key = rig.site().key();
     VaultRetirement.abandon(world, rig.site());
@@ -325,7 +326,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-deed-parked", tickLimit = LIMIT)
   public void aRetiredSiteDoesNotHoldARestoreAtItsLastBand(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerWorld world = context.getWorld();
     final long key = rig.site().key();
     VaultRestoration.afterFailsafe(world, rig.site());
@@ -340,7 +341,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-deed-abandon-door", tickLimit = LIMIT)
   public void anAbandonedVaultLeavesItsDoorUnlockedWithNoKey(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerWorld world = context.getWorld();
     final long key = rig.site().key();
     final BlockPos door = rig.door().origin();

@@ -30,7 +30,8 @@ public final class StructureGenerator {
   static final String USAGE =
       "usage: StructureGenerator write <data root> <lang file> <scratch folder>\n"
           + "       StructureGenerator check <data root> <lang file> <scratch folder>";
-  static final List<String> OWNED_FOLDERS = List.of("structure", "worldgen", "tags/worldgen");
+  static final List<String> OWNED_FOLDERS =
+      List.of("structure", "worldgen", "tags/worldgen", "heistcraft/vault_type");
 
   static final List<Vault> VAULTS =
       List.of(

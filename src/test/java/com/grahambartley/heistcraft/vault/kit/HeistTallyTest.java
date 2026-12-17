@@ -6,7 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 class HeistTallyTest {
 
-  private static final List<LockMetal> BANK = VaultType.BANK.metals();
+  private static final List<LockMetal> BANK = ShippedVaultTypes.of(VaultTypes.BANK).metals();
 
   @Test
   @DisplayName("a bank job needs every level")

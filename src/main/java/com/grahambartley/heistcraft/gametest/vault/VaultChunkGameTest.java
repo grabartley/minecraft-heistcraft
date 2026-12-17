@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.failsafe.FailsafeCells;
 import com.grahambartley.heistcraft.vault.failsafe.RestoreJob;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
@@ -45,7 +45,7 @@ public final class VaultChunkGameTest implements FabricGameTest {
     final BlockBox bounds = BlockBox.create(corner, corner.add(9, 8, 9));
     final VaultSite site =
         VaultSite.fresh(
-                new ChunkPos(chunk, FAR_CHUNK), VaultType.MINT, bounds, List.of(bounds), corner)
+                new ChunkPos(chunk, FAR_CHUNK), VaultTypes.MINT, bounds, List.of(bounds), corner)
             .withFixture(VaultFixture.LAMP, corner.up())
             .withFixture(VaultFixture.FLUID_SOURCE, corner.add(4, 4, 4));
     return site.withRun(

@@ -3,10 +3,13 @@ package com.grahambartley.heistcraft.vault.world;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.CheckedRandom;
@@ -26,7 +29,7 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
                   .and(Spread.CODEC.forGetter(VaultPlacement::spread))
                   .apply(instance, VaultPlacement::new));
 
-  private final VaultType vault;
+  private final RegistryEntry<VaultType> vault;
 
   public VaultPlacement(
       final Vec3i locateOffset,
@@ -47,10 +50,6 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
     this.vault = spread.vault();
   }
 
-  public VaultType vault() {
-    return vault;
-  }
-
   private Spread spread() {
     return new Spread(vault, baseSpacing(), baseSeparation(), getSpreadType());
   }
@@ -66,7 +65,8 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
   @Override
   public int getSpacing() {
     final VaultConfig config = ServerConfigHolder.current().vaults();
-    return VaultSpread.scaled(baseSpacing(), config.vaultRarity(), vault.rarityPercent(config));
+    return VaultSpread.scaled(
+        baseSpacing(), config.vaultRarity(), vault.value().rarityPercent(config));
   }
 
   @Override
@@ -74,7 +74,8 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
     final VaultConfig config = ServerConfigHolder.current().vaults();
     return VaultSpread.separation(
         getSpacing(),
-        VaultSpread.scaled(baseSeparation(), config.vaultRarity(), vault.rarityPercent(config)));
+        VaultSpread.scaled(
+            baseSeparation(), config.vaultRarity(), vault.value().rarityPercent(config)));
   }
 
   @Override
@@ -95,14 +96,17 @@ public final class VaultPlacement extends RandomSpreadStructurePlacement {
     return VaultWorldgen.placementType();
   }
 
-  public record Spread(VaultType vault, int spacing, int separation, SpreadType spreadType) {
+  public record Spread(
+      RegistryEntry<VaultType> vault, int spacing, int separation, SpreadType spreadType) {
 
     static final MapCodec<Spread> CODEC =
         RecordCodecBuilder.mapCodec(
             instance ->
                 instance
                     .group(
-                        VaultType.CODEC.fieldOf("vault").forGetter(Spread::vault),
+                        RegistryFixedCodec.of(VaultTypes.REGISTRY)
+                            .fieldOf("vault")
+                            .forGetter(Spread::vault),
                         Codec.intRange(1, LARGEST_SPREAD)
                             .fieldOf("spacing")
                             .forGetter(Spread::spacing),

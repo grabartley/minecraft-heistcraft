@@ -7,7 +7,7 @@
   ],
   "placement": {
     "type": "heistcraft:vault",
-    "vault": "black_treasury",
+    "vault": "heistcraft:black_treasury",
     "spacing": 108,
     "separation": 36,
     "salt": 1740216

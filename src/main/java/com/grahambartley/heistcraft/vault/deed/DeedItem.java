@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.deed;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.relic.SealedDoorTool;
@@ -87,7 +88,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
                 ? Text.translatable(BLANK_KEY)
                 : Text.translatable(
                     TOOLTIP_KEY,
-                    Text.translatable(STRUCTURE_KEY_PREFIX + deed.type().id()),
+                    Text.translatable(STRUCTURE_KEY_PREFIX + VaultTypes.name(deed.type())),
                     deed.entrance().getX(),
                     deed.entrance().getZ()))
             .formatted(Formatting.GRAY));

@@ -54,7 +54,7 @@ public final class WorldgenData {
             "type",
             NAMESPACE + "vault",
             "vault",
-            vault,
+            NAMESPACE + vault,
             "biomes",
             "#" + NAMESPACE + "has_structure/" + tag,
             "step",
@@ -103,11 +103,15 @@ public final class WorldgenData {
             "placement",
             object(
                 "type", NAMESPACE + "vault",
-                "vault", vault,
+                "vault", NAMESPACE + vault,
                 "spacing", spacing,
                 "separation", separation,
                 "salt", salt)));
     write("tags/worldgen/structure/" + name, object("replace", false, "values", values));
+  }
+
+  void vaultType(final String name, final Map<String, Object> facts) {
+    write("heistcraft/vault_type/" + name, facts);
   }
 
   void biomes(final String tag, final Object... values) {

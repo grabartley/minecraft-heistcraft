@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import net.minecraft.util.math.BlockBox;
@@ -20,7 +20,7 @@ class VaultSiteTest {
   private static final BlockBox WARD = new BlockBox(5, 1, 5, 10, 5, 10);
   private static final VaultSite SITE =
       VaultSite.fresh(
-          new ChunkPos(1, 2), VaultType.BANK, BOUNDS, List.of(WARD), new BlockPos(0, 1, 0));
+          new ChunkPos(1, 2), VaultTypes.BANK, BOUNDS, List.of(WARD), new BlockPos(0, 1, 0));
 
   @Test
   @DisplayName("a site knows what lies inside it and inside its ward")

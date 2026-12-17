@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
 import com.grahambartley.heistcraft.sound.DoorSoundEvents;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.alarm.VaultLampBlock;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutterBlock;
@@ -46,7 +46,7 @@ public final class VaultAlarmGameTest implements FabricGameTest {
     context.setBlockState(SHUTTER, VaultAlarmBlocks.shutter());
     context.setBlockState(BELL, Blocks.BELL);
     context.setBlockState(CUT_BELL, Blocks.BELL);
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     context.setBlockState(LAMP, VaultAlarmBlocks.lamp());
     context.setBlockState(SHUTTER, VaultAlarmBlocks.shutter());
     return rig.with(VaultFixture.LAMP, LAMP)

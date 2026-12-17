@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultPosting;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -34,9 +33,7 @@ public final class VaultDrowned {
   }
 
   static void patrol(final ServerWorld world, final VaultSite site) {
-    if (site.type() == VaultType.CUSTOMS_HOUSE) {
-      site.fixtures(VaultFixture.DROWNED_POST).forEach(post -> stand(world, site, post));
-    }
+    site.fixtures(VaultFixture.DROWNED_POST).forEach(post -> stand(world, site, post));
   }
 
   private static void onFixtureFound(

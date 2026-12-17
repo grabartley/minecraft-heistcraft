@@ -1,6 +1,6 @@
 {
   "type": "heistcraft:vault",
-  "vault": "customs_house",
+  "vault": "heistcraft:customs_house",
   "biomes": "#heistcraft:has_structure/customs_house_cold",
   "step": "surface_structures",
   "spawn_overrides": {

@@ -4,75 +4,137 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.mojang.serialization.JsonOps;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class VaultTypeTest {
 
   private static final VaultConfig ON = VaultConfig.DEFAULT.withVaultsEnabled(true);
   private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
 
-  @ParameterizedTest
-  @CsvSource({
-    "WAYSTATION,GOLD",
-    "CUSTOMS_HOUSE,COPPER",
-    "MINT,IRON",
-    "BANK,DIAMOND",
-    "DEEP_RESERVE,DIAMOND",
-    "BLACK_TREASURY,NETHERITE"
-  })
-  @DisplayName("each structure carries the top lock the PRD states")
-  void topLock(final VaultType type, final LockMetal metal) {
-    assertEquals(metal, type.topMetal());
+  private static VaultType shipped(final String name) {
+    return ShippedVaultTypes.of(VaultTypes.key(name));
   }
 
-  @ParameterizedTest
-  @EnumSource(VaultType.class)
-  @DisplayName("a structure is found by its id, and nothing generates with vaults off")
-  void named(final VaultType type) {
-    assertEquals(Optional.of(type), VaultType.named(type.id()));
-    assertFalse(type.generates(OFF));
-    assertTrue(type.generates(ON));
-    assertEquals(100, type.rarityPercent(ON));
+  private static VaultType parsed(final String json) {
+    return VaultType.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).getOrThrow();
   }
 
   @Test
-  @DisplayName("an unknown id finds nothing")
-  void unknown() {
-    assertEquals(Optional.empty(), VaultType.named("castle"));
+  @DisplayName("six vault types ship")
+  void sixShip() {
+    assertEquals(
+        List.of(
+            VaultTypes.BANK,
+            VaultTypes.BLACK_TREASURY,
+            VaultTypes.CUSTOMS_HOUSE,
+            VaultTypes.DEEP_RESERVE,
+            VaultTypes.MINT,
+            VaultTypes.WAYSTATION),
+        List.copyOf(ShippedVaultTypes.all().keySet()));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "waystation,GOLD",
+    "customs_house,COPPER",
+    "mint,IRON",
+    "bank,DIAMOND",
+    "deep_reserve,DIAMOND",
+    "black_treasury,NETHERITE"
+  })
+  @DisplayName("each structure carries the top lock the PRD states")
+  void topLock(final String name, final LockMetal metal) {
+    assertEquals(metal, shipped(name).topMetal());
+  }
+
+  @Test
+  @DisplayName("the Bank locks its levels in gold, iron and diamond")
+  void bankLevels() {
+    assertEquals(
+        List.of(LockMetal.GOLD, LockMetal.IRON, LockMetal.DIAMOND), shipped("bank").metals());
+  }
+
+  @Test
+  @DisplayName("nothing generates with vaults off, and each type reads its rarity at 100%")
+  void vaultsOff() {
+    for (final VaultType type : ShippedVaultTypes.all().values()) {
+      assertFalse(type.generates(OFF));
+      assertTrue(type.generates(ON));
+      assertEquals(100, type.rarityPercent(ON));
+    }
   }
 
   @Test
   @DisplayName("each structure answers to its own toggle")
   void toggles() {
-    assertFalse(VaultType.WAYSTATION.generates(ON.withWaystationEnabled(false)));
-    assertFalse(VaultType.CUSTOMS_HOUSE.generates(ON.withCustomsHouseEnabled(false)));
-    assertFalse(VaultType.MINT.generates(ON.withMintEnabled(false)));
-    assertFalse(VaultType.BANK.generates(ON.withBankEnabled(false)));
-    assertFalse(VaultType.DEEP_RESERVE.generates(ON.withDeepReserveEnabled(false)));
-    assertFalse(VaultType.BLACK_TREASURY.generates(ON.withBlackTreasuryEnabled(false)));
+    assertFalse(shipped("waystation").generates(ON.withWaystationEnabled(false)));
+    assertFalse(shipped("customs_house").generates(ON.withCustomsHouseEnabled(false)));
+    assertFalse(shipped("mint").generates(ON.withMintEnabled(false)));
+    assertFalse(shipped("bank").generates(ON.withBankEnabled(false)));
+    assertFalse(shipped("deep_reserve").generates(ON.withDeepReserveEnabled(false)));
+    assertFalse(shipped("black_treasury").generates(ON.withBlackTreasuryEnabled(false)));
   }
 
   @Test
   @DisplayName("the Black Treasury needs a source of Seals")
   void treasuryNeedsSeals() {
-    assertTrue(VaultType.BLACK_TREASURY.generates(ON.withDeepReserveEnabled(false)));
-    assertTrue(VaultType.BLACK_TREASURY.generates(ON.withBankEnabled(false)));
-    assertFalse(
-        VaultType.BLACK_TREASURY.generates(
-            ON.withDeepReserveEnabled(false).withBankEnabled(false)));
+    final VaultType treasury = shipped("black_treasury");
+    assertTrue(treasury.generates(ON.withDeepReserveEnabled(false)));
+    assertTrue(treasury.generates(ON.withBankEnabled(false)));
+    assertFalse(treasury.generates(ON.withDeepReserveEnabled(false).withBankEnabled(false)));
   }
 
   @Test
   @DisplayName("each structure reads its own rarity")
   void rarity() {
-    assertEquals(150, VaultType.MINT.rarityPercent(ON.withMintRarity(150)));
-    assertEquals(100, VaultType.BANK.rarityPercent(ON.withMintRarity(150)));
+    assertEquals(150, shipped("mint").rarityPercent(ON.withMintRarity(150)));
+    assertEquals(100, shipped("bank").rarityPercent(ON.withMintRarity(150)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "deep_reserve,true,true",
+    "deep_reserve,false,true",
+    "bank,true,false",
+    "bank,false,true",
+    "mint,false,false"
+  })
+  @DisplayName("a Seal comes from a Reserve, or from the Bank when Reserves are off")
+  void seals(final String name, final boolean reserves, final boolean due) {
+    assertEquals(due, shipped(name).dropsSeals(ON.withDeepReserveEnabled(reserves)));
+  }
+
+  @Test
+  @DisplayName("a vault named only in data needs no switch and follows the global options")
+  void dataOnlyVault() {
+    final VaultType vault = parsed("{\"metals\": [\"iron\"], \"survey\": {\"kit_emeralds\": 9}}");
+
+    assertTrue(vault.generates(ON.withMintEnabled(false)));
+    assertFalse(vault.generates(OFF));
+    assertEquals(100, vault.rarityPercent(ON.withMintRarity(150)));
+    assertFalse(vault.dropsSeals(ON));
+    assertEquals(Optional.empty(), vault.failsafe());
+    assertEquals(VaultType.Milestones.NONE, vault.milestones());
+    assertFalse(vault.furnacesMaskFootsteps());
+  }
+
+  @Test
+  @DisplayName("a vault type with no metals does not load")
+  void needsAMetal() {
+    assertTrue(
+        VaultType.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString("{\"metals\": [], \"survey\": {\"kit_emeralds\": 9}}"))
+            .isError());
   }
 }

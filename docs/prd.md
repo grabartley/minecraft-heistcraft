@@ -297,7 +297,7 @@ Every vault can be robbed three ways: Ghost (unseen), Con (in disguise) and Loud
 | WAYS-2 | Each vault template holds 2 to 4 side entry sockets. Each run opens `sideEntriesOpen` of them, 2 by default, and one of them is always of the vault's favoured approach. The rest are bricked up with shell for that run |
 | WAYS-3 | A side entry is one of five kinds. A sewer grate opens with a crowbar in 4 seconds. A roof hatch is reached by grappling hook and opens by hand. A vent is a 1 by 1 crawl, 6 to 12 blocks long, taken in the swimming pose. A weak wall opens only to a breaching charge or a sticky bomb, and raises heat to alarm. A staff door opens with a staff key, from a pickpocketed guard (COOP-5) or a forged copy (PLAN-9) |
 | WAYS-4 | A Counting Order uniform is worn in the chest slot, with an armour value of 3. While a player wears one inside a Counting Order structure and their suspicion is below 100, trespassing (HEIST-11) is not a crime |
-| WAYS-5 | Each disguised player has a suspicion value from 0 to 100 per structure, shown under the heat panel. While a guard can see them it rises by 5 a second within 4 blocks of him, 10 while they sprint, 15 while they hold a weapon other than a pocket pistol or a concealed gun (5.9), 10 while they carry a loot bag, and 8 while they stand in a vault room or barracks. Rates add up and are scaled by `suspicionGain`. It falls by 5 a second while no guard can see them |
+| WAYS-5 | Each disguised player has a suspicion value from 0 to 100 per structure, shown under the heat panel. While a guard can see them it rises by 5 a second within 4 blocks of him, 10 while they sprint, 15 while they hold a weapon other than a pocket pistol or a concealed gun (5.9), 10 while they carry a loot bag, and 8 while they stand in a vault room or barracks. Rates add up and are scaled by `suspicionGain`, and halved for a run with forged papers (REP-2). It falls by 5 a second while no guard can see them |
 | WAYS-6 | A crime seen by a guard sets that player's suspicion to 100 at once |
 | WAYS-7 | At 100 the player's cover is blown: heat rises to alarm, and their uniform is burned for that structure until it re-arms, so it no longer disguises them there |
 | WAYS-8 | At alarm, each barracks squad leaves its lockers open. A barracks holds 2 to 4 lockers, and each rolls the `gameplay/vault_locker` table once per player, so a Loud run has loot that a quiet run cannot reach |
@@ -516,7 +516,7 @@ Prices are in stolen emeralds, scaled by `fencePriceScale`.
 | Expert | Rifled barrel | 18 |
 | Master | Marksman rifle | 48 |
 | Master | 8x scope, sculk lens | 24 each |
-| Master | Precision bolt (BENCH-3) | 20 each |
+| Master | Precision bolt | 20 |
 
 Each deposit box roll has a 5% chance of one Fence-only mod from the vault's tier or below, and each top prize a 25% chance of one Fence-only part. Vault tiers match Fence levels: Waystation Novice, Customs House and Mint Apprentice, Bank Journeyman, Deep Reserve Expert, Black Treasury Master.
 
@@ -545,7 +545,7 @@ Planning is optional, and a planned run is safer and pays 15% more. A blind run 
 | Prep job | How | Advantage |
 |---|---|---|
 | Uniforms | Rob a tax caravan (JOB-1) | Each of its 4 escorts drops a Counting Order uniform when knocked out or killed |
-| Key impression | Hold a wax tablet (a honeycomb and a paper) against a guard's key ring for 3 seconds while pickpocketing him (COOP-5) | At the bench, the impression and an iron ingot make one staff key for that structure. It opens every staff door there until the structure re-arms |
+| Key impression | Hold a wax tablet (a honeycomb and a paper) against a guard's key ring for 3 seconds while pickpocketing him (COOP-5) | At the Locksmith's Bench, the impression and an iron ingot make one staff key for that structure. It opens every staff door there until the structure re-arms |
 | Duty roster | Take the Duty Roster book from a Clerk's desk in the structure or from a caravan | The Blueprint shows when the next shift change (COOP-4) comes |
 | Bullion run | Rob a minecart bullion run (JOB-6) | 2 breaching charges, on top of the bullion |
 
@@ -618,7 +618,7 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. O
 |---|---|
 | WANTED-1 | A witness is a Counting Order member, a villager or an iron golem with a clear line of sight to the player within 16 blocks. A crime is any act HEIST-11 lists, and any weapon used on a villager or iron golem |
 | WANTED-2 | A player wearing a heist mask in the head slot is never identified. A crime they commit raises structure heat as usual and never their wanted level |
-| WANTED-3 | A level falls by one after `wantedDecayDays`, 2 in-game days by default, with no new seen crime. It falls twice as fast while the player is more than 1000 blocks from where the level was last raised |
+| WANTED-3 | A level falls by one after `wantedDecayDays`, 2 in-game days by default, with no new seen crime. It falls twice as fast while the player is more than 1000 blocks from where the level was last raised, or while they sleep in their Safe House Bed (HIDE-1) |
 | WANTED-4 | Identification records the player's 4 armour slots and their mount. Changing at least 2 of the 4 armour items, out of sight of every witness, lowers the level by one, once per level |
 | WANTED-5 | A Fence lowers the level by one for 8 stolen emeralds at level 1, 16 at level 2 and 32 at level 3 |
 | WANTED-6 | At level 3, every `bountyIntervalMinutes` of real time, 20 by default, a bounty party of 1 Bailiff and 3 Turnkeys spawns on the surface 64 to 96 blocks from the player and hunts them. A party gives up when the player is more than 160 blocks away for 60 seconds, or when the level falls |
@@ -633,7 +633,7 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. O
 
 **Actor:** the player without the key.
 
-Heist gear opens approaches rather than adding damage. Each item has one recipe, and most are also on the Fence's shelf from the level shown. Guns, stealth weapons and explosives follow in 5.8.
+Heist gear opens approaches rather than adding damage. Each item but the uniform has one recipe, and most are also on the Fence's shelf from the level shown. Guns, stealth weapons and explosives follow in 5.8.
 
 | ID | Item | Made from | What it does | Fence |
 |---|---|---|---|---|
@@ -693,7 +693,7 @@ HeistCraft's guns are modern: magazines, cartridges and quick reloads, on the sa
 | Carbine | Two | 20-round magazine, rifle rounds | 8 | Bursts of 3, 2 ticks apart, 8 ticks between bursts | 40 and 80 | 0.5° and 4° | 2° a shot | 2.0 s and 2.6 s | 64 | 900 |
 | Marksman rifle | Two | 5-round magazine, rifle rounds | 18 | 30 ticks, bolt | 96 and 192 | 0.1° aimed, 6° moving | 10° | 2.5 s and 3.2 s | 80 | 500 |
 
-Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 armour, Bailiff 44 with 14 armour): a service pistol drops a Clerk in 2 body shots and a Bellringer in 1 headshot and 2 body shots. Under vanilla's armour rule a Bailiff takes 14 pistol body shots, or 6 armour-piercing carbine rounds (AMMO-2 counts his armour as a quarter).
+Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 armour, Bailiff 44 with 14 armour): a service pistol drops a Clerk in 2 body shots and a Bellringer in 1 headshot and 2 body shots. Under vanilla's armour rule a Bailiff takes 14 pistol body shots, or 6 armour-piercing carbine rounds (armour-piercing rounds count his armour as a quarter).
 
 #### Stealth Weapons
 
@@ -726,13 +726,15 @@ Hold use to pull the pin and cook, release to throw up to 24 blocks. Grenades st
 
 | ID | Item | Made from, at the bench | What it does | Fence |
 |---|---|---|---|---|
-| BOOM-1 | Frag grenade | An iron ingot, 2 gunpowder and a tripwire hook | Bursts 60 ticks after the pin, as an explosion of power 2.5. Creatures within 5 blocks with a clear line take 4 more and a limb roll (GORE) | Journeyman |
+| BOOM-1 | Frag grenade | An iron ingot, 2 gunpowder and a tripwire hook | Bursts 60 ticks after the pin, as an explosion of power 2.5. Creatures within 5 blocks with a clear line take 4 more and a limb roll (GORE-1) | Journeyman |
 | BOOM-2 | Flashbang | An iron ingot, a gunpowder and a glowstone dust | Bursts after 40 ticks. Within 8 blocks, players facing it get Blindness and Nausea for 4 seconds, and mobs see nothing for 4 seconds | Journeyman |
 | BOOM-3 | Smoke grenade | An iron ingot, a gunpowder and a charcoal | A cloud of radius 4 for 400 ticks that blocks sight. Nothing inside it is seen | Journeyman |
 | BOOM-4 | Sleep gas grenade | An iron ingot, a gunpowder and a phantom membrane | A cloud of radius 4 for 100 ticks. Mobs inside sleep for 60 seconds. Players inside get Blindness and Slowness IV for 5 seconds | Expert |
 | BOOM-5 | Sticky bomb | A TNT, a slimeball and a redstone | Sticks to the block or creature it hits, and to minecarts, boats and wagons, moving with them. Waits until its detonator fires it, as an explosion of power 3 | Expert |
 | BOOM-6 | Detonator | An iron ingot, a copper ingot, a redstone torch and a button | Sneak and use with a sticky bomb in the other hand to link it, up to 5 bombs. Use fires every linked bomb within 64 blocks | Expert |
 | BOOM-7 | All explosives | | Never break a reinforced shell or a sealed vault door (HEIST-3). Outside a ward they break blocks as TNT does, by `explosivesBreakBlocks`, on by default. Inside a ward they break nothing, by `explosivesBreakBlocksInWard`, off by default. Every explosion raises heat to alarm | |
+
+Opening a weak wall (WAYS-3) is not breaking blocks under BOOM-7: a breaching charge or a sticky bomb opens one inside a ward whatever `explosivesBreakBlocksInWard` says.
 
 #### Ammo, Reloading And Cleaning
 
@@ -778,7 +780,7 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 
 | Requirement | Statement |
 |---|---|
-| MOD-1 | A gun holds at most one mod per slot. Muzzle and optic mods are swapped in the field by dropping them on the gun in the inventory. All other mods are fitted at the bench (BENCH-6) |
+| MOD-1 | A gun holds at most one mod per slot. Muzzle and optic mods are swapped in the field by dropping them on the gun in the inventory. All other mods are fitted at the bench (BENCH-5) |
 | MOD-2 | Mod effects multiply the gun's stats and stack across slots |
 | MOD-3 | A mod marked bench-made is crafted at the bench. The rest come only from the Fence or vault boxes |
 
@@ -847,6 +849,8 @@ The Gunsmith's Bench makes guns, parts, ammo, magazines and bench-made mods, and
 | Magazine | The gun it is for and 2 iron ingots. The gun comes back with the magazine |
 | Speedloader | An iron ingot, a leather |
 
+The tranquilliser pistol (GUN-12) is made from the same parts as the pocket pistol, so Assemble takes a tranquilliser dart with them to make it. The dart is used up.
+
 | Made at Load | Casing, powder, bullet, modifier | Makes |
 |---|---|---|
 | Pistol rounds | A copper ingot, a gunpowder, 2 iron nuggets, in pistol mode | 12 |
@@ -883,6 +887,8 @@ Quiet weapons are Ghost tools. Heat still follows HEIST-11: only what is seen or
 | QUIET-7 | A guard who wakes from a knock-out or sleep raises heat to at least stirring |
 | QUIET-8 | A guard who sees blood splatter less than 60 seconds old within 8 blocks raises heat to at least stirring |
 
+QUIET-1 covers a shot that adds no noise heat of its own, which is a suppressed shot. An unsuppressed shot always adds its noise heat, as QUIET-2 and the table below say, whether or not a guard hears it.
+
 | Action | Heard at | Heat inside a ward |
 |---|---|---|
 | Fibre wire, cosh, throwing knife, sleep dart | Not heard | None unless seen |
@@ -911,7 +917,7 @@ Gore and dismemberment follow Nightborn's GORE-1 to GORE-17: blood from where a 
 
 **Actor:** the player without the key.
 
-Three new jobs join the six vaults. Every job has its own heat value, ward, witnesses and share rules, as a vault does.
+Three new jobs join the six vaults. Every job has its own heat value, ward, witnesses and share rules, as a vault does. Where a heist rule says structure, it holds for every job.
 
 | Requirement | Statement |
 |---|---|
@@ -993,7 +999,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
 | LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
 | LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
-| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it |
+| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) is the one route that destroys a fitted lock instead of dropping it. On a door with a built-in lock it unlocks the lock and swings the door open, and the lock stays |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
 **Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch, other than the locks a vault puts on its own deposit boxes; a lock surviving its door's removal.
@@ -1693,7 +1699,6 @@ Every feature below has one settings section, following the same shape: one type
 | `jobs` | `contractsEnabled` | On | |
 | `jobs` | `contractBonus` | 50% | 0 to 200% |
 
-`goreLevel` is a client option: Full, Reduced or Off, Full by default.
 
 | Requirement | Statement |
 |---|---|
@@ -1724,7 +1729,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-3 | A change to a server-owned value is sent to the server rather than applied locally |
 | UI-4 | A non-operator on a dedicated server sees current values, cannot change server-owned ones, and is shown why rather than having input silently discarded |
 | UI-5 | Numeric inputs are constrained to the same ranges the configuration enforces, and a rejected value is reported clearly |
-| UI-6 | Client state applies locally, persists per installation, and is sent nowhere |
+| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6) is client state |
 | UI-7 | The mod runs correctly with none of Mod Menu, EMI, or JEI installed, and with any combination of them |
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
@@ -2026,7 +2031,7 @@ Guns and gore are written once, in the shared library repo, `grabartley/minecraf
 | Requirement | Statement |
 |---|---|
 | LINK-1 | The shared `guns` module holds what every gun does: projectile shots, damage falloff, spread, recoil, aiming, ammo and wear stored on the item, reloading, jams, cleaning, mod slots and the gun data file format. Nightborn's black-powder guns and HeistCraft's modern guns are both data files on it. Nightborn's priming, ramming and fouling are its own settings in that data, not separate code |
-| LINK-2 | The shared `gore` module holds body state, hit zones, severing, bleeding, wounds, crawling, splatter and the gore client option. Nightborn's vampire-only rules (GORE-13 to GORE-16) stay in Nightborn, on hooks the module provides |
+| LINK-2 | The shared `gore` module holds body state, hit zones, severing, bleeding, wounds, crawling, splatter and the gore client option. Nightborn's own rules (its GORE-13 to GORE-16) stay in Nightborn, on hooks the module provides |
 | LINK-3 | Each mod nests the `guns` and `gore` modules with Loom's `include`. With both mods installed, Fabric loads one copy of each module |
 | LINK-4 | Because both mods run on one `guns` module, ammo, magazines, carriers, cleaning tools and silver rounds work across both mods with no tags of their own. The item tags `c:ammunition`, `c:ammunition/silver`, `c:ammo_carriers`, `c:tools/gun_cleaning` and `c:tools/guns` are still shipped, so other mods can join in |
 | LINK-5 | Neither mod needs the other to load, and neither mod's code refers to the other's classes |

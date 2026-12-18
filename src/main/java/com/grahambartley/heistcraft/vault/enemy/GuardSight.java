@@ -50,7 +50,7 @@ public final class GuardSight {
     LAST_SEEN.put(key, world.getTime());
     witnesses.forEach(CountingOrderEntity::witnessedCrime);
     VaultNoise.hear(world, site, player.getBlockPos());
-    VaultHeat.add(world, site, crime);
+    VaultHeat.add(world, VaultSites.of(world).byKey(site.key()).orElse(site), crime);
   }
 
   private static void tick(final ServerWorld world) {

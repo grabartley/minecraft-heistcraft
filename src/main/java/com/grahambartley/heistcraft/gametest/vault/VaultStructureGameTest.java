@@ -58,6 +58,9 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final int CHAINS = 8;
   private static final int VAULT_TICKS = 5;
 
+  private static final int LOCKERS_PER_BARRACKS = 2;
+  private static final int MOST_LOCKERS_PER_BARRACKS = 4;
+
   private record Spec(
       RegistryKey<VaultType> type,
       String structure,
@@ -179,6 +182,19 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.assertTrue(
         site.fixtures(VaultFixture.DEPOSIT_BOX).size() == spec.boxes(),
         name + "has " + site.fixtures(VaultFixture.DEPOSIT_BOX).size() + " boxes");
+    final int barracks = site.fixtures(VaultFixture.BARRACKS).size();
+    final int lockers = site.fixtures(VaultFixture.LOCKER).size();
+    context.assertTrue(
+        lockers >= LOCKERS_PER_BARRACKS * barracks
+            && lockers <= MOST_LOCKERS_PER_BARRACKS * barracks,
+        name + "has " + lockers + " footlockers for " + barracks + " barracks");
+    for (final BlockPos locker : site.fixtures(VaultFixture.LOCKER)) {
+      final BlockState state = world.getBlockState(locker);
+      context.assertTrue(
+          state.getBlock() instanceof DepositBoxBlock
+              && state.get(DepositBoxBlock.KIND) == DepositBoxKind.LOCKER,
+          name + "footlocker missing at " + locker);
+    }
     for (final BlockPos door : site.fixtures(VaultFixture.SEALED_DOOR)) {
       context.assertTrue(SealedDoors.isSealed(world.getBlockState(door)), name + "door missing");
       context.assertTrue(

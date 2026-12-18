@@ -38,11 +38,13 @@ the Deep Reserve.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
 end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
-caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers.
+caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Wear a Counting Order
+uniform and guards take you for staff, until they grow suspicious or see a crime.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
-the top prize out of the building and a cut of the haul is yours.
+the top prize out of the building and a cut of the haul is yours. Once the alarm rings, the guards' footlockers in the
+barracks open too.
 - **Come back later.** A robbed vault fills up again after a while.
 
 <details>
@@ -236,6 +238,7 @@ straight away with no restart.
 | `fencePriceScale` | 100 | How much a Fence charges, from 25 to 400% |
 | `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
+| `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -345,6 +348,7 @@ leader can invite and kick.
 /heistcraft vaults deedChance <0..100>
 /heistcraft vaults skeletonKeyEnabled <true|false>
 /heistcraft heists crewMaxSize <2..8>
+/heistcraft heists suspicionGain <10..500>
 /heistcraft crew create
 /heistcraft crew invite <player>
 /heistcraft crew join <member>

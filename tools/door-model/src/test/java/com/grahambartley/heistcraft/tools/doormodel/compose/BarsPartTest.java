@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Map;
@@ -58,5 +59,23 @@ class BarsPartTest {
     assertEquals(
         List.of(6.0, 10.0),
         BarsPart.centres(Recipes.of("{'spacing':4}"), new LeafSize(1, 2), new Span(2, 14), 1));
+  }
+
+  @Test
+  void refusesADirectionItDoesNotKnow() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of("{'part':'bars','material':'b','direction':'sideways'}"),
+                Recipes.framed(1, 2)));
+  }
+
+  @Test
+  void refusesASpacingThatLeavesNoRoomForABar() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            BarsPart.centres(Recipes.of("{'spacing':20}"), new LeafSize(1, 2), new Span(2, 14), 1));
   }
 }

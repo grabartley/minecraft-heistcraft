@@ -8,7 +8,7 @@ import java.util.Map;
 public final class GlintPart implements LeafPart {
 
   static final double CLEAR = 0.05;
-  private static final double LONG = 3;
+  static final double LONG = 3;
   private static final double SHORT = 2;
   private static final double SHORT_START = 5;
 

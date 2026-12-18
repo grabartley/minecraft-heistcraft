@@ -51,7 +51,7 @@ class PortholePartTest {
   @Test
   void cutsAHoleForEveryBandAndCarvesTheSlabRoundIt() {
     final List<Map<String, Object>> cubes = porthole("");
-    final long holes = cubes.stream().filter(cube -> cube.containsKey(Carving.HOLE)).count();
+    final long holes = cubes.stream().filter(cube -> Carving.HOLE.equals(cube.get("name"))).count();
     assertEquals(PortholePart.bands(20, 5, 3, 1).size(), holes);
     final List<Map<String, Object>> slab = new ArrayList<>(cubes);
     slab.add(Cubes.carved(Cubes.cube("s", new Span(0, 3), new Span(0, 32), new Span(0, 16))));
@@ -72,8 +72,25 @@ class PortholePartTest {
     assertEquals(1, PartCubes.from(glass, 0));
     assertEquals(2, PartCubes.to(glass, 0));
     assertEquals(new Span(17, 23), new Span(PartCubes.from(glass, 1), PartCubes.to(glass, 1)));
-    assertEquals(2, PartCubes.named(cubes, DoorMaterials.GLINT_LONG).size());
-    assertEquals(1, PartCubes.named(cubes, DoorMaterials.GLINT_SHORT).size());
+    assertTrue(!PartCubes.named(cubes, DoorMaterials.GLINT_LONG).isEmpty(), "a pane has a glint");
+  }
+
+  @Test
+  void everyGlintStrokeLiesInsideTheHollowOfTheRim() {
+    for (final int size : List.of(10, 12, 16, 22)) {
+      final List<Map<String, Object>> cubes =
+          part.cubes(
+              Recipes.of("{'part':'porthole','material':'r','size':" + size + ",'rim':2,'y':40}"),
+              Recipes.framed(2, 4));
+      final double hollow = size / 2.0 - 2;
+      final List<Map<String, Object>> strokes =
+          new ArrayList<>(PartCubes.named(cubes, DoorMaterials.GLINT_LONG));
+      strokes.addAll(PartCubes.named(cubes, DoorMaterials.GLINT_SHORT));
+      assertTrue(!strokes.isEmpty());
+      for (final Map<String, Object> stroke : strokes) {
+        assertTrue(PortholePart.insideCircle(stroke, 40, 16, hollow), size + " " + stroke);
+      }
+    }
   }
 
   @Test

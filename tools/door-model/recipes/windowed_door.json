@@ -20,7 +20,7 @@
       "part": "glint",
       "corner": "hinge",
       "longs": {"by": "width", "values": [1, 2, 3, 3, 3]},
-      "shorts": {"by": "width", "values": [1, 2, 2, 2, 2]},
+      "shorts": {"by": "width", "values": [0, 2, 2, 2, 2]},
       "thick": {"by": "width", "values": [0, 0, 1, 1, 1]}
     },
     {

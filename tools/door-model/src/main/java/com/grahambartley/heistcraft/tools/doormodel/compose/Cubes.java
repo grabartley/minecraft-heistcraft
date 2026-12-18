@@ -51,9 +51,7 @@ public final class Cubes {
   }
 
   public static Map<String, Object> hole(final Span up, final Span along) {
-    final Map<String, Object> hole = cube(Carving.HOLE, new Span(FRONT, BACK), up, along);
-    hole.put(Carving.HOLE, true);
-    return hole;
+    return cube(Carving.HOLE, new Span(FRONT, BACK), up, along);
   }
 
   public static Map<String, Object> turned(final Map<String, Object> cube, final double degrees) {

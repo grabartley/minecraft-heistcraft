@@ -11,7 +11,14 @@ public final class BarsPart implements LeafPart {
     final LeafSize size = layout.size();
     final String material = Spec.text(spec, "material");
     final double thickness = Spec.number(spec, "thickness", size, 1);
-    final boolean upright = !Spec.text(spec, "direction", "up").equals("across");
+    final boolean upright =
+        switch (Spec.text(spec, "direction", "up")) {
+          case "up" -> true;
+          case "across" -> false;
+          default ->
+              throw new IllegalArgumentException(
+                  "Bars run up or across, not " + spec.get("direction"));
+        };
     final String which = Spec.text(spec, "rows", "all");
     final List<Double> depth = Rule.numbers(spec.get("depth"), size);
     final double proud = Spec.number(spec, "proud", size, 0.3);
@@ -45,6 +52,9 @@ public final class BarsPart implements LeafPart {
         spec.containsKey("spacing")
             ? (int) Math.rint(across.length() / Spec.number(spec, "spacing", size, 4)) - 1
             : (int) Spec.number(spec, "count", size, 1);
+    if (count < 1) {
+      throw new IllegalArgumentException("No bars fit a span of " + across.length());
+    }
     final double gap = (across.length() - count * thickness) / (count + 1);
     final List<Double> centres = new ArrayList<>();
     for (int i = 0; i < count; i++) {

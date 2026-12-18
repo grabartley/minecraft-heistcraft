@@ -76,6 +76,14 @@ class CarvingTest {
                     Cubes.hole(new Span(10, 12), new Span(6, 10)),
                     Cubes.hole(new Span(12, 14), new Span(4, 12)))));
     assertEquals(32 * 16 - 2 * 4 - 2 * 8, area(cubes));
-    assertFalse(cubes.stream().anyMatch(cube -> cube.containsKey(Carving.HOLE)));
+    assertFalse(cubes.stream().anyMatch(cube -> Carving.HOLE.equals(cube.get("name"))));
+  }
+
+  @Test
+  void leavesTheCubesItIsGivenUntouched() {
+    final Map<String, Object> slab = slab();
+    final Map<String, Object> before = Map.copyOf(slab);
+    Carving.carve(new ArrayList<>(List.of(slab, Cubes.hole(new Span(10, 20), new Span(4, 12)))));
+    assertEquals(before, slab);
   }
 }

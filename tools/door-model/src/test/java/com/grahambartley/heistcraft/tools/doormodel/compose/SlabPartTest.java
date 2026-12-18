@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Map;
@@ -57,5 +58,14 @@ class SlabPartTest {
   void aSlabTucksUnderAFrameAndStopsAtTheLeafEdge(
       final double from, final double to, final double tuckedFrom, final double tuckedTo) {
     assertEquals(new Span(tuckedFrom, tuckedTo), SlabPart.tucked(new Span(from, to), 32));
+  }
+
+  @Test
+  void refusesRowsOutsideAFrame() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of("{'part':'slab','material':'m','rows':'top'}"), Recipes.plain(1, 2)));
   }
 }

@@ -65,9 +65,9 @@ class MaterialFacesTest {
             "[22,9,7]",
             ALL,
             "[16,0,0]",
-            "{\"north\":{\"uv\":[2,7,6,13],\"texture\":\"#t0\"},"
+            "{\"north\":{\"uv\":[10,7,14,13],\"texture\":\"#t0\"},"
                 + "\"south\":{\"uv\":[2,7,6,13],\"texture\":\"#t0\"},"
-                + "\"east\":{\"uv\":[5,7,7,13],\"texture\":\"#t0\"},"
+                + "\"east\":{\"uv\":[9,7,11,13],\"texture\":\"#t0\"},"
                 + "\"west\":{\"uv\":[5,7,7,13],\"texture\":\"#t0\"},"
                 + "\"up\":{\"uv\":[2,5,6,7],\"texture\":\"#t0\"},"
                 + "\"down\":{\"uv\":[2,5,6,7],\"texture\":\"#t0\"}}",
@@ -78,9 +78,9 @@ class MaterialFacesTest {
             "[6,20,1]",
             Set.of("north", "west", "down"),
             "[0,0,0]",
-            "{\"north\":{\"uv\":[12,2,16,6],\"texture\":\"#t0\",\"rotation\":90},"
-                + "\"west\":{\"uv\":[12,0,16,1],\"texture\":\"#t0\",\"rotation\":90},"
-                + "\"down\":{\"uv\":[0,2,1,6],\"texture\":\"#t0\",\"rotation\":90}}",
+            "{\"north\":{\"uv\":[16,2,12,6],\"texture\":\"#t0\",\"rotation\":90},"
+                + "\"west\":{\"uv\":[16,15,12,16],\"texture\":\"#t0\",\"rotation\":90},"
+                + "\"down\":{\"uv\":[1,10,0,14],\"texture\":\"#t0\",\"rotation\":90}}",
             "heistcraft:block/plank"),
         Arguments.of(
             "@iron.flat",

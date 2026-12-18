@@ -18,17 +18,19 @@ public final class Carving {
 
   public static List<Map<String, Object>> carve(final List<Map<String, Object>> cubes) {
     final List<Map<String, Object>> holes =
-        cubes.stream().filter(cube -> cube.containsKey(HOLE)).toList();
+        cubes.stream().filter(cube -> HOLE.equals(cube.get("name"))).toList();
     final List<Map<String, Object>> out = new ArrayList<>();
     for (final Map<String, Object> cube : cubes) {
-      if (cube.containsKey(HOLE)) {
+      if (HOLE.equals(cube.get("name"))) {
         continue;
       }
-      if (cube.remove(CARVED) == null) {
+      if (!cube.containsKey(CARVED)) {
         out.add(cube);
         continue;
       }
-      List<Map<String, Object>> pieces = List.of(cube);
+      final Map<String, Object> whole = new LinkedHashMap<>(cube);
+      whole.remove(CARVED);
+      List<Map<String, Object>> pieces = List.of(whole);
       for (final Map<String, Object> hole : holes) {
         final List<Map<String, Object>> next = new ArrayList<>();
         pieces.forEach(piece -> next.addAll(without(piece, hole)));

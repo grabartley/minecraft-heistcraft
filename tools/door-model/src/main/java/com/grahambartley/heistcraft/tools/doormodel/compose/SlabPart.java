@@ -18,6 +18,9 @@ public final class SlabPart implements LeafPart {
             : new Span(Cubes.FRONT, Cubes.BACK);
     final String material = Spec.text(spec, "material");
     if (!Spec.text(spec, "within", "leaf").equals("frame")) {
+      if (spec.containsKey("rows")) {
+        throw new IllegalArgumentException("A slab fills rows only within the frame");
+      }
       return List.of(
           Cubes.carved(
               Cubes.cube(material, through, new Span(0, size.high()), new Span(0, size.wide()))));

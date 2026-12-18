@@ -42,7 +42,11 @@ public final class VaultFeatureGuardGameTest implements FabricGameTest {
   private static final BlockState VAULT = Blocks.GILDED_BLACKSTONE.getDefaultState();
 
   private record Site(
-      Long2ObjectMap<ProtoChunk> chunks, BlockPos held, BlockPos free, int vaultStep) {
+      Long2ObjectMap<ProtoChunk> chunks,
+      BlockPos held,
+      BlockPos above,
+      BlockPos free,
+      int vaultStep) {
 
     ChunkPos vaultChunk() {
       return new ChunkPos(held);
@@ -54,7 +58,8 @@ public final class VaultFeatureGuardGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
-  public void aNeighboursFeatureNeverWritesIntoAVaultWhicheverGoesFirst(TestContext context) {
+  public void aNeighboursFeatureNeverWritesIntoOrFloatsAboveAVaultWhicheverGoesFirst(
+      TestContext context) {
     for (final boolean vaultFirst : new boolean[] {false, true}) {
       final Site site = site(context.getWorld());
       if (vaultFirst) {
@@ -66,8 +71,11 @@ public final class VaultFeatureGuardGameTest implements FabricGameTest {
           site.at(site.held()).equals(vaultFirst ? VAULT : Blocks.AIR.getDefaultState()),
           "A neighbour's feature wrote into the vault, vault first " + vaultFirst);
       context.assertTrue(
+          site.at(site.above()).isAir(),
+          "A feature cut at the vault went on above it in the same column and floats");
+      context.assertTrue(
           site.at(site.free()).equals(FEATURE),
-          "A neighbour's feature was kept from a cell the vault does not hold");
+          "A neighbour's feature was kept from a column the vault does not hold");
     }
     context.complete();
   }
@@ -107,6 +115,7 @@ public final class VaultFeatureGuardGameTest implements FabricGameTest {
                 step,
                 () -> {
                   region.setBlockState(site.held(), FEATURE, Block.NOTIFY_LISTENERS);
+                  region.setBlockState(site.above(), FEATURE, Block.NOTIFY_LISTENERS);
                   region.setBlockState(site.free(), FEATURE, Block.NOTIFY_LISTENERS);
                   return true;
                 }));
@@ -147,11 +156,9 @@ public final class VaultFeatureGuardGameTest implements FabricGameTest {
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("The gatehouse holds no cells"))
             .toImmutable();
+    final BlockPos above = held.withY(box.getMaxY() + 1);
     return new Site(
-        chunks,
-        held,
-        held.withY(box.getMaxY() + 1),
-        structure.getFeatureGenerationStep().ordinal());
+        chunks, held, above, above.east(), structure.getFeatureGenerationStep().ordinal());
   }
 
   private static ChunkRegion region(

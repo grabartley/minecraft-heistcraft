@@ -22,11 +22,11 @@ The `siting` settings are:
 
 **A footing can carry the whole body.** `footing` names a block at a height, sampled at the start and at `reach` around it. With a `body`, every piece except the named `shore` pieces must have that block at that height under every sampled column. The Black Treasury uses this: its body stands over open lava, and only its landings touch the shore. Rock that hangs over the sea is not checked, because the Nether's lava seas are almost all under overhangs. The bridges and the gatehouse clear rock out of their own boxes up to where players walk, so an overhang cannot crowd a rail or a rampart.
 
-**The body can shape its own sea.** A body's `basin` adds a `VaultBasin` piece, placed before the others, that lays the footing block from a shallow bed up to the footing height and clears `headroom` blocks above it. It reaches `margin` blocks past the body plus up to `spread` more, shaped by noise, and stays `shore_gap` blocks from the shore pieces. The lava is `depth` blocks deep under the body and one block deep at the edge. Each column is planned from the generator's column sample, like siting, so a seed always builds the same basin:
+**The body can shape its own sea.** A body's `basin` adds a `VaultBasin` piece, placed before the others, that lays the footing block from a shallow bed up to the footing height and clears `headroom` blocks above it. It reaches `margin` blocks past the body plus up to `spread` more, shaped by noise, and stays `shore_gap` blocks from the shore pieces. The lava is `depth` blocks deep under the body and one block deep at the edge. Each column is planned from the generator's column sample, like siting, so the seed fixes which cells the basin holds:
 
 - A column with rock at the top of the headroom is left whole, so the basin flows round it and never cuts the rock out from under anything above.
-- A block that an earlier feature stacked on the cleared rock, above the headroom, is cleared with it, so nothing is left floating.
-- Rock under and beside the new lava is left as it generated. Only where a carver cave or a feature left a gap does the basin fill it, with the block from the ground next to it, so a cave cannot drain the lava and the shore keeps its soul sand, basalt or gravel.
+- Above the headroom, the basin holds the open air up to the rock overhead and clears anything a feature put there. ADR 0091 keeps later features out of those cells, so a basalt column or fungus cut off by the basin never floats, in either decoration order.
+- Rock under and beside the new lava is left as it generated. Only where a carver cave or a feature left a gap does the basin fill it, with a solid, non-falling block from the ground next to it, so a cave cannot drain the lava and the shore keeps its soul sand, basalt or gravel.
 
 The Black Treasury's basin fills the rock islands between the sampled columns and gives the sea under it a ragged, natural shore.
 

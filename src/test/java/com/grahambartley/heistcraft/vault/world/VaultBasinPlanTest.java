@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.vault.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
@@ -55,7 +54,7 @@ class VaultBasinPlanTest {
     final VaultBasinPlan.Column column = column(5, 5, OPEN_SEA);
     assertTrue(column.floor() >= SEA - SHAPE.depth() + 1 && column.floor() <= SEA - 1);
     assertEquals(TOP, column.top());
-    assertNull(column.bed());
+    assertFalse(column.sealed());
   }
 
   @Test
@@ -63,7 +62,7 @@ class VaultBasinPlanTest {
   void island() {
     final VaultBasinPlan.Column column = column(5, 5, ISLAND);
     assertTrue(column.open());
-    assertEquals(STONE, column.bed());
+    assertTrue(column.sealed());
   }
 
   @Test
@@ -138,6 +137,27 @@ class VaultBasinPlanTest {
   }
 
   @Test
+  @DisplayName("the basin clears and holds the open air above it up to the rock overhead")
+  void holdsTheAirUpToTheRock() {
+    final VaultColumns roofed = (x, y, z) -> y <= 35 || y >= TOP + 5 ? STONE : AIR;
+    final VaultColumns placed =
+        (x, y, z) -> y <= 35 || y >= TOP + 5 ? STONE : y == TOP + 4 ? BASALT : AIR;
+    final VaultBasinPlan basin = basin();
+    assertEquals(TOP + 4, basin.planner(roofed).column(5, 5).ceiling());
+    final Predicate<BlockPos> held = basin.cells(roofed);
+    assertTrue(held.test(new BlockPos(5, TOP + 4, 5)));
+    assertFalse(held.test(new BlockPos(5, TOP + 5, 5)));
+    final Map<BlockPos, BlockState> written = new HashMap<>();
+    basin.place(
+        new BlockBox(5, 0, 5, 5, 255, 5),
+        roofed,
+        placed,
+        (pos, state) -> written.put(pos.toImmutable(), state));
+    assertEquals(AIR, written.get(new BlockPos(5, TOP + 4, 5)));
+    assertFalse(written.containsKey(new BlockPos(5, TOP + 5, 5)));
+  }
+
+  @Test
   @DisplayName("sound rock beside new lava is left as it is, and a cave beside it is filled")
   void banks() {
     final Predicate<BlockPos> held = basin().cells(ISLAND);
@@ -152,11 +172,11 @@ class VaultBasinPlanTest {
   }
 
   @Test
-  @DisplayName("over open ground the basin writes exactly the cells it holds")
+  @DisplayName("over open ground the basin writes exactly the cells it holds through the headroom")
   void holdsWhatItWrites() {
     final Predicate<BlockPos> held = basin().cells(ISLAND);
     final Map<BlockPos, BlockState> written = place(ISLAND, EMPTY, ALL);
-    BlockPos.stream(new BlockBox(-6, SEA - 6, -6, 14, SEA + 10, 14))
+    BlockPos.stream(new BlockBox(-6, SEA - 6, -6, 14, TOP, 14))
         .forEach(
             pos ->
                 assertEquals(
@@ -164,11 +184,12 @@ class VaultBasinPlanTest {
   }
 
   @Test
-  @DisplayName("the basin never writes a cell it does not hold below the headroom")
+  @DisplayName("the basin never writes a cell it does not hold")
   void writesOnlyHeldCells() {
     final Predicate<BlockPos> held = basin().cells(ISLAND);
-    place(ISLAND, ISLAND, ALL).keySet().stream()
-        .filter(pos -> pos.getY() <= TOP)
+    final VaultColumns cluttered = (x, y, z) -> y <= 35 ? STONE : y <= TOP + 6 ? BASALT : AIR;
+    place(ISLAND, cluttered, ALL)
+        .keySet()
         .forEach(pos -> assertTrue(held.test(pos), "wrote unheld " + pos));
   }
 

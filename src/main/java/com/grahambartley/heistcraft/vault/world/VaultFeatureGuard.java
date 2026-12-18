@@ -2,6 +2,8 @@ package com.grahambartley.heistcraft.vault.world;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -13,6 +15,7 @@ import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.ColumnPos;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
@@ -28,6 +31,7 @@ public final class VaultFeatureGuard {
 
   private final ChunkRegion region;
   private final Long2ObjectMap<List<Held>> chunks = new Long2ObjectOpenHashMap<>();
+  private final LongSet cut = new LongOpenHashSet();
   private int step = NO_FEATURE;
   private VaultColumns terrain;
 
@@ -55,6 +59,7 @@ public final class VaultFeatureGuard {
       return feature.getAsBoolean();
     }
     guard.step = step;
+    guard.cut.clear();
     try {
       return feature.getAsBoolean();
     } finally {
@@ -64,7 +69,18 @@ public final class VaultFeatureGuard {
 
   public static boolean refuses(final ChunkRegion region, final BlockPos pos) {
     final VaultFeatureGuard guard = DECORATING.get();
-    return guard != null && guard.step != NO_FEATURE && guard.region == region && guard.holds(pos);
+    if (guard == null || guard.step == NO_FEATURE || guard.region != region) {
+      return false;
+    }
+    final long column = ColumnPos.pack(pos.getX(), pos.getZ());
+    if (guard.cut.contains(column)) {
+      return true;
+    }
+    if (guard.holds(pos)) {
+      guard.cut.add(column);
+      return true;
+    }
+    return false;
   }
 
   static boolean vaultKeeps(

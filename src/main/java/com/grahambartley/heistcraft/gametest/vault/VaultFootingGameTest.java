@@ -7,7 +7,6 @@ import com.grahambartley.heistcraft.vault.world.VaultColumns;
 import com.grahambartley.heistcraft.vault.world.VaultFooting;
 import com.grahambartley.heistcraft.vault.world.VaultStepPlan;
 import com.grahambartley.heistcraft.vault.world.VaultSteps;
-import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -23,7 +22,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 
 public final class VaultFootingGameTest implements FabricGameTest {
@@ -97,25 +95,6 @@ public final class VaultFootingGameTest implements FabricGameTest {
         held.test(new BlockPos(14 - SHAPE.shoreGap(), SEA, 5)), "The basin keeps off a landing");
     context.assertFalse(
         held.test(new BlockPos(4, SEA, -1)), "The basin keeps off the steps down to the shore");
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20)
-  public void theTreasuryLaysItsBasinBeforeItsBuildings(final TestContext context) {
-    final VaultStructure treasury =
-        (VaultStructure) VaultStructureRig.structure(context.getWorld(), "black_treasury");
-    final List<StructurePiece> built =
-        VaultStructureRig.layout(
-                context.getWorld(),
-                "vault/black_treasury/gatehouse",
-                new ChunkPos(0, 0),
-                0L,
-                treasury.reach())
-            .pieces();
-    final List<StructurePiece> pieces = treasury.withBasin(built, 0L, new ChunkPos(0, 0));
-    context.assertTrue(pieces.getFirst() instanceof VaultBasin, "The basin must come first");
-    context.assertTrue(
-        pieces.subList(1, pieces.size()).equals(built), "Every built piece follows the basin");
     context.complete();
   }
 

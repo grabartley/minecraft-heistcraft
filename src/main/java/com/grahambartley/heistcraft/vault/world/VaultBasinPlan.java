@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FallingBlock;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -17,11 +18,13 @@ import net.minecraft.util.math.ColumnPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.SimplexNoiseSampler;
 import net.minecraft.util.math.random.CheckedRandom;
+import net.minecraft.world.EmptyBlockView;
 
 public final class VaultBasinPlan {
 
   private static final double EDGE_SCALE = 1.0 / 14.0;
   private static final double DEPTH_OFFSET = 4096.0;
+  private static final int HIGHEST_CLEAR = 96;
   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
   private static final int[][] SUPPORTS = {
     {0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}
@@ -61,9 +64,9 @@ public final class VaultBasinPlan {
     }
   }
 
-  record Column(int floor, int top, BlockState bed) {
+  record Column(int floor, int top, int ceiling, boolean sealed) {
 
-    static final Column NONE = new Column(0, -1, null);
+    static final Column NONE = new Column(0, -1, -1, false);
 
     boolean open() {
       return top >= floor;
@@ -74,7 +77,7 @@ public final class VaultBasinPlan {
     }
 
     int lowest() {
-      return bed == null ? floor : floor - 1;
+      return sealed ? floor - 1 : floor;
     }
   }
 
@@ -147,11 +150,11 @@ public final class VaultBasinPlan {
     }
 
     boolean holds(final BlockPos pos) {
-      if (!box.contains(pos)) {
+      if (!box.intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())) {
         return false;
       }
       final Column column = column(pos.getX(), pos.getZ());
-      return column.open() && pos.getY() >= column.lowest() && pos.getY() <= column.top()
+      return column.open() && pos.getY() >= column.lowest() && pos.getY() <= column.ceiling()
           || isBank(pos.getX(), pos.getY(), pos.getZ());
     }
 
@@ -186,7 +189,7 @@ public final class VaultBasinPlan {
         final Column column,
         final VaultColumns placed,
         final BiConsumer<BlockPos, BlockState> set) {
-      if (column.bed() != null) {
+      if (column.sealed()) {
         patch(pos, x, column.floor() - 1, z, placed, set);
       }
       final BlockState lava = fluid.getDefaultState();
@@ -196,10 +199,10 @@ public final class VaultBasinPlan {
       for (int y = sea + 1; y <= column.top(); y++) {
         set.accept(pos.set(x, y, z), Blocks.AIR.getDefaultState());
       }
-      for (int y = column.top() + 1;
-          !placed.at(x, y, z).isAir() && terrain.cell(x, y, z) != VaultStepPlan.Cell.SOLID;
-          y++) {
-        set.accept(pos.set(x, y, z), Blocks.AIR.getDefaultState());
+      for (int y = column.top() + 1; y <= column.ceiling(); y++) {
+        if (!placed.at(x, y, z).isAir()) {
+          set.accept(pos.set(x, y, z), Blocks.AIR.getDefaultState());
+        }
       }
     }
 
@@ -214,8 +217,9 @@ public final class VaultBasinPlan {
         return;
       }
       for (final int[] side : SUPPORTS) {
-        if (placed.cell(x + side[0], y + side[1], z + side[2]) == VaultStepPlan.Cell.SOLID) {
-          set.accept(pos.set(x, y, z), placed.at(x + side[0], y + side[1], z + side[2]));
+        final BlockState beside = placed.at(x + side[0], y + side[1], z + side[2]);
+        if (isSound(beside)) {
+          set.accept(pos.set(x, y, z), beside);
           return;
         }
       }
@@ -272,12 +276,13 @@ public final class VaultBasinPlan {
       final double ripple = unit(x * EDGE_SCALE + DEPTH_OFFSET, z * EDGE_SCALE + DEPTH_OFFSET);
       final int depth = 1 + (int) Math.round((shape.depth() - 1) * inland * (0.5 + 0.5 * ripple));
       final int floor = sea - depth + 1;
+      int ceiling = top;
+      while (ceiling < top + HIGHEST_CLEAR
+          && terrain.cell(x, ceiling + 1, z) != VaultStepPlan.Cell.SOLID) {
+        ceiling++;
+      }
       return new Column(
-          floor,
-          top,
-          terrain.cell(x, floor - 1, z) == VaultStepPlan.Cell.SOLID
-              ? terrain.at(x, floor - 1, z)
-              : null);
+          floor, top, ceiling, terrain.cell(x, floor - 1, z) == VaultStepPlan.Cell.SOLID);
     }
   }
 
@@ -301,11 +306,11 @@ public final class VaultBasinPlan {
 
   private boolean nearShore(final int x, final int z) {
     return shore.stream()
-        .anyMatch(
-            piece ->
-                x >= piece.getMinX() - shape.shoreGap()
-                    && x <= piece.getMaxX() + shape.shoreGap()
-                    && z >= piece.getMinZ() - shape.shoreGap()
-                    && z <= piece.getMaxZ() + shape.shoreGap());
+        .anyMatch(piece -> piece.expand(shape.shoreGap()).intersectsXZ(x, z, x, z));
+  }
+
+  private static boolean isSound(final BlockState state) {
+    return state.isOpaqueFullCube(EmptyBlockView.INSTANCE, BlockPos.ORIGIN)
+        && !(state.getBlock() instanceof FallingBlock);
   }
 }

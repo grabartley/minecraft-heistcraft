@@ -19,6 +19,8 @@ import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.world.VaultBasin;
+import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -36,6 +38,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -511,5 +514,24 @@ public final class VaultStructureGameTest implements FabricGameTest {
           }
           context.complete();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, tickLimit = 20)
+  public void theTreasuryLaysItsBasinBeforeItsBuildings(final TestContext context) {
+    final VaultStructure treasury =
+        (VaultStructure) VaultStructureRig.structure(context.getWorld(), "black_treasury");
+    final List<StructurePiece> built =
+        VaultStructureRig.layout(
+                context.getWorld(),
+                "vault/black_treasury/gatehouse",
+                new ChunkPos(0, 0),
+                0L,
+                treasury.reach())
+            .pieces();
+    final List<StructurePiece> pieces = treasury.withBasin(built, 0L, new ChunkPos(0, 0));
+    context.assertTrue(pieces.getFirst() instanceof VaultBasin, "The basin must come first");
+    context.assertTrue(
+        pieces.subList(1, pieces.size()).equals(built), "Every built piece follows the basin");
+    context.complete();
   }
 }

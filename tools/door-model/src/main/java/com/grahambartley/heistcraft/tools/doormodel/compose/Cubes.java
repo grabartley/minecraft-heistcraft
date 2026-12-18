@@ -58,11 +58,18 @@ public final class Cubes {
   public static Map<String, Object> turned(final Map<String, Object> cube, final double degrees) {
     final List<Object> from = Docs.list(cube.get("from"));
     final List<Object> to = Docs.list(cube.get("to"));
-    final List<Object> origin = new ArrayList<>();
-    for (int axis = 0; axis < 3; axis++) {
-      origin.add(Py.rounded((Py.d(from.get(axis)) + Py.d(to.get(axis))) / 2));
-    }
-    cube.put("origin", origin);
+    return turned(
+        cube,
+        degrees,
+        (Py.d(from.get(1)) + Py.d(to.get(1))) / 2,
+        (Py.d(from.get(2)) + Py.d(to.get(2))) / 2);
+  }
+
+  public static Map<String, Object> turned(
+      final Map<String, Object> cube, final double degrees, final double up, final double along) {
+    final List<Object> from = Docs.list(cube.get("from"));
+    final List<Object> to = Docs.list(cube.get("to"));
+    cube.put("origin", point((Py.d(from.get(0)) + Py.d(to.get(0))) / 2, up, along));
     cube.put("rotation", point(degrees, 0, 0));
     return cube;
   }

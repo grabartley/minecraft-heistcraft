@@ -6,11 +6,12 @@
     "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]}
   },
   "parts": [
-    {"part": "slab", "material": "@v:block/red_mushroom_block[1,1,3,3]", "within": "frame"},
+    {"part": "slab", "material": "@v:block/red_mushroom_block[0,5,6,11]", "within": "frame"},
     {"part": "frame", "material": "@v:block/mushroom_stem", "stileMaterial": "@v:block/mushroom_stem~", "proud": 0.3},
     {
       "part": "spots",
-      "material": "@v:block/red_mushroom_block[12,7,13,8]",
+      "material": "@v:block/mushroom_stem",
+      "smallest": 2,
       "proud": 0.2,
       "at": {"by": "height", "values": [[], [[0.3, 0.75, 0.4], [0.75, 0.35, 0.3]], [[0.3, 0.8, 0.45], [0.72, 0.55, 0.3], [0.35, 0.25, 0.3]], [[0.3, 0.82, 0.45], [0.72, 0.62, 0.32], [0.3, 0.4, 0.28], [0.7, 0.18, 0.22]], [[0.3, 0.85, 0.45], [0.72, 0.68, 0.32], [0.28, 0.5, 0.3], [0.72, 0.3, 0.24], [0.35, 0.12, 0.2]]]}
     },
@@ -21,7 +22,7 @@
       "plate": "@bronze.flat",
       "y": {"by": "height", "values": [15, 15, 18, 21, 24]},
       "inset": {"by": "scale", "values": [2, 2, 3, 3, 4]},
-      "size": {"by": "scale", "values": [1.5, 1.5, 2, 2.5, 2.5]},
+      "size": {"by": "scale", "values": [2, 2, 2.5, 3, 3]},
       "base": 0
     }
   ]

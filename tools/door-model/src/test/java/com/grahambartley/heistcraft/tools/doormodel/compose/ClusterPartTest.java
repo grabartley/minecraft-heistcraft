@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ClusterPartTest {
 
@@ -33,13 +35,27 @@ class ClusterPartTest {
     assertEquals(3, PartCubes.to(cubes.get(0), 1) - PartCubes.from(cubes.get(0), 1));
     assertFalse(cubes.get(1).containsKey("rotation"));
     assertTrue(cubes.get(0).containsKey("rotation"));
-    assertEquals((PartCubes.from(cubes.get(1), 2) + PartCubes.to(cubes.get(1), 2)) / 2, 8.0);
+    assertEquals(8.0, (PartCubes.from(cubes.get(1), 2) + PartCubes.to(cubes.get(1), 2)) / 2);
+    assertEquals(List.of(1.5, 14L, 8L), cubes.get(0).get("origin"));
   }
 
   @Test
   void crystalsStandSideBySideByTheirOffset() {
     final List<Map<String, Object>> cubes = cluster("[[0,1,-1],[0,1,1]]");
     assertEquals(PartCubes.to(cubes.get(0), 2), PartCubes.from(cubes.get(1), 2) - 2);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"30, 1, 0", "0, 0, 0", "0, 1.2, 0", "0, 1, 1.5"})
+  void refusesACrystalItCannotDraw(final double angle, final double share, final double offset) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> cluster("[[" + angle + "," + share + "," + offset + "]]"));
+  }
+
+  @Test
+  void crystalsCanChangeWithTheLeaf() {
+    assertEquals(2, cluster("{'by':'height','values':[[],[[0,1,0],[0,0.5,1]]]}").size());
   }
 
   @Test

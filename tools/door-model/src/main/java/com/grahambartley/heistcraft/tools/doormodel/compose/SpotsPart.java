@@ -21,10 +21,10 @@ public final class SpotsPart implements LeafPart {
     final LeafSize size = layout.size();
     final String material = Spec.text(spec, "material");
     final double proud = Spec.number(spec, "proud", size, 0.2);
-    final double step = Spec.number(spec, "step", size, 1);
+    final double smallest = Spec.number(spec, "smallest", size, 1);
     final List<Map<String, Object>> cubes = new ArrayList<>();
-    for (final Disc disc : discs(spots(Rule.resolve(spec.get("at"), size)), layout)) {
-      for (final PortholePart.Band band : PortholePart.bands(disc.up(), disc.radius(), 0, step)) {
+    for (final Disc disc : discs(spots(Rule.resolve(spec.get("at"), size)), layout, smallest)) {
+      for (final Circle.Band band : Circle.bands(disc.up(), disc.radius(), 0, 1)) {
         cubes.addAll(
             Cubes.bothFaces(
                 material, 0, proud, band.up(), Span.around(disc.along(), 2 * band.outer())));
@@ -33,23 +33,24 @@ public final class SpotsPart implements LeafPart {
     return cubes;
   }
 
-  static List<Disc> discs(final List<double[]> spots, final LeafLayout layout) {
+  static List<Disc> discs(
+      final List<double[]> spots, final LeafLayout layout, final double smallest) {
     final Span along = layout.openingAlong();
     final Span up = layout.openingUp();
     final double side = Math.min(along.length(), up.length());
     for (double scale = 1; ; scale *= SHRINK) {
       final List<Disc> discs = new ArrayList<>();
-      boolean smallest = true;
+      boolean atSmallest = true;
       for (final double[] spot : spots) {
         final double across = Math.rint(spot[2] * scale * side) / 2;
-        smallest &= across <= 1;
-        final double radius = Math.max(1, across);
-        discs.add(new Disc(inside(up, spot[1], radius), inside(along, spot[0], radius), radius));
+        atSmallest &= across <= smallest;
+        final double radius = Math.max(smallest, across);
+        discs.add(new Disc(up.at(spot[1], radius), along.at(spot[0], radius), radius));
       }
       if (apart(discs)) {
         return discs;
       }
-      if (smallest) {
+      if (atSmallest) {
         throw new IllegalArgumentException(
             "Spots overlap even at their smallest on a "
                 + layout.size().width()
@@ -71,12 +72,17 @@ public final class SpotsPart implements LeafPart {
     return true;
   }
 
-  static double inside(final Span span, final double share, final double radius) {
-    final double at = Math.rint((span.from() + span.length() * share) * 2) / 2;
-    return Math.max(span.from() + radius, Math.min(span.to() - radius, at));
-  }
-
   static List<double[]> spots(final Object raw) {
-    return raw == null ? List.of() : Spec.tuples(raw, 3, "a spot of [along, up, across]");
+    if (raw == null) {
+      return List.of();
+    }
+    final List<double[]> spots = Spec.tuples(raw, 3, "a spot of [along, up, across]");
+    for (final double[] spot : spots) {
+      if (spot[2] <= 0 || spot[2] > 1) {
+        throw new IllegalArgumentException(
+            "A spot is across a share of the opening above 0 and at most 1, not " + spot[2]);
+      }
+    }
+    return spots;
   }
 }

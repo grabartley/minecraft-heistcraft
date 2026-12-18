@@ -20,6 +20,11 @@ public record Span(double from, double to) {
     return (from + to) / 2;
   }
 
+  public double at(final double share, final double margin) {
+    final double at = Math.rint((from + length() * share) * 2) / 2;
+    return Math.max(from + margin, Math.min(to - margin, at));
+  }
+
   public Span shrunk(final double by) {
     return new Span(from + by, to - by);
   }

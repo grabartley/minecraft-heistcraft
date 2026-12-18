@@ -79,6 +79,21 @@ class SpotsPartTest {
   }
 
   @Test
+  void theSmallestSpotKeepsItsSize() {
+    final List<Map<String, Object>> cubes =
+        part.cubes(
+            Recipes.of("{'part':'spots','material':'s','smallest':2,'at':[[0.5,0.5,0.05]]}"),
+            Recipes.framed(1, 2));
+    assertEquals(4, width(cubes));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0", "-0.2", "1.5"})
+  void refusesASpotAcrossNoShareOrMoreThanTheOpening(final double across) {
+    assertThrows(IllegalArgumentException.class, () -> spots("[[0.5,0.5," + across + "]]", 1, 2));
+  }
+
+  @Test
   void noSpotsDrawNothing() {
     assertEquals(
         List.of(), part.cubes(Recipes.of("{'part':'spots','material':'s'}"), Recipes.framed(1, 2)));
@@ -86,7 +101,7 @@ class SpotsPartTest {
 
   private static List<SpotsPart.Disc> discs(final String at) {
     return SpotsPart.discs(
-        SpotsPart.spots(Recipes.of("{'at':" + at + "}").get("at")), Recipes.framed(5, 5));
+        SpotsPart.spots(Recipes.of("{'at':" + at + "}").get("at")), Recipes.framed(5, 5), 1);
   }
 
   private static double width(final List<Map<String, Object>> cubes) {

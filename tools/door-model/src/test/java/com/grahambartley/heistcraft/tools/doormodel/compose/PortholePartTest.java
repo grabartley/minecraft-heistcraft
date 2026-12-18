@@ -24,39 +24,10 @@ class PortholePartTest {
   }
 
   @Test
-  void theBandsMakeARoundRingThatIsWidestAcrossTheMiddle() {
-    final List<PortholePart.Band> bands = PortholePart.bands(20, 5, 3, 1);
-    assertEquals(15, bands.get(0).up().from());
-    assertEquals(25, bands.get(bands.size() - 1).up().to());
-    final double widest = bands.stream().mapToDouble(PortholePart.Band::outer).max().orElseThrow();
-    assertEquals(5, widest);
-    assertEquals(0, bands.get(0).inner());
-    assertTrue(bands.get(0).outer() < widest);
-    for (int i = 0; i < bands.size(); i++) {
-      final PortholePart.Band band = bands.get(i);
-      final PortholePart.Band mirror = bands.get(bands.size() - 1 - i);
-      assertEquals(band.outer(), mirror.outer());
-      assertEquals(band.inner(), mirror.inner());
-      assertEquals(band.up().length(), mirror.up().length());
-    }
-  }
-
-  @Test
-  void bandsOfTheSameWidthAreOneBand() {
-    final List<PortholePart.Band> bands = PortholePart.bands(20, 5, 3, 1);
-    for (int i = 1; i < bands.size(); i++) {
-      final PortholePart.Band before = bands.get(i - 1);
-      final PortholePart.Band band = bands.get(i);
-      assertTrue(before.outer() != band.outer() || before.inner() != band.inner());
-      assertEquals(before.up().to(), band.up().from());
-    }
-  }
-
-  @Test
   void cutsAHoleForEveryBandAndCarvesTheSlabRoundIt() {
     final List<Map<String, Object>> cubes = porthole("");
     final long holes = cubes.stream().filter(cube -> Carving.HOLE.equals(cube.get("name"))).count();
-    assertEquals(PortholePart.bands(20, 5, 3, 1).size(), holes);
+    assertEquals(Circle.bands(20, 5, 3, 1).size(), holes);
     final List<Map<String, Object>> slab = new ArrayList<>(cubes);
     slab.add(Cubes.carved(Cubes.cube("s", new Span(0, 3), new Span(0, 32), new Span(0, 16))));
     final List<Map<String, Object>> carved = Carving.carve(slab);

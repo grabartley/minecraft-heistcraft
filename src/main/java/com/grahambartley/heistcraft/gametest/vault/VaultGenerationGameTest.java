@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
-import com.grahambartley.heistcraft.gametest.AuditOverworld;
+import com.grahambartley.heistcraft.gametest.AuditWorld;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -404,8 +404,9 @@ public final class VaultGenerationGameTest implements FabricGameTest {
 
   private static RealOverworld realOverworld(final ServerWorld world, final long seed) {
     final DynamicRegistryManager registries = world.getRegistryManager();
-    final RegistryEntry<ChunkGeneratorSettings> settings = AuditOverworld.settings(registries);
-    final BiomeSource biomes = AuditOverworld.biomes(registries);
+    final RegistryEntry<ChunkGeneratorSettings> settings =
+        AuditWorld.OVERWORLD.settings(registries);
+    final BiomeSource biomes = AuditWorld.OVERWORLD.biomes(registries);
     return new RealOverworld(
         new NoiseChunkGenerator(biomes, settings),
         biomes,

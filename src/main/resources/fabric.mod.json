@@ -41,6 +41,7 @@
       "com.grahambartley.heistcraft.gametest.vault.VaultSealGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultAlarmGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSitesGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.SiteCheckGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultFailsafeGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultEnemyGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultGarrisonGameTest",

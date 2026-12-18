@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.compat;
 
+import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import java.util.List;
 import net.minecraft.item.Item;
@@ -20,7 +21,8 @@ public final class GearInfo {
         page("breaching_charge", HeistGear.breachingCharge()),
         page("caltrops", HeistGear.caltrops()),
         page("wax_tablet", HeistGear.waxTablet()),
-        page("wire_kit", HeistGear.wireKit()));
+        page("wire_kit", HeistGear.wireKit()),
+        page("blueprint", Blueprints.blueprint()));
   }
 
   private static RecipeViewerInfo page(final String name, final Item item) {

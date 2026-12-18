@@ -117,7 +117,7 @@ class HeistKitPlanTest {
             .map(SurveyTarget::of)
             .toList(),
         deals.stream().flatMap(deal -> deal.survey().stream()).toList());
-    assertEquals(12, deals.stream().filter(deal -> deal.survey().isEmpty()).count());
+    assertEquals(13, deals.stream().filter(deal -> deal.survey().isEmpty()).count());
   }
 
   @Test
@@ -138,7 +138,8 @@ class HeistKitPlanTest {
             "WAX_TABLET 1 for 6",
             "BREACHING_CHARGE 1 for 6",
             "CALTROPS 8 for 6",
-            "WIRE_KIT 1 for 6"),
+            "WIRE_KIT 1 for 6",
+            "BLUEPRINT 1 for 2"),
         gear);
   }
 

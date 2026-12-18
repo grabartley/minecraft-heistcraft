@@ -46,6 +46,8 @@ public final class FencePlan {
         .filter(deal -> deal.level() <= level)
         .filter(deal -> deal.good() != FenceGood.THERMAL_DRILL || sellsDrills(vaults))
         .filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS || stolenMoneyHolds)
+        .filter(
+            deal -> vaults.vaultsEnabled() || deal.gear().filter(GearSale::needsVaults).isEmpty())
         .map(deal -> scaled(deal, fence.fencePriceScale()))
         .toList();
   }

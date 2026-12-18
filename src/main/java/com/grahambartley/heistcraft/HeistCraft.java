@@ -47,6 +47,7 @@ import com.grahambartley.heistcraft.loot.WorldLoot;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.network.ModNetworking;
 import com.grahambartley.heistcraft.network.ServerConfigSync;
+import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.registry.DoorItemGroup;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.sound.ModSounds;
@@ -137,6 +138,7 @@ public class HeistCraft implements ModInitializer {
                     VaultItems.all(),
                     VaultKit.all(),
                     HeistGear.all(),
+                    List.<Item>of(Blueprints.blueprint()),
                     VaultDecorBlocks.items(),
                     Fences.items())
                 .flatMap(List::stream)

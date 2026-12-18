@@ -193,6 +193,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           HeistConfig::crewMaxSize,
           PacketCodecs.VAR_INT,
           HeistConfig::suspicionGain,
+          PacketCodecs.VAR_INT,
+          HeistConfig::markSeconds,
           HeistConfig::new);
 
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =

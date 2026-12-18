@@ -1,8 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
-import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.entity.ai.goal.Goal;
@@ -14,10 +12,6 @@ public final class WalkRouteGoal extends Goal {
   private static final double REACHED_SQUARED = 4.0;
   private static final double WALK_SPEED = 0.8;
   private static final int PAUSE_TICKS = 30;
-  private static final Comparator<BlockPos> STABLE =
-      Comparator.comparingInt(BlockPos::getX)
-          .thenComparingInt(BlockPos::getY)
-          .thenComparingInt(BlockPos::getZ);
 
   private final CountingOrderEntity mob;
   private List<BlockPos> route = List.of();
@@ -97,11 +91,6 @@ public final class WalkRouteGoal extends Goal {
   }
 
   private List<BlockPos> stops() {
-    return mob.site()
-        .map(site -> site.fixtures(VaultFixture.ROUTE))
-        .map(
-            stops ->
-                RouteTour.order(stops, STABLE, (from, to) -> (double) from.getSquaredDistance(to)))
-        .orElse(List.of());
+    return mob.site().map(PatrolRoute::of).orElse(List.of());
   }
 }

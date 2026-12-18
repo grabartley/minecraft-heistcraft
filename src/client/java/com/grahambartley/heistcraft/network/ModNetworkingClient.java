@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraftClient;
 import com.grahambartley.heistcraft.client.camouflage.CamouflageRebuilds;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
+import com.grahambartley.heistcraft.client.plan.MarkedGuards;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
 import com.grahambartley.heistcraft.menu.LockpickingScreenHandler;
@@ -47,6 +48,8 @@ public final class ModNetworkingClient {
         CoverPayload.ID, (payload, context) -> VaultHeatHud.receiveCover(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         CrewSyncPayload.ID, (payload, context) -> CrewClient.receive(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        GuardMarksPayload.ID, (payload, context) -> MarkedGuards.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         RangedSoundPayload.ID,
         (payload, context) -> ClientSoundPlayer.of(context.client()).playRanged(payload));

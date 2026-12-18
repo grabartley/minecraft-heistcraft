@@ -9,6 +9,7 @@ public final class HeistOptions {
   public static final String SECTION = "heists";
   public static final String CREW_MAX_SIZE = OptionIds.of(SECTION, "crewMaxSize");
   public static final String SUSPICION_GAIN = OptionIds.of(SECTION, "suspicionGain");
+  public static final String MARK_SECONDS = OptionIds.of(SECTION, "markSeconds");
 
   private static final List<ConfigOption<HeistCraftConfig>> OPTIONS =
       List.of(
@@ -26,7 +27,15 @@ public final class HeistOptions {
               config -> config.heists().suspicionGain(),
               (config, value) ->
                   ConfigChange.accepted(
-                      config.withHeists(config.heists().withSuspicionGain(value)))));
+                      config.withHeists(config.heists().withSuspicionGain(value)))),
+          new IntOption<>(
+              MARK_SECONDS,
+              HeistConfig.LOWEST_MARK_SECONDS,
+              HeistConfig.HIGHEST_MARK_SECONDS,
+              config -> config.heists().markSeconds(),
+              (config, value) ->
+                  ConfigChange.accepted(
+                      config.withHeists(config.heists().withMarkSeconds(value)))));
 
   private static final ConfigSection<HeistCraftConfig> HEISTS_SECTION =
       new ConfigSection<>(SECTION, OPTIONS);

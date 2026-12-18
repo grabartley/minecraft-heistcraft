@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
+import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.ArrayDeque;
@@ -25,6 +26,7 @@ import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.SinglePoolElement;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -203,7 +205,8 @@ public final class VaultAdoption {
                 .orElse(start.getBoundingBox()));
     final VaultSite fresh =
         VaultSite.fresh(
-            start.getPos(), structure.vaultKey(), bounds, wardsOf(start), bounds.getCenter());
+                start.getPos(), structure.vaultKey(), bounds, wardsOf(start), bounds.getCenter())
+            .withRooms(roomsOf(start));
     sites.put(fresh);
     return Optional.of(fresh);
   }
@@ -216,6 +219,16 @@ public final class VaultAdoption {
       }
     }
     return wards;
+  }
+
+  public static List<VaultRoom> roomsOf(final StructureStart start) {
+    final List<VaultRoom> rooms = new ArrayList<>();
+    for (final StructurePiece piece : start.getChildren()) {
+      templatePath(piece)
+          .flatMap(RoomNames::of)
+          .ifPresent(name -> rooms.add(new VaultRoom(name, piece.getBoundingBox())));
+    }
+    return rooms;
   }
 
   private static BlockBox insideJacket(final BlockBox piece) {
@@ -233,12 +246,13 @@ public final class VaultAdoption {
   }
 
   static boolean isPiece(final StructurePiece piece, final String pathFragment) {
+    return templatePath(piece).map(path -> path.contains(pathFragment)).orElse(false);
+  }
+
+  private static Optional<String> templatePath(final StructurePiece piece) {
     return piece instanceof PoolStructurePiece pool
-        && pool.getPoolElement() instanceof SinglePoolElement single
-        && ((SinglePoolElementAccessor) single)
-            .heistCraft$location()
-            .left()
-            .map(id -> id.getPath().contains(pathFragment))
-            .orElse(false);
+            && pool.getPoolElement() instanceof SinglePoolElement single
+        ? ((SinglePoolElementAccessor) single).heistCraft$location().left().map(Identifier::getPath)
+        : Optional.empty();
   }
 }

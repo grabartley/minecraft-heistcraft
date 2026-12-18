@@ -206,7 +206,8 @@ class ServerConfigOptionsTest {
             "fence.fencePriceScale",
             "fence.stolenOnly",
             "heists.crewMaxSize",
-            "heists.suspicionGain"),
+            "heists.suspicionGain",
+            "heists.markSeconds"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

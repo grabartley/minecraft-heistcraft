@@ -199,14 +199,7 @@ public final class VaultTicker {
         || VaultRestores.of(world).isRunning(site.key())) {
       return;
     }
-    final VaultSite rearmed =
-        VaultSites.of(world)
-            .update(
-                site.key(),
-                current ->
-                    current
-                        .withRun(current.run().rearmed())
-                        .withShift(current.shift().nextArming()));
+    final VaultSite rearmed = VaultSites.of(world).update(site.key(), VaultSite::rearmed);
     VaultEvents.ARMED.invoker().onSiteChanged(world, rearmed);
   }
 

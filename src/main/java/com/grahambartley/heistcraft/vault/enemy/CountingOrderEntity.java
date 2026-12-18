@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.vault.site.VaultPosting;
 import com.grahambartley.heistcraft.vault.site.VaultShift;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
@@ -156,6 +157,10 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   public final BlockPos post() {
     return post == null ? getBlockPos() : post;
+  }
+
+  public List<BlockPos> patrolStops() {
+    return List.of(post());
   }
 
   public final boolean isInsideSite() {

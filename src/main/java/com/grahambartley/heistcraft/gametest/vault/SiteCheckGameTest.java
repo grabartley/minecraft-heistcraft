@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.gametest.AuditWorld;
 import com.grahambartley.heistcraft.gametest.audit.AuditFault;
 import com.grahambartley.heistcraft.gametest.audit.AuditGrid;
 import com.grahambartley.heistcraft.gametest.audit.AuditSite;
+import com.grahambartley.heistcraft.gametest.audit.BuiltPieces;
 import com.grahambartley.heistcraft.gametest.audit.GameCells;
 import com.grahambartley.heistcraft.gametest.audit.LayoutSites;
 import com.grahambartley.heistcraft.gametest.audit.PlacedPiece;
@@ -35,17 +36,22 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.SinglePoolElement;
+import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
@@ -120,11 +126,16 @@ public final class SiteCheckGameTest implements FabricGameTest {
     }
     for (final Target target : List.copyOf(loading)) {
       if (target.loaded()) {
-        context.assertTrue(
-            target.builtAsPlanned(),
-            target.name()
-                + " was not built where the search found it at "
-                + target.start().getPos());
+        target
+            .whatDiffers()
+            .ifPresent(
+                difference ->
+                    context.throwGameTestException(
+                        target.name()
+                            + " was not built as the search found it at "
+                            + target.start().getPos()
+                            + ": "
+                            + difference));
         if (target.vault()) {
           target.chunks().forEach(chunk -> VaultAdoption.adopt(target.world(), chunk));
         }
@@ -155,12 +166,26 @@ public final class SiteCheckGameTest implements FabricGameTest {
       Structure structure,
       StructureStart start) {
 
-    boolean builtAsPlanned() {
+    Optional<String> whatDiffers() {
       final StructureStart built =
           world.getChunk(start.getPos().x, start.getPos().z).getStructureStart(structure);
-      return built != null
-          && built.getBoundingBox().equals(start.getBoundingBox())
-          && built.getChildren().size() == start.getChildren().size();
+      if (built == null) {
+        return Optional.of("no start was built there");
+      }
+      final StructureContext saving = StructureContext.from(world);
+      final StructureStart reloaded =
+          StructureStart.fromNbt(saving, built.toNbt(saving, start.getPos()), world.getSeed());
+      if (reloaded == null) {
+        return Optional.of("the built start did not load back from its save");
+      }
+      final BuiltPieces pieces = new BuiltPieces(element -> saved(world, element));
+      return pieces
+          .difference(start.getChildren(), built.getChildren())
+          .or(
+              () ->
+                  pieces
+                      .difference(start.getChildren(), reloaded.getChildren())
+                      .map(difference -> "after a reload, " + difference));
     }
 
     List<ChunkPos> chunks() {
@@ -180,6 +205,12 @@ public final class SiteCheckGameTest implements FabricGameTest {
     boolean loaded() {
       return chunks().stream().allMatch(chunk -> world.isChunkLoaded(chunk.x, chunk.z));
     }
+  }
+
+  private static NbtElement saved(final ServerWorld world, final StructurePoolElement element) {
+    return StructurePoolElement.CODEC
+        .encodeStart(RegistryOps.of(NbtOps.INSTANCE, world.getRegistryManager()), element)
+        .getOrThrow();
   }
 
   private void vaults(final MinecraftServer server, final List<Target> targets) {

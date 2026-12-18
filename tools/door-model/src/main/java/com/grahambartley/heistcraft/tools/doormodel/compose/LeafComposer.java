@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
+import java.util.Set;
 
 public final class LeafComposer {
 
@@ -61,18 +63,54 @@ public final class LeafComposer {
       final Map<String, Object> recipe,
       final LeafSize size,
       final List<Map<String, Object>> parts) {
+    return laid(recipe, carved(recipe, size, parts));
+  }
+
+  public static LeafGrowth growth(final Map<String, Object> recipe, final LeafSize size) {
+    final int flap = LeafSize.WIDEST / 2;
+    return LeafGrowth.of(
+        carved(recipe, size, parts(recipe, "parts")),
+        LeafLayout.of(Spec.child(recipe, "layout"), size),
+        hasFlap(recipe) ? Set.of(flap, flap + 1) : Set.of());
+  }
+
+  public static List<Map<String, Object>> grown(
+      final Map<String, Object> recipe,
+      final LeafSize size,
+      final OptionalInt rowSeam,
+      final OptionalInt columnSeam) {
+    List<Map<String, Object>> cubes = carved(recipe, size, parts(recipe, "parts"));
+    if (rowSeam.isPresent()) {
+      cubes = LeafGrowth.stretched(cubes, LeafGrowth.UP, rowSeam.getAsInt());
+    }
+    if (columnSeam.isPresent()) {
+      cubes = LeafGrowth.stretched(cubes, LeafGrowth.ALONG, columnSeam.getAsInt());
+    }
+    return laid(recipe, cubes);
+  }
+
+  private static List<Map<String, Object>> carved(
+      final Map<String, Object> recipe,
+      final LeafSize size,
+      final List<Map<String, Object>> parts) {
     final LeafLayout layout = LeafLayout.of(Spec.child(recipe, "layout"), size);
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (final Map<String, Object> spec : parts) {
       if (Rule.number(spec.get("when"), size, 1) > 0) {
-        cubes.addAll(LeafParts.of(Spec.text(spec, "part")).cubes(spec, layout));
+        final LeafPart part = LeafParts.of(Spec.text(spec, "part"));
+        for (final Map<String, Object> cube : part.cubes(spec, layout)) {
+          cubes.add(part.stretches() ? cube : LeafGrowth.fixed(cube));
+        }
       }
     }
+    return Carving.carve(cubes);
+  }
+
+  private static List<Map<String, Object>> laid(
+      final Map<String, Object> recipe, final List<Map<String, Object>> cubes) {
     final double across = front(recipe) - Cubes.FRONT;
     final LeafFrame frame = LeafFrame.of(recipe);
-    return Carving.carve(cubes).stream()
-        .map(cube -> frame.lay(Cubes.across(cube, across)))
-        .toList();
+    return cubes.stream().map(cube -> frame.lay(Cubes.across(cube, across))).toList();
   }
 
   @SuppressWarnings("unchecked")

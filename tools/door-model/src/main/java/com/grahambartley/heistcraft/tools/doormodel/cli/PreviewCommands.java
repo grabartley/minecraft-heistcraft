@@ -2,13 +2,13 @@ package com.grahambartley.heistcraft.tools.doormodel.cli;
 
 import com.grahambartley.heistcraft.tools.doormodel.ArtFolder;
 import com.grahambartley.heistcraft.tools.doormodel.families.SaloonDoor;
-import com.grahambartley.heistcraft.tools.doormodel.preview.CellState;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorPreview;
 import com.grahambartley.heistcraft.tools.doormodel.preview.HatchPreview;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Opening;
 import com.grahambartley.heistcraft.tools.doormodel.preview.PanelDoors;
 import com.grahambartley.heistcraft.tools.doormodel.preview.PanelPreview;
+import com.grahambartley.heistcraft.tools.doormodel.preview.PetFlap;
 import com.grahambartley.heistcraft.tools.doormodel.preview.SaloonPreview;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Size;
 import com.grahambartley.heistcraft.tools.doormodel.preview.VaultMechanism;
@@ -25,12 +25,12 @@ final class PreviewCommands {
     final List<Size> sizes = PreviewArgs.sizes(args, "sizes", DoorPreview.DEFAULT_SIZES);
     final Opening opening = PreviewArgs.opening(args, style);
     final List<String> dyes = PreviewArgs.dyes(args, style, sizes.size());
-    if (args.given("flap") && !style.equals(CellState.PET_DOOR)) {
-      throw new UsageException("-Pflap is for " + CellState.PET_DOOR + " only.");
+    if (args.given("flap") && !style.equals(PetFlap.STYLE)) {
+      throw new UsageException("-Pflap is for " + PetFlap.STYLE + " only.");
     }
     final String flap = args.optional("flap", DoorPreview.DEFAULT_FLAP);
-    if (!CellState.FLAPS.contains(flap)) {
-      throw new UsageException("-Pflap takes one of " + CellState.FLAPS + ", not " + flap);
+    if (!PetFlap.STATES.contains(flap)) {
+      throw new UsageException("-Pflap takes one of " + PetFlap.STATES + ", not " + flap);
     }
     final boolean mechanism = args.flag("mechanism");
     if (mechanism && !style.equals(VaultMechanism.STYLE)) {

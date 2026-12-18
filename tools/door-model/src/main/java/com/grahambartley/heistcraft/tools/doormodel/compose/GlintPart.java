@@ -15,6 +15,11 @@ public final class GlintPart implements LeafPart {
   record Group(int longs, int shorts, boolean thick) {}
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final List<Double> pane = Rule.numbers(spec.get("depth"), size);

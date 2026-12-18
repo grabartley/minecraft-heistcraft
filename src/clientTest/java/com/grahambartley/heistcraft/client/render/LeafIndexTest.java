@@ -3,11 +3,14 @@ package com.grahambartley.heistcraft.client.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.dye.DoorDye;
+import com.grahambartley.heistcraft.pet.PetFlapColumn;
+import com.grahambartley.heistcraft.structure.DutchDoorParts;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,6 +20,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Direction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,6 +43,18 @@ class LeafIndexTest {
                   "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"],"
                       + "\"right\":[\"e\",\"f\",\"g\",\"h\"],"
                       + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\",\"a\"]}}}}")
+              .getAsJsonObject());
+
+  private static final LeafIndex GROWN =
+      LeafIndex.parse(
+          "pet_door",
+          JsonParser.parseString(
+                  "{\"sizes\":{\"3x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"],"
+                      + "\"right\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"],"
+                      + "\"flap\":{\"left\":[\"p\",\"q\",\"r\"],\"right\":[\"p\",\"q\",\"r\"]},"
+                      + "\"grow\":{\"rows\":[],\"columns\":[[1]],"
+                      + "\"left\":{\"g1,0\":\"x\",\"g1,1\":\"y\"},"
+                      + "\"right\":{\"g1,0\":\"z\",\"g1,1\":\"y\"}}}}}")
               .getAsJsonObject());
 
   @ParameterizedTest
@@ -211,42 +227,142 @@ class LeafIndexTest {
     assertFalse(index.pieces().isEmpty(), style);
   }
 
-  @ParameterizedTest
-  @CsvSource({
-    "0, 4, 5, 0",
-    "3, 4, 5, 3",
-    "0, 9, 5, 0",
-    "1, 9, 5, 1",
-    "2, 9, 5, 2",
-    "4, 9, 5, 2",
-    "6, 9, 5, 2",
-    "7, 9, 5, 3",
-    "8, 9, 5, 4",
-    "0, 3, 2, 0",
-    "1, 3, 2, 1",
-    "2, 3, 2, 1"
-  })
-  @DisplayName("a leaf larger than any composed keeps its outer cells and repeats the centre one")
-  void aLargerLeafKeepsItsOuterCellsAndRepeatsTheCentre(
-      final int cell, final int cells, final int largest, final int fitted) {
-    assertEquals(fitted, LeafIndex.fitted(cell, cells, largest));
+  private static Identifier pet(final String piece) {
+    return Identifier.of("heistcraft", "block/leaf/pet_door/" + piece);
+  }
+
+  private static LeafIndex shipped(final String style) throws IOException {
+    return LeafIndex.parse(
+        style,
+        JsonParser.parseString(
+                Files.readString(
+                    Path.of("src/main/resources/assets/heistcraft/door_leaves/" + style + ".json")))
+            .getAsJsonObject());
   }
 
   @ParameterizedTest
-  @CsvSource({"0, 0, a", "1, 0, b", "2, 0, b", "0, 2, c", "2, 2, a", "1, 1, a"})
-  @DisplayName("a leaf larger than any composed draws the pieces of the largest composed leaf")
-  void aLargerLeafDrawsThePiecesOfTheLargestComposed(
-      final int column, final int row, final String piece) {
-    assertEquals(
-        Optional.of(Identifier.of("heistcraft", "block/leaf/keep_door/" + piece)),
-        INDEX.piece(3, 3, column, row, DoorHinge.LEFT, DoorDye.UNDYED));
+  @CsvSource({
+    "0, 0, LEFT, a",
+    "1, 0, LEFT, x",
+    "2, 0, LEFT, x",
+    "3, 1, LEFT, e",
+    "4, 1, LEFT, f",
+    "1, 1, LEFT, y",
+    "1, 0, RIGHT, z"
+  })
+  @DisplayName("a leaf wider than any composed draws its grown pieces at the seam it grows at")
+  void aWiderLeafDrawsItsGrownPiecesAtItsSeam(
+      final int column, final int row, final DoorHinge hinge, final String piece) {
+    assertEquals(Optional.of(pet(piece)), GROWN.piece(5, 2, column, row, hinge, DoorDye.UNDYED));
   }
 
   @Test
-  @DisplayName("a flap on a leaf larger than any composed draws the flap of the largest leaf")
-  void aFlapOnALargerLeafDrawsTheFlapOfTheLargestLeaf() {
+  @DisplayName("a leaf taller than any composed has no piece when its index lists no row seam")
+  void aTallerLeafWithNoRowSeamHasNoPiece() {
+    assertEquals(Optional.empty(), GROWN.piece(3, 3, 0, 0, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, p", "3, q", "4, r"})
+  @DisplayName("a flap on a wider leaf draws the flap of the composed column it stands for")
+  void aFlapOnAWiderLeafDrawsItsComposedColumn(final int column, final String piece) {
     assertEquals(
-        Optional.of(Identifier.of("heistcraft", "block/leaf/pet_door/q")),
-        FLAPPED.flapPiece(4, 3, 3, DoorHinge.LEFT, DoorDye.UNDYED));
+        Optional.of(pet(piece)), GROWN.flapPiece(5, 2, column, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("a flap on a grown column has no piece")
+  void aFlapOnAGrownColumnHasNoPiece() {
+    assertEquals(Optional.empty(), GROWN.flapPiece(5, 2, 1, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("grown pieces are listed with the rest, once each")
+  void grownPiecesAreListedOnce() {
+    assertEquals(
+        List.of("a", "b", "c", "d", "e", "f", "p", "q", "r", "x", "y", "z"),
+        GROWN.pieces().stream()
+            .map(id -> id.getPath().substring("block/leaf/pet_door/".length()))
+            .toList());
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"rows\":[],\"columns\":[[1]],\"left\":{}}",
+        "{\"columns\":[[1]],\"left\":{},\"right\":{}}",
+        "{\"rows\":[[]],\"columns\":[],\"left\":{},\"right\":{}}"
+      })
+  @DisplayName("growth that lacks a hinge, an axis or a seam is refused")
+  void growthThatLacksAHingeAxisOrSeamIsRefused(final String grow) {
+    assertThrows(
+        JsonParseException.class,
+        () ->
+            LeafIndex.parse(
+                "keep_door",
+                JsonParser.parseString(
+                        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
+                            + "\"grow\":"
+                            + grow
+                            + "}}}")
+                    .getAsJsonObject()));
+  }
+
+  @ParameterizedTest
+  @MethodSource("shippedIndexes")
+  @DisplayName("every shipped leaf has a piece for every cell up to nine by nine, on each hinge")
+  void everyShippedLeafHasAPieceForEveryCellUpToNineByNine(final Path file) throws IOException {
+    final String style = file.getFileName().toString().replace(".json", "");
+    final LeafIndex index = shipped(style);
+    final int lowest =
+        index.grids().keySet().stream().mapToInt(key -> key.charAt(2) - '0').min().orElseThrow();
+    for (final DoorHinge hinge : DoorHinge.values()) {
+      if (!index.grids().containsKey("1x" + lowest + "/" + hinge.asString())) {
+        continue;
+      }
+      for (int width = 1; width <= 9; width++) {
+        for (int height = lowest; height <= 9; height++) {
+          for (int row = 0; row < height; row++) {
+            for (int column = 0; column < width; column++) {
+              assertTrue(
+                  index.piece(width, height, column, row, hinge, DoorDye.UNDYED).isPresent(),
+                  style + " " + width + "x" + height + " " + column + "," + row + " " + hinge);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a taller Dutch door splits its pieces where the game splits its halves")
+  void aTallerDutchDoorSplitsWhereTheGameDoes() throws IOException {
+    final LeafGrowth growth = shipped("dutch_door").growth().get("5x5");
+    final int composedSplit = DutchDoorParts.firstUpperRow(5);
+    for (int height = 6; height <= 24; height++) {
+      for (int row = 0; row < height; row++) {
+        final LeafGrowth.Place place =
+            LeafGrowth.place(row, height, 5, growth.rows()).orElseThrow();
+        final boolean upper =
+            place.grown() ? place.index() > composedSplit : place.index() >= composedSplit;
+        assertEquals(DutchDoorParts.isUpper(row, height), upper, height + " high, row " + row);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a wider pet door draws its flap where the game puts it, on every facing")
+  void aWiderPetDoorDrawsItsFlapWhereTheGamePutsIt() throws IOException {
+    final LeafIndex index = shipped("pet_door");
+    for (int width = 1; width <= 24; width++) {
+      for (final Direction facing : Direction.Type.HORIZONTAL) {
+        final int column = PetFlapColumn.of(width, facing);
+        for (final DoorHinge hinge : DoorHinge.values()) {
+          assertTrue(
+              index.flapPiece(width, 2, column, hinge, DoorDye.UNDYED).isPresent(),
+              width + " wide, " + facing + ", " + hinge);
+        }
+      }
+    }
   }
 }

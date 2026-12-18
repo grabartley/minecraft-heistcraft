@@ -22,7 +22,8 @@ public final class LeafCells {
       final List<Map<String, Object>> cubes,
       final LeafFrame frame,
       final double front,
-      final LeafSize size,
+      final int width,
+      final int height,
       final int column,
       final int row,
       final String particle,
@@ -33,12 +34,12 @@ public final class LeafCells {
             (long) column * LeafSize.CELL,
             (long) row * LeafSize.CELL,
             column == 0,
-            column == size.width() - 1,
+            column == width - 1,
             row == 0,
-            row == size.height() - 1);
+            row == height - 1);
     final List<Map<String, Object>> elements =
         CellSlicer.cut(
-            owned(cubes, frame, size, column, row),
+            owned(cubes, frame, width, height, column, row),
             List.of(),
             frame.along(),
             frame.up(),
@@ -70,14 +71,15 @@ public final class LeafCells {
   static List<Map<String, Object>> owned(
       final List<Map<String, Object>> cubes,
       final LeafFrame frame,
-      final LeafSize size,
+      final int width,
+      final int height,
       final int column,
       final int row) {
     final List<Map<String, Object>> owned = new ArrayList<>();
     for (final Map<String, Object> cube : cubes) {
       if (!CellSlicer.rotated(cube)
-          || (owner(cube, frame.along(), size.width()) == column
-              && owner(cube, frame.up(), size.height()) == row)) {
+          || (owner(cube, frame.along(), width) == column
+              && owner(cube, frame.up(), height) == row)) {
         owned.add(cube);
       }
     }

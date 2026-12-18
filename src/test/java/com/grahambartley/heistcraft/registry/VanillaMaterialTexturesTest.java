@@ -36,6 +36,8 @@ class VanillaMaterialTexturesTest {
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
   private static final Path BLOCK_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/block");
+  private static final Path LEAF_INDEXES =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/door_leaves");
   private static final String VANILLA_BLOCK = "minecraft:block/";
   private static final String DYED_GLASS_SLOT = "#glass";
   private static final int WINDOW_LOW = 4;
@@ -325,6 +327,70 @@ class VanillaMaterialTexturesTest {
         assertEquals(0, glintsIn(modelAt(file)), name + " repeats its glint");
       }
     }
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(
+      strings = {
+        "automatic_door",
+        "glass_door",
+        "glass_hatch",
+        "ice_door",
+        "porthole_door",
+        "stained_glass_door",
+        "windowed_door"
+      })
+  @DisplayName("a clear pane shows a glint from the vanilla glass at every size")
+  void aClearPaneShowsAGlintAtEverySize(final String style) throws IOException {
+    final JsonObject sizes = leafIndexOf(style).getAsJsonObject("sizes");
+
+    assertFalse(sizes.isEmpty());
+    for (final Map.Entry<String, JsonElement> size : sizes.entrySet()) {
+      long glints = 0;
+      for (final JsonElement piece : size.getValue().getAsJsonObject().getAsJsonArray("left")) {
+        glints += glintsIn(modelAt(leafPiece(style, piece.getAsString())));
+      }
+      assertTrue(glints > 0, style + " shows no glint at " + size.getKey());
+    }
+  }
+
+  @Test
+  @DisplayName("a glint never sits in a piece that a big door grows or repeats")
+  void aGlintNeverSitsInAPieceThatGrows() throws IOException {
+    int grown = 0;
+    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
+      for (final Path index : indexes.sorted().toList()) {
+        final String style = index.getFileName().toString().replace(".json", "");
+        for (final JsonElement size :
+            leafIndexOf(style).getAsJsonObject("sizes").asMap().values()) {
+          final JsonObject grow = size.getAsJsonObject().getAsJsonObject("grow");
+          if (grow == null) {
+            continue;
+          }
+          for (final String hinge : List.of("left", "right")) {
+            if (!grow.has(hinge)) {
+              continue;
+            }
+            for (final JsonElement piece : grow.getAsJsonObject(hinge).asMap().values()) {
+              grown++;
+              assertEquals(
+                  0,
+                  glintsIn(modelAt(leafPiece(style, piece.getAsString()))),
+                  style + " grows a glint in " + piece.getAsString());
+            }
+          }
+        }
+      }
+    }
+    assertTrue(grown > 0);
+  }
+
+  private static JsonObject leafIndexOf(final String style) throws IOException {
+    return modelAt(new DoorStyleResources(style, null).leafIndex());
+  }
+
+  private static Path leafPiece(final String style, final String piece) {
+    return BLOCK_MODELS.resolve("leaf").resolve(style).resolve(piece + ".json");
   }
 
   @ParameterizedTest(name = "{0}")

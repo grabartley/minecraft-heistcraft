@@ -36,17 +36,17 @@ class ArgsTest {
 
   @Test
   void aValueFollowsItsOption() {
-    final Args args = Args.parse("x", "--style", "barn_door", "--head", "-1");
+    final Args args = Args.parse("x", "--style", "barn_door", "--progress", "-1");
     assertEquals("barn_door", args.required("style", "e"));
-    assertEquals("-1", args.optional("head", "0"));
+    assertEquals("-1", args.optional("progress", "0"));
   }
 
   @Test
   void anOptionWithNoValueIsTrue() {
-    final Args args = Args.parse("x", "--framed", "--cull", "--style", "s", "--noPanel");
-    assertTrue(args.flag("framed"));
-    assertTrue(args.flag("cull"));
-    assertTrue(args.flag("noPanel"));
+    final Args args = Args.parse("x", "--mechanism", "--underside", "--style", "s", "--noSplit");
+    assertTrue(args.flag("mechanism"));
+    assertTrue(args.flag("underside"));
+    assertTrue(args.flag("noSplit"));
     assertEquals("s", args.required("style", "e"));
   }
 
@@ -86,16 +86,16 @@ class ArgsTest {
       value = {"NONE, false", "false, false", "true, true"},
       nullValues = "NONE")
   void flagReadsTrueOrFalse(final String value, final boolean expected) {
-    final Args args = value == null ? Args.parse("x") : Args.parse("x", "--cull", value);
-    assertEquals(expected, args.flag("cull"));
+    final Args args = value == null ? Args.parse("x") : Args.parse("x", "--underside", value);
+    assertEquals(expected, args.flag("underside"));
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"yes", "1", "TRUE"})
   void flagRejectsAnythingElse(final String value) {
     assertEquals(
-        "-Pcull takes true or false, not " + value,
-        failure(() -> Args.parse("x", "--cull", value).flag("cull")));
+        "-Punderside takes true or false, not " + value,
+        failure(() -> Args.parse("x", "--underside", value).flag("underside")));
   }
 
   @Test
@@ -107,16 +107,16 @@ class ArgsTest {
 
   @Test
   void aGivenOptionWithNoValueIsAnError() {
-    final Args args = Args.parse("x", "--wall", " ", "--ring", "", "--head", "");
+    final Args args = Args.parse("x", "--wall", " ", "--ring", "", "--progress", "");
     assertEquals("-Pwall needs a value.", failure(() -> args.optional("wall", "fb")));
     assertEquals("-Pring needs a value.", failure(() -> args.number("ring", 2)));
-    assertEquals("-Phead needs a value.", failure(() -> args.decimal("head", 0)));
+    assertEquals("-Pprogress needs a value.", failure(() -> args.decimal("progress", 0)));
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"", " "})
   void aFlagGivenWithNoValueIsOn(final String blank) {
-    assertTrue(Args.parse("x", "--cull", blank).flag("cull"));
+    assertTrue(Args.parse("x", "--underside", blank).flag("underside"));
   }
 
   @ParameterizedTest
@@ -138,22 +138,22 @@ class ArgsTest {
 
   @Test
   void decimalReadsANumberOrFallsBack() {
-    assertEquals(0.25, Args.parse("x", "--head", "0.25").decimal("head", 0));
+    assertEquals(0.25, Args.parse("x", "--progress", "0.25").decimal("progress", 0));
     assertEquals(45.0, Args.parse("x", "--degrees", "45").decimal("degrees", 0));
-    assertEquals(0.5, Args.parse("x").decimal("head", 0.5));
+    assertEquals(0.5, Args.parse("x").decimal("progress", 0.5));
   }
 
   @Test
   void aBareDecimalOptionIsRejectedAsNotANumber() {
     assertEquals(
-        "-Phead takes a number, not true",
-        failure(() -> Args.parse("x", "--head").decimal("head", 0)));
+        "-Pprogress takes a number, not true",
+        failure(() -> Args.parse("x", "--progress").decimal("progress", 0)));
   }
 
   @Test
   void decimalRejectsText() {
     assertEquals(
-        "-Phead takes a number, not half",
-        failure(() -> Args.parse("x", "--head", "half").decimal("head", 0)));
+        "-Pprogress takes a number, not half",
+        failure(() -> Args.parse("x", "--progress", "half").decimal("progress", 0)));
   }
 }

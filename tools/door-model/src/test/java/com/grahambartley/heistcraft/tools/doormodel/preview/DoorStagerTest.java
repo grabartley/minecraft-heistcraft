@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.heistcraft.tools.common.JsonReader;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -62,7 +64,7 @@ class DoorStagerTest {
   @CsvSource({"true, 2", "false, 1"})
   void splitsEvenSwingDoorsIntoTwoLeaves(final boolean split, final int textures) {
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 2, 1, 0L, Opening.CLOSED, split, CellState.NONE);
+    DoorStager.stageDoor(stage, "swing", 2, 1, 0L, Opening.CLOSED, split, Optional.empty());
     assertEquals(List.of(List.of(0L, 0L, 0L), List.of(16L, 0L, 0L)), froms(stage));
     assertEquals(textures, stage.textures().size());
   }
@@ -70,7 +72,7 @@ class DoorStagerTest {
   @Test
   void opensEachLeafAboutItsHinge() {
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 4, 1, 16L, Opening.OPEN, true, CellState.NONE);
+    DoorStager.stageDoor(stage, "swing", 4, 1, 16L, Opening.OPEN, true, Optional.empty());
     assertEquals(
         List.of(
             List.of(16L, 0L, 0L),
@@ -92,7 +94,7 @@ class DoorStagerTest {
             "swing",
             "{\"sizes\":{\"1x1\":{\"left\":[\"left_piece\"],\"right\":[\"right_piece\"]}}}");
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, opening, true, CellState.NONE);
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, opening, true, Optional.empty());
     assertEquals(1, stage.elements().size());
     assertEquals(drawn, stage.textures().get(0).get("name"));
   }
@@ -111,7 +113,7 @@ class DoorStagerTest {
             "{\"sizes\":{\"1x1\":{\"left\":[\"left_piece\"],\"right\":[\"right_piece\"],"
                 + "\"flap\":{\"left\":[\"flap_left\"],\"right\":[\"flap_right\"]}}}}");
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap("shut"));
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, Optional.of("shut"));
     assertEquals(2, stage.elements().size());
     assertEquals(
         List.of("iron", "copper"), stage.textures().stream().map(t -> t.get("name")).toList());
@@ -130,18 +132,34 @@ class DoorStagerTest {
             "{\"sizes\":{\"1x1\":{\"left\":[\"a\"],\"right\":[\"b\"],"
                 + "\"flap\":{\"left\":[\"flap_left\"],\"right\":[\"flap_right\"]}}}}");
     final Stage stage = swingDoor();
-    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap(state));
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, Optional.of(state));
     assertEquals(2, stage.elements().size());
     final Map<String, Object> flap = stage.elements().get(1);
     assertEquals(List.of(-angle, 0L, 0L), flap.get("rotation"));
     assertEquals(List.of(8.0, 7.0, 1.5), flap.get("origin"));
   }
 
+  @SuppressWarnings("unchecked")
   @ParameterizedTest
-  @CsvSource({"false, left, 90", "false, right, 90", "true, left, 180", "true, right, 0"})
-  void aComposedLeafTurnsLikeTheDoorItStandsIn(
-      final boolean opened, final String hingeSide, final long turn) {
-    assertEquals(turn, DoorStager.leafTurn(opened, hingeSide));
+  @CsvSource({"false, left", "false, right", "true, left", "true, right"})
+  void aComposedLeafTurnsAsTheShippedVaultDoorTurnsItsCells(
+      final boolean opened, final String hingeSide) {
+    final Map<String, Object> variants =
+        (Map<String, Object>)
+            JsonReader.object(
+                    Path.of(
+                        "../../src/main/resources/assets/heistcraft/blockstates/vault_door.json"))
+                .get("variants");
+    final Map<String, Object> cell =
+        (Map<String, Object>)
+            variants.get(
+                "column=only,facing=south,hinge="
+                    + hingeSide
+                    + ",open="
+                    + opened
+                    + ",segment=bottom");
+    assertEquals(
+        ((Number) cell.getOrDefault("y", 0L)).longValue(), DoorStager.leafTurn(opened, hingeSide));
   }
 
   @Test
@@ -174,7 +192,7 @@ class DoorStagerTest {
                     + "{\"model\":\"heistcraft:block/top\",\"y\":180}"
                     + "}}")
             .stage();
-    DoorStager.stageDoor(stage, "panel", 1, 2, 48L, Opening.OPEN, true, CellState.NONE);
+    DoorStager.stageDoor(stage, "panel", 1, 2, 48L, Opening.OPEN, true, Optional.empty());
     assertEquals(List.of(List.of(48L, 0L, 0L), List.of(48L, 16L, 0L)), froms(stage));
     assertEquals(
         1L, Docs.map(Docs.map(stage.elements().get(1).get("faces")).get("south")).get("texture"));

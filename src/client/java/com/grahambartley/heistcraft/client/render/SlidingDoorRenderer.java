@@ -7,10 +7,8 @@ import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.heistcraft.client.registry.DyedDoorTints;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.structure.DoorStructure;
-import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.DoorHinge;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
@@ -54,21 +52,17 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
       final BlockPos pos = structure.posAt(piece.column(), piece.row());
       final BlockState state = world.getBlockState(pos);
       if (state.getBlock() instanceof SlidingDoorBlock) {
-        final Optional<BakedModel> whole =
+        final BakedModel whole =
             WholeLeafModels.piece(
-                style,
-                structure.width(),
-                structure.height(),
-                piece.column(),
-                piece.row(),
-                DoorHinge.LEFT,
-                DoorDye.UNDYED);
-        final int degrees = whole.isPresent() ? turn : 0;
-        final BakedModel model =
-            clippedModels.cut(
-                whole.orElseGet(
-                    () -> MinecraftClient.getInstance().getBlockRenderManager().getModel(state)),
-                piece.cut().inModelTurned(degrees));
+                    style,
+                    structure.width(),
+                    structure.height(),
+                    piece.column(),
+                    piece.row(),
+                    DoorHinge.LEFT,
+                    DoorDye.UNDYED)
+                .orElseThrow(() -> new IllegalStateException("No composed piece for " + style));
+        final BakedModel model = clippedModels.cut(whole, piece.cut().inModelTurned(turn));
         final int tint = tintOf(world, pos, piece);
         matrices.push();
         matrices.translate(
@@ -80,7 +74,7 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
             model,
             state,
             pos,
-            degrees,
+            turn,
             index -> tint,
             matrices,
             consumers.getBuffer(RenderLayers.getMovingBlockLayer(state)),

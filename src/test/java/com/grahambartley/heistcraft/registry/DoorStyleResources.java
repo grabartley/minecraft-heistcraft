@@ -31,7 +31,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   private static final String MOD_TEXTURE_PREFIX = HeistCraft.MOD_ID + ":";
 
-  public static final int MULTI_BLOCK_VARIANTS = 192;
+  public static final int VAULT_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
   public static final int BOOKSHELF_VARIANTS = 25;
   public static final int COMPOSED_VARIANTS = 1;
@@ -47,7 +47,8 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return switch (kind) {
       case BOOKSHELF, CAMOUFLAGE -> BOOKSHELF_VARIANTS;
       case SALOON -> SALOON_VARIANTS;
-      default -> MULTI_BLOCK_VARIANTS;
+      case VAULT -> VAULT_VARIANTS;
+      default -> throw new IllegalStateException(kind + " is composed");
     };
   }
 
@@ -87,7 +88,8 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return switch (kind) {
       case BOOKSHELF, CAMOUFLAGE -> bookshelfModels();
       case SALOON -> saloonModels();
-      default -> multiBlockModels();
+      case VAULT -> vaultModels();
+      default -> throw new IllegalStateException(kind + " is composed");
     };
   }
 
@@ -130,7 +132,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return models;
   }
 
-  private List<Path> multiBlockModels() {
+  private List<Path> vaultModels() {
     final List<Path> models = new ArrayList<>();
     for (final String segment : SEGMENTS) {
       for (final String column : COLUMNS) {

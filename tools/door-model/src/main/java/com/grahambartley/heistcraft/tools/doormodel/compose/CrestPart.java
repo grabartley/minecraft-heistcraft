@@ -9,6 +9,11 @@ public final class CrestPart implements LeafPart {
   private static final double DIAGONAL = 45;
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final double side = Spec.number(spec, "size", size, 0);

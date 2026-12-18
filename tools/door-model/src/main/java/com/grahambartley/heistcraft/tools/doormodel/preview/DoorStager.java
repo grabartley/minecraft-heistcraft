@@ -38,7 +38,7 @@ public final class DoorStager {
       final long atX,
       final Opening opening,
       final boolean split,
-      final CellState cellState) {
+      final Optional<String> flap) {
     final Optional<PanelDoors.PanelDoor> panel = Optional.ofNullable(PanelDoors.DOORS.get(style));
     final boolean swings = panel.isEmpty();
     final boolean twoLeaves = swings && split && width % 2 == 0;
@@ -57,37 +57,36 @@ public final class DoorStager {
       for (int row = 0; row < height; row++) {
         final boolean opened = opening.open(row, height);
         final String hingeSide = leaf == 0 ? "right" : "left";
-        final Map<String, String> want = new LinkedHashMap<>();
-        want.put("facing", "south");
-        want.put("segment", CellNames.segment(row, height));
-        want.put("column", CellNames.column(local, leafWidth));
-        if (swings) {
-          want.put("hinge", hingeSide);
-          want.put("open", Boolean.toString(opened));
-        }
-        cellState.add(want, row, column, width, height);
         final int cellRow = row;
         final String side = panel.isPresent() || (leaf == 0) == opened ? "left" : "right";
-        final boolean flap = !"none".equals(want.getOrDefault("flap", "none"));
+        final boolean flapped = flap.isPresent() && PetFlap.sitsAt(row, column, width);
         final List<Map<String, Object>> docs = new ArrayList<>();
         final long yRotation;
         if (leaves.isPresent()) {
           final LeafIndex index = leaves.get();
           docs.add(
               stage.resolve(
-                  (flap
+                  (flapped
                           ? index.flapModel(leafWidth, height, local, side)
                           : index.model(leafWidth, height, local, cellRow, side))
                       .orElseThrow(
                           () ->
                               new IllegalStateException(
                                   "No composed " + style + " is " + leafWidth + "x" + height))));
-          if (flap) {
-            docs.add(swung(stage.resolve(PET_FLAP), want.get("flap")));
+          if (flapped) {
+            docs.add(swung(stage.resolve(PET_FLAP), flap.get()));
           }
           yRotation =
               panel.map(PanelDoors.PanelDoor::southTurn).orElse(leafTurn(opened, hingeSide));
         } else {
+          final Map<String, String> want = new LinkedHashMap<>();
+          want.put("facing", "south");
+          want.put("segment", CellNames.segment(row, height));
+          want.put("column", CellNames.column(local, leafWidth));
+          if (swings) {
+            want.put("hinge", hingeSide);
+            want.put("open", Boolean.toString(opened));
+          }
           final Object found = Variants.lookup(states, want);
           final Map<String, Object> variant =
               Docs.map(found instanceof List<?> options ? options.get(0) : found);

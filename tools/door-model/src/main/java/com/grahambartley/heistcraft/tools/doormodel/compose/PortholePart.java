@@ -12,6 +12,11 @@ public final class PortholePart implements LeafPart {
   private static final Span PANE = new Span(1, 2);
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final double radius = Spec.number(spec, "size", size, 10) / 2;

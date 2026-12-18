@@ -5,6 +5,8 @@ public enum Opening {
   OPEN,
   UPPER;
 
+  public static final String UPPER_STYLE = "dutch_door";
+
   public static int upperFrom(final int height) {
     return height - Math.max(1, height / 2);
   }

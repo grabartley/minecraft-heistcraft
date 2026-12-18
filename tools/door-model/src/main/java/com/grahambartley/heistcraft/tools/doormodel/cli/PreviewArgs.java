@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.cli;
 
 import com.grahambartley.heistcraft.tools.doormodel.compose.DyedLeaves;
-import com.grahambartley.heistcraft.tools.doormodel.preview.CellState;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.heistcraft.tools.doormodel.preview.ModelSwap;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Opening;
@@ -56,8 +55,8 @@ final class PreviewArgs {
       case "false" -> Opening.CLOSED;
       case "true" -> Opening.OPEN;
       case "upper" -> {
-        if (!style.equals(CellState.DUTCH_DOOR)) {
-          throw new UsageException("-Popen=upper is for " + CellState.DUTCH_DOOR + " only.");
+        if (!style.equals(Opening.UPPER_STYLE)) {
+          throw new UsageException("-Popen=upper is for " + Opening.UPPER_STYLE + " only.");
         }
         yield Opening.UPPER;
       }

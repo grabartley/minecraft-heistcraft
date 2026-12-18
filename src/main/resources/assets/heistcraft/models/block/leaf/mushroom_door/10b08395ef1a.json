@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"t0":"minecraft:block/red_mushroom_block","particle":"minecraft:block/red_mushroom_block"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"east":{"uv":[6,5,0,11],"texture":"#t0"},"west":{"uv":[6,5,0,11],"texture":"#t0"}}}]}

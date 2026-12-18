@@ -13,6 +13,7 @@ public final class VaultWorldgen {
   private static StructureType<VaultStructure> structureType;
   private static StructurePlacementType<VaultPlacement> placementType;
   private static StructurePieceType stepsType;
+  private static StructurePieceType basinType;
 
   private VaultWorldgen() {}
 
@@ -29,6 +30,11 @@ public final class VaultWorldgen {
             Registries.STRUCTURE_PIECE,
             Identifier.of(HeistCraft.MOD_ID, "vault_steps"),
             (StructurePieceType) VaultSteps::new);
+    basinType =
+        Registry.register(
+            Registries.STRUCTURE_PIECE,
+            Identifier.of(HeistCraft.MOD_ID, "vault_basin"),
+            (StructurePieceType) VaultBasin::new);
   }
 
   public static StructureType<VaultStructure> structureType() {
@@ -41,5 +47,9 @@ public final class VaultWorldgen {
 
   public static StructurePieceType stepsType() {
     return stepsType;
+  }
+
+  public static StructurePieceType basinType() {
+    return basinType;
   }
 }

@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.registry.RegistryKey;
@@ -221,7 +222,10 @@ public final class VaultStructure extends Structure {
 
   private Optional<StructurePosition> whole(
       final Context context, final VaultColumns blocks, final StructurePosition position) {
-    final StructurePiecesCollector collector = position.generate();
+    final StructurePiecesCollector laid = position.generate();
+    final List<StructurePiece> built = laid.toList().pieces();
+    final StructurePiecesCollector collector = new StructurePiecesCollector();
+    withBasin(built, context.seed(), context.chunkPos()).forEach(collector::addPiece);
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
     final boolean open =
@@ -232,13 +236,24 @@ public final class VaultStructure extends Structure {
                         pieces, context.chunkGenerator(), context.world(), context.noiseConfig()));
     final boolean referenced =
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
-            .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
+            .filter(box -> VaultReach.isGuarded(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
     final boolean carried =
-        rules.footing().map(footing -> footing.carries(pieces, blocks)).orElse(true);
+        rules.footing().map(footing -> footing.carries(built, blocks)).orElse(true);
     return found >= rules.wards() && open && referenced && carried
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
+  }
+
+  public List<StructurePiece> withBasin(
+      final List<StructurePiece> built, final long worldSeed, final ChunkPos start) {
+    final List<StructurePiece> pieces = new ArrayList<>();
+    rules
+        .footing()
+        .flatMap(footing -> footing.basinUnder(built, worldSeed ^ start.toLong()))
+        .ifPresent(pieces::add);
+    pieces.addAll(built);
+    return pieces;
   }
 
   private Optional<StructurePosition> onItsGround(

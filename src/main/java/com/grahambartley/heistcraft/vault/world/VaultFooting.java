@@ -19,7 +19,7 @@ public record VaultFooting(int y, Block block, int reach, Optional<Body> body) {
   private static final int WIDEST_REACH = 64;
   private static final int[][] CORNERS = {{0, 0}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 
-  public record Body(List<String> shore, Optional<VaultBasin.Shape> basin) {
+  public record Body(List<String> shore, Optional<VaultBasinPlan.Shape> basin) {
 
     public static final Codec<Body> CODEC =
         RecordCodecBuilder.create(
@@ -30,7 +30,7 @@ public record VaultFooting(int y, Block block, int reach, Optional<Body> body) {
                             .listOf()
                             .optionalFieldOf("shore", List.of())
                             .forGetter(Body::shore),
-                        VaultBasin.Shape.CODEC.optionalFieldOf("basin").forGetter(Body::basin))
+                        VaultBasinPlan.Shape.CODEC.optionalFieldOf("basin").forGetter(Body::basin))
                     .apply(instance, Body::new));
 
     boolean holds(final StructurePiece piece) {
@@ -92,7 +92,8 @@ public record VaultFooting(int y, Block block, int reach, Optional<Body> body) {
                   .map(
                       shape ->
                           new VaultBasin(
-                              y, block, seed, shape, held, boxesOf(pieces, whole::isShore)));
+                              new VaultBasinPlan(
+                                  y, block, seed, shape, held, boxesOf(pieces, whole::isShore))));
         });
   }
 

@@ -8,6 +8,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.registry.RegistryKey;
@@ -223,14 +224,8 @@ public final class VaultStructure extends Structure {
       final Context context, final VaultColumns blocks, final StructurePosition position) {
     final StructurePiecesCollector laid = position.generate();
     final List<StructurePiece> built = laid.toList().pieces();
-    final Optional<VaultBasin> basin =
-        rules
-            .footing()
-            .flatMap(
-                footing -> footing.basinUnder(built, context.seed() ^ context.chunkPos().toLong()));
     final StructurePiecesCollector collector = new StructurePiecesCollector();
-    basin.ifPresent(collector::addPiece);
-    built.forEach(collector::addPiece);
+    withBasin(built, context.seed(), context.chunkPos()).forEach(collector::addPiece);
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
     final boolean open =
@@ -248,6 +243,17 @@ public final class VaultStructure extends Structure {
     return found >= rules.wards() && open && referenced && carried
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
+  }
+
+  public List<StructurePiece> withBasin(
+      final List<StructurePiece> built, final long worldSeed, final ChunkPos start) {
+    final List<StructurePiece> pieces = new ArrayList<>();
+    rules
+        .footing()
+        .flatMap(footing -> footing.basinUnder(built, worldSeed ^ start.toLong()))
+        .ifPresent(pieces::add);
+    pieces.addAll(built);
+    return pieces;
   }
 
   private Optional<StructurePosition> onItsGround(

@@ -31,6 +31,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -490,8 +491,18 @@ public final class VaultGenerationGameTest implements FabricGameTest {
           for (int seed = 0; seed < LAYOUT_SEEDS; seed++) {
             final ChunkPos chunk = new ChunkPos(seed * 4, seed * -3);
             final BlockBox box =
-                VaultStructureRig.layout(world, pool, chunk, seed, structure.reach())
-                    .getBoundingBox();
+                BlockBox.encompass(
+                        structure
+                            .withBasin(
+                                VaultStructureRig.layout(
+                                        world, pool, chunk, seed, structure.reach())
+                                    .pieces(),
+                                seed,
+                                chunk)
+                            .stream()
+                            .map(StructurePiece::getBoundingBox)
+                            .toList())
+                    .orElseThrow();
             farthest[0] = Math.max(farthest[0], chunksFrom(box, chunk));
             context.assertTrue(
                 VaultReach.isGuarded(box, chunk.x, chunk.z),

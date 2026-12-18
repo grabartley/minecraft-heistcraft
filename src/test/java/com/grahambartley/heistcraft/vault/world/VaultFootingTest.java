@@ -74,7 +74,7 @@ class VaultFootingTest {
   @DisplayName("the data form shapes the basin the body stands in")
   void basinCodec() {
     assertEquals(
-        Optional.of(new VaultBasin.Shape(3, 6, 4, 8, 3)),
+        Optional.of(new VaultBasinPlan.Shape(3, 6, 4, 8, 3)),
         VaultFooting.CODEC
             .parse(
                 JsonOps.INSTANCE,
@@ -100,7 +100,7 @@ class VaultFootingTest {
                 24,
                 Optional.of(
                     new VaultFooting.Body(
-                        List.of(), Optional.of(new VaultBasin.Shape(3, 6, 4, 8, 3)))))
+                        List.of(), Optional.of(new VaultBasinPlan.Shape(3, 6, 4, 8, 3)))))
             .basinUnder(List.of(), 1L));
   }
 

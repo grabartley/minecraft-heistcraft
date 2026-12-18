@@ -24,10 +24,12 @@ The `siting` settings are:
 
 **The body can shape its own sea.** A body's `basin` adds a `VaultBasin` piece, placed before the others, that lays the footing block from a shallow bed up to the footing height and clears `headroom` blocks above it. It reaches `margin` blocks past the body plus up to `spread` more, shaped by noise, and stays `shore_gap` blocks from the shore pieces. The lava is `depth` blocks deep under the body and one block deep at the edge. Each column is planned from the generator's column sample, like siting, so a seed always builds the same basin:
 
-- A column whose rock rises past the headroom is left whole, so the basin flows round it and nothing is cut off above.
+- A column with rock at the top of the headroom and the block above it is left whole, so the basin flows round it. Nothing is cut off above: the basin never touches the block above its headroom, so a block resting on that one keeps its support, and a block resting on air was already resting on air.
 - Rock under the new lava is laid back as the noise made it, and so is rock beside it down to the bed, so a carver cave cannot drain the basin.
 
 The Black Treasury's basin fills the rock islands between the sampled columns and gives the sea under it a ragged, natural shore.
+
+The basin is ground, not building, so it is left out of the site's bounds. The guards, witnesses and restoration cover the same area they did before the basin.
 
 **A structure keeps clear of others.** The `avoids` setting lists the structures it must not overlap, such as fortresses, outposts and villages.
 

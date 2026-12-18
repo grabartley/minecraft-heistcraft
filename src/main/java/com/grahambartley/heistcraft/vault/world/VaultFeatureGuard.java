@@ -21,41 +21,49 @@ import net.minecraft.world.gen.structure.Structure;
 
 public final class VaultFeatureGuard {
 
-  private static final ThreadLocal<VaultFeatureGuard> PLACING = new ThreadLocal<>();
+  private static final ThreadLocal<VaultFeatureGuard> DECORATING = new ThreadLocal<>();
+  private static final int NO_FEATURE = -1;
 
   private record Held(Predicate<BlockPos> cells, int step) {}
 
   private final ChunkRegion region;
-  private final int step;
   private final Long2ObjectMap<List<Held>> chunks = new Long2ObjectOpenHashMap<>();
+  private int step = NO_FEATURE;
   private VaultColumns terrain;
 
-  private VaultFeatureGuard(final ChunkRegion region, final int step) {
+  private VaultFeatureGuard(final ChunkRegion region) {
     this.region = region;
-    this.step = step;
   }
 
-  public static boolean place(
-      final StructureWorldAccess world, final int step, final BooleanSupplier feature) {
+  public static void decorate(final StructureWorldAccess world, final Runnable decoration) {
     if (!(world instanceof ChunkRegion region)) {
+      decoration.run();
+      return;
+    }
+    DECORATING.set(new VaultFeatureGuard(region));
+    try {
+      decoration.run();
+    } finally {
+      DECORATING.remove();
+    }
+  }
+
+  public static boolean place(final int step, final BooleanSupplier feature) {
+    final VaultFeatureGuard guard = DECORATING.get();
+    if (guard == null) {
       return feature.getAsBoolean();
     }
-    final VaultFeatureGuard outer = PLACING.get();
-    PLACING.set(new VaultFeatureGuard(region, step));
+    guard.step = step;
     try {
       return feature.getAsBoolean();
     } finally {
-      if (outer == null) {
-        PLACING.remove();
-      } else {
-        PLACING.set(outer);
-      }
+      guard.step = NO_FEATURE;
     }
   }
 
   public static boolean refuses(final ChunkRegion region, final BlockPos pos) {
-    final VaultFeatureGuard guard = PLACING.get();
-    return guard != null && guard.region == region && guard.holds(pos);
+    final VaultFeatureGuard guard = DECORATING.get();
+    return guard != null && guard.step != NO_FEATURE && guard.region == region && guard.holds(pos);
   }
 
   static boolean vaultKeeps(

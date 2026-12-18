@@ -40,6 +40,7 @@
       "com.grahambartley.heistcraft.gametest.vault.VaultFootingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSitingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultStepsGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.VaultFeatureGuardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLocateGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultBandSyncGameTest",
       "com.grahambartley.heistcraft.gametest.lock.PickRatingGameTest",

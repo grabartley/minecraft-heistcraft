@@ -200,9 +200,7 @@ public final class VaultAdoption {
     }
     final BlockBox bounds =
         structure.siteBounds(
-            BlockBox.encompass(
-                    start.getChildren().stream().map(StructurePiece::getBoundingBox).toList())
-                .orElse(start.getBoundingBox()));
+            VaultBasin.builtBounds(start.getChildren()).orElse(start.getBoundingBox()));
     final VaultSite fresh =
         VaultSite.fresh(
                 start.getPos(), structure.vaultKey(), bounds, wardsOf(start), bounds.getCenter())

@@ -1,10 +1,12 @@
 package com.grahambartley.heistcraft.explosive;
 
 import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
-public record ExplosiveCloud(Kind kind, Vec3d center, long expiresAt) {
+public record ExplosiveCloud(Kind kind, Vec3d center, long expiresAt, @Nullable UUID owner) {
 
   public static final double RADIUS = 4.0;
 
@@ -28,8 +30,9 @@ public record ExplosiveCloud(Kind kind, Vec3d center, long expiresAt) {
     Objects.requireNonNull(center, "center");
   }
 
-  public static ExplosiveCloud opened(final Kind kind, final Vec3d center, final long now) {
-    return new ExplosiveCloud(kind, center, now + kind.ticks());
+  public static ExplosiveCloud opened(
+      final Kind kind, final Vec3d center, final long now, @Nullable final UUID owner) {
+    return new ExplosiveCloud(kind, center, now + kind.ticks(), owner);
   }
 
   public boolean expired(final long now) {

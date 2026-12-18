@@ -25,8 +25,4 @@ public enum Grenade {
   public int fuseLeft(final int heldTicks) {
     return Math.max(0, fuseTicks - Math.max(0, heldTicks));
   }
-
-  public boolean explodes() {
-    return this == FRAG || this == FLASHBANG;
-  }
 }

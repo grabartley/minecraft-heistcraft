@@ -14,9 +14,9 @@ class ExplosiveCloudTest {
 
   private static final Vec3d CENTER = new Vec3d(10, 64, 10);
   private static final ExplosiveCloud SMOKE =
-      ExplosiveCloud.opened(ExplosiveCloud.Kind.SMOKE, CENTER, 1000);
+      ExplosiveCloud.opened(ExplosiveCloud.Kind.SMOKE, CENTER, 1000, null);
   private static final ExplosiveCloud GAS =
-      ExplosiveCloud.opened(ExplosiveCloud.Kind.SLEEP_GAS, CENTER, 1000);
+      ExplosiveCloud.opened(ExplosiveCloud.Kind.SLEEP_GAS, CENTER, 1000, null);
 
   @Test
   @DisplayName("smoke lasts 400 ticks and sleep gas 100")
@@ -77,8 +77,9 @@ class ExplosiveCloudTest {
   @Test
   @DisplayName("a cloud needs a kind and a centre")
   void needsKindAndCentre() {
-    assertThrows(NullPointerException.class, () -> new ExplosiveCloud(null, CENTER, 0));
+    assertThrows(NullPointerException.class, () -> new ExplosiveCloud(null, CENTER, 0, null));
     assertThrows(
-        NullPointerException.class, () -> new ExplosiveCloud(ExplosiveCloud.Kind.SMOKE, null, 0));
+        NullPointerException.class,
+        () -> new ExplosiveCloud(ExplosiveCloud.Kind.SMOKE, null, 0, null));
   }
 }

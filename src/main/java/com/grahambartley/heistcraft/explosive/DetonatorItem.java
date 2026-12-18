@@ -10,7 +10,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -23,7 +22,6 @@ public class DetonatorItem extends Item {
 
   public static final String LINKED_KEY = "heistcraft.detonator.linked";
   public static final String FULL_KEY = "heistcraft.detonator.full";
-  public static final String OTHER_DETONATOR_KEY = "heistcraft.detonator.other_detonator";
   public static final String CLEARED_KEY = "heistcraft.detonator.cleared";
   public static final String FIRED_KEY = "heistcraft.detonator.fired";
   public static final String NONE_IN_RANGE_KEY = "heistcraft.detonator.none_in_range";
@@ -52,7 +50,7 @@ public class DetonatorItem extends Item {
     return TypedActionResult.success(detonator, world.isClient);
   }
 
-  public static DetonatorLink linkOf(final ItemStack detonator) {
+  private static DetonatorLink linkOf(final ItemStack detonator) {
     final DetonatorLink link = detonator.get(Explosives.detonatorLink());
     if (link != null) {
       return link;
@@ -68,14 +66,9 @@ public class DetonatorItem extends Item {
       final ItemStack detonator,
       final ItemStack bombs) {
     final DetonatorLink link = linkOf(detonator);
-    final UUID already = bombs.get(Explosives.linkedDetonator());
-    if (already != null) {
+    if (link.id().equals(bombs.get(Explosives.linkedDetonator()))) {
       user.sendMessage(
-          Text.translatable(
-              already.equals(link.id()) ? LINKED_KEY : OTHER_DETONATOR_KEY,
-              link.linked(),
-              DetonatorLink.MOST_BOMBS),
-          true);
+          Text.translatable(LINKED_KEY, link.linked(), DetonatorLink.MOST_BOMBS), true);
       return;
     }
     final int taking = link.taking(bombs.getCount());
@@ -111,7 +104,7 @@ public class DetonatorItem extends Item {
     user.sendMessage(Text.translatable(FIRED_KEY, bombs.size()), true);
   }
 
-  public static List<StickyBombEntity> linkedNear(
+  private static List<StickyBombEntity> linkedNear(
       final ServerWorld world, final PlayerEntity user, final UUID id) {
     return world.getEntitiesByClass(
         StickyBombEntity.class,
@@ -123,11 +116,7 @@ public class DetonatorItem extends Item {
 
   private static void play(
       final ServerWorld world, final PlayerEntity user, final SoundEvent sound) {
-    SoundPlayer.shared()
-        .at(
-            world,
-            user.getPos(),
-            new SoundCue(sound, SoundCategory.PLAYERS, 1.0f, 1.0f, SoundCue.DEFAULT_RADIUS));
+    SoundPlayer.shared().at(world, user.getPos(), SoundCue.player(sound, 1.0f, 1.0f));
   }
 
   @Override

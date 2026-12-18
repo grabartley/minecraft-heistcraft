@@ -1104,7 +1104,6 @@
   "item.heistcraft.detonator.links": "已连接 %s / %s 枚炸弹",
   "heistcraft.detonator.linked": "已连接 %s / %s 枚炸弹",
   "heistcraft.detonator.full": "此引爆器已连接 %s 枚炸弹",
-  "heistcraft.detonator.other_detonator": "这些炸弹已连接到另一个引爆器",
   "heistcraft.detonator.cleared": "引爆器已清空，旧炸弹不再引爆",
   "heistcraft.detonator.fired": "引爆了 %s 枚炸弹",
   "heistcraft.detonator.none_in_range": "64 格内没有已连接的炸弹",

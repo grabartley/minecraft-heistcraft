@@ -1,8 +1,7 @@
 package com.grahambartley.heistcraft.explosive;
 
 import com.grahambartley.heistcraft.config.GunConfig;
-import com.grahambartley.heistcraft.vault.seal.SealedVaultDoorBlock;
-import com.grahambartley.heistcraft.vault.seal.ShellBlock;
+import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -27,13 +26,12 @@ public final class ExplosiveBlockRule extends ExplosionBehavior {
       final BlockPos pos,
       final BlockState state,
       final float power) {
-    return !vaultProof(state)
-        && guns.explosivesBreak(sites.warded(pos))
+    return breaks(SealedDoors.isVaultProof(state), sites.warded(pos), guns)
         && super.canDestroyBlock(explosion, world, pos, state, power);
   }
 
-  public static boolean vaultProof(final BlockState state) {
-    return state.getBlock() instanceof ShellBlock
-        || state.getBlock() instanceof SealedVaultDoorBlock;
+  public static boolean breaks(
+      final boolean vaultProof, final boolean warded, final GunConfig guns) {
+    return !vaultProof && guns.explosivesBreak(warded);
   }
 }

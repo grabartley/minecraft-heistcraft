@@ -5,10 +5,16 @@ import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 
 public final class Stuns {
+
+  public static final TagKey<EntityType<?>> BOSSES =
+      TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(HeistCraft.MOD_ID, "bosses"));
 
   private static volatile AttachmentType<Long> asleepUntil;
   private static volatile AttachmentType<Long> blindUntil;
@@ -23,9 +29,17 @@ public final class Stuns {
     blindUntil = clock("blind_until");
   }
 
-  public static void sleep(final MobEntity mob, final int ticks) {
+  public static boolean sleep(final MobEntity mob, final int ticks) {
+    if (isBoss(mob)) {
+      return false;
+    }
     stamp(mob, require(asleepUntil), ticks);
     hold(mob);
+    return true;
+  }
+
+  public static boolean isBoss(final Entity entity) {
+    return entity.getType().isIn(BOSSES);
   }
 
   public static void blind(final MobEntity mob, final int ticks) {
@@ -33,16 +47,24 @@ public final class Stuns {
     mob.setTarget(null);
   }
 
-  public static boolean asleep(final Entity entity) {
+  public static boolean isAsleep(final Entity entity) {
     return active(entity, asleepUntil);
   }
 
-  public static boolean blind(final Entity entity) {
+  public static boolean isBlind(final Entity entity) {
     return active(entity, blindUntil);
   }
 
+  public static long asleepFor(final Entity entity) {
+    return left(entity, asleepUntil);
+  }
+
+  public static long blindFor(final Entity entity) {
+    return left(entity, blindUntil);
+  }
+
   public static boolean seesNothing(final Entity entity) {
-    return asleep(entity) || blind(entity);
+    return isAsleep(entity) || isBlind(entity);
   }
 
   public static void hold(final MobEntity mob) {
@@ -70,6 +92,13 @@ public final class Stuns {
     }
     entity.removeAttached(type);
     return false;
+  }
+
+  private static long left(final Entity entity, final AttachmentType<Long> type) {
+    if (!active(entity, type)) {
+      return 0L;
+    }
+    return entity.getAttachedOrElse(type, 0L) - entity.getWorld().getTime();
   }
 
   private static AttachmentType<Long> clock(final String name) {

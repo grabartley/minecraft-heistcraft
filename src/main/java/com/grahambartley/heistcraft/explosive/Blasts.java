@@ -26,7 +26,7 @@ public final class Blasts {
       final Vec3d at,
       final float power) {
     world.createExplosion(
-        source,
+        null,
         world.getDamageSources().explosion(source, owner),
         new ExplosiveBlockRule(VaultSites.of(world), ServerConfigHolder.current().guns()),
         at.x,

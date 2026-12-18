@@ -1,8 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,15 +30,6 @@ class GrenadeTest {
   @DisplayName("cooking spends the fuse and never leaves it below zero")
   void cookingSpendsTheFuse(final Grenade grenade, final int held, final int left) {
     assertEquals(left, grenade.fuseLeft(held));
-  }
-
-  @Test
-  @DisplayName("only the frag and the flashbang explode")
-  void onlyFragAndFlashExplode() {
-    assertTrue(Grenade.FRAG.explodes());
-    assertTrue(Grenade.FLASHBANG.explodes());
-    assertFalse(Grenade.SMOKE.explodes());
-    assertFalse(Grenade.SLEEP_GAS.explodes());
   }
 
   @Test

@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.stun.Stuns;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,6 +19,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public final class ExplosiveClouds {
 
@@ -41,8 +43,11 @@ public final class ExplosiveClouds {
   }
 
   public static synchronized ExplosiveCloud open(
-      final ServerWorld world, final ExplosiveCloud.Kind kind, final Vec3d at) {
-    final ExplosiveCloud cloud = ExplosiveCloud.opened(kind, at, world.getTime());
+      final ServerWorld world,
+      final ExplosiveCloud.Kind kind,
+      final Vec3d at,
+      @Nullable final UUID owner) {
+    final ExplosiveCloud cloud = ExplosiveCloud.opened(kind, at, world.getTime(), owner);
     CLOUDS.computeIfAbsent(world, ignored -> new ArrayList<>()).add(cloud);
     return cloud;
   }
@@ -52,11 +57,6 @@ public final class ExplosiveClouds {
     if (clouds != null) {
       clouds.remove(cloud);
     }
-  }
-
-  public static synchronized List<ExplosiveCloud> in(final World world) {
-    final List<ExplosiveCloud> clouds = CLOUDS.get(world);
-    return clouds == null ? List.of() : List.copyOf(clouds);
   }
 
   public static synchronized void clear() {
@@ -98,7 +98,7 @@ public final class ExplosiveClouds {
               LivingEntity.class,
               cloud.bounds(),
               candidate -> candidate.isAlive() && cloud.holds(candidate.getEyePos()))) {
-        affect(cloud.kind(), inside);
+        affect(world, cloud, inside);
       }
       if (cloud.kind() == ExplosiveCloud.Kind.SMOKE) {
         loseSightThrough(world, cloud);
@@ -106,17 +106,18 @@ public final class ExplosiveClouds {
     }
   }
 
-  private static void affect(final ExplosiveCloud.Kind kind, final LivingEntity inside) {
-    if (kind != ExplosiveCloud.Kind.SLEEP_GAS) {
+  public static void affect(
+      final ServerWorld world, final ExplosiveCloud cloud, final LivingEntity inside) {
+    if (cloud.kind() != ExplosiveCloud.Kind.SLEEP_GAS) {
       return;
     }
     if (inside instanceof PlayerEntity player) {
-      if (!player.isCreative() && !player.isSpectator()) {
+      if (GrenadeTargets.affects(world, cloud.owner(), player)) {
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, GAS_EFFECT_TICKS));
         player.addStatusEffect(
             new StatusEffectInstance(StatusEffects.SLOWNESS, GAS_EFFECT_TICKS, SLOWNESS_IV));
       }
-    } else if (inside instanceof MobEntity mob && !Stuns.asleep(mob)) {
+    } else if (inside instanceof MobEntity mob && !Stuns.isAsleep(mob)) {
       Stuns.sleep(mob, SLEEP_TICKS);
     }
   }

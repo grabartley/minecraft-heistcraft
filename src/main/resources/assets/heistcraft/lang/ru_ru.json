@@ -1104,7 +1104,6 @@
   "item.heistcraft.detonator.links": "Связано бомб: %s из %s",
   "heistcraft.detonator.linked": "Связано бомб: %s из %s",
   "heistcraft.detonator.full": "С этим детонатором уже связано бомб: %s",
-  "heistcraft.detonator.other_detonator": "Эти бомбы связаны с другим детонатором",
   "heistcraft.detonator.cleared": "Детонатор сброшен. Его старые бомбы больше не взорвутся",
   "heistcraft.detonator.fired": "Взорвано бомб: %s",
   "heistcraft.detonator.none_in_range": "Нет связанных бомб в пределах 64 блоков",

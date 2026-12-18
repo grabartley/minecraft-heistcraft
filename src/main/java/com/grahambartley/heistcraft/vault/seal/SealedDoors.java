@@ -76,4 +76,8 @@ public final class SealedDoors {
   public static boolean isSealed(final BlockState state) {
     return state.getBlock() instanceof SealedVaultDoorBlock;
   }
+
+  public static boolean isVaultProof(final BlockState state) {
+    return state.getBlock() instanceof ShellBlock || isSealed(state);
+  }
 }

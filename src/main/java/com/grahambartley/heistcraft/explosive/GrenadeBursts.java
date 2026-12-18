@@ -1,9 +1,11 @@
 package com.grahambartley.heistcraft.explosive;
 
+import com.grahambartley.heistcraft.plan.SightLine;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stun.Stuns;
+import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -12,7 +14,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
@@ -38,10 +39,16 @@ public final class GrenadeBursts {
       @Nullable final Entity owner) {
     switch (grenade) {
       case FRAG -> frag(world, at, source, owner);
-      case FLASHBANG -> flash(world, at);
-      case SMOKE -> cloud(world, at, ExplosiveCloud.Kind.SMOKE, ExplosiveSoundEvents.SMOKE_BURST);
+      case FLASHBANG -> flash(world, at, owner);
+      case SMOKE ->
+          cloud(world, at, ExplosiveCloud.Kind.SMOKE, ExplosiveSoundEvents.SMOKE_BURST, owner);
       case SLEEP_GAS ->
-          cloud(world, at, ExplosiveCloud.Kind.SLEEP_GAS, ExplosiveSoundEvents.SLEEP_GAS_BURST);
+          cloud(
+              world,
+              at,
+              ExplosiveCloud.Kind.SLEEP_GAS,
+              ExplosiveSoundEvents.SLEEP_GAS_BURST,
+              owner);
     }
   }
 
@@ -68,11 +75,12 @@ public final class GrenadeBursts {
     }
   }
 
-  private static void flash(final ServerWorld world, final Vec3d at) {
+  private static void flash(final ServerWorld world, final Vec3d at, @Nullable final Entity owner) {
     world.spawnParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     play(world, at, ExplosiveSoundEvents.FLASHBANG_BURST, LOUD_RADIUS);
     Blasts.raiseAlarm(world, at);
+    final UUID thrower = owner == null ? null : owner.getUuid();
     for (final LivingEntity seen :
         world.getEntitiesByClass(
             LivingEntity.class,
@@ -80,11 +88,10 @@ public final class GrenadeBursts {
             candidate ->
                 candidate.isAlive()
                     && FlashRules.reaches(candidate.getEyePos(), at)
-                    && clear(world, at, candidate.getEyePos(), candidate))) {
+                    && SightLine.clear(world, candidate.getEyePos(), at))) {
       if (seen instanceof PlayerEntity player) {
-        if (!player.isCreative()
-            && !player.isSpectator()
-            && FlashRules.faces(player.getRotationVector(), player.getEyePos(), at)) {
+        if (GrenadeTargets.affects(world, thrower, player)
+            && FlashRules.faces(player.getHeadYaw(), player.getPitch(), player.getEyePos(), at)) {
           player.addStatusEffect(
               new StatusEffectInstance(StatusEffects.BLINDNESS, FlashRules.BLIND_TICKS));
           player.addStatusEffect(
@@ -100,8 +107,10 @@ public final class GrenadeBursts {
       final ServerWorld world,
       final Vec3d at,
       final ExplosiveCloud.Kind kind,
-      final SoundEvent sound) {
-    ExplosiveClouds.open(world, kind, at.add(0.0, CLOUD_LIFT, 0.0));
+      final SoundEvent sound,
+      @Nullable final Entity owner) {
+    ExplosiveClouds.open(
+        world, kind, at.add(0.0, CLOUD_LIFT, 0.0), owner == null ? null : owner.getUuid());
     play(world, at, sound, CLOUD_SOUND_RADIUS);
   }
 
@@ -121,7 +130,6 @@ public final class GrenadeBursts {
 
   private static void play(
       final ServerWorld world, final Vec3d at, final SoundEvent sound, final int radius) {
-    SoundPlayer.shared()
-        .at(world, at, new SoundCue(sound, SoundCategory.PLAYERS, 1.0f, 1.0f, radius));
+    SoundPlayer.shared().at(world, at, SoundCue.player(sound, 1.0f, 1.0f).reaching(radius));
   }
 }

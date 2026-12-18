@@ -8,7 +8,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.world.World;
 
 public class GrenadeItem extends HeldThrowItem {
@@ -27,21 +26,14 @@ public class GrenadeItem extends HeldThrowItem {
   @Override
   protected void onReadied(final ServerWorld world, final PlayerEntity user) {
     SoundPlayer.shared()
-        .atEntity(
-            user,
-            new SoundCue(
-                ExplosiveSoundEvents.GRENADE_PIN,
-                SoundCategory.PLAYERS,
-                1.0f,
-                1.0f,
-                SoundCue.DEFAULT_RADIUS));
+        .atEntity(user, SoundCue.player(ExplosiveSoundEvents.GRENADE_PIN, 1.0f, 1.0f));
   }
 
   @Override
   public void usageTick(
       final World world, final LivingEntity user, final ItemStack stack, final int left) {
-    if (!(world instanceof ServerWorld server)
-        || grenade.fuseLeft(getMaxUseTime(stack, user) - left) > 0) {
+    final int pulled = getMaxUseTime(stack, user) - left + 1;
+    if (!(world instanceof ServerWorld server) || grenade.fuseLeft(pulled) > 0) {
       return;
     }
     user.clearActiveItem();

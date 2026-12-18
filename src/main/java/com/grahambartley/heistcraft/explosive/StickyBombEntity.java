@@ -20,7 +20,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -30,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class StickyBombEntity extends ThrownItemEntity {
 
+  public static final int HOST_GRACE_TICKS = 20;
   private static final float DEGREES = (float) (Math.PI / 180.0);
   private static final String KEY_DETONATOR = "detonator";
   private static final String KEY_BLOCK = "stuck_block";
@@ -42,6 +42,7 @@ public class StickyBombEntity extends ThrownItemEntity {
   @Nullable private BlockPos stuckBlock;
   @Nullable private UUID host;
   private Vec3d offset = Vec3d.ZERO;
+  private int hostMissing;
 
   public StickyBombEntity(final EntityType<? extends StickyBombEntity> type, final World world) {
     super(type, world);
@@ -98,7 +99,14 @@ public class StickyBombEntity extends ThrownItemEntity {
 
   private void follow(final ServerWorld world) {
     final Entity carrier = world.getEntity(host);
-    if (carrier == null || carrier.isRemoved() || !carrier.isAlive()) {
+    if (carrier == null) {
+      if (++hostMissing > HOST_GRACE_TICKS) {
+        loosen();
+      }
+      return;
+    }
+    hostMissing = 0;
+    if (carrier.isRemoved() || !carrier.isAlive()) {
       loosen();
       return;
     }
@@ -145,12 +153,7 @@ public class StickyBombEntity extends ThrownItemEntity {
           .at(
               getWorld(),
               getPos(),
-              new SoundCue(
-                  ExplosiveSoundEvents.STICKY_BOMB_STICK,
-                  SoundCategory.PLAYERS,
-                  1.0f,
-                  1.0f,
-                  SoundCue.DEFAULT_RADIUS));
+              SoundCue.player(ExplosiveSoundEvents.STICKY_BOMB_STICK, 1.0f, 1.0f));
     }
   }
 

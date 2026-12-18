@@ -1104,7 +1104,6 @@
   "item.heistcraft.detonator.links": "%s von %s Bomben verbunden",
   "heistcraft.detonator.linked": "%s von %s Bomben verbunden",
   "heistcraft.detonator.full": "Mit diesem Zünder sind schon %s Bomben verbunden",
-  "heistcraft.detonator.other_detonator": "Diese Bomben sind mit einem anderen Zünder verbunden",
   "heistcraft.detonator.cleared": "Zünder geleert. Seine alten Bomben zünden nicht mehr",
   "heistcraft.detonator.fired": "%s Bomben gezündet",
   "heistcraft.detonator.none_in_range": "Keine verbundenen Bomben im Umkreis von 64 Blöcken",

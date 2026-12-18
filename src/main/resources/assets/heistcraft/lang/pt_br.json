@@ -1104,7 +1104,6 @@
   "item.heistcraft.detonator.links": "%s de %s bombas ligadas",
   "heistcraft.detonator.linked": "%s de %s bombas ligadas",
   "heistcraft.detonator.full": "Este detonador já tem %s bombas ligadas",
-  "heistcraft.detonator.other_detonator": "Estas bombas estão ligadas a outro detonador",
   "heistcraft.detonator.cleared": "Detonador limpo. As bombas antigas não explodem mais",
   "heistcraft.detonator.fired": "%s bombas detonadas",
   "heistcraft.detonator.none_in_range": "Nenhuma bomba ligada a até 64 blocos",

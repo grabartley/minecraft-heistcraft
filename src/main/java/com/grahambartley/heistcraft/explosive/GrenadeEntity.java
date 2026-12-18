@@ -10,7 +10,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -55,14 +54,6 @@ public class GrenadeEntity extends ThrownItemEntity {
     return Explosives.grenadeOf(getStack().getItem()).orElse(Grenade.FRAG);
   }
 
-  public int fuse() {
-    return fuse;
-  }
-
-  public boolean resting() {
-    return resting;
-  }
-
   @Override
   public void tick() {
     if (resting) {
@@ -72,6 +63,9 @@ public class GrenadeEntity extends ThrownItemEntity {
       }
     } else {
       super.tick();
+      if (resting) {
+        setVelocity(Vec3d.ZERO);
+      }
     }
     if (getWorld() instanceof ServerWorld world && !isRemoved() && --fuse <= 0) {
       discard();
@@ -102,12 +96,7 @@ public class GrenadeEntity extends ThrownItemEntity {
           .at(
               getWorld(),
               getPos(),
-              new SoundCue(
-                  ExplosiveSoundEvents.GRENADE_BOUNCE,
-                  SoundCategory.PLAYERS,
-                  0.8f,
-                  1.0f,
-                  SoundCue.DEFAULT_RADIUS));
+              SoundCue.player(ExplosiveSoundEvents.GRENADE_BOUNCE, 0.8f, 1.0f));
     }
   }
 

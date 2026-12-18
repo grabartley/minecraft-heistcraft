@@ -21,18 +21,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.ScreenHandlerContext;
+import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 
 public final class GunsmithBenchGameTest implements FabricGameTest {
 
@@ -43,6 +48,8 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
 
   private static ServerPlayerEntity player(final TestContext context) {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+    final Vec3d at = context.getAbsolute(Vec3d.ofBottomCenter(BENCH.south()));
+    player.refreshPositionAndAngles(at.x, at.y, at.z, 180.0f, 0.0f);
     player.getInventory().clear();
     return player;
   }
@@ -90,6 +97,16 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
       }
     }
     return count;
+  }
+
+  private static int dropped(final TestContext context, final Item item) {
+    return context
+        .getWorld()
+        .getEntitiesByClass(ItemEntity.class, context.getTestBox().expand(8.0), drop -> true)
+        .stream()
+        .filter(drop -> drop.getStack().isOf(item))
+        .mapToInt(drop -> drop.getStack().getCount())
+        .sum();
   }
 
   private static GunData pistolTakingAScope() {
@@ -179,12 +196,16 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     final GunsmithScreenHandler handler = bench(context, player);
     final Item pistol = Gunsmithing.gun(Firearm.SERVICE_PISTOL);
     grid(handler, pistol, Items.IRON_INGOT, Items.IRON_INGOT);
+    final ItemStack worn = slot(handler, GunsmithScreenHandler.GRID_START);
+    worn.set(DataComponentTypes.DAMAGE, 7);
+    worn.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Old Faithful"));
+    final ItemStack before = worn.copy();
     final Item magazine = Gunsmithing.magazine(Firearm.SERVICE_PISTOL).orElseThrow();
     handler.quickMove(player, GunsmithScreenHandler.ASSEMBLE_RESULT);
     context.assertTrue(carried(player, magazine) == 1, "The player should get one magazine");
     context.assertTrue(
-        slot(handler, GunsmithScreenHandler.GRID_START).isOf(pistol),
-        "The service pistol should stay in the grid");
+        ItemStack.areEqual(slot(handler, GunsmithScreenHandler.GRID_START), before),
+        "The same service pistol, with its wear and name, should stay in the grid");
     context.assertTrue(
         slot(handler, GunsmithScreenHandler.GRID_START + 1).isEmpty()
             && slot(handler, GunsmithScreenHandler.GRID_START + 2).isEmpty(),
@@ -352,6 +373,68 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     for (final Item item : left) {
       context.assertTrue(carried(player, item) == 1, item + " should be back with the player");
     }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void roundsTheMagazineCannotTakeGoToTheBulletSlot(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    handler.onButtonClick(player, GunsmithTab.LOAD.ordinal());
+    put(
+        handler,
+        GunsmithScreenHandler.MAGAZINE,
+        new ItemStack(Gunsmithing.magazine(Firearm.CARBINE).orElseThrow()));
+    player
+        .getInventory()
+        .setStack(FIRST_STORAGE_SLOT, new ItemStack(Gunsmithing.round(Round.PISTOL), 10));
+    handler.quickMove(player, GunsmithScreenHandler.INVENTORY_START);
+    context.assertTrue(
+        slot(handler, GunsmithScreenHandler.ROUNDS).isEmpty(),
+        "Pistol rounds should not go beside a carbine magazine");
+    context.assertTrue(
+        slot(handler, GunsmithScreenHandler.LOAD_START + 2).getCount() == 10,
+        "Pistol rounds should go to the bullet slot instead");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aBatchThatDoesNotFitIsDroppedNotLost(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    final PlayerInventory inventory = player.getInventory();
+    for (int index = 0; index < PlayerInventory.MAIN_SIZE; index++) {
+      inventory.setStack(index, new ItemStack(Items.DIRT, 64));
+    }
+    final Item round = Gunsmithing.round(Round.PISTOL);
+    inventory.setStack(FIRST_STORAGE_SLOT, new ItemStack(round, 60));
+    put(handler, GunsmithScreenHandler.LOAD_START, new ItemStack(Items.COPPER_INGOT));
+    put(handler, GunsmithScreenHandler.LOAD_START + 1, new ItemStack(Items.GUNPOWDER));
+    put(handler, GunsmithScreenHandler.LOAD_START + 2, new ItemStack(Items.IRON_NUGGET, 2));
+    handler.onSlotClick(GunsmithScreenHandler.LOAD_RESULT, 0, SlotActionType.QUICK_MOVE, player);
+    context.assertTrue(carried(player, round) == 64, "4 of the 12 rounds fit in the inventory");
+    context.assertTrue(dropped(context, round) == 8, "The other 8 rounds should be dropped");
+    context.assertTrue(
+        slot(handler, GunsmithScreenHandler.LOAD_START + 2).isEmpty(),
+        "The batch's nuggets should be used");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void collectingAStackSkipsTheTabsThatAreHidden(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    put(handler, GunsmithScreenHandler.GRID_START, new ItemStack(Items.IRON_INGOT, 5));
+    handler.onButtonClick(player, GunsmithTab.LOAD.ordinal());
+    player.getInventory().setStack(FIRST_STORAGE_SLOT, new ItemStack(Items.IRON_INGOT));
+    handler.onSlotClick(GunsmithScreenHandler.INVENTORY_START, 0, SlotActionType.PICKUP, player);
+    handler.onSlotClick(
+        GunsmithScreenHandler.INVENTORY_START, 0, SlotActionType.PICKUP_ALL, player);
+    context.assertTrue(
+        slot(handler, GunsmithScreenHandler.GRID_START).getCount() == 5,
+        "A double click on the Load tab should leave the hidden Assemble grid alone");
+    context.assertTrue(
+        handler.getCursorStack().getCount() == 1, "Only the picked up ingot is held");
     context.complete();
   }
 }

@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class GunsmithLayoutTest {
 
@@ -107,8 +109,7 @@ class GunsmithLayoutTest {
     assertTrue(under.y() >= bottom.y() && magazine.y() >= bottom.y());
     assertEquals(under.y(), magazine.y());
     assertTrue(under.x() < magazine.x());
-    assertTrue(GunsmithLayout.HINT_Y >= under.y() + 16);
-    assertTrue(GunsmithLayout.HINT_Y + 9 <= GunsmithLayout.INVENTORY_LABEL_Y);
+    assertTrue(under.y() + 16 <= GunsmithLayout.INVENTORY_LABEL_Y);
   }
 
   @Test
@@ -119,5 +120,20 @@ class GunsmithLayoutTest {
     assertTrue(GunsmithLayout.TAB_TOP < 0);
     assertTrue(
         GunsmithLayout.tabX(GunsmithTab.MODIFY) + GunsmithLayout.TAB_WIDTH <= GunsmithLayout.WIDTH);
+  }
+
+  @ParameterizedTest(name = "({0}, {1}) is over the preview: {2}")
+  @CsvSource({
+    "60, 38, true",
+    "115, 73, true",
+    "88, 56, true",
+    "59, 50, false",
+    "116, 50, false",
+    "88, 37, false",
+    "88, 74, false"
+  })
+  @DisplayName("the preview's tooltip area is exactly the preview window")
+  void thePreviewAreaIsThePreviewWindow(final double x, final double y, final boolean over) {
+    assertEquals(over, GunsmithLayout.inPreview(x, y));
   }
 }

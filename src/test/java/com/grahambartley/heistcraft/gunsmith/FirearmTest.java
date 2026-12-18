@@ -173,6 +173,21 @@ class FirearmTest {
   }
 
   @ParameterizedTest
+  @CsvSource({
+    "SERVICE_PISTOL, muzzle optic underbarrel magazine stock finish",
+    "POCKET_PISTOL, finish",
+    "REVOLVER, optic barrel finish",
+    "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish",
+    "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish",
+    "CARBINE, muzzle optic underbarrel magazine barrel stock finish",
+    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish"
+  })
+  @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
+  void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {
+    assertEquals(Set.of(slots.split(" ")), spec(gun).modSlots().keySet());
+  }
+
+  @ParameterizedTest
   @EnumSource(Firearm.class)
   @DisplayName("every mod slot a gun lists is one the bench can show")
   void modSlotsAreKnown(final Firearm gun) throws IOException {

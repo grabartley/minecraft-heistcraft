@@ -15,11 +15,14 @@ The Gunsmith's Bench ([issue #289](https://github.com/grabartley/minecraft-heist
 
 **Armour-piercing rounds and breaching shells are fixed batches.** The PRD gives a plain count for them, 12 and 4, not "as many as went in". They take 12 rifle rounds or 4 shells.
 
+**A taken result that does not fit the inventory drops at the player's feet**, as vanilla crafting does, so a shift-click never loses a batch.
+
 **A recipe whose ingredient matches no item is hidden from EMI and JEI.** Silver rounds need `c:nuggets/silver`, and with no mod supplying silver that tag is empty. The recipes still load, so they work as soon as a silver mod is added.
 
 ## Consequences
 
 - Nightborn and HeistCraft read guns the same way, and a fix to firing or reloading in the library reaches both.
+- `CountedIngredient` is the same record as Volley's `FletchingIngredient`. It stays in HeistCraft for now: the shared `common` module cannot hold Minecraft classes, so sharing it needs a new shared runtime module, a library release and a move of Volley's recipes onto it. Until then a change to one must be made to the other.
 - No shipped Assemble grid matches two recipes yet. The tranquilliser pistol and the bench-made mods that share inputs come with later issues, so the picker is proven by its unit tests and a gametest that it lists the one match and refuses any other pick.
 - Shots, ammo effects, mods and the suppressor rebuild are not built here. The info pages say only what the bench does today.
 - The parts sold by the fence and dropped by vaults have item ids now, but they reach players only once the fence and loot tables add them.

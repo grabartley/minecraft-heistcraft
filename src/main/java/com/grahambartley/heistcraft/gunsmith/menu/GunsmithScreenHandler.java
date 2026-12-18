@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.gunsmith.menu;
 
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
-import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingInput;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import com.grahambartley.heistcraft.gunsmith.recipe.LoadMode;
@@ -144,12 +143,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
             stack -> stack.getItem() instanceof MagazineItem));
     addSlot(
         new TabSlot(
-            rounds,
-            0,
-            GunsmithLayout.ROUNDS,
-            GunsmithTab.LOAD,
-            showing,
-            GunsmithScreenHandler::round));
+            rounds, 0, GunsmithLayout.ROUNDS, GunsmithTab.LOAD, showing, this::fitsMagazine));
     addSlot(
         new TabSlot(
             gun,
@@ -193,13 +187,9 @@ public class GunsmithScreenHandler extends ScreenHandler {
     rounds.addListener(sender -> onContentChanged(sender));
   }
 
-  public static boolean round(final ItemStack stack) {
-    for (final RoundKind kind : RoundKind.values()) {
-      if (stack.isIn(kind.tag())) {
-        return true;
-      }
-    }
-    return false;
+  private boolean fitsMagazine(final ItemStack stack) {
+    return magazine.getStack(0).getItem() instanceof MagazineItem held
+        && held.rounds().matches(stack);
   }
 
   public GunsmithTab tab() {
@@ -406,7 +396,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
       return ItemStack.EMPTY;
     }
     if (moving.isEmpty()) {
-      slot.setStack(ItemStack.EMPTY);
+      slot.setStackNoCallbacks(ItemStack.EMPTY);
     } else {
       slot.markDirty();
     }
@@ -414,6 +404,9 @@ public class GunsmithScreenHandler extends ScreenHandler {
       return ItemStack.EMPTY;
     }
     slot.onTakeItem(mover, moving);
+    if (index == ASSEMBLE_RESULT || index == LOAD_RESULT) {
+      mover.dropItem(moving, false);
+    }
     return before;
   }
 
@@ -429,7 +422,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
     if (moving.getItem() instanceof MagazineItem) {
       return insertItem(moving, MAGAZINE, MAGAZINE + 1, false);
     }
-    if (round(moving) && !magazine.getStack(0).isEmpty()) {
+    if (fitsMagazine(moving)) {
       return insertItem(moving, ROUNDS, ROUNDS + 1, false);
     }
     return BenchRecipes.loadSlotFor(world, moving)
@@ -454,6 +447,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
   public boolean canInsertIntoSlot(final ItemStack stack, final Slot slot) {
     return !(slot instanceof BenchResultSlot)
         && !(slot instanceof ModSlot)
+        && slot.isEnabled()
         && super.canInsertIntoSlot(stack, slot);
   }
 

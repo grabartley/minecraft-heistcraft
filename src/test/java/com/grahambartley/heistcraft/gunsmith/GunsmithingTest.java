@@ -5,9 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.shared.guns.item.GunItem;
 import com.grahambartley.shared.guns.item.MagazineItem;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import net.minecraft.item.BlockItem;
@@ -124,5 +131,60 @@ class GunsmithingTest {
     assertSame(
         Gunsmithing.recipeSerializer(), Registries.RECIPE_SERIALIZER.get(Gunsmithing.RECIPE_ID));
     assertEquals(Gunsmithing.RECIPE_ID.toString(), Gunsmithing.recipeType().toString());
+  }
+
+  @Test
+  @DisplayName(
+      "BENCH-1: 3 iron ingots on top, a plank, a smithing table and a plank, then 3 planks")
+  void benchRecipeIsBench1() throws IOException {
+    final JsonObject recipe = data("recipe/gunsmith_bench.json");
+    final JsonArray pattern = recipe.getAsJsonArray("pattern");
+    final JsonObject key = recipe.getAsJsonObject("key");
+    final List<String> cells = new ArrayList<>();
+    for (int row = 0; row < pattern.size(); row++) {
+      for (final char symbol : pattern.get(row).getAsString().toCharArray()) {
+        final JsonObject ingredient = key.getAsJsonObject(String.valueOf(symbol));
+        cells.add(
+            ingredient.has("tag")
+                ? "#" + ingredient.get("tag").getAsString()
+                : ingredient.get("item").getAsString());
+      }
+    }
+
+    final String iron = "minecraft:iron_ingot";
+    final String plank = "#minecraft:planks";
+    assertEquals("minecraft:crafting_shaped", recipe.get("type").getAsString());
+    assertEquals(
+        List.of(iron, iron, iron, plank, "minecraft:smithing_table", plank, plank, plank, plank),
+        cells);
+    assertEquals(
+        "heistcraft:gunsmith_bench", recipe.getAsJsonObject("result").get("id").getAsString());
+  }
+
+  @Test
+  @DisplayName("holding a smithing table unlocks the bench recipe in the recipe book")
+  void benchRecipeUnlocksFromASmithingTable() throws IOException {
+    final JsonObject unlock = data("advancement/recipes/misc/gunsmith_bench.json");
+
+    assertEquals(
+        "minecraft:smithing_table",
+        unlock
+            .getAsJsonObject("criteria")
+            .getAsJsonObject("has_ingredient")
+            .getAsJsonObject("conditions")
+            .getAsJsonArray("items")
+            .get(0)
+            .getAsJsonObject()
+            .get("items")
+            .getAsString());
+    assertEquals(
+        "heistcraft:gunsmith_bench",
+        unlock.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
+  }
+
+  private static JsonObject data(final String file) throws IOException {
+    return JsonParser.parseString(
+            Files.readString(Path.of("src/main/resources/data/heistcraft").resolve(file)))
+        .getAsJsonObject();
   }
 }

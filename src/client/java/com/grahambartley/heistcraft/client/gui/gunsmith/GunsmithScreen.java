@@ -20,7 +20,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -216,27 +215,6 @@ public class GunsmithScreen extends HandledScreen<GunsmithScreenHandler> {
   }
 
   @Override
-  protected void drawForeground(final DrawContext context, final int mouseX, final int mouseY) {
-    super.drawForeground(context, mouseX, mouseY);
-    if (handler.tab() != GunsmithTab.MODIFY) {
-      return;
-    }
-    final List<OrderedText> lines =
-        textRenderer.wrapLines(Text.translatable(KEY + "hint"), GunsmithLayout.HINT_WIDTH);
-    int line = 0;
-    for (final OrderedText text : lines) {
-      context.drawText(
-          textRenderer,
-          text,
-          (backgroundWidth - textRenderer.getWidth(text)) / 2,
-          GunsmithLayout.HINT_Y + line * (textRenderer.fontHeight + 1),
-          TEXT_COLOUR,
-          false);
-      line++;
-    }
-  }
-
-  @Override
   protected void drawMouseoverTooltip(
       final DrawContext context, final int mouseX, final int mouseY) {
     if (handler.getCursorStack().isEmpty()
@@ -248,6 +226,16 @@ public class GunsmithScreen extends HandledScreen<GunsmithScreenHandler> {
         context.drawTooltip(textRenderer, label, mouseX, mouseY);
         return;
       }
+    }
+    if (handler.getCursorStack().isEmpty()
+        && handler.tab() == GunsmithTab.MODIFY
+        && GunsmithLayout.inPreview(mouseX - x, mouseY - y)) {
+      context.drawOrderedTooltip(
+          textRenderer,
+          textRenderer.wrapLines(Text.translatable(KEY + "hint"), GunsmithLayout.HINT_WIDTH),
+          mouseX,
+          mouseY);
+      return;
     }
     super.drawMouseoverTooltip(context, mouseX, mouseY);
   }

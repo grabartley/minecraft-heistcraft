@@ -41,7 +41,6 @@ public final class GunsmithLayout {
   public static final Point PREVIEW_TOP_LEFT = new Point(60, 38);
   public static final Point PREVIEW_BOTTOM_RIGHT = new Point(116, 74);
   public static final int PREVIEW_TURN_TICKS = 80;
-  public static final int HINT_Y = 98;
   public static final int HINT_WIDTH = 160;
   public static final Map<String, Point> MOD_SLOTS =
       Map.of(
@@ -54,6 +53,13 @@ public final class GunsmithLayout {
           GunModSlots.MAGAZINE, new Point(90, 78));
 
   private GunsmithLayout() {}
+
+  public static boolean inPreview(final double x, final double y) {
+    return x >= PREVIEW_TOP_LEFT.x()
+        && x < PREVIEW_BOTTOM_RIGHT.x()
+        && y >= PREVIEW_TOP_LEFT.y()
+        && y < PREVIEW_BOTTOM_RIGHT.y();
+  }
 
   public static int tabX(final GunsmithTab tab) {
     return tab.ordinal() * TAB_STEP;

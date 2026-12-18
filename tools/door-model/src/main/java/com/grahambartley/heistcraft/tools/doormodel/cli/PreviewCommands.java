@@ -22,7 +22,7 @@ final class PreviewCommands {
   static String previewDoor(final Args args) {
     final String style = args.required("style", Inputs.DOOR_EXAMPLE);
     final List<Size> sizes = PreviewArgs.sizes(args, "sizes", DoorPreview.DEFAULT_SIZES);
-    final Opening opening = PreviewArgs.opening(args, style);
+    final Opening opening = PreviewArgs.opening(args, style, sizes);
     final List<String> dyes = PreviewArgs.dyes(args, style, sizes.size());
     if (args.given("flap") && !style.equals(PetFlap.STYLE)) {
       throw new UsageException("-Pflap is for " + PetFlap.STYLE + " only.");

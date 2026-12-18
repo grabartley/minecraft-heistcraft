@@ -24,4 +24,13 @@ class DutchRowsTest {
   void aDoorOneBlockTallCannotBeSplit() {
     assertThrows(IllegalArgumentException.class, () -> DutchRows.firstUpperRow(1));
   }
+
+  @ParameterizedTest(name = "{0} high")
+  @CsvSource({"2,1", "3,2", "4,2", "5,3", "6,3"})
+  @DisplayName("every row belongs to exactly the part its height puts it in")
+  void everyRowBelongsToOnePart(final int height, final int firstUpperRow) {
+    for (int row = 0; row < height; row++) {
+      assertEquals(row >= firstUpperRow, DutchRows.isUpper(row, height), "row " + row);
+    }
+  }
 }

@@ -49,7 +49,7 @@ final class PreviewArgs {
     }
   }
 
-  static Opening opening(final Args args, final String style) {
+  static Opening opening(final Args args, final String style, final List<Size> sizes) {
     final String open = args.flagOrValue("open", "false");
     return switch (open) {
       case "false" -> Opening.CLOSED;
@@ -57,6 +57,10 @@ final class PreviewArgs {
       case "upper" -> {
         if (!style.equals(Opening.UPPER_STYLE)) {
           throw new UsageException("-Popen=upper is for " + Opening.UPPER_STYLE + " only.");
+        }
+        if (sizes.stream().anyMatch(size -> size.height() < 2)) {
+          throw new UsageException(
+              "-Popen=upper needs a " + Opening.UPPER_STYLE + " at least two blocks tall.");
         }
         yield Opening.UPPER;
       }

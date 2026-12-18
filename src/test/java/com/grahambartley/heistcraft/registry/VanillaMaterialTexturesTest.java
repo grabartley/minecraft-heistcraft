@@ -39,8 +39,6 @@ class VanillaMaterialTexturesTest {
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
   private static final Path BLOCK_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/block");
-  private static final Path LEAF_INDEXES =
-      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/door_leaves");
   private static final String VANILLA_BLOCK = "minecraft:block/";
   private static final String DYED_GLASS_SLOT = "#glass";
   private static final int WINDOW_LOW = 4;
@@ -353,12 +351,9 @@ class VanillaMaterialTexturesTest {
 
   private static Stream<String> clearPaneStyles() throws IOException {
     final List<String> styles = new ArrayList<>();
-    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
-      for (final Path index : indexes.sorted().toList()) {
-        final String style = index.getFileName().toString().replace(".json", "");
-        if (drawsClearGlass(style)) {
-          styles.add(style);
-        }
+    for (final String style : DoorStyleResources.leafStyles()) {
+      if (drawsClearGlass(style)) {
+        styles.add(style);
       }
     }
     return styles.stream();
@@ -408,26 +403,22 @@ class VanillaMaterialTexturesTest {
   @DisplayName("a glint never sits in a piece that a big door grows or repeats")
   void aGlintNeverSitsInAPieceThatGrows() throws IOException {
     int grown = 0;
-    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
-      for (final Path index : indexes.sorted().toList()) {
-        final String style = index.getFileName().toString().replace(".json", "");
-        for (final JsonElement size :
-            leafIndexOf(style).getAsJsonObject("sizes").asMap().values()) {
-          final JsonObject grow = size.getAsJsonObject().getAsJsonObject("grow");
-          if (grow == null) {
+    for (final String style : DoorStyleResources.leafStyles()) {
+      for (final JsonElement size : leafIndexOf(style).getAsJsonObject("sizes").asMap().values()) {
+        final JsonObject grow = size.getAsJsonObject().getAsJsonObject("grow");
+        if (grow == null) {
+          continue;
+        }
+        for (final String hinge : List.of("left", "right")) {
+          if (!grow.has(hinge)) {
             continue;
           }
-          for (final String hinge : List.of("left", "right")) {
-            if (!grow.has(hinge)) {
-              continue;
-            }
-            for (final JsonElement piece : grow.getAsJsonObject(hinge).asMap().values()) {
-              grown++;
-              assertEquals(
-                  0,
-                  glintsIn(modelAt(leafPiece(style, piece.getAsString()))),
-                  style + " grows a glint in " + piece.getAsString());
-            }
+          for (final JsonElement piece : grow.getAsJsonObject(hinge).asMap().values()) {
+            grown++;
+            assertEquals(
+                0,
+                glintsIn(modelAt(leafPiece(style, piece.getAsString()))),
+                style + " grows a glint in " + piece.getAsString());
           }
         }
       }
@@ -435,8 +426,8 @@ class VanillaMaterialTexturesTest {
     assertTrue(grown > 0);
   }
 
-  private static JsonObject leafIndexOf(final String style) throws IOException {
-    return modelAt(new DoorStyleResources(style, null).leafIndex());
+  private static JsonObject leafIndexOf(final String style) {
+    return new DoorStyleResources(style, null).readLeafIndex();
   }
 
   private static Path leafPiece(final String style, final String piece) {
@@ -483,14 +474,8 @@ class VanillaMaterialTexturesTest {
                 turnedAt.put(corner.get(0) + ":" + corner.get(1), uvOf(face)[0] > uvOf(face)[2]));
   }
 
-  static Stream<String> leafStyles() throws IOException {
-    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
-      return indexes
-          .map(index -> index.getFileName().toString().replace(".json", ""))
-          .sorted()
-          .toList()
-          .stream();
-    }
+  static Stream<String> leafStyles() {
+    return DoorStyleResources.leafStyles().stream();
   }
 
   @ParameterizedTest(name = "{0}")
@@ -534,10 +519,10 @@ class VanillaMaterialTexturesTest {
     final List<JsonObject> solids = new ArrayList<>();
     elementsOf(model)
         .map(JsonElement::getAsJsonObject)
-        .forEach(element -> (glassFaces(model, element).isEmpty() ? solids : panes).add(element));
+        .forEach(element -> (isGlass(model, element) ? panes : solids).add(element));
     long inside = 0;
     for (final JsonObject pane : panes) {
-      final int[] across = acrossAxes(glassFaces(model, pane).get(0));
+      final int[] across = broadAxes(pane);
       for (final JsonObject solid : solids) {
         if (within(solid, pane, across[0]) && within(solid, pane, across[1])) {
           inside++;
@@ -547,19 +532,24 @@ class VanillaMaterialTexturesTest {
     return inside;
   }
 
-  private static List<String> glassFaces(final JsonObject model, final JsonObject element) {
-    return element.getAsJsonObject("faces").entrySet().stream()
-        .filter(face -> drawsGlass(model, face.getValue().getAsJsonObject()))
-        .map(Map.Entry::getKey)
-        .toList();
+  private static boolean isGlass(final JsonObject model, final JsonObject element) {
+    return element.getAsJsonObject("faces").asMap().values().stream()
+        .anyMatch(face -> drawsGlass(model, face.getAsJsonObject()));
   }
 
-  private static int[] acrossAxes(final String face) {
-    return switch (face) {
-      case "north", "south" -> new int[] {0, 1};
-      case "east", "west" -> new int[] {1, 2};
-      default -> new int[] {0, 2};
-    };
+  private static int[] broadAxes(final JsonObject element) {
+    int thinnest = 0;
+    for (int axis = 1; axis < 3; axis++) {
+      if (size(element, axis) < size(element, thinnest)) {
+        thinnest = axis;
+      }
+    }
+    return thinnest == 0 ? new int[] {1, 2} : thinnest == 1 ? new int[] {0, 2} : new int[] {0, 1};
+  }
+
+  private static double size(final JsonObject element, final int axis) {
+    return element.getAsJsonArray("to").get(axis).getAsDouble()
+        - element.getAsJsonArray("from").get(axis).getAsDouble();
   }
 
   private static boolean within(final JsonObject solid, final JsonObject pane, final int axis) {

@@ -10,6 +10,6 @@ public enum Opening {
   public static final String UPPER_STYLE = "dutch_door";
 
   public boolean open(final int row, final int height) {
-    return this == OPEN || (this == UPPER && row >= DutchRows.firstUpperRow(height));
+    return this == OPEN || (this == UPPER && DutchRows.isUpper(row, height));
   }
 }

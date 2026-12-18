@@ -59,7 +59,7 @@ The loop:
 
 A double door is the same leaf twice, mirrored. Design the leaf so two of them side by side read as a pair.
 
-The Dutch door's split rail and the top of its shelf sit where `DutchDoorParts` parts the halves, which `DutchDoorPartsTest` checks. The pet door's flap cut must clear the flap in `mechanism/pet_flap`, which ships as it is and no tool writes, on the column `PetFlapColumn` picks, which `PetFlapColumnTest` checks for every size, facing and split.
+The Dutch door's split rail and the top of its shelf sit where `DutchRows` parts the halves, which `DutchRowsTest` checks for the rule and `DutchDoorPartsTest` checks against the recipe. The pet door's flap cut must clear the flap in `mechanism/pet_flap`, which ships as it is and no tool writes, on the column `PetFlapColumn` picks, which `PetFlapColumnTest` checks for every size, facing and split.
 
 The composer cuts the whole leaf into its cells, and a cube crossing a seam is cut there with its cut faces dropped, so draw a strap as one long cube. Nothing is cut past the door's outer edge. Rotated cubes stay whole, in the cell holding their origin, and block models allow one axis at 22.5 or 45 degrees. Pieces of one world-aligned texture that meet face to face inside a cell are joined back into one cube.
 

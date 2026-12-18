@@ -9,13 +9,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.dye.DoorDye;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import com.grahambartley.heistcraft.registry.DoorStyleResources;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -194,17 +191,16 @@ class LeafIndexTest {
             .toList());
   }
 
-  static Stream<Path> shippedIndexes() throws IOException {
-    return Files.list(Path.of("src/main/resources/assets/heistcraft/door_leaves")).sorted();
+  static List<String> leafStyles() {
+    return DoorStyleResources.leafStyles();
   }
 
   @ParameterizedTest
-  @MethodSource("shippedIndexes")
+  @MethodSource("leafStyles")
   @DisplayName("every shipped leaf index reads, so no door falls back to its cells in game")
-  void everyShippedIndexReads(final Path file) throws IOException {
-    final String style = file.getFileName().toString().replace(".json", "");
+  void everyShippedIndexReads(final String style) {
     final LeafIndex index =
-        LeafIndex.parse(style, JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+        LeafIndex.parse(style, new DoorStyleResources(style, null).readLeafIndex());
     assertFalse(index.pieces().isEmpty(), style);
   }
 

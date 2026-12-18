@@ -97,6 +97,25 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return ASSETS.resolve("door_leaves").resolve(style + ".json");
   }
 
+  public JsonObject readLeafIndex() {
+    try {
+      return JsonParser.parseString(Files.readString(leafIndex())).getAsJsonObject();
+    } catch (final IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
+  }
+
+  public static List<String> leafStyles() {
+    try (Stream<Path> indexes = Files.list(ASSETS.resolve("door_leaves"))) {
+      return indexes
+          .map(index -> index.getFileName().toString().replace(".json", ""))
+          .sorted()
+          .toList();
+    } catch (final IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
+  }
+
   public List<Path> leafPieces() {
     final Path folder = ASSETS.resolve("models/block/leaf").resolve(style);
     if (!Files.isDirectory(folder)) {

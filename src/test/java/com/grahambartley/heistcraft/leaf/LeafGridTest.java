@@ -8,13 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.registry.DoorStyleResources;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,9 +19,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class LeafGridTest {
-
-  private static final Path SHIPPED =
-      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/door_leaves");
 
   private static final LeafGrid GRID =
       LeafGrid.of(
@@ -189,22 +182,18 @@ class LeafGridTest {
                     + "}}}"));
   }
 
-  static Stream<Path> shippedIndexes() throws IOException {
-    return Files.list(SHIPPED).sorted();
+  static List<String> leafStyles() {
+    return DoorStyleResources.leafStyles();
   }
 
-  private static LeafGrid shipped(final String style) throws IOException {
-    return LeafGrid.parse(
-        style,
-        JsonParser.parseString(Files.readString(SHIPPED.resolve(style + ".json")))
-            .getAsJsonObject());
+  private static LeafGrid shipped(final String style) {
+    return LeafGrid.parse(style, new DoorStyleResources(style, null).readLeafIndex());
   }
 
   @ParameterizedTest
-  @MethodSource("shippedIndexes")
+  @MethodSource("leafStyles")
   @DisplayName("every shipped leaf has a piece for every cell up to nine by nine, on each hinge")
-  void everyShippedLeafHasAPieceForEveryCellUpToNineByNine(final Path file) throws IOException {
-    final String style = file.getFileName().toString().replace(".json", "");
+  void everyShippedLeafHasAPieceForEveryCellUpToNineByNine(final String style) {
     final LeafGrid grid = shipped(style);
     final int lowest =
         grid.sizes().keySet().stream().mapToInt(key -> LeafGrid.sides(key)[1]).min().orElseThrow();
@@ -227,24 +216,8 @@ class LeafGridTest {
   }
 
   @Test
-  @DisplayName("a taller Dutch door splits its pieces where the game splits its halves")
-  void aTallerDutchDoorSplitsWhereTheGameDoes() throws IOException {
-    final LeafGrowth growth = shipped("dutch_door").sizes().get("5x5").growth();
-    final int composedSplit = DutchRows.firstUpperRow(5);
-    for (int height = 6; height <= 24; height++) {
-      for (int row = 0; row < height; row++) {
-        final LeafGrowth.Place place =
-            LeafGrowth.place(row, height, 5, growth.rows()).orElseThrow();
-        final boolean upper =
-            place.grown() ? place.index() > composedSplit : place.index() >= composedSplit;
-        assertEquals(row >= DutchRows.firstUpperRow(height), upper, height + " high, row " + row);
-      }
-    }
-  }
-
-  @Test
   @DisplayName("a wider pet door draws its flap where the game puts it, whichever way it faces")
-  void aWiderPetDoorDrawsItsFlapWhereTheGamePutsIt() throws IOException {
+  void aWiderPetDoorDrawsItsFlapWhereTheGamePutsIt() {
     final LeafGrid grid = shipped("pet_door");
     for (int width = 1; width <= 24; width++) {
       for (final boolean rightward : List.of(true, false)) {

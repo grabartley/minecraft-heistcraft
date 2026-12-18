@@ -49,7 +49,7 @@ public final class LeafIndex {
       return Optional.empty();
     }
     return cells
-        .computeIfAbsent(new Layout(leafWidth, height, hinge, dye), this::cellsOf)
+        .computeIfAbsent(new Layout(leafWidth, height, hinge, drawn(dye)), this::cellsOf)
         .get(row * leafWidth + column);
   }
 
@@ -63,12 +63,12 @@ public final class LeafIndex {
       return Optional.empty();
     }
     return flaps
-        .computeIfAbsent(new Layout(leafWidth, height, hinge, dye), this::flapsOf)
+        .computeIfAbsent(new Layout(leafWidth, height, hinge, drawn(dye)), this::flapsOf)
         .get(column);
   }
 
-  public LeafGrid grid() {
-    return grid;
+  private DoorDye drawn(final DoorDye dye) {
+    return dyed ? dye : DoorDye.UNDYED;
   }
 
   private List<Optional<Identifier>> cellsOf(final Layout layout) {

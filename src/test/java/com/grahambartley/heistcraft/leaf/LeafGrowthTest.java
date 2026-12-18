@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.leaf;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.heistcraft.registry.DoorStyleResources;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -62,5 +63,25 @@ class LeafGrowthTest {
   @DisplayName("a place names its cell, or the seam it grew at")
   void aPlaceNamesItsCellOrSeam(final int index, final boolean grown, final String token) {
     assertEquals(token, new LeafGrowth.Place(index, grown).token());
+  }
+
+  @Test
+  @DisplayName("a taller Dutch door splits its pieces where the game splits its halves")
+  void aTallerDutchDoorSplitsWhereTheGameDoes() {
+    final LeafGrowth growth =
+        LeafGrid.parse("dutch_door", new DoorStyleResources("dutch_door", null).readLeafIndex())
+            .sizes()
+            .get("5x5")
+            .growth();
+    final int composedSplit = DutchRows.firstUpperRow(5);
+    for (int height = 6; height <= 24; height++) {
+      for (int row = 0; row < height; row++) {
+        final LeafGrowth.Place place =
+            LeafGrowth.place(row, height, 5, growth.rows()).orElseThrow();
+        final boolean upper =
+            place.grown() ? place.index() > composedSplit : place.index() >= composedSplit;
+        assertEquals(DutchRows.isUpper(row, height), upper, height + " high, row " + row);
+      }
+    }
   }
 }

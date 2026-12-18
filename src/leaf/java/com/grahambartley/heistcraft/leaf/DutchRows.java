@@ -14,4 +14,8 @@ public final class DutchRows {
   public static int firstUpperRow(final int height) {
     return height - upperRows(height);
   }
+
+  public static boolean isUpper(final int row, final int height) {
+    return row >= firstUpperRow(height);
+  }
 }

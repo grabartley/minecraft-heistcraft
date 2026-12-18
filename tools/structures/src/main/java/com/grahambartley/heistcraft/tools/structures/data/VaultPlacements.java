@@ -141,7 +141,7 @@ final class VaultPlacements {
         "mint",
         "vault/mint/head",
         UNDERGROUND,
-        "bury",
+        "none",
         9,
         112,
         0,

@@ -5,9 +5,11 @@ import com.grahambartley.heistcraft.compat.AlarmLockExamples;
 import com.grahambartley.heistcraft.compat.CraftingExample;
 import com.grahambartley.heistcraft.compat.DoorDyeingExamples;
 import com.grahambartley.heistcraft.compat.ExampleStacks;
+import com.grahambartley.heistcraft.compat.GunsmithingSource;
 import com.grahambartley.heistcraft.compat.MinecraftExampleStacks;
 import com.grahambartley.heistcraft.compat.RecipeViewerInfo;
 import com.grahambartley.heistcraft.compat.ShippedItemInfo;
+import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
 import com.grahambartley.heistcraft.lock.KeyCopyingRecipe;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
@@ -18,6 +20,8 @@ import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.item.DyeItem;
@@ -37,6 +41,7 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
   private final Function<DyeColor, DyeItem> dyes;
   private final ExampleStacks stacks;
   private final Supplier<List<CraftingExample>> alarmLocks;
+  private final GunsmithingSource gunsmithing;
 
   public HeistCraftJeiPlugin() {
     this(
@@ -44,7 +49,8 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
         ShippedItemInfo::all,
         DyeItem::byColor,
         new MinecraftExampleStacks(),
-        () -> AlarmLockExamples.forEveryMetal(new MinecraftExampleStacks()));
+        () -> AlarmLockExamples.forEveryMetal(new MinecraftExampleStacks()),
+        GunsmithingSource.shipped());
   }
 
   HeistCraftJeiPlugin(
@@ -52,8 +58,10 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
       final Supplier<List<RecipeViewerInfo>> accessories,
       final Function<DyeColor, DyeItem> dyes,
       final ExampleStacks stacks,
-      final Supplier<List<CraftingExample>> alarmLocks) {
+      final Supplier<List<CraftingExample>> alarmLocks,
+      final GunsmithingSource gunsmithing) {
     this.alarmLocks = alarmLocks;
+    this.gunsmithing = gunsmithing;
     this.doors = doors;
     this.accessories = accessories;
     this.dyes = dyes;
@@ -63,6 +71,18 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
   @Override
   public Identifier getPluginUid() {
     return PLUGIN_ID;
+  }
+
+  @Override
+  public void registerCategories(final IRecipeCategoryRegistration registration) {
+    registration.addRecipeCategories(
+        new GunsmithingJeiCategory(
+            registration.getJeiHelpers().getGuiHelper(), gunsmithing.bench().get()));
+  }
+
+  @Override
+  public void registerRecipeCatalysts(final IRecipeCatalystRegistration registration) {
+    registration.addRecipeCatalyst(gunsmithing.bench().get(), GunsmithingJeiCategory.TYPE);
   }
 
   @Override
@@ -90,6 +110,10 @@ public final class HeistCraftJeiPlugin implements IModPlugin {
             .toList();
     if (!examples.isEmpty()) {
       registration.addRecipes(RecipeTypes.CRAFTING, examples);
+    }
+    final List<GunsmithingDisplay> displays = gunsmithing.displays().get();
+    if (!displays.isEmpty()) {
+      registration.addRecipes(GunsmithingJeiCategory.TYPE, displays);
     }
   }
 }

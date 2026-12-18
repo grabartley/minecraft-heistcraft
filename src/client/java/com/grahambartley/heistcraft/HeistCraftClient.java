@@ -13,6 +13,7 @@ import com.grahambartley.heistcraft.client.config.SyncedServerConfig;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.gui.LockpickingScreen;
 import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
+import com.grahambartley.heistcraft.client.gui.gunsmith.GunsmithScreen;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.lock.ClientDoorLocks;
 import com.grahambartley.heistcraft.client.lock.ClientLockUse;
@@ -125,5 +126,6 @@ public class HeistCraftClient implements ClientModInitializer {
     UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));
     UseBlockCallback.EVENT.register(new ClientLockUse(doorLocks, serverConfig::get));
     HandledScreens.register(ModScreenHandlers.LOCKPICKING, LockpickingScreen::new);
+    HandledScreens.register(ModScreenHandlers.GUNSMITH, GunsmithScreen::new);
   }
 }

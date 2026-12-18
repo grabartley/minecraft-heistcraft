@@ -1,0 +1,19 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "load",
+  "bullet": {
+    "ingredient": {
+      "item": "heistcraft:pistol_round"
+    }
+  },
+  "modifier": {
+    "ingredient": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "converts": true,
+  "result": {
+    "id": "heistcraft:subsonic_pistol_round",
+    "count": 24
+  }
+}

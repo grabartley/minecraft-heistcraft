@@ -13,19 +13,27 @@ import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.compat.AccessoryInfo;
 import com.grahambartley.heistcraft.compat.AccessoryItems;
 import com.grahambartley.heistcraft.compat.CraftingExample;
+import com.grahambartley.heistcraft.compat.GunsmithingSource;
 import com.grahambartley.heistcraft.compat.RecipeViewerInfo;
 import com.grahambartley.heistcraft.compat.RecordingExampleStacks;
 import com.grahambartley.heistcraft.compat.TestDoors;
 import com.grahambartley.heistcraft.compat.TestDyes;
 import com.grahambartley.heistcraft.compat.TestLocks;
+import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
+import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.registry.DoorKind;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
+import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.render.EmiRenderable;
+import dev.emi.emi.api.stack.EmiIngredient;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeManager;
@@ -42,11 +50,19 @@ class HeistCraftEmiPluginTest {
   private static final Identifier LOCKPICK_PAGE = Identifier.of("heistcraft", "/info/lockpick");
   private static final Identifier KEY_COPY_ID = Identifier.of("heistcraft", "iron_key_copy");
 
+  private static final Item BENCH = new Item(new Item.Settings());
+
   private static RegisteredDoor dyedDoor;
   private static RecipeEntry<CraftingRecipe> keyCopying;
 
   private final List<RecipeViewerInfo> infoPages = new ArrayList<>();
   private final List<CraftingExample> shown = new ArrayList<>();
+  private final List<GunsmithingDisplay> gunsmithingShown = new ArrayList<>();
+  private final List<EmiRecipeCategory> categories = new ArrayList<>();
+  private List<GunsmithingDisplay> displays = List.of();
+  private final EmiIngredient benchStack = mock(EmiIngredient.class);
+  private final List<Item> workstations = new ArrayList<>();
+  private final List<Identifier> categoryIds = new ArrayList<>();
 
   @BeforeAll
   static void buildDoorsAndRecipes() {
@@ -127,6 +143,42 @@ class HeistCraftEmiPluginTest {
     assertEquals(1, shown.size());
   }
 
+  @Test
+  @DisplayName("every gunsmithing recipe shows under one Gunsmithing category worked at the bench")
+  void gunsmithingRecipesShareOneCategory() {
+    final EmiRegistry registry = registryWith(List.of());
+    displays =
+        List.of(
+            display(Identifier.of("heistcraft", "gunsmithing/gun_frame")),
+            display(Identifier.of("heistcraft", "gunsmithing/pistol_round")));
+
+    plugin(List.of()).register(registry);
+
+    assertEquals(displays, gunsmithingShown);
+    assertEquals(1, categories.stream().distinct().count());
+    final EmiRecipeCategory category = categories.get(0);
+    assertEquals(List.of(HeistCraftEmiPlugin.CATEGORY_ID), categoryIds);
+    assertEquals(List.of(BENCH, BENCH), workstations);
+    verify(registry).addCategory(category);
+    verify(registry).addWorkstation(category, benchStack);
+    verify(registry, times(2)).addRecipe(any());
+  }
+
+  @Test
+  @DisplayName("with no gunsmithing recipes loaded, no empty category is added")
+  void noGunsmithingRecipesAddsNoCategory() {
+    final EmiRegistry registry = registryWith(List.of());
+
+    plugin(List.of()).register(registry);
+
+    verify(registry, never()).addCategory(any());
+  }
+
+  private static GunsmithingDisplay display(final Identifier id) {
+    return new GunsmithingDisplay(
+        id, GunsmithingRecipe.Kind.ASSEMBLE, List.of(), ItemStack.EMPTY, Optional.empty());
+  }
+
   private HeistCraftEmiPlugin plugin(final List<RegisteredDoor> doors) {
     return plugin(doors, List.of());
   }
@@ -150,8 +202,30 @@ class HeistCraftEmiPluginTest {
             shown.add(example);
             return mock(EmiRecipe.class);
           }
+
+          @Override
+          public EmiRecipeCategory category(final Identifier id, final Item icon) {
+            categoryIds.add(id);
+            workstations.add(icon);
+            return new EmiRecipeCategory(id, mock(EmiRenderable.class));
+          }
+
+          @Override
+          public EmiIngredient workstation(final Item item) {
+            workstations.add(item);
+            return benchStack;
+          }
+
+          @Override
+          public EmiRecipe gunsmithing(
+              final EmiRecipeCategory category, final GunsmithingDisplay display) {
+            categories.add(category);
+            gunsmithingShown.add(display);
+            return mock(EmiRecipe.class);
+          }
         },
-        List::of);
+        List::of,
+        new GunsmithingSource(() -> BENCH, () -> displays));
   }
 
   private static EmiRegistry registryWith(final List<RecipeEntry<CraftingRecipe>> recipes) {

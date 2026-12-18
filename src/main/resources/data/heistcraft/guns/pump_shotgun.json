@@ -1,0 +1,50 @@
+{
+  "hands": "two",
+  "action": "pump",
+  "aims": true,
+  "feed": "by_hand",
+  "ammo": "#heistcraft:shotgun_shells",
+  "water": "jam",
+  "failure": "jam",
+  "reload_steps": [
+    {
+      "name": "load",
+      "action": "insert_round"
+    }
+  ],
+  "stats": {
+    "clean_shots": 60,
+    "fouled_shots": 0,
+    "failure_start": 2,
+    "failure_step": 1,
+    "failure_max": 15,
+    "clear_ticks": 20,
+    "cleaning_ticks": 60,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "recoil_settle_ticks": 6,
+    "gravity": 0.01,
+    "zoom": 1.15,
+    "pellets": 8,
+    "damage": 2.5,
+    "cone": 8,
+    "fire_interval": 16,
+    "true_range": 6,
+    "spent_range": 20,
+    "speed": 6,
+    "steady_spread": 0,
+    "moving_spread": 4,
+    "recoil": 8,
+    "capacity": 5,
+    "reload_ticks": 14,
+    "heard_at": 64
+  },
+  "mod_slots": {
+    "muzzle": [],
+    "optic": [],
+    "underbarrel": [],
+    "barrel": [],
+    "stock": [],
+    "finish": []
+  }
+}

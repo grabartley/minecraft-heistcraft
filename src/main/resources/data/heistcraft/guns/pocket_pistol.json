@@ -1,0 +1,43 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "aims": true,
+  "feed": "by_hand",
+  "ammo": "#heistcraft:pistol_rounds",
+  "water": "jam",
+  "failure": "jam",
+  "reload_steps": [
+    {
+      "name": "load",
+      "action": "insert_round"
+    }
+  ],
+  "stats": {
+    "clean_shots": 60,
+    "fouled_shots": 0,
+    "failure_start": 2,
+    "failure_step": 1,
+    "failure_max": 15,
+    "clear_ticks": 20,
+    "cleaning_ticks": 60,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "recoil_settle_ticks": 6,
+    "gravity": 0.01,
+    "zoom": 1.15,
+    "damage": 7,
+    "fire_interval": 6,
+    "true_range": 10,
+    "spent_range": 24,
+    "speed": 8,
+    "steady_spread": 2,
+    "moving_spread": 6,
+    "recoil": 3,
+    "capacity": 1,
+    "reload_ticks": 20,
+    "heard_at": 40
+  },
+  "mod_slots": {
+    "finish": []
+  }
+}

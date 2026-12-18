@@ -20,6 +20,7 @@ import com.grahambartley.heistcraft.fence.HideoutFences;
 import com.grahambartley.heistcraft.fence.Hideouts;
 import com.grahambartley.heistcraft.gate.GateLeverCatchUp;
 import com.grahambartley.heistcraft.gate.GateLevers;
+import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.hatch.HatchFalls;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.hatch.RegisteredHatch;
@@ -111,6 +112,7 @@ public class HeistCraft implements ModInitializer {
     KeyholeSwitches.register();
     KeyholeUse.register();
     Locksmiths.register();
+    Gunsmithing.register();
     Fences.register();
     LocksmithTrades.register();
     LocksmithShops.register();
@@ -138,6 +140,7 @@ public class HeistCraft implements ModInitializer {
                     VaultItems.all(),
                     VaultKit.all(),
                     HeistGear.all(),
+                    Gunsmithing.all(),
                     List.<Item>of(Blueprints.blueprint()),
                     VaultDecorBlocks.items(),
                     Fences.items())

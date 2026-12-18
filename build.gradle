@@ -31,6 +31,13 @@ repositories {
 		name = 'BlameJared'
 		url 'https://maven.blamejared.com/'
 	}
+	maven {
+		name = 'Minecraft Shared'
+		url 'https://grabartley.github.io/minecraft-shared'
+		content {
+			includeGroup 'com.grahambartley.shared'
+		}
+	}
 }
 
 loom {
@@ -89,6 +96,8 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 	modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:${project.geckolib_version}"
+	modImplementation "com.grahambartley.shared:guns:${project.shared_version}"
+	include "com.grahambartley.shared:guns:${project.shared_version}"
 
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"

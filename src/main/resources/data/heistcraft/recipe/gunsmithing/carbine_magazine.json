@@ -1,0 +1,21 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "item": "heistcraft:carbine"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "returns": {
+    "item": "heistcraft:carbine"
+  },
+  "result": {
+    "id": "heistcraft:carbine_magazine"
+  }
+}

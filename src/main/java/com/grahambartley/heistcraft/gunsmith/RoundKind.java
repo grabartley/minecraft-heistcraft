@@ -1,0 +1,23 @@
+package com.grahambartley.heistcraft.gunsmith;
+
+import com.grahambartley.heistcraft.HeistCraft;
+import net.minecraft.item.Item;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.util.Identifier;
+
+public enum RoundKind {
+  PISTOL("pistol_rounds"),
+  RIFLE("rifle_rounds"),
+  SHELL("shotgun_shells");
+
+  private final TagKey<Item> tag;
+
+  RoundKind(final String tagName) {
+    this.tag = TagKey.of(RegistryKeys.ITEM, Identifier.of(HeistCraft.MOD_ID, tagName));
+  }
+
+  public TagKey<Item> tag() {
+    return tag;
+  }
+}

@@ -18,18 +18,40 @@ class VaultStepPlanTest {
 
   private static final VaultThreshold DOOR =
       new VaultThreshold(new BlockPos(0, 64, 0), Direction.NORTH);
+  private static final BlockBox ALONE = new BlockBox(new BlockPos(0, 64, 0));
+  private static final VaultStepPlan.Terrain CAVE =
+      terrain((y, z) -> y <= 64 || y >= 70 ? Cell.SOLID : Cell.OPEN, z -> 91);
 
   @FunctionalInterface
   private interface Height {
     int at(int z);
   }
 
+  @FunctionalInterface
+  private interface Cells {
+    Cell at(int y, int z);
+  }
+
+  private static VaultStepPlan.Terrain terrain(final Cells cells, final Height surface) {
+    return new VaultStepPlan.Terrain() {
+      @Override
+      public Cell cell(final int x, final int y, final int z) {
+        return cells.at(y, z);
+      }
+
+      @Override
+      public int surface(final int x, final int z) {
+        return surface.at(z);
+      }
+    };
+  }
+
   private static VaultStepPlan.Terrain ground(final Height top) {
-    return (x, y, z) -> y <= top.at(z) ? Cell.SOLID : Cell.OPEN;
+    return terrain((y, z) -> y <= top.at(z) ? Cell.SOLID : Cell.OPEN, z -> top.at(z) + 1);
   }
 
   private static List<VaultStepPlan.Step> plan(final VaultStepPlan.Terrain terrain) {
-    return VaultStepPlan.plan(DOOR, List.of(), terrain, -64).orElseThrow();
+    return VaultStepPlan.plan(DOOR, false, ALONE, List.of(), terrain, -64).orElseThrow();
   }
 
   private static List<BlockPos> treads(final List<VaultStepPlan.Step> steps) {
@@ -102,9 +124,46 @@ class VaultStepPlanTest {
         Optional.empty(),
         VaultStepPlan.plan(
             DOOR,
+            false,
+            ALONE,
             List.of(),
-            (x, y, z) -> y <= 60 ? Cell.SOLID : y <= 63 ? Cell.FLUID : Cell.OPEN,
+            terrain((y, z) -> y <= 60 ? Cell.SOLID : y <= 63 ? Cell.FLUID : Cell.OPEN, z -> 64),
             -64));
+  }
+
+  @Test
+  @DisplayName("steps start where the door's own piece ends, and that piece is never in their way")
+  void setBackDoor() {
+    assertEquals(
+        List.of(
+            new BlockPos(-1, 65, -3),
+            new BlockPos(0, 65, -3),
+            new BlockPos(1, 65, -3),
+            new BlockPos(-1, 66, -4),
+            new BlockPos(0, 66, -4),
+            new BlockPos(1, 66, -4)),
+        treads(
+            VaultStepPlan.plan(
+                    DOOR,
+                    false,
+                    new BlockBox(-5, 60, -2, 5, 70, 0),
+                    List.of(),
+                    ground(z -> z <= -3 ? 66 : 63),
+                    -64)
+                .orElseThrow()));
+  }
+
+  @Test
+  @DisplayName("a door that opens into a cave under the ground is refused")
+  void cave() {
+    assertEquals(Optional.empty(), VaultStepPlan.plan(DOOR, true, ALONE, List.of(), CAVE, -64));
+  }
+
+  @Test
+  @DisplayName("a door that need not reach the surface may open under rock")
+  void underRock() {
+    assertEquals(
+        Optional.of(List.of()), VaultStepPlan.plan(DOOR, false, ALONE, List.of(), CAVE, -64));
   }
 
   @Test
@@ -113,13 +172,19 @@ class VaultStepPlanTest {
     assertEquals(
         Optional.of(List.of()),
         VaultStepPlan.plan(
-            DOOR, List.of(new BlockBox(-1, 50, -9, 1, 70, -1)), ground(z -> 60), -64));
+            DOOR,
+            false,
+            ALONE,
+            List.of(new BlockBox(-1, 50, -9, 1, 70, -1)),
+            ground(z -> 60),
+            -64));
   }
 
   @Test
   @DisplayName("steps that never meet ground, as over a lava sea, refuse the door")
   void neverMeetsGround() {
-    assertEquals(Optional.empty(), VaultStepPlan.plan(DOOR, List.of(), ground(z -> 0), -64));
+    assertEquals(
+        Optional.empty(), VaultStepPlan.plan(DOOR, false, ALONE, List.of(), ground(z -> 0), -64));
   }
 
   @ParameterizedTest(name = "piece from y {0} to {1}, column at x {2}: {3}")

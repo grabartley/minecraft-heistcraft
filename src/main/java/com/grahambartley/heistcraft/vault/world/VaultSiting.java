@@ -82,6 +82,11 @@ public record VaultSiting(
     default boolean at(final int x, final int y, final int z) {
       return cell(x, y, z) == VaultStepPlan.Cell.SOLID;
     }
+
+    @Override
+    default int surface(final int x, final int z) {
+      return at(new ColumnPos(x, z), Heightmap.Type.WORLD_SURFACE_WG);
+    }
   }
 
   @FunctionalInterface
@@ -218,7 +223,6 @@ public record VaultSiting(
   }
 
   private Optional<List<VaultSteps>> steps(final List<StructurePiece> pieces, final Ground ground) {
-    final List<BlockBox> boxes = pieces.stream().map(StructurePiece::getBoundingBox).toList();
     final List<VaultSteps> laid = new ArrayList<>();
     for (final VaultDoor door : doors) {
       for (final StructurePiece piece : pieces) {
@@ -227,7 +231,16 @@ public record VaultSiting(
           continue;
         }
         final Optional<List<VaultStepPlan.Step>> planned =
-            VaultStepPlan.plan(found.get(), boxes, ground, ground.bottomY());
+            VaultStepPlan.plan(
+                found.get(),
+                door.surface(),
+                piece.getBoundingBox(),
+                pieces.stream()
+                    .filter(other -> other != piece)
+                    .map(StructurePiece::getBoundingBox)
+                    .toList(),
+                ground,
+                ground.bottomY());
         if (planned.isEmpty()) {
           return Optional.empty();
         }

@@ -200,7 +200,8 @@ public final class SiteCheckGameTest implements FabricGameTest {
                       .orElseThrow(
                           () -> new IllegalStateException("No real " + name + " near the spawn"));
               final long searched = (System.nanoTime() - began) / NANOS_PER_MILLI;
-              HeistCraft.LOGGER.info("Located {} in {} ms", name, searched);
+              HeistCraft.LOGGER.info(
+                  "Located {} at {} in {} ms", name, start.getBoundingBox(), searched);
               targets.add(
                   new Target(
                       name,

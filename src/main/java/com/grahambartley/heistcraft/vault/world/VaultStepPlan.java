@@ -19,10 +19,11 @@ public final class VaultStepPlan {
     FLUID
   }
 
-  @FunctionalInterface
   public interface Terrain {
 
     Cell cell(int x, int y, int z);
+
+    int surface(int x, int z);
   }
 
   public record Step(BlockPos tread, Direction facing, int ground) {}
@@ -31,6 +32,8 @@ public final class VaultStepPlan {
 
   public static Optional<List<Step>> plan(
       final VaultThreshold door,
+      final boolean toSurface,
+      final BlockBox own,
       final List<BlockBox> others,
       final Terrain terrain,
       final int bottomY) {
@@ -38,14 +41,20 @@ public final class VaultStepPlan {
     final BlockPos floor = door.floor();
     final Direction side = door.out().rotateYClockwise();
     int feet = floor.getY() + 1;
-    for (int away = 1; away <= LENGTH; away++) {
+    int first = 1;
+    while (own.contains(floor.offset(door.out(), first))) {
+      first++;
+    }
+    for (int away = first; away < first + LENGTH; away++) {
       final BlockPos centre = floor.offset(door.out(), away);
       if (inTheWay(others, centre, away)) {
         return Optional.of(steps);
       }
       final int stand = standAt(terrain, centre, feet, bottomY);
       if (stand == feet) {
-        return Optional.of(steps);
+        return toSurface && feet < terrain.surface(centre.getX(), centre.getZ())
+            ? Optional.empty()
+            : Optional.of(steps);
       }
       if (stand == Integer.MIN_VALUE) {
         return Optional.empty();

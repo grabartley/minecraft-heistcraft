@@ -49,7 +49,7 @@ public final class VaultSitingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
   public void aDoorTurnsWithItsPiece(final TestContext context) {
-    final VaultDoor spec = new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH);
+    final VaultDoor spec = new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH, false);
     final String name = "heistcraft:vault/test/landing_a";
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.NONE))
@@ -72,7 +72,7 @@ public final class VaultSitingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
   public void aDoorIgnoresOtherPieces(final TestContext context) {
-    final VaultDoor spec = new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH);
+    final VaultDoor spec = new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH, false);
     final String name = "heistcraft:vault/test/hall_a";
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.NONE)).isEmpty(), "A hall has no landing");
@@ -81,7 +81,7 @@ public final class VaultSitingGameTest implements FabricGameTest {
 
   private static final VaultSiting GROUND =
       new VaultSiting(
-          Optional.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)),
+          Optional.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH, false)),
           true,
           6,
           List.of(),
@@ -132,7 +132,7 @@ public final class VaultSitingGameTest implements FabricGameTest {
             Optional.empty(),
             true,
             6,
-            List.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)),
+            List.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH, false)),
             0,
             List.of());
     final List<StructurePiece> laid =

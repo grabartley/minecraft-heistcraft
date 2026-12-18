@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class VaultSitingTest {
 
-  private static final VaultDoor DOOR = new VaultDoor("/lobby", 3, 1, 0, Direction.NORTH);
+  private static final VaultDoor DOOR = new VaultDoor("/lobby", 3, 1, 0, Direction.NORTH, false);
 
   private static VaultSiting ground(final boolean dry, final int maxRise) {
     return new VaultSiting(Optional.of(DOOR), dry, maxRise, List.of(), 0, List.of());

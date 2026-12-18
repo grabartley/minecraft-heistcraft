@@ -159,8 +159,12 @@ final class VaultPlacements {
                 object(
                     "doors",
                     array(
-                        object("piece", "/mouth_", "x", 0, "y", 1, "z", 3, "facing", "west"),
-                        object("piece", "/head_", "x", 5, "y", 0, "z", 1, "facing", "north")))));
+                        object(
+                            "piece", "/mouth_", "x", 0, "y", 1, "z", 3, "facing", "west", "surface",
+                            true),
+                        object(
+                            "piece", "/head_", "x", 5, "y", 0, "z", 1, "facing", "north", "surface",
+                            true)))));
     data.spread("mint", "mint", List.of("mint"), 96, 30, 1740213);
     data.biomes(
         "mint",

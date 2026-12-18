@@ -8,7 +8,7 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public record VaultDoor(String piece, int x, int y, int z, Direction facing) {
+public record VaultDoor(String piece, int x, int y, int z, Direction facing, boolean surface) {
 
   public static final Codec<VaultDoor> CODEC =
       RecordCodecBuilder.create(
@@ -19,7 +19,8 @@ public record VaultDoor(String piece, int x, int y, int z, Direction facing) {
                       Codec.INT.fieldOf("x").forGetter(VaultDoor::x),
                       Codec.INT.fieldOf("y").forGetter(VaultDoor::y),
                       Codec.INT.fieldOf("z").forGetter(VaultDoor::z),
-                      Direction.CODEC.fieldOf("facing").forGetter(VaultDoor::facing))
+                      Direction.CODEC.fieldOf("facing").forGetter(VaultDoor::facing),
+                      Codec.BOOL.optionalFieldOf("surface", false).forGetter(VaultDoor::surface))
                   .apply(instance, VaultDoor::new));
 
   public Optional<VaultThreshold> on(final StructurePiece found) {

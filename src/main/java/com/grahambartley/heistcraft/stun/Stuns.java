@@ -1,0 +1,86 @@
+package com.grahambartley.heistcraft.stun;
+
+import com.grahambartley.heistcraft.HeistCraft;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.Identifier;
+
+public final class Stuns {
+
+  private static volatile AttachmentType<Long> asleepUntil;
+  private static volatile AttachmentType<Long> blindUntil;
+
+  private Stuns() {}
+
+  public static synchronized void register() {
+    if (asleepUntil != null) {
+      return;
+    }
+    asleepUntil = clock("asleep_until");
+    blindUntil = clock("blind_until");
+  }
+
+  public static void sleep(final MobEntity mob, final int ticks) {
+    stamp(mob, require(asleepUntil), ticks);
+    hold(mob);
+  }
+
+  public static void blind(final MobEntity mob, final int ticks) {
+    stamp(mob, require(blindUntil), ticks);
+    mob.setTarget(null);
+  }
+
+  public static boolean asleep(final Entity entity) {
+    return active(entity, asleepUntil);
+  }
+
+  public static boolean blind(final Entity entity) {
+    return active(entity, blindUntil);
+  }
+
+  public static boolean seesNothing(final Entity entity) {
+    return asleep(entity) || blind(entity);
+  }
+
+  public static void hold(final MobEntity mob) {
+    mob.getNavigation().stop();
+    mob.setTarget(null);
+    mob.setJumping(false);
+    mob.forwardSpeed = 0.0f;
+    mob.sidewaysSpeed = 0.0f;
+    mob.upwardSpeed = 0.0f;
+    mob.setVelocity(0.0, Math.min(0.0, mob.getVelocity().y), 0.0);
+  }
+
+  private static void stamp(final MobEntity mob, final AttachmentType<Long> type, final int ticks) {
+    final long now = mob.getWorld().getTime();
+    mob.setAttached(type, StunClock.until(now, ticks, mob.getAttachedOrElse(type, now)));
+  }
+
+  private static boolean active(final Entity entity, final AttachmentType<Long> type) {
+    if (type == null || !entity.hasAttached(type)) {
+      return false;
+    }
+    final long now = entity.getWorld().getTime();
+    if (StunClock.active(now, entity.getAttachedOrElse(type, now))) {
+      return true;
+    }
+    entity.removeAttached(type);
+    return false;
+  }
+
+  private static AttachmentType<Long> clock(final String name) {
+    return AttachmentRegistry.create(
+        Identifier.of(HeistCraft.MOD_ID, name), builder -> builder.persistent(Codec.LONG));
+  }
+
+  private static <T> T require(final T value) {
+    if (value == null) {
+      throw new IllegalStateException("Stuns are not registered yet");
+    }
+    return value;
+  }
+}

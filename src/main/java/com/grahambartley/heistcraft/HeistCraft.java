@@ -15,6 +15,8 @@ import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.door.DoorEntityAdoption;
 import com.grahambartley.heistcraft.door.DoorOperationGates;
 import com.grahambartley.heistcraft.dye.DoorDyeRecipes;
+import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
+import com.grahambartley.heistcraft.explosive.Explosives;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.fence.HideoutFences;
 import com.grahambartley.heistcraft.fence.Hideouts;
@@ -55,6 +57,7 @@ import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.structure.DoorOpenings;
 import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.Vaults;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
@@ -115,6 +118,9 @@ public class HeistCraft implements ModInitializer {
     Locksmiths.register();
     Gunsmithing.register();
     GunDamage.register();
+    Stuns.register();
+    Explosives.register();
+    ExplosiveClouds.register();
     Fences.register();
     LocksmithTrades.register();
     LocksmithShops.register();
@@ -143,6 +149,7 @@ public class HeistCraft implements ModInitializer {
                     VaultKit.all(),
                     HeistGear.all(),
                     Gunsmithing.all(),
+                    Explosives.all(),
                     List.<Item>of(Blueprints.blueprint()),
                     VaultDecorBlocks.items(),
                     Fences.items())

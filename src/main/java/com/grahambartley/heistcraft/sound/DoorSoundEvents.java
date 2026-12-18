@@ -54,7 +54,8 @@ public final class DoorSoundEvents {
                   VAULT_CUE_ALARM,
                   VAULT_CUE_FAILSAFE,
                   VAULT_KLAXON),
-              Stream.concat(EnemySoundEvents.ALL.stream(), KitSoundEvents.ALL.stream()))
+              Stream.of(EnemySoundEvents.ALL, KitSoundEvents.ALL, ExplosiveSoundEvents.ALL)
+                  .flatMap(List::stream))
           .toList();
 
   private DoorSoundEvents() {}

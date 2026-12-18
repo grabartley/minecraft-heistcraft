@@ -15,11 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BellBlock.class)
 public class VaultBellMixin {
 
-  private static final String RING =
-      "ring(Lnet/minecraft/entity/Entity;Lnet/minecraft/world/World;"
-          + "Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z";
-
-  @Inject(method = RING, at = @At("HEAD"), cancellable = true)
+  @Inject(
+      method =
+          "ring(Lnet/minecraft/entity/Entity;Lnet/minecraft/world/World;"
+              + "Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z",
+      at = @At("HEAD"),
+      cancellable = true)
   private void heistCraft$stayQuietWhenCut(
       final Entity entity,
       final World world,
@@ -31,7 +32,11 @@ public class VaultBellMixin {
     }
   }
 
-  @Inject(method = RING, at = @At("RETURN"))
+  @Inject(
+      method =
+          "ring(Lnet/minecraft/entity/Entity;Lnet/minecraft/world/World;"
+              + "Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z",
+      at = @At("RETURN"))
   private void heistCraft$raiseTheAlarm(
       final Entity entity,
       final World world,

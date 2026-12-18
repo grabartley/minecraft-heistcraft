@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -72,19 +71,24 @@ class MirrorTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"west, 90", "east, 270", "north, 90", "up, 90", "down, 270"})
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "west | 90 | [4,9,5,3]",
+        "east | 270 | [4,9,5,3]",
+        "north | 90 | [4,9,5,3]",
+        "up | 90 | [5,3,4,9]",
+        "down | 270 | [5,3,4,9]"
+      })
   void aQuarterTurnedFaceKeepsItsTextureWhereTheMirrorDoesNotMove(
-      final String name, final int rotation) {
-    final boolean flat = name.equals("up") || name.equals("down");
+      final String name, final int rotation, final String uv) {
     final Map<String, Object> e =
         map(
             "{\"from\":[0,4,3],\"to\":[3,5,9],\"faces\":{\"%s\":{\"uv\":[4,3,5,9],\"rotation\":%d}}}"
                 .formatted(name, rotation));
     final Map<?, ?> faces = (Map<?, ?>) Mirror.z(e).get("faces");
     final Map<?, ?> face = (Map<?, ?>) faces.values().iterator().next();
-    assertEquals(
-        flat ? List.of(5.0, 3.0, 4.0, 9.0) : List.of(4.0, 9.0, 5.0, 3.0),
-        ((List<?>) face.get("uv")).stream().map(n -> ((Number) n).doubleValue()).toList());
+    assertEquals(map("{\"uv\":" + uv + "}").get("uv"), face.get("uv"));
   }
 
   @Test

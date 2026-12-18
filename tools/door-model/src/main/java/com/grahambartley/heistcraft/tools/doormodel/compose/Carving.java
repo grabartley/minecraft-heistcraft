@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class Carving {
+final class Carving {
 
   static final String CARVED = "carved";
   static final String HOLE = "hole";
@@ -16,7 +16,7 @@ public final class Carving {
 
   private Carving() {}
 
-  public static List<Map<String, Object>> carve(final List<Map<String, Object>> cubes) {
+  static List<Map<String, Object>> carve(final List<Map<String, Object>> cubes) {
     final List<Map<String, Object>> holes =
         cubes.stream().filter(cube -> HOLE.equals(cube.get("name"))).toList();
     final List<Map<String, Object>> out = new ArrayList<>();

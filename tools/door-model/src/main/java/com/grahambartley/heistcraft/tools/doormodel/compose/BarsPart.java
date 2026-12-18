@@ -56,6 +56,9 @@ public final class BarsPart implements LeafPart {
       throw new IllegalArgumentException("No bars fit a span of " + across.length());
     }
     final double gap = (across.length() - count * thickness) / (count + 1);
+    if (gap < 0) {
+      throw new IllegalArgumentException(count + " bars do not fit a span of " + across.length());
+    }
     final List<Double> centres = new ArrayList<>();
     for (int i = 0; i < count; i++) {
       centres.add(

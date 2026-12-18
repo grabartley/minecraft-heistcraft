@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
+import com.grahambartley.heistcraft.tools.doormodel.materials.DoorMaterials;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -82,5 +83,62 @@ class LeafComposerTest {
   @Test
   void aRecipeWithNoPartsIsEmpty() {
     assertEquals(List.of(), LeafComposer.compose(Map.of(), new LeafSize(1, 2)));
+  }
+
+  @ParameterizedTest
+  @MethodSource("shipped")
+  void nothingSitsBehindAnyPaneSoGlassStaysSeeThrough(final String recipe, final LeafSize size) {
+    final List<Map<String, Object>> cubes =
+        LeafComposer.compose(JsonReader.object(Path.of("recipes", recipe)), size);
+    for (final Map<String, Object> pane : PartCubes.named(cubes, DoorMaterials.GLASS)) {
+      final double area = overlap(pane, pane);
+      double covered = 0;
+      for (final Map<String, Object> cube : cubes) {
+        final String name = String.valueOf(cube.get("name"));
+        if (cube == pane
+            || name.equals(DoorMaterials.GLASS)
+            || name.equals(DoorMaterials.GLINT_LONG)
+            || name.equals(DoorMaterials.GLINT_SHORT)) {
+          continue;
+        }
+        final double over = overlap(pane, cube);
+        if (over <= 0) {
+          continue;
+        }
+        final boolean through =
+            PartCubes.from(cube, 0) <= PartCubes.from(pane, 0)
+                && PartCubes.to(cube, 0) >= PartCubes.to(pane, 0);
+        assertTrue(through, recipe + " " + size.id() + " has " + cube + " behind " + pane);
+        covered += over;
+      }
+      assertTrue(covered < area / 2, recipe + " " + size.id() + " hides its glass " + pane);
+    }
+  }
+
+  @Test
+  void carvesEveryHoleOutOfTheSlabAndDrawsNoHole() {
+    final List<Map<String, Object>> cubes =
+        LeafComposer.compose(
+            Recipes.of(
+                "{'layout':{'stile':2,'topRail':2,'bottomRail':2},'parts':["
+                    + "{'part':'slab','material':'s','within':'frame'},"
+                    + "{'part':'porthole','material':'r','size':10,'rim':2,'y':20}]}"),
+            new LeafSize(1, 2));
+    assertTrue(cubes.stream().noneMatch(cube -> Carving.HOLE.equals(cube.get("name"))));
+    final Map<String, Object> hollow =
+        Cubes.cube("h", new Span(Cubes.FRONT, Cubes.BACK), new Span(18, 22), new Span(6, 10));
+    for (final Map<String, Object> slab : PartCubes.named(cubes, "s")) {
+      assertEquals(0, overlap(hollow, slab), "no slab is left in the glass: " + slab);
+    }
+  }
+
+  private static double overlap(final Map<String, Object> a, final Map<String, Object> b) {
+    final double up =
+        Math.min(PartCubes.to(a, 1), PartCubes.to(b, 1))
+            - Math.max(PartCubes.from(a, 1), PartCubes.from(b, 1));
+    final double along =
+        Math.min(PartCubes.to(a, 2), PartCubes.to(b, 2))
+            - Math.max(PartCubes.from(a, 2), PartCubes.from(b, 2));
+    return up > 0 && along > 0 ? up * along : 0;
   }
 }

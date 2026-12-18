@@ -78,4 +78,11 @@ class BarsPartTest {
         () ->
             BarsPart.centres(Recipes.of("{'spacing':20}"), new LeafSize(1, 2), new Span(2, 14), 1));
   }
+
+  @Test
+  void refusesMoreBarsThanTheBayHasRoomFor() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> BarsPart.centres(Recipes.of("{'count':7}"), new LeafSize(1, 2), new Span(2, 14), 2));
+  }
 }

@@ -6,7 +6,6 @@ import java.util.Map;
 public final class SlabPart implements LeafPart {
 
   static final double TUCK = 0.5;
-  private static final List<String> BROAD_FACES = List.of("west", "east");
 
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
@@ -33,7 +32,7 @@ public final class SlabPart implements LeafPart {
                     through,
                     tucked(layout.rowsUp(Spec.text(spec, "rows", "all")), size.high()),
                     tucked(layout.openingAlong(), size.wide())),
-                BROAD_FACES)));
+                Cubes.BROAD_FACES)));
   }
 
   static Span tucked(final Span opening, final double whole) {

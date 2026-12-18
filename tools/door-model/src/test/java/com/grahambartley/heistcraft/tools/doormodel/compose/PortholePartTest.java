@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.doormodel.materials.DoorMaterials;
@@ -8,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class PortholePartTest {
 
@@ -60,19 +64,29 @@ class PortholePartTest {
       final double up = (PartCubes.from(cube, 1) + PartCubes.to(cube, 1)) / 2;
       final double along = (PartCubes.from(cube, 2) + PartCubes.to(cube, 2)) / 2;
       final boolean inside = Math.abs(up - 20) < 3 && Math.abs(along - 8) < 3;
-      assertTrue(!inside, "no slab is left in the glass: " + cube);
+      assertFalse(inside, "no slab is left in the glass: " + cube);
     }
   }
 
   @Test
   void theGlassSitsInsideTheLeafBehindTheRimWithAGlint() {
     final List<Map<String, Object>> cubes = porthole("");
-    final Map<String, Object> glass = PartCubes.named(cubes, "@v:block/glass").get(0);
-    assertEquals(List.of("west", "east"), glass.get("keep"));
-    assertEquals(1, PartCubes.from(glass, 0));
-    assertEquals(2, PartCubes.to(glass, 0));
-    assertEquals(new Span(17, 23), new Span(PartCubes.from(glass, 1), PartCubes.to(glass, 1)));
-    assertTrue(!PartCubes.named(cubes, DoorMaterials.GLINT_LONG).isEmpty(), "a pane has a glint");
+    final List<Map<String, Object>> panes = PartCubes.named(cubes, DoorMaterials.GLASS);
+    assertFalse(panes.isEmpty());
+    for (final Map<String, Object> glass : panes) {
+      assertEquals(List.of("west", "east"), glass.get("keep"));
+      assertEquals(1, PartCubes.from(glass, 0));
+      assertEquals(2, PartCubes.to(glass, 0));
+      for (final Map<String, Object> rim : PartCubes.named(cubes, "r")) {
+        final boolean apart =
+            PartCubes.to(glass, 1) <= PartCubes.from(rim, 1)
+                || PartCubes.from(glass, 1) >= PartCubes.to(rim, 1)
+                || PartCubes.to(glass, 2) <= PartCubes.from(rim, 2)
+                || PartCubes.from(glass, 2) >= PartCubes.to(rim, 2);
+        assertTrue(apart, "no glass is buried in the rim: " + glass + " " + rim);
+      }
+    }
+    assertFalse(PartCubes.named(cubes, DoorMaterials.GLINT_LONG).isEmpty(), "a pane has a glint");
   }
 
   @Test
@@ -86,7 +100,7 @@ class PortholePartTest {
       final List<Map<String, Object>> strokes =
           new ArrayList<>(PartCubes.named(cubes, DoorMaterials.GLINT_LONG));
       strokes.addAll(PartCubes.named(cubes, DoorMaterials.GLINT_SHORT));
-      assertTrue(!strokes.isEmpty());
+      assertFalse(strokes.isEmpty());
       for (final Map<String, Object> stroke : strokes) {
         assertTrue(PortholePart.insideCircle(stroke, 40, 16, hollow), size + " " + stroke);
       }
@@ -113,5 +127,30 @@ class PortholePartTest {
       final double reach = Math.hypot(up, along);
       assertTrue(reach > 3 && reach < 5, "a bolt sits on the rim: " + bolt);
     }
+  }
+
+  @ParameterizedTest
+  @CsvSource({"10, 4", "10, 29", "20, 16", "14, 20"})
+  void refusesAPortholeThatLeavesTheOpening(final int size, final int y) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of(
+                    "{'part':'porthole','material':'r','size':" + size + ",'rim':2,'y':" + y + "}"),
+                Recipes.framed(1, 2)));
+  }
+
+  @Test
+  void refusesAPortholeThatCrossesARail() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of("{'part':'porthole','material':'r','size':10,'rim':2,'y':20}"),
+                LeafLayout.of(
+                    Recipes.of(
+                        "{'stile':2,'topRail':2,'bottomRail':2,'rails':{'at':[20],'thickness':2}}"),
+                    new LeafSize(1, 2))));
   }
 }

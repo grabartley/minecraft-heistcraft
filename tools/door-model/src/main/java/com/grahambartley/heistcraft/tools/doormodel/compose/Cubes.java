@@ -11,6 +11,7 @@ public final class Cubes {
 
   public static final double FRONT = 0;
   public static final double BACK = 3;
+  public static final List<String> BROAD_FACES = List.of("west", "east");
 
   private Cubes() {}
 

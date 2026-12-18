@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
+import com.grahambartley.heistcraft.tools.doormodel.materials.DoorMaterials;
 import com.grahambartley.heistcraft.tools.doormodel.num.Py;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.util.ArrayList;
@@ -8,8 +9,6 @@ import java.util.Map;
 
 public final class PortholePart implements LeafPart {
 
-  private static final List<String> BROAD_FACES = List.of("west", "east");
-  private static final String GLASS = "@v:block/glass";
   private static final Span PANE = new Span(1, 2);
 
   record Band(Span up, double outer, double inner) {}
@@ -24,6 +23,7 @@ public final class PortholePart implements LeafPart {
     final double along = size.wide() / 2;
     final double proud = Spec.number(spec, "proud", size, 0.45);
     final String rim = Spec.text(spec, "material");
+    fits(layout, up, along, radius);
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (final Band band : bands(up, radius, inner, 1)) {
       final Span across = Span.around(along, 2 * band.outer());
@@ -35,17 +35,42 @@ public final class PortholePart implements LeafPart {
       cubes.add(
           Cubes.through(rim, proud, band.up(), new Span(across.from(), along - band.inner())));
       cubes.add(Cubes.through(rim, proud, band.up(), new Span(along + band.inner(), across.to())));
+      cubes.add(
+          Cubes.keeping(
+              Cubes.cube(
+                  DoorMaterials.GLASS, PANE, band.up(), Span.around(along, 2 * band.inner())),
+              Cubes.BROAD_FACES));
     }
-    cubes.add(
-        Cubes.keeping(
-            Cubes.cube(GLASS, PANE, Span.around(up, 2 * inner), Span.around(along, 2 * inner)),
-            BROAD_FACES));
     cubes.addAll(glint(spec, size, up, along, inner));
     final Map<String, Object> bolts = Spec.child(spec, "bolts");
     if (!bolts.isEmpty()) {
       cubes.addAll(bolts(bolts, size, proud, up, along, (radius + inner) / 2));
     }
     return cubes;
+  }
+
+  static void fits(
+      final LeafLayout layout, final double up, final double along, final double radius) {
+    final Span tall = Span.around(up, 2 * radius);
+    final Span wide = Span.around(along, 2 * radius);
+    final Span openUp = layout.openingUp();
+    final Span openAlong = layout.openingAlong();
+    final boolean inside =
+        tall.from() >= openUp.from()
+            && tall.to() <= openUp.to()
+            && wide.from() >= openAlong.from()
+            && wide.to() <= openAlong.to()
+            && layout.rails().stream()
+                .noneMatch(rail -> rail.to() > tall.from() && rail.from() < tall.to());
+    if (!inside) {
+      throw new IllegalArgumentException(
+          "A porthole "
+              + 2 * radius
+              + " across at "
+              + up
+              + " does not fit a leaf "
+              + layout.size().id());
+    }
   }
 
   static List<Map<String, Object>> glint(

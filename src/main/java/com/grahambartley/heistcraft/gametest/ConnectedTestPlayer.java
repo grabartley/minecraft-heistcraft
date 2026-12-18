@@ -19,6 +19,7 @@ import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -104,12 +105,25 @@ public final class ConnectedTestPlayer implements AutoCloseable {
     channel.flushOutbound();
     final List<String> keys = new ArrayList<>();
     for (final Object message : channel.outboundMessages()) {
-      if (message instanceof GameMessageS2CPacket packet
-          && packet.content().getContent() instanceof TranslatableTextContent translatable) {
-        keys.add(translatable.getKey());
+      if (message instanceof GameMessageS2CPacket packet) {
+        collectKeys(packet.content(), keys);
       }
     }
     return keys;
+  }
+
+  private static void collectKeys(final Text text, final List<String> keys) {
+    if (text.getContent() instanceof TranslatableTextContent translatable) {
+      keys.add(translatable.getKey());
+      for (final Object arg : translatable.getArgs()) {
+        if (arg instanceof Text nested) {
+          collectKeys(nested, keys);
+        }
+      }
+    }
+    for (final Text sibling : text.getSiblings()) {
+      collectKeys(sibling, keys);
+    }
   }
 
   public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {

@@ -900,7 +900,6 @@
   "heistcraft.command.crew.no_such_crew": "%s не состоит в банде.",
   "heistcraft.command.crew.not_invited": "Банда игрока %s вас не приглашала.",
   "heistcraft.command.crew.role_for_stranger": "Каждая роль должна достаться участнику банды.",
-  "heistcraft.command.crew.one_player": "Укажите ровно одного игрока.",
   "heistcraft.crew.invite": "%s приглашает вас в свою банду. %s",
   "heistcraft.crew.invite.accept": "[Вступить]",
   "heistcraft.crew.joined": "%s вступил в банду.",

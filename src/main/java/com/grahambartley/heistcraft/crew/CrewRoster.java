@@ -55,7 +55,7 @@ public final class CrewRoster {
   public CrewOutcome invite(final UUID leader, final UUID target, final int maxSize) {
     final Optional<Crew> led = led(leader);
     if (led.isEmpty()) {
-      return crewOfMember.containsKey(leader) ? CrewOutcome.NOT_LEADER : CrewOutcome.NOT_IN_CREW;
+      return notLeading(leader);
     }
     if (leader.equals(target)) {
       return CrewOutcome.TARGET_IS_SELF;
@@ -100,7 +100,7 @@ public final class CrewRoster {
   public CrewOutcome kick(final UUID leader, final UUID target) {
     final Optional<Crew> led = led(leader);
     if (led.isEmpty()) {
-      return crewOfMember.containsKey(leader) ? CrewOutcome.NOT_LEADER : CrewOutcome.NOT_IN_CREW;
+      return notLeading(leader);
     }
     if (leader.equals(target)) {
       return CrewOutcome.TARGET_IS_SELF;
@@ -116,7 +116,7 @@ public final class CrewRoster {
       final UUID leader, final DimensionKey site, final Map<UUID, Role> roles) {
     final Optional<Crew> led = led(leader);
     if (led.isEmpty()) {
-      return crewOfMember.containsKey(leader) ? CrewOutcome.NOT_LEADER : CrewOutcome.NOT_IN_CREW;
+      return notLeading(leader);
     }
     if (!led.get().members().containsAll(roles.keySet())) {
       return CrewOutcome.ROLE_FOR_STRANGER;
@@ -151,5 +151,9 @@ public final class CrewRoster {
   private void put(final Crew crew) {
     crews.put(crew.id(), crew);
     crew.members().forEach(member -> crewOfMember.put(member, crew.id()));
+  }
+
+  private CrewOutcome notLeading(final UUID player) {
+    return crewOfMember.containsKey(player) ? CrewOutcome.NOT_LEADER : CrewOutcome.NOT_IN_CREW;
   }
 }

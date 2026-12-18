@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.crew;
 
 import com.grahambartley.heistcraft.network.CrewSyncPayload;
+import java.util.function.BiPredicate;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -33,6 +34,12 @@ public final class CrewSync {
   }
 
   public static void refresh(final MinecraftServer server) {
+    refresh(server, CrewSync::send);
+  }
+
+  public static void refresh(
+      final MinecraftServer server,
+      final BiPredicate<ServerPlayerEntity, CrewSyncPayload> deliver) {
     final CrewRoster roster = Crews.of(server).roster();
     for (final ServerPlayerEntity viewer : server.getPlayerManager().getPlayerList()) {
       final CrewSyncPayload payload =
@@ -40,11 +47,17 @@ public final class CrewSync {
               .crewOf(viewer.getUuid())
               .map(crew -> new CrewSyncPayload(CrewViews.matesOf(server, crew, viewer)))
               .orElse(CrewSyncPayload.NO_CREW);
-      if (LEDGER.isNews(viewer.getUuid(), payload)
-          && ServerPlayNetworking.canSend(viewer, CrewSyncPayload.ID)) {
-        ServerPlayNetworking.send(viewer, payload);
+      if (LEDGER.isNews(viewer.getUuid(), payload) && deliver.test(viewer, payload)) {
         LEDGER.sent(viewer.getUuid(), payload);
       }
     }
+  }
+
+  private static boolean send(final ServerPlayerEntity viewer, final CrewSyncPayload payload) {
+    if (!ServerPlayNetworking.canSend(viewer, CrewSyncPayload.ID)) {
+      return false;
+    }
+    ServerPlayNetworking.send(viewer, payload);
+    return true;
   }
 }

@@ -8,18 +8,19 @@ import com.grahambartley.heistcraft.crew.CrewRoster;
 import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Collection;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Stream;
+import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.command.argument.GameProfileArgumentType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -31,8 +32,6 @@ public final class CrewCommands {
   public static final String LITERAL = "crew";
   private static final String PLAYER = "player";
   private static final String MEMBER = "member";
-  private static final SimpleCommandExceptionType ONE_PLAYER =
-      new SimpleCommandExceptionType(Text.translatable("heistcraft.command.crew.one_player"));
 
   private CrewCommands() {}
 
@@ -47,13 +46,15 @@ public final class CrewCommands {
         .then(
             CommandManager.literal("join")
                 .then(
-                    CommandManager.argument(MEMBER, GameProfileArgumentType.gameProfile())
+                    CommandManager.argument(MEMBER, StringArgumentType.word())
+                        .suggests(names(CrewCommands::invitingMembers))
                         .executes(CrewCommands::join)))
         .then(CommandManager.literal("leave").executes(CrewCommands::leave))
         .then(
             CommandManager.literal("kick")
                 .then(
-                    CommandManager.argument(PLAYER, GameProfileArgumentType.gameProfile())
+                    CommandManager.argument(PLAYER, StringArgumentType.word())
+                        .suggests(names(CrewCommands::kickableMembers))
                         .executes(CrewCommands::kick)))
         .then(CommandManager.literal("list").executes(CrewCommands::list));
   }
@@ -61,7 +62,7 @@ public final class CrewCommands {
   private static int create(final CommandContext<ServerCommandSource> context)
       throws CommandSyntaxException {
     final ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-    return finish(context, change(player, (roster, me) -> roster.create(me)), Optional.empty());
+    return finish(context, change(player, (roster, me) -> roster.create(me)), "");
   }
 
   private static int invite(final CommandContext<ServerCommandSource> context)
@@ -73,18 +74,20 @@ public final class CrewCommands {
     if (outcome == CrewOutcome.INVITED) {
       CrewNotices.invited(target, player);
     }
-    return finish(context, outcome, Optional.of(target.getUuid()));
+    return finish(context, outcome, target.getGameProfile().getName());
   }
 
   private static int join(final CommandContext<ServerCommandSource> context)
       throws CommandSyntaxException {
     final ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-    final UUID member = onePlayer(context, MEMBER);
+    final String name = StringArgumentType.getString(context, MEMBER);
+    final Optional<UUID> found = named(player.getServer(), allMembers(player.getServer()), name);
+    final UUID member = found.orElseGet(UUID::randomUUID);
     final CrewOutcome outcome = change(player, (roster, me) -> roster.join(me, member, maxSize()));
     if (outcome == CrewOutcome.JOINED) {
       CrewNotices.joined(player.getServer(), player.getUuid());
     }
-    return finish(context, outcome, Optional.of(member));
+    return finish(context, outcome, shown(player.getServer(), found, name));
   }
 
   private static int leave(final CommandContext<ServerCommandSource> context)
@@ -96,20 +99,23 @@ public final class CrewCommands {
     if (outcome == CrewOutcome.LEFT) {
       CrewNotices.departed(server, before.orElseThrow(), player.getUuid(), outcome);
     }
-    return finish(context, outcome, Optional.empty());
+    return finish(context, outcome, "");
   }
 
   private static int kick(final CommandContext<ServerCommandSource> context)
       throws CommandSyntaxException {
     final ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
     final MinecraftServer server = player.getServer();
-    final UUID target = onePlayer(context, PLAYER);
+    final String name = StringArgumentType.getString(context, PLAYER);
     final Optional<Crew> before = Crews.of(server).roster().crewOf(player.getUuid());
+    final Optional<UUID> found =
+        named(server, before.stream().flatMap(crew -> crew.members().stream()), name);
+    final UUID target = found.orElseGet(UUID::randomUUID);
     final CrewOutcome outcome = change(player, (roster, me) -> roster.kick(me, target));
     if (outcome == CrewOutcome.KICKED) {
       CrewNotices.departed(server, before.orElseThrow(), target, outcome);
     }
-    return finish(context, outcome, Optional.of(target));
+    return finish(context, outcome, shown(server, found, name));
   }
 
   private static int list(final CommandContext<ServerCommandSource> context)
@@ -117,13 +123,53 @@ public final class CrewCommands {
     final ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
     final Optional<Crew> crew = Crews.of(player.getServer()).roster().crewOf(player.getUuid());
     if (crew.isEmpty()) {
-      context.getSource().sendError(outcomeText(CrewOutcome.NOT_IN_CREW, Optional.empty(), player));
-      return 0;
+      return finish(context, CrewOutcome.NOT_IN_CREW, "");
     }
     context
         .getSource()
         .sendFeedback(() -> CrewNotices.listing(player.getServer(), crew.get(), maxSize()), false);
     return Command.SINGLE_SUCCESS;
+  }
+
+  private static Stream<UUID> allMembers(final MinecraftServer server) {
+    return Crews.of(server).roster().all().stream().flatMap(crew -> crew.members().stream());
+  }
+
+  private static Stream<UUID> invitingMembers(final ServerPlayerEntity player) {
+    return Crews.of(player.getServer()).roster().all().stream()
+        .filter(crew -> crew.invited().contains(player.getUuid()))
+        .flatMap(crew -> crew.members().stream());
+  }
+
+  private static Stream<UUID> kickableMembers(final ServerPlayerEntity player) {
+    return Crews.of(player.getServer()).roster().crewOf(player.getUuid()).stream()
+        .flatMap(crew -> crew.members().stream())
+        .filter(member -> !member.equals(player.getUuid()));
+  }
+
+  private static Optional<UUID> named(
+      final MinecraftServer server, final Stream<UUID> members, final String name) {
+    return members
+        .filter(member -> CrewViews.nameOf(server, member).equalsIgnoreCase(name))
+        .findFirst();
+  }
+
+  private static String shown(
+      final MinecraftServer server, final Optional<UUID> found, final String typed) {
+    return found.map(member -> CrewViews.nameOf(server, member)).orElse(typed);
+  }
+
+  private static SuggestionProvider<ServerCommandSource> names(
+      final Function<ServerPlayerEntity, Stream<UUID>> members) {
+    return (context, builder) -> {
+      final ServerPlayerEntity player = context.getSource().getPlayer();
+      if (player == null) {
+        return builder.buildFuture();
+      }
+      return CommandSource.suggestMatching(
+          members.apply(player).map(member -> CrewViews.nameOf(player.getServer(), member)),
+          builder);
+    };
   }
 
   private static CrewOutcome change(
@@ -139,32 +185,16 @@ public final class CrewCommands {
   private static int finish(
       final CommandContext<ServerCommandSource> context,
       final CrewOutcome outcome,
-      final Optional<UUID> other) {
+      final String name) {
     final ServerCommandSource source = context.getSource();
-    final Text text = outcomeText(outcome, other, source.getPlayer());
+    final Text text =
+        Text.translatable("heistcraft.command.crew." + outcome.key(), name, maxSize());
     if (outcome.succeeded()) {
       source.sendFeedback(() -> text, false);
       return Command.SINGLE_SUCCESS;
     }
     source.sendError(text);
     return 0;
-  }
-
-  private static Text outcomeText(
-      final CrewOutcome outcome, final Optional<UUID> other, final ServerPlayerEntity player) {
-    final String name = other.map(id -> CrewViews.nameOf(player.getServer(), id)).orElse("");
-    return Text.translatable("heistcraft.command.crew." + outcome.key(), name, maxSize());
-  }
-
-  private static UUID onePlayer(
-      final CommandContext<ServerCommandSource> context, final String argument)
-      throws CommandSyntaxException {
-    final Collection<GameProfile> profiles =
-        GameProfileArgumentType.getProfileArgument(context, argument);
-    if (profiles.size() != 1) {
-      throw ONE_PLAYER.create();
-    }
-    return profiles.iterator().next().getId();
   }
 
   private static int maxSize() {

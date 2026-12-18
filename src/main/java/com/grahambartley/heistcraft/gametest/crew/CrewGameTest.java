@@ -1,9 +1,10 @@
 package com.grahambartley.heistcraft.gametest.crew;
 
-import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.crew.Crew;
+import com.grahambartley.heistcraft.crew.CrewMate;
 import com.grahambartley.heistcraft.crew.CrewOutcome;
 import com.grahambartley.heistcraft.crew.CrewState;
+import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.crew.Role;
@@ -15,6 +16,7 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.LockpickItem;
 import com.grahambartley.heistcraft.lock.pick.PuzzleDifficulty;
+import com.grahambartley.heistcraft.network.CrewSyncPayload;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.kit.DrillRules;
@@ -26,11 +28,14 @@ import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiPredicate;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.Item;
@@ -59,11 +64,12 @@ public final class CrewGameTest implements FabricGameTest {
   private static final String NOTICE = "heistcraft.crew.";
   private static final int LIMIT = 80;
   private static final int OCCUPIED_TICK = 25;
-  private static final int SELECTOR_LEVEL = 2;
   private static final int SITE_KEY_BASE = 4_000_000;
   private static final int SITE_KEY_SPREAD = 1_000_000;
   private static final BlockPos MUSCLE_POST = new BlockPos(8, 7, 8);
   private static final BlockPos FAR = new BlockPos(4, 1, -12);
+  private static final PuzzleDifficulty DIAMOND_MATCHED = new PuzzleDifficulty(2, 6, 14);
+  private static final PuzzleDifficulty DIAMOND_FOR_A_LOCKSMITH = new PuzzleDifficulty(3, 6, 19);
   private static final BlockPos INSIDE_A = new BlockPos(1, 1, 1);
   private static final BlockPos INSIDE_B = new BlockPos(5, 1, 5);
 
@@ -83,7 +89,7 @@ public final class CrewGameTest implements FabricGameTest {
           .getServer()
           .getCommandManager()
           .getDispatcher()
-          .execute(command, player.getCommandSource().withLevel(SELECTOR_LEVEL));
+          .execute(command, player.getCommandSource());
     } catch (final CommandSyntaxException refused) {
       throw new IllegalStateException("/" + command + " was refused: " + refused.getMessage());
     }
@@ -143,6 +149,7 @@ public final class CrewGameTest implements FabricGameTest {
       final VaultSite site,
       final PuzzleDifficulty expected,
       final String message) {
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.masterPick()));
     context.runAtTick(OCCUPIED_TICK, () -> MinigameTestSupport.use(context, player));
     context.runAtTick(
         OCCUPIED_TICK + 1,
@@ -154,10 +161,6 @@ public final class CrewGameTest implements FabricGameTest {
           VaultSites.of(context.getWorld()).remove(site.key());
           ConnectedTestPlayer.finish(context, player);
         });
-  }
-
-  private static PuzzleDifficulty diamondLockWithALockpick() {
-    return PuzzleDifficulty.of(PickTier.DIAMOND, LockItems.lockpick().rating());
   }
 
   private static VaultSite siteOverTheTest(final TestContext context) {
@@ -183,7 +186,7 @@ public final class CrewGameTest implements FabricGameTest {
 
     run(leader.player(), "heistcraft crew create");
     run(leader.player(), "heistcraft crew invite crew-friend");
-    run(friend.player(), "heistcraft crew join @a[name=crew-leader]");
+    run(friend.player(), "heistcraft crew join crew-leader");
 
     final Optional<Crew> crew =
         Crews.of(context.getWorld().getServer()).roster().crewOf(friend.player().getUuid());
@@ -214,7 +217,7 @@ public final class CrewGameTest implements FabricGameTest {
     stays.forgetReceived();
     kicked.forgetReceived();
 
-    run(leader.player(), "heistcraft crew kick @a[name=kick-kicked]");
+    run(leader.player(), "heistcraft crew kick kick-kicked");
 
     context.assertTrue(
         kicked.receivedMessageKeys().contains(NOTICE + "you_were_kicked"),
@@ -244,6 +247,72 @@ public final class CrewGameTest implements FabricGameTest {
     disband(context.getWorld().getServer(), heir.player());
     ConnectedTestPlayer.leaveWithoutFinishing(context, heir.player());
     ConnectedTestPlayer.finish(context, leader.player());
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = LIMIT)
+  public void theListNamesTheLeaderAndNeedsACrew(TestContext context) {
+    final ConnectedTestPlayer leader = ConnectedTestPlayer.join(context, "list-leader");
+    final ConnectedTestPlayer mate = ConnectedTestPlayer.join(context, "list-mate");
+
+    context.assertTrue(
+        run(leader.player(), "heistcraft crew list") == 0, "Listing without a crew should fail");
+    context.assertTrue(
+        leader.receivedMessageKeys().contains("heistcraft.command.crew.not_in_crew"),
+        "Listing without a crew should say so");
+    crewOf(leader.player(), mate.player());
+    mate.forgetReceived();
+    run(mate.player(), "heistcraft crew list");
+
+    final List<String> told = mate.receivedMessageKeys();
+    context.assertTrue(
+        told.contains(NOTICE + "list") && told.contains(NOTICE + "list.leader"),
+        "The list should show the crew and mark its leader, got " + told);
+    disband(context.getWorld().getServer(), leader.player(), mate.player());
+    ConnectedTestPlayer.leaveWithoutFinishing(context, mate.player());
+    ConnectedTestPlayer.finish(context, leader.player());
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = LIMIT)
+  public void eachCrewmateIsSentTheListOnceAndNoCrewAfterAKick(TestContext context) {
+    final ServerPlayerEntity leader = ConnectedTestPlayer.join(context, "sync-leader").player();
+    final ServerPlayerEntity mate = ConnectedTestPlayer.join(context, "sync-mate").player();
+    final MinecraftServer server = context.getWorld().getServer();
+    final Map<UUID, List<CrewSyncPayload>> sent = new HashMap<>();
+    final BiPredicate<ServerPlayerEntity, CrewSyncPayload> record =
+        (viewer, payload) -> {
+          if (viewer != leader && viewer != mate) {
+            return false;
+          }
+          sent.computeIfAbsent(viewer.getUuid(), id -> new ArrayList<>()).add(payload);
+          return true;
+        };
+    crewOf(leader, mate);
+
+    CrewSync.refresh(server, record);
+    CrewSync.refresh(server, record);
+    context.assertTrue(
+        onlyMate(sent.get(leader.getUuid()), mate) && onlyMate(sent.get(mate.getUuid()), leader),
+        "Each should be sent the other once, got " + sent);
+    run(leader, "heistcraft crew kick sync-mate");
+    CrewSync.refresh(server, record);
+
+    final List<CrewSyncPayload> toMate = sent.get(mate.getUuid());
+    context.assertTrue(
+        toMate.size() == 2 && toMate.get(1).equals(CrewSyncPayload.NO_CREW),
+        "The kicked mate should be sent no crew, got " + toMate);
+    disband(server, leader);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
+    ConnectedTestPlayer.finish(context, leader);
+  }
+
+  private static boolean onlyMate(
+      final List<CrewSyncPayload> payloads, final ServerPlayerEntity mate) {
+    return payloads != null
+        && payloads.size() == 1
+        && payloads.get(0).mates().stream()
+            .map(CrewMate::id)
+            .toList()
+            .equals(List.of(mate.getUuid()));
   }
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = LIMIT)
@@ -375,7 +444,7 @@ public final class CrewGameTest implements FabricGameTest {
         context,
         player,
         site,
-        diamondLockWithALockpick().withLocksmithPerk(),
+        DIAMOND_FOR_A_LOCKSMITH,
         "A Locksmith with picks and ears should get the wider, slower lock");
   }
 
@@ -390,7 +459,7 @@ public final class CrewGameTest implements FabricGameTest {
         context,
         player,
         site,
-        diamondLockWithALockpick(),
+        DIAMOND_MATCHED,
         "A Locksmith missing part of the kit should get no perk");
   }
 
@@ -409,7 +478,7 @@ public final class CrewGameTest implements FabricGameTest {
         context,
         player,
         site,
-        diamondLockWithALockpick(),
+        DIAMOND_MATCHED,
         "A Locksmith role planned for another vault should give no perk here");
   }
 

@@ -900,7 +900,6 @@
   "heistcraft.command.crew.no_such_crew": "%s não está em nenhuma equipe.",
   "heistcraft.command.crew.not_invited": "A equipe de %s não convidou você.",
   "heistcraft.command.crew.role_for_stranger": "Cada papel deve ir para um membro da equipe.",
-  "heistcraft.command.crew.one_player": "Informe exatamente um jogador.",
   "heistcraft.crew.invite": "%s convidou você para a equipe dele. %s",
   "heistcraft.crew.invite.accept": "[Entrar]",
   "heistcraft.crew.joined": "%s entrou na equipe.",

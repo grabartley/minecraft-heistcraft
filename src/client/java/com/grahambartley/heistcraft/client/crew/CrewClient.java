@@ -20,7 +20,7 @@ public final class CrewClient {
 
   public static void register() {
     ClientPlayConnectionEvents.DISCONNECT.register(
-        (handler, client) -> receive(CrewSyncPayload.NO_CREW));
+        (handler, client) -> client.execute(() -> receive(CrewSyncPayload.NO_CREW)));
   }
 
   public static void receive(final CrewSyncPayload payload) {

@@ -570,7 +570,7 @@ A crew plans and robs together. Roles are not classes: a player gets a role's pe
 | Role | Kit | Perk |
 |---|---|---|
 | Mastermind | Blueprint | Their spyglass marks last 120 seconds instead of 60 |
-| Locksmith | Any lockpick and a stethoscope | Picking's sweet spot is 20% wider, and picks snap 25% less often |
+| Locksmith | Any lockpick and a stethoscope | Picking's sweet spot is the nearest width to 20% wider and always at least one step wider, and picks snap 25% less often. A pick far under the lock stays shut |
 | Lookout | Spyglass | Marks reach 96 blocks, and a marked guard shows which way he is looking |
 | Engineer | Wire kit: 2 iron nuggets, a redstone and a string, 64 uses | Jams a shutter for 10 seconds, turns off a watcher eye in 3 seconds and cuts a tripwire in 1. Without the role, a wire kit does the same at twice the time |
 | Muscle | 3 or more pieces of iron armour or better, worn | Defends a drill from 12 blocks instead of 8 (HEIST-24), and stays downed 15 seconds longer (COOP-1) |

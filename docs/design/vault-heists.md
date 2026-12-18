@@ -249,12 +249,14 @@ A pick is quiet and takes skill. A drill is loud and takes a strong team. A play
 
 With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.2. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A full strain bar breaks the pick, and the bar shrinks with the durability the pick has left.
 
-| Lock | Sweet spot | Hint reach | Ticks to break |
-|---|---|---|---|
-| Gold | 21 | 40 | 24 |
-| Copper | 13 | 28 | 18 |
-| Iron | 7 | 7 | 15 |
-| Diamond | 5 | 6 | 14 |
+| Lock | Sweet spot | Hint reach | Ticks to break | Locksmith sweet spot | Locksmith ticks to break |
+|---|---|---|---|---|---|
+| Gold | 21 | 40 | 24 | 25 | 32 |
+| Copper | 13 | 28 | 18 | 15 | 24 |
+| Iron | 7 | 7 | 15 | 9 | 20 |
+| Diamond | 5 | 6 | 14 | 7 | 19 |
+
+A Locksmith's sweet spot is the odd width nearest to 20% wider, and always at least one step wider, so a pick one tier under a lock still gains. A pick far under a lock has no sweet spot, and a Locksmith does not change that.
 
 A simulated player over the puzzle maths must hit these before a playtest confirms them. It sweeps in strides of one and a half times the hint window, lets go 4 to 8 ticks after the lock stops, and reads the hint with a 30 percent error.
 

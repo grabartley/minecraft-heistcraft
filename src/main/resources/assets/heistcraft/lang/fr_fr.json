@@ -900,7 +900,6 @@
   "heistcraft.command.crew.no_such_crew": "%s ne fait partie d'aucune équipe.",
   "heistcraft.command.crew.not_invited": "L'équipe de %s ne vous a pas invité.",
   "heistcraft.command.crew.role_for_stranger": "Chaque rôle doit aller à un membre de l'équipe.",
-  "heistcraft.command.crew.one_player": "Nommez un seul joueur.",
   "heistcraft.crew.invite": "%s vous invite dans son équipe. %s",
   "heistcraft.crew.invite.accept": "[Rejoindre]",
   "heistcraft.crew.joined": "%s a rejoint l'équipe.",

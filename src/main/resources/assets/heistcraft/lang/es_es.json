@@ -900,7 +900,6 @@
   "heistcraft.command.crew.no_such_crew": "%s no está en ninguna banda.",
   "heistcraft.command.crew.not_invited": "La banda de %s no te ha invitado.",
   "heistcraft.command.crew.role_for_stranger": "Cada papel debe ir a un miembro de la banda.",
-  "heistcraft.command.crew.one_player": "Indica exactamente un jugador.",
   "heistcraft.crew.invite": "%s te ha invitado a su banda. %s",
   "heistcraft.crew.invite.accept": "[Unirse]",
   "heistcraft.crew.joined": "%s se ha unido a la banda.",

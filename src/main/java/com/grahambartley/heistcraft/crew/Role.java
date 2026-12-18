@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.crew;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.mojang.serialization.Codec;
-import java.util.List;
+import java.util.Arrays;
 import net.minecraft.item.Item;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -41,6 +41,6 @@ public enum Role implements StringIdentifiable {
   }
 
   private static RoleKit carried(final String... names) {
-    return new RoleKit.Carried(List.of(names).stream().map(Role::kitTag).toList());
+    return new RoleKit.Carried(Arrays.stream(names).map(Role::kitTag).toList());
   }
 }

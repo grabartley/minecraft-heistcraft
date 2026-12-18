@@ -32,6 +32,7 @@ public final class LeafWriter {
     final Map<String, Object> sizes = new LinkedHashMap<>();
     final boolean hinged = LeafComposer.hinged(recipe);
     final LeafFrame frame = LeafFrame.of(recipe);
+    final double front = LeafComposer.front(recipe);
     for (final LeafSize size : frame.sizes()) {
       final List<Map<String, Object>> cubes = LeafComposer.compose(recipe, size);
       final List<Object> left = new ArrayList<>();
@@ -39,7 +40,7 @@ public final class LeafWriter {
       for (int row = 0; row < size.height(); row++) {
         for (int column = 0; column < size.width(); column++) {
           final LeafCells.Piece piece =
-              LeafCells.piece(cubes, frame, size, column, row, particle, hinged);
+              LeafCells.piece(cubes, frame, front, size, column, row, particle, hinged);
           left.add(named(pieces, piece.left()));
           piece.right().ifPresent(model -> right.add(named(pieces, model)));
         }
@@ -67,6 +68,9 @@ public final class LeafWriter {
       index.put(DyedLeaves.KEY, DyedLeaves.COLOURS);
     }
     BlockModels.write(assets.resolve(INDEXES).resolve(style + ".json"), index);
+    if (frame == LeafFrame.FLAT) {
+      HatchModels.write(style, particle, wholeLeaf(sizes), assets);
+    }
     return pieces.size();
   }
 
@@ -83,6 +87,7 @@ public final class LeafWriter {
           LeafCells.piece(
               LeafComposer.flapped(recipe, size, column),
               LeafFrame.of(recipe),
+              LeafComposer.front(recipe),
               size,
               column,
               0,
@@ -97,6 +102,12 @@ public final class LeafWriter {
       hinges.put("right", right);
     }
     return hinges;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static String wholeLeaf(final Map<String, Object> sizes) {
+    final Map<String, Object> smallest = (Map<String, Object>) sizes.get(new LeafSize(1, 1).id());
+    return (String) ((List<Object>) smallest.get("left")).get(0);
   }
 
   static String named(

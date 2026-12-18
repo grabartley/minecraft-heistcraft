@@ -1,5 +1,5 @@
 {
-  "parent": "heistcraft:block/iron_hatch_item",
+  "parent": "heistcraft:block/leaf/iron_hatch/cfe9cc21be4f",
   "display": {
     "gui": {
       "rotation": [

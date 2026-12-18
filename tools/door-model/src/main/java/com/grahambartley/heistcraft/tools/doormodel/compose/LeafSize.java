@@ -7,12 +7,11 @@ public record LeafSize(int width, int height) {
 
   public static final int CELL = 16;
   public static final int WIDEST = 5;
-  public static final int LOWEST = 1;
-  public static final int LOWEST_DOOR = 2;
+  public static final int MIN_HEIGHT = 1;
   public static final int TALLEST = 5;
 
   public LeafSize {
-    if (width < 1 || width > WIDEST || height < LOWEST || height > TALLEST) {
+    if (width < 1 || width > WIDEST || height < MIN_HEIGHT || height > TALLEST) {
       throw new IllegalArgumentException("No leaf is " + width + " wide and " + height + " high");
     }
   }

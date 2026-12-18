@@ -1,11 +1,10 @@
 {
   "particle": "minecraft:block/glass",
   "flat": true,
-  "front": 13,
   "layout": {
-    "stile": {"by": "scale", "values": [2, 2, 2, 2, 2]},
-    "topRail": {"by": "scale", "values": [2, 2, 2, 2, 2]},
-    "bottomRail": {"by": "scale", "values": [2, 2, 2, 2, 2]},
+    "stile": 2,
+    "topRail": 2,
+    "bottomRail": 2,
     "rails": {
       "count": {"by": "height", "values": [0, 1, 2, 3, 4]},
       "thickness": 1

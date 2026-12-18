@@ -11,15 +11,15 @@ class LeafSizeTest {
 
   @Test
   void listsEveryHatchLeafFromOneByOneToFiveByFive() {
-    assertEquals(25, LeafSize.all(LeafSize.LOWEST).size());
-    assertEquals(new LeafSize(1, 1), LeafSize.all(LeafSize.LOWEST).get(0));
+    assertEquals(25, LeafFrame.FLAT.sizes().size());
+    assertEquals(new LeafSize(1, 1), LeafFrame.FLAT.sizes().get(0));
   }
 
   @Test
   void listsEveryLeafFromOneByTwoToFiveByFive() {
-    assertEquals(20, LeafSize.all(LeafSize.LOWEST_DOOR).size());
-    assertEquals(new LeafSize(1, 2), LeafSize.all(LeafSize.LOWEST_DOOR).get(0));
-    assertEquals(new LeafSize(5, 5), LeafSize.all(LeafSize.LOWEST_DOOR).get(19));
+    assertEquals(20, LeafFrame.STANDING.sizes().size());
+    assertEquals(new LeafSize(1, 2), LeafFrame.STANDING.sizes().get(0));
+    assertEquals(new LeafSize(5, 5), LeafFrame.STANDING.sizes().get(19));
   }
 
   @ParameterizedTest

@@ -11,6 +11,7 @@ import com.grahambartley.heistcraft.block.SlidingPockets;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -111,6 +112,23 @@ class DoorStructureTest {
     assertNotEquals(door.hingeForColumn(0), door.hingeForColumn(3));
     assertEquals(door.hingeForColumn(0), door.hingeForColumn(1), "the left leaf shares a hinge");
     assertEquals(door.hingeForColumn(2), door.hingeForColumn(3), "the right leaf shares a hinge");
+  }
+
+  @Test
+  @DisplayName("a turned leaf counts its columns from its own hinge and its rows from the far end")
+  void aTurnedLeafCountsFromItsOwnHingeAndTheFarEnd() {
+    final DoorStructure hatch = new DoorStructure(ORIGIN, Direction.EAST, 4, 3, 2);
+
+    assertEquals(
+        List.of(0, 1, 1, 0), IntStream.range(0, 4).map(hatch::leafLocalIndex).boxed().toList());
+    assertEquals(
+        List.of(0, 1, 2),
+        IntStream.range(0, 3).map(row -> hatch.leafLocalRow(1, row)).boxed().toList(),
+        "the hinged leaf counts rows as they are");
+    assertEquals(
+        List.of(2, 1, 0),
+        IntStream.range(0, 3).map(row -> hatch.leafLocalRow(2, row)).boxed().toList(),
+        "the turned leaf counts rows from the far end");
   }
 
   @Test

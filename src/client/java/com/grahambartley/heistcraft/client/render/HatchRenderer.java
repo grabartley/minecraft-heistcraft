@@ -100,7 +100,7 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
         structure.leafWidth(leaf),
         structure.height(),
         structure.leafLocalIndex(column),
-        HatchBlock.localRow(structure, column, row),
+        structure.leafLocalRow(column, row),
         DoorHinge.LEFT,
         DoorDye.UNDYED);
   }

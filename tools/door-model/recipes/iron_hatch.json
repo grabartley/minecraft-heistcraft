@@ -1,7 +1,6 @@
 {
   "particle": "minecraft:block/iron_block",
   "flat": true,
-  "front": 13,
   "layout": {
     "stile": {"by": "scale", "values": [2, 2, 3, 3, 3]},
     "topRail": {"by": "scale", "values": [2, 2, 3, 3, 3]},

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
+import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchDisplay;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -114,6 +115,31 @@ class LeafWriterTest {
   }
 
   @Test
+  void aFlatRecipeWritesEveryHatchSizeWithItsItemAndFloorRail(@TempDir final Path assets) {
+    final Map<String, Object> recipe = new HashMap<>(RECIPE);
+    recipe.put("flat", true);
+    LeafWriter.write("test_hatch", recipe, assets);
+    final Map<String, Object> index =
+        JsonReader.object(assets.resolve("door_leaves/test_hatch.json"));
+    final Map<String, Object> sizes = Docs.map(index.get("sizes"));
+    assertEquals(25, sizes.size());
+    assertEquals(false, index.get(LeafComposer.HINGED));
+    final Object wholeLeaf = Docs.list(Docs.map(sizes.get("1x1")).get("left")).get(0);
+    final Map<String, Object> item =
+        JsonReader.object(assets.resolve("models/item/test_hatch.json"));
+    assertEquals("heistcraft:block/leaf/test_hatch/" + wholeLeaf, item.get("parent"));
+    assertEquals(HatchDisplay.DISPLAY.keySet(), Docs.map(item.get("display")).keySet());
+    assertTrue(Files.isRegularFile(assets.resolve("models/block/test_hatch_hinge.json")));
+  }
+
+  @Test
+  void aStandingRecipeWritesNoHatchModels(@TempDir final Path assets) {
+    LeafWriter.write("test_door", RECIPE, assets);
+    assertFalse(Files.exists(assets.resolve("models/item/test_door.json")));
+    assertFalse(Files.exists(assets.resolve("models/block/test_door_hinge.json")));
+  }
+
+  @Test
   void anUndyedRecipeNamesNoDyes(@TempDir final Path assets) {
     LeafWriter.write("test_door", RECIPE, assets);
     assertFalse(
@@ -145,6 +171,15 @@ class LeafWriterTest {
           Files.readString(shipped.resolve("models/block/leaf/" + style + "/" + name)),
           Files.readString(assets.resolve("models/block/leaf/" + style + "/" + name)),
           name);
+    }
+    if (LeafFrame.of(JsonReader.object(Path.of("recipes", style + ".json"))) == LeafFrame.FLAT) {
+      for (final String model :
+          List.of("models/item/" + style + ".json", "models/block/" + style + "_hinge.json")) {
+        assertEquals(
+            Files.readString(shipped.resolve(model)),
+            Files.readString(assets.resolve(model)),
+            model);
+      }
     }
   }
 

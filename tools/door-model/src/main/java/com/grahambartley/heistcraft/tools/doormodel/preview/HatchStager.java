@@ -84,26 +84,9 @@ public final class HatchStager {
     final Optional<LeafIndex> index = LeafIndex.of(style, stage.assets());
     for (int col = 0; col < leafWidth; col++) {
       for (int row = 0; row < rows; row++) {
-        final int column = col;
         final int localRow = turn ? rows - 1 - row : row;
-        final String model =
-            index
-                .map(
-                    leaf ->
-                        leaf.model(leafWidth, rows, column, localRow, "left")
-                            .orElseThrow(
-                                () ->
-                                    new IllegalStateException(
-                                        "No composed " + style + " is " + leafWidth + "x" + rows)))
-                .orElseGet(
-                    () ->
-                        "heistcraft:block/"
-                            + style
-                            + "_"
-                            + CellNames.column(column, leafWidth)
-                            + "_"
-                            + CellNames.column(localRow, rows));
-        final Map<String, Object> doc = stage.resolve(model);
+        final Map<String, Object> doc =
+            stage.resolve(cellModel(index, style, leafWidth, rows, col, localRow));
         final int before = stage.elements().size();
         if (turn) {
           stage.add(doc, 180L, Docs.numbers(hingeX - col * 16L - 16, 0L, z0 + row * 16L));
@@ -113,6 +96,30 @@ public final class HatchStager {
         standAddedSince(stage, before, hingeX, degrees, turn);
       }
     }
+  }
+
+  private static String cellModel(
+      final Optional<LeafIndex> index,
+      final String style,
+      final int leafWidth,
+      final int rows,
+      final int column,
+      final int row) {
+    if (index.isEmpty()) {
+      return "heistcraft:block/"
+          + style
+          + "_"
+          + CellNames.column(column, leafWidth)
+          + "_"
+          + CellNames.column(row, rows);
+    }
+    return index
+        .get()
+        .model(leafWidth, rows, column, row, "left")
+        .orElseThrow(
+            () ->
+                new IllegalStateException(
+                    "No composed " + style + " is " + leafWidth + "x" + rows));
   }
 
   public static void addRails(

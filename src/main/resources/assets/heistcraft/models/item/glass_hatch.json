@@ -1,5 +1,5 @@
 {
-  "parent": "heistcraft:block/glass_hatch_item",
+  "parent": "heistcraft:block/leaf/glass_hatch/6a2ea9d23f2e",
   "display": {
     "gui": {
       "rotation": [

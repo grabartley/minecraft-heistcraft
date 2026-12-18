@@ -21,6 +21,7 @@ public final class LeafCells {
   public static Piece piece(
       final List<Map<String, Object>> cubes,
       final LeafFrame frame,
+      final double front,
       final LeafSize size,
       final int column,
       final int row,
@@ -44,16 +45,18 @@ public final class LeafCells {
             cell,
             slots);
     if (cell.firstColumn()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.along(), false, frame.depth()));
+      EdgeStagger.stagger(
+          elements, new EdgeStagger.Edge(frame.along(), false, frame.depth(), front));
     }
     if (cell.lastColumn()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.along(), true, frame.depth()));
+      EdgeStagger.stagger(
+          elements, new EdgeStagger.Edge(frame.along(), true, frame.depth(), front));
     }
     if (cell.bottomRow()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.up(), false, frame.depth()));
+      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.up(), false, frame.depth(), front));
     }
     if (cell.topRow()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.up(), true, frame.depth()));
+      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.up(), true, frame.depth(), front));
     }
     final Map<String, Object> left = BlockModels.model(elements, slots, particle);
     if (!hinged) {

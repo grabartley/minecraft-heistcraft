@@ -11,10 +11,12 @@ public final class EdgeStagger {
   static final double STEP = 0.04;
   static final double NEAR = 0.3;
 
-  public record Edge(int axis, boolean high, int depth) {
+  public record Edge(int axis, boolean high, int depth, double front) {
 
-    public Edge(final int axis, final boolean high) {
-      this(axis, high, 0);
+    public Edge {
+      if (axis == depth) {
+        throw new IllegalArgumentException("An edge runs along the leaf, not through it");
+      }
     }
   }
 
@@ -27,16 +29,16 @@ public final class EdgeStagger {
     final String highEnd = side.equals("left") ? "last" : "first";
     final List<Edge> edges = new ArrayList<>();
     if (col.equals(lowEnd) || col.equals("only")) {
-      edges.add(new Edge(2, false));
+      edges.add(new Edge(2, false, 0, 0));
     }
     if (col.equals(highEnd) || col.equals("only")) {
-      edges.add(new Edge(2, true));
+      edges.add(new Edge(2, true, 0, 0));
     }
     if (seg.equals("bottom") || seg.equals("flap")) {
-      edges.add(new Edge(1, false));
+      edges.add(new Edge(1, false, 0, 0));
     }
     if (seg.equals("top")) {
-      edges.add(new Edge(1, true));
+      edges.add(new Edge(1, true, 0, 0));
     }
     return edges;
   }
@@ -62,7 +64,8 @@ public final class EdgeStagger {
         }
       }
       final int depth = 1 + deepest;
-      final boolean proud = Py.d(((List<Object>) element.get("from")).get(edge.depth())) < 0;
+      final boolean proud =
+          Py.d(((List<Object>) element.get("from")).get(edge.depth())) < edge.front();
       placed.add(new Placed(element, depth));
       final Object inset = proud || depth > 1 ? Py.round(depth * STEP, 2) : (Object) 0L;
       Object end = high ? Py.sub(16L, inset) : inset;

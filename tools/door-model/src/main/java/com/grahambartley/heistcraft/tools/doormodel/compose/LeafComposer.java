@@ -30,7 +30,7 @@ public final class LeafComposer {
   }
 
   public static double front(final Map<String, Object> recipe) {
-    final Object front = recipe.getOrDefault(FRONT, Cubes.FRONT);
+    final Object front = recipe.getOrDefault(FRONT, LeafFrame.of(recipe).front());
     if (!(front instanceof Number number)) {
       throw new IllegalArgumentException("A leaf's front is one number of pixels, not " + front);
     }

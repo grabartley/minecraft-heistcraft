@@ -1,13 +1,13 @@
 ---
 name: door-model
-description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. A swinging door is a recipe composed whole for each leaf size. Other doors are authored in the bbmodel MCP and sliced into cell models. Every size is judged out of game before any in-game QA.
+description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. A swinging or panel door is a recipe composed whole for each leaf size. Other doors are authored in the bbmodel MCP and sliced into cell models. Every size is judged out of game before any in-game QA.
 ---
 
 # Door Model
 
 There are two ways a door gets its models.
 
-- **A recipe.** A swinging door is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. A style with a file there is composed, not sliced. Read **Recipes** below.
+- **A recipe.** A swinging door or a panel door (sliding, parting, rising or lowering) is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. A style with a file there is composed, not sliced. Read **Recipes** below.
 - **A sliced project.** Every other door is a Blockbench project sliced into one block model per cell, for every row, column, and hinge. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning. Read **The Loop** and **Project Layout** below. A swinging door that still has no recipe is one of these until it gets one.
 
 Never change the vault door. It is finished, and it never gets a recipe.
@@ -18,7 +18,7 @@ The tools are Gradle tasks in the `:tools:door-model` module. [tools/door-model/
 
 ## Recipes
 
-A recipe has a `particle` texture, a `layout`, and a list of `parts`. A recipe that names `dyes`, as `{"from": "minecraft:block/glass", "to": "minecraft:block/<dye>_stained_glass"}`, is drawn in every dye: the composer writes a child of each piece per dye in `leaf/<style>/<dye>/` that swaps `from` for `to`, and the game picks the child by the dye of the door. `previewDoor -Pdyes` shows one dye per size. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
+A recipe has a `particle` texture, a `layout`, and a list of `parts`. `front` moves the whole leaf across its cell, in pixels from the face a swinging door hangs on: a panel door sits at 6.5, in the middle of its wall, and a drawbridge at 13, so its 3 pixel body fills the slab it lowers about. A recipe that names `dyes`, as `{"from": "minecraft:block/glass", "to": "minecraft:block/<dye>_stained_glass"}`, is drawn in every dye: the composer writes a child of each piece per dye in `leaf/<style>/<dye>/` that swaps `from` for `to`, and the game picks the child by the dye of the door. `previewDoor -Pdyes` shows one dye per size. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
 
 Any number may be a table, so the design changes with the leaf: `{"by": "height", "values": [a, b, c, d, e]}` picks by the leaf's height in blocks. `by` is `width`, `height`, `min`, `max`, or `scale`. Scale is the height, capped at one more than the width, and suits hardware. A part with `"when"` set to a table of 0 and 1 is left out at some sizes.
 
@@ -34,11 +34,11 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 | `frame` | Stiles and top and bottom rails, right through the leaf | `material`, `proud`. `stileMaterial` lets grain run up the stiles. `studs` with `material`, `size`, `spacing`, `proud` sets a ring of studs down the middle of the frame |
 | `rails` | The rails and mullions of the layout | `material`, `mullionMaterial`, `proud` |
 | `bays` | A raised panel, a bead ring, or both, in each space the layout leaves | `material` for a panel, `proud`, `margin` from the bay's edge, `smallest` panel worth drawing. `bead` with `material`, `width`, `proud`. `rows` is `top`, `bottom`, `upper`, `lower` or `all` |
-| `bands` | Straps across the leaf. With no `material` it is a row of studs | `at` (centre heights, negative from the top), `thickness`, `proud`, `side` (`hinge` or `handle`). `length` of 1 or less is a share of the leaf's width, more is pixels. `tip` adds a narrow end to a band thicker than 2 that stops short of the far edge. `studs` with `material`, `size`, `spacing`, `proud` |
+| `bands` | Straps across the leaf. With no `material` it is a row of studs | `at` (centre heights, negative from the top), `thickness`, `proud`, `side` (`hinge`, `handle` or `middle`; a band from the middle has no `tip`). `length` of 1 or less is a share of the leaf's width, more is pixels. `tip` adds a narrow end to a band thicker than 2 that stops short of the far edge. `studs` with `material`, `size`, `spacing`, `proud` |
 | `handle` | A handle on both faces | `kind`, `material`, `plate`, `y` (centre height, or `{"rail": n}` to sit on a rail of the layout), `inset` from the handle edge, `base` (how proud the part under it stands). `size` is the ring's width for `ring` (2.5 is the small one), the length for `bar`, the side for `knob`, and the width for `lockbox`, a box right through the leaf with a keyhole and a pull on each face |
 | `crest` | One turned square, in the middle column | `material`, `boss`, `size` (0 leaves it out), `proud`. `row` picks the row of bays, the middle one by default. `y` and `along` place it by hand |
 | `glint` | The glass glint group, inside the frame's top corner | `corner` (`hinge` or `handle`), `longs`, `shorts`, `thick`, `inset`, and the pane's `depth` |
-| `bars` | A run of evenly spaced bars in each bay, such as glazing bars | `material`, `thickness`, `count` or `spacing` (at least one bar must fit), `direction` (`up` or `across`), `rows`, `proud`, or `depth` as `[front, back]` to sit inside the leaf. `caps` with `material`, `size`, `proud` crowns each upright bar that reaches the top of the leaf with a turned square |
+| `bars` | A run of evenly spaced bars in each bay, such as glazing bars | `material`, `thickness`, `count` or `spacing` (at least one bar must fit), `direction` (`up` or `across`), `rows`, `proud`, or `depth` as `[front, back]` to sit inside the leaf. `caps` with `material`, `size`, `proud` crowns each upright bar that reaches the top of the leaf with a turned square. `teeth` with `material`, `size`, `proud` hangs a turned square point under the foot of each upright bar in the bottom row, as on a portcullis |
 | `porthole` | A round window in the middle of the leaf: a stepped rim right through it, a hole carved out of the slab, clear vanilla glass, and a glint centred on the glass. Glint strokes that would cross the rim are left out | `material` for the rim, `size` across, `rim` width, `y` (centre height, negative from the top), `proud`, `longs`, `shorts`. `bolts` with `material`, `count`, `size`, `proud` |
 | `creep` | A ragged growth up from the foot, such as sculk | `material`, `height`, `proud`, and `edge`: a list of `[width, share]` steps, repeated along the leaf, each rising to that share of the height |
 | `spots` | Round discs on both faces, such as the spots on a mushroom cap | `material`, `proud`, `smallest` radius (1 by default), and `at`: a list of `[along, up, across]`, where `along` and `up` are shares of the opening and `across` is a share above 0 and at most 1 of its smaller side. A disc is kept inside the opening. When two discs of one part would touch, every disc of that part shrinks until a pixel parts them. Stack parts with rising `proud` for rings, as the amethyst geode does |
@@ -58,6 +58,8 @@ The loop:
 `LeafComposerTest` checks every shipped recipe at every size: nothing leaves the leaf, and relief stays inside the limit.
 
 A double door is the same leaf twice, mirrored. Design the leaf so two of them side by side read as a pair.
+
+A panel door is one whole panel per size, with no hinge or double. The game turns it along its wall and cuts it as it slides, parts, rises or lowers, and a head piece of the top row stays put. Check the motion with `previewPanelDoor -Pstyle=<style> -Psizes=3x3 -Pprogress=0.5`, and again at 1. A drawbridge lowers about the slab its outline gives, so keep its body inside that slab. Give a panel recipe `"hinged": false`, since the game only draws its left pieces. A panel door bigger than five by five still draws the sliced cells, made with `sliceDoor`, as the README describes.
 
 ## The Loop
 
@@ -85,8 +87,7 @@ Rows along y: bottom 0 to 16, middle 16 to 32, top 32 to 48.
 Columns along the leaf: first 0 to 16 (hinge side), inner 16 to 32, last 32 to 48 (handle side), only 64 to 80.
 
 - **Swing doors:** the leaf runs along z, the panel is x 0 to 3, and the outer face looks toward -x. The slicer adds the textured panel, so draw only what stands proud of it. Use `-PnoPanel` for a door made of bars.
-- **Panel doors** (sliding, parting, rising): use `-Pprofile=panel`, and `-Phead` for a head that stays put. The leaf runs along x, the panel is z 6.5 to 9.5, and you draw the panel yourself.
-- **Other families** (saloon, bookshelf, camouflage, and the panel doors): `DoorStyleResources` names the files they must have. Each has a family class in `tools/door-model`, which `sliceDoor` picks from the style, and the preview tasks take their extra states (`-Popen=upper`, `previewSaloon`, `previewPanelDoor`). A new family is a new class there, as the README describes.
+- **Other families** (saloon, bookshelf and camouflage): `DoorStyleResources` names the files they must have. Each has a family class in `tools/door-model`, which `sliceDoor` picks from the style, and the preview tasks take their extra states (`-Popen=upper`, `previewSaloon`). A new family is a new class there, as the README describes.
 - **Dutch and pet doors** are recipes like any swinging door. The Dutch door's split rail and the top of its shelf sit where `DutchDoorParts` parts the halves, which `DutchDoorPartsTest` checks. The pet door's flap cut must clear the flap in `mechanism/pet_flap` on the column `PetFlapColumn` picks, which `PetFlapColumnTest` checks for every size, facing and split.
 
 One leaf covers both hinges: the right hinge mirrors the left, and an open model links to the other hinge's closed model.
@@ -113,6 +114,7 @@ Name a cube and it needs no faces or UV.
 | `@iron.bevel#anything` | A swatch from `door_hardware.png`. Metals: iron, darkiron, gold, copper, brass, bronze, netherite. Kinds: bevel, flat, stud, rough |
 | `@v:block/oak_planks#x` | A vanilla texture, world aligned |
 | `@v:block/oak_planks~#x` | The same, turned a quarter, so planks run upright like door boards |
+| `@m:block/curtain_door_cloth*#x` | Tinted by the door's dye in game. A `*` goes after any `~` |
 | `@v:block/end_rod[0,0,2,15]#x` | One window of a vanilla sheet, for a texture that is not a tile |
 | `@v:block/glass[2,2,5,5]^#x` | The same window on the two large faces only, kept out of the quad split |
 | `@m:block/my_sheet#x` | A mod texture, world aligned |

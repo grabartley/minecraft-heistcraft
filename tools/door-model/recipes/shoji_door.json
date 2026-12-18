@@ -1,0 +1,16 @@
+{
+  "particle": "minecraft:block/cherry_planks",
+  "front": 6.5,
+  "hinged": false,
+  "layout": {
+    "stile": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]},
+    "topRail": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]},
+    "bottomRail": {"by": "height", "values": [3, 4, 5, 6, 7]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@m:block/shoji_door_paper", "depth": [1.25, 1.75], "within": "frame"},
+    {"part": "frame", "material": "@v:block/stripped_dark_oak_log", "proud": 0.25},
+    {"part": "bars", "material": "@v:block/spruce_planks~", "direction": "up", "thickness": 1, "spacing": 5, "depth": [0.5, 2.5]},
+    {"part": "bars", "material": "@v:block/spruce_planks", "direction": "across", "thickness": 1, "spacing": 6, "depth": [0.5, 2.5]}
+  ]
+}

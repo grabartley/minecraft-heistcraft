@@ -44,6 +44,11 @@ final class PreviewAssets {
     return this;
   }
 
+  PreviewAssets leaves(final String style, final String json) {
+    write(assets.resolve("door_leaves").resolve(style + ".json"), json);
+    return this;
+  }
+
   PreviewAssets texture(final String path, final int width, final int height) {
     png(assets.resolve("textures").resolve(path + ".png"), width, height);
     return this;

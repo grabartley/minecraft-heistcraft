@@ -26,8 +26,9 @@ class PanelPiecesTest {
     return new DoorStructure(ORIGIN, facing, width, height, width, motion);
   }
 
-  private static PanelPiece moving(final BlockPos pos, final Vec3d shift, final CellCut cut) {
-    return PanelPiece.moving(pos, shift, cut);
+  private static PanelPiece moving(
+      final int column, final int row, final Vec3d shift, final CellCut cut) {
+    return PanelPiece.moving(column, row, shift, cut);
   }
 
   private static CellCut across(final double from, final double to) {
@@ -55,8 +56,8 @@ class PanelPiecesTest {
 
     assertEquals(
         List.of(
-            moving(ORIGIN, new Vec3d(-0.5, 0, 0), across(0.5, 1.0)),
-            moving(ORIGIN.east(), new Vec3d(-0.5, 0, 0), CellCut.WHOLE)),
+            moving(0, 0, new Vec3d(-0.5, 0, 0), across(0.5, 1.0)),
+            moving(1, 0, new Vec3d(-0.5, 0, 0), CellCut.WHOLE)),
         pieces);
   }
 
@@ -66,7 +67,7 @@ class PanelPiecesTest {
     final List<PanelPiece> pieces =
         PanelPieces.of(door(DoorMotion.SLIDE_TOWARD_LAST, 2, 1), 1.5, 0.0);
 
-    assertEquals(List.of(moving(ORIGIN, new Vec3d(1.5, 0, 0), across(0.0, 0.5))), pieces);
+    assertEquals(List.of(moving(0, 0, new Vec3d(1.5, 0, 0), across(0.0, 0.5))), pieces);
   }
 
   @Test
@@ -74,9 +75,9 @@ class PanelPiecesTest {
   void aShutPortcullisIsDrawnWhole() {
     assertEquals(
         List.of(
-            moving(ORIGIN, Vec3d.ZERO, CellCut.WHOLE),
-            moving(ORIGIN.up(), Vec3d.ZERO, CellCut.WHOLE),
-            moving(ORIGIN.up(2), Vec3d.ZERO, CellCut.WHOLE)),
+            moving(0, 0, Vec3d.ZERO, CellCut.WHOLE),
+            moving(0, 1, Vec3d.ZERO, CellCut.WHOLE),
+            moving(0, 2, Vec3d.ZERO, CellCut.WHOLE)),
         PanelPieces.of(door(DoorMotion.RISE, 1, 3), 0.0, 0.0));
   }
 
@@ -86,8 +87,7 @@ class PanelPiecesTest {
     final Vec3d up = new Vec3d(0, 1.25, 0);
 
     assertEquals(
-        List.of(
-            moving(ORIGIN, up, CellCut.WHOLE), moving(ORIGIN.up(), up, CellCut.rows(0.0, 0.75))),
+        List.of(moving(0, 0, up, CellCut.WHOLE), moving(0, 1, up, CellCut.rows(0.0, 0.75))),
         PanelPieces.of(door(DoorMotion.RISE, 1, 3), 1.25, 0.0));
   }
 
@@ -96,9 +96,9 @@ class PanelPiecesTest {
   void aShutShutterIsSlatsUnderAHousing() {
     assertEquals(
         List.of(
-            moving(ORIGIN, Vec3d.ZERO, CellCut.WHOLE),
-            moving(ORIGIN.up(), Vec3d.ZERO, CellCut.rows(0.0, 0.75)),
-            PanelPiece.head(ORIGIN.up(), 0.25)),
+            moving(0, 0, Vec3d.ZERO, CellCut.WHOLE),
+            moving(0, 1, Vec3d.ZERO, CellCut.rows(0.0, 0.75)),
+            PanelPiece.head(0, 1, 0.25)),
         PanelPieces.of(door(DoorMotion.RISE, 1, 2), 0.0, 0.25));
   }
 
@@ -106,7 +106,7 @@ class PanelPiecesTest {
   @DisplayName("an open roller shutter shows only its housing, with the slats rolled away")
   void anOpenShutterShowsOnlyItsHousing() {
     assertEquals(
-        List.of(PanelPiece.head(ORIGIN.up(), 0.25), PanelPiece.head(ORIGIN.east().up(), 0.25)),
+        List.of(PanelPiece.head(0, 1, 0.25), PanelPiece.head(1, 1, 0.25)),
         PanelPieces.of(door(DoorMotion.RISE, 2, 2), 1.75, 0.25));
   }
 
@@ -115,10 +115,10 @@ class PanelPiecesTest {
   void aShutOneWidePartingDoorIsTwoHalves() {
     assertEquals(
         List.of(
-            moving(ORIGIN, Vec3d.ZERO, across(0.0, 0.5)),
-            moving(ORIGIN, Vec3d.ZERO, across(0.5, 1.0)),
-            moving(ORIGIN.up(), Vec3d.ZERO, across(0.0, 0.5)),
-            moving(ORIGIN.up(), Vec3d.ZERO, across(0.5, 1.0))),
+            moving(0, 0, Vec3d.ZERO, across(0.0, 0.5)),
+            moving(0, 0, Vec3d.ZERO, across(0.5, 1.0)),
+            moving(0, 1, Vec3d.ZERO, across(0.0, 0.5)),
+            moving(0, 1, Vec3d.ZERO, across(0.5, 1.0))),
         PanelPieces.of(door(DoorMotion.PART, 1, 2), 0.0, 0.0));
   }
 
@@ -129,7 +129,7 @@ class PanelPiecesTest {
     final Vec3d right = RIGHT.multiply(0.25);
 
     assertEquals(
-        List.of(moving(ORIGIN, left, across(0.25, 0.5)), moving(ORIGIN, right, across(0.5, 0.75))),
+        List.of(moving(0, 0, left, across(0.25, 0.5)), moving(0, 0, right, across(0.5, 0.75))),
         PanelPieces.of(door(DoorMotion.PART, 1, 1), 0.25, 0.0));
   }
 
@@ -142,10 +142,10 @@ class PanelPiecesTest {
 
     assertEquals(
         List.of(
-            moving(ORIGIN, left, across(0.5, 1.0)),
-            moving(ORIGIN.east(), left, CellCut.WHOLE),
-            moving(ORIGIN.east(2), right, CellCut.WHOLE),
-            moving(ORIGIN.east(3), right, across(0.0, 0.5))),
+            moving(0, 0, left, across(0.5, 1.0)),
+            moving(1, 0, left, CellCut.WHOLE),
+            moving(2, 0, right, CellCut.WHOLE),
+            moving(3, 0, right, across(0.0, 0.5))),
         PanelPieces.of(door(DoorMotion.PART, 4, 1), 0.5, 0.0));
   }
 
@@ -168,9 +168,9 @@ class PanelPiecesTest {
 
     assertEquals(
         List.of(
-            moving(ORIGIN, Vec3d.ZERO, CellCut.rows(0.0, 0.75).along(Direction.Axis.X, 0.0, 0.5)),
-            moving(ORIGIN, Vec3d.ZERO, CellCut.rows(0.0, 0.75).along(Direction.Axis.X, 0.5, 1.0)),
-            PanelPiece.head(ORIGIN, 0.25)),
+            moving(0, 0, Vec3d.ZERO, CellCut.rows(0.0, 0.75).along(Direction.Axis.X, 0.0, 0.5)),
+            moving(0, 0, Vec3d.ZERO, CellCut.rows(0.0, 0.75).along(Direction.Axis.X, 0.5, 1.0)),
+            PanelPiece.head(0, 0, 0.25)),
         pieces);
   }
 }

@@ -1,0 +1,21 @@
+{
+  "particle": "minecraft:block/spruce_planks",
+  "front": 13,
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 3]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/spruce_planks~"},
+    {"part": "frame", "material": "@v:block/dark_oak_planks", "stileMaterial": "@v:block/dark_oak_planks~", "proud": 0.3},
+    {
+      "part": "bands",
+      "material": "@darkiron.flat",
+      "at": {"by": "height", "values": [[8, -8], [10, -10], [12, 24, -12], [12, -32, -12], [14, 40, -14]]},
+      "thickness": 2,
+      "proud": 0.4,
+      "studs": {"material": "@iron.stud", "size": 1, "spacing": 4, "proud": 0.2}
+    }
+  ]
+}

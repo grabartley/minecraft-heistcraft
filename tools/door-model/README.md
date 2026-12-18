@@ -60,7 +60,7 @@ Writes the material tables the slicer uses, as JSON, so scripts that write cubes
 | `assets` | the repo's assets | Assets folder to write into |
 | `recipe` | `tools/door-model/recipes/<style>.json` | The recipe to compose |
 
-Composes a whole leaf for every size from one by two to five by five. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. A recipe with a `flap` list also gets, for each leaf size and hinge, a flap cut of the bottom cell in every column, listed under `flap` in the index. The game draws it on the cell the pet flap sits in. A recipe with `dyes` also gets a child of every piece for each of the 16 dyes, in `leaf/<style>/<dye>/`, with the `from` texture swapped for the `to` texture, `<dye>` filled in. The index lists the dyes, and the game draws the child for the dye of the door. It prints `<style>: wrote <n> leaf pieces`.
+Composes a whole leaf for every size from one by two to five by five. A recipe with `"hinged": false`, such as a panel door, gets one leaf per size, listed as the left hinge, and the index says `"hinged": false`. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. A recipe with a `flap` list also gets, for each leaf size and hinge, a flap cut of the bottom cell in every column, listed under `flap` in the index. The game draws it on the cell the pet flap sits in. A recipe with `dyes` also gets a child of every piece for each of the 16 dyes, in `leaf/<style>/<dye>/`, with the `from` texture swapped for the `to` texture, `<dye>` filled in. The index lists the dyes, and the game draws the child for the dye of the door. It prints `<style>: wrote <n> leaf pieces`.
 
 A recipe that cannot be composed fails with the recipe's path and what is wrong, such as a part it does not know or a rail that does not fit a leaf. The `door-model` skill lists what a recipe may hold.
 
@@ -222,7 +222,7 @@ Stands a pair of saloon doors, one leaf on each hinge, and a single leaf beside 
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `style` | required | One of the panel doors in the `sliceDoor` family table |
+| `style` | required | One of the panel doors: shoji, curtain, automatic, portcullis, roller shutter or drawbridge |
 | `progress` | `0` | How far open, from 0 (shut) to 1 (fully open) |
 | `sizes` | `1x2,3x3,5x5` | Door sizes, side by side |
 | `wall` | the door's own wall | The wall texture. Each panel door has one it is usually built in |
@@ -230,7 +230,7 @@ Stands a pair of saloon doors, one leaf on each hinge, and a single leaf beside 
 | `assets` | the repo's assets | Assets folder to read |
 | `out` | `~/blockbench/heistcraft/previews/<style>_stage_<percent>.bbmodel` | Where to write the preview |
 
-Cuts and moves each cell the way the game does at that progress: a shoji door slides, a curtain or automatic door parts, a portcullis or roller shutter rises, and a drawbridge lies flat when open.
+Draws the composed panel of each size, then cuts and moves each cell the way the game does at that progress: a shoji door slides, a curtain or automatic door parts, a portcullis or roller shutter rises, and a drawbridge lowers about the slab its outline gives.
 
 ### doorLineup
 

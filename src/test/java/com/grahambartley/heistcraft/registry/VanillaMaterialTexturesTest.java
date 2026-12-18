@@ -61,6 +61,7 @@ class VanillaMaterialTexturesTest {
           "curtain_door_bottom_inner",
           "curtain_door_bottom_last",
           "curtain_door_bottom_only",
+          "curtain_door_cloth",
           "curtain_door_middle_first",
           "curtain_door_middle_inner",
           "curtain_door_middle_last",

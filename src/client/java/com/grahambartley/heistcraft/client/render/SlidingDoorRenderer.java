@@ -1,30 +1,33 @@
 package com.grahambartley.heistcraft.client.render;
 
+import com.grahambartley.heistcraft.block.DoorModelTurn;
 import com.grahambartley.heistcraft.block.SlidingDoorBlock;
 import com.grahambartley.heistcraft.block.entity.DyedCell;
 import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.heistcraft.client.registry.DyedDoorTints;
+import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.structure.DoorStructure;
+import java.util.Optional;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlockEntity> {
 
   private static final int CUT_MODELS_KEPT = 256;
-  private static final float CHANNEL = 255.0f;
 
   private final ClippedModels clippedModels = new ClippedModels(CUT_MODELS_KEPT);
+  private final Random random = Random.create();
 
   public SlidingDoorRenderer(final BlockEntityRendererFactory.Context context) {}
 
@@ -43,38 +46,52 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
       return;
     }
     final DoorStructure structure = entity.structure().get();
-    final BlockRenderManager blocks = MinecraftClient.getInstance().getBlockRenderManager();
+    final String style = Registries.BLOCK.getId(door).getPath();
+    final int turn = (int) DoorModelTurn.alongWidth(structure.widthDirection());
     final BlockPos controller = entity.getPos();
     for (final PanelPiece piece :
         PanelPieces.of(structure, entity.offsetAt(world.getTime() + tickDelta), door.headDepth())) {
-      final BlockState state = world.getBlockState(piece.pos());
+      final BlockPos pos = structure.posAt(piece.column(), piece.row());
+      final BlockState state = world.getBlockState(pos);
       if (state.getBlock() instanceof SlidingDoorBlock) {
-        final BakedModel model = clippedModels.cut(blocks.getModel(state), piece.cut());
-        final int tint = tintOf(world, piece);
+        final Optional<BakedModel> whole =
+            WholeLeafModels.piece(
+                style,
+                structure.width(),
+                structure.height(),
+                piece.column(),
+                piece.row(),
+                DoorHinge.LEFT,
+                DoorDye.UNDYED);
+        final int degrees = whole.isPresent() ? turn : 0;
+        final BakedModel model =
+            clippedModels.cut(
+                whole.orElseGet(
+                    () -> MinecraftClient.getInstance().getBlockRenderManager().getModel(state)),
+                piece.cut().inModelTurned(degrees));
+        final int tint = tintOf(world, pos, piece);
         matrices.push();
         matrices.translate(
-            piece.pos().getX() - controller.getX() + piece.shift().getX(),
-            piece.pos().getY() - controller.getY() + piece.shift().getY(),
-            piece.pos().getZ() - controller.getZ() + piece.shift().getZ());
-        blocks
-            .getModelRenderer()
-            .render(
-                matrices.peek(),
-                consumers.getBuffer(RenderLayers.getEntityBlockLayer(state, false)),
-                state,
-                model,
-                (tint >> 16 & 0xFF) / CHANNEL,
-                (tint >> 8 & 0xFF) / CHANNEL,
-                (tint & 0xFF) / CHANNEL,
-                WorldRenderer.getLightmapCoordinates(world, piece.pos()),
-                OverlayTexture.DEFAULT_UV);
+            pos.getX() - controller.getX() + piece.shift().getX(),
+            pos.getY() - controller.getY() + piece.shift().getY(),
+            pos.getZ() - controller.getZ() + piece.shift().getZ());
+        LeafPieceRenderer.render(
+            world,
+            model,
+            state,
+            pos,
+            degrees,
+            index -> tint,
+            matrices,
+            consumers.getBuffer(RenderLayers.getMovingBlockLayer(state)),
+            random);
         matrices.pop();
       }
     }
   }
 
-  private static int tintOf(final World world, final PanelPiece piece) {
-    return !piece.fixed() && world.getBlockEntity(piece.pos()) instanceof DyedCell cell
+  private static int tintOf(final World world, final BlockPos pos, final PanelPiece piece) {
+    return !piece.fixed() && world.getBlockEntity(pos) instanceof DyedCell cell
         ? DyedDoorTints.blockTint(cell.dye())
         : DyedDoorTints.UNTINTED;
   }

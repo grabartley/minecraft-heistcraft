@@ -12,4 +12,8 @@ public final class DoorModelTurn {
   public static float degrees(final Direction facing) {
     return (facing.asRotation() + FROM_EAST) % WHOLE_TURN;
   }
+
+  public static float alongWidth(final Direction width) {
+    return degrees(width.rotateYCounterclockwise());
+  }
 }

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
@@ -9,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -45,13 +47,16 @@ class LeafComposerTest {
   @ParameterizedTest
   @MethodSource("shipped")
   void everyShippedRecipeStaysInsideItsLeafAtEverySize(final String recipe, final LeafSize size) {
-    final List<Map<String, Object>> cubes =
-        LeafComposer.compose(JsonReader.object(Path.of("recipes", recipe)), size);
+    final Map<String, Object> read = JsonReader.object(Path.of("recipes", recipe));
+    final List<Map<String, Object>> cubes = LeafComposer.compose(read, size);
+    final boolean hung = LeafComposer.front(read) == Cubes.FRONT;
+    final double inside = hung ? -RELIEF - HANDLE : 0;
+    final double outside = hung ? Cubes.BACK + RELIEF + HANDLE : LeafSize.CELL + RELIEF;
     assertTrue(cubes.size() > 1, "a leaf is more than a slab");
     for (final Map<String, Object> cube : cubes) {
       final String name = recipe + " " + size.id() + " " + cube;
-      assertTrue(PartCubes.from(cube, 0) >= -RELIEF - HANDLE - 1e-9, name);
-      assertTrue(PartCubes.to(cube, 0) <= Cubes.BACK + RELIEF + HANDLE + 1e-9, name);
+      assertTrue(PartCubes.from(cube, 0) >= inside - 1e-9, name);
+      assertTrue(PartCubes.to(cube, 0) <= outside + 1e-9, name);
       if (cube.containsKey("rotation")) {
         final double reach = (PartCubes.to(cube, 1) - PartCubes.from(cube, 1)) / Math.sqrt(2);
         final double up = (PartCubes.to(cube, 1) + PartCubes.from(cube, 1)) / 2;
@@ -155,6 +160,39 @@ class LeafComposerTest {
         PartCubes.named(LeafComposer.flapped(recipe, new LeafSize(3, 2), 2), "f");
     assertEquals(3, lining.size());
     assertEquals(35.0, PartCubes.from(lining.get(0), 2));
+  }
+
+  @Test
+  void aFrontMovesTheWholeLeafAcrossTheCell() {
+    final Map<String, Object> moved = new LinkedHashMap<>(RECIPE);
+    moved.put(LeafComposer.FRONT, 6.5);
+    final List<Map<String, Object>> plain = LeafComposer.compose(RECIPE, new LeafSize(2, 2));
+    final List<Map<String, Object>> across = LeafComposer.compose(moved, new LeafSize(2, 2));
+    assertEquals(plain.size(), across.size());
+    for (int i = 0; i < plain.size(); i++) {
+      assertEquals(PartCubes.from(plain.get(i), 0) + 6.5, PartCubes.from(across.get(i), 0), 1e-9);
+      assertEquals(PartCubes.to(plain.get(i), 0) + 6.5, PartCubes.to(across.get(i), 0), 1e-9);
+      assertEquals(PartCubes.from(plain.get(i), 1), PartCubes.from(across.get(i), 1));
+      assertEquals(PartCubes.to(plain.get(i), 2), PartCubes.to(across.get(i), 2));
+    }
+  }
+
+  @Test
+  void refusesAFrontThatIsNotOneNumber() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LeafComposer.front(Recipes.of("{'front':{'by':'width','values':[1,2,3,4,5]}}")));
+  }
+
+  @Test
+  void aLeafIsHingedUnlessItsRecipeSaysNot() {
+    assertEquals(true, LeafComposer.hinged(RECIPE));
+    assertEquals(false, LeafComposer.hinged(Recipes.of("{'hinged':false}")));
+    assertThrows(
+        IllegalArgumentException.class, () -> LeafComposer.hinged(Recipes.of("{'hinged':'no'}")));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LeafComposer.hinged(Recipes.of("{'hinged':false,'dyes':{'from':'a','to':'b'}}")));
   }
 
   @Test

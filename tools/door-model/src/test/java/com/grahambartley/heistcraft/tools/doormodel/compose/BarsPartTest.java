@@ -104,4 +104,37 @@ class BarsPartTest {
       assertEquals(31.58, PartCubes.to(cap, 1), 1e-9);
     }
   }
+
+  @Test
+  void teethPointDownFromTheFootOfEveryBarInTheBottomRow() {
+    final LeafLayout open =
+        LeafLayout.of(
+            Recipes.of("{'stile':0,'topRail':0,'bottomRail':2,'rails':{'at':[20],'thickness':2}}"),
+            new LeafSize(1, 2));
+    final List<Map<String, Object>> cubes =
+        part.cubes(
+            Recipes.of(
+                "{'part':'bars','material':'b','count':3,'teeth':{'material':'t','size':2}}"),
+            open);
+    final List<Map<String, Object>> teeth = PartCubes.named(cubes, "t");
+    assertEquals(3, teeth.size());
+    for (final Map<String, Object> tooth : teeth) {
+      assertEquals(45, ((Number) ((List<?>) tooth.get("rotation")).get(0)).doubleValue());
+      assertEquals(1, PartCubes.from(tooth, 1), 1e-9);
+      assertEquals(3, PartCubes.to(tooth, 1), 1e-9);
+    }
+  }
+
+  @Test
+  void refusesAToothThatWouldHangBelowTheLeaf() {
+    final LeafLayout open =
+        LeafLayout.of(Recipes.of("{'stile':0,'topRail':0,'bottomRail':1}"), new LeafSize(1, 2));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of(
+                    "{'part':'bars','material':'b','count':1,'teeth':{'material':'t','size':2}}"),
+                open));
+  }
 }

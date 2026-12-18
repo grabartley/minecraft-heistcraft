@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
 import com.grahambartley.heistcraft.tools.doormodel.compose.LeafIndex;
+import com.grahambartley.heistcraft.tools.doormodel.families.PanelDoors;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,8 +45,8 @@ public final class DoorStager {
     final boolean swings = states.keySet().stream().anyMatch(k -> k.contains("hinge="));
     final boolean twoLeaves = swings && split && width % 2 == 0;
     final int left = twoLeaves ? width / 2 : width;
-    final Optional<LeafIndex> leaves =
-        swings ? LeafIndex.of(style, stage.assets()) : Optional.empty();
+    final Optional<LeafIndex> leaves = LeafIndex.of(style, stage.assets());
+    final Optional<PanelDoors.PanelDoor> panel = Optional.ofNullable(PanelDoors.DOORS.get(style));
     for (int column = 0; column < width; column++) {
       final int leaf = column < left ? 0 : 1;
       final int leafWidth = leaf == 0 ? left : width - left;
@@ -65,7 +66,7 @@ public final class DoorStager {
         final Map<String, Object> variant =
             Docs.map(found instanceof List<?> options ? options.get(0) : found);
         final int cellRow = row;
-        final String side = (leaf == 0) == opened ? "left" : "right";
+        final String side = panel.isPresent() || (leaf == 0) == opened ? "left" : "right";
         final boolean flap = !"none".equals(want.getOrDefault("flap", "none"));
         final Optional<String> piece =
             leaves.flatMap(
@@ -78,7 +79,10 @@ public final class DoorStager {
         if (flap && piece.isPresent()) {
           docs.add(swung(stage.resolve(PET_FLAP), (String) want.get("flap")));
         }
-        final long yRotation = ((Number) variant.getOrDefault("y", 0L)).longValue();
+        final long yRotation =
+            piece.isPresent() && panel.isPresent()
+                ? panel.get().southTurn()
+                : ((Number) variant.getOrDefault("y", 0L)).longValue();
         final long hinge = leaf == 0 ? 0 : width - 1;
         final List<Object> at =
             swings && opened

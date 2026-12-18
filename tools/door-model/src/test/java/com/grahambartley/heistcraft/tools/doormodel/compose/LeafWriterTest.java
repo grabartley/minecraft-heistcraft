@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +97,19 @@ class LeafWriterTest {
     final Path folder = assets.resolve("models/block/leaf/test_door");
     for (final String dye : DyedLeaves.COLOURS) {
       assertEquals(written, names(folder.resolve(dye)).size(), dye);
+    }
+  }
+
+  @Test
+  void anUnhingedRecipeWritesOnlyTheLeftPiecesAndSaysSo(@TempDir final Path assets) {
+    final Map<String, Object> recipe = new HashMap<>(RECIPE);
+    recipe.put(LeafComposer.HINGED, false);
+    LeafWriter.write("test_door", recipe, assets);
+    final Map<String, Object> index =
+        JsonReader.object(assets.resolve("door_leaves/test_door.json"));
+    assertEquals(false, index.get(LeafComposer.HINGED));
+    for (final Object hinges : Docs.map(index.get("sizes")).values()) {
+      assertEquals(Set.of("left"), Docs.map(hinges).keySet());
     }
   }
 

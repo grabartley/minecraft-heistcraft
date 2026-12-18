@@ -53,6 +53,11 @@ final class CliFolders implements AutoCloseable {
     return this;
   }
 
+  CliFolders leaves(final String style, final String json) {
+    write(assets.resolve("door_leaves/" + style + ".json"), json);
+    return this;
+  }
+
   CliFolders vanillaTexture(final String name) {
     texture(vanilla.resolve("minecraft/textures/block/" + name + ".png"));
     return this;

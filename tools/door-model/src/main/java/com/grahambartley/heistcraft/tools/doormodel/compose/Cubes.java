@@ -74,6 +74,20 @@ public final class Cubes {
     return cube;
   }
 
+  public static Map<String, Object> across(final Map<String, Object> cube, final double by) {
+    if (by == 0) {
+      return cube;
+    }
+    final Map<String, Object> moved = new LinkedHashMap<>(cube);
+    for (final String key : List.of("from", "to", "origin")) {
+      if (cube.get(key) != null) {
+        final List<Object> point = Docs.list(cube.get(key));
+        moved.put(key, point(Py.d(point.get(0)) + by, Py.d(point.get(1)), Py.d(point.get(2))));
+      }
+    }
+    return moved;
+  }
+
   private static List<Object> point(final double x, final double y, final double z) {
     final List<Object> point = new ArrayList<>();
     point.add(Py.rounded(x));

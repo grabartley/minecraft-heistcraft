@@ -24,10 +24,12 @@ class PortholePartTest {
   }
 
   @Test
-  void cutsAHoleForEveryBandAndCarvesTheSlabRoundIt() {
+  void cutsAHoleForEveryHollowBandAndCarvesTheSlabRoundIt() {
     final List<Map<String, Object>> cubes = porthole("");
     final long holes = cubes.stream().filter(cube -> Carving.HOLE.equals(cube.get("name"))).count();
-    assertEquals(Circle.bands(20, 5, 3).size(), holes);
+    assertEquals(
+        Circle.hidden(Circle.bands(20, 5, 3)).stream().filter(band -> band.inner() > 0).count(),
+        holes);
     final List<Map<String, Object>> slab = new ArrayList<>(cubes);
     slab.add(Cubes.carved(Cubes.cube("s", new Span(0, 3), new Span(0, 32), new Span(0, 16))));
     final List<Map<String, Object>> carved = Carving.carve(slab);
@@ -88,15 +90,17 @@ class PortholePartTest {
   }
 
   @Test
-  void boltsSitOnTheRimOnBothFaces() {
+  void boltsSitOnTheRimThroughTheLeaf() {
     final List<Map<String, Object>> bolts =
         PartCubes.named(porthole(",'bolts':{'material':'b','count':4}"), "b");
-    assertEquals(8, bolts.size());
+    assertEquals(4, bolts.size());
     for (final Map<String, Object> bolt : bolts) {
       final double up = (PartCubes.from(bolt, 1) + PartCubes.to(bolt, 1)) / 2 - 20;
       final double along = (PartCubes.from(bolt, 2) + PartCubes.to(bolt, 2)) / 2 - 8;
       final double reach = Math.hypot(up, along);
       assertTrue(reach > 3 && reach < 5, "a bolt sits on the rim: " + bolt);
+      assertEquals(-0.6, PartCubes.from(bolt, 0), "a bolt stands proud of the rim: " + bolt);
+      assertEquals(3.6, PartCubes.to(bolt, 0), "a bolt stands proud of the rim: " + bolt);
     }
   }
 

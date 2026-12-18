@@ -1,1 +1,0 @@
-{"ambientocclusion":false,"textures":{"t0":"minecraft:block/anvil","particle":"minecraft:block/anvil"},"elements":[{"from":[-0.2,4,0],"to":[3.2,6,16],"faces":{"east":{"uv":[16,10,0,12],"texture":"#t0"},"west":{"uv":[16,10,0,12],"texture":"#t0"},"up":{"uv":[15.8,16,16,0],"texture":"#t0"},"down":{"uv":[15.8,16,16,0],"texture":"#t0"}}}]}

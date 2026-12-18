@@ -1,14 +1,14 @@
 ---
 name: door-model
-description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. Every door and hatch but a few is a recipe composed whole for each leaf size. The vault door, the vault hatch and the saloon, bookshelf and camouflage doors are authored in the bbmodel MCP and sliced into cell models. Every size is judged out of game before any in-game QA.
+description: Model a door style or block in HeistCraft as real 3D geometry. Use when adding a door style, or improving how any door looks. Every door and hatch but a few is a recipe composed whole for each leaf size. The vault door, the vault hatch and the saloon, bookshelf and camouflage doors ship as finished cell models. Every size is judged out of game before any in-game QA.
 ---
 
 # Door Model
 
 There are two ways a door gets its models.
 
-- **A recipe.** A swinging door, a panel door (sliding, parting, rising or lowering) or a hatch is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. A door wider or taller than five, which a server can allow, grows the five by five leaf at seams the composer picks, never through a handle, crest, glint, porthole or other point part. A part that runs across the leaf, such as a slab, frame, rail, band or bar, stretches. Bars or spots spread evenly over the whole leaf leave no clean seam, so that leaf repeats a whole cell. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. A style with a file there is composed, not sliced. Read **Recipes** below.
-- **A sliced project.** The vault door and the saloon, bookshelf and camouflage doors are Blockbench projects sliced into one block model per cell, for every row, column, and hinge. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the reasoning. Read **The Loop** and **Project Layout** below. A new door is always a recipe.
+- **A recipe.** A swinging door, a panel door (sliding, parting, rising or lowering) or a hatch is a JSON recipe in `tools/door-model/recipes`, and `composeDoor` builds a whole leaf for every size from one by two to five by five. A door wider or taller than five, which a server can allow, grows the five by five leaf one cell at a time at seams the composer picks. A seam is clean when every cube it cuts is longer than half a cell and none is turned. A point part, such as a handle, crest, glint, porthole, spot or cluster, is judged whole with every point part it touches, and no seam passes through one. A run of short pieces, such as bars, bar caps, teeth, studs or creep steps, is never split, so a grown cell never leaves a gap in it. A part that runs across the leaf, such as a slab, frame, rail or band, stretches. A leaf with no clean seam repeats the cell nearest the middle that tiles: it holds no point part, and what is cut at its foot matches what is cut at its head. Bars and band studs on the leaf a door grows from are spaced to divide a cell evenly, so that cell always tiles. A leaf with no clean seam and no cell that tiles fails to compose. [ADR 0085](../../../docs/adr/0085-a-door-leaf-is-composed-whole-from-a-recipe.md) has the reasoning. A style with a file there is composed. Read **Recipes** below.
+- **Finished cell models.** The vault door, the vault hatch and the saloon, bookshelf and camouflage doors ship as one block model per cell, for every row, column, hinge and state, under `models/block`. Those files are the only source: no tool writes them, and their look is approved. [ADR 0047](../../../docs/adr/0047-a-door-is-modelled-in-blockbench-and-sliced-into-cells.md) has the history. Change one only to fix a fault: import the file with `bbmodel_import_java_block`, edit it in the bbmodel MCP, export it back with `bbmodel_export_java_block`, and check it with `previewDoor`. A new door is always a recipe.
 
 Never change the vault door. It is finished, and it never gets a recipe.
 
@@ -59,46 +59,19 @@ The loop:
 
 A double door is the same leaf twice, mirrored. Design the leaf so two of them side by side read as a pair.
 
+The Dutch door's split rail and the top of its shelf sit where `DutchDoorParts` parts the halves, which `DutchDoorPartsTest` checks. The pet door's flap cut must clear the flap in `mechanism/pet_flap`, which ships as it is and no tool writes, on the column `PetFlapColumn` picks, which `PetFlapColumnTest` checks for every size, facing and split.
+
+The composer cuts the whole leaf into its cells, and a cube crossing a seam is cut there with its cut faces dropped, so draw a strap as one long cube. Nothing is cut past the door's outer edge. Rotated cubes stay whole, in the cell holding their origin, and block models allow one axis at 22.5 or 45 degrees. Pieces of one world-aligned texture that meet face to face inside a cell are joined back into one cube.
+
+Stay out of the game until the end. A render takes about a second. A game launch takes a minute. Only the last pass is in the game: motion, lighting, and how parts meet the wall need `scripted-qa`.
+
 A panel door is one whole panel per size, with no hinge or double. The game turns it along its wall and cuts it as it slides, parts, rises or lowers, and a head piece of the top row stays put. Check the motion with `previewPanelDoor -Pstyle=<style> -Psizes=3x3 -Pprogress=0.5`, and again at 1. A drawbridge lowers about the slab its outline gives, so keep its body inside that slab. Give a panel recipe `"hinged": false`, since the game only draws its left pieces.
-
-## The Loop
-
-This is for a door sliced from a project.
-
-Stay out of the game until the end. A render takes about a second. A game launch takes a minute.
-
-1. Create the project at `~/blockbench/heistcraft/<style>/<style>.bbmodel` with `bbmodel_create`, format `free`. Projects stay outside the repo.
-2. Add cubes. Use `bbmodel_edit` for a few. When a door needs loops, write the cubes into the project with a script, because edit responses are long.
-3. Slice: `./gradlew :tools:door-model:sliceDoor -Pstyle=<style>`. After writing the cell models it pulls frame ends off the door's outer edges, so they do not go black in a wall or z-fight with it when the door stands open.
-4. Preview what ships: `./gradlew :tools:door-model:previewDoor -Pstyle=<style> -Psizes=1x2,3x3,5x5 -Pwall=block/stone_bricks`
-5. Render `~/blockbench/heistcraft/previews/<style>.bbmodel` with `bbmodel_render`, three-quarter, lighting outdoor, about 1000x470. Look at the image.
-6. Repeat from step 2. Stop after three passes on one door and note what is unresolved.
-7. Check `-Popen` and the `back` view. A player sees the inside as often as the outside.
-8. Run `bbmodel_validate` with the `outliner` and `degenerate` gates.
-
-The preview reads the shipped JSON, not the project, so it also catches slicing faults.
-
-Only the last pass is in the game. Motion, lighting, and how parts meet the wall need `scripted-qa`.
-
-## Project Layout
-
-Rows along y: bottom 0 to 16, middle 16 to 32, top 32 to 48.
-
-Columns along the leaf: first 0 to 16 (hinge side), inner 16 to 32, last 32 to 48 (handle side), only 64 to 80.
-
-- **The vault door:** the leaf runs along z, the panel is x 0 to 3, and the outer face looks toward -x. The slicer adds the panel `DoorMaterials` names, so draw only what stands proud of it.
-- **Other families** (saloon, bookshelf and camouflage): `DoorStyleResources` names the files they must have. Each has a family class in `tools/door-model`, which `sliceDoor` picks from the style, and the preview tasks take their extra states (`-Popen=upper`, `previewSaloon`). A new family is a new class there, as the README describes.
-- **Dutch and pet doors** are recipes like any swinging door. The Dutch door's split rail and the top of its shelf sit where `DutchDoorParts` parts the halves, which `DutchDoorPartsTest` checks. The pet door's flap cut must clear the flap in `mechanism/pet_flap`, which ships as it is and no tool writes, on the column `PetFlapColumn` picks, which `PetFlapColumnTest` checks for every size, facing and split.
-
-One leaf covers both hinges: the right hinge mirrors the left, and an open model links to the other hinge's closed model.
-
-A cube crossing cells is cut at the seam and the cut faces are dropped, so draw a strap as one long cube. Nothing is cut past the door's outer edge. Rotated cubes stay whole, in the cell holding their origin, and block models allow one axis at 22.5 or 45 degrees.
 
 ## Hatches
 
 A hatch is a recipe like a door, with `"flat": true`. Its front defaults to 13, the top of the cell. The composer builds the leaf standing, then lays it down: its back face looks up, the leaf fills y 13 to 16, columns run along x from the hinge at x 0, and rows run along z. Layout and parts mean the same as on a door, so `height` in a table counts rows and a band from the `hinge` side is a hinge strap. A flat leaf comes in every size from 1x1 to 5x5. It has one hinge, since the second leaf of a double hatch is the first turned half round, so the composer writes only left pieces. Compose it with `composeDoor`, and put the handle in the recipe: the game draws nothing else on the leaf.
 
-`composeDoor` also writes the rail the hatch leaves in the floor when it opens and the item, which is the one by one leaf. The rail is a plain dark iron strip along the hinge edge. `"rail": {"studs": "@iron.stud"}` rivets it twice in each cell with that material. The vault hatch is still sliced from a project with `sliceHatch`, and the README sets out how that project is laid out.
+`composeDoor` also writes the rail the hatch leaves in the floor when it opens and the item, which is the one by one leaf. The rail is a plain dark iron strip along the hinge edge. `"rail": {"studs": "@iron.stud"}` rivets it twice in each cell with that material. The vault hatch ships as finished cell models, like the vault door.
 
 - Preview: `./gradlew :tools:door-model:previewHatch -Pstyle=<style> -Psizes=5x5,4x4 -Pfloor=block/stone_bricks`. Add `-Pdegrees=45` or `-Pdegrees=90` for the swing and `-Punderside` to see it from below. Render it from the `top` view with `orthographic` on, and set it into the floor it would really be built in.
 
@@ -122,11 +95,11 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 
 **Anything made of a vanilla material draws that material's vanilla texture**, so a resource pack reaches the whole door. That covers wood, brick, stone, sandstone, quartz, purpur, prismarine, tuff, deepslate, blackstone, bone, ice, glass, and iron, gold, netherite, and copper blocks. [ADR 0063](../../../docs/adr/0063-vanilla-materials-draw-vanilla-textures.md) has the reasoning, and [ADR 0064](../../../docs/adr/0064-a-bordered-vanilla-tile-is-drawn-from-its-middle.md) covers tiles with a border.
 
-- A composed style names its materials in its recipe. A sliced style names its panel in `PANELS` in `DoorMaterials` in `tools/door-model`, and the slicer uses it for the panel and the particle. `./gradlew :tools:door-model:doorMaterials` writes these tables to `~/blockbench/heistcraft/door_materials.json` for scripts that author cubes.
+- A composed style names its materials in its recipe.
 - A tile with its own pattern, such as bricks, planks, stone, and purpur, tiles as the vanilla block does. Each cell shows one whole tile, so seams line up at every size.
-- A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `DoorMaterials` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `BlockModels.model` in the slicer cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every family and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
+- A tile with a border drawn round its edge never shows that border on a door, because it would draw a grid at large sizes. `BORDERED` in `DoorMaterials` lists these: metal blocks, glass, stained glass, copper, polished stone, quartz side, cut sandstone, and sea lantern. `BlockModels.model` cuts every cube drawn from one on an 8 pixel grid. Each piece reads uv 4 to 12 of the same vanilla file, and neighbouring pieces are turned 180 degrees, so the edges that meet are the same row of pixels. It works for every style and needs nothing from the author beyond the material name. A piece no longer than 8 stays whole. Never mirror the pieces: mirroring gives a kaleidoscope.
 - A new vanilla texture with a border goes in `BORDERED` here and in `VanillaMaterialTexturesTest`. Tile it at 5x5 next to the same tile in this mode before choosing. A pattern that sits in the middle of the tile, as in cut copper or emerald block, does not suit it. The middle of glass is empty, so a pane reads as clear and any frame must be geometry.
-- A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner cell, never in `inner` or `middle`. A group is a few diagonal strokes of the `glint` materials in `door_materials.json`: long strokes 3 pixels square, stepped 3 along and 3 up, then short strokes 2 pixels square starting 5 along and stepped 2 along and 2 up. A thick group adds a second long stroke one pixel along from each. A full group is 4 long and 3 short strokes, thick. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Glass on a door is always the vanilla glass texture and always see-through, so nothing may sit behind a pane: a window in a slab is a real hole. Judge glass against a light backdrop, by rendering with `transparent` on in `bbmodel_render`, because the sky is what sits behind it in game.
+- A clear pane must not read as a hole. Give each leaf or hatch one glint group in a corner, with the `glint` part. A group is a few diagonal strokes of `GLINT_LONG` and `GLINT_SHORT` in `DoorMaterials`: long strokes 3 pixels square, stepped 3 along and 3 up, then short strokes 2 pixels square starting 5 along and stepped 2 along and 2 up. A thick group adds a second long stroke one pixel along from each. A full group is 4 long and 3 short strokes, thick. A name ending `^`, such as `@v:block/glass[2,2,5,5]^#x`, draws only the two large faces and is left out of the quad split. Keep the cube 0.05 proud of the pane on each side. Glass on a door is always the vanilla glass texture and always see-through, so nothing may sit behind a pane: a window in a slab is a real hole. Judge glass against a light backdrop, by rendering with `transparent` on in `bbmodel_render`, because the sky is what sits behind it in game.
 - Never copy, tint, darken, or soften a vanilla tile into a PNG. If the tile is too loud or too plain, pick another vanilla block or add a frame in geometry.
 - A swatch is for hardware only: handles, studs, straps, thin bands, and the vault door's hinges. A frame or a field in iron, gold, netherite, or copper uses the block. Brass, bronze, and dark iron have no vanilla block, so they stay swatches.
 - A mod texture needs a reason: vanilla has no equal. The list lives in `VanillaMaterialTexturesTest`, and a new block texture fails that test until it is added with its reason in the ADR. Item sprites are not block surfaces and stay ours.
@@ -140,18 +113,18 @@ For custom parts, give a cube ordinary faces and UV and name the project texture
 - **No two doors blur together.** Check with `./gradlew :tools:door-model:doorLineup`, which stands every door side by side.
 - **The field stays calm.** A large door is mostly plain surface. Detail lives at the frame and the rails. Never fill every cell, because a repeat in every cell is wallpaper at 5x5.
 - **No grid.** A 5x5 reads as one smooth door. If you can count the blocks in it, the tile or the geometry is wrong. Bordered tiles use the quad split above, and a tile with a motif, such as the arches in prismarine bricks, does not belong in a field.
-- **One motif appears once.** `inner` and `middle` repeat, so nothing that reads as a motif goes in them, including a band in every row. Put a crest, a scroll, or a corner detail in `last` and `only` of one row. A double door then shows a matched pair at its meeting edge. Bars, ribs, and pleats are the door's one idea and may repeat, as a run of even lines. Check 5x5 and 4x4 before calling it done.
+- **One motif appears once.** A crest, a scroll, or a corner detail is a point part, drawn once on the leaf and never repeated when the door grows. A double door then shows a matched pair at its meeting edge. Bars, ribs, and pleats are the door's one idea and may repeat, as a run of even lines. Check 5x5 and 4x4 before calling it done.
 - **Low contrast.** Relief stays close to the door's own material. Keep bright or saturated colour to small accents.
 - **Match vanilla.** Use the palette of the blocks around it. A door should look like Mojang could have added it.
 - **Big doors are not small doors repeated.** If a 5x5 reads as a grid of little squares, the cell design is wrong.
 
-- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors. `middle` and `inner` tile, so seams must line up.
+- **Every size looks designed.** Doors run from 1x2 to 5x5 and as double doors, and a server can allow bigger. Check 7x7 and 9x9 too, where the leaf has grown.
 - **A frame runs unbroken** round the whole door, with stepped depth.
 - **Nothing pokes into the wall.** A door sits in a doorway, so frames stay inside the door's edge.
 - **No hinge barrels.** A hinge barrel stands off the door's edge and clips into the wall as the leaf turns. Only the vault door keeps its hinges. A flat strap hinge on the face, as on the barn and keep doors, is relief like any other and stays.
-- **One handle per leaf,** in `last` or `only` of the `bottom` row, on both faces, so it stays at hand height at any size.
+- **One handle per leaf,** near the handle edge, on both faces, so it stays at hand height at any size.
 - **Both faces have relief.** The back is never flat.
-- **Bold shapes.** Aim for 6 to 16 cubes per cell, and treat 30 as a hard limit. Relief stands at most 0.6 pixels proud of each face, so a closed door is about 4 pixels deep, close to a vanilla door's 3, and does not stand out of the wall. A handle may stand 0.75 pixels proud of what it sits on, so it still reads head on. Apart from handles, only the vault door and the Dutch door's shelf stand further out. A flat skin of a second block, such as a slit of sea lantern, stays at least 0.15 pixels thick so it does not flicker.
+- **Bold shapes.** Aim for 6 to 16 cubes per cell. The game draws every cube of a leaf every frame, so the cost is the whole leaf: 30 cubes per cell on average over a leaf at each size is a hard limit, which `VanillaMaterialTexturesTest` checks. Relief stands at most 0.6 pixels proud of each face, so a closed door is about 4 pixels deep, close to a vanilla door's 3, and does not stand out of the wall. A handle may stand 0.75 pixels proud of what it sits on, so it still reads head on. Apart from handles, only the vault door and the Dutch door's shelf stand further out. A flat skin of a second block, such as a slit of sea lantern, stays at least 0.15 pixels thick so it does not flicker.
 - **Identity is geometry.** A door's look comes from its shape and its choice of vanilla blocks, never from paint on a panel. A slit of light is a cube of sea lantern, a porthole is a real hole with glass in it, and a rib is a cube of bone.
 - **Vanilla does the contrast.** Models have no ambient occlusion, so a relief in the panel's own texture vanishes head on. Give a frame or a band a second vanilla block, or a thin hardware edge. Check every vanilla door head on, not just three-quarter.
 - **Collision and outlines do not change.** Keep every model file name.

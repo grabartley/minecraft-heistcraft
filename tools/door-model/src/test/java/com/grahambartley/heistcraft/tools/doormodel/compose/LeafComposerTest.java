@@ -241,10 +241,10 @@ class LeafComposerTest {
 
   @Test
   void aPlainLeafGrowsAtEveryInnerSeamOfItsLargestSize() {
-    final LeafGrowth growth = LeafComposer.growth(SLAB, new LeafSize(5, 5));
+    final LeafSeams growth = LeafComposer.growth(SLAB, new LeafSize(5, 5));
     assertEquals(List.of(1, 2, 3, 4), growth.columns().all());
     assertEquals(false, growth.columns().repeats());
-    assertEquals(LeafGrowth.Axis.NONE, LeafComposer.growth(SLAB, new LeafSize(4, 4)).columns());
+    assertEquals(LeafSeams.Axis.NONE, LeafComposer.growth(SLAB, new LeafSize(4, 4)).columns());
   }
 
   @Test

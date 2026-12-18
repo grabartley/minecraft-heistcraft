@@ -13,6 +13,12 @@ java {
 	}
 }
 
+sourceSets {
+	main {
+		java.srcDir rootProject.file("src/leaf/java")
+	}
+}
+
 dependencies {
 	implementation project(':tools:common')
 	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
@@ -70,18 +76,9 @@ def doorModelTask = { String name, String text, List<String> params ->
 	}
 }
 
-doorModelTask('sliceDoor',
-	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges. Refuses a style that has a recipe.',
-	['style', 'assets', 'project', 'recipe'])
 doorModelTask('composeDoor',
 	'Composes a door style from its recipe into whole leaf models, one set per leaf size, and writes its blockstate.',
 	['style', 'assets', 'recipe'])
-doorModelTask('doorEdges',
-	'Pulls frame ends in off the outer edges of every door cell model. Safe to run twice.',
-	['assets'])
-doorModelTask('sliceHatch',
-	'Slices a hatch project into its cell, rail and item models and its blockstate. Refuses a style that has a recipe.',
-	['style', 'assets', 'particle', 'project', 'recipe'])
 doorModelTask('previewDoor',
 	'Builds a .bbmodel of a door at several sizes from its shipped models, ready to render.',
 	['style', 'assets', 'sizes', 'open', 'noSplit', 'wall', 'dyes', 'flap', 'mechanism', 'perRow', 'out'])
@@ -99,7 +96,4 @@ doorModelTask('previewPanelDoor',
 	['style', 'assets', 'sizes', 'progress', 'wall', 'tint', 'out'])
 doorModelTask('hardwareSheet',
 	'Draws door_hardware.png, the 64x64 sheet of metal swatches the door materials read.',
-	['out'])
-doorModelTask('doorMaterials',
-	'Writes the door material tables (panels, turned planks, bordered tiles, dyes, glint) as JSON for authoring scripts.',
 	['out'])

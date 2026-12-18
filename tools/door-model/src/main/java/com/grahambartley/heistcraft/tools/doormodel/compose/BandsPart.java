@@ -64,10 +64,14 @@ public final class BandsPart implements LeafPart {
       final double centre,
       final Span along) {
     final Studs studs = Studs.of(spec, size);
-    final int count = Math.max(1, (int) Math.rint(along.length() / studs.spacing()));
+    final double pitch =
+        size.width() == LeafSize.WIDEST
+            ? (double) LeafSize.CELL / Math.max(1, Math.rint(LeafSize.CELL / studs.spacing()))
+            : studs.spacing();
+    final int count = Math.max(1, (int) Math.rint(along.length() / pitch));
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (int i = 0; i < count; i++) {
-      cubes.addAll(
+      cubes.add(
           studs.at(base, centre, Studs.snapped(along.from() + along.length() * (i + 0.5) / count)));
     }
     return cubes;

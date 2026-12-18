@@ -96,7 +96,7 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       return Optional.of(LeafIndex.parse(style, JsonParser.parseReader(reader).getAsJsonObject()));
     } catch (final IOException | RuntimeException e) {
       HeistCraft.LOGGER.error(
-          "The leaf index of {} cannot be read, so it draws its cells", style, e);
+          "The leaf index of {} cannot be read, so its door is not drawn", style, e);
       return Optional.empty();
     }
   }

@@ -82,7 +82,7 @@ jobs:
 
       - name: Show gametest failures
         if: failure() && steps.gametests.outcome == 'failure'
-        run: python3 .github/scripts/gametest-failures.py
+        run: ./gradlew :tools:ci:showGametestFailures --no-daemon -q
 
       - name: Upload gametest logs on failure
         if: failure()

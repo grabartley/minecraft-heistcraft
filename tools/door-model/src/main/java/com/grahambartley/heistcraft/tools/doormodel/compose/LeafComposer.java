@@ -66,9 +66,9 @@ public final class LeafComposer {
     return laid(recipe, carved(recipe, size, parts));
   }
 
-  public static LeafGrowth growth(final Map<String, Object> recipe, final LeafSize size) {
+  public static LeafSeams growth(final Map<String, Object> recipe, final LeafSize size) {
     final int flap = LeafSize.WIDEST / 2;
-    return LeafGrowth.of(
+    return LeafSeams.of(
         carved(recipe, size, parts(recipe, "parts")),
         LeafLayout.of(Spec.child(recipe, "layout"), size),
         hasFlap(recipe) ? Set.of(flap, flap + 1) : Set.of());
@@ -81,10 +81,10 @@ public final class LeafComposer {
       final OptionalInt columnSeam) {
     List<Map<String, Object>> cubes = carved(recipe, size, parts(recipe, "parts"));
     if (rowSeam.isPresent()) {
-      cubes = LeafGrowth.stretched(cubes, LeafGrowth.UP, rowSeam.getAsInt());
+      cubes = LeafSeams.stretched(cubes, LeafSeams.UP, rowSeam.getAsInt());
     }
     if (columnSeam.isPresent()) {
-      cubes = LeafGrowth.stretched(cubes, LeafGrowth.ALONG, columnSeam.getAsInt());
+      cubes = LeafSeams.stretched(cubes, LeafSeams.ALONG, columnSeam.getAsInt());
     }
     return laid(recipe, cubes);
   }
@@ -99,7 +99,7 @@ public final class LeafComposer {
       if (Rule.number(spec.get("when"), size, 1) > 0) {
         final LeafPart part = LeafParts.of(Spec.text(spec, "part"));
         for (final Map<String, Object> cube : part.cubes(spec, layout)) {
-          cubes.add(part.stretches() ? cube : LeafGrowth.fixed(cube));
+          cubes.add(part.stretches() ? cube : LeafSeams.fixed(cube));
         }
       }
     }

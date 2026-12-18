@@ -202,6 +202,15 @@ class VanillaMaterialTexturesTest {
     return texture != null && BORDERED.contains(texture.getAsString());
   }
 
+  private static boolean drawsGlass(final JsonObject model, final JsonObject face) {
+    final String reference = face.get("texture").getAsString();
+    if (DYED_GLASS_SLOT.equals(reference)) {
+      return true;
+    }
+    final JsonElement texture = model.getAsJsonObject("textures").get(reference.substring(1));
+    return texture != null && texture.getAsString().matches("minecraft:block/([a-z_]+_)?glass");
+  }
+
   private static double[] uvOf(final JsonObject face) {
     final JsonArray uv = face.getAsJsonArray("uv");
     return new double[] {
@@ -329,17 +338,55 @@ class VanillaMaterialTexturesTest {
     }
   }
 
+  @Test
+  @DisplayName("every style with clear glass is checked for a glint")
+  void everyGlassStyleIsChecked() throws IOException {
+    final List<String> styles = clearPaneStyles().toList();
+
+    assertTrue(
+        styles.containsAll(List.of("glass_door", "glass_hatch", "porthole_door")),
+        styles::toString);
+  }
+
+  private static Stream<String> clearPaneStyles() throws IOException {
+    final List<String> styles = new ArrayList<>();
+    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
+      for (final Path index : indexes.sorted().toList()) {
+        final String style = index.getFileName().toString().replace(".json", "");
+        if (drawsClearGlass(style)) {
+          styles.add(style);
+        }
+      }
+    }
+    return styles.stream();
+  }
+
+  private static boolean drawsClearGlass(final String style) throws IOException {
+    for (final JsonElement size : leafIndexOf(style).getAsJsonObject("sizes").asMap().values()) {
+      for (final JsonElement piece : size.getAsJsonObject().getAsJsonArray("left")) {
+        final JsonObject model = modelAt(leafPiece(style, piece.getAsString()));
+        final boolean glass =
+            elementsOf(model)
+                .flatMap(
+                    element ->
+                        element
+                            .getAsJsonObject()
+                            .getAsJsonObject("faces")
+                            .asMap()
+                            .values()
+                            .stream())
+                .map(JsonElement::getAsJsonObject)
+                .anyMatch(face -> model.has("textures") && drawsGlass(model, face));
+        if (glass) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   @ParameterizedTest(name = "{0}")
-  @ValueSource(
-      strings = {
-        "automatic_door",
-        "glass_door",
-        "glass_hatch",
-        "ice_door",
-        "porthole_door",
-        "stained_glass_door",
-        "windowed_door"
-      })
+  @MethodSource("clearPaneStyles")
   @DisplayName("a clear pane shows a glint from the vanilla glass at every size")
   void aClearPaneShowsAGlintAtEverySize(final String style) throws IOException {
     final JsonObject sizes = leafIndexOf(style).getAsJsonObject("sizes");
@@ -434,13 +481,38 @@ class VanillaMaterialTexturesTest {
   }
 
   @Test
-  @DisplayName("every cell of a door or hatch stays inside the cube limit")
+  @DisplayName("every sliced cell of a door or hatch stays inside the cube limit")
   void everyCellStaysInsideTheCubeLimit() throws IOException {
     for (final Path file : cellModels().toList()) {
       assertTrue(
           elementsOf(modelAt(file)).count() <= CUBE_LIMIT,
           file.getFileName() + " has too many cubes");
     }
+  }
+
+  @Test
+  @DisplayName("every composed leaf stays inside the cube limit per cell at every size")
+  void everyComposedLeafStaysInsideTheCubeLimit() throws IOException {
+    int checked = 0;
+    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
+      for (final Path index : indexes.sorted().toList()) {
+        final String style = index.getFileName().toString().replace(".json", "");
+        for (final Map.Entry<String, JsonElement> size :
+            leafIndexOf(style).getAsJsonObject("sizes").asMap().entrySet()) {
+          long cubes = 0;
+          int cells = 0;
+          for (final JsonElement piece : size.getValue().getAsJsonObject().getAsJsonArray("left")) {
+            cubes += elementsOf(modelAt(leafPiece(style, piece.getAsString()))).count();
+            cells++;
+          }
+          checked++;
+          assertTrue(
+              cubes <= (long) CUBE_LIMIT * cells,
+              style + " draws " + cubes + " cubes over " + cells + " cells at " + size.getKey());
+        }
+      }
+    }
+    assertTrue(checked > 0);
   }
 
   @Test

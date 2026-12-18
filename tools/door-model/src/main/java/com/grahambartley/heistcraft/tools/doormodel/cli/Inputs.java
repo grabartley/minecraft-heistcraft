@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.cli;
 
 import com.grahambartley.heistcraft.tools.doormodel.ArtFolder;
-import com.grahambartley.heistcraft.tools.doormodel.slice.Project;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -30,24 +29,6 @@ final class Inputs {
 
   static Path recipe(final Args args, final String style) {
     return Path.of(args.optional("recipe", RECIPES + "/" + style + ".json"));
-  }
-
-  static Project project(final Args args, final String style) {
-    final Path project = Path.of(args.optional("project", ArtFolder.project(style).toString()));
-    if (!Files.isRegularFile(project)) {
-      throw new UsageException(
-          "No project at "
-              + project.toAbsolutePath()
-              + ". Pass -Pproject=<file.bbmodel>, or create that project.");
-    }
-    return Project.load(project);
-  }
-
-  static void source(final String style, final Path file) {
-    if (!Files.isRegularFile(file)) {
-      throw new UsageException(
-          style + " is sliced from " + file.toAbsolutePath() + ", which is missing.");
-    }
   }
 
   static Path vanilla() {

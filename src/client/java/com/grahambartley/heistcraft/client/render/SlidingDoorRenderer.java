@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.block.entity.SlidingDoorBlockEntity;
 import com.grahambartley.heistcraft.client.registry.DyedDoorTints;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.structure.DoorStructure;
+import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.client.render.RenderLayers;
@@ -51,18 +52,17 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
         PanelPieces.of(structure, entity.offsetAt(world.getTime() + tickDelta), door.headDepth())) {
       final BlockPos pos = structure.posAt(piece.column(), piece.row());
       final BlockState state = world.getBlockState(pos);
-      if (state.getBlock() instanceof SlidingDoorBlock) {
-        final BakedModel whole =
-            WholeLeafModels.piece(
-                    style,
-                    structure.width(),
-                    structure.height(),
-                    piece.column(),
-                    piece.row(),
-                    DoorHinge.LEFT,
-                    DoorDye.UNDYED)
-                .orElseThrow(() -> new IllegalStateException("No composed piece for " + style));
-        final BakedModel model = clippedModels.cut(whole, piece.cut().inModelTurned(turn));
+      final Optional<BakedModel> whole =
+          WholeLeafModels.piece(
+              style,
+              structure.width(),
+              structure.height(),
+              piece.column(),
+              piece.row(),
+              DoorHinge.LEFT,
+              DoorDye.UNDYED);
+      if (state.getBlock() instanceof SlidingDoorBlock && whole.isPresent()) {
+        final BakedModel model = clippedModels.cut(whole.get(), piece.cut().inModelTurned(turn));
         final int tint = tintOf(world, pos, piece);
         matrices.push();
         matrices.translate(

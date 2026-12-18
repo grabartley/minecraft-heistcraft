@@ -2,13 +2,9 @@ package com.grahambartley.heistcraft.tools.doormodel.materials;
 
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 public final class DoorMaterials {
-
-  public static final Map<String, String> PANELS =
-      Map.of("saloon_door", "block/jungle_planks", "vault_door", "block/iron_block");
 
   public static final List<String> DYES =
       List.of(
@@ -36,14 +32,6 @@ public final class DoorMaterials {
   public static final String GLINT_SHORT = "@v:block/glass[12,12,14,14]^";
 
   private DoorMaterials() {}
-
-  public static String panel(final String style) {
-    final String panel = PANELS.get(style);
-    if (panel == null) {
-      throw new IllegalArgumentException("No panel material for " + style);
-    }
-    return "minecraft:" + panel;
-  }
 
   private static Set<String> bordered() {
     final Set<String> names = new LinkedHashSet<>();

@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.dye.DoorDye;
+import com.grahambartley.heistcraft.leaf.LeafGrid;
+import com.grahambartley.heistcraft.leaf.LeafGrowth;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -16,15 +18,7 @@ import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
 
-public record LeafIndex(
-    String style,
-    Map<String, List<String>> grids,
-    Map<String, List<String>> flaps,
-    Map<String, LeafGrowth> growth,
-    Map<String, Map<String, String>> grown,
-    boolean dyed,
-    int widest,
-    int tallest) {
+public record LeafIndex(String style, LeafGrid grid, boolean dyed) {
 
   private static final String FOLDER = "block/leaf/";
   private static final String FLAP = "flap";
@@ -32,20 +26,8 @@ public record LeafIndex(
   private static final String DYES = "dyes";
   private static final String HINGED = "hinged";
 
-  public LeafIndex {
-    grids = Map.copyOf(grids);
-    flaps = Map.copyOf(flaps);
-    growth = Map.copyOf(growth);
-    grown = Map.copyOf(grown);
-  }
-
   public static LeafIndex parse(final String style, final JsonObject json) {
-    final Map<String, List<String>> grids = new HashMap<>();
-    final Map<String, List<String>> flaps = new HashMap<>();
-    final Map<String, LeafGrowth> growth = new HashMap<>();
-    final Map<String, Map<String, String>> grown = new HashMap<>();
-    int widest = 0;
-    int tallest = 0;
+    final Map<String, LeafGrid.Size> sizes = new HashMap<>();
     final List<DoorHinge> hinged =
         !json.has(HINGED) || json.get(HINGED).getAsBoolean()
             ? List.of(DoorHinge.values())
@@ -55,23 +37,26 @@ public record LeafIndex(
       final JsonObject flap = hinges.getAsJsonObject(FLAP);
       final JsonObject grow = hinges.getAsJsonObject(GROW);
       final int[] sides = sides(size.getKey());
-      widest = Math.max(widest, sides[0]);
-      tallest = Math.max(tallest, sides[1]);
-      if (grow != null) {
-        growth.put(size.getKey(), new LeafGrowth(seams(grow, "rows"), seams(grow, "columns")));
-      }
+      final Map<String, List<String>> cells = new HashMap<>();
+      final Map<String, List<String>> flaps = new HashMap<>();
+      final Map<String, Map<String, String>> grown = new HashMap<>();
       for (final DoorHinge hinge : hinged) {
-        final String key = key(size.getKey(), hinge);
-        grids.put(key, names(hinges, hinge, sides[0] * sides[1], style, size.getKey()));
+        cells.put(
+            hinge.asString(), names(hinges, hinge, sides[0] * sides[1], style, size.getKey()));
         if (flap != null) {
-          flaps.put(key, names(flap, hinge, sides[0], style, size.getKey()));
+          flaps.put(hinge.asString(), names(flap, hinge, sides[0], style, size.getKey()));
         }
         if (grow != null) {
-          grown.put(key, grown(grow, hinge, style, size.getKey()));
+          grown.put(hinge.asString(), grown(grow, hinge, style, size.getKey()));
         }
       }
+      final LeafGrowth growth =
+          grow == null
+              ? LeafGrowth.NONE
+              : new LeafGrowth(seams(grow, "rows"), seams(grow, "columns"));
+      sizes.put(size.getKey(), new LeafGrid.Size(cells, flaps, growth, grown));
     }
-    return new LeafIndex(style, grids, flaps, growth, grown, dyed(json, style), widest, tallest);
+    return new LeafIndex(style, LeafGrid.of(sizes), dyed(json, style));
   }
 
   public Optional<Identifier> piece(
@@ -81,26 +66,7 @@ public record LeafIndex(
       final int row,
       final DoorHinge hinge,
       final DoorDye dye) {
-    if (column < 0 || column >= leafWidth || row < 0 || row >= height) {
-      return Optional.empty();
-    }
-    final int width = Math.min(leafWidth, widest);
-    final int high = Math.min(height, tallest);
-    final String size = width + "x" + high;
-    final LeafGrowth grows = growth.getOrDefault(size, LeafGrowth.NONE);
-    final Optional<LeafGrowth.Place> across =
-        LeafGrowth.place(column, leafWidth, width, grows.columns());
-    final Optional<LeafGrowth.Place> up = LeafGrowth.place(row, height, high, grows.rows());
-    if (across.isEmpty() || up.isEmpty()) {
-      return Optional.empty();
-    }
-    final String key = key(size, hinge);
-    if (!across.get().grown() && !up.get().grown()) {
-      return at(grids.get(key), up.get().index() * width + across.get().index(), dye);
-    }
-    return Optional.ofNullable(grown.get(key))
-        .map(names -> names.get(across.get().token() + "," + up.get().token()))
-        .map(name -> id(name, dye));
+    return grid.piece(leafWidth, height, column, row, hinge.asString()).map(name -> id(name, dye));
   }
 
   public Optional<Identifier> flapPiece(
@@ -109,37 +75,14 @@ public record LeafIndex(
       final int column,
       final DoorHinge hinge,
       final DoorDye dye) {
-    if (column < 0 || column >= leafWidth) {
-      return Optional.empty();
-    }
-    final int width = Math.min(leafWidth, widest);
-    final String size = width + "x" + Math.min(height, tallest);
-    return LeafGrowth.place(
-            column, leafWidth, width, growth.getOrDefault(size, LeafGrowth.NONE).columns())
-        .filter(place -> !place.grown())
-        .flatMap(place -> at(flaps.get(key(size, hinge)), place.index(), dye));
+    return grid.flap(leafWidth, height, column, hinge.asString()).map(name -> id(name, dye));
   }
 
   public List<Identifier> pieces() {
-    final List<String> names =
-        Stream.of(
-                grids.values().stream().flatMap(List::stream),
-                flaps.values().stream().flatMap(List::stream),
-                grown.values().stream().flatMap(cells -> cells.values().stream()))
-            .flatMap(stream -> stream)
-            .distinct()
-            .sorted()
-            .toList();
+    final List<String> names = grid.names().toList();
     return (dyed ? Arrays.stream(DoorDye.values()) : Stream.of(DoorDye.UNDYED))
         .flatMap(dye -> names.stream().map(name -> id(name, dye)))
         .toList();
-  }
-
-  private Optional<Identifier> at(final List<String> names, final int cell, final DoorDye dye) {
-    if (names == null || cell < 0 || cell >= names.size()) {
-      return Optional.empty();
-    }
-    return Optional.of(id(names.get(cell), dye));
   }
 
   private Identifier id(final String name, final DoorDye dye) {
@@ -212,18 +155,10 @@ public record LeafIndex(
   }
 
   private static int[] sides(final String size) {
-    final String[] sides = size.split("x", -1);
     try {
-      if (sides.length == 2) {
-        return new int[] {Integer.parseInt(sides[0]), Integer.parseInt(sides[1])};
-      }
-    } catch (final NumberFormatException e) {
-      throw new JsonParseException("A leaf size is width x height, not " + size, e);
+      return LeafGrid.sides(size);
+    } catch (final IllegalArgumentException e) {
+      throw new JsonParseException(e.getMessage(), e);
     }
-    throw new JsonParseException("A leaf size is width x height, not " + size);
-  }
-
-  private static String key(final String size, final DoorHinge hinge) {
-    return size + "/" + hinge.asString();
   }
 }

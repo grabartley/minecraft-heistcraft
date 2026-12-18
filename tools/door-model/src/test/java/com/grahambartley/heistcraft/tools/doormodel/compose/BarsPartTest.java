@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -21,8 +22,10 @@ class BarsPartTest {
     final List<Map<String, Object>> cubes =
         part.cubes(Recipes.of("{'part':'bars','material':'b','count':2}"), Recipes.framed(1, 2));
     assertEquals(2, cubes.size());
-    assertEquals(Recipes.of("{'name':'b','from':[-0.3,4,5.5],'to':[3.3,30,6.5]}"), cubes.get(0));
-    assertEquals(Recipes.of("{'name':'b','from':[-0.3,4,9.5],'to':[3.3,30,10.5]}"), cubes.get(1));
+    assertEquals(
+        Recipes.of("{'name':'b','from':[-0.3,4,5.5],'to':[3.3,30,6.5],'run':true}"), cubes.get(0));
+    assertEquals(
+        Recipes.of("{'name':'b','from':[-0.3,4,9.5],'to':[3.3,30,10.5],'run':true}"), cubes.get(1));
   }
 
   @Test
@@ -33,7 +36,9 @@ class BarsPartTest {
                 "{'part':'bars','material':'b','direction':'across','count':1,'rows':'top',"
                     + "'proud':0.15}"),
             RAILED);
-    assertEquals(List.of(Recipes.of("{'name':'b','from':[-0.15,25,2],'to':[3.15,26,14]}")), cubes);
+    assertEquals(
+        List.of(Recipes.of("{'name':'b','from':[-0.15,25,2],'to':[3.15,26,14],'run':true}")),
+        cubes);
   }
 
   @Test
@@ -58,7 +63,8 @@ class BarsPartTest {
   void spacingSetsHowManyBarsFit() {
     assertEquals(
         List.of(6.0, 10.0),
-        BarsPart.centres(Recipes.of("{'spacing':4}"), new LeafSize(1, 2), new Span(2, 14), 1));
+        BarsPart.centres(
+            Recipes.of("{'spacing':4}"), new LeafSize(1, 2), new Span(2, 14), 1, false));
   }
 
   @Test
@@ -76,14 +82,17 @@ class BarsPartTest {
     assertThrows(
         IllegalArgumentException.class,
         () ->
-            BarsPart.centres(Recipes.of("{'spacing':20}"), new LeafSize(1, 2), new Span(2, 14), 1));
+            BarsPart.centres(
+                Recipes.of("{'spacing':20}"), new LeafSize(1, 2), new Span(2, 14), 1, false));
   }
 
   @Test
   void refusesMoreBarsThanTheBayHasRoomFor() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> BarsPart.centres(Recipes.of("{'count':7}"), new LeafSize(1, 2), new Span(2, 14), 2));
+        () ->
+            BarsPart.centres(
+                Recipes.of("{'count':7}"), new LeafSize(1, 2), new Span(2, 14), 2, false));
   }
 
   @Test
@@ -136,5 +145,29 @@ class BarsPartTest {
                 Recipes.of(
                     "{'part':'bars','material':'b','count':1,'teeth':{'material':'t','size':2}}"),
                 open));
+  }
+
+  @Test
+  void barsOnTheSizeALeafGrowsFromRepeatEveryCellSoAGrownCellTiles() {
+    final List<Double> centres =
+        BarsPart.centres(
+            Recipes.of("{'spacing':5}"),
+            new LeafSize(LeafSize.WIDEST, 2),
+            new Span(2, 78),
+            1,
+            true);
+    assertEquals(BarsPart.tiling(new Span(2, 78), 1, 5), centres);
+    assertEquals(13, centres.size());
+    assertEquals(40, (centres.get(0) + centres.get(centres.size() - 1)) / 2);
+    for (final double centre : centres) {
+      if (centre + LeafSize.CELL <= centres.get(centres.size() - 1)) {
+        assertTrue(centres.contains(centre + LeafSize.CELL), centre + " in " + centres);
+      }
+    }
+  }
+
+  @Test
+  void refusesATilingPitchWiderThanTheSpan() {
+    assertThrows(IllegalArgumentException.class, () -> BarsPart.tiling(new Span(0, 2), 1, 16));
   }
 }

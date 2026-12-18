@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.cli;
 
 import com.grahambartley.heistcraft.tools.doormodel.ArtFolder;
-import com.grahambartley.heistcraft.tools.doormodel.families.SaloonDoor;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorPreview;
 import com.grahambartley.heistcraft.tools.doormodel.preview.HatchPreview;
@@ -63,7 +62,9 @@ final class PreviewCommands {
         new SaloonPreview.Options(
             Inputs.assets(args),
             swing,
-            out(args, SaloonDoor.STYLE + (swing.equals(SaloonPreview.RESTING) ? "" : "_" + swing)),
+            out(
+                args,
+                SaloonPreview.STYLE + (swing.equals(SaloonPreview.RESTING) ? "" : "_" + swing)),
             Inputs.vanilla()));
   }
 

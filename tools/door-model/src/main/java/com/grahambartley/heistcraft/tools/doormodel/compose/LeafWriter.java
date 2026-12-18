@@ -63,7 +63,7 @@ public final class LeafWriter {
       if (LeafComposer.hasFlap(recipe)) {
         hinges.put(LeafComposer.FLAP, flaps(pieces, recipe, size, particle, hinged));
       }
-      final LeafGrowth growth = LeafComposer.growth(recipe, size);
+      final LeafSeams growth = LeafComposer.growth(recipe, size);
       if (!growth.rows().seams().isEmpty() || !growth.columns().seams().isEmpty()) {
         hinges.put(GROW, grow(pieces, recipe, size, growth, particle, hinged));
       }
@@ -135,7 +135,7 @@ public final class LeafWriter {
       final Map<String, Map<String, Object>> pieces,
       final Map<String, Object> recipe,
       final LeafSize size,
-      final LeafGrowth growth,
+      final LeafSeams growth,
       final String particle,
       final boolean hinged) {
     final LeafFrame frame = LeafFrame.of(recipe);
@@ -175,19 +175,19 @@ public final class LeafWriter {
     return grow;
   }
 
-  private static List<OptionalInt> seams(final LeafGrowth.Axis axis) {
+  private static List<OptionalInt> seams(final LeafSeams.Axis axis) {
     final List<OptionalInt> seams = new ArrayList<>();
     seams.add(OptionalInt.empty());
     axis.all().forEach(seam -> seams.add(OptionalInt.of(seam)));
     return seams;
   }
 
-  private static OptionalInt stretch(final OptionalInt seam, final LeafGrowth.Axis axis) {
+  private static OptionalInt stretch(final OptionalInt seam, final LeafSeams.Axis axis) {
     return axis.repeats() ? OptionalInt.empty() : seam;
   }
 
   private static List<Integer> cells(
-      final OptionalInt seam, final LeafGrowth.Axis axis, final int count) {
+      final OptionalInt seam, final LeafSeams.Axis axis, final int count) {
     if (seam.isPresent()) {
       return List.of(axis.cell(seam.getAsInt()));
     }

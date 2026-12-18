@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
-import com.grahambartley.heistcraft.tools.doormodel.edges.EdgeStagger;
 import com.grahambartley.heistcraft.tools.doormodel.num.Py;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import com.grahambartley.heistcraft.tools.doormodel.slice.BlockModels;
@@ -40,7 +39,6 @@ public final class LeafCells {
     final List<Map<String, Object>> elements =
         CellSlicer.cut(
             owned(cubes, frame, width, height, column, row),
-            List.of(),
             frame.along(),
             frame.up(),
             cell,

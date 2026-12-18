@@ -46,7 +46,7 @@ class LeafPartsTest {
     "crest,false",
     "glint,false",
     "porthole,false",
-    "creep,false",
+    "creep,true",
     "spots,false",
     "cluster,false",
     "flap,false"

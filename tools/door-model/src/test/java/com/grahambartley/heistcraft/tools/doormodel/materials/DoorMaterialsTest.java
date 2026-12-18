@@ -1,32 +1,12 @@
 package com.grahambartley.heistcraft.tools.doormodel.materials;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 class DoorMaterialsTest {
-
-  @ParameterizedTest
-  @CsvSource({
-    "saloon_door, minecraft:block/jungle_planks",
-    "vault_door, minecraft:block/iron_block"
-  })
-  void panelIsTheVanillaTileOfAStyleTheSlicerDraws(final String style, final String expected) {
-    assertEquals(expected, DoorMaterials.panel(style));
-  }
-
-  @Test
-  void aStyleWithNoPanelIsRefused() {
-    assertEquals(
-        "No panel material for keep_door",
-        assertThrows(IllegalArgumentException.class, () -> DoorMaterials.panel("keep_door"))
-            .getMessage());
-  }
 
   @Test
   void borderedHoldsThirtyOneTiles() {

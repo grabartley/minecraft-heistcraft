@@ -40,13 +40,8 @@ class DoorModelToolTest {
   @CsvSource(
       delimiter = '|',
       value = {
-        "sliceDoor --style test_door --assets a"
-            + "|test_door has no recipe and no panel in DoorMaterials, so it cannot be sliced.",
+        "sliceDoor --style vault_door|Unknown command sliceDoor",
         "composeDoor|Missing -Pstyle. For example: -Pstyle=keep_door",
-        "doorEdges --assets /no/such/assets"
-            + "|No assets folder at /no/such/assets. Pass -Passets=<folder>, or run the task from the repo.",
-        "sliceHatch --style h --assets a"
-            + "|Missing -Pparticle. For example: -Pparticle=minecraft:block/oak_planks",
         "previewDoor --style barn_door --open upper|-Popen=upper is for dutch_door only.",
         "previewHatch --style h --degrees 91|-Pdegrees takes an angle from 0 to 90, not 91.0",
         "doorLineup --perRow 0|-PperRow takes a whole number of 1 or more, not 0",
@@ -68,20 +63,13 @@ class DoorModelToolTest {
   }
 
   @Test
-  void doorMaterialsIsRunToo() {
-    final Path out = root.resolve("m.json");
-    assertEquals(
-        "wrote " + out, DoorModelTool.run(Args.parse("doorMaterials", "--out", out.toString())));
-  }
-
-  @Test
   void mainPrintsTheResultLine() {
-    final Path out = root.resolve("printed/m.json");
+    final Path out = root.resolve("printed/sheet.png");
     final PrintStream real = System.out;
     final ByteArrayOutputStream captured = new ByteArrayOutputStream();
     System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
     try {
-      DoorModelTool.main(new String[] {"doorMaterials", "--out", out.toString()});
+      DoorModelTool.main(new String[] {"hardwareSheet", "--out", out.toString()});
     } finally {
       System.setOut(real);
     }

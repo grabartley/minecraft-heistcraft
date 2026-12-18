@@ -17,7 +17,7 @@
       "part": "frame",
       "material": "@darkiron.bevel",
       "proud": 0.3,
-      "studs": {"material": "@iron.stud", "size": 1, "spacing": {"by": "scale", "values": [4, 5, 6, 6, 7]}, "proud": 0.15}
+      "studs": {"material": "@iron.stud", "size": 1, "spacing": {"by": "scale", "values": [5, 5, 6, 6, 7]}, "proud": 0.15}
     },
     {"part": "rails", "material": "@darkiron.bevel", "proud": 0.3},
     {

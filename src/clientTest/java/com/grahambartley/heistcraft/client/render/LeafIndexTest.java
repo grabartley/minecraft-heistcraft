@@ -9,6 +9,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.dye.DoorDye;
+import com.grahambartley.heistcraft.leaf.LeafGrid;
+import com.grahambartley.heistcraft.leaf.LeafGrowth;
 import com.grahambartley.heistcraft.pet.PetFlapColumn;
 import com.grahambartley.heistcraft.structure.DutchDoorParts;
 import java.io.IOException;
@@ -315,9 +317,12 @@ class LeafIndexTest {
     final String style = file.getFileName().toString().replace(".json", "");
     final LeafIndex index = shipped(style);
     final int lowest =
-        index.grids().keySet().stream().mapToInt(key -> key.charAt(2) - '0').min().orElseThrow();
+        index.grid().sizes().keySet().stream()
+            .mapToInt(key -> LeafGrid.sides(key)[1])
+            .min()
+            .orElseThrow();
     for (final DoorHinge hinge : DoorHinge.values()) {
-      if (!index.grids().containsKey("1x" + lowest + "/" + hinge.asString())) {
+      if (!index.grid().sizes().get("1x" + lowest).cells().containsKey(hinge.asString())) {
         continue;
       }
       for (int width = 1; width <= 9; width++) {
@@ -337,7 +342,7 @@ class LeafIndexTest {
   @Test
   @DisplayName("a taller Dutch door splits its pieces where the game splits its halves")
   void aTallerDutchDoorSplitsWhereTheGameDoes() throws IOException {
-    final LeafGrowth growth = shipped("dutch_door").growth().get("5x5");
+    final LeafGrowth growth = shipped("dutch_door").grid().sizes().get("5x5").growth();
     final int composedSplit = DutchDoorParts.firstUpperRow(5);
     for (int height = 6; height <= 24; height++) {
       for (int row = 0; row < height; row++) {
@@ -357,10 +362,12 @@ class LeafIndexTest {
     for (int width = 1; width <= 24; width++) {
       for (final Direction facing : Direction.Type.HORIZONTAL) {
         final int column = PetFlapColumn.of(width, facing);
-        for (final DoorHinge hinge : DoorHinge.values()) {
-          assertTrue(
-              index.flapPiece(width, 2, column, hinge, DoorDye.UNDYED).isPresent(),
-              width + " wide, " + facing + ", " + hinge);
+        for (final int height : new int[] {2, 5, 7, 12}) {
+          for (final DoorHinge hinge : DoorHinge.values()) {
+            assertTrue(
+                index.flapPiece(width, height, column, hinge, DoorDye.UNDYED).isPresent(),
+                width + "x" + height + ", " + facing + ", " + hinge);
+          }
         }
       }
     }

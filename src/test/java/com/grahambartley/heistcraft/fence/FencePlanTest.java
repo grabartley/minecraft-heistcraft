@@ -31,7 +31,7 @@ class FencePlanTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"1,7", "2,13", "3,20", "4,22", "5,24"})
+  @CsvSource({"1,7", "2,10", "3,17", "4,19", "5,21"})
   @DisplayName("each level adds to what a Fence sells")
   void levelsAdd(final int level, final int deals) {
     assertEquals(deals, goods(level, ON).size());
@@ -46,9 +46,6 @@ class FencePlanTest {
             FenceGood.HEIST_MASK,
             FenceGood.CROWBAR,
             FenceGood.NOISEMAKER,
-            FenceGood.GRAPPLING_HOOK,
-            FenceGood.CHEST_RIG,
-            FenceGood.SADDLEBAGS,
             FenceGood.WAX_TABLET,
             FenceGood.STEEL_PICK,
             FenceGood.BREACHING_CHARGE,
@@ -68,25 +65,22 @@ class FencePlanTest {
     final List<FenceDeal> deals =
         FencePlan.deals(
             5, ON, FenceConfig.DEFAULT.withFenceEnabled(false), ShippedVaultTypes.all());
-    assertEquals(23, deals.size());
+    assertEquals(20, deals.size());
     assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
 
   @ParameterizedTest
   @CsvSource({
-    "HEIST_MASK,1,1",
-    "CROWBAR,1,1",
-    "NOISEMAKER,1,4",
-    "GRAPPLING_HOOK,2,1",
-    "CHEST_RIG,2,1",
-    "SADDLEBAGS,2,1",
-    "WAX_TABLET,2,1",
-    "BREACHING_CHARGE,3,1",
-    "CALTROPS,3,8",
-    "WIRE_KIT,3,1"
+    "HEIST_MASK,1,1,4",
+    "CROWBAR,1,1,4",
+    "NOISEMAKER,1,4,4",
+    "WAX_TABLET,2,1,6",
+    "BREACHING_CHARGE,3,1,6",
+    "CALTROPS,3,8,6",
+    "WIRE_KIT,3,1,6"
   })
-  @DisplayName("heist gear is sold from the level the PRD gives, noisemakers and caltrops in packs")
-  void gearLevels(final FenceGood good, final int level, final int count) {
+  @DisplayName("heist gear is sold at the PRD level and price, noisemakers and caltrops in packs")
+  void gearLevels(final FenceGood good, final int level, final int count, final int emeralds) {
     final FenceDeal deal =
         FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
             .filter(sold -> sold.good() == good)
@@ -94,6 +88,7 @@ class FencePlanTest {
             .orElseThrow();
     assertEquals(level, deal.level());
     assertEquals(count, deal.count());
+    assertEquals(emeralds, deal.emeralds());
     assertFalse(goods(level - 1, ON).contains(good));
   }
 

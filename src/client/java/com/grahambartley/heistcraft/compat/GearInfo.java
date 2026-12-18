@@ -17,11 +17,8 @@ public final class GearInfo {
         page("counting_order_uniform", HeistGear.uniform()),
         page("heist_mask", HeistGear.heistMask()),
         page("crowbar", HeistGear.crowbar()),
-        page("grappling_hook", HeistGear.grapplingHook()),
         page("breaching_charge", HeistGear.breachingCharge()),
         page("caltrops", HeistGear.caltrops()),
-        page("chest_rig", HeistGear.chestRig()),
-        page("saddlebags", HeistGear.saddlebags()),
         page("wax_tablet", HeistGear.waxTablet()),
         page("wire_kit", HeistGear.wireKit()));
   }

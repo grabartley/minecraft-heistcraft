@@ -26,7 +26,6 @@ public final class HeistGear {
   public static final int MASK_ARMOUR = 1;
   public static final int MASK_DURABILITY = 55;
   public static final int CROWBAR_DURABILITY = 250;
-  public static final int GRAPPLING_HOOK_USES = 64;
   public static final int WIRE_KIT_USES = 64;
   private static final int CLOTH_ENCHANTABILITY = 15;
   private static final int THROWN_TRACKING_RANGE = 4;
@@ -38,17 +37,13 @@ public final class HeistGear {
   private static Item uniform;
   private static Item heistMask;
   private static Item crowbar;
-  private static Item grapplingHook;
   private static Item breachingCharge;
   private static Item caltrops;
-  private static Item chestRig;
-  private static Item saddlebags;
   private static Item waxTablet;
   private static Item wireKit;
   private static EntityType<NoisemakerEntity> noisemakerEntity;
   private static EntityType<ThrownCaltropsEntity> thrownCaltropsEntity;
   private static EntityType<CaltropsEntity> caltropsEntity;
-  private static EntityType<GrappleHookEntity> grappleHookEntity;
   private static EntityType<BreachingChargeEntity> breachingChargeEntity;
   private static SpecialRecipeSerializer<HeistMaskRecipe> heistMaskRecipe;
 
@@ -70,14 +65,6 @@ public final class HeistGear {
                 .dimensions(0.5f, 0.15f)
                 .maxTrackingRange(8)
                 .trackingTickInterval(20));
-    grappleHookEntity =
-        entity(
-            "grapple_hook",
-            EntityType.Builder.<GrappleHookEntity>create(GrappleHookEntity::new, SpawnGroup.MISC)
-                .dimensions(0.25f, 0.25f)
-                .disableSaving()
-                .maxTrackingRange(8)
-                .trackingTickInterval(1));
     breachingChargeEntity =
         entity(
             "breaching_charge",
@@ -112,15 +99,9 @@ public final class HeistGear {
                 new Item.Settings()
                     .maxDamage(CROWBAR_DURABILITY)
                     .attributeModifiers(CrowbarItem.strikes())));
-    grapplingHook =
-        item(
-            "grappling_hook",
-            new GrapplingHookItem(new Item.Settings().maxDamage(GRAPPLING_HOOK_USES)));
     breachingCharge =
         item("breaching_charge", new BreachingChargeItem(new Item.Settings().maxCount(16)));
     caltrops = item("caltrops", new ThrownGearItem(new Item.Settings(), ThrownCaltropsEntity::new));
-    chestRig = item("chest_rig", new ChestRigItem(new Item.Settings().maxCount(1)));
-    saddlebags = item("saddlebags", new Item(new Item.Settings().maxCount(1)));
     waxTablet = item("wax_tablet", new Item(new Item.Settings().maxCount(16)));
     wireKit = item("wire_kit", new Item(new Item.Settings().maxDamage(WIRE_KIT_USES)));
     heistMaskRecipe =
@@ -132,7 +113,6 @@ public final class HeistGear {
 
   public static void registerBehaviour() {
     CrowbarItem.register();
-    Saddlebags.register();
   }
 
   public static List<Item> all() {
@@ -141,11 +121,8 @@ public final class HeistGear {
         uniform(),
         heistMask(),
         crowbar(),
-        grapplingHook(),
         breachingCharge(),
         caltrops(),
-        chestRig(),
-        saddlebags(),
         waxTablet(),
         wireKit());
   }
@@ -212,24 +189,12 @@ public final class HeistGear {
     return require(crowbar);
   }
 
-  public static Item grapplingHook() {
-    return require(grapplingHook);
-  }
-
   public static Item breachingCharge() {
     return require(breachingCharge);
   }
 
   public static Item caltrops() {
     return require(caltrops);
-  }
-
-  public static Item chestRig() {
-    return require(chestRig);
-  }
-
-  public static Item saddlebags() {
-    return require(saddlebags);
   }
 
   public static Item waxTablet() {
@@ -250,10 +215,6 @@ public final class HeistGear {
 
   public static EntityType<CaltropsEntity> caltropsEntity() {
     return require(caltropsEntity);
-  }
-
-  public static EntityType<GrappleHookEntity> grappleHookEntity() {
-    return require(grappleHookEntity);
   }
 
   public static EntityType<BreachingChargeEntity> breachingChargeEntity() {

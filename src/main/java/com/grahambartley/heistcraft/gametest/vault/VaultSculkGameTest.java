@@ -10,6 +10,8 @@ import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultSculkCreep;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
+import com.grahambartley.heistcraft.vault.kit.gear.NoisemakerEntity;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
@@ -160,6 +162,27 @@ public final class VaultSculkGameTest implements FabricGameTest {
               HEARD_TICKS,
               () -> {
                 context.assertTrue(rig.site().run().heat() > 0, "A snowball should be heard");
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aThrownNoisemakerIsNotHeardBySculk(TestContext context) {
+    final VaultTestRig rig = reserve(context);
+    final ServerPlayerEntity player = picker(context, ItemStack.EMPTY);
+    context.waitAndRun(
+        2,
+        () -> {
+          final NoisemakerEntity noisemaker =
+              context.spawnEntity(HeistGear.noisemakerEntity(), NOISE.up(2));
+          noisemaker.setOwner(player);
+          noisemaker.setVelocity(0.0, -0.5, 0.0);
+          context.waitAndRun(
+              HEARD_TICKS,
+              () -> {
+                context.assertTrue(noisemaker.isRinging(), "The noisemaker should have landed");
+                context.assertTrue(rig.site().run().heat() == 0, "A noisemaker adds no heat");
                 rig.finish(player);
               });
         });

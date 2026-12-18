@@ -33,12 +33,12 @@ doorway, and every one of them can take a lock.
 Strongroom, the Tidewatch Customs House on the coast, the Old Mint inside a mountain, the Bank, the Deep Reserve far
 underground and the Black Treasury in the Nether.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
-and hold the room until it cuts through. A grappling hook pulls you up onto a ledge. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
+and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
-end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw a guard off their post, scatter
-caltrops to slow whoever follows, and wear a heist mask so strangers cannot read your name.
+end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
+caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry

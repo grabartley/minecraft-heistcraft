@@ -17,6 +17,10 @@ public class ThrownGearItem extends Item {
 
   private static final float THROW_SPEED = 1.5f;
   private static final float THROW_SPREAD = 1.0f;
+  private static final float THROW_VOLUME = 0.5f;
+  private static final float THROW_PITCH = 0.4f;
+  private static final float PITCH_SPREAD = 0.4f;
+  private static final float LOWEST_PITCH = 0.8f;
 
   private final BiFunction<World, LivingEntity, ThrownItemEntity> thrown;
 
@@ -37,8 +41,8 @@ public class ThrownGearItem extends Item {
         user.getZ(),
         SoundEvents.ENTITY_SNOWBALL_THROW,
         SoundCategory.PLAYERS,
-        0.5f,
-        0.4f / (world.getRandom().nextFloat() * 0.4f + 0.8f));
+        THROW_VOLUME,
+        THROW_PITCH / (world.getRandom().nextFloat() * PITCH_SPREAD + LOWEST_PITCH));
     if (!world.isClient) {
       final ThrownItemEntity entity = thrown.apply(world, user);
       entity.setItem(stack.copyWithCount(1));

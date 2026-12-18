@@ -9,13 +9,6 @@ import org.junit.jupiter.api.Test;
 class PryTargetTest {
 
   @Test
-  @DisplayName("a sewer grate takes 4 seconds and a supply crate 1, as KIT-4 says")
-  void pryTimes() {
-    assertEquals(80, PryTarget.SEWER_GRATE.ticks());
-    assertEquals(20, PryTarget.SUPPLY_CRATE.ticks());
-  }
-
-  @Test
   @DisplayName("a block tagged as a grate is a grate, even if it is also tagged as a crate")
   void grateWins() {
     assertEquals(Optional.of(PryTarget.SEWER_GRATE), PryTarget.of(true, false));

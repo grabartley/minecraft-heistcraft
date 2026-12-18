@@ -7,7 +7,6 @@
 		"CrewNameTagMixin",
 		"CrewNameTagRangeMixin",
 		"HatchBreakingMixin",
-		"HorseModelBodyAccessor",
 		"LightmapSirenMixin",
 		"MaskedNameTagMixin",
 		"PlayerEntityModelMixin"

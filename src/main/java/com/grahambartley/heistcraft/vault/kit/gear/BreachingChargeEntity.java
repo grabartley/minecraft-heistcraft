@@ -4,6 +4,8 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import java.util.Set;
+import java.util.function.Predicate;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataTracker;
@@ -24,8 +26,8 @@ public class BreachingChargeEntity extends Entity {
   private static final String KEY_FUSE = "fuse";
   private static final String KEY_FACING = "facing";
   private static final String KEY_WALL = "wall";
-  private static final TrackedData<Integer> FUSE =
-      DataTracker.registerData(BreachingChargeEntity.class, TrackedDataHandlerRegistry.INTEGER);
+  private static final TrackedData<Long> LIT_AT =
+      DataTracker.registerData(BreachingChargeEntity.class, TrackedDataHandlerRegistry.LONG);
   private static final TrackedData<Direction> FACING =
       DataTracker.registerData(BreachingChargeEntity.class, TrackedDataHandlerRegistry.FACING);
 
@@ -44,25 +46,22 @@ public class BreachingChargeEntity extends Entity {
     charge.setPosition(at.x, at.y - charge.getHeight() / 2.0, at.z);
     charge.wall = wall.toImmutable();
     charge.dataTracker.set(FACING, face);
+    charge.dataTracker.set(LIT_AT, world.getTime());
     return charge;
   }
 
   @Override
   protected void initDataTracker(final DataTracker.Builder builder) {
-    builder.add(FUSE, FUSE_TICKS);
+    builder.add(LIT_AT, 0L);
     builder.add(FACING, Direction.NORTH);
   }
 
   public int fuse() {
-    return dataTracker.get(FUSE);
+    return (int) Math.max(0L, FUSE_TICKS - (getWorld().getTime() - dataTracker.get(LIT_AT)));
   }
 
   public Direction facing() {
     return dataTracker.get(FACING);
-  }
-
-  public BlockPos wall() {
-    return wall;
   }
 
   @Override
@@ -71,9 +70,7 @@ public class BreachingChargeEntity extends Entity {
     if (getWorld().isClient) {
       return;
     }
-    final int left = fuse() - 1;
-    dataTracker.set(FUSE, left);
-    if (left <= 0 && getWorld() instanceof ServerWorld world) {
+    if (fuse() <= 0 && getWorld() instanceof ServerWorld world) {
       burst(world);
     }
   }
@@ -82,15 +79,21 @@ public class BreachingChargeEntity extends Entity {
     discard();
     world.createExplosion(
         this, getX(), getBodyY(0.5), getZ(), POWER, World.ExplosionSourceType.NONE);
-    final Set<BlockPos> opened =
-        WeakWallOpening.wall(wall, pos -> world.getBlockState(pos).isIn(GearTags.WEAK_WALLS));
-    opened.forEach(pos -> world.breakBlock(pos, false));
+    openWall(world, wall, state -> state.isIn(GearTags.WEAK_WALLS));
     VaultHeat.raiseToBandAt(world, getBlockPos(), HeatBand.ALARM, HeatSource.BREACHING_CHARGE);
+  }
+
+  public static Set<BlockPos> openWall(
+      final ServerWorld world, final BlockPos wall, final Predicate<BlockState> weak) {
+    final Set<BlockPos> opened =
+        WeakWallOpening.wall(wall, pos -> weak.test(world.getBlockState(pos)));
+    opened.forEach(pos -> world.breakBlock(pos, false));
+    return opened;
   }
 
   @Override
   protected void readCustomDataFromNbt(final NbtCompound nbt) {
-    dataTracker.set(FUSE, nbt.getInt(KEY_FUSE));
+    dataTracker.set(LIT_AT, getWorld().getTime() - (FUSE_TICKS - nbt.getInt(KEY_FUSE)));
     dataTracker.set(FACING, Direction.byId(nbt.getInt(KEY_FACING)));
     wall = BlockPos.fromLong(nbt.getLong(KEY_WALL));
   }

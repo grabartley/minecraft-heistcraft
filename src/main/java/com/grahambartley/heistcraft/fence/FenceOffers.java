@@ -93,9 +93,6 @@ public final class FenceOffers {
       case NOISEMAKER -> HeistGear.noisemaker();
       case HEIST_MASK -> HeistGear.heistMask();
       case CROWBAR -> HeistGear.crowbar();
-      case GRAPPLING_HOOK -> HeistGear.grapplingHook();
-      case CHEST_RIG -> HeistGear.chestRig();
-      case SADDLEBAGS -> HeistGear.saddlebags();
       case WAX_TABLET -> HeistGear.waxTablet();
       case BREACHING_CHARGE -> HeistGear.breachingCharge();
       case CALTROPS -> HeistGear.caltrops();

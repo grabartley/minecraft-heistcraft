@@ -1,17 +1,21 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 
 public class NoisemakerEntity extends ThrownItemEntity {
 
@@ -72,10 +76,15 @@ public class NoisemakerEntity extends ThrownItemEntity {
   }
 
   @Override
+  public void emitGameEvent(final RegistryEntry<GameEvent> event, final Entity emitter) {}
+
+  @Override
   protected void onCollision(final HitResult hit) {
-    super.onCollision(hit);
     if (!getWorld().isClient && !isRinging()) {
-      final Vec3d at = hit.getPos();
+      final Vec3d at =
+          hit instanceof EntityHitResult struck
+              ? new Vec3d(hit.getPos().x, struck.getEntity().getY(), hit.getPos().z)
+              : hit.getPos();
       setVelocity(Vec3d.ZERO);
       setNoGravity(true);
       setPosition(at.x, at.y, at.z);

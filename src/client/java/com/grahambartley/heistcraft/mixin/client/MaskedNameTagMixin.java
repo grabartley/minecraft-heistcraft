@@ -19,7 +19,7 @@ public abstract class MaskedNameTagMixin {
       method = "hasLabel(Lnet/minecraft/entity/LivingEntity;)Z",
       at = @At("HEAD"),
       cancellable = true)
-  private void heistCraftHideMaskedName(
+  private void heistCraft$hideMaskedName(
       final LivingEntity entity, final CallbackInfoReturnable<Boolean> cir) {
     if (entity instanceof PlayerEntity player
         && player.getEquippedStack(EquipmentSlot.HEAD).isOf(HeistGear.heistMask())

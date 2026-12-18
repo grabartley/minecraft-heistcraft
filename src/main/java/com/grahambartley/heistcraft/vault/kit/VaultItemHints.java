@@ -21,10 +21,8 @@ public final class VaultItemHints {
           "noisemaker",
           "heist_mask",
           "crowbar",
-          "grappling_hook",
           "breaching_charge",
-          "caltrops",
-          "saddlebags");
+          "caltrops");
 
   private VaultItemHints() {}
 

@@ -21,7 +21,7 @@ public final class GuardLures {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> LURED.clear());
   }
 
-  public static int lure(final ServerWorld world, final BlockPos pos) {
+  public static void lure(final ServerWorld world, final BlockPos pos) {
     final VaultNoise.Heard heard = new VaultNoise.Heard(pos.toImmutable(), world.getTime());
     final var guards =
         world.getEntitiesByClass(
@@ -32,7 +32,6 @@ public final class GuardLures {
                     && guard.squaredDistanceTo(pos.toCenterPos()) <= HEARD_WITHIN * HEARD_WITHIN);
     LURED.values().removeIf(old -> heard.tick() - old.tick() > FORGOTTEN_AFTER_TICKS);
     guards.forEach(guard -> LURED.put(guard.getUuid(), heard));
-    return guards.size();
   }
 
   public static void forget(final CountingOrderEntity guard) {

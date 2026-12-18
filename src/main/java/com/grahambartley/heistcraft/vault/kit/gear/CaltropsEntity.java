@@ -20,6 +20,8 @@ public class CaltropsEntity extends Entity {
   private static final String KEY_AGE = "lying_for";
   private static final double GRAVITY = 0.04;
   private static final double DRAG = 0.98;
+  private static final float STEP_VOLUME = 0.6f;
+  private static final float STEP_PITCH = 1.4f;
 
   private int lyingFor;
 
@@ -33,10 +35,9 @@ public class CaltropsEntity extends Entity {
   @Override
   public void tick() {
     super.tick();
-    if (!isOnGround()) {
-      setVelocity(getVelocity().add(0.0, -GRAVITY, 0.0).multiply(DRAG, DRAG, DRAG));
-      move(MovementType.SELF, getVelocity());
-    } else {
+    setVelocity(getVelocity().add(0.0, -GRAVITY, 0.0).multiply(DRAG, DRAG, DRAG));
+    move(MovementType.SELF, getVelocity());
+    if (isOnGround()) {
       setVelocity(Vec3d.ZERO);
     }
     if (getWorld().isClient) {
@@ -64,8 +65,8 @@ public class CaltropsEntity extends Entity {
                   walker.getBlockPos(),
                   SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK,
                   SoundCategory.NEUTRAL,
-                  0.6f,
-                  1.4f);
+                  STEP_VOLUME,
+                  STEP_PITCH);
         }
         walker.addStatusEffect(
             new StatusEffectInstance(
@@ -75,10 +76,6 @@ public class CaltropsEntity extends Entity {
             this);
       }
     }
-  }
-
-  public int lyingFor() {
-    return lyingFor;
   }
 
   @Override

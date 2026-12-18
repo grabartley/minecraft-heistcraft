@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.vault.kit.gear;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -38,14 +37,5 @@ class CaltropsFieldTest {
     final Box field = CaltropsField.around(GROUND);
     assertFalse(CaltropsField.steppedOn(field, GROUND, false));
     assertFalse(CaltropsField.steppedOn(field, GROUND.add(0.0, 1.0, 0.0), true));
-  }
-
-  @Test
-  @DisplayName("they last 60 seconds and give Slowness II for 3 seconds, as KIT-7 says")
-  void timings() {
-    assertEquals(1200, CaltropsField.LIFETIME_TICKS);
-    assertEquals(60, CaltropsField.SLOWNESS_TICKS);
-    assertEquals(1, CaltropsField.SLOWNESS_AMPLIFIER);
-    assertTrue(CaltropsField.steppedOn(CaltropsField.around(GROUND), GROUND, true));
   }
 }

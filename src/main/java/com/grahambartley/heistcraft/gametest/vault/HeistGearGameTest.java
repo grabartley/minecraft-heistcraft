@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
@@ -11,25 +12,23 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.CaltropsEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.CaltropsField;
+import com.grahambartley.heistcraft.vault.kit.gear.CrowbarItem;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistMaskRecipe;
-import com.grahambartley.heistcraft.vault.kit.gear.SaddlebagMount;
+import com.grahambartley.heistcraft.vault.kit.gear.NoisemakerEntity;
+import com.grahambartley.heistcraft.vault.kit.gear.PryTarget;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.LongStream;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MovementType;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
@@ -43,10 +42,11 @@ import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -67,11 +67,8 @@ public final class HeistGearGameTest implements FabricGameTest {
           "noisemaker",
           "heist_mask",
           "crowbar",
-          "grappling_hook",
           "breaching_charge",
           "caltrops",
-          "chest_rig",
-          "saddlebags",
           "wax_tablet",
           "wire_kit");
 
@@ -86,16 +83,24 @@ public final class HeistGearGameTest implements FabricGameTest {
     return guard;
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = "heist-gear-lure-near", tickLimit = 20)
-  public void aNoisemakerDrawsACalmGuardWithin16Blocks(final TestContext context) {
+  @GameTest(templateName = TEMPLATE, batchId = "heist-gear-lure-near", tickLimit = 40)
+  public void aThrownNoisemakerDrawsACalmGuardWithin16Blocks(final TestContext context) {
     final VaultTestRig rig = rig(context);
     final TurnkeyEntity guard = calmGuard(context, rig);
-    GuardLures.lure(context.getWorld(), context.getAbsolutePos(RIGHT));
-    context.assertTrue(GuardLures.of(guard).isPresent(), "The guard should hear the noisemaker");
-    context.assertTrue(
-        new WalkToNoiseGoal(guard).canStart(), "A calm guard should walk to the noisemaker");
-    context.assertTrue(rig.site().run().heat() == 0, "A noisemaker adds no heat");
-    rig.finish();
+    final NoisemakerEntity noisemaker =
+        context.spawnEntity(HeistGear.noisemakerEntity(), RIGHT.up(2));
+    noisemaker.setVelocity(0.0, -0.5, 0.0);
+    VaultEnemySupport.when(
+        context,
+        30,
+        () -> GuardLures.of(guard).isPresent(),
+        "The guard should hear the noisemaker once it lands",
+        () -> {
+          context.assertTrue(
+              new WalkToNoiseGoal(guard).canStart(), "A calm guard should walk to the noisemaker");
+          context.assertTrue(rig.site().run().heat() == 0, "A noisemaker adds no heat");
+          rig.finish();
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "heist-gear-lure-far", tickLimit = 20)
@@ -187,68 +192,57 @@ public final class HeistGearGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
-  public void aCrowbarStrikesForFive(final TestContext context) {
-    final double[] damage = {1.0};
-    new ItemStack(HeistGear.crowbar())
-        .applyAttributeModifiers(
-            EquipmentSlot.MAINHAND,
-            (attribute, modifier) -> {
-              if (attribute.equals(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-                  && modifier.operation() == EntityAttributeModifier.Operation.ADD_VALUE) {
-                damage[0] += modifier.value();
-              }
-            });
-    context.assertTrue(damage[0] == 5.0, "A crowbar should strike for 5, not " + damage[0]);
-    context.complete();
+  public void aPlayerHoldingACrowbarStrikesForFive(final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT).player();
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(HeistGear.crowbar()));
+    player.playerTick();
+    final double damage = player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+    context.assertTrue(damage == 5.0, "A crowbar should strike for 5, not " + damage);
+    ConnectedTestPlayer.finish(context, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
-  public void saddlebagsGoOnASaddledHorseOnly(final TestContext context) {
-    final AbstractHorseEntity bare = horse(context, EntityType.HORSE, LEFT, false);
-    final AbstractHorseEntity saddled = horse(context, EntityType.HORSE, RIGHT, true);
-    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(HeistGear.saddlebags(), 2));
-    context.assertTrue(use(context, player, bare) == ActionResult.PASS, "No saddle, no bags");
-    context.assertTrue(use(context, player, saddled).isAccepted(), "A saddled horse takes them");
-    context.assertTrue(
-        ((SaddlebagMount) saddled).heistcraft$saddlebags().isOf(HeistGear.saddlebags()),
-        "The horse should wear the saddlebags");
-    context.assertTrue(
-        player.getMainHandStack().getCount() == 1, "One pair of saddlebags leaves the hand");
-    context.complete();
+  public void aCrowbarPriesATrapdoorOpenWithoutBreakingIt(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.IRON_TRAPDOOR);
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT).player();
+    CrowbarItem.pry(
+        context.getWorld(), context.getAbsolutePos(MIDDLE), player, PryTarget.SEWER_GRATE);
+    context.checkBlockState(
+        MIDDLE,
+        state -> state.isOf(Blocks.IRON_TRAPDOOR) && state.get(Properties.OPEN),
+        () -> "The trapdoor should be pried open in place");
+    ConnectedTestPlayer.finish(context, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
-  public void aLlamaCannotWearSaddlebags(final TestContext context) {
-    final AbstractHorseEntity llama = horse(context, EntityType.LLAMA, MIDDLE, false);
-    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(HeistGear.saddlebags()));
-    context.assertTrue(use(context, player, llama) == ActionResult.PASS, "Llamas are not mounts");
-    context.complete();
+  public void aCrowbarPriesABarrelApartAndItDrops(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.BARREL);
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT).player();
+    CrowbarItem.pry(
+        context.getWorld(), context.getAbsolutePos(MIDDLE), player, PryTarget.SUPPLY_CRATE);
+    context.expectBlock(Blocks.AIR, MIDDLE);
+    context.expectItemAt(Items.BARREL, MIDDLE, 1.0);
+    ConnectedTestPlayer.finish(context, player);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
-  public void aMuleThatDiesDropsItsSaddlebags(final TestContext context) {
-    final AbstractHorseEntity mule = horse(context, EntityType.MULE, MIDDLE, true);
-    final PlayerEntity player = context.createMockPlayer(GameMode.SURVIVAL);
-    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(HeistGear.saddlebags()));
-    use(context, player, mule);
-    mule.damage(context.getWorld().getDamageSources().genericKill(), Float.MAX_VALUE);
-    context.waitAndRun(
-        2,
-        () -> {
-          context.assertTrue(
-              context
-                      .getWorld()
-                      .getEntitiesByClass(
-                          ItemEntity.class,
-                          context.getTestBox(),
-                          item -> item.getStack().isOf(HeistGear.saddlebags()))
-                      .size()
-                  == 1,
-              "The saddlebags should drop with the mule");
-          context.complete();
-        });
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aBreachingChargeOpensTheWholeWeakWallAndNothingElse(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.CRACKED_STONE_BRICKS);
+    context.setBlockState(MIDDLE.up(), Blocks.CRACKED_STONE_BRICKS);
+    context.setBlockState(MIDDLE.east(), Blocks.STONE_BRICKS);
+    final Set<BlockPos> opened =
+        BreachingChargeEntity.openWall(
+            context.getWorld(),
+            context.getAbsolutePos(MIDDLE),
+            state -> state.isOf(Blocks.CRACKED_STONE_BRICKS));
+    context.assertTrue(opened.size() == 2, "Both weak blocks should open, not " + opened.size());
+    context.expectBlock(Blocks.AIR, MIDDLE);
+    context.expectBlock(Blocks.AIR, MIDDLE.up());
+    context.expectBlock(Blocks.STONE_BRICKS, MIDDLE.east());
+    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
@@ -355,26 +349,5 @@ public final class HeistGearGameTest implements FabricGameTest {
         .getFirstMatch(RecipeType.CRAFTING, input, world)
         .map(recipe -> recipe.value().craft(input, world.getRegistryManager()))
         .orElse(ItemStack.EMPTY);
-  }
-
-  private static <T extends AbstractHorseEntity> T horse(
-      final TestContext context,
-      final EntityType<T> type,
-      final BlockPos at,
-      final boolean saddled) {
-    final T horse = context.spawnEntity(type, at);
-    horse.setAiDisabled(true);
-    horse.setTame(true);
-    if (saddled) {
-      horse.saddle(new ItemStack(Items.SADDLE), null);
-    }
-    return horse;
-  }
-
-  private static ActionResult use(
-      final TestContext context, final PlayerEntity player, final AbstractHorseEntity horse) {
-    return UseEntityCallback.EVENT
-        .invoker()
-        .interact(player, context.getWorld(), Hand.MAIN_HAND, horse, null);
   }
 }

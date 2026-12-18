@@ -16,6 +16,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -35,6 +36,10 @@ public class CrowbarItem extends Item {
   private static final int TICKS_BETWEEN_SCRAPES = 10;
   private static final int HOLD_TICKS = 72000;
   private static final double REACH = 4.5;
+  private static final float SCRAPE_VOLUME = 0.35f;
+  private static final float SCRAPE_PITCH = 1.6f;
+  private static final float SCRAPE_PITCH_SPREAD = 0.2f;
+  private static final float OPEN_PITCH = 0.8f;
   private static final Map<UUID, Prying> PRYING = new ConcurrentHashMap<>();
 
   public CrowbarItem(final Settings settings) {
@@ -69,7 +74,9 @@ public class CrowbarItem extends Item {
     final PlayerEntity player = context.getPlayer();
     final Optional<PryTarget> target =
         PryTarget.of(context.getWorld().getBlockState(context.getBlockPos()));
-    if (player == null || target.isEmpty()) {
+    if (player == null
+        || target.isEmpty()
+        || !context.getWorld().canPlayerModifyAt(player, context.getBlockPos())) {
       return ActionResult.PASS;
     }
     if (!context.getWorld().isClient) {
@@ -102,7 +109,7 @@ public class CrowbarItem extends Item {
     }
     final int held = HOLD_TICKS - ticksLeft;
     if (held >= prying.target().ticks()) {
-      open(server, prying.pos(), user);
+      pry(server, prying.pos(), user, prying.target());
       stack.damage(1, user, LivingEntity.getSlotForHand(user.getActiveHand()));
       user.stopUsingItem();
     } else if (held % TICKS_BETWEEN_SCRAPES == 0) {
@@ -111,8 +118,8 @@ public class CrowbarItem extends Item {
           prying.pos(),
           SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR,
           SoundCategory.PLAYERS,
-          0.35f,
-          1.6f + server.random.nextFloat() * 0.2f);
+          SCRAPE_VOLUME,
+          SCRAPE_PITCH + server.random.nextFloat() * SCRAPE_PITCH_SPREAD);
     }
   }
 
@@ -143,12 +150,18 @@ public class CrowbarItem extends Item {
         && PryTarget.of(world.getBlockState(prying.pos())).equals(Optional.of(prying.target()));
   }
 
-  private static void open(final ServerWorld world, final BlockPos pos, final LivingEntity user) {
+  public static void pry(
+      final ServerWorld world,
+      final BlockPos pos,
+      final LivingEntity user,
+      final PryTarget target) {
     final BlockState state = world.getBlockState(pos);
-    if (state.contains(Properties.OPEN)) {
+    if (target == PryTarget.SEWER_GRATE && state.contains(Properties.OPEN)) {
       world.setBlockState(pos, state.with(Properties.OPEN, true));
       world.playSound(
-          null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0f, 0.8f);
+          null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0f, OPEN_PITCH);
+    } else if (user instanceof ServerPlayerEntity player) {
+      player.interactionManager.tryBreakBlock(pos);
     } else {
       world.breakBlock(pos, true, user);
     }

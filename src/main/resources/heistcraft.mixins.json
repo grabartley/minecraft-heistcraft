@@ -22,7 +22,6 @@
 		"PetDoorPathMixin",
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
-		"SaddlebagMountMixin",
 		"SealedDoorBreakMixin",
 		"SinglePoolElementAccessor",
 		"StructurePoolAccessor",

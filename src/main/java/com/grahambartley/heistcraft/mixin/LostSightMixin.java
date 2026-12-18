@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.mixin;
 
-import com.grahambartley.heistcraft.explosive.Sight;
+import com.grahambartley.heistcraft.sight.Sight;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;

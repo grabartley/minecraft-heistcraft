@@ -1,9 +1,11 @@
 package com.grahambartley.heistcraft.explosive;
 
+import com.grahambartley.heistcraft.sight.Sight;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stun.Stuns;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -30,25 +32,33 @@ public final class GrenadeBursts {
 
   private GrenadeBursts() {}
 
-  public static void burst(
+  public static Optional<ExplosiveCloud> burst(
       final Grenade grenade,
       final ServerWorld world,
       final Vec3d at,
       final Entity source,
       @Nullable final Entity owner) {
-    switch (grenade) {
-      case FRAG -> frag(world, at, source, owner);
-      case FLASHBANG -> flash(world, at, owner);
+    return switch (grenade) {
+      case FRAG -> {
+        frag(world, at, source, owner);
+        yield Optional.empty();
+      }
+      case FLASHBANG -> {
+        flash(world, at, owner);
+        yield Optional.empty();
+      }
       case SMOKE ->
-          cloud(world, at, ExplosiveCloud.Kind.SMOKE, ExplosiveSoundEvents.SMOKE_BURST, owner);
+          Optional.of(
+              cloud(world, at, ExplosiveCloud.Kind.SMOKE, ExplosiveSoundEvents.SMOKE_BURST, owner));
       case SLEEP_GAS ->
-          cloud(
-              world,
-              at,
-              ExplosiveCloud.Kind.SLEEP_GAS,
-              ExplosiveSoundEvents.SLEEP_GAS_BURST,
-              owner);
-    }
+          Optional.of(
+              cloud(
+                  world,
+                  at,
+                  ExplosiveCloud.Kind.SLEEP_GAS,
+                  ExplosiveSoundEvents.SLEEP_GAS_BURST,
+                  owner));
+    };
   }
 
   private static void frag(
@@ -68,10 +78,14 @@ public final class GrenadeBursts {
                     && !candidate.isSpectator()
                     && candidate.getBoundingBox().getCenter().isInRange(at, SHRAPNEL_RADIUS)
                     && clear(world, at, candidate.getBoundingBox().getCenter(), source))) {
-      struck.timeUntilRegen = 0;
+      landEvenJustAfterTheBlast(struck);
       struck.damage(
           world.getDamageSources().create(Explosives.SHRAPNEL, source, owner), SHRAPNEL_DAMAGE);
     }
+  }
+
+  private static void landEvenJustAfterTheBlast(final LivingEntity struck) {
+    struck.timeUntilRegen = 0;
   }
 
   private static void flash(final ServerWorld world, final Vec3d at, @Nullable final Entity owner) {
@@ -102,15 +116,17 @@ public final class GrenadeBursts {
     }
   }
 
-  private static void cloud(
+  private static ExplosiveCloud cloud(
       final ServerWorld world,
       final Vec3d at,
       final ExplosiveCloud.Kind kind,
       final SoundEvent sound,
       @Nullable final Entity owner) {
-    ExplosiveClouds.open(
-        world, kind, at.add(0.0, CLOUD_LIFT, 0.0), owner == null ? null : owner.getUuid());
+    final ExplosiveCloud cloud =
+        ExplosiveClouds.open(
+            world, kind, at.add(0.0, CLOUD_LIFT, 0.0), owner == null ? null : owner.getUuid());
     play(world, at, sound, CLOUD_SOUND_RADIUS);
+    return cloud;
   }
 
   private static boolean clear(

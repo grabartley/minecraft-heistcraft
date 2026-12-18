@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public final class FlashRules {
@@ -8,8 +9,6 @@ public final class FlashRules {
   public static final int BLIND_TICKS = 80;
   public static final double SIDEWAYS_DEGREES = 80.0;
   public static final double UP_DOWN_DEGREES = 60.0;
-  private static final double FULL_TURN = 360.0;
-  private static final double HALF_TURN = 180.0;
 
   private FlashRules() {}
 
@@ -22,16 +21,11 @@ public final class FlashRules {
     }
     final double burstYaw = Math.toDegrees(Math.atan2(-toBurst.x, toBurst.z));
     final double burstPitch = -Math.toDegrees(Math.atan2(toBurst.y, flat));
-    return Math.abs(turn(burstYaw - headYaw)) <= SIDEWAYS_DEGREES
+    return Math.abs(MathHelper.wrapDegrees(burstYaw - headYaw)) <= SIDEWAYS_DEGREES
         && Math.abs(burstPitch - pitch) <= UP_DOWN_DEGREES;
   }
 
   public static boolean reaches(final Vec3d eyes, final Vec3d burst) {
     return eyes.squaredDistanceTo(burst) <= RADIUS * RADIUS;
-  }
-
-  private static double turn(final double degrees) {
-    final double wrapped = ((degrees + HALF_TURN) % FULL_TURN + FULL_TURN) % FULL_TURN;
-    return wrapped - HALF_TURN;
   }
 }

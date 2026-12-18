@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.block.StructureBlock;
-import com.grahambartley.heistcraft.explosive.Sight;
+import com.grahambartley.heistcraft.sight.Sight;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;

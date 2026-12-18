@@ -20,12 +20,11 @@ import net.minecraft.world.World;
 
 public class DetonatorItem extends Item {
 
-  public static final String LINKED_KEY = "heistcraft.detonator.linked";
   public static final String FULL_KEY = "heistcraft.detonator.full";
   public static final String CLEARED_KEY = "heistcraft.detonator.cleared";
   public static final String FIRED_KEY = "heistcraft.detonator.fired";
   public static final String NONE_IN_RANGE_KEY = "heistcraft.detonator.none_in_range";
-  public static final String TOOLTIP_KEY = "item.heistcraft.detonator.links";
+  public static final String LINKS_KEY = "item.heistcraft.detonator.links";
 
   public DetonatorItem(final Settings settings) {
     super(settings);
@@ -67,8 +66,7 @@ public class DetonatorItem extends Item {
       final ItemStack bombs) {
     final DetonatorLink link = linkOf(detonator);
     if (link.id().equals(bombs.get(Explosives.linkedDetonator()))) {
-      user.sendMessage(
-          Text.translatable(LINKED_KEY, link.linked(), DetonatorLink.MOST_BOMBS), true);
+      user.sendMessage(Text.translatable(LINKS_KEY, link.linked(), DetonatorLink.MOST_BOMBS), true);
       return;
     }
     final int taking = link.taking(bombs.getCount());
@@ -85,7 +83,7 @@ public class DetonatorItem extends Item {
     }
     final DetonatorLink now = link.withLinked(taking);
     detonator.set(Explosives.detonatorLink(), now);
-    user.sendMessage(Text.translatable(LINKED_KEY, now.linked(), DetonatorLink.MOST_BOMBS), true);
+    user.sendMessage(Text.translatable(LINKS_KEY, now.linked(), DetonatorLink.MOST_BOMBS), true);
     play(world, user, ExplosiveSoundEvents.DETONATOR_LINK);
   }
 
@@ -96,7 +94,7 @@ public class DetonatorItem extends Item {
     final List<StickyBombEntity> bombs =
         link == null ? List.of() : linkedNear(world, user, link.id());
     if (bombs.isEmpty()) {
-      user.sendMessage(Text.translatable(NONE_IN_RANGE_KEY), true);
+      user.sendMessage(Text.translatable(NONE_IN_RANGE_KEY, (int) DetonatorLink.RANGE), true);
       return;
     }
     bombs.forEach(bomb -> bomb.fire(world));
@@ -127,7 +125,7 @@ public class DetonatorItem extends Item {
       final TooltipType type) {
     final DetonatorLink link = stack.get(Explosives.detonatorLink());
     tooltip.add(
-        Text.translatable(TOOLTIP_KEY, link == null ? 0 : link.linked(), DetonatorLink.MOST_BOMBS)
+        Text.translatable(LINKS_KEY, link == null ? 0 : link.linked(), DetonatorLink.MOST_BOMBS)
             .formatted(Formatting.GRAY));
   }
 }

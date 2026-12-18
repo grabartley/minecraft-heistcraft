@@ -6,8 +6,12 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
@@ -16,6 +20,10 @@ public final class Stuns {
 
   public static final TagKey<EntityType<?>> BOSSES =
       TagKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(HeistCraft.MOD_ID, "bosses"));
+
+  private static final int SEDATED_MOB_TICKS = 1200;
+  private static final int SEDATED_PLAYER_TICKS = 100;
+  private static final int SLOWNESS_IV = 3;
 
   private static volatile AttachmentType<Long> asleepUntil;
   private static volatile AttachmentType<Long> blindUntil;
@@ -37,6 +45,17 @@ public final class Stuns {
     stamp(mob, require(asleepUntil), ticks);
     hold(mob);
     return true;
+  }
+
+  public static void sedate(final LivingEntity entity) {
+    if (entity instanceof PlayerEntity player) {
+      player.addStatusEffect(
+          new StatusEffectInstance(StatusEffects.BLINDNESS, SEDATED_PLAYER_TICKS));
+      player.addStatusEffect(
+          new StatusEffectInstance(StatusEffects.SLOWNESS, SEDATED_PLAYER_TICKS, SLOWNESS_IV));
+    } else if (entity instanceof MobEntity mob && !isAsleep(mob)) {
+      sleep(mob, SEDATED_MOB_TICKS);
+    }
   }
 
   public static boolean isBoss(final Entity entity) {

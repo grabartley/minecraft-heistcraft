@@ -23,6 +23,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +31,6 @@ import org.jetbrains.annotations.Nullable;
 public class StickyBombEntity extends ThrownItemEntity {
 
   public static final int HOST_GRACE_TICKS = 20;
-  private static final float DEGREES = (float) (Math.PI / 180.0);
   private static final String KEY_DETONATOR = "detonator";
   private static final String KEY_BLOCK = "stuck_block";
   private static final String KEY_HOST = "host";
@@ -90,7 +90,8 @@ public class StickyBombEntity extends ThrownItemEntity {
     if (!(getWorld() instanceof ServerWorld world)) {
       return;
     }
-    if (stuckBlock != null && world.getBlockState(stuckBlock).isAir()) {
+    if (stuckBlock != null
+        && world.getBlockState(stuckBlock).getCollisionShape(world, stuckBlock).isEmpty()) {
       loosen();
     } else if (host != null) {
       follow(world);
@@ -110,7 +111,8 @@ public class StickyBombEntity extends ThrownItemEntity {
       loosen();
       return;
     }
-    final Vec3d at = carrier.getPos().add(offset.rotateY(-carrier.getYaw() * DEGREES));
+    final Vec3d at =
+        carrier.getPos().add(offset.rotateY(-carrier.getYaw() * MathHelper.RADIANS_PER_DEGREE));
     setPosition(at.x, at.y, at.z);
   }
 
@@ -141,7 +143,7 @@ public class StickyBombEntity extends ThrownItemEntity {
         struck.getBoundingBox().raycast(getPos(), getPos().add(getVelocity())).orElse(getPos());
     setPosition(at.x, at.y, at.z);
     host = struck.getUuid();
-    offset = at.subtract(struck.getPos()).rotateY(struck.getYaw() * DEGREES);
+    offset = at.subtract(struck.getPos()).rotateY(struck.getYaw() * MathHelper.RADIANS_PER_DEGREE);
     stick();
   }
 

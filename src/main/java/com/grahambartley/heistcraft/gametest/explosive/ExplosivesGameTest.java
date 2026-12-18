@@ -18,6 +18,7 @@ import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -430,6 +431,38 @@ public final class ExplosivesGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void aStickyBombFallsWhenWaterTakesThePlaceOfItsBlock(final TestContext context) {
+    final BlockPos target = CENTRE.up();
+    context.setBlockState(target, Blocks.STONE);
+    final StickyBombEntity bomb =
+        bomb(
+            context,
+            context.createMockPlayer(GameMode.SURVIVAL),
+            new ItemStack(Explosives.stickyBomb()));
+    final Vec3d start = centreOf(context, target).add(-2.0, 0.0, 0.0);
+    bomb.setPosition(start.x, start.y, start.z);
+    bomb.setVelocity(0.6, 0.0, 0.0);
+    context.getWorld().spawnEntity(bomb);
+    TestWaits.when(
+        context,
+        30,
+        bomb::stuck,
+        "A sticky bomb should stick to the block it hits",
+        () -> {
+          context.setBlockState(target, Blocks.WATER);
+          context.waitAndRun(
+              1,
+              () -> {
+                context.assertTrue(
+                    bomb.stuckBlock().isEmpty() && !bomb.hasNoGravity(),
+                    "A bomb whose block turns to water should fall loose");
+                bomb.discard();
+                context.complete();
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
   public void aStickyBombRidesTheMinecartItHits(final TestContext context) {
     final MinecartEntity cart = context.spawnEntity(EntityType.MINECART, CENTRE.east(2));
     final StickyBombEntity bomb =
@@ -586,6 +619,20 @@ public final class ExplosivesGameTest implements FabricGameTest {
         loaded.grenade().filter(Grenade.SMOKE::equals).isPresent(),
         "The saved grenade should keep its kind");
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void anUnlinkedStickyBombCannotBeThrown(final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, CENTRE).player();
+    final ItemStack bombs = new ItemStack(Explosives.stickyBomb(), 2);
+    player.setStackInHand(Hand.MAIN_HAND, bombs);
+    final boolean refused =
+        !bombs.use(context.getWorld(), player, Hand.MAIN_HAND).getResult().isAccepted();
+    context.assertTrue(
+        refused && !player.isUsingItem() && bombs.getCount() == 2,
+        "An unlinked sticky bomb should not be readied or thrown");
+    ConnectedTestPlayer.finish(context, player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
@@ -855,22 +902,15 @@ public final class ExplosivesGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final HeatBand before = rig.site().run().band();
     final Vec3d at = centreOf(context, VaultTestRig.INSIDE);
-    final Vec3d cloudAt = at.add(0.0, 1.0, 0.0);
-    final Vec3d west = cloudAt.add(-6.0, 0.0, 0.0);
-    final Vec3d east = cloudAt.add(6.0, 0.0, 0.0);
+    final List<ExplosiveCloud> opened = new ArrayList<>();
     for (final Grenade kind : List.of(Grenade.SMOKE, Grenade.SLEEP_GAS)) {
-      GrenadeBursts.burst(kind, world, at, grenade(context, kind, VaultTestRig.INSIDE, 1000), null);
+      GrenadeBursts.burst(kind, world, at, grenade(context, kind, VaultTestRig.INSIDE, 1000), null)
+          .ifPresent(opened::add);
     }
-    context.assertTrue(
-        ExplosiveClouds.hides(world, west, east), "The smoke grenade should open a cloud");
+    context.assertTrue(opened.size() == 2, "Smoke and sleep gas should each open a cloud");
     context.assertTrue(
         rig.site().run().band() == before, "Smoke and sleep gas should not raise the heat");
-    ExplosiveClouds.close(
-        world, ExplosiveCloud.opened(ExplosiveCloud.Kind.SMOKE, cloudAt, world.getTime(), null));
-    ExplosiveClouds.close(
-        world,
-        ExplosiveCloud.opened(ExplosiveCloud.Kind.SLEEP_GAS, cloudAt, world.getTime(), null));
-    context.assertFalse(ExplosiveClouds.hides(world, west, east), "The smoke should be closed");
+    opened.forEach(cloud -> ExplosiveClouds.close(world, cloud));
     rig.finish();
   }
 

@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.explosive.ExplosiveCloud;
+import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
@@ -11,6 +13,7 @@ import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.plan.CasedRoom;
 import com.grahambartley.heistcraft.plan.GuardMarking;
 import com.grahambartley.heistcraft.plan.GuardRoute;
+import com.grahambartley.heistcraft.plan.MarkDwell;
 import com.grahambartley.heistcraft.plan.RoomMark;
 import com.grahambartley.heistcraft.plan.RoomMarkKind;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -341,6 +344,64 @@ public final class BlueprintGameTest implements FabricGameTest {
               "The guard's route should be drawn on the Blueprint, got " + routes);
           CrewTestSupport.disband(world.getServer(), marker, mate);
           rig.finish(marker, mate, stranger);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 40)
+  public void aGuardInSmokeIsNotMarkedUntilTheSmokeClears(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    final TurnkeyEntity guard =
+        VaultEnemySupport.stationed(context, rig, VaultEnemies.TURNKEY, GUARD_POST);
+    guard.setAiDisabled(true);
+    final ServerPlayerEntity marker = standingStill(context, "blueprint-smoked", WATCHER);
+    marker.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.SPYGLASS));
+    marker.setStackInHand(Hand.OFF_HAND, boundTo(world, rig.site()));
+    marker.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, guard.getEyePos());
+    marker.setCurrentHand(Hand.MAIN_HAND);
+    final ExplosiveCloud smoke =
+        ExplosiveClouds.open(world, ExplosiveCloud.Kind.SMOKE, guard.getEyePos(), null);
+    context.waitAndRun(
+        MarkDwell.MARK_TICKS + 20,
+        () -> {
+          context.assertFalse(
+              GuardMarking.seenBy(marker).contains(guard.getId()),
+              "A guard inside smoke should not be marked");
+          ExplosiveClouds.close(world, smoke);
+          TestWaits.when(
+              context,
+              MarkDwell.MARK_TICKS + 20,
+              () -> GuardMarking.seenBy(marker).contains(guard.getId()),
+              "The guard should be marked once the smoke clears",
+              () -> rig.finish(marker));
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 80)
+  public void aRoomBehindSmokeIsNotCasedUntilTheSmokeClears(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    withHall(context, rig);
+    final ServerPlayerEntity player = standingStill(context, "blueprint-smoke-caser", WATCHER);
+    final Vec3d focus = Vec3d.ofCenter(context.getAbsolutePos(new BlockPos(5, 2, 7)));
+    player.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, focus);
+    player.setStackInHand(Hand.MAIN_HAND, boundTo(world, rig.site()));
+    final ExplosiveCloud smoke =
+        ExplosiveClouds.open(
+            world, ExplosiveCloud.Kind.SMOKE, player.getEyePos().add(focus).multiply(0.5), null);
+    context.waitAndRun(
+        CASE_TICKS + 20,
+        () -> {
+          context.assertTrue(
+              recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+              "A room behind smoke should not be cased");
+          ExplosiveClouds.close(world, smoke);
+          TestWaits.when(
+              context,
+              CASE_TICKS + 20,
+              () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+              "The room should be cased once the smoke clears",
+              () -> rig.finish(player));
         });
   }
 }

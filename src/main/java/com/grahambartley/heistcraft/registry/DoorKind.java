@@ -32,6 +32,13 @@ public enum DoorKind {
     return rises() || this == DRAWBRIDGE || this == VAULT || this == CAMOUFLAGE;
   }
 
+  public boolean swingsALeaf() {
+    return switch (this) {
+      case MULTI_BLOCK, BOOKSHELF, CAMOUFLAGE, DYED, DUTCH, PET, VAULT, DRAWBRIDGE -> true;
+      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, SALOON -> false;
+    };
+  }
+
   public boolean parts() {
     return this == CURTAIN || this == AUTOMATIC;
   }

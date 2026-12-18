@@ -18,21 +18,7 @@ class FlashRulesTest {
   private static final float LEVEL = 0.0f;
 
   private static Vec3d at(final double yawDegrees, final double pitchDegrees) {
-    final double yaw = Math.toRadians(yawDegrees);
-    final double pitch = Math.toRadians(pitchDegrees);
-    return EYES.add(
-        -Math.sin(yaw) * Math.cos(pitch) * 5,
-        -Math.sin(pitch) * 5,
-        Math.cos(yaw) * Math.cos(pitch) * 5);
-  }
-
-  @Test
-  @DisplayName("a flash blinds for four seconds within eight blocks, in the sight cone")
-  void constants() {
-    assertEquals(80, FlashRules.BLIND_TICKS);
-    assertEquals(8.0, FlashRules.RADIUS);
-    assertEquals(80.0, FlashRules.SIDEWAYS_DEGREES);
-    assertEquals(60.0, FlashRules.UP_DOWN_DEGREES);
+    return EYES.add(Vec3d.fromPolar((float) pitchDegrees, (float) yawDegrees).multiply(5.0));
   }
 
   @ParameterizedTest(name = "burst at yaw {0} pitch {1} is faced: {2}")

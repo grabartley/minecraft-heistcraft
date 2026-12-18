@@ -9,8 +9,6 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.EntityEffectParticleEffect;
@@ -23,9 +21,6 @@ import org.jetbrains.annotations.Nullable;
 
 public final class ExplosiveClouds {
 
-  public static final int SLEEP_TICKS = 1200;
-  public static final int GAS_EFFECT_TICKS = 100;
-  public static final int SLOWNESS_IV = 3;
   private static final int PUFF_EVERY = 2;
   private static final double SIGHT_REACH = 32.0;
   private static final int SMOKE_PUFFS = 14;
@@ -59,7 +54,7 @@ public final class ExplosiveClouds {
     }
   }
 
-  public static void clear() {
+  private static void clear() {
     CLOUDS.clear();
   }
 
@@ -97,15 +92,11 @@ public final class ExplosiveClouds {
     if (cloud.kind() != ExplosiveCloud.Kind.SLEEP_GAS) {
       return;
     }
-    if (inside instanceof PlayerEntity player) {
-      if (GrenadeTargets.affects(world, cloud.owner(), player)) {
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, GAS_EFFECT_TICKS));
-        player.addStatusEffect(
-            new StatusEffectInstance(StatusEffects.SLOWNESS, GAS_EFFECT_TICKS, SLOWNESS_IV));
-      }
-    } else if (inside instanceof MobEntity mob && !Stuns.isAsleep(mob)) {
-      Stuns.sleep(mob, SLEEP_TICKS);
+    if (inside instanceof PlayerEntity player
+        && !GrenadeTargets.affects(world, cloud.owner(), player)) {
+      return;
     }
+    Stuns.sedate(inside);
   }
 
   private static void loseSightThrough(final ServerWorld world, final ExplosiveCloud cloud) {

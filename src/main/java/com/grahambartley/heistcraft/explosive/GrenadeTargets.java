@@ -7,20 +7,39 @@ import org.jetbrains.annotations.Nullable;
 
 public final class GrenadeTargets {
 
+  public enum Thrower {
+    NONE_OR_SELF,
+    ONLINE_PLAYER,
+    OTHER_ENTITY,
+    GONE
+  }
+
   private GrenadeTargets() {}
 
   public static boolean affects(
       final ServerWorld world, @Nullable final UUID thrower, final PlayerEntity victim) {
-    if (victim.isCreative() || victim.isSpectator()) {
-      return false;
-    }
+    final boolean exempt = victim.isCreative() || victim.isSpectator();
+    final boolean pvp = world.getServer().isPvpEnabled();
     if (thrower == null || thrower.equals(victim.getUuid())) {
-      return true;
+      return affects(exempt, Thrower.NONE_OR_SELF, false, pvp);
     }
     final PlayerEntity owner = world.getServer().getPlayerManager().getPlayer(thrower);
     if (owner != null) {
-      return owner.shouldDamagePlayer(victim);
+      return affects(exempt, Thrower.ONLINE_PLAYER, owner.shouldDamagePlayer(victim), pvp);
     }
-    return world.getEntity(thrower) != null || world.getServer().isPvpEnabled();
+    final Thrower kind = world.getEntity(thrower) != null ? Thrower.OTHER_ENTITY : Thrower.GONE;
+    return affects(exempt, kind, false, pvp);
+  }
+
+  public static boolean affects(
+      final boolean exempt, final Thrower thrower, final boolean ownerMayHurt, final boolean pvp) {
+    if (exempt) {
+      return false;
+    }
+    return switch (thrower) {
+      case NONE_OR_SELF, OTHER_ENTITY -> true;
+      case ONLINE_PLAYER -> ownerMayHurt;
+      case GONE -> pvp;
+    };
   }
 }

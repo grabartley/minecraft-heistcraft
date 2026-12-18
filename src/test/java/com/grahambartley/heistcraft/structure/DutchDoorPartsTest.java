@@ -64,7 +64,12 @@ class DutchDoorPartsTest {
     final double split = DutchDoorParts.firstUpperRow(height) * PIXELS;
     final JsonObject rails = recipe.getAsJsonObject("layout").getAsJsonObject("rails");
     assertEquals(split, byHeight(rails.get("at"), height));
-    final JsonObject shelf = recipe.getAsJsonArray("parts").get(4).getAsJsonObject();
+    final JsonObject shelf =
+        recipe.getAsJsonArray("parts").asList().stream()
+            .map(JsonElement::getAsJsonObject)
+            .filter(part -> part.get("material").getAsString().equals("@v:block/stripped_oak_log"))
+            .findFirst()
+            .orElseThrow();
     assertEquals(
         split, byHeight(shelf.get("at"), height) + shelf.get("thickness").getAsDouble() / 2);
   }

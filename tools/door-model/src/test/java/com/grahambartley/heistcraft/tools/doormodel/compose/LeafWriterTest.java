@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class LeafWriterTest {
 
@@ -92,9 +92,9 @@ class LeafWriterTest {
     final int written = LeafWriter.write("test_door", recipe, assets);
     final Map<String, Object> index =
         JsonReader.object(assets.resolve("door_leaves/test_door.json"));
-    assertEquals(DyedLeaves.DYES.subList(1, DyedLeaves.DYES.size()), index.get(DyedLeaves.KEY));
+    assertEquals(DyedLeaves.COLOURS, index.get(DyedLeaves.KEY));
     final Path folder = assets.resolve("models/block/leaf/test_door");
-    for (final String dye : DyedLeaves.DYES.subList(1, DyedLeaves.DYES.size())) {
+    for (final String dye : DyedLeaves.COLOURS) {
       assertEquals(written, names(folder.resolve(dye)).size(), dye);
     }
   }
@@ -116,7 +116,7 @@ class LeafWriterTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"keep_door", "gold_door", "glass_door"})
+  @MethodSource("recipes")
   void theShippedLeavesAreWhatTheRecipeComposesToday(final String style, @TempDir final Path assets)
       throws IOException {
     final Path shipped = Path.of("../../src/main/resources/assets/heistcraft");
@@ -134,9 +134,17 @@ class LeafWriterTest {
     }
   }
 
+  static Stream<String> recipes() throws IOException {
+    return names(Path.of("recipes")).stream().map(name -> name.replace(".json", ""));
+  }
+
   private static List<String> names(final Path folder) throws IOException {
-    try (Stream<Path> listed = Files.list(folder)) {
-      return listed.map(file -> file.getFileName().toString()).sorted().toList();
+    try (Stream<Path> listed = Files.walk(folder)) {
+      return listed
+          .filter(Files::isRegularFile)
+          .map(file -> folder.relativize(file).toString())
+          .sorted()
+          .toList();
     }
   }
 

@@ -1,21 +1,27 @@
 package com.grahambartley.heistcraft.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.dye.DoorDye;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class LeafIndexTest {
@@ -174,5 +180,19 @@ class LeafIndexTest {
         FLAPPED.pieces().stream()
             .map(id -> id.getPath().substring("block/leaf/pet_door/".length()))
             .toList());
+  }
+
+  static Stream<Path> shippedIndexes() throws IOException {
+    return Files.list(Path.of("src/main/resources/assets/heistcraft/door_leaves")).sorted();
+  }
+
+  @ParameterizedTest
+  @MethodSource("shippedIndexes")
+  @DisplayName("every shipped leaf index reads, so no door falls back to its cells in game")
+  void everyShippedIndexReads(final Path file) throws IOException {
+    final String style = file.getFileName().toString().replace(".json", "");
+    final LeafIndex index =
+        LeafIndex.parse(style, JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+    assertFalse(index.pieces().isEmpty(), style);
   }
 }

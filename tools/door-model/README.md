@@ -171,7 +171,7 @@ A preview is built from the shipped models, not from the project, so it also cat
 | `noSplit` | off | Make an even width door one wide leaf instead of a double door |
 | `wall` | none | A vanilla texture to set each door into, such as `block/sandstone` |
 | `dyes` | none | `stained_glass_door` only: one dye per size, such as `red,blue,undyed` |
-| `flap` | `shut` | `pet_door` only: the state of the flap, `shut`, `forward` or `back`. Whole leaves draw the flap shut only, so the others are for its old cell models |
+| `flap` | `shut` | `pet_door` only: the state of the flap, `shut`, or swung 45 degrees `forward` or `back` about its hinge |
 | `mechanism` | off | `vault_door` only: add the collar and wheel at each leaf's centre |
 | `perRow` | `0` | Start a new row above after this many sizes, so one render can hold every size. `0` keeps one row |
 | `out` | `~/blockbench/heistcraft/previews/<style>.bbmodel` | Where to write the preview |

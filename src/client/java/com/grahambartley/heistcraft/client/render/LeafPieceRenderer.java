@@ -1,13 +1,9 @@
 package com.grahambartley.heistcraft.client.render;
 
-import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.DoorModelTurn;
-import com.grahambartley.heistcraft.dye.DoorDye;
-import com.grahambartley.heistcraft.structure.DoorStructure;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
@@ -18,7 +14,6 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
@@ -34,26 +29,13 @@ public final class LeafPieceRenderer {
 
   public static void cell(
       final World world,
-      final BaseDoorBlock block,
-      final DoorStructure structure,
-      final int column,
-      final int row,
-      final boolean flap,
-      final DoorDye dye,
+      final Optional<BakedModel> piece,
       final BlockState state,
       final BlockPos lit,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
       final Random random) {
     final VertexConsumer buffer = consumers.getBuffer(RenderLayers.getMovingBlockLayer(state));
-    final String style = Registries.BLOCK.getId(block).getPath();
-    final int leafWidth = structure.leafWidth(structure.leafOf(column));
-    final int local = structure.leafLocalIndex(column);
-    final DoorHinge hinge = state.get(DoorBlock.HINGE);
-    final Optional<BakedModel> piece =
-        flap
-            ? WholeLeafModels.flapPiece(style, leafWidth, structure.height(), local, hinge, dye)
-            : WholeLeafModels.piece(style, leafWidth, structure.height(), local, row, hinge, dye);
     if (piece.isPresent()) {
       render(world, piece.get(), state, lit, matrices, buffer, random);
       return;

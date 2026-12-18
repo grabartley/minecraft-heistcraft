@@ -11,6 +11,8 @@ import java.util.Optional;
 public final class DoorStager {
 
   private static final String PET_FLAP = "heistcraft:block/mechanism/pet_flap";
+  private static final List<Object> FLAP_PIVOT = Docs.numbers(1.5, 7.0, 8.0);
+  private static final double FLAP_SWING = 45.0;
 
   private DoorStager() {}
 
@@ -74,11 +76,7 @@ public final class DoorStager {
         final List<Map<String, Object>> docs = new ArrayList<>();
         docs.add(stage.resolve(piece.orElse((String) variant.get("model"))));
         if (flap && piece.isPresent()) {
-          if (!"shut".equals(want.get("flap"))) {
-            throw new IllegalArgumentException(
-                style + " draws its flap from whole leaves, which preview it shut only");
-          }
-          docs.add(stage.resolve(PET_FLAP));
+          docs.add(swung(stage.resolve(PET_FLAP), (String) want.get("flap")));
         }
         final long yRotation = ((Number) variant.getOrDefault("y", 0L)).longValue();
         final long hinge = leaf == 0 ? 0 : width - 1;
@@ -89,5 +87,32 @@ public final class DoorStager {
         docs.forEach(doc -> stage.add(doc, yRotation, at));
       }
     }
+  }
+
+  static Map<String, Object> swung(final Map<String, Object> flap, final String state) {
+    final double angle =
+        switch (state) {
+          case "shut" -> 0.0;
+          case "forward" -> FLAP_SWING;
+          case "back" -> -FLAP_SWING;
+          default ->
+              throw new IllegalArgumentException("A flap is shut, forward or back, not " + state);
+        };
+    if (angle == 0.0) {
+      return flap;
+    }
+    final Map<String, Object> rotation = new LinkedHashMap<>();
+    rotation.put("origin", FLAP_PIVOT);
+    rotation.put("axis", "z");
+    rotation.put("angle", angle);
+    final List<Object> elements = new ArrayList<>();
+    for (final Object element : Docs.list(flap.get("elements"))) {
+      final Map<String, Object> turned = new LinkedHashMap<>(Docs.map(element));
+      turned.put("rotation", rotation);
+      elements.add(turned);
+    }
+    final Map<String, Object> out = new LinkedHashMap<>(flap);
+    out.put("elements", elements);
+    return out;
   }
 }

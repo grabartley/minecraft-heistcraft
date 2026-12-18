@@ -56,7 +56,7 @@ public final class LeafWriter {
     index.put("sizes", sizes);
     if (DyedLeaves.dyed(recipe)) {
       DyedLeaves.write(style, recipe, pieces, folder);
-      index.put(DyedLeaves.KEY, DyedLeaves.DYES.subList(1, DyedLeaves.DYES.size()));
+      index.put(DyedLeaves.KEY, DyedLeaves.COLOURS);
     }
     BlockModels.write(assets.resolve(INDEXES).resolve(style + ".json"), index);
     return pieces.size();

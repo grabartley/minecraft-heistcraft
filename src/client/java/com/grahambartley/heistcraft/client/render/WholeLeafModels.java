@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.minecraft.block.enums.DoorHinge;
@@ -39,13 +40,7 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int row,
       final DoorHinge hinge,
       final DoorDye dye) {
-    final LeafIndex index = loaded.get(style);
-    if (index == null) {
-      return Optional.empty();
-    }
-    return index
-        .piece(leafWidth, height, column, row, hinge, dye)
-        .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
+    return baked(style, index -> index.piece(leafWidth, height, column, row, hinge, dye));
   }
 
   public static Optional<BakedModel> flapPiece(
@@ -55,12 +50,13 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int column,
       final DoorHinge hinge,
       final DoorDye dye) {
-    final LeafIndex index = loaded.get(style);
-    if (index == null) {
-      return Optional.empty();
-    }
-    return index
-        .flapPiece(leafWidth, height, column, hinge, dye)
+    return baked(style, index -> index.flapPiece(leafWidth, height, column, hinge, dye));
+  }
+
+  private static Optional<BakedModel> baked(
+      final String style, final Function<LeafIndex, Optional<Identifier>> lookup) {
+    return Optional.ofNullable(loaded.get(style))
+        .flatMap(lookup)
         .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
   }
 

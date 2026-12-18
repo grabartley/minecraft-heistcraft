@@ -15,6 +15,7 @@ public final class DyedLeaves {
   public static final String UNDYED = "undyed";
   public static final List<String> DYES =
       Stream.concat(Stream.of(UNDYED), DoorMaterials.DYES.stream()).toList();
+  public static final List<String> COLOURS = DYES.subList(1, DYES.size());
   private static final String DYE = "<dye>";
 
   private DyedLeaves() {}
@@ -46,7 +47,7 @@ public final class DyedLeaves {
       final Map<String, Map<String, Object>> pieces,
       final Path folder) {
     final String from = texture(recipe, UNDYED);
-    for (final String dye : DYES.subList(1, DYES.size())) {
+    for (final String dye : COLOURS) {
       final String to = texture(recipe, dye);
       for (final Map.Entry<String, Map<String, Object>> piece : pieces.entrySet()) {
         BlockModels.write(

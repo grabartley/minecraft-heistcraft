@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.type.AttributeModifierSlot;
@@ -55,6 +56,17 @@ public class CrowbarItem extends Item {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> PRYING.clear());
     ServerPlayConnectionEvents.DISCONNECT.register(
         (handler, server) -> PRYING.remove(handler.getPlayer().getUuid()));
+    UseBlockCallback.EVENT.register(CrowbarItem::pryBeforeTheBlockOpens);
+  }
+
+  static ActionResult pryBeforeTheBlockOpens(
+      final PlayerEntity player, final World world, final Hand hand, final BlockHitResult hit) {
+    final ItemStack stack = player.getStackInHand(hand);
+    if (player.isSpectator() || !(stack.getItem() instanceof CrowbarItem)) {
+      return ActionResult.PASS;
+    }
+    final ActionResult result = stack.useOnBlock(new ItemUsageContext(player, hand, hit));
+    return world.isClient && result.isAccepted() ? ActionResult.SUCCESS : result;
   }
 
   public static AttributeModifiersComponent strikes() {

@@ -44,6 +44,7 @@ import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
@@ -51,6 +52,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -327,6 +329,26 @@ public final class HeistGearGameTest implements FabricGameTest {
     context.expectBlock(Blocks.BARREL, MIDDLE);
     hold(player, 1);
     context.expectBlock(Blocks.AIR, MIDDLE);
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aCrowbarRightClickOnABarrelThatIsNoCrateOpensTheBarrel(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.BARREL);
+    final ServerPlayerEntity player = prier(context);
+    final BlockPos barrel = context.getAbsolutePos(MIDDLE);
+    player.interactionManager.interactBlock(
+        player,
+        context.getWorld(),
+        player.getMainHandStack(),
+        Hand.MAIN_HAND,
+        new BlockHitResult(Vec3d.ofCenter(barrel), Direction.UP, barrel, false));
+    context.assertFalse(player.isUsingItem(), "A barrel outside the crate tag is not pried");
+    context.assertTrue(
+        player.currentScreenHandler instanceof GenericContainerScreenHandler,
+        "The barrel should open as it would for any other item");
+    player.closeHandledScreen();
+    context.expectBlock(Blocks.BARREL, MIDDLE);
     ConnectedTestPlayer.finish(context, player);
   }
 

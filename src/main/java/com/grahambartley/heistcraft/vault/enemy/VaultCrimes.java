@@ -12,11 +12,12 @@ public final class VaultCrimes {
 
   private VaultCrimes() {}
 
-  public static Optional<HeatSource> of(final boolean picking, final boolean staffOnly) {
+  public static Optional<HeatSource> of(
+      final boolean picking, final boolean staffOnly, final boolean disguised) {
     if (picking) {
       return Optional.of(HeatSource.PICKING_SEEN);
     }
-    return staffOnly ? Optional.of(HeatSource.TRESPASS) : Optional.empty();
+    return staffOnly && !disguised ? Optional.of(HeatSource.TRESPASS) : Optional.empty();
   }
 
   public static boolean isStaffOnly(final VaultSite site, final BlockPos pos) {

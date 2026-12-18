@@ -26,7 +26,8 @@ public enum VaultFixture implements StringIdentifiable {
   WAY_OUT("way_out"),
   CHAIN("chain"),
   CATALYST("catalyst"),
-  DROWNED_POST("drowned_post");
+  DROWNED_POST("drowned_post"),
+  LOCKER("locker");
 
   public static final Codec<VaultFixture> CODEC =
       StringIdentifiable.createCodec(VaultFixture::values);

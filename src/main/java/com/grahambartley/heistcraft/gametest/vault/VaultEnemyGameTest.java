@@ -20,6 +20,7 @@ import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.BellringerEntity;
 import com.grahambartley.heistcraft.vault.enemy.ClerkEntity;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.RingBellGoal;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
@@ -57,6 +58,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final BlockPos WARDED_BELL = new BlockPos(1, 1, 7);
   private static final int ALMOST_ONE_HEAT_IN_TENTHS = 9;
   private static final int HOLDS_FOR_TICKS = 60;
+  private static final int MOST_TICKS_TO_RING = 40;
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
@@ -333,6 +335,25 @@ public final class VaultEnemyGameTest implements FabricGameTest {
                       "The bell should swing");
                   rig.finish();
                 }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBellringerWhoHasRungTicksOnSafely(TestContext context) {
+    final VaultTestRig rig = belled(context, rig(context), RIGHT_FAR);
+    final BellringerEntity ringer = stationed(context, rig, VaultEnemies.BELLRINGER, RIGHT);
+    ringer.setAiDisabled(true);
+    rig.heatTo(30);
+    final RingBellGoal goal = new RingBellGoal(ringer);
+    context.assertTrue(goal.canStart(), "A Bellringer beside the pull should go for it");
+    goal.start();
+    final BellBlockEntity bell = (BellBlockEntity) context.getBlockEntity(RIGHT_FAR.up(HIGH_BELL));
+    for (int tick = 0; tick < MOST_TICKS_TO_RING && !bell.ringing; tick++) {
+      goal.tick();
+    }
+    context.assertTrue(bell.ringing, "The Bellringer should have rung the bell");
+    goal.tick();
+    context.assertFalse(goal.canStart(), "A Bellringer does not go back to ring at alarm");
+    rig.finish();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

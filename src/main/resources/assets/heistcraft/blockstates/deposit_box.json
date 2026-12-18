@@ -347,6 +347,92 @@
     {
       "when": {
         "facing": "north",
+        "kind": "locker",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "kind": "locker",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "kind": "locker",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "kind": "locker",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "kind": "locker",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "kind": "locker",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "kind": "locker",
+        "open": "false"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "kind": "locker",
+        "open": "true"
+      },
+      "apply": {
+        "model": "heistcraft:block/deposit_box_locker_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
         "lock": "gold",
         "open": "false"
       },

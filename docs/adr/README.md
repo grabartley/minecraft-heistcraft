@@ -89,6 +89,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0086](0086-a-vault-type-is-data.md) | A vault type is data |
 | [0087](0087-crews-are-a-server-roster-and-roles-belong-to-a-plan.md) | Crews are a server roster and roles belong to a plan |
 | [0088](0088-heist-gear-ships-before-the-systems-it-feeds.md) | Heist gear ships before the systems it feeds |
+| [0089](0089-a-disguise-is-a-per-player-cover-kept-beside-the-run.md) | A disguise is a per player cover kept beside the run |
 
 ## Writing A New Record
 

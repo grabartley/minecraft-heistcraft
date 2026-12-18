@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.List;
 import net.minecraft.entity.Entity;
@@ -31,8 +32,12 @@ public final class VaultWitnesses {
   public static boolean caught(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
     final List<CountingOrderEntity> witnesses = of(world, site, player);
+    if (witnesses.isEmpty()) {
+      return false;
+    }
     witnesses.forEach(CountingOrderEntity::witnessedCrime);
-    return !witnesses.isEmpty();
+    CoverBlowing.crimeSeen(world, site, player);
+    return true;
   }
 
   private static boolean sees(final CountingOrderEntity npc, final ServerPlayerEntity player) {

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.client.gui.heat;
 
+import com.grahambartley.heistcraft.network.CoverPayload;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ public final class HeatReadout {
   public static final int JOLT_TICKS = 8;
 
   private VaultHeatPayload reading = VaultHeatPayload.OUTSIDE;
+  private CoverPayload cover = CoverPayload.NONE;
   private final List<HeatRiseLine> lines = new ArrayList<>();
   private long joltedAt = Long.MIN_VALUE / 2;
 
@@ -18,6 +20,7 @@ public final class HeatReadout {
     reading = received;
     if (!received.inside()) {
       lines.clear();
+      cover = CoverPayload.NONE;
       return;
     }
     if (received.rise() > 0) {
@@ -40,8 +43,16 @@ public final class HeatReadout {
     }
   }
 
+  public void receiveCover(final CoverPayload received) {
+    cover = received;
+  }
+
   public VaultHeatPayload reading() {
     return reading;
+  }
+
+  public CoverPayload cover() {
+    return cover;
   }
 
   public List<HeatRiseLine> linesAt(final long now) {
@@ -56,6 +67,7 @@ public final class HeatReadout {
 
   public void clear() {
     reading = VaultHeatPayload.OUTSIDE;
+    cover = CoverPayload.NONE;
     lines.clear();
   }
 }

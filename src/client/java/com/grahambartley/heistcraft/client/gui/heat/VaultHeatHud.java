@@ -4,7 +4,9 @@ import com.grahambartley.heistcraft.HeistCraftClient;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.crew.CrewMate;
 import com.grahambartley.heistcraft.crew.CrewState;
+import com.grahambartley.heistcraft.network.CoverPayload;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
+import com.grahambartley.heistcraft.vault.disguise.CoverState;
 import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import java.util.List;
@@ -35,6 +37,7 @@ public final class VaultHeatHud {
   private static final int LINE_HEIGHT = 10;
   private static final int LINES_TOP = 8;
   private static final int CREW_TEXT_GAP = 2;
+  private static final int COVER_TEXT_HEIGHT = 8;
   private static final int MARK_COLOR = 0xFF000000;
   private static final int TROUGH_COLOR = 0xFF1A1A1A;
   private static final int WHITE = 0xFFFFFFFF;
@@ -46,6 +49,10 @@ public final class VaultHeatHud {
   public static void register() {
     HudRenderCallback.EVENT.register(VaultHeatHud::render);
     ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> READOUT.clear());
+  }
+
+  public static void receiveCover(final CoverPayload payload) {
+    READOUT.receiveCover(payload);
   }
 
   public static void receive(final VaultHeatPayload payload) {
@@ -80,8 +87,35 @@ public final class VaultHeatHud {
     context.drawText(font, title, textLeft, TOP, WHITE, true);
     drawBar(context, reading, textLeft, TOP + BAR_TOP, textWidth);
     context.drawText(font, clean, textLeft, TOP + CLEAN_TOP, WHITE, true);
-    final int crewBottom = drawCrew(context, font, TOP + PANEL_HEIGHT + LINES_TOP);
+    final int coverBottom = drawCover(context, font, TOP + PANEL_HEIGHT + LINES_TOP);
+    final int crewBottom = drawCrew(context, font, coverBottom);
     drawLines(context, font, crewBottom, now, counter.getTickDelta(false));
+  }
+
+  private static int drawCover(final DrawContext context, final TextRenderer font, final int top) {
+    final CoverPayload cover = READOUT.cover();
+    if (cover.state() == CoverState.NONE) {
+      return top;
+    }
+    final boolean held = cover.state() == CoverState.HELD;
+    final Text label =
+        Text.translatable("heistcraft.hud.cover." + cover.state().key())
+            .formatted(held ? Formatting.GRAY : Formatting.RED);
+    final int width = Math.max(MIN_TEXT_WIDTH, font.getWidth(label));
+    final int height = held ? BAR_TOP + BAR_HEIGHT : COVER_TEXT_HEIGHT;
+    TooltipBackgroundRenderer.render(context, LEFT, top, width, height, 0);
+    context.drawText(font, label, LEFT, top, WHITE, true);
+    if (held) {
+      final int barTop = top + BAR_TOP;
+      context.fill(LEFT, barTop, LEFT + width, barTop + BAR_HEIGHT, TROUGH_COLOR);
+      context.fill(
+          LEFT,
+          barTop,
+          LEFT + SuspicionGauge.pixelAt(cover.suspicion(), width),
+          barTop + BAR_HEIGHT,
+          SuspicionGauge.color(cover.suspicion()));
+    }
+    return top + height + LINES_TOP;
   }
 
   private static int drawCrew(final DrawContext context, final TextRenderer font, final int top) {

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
@@ -406,6 +407,52 @@ public final class VaultLootGameTest implements FabricGameTest {
     context.assertFalse(
         StolenStamp.isStolen(new ItemStack(Items.OAK_LOG)), "Plain items stay plain");
     rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aFootlockerStaysShutUntilTheAlarm(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.LOCKER, BOX);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.LOCKER);
+    final ServerPlayerEntity player = survivor(context);
+    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM - 1);
+    VaultLootSupport.use(context, player, BOX);
+    context.assertFalse(
+        VaultLootSupport.isViewing(player), "A footlocker stays shut before the alarm");
+    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    VaultLootSupport.use(context, player, BOX);
+    context.assertTrue(VaultLootSupport.isViewing(player), "A footlocker opens at the alarm");
+    player.closeHandledScreen();
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aFootlockerPaysEachPlayerTheirOwnStolenShare(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.LOCKER, BOX);
+    VaultLootSupport.place(context, BOX, DepositBoxKind.LOCKER);
+    final ServerPlayerEntity first = survivor(context);
+    final ServerPlayerEntity second = survivor(context);
+    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    VaultLootSupport.use(context, first, BOX);
+    VaultLootSupport.use(context, second, BOX);
+    final List<ItemStack> firstShare = VaultLootSupport.shown(first);
+    context.assertTrue(
+        !firstShare.isEmpty() && !VaultLootSupport.shown(second).isEmpty(),
+        "Each player should see a roll from the footlocker");
+    context.assertTrue(
+        firstShare.stream()
+            .allMatch(stack -> StolenStamp.isStolen(stack) == stack.isOf(Items.EMERALD)),
+        "Only emeralds from a footlocker are stamped stolen");
+    VaultLootSupport.takeEverything(first);
+    first.closeHandledScreen();
+    second.closeHandledScreen();
+    context.assertTrue(
+        rig.site().run().boxesLootedBy(first.getUuid()) == 1,
+        "Emptying a footlocker counts as a box taken");
+    VaultLootSupport.use(context, first, BOX);
+    context.assertTrue(
+        VaultLootSupport.shown(first).isEmpty(), "A taken footlocker share does not roll again");
+    first.closeHandledScreen();
+    rig.finish(first, second);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

@@ -10,28 +10,33 @@ import org.junit.jupiter.api.Test;
 
 class HeistOptionsTest {
 
-  private static ConfigOption<HeistCraftConfig> crewMaxSize() {
-    return HeistOptions.section().option(HeistOptions.CREW_MAX_SIZE).orElseThrow();
+  private static final HeistCraftConfig CHANGED =
+      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250));
+
+  private static ConfigOption<HeistCraftConfig> option(final String id) {
+    return HeistOptions.section().option(id).orElseThrow();
   }
 
   @Test
-  @DisplayName("the crew size reads its own field")
+  @DisplayName("each option reads its own field")
   void readsItsField() {
-    assertEquals(
-        "6", crewMaxSize().displayValue(HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6))));
+    assertEquals("6", option(HeistOptions.CREW_MAX_SIZE).displayValue(CHANGED));
+    assertEquals("250", option(HeistOptions.SUSPICION_GAIN).displayValue(CHANGED));
   }
 
   @Test
-  @DisplayName("the crew size defaults as the table says")
+  @DisplayName("each option defaults as the table says")
   void defaultsAsTheTableSays() {
-    assertEquals("4", crewMaxSize().displayValue(HeistCraftConfig.DEFAULT));
+    assertEquals("4", option(HeistOptions.CREW_MAX_SIZE).displayValue(HeistCraftConfig.DEFAULT));
+    assertEquals("100", option(HeistOptions.SUSPICION_GAIN).displayValue(HeistCraftConfig.DEFAULT));
   }
 
   @Test
   @DisplayName("the section is the heists section and holds only what is built")
   void sectionIsHeists() {
     assertEquals("heists", HeistOptions.section().id());
-    assertTrue(HeistOptions.options().contains(crewMaxSize()));
-    assertEquals(1, HeistOptions.options().size());
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.CREW_MAX_SIZE)));
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.SUSPICION_GAIN)));
+    assertEquals(2, HeistOptions.options().size());
   }
 }

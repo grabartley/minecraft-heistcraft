@@ -76,6 +76,9 @@ public final class RingBellGoal extends Goal {
 
   @Override
   public void tick() {
+    if (pull == null) {
+      return;
+    }
     mob.getLookControl().lookAt(pull.toCenterPos());
     if (hauling > 0) {
       hauling--;

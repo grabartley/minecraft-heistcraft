@@ -68,7 +68,8 @@ class ConfigJsonSectionsTest {
             ConfigJsonSections.LOCKSMITH,
             HeistCraftConfig.DEFAULT.withLocksmith(new LocksmithConfig(false, false, false, 4))),
         Arguments.of(
-            ConfigJsonSections.HEISTS, HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(7))));
+            ConfigJsonSections.HEISTS,
+            HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(7, 250))));
   }
 
   @ParameterizedTest

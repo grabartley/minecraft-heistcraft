@@ -30,6 +30,7 @@ public final class ConfigJsonSections {
   static final String KEY_STOLEN_ONLY = "stolenOnly";
   static final String KEY_HEISTS = "heists";
   static final String KEY_CREW_MAX_SIZE = "crewMaxSize";
+  static final String KEY_SUSPICION_GAIN = "suspicionGain";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -405,11 +406,14 @@ public final class ConfigJsonSections {
   private static JsonObject heistsJson(final HeistConfig config) {
     final JsonObject section = new JsonObject();
     section.addProperty(KEY_CREW_MAX_SIZE, config.crewMaxSize());
+    section.addProperty(KEY_SUSPICION_GAIN, config.suspicionGain());
     return section;
   }
 
   private static HeistConfig readHeists(final JsonObject object) {
-    return new HeistConfig(readInt(object, KEY_CREW_MAX_SIZE, HeistConfig.DEFAULT_CREW_MAX_SIZE));
+    return new HeistConfig(
+        readInt(object, KEY_CREW_MAX_SIZE, HeistConfig.DEFAULT_CREW_MAX_SIZE),
+        readInt(object, KEY_SUSPICION_GAIN, HeistConfig.DEFAULT_SUSPICION_GAIN));
   }
 
   private static FenceConfig readFence(final JsonObject object) {

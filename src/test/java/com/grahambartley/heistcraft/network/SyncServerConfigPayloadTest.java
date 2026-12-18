@@ -79,7 +79,7 @@ class SyncServerConfigPayloadTest {
             .withSwitches(new SwitchConfig(false, 40, false, false))
             .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false))
             .withLocksmith(new LocksmithConfig(false, false, false, 4))
-            .withHeists(new HeistConfig(7)));
+            .withHeists(new HeistConfig(7, 250)));
   }
 
   private static HeistCraftConfig roundTrip(final HeistCraftConfig config) {

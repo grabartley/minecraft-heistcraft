@@ -16,7 +16,11 @@ class BoxAccessTest {
       final boolean share,
       final boolean run,
       final boolean clean) {
-    return new BoxAccess.Viewer(rolled, exempt, retired, share, run, clean);
+    return new BoxAccess.Viewer(rolled, exempt, retired, share, run, clean, false);
+  }
+
+  private static BoxAccess.Viewer atAlarm(final boolean rolled, final boolean exempt) {
+    return new BoxAccess.Viewer(rolled, exempt, false, false, false, false, true);
   }
 
   static Stream<Arguments> cases() {
@@ -46,7 +50,20 @@ class BoxAccessTest {
         Arguments.of(
             viewer(false, false, false, true, true, true), DepositBoxKind.BONUS, BoxAccess.OPEN),
         Arguments.of(
-            viewer(false, true, false, false, false, false), DepositBoxKind.BONUS, BoxAccess.OPEN));
+            viewer(false, true, false, false, false, false), DepositBoxKind.BONUS, BoxAccess.OPEN),
+        Arguments.of(
+            viewer(false, false, false, false, false, false),
+            DepositBoxKind.LOCKER,
+            BoxAccess.LOCKER_SHUT),
+        Arguments.of(
+            viewer(true, false, false, false, false, false),
+            DepositBoxKind.LOCKER,
+            BoxAccess.LOCKER_SHUT),
+        Arguments.of(atAlarm(false, false), DepositBoxKind.LOCKER, BoxAccess.OPEN),
+        Arguments.of(atAlarm(true, false), DepositBoxKind.LOCKER, BoxAccess.OPEN),
+        Arguments.of(
+            viewer(false, true, false, false, false, false), DepositBoxKind.LOCKER, BoxAccess.OPEN),
+        Arguments.of(atAlarm(false, false), DepositBoxKind.ORDINARY, BoxAccess.OPEN));
   }
 
   @ParameterizedTest

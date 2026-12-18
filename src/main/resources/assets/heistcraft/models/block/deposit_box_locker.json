@@ -1,0 +1,9 @@
+{
+  "parent": "heistcraft:block/deposit_box_base",
+  "textures": {
+    "body": "minecraft:block/spruce_planks",
+    "trim": "minecraft:block/iron_block",
+    "plate": "minecraft:block/netherite_block",
+    "lining": "minecraft:block/green_wool"
+  }
+}

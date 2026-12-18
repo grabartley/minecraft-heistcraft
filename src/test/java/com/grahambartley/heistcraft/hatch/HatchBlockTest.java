@@ -19,7 +19,7 @@ class HatchBlockTest {
   void reportsItsBlockSetTypeAsAStructureBlock() {
     final StructureBlock hatch = new HatchBlock(BlockSetType.IRON, AbstractBlock.Settings.create());
 
-    assertSame(BlockSetType.IRON, hatch.blockSetType());
+    assertSame(BlockSetType.IRON, hatch.doorSounds());
   }
 
   @Test
@@ -35,6 +35,6 @@ class HatchBlockTest {
                 HatchBlock.CODEC.codec().encodeStart(JsonOps.INSTANCE, hatch).getOrThrow())
             .getOrThrow();
 
-    assertSame(BlockSetType.COPPER, decoded.blockSetType());
+    assertSame(BlockSetType.COPPER, decoded.doorSounds());
   }
 }

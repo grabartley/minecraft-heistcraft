@@ -93,7 +93,7 @@ class BaseDoorBlockTest {
     final StructureBlock iron =
         new AnimatedLeafDoorBlock(BlockSetType.IRON, AbstractBlock.Settings.create()) {};
 
-    assertSame(BlockSetType.IRON, iron.blockSetType());
+    assertSame(BlockSetType.IRON, iron.doorSounds());
   }
 
   @Test

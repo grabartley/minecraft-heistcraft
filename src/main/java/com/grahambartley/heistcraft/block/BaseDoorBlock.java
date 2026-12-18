@@ -111,7 +111,7 @@ public abstract class BaseDoorBlock extends DoorBlock implements StructureBlock 
   }
 
   @Override
-  public BlockSetType blockSetType() {
+  public BlockSetType doorSounds() {
     return getBlockSetType();
   }
 

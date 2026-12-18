@@ -23,7 +23,7 @@ public interface StructureBlock {
 
   ItemStack droppedStack(BlockView world, BlockPos pos, BlockState state);
 
-  BlockSetType blockSetType();
+  BlockSetType doorSounds();
 
   boolean soundsItsOwnMovement();
 }

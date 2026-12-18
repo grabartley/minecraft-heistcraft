@@ -27,7 +27,7 @@ import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class InterfaceMethodNamesRuleTest {
+class RemappedInterfacesTest {
 
   private static final String MOD_PACKAGE = "com.grahambartley.heistcraft.";
   private static final String MIXIN_PACKAGE = MOD_PACKAGE + "mixin.";
@@ -124,7 +124,7 @@ class InterfaceMethodNamesRuleTest {
 
   private static Class<?> load(final String name) {
     try {
-      return Class.forName(name, false, InterfaceMethodNamesRuleTest.class.getClassLoader());
+      return Class.forName(name, false, RemappedInterfacesTest.class.getClassLoader());
     } catch (final ClassNotFoundException e) {
       throw new IllegalStateException("Could not load " + name, e);
     }

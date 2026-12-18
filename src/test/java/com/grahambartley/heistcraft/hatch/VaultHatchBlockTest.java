@@ -27,6 +27,6 @@ class VaultHatchBlockTest {
                 VaultHatchBlock.CODEC.codec().encodeStart(JsonOps.INSTANCE, hatch).getOrThrow())
             .getOrThrow();
 
-    assertSame(BlockSetType.IRON, decoded.blockSetType());
+    assertSame(BlockSetType.IRON, decoded.doorSounds());
   }
 }

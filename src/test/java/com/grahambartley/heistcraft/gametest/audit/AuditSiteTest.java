@@ -1,10 +1,12 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -73,6 +75,49 @@ class AuditSiteTest {
     final AuditSite site = new Sketch().site();
     site.report(AuditRule.REACH, 1, 2, 3, "one");
     site.report(AuditRule.REACH, 1, 2, 3, "two");
+    assertEquals(1, site.faults().size());
+  }
+
+  private static AuditSite placedWithAirAt(
+      final AuditGrid grid, final int x, final int y, final int z) {
+    final Template template =
+        new Template(
+            "placed",
+            16,
+            16,
+            16,
+            List.of(new Template.Block(x, y, z, AuditCell.AIR.block(), Map.of(), null)),
+            List.of());
+    return new AuditSite(
+            "placed",
+            grid,
+            List.of(new PlacedPiece(template, 0, 0, 0, 0)),
+            List.of(),
+            List.of(),
+            List.of(),
+            OptionalInt.of(0),
+            false,
+            Sketch.BOOK)
+        .placedInWorld();
+  }
+
+  @Test
+  @DisplayName("in the world, a block that grew where the template left air is not reported")
+  void grownBlocksAreNotTheTemplates() {
+    final Sketch sketch = new Sketch();
+    sketch.grid().put(1, 2, 3, Sketch.cell("minecraft:spruce_leaves"));
+    final AuditSite site = placedWithAirAt(sketch.grid(), 1, 2, 3);
+    assertTrue(site.grewIn(1, 2, 3));
+    site.report(AuditRule.OVERHANG, 1, 2, 3, "note");
+    assertTrue(site.faults().isEmpty());
+  }
+
+  @Test
+  @DisplayName("an air cell the template left empty is still reported")
+  void emptyAirIsStillReported() {
+    final AuditSite site = placedWithAirAt(new Sketch().grid(), 1, 2, 3);
+    assertFalse(site.grewIn(1, 2, 3));
+    site.report(AuditRule.ROOM, 1, 2, 3, "note");
     assertEquals(1, site.faults().size());
   }
 }

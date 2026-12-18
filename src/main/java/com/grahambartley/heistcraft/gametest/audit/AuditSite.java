@@ -72,6 +72,10 @@ public final class AuditSite {
     }
   }
 
+  public boolean inWorld() {
+    return placedInWorld;
+  }
+
   public AuditSite placedInWorld() {
     placedInWorld = true;
     return this;
@@ -141,13 +145,16 @@ public final class AuditSite {
   }
 
   public boolean grewIn(final int x, final int y, final int z) {
-    return placedInWorld && grid.contains(x, y, z) && builtEmpty.get(grid.index(x, y, z));
+    return placedInWorld
+        && grid.contains(x, y, z)
+        && builtEmpty.get(grid.index(x, y, z))
+        && !grid.at(x, y, z).isAir();
   }
 
   public void report(
       final AuditRule rule, final int x, final int y, final int z, final String note) {
     final PlacedPiece owner = ownerOf(x, y, z);
-    if (owner == null || (placedInWorld && isTerrain(x, y, z))) {
+    if (owner == null || (placedInWorld && isTerrain(x, y, z)) || grewIn(x, y, z)) {
       return;
     }
     final int[] local = owner.local(x, y, z);

@@ -38,9 +38,10 @@ public final class VaultStepPlan {
           steps.add(new Step(upFeet.down(), door.out(), upFeet.getY() - 1));
           continue;
         }
+        final int tread = floor.getY() - away + 1;
         final int ground = groundUnder(solid, at, bottomY);
-        if (ground < floor.getY() - away) {
-          steps.add(new Step(at.down(away), door.out().getOpposite(), ground));
+        if (ground < tread) {
+          steps.add(new Step(at.withY(tread), door.out().getOpposite(), ground));
         } else if (across == 0) {
           meetsGround = true;
         }

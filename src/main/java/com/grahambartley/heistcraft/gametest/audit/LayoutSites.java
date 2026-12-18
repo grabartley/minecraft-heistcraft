@@ -41,6 +41,7 @@ public final class LayoutSites {
     }
     final OptionalInt ground = layout.structure().groundY();
     ground.ifPresent(height -> layGround(grid, height));
+    Joins.apply(grid, source);
     final AuditSite site =
         new AuditSite(
             layout.name(),

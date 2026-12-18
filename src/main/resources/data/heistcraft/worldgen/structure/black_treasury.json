@@ -34,7 +34,12 @@
   "footing": {
     "y": 31,
     "block": "minecraft:lava",
-    "reach": 24
+    "reach": 24,
+    "body": {
+      "shore": [
+        "/landing_"
+      ]
+    }
   },
   "siting": {
     "doors": [
@@ -44,12 +49,6 @@
         "y": 5,
         "z": 5,
         "facing": "east"
-      }
-    ],
-    "clear": [
-      {
-        "piece": "/bridge_",
-        "y": 8
       }
     ]
   }

@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
@@ -24,9 +25,12 @@ public record VaultClear(String piece, int y) {
     return found instanceof PoolStructurePiece && VaultAdoption.isPiece(found, piece);
   }
 
+  public static List<ColumnPos> columns(final BlockBox box) {
+    return VaultSiting.samples(box, new ColumnPos(box.getMinX(), box.getMinZ()), SPACING);
+  }
+
   public boolean isClear(final BlockBox box, final VaultSiting.Solid solid) {
-    for (final ColumnPos point :
-        VaultSiting.samples(box, new ColumnPos(box.getMinX(), box.getMinZ()), SPACING)) {
+    for (final ColumnPos point : columns(box)) {
       for (int up = box.getMinY() + y + 1; up <= box.getMaxY(); up++) {
         if (solid.at(point.x(), up, point.z())) {
           return false;

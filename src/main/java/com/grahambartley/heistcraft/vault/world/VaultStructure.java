@@ -173,11 +173,12 @@ public final class VaultStructure extends Structure {
     if (!hasItsFooting(context, start) || !isClearOfShunnedBiomes(context, start)) {
       return Optional.empty();
     }
+    final VaultBlocks blocks = VaultBlocks.of(context);
     for (int attempt = 0; attempt < ROTATION_ATTEMPTS; attempt++) {
       final Optional<StructurePosition> whole =
           laidOutAt(context, start)
-              .flatMap(position -> onItsGround(context, position))
-              .flatMap(position -> whole(context, position));
+              .flatMap(position -> onItsGround(context, blocks, position))
+              .flatMap(position -> whole(context, blocks, position));
       if (whole.isPresent()) {
         return whole;
       }
@@ -218,7 +219,7 @@ public final class VaultStructure extends Structure {
   }
 
   private Optional<StructurePosition> whole(
-      final Context context, final StructurePosition position) {
+      final Context context, final VaultBlocks blocks, final StructurePosition position) {
     final StructurePiecesCollector collector = position.generate();
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
@@ -232,15 +233,17 @@ public final class VaultStructure extends Structure {
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
-    return found >= rules.wards() && open && referenced
+    final boolean carried =
+        rules.footing().map(footing -> footing.carries(pieces, blocks)).orElse(true);
+    return found >= rules.wards() && open && referenced && carried
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
   }
 
   private Optional<StructurePosition> onItsGround(
-      final Context context, final StructurePosition position) {
+      final Context context, final VaultBlocks blocks, final StructurePosition position) {
     return rules.siting().isPresent()
-        ? rules.siting().get().settle(context, position)
+        ? rules.siting().get().settle(context, blocks, position)
         : Optional.of(position);
   }
 

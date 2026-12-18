@@ -9,8 +9,6 @@ import com.grahambartley.heistcraft.tools.structures.world.Pools;
 
 public final class BlackTreasury implements Vault {
 
-  public static final int BRIDGE_GROUND = Bridge.DECK - 2;
-
   @Override
   public Pools build() {
     final Pools pools = new Pools();

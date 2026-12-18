@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.audit;
 
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -57,8 +58,7 @@ final class ReachRule {
     if (site.waysIn().isEmpty()) {
       return;
     }
-    final WalkMap stepped =
-        new Walker(open, Body.PLAYER, Stride.STEPS_ONLY).from(site.waysIn().getFirst());
+    final WalkMap stepped = new Walker(open, Body.PLAYER, Stride.STEPS_ONLY).from(stepStarts(site));
     for (final AuditFixture entrance : site.fixtures(VaultFixture.ENTRANCE)) {
       if (!stepped.reachesNear(entrance.x(), entrance.y(), entrance.z(), 0, 1, 1)) {
         site.report(
@@ -69,6 +69,22 @@ final class ReachRule {
             "the door can only be reached by jumping, not by walking up steps");
       }
     }
+  }
+
+  private static List<int[]> stepStarts(final AuditSite site) {
+    if (!site.inWorld()) {
+      return site.waysIn().getFirst();
+    }
+    final List<int[]> ground = new ArrayList<>();
+    for (final long cell : site.waysWalked().getFirst().cellsStood()) {
+      final int x = WalkMap.keyX(cell);
+      final int y = WalkMap.keyY(cell);
+      final int z = WalkMap.keyZ(cell);
+      if (site.isTerrain(x, y - 1, z) && site.grid().at(x, y - 1, z).hasBody()) {
+        ground.add(new int[] {x, y, z});
+      }
+    }
+    return ground;
   }
 
   private static String describe(final List<int[]> way) {
@@ -108,7 +124,6 @@ final class ReachRule {
     open.forEachCell(
         (x, y, z, cell) -> {
           if (cell.climbable()
-              && !site.grewIn(x, y, z)
               && !open.at(x, y - 1, z).climbable()
               && !map.reachesNear(x, y, z, 1, 1, 1)
               && !touchesAnywhereUp(open, map, x, y, z)) {

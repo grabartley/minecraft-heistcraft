@@ -59,4 +59,11 @@ class BridgeTest {
                 "minecraft:smooth_basalt")),
         t.jigsaws());
   }
+
+  @Test
+  void clearsRockFromItsWholeBox() {
+    final Template t = Bridge.build("a");
+    assertEquals("minecraft:air", t.get(5, 0, 0));
+    assertEquals("minecraft:air", t.get(5, Bridge.H - 1, Bridge.D - 1));
+  }
 }

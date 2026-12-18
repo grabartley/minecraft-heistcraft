@@ -236,6 +236,16 @@ public final class Template {
     }
   }
 
+  public void carve(final int y0, final int y1) {
+    for (int x = 0; x < sizeX; x++) {
+      for (int z = 0; z < sizeZ; z++) {
+        for (int y = Math.max(y0, 0); y <= Math.min(y1, sizeY - 1); y++) {
+          cells.putIfAbsent(new Pos(x, y, z), AIR);
+        }
+      }
+    }
+  }
+
   public void shell(
       final int x0,
       final int y0,

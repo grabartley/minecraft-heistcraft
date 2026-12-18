@@ -8,7 +8,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.block.BlockState;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.StructureTemplateManager;
@@ -17,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColumnPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.gen.chunk.VerticalBlockSample;
 import net.minecraft.world.gen.structure.Structure;
 
 public record VaultSiting(
@@ -130,8 +128,11 @@ public record VaultSiting(
   }
 
   public Optional<Structure.StructurePosition> settle(
-      final Structure.Context context, final Structure.StructurePosition position) {
+      final Structure.Context context,
+      final VaultBlocks blocks,
+      final Structure.StructurePosition position) {
     final StructureTemplateManager templates = context.structureTemplateManager();
+    final Solid solid = blocks.solid();
     return settle(
         position,
         new Ground() {
@@ -147,21 +148,9 @@ public record VaultSiting(
             return context.chunkGenerator().getMinimumY();
           }
 
-          private VerticalBlockSample column;
-          private long columnAt = Long.MIN_VALUE;
-
           @Override
           public boolean at(final int x, final int y, final int z) {
-            final long key = ColumnPos.pack(x, z);
-            if (column == null || key != columnAt) {
-              column =
-                  context
-                      .chunkGenerator()
-                      .getColumnSample(x, z, context.world(), context.noiseConfig());
-              columnAt = key;
-            }
-            final BlockState state = column.getState(y);
-            return !state.isAir() && state.getFluidState().isEmpty();
+            return solid.at(x, y, z);
           }
         },
         pieces -> {

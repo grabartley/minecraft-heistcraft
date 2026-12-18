@@ -32,12 +32,22 @@ class VaultStepPlanTest {
   @DisplayName("low ground gets steps that walk down to it, three wide, facing back to the door")
   void lowGround() {
     final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 60);
-    assertEquals(9, steps.size());
+    assertEquals(12, steps.size());
+    assertEquals(new BlockPos(-1, 64, -1), steps.getFirst().tread());
+    assertEquals(new BlockPos(1, 61, -4), steps.getLast().tread());
     for (final VaultStepPlan.Step step : steps) {
       assertEquals(Direction.SOUTH, step.facing());
       assertEquals(60, step.ground());
-      assertEquals(64 - (-step.tread().getZ()), step.tread().getY());
     }
+  }
+
+  @Test
+  @DisplayName("ground one block under the floor still gets a step flush with the floor")
+  void groundOneBelow() {
+    final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 63);
+    assertEquals(
+        List.of(new BlockPos(-1, 64, -1), new BlockPos(0, 64, -1), new BlockPos(1, 64, -1)),
+        steps.stream().map(VaultStepPlan.Step::tread).toList());
   }
 
   @Test

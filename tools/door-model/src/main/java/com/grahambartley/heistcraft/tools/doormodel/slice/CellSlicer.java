@@ -43,6 +43,7 @@ public final class CellSlicer {
         band,
         project.textures(),
         longAxis,
+        1,
         new Cell(
             COLUMNS.get(col),
             SEGMENTS.get(seg),
@@ -58,6 +59,7 @@ public final class CellSlicer {
       final List<Map<String, Object>> cubes,
       final List<Project.Texture> textures,
       final int longAxis,
+      final int upAxis,
       final Cell cell,
       final Slots slots) {
     final long c0 = cell.columnStart();
@@ -70,8 +72,9 @@ public final class CellSlicer {
       }
       final List<Object> from = new ArrayList<>((List<Object>) cube.get("from"));
       final List<Object> to = new ArrayList<>((List<Object>) cube.get("to"));
-      final List<Object> shift = new ArrayList<>(List.of(0L, s0, 0L));
+      final List<Object> shift = new ArrayList<>(List.of(0L, 0L, 0L));
       shift.set(longAxis, c0);
+      shift.set(upAxis, s0);
       final Set<String> wanted =
           cube.get("keep") instanceof List<?> named
               ? new HashSet<>((List<String>) named)
@@ -79,7 +82,7 @@ public final class CellSlicer {
       if (rotated(cube)) {
         final List<Object> o = (List<Object>) cube.get("origin");
         final double ol = Py.d(o.get(longAxis));
-        final double oy = Py.d(o.get(1));
+        final double oy = Py.d(o.get(upAxis));
         if (c0 <= ol && ol <= c0 + 16 && s0 <= oy && oy <= s0 + 16) {
           add(out, CubeElement.element(cube, textures, from, to, wanted, slots, shift));
         }
@@ -93,14 +96,15 @@ public final class CellSlicer {
               c0 + 16,
               cell.firstColumn(),
               cell.lastColumn());
-      final Object[] cd = cut(from.get(1), to.get(1), s0, s0 + 16, cell.bottomRow(), cell.topRow());
+      final Object[] cd =
+          cut(from.get(upAxis), to.get(upAxis), s0, s0 + 16, cell.bottomRow(), cell.topRow());
       final double a = Py.d(ab[0]);
       final double b = Py.d(ab[1]);
       final double c = Py.d(cd[0]);
       final double d = Py.d(cd[1]);
       final boolean flatLong = Py.eq(from.get(longAxis), to.get(longAxis));
-      final boolean flatY = Py.eq(from.get(1), to.get(1));
-      if (a > b || c > d || (a == b && !flatLong) || (c == d && !flatY)) {
+      final boolean flatUp = Py.eq(from.get(upAxis), to.get(upAxis));
+      if (a > b || c > d || (a == b && !flatLong) || (c == d && !flatUp)) {
         continue;
       }
       if (b <= c0 && !flatLong && !cell.firstColumn()) {
@@ -110,13 +114,13 @@ public final class CellSlicer {
       final List<Object> newTo = new ArrayList<>(to);
       newFrom.set(longAxis, ab[0]);
       newTo.set(longAxis, ab[1]);
-      newFrom.set(1, cd[0]);
-      newTo.set(1, cd[1]);
+      newFrom.set(upAxis, cd[0]);
+      newTo.set(upAxis, cd[1]);
       final Set<String> keep = new HashSet<>(wanted);
       for (final String name : Faces.ORDER) {
         final Faces.Normal normal = Faces.NORMALS.get(name);
         final int k = Faces.axis(normal.axis());
-        if (k == longAxis || k == 1) {
+        if (k == longAxis || k == upAxis) {
           final boolean seam =
               normal.high()
                   ? Py.d(newTo.get(k)) < Py.d(to.get(k))

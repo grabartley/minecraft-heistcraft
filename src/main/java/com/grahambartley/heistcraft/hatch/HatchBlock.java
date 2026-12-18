@@ -114,12 +114,15 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
   @Override
   public BlockState closedCell(final DoorStructure structure, final int column, final int row) {
     final int leaf = structure.leafOf(column);
-    final int localRow = leaf == 0 ? row : structure.height() - 1 - row;
     return getDefaultState()
         .with(FACING, leaf == 0 ? structure.facing() : structure.facing().getOpposite())
         .with(COLUMN, structure.columnAt(column))
-        .with(ROW, DoorColumn.forColumn(localRow, structure.height()))
+        .with(ROW, DoorColumn.forColumn(localRow(structure, column, row), structure.height()))
         .with(PART, partOf(structure, column, row));
+  }
+
+  public static int localRow(final DoorStructure structure, final int column, final int row) {
+    return structure.leafOf(column) == 0 ? row : structure.height() - 1 - row;
   }
 
   private static HatchPart partOf(final DoorStructure structure, final int column, final int row) {

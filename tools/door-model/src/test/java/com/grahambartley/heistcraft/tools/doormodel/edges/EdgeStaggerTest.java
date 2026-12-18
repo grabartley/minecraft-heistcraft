@@ -164,8 +164,8 @@ class EdgeStaggerTest {
       final boolean overlap) {
     final Map<String, Object> a = element("{\"from\":" + aFrom + ",\"to\":" + aTo + "}");
     final Map<String, Object> b = element("{\"from\":" + bFrom + ",\"to\":" + bTo + "}");
-    assertEquals(overlap, EdgeStagger.overlaps(a, b, axis));
-    assertEquals(overlap, EdgeStagger.overlaps(b, a, axis));
+    assertEquals(overlap, EdgeStagger.overlaps(a, b, new EdgeStagger.Edge(axis, false)));
+    assertEquals(overlap, EdgeStagger.overlaps(b, a, new EdgeStagger.Edge(axis, false)));
   }
 
   @ParameterizedTest
@@ -173,6 +173,6 @@ class EdgeStaggerTest {
       delimiter = '|',
       value = {"[0,0,0] | [16,1,1] | 16", "[-1.5,0,0] | [2,1,1] | 3.5"})
   void widthIsTheSpanAlongX(final String from, final String to, final double width) {
-    assertEquals(width, EdgeStagger.width(element("{\"from\":" + from + ",\"to\":" + to + "}")));
+    assertEquals(width, EdgeStagger.width(element("{\"from\":" + from + ",\"to\":" + to + "}"), 0));
   }
 }

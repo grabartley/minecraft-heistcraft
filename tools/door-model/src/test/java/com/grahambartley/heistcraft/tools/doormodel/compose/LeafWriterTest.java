@@ -41,7 +41,7 @@ class LeafWriterTest {
         Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"));
     assertEquals(20, sizes.size());
     final Set<Object> named = new HashSet<>();
-    for (final LeafSize size : LeafSize.all()) {
+    for (final LeafSize size : LeafFrame.STANDING.sizes()) {
       final Map<String, Object> hinges = Docs.map(sizes.get(size.id()));
       for (final String hinge : List.of("left", "right")) {
         final List<Object> grid = Docs.list(hinges.get(hinge));
@@ -67,7 +67,7 @@ class LeafWriterTest {
     LeafWriter.write("test_door", recipe, assets);
     final Map<String, Object> sizes =
         Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"));
-    for (final LeafSize size : LeafSize.all()) {
+    for (final LeafSize size : LeafFrame.STANDING.sizes()) {
       final Map<String, Object> flaps = Docs.map(Docs.map(sizes.get(size.id())).get("flap"));
       for (final String hinge : List.of("left", "right")) {
         final List<Object> cuts = Docs.list(flaps.get(hinge));

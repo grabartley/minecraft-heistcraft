@@ -77,7 +77,7 @@ class HatchSlicerTest {
         "7f07d3efe05b4453962b1df2aad7856c7ee1216790e312d5a7b6120c358399b6");
     expected.put(
         "models/block/oak_hatch_item.json",
-        "e6a9a83417d05be321bc1c36953d19b1918f18c72d5643d466339de6a970a394");
+        "cc158f6980c282d4b25556fff5903f371c26a2cb2199fa8d244ef8fb20f1072c");
     expected.put(
         "models/block/oak_hatch_last_first.json",
         "bcec734bd209b6574a556c9d4b30669ca986ef895e89f28b82eeb8d1f5a59056");
@@ -94,9 +94,6 @@ class HatchSlicerTest {
     expected.put(
         "models/block/oak_hatch_only_only.json",
         "081bd6c14b93f59efa88d084cc1b835c95eb64b75f1435a174bdcb83209af207");
-    expected.put(
-        "models/block/mechanism/oak_hatch_handle.json",
-        "20a5e25dcc4feaa464e41e8d48a8d852226277713005fcd8fe1bc7b54a22ea14");
     expected.put(
         "models/item/oak_hatch.json",
         "88d0970a79f34ac9396e50662e78b144a51d09e1dbce1e0cae15742ccffa36e7");

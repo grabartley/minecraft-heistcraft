@@ -38,10 +38,14 @@ public final class LeafComposer {
   }
 
   public static boolean hinged(final Map<String, Object> recipe) {
-    final Object hinged = recipe.getOrDefault(HINGED, true);
+    final boolean flat = LeafFrame.of(recipe) == LeafFrame.FLAT;
+    final Object hinged = recipe.getOrDefault(HINGED, !flat);
     if (!(hinged instanceof Boolean answer)) {
       throw new IllegalArgumentException(
           "Whether a leaf is hinged is true or false, not " + hinged);
+    }
+    if (answer && flat) {
+      throw new IllegalArgumentException("A leaf that lies flat turns to face its other leaf");
     }
     if (!answer && DyedLeaves.dyed(recipe)) {
       throw new IllegalArgumentException("A leaf with one hinge takes its dye as a tint, not dyes");
@@ -65,7 +69,10 @@ public final class LeafComposer {
       }
     }
     final double across = front(recipe) - Cubes.FRONT;
-    return Carving.carve(cubes).stream().map(cube -> Cubes.across(cube, across)).toList();
+    final LeafFrame frame = LeafFrame.of(recipe);
+    return Carving.carve(cubes).stream()
+        .map(cube -> frame.lay(Cubes.across(cube, across)))
+        .toList();
   }
 
   @SuppressWarnings("unchecked")

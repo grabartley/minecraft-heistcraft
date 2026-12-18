@@ -31,17 +31,17 @@ public final class LeafWriter {
     final Map<String, Map<String, Object>> pieces = new TreeMap<>();
     final Map<String, Object> sizes = new LinkedHashMap<>();
     final boolean hinged = LeafComposer.hinged(recipe);
-    for (final LeafSize size : LeafSize.all()) {
+    final LeafFrame frame = LeafFrame.of(recipe);
+    for (final LeafSize size : frame.sizes()) {
       final List<Map<String, Object>> cubes = LeafComposer.compose(recipe, size);
       final List<Object> left = new ArrayList<>();
       final List<Object> right = new ArrayList<>();
       for (int row = 0; row < size.height(); row++) {
         for (int column = 0; column < size.width(); column++) {
-          final LeafCells.Piece piece = LeafCells.piece(cubes, size, column, row, particle);
+          final LeafCells.Piece piece =
+              LeafCells.piece(cubes, frame, size, column, row, particle, hinged);
           left.add(named(pieces, piece.left()));
-          if (hinged) {
-            right.add(named(pieces, piece.right()));
-          }
+          piece.right().ifPresent(model -> right.add(named(pieces, model)));
         }
       }
       final Map<String, Object> hinges = new LinkedHashMap<>();
@@ -80,11 +80,16 @@ public final class LeafWriter {
     final List<Object> right = new ArrayList<>();
     for (int column = 0; column < size.width(); column++) {
       final LeafCells.Piece piece =
-          LeafCells.piece(LeafComposer.flapped(recipe, size, column), size, column, 0, particle);
+          LeafCells.piece(
+              LeafComposer.flapped(recipe, size, column),
+              LeafFrame.of(recipe),
+              size,
+              column,
+              0,
+              particle,
+              hinged);
       left.add(named(pieces, piece.left()));
-      if (hinged) {
-        right.add(named(pieces, piece.right()));
-      }
+      piece.right().ifPresent(model -> right.add(named(pieces, model)));
     }
     final Map<String, Object> hinges = new LinkedHashMap<>();
     hinges.put("left", left);

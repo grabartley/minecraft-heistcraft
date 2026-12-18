@@ -18,7 +18,7 @@ The tools are Gradle tasks in the `:tools:door-model` module. [tools/door-model/
 
 ## Recipes
 
-A recipe has a `particle` texture, a `layout`, and a list of `parts`. `front` moves the whole leaf across its cell, in pixels from the face a swinging door hangs on: a panel door sits at 6.5, in the middle of its wall, and a drawbridge at 13, so its 3 pixel body fills the slab it lowers about. A recipe that names `dyes`, as `{"from": "minecraft:block/glass", "to": "minecraft:block/<dye>_stained_glass"}`, is drawn in every dye: the composer writes a child of each piece per dye in `leaf/<style>/<dye>/` that swaps `from` for `to`, and the game picks the child by the dye of the door. `previewDoor -Pdyes` shows one dye per size. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
+A recipe has a `particle` texture, a `layout`, and a list of `parts`. `front` moves the whole leaf across its cell, in pixels from the face a swinging door hangs on: a panel door sits at 6.5, in the middle of its wall, and a drawbridge at 13, so its 3 pixel body fills the slab it lowers about. `"flat": true` lays the leaf down as a hatch, as [Hatches](#hatches) describes. A recipe that names `dyes`, as `{"from": "minecraft:block/glass", "to": "minecraft:block/<dye>_stained_glass"}`, is drawn in every dye: the composer writes a child of each piece per dye in `leaf/<style>/<dye>/` that swaps `from` for `to`, and the game picks the child by the dye of the door. `previewDoor -Pdyes` shows one dye per size. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
 
 Any number may be a table, so the design changes with the leaf: `{"by": "height", "values": [a, b, c, d, e]}` picks by the leaf's height in blocks. `by` is `width`, `height`, `min`, `max`, or `scale`. Scale is the height, capped at one more than the width, and suits hardware. A part with `"when"` set to a table of 0 and 1 is left out at some sizes.
 
@@ -96,11 +96,10 @@ A cube crossing cells is cut at the seam and the cut faces are dropped, so draw 
 
 ## Hatches
 
-A hatch lies flat, so it has its own slicer. Author it the same way, as a flat leaf, with these extra rules:
+A hatch is a recipe like a door, with `"flat": true` and `"front": 13`. The composer builds the leaf standing, then lays it down: its back face looks up, the leaf fills y 13 to 16, columns run along x from the hinge at x 0, and rows run along z. Layout and parts mean the same as on a door, so `height` in a table counts rows and a band from the `hinge` side is a hinge strap. A flat leaf comes in every size from 1x1 to 5x5. It has one hinge, since the second leaf of a double hatch is the first turned half round, so the composer writes only left pieces. Compose it with `composeDoor`, and put the handle in the recipe: the game draws nothing else on the leaf.
 
-- The leaf is y 13 to 16, with its hinge at x 0. Columns run along x, rows along z, and each runs first, inner, last, with only at 64. So the project holds a three by three leaf, a one wide strip, a one long strip, and a one by one, as `~/blockbench/heistcraft/hatches/kit.py` lays out.
-- A cube named `#rail` from x 96 is the hinge rail left in the floor. A cube named `#handle` from x 112 is the handle, drawn at the centre of the free edge. A cube named `#item` from x 128 is added to the item model only.
-- Slice: `./gradlew :tools:door-model:sliceHatch -Pstyle=<style> -Pparticle=<texture>`. This writes the cell models, the rail, the handle, the item model, and the blockstate.
+The vault hatch is still sliced from a project with `sliceHatch`, as the README describes. The rail each hatch leaves in the floor when it opens, and each hatch item, are still the models `sliceHatch` wrote.
+
 - Preview: `./gradlew :tools:door-model:previewHatch -Pstyle=<style> -Psizes=5x5,4x4 -Pfloor=block/stone_bricks`. Add `-Pdegrees=45` or `-Pdegrees=90` for the swing and `-Punderside` to see it from below. Render it from the `top` view with `orthographic` on, and set it into the floor it would really be built in.
 
 A closed hatch is walked on, so a 5x5 from above is the main view. The underside is seen as often.

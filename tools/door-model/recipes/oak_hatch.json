@@ -1,0 +1,35 @@
+{
+  "particle": "minecraft:block/oak_planks",
+  "flat": true,
+  "front": 13,
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 3]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/oak_planks~", "within": "frame"},
+    {"part": "frame", "material": "@v:block/dark_oak_planks", "stileMaterial": "@v:block/dark_oak_planks~", "proud": 0.2},
+    {
+      "part": "bands",
+      "material": "@darkiron.bevel",
+      "side": "hinge",
+      "at": {"by": "height", "values": [[4.5, -4.5], [7, -7], [9, -9], [12, -12], [14, -14]]},
+      "thickness": {"by": "scale", "values": [2, 3, 3, 4, 4]},
+      "length": {"by": "width", "values": [0.7, 0.6, 0.55, 0.5, 0.45]},
+      "tip": {"by": "width", "values": [0, 2, 3, 3, 4]},
+      "proud": 0.4,
+      "studs": {"material": "@iron.stud", "size": 1, "spacing": {"by": "scale", "values": [5, 6, 7, 8, 8]}, "proud": 0.15}
+    },
+    {
+      "part": "handle",
+      "kind": "ring",
+      "material": "@darkiron.bevel",
+      "plate": "@darkiron.flat",
+      "y": {"by": "height", "values": [10.5, 19, 27, 35, 43]},
+      "inset": {"by": "scale", "values": [4, 5, 6, 6, 6]},
+      "size": {"by": "scale", "values": [3, 3.5, 4, 4, 4]},
+      "base": 0.2
+    }
+  ]
+}

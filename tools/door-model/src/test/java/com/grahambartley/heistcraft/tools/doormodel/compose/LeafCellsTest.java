@@ -28,7 +28,8 @@ class LeafCellsTest {
   void cutsAWholeLeafCubeDownToTheCell() {
     final List<Map<String, Object>> cubes =
         List.of(Cubes.cube(PLANKS, new Span(0, 3), new Span(0, 32), new Span(0, 32)));
-    final LeafCells.Piece piece = LeafCells.piece(cubes, SIZE, 1, 1, "minecraft:block/oak_planks");
+    final LeafCells.Piece piece =
+        LeafCells.piece(cubes, LeafFrame.STANDING, SIZE, 1, 1, "minecraft:block/oak_planks", true);
     final Map<String, Object> element = only(piece.left());
     assertEquals(Recipes.of("{'p':[0,0,0]}").get("p"), element.get("from"));
     assertEquals(Recipes.of("{'p':[3,16,16]}").get("p"), element.get("to"));
@@ -50,7 +51,8 @@ class LeafCellsTest {
       final double toUp) {
     final List<Map<String, Object>> cubes =
         List.of(Cubes.through(PLANKS, 0.3, new Span(0, 32), new Span(0, 32)));
-    final Map<String, Object> cell = only(LeafCells.piece(cubes, SIZE, column, row, "p").left());
+    final Map<String, Object> cell =
+        only(LeafCells.piece(cubes, LeafFrame.STANDING, SIZE, column, row, "p", true).left());
     assertEquals(fromAlong, PartCubes.from(cell, 2));
     assertEquals(fromUp, PartCubes.from(cell, 1));
     assertEquals(toAlong, PartCubes.to(cell, 2));
@@ -61,17 +63,20 @@ class LeafCellsTest {
   void theRightHingeIsTheMirrorOfTheLeft() {
     final List<Map<String, Object>> cubes =
         List.of(Cubes.cube(PLANKS, new Span(0, 3), new Span(0, 8), new Span(0, 4)));
-    final LeafCells.Piece piece = LeafCells.piece(cubes, SIZE, 0, 0, "p");
-    assertEquals(Recipes.of("{'p':[0,0,12]}").get("p"), only(piece.right()).get("from"));
-    assertEquals(Recipes.of("{'p':[3,8,16]}").get("p"), only(piece.right()).get("to"));
-    assertNotEquals(piece.left(), piece.right());
+    final LeafCells.Piece piece = LeafCells.piece(cubes, LeafFrame.STANDING, SIZE, 0, 0, "p", true);
+    assertEquals(
+        Recipes.of("{'p':[0,0,12]}").get("p"), only(piece.right().orElseThrow()).get("from"));
+    assertEquals(
+        Recipes.of("{'p':[3,8,16]}").get("p"), only(piece.right().orElseThrow()).get("to"));
+    assertNotEquals(piece.left(), piece.right().orElseThrow());
   }
 
   @Test
   void aProudCubeIsPulledInOffTheOuterEdgeOnly() {
     final List<Map<String, Object>> cubes =
         List.of(Cubes.through(PLANKS, 0.3, new Span(0, 32), new Span(0, 32)));
-    final Map<String, Object> corner = only(LeafCells.piece(cubes, SIZE, 0, 0, "p").left());
+    final Map<String, Object> corner =
+        only(LeafCells.piece(cubes, LeafFrame.STANDING, SIZE, 0, 0, "p", true).left());
     assertEquals(Recipes.of("{'p':[-0.3,0.04,0.04]}").get("p"), corner.get("from"));
     assertEquals(Recipes.of("{'p':[3.3,16,16]}").get("p"), corner.get("to"));
   }
@@ -83,11 +88,17 @@ class LeafCellsTest {
     int owners = 0;
     for (int column = 0; column < 2; column++) {
       for (int row = 0; row < 2; row++) {
-        owners += LeafCells.owned(List.of(crest), SIZE, column, row).size();
+        owners += LeafCells.owned(List.of(crest), LeafFrame.STANDING, SIZE, column, row).size();
       }
     }
     assertEquals(1, owners);
-    assertEquals(1, elements(LeafCells.piece(List.of(crest), SIZE, 1, 1, "p").left()).size());
-    assertEquals(0, elements(LeafCells.piece(List.of(crest), SIZE, 0, 0, "p").left()).size());
+    assertEquals(
+        1,
+        elements(LeafCells.piece(List.of(crest), LeafFrame.STANDING, SIZE, 1, 1, "p", true).left())
+            .size());
+    assertEquals(
+        0,
+        elements(LeafCells.piece(List.of(crest), LeafFrame.STANDING, SIZE, 0, 0, "p", true).left())
+            .size());
   }
 }

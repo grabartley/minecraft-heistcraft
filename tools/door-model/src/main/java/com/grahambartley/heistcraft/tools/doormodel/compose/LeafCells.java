@@ -10,22 +10,22 @@ import com.grahambartley.heistcraft.tools.doormodel.slice.Slots;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public final class LeafCells {
 
-  private static final int ALONG = 2;
-  private static final int UP = 1;
-
-  public record Piece(Map<String, Object> left, Map<String, Object> right) {}
+  public record Piece(Map<String, Object> left, Optional<Map<String, Object>> right) {}
 
   private LeafCells() {}
 
   public static Piece piece(
       final List<Map<String, Object>> cubes,
+      final LeafFrame frame,
       final LeafSize size,
       final int column,
       final int row,
-      final String particle) {
+      final String particle,
+      final boolean hinged) {
     final Slots slots = new Slots();
     final CellSlicer.Cell cell =
         new CellSlicer.Cell(
@@ -36,31 +36,45 @@ public final class LeafCells {
             row == 0,
             row == size.height() - 1);
     final List<Map<String, Object>> elements =
-        CellSlicer.cut(owned(cubes, size, column, row), List.of(), ALONG, cell, slots);
+        CellSlicer.cut(
+            owned(cubes, frame, size, column, row),
+            List.of(),
+            frame.along(),
+            frame.up(),
+            cell,
+            slots);
     if (cell.firstColumn()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(ALONG, false));
+      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.along(), false, frame.depth()));
     }
     if (cell.lastColumn()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(ALONG, true));
+      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.along(), true, frame.depth()));
     }
     if (cell.bottomRow()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(UP, false));
+      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.up(), false, frame.depth()));
     }
     if (cell.topRow()) {
-      EdgeStagger.stagger(elements, new EdgeStagger.Edge(UP, true));
+      EdgeStagger.stagger(elements, new EdgeStagger.Edge(frame.up(), true, frame.depth()));
+    }
+    final Map<String, Object> left = BlockModels.model(elements, slots, particle);
+    if (!hinged) {
+      return new Piece(left, Optional.empty());
     }
     return new Piece(
-        BlockModels.model(elements, slots, particle),
-        BlockModels.model(elements.stream().map(Mirror::z).toList(), slots, particle));
+        left,
+        Optional.of(BlockModels.model(elements.stream().map(Mirror::z).toList(), slots, particle)));
   }
 
   static List<Map<String, Object>> owned(
-      final List<Map<String, Object>> cubes, final LeafSize size, final int column, final int row) {
+      final List<Map<String, Object>> cubes,
+      final LeafFrame frame,
+      final LeafSize size,
+      final int column,
+      final int row) {
     final List<Map<String, Object>> owned = new ArrayList<>();
     for (final Map<String, Object> cube : cubes) {
       if (!CellSlicer.rotated(cube)
-          || (owner(cube, ALONG, size.width()) == column
-              && owner(cube, UP, size.height()) == row)) {
+          || (owner(cube, frame.along(), size.width()) == column
+              && owner(cube, frame.up(), size.height()) == row)) {
         owned.add(cube);
       }
     }

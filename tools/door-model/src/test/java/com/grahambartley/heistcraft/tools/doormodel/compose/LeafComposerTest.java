@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
 import com.grahambartley.heistcraft.tools.doormodel.materials.DoorMaterials;
+import com.grahambartley.heistcraft.tools.doormodel.num.Py;
+import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,7 +38,7 @@ class LeafComposerTest {
     final List<Arguments> cases = new ArrayList<>();
     try (Stream<Path> recipes = Files.list(Path.of("recipes"))) {
       for (final Path recipe : recipes.sorted().toList()) {
-        for (final LeafSize size : LeafSize.all()) {
+        for (final LeafSize size : LeafFrame.of(JsonReader.object(recipe)).sizes()) {
           cases.add(Arguments.of(recipe.getFileName().toString(), size));
         }
       }
@@ -49,27 +51,33 @@ class LeafComposerTest {
   void everyShippedRecipeStaysInsideItsLeafAtEverySize(final String recipe, final LeafSize size) {
     final Map<String, Object> read = JsonReader.object(Path.of("recipes", recipe));
     final List<Map<String, Object>> cubes = LeafComposer.compose(read, size);
-    final boolean hung = LeafComposer.front(read) == Cubes.FRONT;
-    final double inside = hung ? -RELIEF - HANDLE : 0;
-    final double outside = hung ? Cubes.BACK + RELIEF + HANDLE : LeafSize.CELL + RELIEF;
+    final LeafFrame frame = LeafFrame.of(read);
+    final int depth = frame.depth();
+    final int up = frame.up();
+    final int along = frame.along();
+    final double front = LeafComposer.front(read);
+    final boolean handled = front == Cubes.FRONT || frame == LeafFrame.FLAT;
+    final double inside = handled ? front - RELIEF - HANDLE : 0;
+    final double outside = handled ? front + Cubes.BACK + RELIEF + HANDLE : LeafSize.CELL + RELIEF;
     assertTrue(cubes.size() > 1, "a leaf is more than a slab");
     for (final Map<String, Object> cube : cubes) {
       final String name = recipe + " " + size.id() + " " + cube;
-      assertTrue(PartCubes.from(cube, 0) >= inside - 1e-9, name);
-      assertTrue(PartCubes.to(cube, 0) <= outside + 1e-9, name);
+      assertTrue(PartCubes.from(cube, depth) >= inside - 1e-9, name);
+      assertTrue(PartCubes.to(cube, depth) <= outside + 1e-9, name);
       if (cube.containsKey("rotation")) {
-        final double reach = (PartCubes.to(cube, 1) - PartCubes.from(cube, 1)) / Math.sqrt(2);
-        final double up = (PartCubes.to(cube, 1) + PartCubes.from(cube, 1)) / 2;
-        final double along = (PartCubes.to(cube, 2) + PartCubes.from(cube, 2)) / 2;
+        final double reach = (PartCubes.to(cube, up) - PartCubes.from(cube, up)) / Math.sqrt(2);
+        final double high = (PartCubes.to(cube, up) + PartCubes.from(cube, up)) / 2;
+        final double wide = (PartCubes.to(cube, along) + PartCubes.from(cube, along)) / 2;
         assertTrue(reach <= 16, name);
-        assertTrue(up - reach >= 0 && up + reach <= size.high(), name);
-        assertTrue(along - reach >= 0 && along + reach <= size.wide(), name);
+        assertTrue(high - reach >= 0 && high + reach <= size.high(), name);
+        assertTrue(wide - reach >= 0 && wide + reach <= size.wide(), name);
         continue;
       }
-      assertTrue(PartCubes.from(cube, 1) >= 0 && PartCubes.to(cube, 1) <= size.high(), name);
-      assertTrue(PartCubes.from(cube, 2) >= 0 && PartCubes.to(cube, 2) <= size.wide(), name);
-      assertTrue(PartCubes.to(cube, 1) > PartCubes.from(cube, 1), name);
-      assertTrue(PartCubes.to(cube, 2) > PartCubes.from(cube, 2), name);
+      assertTrue(PartCubes.from(cube, up) >= 0 && PartCubes.to(cube, up) <= size.high(), name);
+      assertTrue(
+          PartCubes.from(cube, along) >= 0 && PartCubes.to(cube, along) <= size.wide(), name);
+      assertTrue(PartCubes.to(cube, up) > PartCubes.from(cube, up), name);
+      assertTrue(PartCubes.to(cube, along) > PartCubes.from(cube, along), name);
     }
   }
 
@@ -93,10 +101,12 @@ class LeafComposerTest {
   @ParameterizedTest
   @MethodSource("shipped")
   void nothingSitsBehindAnyPaneSoGlassStaysSeeThrough(final String recipe, final LeafSize size) {
-    final List<Map<String, Object>> cubes =
-        LeafComposer.compose(JsonReader.object(Path.of("recipes", recipe)), size);
+    final Map<String, Object> read = JsonReader.object(Path.of("recipes", recipe));
+    final List<Map<String, Object>> cubes = LeafComposer.compose(read, size);
+    final LeafFrame frame = LeafFrame.of(read);
+    final int depth = frame.depth();
     for (final Map<String, Object> pane : PartCubes.named(cubes, DoorMaterials.GLASS)) {
-      final double area = overlap(pane, pane);
+      final double area = overlap(pane, pane, frame);
       double covered = 0;
       for (final Map<String, Object> cube : cubes) {
         final String name = String.valueOf(cube.get("name"));
@@ -106,13 +116,13 @@ class LeafComposerTest {
             || name.equals(DoorMaterials.GLINT_SHORT)) {
           continue;
         }
-        final double over = overlap(pane, cube);
+        final double over = overlap(pane, cube, frame);
         if (over <= 0) {
           continue;
         }
         final boolean through =
-            PartCubes.from(cube, 0) <= PartCubes.from(pane, 0)
-                && PartCubes.to(cube, 0) >= PartCubes.to(pane, 0);
+            PartCubes.from(cube, depth) <= PartCubes.from(pane, depth)
+                && PartCubes.to(cube, depth) >= PartCubes.to(pane, depth);
         assertTrue(through, recipe + " " + size.id() + " has " + cube + " behind " + pane);
         covered += over;
       }
@@ -133,18 +143,22 @@ class LeafComposerTest {
     final Map<String, Object> hollow =
         Cubes.cube("h", new Span(Cubes.FRONT, Cubes.BACK), new Span(18, 22), new Span(6, 10));
     for (final Map<String, Object> slab : PartCubes.named(cubes, "s")) {
-      assertEquals(0, overlap(hollow, slab), "no slab is left in the glass: " + slab);
+      assertEquals(
+          0, overlap(hollow, slab, LeafFrame.STANDING), "no slab is left in the glass: " + slab);
     }
   }
 
-  private static double overlap(final Map<String, Object> a, final Map<String, Object> b) {
-    final double up =
-        Math.min(PartCubes.to(a, 1), PartCubes.to(b, 1))
-            - Math.max(PartCubes.from(a, 1), PartCubes.from(b, 1));
-    final double along =
-        Math.min(PartCubes.to(a, 2), PartCubes.to(b, 2))
-            - Math.max(PartCubes.from(a, 2), PartCubes.from(b, 2));
+  private static double overlap(
+      final Map<String, Object> a, final Map<String, Object> b, final LeafFrame frame) {
+    final double up = span(a, b, frame.up());
+    final double along = span(a, b, frame.along());
     return up > 0 && along > 0 ? up * along : 0;
+  }
+
+  private static double span(
+      final Map<String, Object> a, final Map<String, Object> b, final int axis) {
+    return Math.min(PartCubes.to(a, axis), PartCubes.to(b, axis))
+        - Math.max(PartCubes.from(a, axis), PartCubes.from(b, axis));
   }
 
   @Test
@@ -193,6 +207,24 @@ class LeafComposerTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> LeafComposer.hinged(Recipes.of("{'hinged':false,'dyes':{'from':'a','to':'b'}}")));
+  }
+
+  @Test
+  void aFlatLeafHasOneHingeAndTurnsToMeetItsOtherLeaf() {
+    assertEquals(false, LeafComposer.hinged(Recipes.of("{'flat':true}")));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LeafComposer.hinged(Recipes.of("{'flat':true,'hinged':true}")));
+  }
+
+  @Test
+  void aFlatLeafLiesInTheTopOfItsCellWithItsBackFaceUp() {
+    final Map<String, Object> recipe = new LinkedHashMap<>(RECIPE);
+    recipe.put("flat", true);
+    recipe.put(LeafComposer.FRONT, 13);
+    final Map<String, Object> slab = LeafComposer.compose(recipe, new LeafSize(2, 1)).get(0);
+    assertEquals(List.of(0.0, 13.0, 0.0), Docs.list(slab.get("from")).stream().map(Py::d).toList());
+    assertEquals(List.of(32.0, 16.0, 16.0), Docs.list(slab.get("to")).stream().map(Py::d).toList());
   }
 
   @Test

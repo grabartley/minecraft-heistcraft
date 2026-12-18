@@ -1,9 +1,10 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
-import java.nio.file.Files;
+import com.grahambartley.heistcraft.tools.doormodel.compose.LeafIndex;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public final class HatchStager {
 
@@ -29,7 +30,6 @@ public final class HatchStager {
     }
     for (final Leaf leaf : leaves) {
       addLeaf(stage, style, leaf.width(), rows, 0L, leaf.hingeX(), leaf.turn(), degrees);
-      addHandle(stage, style, leaf.width(), rows, leaf.hingeX(), leaf.turn(), degrees);
       if (style.equals("vault_hatch")) {
         VaultWheel.stage(stage, leaf.width(), rows, leaf.hingeX(), leaf.turn(), degrees);
       }
@@ -81,15 +81,29 @@ public final class HatchStager {
       final long hingeX,
       final boolean turn,
       final double degrees) {
+    final Optional<LeafIndex> index = LeafIndex.of(style, stage.assets());
     for (int col = 0; col < leafWidth; col++) {
       for (int row = 0; row < rows; row++) {
-        final String name =
-            style
-                + "_"
-                + CellNames.column(col, leafWidth)
-                + "_"
-                + CellNames.column(turn ? rows - 1 - row : row, rows);
-        final Map<String, Object> doc = stage.resolve("heistcraft:block/" + name);
+        final int column = col;
+        final int localRow = turn ? rows - 1 - row : row;
+        final String model =
+            index
+                .map(
+                    leaf ->
+                        leaf.model(leafWidth, rows, column, localRow, "left")
+                            .orElseThrow(
+                                () ->
+                                    new IllegalStateException(
+                                        "No composed " + style + " is " + leafWidth + "x" + rows)))
+                .orElseGet(
+                    () ->
+                        "heistcraft:block/"
+                            + style
+                            + "_"
+                            + CellNames.column(column, leafWidth)
+                            + "_"
+                            + CellNames.column(localRow, rows));
+        final Map<String, Object> doc = stage.resolve(model);
         final int before = stage.elements().size();
         if (turn) {
           stage.add(doc, 180L, Docs.numbers(hingeX - col * 16L - 16, 0L, z0 + row * 16L));
@@ -99,32 +113,6 @@ public final class HatchStager {
         standAddedSince(stage, before, hingeX, degrees, turn);
       }
     }
-  }
-
-  public static void addHandle(
-      final Stage stage,
-      final String style,
-      final int leafWidth,
-      final int rows,
-      final long hingeX,
-      final boolean turn,
-      final double degrees) {
-    if (!Files.exists(
-        stage
-            .assets()
-            .resolve("models")
-            .resolve("block")
-            .resolve("mechanism")
-            .resolve(style + "_handle.json"))) {
-      return;
-    }
-    final Map<String, Object> doc =
-        stage.resolve("heistcraft:block/mechanism/" + style + "_handle");
-    final long z = (rows - 1) * 8L;
-    final int before = stage.elements().size();
-    final long x = turn ? hingeX - leafWidth * 16L : hingeX + (leafWidth - 1) * 16L;
-    stage.add(doc, turn ? 180L : 0L, Docs.numbers(x, 0L, z));
-    standAddedSince(stage, before, hingeX, degrees, turn);
   }
 
   public static void addRails(

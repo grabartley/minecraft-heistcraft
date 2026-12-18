@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
@@ -41,7 +41,8 @@ public final class VaultSculkGameTest implements FabricGameTest {
   private static final BlockPos FIXTURE_ROW = new BlockPos(1, 0, -1);
 
   private static VaultTestRig reserve(final TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.DIAMOND);
     context.setBlockState(SENSOR, Blocks.SCULK_SENSOR);
     return rig;
   }

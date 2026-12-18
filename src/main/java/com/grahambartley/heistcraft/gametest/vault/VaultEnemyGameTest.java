@@ -14,7 +14,7 @@ import com.grahambartley.heistcraft.lock.LockTamper;
 import com.grahambartley.heistcraft.lock.LockTamperEvents;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzlePicking;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.BellringerEntity;
@@ -59,7 +59,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final int HOLDS_FOR_TICKS = 60;
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static final int HIGH_BELL = 3;

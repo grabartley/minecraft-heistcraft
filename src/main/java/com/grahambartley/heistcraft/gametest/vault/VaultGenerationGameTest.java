@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.AuditOverworld;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.SurveyJobs;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
@@ -18,7 +19,7 @@ import com.grahambartley.heistcraft.vault.world.VaultPlacement;
 import com.grahambartley.heistcraft.vault.world.VaultReach;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +30,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapDecorationTypes;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -58,13 +60,13 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   private static final int LONG = 4800;
   private static final int UNTIL_THE_SURVEY_ENDS = 200_000;
   private static final long[] SEEDS = {1L, 22L, 333L, 4444L, 55555L, 666666L, 7777777L, 88888888L};
-  private static final Map<VaultType, String> ONE_OF_EACH =
+  private static final Map<RegistryKey<VaultType>, String> ONE_OF_EACH =
       Map.of(
-          VaultType.WAYSTATION, "waystation_plains",
-          VaultType.CUSTOMS_HOUSE, "customs_house_temperate",
-          VaultType.MINT, "mint",
-          VaultType.BANK, "bank_plains",
-          VaultType.DEEP_RESERVE, "deep_reserve");
+          VaultTypes.WAYSTATION, "waystation_plains",
+          VaultTypes.CUSTOMS_HOUSE, "customs_house_temperate",
+          VaultTypes.MINT, "mint",
+          VaultTypes.BANK, "bank_plains",
+          VaultTypes.DEEP_RESERVE, "deep_reserve");
   private static final int GRID = 12;
   private static final int MEASURED_SEEDS = 16;
   private static final double DOUBLE_SPREAD_AT_LEAST = 1.6;
@@ -133,8 +135,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     throw new IllegalStateException("No real start for " + set);
   }
 
-  private static Map<VaultType, RealSpot> realSpots(final ServerWorld world) {
-    final Map<VaultType, RealSpot> spots = new EnumMap<>(VaultType.class);
+  private static Map<RegistryKey<VaultType>, RealSpot> realSpots(final ServerWorld world) {
+    final Map<RegistryKey<VaultType>, RealSpot> spots = new HashMap<>();
     withVaults(
         config -> config.withVaultsEnabled(true),
         () ->
@@ -144,7 +146,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
                         type,
                         firstRealSpot(
                             world,
-                            type.id(),
+                            VaultTypes.name(type),
                             (VaultStructure) VaultStructureRig.structure(world, name)))));
     return spots;
   }
@@ -216,7 +218,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void withVaultsOffNoneGenerateAcrossSeeds(TestContext context) {
     final ServerWorld world = context.getWorld();
-    final Map<VaultType, RealSpot> spots = realSpots(world);
+    final Map<RegistryKey<VaultType>, RealSpot> spots = realSpots(world);
     withVaults(
         config -> config.withVaultsEnabled(false),
         () ->
@@ -231,7 +233,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void eachToggleWorksAlone(TestContext context) {
     final ServerWorld world = context.getWorld();
-    final Map<VaultType, RealSpot> spots = realSpots(world);
+    final Map<RegistryKey<VaultType>, RealSpot> spots = realSpots(world);
     final VaultConfig allOff =
         ServerConfigHolder.current()
             .vaults()
@@ -242,13 +244,13 @@ public final class VaultGenerationGameTest implements FabricGameTest {
             .withBankEnabled(false)
             .withDeepReserveEnabled(false)
             .withBlackTreasuryEnabled(false);
-    final Map<VaultType, UnaryOperator<VaultConfig>> toggles =
+    final Map<RegistryKey<VaultType>, UnaryOperator<VaultConfig>> toggles =
         Map.of(
-            VaultType.WAYSTATION, config -> config.withWaystationEnabled(true),
-            VaultType.CUSTOMS_HOUSE, config -> config.withCustomsHouseEnabled(true),
-            VaultType.MINT, config -> config.withMintEnabled(true),
-            VaultType.BANK, config -> config.withBankEnabled(true),
-            VaultType.DEEP_RESERVE, config -> config.withDeepReserveEnabled(true));
+            VaultTypes.WAYSTATION, config -> config.withWaystationEnabled(true),
+            VaultTypes.CUSTOMS_HOUSE, config -> config.withCustomsHouseEnabled(true),
+            VaultTypes.MINT, config -> config.withMintEnabled(true),
+            VaultTypes.BANK, config -> config.withBankEnabled(true),
+            VaultTypes.DEEP_RESERVE, config -> config.withDeepReserveEnabled(true));
     toggles.forEach(
         (type, toggle) ->
             withVaults(
@@ -340,7 +342,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     final BlockPos beside = target.getCenterAtY(SURVEY_Y);
     player.teleport(nether, beside.getX(), beside.getY(), beside.getZ(), Set.of(), 0.0f, 0.0f);
     final ItemStack map = new ItemStack(VaultKit.surveyMap());
-    map.set(VaultKit.surveyTarget(), SurveyTarget.of(VaultType.BLACK_TREASURY));
+    map.set(VaultKit.surveyTarget(), SurveyTarget.of(VaultTypes.BLACK_TREASURY));
     player.setStackInHand(Hand.MAIN_HAND, map);
     player.getMainHandStack().use(nether, player, Hand.MAIN_HAND);
 

@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -44,7 +44,7 @@ public final class GetawayRewardGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void gettingAwayWithTheTopPrizePaysOnce(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = looting(context, rig, DepositBoxKind.TOP);
     context.assertTrue(
         rig.site().run().owesGetaway(player.getUuid()), "The top prize owes a getaway");
@@ -65,7 +65,7 @@ public final class GetawayRewardGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void dyingInsideLosesTheGetaway(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = looting(context, rig, DepositBoxKind.TOP);
 
     player.kill();
@@ -77,7 +77,7 @@ public final class GetawayRewardGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void leavingWithoutTheTopPrizePaysNothing(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = looting(context, rig, DepositBoxKind.ORDINARY);
 
     leave(context, rig, player);

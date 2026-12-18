@@ -1,0 +1,18 @@
+{
+  "metals": [
+    "iron"
+  ],
+  "switches": "mint",
+  "survey": {
+    "kit_emeralds": 16,
+    "fence": {
+      "level": 1,
+      "emeralds": 14
+    }
+  },
+  "failsafe": "heistcraft:pour",
+  "milestones": {
+    "escape": "pour_escaped"
+  },
+  "furnaces_mask_footsteps": true
+}

@@ -1,0 +1,14 @@
+{
+  "metals": [
+    "netherite"
+  ],
+  "switches": "black_treasury",
+  "survey": {
+    "kit_emeralds": 32,
+    "fence": {
+      "level": 5,
+      "emeralds": 60
+    }
+  },
+  "failsafe": "heistcraft:chains"
+}

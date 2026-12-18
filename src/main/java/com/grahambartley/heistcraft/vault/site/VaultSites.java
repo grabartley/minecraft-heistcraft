@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.site;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
@@ -130,6 +131,15 @@ public final class VaultSites extends PersistentState {
     return nbt;
   }
 
+  private static boolean hasItsType(
+      final RegistryWrapper.WrapperLookup registries, final VaultSite site) {
+    if (VaultTypes.exists(registries, site.type())) {
+      return true;
+    }
+    HeistCraft.LOGGER.error("Vault site lost: no vault type is named {}", site.type().getValue());
+    return false;
+  }
+
   public static VaultSites read(
       final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     final VaultSites loaded = new VaultSites();
@@ -138,6 +148,7 @@ public final class VaultSites extends PersistentState {
       VaultSite.CODEC
           .parse(NbtOps.INSTANCE, element)
           .resultOrPartial(problem -> HeistCraft.LOGGER.error("Vault site lost: {}", problem))
+          .filter(site -> hasItsType(registries, site))
           .ifPresent(loaded::put);
     }
     for (final long chunk : nbt.getLongArray(KEY_SCANNED)) {

@@ -1,0 +1,10 @@
+{
+  "metals": [
+    "gold"
+  ],
+  "switches": "waystation",
+  "survey": {
+    "kit_emeralds": 8,
+    "kit_sells_beside_fence": true
+  }
+}

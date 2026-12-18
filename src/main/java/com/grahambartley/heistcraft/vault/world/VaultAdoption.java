@@ -203,7 +203,7 @@ public final class VaultAdoption {
                 .orElse(start.getBoundingBox()));
     final VaultSite fresh =
         VaultSite.fresh(
-            start.getPos(), structure.vault(), bounds, wardsOf(start), bounds.getCenter());
+            start.getPos(), structure.vaultKey(), bounds, wardsOf(start), bounds.getCenter());
     sites.put(fresh);
     return Optional.of(fresh);
   }

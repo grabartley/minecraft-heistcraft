@@ -1,6 +1,6 @@
 {
   "type": "heistcraft:vault",
-  "vault": "bank",
+  "vault": "heistcraft:bank",
   "biomes": "#heistcraft:has_structure/bank_plains",
   "step": "surface_structures",
   "spawn_overrides": {

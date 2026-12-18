@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
@@ -58,7 +59,7 @@ public final class VaultTestRig {
   }
 
   public static VaultTestRig build(
-      final TestContext context, final VaultType type, final LockMetal metal) {
+      final TestContext context, final RegistryKey<VaultType> type, final LockMetal metal) {
     final ServerWorld world = context.getWorld();
     final BlockPos origin =
         DoorTestSupport.buildWall(context, Direction.NORTH, DOOR_WIDTH, DOOR_HEIGHT);

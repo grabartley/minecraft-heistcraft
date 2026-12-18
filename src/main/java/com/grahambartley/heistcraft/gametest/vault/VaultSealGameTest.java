@@ -9,7 +9,7 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -55,7 +55,7 @@ public final class VaultSealGameTest implements FabricGameTest {
   private static final BlockPos NEAR_WALL = new BlockPos(6, 1, 3);
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context, final BlockPos pos) {
@@ -424,7 +424,7 @@ public final class VaultSealGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void aNetheriteDoorCanNeverBePicked(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = survivor(context, VaultTestRig.OUTSIDE);
     player.setSneaking(true);
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));

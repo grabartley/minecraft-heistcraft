@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
@@ -16,6 +17,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -30,9 +32,12 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
   private static final int PICK_SHARES = 400;
   private static final int FEWEST_PICKS = 15;
   private static final int MOST_PICKS = 75;
-  private static final List<VaultType> PICK_PAYING_VAULTS =
+  private static final List<RegistryKey<VaultType>> PICK_PAYING_VAULTS =
       List.of(
-          VaultType.WAYSTATION, VaultType.CUSTOMS_HOUSE, VaultType.MINT, VaultType.DEEP_RESERVE);
+          VaultTypes.WAYSTATION,
+          VaultTypes.CUSTOMS_HOUSE,
+          VaultTypes.MINT,
+          VaultTypes.DEEP_RESERVE);
 
   private static ServerPlayerEntity survivor(final TestContext context) {
     return ConnectedTestPlayer.join(context)
@@ -59,7 +64,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     return stacks.stream().filter(stack -> stack.isOf(item)).mapToInt(ItemStack::getCount).sum();
   }
 
-  private static VaultSite as(final VaultSite site, final VaultType type) {
+  private static VaultSite as(final VaultSite site, final RegistryKey<VaultType> type) {
     return new VaultSite(
         site.key(),
         type,
@@ -73,16 +78,17 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-tables", tickLimit = LIMIT)
   public void everyTablePaysAndRelicsComeOnlyFromTheTreasury(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
     final ServerPlayerEntity player = survivor(context);
-    for (final VaultType type : VaultType.values()) {
-      if (type == VaultType.BANK) {
+    for (final RegistryKey<VaultType> type :
+        VaultTypes.all(context.getWorld().getRegistryManager()).keySet()) {
+      if (type == VaultTypes.BANK) {
         continue;
       }
       final List<ItemStack> rolled = rollMany(context, as(rig.site(), type), player, MANY_ROLLS);
       context.assertFalse(rolled.isEmpty(), type + " should pay");
-      final boolean treasury = type == VaultType.BLACK_TREASURY;
+      final boolean treasury = type == VaultTypes.BLACK_TREASURY;
       for (final Item relic :
           List.of(VaultItems.whisperPick(), VaultItems.vaultCrown(), VaultItems.skeletonKey())) {
         context.assertTrue(
@@ -95,10 +101,10 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-picks", tickLimit = LIMIT)
   public void aboutOnePickPaysPerTenSharesAndMasterPicksOnlyDeep(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     final ServerPlayerEntity player = survivor(context);
-    for (final VaultType type : PICK_PAYING_VAULTS) {
+    for (final RegistryKey<VaultType> type : PICK_PAYING_VAULTS) {
       final List<ItemStack> rolled = rollMany(context, as(rig.site(), type), player, PICK_SHARES);
       final int masters = count(rolled, LockItems.masterPick());
       final int picks = count(rolled, LockItems.lockpick()) + masters;
@@ -106,7 +112,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
           picks >= FEWEST_PICKS && picks <= MOST_PICKS,
           type + " paid " + picks + " picks over " + PICK_SHARES + " shares");
       context.assertTrue(
-          masters > 0 == (type == VaultType.DEEP_RESERVE),
+          masters > 0 == (type == VaultTypes.DEEP_RESERVE),
           "Master Picks should come only from the Deep Reserve, but " + type + " differs");
     }
     rig.finish(player);
@@ -114,7 +120,8 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-tables", tickLimit = LIMIT)
   public void aReserveTopPrizePaysOneSealAndOtherBoxesNone(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.DIAMOND);
     final ServerPlayerEntity player = survivor(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
     context.assertTrue(
@@ -129,7 +136,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-seals", tickLimit = LIMIT)
   public void aBankPaysSealsOnlyWithReservesOff(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.BANK, LockMetal.DIAMOND);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.DIAMOND);
     final ServerPlayerEntity player = survivor(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
     context.assertTrue(
@@ -146,7 +153,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-deeds", tickLimit = LIMIT)
   public void aTopPrizeCanRollADeedForItsOwnSite(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = survivor(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
     VaultLootSupport.withVaults(
@@ -173,7 +180,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-scale", tickLimit = LIMIT)
   public void lootScaleChangesRollsAndKeepsEveryPool(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = survivor(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.TOP);
     final List<ItemStack> low = new ArrayList<>();
@@ -196,7 +203,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-shared", tickLimit = LIMIT)
   public void withPerPlayerLootOffTwoPlayersShareOneRoll(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final DepositBoxBlockEntity box = VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     final ServerPlayerEntity first = survivor(context);
     final ServerPlayerEntity second = survivor(context);

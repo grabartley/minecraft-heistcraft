@@ -18,6 +18,6 @@ public final class VaultLocate {
   }
 
   static boolean canBeFound(final Structure structure, final VaultConfig config) {
-    return !(structure instanceof VaultStructure vault) || vault.vault().generates(config);
+    return !(structure instanceof VaultStructure vault) || vault.vault().value().generates(config);
   }
 }

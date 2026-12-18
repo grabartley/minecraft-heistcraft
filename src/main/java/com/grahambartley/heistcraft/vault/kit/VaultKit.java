@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.vault.kit;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.advancement.VaultAdvancements;
 import com.grahambartley.heistcraft.lock.LockItems;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.block.AbstractBlock;
@@ -55,7 +55,7 @@ public final class VaultKit {
                 new Item.Settings()
                     .maxCount(1)
                     .rarity(Rarity.UNCOMMON)
-                    .component(surveyTarget, SurveyTarget.of(VaultType.WAYSTATION))));
+                    .component(surveyTarget, SurveyTarget.of(VaultTypes.WAYSTATION))));
     stethoscope = item("stethoscope", new Item(new Item.Settings().maxCount(1)));
     ropeCutters = item("rope_cutters", new Item(new Item.Settings().maxDamage(ROPE_CUTTER_USES)));
     thermalDrill =

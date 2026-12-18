@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.world;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -9,7 +10,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
@@ -47,7 +50,9 @@ public final class VaultStructure extends Structure {
                   instance
                       .group(
                           configCodecBuilder(instance),
-                          VaultType.CODEC.fieldOf("vault").forGetter(VaultStructure::vault),
+                          RegistryFixedCodec.of(VaultTypes.REGISTRY)
+                              .fieldOf("vault")
+                              .forGetter(VaultStructure::vault),
                           StructurePool.REGISTRY_CODEC
                               .fieldOf("start_pool")
                               .forGetter(structure -> structure.startPool),
@@ -87,7 +92,7 @@ public final class VaultStructure extends Structure {
                       .apply(instance, VaultStructure::new))
           .validate(VaultStructure::fitsItsReach);
 
-  private final VaultType vault;
+  private final RegistryEntry<VaultType> vault;
   private final RegistryEntry<StructurePool> startPool;
   private final Optional<Identifier> startJigsawName;
   private final int size;
@@ -103,7 +108,7 @@ public final class VaultStructure extends Structure {
 
   public VaultStructure(
       final Config config,
-      final VaultType vault,
+      final RegistryEntry<VaultType> vault,
       final RegistryEntry<StructurePool> startPool,
       final Optional<Identifier> startJigsawName,
       final int size,
@@ -143,8 +148,12 @@ public final class VaultStructure extends Structure {
         : DataResult.success(structure);
   }
 
-  public VaultType vault() {
+  public RegistryEntry<VaultType> vault() {
     return vault;
+  }
+
+  public RegistryKey<VaultType> vaultKey() {
+    return vault.getKey().orElseThrow();
   }
 
   public List<VaultOpening> openings() {
@@ -157,7 +166,7 @@ public final class VaultStructure extends Structure {
 
   @Override
   protected Optional<StructurePosition> getStructurePosition(final Context context) {
-    if (!vault.generates(ServerConfigHolder.current().vaults())
+    if (!vault.value().generates(ServerConfigHolder.current().vaults())
         || !VaultClearance.isClearOf(rules.avoids(), context)) {
       return Optional.empty();
     }

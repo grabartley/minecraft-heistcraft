@@ -10,7 +10,7 @@ import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
@@ -79,7 +79,7 @@ public final class BoxPickingGameTest implements FabricGameTest {
   }
 
   private static VaultTestRig rig(final TestContext context) {
-    return VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static ServerPlayerEntity survivor(final TestContext context) {

@@ -101,7 +101,7 @@ public final class VaultTicker {
       VaultSites.of(world)
           .updateRun(site.key(), run -> run.withFailsafeDelayedBy(TICKS_PER_SECOND));
     } else if (now >= site.run().failsafeAtTick()) {
-      VaultFailsafes.of(site.type()).run(world, site, now - site.run().failsafeAtTick());
+      VaultFailsafes.at(world, site).run(world, site, now - site.run().failsafeAtTick());
     }
   }
 
@@ -162,7 +162,7 @@ public final class VaultTicker {
       sites.updateRun(site.key(), run -> run.withFailsafe(at, 0, 0L));
     }
     if (to.atLeast(HeatBand.ALARM) && !from.atLeast(HeatBand.ALARM) && config.failsafesEnabled()) {
-      VaultFailsafes.of(site.type()).onAlarm(world, site);
+      VaultFailsafes.at(world, site).onAlarm(world, site);
     }
     if (to == HeatBand.QUIET) {
       final VaultSite cleared =
@@ -172,7 +172,7 @@ public final class VaultTicker {
                   current
                       .withRun(current.run().withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L))
                       .withShift(current.shift().nextAlarm()));
-      VaultFailsafes.of(site.type()).onQuiet(world, cleared);
+      VaultFailsafes.at(world, site).onQuiet(world, cleared);
       VaultRestoration.afterFailsafe(world, cleared);
     }
   }

@@ -1,0 +1,22 @@
+{
+  "metals": [
+    "gold",
+    "iron",
+    "diamond"
+  ],
+  "switches": "bank",
+  "survey": {
+    "kit_emeralds": 24,
+    "fence": {
+      "level": 2,
+      "emeralds": 30
+    }
+  },
+  "seals": {
+    "unless": "deep_reserve"
+  },
+  "failsafe": "heistcraft:cistern",
+  "milestones": {
+    "every_metal": "bank_levels_looted"
+  }
+}

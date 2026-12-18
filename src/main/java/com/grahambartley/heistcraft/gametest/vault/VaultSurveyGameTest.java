@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -12,6 +13,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapDecorationTypes;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
@@ -32,7 +34,7 @@ public final class VaultSurveyGameTest implements FabricGameTest {
   private static final BlockPos STAND = new BlockPos(4, 1, 4);
   private static final int ONE_SITE_Y = 200;
 
-  private static VaultSite siteAt(final ChunkPos start, final VaultType type) {
+  private static VaultSite siteAt(final ChunkPos start, final RegistryKey<VaultType> type) {
     final BlockPos corner = new BlockPos(start.getStartX(), ONE_SITE_Y, start.getStartZ());
     final BlockBox bounds = BlockBox.create(corner, corner.add(1, 1, 1));
     return VaultSite.fresh(start, type, bounds, List.of(bounds), corner);
@@ -43,7 +45,8 @@ public final class VaultSurveyGameTest implements FabricGameTest {
     return new ChunkPos(here.x + chunks, here.z);
   }
 
-  private static ServerPlayerEntity holder(final TestContext context, final VaultType type) {
+  private static ServerPlayerEntity holder(
+      final TestContext context, final RegistryKey<VaultType> type) {
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, STAND).player();
     final ItemStack map = new ItemStack(VaultKit.surveyMap());
@@ -81,11 +84,11 @@ public final class VaultSurveyGameTest implements FabricGameTest {
     final VaultSites sites = VaultSites.of(world);
     final ChunkPos near = chunksAway(context, NEAR_CHUNKS);
     final ChunkPos far = chunksAway(context, FAR_CHUNKS);
-    final ServerPlayerEntity robbed = holder(context, VaultType.MINT);
-    final ServerPlayerEntity fresh = holder(context, VaultType.MINT);
-    final VaultSite nearSite = siteAt(near, VaultType.MINT);
+    final ServerPlayerEntity robbed = holder(context, VaultTypes.MINT);
+    final ServerPlayerEntity fresh = holder(context, VaultTypes.MINT);
+    final VaultSite nearSite = siteAt(near, VaultTypes.MINT);
     sites.put(nearSite.withRun(nearSite.run().withShare(robbed.getUuid())));
-    sites.put(siteAt(far, VaultType.MINT));
+    sites.put(siteAt(far, VaultTypes.MINT));
 
     read(context, robbed);
     read(context, fresh);
@@ -111,8 +114,8 @@ public final class VaultSurveyGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final VaultSites sites = VaultSites.of(world);
     final ChunkPos near = chunksAway(context, NEAR_CHUNKS);
-    final ServerPlayerEntity player = holder(context, VaultType.CUSTOMS_HOUSE);
-    sites.put(siteAt(near, VaultType.BANK));
+    final ServerPlayerEntity player = holder(context, VaultTypes.CUSTOMS_HOUSE);
+    sites.put(siteAt(near, VaultTypes.BANK));
 
     read(context, player);
 
@@ -132,8 +135,8 @@ public final class VaultSurveyGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final VaultSites sites = VaultSites.of(world);
     final ChunkPos near = chunksAway(context, NEAR_CHUNKS);
-    final ServerPlayerEntity player = holder(context, VaultType.WAYSTATION);
-    sites.put(siteAt(near, VaultType.WAYSTATION));
+    final ServerPlayerEntity player = holder(context, VaultTypes.WAYSTATION);
+    sites.put(siteAt(near, VaultTypes.WAYSTATION));
 
     read(context, player);
     player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);

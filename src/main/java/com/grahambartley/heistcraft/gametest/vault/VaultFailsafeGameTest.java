@@ -4,7 +4,7 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutterBlock;
 import com.grahambartley.heistcraft.vault.failsafe.FailsafeCells;
@@ -54,7 +54,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final long at = world.getTime();
     VaultSites.of(world).updateRun(rig.site().key(), run -> run.withFailsafe(at, 0, 0L));
-    final VaultFailsafe failsafe = VaultFailsafes.of(rig.site().type());
+    final VaultFailsafe failsafe = VaultFailsafes.at(context.getWorld(), rig.site());
     for (int step = 0; step < steps; step++) {
       failsafe.run(world, rig.site(), step * 20L);
     }
@@ -63,7 +63,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   private static void restore(final VaultTestRig rig, final TestContext context) {
     VaultSites.of(context.getWorld())
         .updateRun(rig.site().key(), run -> run.withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L));
-    VaultFailsafes.of(rig.site().type()).onQuiet(context.getWorld(), rig.site());
+    VaultFailsafes.at(context.getWorld(), rig.site()).onQuiet(context.getWorld(), rig.site());
     VaultRestoration.afterFailsafe(context.getWorld(), rig.site());
   }
 
@@ -113,14 +113,16 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theTideStartsAtTheFarEndRisesAndDrains(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     final ServerWorld world = context.getWorld();
     final BlockPos far = context.getAbsolutePos(new BlockPos(8, 1, 8));
     final BlockPos near = context.getAbsolutePos(new BlockPos(4, 1, 5));
     final long at = world.getTime();
     VaultSites.of(world).updateRun(rig.site().key(), run -> run.withFailsafe(at, 0, 0L));
-    final VaultFailsafe tide = VaultFailsafes.of(VaultType.CUSTOMS_HOUSE);
+    final VaultFailsafe tide =
+        VaultFailsafes.of(VaultTypes.of(context.getWorld(), VaultTypes.CUSTOMS_HOUSE));
     tide.run(world, rig.site(), 0L);
     context.assertTrue(world.getFluidState(far).isIn(FluidTags.WATER), "Far end fills first");
     context.assertTrue(!world.getFluidState(near).isIn(FluidTags.WATER), "Near end waits");
@@ -147,7 +149,8 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void drainingAlsoDriesBlocksTheWaterSoakedInto(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     final BlockPos soaked = new BlockPos(4, 1, 5);
     context.setBlockState(soaked, Blocks.IRON_TRAPDOOR.getDefaultState());
@@ -171,7 +174,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theMintPourKeepsTheWayOutClearAndDrains(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     runFor(rig, context, RUN_STEPS);
     context.waitAndRun(
@@ -194,7 +197,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void drainingLeavesLavaTheStructureBuiltIn(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final BlockPos moat = new BlockPos(0, 1, 8);
     context.setBlockState(moat, Blocks.LAVA);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
@@ -227,10 +230,11 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theBankCageDropsAndTheCisternFillsOnlyTheLowestWard(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.BANK, LockMetal.DIAMOND);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.DIAMOND);
     final BlockPos cage = new BlockPos(1, 3, 2);
     rig.with(VaultFixture.CAGE, cage).with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
-    final VaultFailsafe bank = VaultFailsafes.of(VaultType.BANK);
+    final VaultFailsafe bank =
+        VaultFailsafes.of(VaultTypes.of(context.getWorld(), VaultTypes.BANK));
     bank.onAlarm(context.getWorld(), rig.site());
     context.assertTrue(
         context.getBlockState(cage).isOf(VaultAlarmBlocks.cage()), "The cage should drop");
@@ -249,9 +253,11 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theReserveCallsOneWardenAndDismissesIt(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.DIAMOND);
     rig.with(VaultFixture.WARDEN_POST, new BlockPos(2, 1, 2));
-    final VaultFailsafe reserve = VaultFailsafes.of(VaultType.DEEP_RESERVE);
+    final VaultFailsafe reserve =
+        VaultFailsafes.of(VaultTypes.of(context.getWorld(), VaultTypes.DEEP_RESERVE));
     reserve.onAlarm(context.getWorld(), rig.site());
     reserve.onAlarm(context.getWorld(), rig.site());
     final Box bounds = Box.from(rig.site().bounds());
@@ -277,7 +283,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void treasuryFloorsDropFarFirstAndComeBack(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final BlockPos farFloor = new BlockPos(7, 1, 7);
     for (final BlockPos pos : BlockPos.iterate(new BlockPos(0, 1, 5), new BlockPos(8, 1, 8))) {
       context.setBlockState(pos.toImmutable(), Blocks.POLISHED_BLACKSTONE_BRICKS);
@@ -305,7 +311,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   }
 
   private void neverSealedIn(final TestContext context, final int heat) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final BlockPos routeShutter = new BlockPos(4, 1, 6);
     context.setBlockState(routeShutter, VaultAlarmBlocks.shutter());
     rig.with(VaultFixture.SHUTTER, routeShutter).with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
@@ -359,7 +365,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-failsafe-rescue", tickLimit = LIMIT)
   public void burningItemsReachTheRescueWhenLavaKeepsThem(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context)
             .inSurvival()
@@ -400,7 +406,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-failsafe-burn", tickLimit = LIMIT)
   public void lavaBurnsItemsWhenTheSettingIsOn(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final List<ItemStack> rescued = new CopyOnWriteArrayList<>();
     ItemRescues.install((world, site, owner, stack) -> rescued.add(stack));
     final long at = context.getWorld().getTime();
@@ -422,7 +428,8 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-failsafe-clock", tickLimit = 400)
   public void theFailsafeRunsOnItsOwnClockAndQuietDrainsIt(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     final ServerPlayerEntity watcher =
         ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
@@ -454,7 +461,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-failsafe-pause", tickLimit = 400)
   public void withNobodyThereTheFailsafeWaitsAndKeepsItsWarning(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     rig.with(VaultFixture.FLUID_SOURCE, FAR_SOURCE);
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final var original = service.get();

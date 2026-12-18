@@ -15,7 +15,7 @@
   ],
   "placement": {
     "type": "heistcraft:vault",
-    "vault": "waystation",
+    "vault": "heistcraft:waystation",
     "spacing": 66,
     "separation": 22,
     "salt": 1740211

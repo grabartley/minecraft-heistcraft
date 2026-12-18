@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.ClerkEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.failsafe.TreasuryChains;
@@ -29,6 +30,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -57,7 +59,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final int VAULT_TICKS = 5;
 
   private record Spec(
-      VaultType type,
+      RegistryKey<VaultType> type,
       String structure,
       String pool,
       int y,
@@ -69,7 +71,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final List<Spec> WAYSTATIONS =
       List.of(
           new Spec(
-              VaultType.WAYSTATION,
+              VaultTypes.WAYSTATION,
               "waystation_plains",
               "vault/waystation/plains/cabin",
               120,
@@ -78,7 +80,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
               4,
               0),
           new Spec(
-              VaultType.WAYSTATION,
+              VaultTypes.WAYSTATION,
               "waystation_taiga",
               "vault/waystation/taiga/cabin",
               120,
@@ -87,7 +89,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
               4,
               1),
           new Spec(
-              VaultType.WAYSTATION,
+              VaultTypes.WAYSTATION,
               "waystation_meadow",
               "vault/waystation/meadow/cabin",
               120,
@@ -98,7 +100,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final List<Spec> CUSTOMS =
       List.of(
           new Spec(
-              VaultType.CUSTOMS_HOUSE,
+              VaultTypes.CUSTOMS_HOUSE,
               "customs_house_temperate",
               "vault/customs_house/temperate/hall",
               120,
@@ -107,7 +109,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
               6,
               3),
           new Spec(
-              VaultType.CUSTOMS_HOUSE,
+              VaultTypes.CUSTOMS_HOUSE,
               "customs_house_cold",
               "vault/customs_house/cold/hall",
               120,
@@ -116,20 +118,20 @@ public final class VaultStructureGameTest implements FabricGameTest {
               6,
               4));
   private static final List<Spec> MINT =
-      List.of(new Spec(VaultType.MINT, "mint", "vault/mint/head", 150, 1, 1, 7, 5));
+      List.of(new Spec(VaultTypes.MINT, "mint", "vault/mint/head", 150, 1, 1, 7, 5));
   private static final List<Spec> BANK =
       List.of(
-          new Spec(VaultType.BANK, "bank_plains", "vault/bank/plains/hall", 150, 3, 3, 17, 6),
-          new Spec(VaultType.BANK, "bank_desert", "vault/bank/desert/hall", 150, 3, 3, 17, 7),
-          new Spec(VaultType.BANK, "bank_savanna", "vault/bank/savanna/hall", 150, 3, 3, 17, 8));
+          new Spec(VaultTypes.BANK, "bank_plains", "vault/bank/plains/hall", 150, 3, 3, 17, 6),
+          new Spec(VaultTypes.BANK, "bank_desert", "vault/bank/desert/hall", 150, 3, 3, 17, 7),
+          new Spec(VaultTypes.BANK, "bank_savanna", "vault/bank/savanna/hall", 150, 3, 3, 17, 8));
   private static final List<Spec> RESERVE =
       List.of(
           new Spec(
-              VaultType.DEEP_RESERVE, "deep_reserve", "vault/deep_reserve/head", 200, 1, 1, 6, 9));
+              VaultTypes.DEEP_RESERVE, "deep_reserve", "vault/deep_reserve/head", 200, 1, 1, 6, 9));
   private static final List<Spec> TREASURY =
       List.of(
           new Spec(
-              VaultType.BLACK_TREASURY,
+              VaultTypes.BLACK_TREASURY,
               "black_treasury",
               "vault/black_treasury/gatehouse",
               90,
@@ -198,15 +200,15 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static void provesItsOwnFittings(
       final TestContext context, final Spec spec, final VaultSite site) {
     final ServerWorld world = context.getWorld();
-    if (spec.type() == VaultType.BLACK_TREASURY) {
+    if (spec.type() == VaultTypes.BLACK_TREASURY) {
       context.assertTrue(site.fixtures(VaultFixture.CHAIN).size() == CHAINS, "Chains were missed");
       context.assertTrue(TreasuryChains.standing(world, site) == CHAINS, "A chain has no links");
     }
-    if (spec.type() == VaultType.CUSTOMS_HOUSE) {
+    if (spec.type() == VaultTypes.CUSTOMS_HOUSE) {
       context.assertTrue(
           site.fixtures(VaultFixture.DROWNED_POST).size() == 3, "Drowned posts were missed");
     }
-    if (spec.type() == VaultType.DEEP_RESERVE) {
+    if (spec.type() == VaultTypes.DEEP_RESERVE) {
       context.assertTrue(site.fixtures(VaultFixture.CATALYST).size() == 2, "Catalysts were missed");
       final BlockBox box = site.bounds();
       int sculkDoorCells = 0;

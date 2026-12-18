@@ -1,6 +1,6 @@
 {
   "type": "heistcraft:vault",
-  "vault": "mint",
+  "vault": "heistcraft:mint",
   "biomes": "#heistcraft:has_structure/mint",
   "step": "underground_structures",
   "spawn_overrides": {

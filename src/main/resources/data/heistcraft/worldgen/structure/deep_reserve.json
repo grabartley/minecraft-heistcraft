@@ -1,6 +1,6 @@
 {
   "type": "heistcraft:vault",
-  "vault": "deep_reserve",
+  "vault": "heistcraft:deep_reserve",
   "biomes": "#heistcraft:has_structure/deep_reserve",
   "step": "underground_structures",
   "spawn_overrides": {

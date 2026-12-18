@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.math.BlockBox;
@@ -19,7 +19,7 @@ class VaultPostingTest {
 
   private static final BlockBox BOX = new BlockBox(0, 0, 0, 8, 8, 8);
   private static final VaultSite SITE =
-      VaultSite.fresh(new ChunkPos(1, 2), VaultType.BANK, BOX, List.of(BOX), BlockPos.ORIGIN);
+      VaultSite.fresh(new ChunkPos(1, 2), VaultTypes.BANK, BOX, List.of(BOX), BlockPos.ORIGIN);
 
   @ParameterizedTest
   @CsvSource({

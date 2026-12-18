@@ -6,8 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.registry.RegistryKey;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,7 +25,7 @@ class FencePlanTest {
   private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
 
   private static List<FenceGood> goods(final int level, final VaultConfig vaults) {
-    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT).stream()
+    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
         .map(FenceDeal::good)
         .toList();
   }
@@ -50,7 +56,8 @@ class FencePlanTest {
   @DisplayName("with the Fence off he keeps trading, and laundering has no purpose")
   void fenceOff() {
     final List<FenceDeal> deals =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT.withFenceEnabled(false));
+        FencePlan.deals(
+            5, ON, FenceConfig.DEFAULT.withFenceEnabled(false), ShippedVaultTypes.all());
     assertEquals(13, deals.size());
     assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -85,7 +92,8 @@ class FencePlanTest {
   @DisplayName("no laundering with the stolen rule off")
   void noLaundering() {
     assertTrue(
-        FencePlan.deals(1, ON, FenceConfig.DEFAULT.withStolenOnly(false)).stream()
+        FencePlan.deals(1, ON, FenceConfig.DEFAULT.withStolenOnly(false), ShippedVaultTypes.all())
+            .stream()
             .noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
 
@@ -93,7 +101,8 @@ class FencePlanTest {
   @DisplayName("prices scale, never leave one slot, and leave the laundering rate alone")
   void pricesScale() {
     final List<FenceDeal> dear =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT.withFencePriceScale(400));
+        FencePlan.deals(
+            5, ON, FenceConfig.DEFAULT.withFencePriceScale(400), ShippedVaultTypes.all());
     assertTrue(
         dear.stream().allMatch(deal -> deal.emeralds() <= FencePlan.MOST_EMERALDS_IN_A_SLOT));
     assertEquals(FencePlan.STOLEN_PER_LAUNDERED_EMERALD, dear.get(0).emeralds());
@@ -102,17 +111,44 @@ class FencePlanTest {
   @Test
   @DisplayName("the Bank map comes before the Deep Reserve map, and that before the Treasury")
   void mapsClimb() {
-    final List<VaultType> maps =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT).stream()
+    final List<RegistryKey<VaultType>> maps =
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
             .flatMap(deal -> deal.survey().stream())
             .toList();
     assertEquals(
         List.of(
-            VaultType.CUSTOMS_HOUSE,
-            VaultType.MINT,
-            VaultType.BANK,
-            VaultType.DEEP_RESERVE,
-            VaultType.BLACK_TREASURY),
+            VaultTypes.CUSTOMS_HOUSE,
+            VaultTypes.MINT,
+            VaultTypes.BANK,
+            VaultTypes.DEEP_RESERVE,
+            VaultTypes.BLACK_TREASURY),
         maps);
+  }
+
+  @Test
+  @DisplayName("within a level goods come before maps, so the Signet leads level 5")
+  void goodsBeforeMaps() {
+    final List<FenceDeal> top =
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+            .filter(deal -> deal.level() == 5)
+            .toList();
+    assertEquals(
+        List.of(FenceGood.SIGNET, FenceGood.SURVEY_MAP),
+        top.stream().map(FenceDeal::good).toList());
+    assertEquals(Optional.of(VaultTypes.BLACK_TREASURY), top.get(1).survey());
+  }
+
+  @Test
+  @DisplayName("maps at the same level and price are ordered by id")
+  void tiesGoById() {
+    final Map<RegistryKey<VaultType>, VaultType> types = new LinkedHashMap<>();
+    final VaultType mint = ShippedVaultTypes.of(VaultTypes.MINT);
+    types.put(VaultTypes.key("zinc_works"), mint);
+    types.put(VaultTypes.MINT, mint);
+    assertEquals(
+        List.of(VaultTypes.MINT, VaultTypes.key("zinc_works")),
+        FencePlan.deals(1, ON, FenceConfig.DEFAULT, types).stream()
+            .flatMap(deal -> deal.survey().stream())
+            .toList());
   }
 }

@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.vault.heat;
 
 import com.grahambartley.heistcraft.fence.FenceSoftFooting;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -55,7 +55,7 @@ public final class VaultFootsteps {
 
   private static boolean isMasked(
       final ServerWorld world, final VaultSite site, final BlockPos feet) {
-    if (site.type() != VaultType.MINT) {
+    if (!VaultTypes.of(world, site.type()).furnacesMaskFootsteps()) {
       return false;
     }
     for (final BlockPos pos :

@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.deed.DeedRecord;
 import com.grahambartley.heistcraft.vault.enemy.AuditorEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -17,6 +18,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
@@ -77,7 +79,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void enteringAVaultCasesTheJoint(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = survivor(context, INSIDE);
     context.waitAndRun(
         A_SECOND_PASSES,
@@ -89,7 +91,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aQuietTopPrizeIsASmoothRun(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = survivor(context, INSIDE);
 
     loot(context, player, BOX, DepositBoxKind.TOP);
@@ -101,7 +103,8 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aQuietDeepReserveIsQuietAsAMouse(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.DIAMOND);
     final ServerPlayerEntity player = survivor(context, INSIDE);
 
     loot(context, player, BOX, DepositBoxKind.TOP);
@@ -112,7 +115,8 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aLoudReserveEarnsNeither(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.DEEP_RESERVE, LockMetal.DIAMOND);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.DEEP_RESERVE, LockMetal.DIAMOND);
     final ServerPlayerEntity player = survivor(context, INSIDE);
     rig.heatTo(ALARM_HEAT);
 
@@ -162,7 +166,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
   }
 
   private static VaultTestRig bank(final TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.BANK, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.GOLD);
     level(context, rig, GOLD_DOOR, LockMetal.GOLD);
     level(context, rig, IRON_DOOR, LockMetal.IRON);
     level(context, rig, DIAMOND_DOOR, LockMetal.DIAMOND);
@@ -182,7 +186,10 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
   }
 
   private void escape(
-      final TestContext context, final VaultType type, final LockMetal metal, final String path) {
+      final TestContext context,
+      final RegistryKey<VaultType> type,
+      final LockMetal metal,
+      final String path) {
     final VaultTestRig rig = VaultTestRig.build(context, type, metal);
     final ServerPlayerEntity player = survivor(context, INSIDE);
     final ServerWorld world = context.getWorld();
@@ -203,17 +210,17 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void leavingAFloodAliveIsSwimForIt(TestContext context) {
-    escape(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER, "swim_for_it");
+    escape(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER, "swim_for_it");
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void leavingAPourAliveIsTheFloorIsLava(TestContext context) {
-    escape(context, VaultType.MINT, LockMetal.IRON, "the_floor_is_lava");
+    escape(context, VaultTypes.MINT, LockMetal.IRON, "the_floor_is_lava");
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void leavingDuringTheWarningIsNotAnEscape(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.MINT, LockMetal.IRON);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
     final ServerPlayerEntity player = survivor(context, INSIDE);
     final ServerWorld world = context.getWorld();
     context.waitAndRun(
@@ -235,7 +242,8 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void dyingInTheFloodIsNotAnEscape(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.CUSTOMS_HOUSE, LockMetal.COPPER);
+    final VaultTestRig rig =
+        VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);
     final ServerPlayerEntity player = survivor(context, INSIDE);
     final ServerWorld world = context.getWorld();
     context.waitAndRun(
@@ -257,7 +265,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void beatingTheAuditorIsTaxEvasion(TestContext context) {
     final VaultTestRig rig =
-        VaultTestRig.build(context, VaultType.BLACK_TREASURY, LockMetal.NETHERITE);
+        VaultTestRig.build(context, VaultTypes.BLACK_TREASURY, LockMetal.NETHERITE);
     final ServerPlayerEntity player = survivor(context, DOOR_STAND);
     final AuditorEntity auditor =
         VaultEnemySupport.stationed(context, rig, VaultEnemies.AUDITOR, BOSS);
@@ -274,7 +282,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void retiringAVaultIsHomeSweetVault(TestContext context) {
-    final VaultTestRig rig = VaultTestRig.build(context, VaultType.WAYSTATION, LockMetal.GOLD);
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final VaultSite site = rig.site();
     final ServerPlayerEntity player = survivor(context, DOOR_STAND);
     final ItemStack deed = new ItemStack(VaultItems.deed());

@@ -1,6 +1,6 @@
 {
   "type": "heistcraft:vault",
-  "vault": "waystation",
+  "vault": "heistcraft:waystation",
   "biomes": "#heistcraft:has_structure/waystation_taiga",
   "step": "surface_structures",
   "spawn_overrides": {

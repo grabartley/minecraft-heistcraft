@@ -15,7 +15,7 @@
   ],
   "placement": {
     "type": "heistcraft:vault",
-    "vault": "bank",
+    "vault": "heistcraft:bank",
     "spacing": 120,
     "separation": 36,
     "salt": 1740214

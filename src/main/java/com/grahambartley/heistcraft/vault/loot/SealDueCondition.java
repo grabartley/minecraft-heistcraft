@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.minecraft.loot.condition.LootCondition;
@@ -25,10 +27,10 @@ public record SealDueCondition() implements LootCondition {
 
   @Override
   public boolean test(final LootContext context) {
-    final boolean deepReserveEnabled = ServerConfigHolder.current().vaults().deepReserveEnabled();
+    final VaultConfig config = ServerConfigHolder.current().vaults();
     return BoxAtOrigin.isTopPrize(context)
         && BoxAtOrigin.siteOf(context)
-            .filter(site -> SealRules.due(site.type(), deepReserveEnabled))
+            .filter(site -> VaultTypes.of(context.getWorld(), site.type()).dropsSeals(config))
             .isPresent();
   }
 }

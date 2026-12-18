@@ -16,12 +16,25 @@ public final class FencePlan {
 
   private static final int WHOLE_PERCENT = 100;
   private static final int LAUNDERING_STOCK = 32;
+  private static final int GEAR_PRICE_NOVICE = 4;
+  private static final int GEAR_PRICE = 6;
+  private static final int GEAR_STOCK = 4;
 
   private static final List<FenceDeal> GOODS =
       List.of(
           FenceDeal.of(
               1, FenceGood.LAUNDERED_EMERALDS, STOLEN_PER_LAUNDERED_EMERALD, LAUNDERING_STOCK),
           FenceDeal.of(1, FenceGood.ROPE_CUTTERS, 8, 4),
+          FenceDeal.of(1, FenceGood.HEIST_MASK, GEAR_PRICE_NOVICE, GEAR_STOCK),
+          FenceDeal.of(1, FenceGood.CROWBAR, GEAR_PRICE_NOVICE, GEAR_STOCK),
+          FenceDeal.pack(1, FenceGood.NOISEMAKER, 4, GEAR_PRICE_NOVICE, GEAR_STOCK),
+          FenceDeal.of(2, FenceGood.GRAPPLING_HOOK, GEAR_PRICE, GEAR_STOCK),
+          FenceDeal.of(2, FenceGood.CHEST_RIG, GEAR_PRICE, GEAR_STOCK),
+          FenceDeal.of(2, FenceGood.SADDLEBAGS, GEAR_PRICE, GEAR_STOCK),
+          FenceDeal.of(2, FenceGood.WAX_TABLET, GEAR_PRICE, GEAR_STOCK),
+          FenceDeal.of(3, FenceGood.BREACHING_CHARGE, GEAR_PRICE, GEAR_STOCK),
+          FenceDeal.pack(3, FenceGood.CALTROPS, 8, GEAR_PRICE, GEAR_STOCK),
+          FenceDeal.of(3, FenceGood.WIRE_KIT, GEAR_PRICE, GEAR_STOCK),
           FenceDeal.of(2, FenceGood.STEEL_PICK, 28, 2),
           FenceDeal.of(3, FenceGood.MASTER_PICK, 50, 2),
           FenceDeal.of(3, FenceGood.THERMAL_DRILL, 48, 2),

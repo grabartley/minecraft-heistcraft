@@ -32,6 +32,7 @@ import com.grahambartley.heistcraft.client.render.SlidingDoorRenderer;
 import com.grahambartley.heistcraft.client.render.ThermalDrillRenderer;
 import com.grahambartley.heistcraft.client.render.WholeLeafModels;
 import com.grahambartley.heistcraft.client.render.enemy.CountingOrderRenderers;
+import com.grahambartley.heistcraft.client.render.gear.GearRenderers;
 import com.grahambartley.heistcraft.client.render.siren.VaultLampRenderer;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.gate.GateLevers;
@@ -94,6 +95,7 @@ public class HeistCraftClient implements ClientModInitializer {
     MechanismModels.register();
     WholeLeafModels.register();
     CountingOrderRenderers.register();
+    GearRenderers.register();
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
     BlockEntityRendererFactories.register(

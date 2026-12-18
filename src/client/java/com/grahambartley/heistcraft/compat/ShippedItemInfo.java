@@ -14,6 +14,7 @@ public final class ShippedItemInfo {
             HatchInfo.forHatches(ModHatches.hatches()),
             VaultItemInfo.forShippedItems(),
             VaultKitInfo.forShippedItems(),
+            GearInfo.forShippedItems(),
             VaultDecorInfo.forShippedItems(),
             FenceInfo.forShippedItems())
         .flatMap(List::stream)

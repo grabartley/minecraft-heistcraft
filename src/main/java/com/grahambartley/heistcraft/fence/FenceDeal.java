@@ -9,6 +9,7 @@ public record FenceDeal(
     FenceGood good,
     Optional<RegistryKey<VaultType>> survey,
     int emeralds,
+    int count,
     int stock,
     int xp) {
 
@@ -16,8 +17,13 @@ public record FenceDeal(
   private static final int[] TWO_RAIDS_PAY = {34, 60, 60, 60, 60};
 
   static FenceDeal of(final int level, final FenceGood good, final int emeralds, final int stock) {
+    return pack(level, good, 1, emeralds, stock);
+  }
+
+  static FenceDeal pack(
+      final int level, final FenceGood good, final int count, final int emeralds, final int stock) {
     return new FenceDeal(
-        level, good, Optional.empty(), emeralds, stock, taught(level, good, emeralds));
+        level, good, Optional.empty(), emeralds, count, stock, taught(level, good, emeralds));
   }
 
   static FenceDeal survey(final int level, final RegistryKey<VaultType> type, final int emeralds) {
@@ -26,6 +32,7 @@ public record FenceDeal(
         FenceGood.SURVEY_MAP,
         Optional.of(type),
         emeralds,
+        1,
         2,
         taught(level, FenceGood.SURVEY_MAP, emeralds));
   }
@@ -37,6 +44,6 @@ public record FenceDeal(
   }
 
   FenceDeal priced(final int scaled) {
-    return new FenceDeal(level, good, survey, scaled, stock, xp);
+    return new FenceDeal(level, good, survey, scaled, count, stock, xp);
   }
 }

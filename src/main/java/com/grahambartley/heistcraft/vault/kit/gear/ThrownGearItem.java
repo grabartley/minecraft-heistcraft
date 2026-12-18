@@ -1,0 +1,52 @@
+package com.grahambartley.heistcraft.vault.kit.gear;
+
+import java.util.function.BiFunction;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.world.World;
+
+public class ThrownGearItem extends Item {
+
+  private static final float THROW_SPEED = 1.5f;
+  private static final float THROW_SPREAD = 1.0f;
+
+  private final BiFunction<World, LivingEntity, ThrownItemEntity> thrown;
+
+  public ThrownGearItem(
+      final Settings settings, final BiFunction<World, LivingEntity, ThrownItemEntity> thrown) {
+    super(settings);
+    this.thrown = thrown;
+  }
+
+  @Override
+  public TypedActionResult<ItemStack> use(
+      final World world, final PlayerEntity user, final Hand hand) {
+    final ItemStack stack = user.getStackInHand(hand);
+    world.playSound(
+        null,
+        user.getX(),
+        user.getY(),
+        user.getZ(),
+        SoundEvents.ENTITY_SNOWBALL_THROW,
+        SoundCategory.PLAYERS,
+        0.5f,
+        0.4f / (world.getRandom().nextFloat() * 0.4f + 0.8f));
+    if (!world.isClient) {
+      final ThrownItemEntity entity = thrown.apply(world, user);
+      entity.setItem(stack.copyWithCount(1));
+      entity.setVelocity(user, user.getPitch(), user.getYaw(), 0.0f, THROW_SPEED, THROW_SPREAD);
+      world.spawnEntity(entity);
+    }
+    user.incrementStat(Stats.USED.getOrCreateStat(this));
+    stack.decrementUnlessCreative(1, user);
+    return TypedActionResult.success(stack, world.isClient());
+  }
+}

@@ -51,6 +51,16 @@ public final class VaultHeat {
         Optional.of(source));
   }
 
+  public static void raiseToBandAt(
+      final ServerWorld world, final BlockPos pos, final HeatBand band, final HeatSource source) {
+    siteAt(world, pos)
+        .ifPresent(
+            site -> {
+              VaultEvents.NOISE.invoker().onNoise(world, site, pos);
+              raiseToBand(world, site, band, source);
+            });
+  }
+
   public static void setHeat(final ServerWorld world, final VaultSite site, final int heat) {
     setHeat(world, site, heat, Optional.empty());
   }

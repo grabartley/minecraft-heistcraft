@@ -43,6 +43,22 @@ class FenceDealTest {
   }
 
   @Test
+  @DisplayName("a pack sells several items for one price and keeps its count when the price scales")
+  void packKeepsItsCount() {
+    final FenceDeal caltrops = FenceDeal.pack(3, FenceGood.CALTROPS, 8, 6, 4);
+    assertEquals(8, caltrops.count());
+    assertEquals(8, caltrops.priced(12).count());
+    assertEquals(FenceDeal.of(3, FenceGood.CALTROPS, 6, 4).xp(), caltrops.xp());
+  }
+
+  @Test
+  @DisplayName("a plain deal and a survey each sell one item")
+  void singleCount() {
+    assertEquals(1, FenceDeal.of(1, FenceGood.CROWBAR, 4, 4).count());
+    assertEquals(1, FenceDeal.survey(2, VaultTypes.BANK, 30).count());
+  }
+
+  @Test
   @DisplayName("a survey sells two maps")
   void surveyStock() {
     assertEquals(2, FenceDeal.survey(2, VaultTypes.BANK, 30).stock());

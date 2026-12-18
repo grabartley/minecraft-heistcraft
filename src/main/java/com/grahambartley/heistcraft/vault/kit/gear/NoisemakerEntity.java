@@ -1,0 +1,99 @@
+package com.grahambartley.heistcraft.vault.kit.gear;
+
+import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
+import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+public class NoisemakerEntity extends ThrownItemEntity {
+
+  private static final String KEY_LANDED = "ringing_for";
+  private static final float RING_VOLUME = 2.0f;
+  private static final float HIGH_PITCH = 1.6f;
+  private static final float LOW_PITCH = 1.2f;
+  private static final int NOT_LANDED = -1;
+
+  private int ringingFor = NOT_LANDED;
+
+  public NoisemakerEntity(final EntityType<? extends NoisemakerEntity> type, final World world) {
+    super(type, world);
+  }
+
+  public NoisemakerEntity(final World world, final LivingEntity thrower) {
+    super(HeistGear.noisemakerEntity(), thrower, world);
+  }
+
+  @Override
+  protected Item getDefaultItem() {
+    return HeistGear.noisemaker();
+  }
+
+  public boolean isRinging() {
+    return ringingFor != NOT_LANDED;
+  }
+
+  @Override
+  public void tick() {
+    if (!isRinging()) {
+      super.tick();
+      return;
+    }
+    baseTick();
+    if (getWorld() instanceof ServerWorld world) {
+      ring(world);
+    }
+  }
+
+  private void ring(final ServerWorld world) {
+    if (NoisemakerRing.ringsAt(ringingFor)) {
+      world.playSound(
+          null,
+          getX(),
+          getY(),
+          getZ(),
+          SoundEvents.BLOCK_NOTE_BLOCK_BELL,
+          SoundCategory.PLAYERS,
+          RING_VOLUME,
+          NoisemakerRing.highNoteAt(ringingFor) ? HIGH_PITCH : LOW_PITCH);
+      GuardLures.lure(world, getBlockPos());
+    }
+    ringingFor++;
+    if (NoisemakerRing.doneAt(ringingFor)) {
+      discard();
+    }
+  }
+
+  @Override
+  protected void onCollision(final HitResult hit) {
+    super.onCollision(hit);
+    if (!getWorld().isClient && !isRinging()) {
+      final Vec3d at = hit.getPos();
+      setVelocity(Vec3d.ZERO);
+      setNoGravity(true);
+      setPosition(at.x, at.y, at.z);
+      ringingFor = 0;
+    }
+  }
+
+  @Override
+  public void writeCustomDataToNbt(final NbtCompound nbt) {
+    super.writeCustomDataToNbt(nbt);
+    nbt.putInt(KEY_LANDED, ringingFor);
+  }
+
+  @Override
+  public void readCustomDataFromNbt(final NbtCompound nbt) {
+    super.readCustomDataFromNbt(nbt);
+    if (nbt.contains(KEY_LANDED)) {
+      ringingFor = nbt.getInt(KEY_LANDED);
+    }
+  }
+}

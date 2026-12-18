@@ -17,6 +17,7 @@ import com.grahambartley.heistcraft.vault.heat.VaultFootsteps;
 import com.grahambartley.heistcraft.vault.heat.VaultTamperHeat;
 import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
 import com.grahambartley.heistcraft.vault.loot.GetawayReward;
 import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
@@ -43,6 +44,7 @@ public final class Vaults {
     VaultItems.register();
     VaultLootTypes.register();
     VaultKit.register();
+    HeistGear.register();
   }
 
   public static void register() {
@@ -64,5 +66,6 @@ public final class Vaults {
     StolenGoods.install(VaultItems::stolenCount);
     ItemRescues.install(RescueBoxes::deposit);
     VaultKit.registerBehaviour();
+    HeistGear.registerBehaviour();
   }
 }

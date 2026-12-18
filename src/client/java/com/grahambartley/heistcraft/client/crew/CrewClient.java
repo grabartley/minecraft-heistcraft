@@ -36,6 +36,10 @@ public final class CrewClient {
     return mates;
   }
 
+  public static boolean isMate(final UUID player) {
+    return mates.stream().anyMatch(mate -> mate.id().equals(player));
+  }
+
   public static boolean showsThroughWalls(final Entity entity) {
     return entity instanceof PlayerEntity && beside.contains(entity.getUuid());
   }

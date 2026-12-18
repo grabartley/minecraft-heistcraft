@@ -60,19 +60,33 @@ public final class WalkToNoiseGoal extends Goal {
 
   private Optional<BlockPos> destinationAt(final VaultSite site) {
     final ServerWorld world = (ServerWorld) mob.getWorld();
+    final Optional<VaultNoise.Heard> lure = GuardLures.of(mob).filter(this::stillAhead);
     final Optional<VaultNoise.Heard> heard = VaultNoise.last(world, site);
-    return switch (GuardDuty.of(site.run().band(), heard.isPresent())) {
+    return switch (GuardDuty.of(site.run().band(), heard.isPresent(), lure.isPresent())) {
       case ROUTE -> Optional.empty();
       case HUNT -> VaultNoise.nearestPlayer(world, site, mob.getBlockPos());
-      case INVESTIGATE -> heard.filter(this::notYetChecked).map(VaultNoise.Heard::pos);
+      case INVESTIGATE ->
+          lure.or(() -> heard.filter(this::notYetChecked)).map(VaultNoise.Heard::pos);
     };
+  }
+
+  private boolean stillAhead(final VaultNoise.Heard lure) {
+    if (arrivedAt(lure.pos())) {
+      GuardLures.forget(mob);
+      return false;
+    }
+    return true;
+  }
+
+  private boolean arrivedAt(final BlockPos pos) {
+    return mob.getBlockPos().getSquaredDistance(pos) <= ARRIVED_SQUARED;
   }
 
   private boolean notYetChecked(final VaultNoise.Heard heard) {
     if (heard.tick() == reachedNoiseAt) {
       return false;
     }
-    if (mob.getBlockPos().getSquaredDistance(heard.pos()) <= ARRIVED_SQUARED) {
+    if (arrivedAt(heard.pos())) {
       reachedNoiseAt = heard.tick();
       return false;
     }

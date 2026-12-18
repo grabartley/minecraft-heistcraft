@@ -243,6 +243,20 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 
 **Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.
 
+**Heist gear.** The Fence sells the rest of the kit by level. Level 1: a heist mask, a crowbar and noisemakers. Level 2: a grappling hook, a chest rig, saddlebags and a wax tablet. Level 3: breaching charges, caltrops and a wire kit. With `fenceEnabled` off the master locksmith sells all of it.
+
+- **Noisemaker.** Thrown, it rings for three seconds where it lands. Every guard within 16 blocks walks over to check it, then goes back to its post. It works at any heat and adds none.
+- **Heist mask.** Dyeable, crafted from leather. Worn, it hides your name tag from everyone but your crew.
+- **Crowbar.** A heavy weapon that pries open anything in `crowbar_pries/*`.
+- **Grappling hook.** Aim at a ledge in reach and it pulls you up onto it.
+- **Breaching charge.** Placed on a wall in `weak_walls`, it blows an opening and raises heat straight to Alarm. It refuses any other wall.
+- **Caltrops.** Thrown, they lie on the ground and slow any mob or player who walks over them.
+- **Saddlebags.** Strapped on a saddled horse, donkey or mule, they hold items in `loot_bags`, and drop when it dies.
+- **Chest rig.** Holds up to eight stacks of items in `chest_rig_holds`.
+- **Wax tablet, wire kit, counting order uniform.** Items only for now. The uniform is not sold: a Turnkey or a Clerk sometimes drops one. The systems that use them come with disguises, prep jobs and the Engineer.
+
+The tags under `heistcraft:` that these read ship empty until the side entries and loot bags they belong to are built. A data pack can fill them sooner.
+
 A pick is quiet and takes skill. A drill is loud and takes a strong team. A player with no good pick is never locked out, just pushed to a louder way in.
 
 ### Picks

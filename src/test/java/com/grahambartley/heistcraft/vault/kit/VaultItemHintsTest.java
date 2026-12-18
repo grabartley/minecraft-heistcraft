@@ -23,7 +23,14 @@ class VaultItemHintsTest {
         "skeleton_key",
         "sovereign_key",
         "whisper_pick",
-        "seal"
+        "seal",
+        "noisemaker",
+        "heist_mask",
+        "crowbar",
+        "grappling_hook",
+        "breaching_charge",
+        "caltrops",
+        "saddlebags"
       })
   @DisplayName("every heist item carries a hint with English text")
   void everyHeistItemHasAHint(final String path) {

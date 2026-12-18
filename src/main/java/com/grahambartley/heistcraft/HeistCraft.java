@@ -55,6 +55,7 @@ import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.Vaults;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
 import java.util.List;
 import java.util.stream.Stream;
@@ -135,6 +136,7 @@ public class HeistCraft implements ModInitializer {
                     KeyholeSwitches.items(),
                     VaultItems.all(),
                     VaultKit.all(),
+                    HeistGear.all(),
                     VaultDecorBlocks.items(),
                     Fences.items())
                 .flatMap(List::stream)

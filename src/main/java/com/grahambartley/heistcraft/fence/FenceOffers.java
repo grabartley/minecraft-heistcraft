@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.mixin.VillagerRestockAccessor;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import java.util.List;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.Item;
@@ -70,7 +71,7 @@ public final class FenceOffers {
   }
 
   private static ItemStack sold(final FenceDeal deal) {
-    final ItemStack stack = new ItemStack(item(deal.good()));
+    final ItemStack stack = new ItemStack(item(deal.good()), deal.count());
     deal.survey()
         .map(SurveyTarget::of)
         .ifPresent(target -> stack.set(VaultKit.surveyTarget(), target));
@@ -89,6 +90,16 @@ public final class FenceOffers {
       case MANACLES -> Fences.manacles();
       case SIGNET -> Fences.signet();
       case SURVEY_MAP -> VaultKit.surveyMap();
+      case NOISEMAKER -> HeistGear.noisemaker();
+      case HEIST_MASK -> HeistGear.heistMask();
+      case CROWBAR -> HeistGear.crowbar();
+      case GRAPPLING_HOOK -> HeistGear.grapplingHook();
+      case CHEST_RIG -> HeistGear.chestRig();
+      case SADDLEBAGS -> HeistGear.saddlebags();
+      case WAX_TABLET -> HeistGear.waxTablet();
+      case BREACHING_CHARGE -> HeistGear.breachingCharge();
+      case CALTROPS -> HeistGear.caltrops();
+      case WIRE_KIT -> HeistGear.wireKit();
     };
   }
 }

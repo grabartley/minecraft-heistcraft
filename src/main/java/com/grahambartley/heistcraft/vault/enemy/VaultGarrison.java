@@ -39,6 +39,7 @@ public final class VaultGarrison {
     VaultEvents.ARMED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultEvents.RETIRED.register((world, site) -> dismiss(world, site, guard -> true));
     VaultNoise.register();
+    GuardLures.register();
     GuardSight.register();
   }
 

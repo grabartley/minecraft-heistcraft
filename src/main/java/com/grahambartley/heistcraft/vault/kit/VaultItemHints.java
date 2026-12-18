@@ -17,7 +17,14 @@ public final class VaultItemHints {
           "skeleton_key",
           "sovereign_key",
           "whisper_pick",
-          "seal");
+          "seal",
+          "noisemaker",
+          "heist_mask",
+          "crowbar",
+          "grappling_hook",
+          "breaching_charge",
+          "caltrops",
+          "saddlebags");
 
   private VaultItemHints() {}
 

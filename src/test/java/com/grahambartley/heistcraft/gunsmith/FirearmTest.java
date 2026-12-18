@@ -141,6 +141,17 @@ class FirearmTest {
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
+  @DisplayName(
+      "spread settles after 10 ticks still, stays wide 20 ticks after a hit, and recoil settles over 6")
+  void settles(final Firearm gun) throws IOException {
+    final GunStats stats = spec(gun).stats();
+    assertEquals(10.0, stats.get(GunStat.SETTLE_TICKS));
+    assertEquals(20.0, stats.get(GunStat.SHAKEN_TICKS));
+    assertEquals(6.0, stats.get(GunStat.RECOIL_SETTLE_TICKS));
+  }
+
+  @ParameterizedTest
+  @EnumSource(Firearm.class)
   @DisplayName("a head shot deals 1.5 times damage, or 2 times from the marksman rifle")
   void headDamage(final Firearm gun) throws IOException {
     final double expected = gun == Firearm.MARKSMAN_RIFLE ? 2.0 : 1.5;

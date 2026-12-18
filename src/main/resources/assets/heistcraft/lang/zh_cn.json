@@ -1083,7 +1083,7 @@
   "heistcraft.info.gunsmith_bench.returns": "关闭时，槽位中剩下的物品都会还给你。",
   "heistcraft.info.gun_part": "枪械零件，在枪匠工作台的组装页制作，也在那里装进枪械。",
   "heistcraft.info.rare_gun_part": "无法制作的枪械零件。需要它的枪械在枪匠工作台的组装页制作。",
-  "heistcraft.info.gun": "在枪匠工作台的组装页用零件制作。使用键开火，潜行瞄准。",
+  "heistcraft.info.gun": "在枪匠工作台的组装页用零件制作。使用键开火，潜行瞄准。可在铁砧上用铁锭或同款枪修理。",
   "heistcraft.info.gun_feed.magazine": "使用专用弹匣供弹：在组装页用这把枪和2个铁锭制作。枪会退还。",
   "heistcraft.info.gun_feed.by_hand": "从物品栏逐发装填。",
   "heistcraft.info.magazine": "为一种枪装弹。在物品栏里拿着弹药右键点击它，或在装填页把它放在弹药旁边，即可装满。",

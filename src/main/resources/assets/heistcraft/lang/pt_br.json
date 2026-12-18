@@ -1083,7 +1083,7 @@
   "heistcraft.info.gunsmith_bench.returns": "O que ficar nos espaços volta para você ao fechar.",
   "heistcraft.info.gun_part": "Uma peça de arma, feita na aba Montar da bancada de armeiro e usada lá para montar armas.",
   "heistcraft.info.rare_gun_part": "Uma peça de arma que não pode ser fabricada. As armas que precisam dela são montadas na aba Montar da bancada de armeiro.",
-  "heistcraft.info.gun": "Montada com peças na aba Montar da bancada de armeiro. Usar dispara e agachar mira.",
+  "heistcraft.info.gun": "Montada com peças na aba Montar da bancada de armeiro. Usar dispara e agachar mira. Conserte numa bigorna com barras de ferro ou outra arma igual.",
   "heistcraft.info.gun_feed.magazine": "Usa um carregador próprio: faça um em Montar com esta arma e 2 barras de ferro. A arma é devolvida.",
   "heistcraft.info.gun_feed.by_hand": "Carregada uma munição por vez a partir do inventário.",
   "heistcraft.info.magazine": "Guarda munição para uma arma. Clique com o botão direito nele segurando munição no inventário, ou coloque-o na aba Carregar ao lado de munição, para enchê-lo.",

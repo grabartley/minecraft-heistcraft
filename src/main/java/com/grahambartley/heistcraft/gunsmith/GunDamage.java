@@ -20,7 +20,7 @@ public final class GunDamage {
     return ours(gun) ? config.scaled(damage) : damage;
   }
 
-  public static boolean ours(final ItemStack gun) {
+  static boolean ours(final ItemStack gun) {
     return gun.getItem() instanceof GunItem item
         && HeistCraft.MOD_ID.equals(item.gun().getNamespace());
   }

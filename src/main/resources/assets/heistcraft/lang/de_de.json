@@ -1083,7 +1083,7 @@
   "heistcraft.info.gunsmith_bench.returns": "Was in den Plätzen liegt, bekommst du beim Schließen zurück.",
   "heistcraft.info.gun_part": "Ein Waffenteil, gefertigt im Reiter Zusammenbauen der Büchsenmacherbank und dort in Waffen verbaut.",
   "heistcraft.info.rare_gun_part": "Ein Waffenteil, das man nicht herstellen kann. Waffen, die es brauchen, entstehen im Reiter Zusammenbauen der Büchsenmacherbank.",
-  "heistcraft.info.gun": "Wird im Reiter Zusammenbauen der Büchsenmacherbank aus Teilen gebaut. Benutzen feuert, Schleichen zielt.",
+  "heistcraft.info.gun": "Wird im Reiter Zusammenbauen der Büchsenmacherbank aus Teilen gebaut. Benutzen feuert, Schleichen zielt. Am Amboss mit Eisenbarren oder einer zweiten gleichen Waffe reparieren.",
   "heistcraft.info.gun_feed.magazine": "Wird aus einem eigenen Magazin geladen: baue eines in Zusammenbauen aus dieser Waffe und 2 Eisenbarren. Die Waffe kommt zurück.",
   "heistcraft.info.gun_feed.by_hand": "Wird Patrone für Patrone aus dem Inventar geladen.",
   "heistcraft.info.magazine": "Fasst Patronen für eine Waffe. Klicke es im Inventar mit Patronen rechts an oder lege es im Reiter Laden neben Patronen, um es zu füllen.",

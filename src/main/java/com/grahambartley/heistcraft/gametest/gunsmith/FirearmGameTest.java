@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.gunsmith;
 
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
@@ -47,6 +48,8 @@ public final class FirearmGameTest implements FabricGameTest {
   private static final String BATCH = "firearm-damage";
   private static final String DOUBLED_BATCH = "firearm-doubled-gun-damage";
   private static final String MEND_BATCH = "firearm-mending";
+  private static final String PVP_ON_BATCH = "firearm-pvp-on";
+  private static final String PVP_OFF_BATCH = "firearm-pvp-off";
   private static final BlockPos SHOOTER = new BlockPos(4, 1, 1);
   private static final BlockPos TARGET = new BlockPos(4, 1, 3);
   private static final float ROOMY_HEALTH = 1000.0F;
@@ -54,17 +57,19 @@ public final class FirearmGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 40;
   private static final double BODY = 0.5;
   private static final double HEAD = 0.9;
-  private static final long SEED = 290L;
   private static final int DOUBLED = 200;
   private static final int BAILIFF_PISTOL_SHOTS = 15;
+  private static final int JOIN_PROTECTION_TICKS = 60;
+  private static final int PLAYER_TICK_LIMIT = JOIN_PROTECTION_TICKS + TICK_LIMIT;
 
-  private record Target(String name, EntityType<? extends MobEntity> type, int armour) {}
+  private record Target(
+      String name, EntityType<? extends MobEntity> type, int armour, double toughness) {}
 
   private static final List<Target> COUNTING_ORDER =
       List.of(
-          new Target("clerk", VaultEnemies.CLERK, 0),
-          new Target("turnkey", VaultEnemies.TURNKEY, 2),
-          new Target("bailiff", VaultEnemies.BAILIFF, 14));
+          new Target("clerk", VaultEnemies.CLERK, 0, 0.0),
+          new Target("turnkey", VaultEnemies.TURNKEY, 2, 0.0),
+          new Target("bailiff", VaultEnemies.BAILIFF, 14, 4.0));
 
   private static double statedDamage(final Firearm gun) {
     return switch (gun) {
@@ -133,7 +138,6 @@ public final class FirearmGameTest implements FabricGameTest {
     final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
     final Vec3d at = context.getAbsolute(Vec3d.ofBottomCenter(SHOOTER));
     player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
-    player.getRandom().setSeed(SEED);
     return player;
   }
 
@@ -226,6 +230,10 @@ public final class FirearmGameTest implements FabricGameTest {
                   final MobEntity target = roomy(context, stated.type());
                   context.assertEquals(
                       target.getArmor(), stated.armour(), "the armour of the " + stated.name());
+                  context.assertEquals(
+                      target.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS),
+                      stated.toughness(),
+                      "the armour toughness of the " + stated.name());
                   checkBlow(context, gun, target, BODY, statedDamage(gun));
                 }));
       }
@@ -309,6 +317,84 @@ public final class FirearmGameTest implements FabricGameTest {
     final double[] shots = new double[BAILIFF_PISTOL_SHOTS];
     Arrays.fill(shots, BODY);
     dropsAfter(context, VaultEnemies.BAILIFF, shots);
+  }
+
+  private static boolean previousPvp = true;
+
+  private static void setPvp(final ServerWorld world, final boolean pvp) {
+    previousPvp = world.getServer().isPvpEnabled();
+    world.getServer().setPvpEnabled(pvp);
+  }
+
+  @BeforeBatch(batchId = PVP_ON_BATCH)
+  public void pvpOn(final ServerWorld world) {
+    holdSteady(world);
+    setPvp(world, true);
+  }
+
+  @AfterBatch(batchId = PVP_ON_BATCH)
+  public void pvpOnDone(final ServerWorld world) {
+    world.getServer().setPvpEnabled(previousPvp);
+    letGo(world);
+  }
+
+  @BeforeBatch(batchId = PVP_OFF_BATCH)
+  public void pvpOff(final ServerWorld world) {
+    holdSteady(world);
+    setPvp(world, false);
+  }
+
+  @AfterBatch(batchId = PVP_OFF_BATCH)
+  public void pvpOffDone(final ServerWorld world) {
+    world.getServer().setPvpEnabled(previousPvp);
+    letGo(world);
+  }
+
+  private static void shootAPlayer(final TestContext context, final float expectedLoss) {
+    final ServerPlayerEntity shooter = shooter(context);
+    final ServerPlayerEntity target =
+        ConnectedTestPlayer.join(context, "firearm-target")
+            .standingAt(context, TARGET)
+            .inSurvival()
+            .player();
+    context.runAtEveryTick(
+        () -> {
+          if (!target.isRemoved()) {
+            target.playerTick();
+          }
+        });
+    final long ready = JOIN_PROTECTION_TICKS + 2;
+    context.runAtTick(
+        ready,
+        () -> {
+          final Box body = target.getBoundingBox();
+          shooter.lookAt(
+              EntityAnchorArgumentType.EntityAnchor.EYES,
+              new Vec3d(body.getCenter().x, body.minY + body.getLengthY() * BODY, body.minZ));
+          final ItemStack stack = loaded(Firearm.SERVICE_PISTOL);
+          shooter.setStackInHand(Hand.MAIN_HAND, stack);
+          context.assertEquals(
+              Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, stack, 0.0F, null),
+              Gunfire.Outcome.FIRED,
+              "the outcome of a clean loaded shot at a player");
+        });
+    context.runAtTick(
+        ready + FLIGHT_TICKS,
+        () -> {
+          context.assertEquals(
+              target.getHealth(), target.getMaxHealth() - expectedLoss, "the shot player's health");
+          ConnectedTestPlayer.finish(context, target);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = PLAYER_TICK_LIMIT)
+  public void aServicePistolHitsAPlayerWithPvpOn(final TestContext context) {
+    shootAPlayer(context, 6.0F);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_OFF_BATCH, tickLimit = PLAYER_TICK_LIMIT)
+  public void aServicePistolLeavesAPlayerAloneWithPvpOff(final TestContext context) {
+    shootAPlayer(context, 0.0F);
   }
 
   private static ItemStack worn(final Firearm gun) {

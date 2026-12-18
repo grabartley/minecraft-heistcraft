@@ -61,7 +61,7 @@ public final class MaterialFaces {
         }
         case NamedMaterial.Whole whole -> {
           slot = slots.slot(whole.texture());
-          uv = wholeUv(whole, from, to, shift, a, b, w, h);
+          uv = wholeUv(whole, Faces.AXES.get(name).uReversed(), from, to, shift, a, b, w, h);
         }
       }
       face.put("uv", QuadSplit.roundAll(uv));
@@ -71,6 +71,9 @@ public final class MaterialFaces {
       }
       if (material instanceof NamedMaterial.Whole whole && whole.turned()) {
         face.put("rotation", 90L);
+      }
+      if (material instanceof NamedMaterial.Whole whole && whole.dyed()) {
+        face.put("tintindex", NamedMaterial.DYE_TINT);
       }
       faces.put(name, face);
     }
@@ -103,8 +106,9 @@ public final class MaterialFaces {
     return List.of(u0, v0, u1, v1);
   }
 
-  private static List<Object> wholeUv(
+  static List<Object> wholeUv(
       final NamedMaterial.Whole whole,
+      final boolean reversed,
       final List<Object> from,
       final List<Object> to,
       final List<Object> shift,
@@ -122,10 +126,12 @@ public final class MaterialFaces {
     }
     final Object uEnd = min16(Py.add(u0, w));
     final Object vEnd = min16(Py.add(v0, h));
+    final Object left = reversed ? Py.sub(16L, uEnd) : u0;
+    final Object right = reversed ? Py.sub(16L, u0) : uEnd;
     if (whole.turned()) {
-      return List.of(v0, u0, min16(Py.add(v0, h)), min16(Py.add(u0, w)));
+      return List.of(vEnd, Py.sub(16L, right), v0, Py.sub(16L, left));
     }
-    return List.of(u0, v0, uEnd, vEnd);
+    return List.of(left, v0, right, vEnd);
   }
 
   private static Object min16(final Object value) {

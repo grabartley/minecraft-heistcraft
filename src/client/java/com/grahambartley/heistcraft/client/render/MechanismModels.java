@@ -20,7 +20,6 @@ public final class MechanismModels implements ModelLoadingPlugin {
     models.add(GateLeverRenderer.HANDLE);
     models.add(PetFlapRenderer.FLAP);
     models.add(ThermalDrillRenderer.BIT);
-    models.addAll(HatchHandles.all());
     return models;
   }
 

@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.GateLeverConfig;
 import com.grahambartley.heistcraft.config.HatchConfig;
+import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.KnockConfig;
 import com.grahambartley.heistcraft.config.KnockingConfig;
@@ -186,6 +187,14 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           BuiltInLockConfig::vaultDoorSeconds,
           BuiltInLockConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, HeistConfig> HEISTS =
+      PacketCodec.tuple(
+          PacketCodecs.VAR_INT,
+          HeistConfig::crewMaxSize,
+          PacketCodecs.VAR_INT,
+          HeistConfig::suspicionGain,
+          HeistConfig::new);
+
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -271,7 +280,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           new ConfigWireSection<>(ALARMS, HeistCraftConfig::alarms, HeistCraftConfig::withAlarms),
           new ConfigWireSection<>(
               LOCKSMITH, HeistCraftConfig::locksmith, HeistCraftConfig::withLocksmith),
-          new ConfigWireSection<>(FENCE, HeistCraftConfig::fence, HeistCraftConfig::withFence));
+          new ConfigWireSection<>(FENCE, HeistCraftConfig::fence, HeistCraftConfig::withFence),
+          new ConfigWireSection<>(HEISTS, HeistCraftConfig::heists, HeistCraftConfig::withHeists));
 
   private static final PacketCodec<PacketByteBuf, HeistCraftConfig> CONFIG =
       PacketCodec.ofStatic(

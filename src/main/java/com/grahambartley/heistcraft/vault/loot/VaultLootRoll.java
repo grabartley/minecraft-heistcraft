@@ -21,6 +21,9 @@ import net.minecraft.util.math.Vec3d;
 public final class VaultLootRoll {
 
   private static final String TABLE_PREFIX = "chests/vault_";
+  public static final RegistryKey<LootTable> LOCKER_TABLE =
+      RegistryKey.of(
+          RegistryKeys.LOOT_TABLE, Identifier.of(HeistCraft.MOD_ID, "gameplay/vault_locker"));
 
   private VaultLootRoll() {}
 
@@ -33,13 +36,17 @@ public final class VaultLootRoll {
       final ServerWorld world,
       final VaultSite site,
       final BlockPos box,
+      final DepositBoxKind kind,
       final ServerPlayerEntity player,
       final UUID owner) {
     final LootTable table =
         world
             .getServer()
             .getReloadableRegistries()
-            .getLootTable(tableFor(BoxLevels.metalAt(world, site, box)));
+            .getLootTable(
+                kind == DepositBoxKind.LOCKER
+                    ? LOCKER_TABLE
+                    : tableFor(BoxLevels.metalAt(world, site, box)));
     final LootContextParameterSet parameters =
         new LootContextParameterSet.Builder(world)
             .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(box))

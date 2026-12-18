@@ -1,5 +1,5 @@
 {
-  "parent": "heistcraft:block/oak_hatch_item",
+  "parent": "heistcraft:block/leaf/oak_hatch/3a4ea4bc3b26",
   "display": {
     "gui": {
       "rotation": [

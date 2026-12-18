@@ -1,0 +1,22 @@
+{
+  "particle": "minecraft:block/purpur_block",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 4, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 4, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 4, 4]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/purpur_block", "within": "frame"},
+    {"part": "frame", "material": "@v:block/purpur_pillar", "stileMaterial": "@v:block/purpur_pillar~", "proud": 0.3},
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@v:block/end_rod[0,0,2,15]",
+      "plate": "@v:block/end_rod[2,2,6,3]",
+      "y": {"by": "height", "values": [16, 16, 24, 32, 40]},
+      "inset": {"by": "scale", "values": [1, 1, 1.5, 2, 2]},
+      "size": {"by": "height", "values": [10, 12, 22, 34, 46]},
+      "base": 0.3
+    }
+  ]
+}

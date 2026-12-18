@@ -1,0 +1,28 @@
+{
+  "particle": "minecraft:block/sandstone_top",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [-6], [-8], [-10], [-11]]},
+      "thickness": {"by": "scale", "values": [1, 1, 2, 2, 2]}
+    }
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/sandstone_top", "within": "frame"},
+    {"part": "frame", "material": "@v:block/cut_sandstone", "stileMaterial": "@v:block/cut_sandstone~", "proud": 0.3},
+    {"part": "rails", "material": "@v:block/orange_terracotta", "proud": 0.3},
+    {"part": "bays", "rows": "top", "material": "@v:block/sandstone", "margin": 0, "proud": 0.15},
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@gold.bevel",
+      "plate": "@bronze.flat",
+      "y": {"by": "height", "values": [16, 16, 19, 22, 25]},
+      "inset": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2.5]},
+      "size": {"by": "height", "values": [6, 6, 8, 10, 12]},
+      "base": 0.3
+    }
+  ]
+}

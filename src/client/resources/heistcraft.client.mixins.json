@@ -4,8 +4,11 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AdvancementTabPaintingMixin",
+		"CrewNameTagMixin",
+		"CrewNameTagRangeMixin",
 		"HatchBreakingMixin",
 		"LightmapSirenMixin",
+		"MaskedNameTagMixin",
 		"PlayerEntityModelMixin"
 	],
 	"injectors": {

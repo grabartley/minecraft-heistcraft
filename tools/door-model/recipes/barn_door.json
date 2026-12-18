@@ -1,0 +1,37 @@
+{
+  "particle": "minecraft:block/mangrove_planks",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [9, -9], [12, -12], [16, -16], [19, -19]]},
+      "thickness": {"by": "scale", "values": [3, 3, 4, 5, 5]}
+    }
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/mangrove_planks~", "within": "frame"},
+    {"part": "frame", "material": "@v:block/stripped_birch_log", "stileMaterial": "@v:block/stripped_birch_log~", "proud": 0.3},
+    {"part": "rails", "material": "@v:block/birch_planks", "proud": 0.3},
+    {
+      "part": "bands",
+      "material": "@darkiron.bevel",
+      "at": {"by": "height", "values": [[], [9, -9], [12, -12], [16, -16], [19, -19]]},
+      "thickness": {"by": "scale", "values": [2, 2, 2, 3, 3]},
+      "length": {"by": "width", "values": [0.75, 0.6, 0.55, 0.5, 0.45]},
+      "tip": {"by": "width", "values": [0, 2, 3, 3, 4]},
+      "proud": 0.45,
+      "studs": {"material": "@iron.stud", "size": 1, "spacing": {"by": "scale", "values": [5, 6, 7, 8, 8]}, "proud": 0.15}
+    },
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@darkiron.bevel",
+      "plate": "@darkiron.flat",
+      "y": {"by": "height", "values": [16, 16, 19, 22, 25]},
+      "inset": {"by": "scale", "values": [4, 4, 5, 6, 6]},
+      "size": {"by": "height", "values": [6, 6, 8, 10, 12]},
+      "base": 0.3
+    }
+  ]
+}

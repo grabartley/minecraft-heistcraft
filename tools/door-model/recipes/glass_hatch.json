@@ -1,0 +1,39 @@
+{
+  "particle": "minecraft:block/glass",
+  "flat": true,
+  "layout": {
+    "stile": 2,
+    "topRail": 2,
+    "bottomRail": 2,
+    "rails": {
+      "count": {"by": "height", "values": [0, 1, 2, 3, 4]},
+      "thickness": 1
+    },
+    "mullions": {
+      "count": {"by": "width", "values": [0, 1, 2, 3, 4]},
+      "thickness": 1
+    }
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/glass", "depth": [1, 2], "within": "frame"},
+    {"part": "frame", "material": "@darkiron.bevel", "proud": 0.2},
+    {"part": "rails", "material": "@darkiron.bevel", "proud": 0.2},
+    {
+      "part": "glint",
+      "corner": "hinge",
+      "longs": {"by": "min", "values": [3, 4, 4, 4, 4]},
+      "shorts": {"by": "min", "values": [2, 3, 3, 3, 3]},
+      "thick": {"by": "min", "values": [0, 1, 1, 1, 1]}
+    },
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@iron.bevel",
+      "plate": "@darkiron.flat",
+      "y": "middle",
+      "inset": 1,
+      "size": {"by": "height", "values": [6, 8, 10, 12, 14]},
+      "base": 0.2
+    }
+  ]
+}

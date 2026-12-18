@@ -19,6 +19,13 @@ class SpanTest {
     assertEquals(centre, span.centre());
   }
 
+  @ParameterizedTest
+  @CsvSource({"0.5, 2, 10", "0.0, 2, 2", "1.0, 3, 17", "0.33, 0, 6.5"})
+  void placesAShareOfItselfKeptAMarginInside(
+      final double share, final double margin, final double expected) {
+    assertEquals(expected, new Span(0, 20).at(share, margin));
+  }
+
   @Test
   void shrinksAtBothEnds() {
     assertEquals(new Span(9, 11), new Span(8, 12).shrunk(1));

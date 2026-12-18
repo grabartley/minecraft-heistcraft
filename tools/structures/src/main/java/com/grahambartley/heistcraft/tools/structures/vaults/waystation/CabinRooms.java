@@ -4,6 +4,7 @@ import static com.grahambartley.heistcraft.tools.structures.template.BlockState.
 
 import com.grahambartley.heistcraft.tools.structures.decor.Books;
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
+import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class CabinRooms {
@@ -67,8 +68,9 @@ final class CabinRooms {
       t.set(17, 2, z, of("red_bed", "facing", "east", "part", "foot", "occupied", "false"));
       t.set(18, 2, z, of("red_bed", "facing", "east", "part", "head", "occupied", "false"));
     }
-    t.set(19, 2, 16, "barrel");
-    t.set(19, 3, 16, of("lantern", "hanging", "false"));
+    VaultFixtures.box(t, 19, 2, 15, "west", "locker");
+    VaultFixtures.box(t, 19, 2, 16, "west", "locker");
+    t.set(19, 6, 16, of("lantern", "hanging", "true"));
     Books.loreLectern(t, 19, 2, 14, "west", PLACE, "letter", "Unsent Letter", 2);
   }
 }

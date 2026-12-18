@@ -14,7 +14,7 @@ Painting a borderless copy would break ADR 0063, since a resource pack would no 
 
 **Each 16 by 16 face of a bordered tile is four 8 by 8 quads, all reading uv 4 to 12 of the same vanilla file.** Neighbouring quads are turned 180 degrees, in a checkerboard. The edge of one quad then meets the same edge of its neighbour, so no seam shows and the pixels stay at scale. The face still names the vanilla `minecraft:` texture, so a resource pack reaches it.
 
-**The slicer does this, not the author.** `BORDERED` in `DoorMaterials` lists the textures. `BlockModels.model` in the `tools/door-model` slicer cuts any cube drawn from one on an 8 pixel grid, for every family that goes through it: swing, panel, Dutch, pet, saloon, and hatches. A cube is cut only along a side longer than 8, and works out its uv from where it sits, so the right hinge model is checked the same way as the left instead of being mirrored from it.
+**The tool does this, not the author.** `BORDERED` in `DoorMaterials` lists the textures. `BlockModels.model` in `tools/door-model` cuts any cube drawn from one on an 8 pixel grid, for every composed leaf. The cell models kept from the old slicer, for the vault door, the vault hatch and the saloon, bookshelf and camouflage doors, already ship cut this way. A cube is cut only along a side longer than 8, and works out its uv from where it sits, so the right hinge model is checked the same way as the left instead of being mirrored from it.
 
 **The turn is written as a reversed uv rectangle.** A reversed rectangle on both axes is a 180 degree turn. It needs no `rotation` key, and `ClippedModel` already handles it, because it interpolates baked vertices.
 
@@ -31,7 +31,7 @@ Painting a borderless copy would break ADR 0063, since a resource pack would no 
 
 **Glass shows a glint so a shut door reads as shut.** The middle of vanilla glass is empty, so the split alone made a pane look like a hole. Each leaf or hatch gets one group of glint quads in a corner cell, never in `inner` or `middle`, so it appears once at any size. The quads read the glint pixels of the same vanilla file, uv 2 to 5 and uv 12 to 14, at their true pixel size. They sit just proud of the pane on both sides and draw only their two large faces. A stained glass door uses its own colour's file, because the pixels are in the same place. The right hinge model mirrors the group, so a double door shows a matched pair.
 
-**A frame on both faces is one cube through the leaf.** The split multiplies cubes, and this keeps every cell inside the limit of 30. `VanillaMaterialTexturesTest` checks that limit, the window, and the checkerboard on the shipped models.
+**A frame on both faces is one cube through the leaf.** The split multiplies cubes, and this keeps every cell inside the limit of 30. `VanillaMaterialTexturesTest` checks that limit on every shipped leaf up to nine by nine, the window, and the checkerboard on the shipped models.
 
 ## Consequences
 

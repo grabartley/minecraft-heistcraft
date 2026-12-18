@@ -10,15 +10,20 @@ class GuardDutyTest {
 
   @ParameterizedTest
   @CsvSource({
-    "QUIET,false,ROUTE",
-    "QUIET,true,ROUTE",
-    "STIRRING,false,ROUTE",
-    "STIRRING,true,INVESTIGATE",
-    "ALARM,false,HUNT",
-    "ALARM,true,HUNT",
-    "FAILSAFE,false,HUNT"
+    "QUIET,false,false,ROUTE",
+    "QUIET,true,false,ROUTE",
+    "STIRRING,false,false,ROUTE",
+    "STIRRING,true,false,INVESTIGATE",
+    "ALARM,false,false,HUNT",
+    "ALARM,true,false,HUNT",
+    "FAILSAFE,false,false,HUNT",
+    "QUIET,false,true,INVESTIGATE",
+    "STIRRING,false,true,INVESTIGATE",
+    "ALARM,false,true,HUNT",
+    "FAILSAFE,true,true,HUNT"
   })
-  void followsTheBand(final HeatBand band, final boolean heard, final GuardDuty expected) {
-    assertEquals(expected, GuardDuty.of(band, heard));
+  void followsTheBandAndAnyLure(
+      final HeatBand band, final boolean heard, final boolean lured, final GuardDuty expected) {
+    assertEquals(expected, GuardDuty.of(band, heard, lured));
   }
 }

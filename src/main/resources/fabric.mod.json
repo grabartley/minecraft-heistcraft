@@ -33,7 +33,9 @@
       "com.grahambartley.heistcraft.compat.emi.HeistCraftEmiPlugin"
     ],
     "fabric-gametest": [
+      "com.grahambartley.heistcraft.gametest.crew.CrewGameTest",
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.HeistGearGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultFootingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultSitingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLocateGameTest",
@@ -47,6 +49,7 @@
       "com.grahambartley.heistcraft.gametest.vault.VaultEnemyGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultGarrisonGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLootGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.VaultDisguiseGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GetawayRewardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BoxPickingGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLootTablesGameTest",

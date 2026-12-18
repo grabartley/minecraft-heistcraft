@@ -29,11 +29,11 @@ class PanelPreviewTest {
     return new PreviewAssets(root)
         .vanillaTexture("block/oak_planks", 16, 16)
         .vanillaTexture("block/stone", 16, 16)
-        .cell("cell", "heistcraft:block/" + style + "_cloth", PreviewAssets.UV_CUBE)
-        .blockstate(
-            style,
-            "{\"variants\":{\"facing=south,segment=bottom,column=only\":"
-                + "{\"model\":\"heistcraft:block/cell\"}}}");
+        .cell(
+            "leaf/" + style + "/piece",
+            "heistcraft:block/" + style + "_cloth",
+            PreviewAssets.UV_CUBE)
+        .leaves(style, "{\"hinged\":false,\"sizes\":{\"1x1\":{\"left\":[\"piece\"]}}}");
   }
 
   private static PanelPreview.Options options(

@@ -16,7 +16,7 @@ public final class BoxLockRules {
     return switch (kind) {
       case TOP -> BoxLock.of(type.topMetal());
       case BONUS -> BoxLock.of(type.topMetal()).harder();
-      case RESCUE -> BoxLock.NONE;
+      case RESCUE, LOCKER -> BoxLock.NONE;
       case ORDINARY ->
           random.nextFloat() < ORDINARY_LOCK_CHANCE
               ? BoxLock.of(siteMetals.get(random.nextInt(siteMetals.size())))

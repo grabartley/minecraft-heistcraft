@@ -3,6 +3,8 @@ package com.grahambartley.heistcraft.vault.enemy;
 import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
+import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
+import com.grahambartley.heistcraft.vault.disguise.Disguises;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
@@ -40,6 +42,7 @@ public final class GuardSight {
     if (witnesses.isEmpty()) {
       return;
     }
+    CoverBlowing.crimeSeen(world, site, player);
     final DimensionKey key = DimensionKey.of(world, site);
     if (world.getTime() - LAST_SEEN.getOrDefault(key, Long.MIN_VALUE / 2) < SEEN_EVERY_TICKS) {
       return;
@@ -47,7 +50,7 @@ public final class GuardSight {
     LAST_SEEN.put(key, world.getTime());
     witnesses.forEach(CountingOrderEntity::witnessedCrime);
     VaultNoise.hear(world, site, player.getBlockPos());
-    VaultHeat.add(world, site, crime);
+    VaultHeat.add(world, VaultSites.of(world).byKey(site.key()).orElse(site), crime);
   }
 
   private static void tick(final ServerWorld world) {
@@ -64,7 +67,7 @@ public final class GuardSight {
   private static void watch(final ServerWorld world, final VaultSite site) {
     for (final ServerPlayerEntity player : VaultAudience.of(world, site)) {
       if (!VaultWards.isExempt(player)) {
-        crimeOf(site, player)
+        crimeOf(world, site, player)
             .ifPresent(
                 crime ->
                     report(world, site, player, crime, VaultWitnesses.of(world, site, player)));
@@ -73,10 +76,11 @@ public final class GuardSight {
   }
 
   private static Optional<HeatSource> crimeOf(
-      final VaultSite site, final ServerPlayerEntity player) {
+      final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
     return VaultCrimes.of(
         PuzzleAttempts.shared().of(player.getUuid()).isPresent()
             || PickAttempts.shared().of(player.getUuid()).isPresent(),
-        VaultCrimes.isStaffOnly(site, player.getBlockPos()));
+        VaultCrimes.isStaffOnly(site, player.getBlockPos()),
+        Disguises.covered(world, site, player));
   }
 }

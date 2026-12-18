@@ -16,7 +16,9 @@ public enum HeatSource {
   BELL_RUNG(0),
   DRILL(0),
   TOP_PRIZE(0),
-  AUDITOR(0);
+  AUDITOR(0),
+  BREACHING_CHARGE(0),
+  COVER_BLOWN(0);
 
   private final int heat;
 

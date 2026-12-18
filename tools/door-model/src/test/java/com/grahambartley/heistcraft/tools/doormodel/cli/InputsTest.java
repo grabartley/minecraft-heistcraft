@@ -55,41 +55,6 @@ class InputsTest {
   }
 
   @Test
-  void projectLoadsTheGivenFile() throws IOException {
-    final Path file = root.resolve("p.bbmodel");
-    Files.writeString(file, "{\"elements\":[{\"from\":[0,0,0]}]}");
-    assertEquals(
-        1, Inputs.project(Args.parse("x", "--project", file.toString()), "s").elements().size());
-  }
-
-  @Test
-  void projectDefaultsToTheArtFolderAndNamesItWhenMissing() {
-    assertEquals(
-        "No project at "
-            + folders.art.resolve("barn_door/barn_door.bbmodel")
-            + ". Pass -Pproject=<file.bbmodel>, or create that project.",
-        failure(() -> Inputs.project(Args.parse("x"), "barn_door")));
-  }
-
-  @Test
-  void projectNamesARelativePathInFull() {
-    assertEquals(
-        "No project at "
-            + Path.of("p.bbmodel").toAbsolutePath()
-            + ". Pass -Pproject=<file.bbmodel>, or create that project.",
-        failure(() -> Inputs.project(Args.parse("x", "--project", "p.bbmodel"), "s")));
-  }
-
-  @Test
-  void sourceNamesTheStyleAndTheMissingFile() throws IOException {
-    final Path present = Files.writeString(root.resolve("flap.json"), "{}");
-    Inputs.source("pet_door", present);
-    assertEquals(
-        "pet_door is sliced from " + root.resolve("gone.json") + ", which is missing.",
-        failure(() -> Inputs.source("pet_door", root.resolve("gone.json"))));
-  }
-
-  @Test
   void vanillaSaysToRunSetupWhenTheFolderIsMissing() throws IOException {
     assertEquals(folders.vanilla, Inputs.vanilla());
     Files.delete(folders.vanilla);

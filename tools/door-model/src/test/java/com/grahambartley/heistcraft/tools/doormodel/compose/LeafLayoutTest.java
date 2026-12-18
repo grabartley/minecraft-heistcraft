@@ -20,7 +20,7 @@ class LeafLayoutTest {
               + "'mullions':{'count':{'by':'width','values':[0,0,0,2,2]},'thickness':2}}");
 
   static List<LeafSize> sizes() {
-    return LeafSize.all();
+    return LeafFrame.STANDING.sizes();
   }
 
   @Test
@@ -85,5 +85,20 @@ class LeafLayoutTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> LeafLayout.of(Recipes.of("{'rails':{'at':[10,11]}}"), size));
+  }
+
+  @Test
+  void rowsUpSpansTheNamedRowsOfBays() {
+    final LeafLayout layout = LeafLayout.of(PANELLED, new LeafSize(1, 3));
+    assertEquals(new Span(4, 15), layout.rowsUp("bottom"));
+    assertEquals(new Span(38, 46), layout.rowsUp("top"));
+    assertEquals(new Span(17, 46), layout.rowsUp("upper"));
+    assertEquals(new Span(4, 36), layout.rowsUp("lower"));
+    assertEquals(new Span(4, 46), layout.rowsUp("all"));
+  }
+
+  @Test
+  void rowsUpRefusesRowsTheLeafDoesNotHave() {
+    assertThrows(IllegalArgumentException.class, () -> Recipes.plain(1, 2).rowsUp("upper"));
   }
 }

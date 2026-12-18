@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
-import com.grahambartley.heistcraft.tools.doormodel.families.PanelDoors;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -34,7 +33,8 @@ public final class PanelPreview {
       DoorStager.stageWall(stage, wall, size.width(), size.height(), x);
       if (door.motion() == PanelDoors.Motion.LOWER) {
         if (options.progress() != 0) {
-          PanelStager.stageLowered(stage, options.style(), size.width(), size.height(), x);
+          PanelStager.stageLowered(
+              stage, options.style(), size.width(), size.height(), x, options.progress());
         } else {
           PanelStager.stageClosed(stage, options.style(), size.width(), size.height(), x);
         }

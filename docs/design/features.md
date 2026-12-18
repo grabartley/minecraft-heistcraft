@@ -1,6 +1,6 @@
 # Feature Designs
 
-These are the designs behind [PRD sections 5.5 to 5.10, 5.20, 5.22 and 5.26](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
+These are the designs behind [PRD sections 5.14 to 5.19, 5.29, 5.31 and 5.35](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
 
 ## Settings and loot
 
@@ -21,6 +21,7 @@ One section per feature, as in Dogs Unleashed: a typed record, a /heistcraft bra
 | hatches | Sizes, splitting, trapdoor locks |
 | vaults | On by default. Each structure, rarity, heat, enemies, failsafes, loot, drill, Seals, Deeds |
 | fence | On or off, hideout chance, prices, the stolen only rule |
+| heists | Crew size, how fast suspicion rises |
 
 One thing is deliberately not a setting: nothing makes a vault shell breakable.
 

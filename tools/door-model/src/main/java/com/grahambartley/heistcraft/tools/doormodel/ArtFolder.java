@@ -10,10 +10,6 @@ public final class ArtFolder {
     return Path.of(System.getProperty("user.home"), "blockbench", "heistcraft");
   }
 
-  public static Path project(final String style) {
-    return root().resolve(style).resolve(style + ".bbmodel");
-  }
-
   public static Path preview(final String name) {
     return root().resolve("previews").resolve(name + ".bbmodel");
   }

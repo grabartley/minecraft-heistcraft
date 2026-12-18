@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.hatch;
 
+import com.grahambartley.heistcraft.tools.doormodel.slice.BlockModels;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,6 +12,13 @@ public final class HatchDisplay {
   public static final Map<String, Object> DISPLAY = display();
 
   private HatchDisplay() {}
+
+  public static void writeItem(final Path assets, final String style, final String parent) {
+    final Map<String, Object> item = new LinkedHashMap<>();
+    item.put("parent", parent);
+    item.put("display", DISPLAY);
+    BlockModels.writeIndented(assets.resolve("models/item/" + style + ".json"), item);
+  }
 
   private static Map<String, Object> display() {
     final Map<String, Object> display = new LinkedHashMap<>();

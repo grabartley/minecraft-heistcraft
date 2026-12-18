@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class MirrorTest {
@@ -67,6 +68,27 @@ class MirrorTest {
             "{\"from\":[0,0,0],\"to\":[16,16,16],\"faces\":{\"%s\":{\"uv\":[1,2,3,4]}}}"
                 .formatted(name));
     assertEquals(map("{\"%s\":{\"uv\":%s}}".formatted(mirroredName, uv)), Mirror.z(e).get("faces"));
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "west | 90 | [4,9,5,3]",
+        "east | 270 | [4,9,5,3]",
+        "north | 90 | [4,9,5,3]",
+        "up | 90 | [5,3,4,9]",
+        "down | 270 | [5,3,4,9]"
+      })
+  void aQuarterTurnedFaceKeepsItsTextureWhereTheMirrorDoesNotMove(
+      final String name, final int rotation, final String uv) {
+    final Map<String, Object> e =
+        map(
+            "{\"from\":[0,4,3],\"to\":[3,5,9],\"faces\":{\"%s\":{\"uv\":[4,3,5,9],\"rotation\":%d}}}"
+                .formatted(name, rotation));
+    final Map<?, ?> faces = (Map<?, ?>) Mirror.z(e).get("faces");
+    final Map<?, ?> face = (Map<?, ?>) faces.values().iterator().next();
+    assertEquals(map("{\"uv\":" + uv + "}").get("uv"), face.get("uv"));
   }
 
   @Test

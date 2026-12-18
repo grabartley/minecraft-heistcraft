@@ -22,6 +22,7 @@ final class ReachRule {
   private static final Set<VaultFixture> HANDLED =
       EnumSet.of(
           VaultFixture.DEPOSIT_BOX,
+          VaultFixture.LOCKER,
           VaultFixture.RESCUE_BOX,
           VaultFixture.BELL_PULL,
           VaultFixture.SEALED_DOOR);

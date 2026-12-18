@@ -48,7 +48,7 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 **Failsafe** A 30 second warning, then the building's own trap runs: water, lava, sculk, falling floors. Both wait while nobody is there.
 
-**What adds heat** Crimes an NPC sees: trespassing in a vault room or barracks, picking a lock, fighting, a snapped pick, and every box looted past your first. Being seen on its own adds nothing, and a kill no other NPC sees is free. Tripwires, sculk, sprinting on stone, and ringing a bell add heat with no witness.
+**What adds heat** Crimes an NPC sees: trespassing in a vault room or barracks without a disguise, picking a lock, fighting, a snapped pick, and every box looted past your first. Being seen on its own adds nothing, and a kill no other NPC sees is free. Tripwires, sculk, sprinting on stone, and ringing a bell add heat with no witness.
 
 **What buys it back** Waiting in the dark. Cutting bell pulls before they ring. Killing the Bellringer mid-run. Going down a tier in a multi-tier bank does not reset heat.
 
@@ -62,7 +62,17 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 The server sends each client the band for the site it is in, on entry and on change. All other timing comes from world time, so lamps turn together on every client.
 
-**Heat panel** A small tooltip style panel in the top left shows the player what the game is thinking. A feather, spyglass, bell or TNT stands for the band, next to a line such as "Someone heard that...". A bar shows the heat, with the band limits marked. Below it, the clean run line tells them what the run needs. Each rise pops up a line under the panel with its cause, such as "+10 Butterfingers! A pick slipped", and gives the panel a small jolt. It only shows inside a vault, and players can turn it off.
+**Heat panel** A small tooltip style panel in the top left shows the player what the game is thinking. A feather, spyglass, bell or TNT stands for the band, next to a line such as "Someone heard that...". A bar shows the heat, with the band limits marked. Below it, the clean run line tells them what the run needs. Each rise pops up a line under the panel with its cause, such as "+10 Butterfingers! A pick slipped", and gives the panel a small jolt. It only shows inside a vault, and players can turn it off. While a player is disguised, a suspicion panel sits below it, and turns into "Cover blown" once guards see through it. In a crew, a second small panel below that lists each crewmate as fine or out, and the rise lines appear under that.
+
+### Three ways in
+
+A heist can go three ways, and a crew can switch between them as it goes.
+
+**Ghost.** Nobody sees you. Heat stays low because no crime has a witness.
+
+**Con.** Wear the Counting Order uniform. Inside a Counting Order structure, guards take you for staff: a staff only area is not trespassing, and guards on edge at Stirring or Alarm leave you alone. Suspicion fills from 0 to 100 while a guard sees you: 5 a second within 4 blocks, 10 while sprinting, 15 holding a weapon from `heistcraft:draws_suspicion`, 10 carrying an item from `heistcraft:loot_bags`, and 8 in a staff only area. These add up, and `suspicionGain` scales them. Out of sight it falls 5 a second. At 100, or the moment a guard sees any crime, your cover is blown: heat jumps to Alarm, and the uniform stops disguising you at that vault until it re-arms. Suspicion is kept per player and per vault on the server, so it survives a restart. Halving it with forged papers comes with the Forger's prep work.
+
+**Loud.** Raise the alarm on purpose and fight through. Squads pour out of the barracks, and the barracks footlockers open at Alarm. They hold loot a quiet run cannot get.
 
 **Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world. A reset walks the structure one chunk a tick, carries on after a restart, and holds back the re-arm until it is done.
 
@@ -243,18 +253,33 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 
 **Thermal drill.** The loud route. Mount it on a door, then defend it for three minutes. Always sets off the alarm. Refuses netherite.
 
+**Heist gear.** The Fence sells the rest of the kit by level. Level 1: a heist mask, a crowbar and noisemakers. Level 2: a wax tablet. Level 3: breaching charges, caltrops and a wire kit. With `fenceEnabled` off the master locksmith sells all of it.
+
+- **Noisemaker.** Thrown, it rings for three seconds where it lands. Every guard within 16 blocks walks over to check it, then goes back to its post. It works at any heat and adds none.
+- **Heist mask.** Dyeable, crafted from leather. Worn, it hides your name tag from everyone but your crew.
+- **Crowbar.** A heavy weapon that pries open anything in `crowbar_pries/*`: it opens a sewer grate that can open, such as a trapdoor, and breaks a supply crate or any other grate as a player would.
+- **Breaching charge.** Placed on a wall in `weak_walls`, it blows an opening and raises heat straight to Alarm. It refuses any other wall.
+- **Caltrops.** Thrown, they lie on the ground and slow any mob or player who walks over them.
+- **Counting order uniform.** The Con disguise, worn in the chest slot. It is not sold: a Turnkey or a Clerk sometimes drops one.
+- **Wax tablet, wire kit.** Items only for now. The systems that use them come with prep jobs and the Engineer.
+- **Grappling hook, chest rig, saddlebags.** Not built yet. Volley already has a grapple, Nightborn a bundle-style store and Horses Unbridled plans horse saddlebags, so these wait until that code is shared.
+
+The tags under `heistcraft:` that these read ship empty until the side entries they belong to are built. A data pack can fill them sooner.
+
 A pick is quiet and takes skill. A drill is loud and takes a strong team. A player with no good pick is never locked out, just pushed to a louder way in.
 
 ### Picks
 
 With no skills or levels, difficulty comes from the tools. The tiers and penalties are in PRD section 5.2. These numbers are tuned against a simulated player, `SimulatedPicker`, and a playtest has the last word. A full strain bar breaks the pick, and the bar shrinks with the durability the pick has left.
 
-| Lock | Sweet spot | Hint reach | Ticks to break |
-|---|---|---|---|
-| Gold | 21 | 40 | 24 |
-| Copper | 13 | 28 | 18 |
-| Iron | 7 | 7 | 15 |
-| Diamond | 5 | 6 | 14 |
+| Lock | Sweet spot | Hint reach | Ticks to break | Locksmith sweet spot | Locksmith ticks to break |
+|---|---|---|---|---|---|
+| Gold | 21 | 40 | 24 | 25 | 32 |
+| Copper | 13 | 28 | 18 | 15 | 24 |
+| Iron | 7 | 7 | 15 | 9 | 20 |
+| Diamond | 5 | 6 | 14 | 7 | 19 |
+
+A Locksmith's sweet spot is the odd width nearest to 20% wider, and always at least one step wider, so a pick one tier under a lock still gains. A pick far under a lock has no sweet spot, and a Locksmith does not change that.
 
 A simulated player over the puzzle maths must hit these before a playtest confirms them. It sweeps in strides of one and a half times the hint window, lets go 4 to 8 ticks after the lock stops, and reads the hint with a 30 percent error.
 
@@ -267,13 +292,13 @@ A simulated player over the puzzle maths must hit these before a playtest confir
 | Diamond | Steel Pick | About one pick in three |
 | Diamond | Master Pick | Usually opens within one pick, with real risk |
 
-A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, and every guard present at the end earns Loud And Proud.
+A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, or 12 for a Muscle in their planned vault wearing three pieces of iron armour or better, and every guard present at the end earns Loud And Proud.
 
 A run, for Bank Job, lasts from entering a structure until leaving it or until it re-arms. Levels looted are kept per player in a saved ledger beside the sites. Swim For It and The Floor Is Lava are checked when a player leaves after the failsafe has begun, and the ledger's record of a death in the structure rules them out, because a respawn looks like leaving.
 
 ### Rewards
 
-Each player gets their own share once, as with the vanilla vault block, so friends never fight over a box.
+Each player gets their own share once per run, so friends never fight over a box. A structure that re-arms starts a new run, and every player can rob it again (PRD SHARE-7).
 
 **Gold.** Iron, gold, emeralds, lock sets.
 
@@ -370,6 +395,8 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
 
+**Footlockers.** Each barracks holds two Barracks Footlockers, a deposit box kind of its own. One stays shut until the site reaches Alarm, then rolls `heistcraft:gameplay/vault_locker` for each player like any other box: modest coin, arrows, food and the odd uniform. Taking from one counts as a box taken. Shutters close some barracks at Alarm, so those keep their footlockers in the hall outside the door, where the way out stays open. Footlockers are their own fixture, so they never count toward a vault's deposit boxes.
+
 **Too much loot.** A screen holds 54 stacks. If a table returns more, the rest wait, and move into the screen as slots free up. Nothing is capped or dropped.
 
 **Retiring.** A box a player has taken from may still hold items. Those move to a rescue box for that player. Boxes nobody has taken from are lost, as the Deed warns. The walk over a retired structure does one chunk a tick, loads chunks with a ticket rather than blocking the server, and carries on after a restart.
@@ -412,7 +439,7 @@ Models and animation are made in Blockbench, reviewed by render outside the game
 
 **3. Skeleton Key.** Sealed vault doors only. Player locks stay safe.
 
-**4. Loot.** Each player's share once. Defences re-arm after 7 in-game days.
+**4. Loot.** Each player's share once per run. Defences re-arm after 7 in-game days, which starts a new run.
 
 **5. Keep a vault.** Yes. A rare Deed retires a structure and turns its shell into ordinary blocks. Servers can turn Deeds off.
 

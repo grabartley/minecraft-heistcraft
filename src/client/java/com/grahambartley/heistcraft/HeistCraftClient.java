@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.client.config.ClientStateManager;
 import com.grahambartley.heistcraft.client.config.ClientStatePaths;
 import com.grahambartley.heistcraft.client.config.SettingsHint;
 import com.grahambartley.heistcraft.client.config.SyncedServerConfig;
+import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.gui.LockpickingScreen;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.lock.ClientDoorLocks;
@@ -31,6 +32,7 @@ import com.grahambartley.heistcraft.client.render.SlidingDoorRenderer;
 import com.grahambartley.heistcraft.client.render.ThermalDrillRenderer;
 import com.grahambartley.heistcraft.client.render.WholeLeafModels;
 import com.grahambartley.heistcraft.client.render.enemy.CountingOrderRenderers;
+import com.grahambartley.heistcraft.client.render.gear.GearRenderers;
 import com.grahambartley.heistcraft.client.render.siren.VaultLampRenderer;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
 import com.grahambartley.heistcraft.gate.GateLevers;
@@ -93,6 +95,7 @@ public class HeistCraftClient implements ClientModInitializer {
     MechanismModels.register();
     WholeLeafModels.register();
     CountingOrderRenderers.register();
+    GearRenderers.register();
     DoorLockRenderer.register();
     BlockEntityRendererFactories.register(ModBlockEntities.slidingDoor(), SlidingDoorRenderer::new);
     BlockEntityRendererFactories.register(
@@ -108,6 +111,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();
+    CrewClient.register();
     VaultHeatHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);

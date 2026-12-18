@@ -38,14 +38,16 @@ class NamedMaterialTest {
 
   @ParameterizedTest
   @CsvSource({
-    "@v:block/oak_planks, minecraft:block/oak_planks, false",
-    "@m:block/door_plank, heistcraft:block/door_plank, false",
-    "@v:block/oak_planks~, minecraft:block/oak_planks, true",
-    "@m:block/door_plank~ #turned, heistcraft:block/door_plank, true"
+    "@v:block/oak_planks, minecraft:block/oak_planks, false, false",
+    "@m:block/door_plank, heistcraft:block/door_plank, false, false",
+    "@v:block/oak_planks~, minecraft:block/oak_planks, true, false",
+    "@m:block/door_plank~ #turned, heistcraft:block/door_plank, true, false",
+    "@m:block/cloth*, heistcraft:block/cloth, false, true",
+    "@m:block/cloth~* #folds, heistcraft:block/cloth, true, true"
   })
-  void readsAWholeTextureAndWhetherItIsTurned(
-      final String name, final String texture, final boolean turned) {
-    assertEquals(new NamedMaterial.Whole(texture, turned), NamedMaterial.parse(name));
+  void readsAWholeTextureAndWhetherItIsTurnedOrDyed(
+      final String name, final String texture, final boolean turned, final boolean dyed) {
+    assertEquals(new NamedMaterial.Whole(texture, turned, dyed), NamedMaterial.parse(name));
   }
 
   static Stream<Arguments> windowCases() {
@@ -79,6 +81,12 @@ class NamedMaterialTest {
   @ParameterizedTest
   @ValueSource(strings = {"@gold", "@gold.shiny", "@tin.flat", "@iron.bevel.stud", "@"})
   void rejectsATagThatIsNoKnownSwatch(final String name) {
+    assertThrows(IllegalArgumentException.class, () -> NamedMaterial.parse(name));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"@m:block/cloth*~", "@v:block/white_wool*~ #folds"})
+  void rejectsADyedMarkBeforeATurnedOne(final String name) {
     assertThrows(IllegalArgumentException.class, () -> NamedMaterial.parse(name));
   }
 }

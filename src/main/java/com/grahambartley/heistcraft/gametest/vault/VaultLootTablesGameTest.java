@@ -55,7 +55,12 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
     for (int roll = 0; roll < times; roll++) {
       all.addAll(
           VaultLootRoll.roll(
-              context.getWorld(), site, context.getAbsolutePos(BOX), player, UUID.randomUUID()));
+              context.getWorld(),
+              site,
+              context.getAbsolutePos(BOX),
+              DepositBoxKind.ORDINARY,
+              player,
+              UUID.randomUUID()));
     }
     return all;
   }

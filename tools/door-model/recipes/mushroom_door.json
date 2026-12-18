@@ -1,0 +1,29 @@
+{
+  "particle": "minecraft:block/red_mushroom_block",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/red_mushroom_block[0,5,6,11]", "within": "frame"},
+    {"part": "frame", "material": "@v:block/mushroom_stem", "stileMaterial": "@v:block/mushroom_stem~", "proud": 0.3},
+    {
+      "part": "spots",
+      "material": "@v:block/mushroom_stem",
+      "smallest": 2,
+      "proud": 0.2,
+      "at": {"by": "height", "values": [[], [[0.28, 0.7, 0.4], [0.78, 0.3, 0.3]], [[0.28, 0.78, 0.42], [0.8, 0.55, 0.28], [0.3, 0.22, 0.28]], [[0.28, 0.8, 0.4], [0.8, 0.6, 0.28], [0.28, 0.38, 0.26], [0.78, 0.18, 0.2]], [[0.278, 0.722, 0.389], [0.819, 0.806, 0.25], [0.25, 0.222, 0.25], [0.778, 0.528, 0.222], [0.75, 0.153, 0.167]]]}
+    },
+    {
+      "part": "handle",
+      "kind": "knob",
+      "material": "@bronze.bevel",
+      "plate": "@bronze.flat",
+      "y": {"by": "height", "values": [15, 15, 18, 21, 24]},
+      "inset": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+      "size": {"by": "scale", "values": [2, 2, 2.5, 3, 3]},
+      "base": 0
+    }
+  ]
+}

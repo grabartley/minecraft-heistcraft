@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -54,7 +55,7 @@ public final class DepositBoxOpening {
     show(
         box,
         rolled.orElseGet(
-            () -> box.hold(owner, VaultLootRoll.roll(world, site.get(), pos, player, owner))),
+            () -> box.hold(owner, VaultLootRoll.roll(world, site.get(), pos, kind, player, owner))),
         kind,
         player);
   }
@@ -68,7 +69,8 @@ public final class DepositBoxOpening {
         run.retired(),
         run.sharesTaken().contains(id),
         run.boxesLootedBy(id) > 0,
-        run.cleanRuns().contains(id));
+        run.cleanRuns().contains(id),
+        run.band().atLeast(HeatBand.ALARM));
   }
 
   private static void openRescue(

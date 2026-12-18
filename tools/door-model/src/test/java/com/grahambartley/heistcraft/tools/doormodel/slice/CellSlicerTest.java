@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.tools.doormodel.slice;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
 import java.util.List;
@@ -15,157 +14,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class CellSlicerTest {
 
-  private static final String FIXTURE =
-      """
-      {"textures":[{"name":"block/oak.png"}],"elements":[
-      {"name":"stile","from":[0,0,0],"to":[3,40,20],"faces":{
-        "north":{"uv":[0,0,3,16],"texture":0},"south":{"uv":[0,0,3,16],"texture":0},
-        "east":{"uv":[0,0,16,16],"texture":0},"west":{"uv":[0,0,16,16],"texture":0},
-        "up":{"uv":[0,0,3,16],"texture":0},"down":{"uv":[0,0,3,16],"texture":0}}},
-      {"name":"pin","from":[1,18,6],"to":[2,22,10],"origin":[1.5,20,8],"rotation":[0,22.5,0],
-        "faces":{"north":{"uv":[0,0,4,4],"texture":0}}},
-      {"name":"ghost","from":[0,0,0],"to":[3,16,16],"visibility":false,
-        "faces":{"north":{"uv":[0,0,4,4],"texture":0}}},
-      {"name":"mesh","type":"mesh","from":[0,0,0],"to":[3,16,16],
-        "faces":{"north":{"uv":[0,0,4,4],"texture":0}}},
-      {"name":"only","from":[0,0,60],"to":[3,48,64],"faces":{
-        "north":{"uv":[0,0,3,16],"texture":0},"up":{"uv":[0,0,3,4],"texture":0}}},
-      {"name":"sheet","from":[0,4,16],"to":[3,12,16],"faces":{"west":{"uv":[0,0,8,8],"texture":0}}}
-      ]}""";
-
   private static Object json(final String text) {
     return JsonReader.parse(text);
-  }
-
-  @SuppressWarnings("unchecked")
-  private static Project project(final String text) {
-    return Project.of((Map<String, Object>) json(text));
-  }
-
-  static Stream<Arguments> cells() {
-    return Stream.of(
-        Arguments.of(
-            "z",
-            "bottom",
-            "first",
-            """
-            [{"from":[0,0,0],"to":[3,16,16],"faces":{
-              "north":{"uv":[0,9.6,3,16],"texture":"#t0"},
-              "east":{"uv":[3.2,9.6,16,16],"texture":"#t0"},
-              "west":{"uv":[0,9.6,12.8,16],"texture":"#t0"},
-              "down":{"uv":[0,0,3,12.8],"texture":"#t0"}}},
-             {"from":[0,4,16],"to":[3,12,16],"faces":{"west":{"uv":[0,0,8,8],"texture":"#t0"}}}]"""),
-        Arguments.of(
-            "z",
-            "bottom",
-            "inner",
-            """
-            [{"from":[0,0,0],"to":[3,16,4],"faces":{
-              "south":{"uv":[0,9.6,3,16],"texture":"#t0"},
-              "east":{"uv":[0,9.6,3.2,16],"texture":"#t0"},
-              "west":{"uv":[12.8,9.6,16,16],"texture":"#t0"},
-              "down":{"uv":[0,12.8,3,16],"texture":"#t0"}}},
-             {"from":[0,4,0],"to":[3,12,0],"faces":{"west":{"uv":[0,0,8,8],"texture":"#t0"}}}]"""),
-        Arguments.of(
-            "z",
-            "middle",
-            "first",
-            """
-            [{"from":[0,0,0],"to":[3,16,16],"faces":{
-              "north":{"uv":[0,3.2,3,9.6],"texture":"#t0"},
-              "east":{"uv":[3.2,3.2,16,9.6],"texture":"#t0"},
-              "west":{"uv":[0,3.2,12.8,9.6],"texture":"#t0"}}},
-             {"from":[1,2,6],"to":[2,6,10],"faces":{"north":{"uv":[0,0,4,4],"texture":"#t0"}},
-              "rotation":{"origin":[1.5,4,8],"axis":"y","angle":22.5,"rescale":false}}]"""),
-        Arguments.of(
-            "z",
-            "middle",
-            "inner",
-            """
-            [{"from":[0,0,0],"to":[3,16,4],"faces":{
-              "south":{"uv":[0,3.2,3,9.6],"texture":"#t0"},
-              "east":{"uv":[0,3.2,3.2,9.6],"texture":"#t0"},
-              "west":{"uv":[12.8,3.2,16,9.6],"texture":"#t0"}}}]"""),
-        Arguments.of(
-            "z",
-            "top",
-            "inner",
-            """
-            [{"from":[0,0,0],"to":[3,8,4],"faces":{
-              "south":{"uv":[0,0,3,3.2],"texture":"#t0"},
-              "east":{"uv":[0,0,3.2,3.2],"texture":"#t0"},
-              "west":{"uv":[12.8,0,16,3.2],"texture":"#t0"},
-              "up":{"uv":[0,12.8,3,16],"texture":"#t0"}}}]"""),
-        Arguments.of("z", "top", "last", "[]"),
-        Arguments.of(
-            "z",
-            "bottom",
-            "only",
-            """
-            [{"from":[0,0,-4],"to":[3,16,0],"faces":{
-              "north":{"uv":[0,10.6667,3,16],"texture":"#t0"}}}]"""),
-        Arguments.of(
-            "z",
-            "top",
-            "only",
-            """
-            [{"from":[0,0,-4],"to":[3,16,0],"faces":{
-              "north":{"uv":[0,0,3,5.3333],"texture":"#t0"},
-              "up":{"uv":[0,0,3,4],"texture":"#t0"}}}]"""),
-        Arguments.of(
-            "x",
-            "middle",
-            "first",
-            """
-            [{"from":[0,0,0],"to":[3,16,20],"faces":{
-              "north":{"uv":[0,3.2,3,9.6],"texture":"#t0"},
-              "south":{"uv":[0,3.2,3,9.6],"texture":"#t0"},
-              "east":{"uv":[0,3.2,16,9.6],"texture":"#t0"},
-              "west":{"uv":[0,3.2,16,9.6],"texture":"#t0"}}},
-             {"from":[1,2,6],"to":[2,6,10],"faces":{"north":{"uv":[0,0,4,4],"texture":"#t0"}},
-              "rotation":{"origin":[1.5,4,8],"axis":"y","angle":22.5,"rescale":false}},
-             {"from":[0,0,60],"to":[3,16,64],"faces":{
-              "north":{"uv":[0,5.3333,3,10.6667],"texture":"#t0"}}}]"""));
-  }
-
-  @ParameterizedTest
-  @MethodSource("cells")
-  void slicesTheProjectIntoOneCellAsThePythonSlicerDid(
-      final String along, final String seg, final String col, final String expected) {
-    final Slots slots = new Slots();
-    assertEquals(json(expected), CellSlicer.cell(project(FIXTURE), seg, col, along, slots));
-  }
-
-  @Test
-  void slotsOnlyTheTexturesTheCellUses() {
-    final Slots empty = new Slots();
-    CellSlicer.cell(project(FIXTURE), "top", "last", "z", empty);
-    assertEquals(Map.of(), empty.byTexture());
-    final Slots used = new Slots();
-    CellSlicer.cell(project(FIXTURE), "bottom", "first", "z", used);
-    assertEquals(Map.of("block/oak", "t0"), used.byTexture());
-  }
-
-  @Test
-  void leavesTheProjectCubesUntouched() {
-    final Project project = project(FIXTURE);
-    final Object before = json(FIXTURE);
-    CellSlicer.cell(project, "middle", "inner", "z", new Slots());
-    assertEquals(before, project.data());
-  }
-
-  @Test
-  void keepsARotatedFaceOnACubeThatFitsInsideOneCell() {
-    final String text =
-        """
-        {"textures":[{"name":"block/oak"}],"elements":[{"name":"knob","from":[0,0,0],
-          "to":[3,10,4],"faces":{"north":{"uv":[0,0,3,10],"texture":0,"rotation":90}}}]}""";
-    assertEquals(
-        json(
-            """
-            [{"from":[0,0,0],"to":[3,10,4],"faces":{
-              "north":{"uv":[0,0,3,10],"texture":"#t0","rotation":90}}}]"""),
-        CellSlicer.cell(project(text), "bottom", "first", "z", new Slots()));
   }
 
   @Test
@@ -182,33 +32,43 @@ class CellSlicerTest {
               "west":{"uv":[0,0,16,16],"texture":"#t0"}}}]"""),
         CellSlicer.cut(
             (List<Map<String, Object>>) json(cubes),
-            List.of(),
             2,
+            1,
             new CellSlicer.Cell(64, 48, false, true, false, false),
             new Slots()));
   }
 
-  @Test
-  void refusesToCutACubeWithRotatedFacesAtASeam() {
-    final String text =
-        """
-        {"textures":[{"name":"block/oak"}],"elements":[{"name":"knob","from":[0,0,0],
-          "to":[3,20,4],"faces":{"north":{"uv":[0,0,3,10],"texture":0,"rotation":90}}}]}""";
-    final IllegalStateException e =
-        assertThrows(
-            IllegalStateException.class,
-            () -> CellSlicer.cell(project(text), "bottom", "first", "z", new Slots()));
-    assertEquals("cube knob has rotated faces and is cut at a seam", e.getMessage());
+  @SuppressWarnings("unchecked")
+  private static List<Map<String, Object>> cutInto(final String cubes, final long column) {
+    return CellSlicer.cut(
+        (List<Map<String, Object>>) json(cubes),
+        2,
+        1,
+        new CellSlicer.Cell(column, 0, column == 0, column == 16, true, true),
+        new Slots());
   }
 
   @Test
-  void failsOnAnUnknownColumnOrAxis() {
-    assertThrows(
-        NullPointerException.class,
-        () -> CellSlicer.cell(project(FIXTURE), "bottom", "outer", "z", new Slots()));
-    assertThrows(
-        IllegalArgumentException.class,
-        () -> CellSlicer.cell(project(FIXTURE), "bottom", "first", "w", new Slots()));
+  void dropsTheFacesACubeLosesAtTheSeamItIsCutAt() {
+    final List<Map<String, Object>> first =
+        cutInto("[{\"name\":\"@v:block/oak_planks\",\"from\":[0,0,0],\"to\":[3,16,32]}]", 0);
+    assertEquals(1, first.size());
+    @SuppressWarnings("unchecked")
+    final Map<String, Object> faces = (Map<String, Object>) first.get(0).get("faces");
+    assertEquals(false, faces.containsKey("south"));
+    assertEquals(true, faces.containsKey("north"));
+  }
+
+  @Test
+  void keepsATurnedCubeWholeInTheCellThatHoldsItsOrigin() {
+    final String turned =
+        "[{\"name\":\"@v:block/oak_planks\",\"from\":[0,4,12],\"to\":[3,8,20],"
+            + "\"origin\":[1,6,18],\"rotation\":[22.5,0,0]}]";
+    assertEquals(List.of(), cutInto(turned, 0));
+    final List<Map<String, Object>> second = cutInto(turned, 16);
+    assertEquals(1, second.size());
+    assertEquals(json("[0,4,-4]"), second.get(0).get("from"));
+    assertEquals(json("[3,8,4]"), second.get(0).get("to"));
   }
 
   static Stream<Arguments> rotations() {
@@ -249,5 +109,81 @@ class CellSlicerTest {
       final boolean outerHi,
       final List<Object> expected) {
     assertArrayEquals(expected.toArray(), CellSlicer.cut(lo, hi, 0L, 16L, outerLo, outerHi));
+  }
+
+  @ParameterizedTest
+  @MethodSource("joins")
+  void joinsWholeCubesThatMeetFaceToFaceInsideTheCell(final String cubes, final int elements) {
+    assertEquals(elements, cutInto(cubes, 0).size());
+  }
+
+  static Stream<Arguments> joins() {
+    final String oak = "\"name\":\"@v:block/oak_planks\"";
+    return Stream.of(
+        Arguments.of(
+            "[{"
+                + oak
+                + ",\"from\":[0,0,0],\"to\":[3,8,16]},"
+                + "{"
+                + oak
+                + ",\"from\":[0,8,0],\"to\":[3,16,16]}]",
+            1),
+        Arguments.of(
+            "[{"
+                + oak
+                + ",\"from\":[0,0,0],\"to\":[3,16,8]},"
+                + "{"
+                + oak
+                + ",\"from\":[0,0,8],\"to\":[3,16,16]}]",
+            1),
+        Arguments.of(
+            "[{\"name\":\"@iron.bevel\",\"from\":[0,0,0],\"to\":[3,8,16]},"
+                + "{\"name\":\"@iron.bevel\",\"from\":[0,8,0],\"to\":[3,16,16]}]",
+            2),
+        Arguments.of(
+            "[{"
+                + oak
+                + ",\"from\":[0,0,0],\"to\":[3,8,16],\"keep\":[\"west\",\"east\"]},"
+                + "{"
+                + oak
+                + ",\"from\":[0,8,0],\"to\":[3,16,16]}]",
+            2),
+        Arguments.of(
+            "[{"
+                + oak
+                + ",\"from\":[0,0,0],\"to\":[3,8,16]},"
+                + "{"
+                + oak
+                + ",\"from\":[0,8,0],\"to\":[3,16,12]}]",
+            2),
+        Arguments.of(
+            "[{"
+                + oak
+                + ",\"from\":[0,0,-4],\"to\":[3,16,8]},"
+                + "{"
+                + oak
+                + ",\"from\":[0,0,8],\"to\":[3,16,16]}]",
+            2),
+        Arguments.of(
+            "[{"
+                + oak
+                + ",\"from\":[0,0,0],\"to\":[3,8,16]},"
+                + "{\"name\":\"@v:block/spruce_planks\",\"from\":[0,8,0],\"to\":[3,16,16]}]",
+            2));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void aJoinedCubeKeepsTheOuterFacesOfBothPieces() {
+    final List<Map<String, Object>> joined =
+        cutInto(
+            "[{\"name\":\"@v:block/oak_planks\",\"from\":[0,0,0],\"to\":[3,8,16]},"
+                + "{\"name\":\"@v:block/oak_planks\",\"from\":[0,8,0],\"to\":[3,16,16]}]",
+            0);
+    assertEquals(List.of(0L, 0L, 0L), joined.get(0).get("from"));
+    assertEquals(List.of(3L, 16L, 16L), joined.get(0).get("to"));
+    final Map<String, Object> faces = (Map<String, Object>) joined.get(0).get("faces");
+    assertEquals(true, faces.containsKey("up"));
+    assertEquals(true, faces.containsKey("down"));
   }
 }

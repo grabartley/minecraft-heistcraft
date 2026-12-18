@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:saddle",
+    "#minecraft:boats",
+    "#minecraft:chest_boats",
+    "minecraft:minecart",
+    "minecraft:chest_minecart",
+    "minecraft:furnace_minecart",
+    "minecraft:hopper_minecart",
+    "minecraft:tnt_minecart"
+  ]
+}

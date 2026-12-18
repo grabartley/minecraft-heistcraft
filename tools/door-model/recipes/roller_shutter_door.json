@@ -1,0 +1,13 @@
+{
+  "particle": "minecraft:block/iron_block",
+  "front": 6.5,
+  "hinged": false,
+  "layout": {"stile": 0, "topRail": 4, "bottomRail": 2},
+  "parts": [
+    {"part": "slab", "material": "@v:block/iron_block", "depth": [1, 2], "within": "frame"},
+    {"part": "bars", "material": "@v:block/iron_block", "direction": "across", "thickness": 1, "spacing": 2, "depth": [0.4, 2.6]},
+    {"part": "frame", "material": "@v:block/iron_block", "proud": 0.6},
+    {"part": "bands", "material": "@darkiron.bevel", "at": [4], "thickness": 1, "length": 4, "side": "middle", "proud": 1},
+    {"part": "bands", "material": "@v:block/iron_block", "at": [-2], "thickness": 4, "proud": 2.5}
+  ]
+}

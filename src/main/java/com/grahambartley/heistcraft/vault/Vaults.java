@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.vault.alarm.VaultAlarm;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
+import com.grahambartley.heistcraft.vault.disguise.CoverWatch;
 import com.grahambartley.heistcraft.vault.enemy.StolenGoods;
 import com.grahambartley.heistcraft.vault.enemy.VaultDrowned;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -17,6 +18,7 @@ import com.grahambartley.heistcraft.vault.heat.VaultFootsteps;
 import com.grahambartley.heistcraft.vault.heat.VaultTamperHeat;
 import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
 import com.grahambartley.heistcraft.vault.loot.GetawayReward;
 import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
@@ -43,6 +45,7 @@ public final class Vaults {
     VaultItems.register();
     VaultLootTypes.register();
     VaultKit.register();
+    HeistGear.register();
   }
 
   public static void register() {
@@ -58,11 +61,13 @@ public final class Vaults {
     VaultPostings.register();
     VaultDrowned.register();
     VaultGarrison.register();
+    CoverWatch.register();
     SealedDoorTools.register();
     VaultRetirement.register();
     GetawayReward.register();
     StolenGoods.install(VaultItems::stolenCount);
     ItemRescues.install(RescueBoxes::deposit);
     VaultKit.registerBehaviour();
+    HeistGear.registerBehaviour();
   }
 }

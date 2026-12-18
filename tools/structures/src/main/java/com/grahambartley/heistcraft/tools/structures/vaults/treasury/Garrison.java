@@ -5,6 +5,7 @@ import static com.grahambartley.heistcraft.tools.structures.vaults.treasury.Gate
 import static com.grahambartley.heistcraft.tools.structures.vaults.treasury.GatehouseGrid.z;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
+import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class Garrison {
@@ -26,5 +27,8 @@ final class Garrison {
     t.set(variant.equals("a") ? x(19) : x(18), deck + 1, z(4), of("anvil", "facing", "east"));
     t.set(x(14), deck + 4, z(4), TreasuryLayout.HANGING_LANTERN);
     t.fill(x(14), deck + 5, z(4), x(14), TreasuryLayout.Y_TOP, z(4), TreasuryLayout.CHAIN);
+    for (final int px : new int[] {3, 4, 24, 25}) {
+      VaultFixtures.box(t, x(px), deck + 1, z(8), "south", "locker");
+    }
   }
 }

@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,22 @@ class FenceDealTest {
   @DisplayName("laundering teaches nothing, so washing a haul never levels the Fence")
   void launderingTeachesNothing(final int level) {
     assertEquals(0, FenceDeal.of(level, FenceGood.LAUNDERED_EMERALDS, 3, 32).xp());
+  }
+
+  @Test
+  @DisplayName("a pack sells several items for one price and keeps its count when the price scales")
+  void packKeepsItsCount() {
+    final FenceDeal caltrops = FenceDeal.gear(GearSale.CALTROPS);
+    assertEquals(8, caltrops.count());
+    assertEquals(8, caltrops.priced(12).count());
+    assertEquals(FenceDeal.of(3, FenceGood.HEIST_GEAR, 6, 4).xp(), caltrops.xp());
+  }
+
+  @Test
+  @DisplayName("a plain deal and a survey each sell one item")
+  void singleCount() {
+    assertEquals(1, FenceDeal.gear(GearSale.CROWBAR).count());
+    assertEquals(1, FenceDeal.survey(2, VaultTypes.BANK, 30).count());
   }
 
   @Test

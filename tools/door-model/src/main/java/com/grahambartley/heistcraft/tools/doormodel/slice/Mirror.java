@@ -24,9 +24,11 @@ public final class Mirror {
       final Map<String, Object> f = new LinkedHashMap<>((Map<String, Object>) entry.getValue());
       final List<Object> uv = (List<Object>) f.get("uv");
       final boolean flat = name.equals("up") || name.equals("down");
+      final boolean quarterTurned =
+          f.get("rotation") instanceof Number turn && Math.floorMod(turn.intValue(), 180) == 90;
       f.put(
           "uv",
-          flat
+          flat != quarterTurned
               ? new ArrayList<>(List.of(uv.get(0), uv.get(3), uv.get(2), uv.get(1)))
               : new ArrayList<>(List.of(uv.get(2), uv.get(1), uv.get(0), uv.get(3))));
       faces.put(name.equals("north") ? "south" : name.equals("south") ? "north" : name, f);

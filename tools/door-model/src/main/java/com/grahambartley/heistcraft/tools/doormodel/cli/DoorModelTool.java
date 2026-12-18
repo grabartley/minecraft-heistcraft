@@ -24,12 +24,8 @@ public final class DoorModelTool {
 
   static String run(final Args args) {
     return switch (args.command()) {
-      case "sliceDoor" -> SliceCommands.sliceDoor(args);
       case "composeDoor" -> ComposeCommands.composeDoor(args);
-      case "doorEdges" -> SliceCommands.doorEdges(args);
-      case "sliceHatch" -> SliceCommands.sliceHatch(args);
       case "hardwareSheet" -> AssetCommands.hardwareSheet(args);
-      case "doorMaterials" -> AssetCommands.doorMaterials(args);
       case "previewDoor" -> PreviewCommands.previewDoor(args);
       case "previewHatch" -> PreviewCommands.previewHatch(args);
       case "doorLineup" -> PreviewCommands.doorLineup(args);

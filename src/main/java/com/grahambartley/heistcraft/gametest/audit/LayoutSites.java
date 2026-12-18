@@ -1,13 +1,16 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
+import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.util.StringIdentifiable;
 
 public final class LayoutSites {
 
@@ -153,24 +156,25 @@ public final class LayoutSites {
 
   private static VaultFixture fixtureOf(final AuditCell cell) {
     if (cell.is("heistcraft:deposit_box")) {
-      return "rescue".equals(cell.property("kind"))
-          ? VaultFixture.RESCUE_BOX
-          : VaultFixture.DEPOSIT_BOX;
+      return boxKindNamed(cell.property("kind")).fixture();
     }
     return BLOCK_FIXTURES.get(cell.block());
   }
 
-  private static AuditFixture markerFixture(final AuditCell cell, final int[] at) {
-    return new AuditFixture(fixtureNamed(cell.property("kind")), at[0], at[1], at[2]);
+  private static DepositBoxKind boxKindNamed(final String name) {
+    return name.isEmpty() ? DepositBoxKind.ORDINARY : named(DepositBoxKind.values(), name);
   }
 
-  private static VaultFixture fixtureNamed(final String kind) {
-    for (final VaultFixture fixture : VaultFixture.values()) {
-      if (fixture.asString().equals(kind)) {
-        return fixture;
-      }
-    }
-    throw new IllegalArgumentException("No fixture kind " + kind);
+  private static AuditFixture markerFixture(final AuditCell cell, final int[] at) {
+    return new AuditFixture(
+        named(VaultFixture.values(), cell.property("kind")), at[0], at[1], at[2]);
+  }
+
+  private static <T extends StringIdentifiable> T named(final T[] values, final String name) {
+    return Arrays.stream(values)
+        .filter(value -> value.asString().equals(name))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("No kind named " + name));
   }
 
   private AuditCell parsed(final String state) {

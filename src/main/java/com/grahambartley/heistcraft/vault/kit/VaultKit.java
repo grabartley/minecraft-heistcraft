@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.advancement.VaultAdvancements;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.block.AbstractBlock;
@@ -132,6 +133,8 @@ public final class VaultKit {
       case THERMAL_DRILL -> thermalDrill();
       case STEEL_PICK -> LockItems.steelPick();
       case MASTER_PICK -> LockItems.masterPick();
+      case HEIST_GEAR ->
+          throw new IllegalArgumentException("Heist gear is several items: read GearSale instead");
     };
   }
 
@@ -140,7 +143,10 @@ public final class VaultKit {
   }
 
   public static boolean isKit(final ItemStack stack) {
-    return Arrays.stream(KitItem.values()).anyMatch(kind -> stack.isOf(item(kind)));
+    return GearSale.sells(stack)
+        || Arrays.stream(KitItem.values())
+            .filter(kind -> kind != KitItem.HEIST_GEAR)
+            .anyMatch(kind -> stack.isOf(item(kind)));
   }
 
   private static <T> T require(final T value) {

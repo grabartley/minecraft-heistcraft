@@ -36,7 +36,8 @@ class ServerConfigOptionsTest {
             AlarmOptions.section(),
             LocksmithOptions.section(),
             VaultOptions.section(),
-            FenceOptions.section()),
+            FenceOptions.section(),
+            HeistOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -60,7 +61,8 @@ class ServerConfigOptionsTest {
             + AlarmOptions.options().size()
             + LocksmithOptions.options().size()
             + VaultOptions.options().size()
-            + FenceOptions.options().size(),
+            + FenceOptions.options().size()
+            + HeistOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -202,7 +204,9 @@ class ServerConfigOptionsTest {
             "fence.fenceEnabled",
             "fence.hideoutChance",
             "fence.fencePriceScale",
-            "fence.stolenOnly"),
+            "fence.stolenOnly",
+            "heists.crewMaxSize",
+            "heists.suspicionGain"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

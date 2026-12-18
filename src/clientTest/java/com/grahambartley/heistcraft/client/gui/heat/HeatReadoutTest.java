@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.network.CoverPayload;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
+import com.grahambartley.heistcraft.vault.disguise.CoverState;
 import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
@@ -111,5 +113,27 @@ class HeatReadoutTest {
     readout.receive(rise(HeatSource.TRESPASS, 15), 10L);
     readout.clear();
     assertEquals(VaultHeatPayload.OUTSIDE, readout.reading());
+  }
+
+  @Test
+  @DisplayName("a cover reading is kept until the next one")
+  void keepsTheCover() {
+    final HeatReadout readout = new HeatReadout();
+    final CoverPayload held = new CoverPayload(CoverState.HELD, 40);
+    readout.receiveCover(held);
+    readout.receive(rise(HeatSource.TRESPASS, 15), 10L);
+    assertEquals(held, readout.cover());
+  }
+
+  @Test
+  @DisplayName("leaving the vault or clearing hides the cover panel")
+  void leavingHidesTheCover() {
+    final HeatReadout readout = new HeatReadout();
+    readout.receiveCover(new CoverPayload(CoverState.BLOWN, 100));
+    readout.receive(VaultHeatPayload.OUTSIDE, 11L);
+    assertEquals(CoverPayload.NONE, readout.cover());
+    readout.receiveCover(new CoverPayload(CoverState.HELD, 10));
+    readout.clear();
+    assertEquals(CoverPayload.NONE, readout.cover());
   }
 }

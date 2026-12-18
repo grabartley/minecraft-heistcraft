@@ -4,7 +4,8 @@ public enum BoxAccess {
   OPEN(null),
   EMPTY_SHELL("heistcraft.deposit_box.no_vault"),
   SHARE_SPENT("heistcraft.deposit_box.share_spent"),
-  NEEDS_CLEAN_RUN("heistcraft.deposit_box.needs_clean_run");
+  NEEDS_CLEAN_RUN("heistcraft.deposit_box.needs_clean_run"),
+  LOCKER_SHUT("heistcraft.deposit_box.locker_shut");
 
   private final String refusalKey;
 
@@ -17,7 +18,13 @@ public enum BoxAccess {
   }
 
   public static BoxAccess judge(final Viewer viewer, final DepositBoxKind kind) {
-    if (viewer.ownRoll() || viewer.exempt()) {
+    if (viewer.exempt()) {
+      return OPEN;
+    }
+    if (kind == DepositBoxKind.LOCKER && !viewer.alarmed()) {
+      return LOCKER_SHUT;
+    }
+    if (viewer.ownRoll()) {
       return OPEN;
     }
     if (viewer.retired()) {
@@ -35,5 +42,6 @@ public enum BoxAccess {
       boolean retired,
       boolean shareTaken,
       boolean inThisRun,
-      boolean cleanRun) {}
+      boolean cleanRun,
+      boolean alarmed) {}
 }

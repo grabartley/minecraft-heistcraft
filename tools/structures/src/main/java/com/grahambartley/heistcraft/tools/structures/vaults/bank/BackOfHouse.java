@@ -4,6 +4,7 @@ import static com.grahambartley.heistcraft.tools.structures.template.BlockState.
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
 import com.grahambartley.heistcraft.tools.structures.decor.Doors;
+import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class BackOfHouse {
@@ -85,8 +86,9 @@ final class BackOfHouse {
     final String wood = p.staff();
     t.fill(27, 3, 5, 27, 7, 10, wood + "_planks");
     t.air(28, 3, 5, 29, 7, 13);
-    t.set(28, 3, 13, "barrel");
-    t.set(28, 4, 13, of("lantern", "hanging", "false"));
+    VaultFixtures.box(t, 28, 3, 13, "north", "locker");
+    VaultFixtures.box(t, 29, 3, 13, "north", "locker");
+    t.set(28, 7, 13, of("lantern", "hanging", "true"));
     for (int k = 0; k < 6; k++) {
       if (k != 0) {
         t.fill(28, 3, 11 - k, 29, 2 + k, 11 - k, wood + "_planks");

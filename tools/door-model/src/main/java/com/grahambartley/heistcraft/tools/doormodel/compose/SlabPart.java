@@ -6,7 +6,6 @@ import java.util.Map;
 public final class SlabPart implements LeafPart {
 
   static final double TUCK = 0.5;
-  private static final List<String> BROAD_FACES = List.of("west", "east");
 
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
@@ -18,17 +17,22 @@ public final class SlabPart implements LeafPart {
             : new Span(Cubes.FRONT, Cubes.BACK);
     final String material = Spec.text(spec, "material");
     if (!Spec.text(spec, "within", "leaf").equals("frame")) {
+      if (spec.containsKey("rows")) {
+        throw new IllegalArgumentException("A slab fills rows only within the frame");
+      }
       return List.of(
-          Cubes.cube(material, through, new Span(0, size.high()), new Span(0, size.wide())));
+          Cubes.carved(
+              Cubes.cube(material, through, new Span(0, size.high()), new Span(0, size.wide()))));
     }
     return List.of(
-        Cubes.keeping(
-            Cubes.cube(
-                material,
-                through,
-                tucked(layout.openingUp(), size.high()),
-                tucked(layout.openingAlong(), size.wide())),
-            BROAD_FACES));
+        Cubes.carved(
+            Cubes.keeping(
+                Cubes.cube(
+                    material,
+                    through,
+                    tucked(layout.rowsUp(Spec.text(spec, "rows", "all")), size.high()),
+                    tucked(layout.openingAlong(), size.wide())),
+                Cubes.BROAD_FACES)));
   }
 
   static Span tucked(final Span opening, final double whole) {

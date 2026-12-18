@@ -70,15 +70,15 @@ public final class FenceOffers {
   }
 
   private static ItemStack sold(final FenceDeal deal) {
-    final ItemStack stack = new ItemStack(item(deal.good()));
+    final ItemStack stack = new ItemStack(item(deal), deal.count());
     deal.survey()
         .map(SurveyTarget::of)
         .ifPresent(target -> stack.set(VaultKit.surveyTarget(), target));
     return stack;
   }
 
-  private static Item item(final FenceGood good) {
-    return switch (good) {
+  private static Item item(final FenceDeal deal) {
+    return switch (deal.good()) {
       case LAUNDERED_EMERALDS -> Items.EMERALD;
       case ROPE_CUTTERS -> VaultKit.ropeCutters();
       case STEEL_PICK -> LockItems.steelPick();
@@ -89,6 +89,7 @@ public final class FenceOffers {
       case MANACLES -> Fences.manacles();
       case SIGNET -> Fences.signet();
       case SURVEY_MAP -> VaultKit.surveyMap();
+      case HEIST_GEAR -> deal.gear().orElseThrow().item();
     };
   }
 }

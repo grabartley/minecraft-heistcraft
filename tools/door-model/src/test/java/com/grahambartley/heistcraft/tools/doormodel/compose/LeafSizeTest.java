@@ -10,10 +10,16 @@ import org.junit.jupiter.params.provider.CsvSource;
 class LeafSizeTest {
 
   @Test
+  void listsEveryHatchLeafFromOneByOneToFiveByFive() {
+    assertEquals(25, LeafFrame.FLAT.sizes().size());
+    assertEquals(new LeafSize(1, 1), LeafFrame.FLAT.sizes().get(0));
+  }
+
+  @Test
   void listsEveryLeafFromOneByTwoToFiveByFive() {
-    assertEquals(20, LeafSize.all().size());
-    assertEquals(new LeafSize(1, 2), LeafSize.all().get(0));
-    assertEquals(new LeafSize(5, 5), LeafSize.all().get(19));
+    assertEquals(20, LeafFrame.STANDING.sizes().size());
+    assertEquals(new LeafSize(1, 2), LeafFrame.STANDING.sizes().get(0));
+    assertEquals(new LeafSize(5, 5), LeafFrame.STANDING.sizes().get(19));
   }
 
   @ParameterizedTest
@@ -27,7 +33,7 @@ class LeafSizeTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0, 2", "6, 2", "1, 1", "1, 6"})
+  @CsvSource({"0, 2", "6, 2", "1, 0", "1, 6"})
   void refusesASizeNoDoorCanBe(final int width, final int height) {
     assertThrows(IllegalArgumentException.class, () -> new LeafSize(width, height));
   }

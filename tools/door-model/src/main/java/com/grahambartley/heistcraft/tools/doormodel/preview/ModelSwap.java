@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
+import com.grahambartley.heistcraft.tools.doormodel.compose.DyedLeaves;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -7,8 +8,9 @@ public record ModelSwap(String refPart, String refReplacement, Map<String, Strin
 
   public static final ModelSwap NONE = new ModelSwap(null, null, Map.of());
 
-  public static ModelSwap dye(final String dye) {
-    return new ModelSwap("_undyed_", "_" + dye + "_", Map.of());
+  public static ModelSwap dye(final String style, final String dye) {
+    final String leaves = "block/leaf/" + style + "/";
+    return new ModelSwap(leaves, leaves + DyedLeaves.folder(dye), Map.of());
   }
 
   public static ModelSwap texture(final String from, final String to) {

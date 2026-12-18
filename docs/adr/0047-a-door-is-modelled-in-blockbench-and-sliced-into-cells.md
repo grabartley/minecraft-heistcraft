@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-30
-- **Superseded by [ADR 0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md):** a style with a recipe is composed whole for each leaf size and is not sliced from a project. Styles without one still follow this record.
+- **Superseded by [ADR 0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md):** a style with a recipe is composed whole for each leaf size and is not sliced from a project. The slicer itself is gone. The vault door, the vault hatch and the saloon, bookshelf and camouflage doors keep the cell models it wrote, and those files are now their only source.
 - **Amended by [ADR 0063](0063-vanilla-materials-draw-vanilla-textures.md):** the hardware sheet is for hardware only, and a door has no painted panel unless vanilla has no equal
 
 ## Context

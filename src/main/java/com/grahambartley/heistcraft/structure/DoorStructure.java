@@ -108,6 +108,10 @@ public record DoorStructure(
     return leaf == 0 ? column : hingeColumn(1) - column;
   }
 
+  public int leafLocalRow(final int column, final int row) {
+    return leafOf(column) == 0 ? row : height - 1 - row;
+  }
+
   public DoorColumn columnAt(final int column) {
     return DoorColumn.forColumn(leafLocalIndex(column), leafWidth(leafOf(column)));
   }

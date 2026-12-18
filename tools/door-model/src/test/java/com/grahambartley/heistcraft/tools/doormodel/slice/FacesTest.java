@@ -55,9 +55,4 @@ class FacesTest {
   void listsFacesInBlockModelOrder() {
     assertEquals(List.of("north", "south", "east", "west", "up", "down"), Faces.ORDER);
   }
-
-  @Test
-  void listsNormalsInAxisPairOrder() {
-    assertEquals(List.of("north", "south", "west", "east", "down", "up"), Faces.NORMAL_ORDER);
-  }
 }

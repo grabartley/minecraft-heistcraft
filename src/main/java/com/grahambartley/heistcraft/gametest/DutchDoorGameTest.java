@@ -2,10 +2,10 @@ package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.block.DutchDoorBlock;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.leaf.DutchRows;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
-import com.grahambartley.heistcraft.structure.DutchDoorParts;
 import com.grahambartley.heistcraft.structure.DutchDoorState;
 import com.grahambartley.heistcraft.structure.DutchDoorToggle;
 import java.util.ArrayList;
@@ -137,7 +137,7 @@ public final class DutchDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void everyBlockOfAPartOperatesThatPart(final TestContext context) {
     final DoorStructure door = place(context, 2, 5);
-    final int firstUpper = DutchDoorParts.firstUpperRow(door.height());
+    final int firstUpper = DutchRows.firstUpperRow(door.height());
 
     click(context, door.posAt(1, firstUpper));
     assertArranged(context, door, DutchDoorState.UPPER_OPEN);

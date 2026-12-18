@@ -5,6 +5,7 @@ import static com.grahambartley.heistcraft.tools.structures.template.BlockState.
 import com.grahambartley.heistcraft.tools.structures.decor.Books;
 import com.grahambartley.heistcraft.tools.structures.decor.Doors;
 import com.grahambartley.heistcraft.tools.structures.decor.Furnishing;
+import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.Arrays;
 import java.util.List;
@@ -56,8 +57,8 @@ final class HallRooms {
     Furnishing.decor(t, 5, 4, 14, "ledger_stack", "south");
     t.set(7, 4, 14, of("candle", "candles", 2, "lit", "true"));
     Books.loreLectern(t, 8, 3, 15, "west", "customs", "harbour", "Harbour Master's Log");
-    t.fill(4, 3, 15, 4, 3, 16, "barrel");
-    t.set(4, 4, 16, "barrel");
+    VaultFixtures.box(t, 4, 3, 15, "east", "locker");
+    VaultFixtures.box(t, 4, 3, 16, "east", "locker");
     Books.notice(t, 4, 5, 12, "east", p.woodName(), "customs", "tide_chart", 4);
     Furnishing.banner(
         t,

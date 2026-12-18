@@ -3,7 +3,6 @@ package com.grahambartley.heistcraft.client.render;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public final class PanelPieces {
@@ -25,7 +24,7 @@ public final class PanelPieces {
         }
       }
       if (headDepth > 0.0) {
-        pieces.add(PanelPiece.head(structure.posAt(column, structure.height() - 1), headDepth));
+        pieces.add(PanelPiece.head(column, structure.height() - 1, headDepth));
       }
     }
     return pieces;
@@ -38,31 +37,31 @@ public final class PanelPieces {
       final int row,
       final double offset,
       final CellCut rows) {
-    final BlockPos pos = structure.posAt(column, row);
     if (structure.motion().slidesSideways() && !structure.motion().parts()) {
       final boolean towardLast = structure.pocketDirection() == structure.widthDirection();
-      addPart(pieces, structure, pos, column, offset, rows, 0.0, 1.0, towardLast);
+      addPart(pieces, structure, column, row, offset, rows, 0.0, 1.0, towardLast);
       return;
     }
     if (!structure.motion().parts()) {
       pieces.add(
-          PanelPiece.moving(pos, SlidingPanelOffsets.slide(structure, column, offset), rows));
+          PanelPiece.moving(
+              column, row, SlidingPanelOffsets.slide(structure, column, offset), rows));
       return;
     }
     if (structure.isMiddleColumn(column)) {
-      addPart(pieces, structure, pos, column, offset, rows, 0.0, HALF, false);
-      addPart(pieces, structure, pos, column, offset, rows, HALF, 1.0, true);
+      addPart(pieces, structure, column, row, offset, rows, 0.0, HALF, false);
+      addPart(pieces, structure, column, row, offset, rows, HALF, 1.0, true);
       return;
     }
     addPart(
-        pieces, structure, pos, column, offset, rows, 0.0, 1.0, structure.partsTowardLast(column));
+        pieces, structure, column, row, offset, rows, 0.0, 1.0, structure.partsTowardLast(column));
   }
 
   private static void addPart(
       final List<PanelPiece> pieces,
       final DoorStructure structure,
-      final BlockPos pos,
       final int column,
+      final int row,
       final double offset,
       final CellCut rows,
       final double from,
@@ -77,7 +76,8 @@ public final class PanelPieces {
     final Direction pocket = towardLast ? width : width.getOpposite();
     pieces.add(
         PanelPiece.moving(
-            pos,
+            column,
+            row,
             SlidingPanelOffsets.toward(pocket, offset),
             rows.along(width.getAxis(), low, high)));
   }

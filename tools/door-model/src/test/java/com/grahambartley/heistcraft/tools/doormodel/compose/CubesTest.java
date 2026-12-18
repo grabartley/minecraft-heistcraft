@@ -32,6 +32,13 @@ class CubesTest {
   }
 
   @Test
+  void aThroughCubeOnARaisedPartStandsProudOfItOnBothFaces() {
+    final Map<String, Object> cube = Cubes.through("m", 0.3, 0.2, UP, ALONG);
+    assertEquals(-0.5, PartCubes.from(cube, 0));
+    assertEquals(3.5, PartCubes.to(cube, 0));
+  }
+
+  @Test
   void aPartOnBothFacesSitsOnWhatItRestsOn() {
     assertEquals(
         List.of(
@@ -51,6 +58,30 @@ class CubesTest {
   void turnsACubeAboutItsOwnCentre() {
     final Map<String, Object> cube = Cubes.turned(Cubes.through("m", 0, UP, ALONG), 45);
     assertEquals(Recipes.of("{'o':[1.5,4,3]}").get("o"), cube.get("origin"));
+    assertEquals(Recipes.of("{'r':[45,0,0]}").get("r"), cube.get("rotation"));
+  }
+
+  @Test
+  void aCarvedCubeIsMarkedForCarving() {
+    final Map<String, Object> cube = Cubes.carved(Cubes.through("m", 0, UP, ALONG));
+    assertEquals(true, cube.get(Carving.CARVED));
+  }
+
+  @Test
+  void aHoleRunsRightThroughTheLeaf() {
+    final Map<String, Object> hole = Cubes.hole(UP, ALONG);
+    assertEquals(Carving.HOLE, hole.get("name"));
+    assertEquals(Cubes.FRONT, PartCubes.from(hole, 0));
+    assertEquals(Cubes.BACK, PartCubes.to(hole, 0));
+  }
+
+  @Test
+  void movesACubeAndItsTurningPointAcrossTheCell() {
+    final Map<String, Object> cube =
+        Cubes.across(Cubes.turned(Cubes.through("m", 0, UP, ALONG), 45), 6.5);
+    assertEquals(Recipes.of("{'p':[6.5,2,1]}").get("p"), cube.get("from"));
+    assertEquals(Recipes.of("{'p':[9.5,6,5]}").get("p"), cube.get("to"));
+    assertEquals(Recipes.of("{'p':[8,4,3]}").get("p"), cube.get("origin"));
     assertEquals(Recipes.of("{'r':[45,0,0]}").get("r"), cube.get("rotation"));
   }
 }

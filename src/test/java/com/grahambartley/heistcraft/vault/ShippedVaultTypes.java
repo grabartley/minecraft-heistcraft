@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault;
 
 import com.google.gson.JsonParser;
+import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafeInstall;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -16,6 +17,10 @@ public final class ShippedVaultTypes {
   private static final Path FOLDER =
       Path.of("src/main/resources/data/heistcraft/heistcraft/vault_type");
   private static final String SUFFIX = ".json";
+
+  static {
+    VaultFailsafeInstall.register();
+  }
 
   private ShippedVaultTypes() {}
 

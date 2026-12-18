@@ -55,7 +55,9 @@ public final class FencePlan {
             type ->
                 type.getValue().survey().fence().stream()
                     .map(sold -> FenceDeal.survey(sold.level(), type.getKey(), sold.emeralds())))
-        .sorted(Comparator.comparingInt(FenceDeal::emeralds));
+        .sorted(
+            Comparator.comparingInt(FenceDeal::emeralds)
+                .thenComparing(deal -> deal.survey().orElseThrow().getValue()));
   }
 
   public static boolean stolenMoneyRuleHolds(final VaultConfig vaults, final FenceConfig fence) {

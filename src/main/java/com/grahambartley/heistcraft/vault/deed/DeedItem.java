@@ -23,7 +23,6 @@ import net.minecraft.util.math.BlockPos;
 
 public final class DeedItem extends Item implements SealedDoorTool {
 
-  public static final String STRUCTURE_KEY_PREFIX = "heistcraft.deed.structure.";
   private static final String TOOLTIP_KEY = "heistcraft.deed.tooltip";
   private static final String BLANK_KEY = "heistcraft.deed.tooltip.blank";
   private static final DeedConfirmations CONFIRMATIONS = new DeedConfirmations();
@@ -88,7 +87,7 @@ public final class DeedItem extends Item implements SealedDoorTool {
                 ? Text.translatable(BLANK_KEY)
                 : Text.translatable(
                     TOOLTIP_KEY,
-                    Text.translatable(STRUCTURE_KEY_PREFIX + VaultTypes.name(deed.type())),
+                    Text.translatable(VaultTypes.nameKey(deed.type())),
                     deed.entrance().getX(),
                     deed.entrance().getZ()))
             .formatted(Formatting.GRAY));

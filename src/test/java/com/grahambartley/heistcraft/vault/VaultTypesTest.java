@@ -39,6 +39,16 @@ class VaultTypesTest {
   }
 
   @Test
+  @DisplayName("a vault is named by its path, with the namespace when it is not this mod's")
+  void nameKey() {
+    assertEquals("heistcraft.deed.structure.mint", VaultTypes.nameKey(VaultTypes.MINT));
+    assertEquals(
+        "heistcraft.deed.structure.pack.mint",
+        VaultTypes.nameKey(
+            RegistryKey.of(VaultTypes.REGISTRY, net.minecraft.util.Identifier.of("pack", "mint"))));
+  }
+
+  @Test
   @DisplayName("a vault's name is the path of its key")
   void name() {
     assertEquals("deep_reserve", VaultTypes.name(VaultTypes.DEEP_RESERVE));

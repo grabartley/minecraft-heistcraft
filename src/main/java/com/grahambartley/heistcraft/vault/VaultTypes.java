@@ -26,6 +26,8 @@ public final class VaultTypes {
   public static final PacketCodec<ByteBuf, RegistryKey<VaultType>> KEY_PACKET_CODEC =
       Identifier.PACKET_CODEC.xmap(id -> RegistryKey.of(REGISTRY, id), RegistryKey::getValue);
 
+  private static final String NAME_KEY_PREFIX = "heistcraft.deed.structure.";
+
   public static final RegistryKey<VaultType> WAYSTATION = key("waystation");
   public static final RegistryKey<VaultType> CUSTOMS_HOUSE = key("customs_house");
   public static final RegistryKey<VaultType> MINT = key("mint");
@@ -56,6 +58,11 @@ public final class VaultTypes {
         .orElseThrow(() -> new IllegalStateException("No vault type is named " + key.getValue()));
   }
 
+  public static boolean exists(
+      final RegistryWrapper.WrapperLookup registries, final RegistryKey<VaultType> key) {
+    return registries.getWrapperOrThrow(REGISTRY).getOptional(key).isPresent();
+  }
+
   public static Map<RegistryKey<VaultType>, VaultType> all(
       final RegistryWrapper.WrapperLookup registries) {
     final Map<RegistryKey<VaultType>, VaultType> found = new LinkedHashMap<>();
@@ -68,6 +75,13 @@ public final class VaultTypes {
 
   public static String name(final RegistryKey<VaultType> key) {
     return key.getValue().getPath();
+  }
+
+  public static String nameKey(final RegistryKey<VaultType> key) {
+    final Identifier id = key.getValue();
+    return NAME_KEY_PREFIX
+        + (HeistCraft.MOD_ID.equals(id.getNamespace()) ? "" : id.getNamespace() + ".")
+        + id.getPath();
   }
 
   public static DataResult<RegistryKey<VaultType>> keyOf(final String id) {

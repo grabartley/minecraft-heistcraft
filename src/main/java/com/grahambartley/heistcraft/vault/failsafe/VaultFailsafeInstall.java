@@ -8,11 +8,11 @@ public final class VaultFailsafeInstall {
   private VaultFailsafeInstall() {}
 
   public static void register() {
-    VaultFailsafes.install(id("tidewatch"), new TidewatchFailsafe());
-    VaultFailsafes.install(id("pour"), new MintFailsafe());
-    VaultFailsafes.install(id("cistern"), new BankFailsafe());
-    VaultFailsafes.install(id("moat"), new ReserveFailsafe());
-    VaultFailsafes.install(id("chains"), new TreasuryFailsafe());
+    VaultFailsafes.install(id("tidewatch"), TidewatchFailsafe::new);
+    VaultFailsafes.install(id("pour"), MintFailsafe::new);
+    VaultFailsafes.install(id("cistern"), BankFailsafe::new);
+    VaultFailsafes.install(id("moat"), ReserveFailsafe::new);
+    VaultFailsafes.install(id("chains"), TreasuryFailsafe::new);
   }
 
   private static Identifier id(final String name) {

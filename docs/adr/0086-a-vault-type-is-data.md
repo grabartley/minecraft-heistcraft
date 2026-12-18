@@ -17,11 +17,12 @@ Each vault's facts lived in the `VaultType` enum and in `switch` and `==` checks
 
 **Options stay in code.** Config options are typed sections with fixed keys and a screen, see [ADR 0030](0030-options-are-typed-sections-and-an-edit-is-settled.md). A vault type names its options with `switches`, one value of the `VaultSwitches` enum, the way a Nightborn structure names its rarity setting. A vault with no `switches` follows only `vaultsEnabled` and `vaultRarity`. The rule that the Black Treasury needs the Bank or the Deep Reserve on is an option rule, so it stays in `VaultSwitches`.
 
-**Behaviour stays in code, named by data.** A failsafe is Java. The data names it by id, for example `heistcraft:tidewatch`, and `VaultFailsafes` looks it up. A vault with no failsafe only rings its bell.
+**Behaviour stays in code, named by data.** A failsafe is Java. The data names it by id, for example `heistcraft:tidewatch`, and a file naming a failsafe the mod does not have fails to load with the world. A vault with no failsafe only rings its bell. Drowned stand at any `drowned_post` fixture, whatever the vault, so a data pack vault with posts gets them too.
 
 ## Consequences
 
 - A data pack can add a vault from its structure, placement, pools and one vault type file. It gets no options of its own and can only use the failsafes the mod ships.
-- A vault type that a save names but the data no longer has stops that site with an error naming the type. Removing a vault type under live sites is not supported.
-- Kit maps are listed cheapest first. The Fence's shelf is sorted by level, with goods before maps and maps cheapest first within a level, so the level 5 Signet now comes before the Black Treasury map.
+- A site whose vault type the data no longer has is dropped when the world loads, with an error naming the type, as a site that could not be read always was. Its blocks stay in the world as plain blocks.
+- A vault from another namespace is named by `heistcraft.deed.structure.<namespace>.<path>`.
+- Kit maps are listed cheapest first, ties by id. The Fence's shelf is sorted by level, with goods before maps and maps cheapest first within a level, so the level 5 Signet now comes before the Black Treasury map.
 - A survey map naming a vault type no data defines still loads, and finds nothing.

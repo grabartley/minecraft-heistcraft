@@ -49,8 +49,9 @@ public final class HeistKitPlan {
         .filter(vault -> noFence || vault.getValue().survey().kitSellsBesideFence())
         .sorted(
             Comparator.comparingInt(
-                (Map.Entry<RegistryKey<VaultType>, VaultType> vault) ->
-                    vault.getValue().survey().kitEmeralds()))
+                    (Map.Entry<RegistryKey<VaultType>, VaultType> vault) ->
+                        vault.getValue().survey().kitEmeralds())
+                .thenComparing(vault -> vault.getKey().getValue()))
         .forEach(
             vault ->
                 deals.add(

@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.vault.kit;
 
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.deed.DeedItem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Optional;
@@ -40,9 +39,7 @@ public record SurveyTarget(Optional<RegistryKey<VaultType>> vault) {
   }
 
   public String nameKey() {
-    return vault
-        .map(key -> DeedItem.STRUCTURE_KEY_PREFIX + VaultTypes.name(key))
-        .orElse(HIDEOUT_NAME_KEY);
+    return vault.map(key -> VaultTypes.nameKey(key)).orElse(HIDEOUT_NAME_KEY);
   }
 
   public String noneKey() {

@@ -2,13 +2,16 @@ package com.grahambartley.heistcraft.vault;
 
 import com.grahambartley.heistcraft.advancement.DoorMilestone;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.fence.FencePlan;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
 import com.grahambartley.heistcraft.vault.world.VaultSpread;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
+import net.minecraft.village.VillagerData;
 
 public record VaultType(
     List<LockMetal> metals,
@@ -18,9 +21,6 @@ public record VaultType(
     Optional<Identifier> failsafe,
     Milestones milestones,
     boolean furnacesMaskFootsteps) {
-
-  private static final int LARGEST_PRICE = 64;
-  private static final int HIGHEST_FENCE_LEVEL = 5;
 
   public static final Codec<VaultType> CODEC =
       RecordCodecBuilder.create(
@@ -36,7 +36,9 @@ public record VaultType(
                           .forGetter(VaultType::switches),
                       Survey.CODEC.fieldOf("survey").forGetter(VaultType::survey),
                       Seals.CODEC.optionalFieldOf("seals").forGetter(VaultType::seals),
-                      Identifier.CODEC.optionalFieldOf("failsafe").forGetter(VaultType::failsafe),
+                      VaultFailsafes.ID_CODEC
+                          .optionalFieldOf("failsafe")
+                          .forGetter(VaultType::failsafe),
                       Milestones.CODEC
                           .optionalFieldOf("milestones", Milestones.NONE)
                           .forGetter(VaultType::milestones),
@@ -68,7 +70,7 @@ public record VaultType(
             instance ->
                 instance
                     .group(
-                        Codec.intRange(1, LARGEST_PRICE)
+                        Codec.intRange(1, FencePlan.MOST_EMERALDS_IN_A_SLOT)
                             .fieldOf("kit_emeralds")
                             .forGetter(Survey::kitEmeralds),
                         Codec.BOOL
@@ -85,10 +87,10 @@ public record VaultType(
             instance ->
                 instance
                     .group(
-                        Codec.intRange(1, HIGHEST_FENCE_LEVEL)
+                        Codec.intRange(1, VillagerData.MAX_LEVEL)
                             .fieldOf("level")
                             .forGetter(FenceSurvey::level),
-                        Codec.intRange(1, LARGEST_PRICE)
+                        Codec.intRange(1, FencePlan.MOST_EMERALDS_IN_A_SLOT)
                             .fieldOf("emeralds")
                             .forGetter(FenceSurvey::emeralds))
                     .apply(instance, FenceSurvey::new));

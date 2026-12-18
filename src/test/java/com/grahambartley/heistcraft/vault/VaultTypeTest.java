@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;
@@ -125,6 +126,37 @@ class VaultTypeTest {
     assertEquals(Optional.empty(), vault.failsafe());
     assertEquals(VaultType.Milestones.NONE, vault.milestones());
     assertFalse(vault.furnacesMaskFootsteps());
+  }
+
+  @Test
+  @DisplayName("a vault type naming a failsafe the mod does not have does not load")
+  void needsAKnownFailsafe() {
+    ShippedVaultTypes.all();
+    assertTrue(
+        VaultType.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    "{\"metals\": [\"iron\"], \"survey\": {\"kit_emeralds\": 9},"
+                        + " \"failsafe\": \"heistcraft:tidewach\"}"))
+            .isError());
+  }
+
+  @Test
+  @DisplayName("every shipped vault names a failsafe the mod has, or none")
+  void shippedFailsafesExist() {
+    for (final VaultType type : ShippedVaultTypes.all().values()) {
+      type.failsafe()
+          .ifPresent(
+              id ->
+                  assertTrue(
+                      VaultFailsafes.ID_CODEC.encodeStart(JsonOps.INSTANCE, id).isSuccess()));
+    }
+    assertEquals(
+        5,
+        ShippedVaultTypes.all().values().stream()
+            .filter(type -> type.failsafe().isPresent())
+            .count());
   }
 
   @Test

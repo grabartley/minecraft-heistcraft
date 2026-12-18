@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.grahambartley.heistcraft.dye.DoorDye;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.enums.DoorHinge;
@@ -24,6 +26,14 @@ class LeafIndexTest {
                   + "\"right\":[\"e\",\"f\",\"g\",\"h\"]}}}")
           .getAsJsonObject();
   private static final LeafIndex INDEX = LeafIndex.parse("keep_door", JSON);
+  private static final LeafIndex FLAPPED =
+      LeafIndex.parse(
+          "pet_door",
+          JsonParser.parseString(
+                  "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"],"
+                      + "\"right\":[\"e\",\"f\",\"g\",\"h\"],"
+                      + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\",\"a\"]}}}}")
+              .getAsJsonObject());
 
   @ParameterizedTest
   @CsvSource({
@@ -39,7 +49,66 @@ class LeafIndexTest {
       final int column, final int row, final DoorHinge hinge, final String piece) {
     assertEquals(
         Optional.of(Identifier.of("heistcraft", "block/leaf/keep_door/" + piece)),
-        INDEX.piece(2, 2, column, row, hinge));
+        INDEX.piece(2, 2, column, row, hinge, DoorDye.UNDYED));
+  }
+
+  private static final String DYES =
+      Arrays.stream(DoorDye.values())
+          .filter(dye -> dye != DoorDye.UNDYED)
+          .map(dye -> "\"" + dye.asString() + "\"")
+          .toList()
+          .toString();
+  private static final LeafIndex DYED =
+      LeafIndex.parse(
+          "stained_glass_door",
+          JsonParser.parseString(
+                  "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"c\",\"a\"]}},"
+                      + "\"dyes\":"
+                      + DYES
+                      + "}")
+              .getAsJsonObject());
+
+  @ParameterizedTest
+  @CsvSource({"UNDYED, a", "RED, red/a", "LIGHT_BLUE, light_blue/a"})
+  @DisplayName("a dyed leaf draws the piece recoloured for the dye of its door")
+  void aDyedLeafDrawsThePieceForItsDye(final DoorDye dye, final String piece) {
+    assertEquals(
+        Optional.of(Identifier.of("heistcraft", "block/leaf/stained_glass_door/" + piece)),
+        DYED.piece(1, 2, 0, 0, DoorHinge.LEFT, dye));
+  }
+
+  @Test
+  @DisplayName("a leaf with no dyes draws the same piece whatever the dye")
+  void aLeafWithNoDyesIgnoresTheDye() {
+    assertEquals(
+        INDEX.piece(2, 2, 0, 0, DoorHinge.LEFT, DoorDye.UNDYED),
+        INDEX.piece(2, 2, 0, 0, DoorHinge.LEFT, DoorDye.RED));
+  }
+
+  @Test
+  @DisplayName("a dyed leaf lists every piece in every dye")
+  void aDyedLeafListsEveryPieceInEveryDye() {
+    assertEquals(DoorDye.values().length * 3, DYED.pieces().size());
+    assertEquals(
+        Identifier.of("heistcraft", "block/leaf/stained_glass_door/black/c"),
+        DYED.pieces().get(DYED.pieces().size() - 1));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"[]", "[\"red\"]", "[\"undyed\",\"red\"]"})
+  @DisplayName("an index whose dyes are not the door dyes is refused")
+  void anIndexWithOtherDyesIsRefused(final String dyes) {
+    assertThrows(
+        JsonParseException.class,
+        () ->
+            LeafIndex.parse(
+                "stained_glass_door",
+                JsonParser.parseString(
+                        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"c\",\"a\"]}},"
+                            + "\"dyes\":"
+                            + dyes
+                            + "}")
+                    .getAsJsonObject()));
   }
 
   @ParameterizedTest
@@ -47,7 +116,9 @@ class LeafIndexTest {
   @DisplayName("a size or cell the index lacks has no piece, so the door falls back to its cells")
   void aSizeOrCellTheIndexLacksHasNoPiece(
       final int leafWidth, final int height, final int column, final int row) {
-    assertEquals(Optional.empty(), INDEX.piece(leafWidth, height, column, row, DoorHinge.LEFT));
+    assertEquals(
+        Optional.empty(),
+        INDEX.piece(leafWidth, height, column, row, DoorHinge.LEFT, DoorDye.UNDYED));
   }
 
   @ParameterizedTest
@@ -55,7 +126,9 @@ class LeafIndexTest {
       strings = {
         "{\"sizes\":{\"2x2\":{\"left\":[\"a\"],\"right\":[\"e\",\"f\",\"g\",\"h\"]}}}",
         "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"]}}}",
-        "{\"sizes\":{\"big\":{\"left\":[],\"right\":[]}}}"
+        "{\"sizes\":{\"big\":{\"left\":[],\"right\":[]}}}",
+        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
+            + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\"]}}}}"
       })
   @DisplayName("an index that lacks a piece for a cell is refused whole")
   void anIndexThatLacksAPieceIsRefused(final String json) {
@@ -71,6 +144,35 @@ class LeafIndexTest {
         List.of("a", "b", "c", "e", "f", "g", "h"),
         INDEX.pieces().stream()
             .map(id -> id.getPath().substring("block/leaf/keep_door/".length()))
+            .toList());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, LEFT, p", "1, LEFT, q", "0, RIGHT, r", "1, RIGHT, a"})
+  @DisplayName("the flap cell of a leaf gets the flap piece the index names for its column")
+  void theFlapCellGetsItsFlapPiece(final int column, final DoorHinge hinge, final String piece) {
+    assertEquals(
+        Optional.of(Identifier.of("heistcraft", "block/leaf/pet_door/" + piece)),
+        FLAPPED.flapPiece(2, 2, column, hinge, DoorDye.UNDYED));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"2, 2, 2", "2, 2, -1", "1, 2, 0", "2, 3, 0"})
+  @DisplayName("a flap the index lacks has no piece")
+  void aFlapTheIndexLacksHasNoPiece(final int leafWidth, final int height, final int column) {
+    assertEquals(
+        Optional.empty(),
+        FLAPPED.flapPiece(leafWidth, height, column, DoorHinge.LEFT, DoorDye.UNDYED));
+    assertEquals(Optional.empty(), INDEX.flapPiece(2, 2, 0, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("flap pieces are listed with the rest, once each")
+  void flapPiecesAreListedOnce() {
+    assertEquals(
+        List.of("a", "b", "c", "d", "e", "f", "g", "h", "p", "q", "r"),
+        FLAPPED.pieces().stream()
+            .map(id -> id.getPath().substring("block/leaf/pet_door/".length()))
             .toList());
   }
 }

@@ -141,4 +141,24 @@ class LeafComposerTest {
             - Math.max(PartCubes.from(a, 2), PartCubes.from(b, 2));
     return up > 0 && along > 0 ? up * along : 0;
   }
+
+  @Test
+  void aFlapCutAddsTheFlapPartsAtTheColumnAsked() {
+    final Map<String, Object> recipe =
+        Recipes.of(
+            "{'layout':{'stile':2,'topRail':2,'bottomRail':2},'parts':["
+                + "{'part':'slab','material':'s'}],"
+                + "'flap':[{'part':'flap','material':'f'}]}");
+    assertTrue(LeafComposer.hasFlap(recipe));
+    assertEquals(List.of(), PartCubes.named(LeafComposer.compose(recipe, new LeafSize(3, 2)), "f"));
+    final List<Map<String, Object>> lining =
+        PartCubes.named(LeafComposer.flapped(recipe, new LeafSize(3, 2), 2), "f");
+    assertEquals(3, lining.size());
+    assertEquals(35.0, PartCubes.from(lining.get(0), 2));
+  }
+
+  @Test
+  void aRecipeWithNoFlapListHasNone() {
+    assertEquals(false, LeafComposer.hasFlap(RECIPE));
+  }
 }

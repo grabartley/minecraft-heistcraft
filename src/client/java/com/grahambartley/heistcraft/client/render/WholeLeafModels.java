@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.client.render;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.dye.DoorDye;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.HashMap;
@@ -36,13 +37,30 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int height,
       final int column,
       final int row,
-      final DoorHinge hinge) {
+      final DoorHinge hinge,
+      final DoorDye dye) {
     final LeafIndex index = loaded.get(style);
     if (index == null) {
       return Optional.empty();
     }
     return index
-        .piece(leafWidth, height, column, row, hinge)
+        .piece(leafWidth, height, column, row, hinge, dye)
+        .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
+  }
+
+  public static Optional<BakedModel> flapPiece(
+      final String style,
+      final int leafWidth,
+      final int height,
+      final int column,
+      final DoorHinge hinge,
+      final DoorDye dye) {
+    final LeafIndex index = loaded.get(style);
+    if (index == null) {
+      return Optional.empty();
+    }
+    return index
+        .flapPiece(leafWidth, height, column, hinge, dye)
         .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
   }
 

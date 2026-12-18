@@ -60,7 +60,7 @@ Writes the material tables the slicer uses, as JSON, so scripts that write cubes
 | `assets` | the repo's assets | Assets folder to write into |
 | `recipe` | `tools/door-model/recipes/<style>.json` | The recipe to compose |
 
-Composes a whole leaf for every size from one by two to five by five. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. It prints `<style>: wrote <n> leaf pieces`.
+Composes a whole leaf for every size from one by two to five by five. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. A recipe with a `flap` list also gets, for each leaf size and hinge, a flap cut of the bottom cell in every column, listed under `flap` in the index. The game draws it on the cell the pet flap sits in. A recipe with `dyes` also gets a child of every piece for each of the 16 dyes, in `leaf/<style>/<dye>/`, with the `from` texture swapped for the `to` texture, `<dye>` filled in. The index lists the dyes, and the game draws the child for the dye of the door. It prints `<style>: wrote <n> leaf pieces`.
 
 A recipe that cannot be composed fails with the recipe's path and what is wrong, such as a part it does not know or a rail that does not fit a leaf. The `door-model` skill lists what a recipe may hold.
 
@@ -171,7 +171,7 @@ A preview is built from the shipped models, not from the project, so it also cat
 | `noSplit` | off | Make an even width door one wide leaf instead of a double door |
 | `wall` | none | A vanilla texture to set each door into, such as `block/sandstone` |
 | `dyes` | none | `stained_glass_door` only: one dye per size, such as `red,blue,undyed` |
-| `flap` | `shut` | `pet_door` only: the state of the flap, `shut`, `forward` or `back` |
+| `flap` | `shut` | `pet_door` only: the state of the flap, `shut`, `forward` or `back`. Whole leaves draw the flap shut only, so the others are for its old cell models |
 | `mechanism` | off | `vault_door` only: add the collar and wheel at each leaf's centre |
 | `perRow` | `0` | Start a new row above after this many sizes, so one render can hold every size. `0` keeps one row |
 | `out` | `~/blockbench/heistcraft/previews/<style>.bbmodel` | Where to write the preview |

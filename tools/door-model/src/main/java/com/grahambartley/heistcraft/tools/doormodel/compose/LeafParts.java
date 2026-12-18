@@ -20,7 +20,8 @@ public final class LeafParts {
           entry("porthole", new PortholePart()),
           entry("creep", new CreepPart()),
           entry("spots", new SpotsPart()),
-          entry("cluster", new ClusterPart()));
+          entry("cluster", new ClusterPart()),
+          entry("flap", new FlapPart()));
 
   private LeafParts() {}
 

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.cli;
 
+import com.grahambartley.heistcraft.tools.doormodel.compose.DyedLeaves;
 import com.grahambartley.heistcraft.tools.doormodel.families.DutchDoor;
 import com.grahambartley.heistcraft.tools.doormodel.families.StainedGlassDoor;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorLineup;
@@ -72,9 +73,8 @@ final class PreviewArgs {
     }
     final List<String> dyes = List.of(args.required("dyes", "red,blue,undyed").split(",", -1));
     for (final String dye : dyes) {
-      if (!StainedGlassDoor.DYES.contains(dye)) {
-        throw new UsageException(
-            "-Pdyes takes dyes from " + StainedGlassDoor.DYES + ", not " + dye);
+      if (!DyedLeaves.DYES.contains(dye)) {
+        throw new UsageException("-Pdyes takes dyes from " + DyedLeaves.DYES + ", not " + dye);
       }
     }
     if (dyes.size() != sizes) {

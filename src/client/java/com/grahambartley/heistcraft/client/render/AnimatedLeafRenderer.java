@@ -5,7 +5,9 @@ import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.DrawbridgeDoorBlock;
 import com.grahambartley.heistcraft.block.VaultDoorBlock;
 import com.grahambartley.heistcraft.block.entity.AnimatedLeafBlockEntity;
+import com.grahambartley.heistcraft.block.entity.DyedCell;
 import com.grahambartley.heistcraft.block.entity.PetDoorBlockEntity;
+import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.pet.PetFlapColumn;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
@@ -52,6 +54,7 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
     final double swing = entity.shownAt(tick);
     final List<LeafBand> bands = animated.bands(structure);
     final BlockPos controller = entity.getPos();
+    final DoorDye dye = entity instanceof DyedCell dyed ? dyed.dye() : DoorDye.UNDYED;
     for (int column = 0; column < structure.width(); column++) {
       final LeafSwing leaf = leaves.get(structure.leafOf(column));
       for (int row = 0; row < structure.height(); row++) {
@@ -67,11 +70,14 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
             closed.getY() - controller.getY() - leaf.pivot().y,
             closed.getZ() - controller.getZ() - leaf.pivot().z);
         final BlockPos lit = turn < HALF_WAY ? closed : structure.openPosAt(column, row);
+        final boolean flap =
+            entity instanceof PetDoorBlockEntity
+                && row == 0
+                && column == PetFlapColumn.of(structure.width(), structure.facing());
         LeafPieceRenderer.cell(
-            world, block, structure, column, row, state, lit, matrices, consumers, random);
-        if (entity instanceof PetDoorBlockEntity pet
-            && row == 0
-            && column == PetFlapColumn.of(structure.width(), structure.facing())) {
+            world, block, structure, column, row, flap, dye, state, lit, matrices, consumers,
+            random);
+        if (flap && entity instanceof PetDoorBlockEntity pet) {
           PetFlapRenderer.render(
               state,
               pet.flapDegreesAt(tick),

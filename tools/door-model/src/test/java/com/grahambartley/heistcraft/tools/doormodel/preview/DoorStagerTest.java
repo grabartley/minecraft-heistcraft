@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -97,6 +98,47 @@ class DoorStagerTest {
     DoorStager.stageDoor(stage, "swing", 1, 1, 0L, opening, true, CellState.NONE);
     assertEquals(1, stage.elements().size());
     assertEquals(drawn, stage.textures().get(0).get("name"));
+  }
+
+  @Test
+  void theFlapCellDrawsItsFlapCutAndTheShutFlap() throws IOException {
+    final PreviewAssets fixture =
+        new PreviewAssets(root)
+            .texture("block/gold", 16, 16)
+            .texture("block/iron", 16, 16)
+            .texture("block/copper", 16, 16)
+            .cell("leaf/swing/right_piece", "heistcraft:block/gold")
+            .cell("leaf/swing/flap_right", "heistcraft:block/iron")
+            .cell("mechanism/pet_flap", "heistcraft:block/copper");
+    Files.createDirectories(fixture.assets.resolve("door_leaves"));
+    Files.writeString(
+        fixture.assets.resolve("door_leaves/swing.json"),
+        "{\"sizes\":{\"1x1\":{\"left\":[\"left_piece\"],\"right\":[\"right_piece\"],"
+            + "\"flap\":{\"left\":[\"flap_left\"],\"right\":[\"flap_right\"]}}}}");
+    final Stage stage = swingDoor();
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap("shut"));
+    assertEquals(2, stage.elements().size());
+    assertEquals(
+        List.of("iron", "copper"), stage.textures().stream().map(t -> t.get("name")).toList());
+  }
+
+  @Test
+  void aSwungFlapIsRefusedOnWholeLeaves() throws IOException {
+    final PreviewAssets fixture =
+        new PreviewAssets(root)
+            .texture("block/iron", 16, 16)
+            .cell("leaf/swing/flap_right", "heistcraft:block/iron");
+    Files.createDirectories(fixture.assets.resolve("door_leaves"));
+    Files.writeString(
+        fixture.assets.resolve("door_leaves/swing.json"),
+        "{\"sizes\":{\"1x1\":{\"left\":[\"a\"],\"right\":[\"b\"],"
+            + "\"flap\":{\"left\":[\"flap_left\"],\"right\":[\"flap_right\"]}}}}");
+    final Stage stage = swingDoor();
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            DoorStager.stageDoor(
+                stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap("forward")));
   }
 
   @Test

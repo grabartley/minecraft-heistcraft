@@ -2,12 +2,15 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
 import com.grahambartley.heistcraft.tools.doormodel.compose.LeafIndex;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public final class DoorStager {
+
+  private static final String PET_FLAP = "heistcraft:block/mechanism/pet_flap";
 
   private DoorStager() {}
 
@@ -61,18 +64,29 @@ public final class DoorStager {
             Docs.map(found instanceof List<?> options ? options.get(0) : found);
         final int cellRow = row;
         final String side = (leaf == 0) == opened ? "left" : "right";
-        final Map<String, Object> doc =
-            stage.resolve(
-                leaves
-                    .flatMap(index -> index.model(leafWidth, height, local, cellRow, side))
-                    .orElse((String) variant.get("model")));
-        final long yRotation = ((Number) variant.getOrDefault("y", 0L)).longValue();
-        if (swings && opened) {
-          final long hinge = leaf == 0 ? 0 : width - 1;
-          stage.add(doc, yRotation, Docs.numbers(atX + hinge * 16, row * 16L, local * 16L));
-        } else {
-          stage.add(doc, yRotation, Docs.numbers(atX + column * 16L, row * 16L, 0L));
+        final boolean flap = !"none".equals(want.getOrDefault("flap", "none"));
+        final Optional<String> piece =
+            leaves.flatMap(
+                index ->
+                    flap
+                        ? index.flapModel(leafWidth, height, local, side)
+                        : index.model(leafWidth, height, local, cellRow, side));
+        final List<Map<String, Object>> docs = new ArrayList<>();
+        docs.add(stage.resolve(piece.orElse((String) variant.get("model"))));
+        if (flap && piece.isPresent()) {
+          if (!"shut".equals(want.get("flap"))) {
+            throw new IllegalArgumentException(
+                style + " draws its flap from whole leaves, which preview it shut only");
+          }
+          docs.add(stage.resolve(PET_FLAP));
         }
+        final long yRotation = ((Number) variant.getOrDefault("y", 0L)).longValue();
+        final long hinge = leaf == 0 ? 0 : width - 1;
+        final List<Object> at =
+            swings && opened
+                ? Docs.numbers(atX + hinge * 16, row * 16L, local * 16L)
+                : Docs.numbers(atX + column * 16L, row * 16L, 0L);
+        docs.forEach(doc -> stage.add(doc, yRotation, at));
       }
     }
   }

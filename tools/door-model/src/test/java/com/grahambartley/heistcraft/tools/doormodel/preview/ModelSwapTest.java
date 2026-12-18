@@ -17,11 +17,16 @@ class ModelSwapTest {
   }
 
   @Test
-  void aDyeRenamesTheUndyedModel() {
+  void aDyeDrawsTheLeafPiecesRecolouredForIt() {
     assertEquals(
-        "heistcraft:block/s_red_bottom_left",
-        ModelSwap.dye("red").ref("heistcraft:block/s_undyed_bottom_left"));
-    assertEquals("heistcraft:block/s_lead", ModelSwap.dye("red").ref("heistcraft:block/s_lead"));
+        "heistcraft:block/leaf/s/red/abc",
+        ModelSwap.dye("s", "red").ref("heistcraft:block/leaf/s/abc"));
+    assertEquals(
+        "heistcraft:block/leaf/s/abc",
+        ModelSwap.dye("s", "undyed").ref("heistcraft:block/leaf/s/abc"));
+    assertEquals(
+        "heistcraft:block/leaf/other/abc",
+        ModelSwap.dye("s", "red").ref("heistcraft:block/leaf/other/abc"));
   }
 
   @Test

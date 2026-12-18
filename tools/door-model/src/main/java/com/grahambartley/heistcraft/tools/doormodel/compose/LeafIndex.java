@@ -27,4 +27,14 @@ public record LeafIndex(String style, Map<String, Object> sizes) {
     final List<Object> grid = Docs.list(Docs.map(size).get(hinge));
     return Optional.of("heistcraft:block/leaf/" + style + "/" + grid.get(row * leafWidth + column));
   }
+
+  public Optional<String> flapModel(
+      final int leafWidth, final int height, final int column, final String hinge) {
+    final Object size = sizes.get(leafWidth + "x" + height);
+    if (size == null || !(Docs.map(size).get(LeafComposer.FLAP) instanceof Map<?, ?> flaps)) {
+      return Optional.empty();
+    }
+    final List<Object> row = Docs.list(flaps.get(hinge));
+    return Optional.of("heistcraft:block/leaf/" + style + "/" + row.get(column));
+  }
 }

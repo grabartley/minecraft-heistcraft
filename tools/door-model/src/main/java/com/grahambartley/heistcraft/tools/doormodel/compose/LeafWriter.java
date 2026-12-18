@@ -44,6 +44,9 @@ public final class LeafWriter {
       final Map<String, Object> hinges = new LinkedHashMap<>();
       hinges.put("left", left);
       hinges.put("right", right);
+      if (LeafComposer.hasFlap(recipe)) {
+        hinges.put(LeafComposer.FLAP, flaps(pieces, recipe, size, particle));
+      }
       sizes.put(size.id(), hinges);
     }
     final Path folder = assets.resolve(MODELS).resolve(style);
@@ -51,8 +54,31 @@ public final class LeafWriter {
     pieces.forEach((name, model) -> BlockModels.write(folder.resolve(name + ".json"), model));
     final Map<String, Object> index = new LinkedHashMap<>();
     index.put("sizes", sizes);
+    if (DyedLeaves.dyed(recipe)) {
+      DyedLeaves.write(style, recipe, pieces, folder);
+      index.put(DyedLeaves.KEY, DyedLeaves.DYES.subList(1, DyedLeaves.DYES.size()));
+    }
     BlockModels.write(assets.resolve(INDEXES).resolve(style + ".json"), index);
     return pieces.size();
+  }
+
+  private static Map<String, Object> flaps(
+      final Map<String, Map<String, Object>> pieces,
+      final Map<String, Object> recipe,
+      final LeafSize size,
+      final String particle) {
+    final List<Object> left = new ArrayList<>();
+    final List<Object> right = new ArrayList<>();
+    for (int column = 0; column < size.width(); column++) {
+      final LeafCells.Piece piece =
+          LeafCells.piece(LeafComposer.flapped(recipe, size, column), size, column, 0, particle);
+      left.add(named(pieces, piece.left()));
+      right.add(named(pieces, piece.right()));
+    }
+    final Map<String, Object> hinges = new LinkedHashMap<>();
+    hinges.put("left", left);
+    hinges.put("right", right);
+    return hinges;
   }
 
   static String named(

@@ -59,7 +59,9 @@ public final class DoorPreview {
       }
       final int first = stage.elements().size();
       stage.useSwap(
-          options.dyes().isEmpty() ? ModelSwap.NONE : ModelSwap.dye(options.dyes().get(i)));
+          options.dyes().isEmpty()
+              ? ModelSwap.NONE
+              : ModelSwap.dye(options.style(), options.dyes().get(i)));
       DoorStager.stageDoor(
           stage,
           options.style(),

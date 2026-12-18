@@ -2,10 +2,12 @@ package com.grahambartley.heistcraft.client.render;
 
 import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.DoorModelTurn;
+import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
@@ -36,20 +38,22 @@ public final class LeafPieceRenderer {
       final DoorStructure structure,
       final int column,
       final int row,
+      final boolean flap,
+      final DoorDye dye,
       final BlockState state,
       final BlockPos lit,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
       final Random random) {
     final VertexConsumer buffer = consumers.getBuffer(RenderLayers.getMovingBlockLayer(state));
+    final String style = Registries.BLOCK.getId(block).getPath();
+    final int leafWidth = structure.leafWidth(structure.leafOf(column));
+    final int local = structure.leafLocalIndex(column);
+    final DoorHinge hinge = state.get(DoorBlock.HINGE);
     final Optional<BakedModel> piece =
-        WholeLeafModels.piece(
-            Registries.BLOCK.getId(block).getPath(),
-            structure.leafWidth(structure.leafOf(column)),
-            structure.height(),
-            structure.leafLocalIndex(column),
-            row,
-            state.get(DoorBlock.HINGE));
+        flap
+            ? WholeLeafModels.flapPiece(style, leafWidth, structure.height(), local, hinge, dye)
+            : WholeLeafModels.piece(style, leafWidth, structure.height(), local, row, hinge, dye);
     if (piece.isPresent()) {
       render(world, piece.get(), state, lit, matrices, buffer, random);
       return;

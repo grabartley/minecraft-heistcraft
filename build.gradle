@@ -288,6 +288,7 @@ check {
 	dependsOn verifyMainSourceSideSafety
 	dependsOn verifyNoBundledMods
 	dependsOn clientTest
+	dependsOn runGametest
 }
 
 jar {

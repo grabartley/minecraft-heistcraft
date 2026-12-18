@@ -3,6 +3,8 @@ package com.grahambartley.heistcraft.fence;
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -38,13 +40,18 @@ public final class FencePlan {
       final FenceConfig fence,
       final Map<RegistryKey<VaultType>, VaultType> types) {
     final boolean stolenMoneyHolds = stolenMoneyRuleHolds(vaults, fence);
-    return Stream.concat(GOODS.stream(), surveys(vaults, types))
+    return Stream.of(GOODS.stream(), gear(), surveys(vaults, types))
+        .flatMap(deals -> deals)
         .sorted(Comparator.comparingInt(FenceDeal::level))
         .filter(deal -> deal.level() <= level)
         .filter(deal -> deal.good() != FenceGood.THERMAL_DRILL || sellsDrills(vaults))
         .filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS || stolenMoneyHolds)
         .map(deal -> scaled(deal, fence.fencePriceScale()))
         .toList();
+  }
+
+  private static Stream<FenceDeal> gear() {
+    return Arrays.stream(GearSale.values()).map(FenceDeal::gear);
   }
 
   private static Stream<FenceDeal> surveys(

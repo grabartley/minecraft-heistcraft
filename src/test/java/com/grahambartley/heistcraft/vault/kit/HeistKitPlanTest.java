@@ -117,7 +117,40 @@ class HeistKitPlanTest {
             .map(SurveyTarget::of)
             .toList(),
         deals.stream().flatMap(deal -> deal.survey().stream()).toList());
-    assertEquals(5, deals.stream().filter(deal -> deal.survey().isEmpty()).count());
+    assertEquals(12, deals.stream().filter(deal -> deal.survey().isEmpty()).count());
+  }
+
+  @Test
+  @DisplayName("with the Fence off a master sells all the heist gear at the Fence's prices")
+  void noFenceSellsTheGear() {
+    final List<String> gear =
+        HeistKitPlan.deals(ON, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS).stream()
+            .flatMap(
+                deal ->
+                    deal.gear().stream()
+                        .map(sale -> sale.name() + " " + sale.count() + " for " + deal.emeralds()))
+            .toList();
+    assertEquals(
+        List.of(
+            "HEIST_MASK 1 for 4",
+            "CROWBAR 1 for 4",
+            "NOISEMAKER 4 for 4",
+            "WAX_TABLET 1 for 6",
+            "BREACHING_CHARGE 1 for 6",
+            "CALTROPS 8 for 6",
+            "WIRE_KIT 1 for 6"),
+        gear);
+  }
+
+  @Test
+  @DisplayName("with a Fence to be found, or vaults off, a master sells no heist gear")
+  void fenceOnOrVaultsOffSellsNoGear() {
+    assertTrue(
+        Stream.concat(
+                HeistKitPlan.deals(ON, FenceConfig.DEFAULT, VAULTS).stream(),
+                HeistKitPlan.deals(OFF, FenceConfig.DEFAULT.withFenceEnabled(false), VAULTS)
+                    .stream())
+            .allMatch(deal -> deal.gear().isEmpty()));
   }
 
   @Test

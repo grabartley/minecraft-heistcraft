@@ -8,6 +8,7 @@
 		"CrewNameTagRangeMixin",
 		"HatchBreakingMixin",
 		"LightmapSirenMixin",
+		"MaskedNameTagMixin",
 		"PlayerEntityModelMixin"
 	],
 	"injectors": {

@@ -6,5 +6,6 @@ public enum KitItem {
   ROPE_CUTTERS,
   THERMAL_DRILL,
   STEEL_PICK,
-  MASTER_PICK
+  MASTER_PICK,
+  HEIST_GEAR
 }

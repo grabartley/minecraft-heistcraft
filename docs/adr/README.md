@@ -87,6 +87,8 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0084](0084-enemies-and-moving-props-are-geckolib-models.md) | Enemies and moving props are GeckoLib models |
 | [0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md) | A door leaf is composed whole from a recipe |
 | [0086](0086-a-vault-type-is-data.md) | A vault type is data |
+| [0087](0087-crews-are-a-server-roster-and-roles-belong-to-a-plan.md) | Crews are a server roster and roles belong to a plan |
+| [0088](0088-heist-gear-ships-before-the-systems-it-feeds.md) | Heist gear ships before the systems it feeds |
 
 ## Writing A New Record
 

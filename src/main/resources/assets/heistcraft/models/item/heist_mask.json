@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heistcraft:item/heist_mask",
+    "layer1": "heistcraft:item/heist_mask_overlay"
+  }
+}

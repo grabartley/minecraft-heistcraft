@@ -37,7 +37,8 @@ and hold the room until it cuts through. The Black Treasury opens only to a Sove
 the Deep Reserve.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
-end the vault's own trap starts, such as a flood or lava.
+end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
+caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
@@ -108,7 +109,7 @@ redstone signal for the right key, and a Gate Lever raises a portcullis from ins
 - **Trade with a locksmith.** Give a villager a Locksmith's Bench and buy picks, locks with their keys and spare keys.
 New villages can have a locksmith's shop of their own.
 - **Find a Fence.** Emeralds from a vault are stolen, and honest villagers refuse them. A Fence in a hideout under some
-villages launders them, and sells the tools for bigger jobs.
+villages launders them, and sells the tools and gear for bigger jobs.
 
 ## Fill any doorway
 

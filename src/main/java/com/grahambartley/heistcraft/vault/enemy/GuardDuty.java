@@ -7,10 +7,10 @@ public enum GuardDuty {
   INVESTIGATE,
   HUNT;
 
-  public static GuardDuty of(final HeatBand band, final boolean heardNoise) {
+  public static GuardDuty of(final HeatBand band, final boolean heardNoise, final boolean lured) {
     if (band.atLeast(HeatBand.ALARM)) {
       return HUNT;
     }
-    return band == HeatBand.STIRRING && heardNoise ? INVESTIGATE : ROUTE;
+    return lured || band == HeatBand.STIRRING && heardNoise ? INVESTIGATE : ROUTE;
   }
 }

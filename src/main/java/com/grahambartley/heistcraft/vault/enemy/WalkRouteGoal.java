@@ -92,7 +92,8 @@ public final class WalkRouteGoal extends Goal {
 
   private boolean isQuietHere(final VaultSite site) {
     final boolean heard = VaultNoise.last((ServerWorld) mob.getWorld(), site).isPresent();
-    return GuardDuty.of(site.run().band(), heard) == GuardDuty.ROUTE;
+    return GuardDuty.of(site.run().band(), heard, GuardLures.of(mob).isPresent())
+        == GuardDuty.ROUTE;
   }
 
   private List<BlockPos> stops() {

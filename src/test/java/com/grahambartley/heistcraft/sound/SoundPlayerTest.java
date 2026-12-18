@@ -55,6 +55,22 @@ class SoundPlayerTest {
     assertEquals(stops, sent.size());
   }
 
+  @ParameterizedTest
+  @CsvSource({"0,1", "16,1", "16.5,0"})
+  @DisplayName("a sound at a point reaches every player within its radius of that point")
+  void aSoundAtAPointReachesPlayersInRange(final double distance, final int reached) {
+    final ServerPlayerEntity player = mock(ServerPlayerEntity.class);
+    when(player.getEyePos()).thenReturn(DOOR.add(distance, 0, 0));
+    final ServerWorld world = mock(ServerWorld.class);
+    doReturn(List.of(player)).when(world).getPlayers();
+
+    final int sent =
+        new SoundPlayer((listener, payload) -> {})
+            .at(world, DOOR, SoundCue.block(SoundEvents.BLOCK_DISPENSER_FAIL, 1.0f, 1.0f));
+
+    assertEquals(reached, sent);
+  }
+
   @Test
   @DisplayName("a sound sent to a player reaches that player alone")
   void aSoundForOnePlayerReachesThatPlayer() {

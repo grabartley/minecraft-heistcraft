@@ -10,5 +10,6 @@ public enum FenceGood {
   SOFT_BOOTS,
   MANACLES,
   SIGNET,
-  SURVEY_MAP
+  SURVEY_MAP,
+  HEIST_GEAR
 }

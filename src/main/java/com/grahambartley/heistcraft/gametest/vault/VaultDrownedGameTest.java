@@ -56,6 +56,24 @@ public final class VaultDrownedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anyVaultWithAPostInWaterGetsItsDrowned(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.MINT, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.OUTSIDE)
+            .player();
+    context.setBlockState(WATER, Blocks.WATER);
+    rig.with(VaultFixture.DROWNED_POST, WATER.up());
+    VaultEvents.ENTERED.invoker().onPlayerAtSite(world, rig.site(), player);
+    context.assertTrue(
+        VaultDrowned.presentAt(world, rig.site()).size() == 1,
+        "A post in water stands a drowned whatever the vault");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theFloodBringsOneDrownedThroughEachSluice(TestContext context) {
     final VaultTestRig rig =
         VaultTestRig.build(context, VaultTypes.CUSTOMS_HOUSE, LockMetal.COPPER);

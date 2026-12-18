@@ -38,7 +38,7 @@ public final class VaultTypes {
   private VaultTypes() {}
 
   public static void register() {
-    DynamicRegistries.registerSynced(REGISTRY, VaultType.CODEC);
+    DynamicRegistries.register(REGISTRY, VaultType.CODEC);
   }
 
   public static RegistryKey<VaultType> key(final String path) {

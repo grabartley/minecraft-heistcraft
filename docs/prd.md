@@ -271,6 +271,7 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 | HEIST-74 | Some deposit boxes carry a lock that must be picked before the box opens. The top prize and the bonus box always do, and about a third of ordinary boxes do. The top prize takes the vault's hardest metal, the bonus box one tier harder, and an ordinary box one of the vault's own metals. A box lock is never netherite, so it can always be picked |
 | HEIST-75 | A box lock is drawn on the box as a padlock in its metal, so its tier can be read before trying it. Picking it removes the padlock and leaves the box open to everyone |
 | HEIST-76 | A player who took the top prize is paid once more when they leave the structure alive, at the moment the heat panel hides. The payment is rolled from the data-driven `gameplay/vault_getaway` table, always includes stolen emeralds, gets one extra roll on a clean run, and plays a sound and a burst of particles |
+| HEIST-77 | Each vault's facts, its lock metals, survey map prices, Seals, failsafe and advancements, are data. A data pack can add a vault from its structure, placement, pools and one vault type file, using the failsafes the mod ships |
 
 #### Keeping A Vault
 

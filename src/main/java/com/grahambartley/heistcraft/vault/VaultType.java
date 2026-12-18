@@ -5,7 +5,6 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.fence.FencePlan;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
-import com.grahambartley.heistcraft.vault.world.VaultSpread;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -21,6 +20,8 @@ public record VaultType(
     Optional<Identifier> failsafe,
     Milestones milestones,
     boolean furnacesMaskFootsteps) {
+
+  private static final int DEFAULT_RARITY_PERCENT = 100;
 
   public static final Codec<VaultType> CODEC =
       RecordCodecBuilder.create(
@@ -56,7 +57,7 @@ public record VaultType(
   }
 
   public int rarityPercent(final VaultConfig config) {
-    return switches.map(found -> found.rarityPercent(config)).orElse(VaultSpread.WHOLE_PERCENT);
+    return switches.map(found -> found.rarityPercent(config)).orElse(DEFAULT_RARITY_PERCENT);
   }
 
   public boolean dropsSeals(final VaultConfig config) {

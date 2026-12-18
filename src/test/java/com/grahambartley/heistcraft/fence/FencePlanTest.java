@@ -9,7 +9,10 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.registry.RegistryKey;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -120,5 +123,32 @@ class FencePlanTest {
             VaultTypes.DEEP_RESERVE,
             VaultTypes.BLACK_TREASURY),
         maps);
+  }
+
+  @Test
+  @DisplayName("within a level goods come before maps, so the Signet leads level 5")
+  void goodsBeforeMaps() {
+    final List<FenceDeal> top =
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+            .filter(deal -> deal.level() == 5)
+            .toList();
+    assertEquals(
+        List.of(FenceGood.SIGNET, FenceGood.SURVEY_MAP),
+        top.stream().map(FenceDeal::good).toList());
+    assertEquals(Optional.of(VaultTypes.BLACK_TREASURY), top.get(1).survey());
+  }
+
+  @Test
+  @DisplayName("maps at the same level and price are ordered by id")
+  void tiesGoById() {
+    final Map<RegistryKey<VaultType>, VaultType> types = new LinkedHashMap<>();
+    final VaultType mint = ShippedVaultTypes.of(VaultTypes.MINT);
+    types.put(VaultTypes.key("zinc_works"), mint);
+    types.put(VaultTypes.MINT, mint);
+    assertEquals(
+        List.of(VaultTypes.MINT, VaultTypes.key("zinc_works")),
+        FencePlan.deals(1, ON, FenceConfig.DEFAULT, types).stream()
+            .flatMap(deal -> deal.survey().stream())
+            .toList());
   }
 }

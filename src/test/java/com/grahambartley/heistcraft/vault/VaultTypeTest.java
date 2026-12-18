@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -142,21 +142,18 @@ class VaultTypeTest {
             .isError());
   }
 
-  @Test
-  @DisplayName("every shipped vault names a failsafe the mod has, or none")
-  void shippedFailsafesExist() {
-    for (final VaultType type : ShippedVaultTypes.all().values()) {
-      type.failsafe()
-          .ifPresent(
-              id ->
-                  assertTrue(
-                      VaultFailsafes.ID_CODEC.encodeStart(JsonOps.INSTANCE, id).isSuccess()));
-    }
-    assertEquals(
-        5,
-        ShippedVaultTypes.all().values().stream()
-            .filter(type -> type.failsafe().isPresent())
-            .count());
+  @ParameterizedTest
+  @CsvSource({
+    "waystation,",
+    "customs_house,heistcraft:tidewatch",
+    "mint,heistcraft:pour",
+    "bank,heistcraft:cistern",
+    "deep_reserve,heistcraft:moat",
+    "black_treasury,heistcraft:chains"
+  })
+  @DisplayName("each shipped vault names the failsafe it runs")
+  void shippedFailsafes(final String name, final String failsafe) {
+    assertEquals(Optional.ofNullable(failsafe).map(Identifier::of), shipped(name).failsafe());
   }
 
   @Test

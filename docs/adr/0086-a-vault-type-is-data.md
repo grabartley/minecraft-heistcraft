@@ -9,11 +9,11 @@ Each vault's facts lived in the `VaultType` enum and in `switch` and `==` checks
 
 ## Decision
 
-**A vault type is an entry in the synced data registry `heistcraft:vault_type`.** Each file under `data/<namespace>/heistcraft/vault_type/` holds one vault's facts: `metals`, `survey` (the kit price, whether the kit sells it beside a Fence, and the Fence's level and price), `seals`, `failsafe`, `milestones`, `switches` and `furnaces_mask_footsteps`. The structure generator writes the six shipped files from the same place as each vault's placement, so a vault's data has one source.
+**A vault type is an entry in the server data registry `heistcraft:vault_type`. Clients never read it, so it is not synced.** Each file under `data/<namespace>/heistcraft/vault_type/` holds one vault's facts: `metals`, `survey` (the kit price, whether the kit sells it beside a Fence, and the Fence's level and price), `seals`, `failsafe`, `milestones`, `switches` and `furnaces_mask_footsteps`. The structure generator writes the six shipped files from the same place as each vault's placement, so a vault's data has one source.
 
 **Saves and items hold a registry key, not the entry.** `VaultSite`, `DeedRecord` and `SurveyTarget` store the key, and code looks the facts up through the world's registries when it needs them. A key read without a namespace is taken as this mod's, so saves and survey maps written before this change still load.
 
-**Worldgen holds the entry.** The structure and its placement name the vault type with a registry reference, so the toggle and the rarity are read from the data as chunks generate.
+**Worldgen holds the entry.** The structure and its placement name the vault type with a registry reference, so the toggle and the rarity are read from the data as chunks generate. Their `vault` field takes a full id, such as `heistcraft:bank`, as any registry reference does.
 
 **Options stay in code.** Config options are typed sections with fixed keys and a screen, see [ADR 0030](0030-options-are-typed-sections-and-an-edit-is-settled.md). A vault type names its options with `switches`, one value of the `VaultSwitches` enum, the way a Nightborn structure names its rarity setting. A vault with no `switches` follows only `vaultsEnabled` and `vaultRarity`. The rule that the Black Treasury needs the Bank or the Deep Reserve on is an option rule, so it stays in `VaultSwitches`.
 

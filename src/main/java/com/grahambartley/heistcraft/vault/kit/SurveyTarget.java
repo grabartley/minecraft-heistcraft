@@ -39,7 +39,7 @@ public record SurveyTarget(Optional<RegistryKey<VaultType>> vault) {
   }
 
   public String nameKey() {
-    return vault.map(key -> VaultTypes.nameKey(key)).orElse(HIDEOUT_NAME_KEY);
+    return vault.map(VaultTypes::nameKey).orElse(HIDEOUT_NAME_KEY);
   }
 
   public String noneKey() {

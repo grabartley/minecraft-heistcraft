@@ -28,5 +28,6 @@
 - A player always knows where they stand: the suspicion panel under the heat panel shows the bar, then "Cover blown".
 - Forged papers halving suspicion (REP-2) waits for the Forger's prep work. Loot bag suspicion waits for loot bags, through the empty tag.
 - Being burned is per site. A blown player is still disguised at another vault.
-- WAYS-9 asks that emeralds per minute for the three ways land within 15% of each other in playtests. That is a release check, so it is tracked in its own issue rather than claimed here.
+- Suspicion is one value per player per vault for now. Per-guard awareness (AWARE-1 to AWARE-11, #333) replaces it with each guard's own awareness, and suspicion becomes the highest of those. The cover ledger, the blown state and the panel stay.
+- WAYS-9 asks that emeralds per minute for the three ways land within 15% of each other in playtests. That is a release check, so it is tracked in #317 rather than claimed here.
 - The locker table pays less per roll than a vault box. If playtests show Loud underpays, the table is the one place to tune.

@@ -109,6 +109,46 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void suspicionFallsOnceNoGuardSeesThePlayer(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = disguised(context);
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, RIGHT);
+    watching(guard);
+    context.waitAndRun(
+        80,
+        () -> {
+          context.assertTrue(
+              suspicion(context, rig, player) > 0, "A guard close by should draw suspicion");
+          guard.discard();
+          when(
+              context,
+              120,
+              () -> suspicion(context, rig, player) == 0,
+              "Out of sight, suspicion should fall back to nothing",
+              () -> rig.finish(player));
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aFightAGuardSeesBlowsCover(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = disguised(context);
+    final CountingOrderEntity clerk = stationed(context, rig, VaultEnemies.CLERK, LEFT);
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
+    context.waitAndRun(
+        5,
+        () -> {
+          clerk.damage(player.getDamageSources().playerAttack(player), 1.0f);
+          context.assertTrue(
+              state(context, rig, player) == CoverState.BLOWN,
+              "Hitting a clerk in front of a guard should blow cover");
+          context.assertTrue(
+              rig.site().run().band().atLeast(HeatBand.ALARM), "A blown cover raises the alarm");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aCrimeAGuardSeesBlowsCoverAtOnce(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = disguised(context);
@@ -158,16 +198,20 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aGuardLeavesADisguisedPlayerAloneAtStirring(TestContext context) {
     final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = disguised(context);
+    final ServerPlayerEntity staff = disguised(context);
+    final ServerPlayerEntity stranger =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, RIGHT).player();
     rig.heatTo(STIRRING_HEAT);
-    stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
-    context.waitAndRun(
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    when(
+        context,
         160,
+        () -> stranger.equals(guard.getTarget()),
+        "A guard on edge goes past staff for the stranger",
         () -> {
           context.assertTrue(
-              player.getHealth() == player.getMaxHealth(),
-              "A guard on edge should not attack staff");
-          rig.finish(player);
+              staff.getHealth() == staff.getMaxHealth(), "A guard on edge should not attack staff");
+          rig.finish(staff, stranger);
         });
   }
 

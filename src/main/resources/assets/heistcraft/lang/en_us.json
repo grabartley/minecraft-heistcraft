@@ -943,5 +943,5 @@
   "heistcraft.info.wire_kit": "The Engineer's kit. Made from 2 iron nuggets, a redstone and a string.",
   "heistcraft.breaching_charge.not_weak": "A breaching charge only sticks to a weak wall.",
   "heistcraft.hud.heat.source.breaching_charge": "A breaching charge went off",
-  "heistcraft.hud.heat.source.cover_blown": "Your cover is blown"
+  "heistcraft.hud.heat.source.cover_blown": "A disguise was seen through"
 }

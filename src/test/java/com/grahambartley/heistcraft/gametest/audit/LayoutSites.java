@@ -1,7 +1,9 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
+import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -117,9 +119,11 @@ public final class LayoutSites {
 
   private static VaultFixture fixtureOf(final AuditCell cell) {
     if (cell.is("heistcraft:deposit_box")) {
-      return "rescue".equals(cell.property("kind"))
-          ? VaultFixture.RESCUE_BOX
-          : VaultFixture.DEPOSIT_BOX;
+      return Arrays.stream(DepositBoxKind.values())
+          .filter(kind -> kind.asString().equals(cell.property("kind")))
+          .findFirst()
+          .orElse(DepositBoxKind.ORDINARY)
+          .fixture();
     }
     return BLOCK_FIXTURES.get(cell.block());
   }

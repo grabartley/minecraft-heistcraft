@@ -54,15 +54,17 @@ class LayoutSitesTest {
   }
 
   @Test
-  @DisplayName("a rescue box and a plain box are different fixtures")
+  @DisplayName("a rescue box, a footlocker and a plain box are different fixtures")
   void boxes() {
     final AuditSite site =
         site(
             OptionalInt.empty(),
             block(0, 0, 0, "heistcraft:deposit_box", Map.of("kind", "rescue")),
-            block(1, 0, 0, "heistcraft:deposit_box", Map.of("kind", "ordinary")));
+            block(1, 0, 0, "heistcraft:deposit_box", Map.of("kind", "ordinary")),
+            block(2, 0, 0, "heistcraft:deposit_box", Map.of("kind", "locker")));
     assertEquals(VaultFixture.RESCUE_BOX, site.fixtures().get(0).kind());
     assertEquals(VaultFixture.DEPOSIT_BOX, site.fixtures().get(1).kind());
+    assertEquals(VaultFixture.LOCKER, site.fixtures().get(2).kind());
   }
 
   @Test

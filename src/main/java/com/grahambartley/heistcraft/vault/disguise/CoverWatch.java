@@ -7,7 +7,6 @@ import com.grahambartley.heistcraft.vault.disguise.SuspicionRules.Watch;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultCrimes;
 import com.grahambartley.heistcraft.vault.enemy.VaultWitnesses;
-import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.HashSet;
@@ -72,7 +71,7 @@ public final class CoverWatch {
             current ->
                 current.withSuspicion(
                     SuspicionRules.nextTenths(current.suspicionTenths(), watch, gain)));
-    if (SuspicionRules.blown(cover.suspicionTenths()) && !VaultWards.isExempt(player)) {
+    if (SuspicionRules.blown(cover.suspicionTenths())) {
       CoverBlowing.blow(world, site, player);
     }
   }

@@ -20,7 +20,9 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -60,6 +62,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
 
   private static final int LOCKERS_PER_BARRACKS = 2;
   private static final int MOST_LOCKERS_PER_BARRACKS = 4;
+  private static final int LOCKER_REACH = 8;
 
   private record Spec(
       RegistryKey<VaultType> type,
@@ -170,6 +173,28 @@ public final class VaultStructureGameTest implements FabricGameTest {
     }
   }
 
+  private static void lockersBesideEachBarracks(
+      final TestContext context, final String name, final VaultSite site) {
+    final List<BlockPos> barracks = site.fixtures(VaultFixture.BARRACKS);
+    final Map<BlockPos, Integer> lockersBy = new HashMap<>();
+    barracks.forEach(post -> lockersBy.put(post, 0));
+    for (final BlockPos locker : site.fixtures(VaultFixture.LOCKER)) {
+      final BlockPos nearest =
+          barracks.stream()
+              .min(Comparator.comparingDouble(post -> post.getSquaredDistance(locker)))
+              .orElse(null);
+      context.assertTrue(
+          nearest != null && nearest.getSquaredDistance(locker) <= LOCKER_REACH * LOCKER_REACH,
+          name + "footlocker at " + locker + " is not beside a barracks");
+      lockersBy.merge(nearest, 1, Integer::sum);
+    }
+    lockersBy.forEach(
+        (post, lockers) ->
+            context.assertTrue(
+                lockers >= LOCKERS_PER_BARRACKS && lockers <= MOST_LOCKERS_PER_BARRACKS,
+                name + "barracks at " + post + " has " + lockers + " footlockers"));
+  }
+
   private static void proves(final TestContext context, final Spec spec, final VaultSite site) {
     final ServerWorld world = context.getWorld();
     final String name = spec.structure() + " ";
@@ -182,12 +207,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.assertTrue(
         site.fixtures(VaultFixture.DEPOSIT_BOX).size() == spec.boxes(),
         name + "has " + site.fixtures(VaultFixture.DEPOSIT_BOX).size() + " boxes");
-    final int barracks = site.fixtures(VaultFixture.BARRACKS).size();
-    final int lockers = site.fixtures(VaultFixture.LOCKER).size();
-    context.assertTrue(
-        lockers >= LOCKERS_PER_BARRACKS * barracks
-            && lockers <= MOST_LOCKERS_PER_BARRACKS * barracks,
-        name + "has " + lockers + " footlockers for " + barracks + " barracks");
+    lockersBesideEachBarracks(context, name, site);
     for (final BlockPos locker : site.fixtures(VaultFixture.LOCKER)) {
       final BlockState state = world.getBlockState(locker);
       context.assertTrue(

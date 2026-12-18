@@ -13,6 +13,7 @@ import net.minecraft.util.Formatting;
 public final class CrewNotices {
 
   private static final String PREFIX = "heistcraft.crew.";
+  private static final String NEW_LEADER = "new_leader";
 
   private CrewNotices() {}
 
@@ -31,28 +32,30 @@ public final class CrewNotices {
         Text.translatable(PREFIX + "invite", leader.getDisplayName(), accept), false);
   }
 
-  public static void toCrew(
-      final MinecraftServer server, final UUID member, final String event, final UUID subject) {
+  public static void joined(final MinecraftServer server, final UUID joiner) {
     Crews.of(server)
         .roster()
-        .crewOf(member)
-        .ifPresent(crew -> tell(server, crew, subject, event, subject));
+        .crewOf(joiner)
+        .ifPresent(crew -> tell(server, crew, joiner, CrewOutcome.JOINED.key(), joiner));
   }
 
   public static void departed(
-      final MinecraftServer server, final Crew before, final UUID departed, final String event) {
+      final MinecraftServer server,
+      final Crew before,
+      final UUID departed,
+      final CrewOutcome outcome) {
     final Optional<Crew> after = Crews.of(server).roster().byId(before.id());
     final ServerPlayerEntity gone = server.getPlayerManager().getPlayer(departed);
-    if (gone != null && "kicked".equals(event)) {
+    if (gone != null && outcome == CrewOutcome.KICKED) {
       gone.sendMessage(
           Text.translatable(PREFIX + "you_were_kicked", CrewViews.nameOf(server, before.leader())),
           false);
     }
     after.ifPresent(
         crew -> {
-          tell(server, crew, departed, event, departed);
+          tell(server, crew, departed, outcome.key(), departed);
           if (!crew.leader().equals(before.leader())) {
-            tell(server, crew, crew.leader(), "new_leader", null);
+            tell(server, crew, crew.leader(), NEW_LEADER, null);
           }
         });
   }
@@ -77,10 +80,10 @@ public final class CrewNotices {
       final MinecraftServer server,
       final Crew crew,
       final UUID subject,
-      final String event,
+      final String key,
       final UUID skip) {
     final Text message =
-        Text.translatable(PREFIX + event, CrewViews.nameOf(server, subject))
+        Text.translatable(PREFIX + key, CrewViews.nameOf(server, subject))
             .formatted(Formatting.GRAY);
     for (final UUID member : crew.members()) {
       final ServerPlayerEntity online = server.getPlayerManager().getPlayer(member);

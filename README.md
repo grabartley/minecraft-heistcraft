@@ -346,7 +346,7 @@ leader can invite and kick.
 /heistcraft heists crewMaxSize <2..8>
 /heistcraft crew create
 /heistcraft crew invite <player>
-/heistcraft crew join <leader>
+/heistcraft crew join <member>
 /heistcraft crew leave
 /heistcraft crew kick <player>
 /heistcraft crew list

@@ -77,11 +77,15 @@ public final class ThermalDrilling {
             player ->
                 player.isAlive()
                     && !VaultWards.isExempt(player)
-                    && DrillRules.guards(
-                        player.squaredDistanceTo(centre),
-                        CrewRoles.perkApplies(player, Role.MUSCLE)))
+                    && DrillRules.guards(player.squaredDistanceTo(centre), guardRadius(player)))
         .stream()
         .toList();
+  }
+
+  private static int guardRadius(final ServerPlayerEntity player) {
+    return CrewRoles.perkApplies(player, Role.MUSCLE)
+        ? DrillRules.MUSCLE_GUARD_RADIUS
+        : DrillRules.GUARD_RADIUS;
   }
 
   private static void showRunning(

@@ -17,8 +17,7 @@ public final class DrillRules {
     return metal == LockMetal.NETHERITE ? Verdict.NETHERITE : Verdict.MOUNT;
   }
 
-  public static boolean guards(final double squaredDistance, final boolean muscle) {
-    final int radius = muscle ? MUSCLE_GUARD_RADIUS : GUARD_RADIUS;
+  public static boolean guards(final double squaredDistance, final int radius) {
     return squaredDistance <= (double) radius * radius;
   }
 

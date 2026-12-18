@@ -1,9 +1,6 @@
 package com.grahambartley.heistcraft.crew;
 
 import com.grahambartley.heistcraft.network.CrewSyncPayload;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -14,7 +11,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class CrewSync {
 
   private static final int TICKS_PER_SECOND = 20;
-  private static final Map<UUID, CrewSyncPayload> SENT = new HashMap<>();
+  private static final CrewSyncLedger LEDGER = new CrewSyncLedger();
 
   private CrewSync() {}
 
@@ -27,12 +24,12 @@ public final class CrewSync {
         });
     ServerPlayConnectionEvents.JOIN.register(
         (handler, sender, server) -> {
-          SENT.remove(handler.getPlayer().getUuid());
+          LEDGER.forget(handler.getPlayer().getUuid());
           refresh(server);
         });
     ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> SENT.remove(handler.getPlayer().getUuid()));
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> SENT.clear());
+        (handler, server) -> LEDGER.forget(handler.getPlayer().getUuid()));
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> LEDGER.clear());
   }
 
   public static void refresh(final MinecraftServer server) {
@@ -43,10 +40,10 @@ public final class CrewSync {
               .crewOf(viewer.getUuid())
               .map(crew -> new CrewSyncPayload(CrewViews.matesOf(server, crew, viewer)))
               .orElse(CrewSyncPayload.NO_CREW);
-      if (!payload.equals(SENT.get(viewer.getUuid()))
+      if (LEDGER.isNews(viewer.getUuid(), payload)
           && ServerPlayNetworking.canSend(viewer, CrewSyncPayload.ID)) {
         ServerPlayNetworking.send(viewer, payload);
-        SENT.put(viewer.getUuid(), payload);
+        LEDGER.sent(viewer.getUuid(), payload);
       }
     }
   }

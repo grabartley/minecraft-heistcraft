@@ -47,10 +47,6 @@ public final class VaultHeatHud {
     ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> READOUT.clear());
   }
 
-  public static boolean inside() {
-    return READOUT.reading().inside();
-  }
-
   public static void receive(final VaultHeatPayload payload) {
     final MinecraftClient client = MinecraftClient.getInstance();
     READOUT.receive(payload, client.world == null ? 0L : client.world.getTime());

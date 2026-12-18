@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -43,11 +44,21 @@ public final class VaultTicker {
         (handler, server) -> holdPlace(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
     VaultEvents.BAND_CHANGED.register(VaultTicker::onBandChanged);
+    VaultEvents.RETIRED.register((world, site) -> OCCUPANTS.remove(DimensionKey.of(world, site)));
   }
 
   public static List<ServerPlayerEntity> occupants(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = OCCUPANTS.getOrDefault(DimensionKey.of(world, site), Set.of());
     return world.getPlayers(player -> inside.contains(player.getUuid()));
+  }
+
+  public static Optional<DimensionKey> siteOf(final ServerPlayerEntity player) {
+    final UUID id = player.getUuid();
+    return OCCUPANTS.entrySet().stream()
+        .filter(entry -> entry.getKey().dimension().equals(player.getWorld().getRegistryKey()))
+        .filter(entry -> entry.getValue().contains(id))
+        .map(Map.Entry::getKey)
+        .findFirst();
   }
 
   private static void tick(final ServerWorld world) {

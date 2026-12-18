@@ -12,12 +12,14 @@ import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -96,6 +98,18 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return stops;
+  }
+
+  public List<String> receivedMessageKeys() {
+    channel.flushOutbound();
+    final List<String> keys = new ArrayList<>();
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof GameMessageS2CPacket packet
+          && packet.content().getContent() instanceof TranslatableTextContent translatable) {
+        keys.add(translatable.getKey());
+      }
+    }
+    return keys;
   }
 
   public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {

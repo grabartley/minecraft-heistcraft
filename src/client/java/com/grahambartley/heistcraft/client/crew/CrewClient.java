@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.client.crew;
 
-import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.crew.CrewMate;
+import com.grahambartley.heistcraft.crew.CrewState;
 import com.grahambartley.heistcraft.network.CrewSyncPayload;
 import java.util.List;
 import java.util.Set;
@@ -14,7 +14,7 @@ import net.minecraft.entity.player.PlayerEntity;
 public final class CrewClient {
 
   private static List<CrewMate> mates = List.of();
-  private static Set<UUID> ids = Set.of();
+  private static Set<UUID> beside = Set.of();
 
   private CrewClient() {}
 
@@ -25,7 +25,11 @@ public final class CrewClient {
 
   public static void receive(final CrewSyncPayload payload) {
     mates = payload.mates();
-    ids = mates.stream().map(CrewMate::id).collect(Collectors.toUnmodifiableSet());
+    beside =
+        mates.stream()
+            .filter(mate -> mate.state() == CrewState.FINE)
+            .map(CrewMate::id)
+            .collect(Collectors.toUnmodifiableSet());
   }
 
   public static List<CrewMate> mates() {
@@ -33,8 +37,6 @@ public final class CrewClient {
   }
 
   public static boolean showsThroughWalls(final Entity entity) {
-    return entity instanceof PlayerEntity
-        && ids.contains(entity.getUuid())
-        && VaultHeatHud.inside();
+    return entity instanceof PlayerEntity && beside.contains(entity.getUuid());
   }
 }

@@ -30,7 +30,7 @@ public final class CrewCommands {
 
   public static final String LITERAL = "crew";
   private static final String PLAYER = "player";
-  private static final String LEADER = "leader";
+  private static final String MEMBER = "member";
   private static final SimpleCommandExceptionType ONE_PLAYER =
       new SimpleCommandExceptionType(Text.translatable("heistcraft.command.crew.one_player"));
 
@@ -47,7 +47,7 @@ public final class CrewCommands {
         .then(
             CommandManager.literal("join")
                 .then(
-                    CommandManager.argument(LEADER, GameProfileArgumentType.gameProfile())
+                    CommandManager.argument(MEMBER, GameProfileArgumentType.gameProfile())
                         .executes(CrewCommands::join)))
         .then(CommandManager.literal("leave").executes(CrewCommands::leave))
         .then(
@@ -79,12 +79,12 @@ public final class CrewCommands {
   private static int join(final CommandContext<ServerCommandSource> context)
       throws CommandSyntaxException {
     final ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-    final UUID leader = onePlayer(context, LEADER);
-    final CrewOutcome outcome = change(player, (roster, me) -> roster.join(me, leader, maxSize()));
+    final UUID member = onePlayer(context, MEMBER);
+    final CrewOutcome outcome = change(player, (roster, me) -> roster.join(me, member, maxSize()));
     if (outcome == CrewOutcome.JOINED) {
-      CrewNotices.toCrew(player.getServer(), player.getUuid(), "joined", player.getUuid());
+      CrewNotices.joined(player.getServer(), player.getUuid());
     }
-    return finish(context, outcome, Optional.of(leader));
+    return finish(context, outcome, Optional.of(member));
   }
 
   private static int leave(final CommandContext<ServerCommandSource> context)
@@ -94,7 +94,7 @@ public final class CrewCommands {
     final Optional<Crew> before = Crews.of(server).roster().crewOf(player.getUuid());
     final CrewOutcome outcome = change(player, (roster, me) -> roster.leave(me));
     if (outcome == CrewOutcome.LEFT) {
-      CrewNotices.departed(server, before.orElseThrow(), player.getUuid(), "left");
+      CrewNotices.departed(server, before.orElseThrow(), player.getUuid(), outcome);
     }
     return finish(context, outcome, Optional.empty());
   }
@@ -107,7 +107,7 @@ public final class CrewCommands {
     final Optional<Crew> before = Crews.of(server).roster().crewOf(player.getUuid());
     final CrewOutcome outcome = change(player, (roster, me) -> roster.kick(me, target));
     if (outcome == CrewOutcome.KICKED) {
-      CrewNotices.departed(server, before.orElseThrow(), target, "kicked");
+      CrewNotices.departed(server, before.orElseThrow(), target, outcome);
     }
     return finish(context, outcome, Optional.of(target));
   }

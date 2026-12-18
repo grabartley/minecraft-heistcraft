@@ -35,15 +35,15 @@ class DrillRulesTest {
   @Test
   @DisplayName("a guard counts out to eight blocks")
   void guardRadius() {
-    assertTrue(DrillRules.guards(64.0, false));
-    assertFalse(DrillRules.guards(64.1, false));
+    assertTrue(DrillRules.guards(64.0, DrillRules.GUARD_RADIUS));
+    assertFalse(DrillRules.guards(64.1, DrillRules.GUARD_RADIUS));
   }
 
   @Test
   @DisplayName("a Muscle counts out to twelve blocks")
   void muscleGuardRadius() {
-    assertTrue(DrillRules.guards(144.0, true));
-    assertFalse(DrillRules.guards(144.1, true));
+    assertTrue(DrillRules.guards(144.0, DrillRules.MUSCLE_GUARD_RADIUS));
+    assertFalse(DrillRules.guards(144.1, DrillRules.MUSCLE_GUARD_RADIUS));
   }
 
   @Test

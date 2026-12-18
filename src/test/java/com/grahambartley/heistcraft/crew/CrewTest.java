@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
@@ -66,5 +68,23 @@ class CrewTest {
     assertEquals(crew, read);
     assertEquals(List.of(ADA, BEN), read.members());
     assertTrue(read.planFor(BANK).isPresent());
+  }
+
+  @Test
+  @DisplayName("withdrawing an invite keeps the others")
+  void withdrawInvite() {
+    final Crew crew = Crew.founded(ID, ADA).withInvite(BEN).withInvite(CAL).withoutInvite(BEN);
+
+    assertEquals(Set.of(CAL), crew.invited());
+  }
+
+  @Test
+  @DisplayName("a saved crew with no members fails to read instead of throwing")
+  void emptySaveIsAnError() {
+    final NbtCompound saved =
+        (NbtCompound) Crew.CODEC.encodeStart(NbtOps.INSTANCE, Crew.founded(ID, ADA)).getOrThrow();
+    saved.put("members", new NbtList());
+
+    assertTrue(Crew.CODEC.parse(NbtOps.INSTANCE, saved).error().isPresent());
   }
 }

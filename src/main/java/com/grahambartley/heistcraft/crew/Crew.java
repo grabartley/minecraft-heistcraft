@@ -22,7 +22,10 @@ public record Crew(
               instance
                   .group(
                       Uuids.CODEC.fieldOf("id").forGetter(Crew::id),
-                      Uuids.CODEC.listOf().fieldOf("members").forGetter(Crew::members),
+                      Uuids.CODEC
+                          .listOf(1, Integer.MAX_VALUE)
+                          .fieldOf("members")
+                          .forGetter(Crew::members),
                       Uuids.CODEC
                           .listOf()
                           .<Set<UUID>>xmap(Set::copyOf, List::copyOf)
@@ -74,12 +77,16 @@ public record Crew(
     return new Crew(id, members, updated, plans);
   }
 
+  public Crew withoutInvite(final UUID player) {
+    final Set<UUID> updated = new HashSet<>(invited);
+    updated.remove(player);
+    return new Crew(id, members, updated, plans);
+  }
+
   public Crew withMember(final UUID player) {
     final List<UUID> joined = new ArrayList<>(members);
     joined.add(player);
-    final Set<UUID> stillInvited = new HashSet<>(invited);
-    stillInvited.remove(player);
-    return new Crew(id, joined, stillInvited, plans);
+    return new Crew(id, joined, invited, plans).withoutInvite(player);
   }
 
   public Optional<Crew> without(final UUID player) {

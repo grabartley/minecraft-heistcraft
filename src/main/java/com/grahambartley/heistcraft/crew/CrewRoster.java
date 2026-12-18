@@ -47,6 +47,7 @@ public final class CrewRoster {
     if (crewOfMember.containsKey(player)) {
       return CrewOutcome.ALREADY_IN_CREW;
     }
+    withdrawInvites(player);
     put(Crew.founded(ids.get(), player));
     return CrewOutcome.CREATED;
   }
@@ -69,21 +70,22 @@ public final class CrewRoster {
     return CrewOutcome.INVITED;
   }
 
-  public CrewOutcome join(final UUID player, final UUID leader, final int maxSize) {
+  public CrewOutcome join(final UUID player, final UUID member, final int maxSize) {
     if (crewOfMember.containsKey(player)) {
       return CrewOutcome.ALREADY_IN_CREW;
     }
-    final Optional<Crew> led = led(leader);
-    if (led.isEmpty()) {
+    final Optional<Crew> crew = crewOf(member);
+    if (crew.isEmpty()) {
       return CrewOutcome.NO_SUCH_CREW;
     }
-    if (!led.get().invites(player)) {
+    if (!crew.get().invites(player)) {
       return CrewOutcome.NOT_INVITED;
     }
-    if (led.get().size() >= maxSize) {
+    if (crew.get().size() >= maxSize) {
       return CrewOutcome.CREW_FULL;
     }
-    put(led.get().withMember(player));
+    withdrawInvites(player);
+    put(crews.get(crew.get().id()).withMember(player));
     return CrewOutcome.JOINED;
   }
 
@@ -125,6 +127,14 @@ public final class CrewRoster {
 
   private Optional<Crew> led(final UUID leader) {
     return crewOf(leader).filter(crew -> crew.leader().equals(leader));
+  }
+
+  private void withdrawInvites(final UUID player) {
+    for (final Crew crew : List.copyOf(crews.values())) {
+      if (crew.invites(player)) {
+        crews.put(crew.id(), crew.withoutInvite(player));
+      }
+    }
   }
 
   private boolean remove(final Crew crew, final UUID player) {

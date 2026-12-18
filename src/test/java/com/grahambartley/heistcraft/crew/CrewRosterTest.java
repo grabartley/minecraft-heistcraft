@@ -118,12 +118,48 @@ class CrewRosterTest {
   }
 
   @Test
-  @DisplayName("joining someone who leads no crew fails")
+  @DisplayName("joining someone in no crew fails")
   void noSuchCrew() {
     crewOf(ADA, BEN);
 
     assertEquals(CrewOutcome.NO_SUCH_CREW, roster.join(CAL, DEE, MAX));
-    assertEquals(CrewOutcome.NO_SUCH_CREW, roster.join(CAL, BEN, MAX));
+  }
+
+  @Test
+  @DisplayName("an invite can be taken up by naming any member, so it outlives a leader change")
+  void joinThroughAMember() {
+    crewOf(ADA, BEN);
+    roster.invite(ADA, CAL, MAX);
+    roster.leave(ADA);
+
+    assertEquals(CrewOutcome.NO_SUCH_CREW, roster.join(CAL, ADA, MAX));
+    assertEquals(CrewOutcome.JOINED, roster.join(CAL, BEN, MAX));
+    assertEquals(List.of(BEN, CAL), roster.crewOf(CAL).orElseThrow().members());
+  }
+
+  @Test
+  @DisplayName("joining one crew withdraws every other invite, so a stale one cannot be used later")
+  void joiningWithdrawsOtherInvites() {
+    roster.create(ADA);
+    roster.invite(ADA, CAL, MAX);
+    roster.create(BEN);
+    roster.invite(BEN, CAL, MAX);
+    roster.join(CAL, BEN, MAX);
+    roster.leave(CAL);
+
+    assertFalse(roster.crewOf(ADA).orElseThrow().invites(CAL));
+    assertEquals(CrewOutcome.NOT_INVITED, roster.join(CAL, ADA, MAX));
+  }
+
+  @Test
+  @DisplayName("founding a crew withdraws the invites the founder held")
+  void creatingWithdrawsInvites() {
+    roster.create(ADA);
+    roster.invite(ADA, CAL, MAX);
+    roster.create(CAL);
+    roster.leave(CAL);
+
+    assertEquals(CrewOutcome.NOT_INVITED, roster.join(CAL, ADA, MAX));
   }
 
   @Test

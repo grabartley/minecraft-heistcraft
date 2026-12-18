@@ -1,14 +1,13 @@
 package com.grahambartley.heistcraft.crew;
 
+import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
-import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 
 public final class CrewViews {
 
@@ -16,16 +15,11 @@ public final class CrewViews {
 
   public static List<CrewMate> matesOf(
       final MinecraftServer server, final Crew crew, final ServerPlayerEntity viewer) {
-    final Optional<DimensionKey> viewerSite = structureOf(viewer);
+    final Optional<DimensionKey> viewerSite = VaultTicker.siteOf(viewer);
     return crew.members().stream()
         .filter(member -> !member.equals(viewer.getUuid()))
         .map(member -> mate(server, member, viewerSite))
         .toList();
-  }
-
-  public static Optional<DimensionKey> structureOf(final ServerPlayerEntity player) {
-    final ServerWorld world = player.getServerWorld();
-    return VaultSites.of(world).at(player.getBlockPos()).map(site -> DimensionKey.of(world, site));
   }
 
   public static String nameOf(final MinecraftServer server, final UUID player) {
@@ -43,7 +37,7 @@ public final class CrewViews {
       final MinecraftServer server, final UUID member, final Optional<DimensionKey> viewerSite) {
     final ServerPlayerEntity online = server.getPlayerManager().getPlayer(member);
     final boolean shares =
-        online != null && viewerSite.isPresent() && structureOf(online).equals(viewerSite);
+        online != null && viewerSite.isPresent() && VaultTicker.siteOf(online).equals(viewerSite);
     return new CrewMate(
         member,
         nameOf(server, member),

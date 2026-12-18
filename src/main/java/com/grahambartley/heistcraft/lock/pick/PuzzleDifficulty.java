@@ -5,6 +5,8 @@ import com.grahambartley.heistcraft.config.PickTier;
 public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
 
   public static final int WIDEST_SPREAD = 45;
+  public static final double LOCKSMITH_SWEET_WIDTH = 1.2;
+  public static final double LOCKSMITH_SNAP_RATE = 0.75;
   public static final int WIDEST_REACH = 90;
 
   public PuzzleDifficulty {
@@ -33,8 +35,11 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
   }
 
   public PuzzleDifficulty withLocksmithPerk() {
+    final double width = sweetWidth() * LOCKSMITH_SWEET_WIDTH;
     return new PuzzleDifficulty(
-        Math.min(sweetWidth() * 3 / 5, WIDEST_SPREAD), reach, (ticksToSnap * 4 + 1) / 3);
+        Math.min((int) Math.round((width - 1) / 2), WIDEST_SPREAD),
+        reach,
+        (int) Math.round(ticksToSnap / LOCKSMITH_SNAP_RATE));
   }
 
   public int sweetWidth() {

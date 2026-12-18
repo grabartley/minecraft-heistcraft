@@ -1,0 +1,25 @@
+{
+  "particle": "minecraft:block/glass",
+  "dyes": {"from": "minecraft:block/glass", "to": "minecraft:block/<dye>_stained_glass"},
+  "layout": {
+    "stile": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]},
+    "topRail": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 2.5, 2.5, 2.5]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [16], [32], [48], [64]]},
+      "thickness": 1
+    }
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/glass", "depth": [1, 2], "within": "frame"},
+    {"part": "frame", "material": "@m:block/stained_glass_door_lead", "proud": 0.3},
+    {"part": "rails", "material": "@m:block/stained_glass_door_lead", "proud": 0.3},
+    {
+      "part": "glint",
+      "corner": "hinge",
+      "longs": {"by": "width", "values": [3, 4, 4, 4, 4]},
+      "shorts": {"by": "width", "values": [2, 3, 3, 3, 3]},
+      "thick": {"by": "width", "values": [0, 1, 1, 1, 1]}
+    }
+  ]
+}

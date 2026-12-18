@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.client.render;
 
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.dye.DoorDye;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.HashMap;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.minecraft.block.enums.DoorHinge;
@@ -36,13 +38,25 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int height,
       final int column,
       final int row,
-      final DoorHinge hinge) {
-    final LeafIndex index = loaded.get(style);
-    if (index == null) {
-      return Optional.empty();
-    }
-    return index
-        .piece(leafWidth, height, column, row, hinge)
+      final DoorHinge hinge,
+      final DoorDye dye) {
+    return baked(style, index -> index.piece(leafWidth, height, column, row, hinge, dye));
+  }
+
+  public static Optional<BakedModel> flapPiece(
+      final String style,
+      final int leafWidth,
+      final int height,
+      final int column,
+      final DoorHinge hinge,
+      final DoorDye dye) {
+    return baked(style, index -> index.flapPiece(leafWidth, height, column, hinge, dye));
+  }
+
+  private static Optional<BakedModel> baked(
+      final String style, final Function<LeafIndex, Optional<Identifier>> lookup) {
+    return Optional.ofNullable(loaded.get(style))
+        .flatMap(lookup)
         .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
   }
 

@@ -18,7 +18,7 @@ The tools are Gradle tasks in the `:tools:door-model` module. [tools/door-model/
 
 ## Recipes
 
-A recipe has a `particle` texture, a `layout`, and a list of `parts`. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
+A recipe has a `particle` texture, a `layout`, and a list of `parts`. A recipe that names `dyes`, as `{"from": "minecraft:block/glass", "to": "minecraft:block/<dye>_stained_glass"}`, is drawn in every dye: the composer writes a child of each piece per dye in `leaf/<style>/<dye>/` that swaps `from` for `to`, and the game picks the child by the dye of the door. `previewDoor -Pdyes` shows one dye per size. The composer has no style names in it, so a new look is a new recipe, and a shape the parts cannot say is a new part class in `compose/` with its own test.
 
 Any number may be a table, so the design changes with the leaf: `{"by": "height", "values": [a, b, c, d, e]}` picks by the leaf's height in blocks. `by` is `width`, `height`, `min`, `max`, or `scale`. Scale is the height, capped at one more than the width, and suits hardware. A part with `"when"` set to a table of 0 and 1 is left out at some sizes.
 
@@ -30,7 +30,7 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 
 | Part | Draws | Keys |
 |---|---|---|
-| `slab` | The leaf's body | `material`. `depth` as `[front, back]`, 0 to 3 by default. `"within": "frame"` keeps it inside the frame, as glass needs. `rows` (`top`, `bottom`, `upper`, `lower` or `all`) fills only those rows of bays inside the frame, so one leaf can hold glass over boards. A slab is carved round any `porthole` |
+| `slab` | The leaf's body | `material`. `depth` as `[front, back]`, 0 to 3 by default. `"within": "frame"` keeps it inside the frame, as glass needs. `rows` (`top`, `bottom`, `upper`, `lower` or `all`) fills only those rows of bays inside the frame, so one leaf can hold glass over boards. A slab and the frame are carved round any `porthole` or `flap` |
 | `frame` | Stiles and top and bottom rails, right through the leaf | `material`, `proud`. `stileMaterial` lets grain run up the stiles. `studs` with `material`, `size`, `spacing`, `proud` sets a ring of studs down the middle of the frame |
 | `rails` | The rails and mullions of the layout | `material`, `mullionMaterial`, `proud` |
 | `bays` | A raised panel, a bead ring, or both, in each space the layout leaves | `material` for a panel, `proud`, `margin` from the bay's edge, `smallest` panel worth drawing. `bead` with `material`, `width`, `proud`. `rows` is `top`, `bottom`, `upper`, `lower` or `all` |
@@ -43,6 +43,7 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 | `creep` | A ragged growth up from the foot, such as sculk | `material`, `height`, `proud`, and `edge`: a list of `[width, share]` steps, repeated along the leaf, each rising to that share of the height |
 | `spots` | Round discs on both faces, such as the spots on a mushroom cap | `material`, `proud`, `smallest` radius (1 by default), and `at`: a list of `[along, up, across]`, where `along` and `up` are shares of the opening and `across` is a share above 0 and at most 1 of its smaller side. A disc is kept inside the opening. When two discs of one part would touch, every disc of that part shrinks until a pixel parts them. Stack parts with rising `proud` for rings, as the amethyst geode does |
 | `cluster` | A few crystals fanning out from one base | `material`, `size`, `proud`, `at` as `[along, up]` shares of the opening, and `crystals`: a list of `[angle, share of the size, offset in widths]`. An angle is 0, 22.5 or 45 either way, a share is above 0 and at most 1, and an offset is at most one width either way. A leaning crystal turns about the middle of the base |
+| `flap` | A pet flap opening at the foot of one column: a hole through the slab and frame, lined with two jambs and a lintel right through the leaf. List it under the recipe's `flap` key, not `parts`: the composer then writes a flap cut of the bottom cell for every column, and the game draws one on the cell `PetFlapColumn` picks | `material` for the lining, `border` width, `proud`. The opening is 6 by 7 pixels, the size of the flap in `mechanism/pet_flap` |
 
 `proud` is how far a part stands out of each face, in pixels.
 
@@ -85,7 +86,8 @@ Columns along the leaf: first 0 to 16 (hinge side), inner 16 to 32, last 32 to 4
 
 - **Swing doors:** the leaf runs along z, the panel is x 0 to 3, and the outer face looks toward -x. The slicer adds the textured panel, so draw only what stands proud of it. Use `-PnoPanel` for a door made of bars.
 - **Panel doors** (sliding, parting, rising): use `-Pprofile=panel`, and `-Phead` for a head that stays put. The leaf runs along x, the panel is z 6.5 to 9.5, and you draw the panel yourself.
-- **Other families** (Dutch, saloon, pet, bookshelf, dyed, camouflage, and the panel doors): `DoorStyleResources` names the files they must have. Each has a family class in `tools/door-model`, which `sliceDoor` picks from the style, and the preview tasks take their extra states (`-Popen=upper`, `-Pflap`, `-Pdyes`, `previewSaloon`, `previewPanelDoor`). A new family is a new class there, as the README describes.
+- **Other families** (saloon, bookshelf, camouflage, and the panel doors): `DoorStyleResources` names the files they must have. Each has a family class in `tools/door-model`, which `sliceDoor` picks from the style, and the preview tasks take their extra states (`-Popen=upper`, `previewSaloon`, `previewPanelDoor`). A new family is a new class there, as the README describes.
+- **Dutch and pet doors** are recipes like any swinging door. The Dutch door's split rail and the top of its shelf sit where `DutchDoorParts` parts the halves, which `DutchDoorPartsTest` checks. The pet door's flap cut must clear the flap in `mechanism/pet_flap` on the column `PetFlapColumn` picks, which `PetFlapColumnTest` checks for every size, facing and split.
 
 One leaf covers both hinges: the right hinge mirrors the left, and an open model links to the other hinge's closed model.
 

@@ -18,10 +18,10 @@ class FramePartTest {
   void drawsTwoStilesAndTheRailsBetweenThem() {
     assertEquals(
         List.of(
-            Recipes.of("{'name':'s','from':[-0.3,0,0],'to':[3.3,32,2]}"),
-            Recipes.of("{'name':'s','from':[-0.3,0,14],'to':[3.3,32,16]}"),
-            Recipes.of("{'name':'r','from':[-0.3,0,2],'to':[3.3,4,14]}"),
-            Recipes.of("{'name':'r','from':[-0.3,30,2],'to':[3.3,32,14]}")),
+            Recipes.of("{'name':'s','from':[-0.3,0,0],'to':[3.3,32,2],'carved':true}"),
+            Recipes.of("{'name':'s','from':[-0.3,0,14],'to':[3.3,32,16],'carved':true}"),
+            Recipes.of("{'name':'r','from':[-0.3,0,2],'to':[3.3,4,14],'carved':true}"),
+            Recipes.of("{'name':'r','from':[-0.3,30,2],'to':[3.3,32,14],'carved':true}")),
         part.cubes(
             Recipes.of("{'part':'frame','material':'r','stileMaterial':'s'}"),
             Recipes.framed(1, 2)));

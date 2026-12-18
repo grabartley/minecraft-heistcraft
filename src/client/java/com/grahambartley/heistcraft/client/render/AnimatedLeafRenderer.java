@@ -5,19 +5,25 @@ import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.DrawbridgeDoorBlock;
 import com.grahambartley.heistcraft.block.VaultDoorBlock;
 import com.grahambartley.heistcraft.block.entity.AnimatedLeafBlockEntity;
+import com.grahambartley.heistcraft.block.entity.DyedCell;
 import com.grahambartley.heistcraft.block.entity.PetDoorBlockEntity;
+import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.pet.PetFlapColumn;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
 import com.grahambartley.heistcraft.structure.LeafBand;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -52,6 +58,7 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
     final double swing = entity.shownAt(tick);
     final List<LeafBand> bands = animated.bands(structure);
     final BlockPos controller = entity.getPos();
+    final DoorDye dye = entity instanceof DyedCell dyed ? dyed.dye() : DoorDye.UNDYED;
     for (int column = 0; column < structure.width(); column++) {
       final LeafSwing leaf = leaves.get(structure.leafOf(column));
       for (int row = 0; row < structure.height(); row++) {
@@ -67,18 +74,28 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
             closed.getY() - controller.getY() - leaf.pivot().y,
             closed.getZ() - controller.getZ() - leaf.pivot().z);
         final BlockPos lit = turn < HALF_WAY ? closed : structure.openPosAt(column, row);
+        final Optional<PetDoorBlockEntity> flap =
+            entity instanceof PetDoorBlockEntity pet
+                    && row == 0
+                    && column == PetFlapColumn.of(structure.width(), structure.facing())
+                ? Optional.of(pet)
+                : Optional.empty();
         LeafPieceRenderer.cell(
-            world, block, structure, column, row, state, lit, matrices, consumers, random);
-        if (entity instanceof PetDoorBlockEntity pet
-            && row == 0
-            && column == PetFlapColumn.of(structure.width(), structure.facing())) {
-          PetFlapRenderer.render(
-              state,
-              pet.flapDegreesAt(tick),
-              matrices,
-              consumers,
-              WorldRenderer.getLightmapCoordinates(world, lit));
-        }
+            world,
+            piece(block, structure, column, row, flap.isPresent(), dye, state),
+            state,
+            lit,
+            matrices,
+            consumers,
+            random);
+        flap.ifPresent(
+            pet ->
+                PetFlapRenderer.render(
+                    state,
+                    pet.flapDegreesAt(tick),
+                    matrices,
+                    consumers,
+                    WorldRenderer.getLightmapCoordinates(world, lit)));
         matrices.pop();
       }
     }
@@ -91,6 +108,23 @@ public final class AnimatedLeafRenderer implements BlockEntityRenderer<AnimatedL
       DrawbridgeChainRenderer.render(
           structure, leaves.get(0), swing, matrices, consumers, partLight);
     }
+  }
+
+  private static Optional<BakedModel> piece(
+      final BaseDoorBlock block,
+      final DoorStructure structure,
+      final int column,
+      final int row,
+      final boolean flap,
+      final DoorDye dye,
+      final BlockState state) {
+    final String style = Registries.BLOCK.getId(block).getPath();
+    final int leafWidth = structure.leafWidth(structure.leafOf(column));
+    final int local = structure.leafLocalIndex(column);
+    final DoorHinge hinge = state.get(DoorBlock.HINGE);
+    return flap
+        ? WholeLeafModels.flapPiece(style, leafWidth, structure.height(), local, hinge, dye)
+        : WholeLeafModels.piece(style, leafWidth, structure.height(), local, row, hinge, dye);
   }
 
   @Override

@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.heistcraft.dye.DoorDye;
 import java.util.Optional;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
@@ -22,6 +23,8 @@ class WholeLeafModelsTest {
   @Test
   @DisplayName("a style with no index loaded has no pieces")
   void aStyleWithNoIndexHasNoPieces() {
-    assertEquals(Optional.empty(), WholeLeafModels.piece("barn_door", 1, 2, 0, 0, DoorHinge.LEFT));
+    assertEquals(
+        Optional.empty(),
+        WholeLeafModels.piece("barn_door", 1, 2, 0, 0, DoorHinge.LEFT, DoorDye.UNDYED));
   }
 }

@@ -16,17 +16,24 @@ public final class FramePart implements LeafPart {
     final Span between = layout.openingAlong();
     final List<Map<String, Object>> cubes = new ArrayList<>();
     if (layout.stile() > 0) {
-      cubes.add(Cubes.through(stiles, proud, whole, new Span(0, layout.stile())));
+      cubes.add(Cubes.carved(Cubes.through(stiles, proud, whole, new Span(0, layout.stile()))));
       cubes.add(
-          Cubes.through(stiles, proud, whole, new Span(size.wide() - layout.stile(), size.wide())));
+          Cubes.carved(
+              Cubes.through(
+                  stiles, proud, whole, new Span(size.wide() - layout.stile(), size.wide()))));
     }
     if (layout.bottomRail() > 0) {
-      cubes.add(Cubes.through(material, proud, new Span(0, layout.bottomRail()), between));
+      cubes.add(
+          Cubes.carved(Cubes.through(material, proud, new Span(0, layout.bottomRail()), between)));
     }
     if (layout.topRail() > 0) {
       cubes.add(
-          Cubes.through(
-              material, proud, new Span(size.high() - layout.topRail(), size.high()), between));
+          Cubes.carved(
+              Cubes.through(
+                  material,
+                  proud,
+                  new Span(size.high() - layout.topRail(), size.high()),
+                  between)));
     }
     final Map<String, Object> studs = Spec.child(spec, "studs");
     if (!studs.isEmpty()) {

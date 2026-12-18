@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.families;
 
-import com.grahambartley.heistcraft.tools.doormodel.materials.DoorMaterials;
+import com.grahambartley.heistcraft.tools.doormodel.compose.DyedLeaves;
 import com.grahambartley.heistcraft.tools.doormodel.slice.BlockModels;
 import com.grahambartley.heistcraft.tools.doormodel.slice.CellSlicer;
 import com.grahambartley.heistcraft.tools.doormodel.slice.FaceCull;
@@ -16,14 +16,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 public final class StainedGlassDoor implements DoorFamily {
 
   public static final String STYLE = "stained_glass_door";
   public static final String CLEAR_GLASS = "minecraft:block/glass";
-  public static final List<String> DYES =
-      Stream.concat(Stream.of("undyed"), DoorMaterials.DYES.stream()).toList();
   private static final List<String> GLASS_REF = List.of("#glass");
 
   @Override
@@ -48,7 +45,7 @@ public final class StainedGlassDoor implements DoorFamily {
             BlockModels.model(
                 elements.stream().map(Mirror::z).toList(), slots, "#glass", GLASS_REF));
         written += 2;
-        for (final String dye : DYES) {
+        for (final String dye : DyedLeaves.DYES) {
           final String cell = STYLE + "_" + dye + "_" + seg + "_" + col;
           BlockModels.write(out.resolve(cell + "_left.json"), child(lead + "_left", dye));
           BlockModels.write(out.resolve(cell + "_left_open.json"), child(lead + "_right", dye));

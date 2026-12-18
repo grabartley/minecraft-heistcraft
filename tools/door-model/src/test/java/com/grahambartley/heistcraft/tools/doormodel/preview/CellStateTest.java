@@ -25,7 +25,7 @@ class CellStateTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"3,0,1,open", "3,0,0,none", "3,1,1,none", "4,0,1,open", "4,0,2,none", "1,0,0,open"})
+  @CsvSource({"3,0,1,open", "3,0,0,none", "3,1,1,none", "4,0,2,open", "4,0,1,none", "1,0,0,open"})
   void thePetFlapIsInTheMiddleColumnOfTheBottomRow(
       final int width, final int row, final int column, final String flap) {
     assertEquals(flap, want(CellState.petFlap("open"), row, column, width, 2).get("flap"));

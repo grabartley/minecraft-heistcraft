@@ -28,7 +28,7 @@ public interface CellState {
 
   static CellState petFlap(final String flap) {
     return (want, row, column, width, height) -> {
-      final int flapColumn = width % 2 != 0 ? width / 2 : width / 2 - 1;
+      final int flapColumn = width / 2;
       want.put("flap", row == 0 && column == flapColumn ? flap : "none");
     };
   }

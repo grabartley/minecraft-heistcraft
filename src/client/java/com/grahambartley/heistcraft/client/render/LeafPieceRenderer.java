@@ -1,8 +1,6 @@
 package com.grahambartley.heistcraft.client.render;
 
-import com.grahambartley.heistcraft.block.BaseDoorBlock;
 import com.grahambartley.heistcraft.block.DoorModelTurn;
-import com.grahambartley.heistcraft.structure.DoorStructure;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -16,7 +14,6 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
@@ -32,24 +29,13 @@ public final class LeafPieceRenderer {
 
   public static void cell(
       final World world,
-      final BaseDoorBlock block,
-      final DoorStructure structure,
-      final int column,
-      final int row,
+      final Optional<BakedModel> piece,
       final BlockState state,
       final BlockPos lit,
       final MatrixStack matrices,
       final VertexConsumerProvider consumers,
       final Random random) {
     final VertexConsumer buffer = consumers.getBuffer(RenderLayers.getMovingBlockLayer(state));
-    final Optional<BakedModel> piece =
-        WholeLeafModels.piece(
-            Registries.BLOCK.getId(block).getPath(),
-            structure.leafWidth(structure.leafOf(column)),
-            structure.height(),
-            structure.leafLocalIndex(column),
-            row,
-            state.get(DoorBlock.HINGE));
     if (piece.isPresent()) {
       render(world, piece.get(), state, lit, matrices, buffer, random);
       return;

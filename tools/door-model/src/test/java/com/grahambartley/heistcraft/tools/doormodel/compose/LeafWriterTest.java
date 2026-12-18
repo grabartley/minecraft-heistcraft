@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class LeafWriterTest {
 
@@ -58,8 +58,65 @@ class LeafWriterTest {
     assertTrue(written < 80, "cells that match share one piece");
   }
 
+  @Test
+  void aRecipeWithAFlapAlsoWritesOneFlapCutPerColumnOnEachHinge(@TempDir final Path assets) {
+    final Map<String, Object> recipe = new java.util.LinkedHashMap<>(RECIPE);
+    recipe.put(
+        "flap", List.of(Recipes.of("{'part':'flap','material':'@v:block/dark_oak_planks'}")));
+    LeafWriter.write("test_door", recipe, assets);
+    final Map<String, Object> sizes =
+        Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"));
+    for (final LeafSize size : LeafSize.all()) {
+      final Map<String, Object> flaps = Docs.map(Docs.map(sizes.get(size.id())).get("flap"));
+      for (final String hinge : List.of("left", "right")) {
+        final List<Object> cuts = Docs.list(flaps.get(hinge));
+        assertEquals(size.width(), cuts.size(), size.id());
+        final List<Object> grid = Docs.list(Docs.map(sizes.get(size.id())).get(hinge));
+        for (int column = 0; column < size.width(); column++) {
+          assertTrue(
+              Files.isRegularFile(
+                  assets.resolve("models/block/leaf/test_door/" + cuts.get(column) + ".json")));
+          assertFalse(grid.get(column).equals(cuts.get(column)), size.id() + " " + column);
+        }
+      }
+    }
+  }
+
+  @Test
+  void aDyedRecipeWritesEveryPieceOnceMoreForEachDye(@TempDir final Path assets)
+      throws IOException {
+    final Map<String, Object> recipe = new java.util.LinkedHashMap<>(RECIPE);
+    recipe.put(
+        DyedLeaves.KEY,
+        Map.of("from", "minecraft:block/oak_planks", "to", "minecraft:block/<dye>_wool"));
+    final int written = LeafWriter.write("test_door", recipe, assets);
+    final Map<String, Object> index =
+        JsonReader.object(assets.resolve("door_leaves/test_door.json"));
+    assertEquals(DyedLeaves.COLOURS, index.get(DyedLeaves.KEY));
+    final Path folder = assets.resolve("models/block/leaf/test_door");
+    for (final String dye : DyedLeaves.COLOURS) {
+      assertEquals(written, names(folder.resolve(dye)).size(), dye);
+    }
+  }
+
+  @Test
+  void anUndyedRecipeNamesNoDyes(@TempDir final Path assets) {
+    LeafWriter.write("test_door", RECIPE, assets);
+    assertFalse(
+        JsonReader.object(assets.resolve("door_leaves/test_door.json"))
+            .containsKey(DyedLeaves.KEY));
+  }
+
+  @Test
+  void aRecipeWithNoFlapWritesNoFlapCuts(@TempDir final Path assets) {
+    LeafWriter.write("test_door", RECIPE, assets);
+    final Map<String, Object> sizes =
+        Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"));
+    assertFalse(Docs.map(sizes.get("1x2")).containsKey("flap"));
+  }
+
   @ParameterizedTest
-  @ValueSource(strings = {"keep_door", "gold_door", "glass_door"})
+  @MethodSource("recipes")
   void theShippedLeavesAreWhatTheRecipeComposesToday(final String style, @TempDir final Path assets)
       throws IOException {
     final Path shipped = Path.of("../../src/main/resources/assets/heistcraft");
@@ -77,9 +134,17 @@ class LeafWriterTest {
     }
   }
 
+  static Stream<String> recipes() throws IOException {
+    return names(Path.of("recipes")).stream().map(name -> name.replace(".json", ""));
+  }
+
   private static List<String> names(final Path folder) throws IOException {
-    try (Stream<Path> listed = Files.list(folder)) {
-      return listed.map(file -> file.getFileName().toString()).sorted().toList();
+    try (Stream<Path> listed = Files.walk(folder)) {
+      return listed
+          .filter(Files::isRegularFile)
+          .map(file -> folder.relativize(file).toString())
+          .sorted()
+          .toList();
     }
   }
 

@@ -2,11 +2,14 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -97,6 +100,64 @@ class DoorStagerTest {
     DoorStager.stageDoor(stage, "swing", 1, 1, 0L, opening, true, CellState.NONE);
     assertEquals(1, stage.elements().size());
     assertEquals(drawn, stage.textures().get(0).get("name"));
+  }
+
+  @Test
+  void theFlapCellDrawsItsFlapCutAndTheShutFlap() throws IOException {
+    final PreviewAssets fixture =
+        new PreviewAssets(root)
+            .texture("block/gold", 16, 16)
+            .texture("block/iron", 16, 16)
+            .texture("block/copper", 16, 16)
+            .cell("leaf/swing/right_piece", "heistcraft:block/gold")
+            .cell("leaf/swing/flap_right", "heistcraft:block/iron")
+            .cell("mechanism/pet_flap", "heistcraft:block/copper");
+    Files.createDirectories(fixture.assets.resolve("door_leaves"));
+    Files.writeString(
+        fixture.assets.resolve("door_leaves/swing.json"),
+        "{\"sizes\":{\"1x1\":{\"left\":[\"left_piece\"],\"right\":[\"right_piece\"],"
+            + "\"flap\":{\"left\":[\"flap_left\"],\"right\":[\"flap_right\"]}}}}");
+    final Stage stage = swingDoor();
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap("shut"));
+    assertEquals(2, stage.elements().size());
+    assertEquals(
+        List.of("iron", "copper"), stage.textures().stream().map(t -> t.get("name")).toList());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"forward, 45", "back, -45"})
+  void aSwungFlapTurnsAboutItsHingeOverTheFlapCut(final String state, final double angle)
+      throws IOException {
+    final PreviewAssets fixture =
+        new PreviewAssets(root)
+            .texture("block/iron", 16, 16)
+            .texture("block/copper", 16, 16)
+            .cell("leaf/swing/flap_right", "heistcraft:block/iron")
+            .cell("mechanism/pet_flap", "heistcraft:block/copper");
+    Files.createDirectories(fixture.assets.resolve("door_leaves"));
+    Files.writeString(
+        fixture.assets.resolve("door_leaves/swing.json"),
+        "{\"sizes\":{\"1x1\":{\"left\":[\"a\"],\"right\":[\"b\"],"
+            + "\"flap\":{\"left\":[\"flap_left\"],\"right\":[\"flap_right\"]}}}}");
+    final Stage stage = swingDoor();
+    DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap(state));
+    assertEquals(2, stage.elements().size());
+    final Map<String, Object> flap = stage.elements().get(1);
+    assertEquals(List.of(0L, 0L, angle), flap.get("rotation"));
+    assertEquals(List.of(1.5, 7.0, 8.0), flap.get("origin"));
+  }
+
+  @Test
+  void aShutFlapIsLeftAsItIs() {
+    final Map<String, Object> flap = Map.of("elements", List.of());
+    assertSame(flap, DoorStager.swung(flap, "shut"));
+  }
+
+  @Test
+  void aFlapStateItDoesNotKnowIsRefused() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> DoorStager.swung(Map.of("elements", List.of()), "open"));
   }
 
   @Test

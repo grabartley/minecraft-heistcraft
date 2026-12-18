@@ -11,13 +11,16 @@ import com.google.gson.JsonObject;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.hatch.ModHatches;
+import com.grahambartley.heistcraft.leaf.LeafGrid;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -30,7 +33,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-public class VanillaMaterialTexturesTest {
+class VanillaMaterialTexturesTest {
 
   private static final Path BLOCK_TEXTURES =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
@@ -43,7 +46,7 @@ public class VanillaMaterialTexturesTest {
   private static final int WINDOW_LOW = 4;
   private static final int WINDOW_HIGH = 12;
   private static final int QUAD = 8;
-  public static final int CUBE_LIMIT = 30;
+  private static final int CUBE_LIMIT = 30;
 
   private static final Set<List<Double>> GLINTS =
       Set.of(List.of(2.0, 2.0, 5.0, 5.0), List.of(12.0, 12.0, 14.0, 14.0));
@@ -480,9 +483,140 @@ public class VanillaMaterialTexturesTest {
                 turnedAt.put(corner.get(0) + ":" + corner.get(1), uvOf(face)[0] > uvOf(face)[2]));
   }
 
+  static Stream<String> leafStyles() throws IOException {
+    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
+      return indexes
+          .map(index -> index.getFileName().toString().replace(".json", ""))
+          .sorted()
+          .toList()
+          .stream();
+    }
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("leafStyles")
+  @DisplayName("nothing solid sits inside a pane, so every pane is clear through the leaf")
+  void nothingSolidSitsInsideAPane(final String style) throws IOException {
+    for (final Path piece : new DoorStyleResources(style, null).leafPieces()) {
+      assertEquals(0, solidsInsidePanes(modelAt(piece)), piece.toString());
+    }
+  }
+
   @Test
-  @DisplayName("every sliced cell of a door or hatch stays inside the cube limit")
-  void everyCellStaysInsideTheCubeLimit() throws IOException {
+  @DisplayName("a stud inside a pane is caught, and a frame round its edge is not")
+  void aStudInsideAPaneIsCaught() {
+    final String frame =
+        "{\"from\":[0,0,6],\"to\":[16,2,10],\"faces\":{\"north\":{\"texture\":\"#t1\"}}}";
+    final String pane =
+        "{\"from\":[1,1,7.5],\"to\":[15,15,8.5],\"faces\":{\"north\":{\"texture\":\"#t0\"}}}";
+    final String stud =
+        "{\"from\":[7,7,6],\"to\":[9,9,10],\"faces\":{\"north\":{\"texture\":\"#t1\"}}}";
+    final String textures =
+        "\"textures\":{\"t0\":\"minecraft:block/glass\",\"t1\":\"minecraft:block/iron_block\"}";
+    assertEquals(
+        0,
+        solidsInsidePanes(
+            new Gson()
+                .fromJson(
+                    "{" + textures + ",\"elements\":[" + frame + "," + pane + "]}",
+                    JsonObject.class)));
+    assertEquals(
+        1,
+        solidsInsidePanes(
+            new Gson()
+                .fromJson(
+                    "{" + textures + ",\"elements\":[" + frame + "," + pane + "," + stud + "]}",
+                    JsonObject.class)));
+  }
+
+  private static long solidsInsidePanes(final JsonObject model) {
+    final List<JsonObject> panes = new ArrayList<>();
+    final List<JsonObject> solids = new ArrayList<>();
+    elementsOf(model)
+        .map(JsonElement::getAsJsonObject)
+        .forEach(element -> (glassFaces(model, element).isEmpty() ? solids : panes).add(element));
+    long inside = 0;
+    for (final JsonObject pane : panes) {
+      final int[] across = acrossAxes(glassFaces(model, pane).get(0));
+      for (final JsonObject solid : solids) {
+        if (within(solid, pane, across[0]) && within(solid, pane, across[1])) {
+          inside++;
+        }
+      }
+    }
+    return inside;
+  }
+
+  private static List<String> glassFaces(final JsonObject model, final JsonObject element) {
+    return element.getAsJsonObject("faces").entrySet().stream()
+        .filter(face -> drawsGlass(model, face.getValue().getAsJsonObject()))
+        .map(Map.Entry::getKey)
+        .toList();
+  }
+
+  private static int[] acrossAxes(final String face) {
+    return switch (face) {
+      case "north", "south" -> new int[] {0, 1};
+      case "east", "west" -> new int[] {1, 2};
+      default -> new int[] {0, 2};
+    };
+  }
+
+  private static boolean within(final JsonObject solid, final JsonObject pane, final int axis) {
+    return solid.getAsJsonArray("from").get(axis).getAsDouble()
+            > pane.getAsJsonArray("from").get(axis).getAsDouble()
+        && solid.getAsJsonArray("to").get(axis).getAsDouble()
+            < pane.getAsJsonArray("to").get(axis).getAsDouble();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("leafStyles")
+  @DisplayName("every composed leaf stays inside the cube limit per cell up to nine by nine")
+  void everyComposedLeafStaysInsideTheCubeLimitUpToNineByNine(final String style)
+      throws IOException {
+    final LeafGrid grid = LeafGrid.parse(style, leafIndexOf(style));
+    final Map<String, Long> cubes = new HashMap<>();
+    for (final String hinge : List.of(LeafGrid.LEFT, LeafGrid.RIGHT)) {
+      for (int width = 1; width <= 9; width++) {
+        for (int height = 1; height <= 9; height++) {
+          long total = 0;
+          for (int column = 0; column < width; column++) {
+            final Optional<String> flap = grid.flap(width, height, column, hinge);
+            for (int row = 0; row < height; row++) {
+              final long cell =
+                  grid.piece(width, height, column, row, hinge)
+                      .map(piece -> cubes(style, piece, cubes))
+                      .orElse(0L);
+              total +=
+                  row == 0
+                      ? Math.max(cell, flap.map(piece -> cubes(style, piece, cubes)).orElse(0L))
+                      : cell;
+            }
+          }
+          assertTrue(
+              total <= (long) CUBE_LIMIT * width * height,
+              style + " draws " + total + " cubes at " + width + "x" + height + " " + hinge);
+        }
+      }
+    }
+  }
+
+  private static long cubes(final String style, final String piece, final Map<String, Long> seen) {
+    return seen.computeIfAbsent(
+        piece,
+        name -> {
+          try {
+            return elementsOf(modelAt(leafPiece(style, name))).count();
+          } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+  }
+
+  @Test
+  @DisplayName(
+      "every door or hatch block model, such as a kept cell or a hatch rail, stays inside the cube limit")
+  void everyDoorBlockModelStaysInsideTheCubeLimit() throws IOException {
     for (final Path file : cellModels().toList()) {
       assertTrue(
           elementsOf(modelAt(file)).count() <= CUBE_LIMIT,

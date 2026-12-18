@@ -9,14 +9,30 @@ import com.grahambartley.heistcraft.leaf.LeafGrid;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
 
-public record LeafIndex(String style, LeafGrid grid, boolean dyed) {
+public final class LeafIndex {
 
   private static final String FOLDER = "block/leaf/";
+
+  private record Layout(int leafWidth, int height, DoorHinge hinge, DoorDye dye) {}
+
+  private final String style;
+  private final LeafGrid grid;
+  private final boolean dyed;
+  private final Map<Layout, List<Optional<Identifier>>> cells = new ConcurrentHashMap<>();
+  private final Map<Layout, List<Optional<Identifier>>> flaps = new ConcurrentHashMap<>();
+
+  private LeafIndex(final String style, final LeafGrid grid, final boolean dyed) {
+    this.style = style;
+    this.grid = grid;
+    this.dyed = dyed;
+  }
 
   public static LeafIndex parse(final String style, final JsonObject json) {
     return new LeafIndex(style, LeafGrid.parse(style, json), dyed(json, style));
@@ -29,7 +45,12 @@ public record LeafIndex(String style, LeafGrid grid, boolean dyed) {
       final int row,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return grid.piece(leafWidth, height, column, row, hinge.asString()).map(name -> id(name, dye));
+    if (column < 0 || column >= leafWidth || row < 0 || row >= height) {
+      return Optional.empty();
+    }
+    return cells
+        .computeIfAbsent(new Layout(leafWidth, height, hinge, dye), this::cellsOf)
+        .get(row * leafWidth + column);
   }
 
   public Optional<Identifier> flapPiece(
@@ -38,7 +59,38 @@ public record LeafIndex(String style, LeafGrid grid, boolean dyed) {
       final int column,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return grid.flap(leafWidth, height, column, hinge.asString()).map(name -> id(name, dye));
+    if (column < 0 || column >= leafWidth) {
+      return Optional.empty();
+    }
+    return flaps
+        .computeIfAbsent(new Layout(leafWidth, height, hinge, dye), this::flapsOf)
+        .get(column);
+  }
+
+  public LeafGrid grid() {
+    return grid;
+  }
+
+  private List<Optional<Identifier>> cellsOf(final Layout layout) {
+    final List<Optional<Identifier>> found = new ArrayList<>();
+    for (int row = 0; row < layout.height(); row++) {
+      for (int column = 0; column < layout.leafWidth(); column++) {
+        found.add(
+            grid.piece(layout.leafWidth(), layout.height(), column, row, layout.hinge().asString())
+                .map(name -> id(name, layout.dye())));
+      }
+    }
+    return List.copyOf(found);
+  }
+
+  private List<Optional<Identifier>> flapsOf(final Layout layout) {
+    final List<Optional<Identifier>> found = new ArrayList<>();
+    for (int column = 0; column < layout.leafWidth(); column++) {
+      found.add(
+          grid.flap(layout.leafWidth(), layout.height(), column, layout.hinge().asString())
+              .map(name -> id(name, layout.dye())));
+    }
+    return List.copyOf(found);
   }
 
   public List<Identifier> pieces() {

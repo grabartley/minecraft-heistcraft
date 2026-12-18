@@ -12,7 +12,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.minecraft.block.enums.DoorHinge;
@@ -43,7 +42,16 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int row,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return baked(style, index -> index.piece(leafWidth, height, column, row, hinge, dye));
+    final LeafIndex index = loaded.get(style);
+    if (index == null) {
+      return Optional.empty();
+    }
+    final Optional<Identifier> id = index.piece(leafWidth, height, column, row, hinge, dye);
+    if (id.isEmpty()) {
+      reportMissing(
+          style, leafWidth + "x" + height + " cell " + column + "," + row + " " + hinge.asString());
+    }
+    return id.map(WholeLeafModels::baked);
   }
 
   public static Optional<BakedModel> flapPiece(
@@ -53,28 +61,29 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int column,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return baked(style, index -> index.flapPiece(leafWidth, height, column, hinge, dye));
-  }
-
-  private static Optional<BakedModel> baked(
-      final String style, final Function<LeafIndex, Optional<Identifier>> lookup) {
     final LeafIndex index = loaded.get(style);
     if (index == null) {
       return Optional.empty();
     }
-    final Optional<Identifier> id = lookup.apply(index);
+    final Optional<Identifier> id = index.flapPiece(leafWidth, height, column, hinge, dye);
     if (id.isEmpty()) {
-      reportMissing(style);
+      reportMissing(style, leafWidth + "x" + height + " flap " + column + " " + hinge.asString());
     }
-    return id.map(found -> MinecraftClient.getInstance().getBakedModelManager().getModel(found));
+    return id.map(WholeLeafModels::baked);
   }
 
-  static boolean reportMissing(final String style) {
+  private static BakedModel baked(final Identifier id) {
+    return MinecraftClient.getInstance().getBakedModelManager().getModel(id);
+  }
+
+  static boolean reportMissing(final String style, final String cell) {
     if (!MISSING.add(style)) {
       return false;
     }
     HeistCraft.LOGGER.warn(
-        "The leaf index of {} has no piece for a cell, so that cell is not drawn", style);
+        "The leaf index of {} has no piece for {}, so that cell and any others missing are not drawn",
+        style,
+        cell);
     return true;
   }
 

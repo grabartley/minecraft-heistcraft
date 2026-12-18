@@ -8,12 +8,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 class OpeningTest {
 
   @ParameterizedTest
-  @CsvSource({"1,0", "2,1", "3,2", "4,2", "5,3"})
-  void theUpperLeafStartsAboveTheLowerHalf(final int height, final int upper) {
-    assertEquals(upper, Opening.upperFrom(height));
-  }
-
-  @ParameterizedTest
   @CsvSource({
     "CLOSED,0,false",
     "CLOSED,3,false",

@@ -3,19 +3,29 @@ package com.grahambartley.heistcraft.leaf;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.grahambartley.heistcraft.registry.DoorStyleResources;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class LeafGridTest {
+
+  private static final Path SHIPPED =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/door_leaves");
 
   private static final LeafGrid GRID =
       LeafGrid.of(
@@ -177,5 +187,76 @@ class LeafGridTest {
                     + "\"grow\":"
                     + grow
                     + "}}}"));
+  }
+
+  static Stream<Path> shippedIndexes() throws IOException {
+    return Files.list(SHIPPED).sorted();
+  }
+
+  private static LeafGrid shipped(final String style) throws IOException {
+    return LeafGrid.parse(
+        style,
+        JsonParser.parseString(Files.readString(SHIPPED.resolve(style + ".json")))
+            .getAsJsonObject());
+  }
+
+  @ParameterizedTest
+  @MethodSource("shippedIndexes")
+  @DisplayName("every shipped leaf has a piece for every cell up to nine by nine, on each hinge")
+  void everyShippedLeafHasAPieceForEveryCellUpToNineByNine(final Path file) throws IOException {
+    final String style = file.getFileName().toString().replace(".json", "");
+    final LeafGrid grid = shipped(style);
+    final int lowest =
+        grid.sizes().keySet().stream().mapToInt(key -> LeafGrid.sides(key)[1]).min().orElseThrow();
+    for (final String hinge : List.of(LeafGrid.LEFT, LeafGrid.RIGHT)) {
+      if (!grid.sizes().get("1x" + lowest).cells().containsKey(hinge)) {
+        continue;
+      }
+      for (int width = 1; width <= 9; width++) {
+        for (int height = lowest; height <= 9; height++) {
+          for (int row = 0; row < height; row++) {
+            for (int column = 0; column < width; column++) {
+              assertTrue(
+                  grid.piece(width, height, column, row, hinge).isPresent(),
+                  style + " " + width + "x" + height + " " + column + "," + row + " " + hinge);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a taller Dutch door splits its pieces where the game splits its halves")
+  void aTallerDutchDoorSplitsWhereTheGameDoes() throws IOException {
+    final LeafGrowth growth = shipped("dutch_door").sizes().get("5x5").growth();
+    final int composedSplit = DutchRows.firstUpperRow(5);
+    for (int height = 6; height <= 24; height++) {
+      for (int row = 0; row < height; row++) {
+        final LeafGrowth.Place place =
+            LeafGrowth.place(row, height, 5, growth.rows()).orElseThrow();
+        final boolean upper =
+            place.grown() ? place.index() > composedSplit : place.index() >= composedSplit;
+        assertEquals(row >= DutchRows.firstUpperRow(height), upper, height + " high, row " + row);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a wider pet door draws its flap where the game puts it, whichever way it faces")
+  void aWiderPetDoorDrawsItsFlapWhereTheGamePutsIt() throws IOException {
+    final LeafGrid grid = shipped("pet_door");
+    for (int width = 1; width <= 24; width++) {
+      for (final boolean rightward : List.of(true, false)) {
+        final int column = FlapColumn.of(width, rightward);
+        for (final int height : new int[] {2, 5, 7, 12}) {
+          for (final String hinge : List.of(LeafGrid.LEFT, LeafGrid.RIGHT)) {
+            assertTrue(
+                grid.flap(width, height, column, hinge).isPresent(),
+                width + "x" + height + ", rightward " + rightward + ", " + hinge);
+          }
+        }
+      }
+    }
   }
 }

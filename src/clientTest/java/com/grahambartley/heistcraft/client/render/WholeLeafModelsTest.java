@@ -33,8 +33,8 @@ class WholeLeafModelsTest {
   @Test
   @DisplayName("a style missing a piece is reported once, not every frame")
   void aMissingPieceIsReportedOncePerStyle() {
-    assertTrue(WholeLeafModels.reportMissing("lost_door"));
-    assertFalse(WholeLeafModels.reportMissing("lost_door"));
-    assertTrue(WholeLeafModels.reportMissing("stray_door"));
+    assertTrue(WholeLeafModels.reportMissing("lost_door", "7x7 3,0 left"));
+    assertFalse(WholeLeafModels.reportMissing("lost_door", "7x7 3,0 left"));
+    assertTrue(WholeLeafModels.reportMissing("stray_door", "2x2 0,1 right"));
   }
 }

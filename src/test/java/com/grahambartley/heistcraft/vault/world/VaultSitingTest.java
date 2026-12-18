@@ -24,7 +24,7 @@ class VaultSitingTest {
   private static final VaultDoor DOOR = new VaultDoor("/lobby", 3, 1, 0, Direction.NORTH);
 
   private static VaultSiting ground(final boolean dry, final int maxRise) {
-    return new VaultSiting(Optional.of(DOOR), dry, maxRise, List.of(), 0);
+    return new VaultSiting(Optional.of(DOOR), dry, maxRise, List.of(), 0, List.of());
   }
 
   private static Stream<Column> dryFloors(final int... floors) {
@@ -126,13 +126,21 @@ class VaultSitingTest {
     assertEquals(Optional.empty(), bare.entrance());
     assertEquals(List.of(), bare.doors());
     assertEquals(0, bare.cover());
+    assertEquals(List.of(), bare.clear());
     assertTrue(bare.dry());
   }
 
   @Test
   @DisplayName("doors and cover survive a save and a load")
   void doorsAndCoverRoundTrip() {
-    final VaultSiting written = new VaultSiting(Optional.empty(), true, 64, List.of(DOOR, DOOR), 3);
+    final VaultSiting written =
+        new VaultSiting(
+            Optional.empty(),
+            true,
+            64,
+            List.of(DOOR, DOOR),
+            3,
+            List.of(new VaultClear("/hall_", 16)));
     assertEquals(
         written,
         VaultSiting.CODEC

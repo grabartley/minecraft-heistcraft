@@ -20,7 +20,12 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 
 public record VaultSiting(
-    Optional<VaultDoor> entrance, boolean dry, int maxRise, List<VaultDoor> doors, int cover) {
+    Optional<VaultDoor> entrance,
+    boolean dry,
+    int maxRise,
+    List<VaultDoor> doors,
+    int cover,
+    List<VaultClear> clear) {
 
   private static final int SPACING = 8;
   private static final int COVER_SPACING = 4;
@@ -44,7 +49,11 @@ public record VaultSiting(
                           .forGetter(VaultSiting::doors),
                       Codec.intRange(0, DEEPEST_COVER)
                           .optionalFieldOf("cover", 0)
-                          .forGetter(VaultSiting::cover))
+                          .forGetter(VaultSiting::cover),
+                      VaultClear.CODEC
+                          .listOf()
+                          .optionalFieldOf("clear", List.of())
+                          .forGetter(VaultSiting::clear))
                   .apply(instance, VaultSiting::new));
 
   public record Column(int surface, int floor) {
@@ -180,6 +189,7 @@ public record VaultSiting(
     }
     final Optional<List<VaultSteps>> steps = steps(pieces, ground);
     if (steps.isEmpty()
+        || !standsClear(pieces, ground)
         || !roomsAreCovered(pieces, ground)
         || !windowsAreClear(pieces, ground, windows)) {
       return Optional.empty();
@@ -226,6 +236,24 @@ public record VaultSiting(
       }
     }
     return Optional.of(laid);
+  }
+
+  private boolean standsClear(final List<StructurePiece> pieces, final Heights heights) {
+    for (final VaultClear rule : clear) {
+      for (final StructurePiece piece : pieces) {
+        final Optional<BlockBox> under = rule.under(piece);
+        if (under.isPresent()) {
+          final BlockBox box = under.get();
+          for (final ColumnPos point :
+              samples(box, new ColumnPos(box.getMinX(), box.getMinZ()), COVER_SPACING)) {
+            if (heights.at(point, Heightmap.Type.OCEAN_FLOOR_WG) > box.getMaxY()) {
+              return false;
+            }
+          }
+        }
+      }
+    }
+    return true;
   }
 
   private boolean roomsAreCovered(final List<StructurePiece> pieces, final Heights heights) {

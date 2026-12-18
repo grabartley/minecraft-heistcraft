@@ -9,6 +9,8 @@ import java.util.List;
 
 public final class CustomsHouse implements Vault {
 
+  public static final int HALL_FLOOR = Stairwell.PLINTH + 2;
+
   static final List<String> VARIANTS = List.of("a", "b");
   static final String POOLS = NAMESPACE + "vault/customs_house/";
   static final String TIDE = NAMESPACE + "vault/tidewashed";

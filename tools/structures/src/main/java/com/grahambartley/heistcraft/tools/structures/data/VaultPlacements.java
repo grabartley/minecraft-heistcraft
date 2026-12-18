@@ -9,6 +9,7 @@ import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.av
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.optional;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.towns;
 
+import com.grahambartley.heistcraft.tools.structures.vaults.customs.CustomsHouse;
 import java.util.List;
 
 final class VaultPlacements {
@@ -99,7 +100,12 @@ final class VaultPlacements {
           -14,
           HEIGHTMAP,
           object(
-              "siting", object("cover", COVER),
+              "siting",
+                  object(
+                      "cover",
+                      COVER,
+                      "clear",
+                      array(object("piece", "/hall_", "y", CustomsHouse.HALL_FLOOR))),
               "avoids", towns(),
               "footing", object("y", 44, "block", MC + "stone", "reach", 12),
               "openings", array(object("piece", "/pier_", "block", MC + "water", "y", 62))));

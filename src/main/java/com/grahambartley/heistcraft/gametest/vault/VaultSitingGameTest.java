@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.vault.world.VaultClear;
 import com.grahambartley.heistcraft.vault.world.VaultDoor;
 import com.grahambartley.heistcraft.vault.world.VaultSiting;
 import com.grahambartley.heistcraft.vault.world.VaultSteps;
@@ -80,7 +81,12 @@ public final class VaultSitingGameTest implements FabricGameTest {
 
   private static final VaultSiting GROUND =
       new VaultSiting(
-          Optional.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)), true, 6, List.of(), 0);
+          Optional.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)),
+          true,
+          6,
+          List.of(),
+          0,
+          List.of());
   private static final ColumnPos OUTSIDE_THE_DOOR = new ColumnPos(103, 206);
   private static final int DOOR_GROUND = 70;
 
@@ -127,7 +133,8 @@ public final class VaultSitingGameTest implements FabricGameTest {
             true,
             6,
             List.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)),
-            0);
+            0,
+            List.of());
     final List<StructurePiece> laid =
         doors
             .settle(
@@ -158,7 +165,7 @@ public final class VaultSitingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
   public void aShallowVaultRoomIsRefused(final TestContext context) {
-    final VaultSiting covered = new VaultSiting(Optional.empty(), true, 6, List.of(), 3);
+    final VaultSiting covered = new VaultSiting(Optional.empty(), true, 6, List.of(), 3, List.of());
     final String room = "heistcraft:vault/test/vault_room_a";
     final int roof = landing(context, room, BlockRotation.NONE).getBoundingBox().getMaxY();
     context.assertTrue(
@@ -182,7 +189,7 @@ public final class VaultSitingGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
   public void aWindowAgainstTheGroundIsRefused(final TestContext context) {
-    final VaultSiting covered = new VaultSiting(Optional.empty(), true, 6, List.of(), 3);
+    final VaultSiting covered = new VaultSiting(Optional.empty(), true, 6, List.of(), 3, List.of());
     final BlockPos window = new BlockPos(100, 64, 200);
     final VaultSiting.Windows one = pieces -> List.of(window);
     final String hall = "heistcraft:vault/test/hall_a";
@@ -202,6 +209,31 @@ public final class VaultSitingGameTest implements FabricGameTest {
                 one)
             .isPresent(),
         "Ground below a window is kept");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, tickLimit = 20)
+  public void groundRisingOverAClearPieceIsRefused(final TestContext context) {
+    final VaultSiting clear =
+        new VaultSiting(
+            Optional.empty(), true, 6, List.of(), 0, List.of(new VaultClear("/hall_", 2)));
+    final String hall = "heistcraft:vault/test/hall_a";
+    context.assertTrue(
+        clear
+            .settle(
+                placed(landing(context, hall, BlockRotation.NONE)),
+                ground((point, type) -> 3, OPEN),
+                NO_WINDOWS)
+            .isEmpty(),
+        "Ground three over the hall's base is refused");
+    context.assertTrue(
+        clear
+            .settle(
+                placed(landing(context, hall, BlockRotation.NONE)),
+                ground((point, type) -> 2, OPEN),
+                NO_WINDOWS)
+            .isPresent(),
+        "Ground two over the hall's base is kept");
     context.complete();
   }
 

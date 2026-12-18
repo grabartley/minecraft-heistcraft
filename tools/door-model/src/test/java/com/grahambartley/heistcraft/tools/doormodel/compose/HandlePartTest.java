@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -56,7 +57,7 @@ class HandlePartTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"5, 8", "7, 10"})
+  @CsvSource({"5, 8", "7, 11"})
   void aLockboxIsOneBoxThroughTheLeafWithAKeyholeAndAPullOnEachFace(
       final double width, final double height) {
     final List<Map<String, Object>> made = handle("lockbox", width);
@@ -72,5 +73,19 @@ class HandlePartTest {
       assertTrue(PartCubes.to(cube, 1) <= PartCubes.to(box, 1));
       assertTrue(PartCubes.to(cube, 0) <= -0.3 || PartCubes.from(cube, 0) >= 3.3);
     }
+  }
+
+  @Test
+  void aHandleCanFollowARailOfTheLayout() {
+    final LeafLayout railed =
+        LeafLayout.of(
+            Recipes.of(
+                "{'stile':2,'topRail':2,'bottomRail':2,'rails':{'at':[21,43],'thickness':2}}"),
+            new LeafSize(2, 4));
+    assertEquals(21, HandlePart.y(Recipes.of("{'y':{'rail':0}}"), railed));
+    assertEquals(43, HandlePart.y(Recipes.of("{'y':{'rail':1}}"), railed));
+    assertEquals(14, HandlePart.y(Recipes.of("{}"), railed));
+    assertThrows(
+        IllegalArgumentException.class, () -> HandlePart.y(Recipes.of("{'y':{'rail':2}}"), railed));
   }
 }

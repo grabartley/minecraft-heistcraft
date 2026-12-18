@@ -7,6 +7,7 @@ import java.util.Map;
 public final class HandlePart implements LeafPart {
 
   private static final double RING = 2.5;
+  private static final double LOCKBOX_HEIGHT = 1.5;
 
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
@@ -14,7 +15,7 @@ public final class HandlePart implements LeafPart {
     final String material = Spec.text(spec, "material");
     final String plate = Spec.text(spec, "plate", material);
     final double base = Spec.number(spec, "base", size, 0);
-    final double y = Spec.number(spec, "y", size, 14);
+    final double y = y(spec, layout);
     final double z = size.wide() - Spec.number(spec, "inset", size, 3);
     final double scale = Spec.number(spec, "size", size, RING);
     return switch (Spec.text(spec, "kind")) {
@@ -24,6 +25,23 @@ public final class HandlePart implements LeafPart {
       case "lockbox" -> lockbox(material, plate, base, y, z, scale);
       default -> throw new IllegalArgumentException("No handle is a " + spec.get("kind"));
     };
+  }
+
+  static double y(final Map<String, Object> spec, final LeafLayout layout) {
+    if (Rule.resolve(spec.get("y"), layout.size()) instanceof Map<?, ?> follow
+        && follow.get("rail") instanceof Number rail) {
+      if (rail.intValue() < 0 || rail.intValue() >= layout.rails().size()) {
+        throw new IllegalArgumentException(
+            "A handle follows rail "
+                + rail
+                + " but a leaf "
+                + layout.size().id()
+                + " has "
+                + layout.rails().size());
+      }
+      return layout.rails().get(rail.intValue()).centre();
+    }
+    return Spec.number(spec, "y", layout.size(), 14);
   }
 
   static List<Map<String, Object>> ring(
@@ -74,7 +92,7 @@ public final class HandlePart implements LeafPart {
       final double z,
       final double width) {
     final Span along = Span.around(z, width);
-    final Span up = Span.around(y, Math.rint(width * 1.5));
+    final Span up = Span.around(y, Math.ceil(width * LOCKBOX_HEIGHT));
     final List<Map<String, Object>> cubes = new ArrayList<>();
     cubes.add(Cubes.through(plate, base, up, along));
     cubes.addAll(

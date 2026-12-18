@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -101,10 +100,8 @@ class BarsPartTest {
     assertEquals(2, caps.size());
     for (final Map<String, Object> cap : caps) {
       assertEquals(45, ((Number) ((List<?>) cap.get("rotation")).get(0)).doubleValue());
-      final double reach = 2 / Math.sqrt(2);
-      final double up = (PartCubes.from(cap, 1) + PartCubes.to(cap, 1)) / 2;
-      assertEquals(32, up + reach, 0.01);
-      assertTrue(up + reach <= 32);
+      assertEquals(29.58, PartCubes.from(cap, 1), 1e-9);
+      assertEquals(31.58, PartCubes.to(cap, 1), 1e-9);
     }
   }
 }

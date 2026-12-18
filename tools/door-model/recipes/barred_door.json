@@ -16,9 +16,9 @@
     {
       "part": "handle",
       "kind": "lockbox",
-      "material": "@darkiron.bevel",
-      "plate": "@v:block/iron_block",
-      "y": {"by": "height", "values": [16, 16, 24, 21, 27]},
+      "material": "@iron.bevel",
+      "plate": "@darkiron.bevel",
+      "y": {"rail": 0},
       "inset": {"by": "scale", "values": [4, 4, 5, 5, 6]},
       "size": {"by": "scale", "values": [5, 5, 6, 6, 7]},
       "base": 0.5

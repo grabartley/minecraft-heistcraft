@@ -108,6 +108,7 @@ public final class GuardMarking {
     mark(world, player, guard);
     guard
         .site()
+        .filter(site -> !guard.patrolStops().isEmpty())
         .map(site -> DimensionKey.of(world, site))
         .filter(BlueprintItem.recordOf(blueprint)::isBoundTo)
         .ifPresent(
@@ -144,7 +145,7 @@ public final class GuardMarking {
                 new RaycastContext(
                     eye,
                     far,
-                    RaycastContext.ShapeType.COLLIDER,
+                    RaycastContext.ShapeType.VISUAL,
                     RaycastContext.FluidHandling.NONE,
                     player))
             .getPos();

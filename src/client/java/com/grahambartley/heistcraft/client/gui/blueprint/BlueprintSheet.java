@@ -15,7 +15,8 @@ public enum BlueprintSheet {
 
   public static final Identifier TEXTURE =
       Identifier.of(HeistCraft.MOD_ID, "textures/gui/blueprint/marks.png");
-  public static final Identifier MAP = Identifier.ofVanilla("textures/map/map_background.png");
+  public static final Identifier PAPER =
+      Identifier.of(HeistCraft.MOD_ID, "textures/gui/blueprint/sheet.png");
   public static final int ICON = 8;
   public static final int SHEET_WIDTH = 64;
   public static final int SHEET_HEIGHT = 8;

@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.plan;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 import java.util.UUID;
@@ -38,7 +37,7 @@ class GuardMarkBookTest {
     book.prune(100, mark -> true);
     assertEquals(Set.of(12), book.seenBy(World.OVERWORLD, Set.of(ME)));
     book.prune(150, mark -> mark.entityId() != 12);
-    assertTrue(book.isEmpty());
+    assertEquals(Set.of(), book.seenBy(World.OVERWORLD, Set.of(ME)));
   }
 
   @Test
@@ -50,6 +49,19 @@ class GuardMarkBookTest {
     book.prune(200, mark -> true);
     assertEquals(Set.of(11), book.seenBy(World.OVERWORLD, Set.of(ME)));
     book.clear();
-    assertTrue(book.isEmpty());
+    assertEquals(Set.of(), book.seenBy(World.OVERWORLD, Set.of(ME)));
+  }
+
+  @Test
+  @DisplayName("two crews marking the same guard each keep their own mark")
+  void crewsKeepTheirOwnMarks() {
+    final GuardMarkBook book = new GuardMarkBook();
+    book.mark(GUARD, new GuardMark(11, World.OVERWORLD, ME, 100));
+    book.mark(GUARD, new GuardMark(11, World.OVERWORLD, STRANGER, 300));
+    assertEquals(Set.of(11), book.seenBy(World.OVERWORLD, Set.of(ME, MATE)));
+    assertEquals(Set.of(11), book.seenBy(World.OVERWORLD, Set.of(STRANGER)));
+    book.prune(100, mark -> true);
+    assertEquals(Set.of(), book.seenBy(World.OVERWORLD, Set.of(ME, MATE)));
+    assertEquals(Set.of(11), book.seenBy(World.OVERWORLD, Set.of(STRANGER)));
   }
 }

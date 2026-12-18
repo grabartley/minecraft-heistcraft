@@ -160,7 +160,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   }
 
   public List<BlockPos> patrolStops() {
-    return List.of(post());
+    return post == null ? List.of() : List.of(post);
   }
 
   public final boolean isInsideSite() {

@@ -47,6 +47,10 @@ public final class BlueprintGameTest implements FabricGameTest {
   private static final BlockPos TRIPWIRE = new BlockPos(6, 1, 8);
   private static final BlockPos WATCHER = new BlockPos(1, 1, 6);
   private static final BlockPos GUARD_POST = new BlockPos(6, 1, 7);
+  private static final BlockPos WINDOW_ROOM_MIN = new BlockPos(0, 1, 5);
+  private static final BlockPos WINDOW_ROOM_MAX = new BlockPos(4, 4, 8);
+  private static final BlockPos WINDOW = new BlockPos(2, 2, 4);
+  private static final BlockPos PEEPER = new BlockPos(2, 1, 2);
   private static final int CASE_TICKS = 40;
   private static final int WAIT_TICKS = 120;
 
@@ -113,6 +117,63 @@ public final class BlueprintGameTest implements FabricGameTest {
               "The Blueprint should bind to the vault it entered, got " + binding);
           context.assertTrue(
               binding.type().equals(VaultTypes.BANK), "The binding should name the bank");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS)
+  public void aBlueprintStaysUnboundOutsideTheWard(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ServerPlayerEntity player =
+        standingStill(context, "blueprint-outsider", VaultTestRig.OUTSIDE);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Blueprints.blueprint()));
+    context.runAtTick(
+        WAIT_TICKS - 20,
+        () -> {
+          context.assertTrue(
+              rig.site().contains(player.getBlockPos()),
+              "The player should stand inside the vault's bounds");
+          context.assertFalse(
+              recordIn(player, Hand.MAIN_HAND).isBound(),
+              "The Blueprint should not bind outside the ward");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 40)
+  public void casingARoomThroughAWindowFromOutsideTheWardAddsNoHeat(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    VaultSites.of(world)
+        .update(
+            rig.site().key(),
+            site ->
+                site.withRooms(
+                    List.of(
+                        new VaultRoom(
+                            "bank.hall",
+                            BlockBox.create(
+                                context.getAbsolutePos(WINDOW_ROOM_MIN),
+                                context.getAbsolutePos(WINDOW_ROOM_MAX))))));
+    context.setBlockState(WINDOW, Blocks.GLASS);
+    context.setBlockState(WINDOW.up(), Blocks.GLASS);
+    final ServerPlayerEntity player = standingStill(context, "blueprint-window", PEEPER);
+    context.assertFalse(
+        rig.site().warded(player.getBlockPos()), "The player should stand outside the ward");
+    player.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES,
+        Vec3d.ofCenter(context.getAbsolutePos(new BlockPos(2, 3, 7))));
+    player.setStackInHand(Hand.MAIN_HAND, boundTo(world, rig.site()));
+    final int heatBefore = rig.site().run().heat();
+    VaultEnemySupport.when(
+        context,
+        WAIT_TICKS,
+        () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+        "The room should be cased through the window",
+        () -> {
+          context.assertTrue(
+              rig.site().run().heat() == heatBefore,
+              "Casing from outside the ward should add no heat");
           rig.finish(player);
         });
   }

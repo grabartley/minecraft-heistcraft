@@ -41,7 +41,6 @@ import com.grahambartley.heistcraft.gate.GateLevers;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.network.ModNetworkingClient;
-import com.grahambartley.heistcraft.plan.BlueprintItem;
 import com.grahambartley.heistcraft.plan.BlueprintViewer;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
@@ -119,9 +118,7 @@ public class HeistCraftClient implements ClientModInitializer {
     CrewClient.register();
     MarkedGuards.register();
     BlueprintViewer.install(
-        stack ->
-            MinecraftClient.getInstance()
-                .setScreen(new BlueprintScreen(stack, BlueprintItem.recordOf(stack))));
+        hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));
     VaultHeatHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);

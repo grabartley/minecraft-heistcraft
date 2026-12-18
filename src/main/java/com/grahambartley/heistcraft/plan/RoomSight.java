@@ -48,7 +48,7 @@ public final class RoomSight {
             new RaycastContext(
                 eye,
                 target,
-                RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.ShapeType.VISUAL,
                 RaycastContext.FluidHandling.NONE,
                 player));
     return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(focus);

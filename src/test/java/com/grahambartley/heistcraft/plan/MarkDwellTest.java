@@ -30,9 +30,13 @@ class MarkDwellTest {
     for (int tick = 1; tick < MarkDwell.MARK_TICKS; tick++) {
       dwell.advance(Optional.of(GUARD));
     }
-    dwell.advance(Optional.of(OTHER));
-    assertEquals(1, dwell.ticks());
+    for (int tick = 1; tick < MarkDwell.MARK_TICKS; tick++) {
+      assertEquals(Optional.empty(), dwell.advance(Optional.of(OTHER)));
+    }
     dwell.advance(Optional.empty());
-    assertEquals(0, dwell.ticks());
+    for (int tick = 1; tick < MarkDwell.MARK_TICKS; tick++) {
+      assertEquals(Optional.empty(), dwell.advance(Optional.of(OTHER)));
+    }
+    assertEquals(Optional.of(OTHER), dwell.advance(Optional.of(OTHER)));
   }
 }

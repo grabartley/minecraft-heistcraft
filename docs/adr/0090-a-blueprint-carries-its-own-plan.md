@@ -17,7 +17,7 @@ A vault's site knew its bounds, wards and fixtures, but not its rooms, and nothi
 
 **The site counts its runs.** `VaultSite.runs` goes up each time the vault re-arms. A Blueprint stores the run it was bound on, so "out of date" is a number compare. It sits on the site, not the run, because the run's codec is full.
 
-**Casing is a sight check, not a crime.** A room is cased after 40 ticks in which the holder faces its middle within 45 degrees and a collider raycast reaches it from within 12 blocks, the same raycast guards see with. The 45 degree rule makes "look at the room" mean what it says. Casing never touches heat.
+**Casing is a sight check, not a crime.** A room is cased after 40 ticks in which the holder faces its middle within 45 degrees and a raycast reaches it from within 12 blocks. When the middle of the room is solid, the target moves to the nearest open cell within 4 blocks of it. The raycast uses the camera shape of each block, so glass blocks let a player case a room through a window, as they would see it, while panes and bars still block it. Spyglass marking uses the same raycast. The 45 degree rule makes "look at the room" mean what it says. Casing never touches heat.
 
 **Marks are server state shown as entity ids.** `GuardMarking` keeps marks in memory with an expiry, and every 5 ticks sends each player the ids of guards marked by anyone in their crew. The client outlines those ids through `MinecraftClient.hasOutline`. Marks end with the server, which is fine for a 60 second effect.
 
@@ -25,4 +25,5 @@ A vault's site knew its bounds, wards and fixtures, but not its rooms, and nothi
 
 - Watcher eyes (COOP-6) and side entries (WAYS-3) are not on the plan yet, because neither exists. They join as new `RoomMarkKind` values when they are built.
 - A room is as coarse as its jigsaw piece. A large piece reads as one room.
-- Nightborn also forces outlines through `hasOutline`, at the head of the method. HeistCraft changes only the return value, so both work together.
+- Nightborn also forces outlines through `hasOutline`, at the head of the method. HeistCraft changes only the return value, so both work together. Each mod decides who to outline from its own state, and the hook is one line in each, so there is nothing to share in minecraft-shared.
+- The map is drawn as a blueprint: a grid, frame and room outlines in light blue on blue paper, with white line icons and dashed white guard routes. The paper is a texture and the lines are drawn in code, so they stay one pixel wide at every map size.

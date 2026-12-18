@@ -1,14 +1,14 @@
 package com.grahambartley.heistcraft.plan;
 
 import java.util.concurrent.atomic.AtomicReference;
-import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
 
 @FunctionalInterface
 public interface BlueprintViewer {
 
-  AtomicReference<BlueprintViewer> INSTALLED = new AtomicReference<>(stack -> {});
+  AtomicReference<BlueprintViewer> INSTALLED = new AtomicReference<>(hand -> {});
 
-  void open(ItemStack blueprint);
+  void open(Hand hand);
 
   static void install(final BlueprintViewer viewer) {
     INSTALLED.set(viewer);

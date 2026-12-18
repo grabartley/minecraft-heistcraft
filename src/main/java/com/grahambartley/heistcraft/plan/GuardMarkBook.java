@@ -11,10 +11,10 @@ import net.minecraft.world.World;
 
 public final class GuardMarkBook {
 
-  private final Map<UUID, GuardMark> marks = new HashMap<>();
+  private final Map<Marked, GuardMark> marks = new HashMap<>();
 
   public void mark(final UUID guard, final GuardMark mark) {
-    marks.put(guard, mark);
+    marks.put(new Marked(guard, mark.marker()), mark);
   }
 
   public void prune(final long now, final Predicate<GuardMark> present) {
@@ -28,11 +28,9 @@ public final class GuardMarkBook {
         .collect(Collectors.toUnmodifiableSet());
   }
 
-  public boolean isEmpty() {
-    return marks.isEmpty();
-  }
-
   public void clear() {
     marks.clear();
   }
+
+  private record Marked(UUID guard, UUID marker) {}
 }

@@ -68,8 +68,7 @@ public final class BlueprintCasing {
     final VaultSites sites = VaultSites.of(world);
     BlueprintRecord record = BlueprintItem.recordOf(stack);
     if (!record.isBound()) {
-      final Optional<VaultSite> entered =
-          sites.at(player.getBlockPos()).filter(site -> !site.run().retired());
+      final Optional<VaultSite> entered = sites.wardAt(player.getBlockPos());
       if (entered.isEmpty()) {
         return;
       }

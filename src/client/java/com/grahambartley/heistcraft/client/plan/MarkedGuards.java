@@ -13,7 +13,7 @@ public final class MarkedGuards {
 
   public static void register() {
     ClientPlayConnectionEvents.DISCONNECT.register(
-        (handler, client) -> client.execute(() -> receive(new GuardMarksPayload(Set.of()))));
+        (handler, client) -> client.execute(() -> receive(GuardMarksPayload.NONE)));
   }
 
   public static void receive(final GuardMarksPayload payload) {

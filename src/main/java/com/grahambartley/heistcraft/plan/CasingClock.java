@@ -33,8 +33,4 @@ public final class CasingClock {
     cased.sort(Integer::compare);
     return cased;
   }
-
-  public int ticksOn(final int room) {
-    return watched.getOrDefault(room, 0);
-  }
 }

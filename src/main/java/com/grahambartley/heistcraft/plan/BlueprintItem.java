@@ -33,14 +33,13 @@ public final class BlueprintItem extends Item {
   public TypedActionResult<ItemStack> use(
       final World world, final PlayerEntity player, final Hand hand) {
     final ItemStack stack = player.getStackInHand(hand);
-    final BlueprintRecord record = recordOf(stack);
-    if (record.outOfDate()) {
-      if (world instanceof ServerWorld server) {
-        restart(server.getServer(), stack, record);
+    if (world instanceof ServerWorld server) {
+      refresh(server.getServer(), stack);
+      if (restart(server.getServer(), stack)) {
         player.sendMessage(BlueprintText.restarted(), true);
       }
-    } else if (world.isClient) {
-      BlueprintViewer.installed().open(stack);
+    } else if (!recordOf(stack).outOfDate()) {
+      BlueprintViewer.installed().open(hand);
     }
     return TypedActionResult.success(stack, world.isClient);
   }
@@ -65,10 +64,14 @@ public final class BlueprintItem extends Item {
         .ifPresent(checked -> stack.set(Blueprints.record(), checked));
   }
 
-  private static void restart(
-      final MinecraftServer server, final ItemStack stack, final BlueprintRecord record) {
-    siteOf(server, record)
-        .ifPresent(site -> stack.set(Blueprints.record(), record.restartedOn(site.runs())));
+  private static boolean restart(final MinecraftServer server, final ItemStack stack) {
+    final BlueprintRecord record = recordOf(stack);
+    if (!record.outOfDate()) {
+      return false;
+    }
+    final Optional<VaultSite> site = siteOf(server, record);
+    site.ifPresent(found -> stack.set(Blueprints.record(), record.restartedOn(found.runs())));
+    return site.isPresent();
   }
 
   static Optional<VaultSite> siteOf(final MinecraftServer server, final BlueprintRecord record) {

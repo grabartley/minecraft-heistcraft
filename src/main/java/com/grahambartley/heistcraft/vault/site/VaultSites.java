@@ -61,8 +61,14 @@ public final class VaultSites extends PersistentState {
   }
 
   public boolean warded(final BlockPos pos) {
-    return !byChunk.isEmpty()
-        && inChunk(new ChunkPos(pos)).stream().anyMatch(site -> site.warded(pos));
+    return wardAt(pos).isPresent();
+  }
+
+  public Optional<VaultSite> wardAt(final BlockPos pos) {
+    if (byChunk.isEmpty()) {
+      return Optional.empty();
+    }
+    return inChunk(new ChunkPos(pos)).stream().filter(site -> site.warded(pos)).findFirst();
   }
 
   public boolean scanned(final long chunk) {

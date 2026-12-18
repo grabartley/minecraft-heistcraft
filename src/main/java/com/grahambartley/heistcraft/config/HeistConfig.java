@@ -9,7 +9,7 @@ public record HeistConfig(int crewMaxSize, int suspicionGain, int markSeconds) {
   public static final int LOWEST_SUSPICION_GAIN = 10;
   public static final int HIGHEST_SUSPICION_GAIN = 500;
   public static final int DEFAULT_MARK_SECONDS = 60;
-  public static final int LOWEST_MARK_SECONDS = 5;
+  public static final int LOWEST_MARK_SECONDS = 10;
   public static final int HIGHEST_MARK_SECONDS = 600;
 
   public static final HeistConfig DEFAULT =

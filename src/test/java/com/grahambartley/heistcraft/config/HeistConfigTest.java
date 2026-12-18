@@ -32,8 +32,8 @@ class HeistConfigTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"0,5", "4,5", "5,5", "90,90", "600,600", "601,600"})
-  @DisplayName("the mark time is held between 5 and 600 seconds")
+  @CsvSource({"0,10", "9,10", "10,10", "90,90", "600,600", "601,600"})
+  @DisplayName("the mark time is held between 10 and 600 seconds")
   void markSecondsIsHeld(final int given, final int kept) {
     assertEquals(kept, HeistConfig.DEFAULT.withMarkSeconds(given).markSeconds());
   }

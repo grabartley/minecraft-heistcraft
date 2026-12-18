@@ -19,8 +19,4 @@ public final class MarkDwell {
     }
     return ticks == MARK_TICKS ? Optional.of(target) : Optional.empty();
   }
-
-  public int ticks() {
-    return ticks;
-  }
 }

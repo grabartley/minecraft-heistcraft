@@ -34,8 +34,8 @@ class CasingClockTest {
     final CasingClock clock = new CasingClock(0L);
     watch(clock, Set.of(1), CasingClock.CASE_TICKS - 1);
     clock.advance(Set.of());
-    assertEquals(0, clock.ticksOn(1));
     assertEquals(List.of(), watch(clock, Set.of(1), CasingClock.CASE_TICKS - 1));
+    assertEquals(List.of(1), clock.advance(Set.of(1)));
   }
 
   @Test

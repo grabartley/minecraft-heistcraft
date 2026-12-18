@@ -1,8 +1,10 @@
 package com.grahambartley.heistcraft.client.gui.blueprint;
 
 import com.grahambartley.heistcraft.client.sound.ClientSoundPlayer;
+import com.grahambartley.heistcraft.plan.BlueprintItem;
 import com.grahambartley.heistcraft.plan.BlueprintRecord;
 import com.grahambartley.heistcraft.plan.BlueprintText;
+import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.plan.CasedRoom;
 import com.grahambartley.heistcraft.plan.GuardRoute;
 import com.grahambartley.heistcraft.plan.RoomMark;
@@ -14,47 +16,54 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 
 public final class BlueprintScreen extends Screen {
 
-  public static final int INK = 0xFF3F2A14;
-  public static final int ROOM_FILL = 0x2A3F2A14;
-  public static final int OTHER_LEVEL = 0x403F2A14;
-  public static final int ROUTE = 0xFF8C2A1E;
+  public static final int CHALK = 0xFFF0F8FF;
+  public static final int LINE = 0xFF9ECFFF;
+  public static final int GRID = 0x2A9ECFFF;
+  public static final int ROOM_FILL = 0x269ECFFF;
+  public static final int OTHER_LEVEL = 0x669ECFFF;
+  private static final int GRID_STEP = 8;
+  private static final int FRAME_GAP = 4;
   private static final int MOST_SIZE = 256;
+  private static final float INSET_SHARE = 0.09f;
   private static final int BUTTON = 20;
   private static final int HOVER_REACH = 4;
 
-  private final BlueprintRecord record;
+  private final Hand hand;
+  private BlueprintRecord record = BlueprintRecord.BLANK;
   private int level;
   private int mapLeft;
   private int mapTop;
   private int mapSize;
+  private int inset;
   private BlueprintLayout layout;
   private ButtonWidget down;
   private ButtonWidget up;
 
-  public BlueprintScreen(final ItemStack blueprint, final BlueprintRecord record) {
-    super(blueprint.getName());
-    this.record = record;
+  public BlueprintScreen(final Hand hand) {
+    super(Blueprints.blueprint().getName());
+    this.hand = hand;
+  }
+
+  private Optional<ItemStack> held() {
+    return Optional.ofNullable(client)
+        .map(found -> found.player)
+        .map(player -> player.getStackInHand(hand))
+        .filter(stack -> stack.isOf(Blueprints.blueprint()));
   }
 
   @Override
   protected void init() {
+    record = held().map(BlueprintItem::recordOf).orElse(BlueprintRecord.BLANK);
     mapSize = Math.min(MOST_SIZE, Math.min(width - 20, height - BUTTON - 20));
     mapLeft = (width - mapSize) / 2;
     mapTop = (height - mapSize - BUTTON - 4) / 2;
-    final int inset = Math.round(mapSize * 0.09f);
-    final int titleRoom = textRenderer.fontHeight + 4;
-    final int ink = mapSize - inset * 2 - titleRoom;
-    layout =
-        BlueprintLayout.of(
-            record,
-            mapLeft + inset + (mapSize - inset * 2 - ink) / 2,
-            mapTop + inset + titleRoom,
-            ink);
-    level = Math.clamp(level, 0, layout.levels() - 1);
+    inset = Math.round(mapSize * INSET_SHARE);
+    layOut();
     final int buttonsY = mapTop + mapSize + 4;
     down =
         addDrawableChild(
@@ -67,6 +76,33 @@ public final class BlueprintScreen extends Screen {
                 .dimensions(mapLeft + mapSize - BUTTON, buttonsY, BUTTON, BUTTON)
                 .build());
     refreshButtons();
+  }
+
+  private void layOut() {
+    final int titleRoom = textRenderer.fontHeight + 4;
+    final int ink = mapSize - inset * 2 - titleRoom;
+    layout =
+        BlueprintLayout.of(
+            record,
+            mapLeft + inset + (mapSize - inset * 2 - ink) / 2,
+            mapTop + inset + titleRoom,
+            ink);
+    level = Math.clamp(level, 0, layout.levels() - 1);
+  }
+
+  @Override
+  public void tick() {
+    final Optional<ItemStack> stack = held();
+    if (stack.isEmpty()) {
+      close();
+      return;
+    }
+    final BlueprintRecord current = BlueprintItem.recordOf(stack.get());
+    if (!current.equals(record)) {
+      record = current;
+      layOut();
+      refreshButtons();
+    }
   }
 
   private void turnTo(final int target) {
@@ -101,19 +137,19 @@ public final class BlueprintScreen extends Screen {
       final DrawContext context, final int mouseX, final int mouseY, final float delta) {
     super.render(context, mouseX, mouseY, delta);
     context.drawTexture(
-        BlueprintSheet.MAP, mapLeft, mapTop, 0, 0, mapSize, mapSize, mapSize, mapSize);
-    final int inset = Math.round(mapSize * 0.09f);
+        BlueprintSheet.PAPER, mapLeft, mapTop, 0, 0, mapSize, mapSize, mapSize, mapSize);
+    drawDrafting(context);
     final Text heading = record.binding().map(BlueprintText::structure).orElse(getTitle());
     context.drawText(
         textRenderer,
         heading,
         mapLeft + (mapSize - textRenderer.getWidth(heading)) / 2,
         mapTop + inset,
-        INK,
+        CHALK,
         false);
     final Optional<Text> notice = notice();
     if (notice.isPresent()) {
-      drawNotice(context, notice.get(), inset);
+      drawNotice(context, notice.get());
     } else {
       drawPlan(context);
     }
@@ -140,11 +176,28 @@ public final class BlueprintScreen extends Screen {
     return Optional.empty();
   }
 
-  private void drawNotice(final DrawContext context, final Text notice, final int inset) {
+  private void drawNotice(final DrawContext context, final Text notice) {
     final int wrap = mapSize - inset * 2;
     final int lines = textRenderer.wrapLines(notice, wrap).size();
     final int y = mapTop + (mapSize - lines * textRenderer.fontHeight) / 2;
-    context.drawTextWrapped(textRenderer, notice, mapLeft + inset, y, wrap, INK);
+    context.drawTextWrapped(textRenderer, notice, mapLeft + inset, y, wrap, LINE);
+  }
+
+  private void drawDrafting(final DrawContext context) {
+    final int left = mapLeft + inset - FRAME_GAP;
+    final int top = mapTop + inset - FRAME_GAP;
+    final int right = mapLeft + mapSize - inset + FRAME_GAP;
+    final int bottom = mapTop + mapSize - inset + FRAME_GAP;
+    final int titleLine = mapTop + inset + textRenderer.fontHeight + 1;
+    for (int x = left + GRID_STEP; x < right; x += GRID_STEP) {
+      context.fill(x, titleLine + 1, x + 1, bottom, GRID);
+    }
+    for (int y = titleLine + GRID_STEP; y < bottom; y += GRID_STEP) {
+      context.fill(left + 1, y, right - 1, y + 1, GRID);
+    }
+    context.drawBorder(left, top, right - left, bottom - top, LINE);
+    context.drawBorder(left - 2, top - 2, right - left + 4, bottom - top + 4, LINE);
+    context.fill(left, titleLine, right, titleLine + 1, LINE);
   }
 
   private void drawPlan(final DrawContext context) {
@@ -157,7 +210,7 @@ public final class BlueprintScreen extends Screen {
       if (layout.onLevel(room, level)) {
         final BlueprintLayout.Rect rect = layout.rect(room.box());
         context.fill(rect.x1(), rect.y1(), rect.x2(), rect.y2(), ROOM_FILL);
-        outline(context, rect, INK);
+        outline(context, rect, LINE);
       }
     }
     for (final GuardRoute route : record.routes()) {
@@ -227,7 +280,7 @@ public final class BlueprintScreen extends Screen {
     int drawn = 0;
     while (true) {
       if ((drawn++ & 2) == 0) {
-        context.fill(x, y, x + 1, y + 1, ROUTE);
+        context.fill(x, y, x + 1, y + 1, CHALK);
       }
       if (x == x1 && y == y1) {
         return;

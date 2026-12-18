@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.failsafe.FailsafeCells;
 import com.grahambartley.heistcraft.vault.failsafe.RestoreJob;
@@ -86,7 +87,7 @@ public final class VaultChunkGameTest implements FabricGameTest {
     VaultRestoration.afterRearm(world, site);
     context.assertTrue(
         !world.isChunkLoaded(floor), "Starting a restore should not load anything on the spot");
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         180,
         () -> !VaultRestores.of(world).isRunning(site.key()),

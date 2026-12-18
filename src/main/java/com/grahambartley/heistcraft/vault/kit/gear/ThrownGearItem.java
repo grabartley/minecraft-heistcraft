@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.item.Throws;
 import java.util.function.BiFunction;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;

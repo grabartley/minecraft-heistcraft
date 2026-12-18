@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.explosive;
 
-import com.grahambartley.heistcraft.plan.SightLine;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -88,7 +87,7 @@ public final class GrenadeBursts {
             candidate ->
                 candidate.isAlive()
                     && FlashRules.reaches(candidate.getEyePos(), at)
-                    && SightLine.clear(world, candidate.getEyePos(), at))) {
+                    && Sight.clear(world, candidate.getEyePos(), at))) {
       if (seen instanceof PlayerEntity player) {
         if (GrenadeTargets.affects(world, thrower, player)
             && FlashRules.faces(player.getHeadYaw(), player.getPitch(), player.getEyePos(), at)) {

@@ -6,12 +6,12 @@ import com.grahambartley.heistcraft.explosive.ExplosiveBlockRule;
 import com.grahambartley.heistcraft.explosive.ExplosiveCloud;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.explosive.Explosives;
-import com.grahambartley.heistcraft.explosive.FlashRules;
 import com.grahambartley.heistcraft.explosive.Grenade;
 import com.grahambartley.heistcraft.explosive.GrenadeBursts;
 import com.grahambartley.heistcraft.explosive.GrenadeEntity;
 import com.grahambartley.heistcraft.explosive.StickyBombEntity;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.stun.Stuns;
@@ -20,7 +20,6 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -28,10 +27,12 @@ import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HuskEntity;
+import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.PigEntity;
@@ -41,6 +42,8 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.Team;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
@@ -48,36 +51,23 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.RaycastContext;
 
 public final class ExplosivesGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "explosives";
   private static final String PVP_OFF_BATCH = "explosives-pvp-off";
-  private static final String COOK_OFF_BATCH = "explosives-cook-off";
+  private static final String PVP_ON_BATCH = "explosives-pvp-on";
   private static final int JOIN_PROTECTION_TICKS = 60;
   private static final long PLAYER_READY = JOIN_PROTECTION_TICKS + 2;
   private static final BlockPos CENTRE = new BlockPos(4, 1, 4);
   private static final double NEAR_BOMB = 62.0;
   private static final double FAR_BOMB_STEP = 4.0;
-
-  private static void when(
-      final TestContext context,
-      final int ticksLeft,
-      final BooleanSupplier condition,
-      final String failure,
-      final Runnable then) {
-    if (condition.getAsBoolean()) {
-      then.run();
-    } else if (ticksLeft <= 0) {
-      context.assertTrue(false, failure);
-    } else {
-      context.waitAndRun(1, () -> when(context, ticksLeft - 1, condition, failure, then));
-    }
-  }
 
   private static Vec3d centreOf(final TestContext context, final BlockPos relative) {
     return Vec3d.ofCenter(context.getAbsolutePos(relative));
@@ -160,13 +150,13 @@ public final class ExplosivesGameTest implements FabricGameTest {
     world.getServer().setPvpEnabled(previousPvp);
   }
 
-  @BeforeBatch(batchId = COOK_OFF_BATCH)
+  @BeforeBatch(batchId = PVP_ON_BATCH)
   public void pvpOn(final ServerWorld world) {
     previousPvp = world.getServer().isPvpEnabled();
     world.getServer().setPvpEnabled(true);
   }
 
-  @AfterBatch(batchId = COOK_OFF_BATCH)
+  @AfterBatch(batchId = PVP_ON_BATCH)
   public void pvpOnDone(final ServerWorld world) {
     world.getServer().setPvpEnabled(previousPvp);
   }
@@ -208,18 +198,37 @@ public final class ExplosivesGameTest implements FabricGameTest {
   public void shrapnelHurtsACreatureInTheOpenAndSparesOneBehindAWall(final TestContext context) {
     final PigEntity open = context.spawnEntity(EntityType.PIG, CENTRE.east(3));
     final PigEntity covered = context.spawnEntity(EntityType.PIG, CENTRE.west(3));
-    open.setAiDisabled(true);
-    covered.setAiDisabled(true);
+    final PigEntity distant = context.spawnEntity(EntityType.PIG, new BlockPos(8, 1, 0));
+    for (final PigEntity pig : List.of(open, covered, distant)) {
+      pig.setAiDisabled(true);
+    }
     wall(context, CENTRE.west(1), Blocks.STONE);
-    final GrenadeEntity source = grenade(context, Grenade.FRAG, CENTRE, 1000);
-    GrenadeBursts.shrapnel(
-        context.getWorld(), centreOf(context, CENTRE).add(0.0, 0.5, 0.0), source, null);
+    final Vec3d burst = centreOf(context, CENTRE).add(0.0, 0.5, 0.0);
+    final Vec3d distantCentre = distant.getBoundingBox().getCenter();
     context.assertTrue(
-        open.getHealth() == open.getMaxHealth() - GrenadeBursts.SHRAPNEL_DAMAGE,
+        distantCentre.distanceTo(burst) > 5.5
+            && context
+                    .getWorld()
+                    .raycast(
+                        new RaycastContext(
+                            burst,
+                            distantCentre,
+                            RaycastContext.ShapeType.COLLIDER,
+                            RaycastContext.FluidHandling.NONE,
+                            distant))
+                    .getType()
+                == HitResult.Type.MISS,
+        "The distant pig should be in clear sight and past 5 blocks");
+    final GrenadeEntity source = grenade(context, Grenade.FRAG, CENTRE, 1000);
+    GrenadeBursts.shrapnel(context.getWorld(), burst, source, null);
+    context.assertTrue(
+        open.getHealth() == open.getMaxHealth() - 4.0f,
         "Shrapnel should take 4 health from an unarmoured pig in the open, left "
             + open.getHealth());
     context.assertTrue(
         covered.getHealth() == covered.getMaxHealth(), "A wall should stop the shrapnel");
+    context.assertTrue(
+        distant.getHealth() == distant.getMaxHealth(), "Shrapnel should not reach past 5 blocks");
     context.complete();
   }
 
@@ -246,7 +255,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
       zombie.setTarget(player);
     }
     context.assertTrue(
-        Stuns.blindFor(open) == FlashRules.BLIND_TICKS,
+        Stuns.blindFor(open) == 80,
         "A zombie in sight of the flash should be blind for 80 ticks, not " + Stuns.blindFor(open));
     context.assertTrue(open.getTarget() == null, "A blinded zombie should not take a target");
     context.assertTrue(Stuns.isBlind(glazed), "Glass should not shield a zombie from the flash");
@@ -277,7 +286,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final ExplosiveCloud gas =
         ExplosiveClouds.open(world, ExplosiveCloud.Kind.SLEEP_GAS, zombie.getEyePos(), null);
-    when(
+    TestWaits.when(
         context,
         5,
         () -> Stuns.isAsleep(zombie),
@@ -303,13 +312,13 @@ public final class ExplosivesGameTest implements FabricGameTest {
     ExplosiveClouds.affect(world, gas, zombie);
     ExplosiveClouds.affect(world, gas, player);
     context.assertTrue(
-        Stuns.asleepFor(zombie) == ExplosiveClouds.SLEEP_TICKS,
+        Stuns.asleepFor(zombie) == 1200,
         "Sleep gas should sleep a zombie for 1200 ticks, not " + Stuns.asleepFor(zombie));
     context.assertTrue(
-        lasts(player, StatusEffects.BLINDNESS) == ExplosiveClouds.GAS_EFFECT_TICKS
-            && lasts(player, StatusEffects.SLOWNESS) == ExplosiveClouds.GAS_EFFECT_TICKS,
+        lasts(player, StatusEffects.BLINDNESS) == 100
+            && lasts(player, StatusEffects.SLOWNESS) == 100,
         "Sleep gas should give a player 100 ticks of Blindness and Slowness");
-    context.expectEntityHasEffect(player, StatusEffects.SLOWNESS, ExplosiveClouds.SLOWNESS_IV);
+    context.expectEntityHasEffect(player, StatusEffects.SLOWNESS, 3);
     ConnectedTestPlayer.finish(context, player);
   }
 
@@ -392,7 +401,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     context.getWorld().spawnEntity(bomb);
     final BlockPos held = context.getAbsolutePos(target);
     final int floor = context.getAbsolutePos(CENTRE.down()).getY();
-    when(
+    TestWaits.when(
         context,
         30,
         bomb::stuck,
@@ -407,7 +416,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
               () -> {
                 context.assertTrue(bomb.getPos().equals(stuckAt), "A stuck bomb should not move");
                 context.setBlockState(target, Blocks.AIR);
-                when(
+                TestWaits.when(
                     context,
                     30,
                     () -> bomb.stuckBlock().filter(pos -> pos.getY() == floor).isPresent(),
@@ -432,7 +441,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     bomb.setPosition(start.x, start.y, start.z);
     bomb.setVelocity(0.6, 0.0, 0.0);
     context.getWorld().spawnEntity(bomb);
-    when(
+    TestWaits.when(
         context,
         30,
         () -> bomb.host().isPresent(),
@@ -463,7 +472,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     pig.setAiDisabled(true);
     pig.setYaw(0.0f);
     final StickyBombEntity bomb = thrownAt(context, pig);
-    when(
+    TestWaits.when(
         context,
         30,
         () -> bomb.host().isPresent(),
@@ -505,7 +514,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
   public void aStickyBombSticksToABoat(final TestContext context) {
     final BoatEntity boat = context.spawnEntity(EntityType.BOAT, CENTRE.east(2));
     final StickyBombEntity bomb = thrownAt(context, boat);
-    when(
+    TestWaits.when(
         context,
         30,
         () -> bomb.host().filter(boat.getUuid()::equals).isPresent(),
@@ -523,7 +532,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     pig.setAiDisabled(true);
     pig.setYaw(30.0f);
     final StickyBombEntity bomb = thrownAt(context, pig);
-    when(
+    TestWaits.when(
         context,
         30,
         () -> bomb.host().isPresent(),
@@ -573,7 +582,9 @@ public final class ExplosivesGameTest implements FabricGameTest {
     context.assertTrue(
         saved.getBoolean("resting") && again.getBoolean("resting"),
         "A resting grenade should stay at rest through a save");
-    context.assertTrue(loaded.grenade() == Grenade.SMOKE, "The saved grenade should keep its kind");
+    context.assertTrue(
+        loaded.grenade().filter(Grenade.SMOKE::equals).isPresent(),
+        "The saved grenade should keep its kind");
     context.complete();
   }
 
@@ -693,7 +704,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     bomb.setPosition(start.x, start.y, start.z);
     bomb.setVelocity(0.6, 0.0, 0.0);
     context.getWorld().spawnEntity(bomb);
-    when(
+    TestWaits.when(
         context,
         30,
         bomb::stuck,
@@ -748,7 +759,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
     rig.finish();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = COOK_OFF_BATCH, tickLimit = (int) PLAYER_READY + 20)
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = (int) PLAYER_READY + 20)
   public void aFragCookedPastItsFuseBurstsInHandAndHurtsTheHolder(final TestContext context) {
     final ServerPlayerEntity player =
         ConnectedTestPlayer.join(context).inSurvival().standingAt(context, CENTRE).player();
@@ -821,6 +832,215 @@ public final class ExplosivesGameTest implements FabricGameTest {
     context.assertTrue(
         farthest > 23.0 && farthest <= 24.0,
         "The best throw should land inside the 24th block, went " + farthest);
+    ConnectedTestPlayer.finish(context, thrower);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "explosives-ward-flash", tickLimit = 40)
+  public void aFlashInsideAWardRaisesAlarm(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+    GrenadeBursts.burst(
+        Grenade.FLASHBANG,
+        context.getWorld(),
+        centreOf(context, VaultTestRig.INSIDE),
+        grenade(context, Grenade.FLASHBANG, VaultTestRig.INSIDE, 1000),
+        null);
+    context.assertTrue(
+        rig.site().run().band() == HeatBand.ALARM, "A flash in a vault should raise alarm");
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "explosives-ward-quiet", tickLimit = 40)
+  public void smokeAndSleepGasInsideAWardRaiseNoHeat(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+    final ServerWorld world = context.getWorld();
+    final HeatBand before = rig.site().run().band();
+    final Vec3d at = centreOf(context, VaultTestRig.INSIDE);
+    final Vec3d cloudAt = at.add(0.0, 1.0, 0.0);
+    final Vec3d west = cloudAt.add(-6.0, 0.0, 0.0);
+    final Vec3d east = cloudAt.add(6.0, 0.0, 0.0);
+    for (final Grenade kind : List.of(Grenade.SMOKE, Grenade.SLEEP_GAS)) {
+      GrenadeBursts.burst(kind, world, at, grenade(context, kind, VaultTestRig.INSIDE, 1000), null);
+    }
+    context.assertTrue(
+        ExplosiveClouds.hides(world, west, east), "The smoke grenade should open a cloud");
+    context.assertTrue(
+        rig.site().run().band() == before, "Smoke and sleep gas should not raise the heat");
+    ExplosiveClouds.close(
+        world, ExplosiveCloud.opened(ExplosiveCloud.Kind.SMOKE, cloudAt, world.getTime(), null));
+    ExplosiveClouds.close(
+        world,
+        ExplosiveCloud.opened(ExplosiveCloud.Kind.SLEEP_GAS, cloudAt, world.getTime(), null));
+    context.assertFalse(ExplosiveClouds.hides(world, west, east), "The smoke should be closed");
+    rig.finish();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void smokeOpenedBetweenTwoMobsMakesOneDropItsTarget(final TestContext context) {
+    final ZombieEntity looker = stillZombie(context, new BlockPos(0, 1, 4));
+    final ZombieEntity target = stillZombie(context, new BlockPos(8, 1, 4));
+    final ServerWorld world = context.getWorld();
+    looker.setTarget(target);
+    context.waitAndRun(
+        3,
+        () -> {
+          context.assertTrue(
+              looker.getTarget() == target, "In clear air the zombie should keep its target");
+          final ExplosiveCloud smoke =
+              ExplosiveClouds.open(
+                  world,
+                  ExplosiveCloud.Kind.SMOKE,
+                  centreOf(context, CENTRE).add(0.0, 1.0, 0.0),
+                  null);
+          TestWaits.when(
+              context,
+              3,
+              () -> looker.getTarget() == null,
+              "Smoke between them should make the zombie drop its target",
+              () -> {
+                ExplosiveClouds.close(world, smoke);
+                context.complete();
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aFlashMakesAPiglinForgetItsAttackTarget(final TestContext context) {
+    final PiglinEntity piglin = context.spawnEntity(EntityType.PIGLIN, CENTRE.east(3));
+    piglin.setAiDisabled(true);
+    final ZombieEntity victim = stillZombie(context, CENTRE.west(3));
+    piglin.getBrain().remember(MemoryModuleType.ATTACK_TARGET, victim);
+    context.assertTrue(
+        piglin.getBrain().hasMemoryModule(MemoryModuleType.ATTACK_TARGET),
+        "The piglin should start with an attack target");
+    GrenadeBursts.burst(
+        Grenade.FLASHBANG,
+        context.getWorld(),
+        centreOf(context, CENTRE).add(0.0, 0.5, 0.0),
+        grenade(context, Grenade.FLASHBANG, CENTRE, 1000),
+        null);
+    context.assertFalse(
+        piglin.getBrain().hasMemoryModule(MemoryModuleType.ATTACK_TARGET),
+        "A flashed piglin should forget its attack target");
+    piglin.discard();
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aStickyBombFallsOffAHostThatDies(final TestContext context) {
+    final PigEntity pig = context.spawnEntity(EntityType.PIG, CENTRE.east(2));
+    pig.setAiDisabled(true);
+    final StickyBombEntity bomb = thrownAt(context, pig);
+    TestWaits.when(
+        context,
+        30,
+        () -> bomb.host().isPresent(),
+        "A sticky bomb should stick to the pig it hits",
+        () -> {
+          pig.kill();
+          context.waitAndRun(
+              1,
+              () -> {
+                context.assertTrue(
+                    bomb.host().isEmpty() && !bomb.hasNoGravity(),
+                    "A bomb should fall loose the tick its host dies");
+                bomb.discard();
+                context.complete();
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aStickyBombWaitsAMomentForAHostThatIsGoneThenFalls(final TestContext context) {
+    final PigEntity pig = context.spawnEntity(EntityType.PIG, CENTRE.east(2));
+    pig.setAiDisabled(true);
+    final StickyBombEntity bomb = thrownAt(context, pig);
+    TestWaits.when(
+        context,
+        30,
+        () -> bomb.host().isPresent(),
+        "A sticky bomb should stick to the pig it hits",
+        () -> {
+          pig.discard();
+          context.waitAndRun(
+              10,
+              () -> {
+                context.assertTrue(
+                    bomb.host().isPresent(),
+                    "A bomb should wait a moment for a host that is only out of sight");
+                TestWaits.when(
+                    context,
+                    15,
+                    () -> bomb.host().isEmpty() && !bomb.hasNoGravity(),
+                    "A bomb should fall once its host has been gone a second",
+                    () -> {
+                      bomb.discard();
+                      context.complete();
+                    });
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void switchingSlotWhileCookingPutsThePinBack(final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, CENTRE).player();
+    final ServerWorld world = context.getWorld();
+    player.getInventory().selectedSlot = 0;
+    final ItemStack frags = new ItemStack(Explosives.grenade(Grenade.FRAG), 3);
+    player.setStackInHand(Hand.MAIN_HAND, frags);
+    frags.use(world, player, Hand.MAIN_HAND);
+    hold(player, 10);
+    context.assertTrue(player.isUsingItem(), "The frag should be cooking");
+    player.getInventory().selectedSlot = 1;
+    hold(player, Grenade.FRAG.fuseTicks());
+    context.assertFalse(player.isUsingItem(), "Switching slot should stop the cook");
+    context.assertTrue(frags.getCount() == 3, "No frag should be spent or thrown");
+    context.assertTrue(
+        world
+            .getEntitiesByClass(GrenadeEntity.class, context.getTestBox().expand(4.0), e -> true)
+            .isEmpty(),
+        "No grenade should be thrown");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = 20)
+  public void withPvpOnAFlashBlindsAnotherPlayerFacingIt(final TestContext context) {
+    final Vec3d burst = centreOf(context, CENTRE).add(0.0, 0.5, 0.0);
+    final ServerPlayerEntity thrower = facingFrom(context, "thrower", CENTRE.east(3), burst);
+    final ServerPlayerEntity other = facingFrom(context, "other", CENTRE.west(3), burst);
+    GrenadeBursts.burst(
+        Grenade.FLASHBANG,
+        context.getWorld(),
+        burst,
+        grenade(context, Grenade.FLASHBANG, CENTRE, 1000),
+        thrower);
+    context.assertTrue(
+        other.hasStatusEffect(StatusEffects.BLINDNESS),
+        "With PvP on, a flash blinds another player facing it");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, other);
+    ConnectedTestPlayer.finish(context, thrower);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = 20)
+  public void aFlashSparesATeammateWhenFriendlyFireIsOff(final TestContext context) {
+    final Vec3d burst = centreOf(context, CENTRE).add(0.0, 0.5, 0.0);
+    final ServerPlayerEntity thrower = facingFrom(context, "thrower", CENTRE.east(3), burst);
+    final ServerPlayerEntity mate = facingFrom(context, "mate", CENTRE.west(3), burst);
+    final Scoreboard scoreboard = context.getWorld().getScoreboard();
+    final Team team = scoreboard.addTeam("flash_mates_" + context.getTick());
+    team.setFriendlyFireAllowed(false);
+    scoreboard.addScoreHolderToTeam(thrower.getNameForScoreboard(), team);
+    scoreboard.addScoreHolderToTeam(mate.getNameForScoreboard(), team);
+    GrenadeBursts.burst(
+        Grenade.FLASHBANG,
+        context.getWorld(),
+        burst,
+        grenade(context, Grenade.FLASHBANG, CENTRE, 1000),
+        thrower);
+    final boolean spared = !mate.hasStatusEffect(StatusEffects.BLINDNESS);
+    scoreboard.removeTeam(team);
+    context.assertTrue(spared, "A flash should spare a teammate when friendly fire is off");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
     ConnectedTestPlayer.finish(context, thrower);
   }
 }

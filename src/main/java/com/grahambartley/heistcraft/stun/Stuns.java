@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -44,7 +45,7 @@ public final class Stuns {
 
   public static void blind(final MobEntity mob, final int ticks) {
     stamp(mob, require(blindUntil), ticks);
-    mob.setTarget(null);
+    forgetTarget(mob);
   }
 
   public static boolean isAsleep(final Entity entity) {
@@ -69,12 +70,17 @@ public final class Stuns {
 
   public static void hold(final MobEntity mob) {
     mob.getNavigation().stop();
-    mob.setTarget(null);
+    forgetTarget(mob);
     mob.setJumping(false);
     mob.forwardSpeed = 0.0f;
     mob.sidewaysSpeed = 0.0f;
     mob.upwardSpeed = 0.0f;
     mob.setVelocity(0.0, Math.min(0.0, mob.getVelocity().y), 0.0);
+  }
+
+  public static void forgetTarget(final MobEntity mob) {
+    mob.setTarget(null);
+    mob.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
   }
 
   private static void stamp(final MobEntity mob, final AttachmentType<Long> type, final int ticks) {

@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.explosive;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
@@ -50,8 +51,8 @@ public class GrenadeEntity extends ThrownItemEntity {
     return Explosives.grenade(Grenade.FRAG);
   }
 
-  public Grenade grenade() {
-    return Explosives.grenadeOf(getStack().getItem()).orElse(Grenade.FRAG);
+  public Optional<Grenade> grenade() {
+    return Explosives.grenadeOf(getStack().getItem());
   }
 
   @Override
@@ -69,7 +70,7 @@ public class GrenadeEntity extends ThrownItemEntity {
     }
     if (getWorld() instanceof ServerWorld world && !isRemoved() && --fuse <= 0) {
       discard();
-      GrenadeBursts.burst(grenade(), world, getPos(), this, getOwner());
+      grenade().ifPresent(kind -> GrenadeBursts.burst(kind, world, getPos(), this, getOwner()));
     }
   }
 

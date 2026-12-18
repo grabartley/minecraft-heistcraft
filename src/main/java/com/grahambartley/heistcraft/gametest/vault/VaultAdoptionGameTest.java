@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -83,7 +84,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
     context.assertTrue(rig.site().run().retired(), "A cut short vault must not stay armed");
     context.assertTrue(!rig.site().warded(rig.site().wards().getFirst().getCenter()), "No ward");
     final VaultSite site = rig.site();
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         LIMIT - 20,
         () -> allScanned(world, site) && !VaultRetirements.of(world).isRunning(site.key()),
@@ -128,7 +129,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
     final WorldChunk chunk = world.getChunk(home.x, home.z);
     chunk.addStructureReference(structure, site.key());
     VaultAdoption.adopt(world, home);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         180,
         () -> sites.scanned(next.toLong()),
@@ -145,7 +146,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
     final ChunkPos middle = new ChunkPos(FAR + 80, FAR);
     context.assertTrue(!SiteChunks.editable(world, middle), "It should start unloaded");
     SiteChunks.request(world, middle);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         180,
         () -> {
@@ -210,7 +211,7 @@ public final class VaultAdoptionGameTest implements FabricGameTest {
         .addStructureReference(VaultStructureRig.structure(world, "waystation_plains"), site.key());
     VaultAdoption.adopt(world, home);
     final long nextInQueue = ChunkPos.toLong(home.x, home.z + 1);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         180,
         () -> sites.scanned(nextInQueue),

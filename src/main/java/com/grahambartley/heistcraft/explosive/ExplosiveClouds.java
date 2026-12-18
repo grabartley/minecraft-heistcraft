@@ -42,7 +42,7 @@ public final class ExplosiveClouds {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
   }
 
-  public static synchronized ExplosiveCloud open(
+  public static ExplosiveCloud open(
       final ServerWorld world,
       final ExplosiveCloud.Kind kind,
       final Vec3d at,
@@ -52,43 +52,29 @@ public final class ExplosiveClouds {
     return cloud;
   }
 
-  public static synchronized void close(final World world, final ExplosiveCloud cloud) {
+  public static void close(final World world, final ExplosiveCloud cloud) {
     final List<ExplosiveCloud> clouds = CLOUDS.get(world);
     if (clouds != null) {
       clouds.remove(cloud);
     }
   }
 
-  public static synchronized void clear() {
+  public static void clear() {
     CLOUDS.clear();
   }
 
   public static boolean hides(final World world, final Vec3d from, final Vec3d to) {
-    final List<ExplosiveCloud> clouds;
-    synchronized (ExplosiveClouds.class) {
-      clouds = CLOUDS.get(world);
-      if (clouds == null || clouds.isEmpty()) {
-        return false;
-      }
-      for (final ExplosiveCloud cloud : clouds) {
-        if (cloud.hides(from, to)) {
-          return true;
-        }
-      }
-    }
-    return false;
+    final List<ExplosiveCloud> clouds = CLOUDS.get(world);
+    return clouds != null && clouds.stream().anyMatch(cloud -> cloud.hides(from, to));
   }
 
   private static void tick(final ServerWorld world) {
-    final List<ExplosiveCloud> live;
-    synchronized (ExplosiveClouds.class) {
-      final List<ExplosiveCloud> clouds = CLOUDS.get(world);
-      if (clouds == null || clouds.isEmpty()) {
-        return;
-      }
-      clouds.removeIf(cloud -> cloud.expired(world.getTime()));
-      live = List.copyOf(clouds);
+    final List<ExplosiveCloud> clouds = CLOUDS.get(world);
+    if (clouds == null || clouds.isEmpty()) {
+      return;
     }
+    clouds.removeIf(cloud -> cloud.expired(world.getTime()));
+    final List<ExplosiveCloud> live = List.copyOf(clouds);
     for (final ExplosiveCloud cloud : live) {
       if (world.getTime() % PUFF_EVERY == 0) {
         puff(world, cloud);
@@ -129,7 +115,7 @@ public final class ExplosiveClouds {
             cloud.bounds().expand(SIGHT_REACH),
             candidate -> candidate.getTarget() != null)) {
       if (cloud.hides(mob.getEyePos(), mob.getTarget().getEyePos())) {
-        mob.setTarget(null);
+        Stuns.forgetTarget(mob);
       }
     }
   }

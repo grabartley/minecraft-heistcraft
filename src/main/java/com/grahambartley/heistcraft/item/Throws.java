@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.vault.kit.gear;
+package com.grahambartley.heistcraft.item;
 
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;

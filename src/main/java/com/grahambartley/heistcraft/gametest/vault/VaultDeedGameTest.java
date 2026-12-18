@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.KeyAccess;
@@ -315,7 +316,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
     VaultRetirement.abandon(world, rig.site());
     context.assertTrue(!rig.site().run().failsafeRunning(), "The clock should stop");
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "A retired site is quiet");
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         LIMIT - 20,
         () -> !VaultRestores.of(world).isRunning(key),
@@ -333,7 +334,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
     final long key = rig.site().key();
     VaultRestoration.afterFailsafe(world, rig.site());
     VaultSites.of(world).updateRun(key, run -> run.withHeat(70, HeatBand.ALARM).asRetired());
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         LIMIT - 20,
         () -> !VaultRestores.of(world).isRunning(key),
@@ -348,7 +349,7 @@ public final class VaultDeedGameTest implements FabricGameTest {
     final long key = rig.site().key();
     final BlockPos door = rig.door().origin();
     VaultRetirement.abandon(world, rig.site());
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         LIMIT - 20,
         () -> !VaultRetirements.of(world).isRunning(key),

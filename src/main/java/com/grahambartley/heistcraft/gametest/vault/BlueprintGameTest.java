@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.crew.CrewTestSupport;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.plan.BlueprintBinding;
@@ -123,7 +124,7 @@ public final class BlueprintGameTest implements FabricGameTest {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ServerPlayerEntity player = standingStill(context, "blueprint-binder", WATCHER);
     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Blueprints.blueprint()));
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         WAIT_TICKS - 10,
         () -> recordIn(player, Hand.MAIN_HAND).isBound(),
@@ -193,7 +194,7 @@ public final class BlueprintGameTest implements FabricGameTest {
         Vec3d.ofCenter(context.getAbsolutePos(new BlockPos(2, 3, 7))));
     player.setStackInHand(Hand.MAIN_HAND, boundTo(world, rig.site()));
     final int heatBefore = rig.site().run().heat();
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         WAIT_TICKS,
         () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
@@ -226,7 +227,7 @@ public final class BlueprintGameTest implements FabricGameTest {
             context.assertTrue(
                 recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
                 "A room should take two seconds to case"));
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         WAIT_TICKS,
         () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
@@ -272,7 +273,7 @@ public final class BlueprintGameTest implements FabricGameTest {
             context.assertTrue(
                 recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
                 "The second Blueprint should not keep the first one's casing time"));
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         WAIT_TICKS + 30,
         () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
@@ -289,7 +290,7 @@ public final class BlueprintGameTest implements FabricGameTest {
     final ItemStack blueprint = boundTo(world, rig.site());
     player.setStackInHand(Hand.MAIN_HAND, blueprint);
     VaultSites.of(world).update(rig.site().key(), VaultSite::rearmed);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         OUT_OF_DATE_TICKS,
         () -> recordIn(player, Hand.MAIN_HAND).outOfDate(),
@@ -322,7 +323,7 @@ public final class BlueprintGameTest implements FabricGameTest {
     marker.setStackInHand(Hand.OFF_HAND, boundTo(world, rig.site()));
     marker.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, guard.getEyePos());
     marker.setCurrentHand(Hand.MAIN_HAND);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         WAIT_TICKS - 10,
         () -> GuardMarking.seenBy(mate).contains(guard.getId()),

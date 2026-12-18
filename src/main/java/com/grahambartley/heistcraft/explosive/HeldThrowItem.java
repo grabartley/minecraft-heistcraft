@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
-import com.grahambartley.heistcraft.vault.kit.gear.Throws;
+import com.grahambartley.heistcraft.item.Throws;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;

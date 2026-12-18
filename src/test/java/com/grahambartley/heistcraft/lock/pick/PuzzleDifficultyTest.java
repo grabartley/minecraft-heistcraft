@@ -55,4 +55,50 @@ class PuzzleDifficultyTest {
         PickFit.of(lock, rating).applyTo(PuzzleDifficulty.of(lock)),
         PuzzleDifficulty.of(lock, rating));
   }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"GOLD,21,25", "COPPER,13,15", "IRON,7,9", "DIAMOND,5,7"})
+  @DisplayName(
+      "a Locksmith's sweet spot is the nearest width to 20% wider, and at least one step wider")
+  void locksmithWidensTheSweetSpot(final PickTier tier, final int width, final int widened) {
+    final PuzzleDifficulty lock = PuzzleDifficulty.of(tier);
+
+    assertEquals(width, lock.sweetWidth());
+    assertEquals(widened, lock.withLocksmithPerk().sweetWidth());
+    assertEquals(lock.reach(), lock.withLocksmithPerk().reach());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource({"GOLD,32", "COPPER,24", "IRON,20", "DIAMOND,19"})
+  @DisplayName("a Locksmith's pick takes a third longer to snap, so it snaps 25% less often")
+  void locksmithSnapsLessOften(final PickTier tier, final int ticks) {
+    assertEquals(ticks, PuzzleDifficulty.of(tier).withLocksmithPerk().ticksToSnap());
+  }
+
+  @ParameterizedTest(name = "{0} lock, {1} pick")
+  @CsvSource({"IRON,COPPER", "DIAMOND,IRON"})
+  @DisplayName("a Locksmith one tier under still gets a wider sweet spot than the narrowest")
+  void oneUnderStillWidens(final PickTier lock, final PickTier pick) {
+    final PuzzleDifficulty oneUnder = PuzzleDifficulty.of(lock, pick);
+
+    assertEquals(3, oneUnder.sweetWidth());
+    assertEquals(5, oneUnder.withLocksmithPerk().sweetWidth());
+  }
+
+  @Test
+  @DisplayName("a pick far under the lock keeps no sweet spot, even for a Locksmith")
+  void farUnderStaysShut() {
+    final PuzzleDifficulty farUnder = PuzzleDifficulty.of(PickTier.DIAMOND, PickTier.GOLD);
+
+    assertEquals(0, farUnder.withLocksmithPerk().sweetSpread());
+  }
+
+  @Test
+  @DisplayName("a Locksmith's sweet spot never outgrows the lock")
+  void widestStaysInside() {
+    final PuzzleDifficulty widest =
+        new PuzzleDifficulty(PuzzleDifficulty.WIDEST_SPREAD, PuzzleDifficulty.WIDEST_REACH, 1);
+
+    assertEquals(PuzzleDifficulty.WIDEST_SPREAD, widest.withLocksmithPerk().sweetSpread());
+  }
 }

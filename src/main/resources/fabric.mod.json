@@ -33,6 +33,7 @@
       "com.grahambartley.heistcraft.compat.emi.HeistCraftEmiPlugin"
     ],
     "fabric-gametest": [
+      "com.grahambartley.heistcraft.gametest.crew.CrewGameTest",
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultGroundGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLocateGameTest",

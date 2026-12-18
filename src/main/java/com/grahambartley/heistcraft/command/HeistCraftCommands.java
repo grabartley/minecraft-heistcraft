@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.config.option.CamouflageOptions;
 import com.grahambartley.heistcraft.config.option.FenceOptions;
 import com.grahambartley.heistcraft.config.option.GateLeverOptions;
 import com.grahambartley.heistcraft.config.option.HatchOptions;
+import com.grahambartley.heistcraft.config.option.HeistOptions;
 import com.grahambartley.heistcraft.config.option.LocksmithOptions;
 import com.grahambartley.heistcraft.config.option.LootOptions;
 import com.grahambartley.heistcraft.config.option.SwitchOptions;
@@ -46,10 +47,12 @@ public final class HeistCraftCommands {
             new OptionSectionCommands(executor, AlarmOptions.section()),
             new OptionSectionCommands(executor, LocksmithOptions.section()),
             new OptionSectionCommands(executor, VaultOptions.section()),
-            new OptionSectionCommands(executor, FenceOptions.section()));
+            new OptionSectionCommands(executor, FenceOptions.section()),
+            new OptionSectionCommands(executor, HeistOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());
+    root.then(CrewCommands.node());
     for (final ConfigCommandSection section : sections) {
       root.then(section.node());
     }

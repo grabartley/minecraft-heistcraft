@@ -7,6 +7,9 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
   public static final int WIDEST_SPREAD = 45;
   public static final int WIDEST_REACH = 90;
 
+  public static final double LOCKSMITH_SWEET_WIDTH = 1.2;
+  public static final double LOCKSMITH_SNAP_RATE = 0.75;
+
   public PuzzleDifficulty {
     if (sweetSpread < 0 || sweetSpread > WIDEST_SPREAD) {
       throw new IllegalArgumentException("A sweet spot must fit the lock: " + sweetSpread);
@@ -30,6 +33,19 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
 
   public static PuzzleDifficulty of(final PickTier lock, final PickTier rating) {
     return PickFit.of(lock, rating).applyTo(of(lock));
+  }
+
+  public PuzzleDifficulty withLocksmithPerk() {
+    return new PuzzleDifficulty(
+        locksmithSpread(), reach, (int) Math.round(ticksToSnap / LOCKSMITH_SNAP_RATE));
+  }
+
+  private int locksmithSpread() {
+    if (sweetSpread == 0) {
+      return 0;
+    }
+    final int nearest = (int) Math.round((sweetWidth() * LOCKSMITH_SWEET_WIDTH - 1) / 2);
+    return Math.min(Math.max(nearest, sweetSpread + 1), WIDEST_SPREAD);
   }
 
   public int sweetWidth() {

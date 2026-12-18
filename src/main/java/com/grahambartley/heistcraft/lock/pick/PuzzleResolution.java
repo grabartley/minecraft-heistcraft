@@ -110,7 +110,7 @@ public final class PuzzleResolution {
     }
     final PuzzleAttempt reloading =
         attempt.reloading(
-            PuzzleDifficulty.of(tier.get(), rating.get()),
+            PuzzlePicking.difficulty(player, tier.get(), rating.get()),
             rating.get(),
             Lockpicks.conditionOf(player.getMainHandStack()));
     PuzzleAttempts.shared().replace(player.getUuid(), reloading);

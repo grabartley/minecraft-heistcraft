@@ -12,12 +12,15 @@ import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -41,8 +44,12 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public static ConnectedTestPlayer join(final TestContext context) {
+    return join(context, PLAYER_NAME);
+  }
+
+  public static ConnectedTestPlayer join(final TestContext context, final String name) {
     final MinecraftServer server = context.getWorld().getServer();
-    final GameProfile profile = new GameProfile(UUID.randomUUID(), PLAYER_NAME);
+    final GameProfile profile = new GameProfile(UUID.randomUUID(), name);
     final ServerPlayerEntity player =
         new ServerPlayerEntity(
             server, context.getWorld(), profile, SyncedClientOptions.createDefault());
@@ -92,6 +99,31 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return stops;
+  }
+
+  public List<String> receivedMessageKeys() {
+    channel.flushOutbound();
+    final List<String> keys = new ArrayList<>();
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof GameMessageS2CPacket packet) {
+        collectKeys(packet.content(), keys);
+      }
+    }
+    return keys;
+  }
+
+  private static void collectKeys(final Text text, final List<String> keys) {
+    if (text.getContent() instanceof TranslatableTextContent translatable) {
+      keys.add(translatable.getKey());
+      for (final Object arg : translatable.getArgs()) {
+        if (arg instanceof Text nested) {
+          collectKeys(nested, keys);
+        }
+      }
+    }
+    for (final Text sibling : text.getSiblings()) {
+      collectKeys(sibling, keys);
+    }
   }
 
   public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {

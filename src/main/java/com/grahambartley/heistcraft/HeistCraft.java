@@ -11,6 +11,7 @@ import com.grahambartley.heistcraft.camouflage.CamouflagePick;
 import com.grahambartley.heistcraft.camouflage.CamouflageSync;
 import com.grahambartley.heistcraft.command.ConfigEditRequests;
 import com.grahambartley.heistcraft.command.HeistCraftCommands;
+import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.door.DoorEntityAdoption;
 import com.grahambartley.heistcraft.door.DoorOperationGates;
 import com.grahambartley.heistcraft.dye.DoorDyeRecipes;
@@ -114,6 +115,7 @@ public class HeistCraft implements ModInitializer {
     Hideouts.register();
     HideoutFences.register();
     AlarmListener.register();
+    CrewSync.register();
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> KeyholeCredits.shared().clear());
     DoorKnocking.register();
     ModCriteria.register();

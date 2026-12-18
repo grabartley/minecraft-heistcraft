@@ -28,6 +28,8 @@ public final class ConfigJsonSections {
   static final String KEY_HIDEOUT_CHANCE = "hideoutChance";
   static final String KEY_FENCE_PRICE_SCALE = "fencePriceScale";
   static final String KEY_STOLEN_ONLY = "stolenOnly";
+  static final String KEY_HEISTS = "heists";
+  static final String KEY_CREW_MAX_SIZE = "crewMaxSize";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -174,6 +176,14 @@ public final class ConfigJsonSections {
           HeistCraftConfig::withFence,
           ConfigJsonSections::fenceJson,
           ConfigJsonSections::readFence);
+
+  public static final ConfigJsonSection<HeistConfig> HEISTS =
+      new ConfigJsonSection<>(
+          KEY_HEISTS,
+          HeistCraftConfig::heists,
+          HeistCraftConfig::withHeists,
+          ConfigJsonSections::heistsJson,
+          ConfigJsonSections::readHeists);
 
   public static final ConfigJsonSection<GateLeverConfig> GATE_LEVERS =
       new ConfigJsonSection<>(
@@ -390,6 +400,16 @@ public final class ConfigJsonSections {
     section.addProperty(KEY_FENCE_PRICE_SCALE, config.fencePriceScale());
     section.addProperty(KEY_STOLEN_ONLY, config.stolenOnly());
     return section;
+  }
+
+  private static JsonObject heistsJson(final HeistConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_CREW_MAX_SIZE, config.crewMaxSize());
+    return section;
+  }
+
+  private static HeistConfig readHeists(final JsonObject object) {
+    return new HeistConfig(readInt(object, KEY_CREW_MAX_SIZE, HeistConfig.DEFAULT_CREW_MAX_SIZE));
   }
 
   private static FenceConfig readFence(final JsonObject object) {

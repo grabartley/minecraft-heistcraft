@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 public final class DrillRules {
 
   public static final int GUARD_RADIUS = 8;
+  public static final int MUSCLE_GUARD_RADIUS = 12;
   public static final int SOUND_EVERY_SECONDS = 2;
 
   private DrillRules() {}
@@ -16,8 +17,8 @@ public final class DrillRules {
     return metal == LockMetal.NETHERITE ? Verdict.NETHERITE : Verdict.MOUNT;
   }
 
-  public static boolean guards(final double squaredDistance) {
-    return squaredDistance <= (double) GUARD_RADIUS * GUARD_RADIUS;
+  public static boolean guards(final double squaredDistance, final int radius) {
+    return squaredDistance <= (double) radius * radius;
   }
 
   public static boolean isThrough(final int seconds, final int drillSeconds) {

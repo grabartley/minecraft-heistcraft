@@ -8,6 +8,7 @@ public final class HeistOptions {
 
   public static final String SECTION = "heists";
   public static final String CREW_MAX_SIZE = OptionIds.of(SECTION, "crewMaxSize");
+  public static final String SUSPICION_GAIN = OptionIds.of(SECTION, "suspicionGain");
 
   private static final List<ConfigOption<HeistCraftConfig>> OPTIONS =
       List.of(
@@ -17,8 +18,15 @@ public final class HeistOptions {
               HeistConfig.HIGHEST_CREW_MAX_SIZE,
               config -> config.heists().crewMaxSize(),
               (config, value) ->
+                  ConfigChange.accepted(config.withHeists(config.heists().withCrewMaxSize(value)))),
+          new IntOption<>(
+              SUSPICION_GAIN,
+              HeistConfig.LOWEST_SUSPICION_GAIN,
+              HeistConfig.HIGHEST_SUSPICION_GAIN,
+              config -> config.heists().suspicionGain(),
+              (config, value) ->
                   ConfigChange.accepted(
-                      config.withHeists(config.heists().withCrewMaxSize(value)))));
+                      config.withHeists(config.heists().withSuspicionGain(value)))));
 
   private static final ConfigSection<HeistCraftConfig> HEISTS_SECTION =
       new ConfigSection<>(SECTION, OPTIONS);

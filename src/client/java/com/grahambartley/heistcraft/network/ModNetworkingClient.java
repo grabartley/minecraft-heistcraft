@@ -44,6 +44,8 @@ public final class ModNetworkingClient {
     ClientPlayNetworking.registerGlobalReceiver(
         VaultHeatPayload.ID, (payload, context) -> VaultHeatHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
+        CoverPayload.ID, (payload, context) -> VaultHeatHud.receiveCover(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
         CrewSyncPayload.ID, (payload, context) -> CrewClient.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         RangedSoundPayload.ID,

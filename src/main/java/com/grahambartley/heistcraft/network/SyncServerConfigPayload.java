@@ -188,7 +188,12 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           BuiltInLockConfig::new);
 
   private static final PacketCodec<PacketByteBuf, HeistConfig> HEISTS =
-      PacketCodec.tuple(PacketCodecs.VAR_INT, HeistConfig::crewMaxSize, HeistConfig::new);
+      PacketCodec.tuple(
+          PacketCodecs.VAR_INT,
+          HeistConfig::crewMaxSize,
+          PacketCodecs.VAR_INT,
+          HeistConfig::suspicionGain,
+          HeistConfig::new);
 
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.vault.disguise.Disguises;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultPosting;
 import com.grahambartley.heistcraft.vault.site.VaultShift;
@@ -17,6 +18,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -162,6 +164,13 @@ public abstract class CountingOrderEntity extends IllagerEntity {
 
   public final boolean isOnAlert() {
     return site().map(site -> site.run().band().atLeast(HeatBand.STIRRING)).orElse(true);
+  }
+
+  public final boolean huntsOnSight(final LivingEntity target) {
+    return isOnAlert()
+        && !(target instanceof ServerPlayerEntity player
+            && getWorld() instanceof ServerWorld world
+            && Disguises.covered(world, player));
   }
 
   public void witnessedCrime() {}

@@ -45,8 +45,7 @@ public final class TurnkeyEntity extends CountingOrderEntity {
     goalSelector.add(9, new LookAroundGoal(this));
     targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(
-        2,
-        new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, target -> isOnAlert()));
+        2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, this::huntsOnSight));
   }
 
   @Override

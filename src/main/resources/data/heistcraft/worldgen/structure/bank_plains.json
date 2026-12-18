@@ -20,7 +20,6 @@
   "liquid_settings": "ignore_waterlogging",
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "wards": 3,
-  "cover": 3,
   "avoids": [
     {
       "other_set": "minecraft:villages",
@@ -31,7 +30,7 @@
       "chunk_count": 8
     }
   ],
-  "ground": {
+  "siting": {
     "entrance": {
       "piece": "/hall_",
       "x": 17,
@@ -39,6 +38,7 @@
       "z": 30,
       "facing": "south"
     },
-    "max_rise": 6
+    "max_rise": 6,
+    "cover": 3
   }
 }

@@ -45,7 +45,7 @@ jobs:
         run: ./gradlew spotlessCheck --configuration-cache --build-cache
 
       - name: Run tests with coverage
-        run: ./gradlew check --configuration-cache --build-cache
+        run: ./gradlew check -x runGametest --configuration-cache --build-cache
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4

@@ -92,6 +92,17 @@ class TemplateTest {
   }
 
   @Test
+  void carveFillsEveryUnsetCellInTheBandWithAir() {
+    t.set(1, 2, 1, "stone");
+    t.carve(1, 2);
+    assertNull(t.get(0, 0, 0));
+    assertEquals("minecraft:air", t.get(0, 1, 0));
+    assertEquals("minecraft:air", t.get(0, 2, 0));
+    assertEquals("minecraft:stone", t.get(1, 2, 1));
+    assertNull(t.get(0, 3, 0));
+  }
+
+  @Test
   void shellHollowsTheBoxAndLaysFloorAndCeiling() {
     t.shell(0, 0, 0, 4, 4, 4, "stone", "oak_planks", "glass");
     assertEquals("minecraft:stone", t.get(0, 2, 2));

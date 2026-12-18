@@ -1,0 +1,411 @@
+package com.grahambartley.heistcraft.gametest.vault;
+
+import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.gametest.AuditWorld;
+import com.grahambartley.heistcraft.gametest.audit.AuditFault;
+import com.grahambartley.heistcraft.gametest.audit.AuditGrid;
+import com.grahambartley.heistcraft.gametest.audit.AuditSite;
+import com.grahambartley.heistcraft.gametest.audit.GameCells;
+import com.grahambartley.heistcraft.gametest.audit.LayoutSites;
+import com.grahambartley.heistcraft.gametest.audit.PlacedPiece;
+import com.grahambartley.heistcraft.gametest.audit.ShapeBook;
+import com.grahambartley.heistcraft.gametest.audit.SiteRing;
+import com.grahambartley.heistcraft.gametest.audit.StructureAudit;
+import com.grahambartley.heistcraft.gametest.audit.Template;
+import com.grahambartley.heistcraft.gametest.audit.TemplateFiles;
+import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
+import com.grahambartley.heistcraft.vault.world.VaultAdoption;
+import com.grahambartley.heistcraft.vault.world.VaultStepPlan;
+import com.grahambartley.heistcraft.vault.world.VaultSteps;
+import com.grahambartley.heistcraft.vault.world.VaultStructure;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.TreeMap;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtSizeTracker;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerChunkManager;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.pool.SinglePoolElement;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.gen.chunk.placement.StructurePlacement;
+import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
+import net.minecraft.world.gen.structure.Structure;
+
+public final class SiteCheckGameTest implements FabricGameTest {
+
+  private static final String BATCH = "site-check";
+  private static final int LOAD_CHECK_TICKS = 10;
+  private static final int SITES_AT_ONCE = 3;
+  private static final int TICK_LIMIT = 200_000;
+  private static final int RING = 12;
+  private static final int ABOVE = 12;
+  private static final int LAST_RING = 24;
+  private static final long NANOS_PER_MILLI = 1_000_000;
+  private static final String HIDEOUT = "/hideout";
+  private static final String SHOP = "/locksmith_shop";
+  private static final List<String> VILLAGE_STYLES =
+      List.of("plains", "desert", "savanna", "snowy", "taiga");
+
+  private final GameCells cells = new GameCells();
+  private final LayoutSites layouts = new LayoutSites(new ShapeBook());
+  private final Map<Identifier, Template> templates = new HashMap<>();
+  private final Map<String, AuditFault> faults = new TreeMap<>();
+  private final List<String> audited = new ArrayList<>();
+  private static HeistCraftConfig original;
+
+  @BeforeBatch(batchId = BATCH)
+  public void structuresOn(final ServerWorld world) {
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    original = service.get();
+    service.update(
+        original
+            .withVaults(original.vaults().withVaultsEnabled(true))
+            .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
+    world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = true;
+  }
+
+  @AfterBatch(batchId = BATCH)
+  public void structuresBack(final ServerWorld world) {
+    world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = false;
+    ServerConfigHolder.service().orElseThrow().update(original);
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void everyStructureFitsItsGroundOnRealTerrain(final TestContext context) {
+    final MinecraftServer server = context.getWorld().getServer();
+    final List<Target> targets = new ArrayList<>();
+    vaults(server, targets);
+    villages(AuditWorld.SITE_OVERWORLD.of(server), targets);
+    awaitLoaded(context, targets.size(), new ArrayDeque<>(targets), new ArrayList<>());
+  }
+
+  private void awaitLoaded(
+      final TestContext context,
+      final int expected,
+      final Deque<Target> waiting,
+      final List<Target> loading) {
+    while (loading.size() < SITES_AT_ONCE && !waiting.isEmpty()) {
+      final Target next = waiting.poll();
+      next.forced(true);
+      loading.add(next);
+    }
+    for (final Target target : List.copyOf(loading)) {
+      if (target.loaded()) {
+        context.assertTrue(
+            target.builtAsPlanned(),
+            target.name()
+                + " was not built where the search found it at "
+                + target.start().getPos());
+        if (target.vault()) {
+          target.chunks().forEach(chunk -> VaultAdoption.adopt(target.world(), chunk));
+        }
+        audit(target.world(), target.name(), target.box(), target.pieces());
+        target.forced(false);
+        loading.remove(target);
+        audited.add(target.name());
+      }
+    }
+    if (!loading.isEmpty() || !waiting.isEmpty()) {
+      context.waitAndRun(LOAD_CHECK_TICKS, () -> awaitLoaded(context, expected, waiting, loading));
+      return;
+    }
+    context.assertTrue(
+        audited.size() == expected,
+        "Audited " + audited.size() + " of " + expected + " sites: " + audited);
+    faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
+    context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
+    context.complete();
+  }
+
+  private record Target(
+      String name,
+      ServerWorld world,
+      BlockBox box,
+      List<StructurePiece> pieces,
+      boolean vault,
+      Structure structure,
+      StructureStart start) {
+
+    boolean builtAsPlanned() {
+      final StructureStart built =
+          world.getChunk(start.getPos().x, start.getPos().z).getStructureStart(structure);
+      return built != null
+          && built.getBoundingBox().equals(start.getBoundingBox())
+          && built.getChildren().size() == start.getChildren().size();
+    }
+
+    List<ChunkPos> chunks() {
+      final List<ChunkPos> chunks = new ArrayList<>();
+      for (int x = (box.getMinX() - RING) >> 4; x <= (box.getMaxX() + RING) >> 4; x++) {
+        for (int z = (box.getMinZ() - RING) >> 4; z <= (box.getMaxZ() + RING) >> 4; z++) {
+          chunks.add(new ChunkPos(x, z));
+        }
+      }
+      return chunks;
+    }
+
+    void forced(final boolean forced) {
+      chunks().forEach(chunk -> world.setChunkForced(chunk.x, chunk.z, forced));
+    }
+
+    boolean loaded() {
+      return chunks().stream().allMatch(chunk -> world.isChunkLoaded(chunk.x, chunk.z));
+    }
+  }
+
+  private void vaults(final MinecraftServer server, final List<Target> targets) {
+    final ServerWorld overworld = AuditWorld.SITE_OVERWORLD.of(server);
+    final ServerWorld nether = AuditWorld.SITE_NETHER.of(server);
+    overworld
+        .getRegistryManager()
+        .get(RegistryKeys.STRUCTURE)
+        .streamEntries()
+        .filter(entry -> entry.value() instanceof VaultStructure)
+        .forEach(
+            entry -> {
+              final ServerWorld world = livesIn(entry.value(), nether) ? nether : overworld;
+              final String name = entry.registryKey().getValue().getPath();
+              final long began = System.nanoTime();
+              final StructureStart start =
+                  firstStart(world, entry, ignored -> true)
+                      .orElseThrow(
+                          () -> new IllegalStateException("No real " + name + " near the spawn"));
+              final long searched = (System.nanoTime() - began) / NANOS_PER_MILLI;
+              HeistCraft.LOGGER.info(
+                  "Located {} at {} in {} ms", name, start.getBoundingBox(), searched);
+              targets.add(
+                  new Target(
+                      name,
+                      world,
+                      start.getBoundingBox(),
+                      start.getChildren(),
+                      true,
+                      entry.value(),
+                      start));
+            });
+  }
+
+  private static boolean livesIn(final Structure structure, final ServerWorld world) {
+    return world.getChunkManager().getChunkGenerator().getBiomeSource().getBiomes().stream()
+        .anyMatch(structure.getValidBiomes()::contains);
+  }
+
+  private void villages(final ServerWorld world, final List<Target> targets) {
+    for (final String style : VILLAGE_STYLES) {
+      final RegistryEntry.Reference<Structure> village =
+          world
+              .getRegistryManager()
+              .get(RegistryKeys.STRUCTURE)
+              .getEntry(Identifier.ofVanilla("village_" + style))
+              .orElseThrow();
+      targets.add(piecesOf(world, "hideout_" + style, village, HIDEOUT));
+      targets.add(piecesOf(world, "locksmith_shop_" + style, village, SHOP));
+    }
+  }
+
+  private Target piecesOf(
+      final ServerWorld world,
+      final String name,
+      final RegistryEntry.Reference<Structure> village,
+      final String kind) {
+    final StructureStart start =
+        firstStart(world, village, found -> !pieces(found, kind).isEmpty()).orElseThrow();
+    final List<StructurePiece> pieces = pieces(start, kind);
+    final BlockBox box =
+        BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
+            .orElseThrow();
+    return new Target(name, world, box, pieces, false, village.value(), start);
+  }
+
+  private static List<StructurePiece> pieces(final StructureStart start, final String kind) {
+    return start.getChildren().stream()
+        .filter(piece -> templateOf(piece).filter(id -> id.getPath().endsWith(kind)).isPresent())
+        .toList();
+  }
+
+  private Optional<StructureStart> firstStart(
+      final ServerWorld world,
+      final RegistryEntry.Reference<Structure> structure,
+      final Predicate<StructureStart> wanted) {
+    final StructurePlacementCalculator calculator =
+        world.getChunkManager().getStructurePlacementCalculator();
+    final List<StructurePlacement> placements = calculator.getPlacements(structure);
+    final RandomSpreadStructurePlacement spread =
+        placements.stream()
+            .filter(RandomSpreadStructurePlacement.class::isInstance)
+            .map(RandomSpreadStructurePlacement.class::cast)
+            .findFirst()
+            .orElseThrow();
+    final int spacing = spread.getSpacing();
+    for (int ring = 0; ring <= LAST_RING; ring++) {
+      for (int x = -ring; x <= ring; x++) {
+        for (int z = -ring; z <= ring; z++) {
+          if (Math.max(Math.abs(x), Math.abs(z)) != ring) {
+            continue;
+          }
+          final ChunkPos chunk = spread.getStartChunk(world.getSeed(), x * spacing, z * spacing);
+          if (!spread.shouldGenerate(calculator, chunk.x, chunk.z)) {
+            continue;
+          }
+          final ServerChunkManager manager = world.getChunkManager();
+          final ChunkGenerator generator = manager.getChunkGenerator();
+          final StructureStart start =
+              structure
+                  .value()
+                  .createStructureStart(
+                      world.getRegistryManager(),
+                      generator,
+                      generator.getBiomeSource(),
+                      manager.getNoiseConfig(),
+                      world.getStructureTemplateManager(),
+                      world.getSeed(),
+                      chunk,
+                      0,
+                      world,
+                      structure.value().getValidBiomes()::contains);
+          if (start != null && start.hasChildren() && wanted.test(start)) {
+            return Optional.of(start);
+          }
+        }
+      }
+    }
+    return Optional.empty();
+  }
+
+  private void audit(
+      final ServerWorld world,
+      final String name,
+      final BlockBox box,
+      final List<StructurePiece> pieces) {
+    final AuditGrid grid =
+        new AuditGrid(
+            box.getMinX() - RING,
+            Math.max(world.getBottomY(), box.getMinY() - 2),
+            box.getMinZ() - RING,
+            box.getMaxX() + RING,
+            Math.min(world.getTopY() - 1, box.getMaxY() + ABOVE),
+            box.getMaxZ() + RING);
+    final BlockPos.Mutable pos = new BlockPos.Mutable();
+    for (int x = grid.minX(); x <= grid.maxX(); x++) {
+      for (int z = grid.minZ(); z <= grid.maxZ(); z++) {
+        for (int y = grid.minY(); y <= grid.maxY(); y++) {
+          final BlockState state = world.getBlockState(pos.set(x, y, z));
+          if (!state.isAir()) {
+            grid.put(x, y, z, cells.of(state));
+          }
+        }
+      }
+    }
+    final AuditSite site =
+        layouts.inWorld(
+            name, grid, placed(world, pieces), SiteRing.around(grid, roof(world)), cells);
+    pieces.stream()
+        .filter(VaultSteps.class::isInstance)
+        .flatMap(piece -> ((VaultSteps) piece).steps().stream())
+        .forEach(
+            step -> {
+              for (int y = step.ground() + 1;
+                  y <= step.tread().getY() + VaultStepPlan.HEADROOM;
+                  y++) {
+                site.markBuilt(step.tread().getX(), y, step.tread().getZ());
+              }
+            });
+    StructureAudit.walkRules(site);
+    StructureAudit.shapeRules(site);
+    site.faults()
+        .forEach(
+            fault ->
+                faults.putIfAbsent(
+                    fault.key(),
+                    new AuditFault(
+                        fault.rule(),
+                        fault.template(),
+                        fault.x(),
+                        fault.y(),
+                        fault.z(),
+                        fault.note() + " [" + name + "]")));
+  }
+
+  private static OptionalInt roof(final ServerWorld world) {
+    return world.getDimension().hasCeiling()
+        ? OptionalInt.of(world.getLogicalHeight() - 1)
+        : OptionalInt.empty();
+  }
+
+  private List<PlacedPiece> placed(final ServerWorld world, final List<StructurePiece> pieces) {
+    final List<PlacedPiece> placed = new ArrayList<>();
+    for (final StructurePiece piece : pieces) {
+      templateOf(piece)
+          .filter(id -> id.getNamespace().equals(HeistCraft.MOD_ID))
+          .ifPresent(
+              id -> {
+                final BlockBox box = piece.getBoundingBox();
+                placed.add(
+                    new PlacedPiece(
+                        template(world, id),
+                        ((PoolStructurePiece) piece).getRotation().ordinal(),
+                        box.getMinX(),
+                        box.getMinY(),
+                        box.getMinZ()));
+              });
+    }
+    return placed;
+  }
+
+  private static Optional<Identifier> templateOf(final StructurePiece piece) {
+    return piece instanceof PoolStructurePiece pool
+            && pool.getPoolElement() instanceof SinglePoolElement single
+        ? ((SinglePoolElementAccessor) single).heistCraft$location().left()
+        : Optional.empty();
+  }
+
+  private Template template(final ServerWorld world, final Identifier id) {
+    return templates.computeIfAbsent(
+        id,
+        key -> {
+          final Identifier file =
+              Identifier.of(key.getNamespace(), "structure/" + key.getPath() + ".nbt");
+          try (InputStream in =
+              world
+                  .getServer()
+                  .getResourceManager()
+                  .getResource(file)
+                  .orElseThrow()
+                  .getInputStream()) {
+            return TemplateFiles.parse(
+                key.getPath(), NbtIo.readCompressed(in, NbtSizeTracker.ofUnlimitedBytes()));
+          } catch (final IOException failure) {
+            throw new IllegalStateException("Cannot read " + file, failure);
+          }
+        });
+  }
+}

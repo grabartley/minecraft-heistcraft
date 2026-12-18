@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
@@ -21,6 +22,18 @@ public final class AuditSite {
   private final boolean buried;
   private final CellSource cells;
   private final BitSet insidePieces;
+  private static final Set<String> GROWTH =
+      Set.of(
+          "minecraft:glow_lichen",
+          "minecraft:snow",
+          "minecraft:short_grass",
+          "minecraft:tall_grass",
+          "minecraft:fern",
+          "minecraft:large_fern",
+          "minecraft:moss_carpet");
+  private final BitSet built;
+  private final BitSet builtEmpty;
+  private boolean placedInWorld;
   private AuditGrid openScene;
   private List<WalkMap> waysWalked;
   private final Set<String> faultKeys = new LinkedHashSet<>();
@@ -47,6 +60,8 @@ public final class AuditSite {
     this.buried = buried;
     this.cells = cells;
     insidePieces = new BitSet(grid.volume());
+    built = new BitSet(grid.volume());
+    builtEmpty = new BitSet(grid.volume());
     for (final PlacedPiece piece : pieces) {
       for (int x = piece.originX(); x <= piece.maxX(); x++) {
         for (int z = piece.originZ(); z <= piece.maxZ(); z++) {
@@ -55,7 +70,24 @@ public final class AuditSite {
           }
         }
       }
+      for (final Template.Block block : piece.template().blocks()) {
+        final int[] at = piece.world(block.x(), block.y(), block.z());
+        if (grid.contains(at[0], at[1], at[2])) {
+          built.set(grid.index(at[0], at[1], at[2]));
+          builtEmpty.set(
+              grid.index(at[0], at[1], at[2]), block.name().equals(AuditCell.AIR.block()));
+        }
+      }
     }
+  }
+
+  public boolean inWorld() {
+    return placedInWorld;
+  }
+
+  public AuditSite placedInWorld() {
+    placedInWorld = true;
+    return this;
   }
 
   public AuditGrid openScene() {
@@ -117,10 +149,62 @@ public final class AuditSite {
     return grid.contains(x, y, z) && insidePieces.get(grid.index(x, y, z));
   }
 
+  public boolean isTerrain(final int x, final int y, final int z) {
+    return grid.contains(x, y, z) && !built.get(grid.index(x, y, z));
+  }
+
+  public boolean grewIn(final int x, final int y, final int z) {
+    return placedInWorld
+        && grid.contains(x, y, z)
+        && builtEmpty.get(grid.index(x, y, z))
+        && grows(grid.at(x, y, z));
+  }
+
+  private static boolean grows(final AuditCell cell) {
+    return cell.named("_leaves")
+        || cell.named("vine")
+        || cell.named("vines")
+        || GROWTH.contains(cell.block());
+  }
+
+  private boolean isNaturalBlock(final int x, final int y, final int z) {
+    return placedInWorld && isTerrain(x, y, z) && !grid.at(x, y, z).isAir();
+  }
+
+  public void markBuilt(final int x, final int y, final int z) {
+    if (grid.contains(x, y, z)) {
+      built.set(grid.index(x, y, z));
+    }
+  }
+
+  public boolean holdsBuilt(final LongSet cells) {
+    return !placedInWorld
+        || cells
+            .longStream()
+            .anyMatch(
+                cell ->
+                    !isTerrain(WalkMap.keyX(cell), WalkMap.keyY(cell), WalkMap.keyZ(cell))
+                        || !isTerrain(
+                            WalkMap.keyX(cell), WalkMap.keyY(cell) - 1, WalkMap.keyZ(cell)));
+  }
+
+  public boolean builtNear(final int x, final int y, final int z, final int reach) {
+    for (int dx = -reach; dx <= reach; dx++) {
+      for (int dz = -reach; dz <= reach; dz++) {
+        for (int dy = -2; dy <= 1; dy++) {
+          if (grid.contains(x + dx, y + dy, z + dz) && !isTerrain(x + dx, y + dy, z + dz)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
   public void report(
       final AuditRule rule, final int x, final int y, final int z, final String note) {
     final PlacedPiece owner = ownerOf(x, y, z);
-    if (owner == null) {
+    if (owner == null || isNaturalBlock(x, y, z) || grewIn(x, y, z)) {
       return;
     }
     final int[] local = owner.local(x, y, z);
@@ -140,6 +224,31 @@ public final class AuditSite {
     } else {
       add(fault);
     }
+  }
+
+  public boolean excusesAnyOf(final AuditRule rule, final LongSet cells) {
+    for (final long cell : cells) {
+      final int x = WalkMap.keyX(cell);
+      final int y = WalkMap.keyY(cell);
+      final int z = WalkMap.keyZ(cell);
+      final PlacedPiece owner = ownerOf(x, y, z);
+      if (owner == null) {
+        continue;
+      }
+      final int[] local = owner.local(x, y, z);
+      for (final Template.Exemption exemption : owner.template().exemptions()) {
+        if (exemption.rule() == rule
+            && exemption.x() == local[0]
+            && exemption.y() == local[1]
+            && exemption.z() == local[2]) {
+          excused.add(
+              new AuditFault(rule, owner.template().path(), local[0], local[1], local[2], "")
+                  .key());
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   public void reportOne(final AuditRule rule, final List<int[]> cells, final String note) {

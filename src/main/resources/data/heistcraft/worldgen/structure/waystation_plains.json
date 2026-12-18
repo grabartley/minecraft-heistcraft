@@ -19,7 +19,6 @@
   "use_expansion_hack": false,
   "liquid_settings": "ignore_waterlogging",
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
-  "cover": 3,
   "avoids": [
     {
       "other_set": "minecraft:villages",
@@ -29,5 +28,16 @@
       "other_set": "minecraft:pillager_outposts",
       "chunk_count": 8
     }
-  ]
+  ],
+  "siting": {
+    "entrance": {
+      "piece": "/cabin_",
+      "x": 13,
+      "y": 1,
+      "z": 8,
+      "facing": "north"
+    },
+    "max_rise": 6,
+    "cover": 3
+  }
 }

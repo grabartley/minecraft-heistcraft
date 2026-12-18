@@ -9,7 +9,7 @@
       "spawns": []
     }
   },
-  "terrain_adaptation": "bury",
+  "terrain_adaptation": "none",
   "start_pool": "heistcraft:vault/mint/head",
   "size": 9,
   "start_height": {
@@ -36,20 +36,24 @@
       "rise": 3
     }
   ],
-  "approaches": [
-    {
-      "piece": "/mouth_",
-      "x": 0,
-      "y": 1,
-      "z": 3,
-      "facing": "west"
-    },
-    {
-      "piece": "/head_",
-      "x": 5,
-      "y": 0,
-      "z": 1,
-      "facing": "north"
-    }
-  ]
+  "siting": {
+    "doors": [
+      {
+        "piece": "/mouth_",
+        "x": 0,
+        "y": 1,
+        "z": 3,
+        "facing": "west",
+        "surface": true
+      },
+      {
+        "piece": "/head_",
+        "x": 5,
+        "y": 0,
+        "z": 1,
+        "facing": "north",
+        "surface": true
+      }
+    ]
+  }
 }

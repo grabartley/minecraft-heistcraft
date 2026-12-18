@@ -16,7 +16,6 @@ import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
-import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
@@ -25,13 +24,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
-import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
 import net.minecraft.world.gen.structure.JigsawStructure;
@@ -175,14 +170,17 @@ public final class VaultStructure extends Structure {
         startHeight.get(
             context.random(), new HeightContext(context.chunkGenerator(), context.world()));
     final BlockPos start = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
-    if (!hasItsFooting(context, start) || !isClearOfShunnedBiomes(context, start)) {
+    if (!isInItsBiome(context, start.up(biomeOffset))
+        || !hasItsFooting(context, start)
+        || !isClearOfShunnedBiomes(context, start)) {
       return Optional.empty();
     }
+    final VaultColumns blocks = VaultColumns.of(context);
     for (int attempt = 0; attempt < ROTATION_ATTEMPTS; attempt++) {
       final Optional<StructurePosition> whole =
           laidOutAt(context, start)
-              .flatMap(position -> onItsGround(context, position))
-              .flatMap(position -> whole(context, position));
+              .flatMap(position -> onItsGround(context, blocks, position))
+              .flatMap(position -> whole(context, blocks, position));
       if (whole.isPresent()) {
         return whole;
       }
@@ -204,11 +202,10 @@ public final class VaultStructure extends Structure {
             dimensionPadding,
             liquidSettings)
         .map(this::sampledAtBiomeOffset)
-        .filter(position -> isInItsBiome(context, position));
+        .filter(position -> isInItsBiome(context, position.position()));
   }
 
-  private static boolean isInItsBiome(final Context context, final StructurePosition position) {
-    final BlockPos sample = position.position();
+  private static boolean isInItsBiome(final Context context, final BlockPos sample) {
     return context
         .biomePredicate()
         .test(
@@ -223,7 +220,7 @@ public final class VaultStructure extends Structure {
   }
 
   private Optional<StructurePosition> whole(
-      final Context context, final StructurePosition position) {
+      final Context context, final VaultColumns blocks, final StructurePosition position) {
     final StructurePiecesCollector collector = position.generate();
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
@@ -237,15 +234,17 @@ public final class VaultStructure extends Structure {
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
-    return found >= rules.wards() && open && referenced
+    final boolean carried =
+        rules.footing().map(footing -> footing.carries(pieces, blocks)).orElse(true);
+    return found >= rules.wards() && open && referenced && carried
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();
   }
 
   private Optional<StructurePosition> onItsGround(
-      final Context context, final StructurePosition position) {
-    return rules.ground().isPresent()
-        ? rules.ground().get().settle(context, position)
+      final Context context, final VaultColumns blocks, final StructurePosition position) {
+    return rules.siting().isPresent()
+        ? rules.siting().get().settle(context, blocks, position)
         : Optional.of(position);
   }
 
@@ -271,56 +270,8 @@ public final class VaultStructure extends Structure {
     return new StructurePosition(position.position().up(biomeOffset), position.generator());
   }
 
-  @Override
-  public void postPlace(
-      final StructureWorldAccess world,
-      final StructureAccessor structures,
-      final ChunkGenerator generator,
-      final Random random,
-      final BlockBox chunkBox,
-      final ChunkPos chunk,
-      final StructurePiecesList pieces) {
-    if (rules.cover() > 0) {
-      final List<BlockBox> boxes =
-          pieces.pieces().stream().map(StructurePiece::getBoundingBox).toList();
-      pieces.pieces().stream()
-          .filter(VaultAdoption::isVaultRoom)
-          .forEach(
-              room ->
-                  VaultGroundCap.lay(world, chunkBox, room.getBoundingBox(), rules.cover(), boxes));
-      VaultLightWell.cut(
-          world,
-          chunkBox,
-          VaultWindows.near(
-              pieces.pieces(),
-              world.toServerWorld().getStructureTemplateManager(),
-              chunkBox.expand(VaultLightWell.DEPTH, 0, VaultLightWell.DEPTH)),
-          boxes);
-    }
-    for (final VaultApproachSpec approach : rules.approaches()) {
-      for (final StructurePiece piece : pieces.pieces()) {
-        approach
-            .on(piece)
-            .ifPresent(
-                found ->
-                    found.lay(
-                        world,
-                        chunkBox,
-                        pieces.pieces().stream().filter(other -> other != piece).toList()));
-      }
-    }
-  }
-
-  @Override
-  public BlockBox expandBoxIfShouldAdaptNoise(final BlockBox box) {
-    final BlockBox adapted = siteBounds(box);
-    return rules.approaches().isEmpty()
-        ? adapted
-        : adapted.encompass(VaultReach.reachingApproaches(box));
-  }
-
   public BlockBox siteBounds(final BlockBox pieces) {
-    return super.expandBoxIfShouldAdaptNoise(pieces);
+    return expandBoxIfShouldAdaptNoise(pieces);
   }
 
   @Override

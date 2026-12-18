@@ -13,52 +13,71 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
+import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.dimension.DimensionOptions;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
 import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
 import net.minecraft.world.level.UnmodifiableLevelProperties;
 
-public final class AuditOverworld {
+public enum AuditWorld {
+  OVERWORLD(
+      "audit_overworld",
+      DimensionTypes.OVERWORLD,
+      ChunkGeneratorSettings.OVERWORLD,
+      MultiNoiseBiomeSourceParameterLists.OVERWORLD),
+  SITE_OVERWORLD(
+      "site_overworld",
+      DimensionTypes.OVERWORLD,
+      ChunkGeneratorSettings.OVERWORLD,
+      MultiNoiseBiomeSourceParameterLists.OVERWORLD),
+  SITE_NETHER(
+      "site_nether",
+      DimensionTypes.THE_NETHER,
+      ChunkGeneratorSettings.NETHER,
+      MultiNoiseBiomeSourceParameterLists.NETHER);
 
-  private static final RegistryKey<World> KEY =
-      RegistryKey.of(RegistryKeys.WORLD, Identifier.of(HeistCraft.MOD_ID, "audit_overworld"));
+  private final RegistryKey<World> key;
+  private final RegistryKey<DimensionType> type;
+  private final RegistryKey<ChunkGeneratorSettings> settings;
+  private final RegistryKey<MultiNoiseBiomeSourceParameterList> biomes;
 
-  private AuditOverworld() {}
+  AuditWorld(
+      final String name,
+      final RegistryKey<DimensionType> type,
+      final RegistryKey<ChunkGeneratorSettings> settings,
+      final RegistryKey<MultiNoiseBiomeSourceParameterList> biomes) {
+    this.key = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(HeistCraft.MOD_ID, name));
+    this.type = type;
+    this.settings = settings;
+    this.biomes = biomes;
+  }
 
-  public static ServerWorld of(final MinecraftServer server) {
-    final ServerWorld existing = server.getWorld(KEY);
+  public ServerWorld of(final MinecraftServer server) {
+    final ServerWorld existing = server.getWorld(key);
     return existing != null ? existing : create(server);
   }
 
-  public static RegistryEntry<ChunkGeneratorSettings> settings(
-      final DynamicRegistryManager registries) {
-    return registries
-        .get(RegistryKeys.CHUNK_GENERATOR_SETTINGS)
-        .getEntry(ChunkGeneratorSettings.OVERWORLD)
-        .orElseThrow();
+  public RegistryEntry<ChunkGeneratorSettings> settings(final DynamicRegistryManager registries) {
+    return registries.get(RegistryKeys.CHUNK_GENERATOR_SETTINGS).getEntry(settings).orElseThrow();
   }
 
-  public static BiomeSource biomes(final DynamicRegistryManager registries) {
+  public BiomeSource biomes(final DynamicRegistryManager registries) {
     return MultiNoiseBiomeSource.create(
         registries
             .get(RegistryKeys.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
-            .getEntry(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
+            .getEntry(biomes)
             .orElseThrow());
   }
 
-  private static ServerWorld create(final MinecraftServer server) {
+  private ServerWorld create(final MinecraftServer server) {
     final DynamicRegistryManager registries = server.getRegistryManager();
-    final RegistryEntry<ChunkGeneratorSettings> settings = settings(registries);
-    final BiomeSource biomes = biomes(registries);
     final DimensionOptions options =
         new DimensionOptions(
-            registries
-                .get(RegistryKeys.DIMENSION_TYPE)
-                .getEntry(DimensionTypes.OVERWORLD)
-                .orElseThrow(),
-            new NoiseChunkGenerator(biomes, settings));
+            registries.get(RegistryKeys.DIMENSION_TYPE).getEntry(type).orElseThrow(),
+            new NoiseChunkGenerator(biomes(registries), settings(registries)));
     final ServerWorld world =
         new ServerWorld(
             server,
@@ -66,7 +85,7 @@ public final class AuditOverworld {
             server.session,
             new UnmodifiableLevelProperties(
                 server.getSaveProperties(), server.getSaveProperties().getMainWorldProperties()),
-            KEY,
+            key,
             options,
             WorldGenerationProgressLogger.noSpawnChunks(),
             false,
@@ -74,7 +93,7 @@ public final class AuditOverworld {
             List.of(),
             false,
             server.getOverworld().getRandomSequences());
-    server.worlds.put(KEY, world);
+    server.worlds.put(key, world);
     return world;
   }
 }

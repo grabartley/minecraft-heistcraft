@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.audit;
 
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +33,7 @@ final class ReachRule {
   private static final int LAMP_BELOW = 5;
   private static final int LAMP_ABOVE = 1;
   private static final int ROOF_SEARCH = 8;
+  private static final int CLEAR_OF_THE_STRUCTURE = 3;
 
   private ReachRule() {}
 
@@ -58,8 +60,7 @@ final class ReachRule {
     if (site.waysIn().isEmpty()) {
       return;
     }
-    final WalkMap stepped =
-        new Walker(open, Body.PLAYER, Stride.STEPS_ONLY).from(site.waysIn().getFirst());
+    final WalkMap stepped = new Walker(open, Body.PLAYER, Stride.STEPS_ONLY).from(stepStarts(site));
     for (final AuditFixture entrance : site.fixtures(VaultFixture.ENTRANCE)) {
       if (!stepped.reachesNear(entrance.x(), entrance.y(), entrance.z(), 0, 1, 1)) {
         site.report(
@@ -70,6 +71,24 @@ final class ReachRule {
             "the door can only be reached by jumping, not by walking up steps");
       }
     }
+  }
+
+  private static List<int[]> stepStarts(final AuditSite site) {
+    if (!site.inWorld()) {
+      return site.waysIn().getFirst();
+    }
+    final List<int[]> ground = new ArrayList<>();
+    for (final long cell : site.waysWalked().getFirst().cellsStood()) {
+      final int x = WalkMap.keyX(cell);
+      final int y = WalkMap.keyY(cell);
+      final int z = WalkMap.keyZ(cell);
+      if (site.isTerrain(x, y - 1, z)
+          && site.grid().at(x, y - 1, z).hasBody()
+          && !site.builtNear(x, y, z, CLEAR_OF_THE_STRUCTURE)) {
+        ground.add(new int[] {x, y, z});
+      }
+    }
+    return ground;
   }
 
   private static String describe(final List<int[]> way) {
@@ -165,7 +184,11 @@ final class ReachRule {
           nodes.addAll(pocket.nodes());
           final boolean isNew = pocket.cellsStood().longStream().noneMatch(seen::contains);
           seen.addAll(pocket.cellsStood());
-          if (isNew && !pocket.leaks() && hasOpenFloor(open, pocket)) {
+          if (isNew
+              && !pocket.leaks()
+              && hasOpenFloor(open, pocket)
+              && !site.excusesAnyOf(AuditRule.ROOM, pocket.cellsStood())
+              && site.holdsBuilt(pocket.cellsStood())) {
             site.report(
                 AuditRule.ROOM, x, y, z, "a room of " + pocket.cells() + " cells has no way in");
           }

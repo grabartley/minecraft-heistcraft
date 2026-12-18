@@ -9,6 +9,7 @@ import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.av
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.optional;
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.towns;
 
+import com.grahambartley.heistcraft.tools.structures.vaults.customs.CustomsHouse;
 import java.util.List;
 
 final class VaultPlacements {
@@ -52,7 +53,17 @@ final class VaultPlacements {
           96,
           0,
           HEIGHTMAP,
-          object("cover", COVER, "avoids", towns()));
+          object(
+              "avoids",
+              towns(),
+              "siting",
+              object(
+                  "entrance",
+                  object("piece", "/cabin_", "x", 13, "y", 1, "z", 8, "facing", "north"),
+                  "max_rise",
+                  GENTLE_RISE,
+                  "cover",
+                  COVER)));
     }
     data.spread(
         "waystation",
@@ -89,7 +100,12 @@ final class VaultPlacements {
           -14,
           HEIGHTMAP,
           object(
-              "cover", COVER,
+              "siting",
+                  object(
+                      "cover",
+                      COVER,
+                      "clear",
+                      array(object("piece", "/hall_", "y", CustomsHouse.HALL_FLOOR))),
               "avoids", towns(),
               "footing", object("y", 44, "block", MC + "stone", "reach", 12),
               "openings", array(object("piece", "/pier_", "block", MC + "water", "y", 62))));
@@ -131,7 +147,7 @@ final class VaultPlacements {
         "mint",
         "vault/mint/head",
         UNDERGROUND,
-        "bury",
+        "none",
         9,
         112,
         0,
@@ -139,10 +155,16 @@ final class VaultPlacements {
         object(
             "avoids", towns(),
             "openings", array(object("piece", "/mouth_", "block", MC + "air", "rise", 3)),
-            "approaches",
-                array(
-                    object("piece", "/mouth_", "x", 0, "y", 1, "z", 3, "facing", "west"),
-                    object("piece", "/head_", "x", 5, "y", 0, "z", 1, "facing", "north"))));
+            "siting",
+                object(
+                    "doors",
+                    array(
+                        object(
+                            "piece", "/mouth_", "x", 0, "y", 1, "z", 3, "facing", "west", "surface",
+                            true),
+                        object(
+                            "piece", "/head_", "x", 5, "y", 0, "z", 1, "facing", "north", "surface",
+                            true)))));
     data.spread("mint", "mint", List.of("mint"), 96, 30, 1740213);
     data.biomes(
         "mint",
@@ -182,16 +204,16 @@ final class VaultPlacements {
           object(
               "wards",
               3,
-              "cover",
-              COVER,
               "avoids",
               towns(),
-              "ground",
+              "siting",
               object(
                   "entrance",
                   object("piece", "/hall_", "x", 17, "y", 0, "z", 30, "facing", "south"),
                   "max_rise",
-                  GENTLE_RISE)));
+                  GENTLE_RISE,
+                  "cover",
+                  COVER)));
     }
     data.spread(
         "bank", "bank", List.of("bank_plains", "bank_desert", "bank_savanna"), 120, 36, 1740214);
@@ -216,7 +238,7 @@ final class VaultPlacements {
         "deep_reserve",
         "vault/deep_reserve/head",
         UNDERGROUND,
-        "bury",
+        "none",
         7,
         116,
         0,
@@ -228,7 +250,7 @@ final class VaultPlacements {
             -100,
             "dimension_padding",
             4,
-            "ground",
+            "siting",
             object(
                 "entrance",
                 object("piece", "/head_", "x", 7, "y", 0, "z", 12, "facing", "south"),
@@ -284,9 +306,21 @@ final class VaultPlacements {
             "avoids", array(avoid("nether_complexes", 8)),
             "shuns",
                 object("biomes", array(MC + "crimson_forest", MC + "warped_forest"), "reach", 96),
-            "footing", object("y", 31, "block", MC + "lava", "reach", 24),
-            "approaches",
-                array(object("piece", "/landing_", "x", 11, "y", 5, "z", 5, "facing", "east"))));
+            "footing",
+                object(
+                    "y",
+                    31,
+                    "block",
+                    MC + "lava",
+                    "reach",
+                    24,
+                    "body",
+                    object("shore", array("/landing_"))),
+            "siting",
+                object(
+                    "doors",
+                    array(
+                        object("piece", "/landing_", "x", 11, "y", 5, "z", 5, "facing", "east")))));
     data.spread("black_treasury", "black_treasury", List.of("black_treasury"), 108, 36, 1740216);
     data.biomes("black_treasury", "#" + MC + "is_nether", optional("#c:is_nether"));
   }

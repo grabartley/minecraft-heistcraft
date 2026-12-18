@@ -23,4 +23,11 @@ class MintHeadTest {
     assertEquals("minecraft:ladder[facing=north]", t.get(5, 3, 5));
     assertEquals("heistcraft:vault/mint/vent", t.jigsaws().get(0).pool());
   }
+
+  @Test
+  void opensIntoTheMineWithADoorwayRatherThanADoor() {
+    final Template t = MintHead.build("a");
+    assertEquals("minecraft:air", t.get(5, 1, 3));
+    assertEquals("minecraft:air", t.get(5, 2, 3));
+  }
 }

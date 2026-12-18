@@ -77,4 +77,12 @@ class GatehouseTest {
     assertEquals("minecraft:blackstone", Gatehouse.build("a").get(7, 35, 27));
     assertNull(Gatehouse.build("b").get(7, 35, 27));
   }
+
+  @Test
+  void clearsRockUpToItsRoofButLeavesTheCeilingForTheChains() {
+    final Template t = Gatehouse.build("a");
+    assertEquals("minecraft:air", t.get(0, 0, 0));
+    assertEquals("minecraft:air", t.get(0, GatehouseGrid.ROOF, 0));
+    assertNull(t.get(0, GatehouseGrid.ROOF + 1, 0));
+  }
 }

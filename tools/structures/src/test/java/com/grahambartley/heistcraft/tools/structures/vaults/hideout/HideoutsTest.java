@@ -36,7 +36,13 @@ class HideoutsTest {
   @Test
   void theDenHidesBelowAndJoinsTheVillageStreet() {
     final Template t = Hideouts.build("taiga", Hideouts.BIOMES.get("taiga"));
-    assertEquals("minecraft:lectern[facing=west,has_book=true,powered=false]", t.get(7, 1, 4));
+    assertEquals("minecraft:lectern[facing=west,has_book=true,powered=false]", t.get(7, 1, 6));
+    assertEquals("minecraft:dark_oak_slab[type=top]", t.get(5, 3, 1));
+    assertEquals("minecraft:dark_oak_slab[type=top]", t.get(7, 3, 7));
+    assertEquals("minecraft:bookshelf", t.get(5, 4, 1));
+    assertEquals(
+        "minecraft:spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]",
+        t.get(3, 1, 7));
     assertEquals("minecraft:jigsaw[orientation=west_up]", t.get(0, Hideouts.FLOOR, 4));
     assertEquals(
         "minecraft:building_entrance",

@@ -9,16 +9,13 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacement.ExclusionZone;
 
 public record VaultSiteRules(
     Optional<VaultFooting> footing,
-    Optional<VaultGround> ground,
+    Optional<VaultSiting> siting,
     int wards,
     List<VaultOpening> openings,
-    int cover,
-    List<VaultApproachSpec> approaches,
     List<ExclusionZone> avoids,
     Optional<VaultBiomeShun> shuns) {
 
   private static final int LARGEST_WARD_COUNT = 8;
-  private static final int DEEPEST_COVER = 32;
 
   public static final MapCodec<VaultSiteRules> MAP_CODEC =
       RecordCodecBuilder.mapCodec(
@@ -28,7 +25,7 @@ public record VaultSiteRules(
                       VaultFooting.CODEC
                           .optionalFieldOf("footing")
                           .forGetter(VaultSiteRules::footing),
-                      VaultGround.CODEC.optionalFieldOf("ground").forGetter(VaultSiteRules::ground),
+                      VaultSiting.CODEC.optionalFieldOf("siting").forGetter(VaultSiteRules::siting),
                       Codec.intRange(1, LARGEST_WARD_COUNT)
                           .optionalFieldOf("wards", 1)
                           .forGetter(VaultSiteRules::wards),
@@ -36,13 +33,6 @@ public record VaultSiteRules(
                           .listOf()
                           .optionalFieldOf("openings", List.of())
                           .forGetter(VaultSiteRules::openings),
-                      Codec.intRange(0, DEEPEST_COVER)
-                          .optionalFieldOf("cover", 0)
-                          .forGetter(VaultSiteRules::cover),
-                      VaultApproachSpec.CODEC
-                          .listOf()
-                          .optionalFieldOf("approaches", List.of())
-                          .forGetter(VaultSiteRules::approaches),
                       ExclusionZone.CODEC
                           .listOf()
                           .optionalFieldOf("avoids", List.of())

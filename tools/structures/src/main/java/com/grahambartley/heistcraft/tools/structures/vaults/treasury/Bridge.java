@@ -61,6 +61,7 @@ final class Bridge {
         "aligned",
         "north",
         0);
+    t.carve(0, H - 1);
     return t;
   }
 

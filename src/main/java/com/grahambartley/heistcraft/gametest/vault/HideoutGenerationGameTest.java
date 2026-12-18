@@ -5,7 +5,7 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.fence.Hideout;
 import com.grahambartley.heistcraft.fence.Hideouts;
-import com.grahambartley.heistcraft.gametest.AuditOverworld;
+import com.grahambartley.heistcraft.gametest.AuditWorld;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -41,7 +41,7 @@ public final class HideoutGenerationGameTest implements FabricGameTest {
   public void everyStyleOfVillageHoldsOneHideoutAtFullChance(final TestContext context) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final HeistCraftConfig original = service.get();
-    final ServerWorld world = AuditOverworld.of(context.getWorld().getServer());
+    final ServerWorld world = AuditWorld.OVERWORLD.of(context.getWorld().getServer());
     service.update(
         original
             .withVaults(original.vaults().withVaultsEnabled(true))

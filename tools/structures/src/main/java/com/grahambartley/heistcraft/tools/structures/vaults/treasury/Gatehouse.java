@@ -56,6 +56,7 @@ final class Gatehouse {
     GatehouseFittings.build(t);
     towers(t, variant);
     chainAnchors(t);
+    t.carve(0, ROOF);
     for (final Corbels corbels : corbelsOf(variant)) {
       for (final Pos cell : corbels.cells()) {
         t.exempt(cell.x(), cell.y(), cell.z(), "OVERHANG", corbels.reason());

@@ -44,6 +44,7 @@ public final class LayoutSites {
     }
     final OptionalInt ground = layout.structure().groundY();
     ground.ifPresent(height -> layGround(grid, height));
+    Joins.apply(grid, source);
     final AuditSite site =
         new AuditSite(
             layout.name(),
@@ -57,6 +58,32 @@ public final class LayoutSites {
             source);
     layout.problems().forEach(site::add);
     return site;
+  }
+
+  public AuditSite inWorld(
+      final String name,
+      final AuditGrid grid,
+      final List<PlacedPiece> pieces,
+      final List<int[]> ring,
+      final CellSource worldCells) {
+    final List<AuditFixture> fixtures = new ArrayList<>();
+    final List<SealedOpening> sealed = new ArrayList<>();
+    for (final PlacedPiece piece : pieces) {
+      for (final Template.Block block : piece.template().blocks()) {
+        collect(piece, block, fixtures, sealed);
+      }
+    }
+    return new AuditSite(
+            name,
+            grid,
+            pieces,
+            fixtures,
+            sealed,
+            List.of(ring),
+            OptionalInt.of(grid.minY()),
+            false,
+            worldCells)
+        .placedInWorld();
   }
 
   private static AuditGrid emptyGrid(final Layout layout) {
@@ -90,14 +117,23 @@ public final class LayoutSites {
       final List<AuditFixture> fixtures,
       final List<SealedOpening> sealed) {
     final int[] at = piece.world(block.x(), block.y(), block.z());
+    final AuditCell cell = collect(piece, block, fixtures, sealed);
+    grid.put(at[0], at[1], at[2], cell.is(MARKER) ? AuditCell.AIR : cell);
+  }
+
+  private AuditCell collect(
+      final PlacedPiece piece,
+      final Template.Block block,
+      final List<AuditFixture> fixtures,
+      final List<SealedOpening> sealed) {
+    final int[] at = piece.world(block.x(), block.y(), block.z());
     final AuditCell cell =
         block.name().equals(JIGSAW)
             ? parsed(block.jigsaw().finalState())
             : source.cell(block.name(), block.properties(), piece.turns());
     if (cell.is(MARKER)) {
       fixtures.add(markerFixture(cell, at));
-      grid.put(at[0], at[1], at[2], AuditCell.AIR);
-      return;
+      return cell;
     }
     if (cell.is(DOOR_SEED)) {
       final SealedOpening opening =
@@ -115,7 +151,7 @@ public final class LayoutSites {
     if (fixture != null) {
       fixtures.add(new AuditFixture(fixture, at[0], at[1], at[2]));
     }
-    grid.put(at[0], at[1], at[2], cell);
+    return cell;
   }
 
   private static VaultFixture fixtureOf(final AuditCell cell) {

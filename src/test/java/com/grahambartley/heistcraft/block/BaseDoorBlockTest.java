@@ -88,6 +88,15 @@ class BaseDoorBlockTest {
   }
 
   @Test
+  @DisplayName("as a structure block, a door reports the block set type it was built with")
+  void reportsItsBlockSetTypeAsAStructureBlock() {
+    final StructureBlock iron =
+        new AnimatedLeafDoorBlock(BlockSetType.IRON, AbstractBlock.Settings.create()) {};
+
+    assertSame(BlockSetType.IRON, iron.blockSetType());
+  }
+
+  @Test
   @DisplayName("a plain door leaves its open and close sound to its block set")
   void aPlainDoorUsesItsBlockSetSound() {
     assertFalse(

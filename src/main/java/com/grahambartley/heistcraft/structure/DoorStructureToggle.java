@@ -104,7 +104,7 @@ public final class DoorStructureToggle {
       final boolean open,
       final Entity opener) {
     if (!block.soundsItsOwnMovement()) {
-      final BlockSetType sounds = block.getBlockSetType();
+      final BlockSetType sounds = block.blockSetType();
       SoundPlayer.shared()
           .atBlock(
               world,

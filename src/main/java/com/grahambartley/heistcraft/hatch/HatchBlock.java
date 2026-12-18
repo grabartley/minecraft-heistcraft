@@ -69,7 +69,7 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
                   .group(
                       BlockSetType.CODEC
                           .fieldOf("block_set_type")
-                          .forGetter(HatchBlock::getBlockSetType),
+                          .forGetter(HatchBlock::blockSetType),
                       createSettingsCodec())
                   .apply(instance, HatchBlock::new));
 
@@ -102,7 +102,7 @@ public class HatchBlock extends Block implements BlockEntityProvider, AnimatedLe
   }
 
   @Override
-  public BlockSetType getBlockSetType() {
+  public BlockSetType blockSetType() {
     return blockSetType;
   }
 

@@ -65,7 +65,8 @@ public final class HeistGearGameTest implements FabricGameTest {
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
-  private static final BlockPos BOUNDARY_WALL = new BlockPos(2, 1, 0);
+  private static final BlockPos BOUNDARY_WALL = new BlockPos(2, 1, 1);
+  private static final BlockPos SHRUNK_SITE_CORNER = new BlockPos(0, 0, 1);
   private static final int ROLLS = 400;
   private static final List<String> RECIPES =
       List.of(
@@ -257,6 +258,7 @@ public final class HeistGearGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "heist-gear-burst-outside", tickLimit = 140)
   public void aBreachingChargeOnTheOutsideOfAVaultWallRaisesAlarm(final TestContext context) {
     final VaultTestRig rig = rig(context);
+    VaultEnemySupport.shrinkBounds(context, rig, SHRUNK_SITE_CORNER, VaultTestRig.WARD_MAX);
     context.setBlockState(BOUNDARY_WALL, Blocks.STONE);
     final ServerWorld world = context.getWorld();
     final BreachingChargeEntity charge =
@@ -265,6 +267,9 @@ public final class HeistGearGameTest implements FabricGameTest {
     context.assertTrue(
         !rig.site().bounds().contains(charge.getBlockPos()),
         "The charge should sit outside the vault for this test to mean anything");
+    context.assertTrue(
+        context.getTestBox().contains(charge.getPos()),
+        "The charge should sit inside the test area, where the game keeps entities ticking");
     world.spawnEntity(charge);
     VaultEnemySupport.when(
         context,

@@ -86,11 +86,6 @@ public final class BlueprintScreen extends Screen {
         : new BlueprintLayout.Rect(mapLeft + inset, top, mapLeft + inset + arrowWidth, bottom);
   }
 
-  private static boolean inside(
-      final BlueprintLayout.Rect rect, final double mouseX, final double mouseY) {
-    return mouseX >= rect.x1() && mouseX < rect.x2() && mouseY >= rect.y1() && mouseY < rect.y2();
-  }
-
   private boolean canTurn(final boolean forward) {
     return forward ? level < layout.levels() - 1 : level > 0;
   }
@@ -132,7 +127,7 @@ public final class BlueprintScreen extends Screen {
   public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
     if (button == 0 && layout.levels() > 1) {
       for (final boolean forward : new boolean[] {false, true}) {
-        if (inside(arrow(forward), mouseX, mouseY)) {
+        if (arrow(forward).contains(mouseX, mouseY)) {
           turnTo(level + (forward ? 1 : -1));
           return true;
         }
@@ -177,6 +172,9 @@ public final class BlueprintScreen extends Screen {
   }
 
   private void drawFooter(final DrawContext context, final int mouseX, final int mouseY) {
+    if (layout.levels() < 2 || notice().isPresent()) {
+      return;
+    }
     final int textY = footerLine() + 3;
     final Text label =
         Text.translatable(BlueprintText.key("screen.level"), level + 1, layout.levels());
@@ -187,13 +185,10 @@ public final class BlueprintScreen extends Screen {
         textY,
         LINE,
         false);
-    if (layout.levels() < 2) {
-      return;
-    }
     for (final boolean forward : new boolean[] {false, true}) {
       final BlueprintLayout.Rect rect = arrow(forward);
       final int color =
-          !canTurn(forward) ? OTHER_LEVEL : inside(rect, mouseX, mouseY) ? CHALK : LINE;
+          !canTurn(forward) ? OTHER_LEVEL : rect.contains(mouseX, mouseY) ? CHALK : LINE;
       context.drawText(textRenderer, forward ? ">" : "<", rect.x1() + 2, textY, color, false);
     }
   }
@@ -204,7 +199,7 @@ public final class BlueprintScreen extends Screen {
     final int boxWidth =
         lines.stream().mapToInt(textRenderer::getWidth).max().orElse(0) + TOOLTIP_PAD * 2;
     final int boxHeight = lines.size() * lineHeight + TOOLTIP_PAD * 2 - 1;
-    final int x = Math.min(mouseX + 10, width - boxWidth - 2);
+    final int x = Math.max(2, Math.min(mouseX + 10, width - boxWidth - 2));
     final int y = Math.clamp(mouseY - 6, 2, Math.max(2, height - boxHeight - 2));
     context.getMatrices().push();
     context.getMatrices().translate(0, 0, 400);

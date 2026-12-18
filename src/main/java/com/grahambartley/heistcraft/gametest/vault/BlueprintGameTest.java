@@ -54,6 +54,8 @@ public final class BlueprintGameTest implements FabricGameTest {
   private static final BlockPos PEEPER = new BlockPos(2, 1, 2);
   private static final int CASE_TICKS = 40;
   private static final int WAIT_TICKS = 120;
+  private static final int SWAP_TICK = 30;
+  private static final int OUT_OF_DATE_TICKS = 3;
 
   private static ServerPlayerEntity standingStill(
       final TestContext context, final String name, final BlockPos at) {
@@ -66,6 +68,20 @@ public final class BlueprintGameTest implements FabricGameTest {
 
   private static BlueprintRecord recordIn(final ServerPlayerEntity player, final Hand hand) {
     return BlueprintItem.recordOf(player.getStackInHand(hand));
+  }
+
+  private static void withHall(final TestContext context, final VaultTestRig rig) {
+    VaultSites.of(context.getWorld())
+        .update(
+            rig.site().key(),
+            site ->
+                site.withRooms(
+                    List.of(
+                        new VaultRoom(
+                            "bank.hall",
+                            BlockBox.create(
+                                context.getAbsolutePos(ROOM_MIN),
+                                context.getAbsolutePos(ROOM_MAX))))));
   }
 
   private static ItemStack boundTo(final ServerWorld world, final VaultSite site) {
@@ -194,17 +210,7 @@ public final class BlueprintGameTest implements FabricGameTest {
       final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ServerWorld world = context.getWorld();
-    VaultSites.of(world)
-        .update(
-            rig.site().key(),
-            site ->
-                site.withRooms(
-                    List.of(
-                        new VaultRoom(
-                            "bank.hall",
-                            BlockBox.create(
-                                context.getAbsolutePos(ROOM_MIN),
-                                context.getAbsolutePos(ROOM_MAX))))));
+    withHall(context, rig);
     context.setBlockState(TRIPWIRE, Blocks.TRIPWIRE);
     final ServerPlayerEntity player = standingStill(context, "blueprint-caser", WATCHER);
     player.lookAt(
@@ -241,7 +247,33 @@ public final class BlueprintGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 40)
+  public void swappingToAnotherBlueprintStartsTheCasingAgain(final TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
+    final ServerWorld world = context.getWorld();
+    withHall(context, rig);
+    final ServerPlayerEntity player = standingStill(context, "blueprint-swapper", WATCHER);
+    player.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES,
+        Vec3d.ofCenter(context.getAbsolutePos(new BlockPos(5, 2, 7))));
+    player.setStackInHand(Hand.MAIN_HAND, boundTo(world, rig.site()));
+    context.runAtTick(
+        SWAP_TICK, () -> player.setStackInHand(Hand.MAIN_HAND, boundTo(world, rig.site())));
+    context.runAtTick(
+        SWAP_TICK + CASE_TICKS - 10,
+        () ->
+            context.assertTrue(
+                recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+                "The second Blueprint should not keep the first one's casing time"));
+    VaultEnemySupport.when(
+        context,
+        WAIT_TICKS + 30,
+        () -> !recordIn(player, Hand.MAIN_HAND).rooms().isEmpty(),
+        "The second Blueprint should case the room after two seconds of its own",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS)
   public void aReArmedVaultPutsTheBlueprintOutOfDateUntilItIsUsedAgain(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ServerWorld world = context.getWorld();
@@ -250,18 +282,21 @@ public final class BlueprintGameTest implements FabricGameTest {
     final ItemStack blueprint = boundTo(world, rig.site());
     player.setStackInHand(Hand.MAIN_HAND, blueprint);
     VaultSites.of(world).update(rig.site().key(), VaultSite::rearmed);
-    BlueprintItem.refresh(world.getServer(), blueprint);
-    context.assertTrue(
-        BlueprintItem.recordOf(blueprint).outOfDate(),
-        "The Blueprint should be out of date once its vault re-arms");
-    blueprint.use(world, player, Hand.MAIN_HAND);
-    final BlueprintRecord restarted = recordIn(player, Hand.MAIN_HAND);
-    context.assertFalse(restarted.outOfDate(), "Using it should start a new casing");
-    context.assertTrue(
-        restarted.binding().orElseThrow().run() == rig.site().runs(),
-        "The new casing should follow the vault's current run");
-    context.assertTrue(restarted.rooms().isEmpty(), "A new casing should start empty");
-    rig.finish(player);
+    VaultEnemySupport.when(
+        context,
+        OUT_OF_DATE_TICKS,
+        () -> recordIn(player, Hand.MAIN_HAND).outOfDate(),
+        "The Blueprint should go out of date once its vault re-arms",
+        () -> {
+          player.getStackInHand(Hand.MAIN_HAND).use(world, player, Hand.MAIN_HAND);
+          final BlueprintRecord restarted = recordIn(player, Hand.MAIN_HAND);
+          context.assertFalse(restarted.outOfDate(), "Using it should start a new casing");
+          context.assertTrue(
+              restarted.binding().orElseThrow().run() == rig.site().runs(),
+              "The new casing should follow the vault's current run");
+          context.assertTrue(restarted.rooms().isEmpty(), "A new casing should start empty");
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS)

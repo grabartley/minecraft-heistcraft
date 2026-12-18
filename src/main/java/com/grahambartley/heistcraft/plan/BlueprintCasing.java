@@ -89,10 +89,8 @@ public final class BlueprintCasing {
       return;
     }
     final VaultSite site = VaultRooms.of(world, found.get());
-    final BlueprintRecord checked = record.checkedAgainst(site.runs());
-    if (!checked.equals(record)) {
-      stack.set(Blueprints.record(), checked);
-    }
+    BlueprintItem.refresh(world.getServer(), stack);
+    final BlueprintRecord checked = BlueprintItem.recordOf(stack);
     if (!checked.records()) {
       CLOCKS.remove(player.getUuid());
       return;

@@ -963,6 +963,7 @@
   "heistcraft.blueprint.screen.bell_pulls": "Tiradores de campana: %s",
   "heistcraft.blueprint.screen.tripwires": "Cables trampa: %s",
   "heistcraft.blueprint.screen.no_lock": "Sin cerradura",
+  "heistcraft.blueprint.screen.lock_count": "  %s: %s",
   "heistcraft.blueprint.screen.patrol": "Ronda: %s",
   "heistcraft.blueprint.screen.post": "Puesto: %s",
   "heistcraft.room.bank.cistern": "Aljibe",

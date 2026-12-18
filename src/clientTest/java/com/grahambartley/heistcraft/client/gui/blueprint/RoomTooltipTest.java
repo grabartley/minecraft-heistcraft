@@ -47,7 +47,8 @@ class RoomTooltipTest {
         List.of(
             "heistcraft.room.bank.hall",
             "heistcraft.blueprint.screen.doors",
-            "[item.heistcraft.iron_lock, heistcraft.blueprint.screen.no_lock]",
+            "heistcraft.blueprint.screen.lock_count",
+            "heistcraft.blueprint.screen.lock_count",
             "heistcraft.blueprint.screen.posts",
             "heistcraft.blueprint.screen.tripwires"),
         lines.stream().map(RoomTooltipTest::key).toList());
@@ -68,8 +69,33 @@ class RoomTooltipTest {
         List.of(
             "heistcraft.room.bank.vault_room_gold",
             "heistcraft.blueprint.screen.boxes",
-            "[item.heistcraft.gold_lock]"),
+            "heistcraft.blueprint.screen.lock_count"),
         RoomTooltip.of(room).stream().map(RoomTooltipTest::key).toList());
+  }
+
+  @Test
+  @DisplayName("locks of the same metal share one line with their count")
+  void groupedLocks() {
+    final CasedRoom room =
+        new CasedRoom(
+            0,
+            "bank.vault_room_gold",
+            new BlockBox(0, 0, 0, 4, 4, 4),
+            List.of(
+                RoomMark.locked(RoomMarkKind.BOX, BlockPos.ORIGIN, Optional.empty()),
+                RoomMark.locked(RoomMarkKind.BOX, new BlockPos(1, 0, 0), Optional.empty()),
+                RoomMark.locked(
+                    RoomMarkKind.BOX, new BlockPos(2, 0, 0), Optional.of(LockMetal.DIAMOND)),
+                RoomMark.locked(RoomMarkKind.BOX, new BlockPos(3, 0, 0), Optional.empty())));
+    final List<Text> lines = RoomTooltip.of(room);
+    assertEquals(4, lines.size());
+    assertEquals(List.of("heistcraft.blueprint.screen.no_lock", 3L), lockLine(lines.get(2)));
+    assertEquals(List.of("item.heistcraft.diamond_lock", 1L), lockLine(lines.get(3)));
+  }
+
+  private static List<Object> lockLine(final Text line) {
+    final Object[] args = ((TranslatableTextContent) line.getContent()).getArgs();
+    return List.of(key((Text) args[0]), args[1]);
   }
 
   @Test

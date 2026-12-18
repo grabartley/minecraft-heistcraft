@@ -963,6 +963,7 @@
   "heistcraft.blueprint.screen.bell_pulls": "钟绳：%s",
   "heistcraft.blueprint.screen.tripwires": "绊线：%s",
   "heistcraft.blueprint.screen.no_lock": "无锁",
+  "heistcraft.blueprint.screen.lock_count": "  %s：%s",
   "heistcraft.blueprint.screen.patrol": "巡逻：%s",
   "heistcraft.blueprint.screen.post": "岗位：%s",
   "heistcraft.room.bank.cistern": "蓄水池",

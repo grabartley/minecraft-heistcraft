@@ -963,6 +963,7 @@
   "heistcraft.blueprint.screen.bell_pulls": "Puxadores de sino: %s",
   "heistcraft.blueprint.screen.tripwires": "Fios de armadilha: %s",
   "heistcraft.blueprint.screen.no_lock": "Sem fechadura",
+  "heistcraft.blueprint.screen.lock_count": "  %s: %s",
   "heistcraft.blueprint.screen.patrol": "Ronda: %s",
   "heistcraft.blueprint.screen.post": "Posto: %s",
   "heistcraft.room.bank.cistern": "Cisterna",

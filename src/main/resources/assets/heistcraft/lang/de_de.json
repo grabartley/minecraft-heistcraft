@@ -963,6 +963,7 @@
   "heistcraft.blueprint.screen.bell_pulls": "Glockenzüge: %s",
   "heistcraft.blueprint.screen.tripwires": "Stolperdrähte: %s",
   "heistcraft.blueprint.screen.no_lock": "Kein Schloss",
+  "heistcraft.blueprint.screen.lock_count": "  %s: %s",
   "heistcraft.blueprint.screen.patrol": "Streife: %s",
   "heistcraft.blueprint.screen.post": "Posten: %s",
   "heistcraft.room.bank.cistern": "Zisterne",

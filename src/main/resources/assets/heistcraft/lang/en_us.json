@@ -963,6 +963,7 @@
   "heistcraft.blueprint.screen.bell_pulls": "Bell pulls: %s",
   "heistcraft.blueprint.screen.tripwires": "Tripwires: %s",
   "heistcraft.blueprint.screen.no_lock": "No lock",
+  "heistcraft.blueprint.screen.lock_count": "  %s: %s",
   "heistcraft.blueprint.screen.patrol": "%s patrol",
   "heistcraft.blueprint.screen.post": "%s post",
   "heistcraft.room.bank.cistern": "Cistern",

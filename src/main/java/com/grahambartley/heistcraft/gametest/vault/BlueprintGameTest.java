@@ -47,6 +47,7 @@ public final class BlueprintGameTest implements FabricGameTest {
   private static final BlockPos ROOM_MAX = new BlockPos(8, 4, 8);
   private static final BlockPos TRIPWIRE = new BlockPos(6, 1, 8);
   private static final BlockPos WATCHER = new BlockPos(1, 1, 6);
+  private static final BlockPos TRAPDOOR = new BlockPos(3, 1, 8);
   private static final BlockPos GUARD_POST = new BlockPos(6, 1, 7);
   private static final BlockPos WINDOW_ROOM_MIN = new BlockPos(0, 1, 5);
   private static final BlockPos WINDOW_ROOM_MAX = new BlockPos(4, 4, 8);
@@ -206,12 +207,13 @@ public final class BlueprintGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 40)
-  public void lookingAtARoomForTwoSecondsCasesItWithItsLocksAndTripwires(
+  public void lookingAtARoomForTwoSecondsCasesItsLockedDoorsAndTripwiresButNotItsTrapdoors(
       final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ServerWorld world = context.getWorld();
     withHall(context, rig);
     context.setBlockState(TRIPWIRE, Blocks.TRIPWIRE);
+    context.setBlockState(TRAPDOOR, Blocks.IRON_TRAPDOOR);
     final ServerPlayerEntity player = standingStill(context, "blueprint-caser", WATCHER);
     player.lookAt(
         EntityAnchorArgumentType.EntityAnchor.EYES,
@@ -241,6 +243,11 @@ public final class BlueprintGameTest implements FabricGameTest {
               room.marks(RoomMarkKind.DOOR).stream()
                   .anyMatch(door -> door.metal().equals(Optional.of(LockMetal.IRON))),
               "The sealed door should be on the plan with its iron lock, got " + room.marks());
+          context.assertFalse(
+              room.marks(RoomMarkKind.DOOR).stream()
+                  .map(RoomMark::pos)
+                  .anyMatch(context.getAbsolutePos(TRAPDOOR)::equals),
+              "An unlocked trapdoor should not be on the plan, got " + room.marks());
           context.assertTrue(
               rig.site().run().heat() == heatBefore, "Casing a room should add no heat");
           rig.finish(player);

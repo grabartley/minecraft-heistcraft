@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -50,7 +51,12 @@ public final class RoomSurvey {
       if (state.isOf(Blocks.TRIPWIRE)) {
         marks.add(RoomMark.of(RoomMarkKind.TRIPWIRE, cell));
       } else if (AttachmentHolders.holds(state.getBlock())) {
-        LockAnchor.of(world, cell).ifPresent(doors::add);
+        LockAnchor.of(world, cell)
+            .filter(
+                anchor ->
+                    !(state.getBlock() instanceof TrapdoorBlock)
+                        || DoorLocks.at(world, anchor).isPresent())
+            .ifPresent(doors::add);
       }
     }
     for (final BlockPos door : doors) {

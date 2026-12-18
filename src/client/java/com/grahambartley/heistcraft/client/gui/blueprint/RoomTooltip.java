@@ -7,9 +7,11 @@ import com.grahambartley.heistcraft.plan.GuardRoute;
 import com.grahambartley.heistcraft.plan.RoomMark;
 import com.grahambartley.heistcraft.plan.RoomMarkKind;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import net.minecraft.text.MutableText;
+import java.util.stream.Collectors;
 import net.minecraft.text.Text;
 
 public final class RoomTooltip {
@@ -28,7 +30,7 @@ public final class RoomTooltip {
       }
       lines.add(Text.translatable(BlueprintText.key("screen." + countKey(kind)), count));
       if (LOCKED.contains(kind)) {
-        lines.add(locks(room.marks(kind)));
+        lines.addAll(locks(room.marks(kind)));
       }
     }
     return lines;
@@ -50,15 +52,17 @@ public final class RoomTooltip {
     };
   }
 
-  private static Text locks(final List<RoomMark> marks) {
-    final MutableText line = Text.literal("  ");
-    for (int index = 0; index < marks.size(); index++) {
-      if (index > 0) {
-        line.append(", ");
-      }
-      line.append(lockName(marks.get(index).metal()));
-    }
-    return line;
+  private static List<Text> locks(final List<RoomMark> marks) {
+    final Map<Optional<LockMetal>, Long> counts =
+        marks.stream()
+            .collect(
+                Collectors.groupingBy(RoomMark::metal, LinkedHashMap::new, Collectors.counting()));
+    final List<Text> lines = new ArrayList<>();
+    counts.forEach(
+        (metal, count) ->
+            lines.add(
+                Text.translatable(BlueprintText.key("screen.lock_count"), lockName(metal), count)));
+    return lines;
   }
 
   private static Text lockName(final Optional<LockMetal> metal) {

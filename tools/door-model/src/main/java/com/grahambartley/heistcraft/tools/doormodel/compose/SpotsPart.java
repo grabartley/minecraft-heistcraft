@@ -22,12 +22,15 @@ public final class SpotsPart implements LeafPart {
     final String material = Spec.text(spec, "material");
     final double proud = Spec.number(spec, "proud", size, 0.2);
     final double smallest = Spec.number(spec, "smallest", size, 1);
+    if (smallest <= 0) {
+      throw new IllegalArgumentException("The smallest spot has a radius above 0, not " + smallest);
+    }
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (final Disc disc : discs(spots(Rule.resolve(spec.get("at"), size)), layout, smallest)) {
-      for (final Circle.Band band : Circle.bands(disc.up(), disc.radius(), 0, 1)) {
-        cubes.addAll(
-            Cubes.bothFaces(
-                material, 0, proud, band.up(), Span.around(disc.along(), 2 * band.outer())));
+      for (final Circle.Band band : Circle.bands(disc.up(), disc.radius(), 0)) {
+        for (final Span row : Circle.across(band, disc.along())) {
+          cubes.addAll(Cubes.bothFaces(material, 0, proud, band.up(), row));
+        }
       }
     }
     return cubes;

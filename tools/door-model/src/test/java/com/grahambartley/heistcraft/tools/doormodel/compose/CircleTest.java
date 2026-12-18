@@ -10,7 +10,7 @@ class CircleTest {
 
   @Test
   void theBandsMakeARoundRingThatIsWidestAcrossTheMiddle() {
-    final List<Circle.Band> bands = Circle.bands(20, 5, 3, 1);
+    final List<Circle.Band> bands = Circle.bands(20, 5, 3);
     assertEquals(15, bands.get(0).up().from());
     assertEquals(25, bands.get(bands.size() - 1).up().to());
     final double widest = bands.stream().mapToDouble(Circle.Band::outer).max().orElseThrow();
@@ -28,7 +28,7 @@ class CircleTest {
 
   @Test
   void bandsOfTheSameWidthAreOneBand() {
-    final List<Circle.Band> bands = Circle.bands(20, 5, 3, 1);
+    final List<Circle.Band> bands = Circle.bands(20, 5, 3);
     for (int i = 1; i < bands.size(); i++) {
       final Circle.Band before = bands.get(i - 1);
       final Circle.Band band = bands.get(i);

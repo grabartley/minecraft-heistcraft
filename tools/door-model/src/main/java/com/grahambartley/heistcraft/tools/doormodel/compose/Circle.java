@@ -9,11 +9,10 @@ final class Circle {
 
   private Circle() {}
 
-  static List<Band> bands(
-      final double centre, final double radius, final double inner, final double step) {
+  static List<Band> bands(final double centre, final double radius, final double inner) {
     final List<Band> bands = new ArrayList<>();
-    for (double from = centre - radius; from < centre + radius - 1e-9; from += step) {
-      final double to = Math.min(from + step, centre + radius);
+    for (double from = centre - radius; from < centre + radius - 1e-9; from++) {
+      final double to = Math.min(from + 1, centre + radius);
       final double reach = Math.abs((from + to) / 2 - centre);
       final double outer = half(radius, reach);
       final double hollow = reach < inner ? half(inner, reach) : 0;

@@ -23,7 +23,7 @@ public final class PortholePart implements LeafPart {
     final String rim = Spec.text(spec, "material");
     fits(layout, up, along, radius);
     final List<Map<String, Object>> cubes = new ArrayList<>();
-    for (final Circle.Band band : Circle.bands(up, radius, inner, 1)) {
+    for (final Circle.Band band : Circle.bands(up, radius, inner)) {
       cubes.add(Cubes.hole(band.up(), Span.around(along, 2 * band.outer())));
       for (final Span across : Circle.across(band, along)) {
         cubes.add(Cubes.through(rim, proud, band.up(), across));

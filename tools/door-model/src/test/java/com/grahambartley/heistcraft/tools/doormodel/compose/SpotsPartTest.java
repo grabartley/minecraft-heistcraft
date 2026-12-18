@@ -93,6 +93,20 @@ class SpotsPartTest {
     assertThrows(IllegalArgumentException.class, () -> spots("[[0.5,0.5," + across + "]]", 1, 2));
   }
 
+  @ParameterizedTest
+  @CsvSource({"0", "-1"})
+  void refusesASmallestSpotWithNoRadius(final double smallest) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of(
+                    "{'part':'spots','material':'s','smallest':"
+                        + smallest
+                        + ",'at':[[0.5,0.5,0.5]]}"),
+                Recipes.framed(1, 2)));
+  }
+
   @Test
   void noSpotsDrawNothing() {
     assertEquals(

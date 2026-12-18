@@ -1,13 +1,11 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
+import com.grahambartley.heistcraft.tools.doormodel.slice.CubeElement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 public final class ClusterPart implements LeafPart {
-
-  static final Set<Double> ANGLES = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
 
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
@@ -47,7 +45,7 @@ public final class ClusterPart implements LeafPart {
       throw new IllegalArgumentException("A cluster needs at least one crystal");
     }
     for (final double[] crystal : crystals) {
-      if (!ANGLES.contains(crystal[0])) {
+      if (crystal[0] != 0 && !CubeElement.ANGLES.contains(crystal[0])) {
         throw new IllegalArgumentException(
             "A crystal leans 0, 22.5 or 45 degrees either way, not " + crystal[0]);
       }

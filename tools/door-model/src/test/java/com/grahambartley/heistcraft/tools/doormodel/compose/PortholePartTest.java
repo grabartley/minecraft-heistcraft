@@ -27,7 +27,7 @@ class PortholePartTest {
   void cutsAHoleForEveryBandAndCarvesTheSlabRoundIt() {
     final List<Map<String, Object>> cubes = porthole("");
     final long holes = cubes.stream().filter(cube -> Carving.HOLE.equals(cube.get("name"))).count();
-    assertEquals(Circle.bands(20, 5, 3, 1).size(), holes);
+    assertEquals(Circle.bands(20, 5, 3).size(), holes);
     final List<Map<String, Object>> slab = new ArrayList<>(cubes);
     slab.add(Cubes.carved(Cubes.cube("s", new Span(0, 3), new Span(0, 32), new Span(0, 16))));
     final List<Map<String, Object>> carved = Carving.carve(slab);

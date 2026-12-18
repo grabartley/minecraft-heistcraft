@@ -108,6 +108,7 @@ final class ReachRule {
     open.forEachCell(
         (x, y, z, cell) -> {
           if (cell.climbable()
+              && !site.grewIn(x, y, z)
               && !open.at(x, y - 1, z).climbable()
               && !map.reachesNear(x, y, z, 1, 1, 1)
               && !touchesAnywhereUp(open, map, x, y, z)) {
@@ -164,7 +165,10 @@ final class ReachRule {
           nodes.addAll(pocket.nodes());
           final boolean isNew = pocket.cellsStood().longStream().noneMatch(seen::contains);
           seen.addAll(pocket.cellsStood());
-          if (isNew && !pocket.leaks() && hasOpenFloor(open, pocket)) {
+          if (isNew
+              && !pocket.leaks()
+              && hasOpenFloor(open, pocket)
+              && !site.excusesAnyOf(AuditRule.ROOM, pocket.cellsStood())) {
             site.report(
                 AuditRule.ROOM, x, y, z, "a room of " + pocket.cells() + " cells has no way in");
           }

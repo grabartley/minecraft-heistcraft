@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
@@ -166,6 +167,31 @@ public final class AuditSite {
     } else {
       add(fault);
     }
+  }
+
+  public boolean excusesAnyOf(final AuditRule rule, final LongSet cells) {
+    for (final long cell : cells) {
+      final int x = WalkMap.keyX(cell);
+      final int y = WalkMap.keyY(cell);
+      final int z = WalkMap.keyZ(cell);
+      final PlacedPiece owner = ownerOf(x, y, z);
+      if (owner == null) {
+        continue;
+      }
+      final int[] local = owner.local(x, y, z);
+      for (final Template.Exemption exemption : owner.template().exemptions()) {
+        if (exemption.rule() == rule
+            && exemption.x() == local[0]
+            && exemption.y() == local[1]
+            && exemption.z() == local[2]) {
+          excused.add(
+              new AuditFault(rule, owner.template().path(), local[0], local[1], local[2], "")
+                  .key());
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   public void reportOne(final AuditRule rule, final List<int[]> cells, final String note) {

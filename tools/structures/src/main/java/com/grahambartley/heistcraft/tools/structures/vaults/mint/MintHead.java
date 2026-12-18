@@ -4,7 +4,6 @@ import static com.grahambartley.heistcraft.tools.structures.template.BlockState.
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
-import com.grahambartley.heistcraft.tools.structures.decor.Doors;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class MintHead {
@@ -27,7 +26,6 @@ final class MintHead {
     t.air(5, 1, 3, 5, 2, 3);
     t.air(4, 1, 1, 6, 3, 2);
     t.set(5, 3, 3, base);
-    Doors.door(t, 5, 1, 3, "spruce_door", "south");
     t.fill(5, 0, 5, 5, 0, 5, AIR);
     for (int y = 0; y < 6; y++) {
       t.set(5, y, 6, base);

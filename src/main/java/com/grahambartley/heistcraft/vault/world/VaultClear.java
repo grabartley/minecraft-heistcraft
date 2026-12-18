@@ -2,12 +2,14 @@ package com.grahambartley.heistcraft.vault.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.ColumnPos;
 
 public record VaultClear(String piece, int y) {
+
+  private static final int SPACING = 4;
 
   public static final Codec<VaultClear> CODEC =
       RecordCodecBuilder.create(
@@ -18,18 +20,19 @@ public record VaultClear(String piece, int y) {
                       Codec.INT.fieldOf("y").forGetter(VaultClear::y))
                   .apply(instance, VaultClear::new));
 
-  public Optional<BlockBox> under(final StructurePiece found) {
-    if (!VaultAdoption.isPiece(found, piece) || !(found instanceof PoolStructurePiece)) {
-      return Optional.empty();
+  public boolean appliesTo(final StructurePiece found) {
+    return found instanceof PoolStructurePiece && VaultAdoption.isPiece(found, piece);
+  }
+
+  public boolean isClear(final BlockBox box, final VaultSiting.Solid solid) {
+    for (final ColumnPos point :
+        VaultSiting.samples(box, new ColumnPos(box.getMinX(), box.getMinZ()), SPACING)) {
+      for (int up = box.getMinY() + y + 1; up <= box.getMaxY(); up++) {
+        if (solid.at(point.x(), up, point.z())) {
+          return false;
+        }
+      }
     }
-    final BlockBox box = found.getBoundingBox();
-    return Optional.of(
-        new BlockBox(
-            box.getMinX(),
-            box.getMinY(),
-            box.getMinZ(),
-            box.getMaxX(),
-            box.getMinY() + y,
-            box.getMaxZ()));
+    return true;
   }
 }

@@ -45,6 +45,12 @@
         "z": 5,
         "facing": "east"
       }
+    ],
+    "clear": [
+      {
+        "piece": "/bridge_",
+        "y": 8
+      }
     ]
   }
 }

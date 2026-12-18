@@ -10,6 +10,7 @@ import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.op
 import static com.grahambartley.heistcraft.tools.structures.data.WorldgenData.towns;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.customs.CustomsHouse;
+import com.grahambartley.heistcraft.tools.structures.vaults.treasury.BlackTreasury;
 import java.util.List;
 
 final class VaultPlacements {
@@ -306,8 +307,9 @@ final class VaultPlacements {
             "siting",
                 object(
                     "doors",
-                    array(
-                        object("piece", "/landing_", "x", 11, "y", 5, "z", 5, "facing", "east")))));
+                    array(object("piece", "/landing_", "x", 11, "y", 5, "z", 5, "facing", "east")),
+                    "clear",
+                    array(object("piece", "/bridge_", "y", BlackTreasury.BRIDGE_GROUND)))));
     data.spread("black_treasury", "black_treasury", List.of("black_treasury"), 108, 36, 1740216);
     data.biomes("black_treasury", "#" + MC + "is_nether", optional("#c:is_nether"));
   }

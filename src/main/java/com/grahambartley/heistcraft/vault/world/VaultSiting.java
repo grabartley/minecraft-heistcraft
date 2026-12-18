@@ -17,6 +17,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColumnPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.gen.chunk.VerticalBlockSample;
 import net.minecraft.world.gen.structure.Structure;
 
 public record VaultSiting(
@@ -146,13 +147,20 @@ public record VaultSiting(
             return context.chunkGenerator().getMinimumY();
           }
 
+          private VerticalBlockSample column;
+          private long columnAt = Long.MIN_VALUE;
+
           @Override
           public boolean at(final int x, final int y, final int z) {
-            final BlockState state =
-                context
-                    .chunkGenerator()
-                    .getColumnSample(x, z, context.world(), context.noiseConfig())
-                    .getState(y);
+            final long key = ColumnPos.pack(x, z);
+            if (column == null || key != columnAt) {
+              column =
+                  context
+                      .chunkGenerator()
+                      .getColumnSample(x, z, context.world(), context.noiseConfig());
+              columnAt = key;
+            }
+            final BlockState state = column.getState(y);
             return !state.isAir() && state.getFluidState().isEmpty();
           }
         },
@@ -238,18 +246,11 @@ public record VaultSiting(
     return Optional.of(laid);
   }
 
-  private boolean standsClear(final List<StructurePiece> pieces, final Heights heights) {
+  private boolean standsClear(final List<StructurePiece> pieces, final Solid solid) {
     for (final VaultClear rule : clear) {
       for (final StructurePiece piece : pieces) {
-        final Optional<BlockBox> under = rule.under(piece);
-        if (under.isPresent()) {
-          final BlockBox box = under.get();
-          for (final ColumnPos point :
-              samples(box, new ColumnPos(box.getMinX(), box.getMinZ()), COVER_SPACING)) {
-            if (heights.at(point, Heightmap.Type.OCEAN_FLOOR_WG) > box.getMaxY()) {
-              return false;
-            }
-          }
+        if (rule.appliesTo(piece) && !rule.isClear(piece.getBoundingBox(), solid)) {
+          return false;
         }
       }
     }

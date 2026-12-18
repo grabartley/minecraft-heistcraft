@@ -1,0 +1,36 @@
+{
+  "particle": "minecraft:block/ice",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/ice", "depth": [0.5, 2.5], "within": "frame"},
+    {"part": "frame", "material": "@v:block/packed_ice", "proud": 0.3},
+    {
+      "part": "bays",
+      "margin": 0,
+      "bead": {"material": "@v:block/blue_ice", "width": {"by": "scale", "values": [1, 1, 1.5, 1.5, 2]}, "proud": -0.25}
+    },
+    {
+      "part": "glint",
+      "corner": "hinge",
+      "depth": [0.5, 2.5],
+      "inset": 2,
+      "longs": {"by": "width", "values": [2, 3, 4, 4, 4]},
+      "shorts": {"by": "width", "values": [1, 2, 3, 3, 3]},
+      "thick": {"by": "width", "values": [0, 0, 1, 1, 1]}
+    },
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@iron.bevel",
+      "plate": "@iron.flat",
+      "y": {"by": "height", "values": [16, 16, 19, 22, 25]},
+      "inset": {"by": "scale", "values": [1, 1, 1.5, 1.5, 2]},
+      "size": {"by": "height", "values": [6, 6, 8, 10, 12]},
+      "base": 0.3
+    }
+  ]
+}

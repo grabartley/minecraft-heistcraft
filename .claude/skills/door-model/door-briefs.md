@@ -21,10 +21,10 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `prismarine_door` | Ocean monuments, harbours | Plain prismarine in a dark frame, with a single slit of sea lantern |
 | `purpur_door` | End cities | Plain purpur in a pillar frame, with a tall end rod for a handle at the meeting edge |
 | `gilded_blackstone_door` | Bastions | Blackstone with a thin line of gold block inside the frame |
-| `amethyst_door` | Wizard towers, geodes | Calcite frame, plain amethyst, one small cluster at the top corner |
-| `ice_door` | Ice palaces, igloos | Clear ice with a single bevelled edge and no tile grid |
-| `mushroom_door` | Fantasy villages | Red cap with a few big spots and a pale stem frame |
-| `bone_door` | Crypts, fossil builds | Pale bone ribs and frame over a dark stone field |
+| `amethyst_door` | Wizard towers, geodes | Calcite frame, plain amethyst, and one geode slice with a crystal cluster high in the middle |
+| `ice_door` | Ice palaces, igloos | Clear ice in a packed ice frame, a blue ice bevel inside it, and one glint |
+| `mushroom_door` | Fantasy villages | Red cap with a few big white spots that grow with the door, in a pale stem frame |
+| `bone_door` | Crypts, fossil builds | Pale bone ribs across a dark deepslate field, in a bone frame |
 | `sculk_door` | Ancient cities, stealth bases | Dark plain door with sculk creeping up from the foot only |
 | `bookshelf_door` | Secret rooms | Looks exactly like a bookshelf when shut |
 | `camouflage_door` | Hidden rooms in any wall | Draws the blocks around it, so its own model is a plain stone cube and a thick plain leaf |

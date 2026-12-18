@@ -1,0 +1,33 @@
+{
+  "particle": "minecraft:block/amethyst_block",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/amethyst_block", "within": "frame"},
+    {"part": "frame", "material": "@v:block/calcite", "proud": 0.3},
+    {"part": "spots", "material": "@v:block/smooth_basalt", "proud": 0.1, "at": {"by": "min", "values": [[[0.5, 0.72, 0.8]], [[0.5, 0.72, 0.62]], [[0.5, 0.72, 0.52]], [[0.5, 0.72, 0.46]], [[0.5, 0.72, 0.42]]]}},
+    {"part": "spots", "material": "@v:block/calcite", "proud": 0.2, "at": {"by": "min", "values": [[[0.5, 0.72, 0.62]], [[0.5, 0.72, 0.48]], [[0.5, 0.72, 0.42]], [[0.5, 0.72, 0.37]], [[0.5, 0.72, 0.34]]]}},
+    {"part": "spots", "material": "@v:block/amethyst_block", "proud": 0.3, "at": {"by": "min", "values": [[[0.5, 0.72, 0.45]], [[0.5, 0.72, 0.34]], [[0.5, 0.72, 0.3]], [[0.5, 0.72, 0.28]], [[0.5, 0.72, 0.26]]]}},
+    {
+      "part": "cluster",
+      "material": "@v:block/amethyst_cluster[6,3,10,15]",
+      "at": [0.5, 0.72],
+      "size": {"by": "min", "values": [5, 7, 9, 11, 12]},
+      "proud": 0.45,
+      "crystals": [[22.5, 0.65, -1], [0, 1, 0], [-22.5, 0.55, 1]]
+    },
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@iron.bevel",
+      "plate": "@iron.flat",
+      "y": {"by": "height", "values": [16, 16, 19, 22, 25]},
+      "inset": {"by": "scale", "values": [1, 1, 1.5, 1.5, 2]},
+      "size": {"by": "height", "values": [6, 6, 8, 10, 12]},
+      "base": 0.3
+    }
+  ]
+}

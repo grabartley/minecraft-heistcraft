@@ -26,22 +26,11 @@ public final class CreepPart implements LeafPart {
   }
 
   static List<double[]> edge(final Object raw) {
-    if (!(raw instanceof List<?> steps) || steps.isEmpty()) {
-      throw new IllegalArgumentException("A creep part needs an edge of [width, share] steps");
-    }
-    final List<double[]> edge = new ArrayList<>();
-    for (final Object step : steps) {
-      if (!(step instanceof List<?> pair)
-          || pair.size() != 2
-          || !(pair.get(0) instanceof Number width)
-          || !(pair.get(1) instanceof Number share)
-          || width.doubleValue() <= 0
-          || share.doubleValue() < 0
-          || share.doubleValue() > 1) {
-        throw new IllegalArgumentException(
-            "A creep step is [width, share], with a share from 0 to 1: " + step);
-      }
-      edge.add(new double[] {width.doubleValue(), share.doubleValue()});
+    final List<double[]> edge = Spec.tuples(raw, 2, "a step of [width, share]");
+    if (edge.isEmpty()
+        || edge.stream().anyMatch(step -> step[0] <= 0 || step[1] < 0 || step[1] > 1)) {
+      throw new IllegalArgumentException(
+          "A creep edge needs steps of a positive width and a share from 0 to 1: " + raw);
     }
     return edge;
   }

@@ -38,6 +38,7 @@ import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
@@ -51,9 +52,10 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacement;
+import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.structure.Structure;
 
 public final class SiteCheckGameTest implements FabricGameTest {
@@ -74,6 +76,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final LayoutSites layouts = new LayoutSites(new ShapeBook());
   private final Map<Identifier, Template> templates = new HashMap<>();
   private final Map<String, AuditFault> faults = new TreeMap<>();
+  private final List<String> audited = new ArrayList<>();
   private static HeistCraftConfig original;
 
   @BeforeBatch(batchId = BATCH)
@@ -99,11 +102,14 @@ public final class SiteCheckGameTest implements FabricGameTest {
     final List<Target> targets = new ArrayList<>();
     vaults(server, targets);
     villages(AuditWorld.OVERWORLD.of(server), targets);
-    awaitLoaded(context, new ArrayDeque<>(targets), new ArrayList<>());
+    awaitLoaded(context, targets.size(), new ArrayDeque<>(targets), new ArrayList<>());
   }
 
   private void awaitLoaded(
-      final TestContext context, final Deque<Target> waiting, final List<Target> loading) {
+      final TestContext context,
+      final int expected,
+      final Deque<Target> waiting,
+      final List<Target> loading) {
     while (loading.size() < SITES_AT_ONCE && !waiting.isEmpty()) {
       final Target next = waiting.poll();
       next.forced(true);
@@ -111,25 +117,48 @@ public final class SiteCheckGameTest implements FabricGameTest {
     }
     for (final Target target : List.copyOf(loading)) {
       if (target.loaded()) {
+        context.assertTrue(
+            target.builtAsPlanned(),
+            target.name()
+                + " was not built where the search found it at "
+                + target.start().getPos());
         if (target.vault()) {
           target.chunks().forEach(chunk -> VaultAdoption.adopt(target.world(), chunk));
         }
         audit(target.world(), target.name(), target.box(), target.pieces());
         target.forced(false);
         loading.remove(target);
+        audited.add(target.name());
       }
     }
-    if (!loading.isEmpty()) {
-      context.waitAndRun(LOAD_CHECK_TICKS, () -> awaitLoaded(context, waiting, loading));
+    if (!loading.isEmpty() || !waiting.isEmpty()) {
+      context.waitAndRun(LOAD_CHECK_TICKS, () -> awaitLoaded(context, expected, waiting, loading));
       return;
     }
+    context.assertTrue(
+        audited.size() == expected,
+        "Audited " + audited.size() + " of " + expected + " sites: " + audited);
     faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
     context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
     context.complete();
   }
 
   private record Target(
-      String name, ServerWorld world, BlockBox box, List<StructurePiece> pieces, boolean vault) {
+      String name,
+      ServerWorld world,
+      BlockBox box,
+      List<StructurePiece> pieces,
+      boolean vault,
+      Structure structure,
+      StructureStart start) {
+
+    boolean builtAsPlanned() {
+      final StructureStart built =
+          world.getChunk(start.getPos().x, start.getPos().z).getStructureStart(structure);
+      return built != null
+          && built.getBoundingBox().equals(start.getBoundingBox())
+          && built.getChildren().size() == start.getChildren().size();
+    }
 
     List<ChunkPos> chunks() {
       final List<ChunkPos> chunks = new ArrayList<>();
@@ -167,7 +196,14 @@ public final class SiteCheckGameTest implements FabricGameTest {
                       .orElseThrow(
                           () -> new IllegalStateException("No real " + name + " near the spawn"));
               targets.add(
-                  new Target(name, world, start.getBoundingBox(), start.getChildren(), true));
+                  new Target(
+                      name,
+                      world,
+                      start.getBoundingBox(),
+                      start.getChildren(),
+                      true,
+                      entry.value(),
+                      start));
             });
   }
 
@@ -194,14 +230,13 @@ public final class SiteCheckGameTest implements FabricGameTest {
       final String name,
       final RegistryEntry.Reference<Structure> village,
       final String kind) {
-    final List<StructurePiece> pieces =
-        pieces(
-            firstStart(world, village, start -> !pieces(start, kind).isEmpty()).orElseThrow(),
-            kind);
+    final StructureStart start =
+        firstStart(world, village, found -> !pieces(found, kind).isEmpty()).orElseThrow();
+    final List<StructurePiece> pieces = pieces(start, kind);
     final BlockBox box =
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .orElseThrow();
-    return new Target(name, world, box, pieces, false);
+    return new Target(name, world, box, pieces, false, village.value(), start);
   }
 
   private static List<StructurePiece> pieces(final StructureStart start, final String kind) {
@@ -214,8 +249,9 @@ public final class SiteCheckGameTest implements FabricGameTest {
       final ServerWorld world,
       final RegistryEntry.Reference<Structure> structure,
       final Predicate<StructureStart> wanted) {
-    final List<StructurePlacement> placements =
-        world.getChunkManager().getStructurePlacementCalculator().getPlacements(structure);
+    final StructurePlacementCalculator calculator =
+        world.getChunkManager().getStructurePlacementCalculator();
+    final List<StructurePlacement> placements = calculator.getPlacements(structure);
     final RandomSpreadStructurePlacement spread =
         placements.stream()
             .filter(RandomSpreadStructurePlacement.class::isInstance)
@@ -230,10 +266,25 @@ public final class SiteCheckGameTest implements FabricGameTest {
             continue;
           }
           final ChunkPos chunk = spread.getStartChunk(world.getSeed(), x * spacing, z * spacing);
+          if (!spread.shouldGenerate(calculator, chunk.x, chunk.z)) {
+            continue;
+          }
+          final ServerChunkManager manager = world.getChunkManager();
+          final ChunkGenerator generator = manager.getChunkGenerator();
           final StructureStart start =
-              world
-                  .getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS)
-                  .getStructureStart(structure.value());
+              structure
+                  .value()
+                  .createStructureStart(
+                      world.getRegistryManager(),
+                      generator,
+                      generator.getBiomeSource(),
+                      manager.getNoiseConfig(),
+                      world.getStructureTemplateManager(),
+                      world.getSeed(),
+                      chunk,
+                      0,
+                      world,
+                      structure.value().getValidBiomes()::contains);
           if (start != null && start.hasChildren() && wanted.test(start)) {
             return Optional.of(start);
           }

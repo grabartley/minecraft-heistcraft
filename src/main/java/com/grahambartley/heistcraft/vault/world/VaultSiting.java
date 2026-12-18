@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.block.BlockState;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.StructureTemplateManager;
@@ -138,11 +139,12 @@ public record VaultSiting(
 
           @Override
           public boolean at(final int x, final int y, final int z) {
-            return !context
-                .chunkGenerator()
-                .getColumnSample(x, z, context.world(), context.noiseConfig())
-                .getState(y)
-                .isAir();
+            final BlockState state =
+                context
+                    .chunkGenerator()
+                    .getColumnSample(x, z, context.world(), context.noiseConfig())
+                    .getState(y);
+            return !state.isAir() && state.getFluidState().isEmpty();
           }
         },
         pieces -> {
@@ -176,10 +178,13 @@ public record VaultSiting(
         return Optional.empty();
       }
     }
-    if (!roomsAreCovered(pieces, ground) || !windowsAreClear(pieces, ground, windows)) {
+    final Optional<List<VaultSteps>> steps = steps(pieces, ground);
+    if (steps.isEmpty()
+        || !roomsAreCovered(pieces, ground)
+        || !windowsAreClear(pieces, ground, windows)) {
       return Optional.empty();
     }
-    steps(pieces, ground).forEach(collector::addPiece);
+    steps.get().forEach(collector::addPiece);
     return Optional.of(
         new Structure.StructurePosition(position.position().up(lift), Either.right(collector)));
   }
@@ -201,18 +206,26 @@ public record VaultSiting(
     return Optional.empty();
   }
 
-  private List<VaultSteps> steps(final List<StructurePiece> pieces, final Ground ground) {
+  private Optional<List<VaultSteps>> steps(final List<StructurePiece> pieces, final Ground ground) {
     final List<BlockBox> boxes = pieces.stream().map(StructurePiece::getBoundingBox).toList();
     final List<VaultSteps> laid = new ArrayList<>();
     for (final VaultDoor door : doors) {
       for (final StructurePiece piece : pieces) {
-        door.on(piece)
-            .map(found -> VaultStepPlan.plan(found, boxes, ground, ground.bottomY()))
-            .filter(planned -> !planned.isEmpty())
-            .ifPresent(planned -> laid.add(new VaultSteps(planned)));
+        final Optional<VaultThreshold> found = door.on(piece);
+        if (found.isEmpty()) {
+          continue;
+        }
+        final Optional<List<VaultStepPlan.Step>> planned =
+            VaultStepPlan.plan(found.get(), boxes, ground, ground.bottomY());
+        if (planned.isEmpty()) {
+          return Optional.empty();
+        }
+        if (!planned.get().isEmpty()) {
+          laid.add(new VaultSteps(planned.get()));
+        }
       }
     }
-    return laid;
+    return Optional.of(laid);
   }
 
   private boolean roomsAreCovered(final List<StructurePiece> pieces, final Heights heights) {

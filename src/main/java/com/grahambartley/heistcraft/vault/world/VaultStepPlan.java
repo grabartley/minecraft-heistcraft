@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.world;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -16,12 +17,13 @@ public final class VaultStepPlan {
 
   private VaultStepPlan() {}
 
-  public static List<Step> plan(
+  public static Optional<List<Step>> plan(
       final VaultThreshold door,
       final List<BlockBox> others,
       final VaultSiting.Solid solid,
       final int bottomY) {
     final List<Step> steps = new ArrayList<>();
+    boolean meetsGround = false;
     final BlockPos floor = door.floor();
     final Direction side = door.out().rotateYClockwise();
     for (int step = 1; step <= LENGTH; step++) {
@@ -39,10 +41,12 @@ public final class VaultStepPlan {
         final int ground = groundUnder(solid, at, bottomY);
         if (ground < floor.getY() - away) {
           steps.add(new Step(at.down(away), door.out().getOpposite(), ground));
+        } else if (across == 0) {
+          meetsGround = true;
         }
       }
     }
-    return steps;
+    return meetsGround ? Optional.of(steps) : Optional.empty();
   }
 
   static boolean standsInTheWay(final BlockBox piece, final BlockPos at, final int away) {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -18,7 +19,7 @@ class VaultStepPlanTest {
       new VaultThreshold(new BlockPos(0, 64, 0), Direction.NORTH);
 
   private static List<VaultStepPlan.Step> plan(final VaultSiting.Solid solid) {
-    return VaultStepPlan.plan(DOOR, List.of(), solid, -64);
+    return VaultStepPlan.plan(DOOR, List.of(), solid, -64).orElseThrow();
   }
 
   @Test
@@ -42,8 +43,8 @@ class VaultStepPlanTest {
   @Test
   @DisplayName("a hillside gets steps cut up into it, facing away from the door")
   void hillside() {
-    final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 64 - 2 * z);
-    assertEquals(3 * VaultStepPlan.LENGTH, steps.size());
+    final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 64 + 2 * Math.min(-z, 5));
+    assertEquals(3 * 9, steps.size());
     final VaultStepPlan.Step first = steps.getFirst();
     assertEquals(Direction.NORTH, first.facing());
     assertEquals(new BlockPos(-1, 65, -1), first.tread());
@@ -52,10 +53,16 @@ class VaultStepPlanTest {
   @Test
   @DisplayName("a piece in the way keeps its columns clear of steps")
   void pieceInTheWay() {
-    final List<VaultStepPlan.Step> steps =
+    assertEquals(
+        Optional.of(List.of()),
         VaultStepPlan.plan(
-            DOOR, List.of(new BlockBox(-1, 50, -10, 1, 70, -1)), (x, y, z) -> y <= 60, -64);
-    assertTrue(steps.isEmpty());
+            DOOR, List.of(new BlockBox(-1, 50, -9, 1, 70, -1)), (x, y, z) -> y <= 60, -64));
+  }
+
+  @Test
+  @DisplayName("steps that never meet ground, as over a lava sea, refuse the door")
+  void neverMeetsGround() {
+    assertEquals(Optional.empty(), VaultStepPlan.plan(DOOR, List.of(), (x, y, z) -> y <= 0, -64));
   }
 
   @ParameterizedTest(name = "piece from y {0} to {1}, column at x {2}: {3}")

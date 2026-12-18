@@ -31,7 +31,7 @@
   ],
   "biome_offset": -100,
   "dimension_padding": 4,
-  "ground": {
+  "siting": {
     "entrance": {
       "piece": "/head_",
       "x": 7,

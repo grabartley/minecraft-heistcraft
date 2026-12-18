@@ -16,7 +16,6 @@ import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
-import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
@@ -25,13 +24,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.HeightContext;
-import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.heightprovider.HeightProvider;
 import net.minecraft.world.gen.structure.DimensionPadding;
 import net.minecraft.world.gen.structure.JigsawStructure;
@@ -244,8 +239,8 @@ public final class VaultStructure extends Structure {
 
   private Optional<StructurePosition> onItsGround(
       final Context context, final StructurePosition position) {
-    return rules.ground().isPresent()
-        ? rules.ground().get().settle(context, position)
+    return rules.siting().isPresent()
+        ? rules.siting().get().settle(context, position)
         : Optional.of(position);
   }
 
@@ -271,56 +266,8 @@ public final class VaultStructure extends Structure {
     return new StructurePosition(position.position().up(biomeOffset), position.generator());
   }
 
-  @Override
-  public void postPlace(
-      final StructureWorldAccess world,
-      final StructureAccessor structures,
-      final ChunkGenerator generator,
-      final Random random,
-      final BlockBox chunkBox,
-      final ChunkPos chunk,
-      final StructurePiecesList pieces) {
-    if (rules.cover() > 0) {
-      final List<BlockBox> boxes =
-          pieces.pieces().stream().map(StructurePiece::getBoundingBox).toList();
-      pieces.pieces().stream()
-          .filter(VaultAdoption::isVaultRoom)
-          .forEach(
-              room ->
-                  VaultGroundCap.lay(world, chunkBox, room.getBoundingBox(), rules.cover(), boxes));
-      VaultLightWell.cut(
-          world,
-          chunkBox,
-          VaultWindows.near(
-              pieces.pieces(),
-              world.toServerWorld().getStructureTemplateManager(),
-              chunkBox.expand(VaultLightWell.DEPTH, 0, VaultLightWell.DEPTH)),
-          boxes);
-    }
-    for (final VaultApproachSpec approach : rules.approaches()) {
-      for (final StructurePiece piece : pieces.pieces()) {
-        approach
-            .on(piece)
-            .ifPresent(
-                found ->
-                    found.lay(
-                        world,
-                        chunkBox,
-                        pieces.pieces().stream().filter(other -> other != piece).toList()));
-      }
-    }
-  }
-
-  @Override
-  public BlockBox expandBoxIfShouldAdaptNoise(final BlockBox box) {
-    final BlockBox adapted = siteBounds(box);
-    return rules.approaches().isEmpty()
-        ? adapted
-        : adapted.encompass(VaultReach.reachingApproaches(box));
-  }
-
   public BlockBox siteBounds(final BlockBox pieces) {
-    return super.expandBoxIfShouldAdaptNoise(pieces);
+    return expandBoxIfShouldAdaptNoise(pieces);
   }
 
   @Override

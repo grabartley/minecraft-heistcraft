@@ -1,16 +1,14 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
-import com.grahambartley.heistcraft.vault.world.VaultApproach;
-import com.grahambartley.heistcraft.vault.world.VaultApproachSpec;
-import com.grahambartley.heistcraft.vault.world.VaultGround;
-import com.grahambartley.heistcraft.vault.world.VaultGroundCap;
-import com.grahambartley.heistcraft.vault.world.VaultLightWell;
+import com.grahambartley.heistcraft.vault.world.VaultDoor;
+import com.grahambartley.heistcraft.vault.world.VaultSiting;
+import com.grahambartley.heistcraft.vault.world.VaultSteps;
+import com.grahambartley.heistcraft.vault.world.VaultThreshold;
 import com.grahambartley.heistcraft.vault.world.VaultWindows;
 import com.mojang.datafixers.util.Either;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.PoolStructurePiece;
@@ -32,127 +30,9 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 
-public final class VaultGroundGameTest implements FabricGameTest {
+public final class VaultSitingGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = LockTestSupport.FRAME_TEMPLATE;
-  private static final BlockPos PAD_MIN = new BlockPos(0, 1, 0);
-  private static final BlockPos PAD_MAX = new BlockPos(8, 7, 8);
-  private static final BlockPos ROOM_ROOF = new BlockPos(4, 2, 4);
-  private static final BlockPos OVER_ROOM = ROOM_ROOF.up();
-  private static final BlockPos SKIRT_TOP = new BlockPos(2, 3, 4);
-  private static final int RING_MIN = 1;
-  private static final int RING_MAX = 7;
-  private static final BlockPos WINDOW = new BlockPos(4, 1, 4);
-  private static final BlockPos OUT_ONE = WINDOW.east();
-  private static final BlockPos OUT_TWO = WINDOW.east(2);
-  private static final int WELL_TOP = 3;
-
-  private static BlockBox box(final TestContext context, final BlockPos min, final BlockPos max) {
-    return BlockBox.create(context.getAbsolutePos(min), context.getAbsolutePos(max));
-  }
-
-  private static List<BlockPos> window(final TestContext context) {
-    return List.of(context.getAbsolutePos(WINDOW));
-  }
-
-  private static void sandstoneRing(final TestContext context) {
-    for (int along = RING_MIN; along <= RING_MAX; along++) {
-      context.setBlockState(RING_MIN, 1, along, Blocks.SANDSTONE);
-      context.setBlockState(RING_MAX, 1, along, Blocks.SANDSTONE);
-      context.setBlockState(along, 1, RING_MIN, Blocks.SANDSTONE);
-      context.setBlockState(along, 1, RING_MAX, Blocks.SANDSTONE);
-    }
-  }
-
-  private static void groundColumn(final TestContext context, final BlockPos bottom) {
-    for (int y = bottom.getY(); y <= WELL_TOP; y++) {
-      context.setBlockState(bottom.withY(y), Blocks.DIRT);
-    }
-  }
-
-  private static void expectOpen(final TestContext context, final BlockPos bottom) {
-    for (int y = bottom.getY(); y <= WELL_TOP; y++) {
-      context.expectBlock(Blocks.AIR, bottom.withY(y));
-    }
-  }
-
-  private static void layCap(final TestContext context, final List<BlockBox> others) {
-    context.setBlockState(ROOM_ROOF, Blocks.STONE);
-    sandstoneRing(context);
-    final BlockBox room = box(context, ROOM_ROOF, ROOM_ROOF);
-    VaultGroundCap.lay(
-        context.getWorld(),
-        box(context, PAD_MIN, PAD_MAX),
-        room,
-        1,
-        Stream.concat(Stream.of(room), others.stream()).toList());
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20, skyAccess = true)
-  public void theCapTakesTheSurfaceBesideItAndFillsWithDirt(final TestContext context) {
-    layCap(context, List.of());
-    context.expectBlock(Blocks.SANDSTONE, OVER_ROOM);
-    context.expectBlock(Blocks.SANDSTONE, SKIRT_TOP);
-    context.expectBlock(Blocks.DIRT, SKIRT_TOP.down());
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20, skyAccess = true)
-  public void theCapStopsAtTheChunkItIsWriting(final TestContext context) {
-    context.setBlockState(ROOM_ROOF, Blocks.STONE);
-    sandstoneRing(context);
-    final BlockBox room = box(context, ROOM_ROOF, ROOM_ROOF);
-    VaultGroundCap.lay(
-        context.getWorld(), box(context, PAD_MIN, ROOM_ROOF.withY(7)), room, 1, List.of(room));
-    context.expectBlock(Blocks.SANDSTONE, OVER_ROOM);
-    context.expectBlock(Blocks.AIR, OVER_ROOM.east());
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20, skyAccess = true)
-  public void theCapLeavesEveryOtherPieceAlone(final TestContext context) {
-    layCap(
-        context,
-        List.of(box(context, OVER_ROOM, OVER_ROOM), box(context, SKIRT_TOP, SKIRT_TOP.down())));
-    context.expectBlock(Blocks.AIR, OVER_ROOM);
-    context.expectBlock(Blocks.AIR, SKIRT_TOP);
-    context.expectBlock(Blocks.AIR, SKIRT_TOP.down());
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20, skyAccess = true)
-  public void aWellClearsGroundLaidAboveTheWindow(final TestContext context) {
-    context.setBlockState(WINDOW, Blocks.GLASS_PANE);
-    groundColumn(context, OUT_ONE);
-    groundColumn(context, OUT_TWO);
-    final BlockBox piece = box(context, PAD_MIN, WINDOW.withY(WELL_TOP).south(4));
-    VaultLightWell.cut(
-        context.getWorld(), box(context, PAD_MIN, PAD_MAX), window(context), List.of(piece));
-    expectOpen(context, OUT_ONE);
-    expectOpen(context, OUT_TWO);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20, skyAccess = true)
-  public void aChunkReopensAWellItsNeighbourCut(final TestContext context) {
-    context.setBlockState(WINDOW, Blocks.GLASS_PANE);
-    groundColumn(context, OUT_TWO);
-    final BlockBox piece = box(context, PAD_MIN, WINDOW.withY(WELL_TOP).south(4));
-    final BlockBox chunkWithoutTheWindow = box(context, OUT_ONE.north(4), PAD_MAX);
-    VaultLightWell.cut(context.getWorld(), chunkWithoutTheWindow, window(context), List.of(piece));
-    expectOpen(context, OUT_TWO);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, tickLimit = 20, skyAccess = true)
-  public void aWindowBetweenRoomsDigsNothing(final TestContext context) {
-    context.setBlockState(WINDOW, Blocks.GLASS_PANE);
-    groundColumn(context, OUT_TWO);
-    final BlockBox piece = box(context, PAD_MIN, PAD_MAX);
-    VaultLightWell.cut(context.getWorld(), piece, window(context), List.of(piece));
-    context.expectBlock(Blocks.DIRT, OUT_TWO);
-    context.complete();
-  }
 
   private static PoolStructurePiece landing(
       final TestContext context, final String name, final BlockRotation rotation) {
@@ -167,39 +47,40 @@ public final class VaultGroundGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
-  public void anApproachTurnsWithItsPiece(final TestContext context) {
-    final VaultApproachSpec spec = new VaultApproachSpec("/landing_", 3, 1, 7, Direction.NORTH);
+  public void aDoorTurnsWithItsPiece(final TestContext context) {
+    final VaultDoor spec = new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH);
     final String name = "heistcraft:vault/test/landing_a";
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.NONE))
-            .equals(Optional.of(new VaultApproach(new BlockPos(103, 65, 207), Direction.NORTH))),
+            .equals(Optional.of(new VaultThreshold(new BlockPos(103, 65, 207), Direction.NORTH))),
         "Unturned");
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.CLOCKWISE_90))
-            .equals(Optional.of(new VaultApproach(new BlockPos(93, 65, 203), Direction.EAST))),
+            .equals(Optional.of(new VaultThreshold(new BlockPos(93, 65, 203), Direction.EAST))),
         "Clockwise");
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.CLOCKWISE_180))
-            .equals(Optional.of(new VaultApproach(new BlockPos(97, 65, 193), Direction.SOUTH))),
+            .equals(Optional.of(new VaultThreshold(new BlockPos(97, 65, 193), Direction.SOUTH))),
         "Half turn");
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.COUNTERCLOCKWISE_90))
-            .equals(Optional.of(new VaultApproach(new BlockPos(107, 65, 197), Direction.WEST))),
+            .equals(Optional.of(new VaultThreshold(new BlockPos(107, 65, 197), Direction.WEST))),
         "Counterclockwise");
     context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
-  public void anApproachIgnoresOtherPieces(final TestContext context) {
-    final VaultApproachSpec spec = new VaultApproachSpec("/landing_", 3, 1, 7, Direction.NORTH);
+  public void aDoorIgnoresOtherPieces(final TestContext context) {
+    final VaultDoor spec = new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH);
     final String name = "heistcraft:vault/test/hall_a";
     context.assertTrue(
         spec.on(landing(context, name, BlockRotation.NONE)).isEmpty(), "A hall has no landing");
     context.complete();
   }
 
-  private static final VaultGround GROUND =
-      new VaultGround(new VaultApproachSpec("/landing_", 3, 1, 7, Direction.NORTH), true, 6);
+  private static final VaultSiting GROUND =
+      new VaultSiting(
+          Optional.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)), true, 6, List.of(), 0);
   private static final ColumnPos OUTSIDE_THE_DOOR = new ColumnPos(103, 206);
   private static final int DOOR_GROUND = 70;
 
@@ -210,8 +91,118 @@ public final class VaultGroundGameTest implements FabricGameTest {
   }
 
   private static Optional<Structure.StructurePosition> settled(
-      final TestContext context, final String name, final VaultGround.Heights heights) {
-    return GROUND.settle(placed(landing(context, name, BlockRotation.NONE)), heights);
+      final TestContext context, final String name, final VaultSiting.Heights heights) {
+    return GROUND.settle(
+        placed(landing(context, name, BlockRotation.NONE)), ground(heights, OPEN), NO_WINDOWS);
+  }
+
+  private static final VaultSiting.Solid OPEN = (x, y, z) -> false;
+  private static final VaultSiting.Windows NO_WINDOWS = pieces -> List.of();
+
+  private static VaultSiting.Ground ground(
+      final VaultSiting.Heights heights, final VaultSiting.Solid solid) {
+    return new VaultSiting.Ground() {
+      @Override
+      public int at(final ColumnPos point, final Heightmap.Type type) {
+        return heights.at(point, type);
+      }
+
+      @Override
+      public boolean at(final int x, final int y, final int z) {
+        return solid.at(x, y, z);
+      }
+
+      @Override
+      public int bottomY() {
+        return -64;
+      }
+    };
+  }
+
+  @GameTest(templateName = TEMPLATE, tickLimit = 20)
+  public void aDoorGetsStepsDownToTheGround(final TestContext context) {
+    final VaultSiting doors =
+        new VaultSiting(
+            Optional.empty(),
+            true,
+            6,
+            List.of(new VaultDoor("/landing_", 3, 1, 7, Direction.NORTH)),
+            0);
+    final List<StructurePiece> laid =
+        doors
+            .settle(
+                placed(landing(context, "heistcraft:vault/test/landing_a", BlockRotation.NONE)),
+                ground((point, type) -> DOOR_GROUND, (x, y, z) -> y <= 60),
+                NO_WINDOWS)
+            .orElseThrow()
+            .generate()
+            .toList()
+            .pieces();
+    context.assertTrue(laid.size() == 2, "The landing gains one piece of steps");
+    context.assertTrue(
+        laid.get(1) instanceof VaultSteps steps && !steps.steps().isEmpty(),
+        "The steps lead down to the ground");
+    final List<StructurePiece> level =
+        doors
+            .settle(
+                placed(landing(context, "heistcraft:vault/test/landing_a", BlockRotation.NONE)),
+                ground((point, type) -> DOOR_GROUND, (x, y, z) -> y <= 65),
+                NO_WINDOWS)
+            .orElseThrow()
+            .generate()
+            .toList()
+            .pieces();
+    context.assertTrue(level.size() == 1, "A door level with the ground needs no steps");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, tickLimit = 20)
+  public void aShallowVaultRoomIsRefused(final TestContext context) {
+    final VaultSiting covered = new VaultSiting(Optional.empty(), true, 6, List.of(), 3);
+    final String room = "heistcraft:vault/test/vault_room_a";
+    final int roof = landing(context, room, BlockRotation.NONE).getBoundingBox().getMaxY();
+    context.assertTrue(
+        covered
+            .settle(
+                placed(landing(context, room, BlockRotation.NONE)),
+                ground((point, type) -> roof + 3, OPEN),
+                NO_WINDOWS)
+            .isEmpty(),
+        "Three blocks over the roof is too thin");
+    context.assertTrue(
+        covered
+            .settle(
+                placed(landing(context, room, BlockRotation.NONE)),
+                ground((point, type) -> roof + 4, OPEN),
+                NO_WINDOWS)
+            .isPresent(),
+        "Four blocks over the roof covers it");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, tickLimit = 20)
+  public void aWindowAgainstTheGroundIsRefused(final TestContext context) {
+    final VaultSiting covered = new VaultSiting(Optional.empty(), true, 6, List.of(), 3);
+    final BlockPos window = new BlockPos(100, 64, 200);
+    final VaultSiting.Windows one = pieces -> List.of(window);
+    final String hall = "heistcraft:vault/test/hall_a";
+    context.assertTrue(
+        covered
+            .settle(
+                placed(landing(context, hall, BlockRotation.NONE)),
+                ground((point, type) -> window.getY() + 1, OPEN),
+                one)
+            .isEmpty(),
+        "Ground above a window is refused");
+    context.assertTrue(
+        covered
+            .settle(
+                placed(landing(context, hall, BlockRotation.NONE)),
+                ground((point, type) -> window.getY(), OPEN),
+                one)
+            .isPresent(),
+        "Ground below a window is kept");
+    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
@@ -223,7 +214,7 @@ public final class VaultGroundGameTest implements FabricGameTest {
     final StructurePiece piece = settled.get().generate().toList().pieces().get(0);
     context.assertTrue(piece.getBoundingBox().getMinY() == 4, "The piece moves up four");
     context.assertTrue(
-        GROUND.entrance().on(piece).orElseThrow().floor().getY() == DOOR_GROUND - 1,
+        GROUND.entrance().orElseThrow().on(piece).orElseThrow().floor().getY() == DOOR_GROUND - 1,
         "The door floor is the top block outside");
     context.complete();
   }

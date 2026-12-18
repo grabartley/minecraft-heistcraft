@@ -5,9 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
-import com.grahambartley.heistcraft.vault.world.VaultGround.Column;
+import com.grahambartley.heistcraft.vault.world.VaultSiting.Column;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.util.math.BlockBox;
@@ -18,13 +19,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class VaultGroundTest {
+class VaultSitingTest {
 
-  private static final VaultApproachSpec DOOR =
-      new VaultApproachSpec("/lobby", 3, 1, 0, Direction.NORTH);
+  private static final VaultDoor DOOR = new VaultDoor("/lobby", 3, 1, 0, Direction.NORTH);
 
-  private static VaultGround ground(final boolean dry, final int maxRise) {
-    return new VaultGround(DOOR, dry, maxRise);
+  private static VaultSiting ground(final boolean dry, final int maxRise) {
+    return new VaultSiting(Optional.of(DOOR), dry, maxRise, List.of(), 0);
   }
 
   private static Stream<Column> dryFloors(final int... floors) {
@@ -82,27 +82,27 @@ class VaultGroundTest {
             new ColumnPos(10, 0),
             new ColumnPos(10, 8),
             new ColumnPos(10, 10)),
-        ground(true, 6).samples(new BlockBox(0, 0, 0, 10, 5, 10), outside));
+        VaultSiting.samples(new BlockBox(0, 0, 0, 10, 5, 10), outside, 8));
   }
 
   @Test
   @DisplayName("a box of one column is sampled once besides the door")
   void oneColumn() {
     assertEquals(
-        2, ground(true, 6).samples(new BlockBox(3, 0, 3, 3, 5, 3), new ColumnPos(3, 2)).size());
+        2, VaultSiting.samples(new BlockBox(3, 0, 3, 3, 5, 3), new ColumnPos(3, 2), 8).size());
   }
 
   @ParameterizedTest
   @CsvSource({"true,6", "false,12", "true,0"})
   @DisplayName("the data form keeps every field it is given")
   void codecRoundTrip(final boolean dry, final int maxRise) {
-    final VaultGround written = ground(dry, maxRise);
+    final VaultSiting written = ground(dry, maxRise);
     assertEquals(
         written,
-        VaultGround.CODEC
+        VaultSiting.CODEC
             .parse(
                 JsonOps.INSTANCE,
-                VaultGround.CODEC.encodeStart(JsonOps.INSTANCE, written).getOrThrow())
+                VaultSiting.CODEC.encodeStart(JsonOps.INSTANCE, written).getOrThrow())
             .getOrThrow());
   }
 
@@ -110,11 +110,35 @@ class VaultGroundTest {
   @DisplayName("ground is dry unless the data says otherwise")
   void dryByDefault() {
     final JsonObject json =
-        VaultGround.CODEC
+        VaultSiting.CODEC
             .encodeStart(JsonOps.INSTANCE, ground(false, 6))
             .getOrThrow()
             .getAsJsonObject();
     json.remove("dry");
-    assertTrue(VaultGround.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().dry());
+    assertTrue(VaultSiting.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().dry());
+  }
+
+  @Test
+  @DisplayName("a siting with no entrance, doors or cover reads only its defaults")
+  void defaults() {
+    final VaultSiting bare =
+        VaultSiting.CODEC.parse(JsonOps.INSTANCE, new JsonObject()).getOrThrow();
+    assertEquals(Optional.empty(), bare.entrance());
+    assertEquals(List.of(), bare.doors());
+    assertEquals(0, bare.cover());
+    assertTrue(bare.dry());
+  }
+
+  @Test
+  @DisplayName("doors and cover survive a save and a load")
+  void doorsAndCoverRoundTrip() {
+    final VaultSiting written = new VaultSiting(Optional.empty(), true, 64, List.of(DOOR, DOOR), 3);
+    assertEquals(
+        written,
+        VaultSiting.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                VaultSiting.CODEC.encodeStart(JsonOps.INSTANCE, written).getOrThrow())
+            .getOrThrow());
   }
 }

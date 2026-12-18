@@ -8,10 +8,6 @@ public final class VaultReach {
 
   private VaultReach() {}
 
-  public static BlockBox reachingApproaches(final BlockBox box) {
-    return box.expand(VaultApproach.LENGTH, 0, VaultApproach.LENGTH);
-  }
-
   public static boolean isReferenced(
       final BlockBox box, final int startChunkX, final int startChunkZ) {
     return Math.abs((box.getMinX() >> 4) - startChunkX) <= REFERENCED_CHUNKS

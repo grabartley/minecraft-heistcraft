@@ -21,14 +21,15 @@ import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.TreeMap;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
@@ -42,6 +43,8 @@ import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.SinglePoolElement;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Identifier;
@@ -55,6 +58,9 @@ import net.minecraft.world.gen.structure.Structure;
 
 public final class SiteCheckGameTest implements FabricGameTest {
 
+  private static final String BATCH = "site-check";
+  private static final int LOAD_CHECK_TICKS = 10;
+  private static final int SITES_AT_ONCE = 3;
   private static final int TICK_LIMIT = 200_000;
   private static final int RING = 12;
   private static final int ABOVE = 12;
@@ -68,31 +74,83 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final LayoutSites layouts = new LayoutSites(new ShapeBook());
   private final Map<Identifier, Template> templates = new HashMap<>();
   private final Map<String, AuditFault> faults = new TreeMap<>();
+  private static HeistCraftConfig original;
 
-  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = "site-check", tickLimit = TICK_LIMIT)
-  public void everyStructureFitsItsGroundOnRealTerrain(final TestContext context) {
-    final MinecraftServer server = context.getWorld().getServer();
+  @BeforeBatch(batchId = BATCH)
+  public void structuresOn(final ServerWorld world) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
-    final HeistCraftConfig original = service.get();
-    final boolean structures = server.getSaveProperties().getGeneratorOptions().generateStructures;
+    original = service.get();
     service.update(
         original
             .withVaults(original.vaults().withVaultsEnabled(true))
             .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
-    server.getSaveProperties().getGeneratorOptions().generateStructures = true;
-    try {
-      vaults(server);
-      villages(AuditWorld.OVERWORLD.of(server));
-    } finally {
-      server.getSaveProperties().getGeneratorOptions().generateStructures = structures;
-      service.update(original);
+    world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = true;
+  }
+
+  @AfterBatch(batchId = BATCH)
+  public void structuresBack(final ServerWorld world) {
+    world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = false;
+    ServerConfigHolder.service().orElseThrow().update(original);
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void everyStructureFitsItsGroundOnRealTerrain(final TestContext context) {
+    final MinecraftServer server = context.getWorld().getServer();
+    final List<Target> targets = new ArrayList<>();
+    vaults(server, targets);
+    villages(AuditWorld.OVERWORLD.of(server), targets);
+    awaitLoaded(context, new ArrayDeque<>(targets), new ArrayList<>());
+  }
+
+  private void awaitLoaded(
+      final TestContext context, final Deque<Target> waiting, final List<Target> loading) {
+    while (loading.size() < SITES_AT_ONCE && !waiting.isEmpty()) {
+      final Target next = waiting.poll();
+      next.forced(true);
+      loading.add(next);
+    }
+    for (final Target target : List.copyOf(loading)) {
+      if (target.loaded()) {
+        if (target.vault()) {
+          target.chunks().forEach(chunk -> VaultAdoption.adopt(target.world(), chunk));
+        }
+        audit(target.world(), target.name(), target.box(), target.pieces());
+        target.forced(false);
+        loading.remove(target);
+      }
+    }
+    if (!loading.isEmpty()) {
+      context.waitAndRun(LOAD_CHECK_TICKS, () -> awaitLoaded(context, waiting, loading));
+      return;
     }
     faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
     context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
     context.complete();
   }
 
-  private void vaults(final MinecraftServer server) {
+  private record Target(
+      String name, ServerWorld world, BlockBox box, List<StructurePiece> pieces, boolean vault) {
+
+    List<ChunkPos> chunks() {
+      final List<ChunkPos> chunks = new ArrayList<>();
+      for (int x = (box.getMinX() - RING) >> 4; x <= (box.getMaxX() + RING) >> 4; x++) {
+        for (int z = (box.getMinZ() - RING) >> 4; z <= (box.getMaxZ() + RING) >> 4; z++) {
+          chunks.add(new ChunkPos(x, z));
+        }
+      }
+      return chunks;
+    }
+
+    void forced(final boolean forced) {
+      chunks().forEach(chunk -> world.setChunkForced(chunk.x, chunk.z, forced));
+    }
+
+    boolean loaded() {
+      return chunks().stream().allMatch(chunk -> world.isChunkLoaded(chunk.x, chunk.z));
+    }
+  }
+
+  private void vaults(final MinecraftServer server, final List<Target> targets) {
     final ServerWorld overworld = AuditWorld.OVERWORLD.of(server);
     final ServerWorld nether = AuditWorld.NETHER.of(server);
     overworld
@@ -100,7 +158,17 @@ public final class SiteCheckGameTest implements FabricGameTest {
         .get(RegistryKeys.STRUCTURE)
         .streamEntries()
         .filter(entry -> entry.value() instanceof VaultStructure)
-        .forEach(entry -> vault(livesIn(entry.value(), nether) ? nether : overworld, entry));
+        .forEach(
+            entry -> {
+              final ServerWorld world = livesIn(entry.value(), nether) ? nether : overworld;
+              final String name = entry.registryKey().getValue().getPath();
+              final StructureStart start =
+                  firstStart(world, entry, ignored -> true)
+                      .orElseThrow(
+                          () -> new IllegalStateException("No real " + name + " near the spawn"));
+              targets.add(
+                  new Target(name, world, start.getBoundingBox(), start.getChildren(), true));
+            });
   }
 
   private static boolean livesIn(final Structure structure, final ServerWorld world) {
@@ -108,23 +176,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
         .anyMatch(structure.getValidBiomes()::contains);
   }
 
-  private void vault(final ServerWorld world, final RegistryEntry.Reference<Structure> entry) {
-    final String name = entry.registryKey().getValue().getPath();
-    final long began = System.currentTimeMillis();
-    final StructureStart start =
-        firstStart(world, entry, ignored -> true)
-            .orElseThrow(() -> new IllegalStateException("No real " + name + " near the spawn"));
-    generate(world, start.getBoundingBox());
-    forEachChunk(start.getBoundingBox(), chunk -> VaultAdoption.adopt(world, chunk));
-    audit(world, name, start.getBoundingBox(), start.getChildren());
-    HeistCraft.LOGGER.info(
-        "Site check: {} at {} took {} ms",
-        name,
-        start.getPos(),
-        System.currentTimeMillis() - began);
-  }
-
-  private void villages(final ServerWorld world) {
+  private void villages(final ServerWorld world, final List<Target> targets) {
     for (final String style : VILLAGE_STYLES) {
       final RegistryEntry.Reference<Structure> village =
           world
@@ -132,23 +184,24 @@ public final class SiteCheckGameTest implements FabricGameTest {
               .get(RegistryKeys.STRUCTURE)
               .getEntry(Identifier.ofVanilla("village_" + style))
               .orElseThrow();
-      final StructureStart withHideout =
-          firstStart(world, village, start -> !pieces(start, HIDEOUT).isEmpty()).orElseThrow();
-      piecesOf(world, "hideout_" + style, withHideout, HIDEOUT);
-      final StructureStart withShop =
-          firstStart(world, village, start -> !pieces(start, SHOP).isEmpty()).orElseThrow();
-      piecesOf(world, "locksmith_shop_" + style, withShop, SHOP);
+      targets.add(piecesOf(world, "hideout_" + style, village, HIDEOUT));
+      targets.add(piecesOf(world, "locksmith_shop_" + style, village, SHOP));
     }
   }
 
-  private void piecesOf(
-      final ServerWorld world, final String name, final StructureStart start, final String kind) {
-    final List<StructurePiece> pieces = pieces(start, kind);
+  private Target piecesOf(
+      final ServerWorld world,
+      final String name,
+      final RegistryEntry.Reference<Structure> village,
+      final String kind) {
+    final List<StructurePiece> pieces =
+        pieces(
+            firstStart(world, village, start -> !pieces(start, kind).isEmpty()).orElseThrow(),
+            kind);
     final BlockBox box =
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
             .orElseThrow();
-    generate(world, box);
-    audit(world, name, box, pieces);
+    return new Target(name, world, box, pieces, false);
   }
 
   private static List<StructurePiece> pieces(final StructureStart start, final String kind) {
@@ -188,18 +241,6 @@ public final class SiteCheckGameTest implements FabricGameTest {
       }
     }
     return Optional.empty();
-  }
-
-  private static void generate(final ServerWorld world, final BlockBox box) {
-    forEachChunk(box, chunk -> world.getChunk(chunk.x, chunk.z));
-  }
-
-  private static void forEachChunk(final BlockBox box, final Consumer<ChunkPos> visit) {
-    for (int x = (box.getMinX() - RING) >> 4; x <= (box.getMaxX() + RING) >> 4; x++) {
-      for (int z = (box.getMinZ() - RING) >> 4; z <= (box.getMaxZ() + RING) >> 4; z++) {
-        visit.accept(new ChunkPos(x, z));
-      }
-    }
   }
 
   private void audit(

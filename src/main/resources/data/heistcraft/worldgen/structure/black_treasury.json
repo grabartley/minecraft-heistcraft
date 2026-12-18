@@ -36,13 +36,15 @@
     "block": "minecraft:lava",
     "reach": 24
   },
-  "approaches": [
-    {
-      "piece": "/landing_",
-      "x": 11,
-      "y": 5,
-      "z": 5,
-      "facing": "east"
-    }
-  ]
+  "siting": {
+    "doors": [
+      {
+        "piece": "/landing_",
+        "x": 11,
+        "y": 5,
+        "z": 5,
+        "facing": "east"
+      }
+    ]
+  }
 }

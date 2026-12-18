@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.client.config.ClientStateManager;
 import com.grahambartley.heistcraft.client.config.ClientStatePaths;
 import com.grahambartley.heistcraft.client.config.SettingsHint;
 import com.grahambartley.heistcraft.client.config.SyncedServerConfig;
+import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.gui.LockpickingScreen;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.lock.ClientDoorLocks;
@@ -108,6 +109,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(ModBlockEntities.hatch(), HatchRenderer::new);
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();
+    CrewClient.register();
     VaultHeatHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);

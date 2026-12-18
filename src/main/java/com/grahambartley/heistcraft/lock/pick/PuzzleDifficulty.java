@@ -32,6 +32,11 @@ public record PuzzleDifficulty(int sweetSpread, int reach, int ticksToSnap) {
     return PickFit.of(lock, rating).applyTo(of(lock));
   }
 
+  public PuzzleDifficulty withLocksmithPerk() {
+    return new PuzzleDifficulty(
+        Math.min(sweetWidth() * 3 / 5, WIDEST_SPREAD), reach, (ticksToSnap * 4 + 1) / 3);
+  }
+
   public int sweetWidth() {
     return sweetSpread * 2 + 1;
   }

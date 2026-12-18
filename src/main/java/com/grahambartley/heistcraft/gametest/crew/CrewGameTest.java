@@ -1,0 +1,242 @@
+package com.grahambartley.heistcraft.gametest.crew;
+
+import com.grahambartley.heistcraft.config.PickTier;
+import com.grahambartley.heistcraft.crew.Crew;
+import com.grahambartley.heistcraft.crew.CrewOutcome;
+import com.grahambartley.heistcraft.crew.Crews;
+import com.grahambartley.heistcraft.crew.Role;
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.gametest.lock.MinigameTestSupport;
+import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
+import com.grahambartley.heistcraft.lock.LockItems;
+import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.lock.pick.PuzzleDifficulty;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.kit.DrillRules;
+import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlockEntity;
+import com.grahambartley.heistcraft.vault.kit.ThermalDrilling;
+import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Vec3d;
+
+public final class CrewGameTest implements FabricGameTest {
+
+  private static final String BATCH = "crews";
+  private static final int LIMIT = 60;
+  private static final int START_TICK = 4;
+  private static final int SELECTOR_LEVEL = 2;
+  private static final int SITE_KEY_BASE = 4_000_000;
+  private static final int SITE_KEY_SPREAD = 1_000_000;
+  private static final BlockPos MUSCLE_POST = new BlockPos(8, 7, 8);
+  private static final BlockPos FAR = new BlockPos(4, 1, -12);
+
+  @BeforeBatch(batchId = BATCH)
+  public void openTheMinigame(ServerWorld world) {
+    MinigameTestSupport.picking(true);
+  }
+
+  @AfterBatch(batchId = BATCH)
+  public void putTheConfigBack(ServerWorld world) {
+    MinigameTestSupport.restore();
+  }
+
+  private static int run(final ServerPlayerEntity player, final String command) {
+    try {
+      return player
+          .getServer()
+          .getCommandManager()
+          .getDispatcher()
+          .execute(command, player.getCommandSource().withLevel(SELECTOR_LEVEL));
+    } catch (final CommandSyntaxException refused) {
+      throw new IllegalStateException("/" + command + " was refused: " + refused.getMessage());
+    }
+  }
+
+  private static void disband(final MinecraftServer server, final ServerPlayerEntity... players) {
+    for (final ServerPlayerEntity player : players) {
+      Crews.of(server).change(roster -> roster.leave(player.getUuid()));
+    }
+  }
+
+  private static void planRole(
+      final ServerPlayerEntity player, final DimensionKey site, final Role role) {
+    final Crews crews = Crews.of(player.getServer());
+    crews.change(roster -> roster.create(player.getUuid()));
+    final CrewOutcome committed =
+        crews.change(
+            roster -> roster.commit(player.getUuid(), site, Map.of(player.getUuid(), role)));
+    if (committed != CrewOutcome.COMMITTED) {
+      throw new IllegalStateException("The plan was not committed: " + committed);
+    }
+  }
+
+  private static VaultSite siteOverTheTest(final TestContext context) {
+    final BlockBox bounds =
+        BlockBox.create(
+            context.getAbsolutePos(BlockPos.ORIGIN), context.getAbsolutePos(new BlockPos(6, 5, 6)));
+    final int unique = ThreadLocalRandom.current().nextInt(SITE_KEY_SPREAD);
+    final VaultSite site =
+        VaultSite.fresh(
+            new ChunkPos(SITE_KEY_BASE + unique, SITE_KEY_BASE),
+            VaultTypes.WAYSTATION,
+            bounds,
+            List.of(),
+            context.getAbsolutePos(BlockPos.ORIGIN));
+    VaultSites.of(context.getWorld()).put(site);
+    return site;
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = LIMIT)
+  public void inviteAndJoinCommandsFormACrew(TestContext context) {
+    final ServerPlayerEntity leader = ConnectedTestPlayer.join(context, "crew-leader").player();
+    final ServerPlayerEntity friend = ConnectedTestPlayer.join(context, "crew-friend").player();
+
+    run(leader, "heistcraft crew create");
+    run(leader, "heistcraft crew invite crew-friend");
+    run(friend, "heistcraft crew join @a[name=crew-leader]");
+
+    final Optional<Crew> crew =
+        Crews.of(context.getWorld().getServer()).roster().crewOf(friend.getUuid());
+    context.assertTrue(crew.isPresent(), "Joining should put the friend in a crew");
+    context.assertTrue(
+        crew.get().members().equals(List.of(leader.getUuid(), friend.getUuid())),
+        "The friend should join the leader's crew behind the leader, got " + crew.get().members());
+    disband(context.getWorld().getServer(), leader, friend);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, friend);
+    ConnectedTestPlayer.finish(context, leader);
+  }
+
+  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCrewAndItsPlanSurviveASave(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final UUID leader = UUID.randomUUID();
+    final UUID friend = UUID.randomUUID();
+    final DimensionKey site = new DimensionKey(world.getRegistryKey(), 42L);
+    final Crews crews = Crews.of(world.getServer());
+    crews.change(roster -> roster.create(leader));
+    crews.change(roster -> roster.invite(leader, friend, 4));
+    crews.change(roster -> roster.join(friend, leader, 4));
+    crews.change(roster -> roster.commit(leader, site, Map.of(friend, Role.LOCKSMITH)));
+    final Crew before = crews.roster().crewOf(leader).orElseThrow();
+
+    final Crews loaded =
+        Crews.read(
+            crews.writeNbt(new NbtCompound(), world.getRegistryManager()),
+            world.getRegistryManager());
+
+    context.assertTrue(
+        loaded.roster().crewOf(friend).equals(Optional.of(before)),
+        "The crew should load back exactly as it was saved");
+    context.assertTrue(
+        loaded.roster().roleOf(friend, site).equals(Optional.of(Role.LOCKSMITH)),
+        "The committed role should load back with it");
+    crews.change(roster -> roster.leave(friend));
+    crews.change(roster -> roster.leave(leader));
+    context.complete();
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aLocksmithWithTheirKitPicksAWiderSweetSpotInTheirPlannedVault(TestContext context) {
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    player.setStackInHand(Hand.OFF_HAND, new ItemStack(VaultKit.stethoscope()));
+    MinigameTestSupport.lockedDoor(context, LockMetal.DIAMOND);
+    final VaultSite site = siteOverTheTest(context);
+    planRole(player, DimensionKey.of(context.getWorld(), site), Role.LOCKSMITH);
+
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(
+        START_TICK + 1,
+        () -> {
+          context.assertTrue(
+              PuzzleDifficulty.of(PickTier.DIAMOND, LockItems.lockpick().rating())
+                  .withLocksmithPerk()
+                  .equals(MinigameTestSupport.attemptOf(player).puzzle().difficulty()),
+              "A Locksmith with picks and ears should get the wider, slower lock");
+          disband(context.getWorld().getServer(), player);
+          VaultSites.of(context.getWorld()).remove(site.key());
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aLocksmithWithoutTheEarsPicksAtTheNormalDifficulty(TestContext context) {
+    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
+    MinigameTestSupport.lockedDoor(context, LockMetal.DIAMOND);
+    final VaultSite site = siteOverTheTest(context);
+    planRole(player, DimensionKey.of(context.getWorld(), site), Role.LOCKSMITH);
+
+    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
+    context.runAtTick(
+        START_TICK + 1,
+        () -> {
+          context.assertTrue(
+              PuzzleDifficulty.of(PickTier.DIAMOND, LockItems.lockpick().rating())
+                  .equals(MinigameTestSupport.attemptOf(player).puzzle().difficulty()),
+              "A Locksmith missing part of the kit should get no perk");
+          disband(context.getWorld().getServer(), player);
+          VaultSites.of(context.getWorld()).remove(site.key());
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anArmouredMuscleGuardsTheDrillFromFurtherAway(TestContext context) {
+    final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+    final ServerWorld world = context.getWorld();
+    final ServerPlayerEntity mounter =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.OUTSIDE)
+            .player();
+    mounter.setStackInHand(Hand.MAIN_HAND, new ItemStack(VaultKit.thermalDrill()));
+    rig.use(mounter);
+    final BlockPos spot = rig.door().origin().north();
+    final ThermalDrillBlockEntity drill = (ThermalDrillBlockEntity) world.getBlockEntity(spot);
+    final Vec3d far = Vec3d.ofBottomCenter(context.getAbsolutePos(FAR));
+    mounter.refreshPositionAndAngles(far.x, far.y, far.z, 0f, 0f);
+    final ServerPlayerEntity muscle =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, MUSCLE_POST).player();
+    muscle.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+    muscle.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+    muscle.equipStack(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+    final double squared = muscle.squaredDistanceTo(Vec3d.ofCenter(spot));
+    context.assertTrue(
+        !DrillRules.guards(squared, false) && DrillRules.guards(squared, true),
+        "The post should be past the normal guard radius but inside the Muscle's");
+    planRole(muscle, DimensionKey.of(world, rig.site()), Role.MUSCLE);
+    final int before = drill.seconds();
+
+    ThermalDrilling.second(world, drill);
+
+    context.assertTrue(
+        drill.seconds() == before + 1, "An armoured Muscle should keep the drill running");
+    world.removeBlock(spot, false);
+    disband(world.getServer(), muscle);
+    rig.finish(mounter, muscle);
+  }
+}

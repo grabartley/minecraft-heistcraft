@@ -38,6 +38,8 @@ the Deep Reserve.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
 end the vault's own trap starts, such as a flood or lava.
+- **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
+crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
 the top prize out of the building and a cut of the haul is yours.
 - **Come back later.** A robbed vault fills up again after a while.
@@ -232,6 +234,7 @@ straight away with no restart.
 | `hideoutChance` | 33 | Percent of new villages with a hideout, from 0 to 100 |
 | `fencePriceScale` | 100 | How much a Fence charges, from 25 to 400% |
 | `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
+| `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -240,7 +243,8 @@ A new size limit applies to the next door placed. Doors already standing keep th
 <details>
 <summary><b>Commands</b></summary>
 
-Changing a setting needs operator permission. Anyone can run `status`.
+Changing a setting needs operator permission. Anyone can run `status` and the `crew` commands, but only a crew's
+leader can invite and kick.
 
 ```
 /heistcraft status
@@ -339,6 +343,13 @@ Changing a setting needs operator permission. Anyone can run `status`.
 /heistcraft vaults deedsEnabled <true|false>
 /heistcraft vaults deedChance <0..100>
 /heistcraft vaults skeletonKeyEnabled <true|false>
+/heistcraft heists crewMaxSize <2..8>
+/heistcraft crew create
+/heistcraft crew invite <player>
+/heistcraft crew join <leader>
+/heistcraft crew leave
+/heistcraft crew kick <player>
+/heistcraft crew list
 ```
 
 `<1..>` means 1 or more, with no upper limit. A value that breaks a rule, such as a minimum above its maximum, is refused with the reason and nothing changes. Settings are saved in `<world>/heistcraft/server-config.json`.

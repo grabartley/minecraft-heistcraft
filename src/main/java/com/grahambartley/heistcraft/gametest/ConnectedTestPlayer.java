@@ -41,8 +41,12 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public static ConnectedTestPlayer join(final TestContext context) {
+    return join(context, PLAYER_NAME);
+  }
+
+  public static ConnectedTestPlayer join(final TestContext context, final String name) {
     final MinecraftServer server = context.getWorld().getServer();
-    final GameProfile profile = new GameProfile(UUID.randomUUID(), PLAYER_NAME);
+    final GameProfile profile = new GameProfile(UUID.randomUUID(), name);
     final ServerPlayerEntity player =
         new ServerPlayerEntity(
             server, context.getWorld(), profile, SyncedClientOptions.createDefault());

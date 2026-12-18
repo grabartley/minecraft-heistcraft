@@ -3,6 +3,8 @@ package com.grahambartley.heistcraft.lock.pick;
 import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.crew.CrewRoles;
+import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.fence.LockOil;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.TrapdoorLocks;
@@ -37,6 +39,14 @@ public final class PuzzlePicking {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> PuzzleAttempts.shared().clear());
   }
 
+  static PuzzleDifficulty difficulty(
+      final ServerPlayerEntity player, final PickTier tier, final PickTier rating) {
+    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier, rating);
+    return CrewRoles.perkApplies(player, Role.LOCKSMITH)
+        ? difficulty.withLocksmithPerk()
+        : difficulty;
+  }
+
   public static boolean open(
       final ServerPlayerEntity player,
       final BlockPos anchor,
@@ -52,7 +62,7 @@ public final class PuzzlePicking {
             player.getServerWorld().getRegistryKey(),
             anchor,
             player.getPos(),
-            PickPuzzles.generate(PuzzleDifficulty.of(tier, rating.get()), player.getRandom()),
+            PickPuzzles.generate(difficulty(player, tier, rating.get()), player.getRandom()),
             rating.get(),
             Lockpicks.conditionOf(player.getMainHandStack()));
     final LockpickingScreenData data =

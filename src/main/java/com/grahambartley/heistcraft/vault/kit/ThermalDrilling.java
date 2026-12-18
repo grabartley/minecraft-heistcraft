@@ -2,6 +2,8 @@ package com.grahambartley.heistcraft.vault.kit;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.crew.CrewRoles;
+import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.door.DoorPowerSettling;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
@@ -75,7 +77,9 @@ public final class ThermalDrilling {
             player ->
                 player.isAlive()
                     && !VaultWards.isExempt(player)
-                    && DrillRules.guards(player.squaredDistanceTo(centre)))
+                    && DrillRules.guards(
+                        player.squaredDistanceTo(centre),
+                        CrewRoles.perkApplies(player, Role.MUSCLE)))
         .stream()
         .toList();
   }

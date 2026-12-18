@@ -1,6 +1,9 @@
 package com.grahambartley.heistcraft.client.gui.heat;
 
 import com.grahambartley.heistcraft.HeistCraftClient;
+import com.grahambartley.heistcraft.client.crew.CrewClient;
+import com.grahambartley.heistcraft.crew.CrewMate;
+import com.grahambartley.heistcraft.crew.CrewState;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -44,6 +47,10 @@ public final class VaultHeatHud {
     ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> READOUT.clear());
   }
 
+  public static boolean inside() {
+    return READOUT.reading().inside();
+  }
+
   public static void receive(final VaultHeatPayload payload) {
     final MinecraftClient client = MinecraftClient.getInstance();
     READOUT.receive(payload, client.world == null ? 0L : client.world.getTime());
@@ -76,7 +83,22 @@ public final class VaultHeatHud {
     context.drawText(font, title, textLeft, TOP, WHITE, true);
     drawBar(context, reading, textLeft, TOP + BAR_TOP, textWidth);
     context.drawText(font, clean, textLeft, TOP + CLEAN_TOP, WHITE, true);
-    drawLines(context, font, now, counter.getTickDelta(false));
+    final int crewBottom = drawCrew(context, font, TOP + PANEL_HEIGHT + LINES_TOP);
+    drawLines(context, font, crewBottom, now, counter.getTickDelta(false));
+  }
+
+  private static int drawCrew(final DrawContext context, final TextRenderer font, final int top) {
+    int y = top;
+    for (final CrewMate mate : CrewClient.mates()) {
+      final Text text =
+          Text.literal(mate.name() + " ")
+              .append(
+                  Text.translatable("heistcraft.hud.crew." + mate.state().key())
+                      .formatted(crewFormat(mate.state())));
+      context.drawText(font, text, LEFT, y, WHITE, true);
+      y += LINE_HEIGHT;
+    }
+    return y;
   }
 
   private static void drawBar(
@@ -95,8 +117,12 @@ public final class VaultHeatHud {
   }
 
   private static void drawLines(
-      final DrawContext context, final TextRenderer font, final long now, final float delta) {
-    int y = TOP + PANEL_HEIGHT + LINES_TOP;
+      final DrawContext context,
+      final TextRenderer font,
+      final int top,
+      final long now,
+      final float delta) {
+    int y = top;
     for (final HeatRiseLine line : READOUT.linesAt(now)) {
       final int alpha = MathHelper.floor(line.opacityAt(now + (double) delta) * 255.0);
       if (alpha >= MIN_VISIBLE_ALPHA) {
@@ -126,6 +152,13 @@ public final class VaultHeatHud {
       case STIRRING -> Formatting.YELLOW;
       case ALARM -> Formatting.RED;
       case FAILSAFE -> Formatting.DARK_RED;
+    };
+  }
+
+  private static Formatting crewFormat(final CrewState state) {
+    return switch (state) {
+      case FINE -> Formatting.GREEN;
+      case OUT -> Formatting.DARK_GRAY;
     };
   }
 

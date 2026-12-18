@@ -22,7 +22,8 @@ public final class ServerConfigOptions {
           AlarmOptions.section(),
           LocksmithOptions.section(),
           VaultOptions.section(),
-          FenceOptions.section());
+          FenceOptions.section(),
+          HeistOptions.section());
   private static final List<ConfigOption<HeistCraftConfig>> ALL =
       SECTIONS.stream().flatMap(section -> section.options().stream()).toList();
 

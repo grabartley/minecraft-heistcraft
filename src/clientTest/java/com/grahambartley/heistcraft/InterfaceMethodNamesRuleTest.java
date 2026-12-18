@@ -21,6 +21,9 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -33,6 +36,16 @@ class InterfaceMethodNamesRuleTest {
 
   interface ClashingFixture {
     BlockSetType getBlockSetType();
+  }
+
+  interface PrivateNameFixture {
+    void playOpenCloseSound(Entity entity, World world, BlockPos pos, boolean open);
+  }
+
+  abstract static class PrivateNameFixtureDoor extends DoorBlock implements PrivateNameFixture {
+    PrivateNameFixtureDoor() {
+      super(BlockSetType.OAK, null);
+    }
   }
 
   abstract static class ClashingFixtureDoor extends DoorBlock implements ClashingFixture {
@@ -49,6 +62,12 @@ class InterfaceMethodNamesRuleTest {
     assertEquals(1, clashes.size(), String.join("\n", clashes));
     assertTrue(
         clashes.getFirst().contains("ClashingFixture.getBlockSetType()"), clashes.getFirst());
+  }
+
+  @Test
+  @DisplayName("The rule ignores a private Minecraft method, which no implementor inherits")
+  void ignoresPrivateMinecraftMethods() {
+    assertEquals(List.of(), clashesOf(PrivateNameFixtureDoor.class));
   }
 
   @Test
@@ -126,9 +145,9 @@ class InterfaceMethodNamesRuleTest {
           continue;
         }
         for (final Class<?> ancestor : minecraftAncestors) {
-          if (declares(ancestor, method)) {
+          if (declares(ancestor, method, type)) {
             clashes.add(
-                "%s implements %s.%s, which %s also declares. Loom renames the Minecraft method in the built jar, so %s no longer implements the interface method and calls through %s throw AbstractMethodError in production. Rename the interface method to a name Minecraft does not use."
+                "%s implements %s.%s, which %s also declares. Loom renames the Minecraft method in the built jar, so %s no longer implements the interface method. In production, calls through %s throw AbstractMethodError, or run the interface's default body instead. Rename the interface method to a name Minecraft does not use."
                     .formatted(
                         type.getName(),
                         modInterface.getName(),
@@ -145,7 +164,7 @@ class InterfaceMethodNamesRuleTest {
 
   private static boolean overridesMinecraft(final Class<?> modInterface, final Method method) {
     return minecraftAncestors(modInterface).stream()
-        .anyMatch(ancestor -> declares(ancestor, method));
+        .anyMatch(ancestor -> declares(ancestor, method, modInterface));
   }
 
   private static List<Class<?>> minecraftAncestors(final Class<?> type) {
@@ -179,13 +198,25 @@ class InterfaceMethodNamesRuleTest {
     return seen;
   }
 
-  private static boolean declares(final Class<?> ancestor, final Method method) {
+  private static boolean declares(
+      final Class<?> ancestor, final Method method, final Class<?> implementor) {
     return Arrays.stream(ancestor.getDeclaredMethods())
         .filter(candidate -> !Modifier.isStatic(candidate.getModifiers()))
+        .filter(candidate -> inheritable(candidate, implementor))
         .anyMatch(
             candidate ->
                 candidate.getName().equals(method.getName())
                     && Arrays.equals(candidate.getParameterTypes(), method.getParameterTypes()));
+  }
+
+  private static boolean inheritable(final Method candidate, final Class<?> implementor) {
+    final int modifiers = candidate.getModifiers();
+    if (Modifier.isPrivate(modifiers)) {
+      return false;
+    }
+    return Modifier.isPublic(modifiers)
+        || Modifier.isProtected(modifiers)
+        || candidate.getDeclaringClass().getPackageName().equals(implementor.getPackageName());
   }
 
   private static String signature(final Method method) {

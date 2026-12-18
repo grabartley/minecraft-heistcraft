@@ -23,24 +23,18 @@ class HatchBlockTest {
   }
 
   @Test
-  @DisplayName("the hatch codec writes the block set type it was built with")
-  void codecWritesTheBlockSetType() {
+  @DisplayName("the hatch codec keeps the block set type it was built with")
+  void codecKeepsTheBlockSetType() {
     final HatchBlock hatch = new HatchBlock(BlockSetType.COPPER, AbstractBlock.Settings.create());
 
-    final String written =
+    final HatchBlock decoded =
         HatchBlock.CODEC
             .codec()
-            .encodeStart(JsonOps.INSTANCE, hatch)
-            .getOrThrow()
-            .getAsJsonObject()
-            .get("block_set_type")
-            .getAsString();
+            .parse(
+                JsonOps.INSTANCE,
+                HatchBlock.CODEC.codec().encodeStart(JsonOps.INSTANCE, hatch).getOrThrow())
+            .getOrThrow();
 
-    assertSame(
-        BlockSetType.COPPER,
-        BlockSetType.stream()
-            .filter(type -> type.name().equals(written))
-            .findFirst()
-            .orElseThrow());
+    assertSame(BlockSetType.COPPER, decoded.blockSetType());
   }
 }

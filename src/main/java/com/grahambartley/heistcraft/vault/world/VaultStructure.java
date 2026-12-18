@@ -221,7 +221,16 @@ public final class VaultStructure extends Structure {
 
   private Optional<StructurePosition> whole(
       final Context context, final VaultColumns blocks, final StructurePosition position) {
-    final StructurePiecesCollector collector = position.generate();
+    final StructurePiecesCollector laid = position.generate();
+    final List<StructurePiece> built = laid.toList().pieces();
+    final Optional<VaultBasin> basin =
+        rules
+            .footing()
+            .flatMap(
+                footing -> footing.basinUnder(built, context.seed() ^ context.chunkPos().toLong()));
+    final StructurePiecesCollector collector = new StructurePiecesCollector();
+    basin.ifPresent(collector::addPiece);
+    built.forEach(collector::addPiece);
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
     final boolean open =
@@ -235,7 +244,7 @@ public final class VaultStructure extends Structure {
             .filter(box -> VaultReach.isGuarded(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
     final boolean carried =
-        rules.footing().map(footing -> footing.carries(pieces, blocks)).orElse(true);
+        rules.footing().map(footing -> footing.carries(built, blocks)).orElse(true);
     return found >= rules.wards() && open && referenced && carried
         ? Optional.of(new StructurePosition(position.position(), Either.right(collector)))
         : Optional.empty();

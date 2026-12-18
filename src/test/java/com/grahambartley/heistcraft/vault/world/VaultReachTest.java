@@ -24,4 +24,13 @@ class VaultReachTest {
     assertEquals(
         expected, VaultReach.isReferenced(new BlockBox(minX, 0, 0, maxX, 9, 9), chunkX, 0));
   }
+
+  @ParameterizedTest
+  @CsvSource({"-112,127,true", "-113,127,false", "-112,128,false", "0,15,true"})
+  @DisplayName(
+      "a layout must stay one chunk inside that reach, so features beside it can find its start")
+  void guardedAcrossX(final int minX, final int maxX, final boolean expected) {
+    assertEquals(expected, VaultReach.isGuarded(new BlockBox(minX, 0, 0, maxX, 9, 9), 0, 0));
+    assertEquals(expected, VaultReach.isGuarded(new BlockBox(0, 0, minX, 9, 9, maxX), 0, 0));
+  }
 }

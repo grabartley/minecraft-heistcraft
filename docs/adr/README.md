@@ -91,6 +91,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0088](0088-heist-gear-ships-before-the-systems-it-feeds.md) | Heist gear ships before the systems it feeds |
 | [0089](0089-a-disguise-is-a-per-player-cover-kept-beside-the-run.md) | A disguise is a per player cover kept beside the run |
 | [0090](0090-a-blueprint-carries-its-own-plan.md) | A Blueprint carries its own plan |
+| [0091](0091-world-features-never-write-into-a-vault.md) | World features never write into a vault |
 
 ## Writing A New Record
 

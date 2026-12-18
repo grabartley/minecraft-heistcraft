@@ -24,7 +24,10 @@ public final class VaultFootingGameTest implements FabricGameTest {
   private static final int SEA = 63;
   private static final VaultFooting LAVA =
       new VaultFooting(
-          SEA, Blocks.LAVA, 0, Optional.of(new VaultFooting.Body(List.of("/landing_"))));
+          SEA,
+          Blocks.LAVA,
+          0,
+          Optional.of(new VaultFooting.Body(List.of("/landing_"), Optional.empty())));
   private static final VaultColumns OPEN_SEA =
       (x, y, z) -> (y <= SEA ? Blocks.LAVA : Blocks.AIR).getDefaultState();
   private static final VaultColumns SHORE =

@@ -26,9 +26,14 @@ public final class VaultPieceCells {
   private VaultPieceCells() {}
 
   public static Predicate<BlockPos> of(
-      final StructurePiece piece, final StructureTemplateManager templates) {
+      final StructurePiece piece,
+      final StructureTemplateManager templates,
+      final VaultColumns terrain) {
     if (piece instanceof VaultSteps steps) {
       return steps::holds;
+    }
+    if (piece instanceof VaultBasin basin) {
+      return pos -> basin.holds(pos, terrain);
     }
     if (piece instanceof PoolStructurePiece pool
         && pool.getPoolElement() instanceof SinglePoolElement single) {

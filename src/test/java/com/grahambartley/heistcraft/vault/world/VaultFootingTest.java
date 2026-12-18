@@ -23,7 +23,10 @@ class VaultFootingTest {
   private static final BlockBox HALL = new BlockBox(0, 20, 0, 20, 60, 20);
   private static final VaultFooting LAVA =
       new VaultFooting(
-          SEA, Blocks.LAVA, 24, Optional.of(new VaultFooting.Body(List.of("/landing_"))));
+          SEA,
+          Blocks.LAVA,
+          24,
+          Optional.of(new VaultFooting.Body(List.of("/landing_"), Optional.empty())));
 
   private static BlockState sea(final int y) {
     return y <= SEA ? Blocks.LAVA.getDefaultState() : Blocks.AIR.getDefaultState();
@@ -65,6 +68,40 @@ class VaultFootingTest {
                     "{\"y\": 31, \"block\": \"minecraft:lava\", \"reach\": 24,"
                         + " \"body\": {\"shore\": [\"/landing_\"]}}"))
             .getOrThrow());
+  }
+
+  @Test
+  @DisplayName("the data form shapes the basin the body stands in")
+  void basinCodec() {
+    assertEquals(
+        Optional.of(new VaultBasin.Shape(3, 6, 4, 8, 3)),
+        VaultFooting.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    "{\"y\": 31, \"block\": \"minecraft:lava\", \"body\": {\"basin\":"
+                        + " {\"margin\": 3, \"spread\": 6, \"depth\": 4, \"headroom\": 8,"
+                        + " \"shore_gap\": 3}}}"))
+            .getOrThrow()
+            .body()
+            .orElseThrow()
+            .basin());
+  }
+
+  @Test
+  @DisplayName("no basin is laid without one in the data, or with no body piece to hold")
+  void noBasin() {
+    assertEquals(Optional.empty(), LAVA.basinUnder(List.of(), 1L));
+    assertEquals(
+        Optional.empty(),
+        new VaultFooting(
+                SEA,
+                Blocks.LAVA,
+                24,
+                Optional.of(
+                    new VaultFooting.Body(
+                        List.of(), Optional.of(new VaultBasin.Shape(3, 6, 4, 8, 3)))))
+            .basinUnder(List.of(), 1L));
   }
 
   @Test

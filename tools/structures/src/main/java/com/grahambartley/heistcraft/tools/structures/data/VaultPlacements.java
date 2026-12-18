@@ -315,7 +315,12 @@ final class VaultPlacements {
                     "reach",
                     24,
                     "body",
-                    object("shore", array("/landing_"))),
+                    object(
+                        "shore",
+                        array("/landing_"),
+                        "basin",
+                        object(
+                            "margin", 3, "spread", 6, "depth", 4, "headroom", 8, "shore_gap", 3))),
             "siting",
                 object(
                     "doors",

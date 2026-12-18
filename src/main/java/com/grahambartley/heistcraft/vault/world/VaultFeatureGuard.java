@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.StructureTemplateManager;
@@ -27,6 +28,7 @@ public final class VaultFeatureGuard {
   private final ChunkRegion region;
   private final int step;
   private final Long2ObjectMap<List<Held>> chunks = new Long2ObjectOpenHashMap<>();
+  private VaultColumns terrain;
 
   private VaultFeatureGuard(final ChunkRegion region, final int step) {
     this.region = region;
@@ -92,7 +94,7 @@ public final class VaultFeatureGuard {
                           piece ->
                               held.add(
                                   new Held(
-                                      VaultPieceCells.of(piece, templates()),
+                                      VaultPieceCells.of(piece, templates(), terrain()),
                                       structure.getFeatureGenerationStep().ordinal())));
                 }
               }
@@ -120,6 +122,14 @@ public final class VaultFeatureGuard {
                     .getBoundingBox()
                     .intersectsXZ(at.getStartX(), at.getStartZ(), at.getEndX(), at.getEndZ()))
         .toList();
+  }
+
+  private VaultColumns terrain() {
+    if (terrain == null) {
+      final ServerChunkManager manager = region.toServerWorld().getChunkManager();
+      terrain = VaultColumns.of(manager.getChunkGenerator(), region, manager.getNoiseConfig());
+    }
+    return terrain;
   }
 
   private StructureTemplateManager templates() {

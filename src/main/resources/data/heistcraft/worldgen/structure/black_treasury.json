@@ -38,7 +38,14 @@
     "body": {
       "shore": [
         "/landing_"
-      ]
+      ],
+      "basin": {
+        "margin": 3,
+        "spread": 6,
+        "depth": 4,
+        "headroom": 8,
+        "shore_gap": 3
+      }
     }
   },
   "siting": {

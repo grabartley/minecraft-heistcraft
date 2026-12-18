@@ -34,7 +34,7 @@ class ReachRuleTest {
   @ParameterizedTest
   @EnumSource(
       value = VaultFixture.class,
-      names = {"DEPOSIT_BOX", "LOCKER"})
+      names = {"DEPOSIT_BOX", "LOCKER", "RESCUE_BOX"})
   @DisplayName("a box behind a wall is named with its position")
   void walledOffFails(final VaultFixture box) {
     final AuditSite site = twoRooms().fixture(box, 6, 1, 2).site();

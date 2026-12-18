@@ -10,6 +10,7 @@ import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.util.StringIdentifiable;
 
 public final class LayoutSites {
 
@@ -125,26 +126,19 @@ public final class LayoutSites {
   }
 
   private static DepositBoxKind boxKindNamed(final String name) {
-    if (name.isEmpty()) {
-      return DepositBoxKind.ORDINARY;
-    }
-    return Arrays.stream(DepositBoxKind.values())
-        .filter(kind -> kind.asString().equals(name))
-        .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("No deposit box kind " + name));
+    return name.isEmpty() ? DepositBoxKind.ORDINARY : named(DepositBoxKind.values(), name);
   }
 
   private static AuditFixture markerFixture(final AuditCell cell, final int[] at) {
-    return new AuditFixture(fixtureNamed(cell.property("kind")), at[0], at[1], at[2]);
+    return new AuditFixture(
+        named(VaultFixture.values(), cell.property("kind")), at[0], at[1], at[2]);
   }
 
-  private static VaultFixture fixtureNamed(final String kind) {
-    for (final VaultFixture fixture : VaultFixture.values()) {
-      if (fixture.asString().equals(kind)) {
-        return fixture;
-      }
-    }
-    throw new IllegalArgumentException("No fixture kind " + kind);
+  private static <T extends StringIdentifiable> T named(final T[] values, final String name) {
+    return Arrays.stream(values)
+        .filter(value -> value.asString().equals(name))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("No kind named " + name));
   }
 
   private AuditCell parsed(final String state) {

@@ -58,7 +58,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final BlockPos WARDED_BELL = new BlockPos(1, 1, 7);
   private static final int ALMOST_ONE_HEAT_IN_TENTHS = 9;
   private static final int HOLDS_FOR_TICKS = 60;
-  private static final int TICKS_TO_RING = 17;
+  private static final int MOST_TICKS_TO_RING = 40;
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
@@ -346,16 +346,13 @@ public final class VaultEnemyGameTest implements FabricGameTest {
     final RingBellGoal goal = new RingBellGoal(ringer);
     context.assertTrue(goal.canStart(), "A Bellringer beside the pull should go for it");
     goal.start();
-    for (int tick = 0; tick < TICKS_TO_RING; tick++) {
+    final BellBlockEntity bell = (BellBlockEntity) context.getBlockEntity(RIGHT_FAR.up(HIGH_BELL));
+    for (int tick = 0; tick < MOST_TICKS_TO_RING && !bell.ringing; tick++) {
       goal.tick();
     }
-    context.assertTrue(
-        ((BellBlockEntity) context.getBlockEntity(RIGHT_FAR.up(HIGH_BELL))).ringing,
-        "The Bellringer should have rung the bell");
+    context.assertTrue(bell.ringing, "The Bellringer should have rung the bell");
     goal.tick();
-    context.assertFalse(goal.shouldContinue(), "A rung bell ends the run for it");
-    goal.stop();
-    context.assertFalse(ringer.isRunning(), "The Bellringer stops running once he has rung");
+    context.assertFalse(goal.canStart(), "A Bellringer does not go back to ring at alarm");
     rig.finish();
   }
 

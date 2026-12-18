@@ -49,14 +49,19 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
   private static final int STIRRING_HEAT = 30;
   private static final int HIGHEST_GAIN = 500;
+  private static final int HOLDS_FOR_TICKS = 40;
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
   }
 
   private static ServerPlayerEntity disguised(final TestContext context) {
+    return disguised(context, MIDDLE);
+  }
+
+  private static ServerPlayerEntity disguised(final TestContext context, final BlockPos at) {
     final ServerPlayerEntity player =
-        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, MIDDLE).player();
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, at).player();
     player.equipStack(EquipmentSlot.CHEST, new ItemStack(HeistGear.uniform()));
     return player;
   }
@@ -255,21 +260,26 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aGuardAtAlarmHuntsTheBlownPlayerNotTheCoveredCrewmate(TestContext context) {
     final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity blown = disguised(context);
     final ServerPlayerEntity crewmate = disguised(context);
+    final ServerPlayerEntity blown = disguised(context, RIGHT);
     CoverBlowing.blow(context.getWorld(), rig.site(), blown);
     final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
     when(
         context,
         160,
         () -> blown.equals(guard.getTarget()),
-        "A guard at alarm goes for the player whose cover is blown",
-        () -> {
-          context.assertTrue(
-              crewmate.getHealth() == crewmate.getMaxHealth(),
-              "A guard at alarm should leave the covered crewmate alone");
-          rig.finish(blown, crewmate);
-        });
+        "A guard at alarm goes past the covered crewmate for the blown player",
+        () ->
+            context.waitAndRun(
+                HOLDS_FOR_TICKS,
+                () -> {
+                  context.assertTrue(
+                      blown.equals(guard.getTarget()), "The guard should stay on the blown player");
+                  context.assertTrue(
+                      crewmate.getHealth() == crewmate.getMaxHealth(),
+                      "A guard at alarm should leave the covered crewmate alone");
+                  rig.finish(blown, crewmate);
+                }));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

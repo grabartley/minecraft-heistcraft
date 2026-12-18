@@ -1,6 +1,7 @@
 {
   "particle": "minecraft:block/iron_block",
   "front": 6.5,
+  "hinged": false,
   "layout": {"stile": 0, "topRail": 4, "bottomRail": 2},
   "parts": [
     {"part": "slab", "material": "@v:block/iron_block", "depth": [1, 2], "within": "frame"},

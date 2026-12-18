@@ -9,6 +9,7 @@ public final class LeafComposer {
 
   public static final String FLAP = "flap";
   public static final String FRONT = "front";
+  public static final String HINGED = "hinged";
 
   private LeafComposer() {}
 
@@ -36,6 +37,18 @@ public final class LeafComposer {
     return number.doubleValue();
   }
 
+  public static boolean hinged(final Map<String, Object> recipe) {
+    final Object hinged = recipe.getOrDefault(HINGED, true);
+    if (!(hinged instanceof Boolean answer)) {
+      throw new IllegalArgumentException(
+          "Whether a leaf is hinged is true or false, not " + hinged);
+    }
+    if (!answer && DyedLeaves.dyed(recipe)) {
+      throw new IllegalArgumentException("A leaf with one hinge takes its dye as a tint, not dyes");
+    }
+    return answer;
+  }
+
   public static boolean hasFlap(final Map<String, Object> recipe) {
     return recipe.containsKey(FLAP);
   }
@@ -51,8 +64,8 @@ public final class LeafComposer {
         cubes.addAll(LeafParts.of(Spec.text(spec, "part")).cubes(spec, layout));
       }
     }
-    final double front = front(recipe);
-    return Carving.carve(cubes).stream().map(cube -> Cubes.across(cube, front)).toList();
+    final double across = front(recipe) - Cubes.FRONT;
+    return Carving.carve(cubes).stream().map(cube -> Cubes.across(cube, across)).toList();
   }
 
   @SuppressWarnings("unchecked")

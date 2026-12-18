@@ -1,6 +1,7 @@
 {
   "particle": "minecraft:block/cherry_planks",
   "front": 6.5,
+  "hinged": false,
   "layout": {
     "stile": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]},
     "topRail": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]},

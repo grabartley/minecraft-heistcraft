@@ -22,6 +22,7 @@ public record LeafIndex(
   private static final String FOLDER = "block/leaf/";
   private static final String FLAP = "flap";
   private static final String DYES = "dyes";
+  private static final String HINGED = "hinged";
 
   public LeafIndex {
     grids = Map.copyOf(grids);
@@ -31,10 +32,14 @@ public record LeafIndex(
   public static LeafIndex parse(final String style, final JsonObject json) {
     final Map<String, List<String>> grids = new HashMap<>();
     final Map<String, List<String>> flaps = new HashMap<>();
+    final List<DoorHinge> hinged =
+        !json.has(HINGED) || json.get(HINGED).getAsBoolean()
+            ? List.of(DoorHinge.values())
+            : List.of(DoorHinge.LEFT);
     for (final Map.Entry<String, JsonElement> size : json.getAsJsonObject("sizes").entrySet()) {
       final JsonObject hinges = size.getValue().getAsJsonObject();
       final JsonObject flap = hinges.getAsJsonObject(FLAP);
-      for (final DoorHinge hinge : DoorHinge.values()) {
+      for (final DoorHinge hinge : hinged) {
         final String key = key(size.getKey(), hinge);
         grids.put(key, names(hinges, hinge, cells(size.getKey()), style, size.getKey()));
         if (flap != null) {

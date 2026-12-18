@@ -127,6 +127,21 @@ class LeafIndexTest {
         INDEX.piece(leafWidth, height, column, row, DoorHinge.LEFT, DoorDye.UNDYED));
   }
 
+  @Test
+  @DisplayName("an unhinged leaf needs only its left pieces and has no right one")
+  void anUnhingedLeafNeedsOnlyItsLeftPieces() {
+    final LeafIndex panel =
+        LeafIndex.parse(
+            "shoji_door",
+            JsonParser.parseString(
+                    "{\"hinged\":false,\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"]}}}")
+                .getAsJsonObject());
+    assertEquals(
+        Optional.of(Identifier.of("heistcraft", "block/leaf/shoji_door/b")),
+        panel.piece(1, 2, 0, 1, DoorHinge.LEFT, DoorDye.UNDYED));
+    assertEquals(Optional.empty(), panel.piece(1, 2, 0, 1, DoorHinge.RIGHT, DoorDye.UNDYED));
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {

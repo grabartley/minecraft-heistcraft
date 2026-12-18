@@ -1,6 +1,7 @@
 {
   "particle": "minecraft:block/dark_oak_planks",
   "front": 6.5,
+  "hinged": false,
   "layout": {"stile": 0, "topRail": 0, "bottomRail": 2},
   "parts": [
     {"part": "bars", "material": "@v:block/dark_oak_planks~", "direction": "up", "thickness": 2, "spacing": 5, "proud": 0, "teeth": {"material": "@iron.bevel", "size": 2.5, "proud": 0.2}},

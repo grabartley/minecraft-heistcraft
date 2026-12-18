@@ -1,6 +1,7 @@
 {
   "particle": "heistcraft:block/curtain_door_cloth",
   "front": 6.5,
+  "hinged": false,
   "layout": {"stile": 0, "topRail": 1, "bottomRail": 0},
   "parts": [
     {"part": "slab", "material": "@m:block/curtain_door_cloth*", "depth": [1, 2], "within": "frame"},

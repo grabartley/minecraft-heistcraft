@@ -185,6 +185,17 @@ class LeafComposerTest {
   }
 
   @Test
+  void aLeafIsHingedUnlessItsRecipeSaysNot() {
+    assertEquals(true, LeafComposer.hinged(RECIPE));
+    assertEquals(false, LeafComposer.hinged(Recipes.of("{'hinged':false}")));
+    assertThrows(
+        IllegalArgumentException.class, () -> LeafComposer.hinged(Recipes.of("{'hinged':'no'}")));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> LeafComposer.hinged(Recipes.of("{'hinged':false,'dyes':{'from':'a','to':'b'}}")));
+  }
+
+  @Test
   void aRecipeWithNoFlapListHasNone() {
     assertEquals(false, LeafComposer.hasFlap(RECIPE));
   }

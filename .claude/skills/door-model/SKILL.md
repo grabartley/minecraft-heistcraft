@@ -59,7 +59,8 @@ The loop:
 
 A double door is the same leaf twice, mirrored. Design the leaf so two of them side by side read as a pair.
 
-A panel door is one whole panel per size, with no hinge or double. The game turns it along its wall and cuts it as it slides, parts, rises or lowers, and a head piece of the top row stays put. Check the motion with `previewPanelDoor -Pstyle=<style> -Psizes=3x3 -Pprogress=0.5`, and again at 1. A drawbridge lowers about the slab its outline gives, so keep its body inside that slab.
+A panel door is one whole panel per size, with no hinge or double. The game turns it along its wall and cuts it as it slides, parts, rises or lowers, and a head piece of the top row stays put. Check the motion with `previewPanelDoor -Pstyle=<style> -Psizes=3x3 -Pprogress=0.5`, and again at 1. A drawbridge lowers about the slab its outline gives, so keep its body inside that slab. Give a panel recipe `"hinged": false`, since the game only draws its left pieces. A panel door bigger than five by five still draws the sliced cells, made with `sliceDoor`, as the README describes.
+
 ## The Loop
 
 This is for a door sliced from a project.

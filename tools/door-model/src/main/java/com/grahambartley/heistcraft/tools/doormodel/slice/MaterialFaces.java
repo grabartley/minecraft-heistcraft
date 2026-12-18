@@ -73,7 +73,7 @@ public final class MaterialFaces {
         face.put("rotation", 90L);
       }
       if (material instanceof NamedMaterial.Whole whole && whole.dyed()) {
-        face.put("tint", NamedMaterial.DYE_TINT);
+        face.put("tintindex", NamedMaterial.DYE_TINT);
       }
       faces.put(name, face);
     }

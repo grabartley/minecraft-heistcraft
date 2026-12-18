@@ -83,4 +83,10 @@ class NamedMaterialTest {
   void rejectsATagThatIsNoKnownSwatch(final String name) {
     assertThrows(IllegalArgumentException.class, () -> NamedMaterial.parse(name));
   }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"@m:block/cloth*~", "@v:block/white_wool*~ #folds"})
+  void rejectsADyedMarkBeforeATurnedOne(final String name) {
+    assertThrows(IllegalArgumentException.class, () -> NamedMaterial.parse(name));
+  }
 }

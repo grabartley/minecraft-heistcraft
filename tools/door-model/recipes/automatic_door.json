@@ -1,6 +1,7 @@
 {
   "particle": "minecraft:block/glass",
   "front": 6.5,
+  "hinged": false,
   "layout": {
     "stile": 1.5,
     "topRail": 4.5,

@@ -44,6 +44,9 @@ public sealed interface NamedMaterial {
     if (turned) {
       tag = tag.substring(0, tag.length() - 1);
     }
+    if (tag.contains(DYED)) {
+      throw new IllegalArgumentException("A dyed material puts its * after any ~: " + name);
+    }
     if (tag.startsWith("v:")) {
       return new Whole("minecraft:" + tag.substring(2), turned, dyed);
     }

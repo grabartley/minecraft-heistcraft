@@ -39,7 +39,8 @@ his route on the map.
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
 - **Arm yourself.** Build guns from parts at the Gunsmith's Bench, fill their magazines, and load your own rounds and
-shells, from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil.
+shells, from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil. Throw
+frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
 end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
@@ -246,6 +247,8 @@ straight away with no restart.
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
+| `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
+| `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -358,6 +361,8 @@ leader can invite and kick.
 /heistcraft heists suspicionGain <10..500>
 /heistcraft heists markSeconds <10..600>
 /heistcraft guns gunDamage <10..500>
+/heistcraft guns explosivesBreakBlocks <true|false>
+/heistcraft guns explosivesBreakBlocksInWard <true|false>
 /heistcraft crew create
 /heistcraft crew invite <player>
 /heistcraft crew join <member>

@@ -158,7 +158,7 @@ Every heist rule in this document holds to these.
 | **Crew** | One to `crewMaxSize` players who plan and rob together |
 | **Role** | A crew member's job in a committed plan, whose perk applies while they carry its kit |
 | **Loot bag** | A carried item that holds heavy loot |
-| **Witness** | A watcher who sees a crime (WANTED-1) |
+| **Witness** | A Counting Order member, villager or iron golem who sees a crime (WANTED-1). A Ledger Eye sees crimes for heat only |
 | **Wanted level** | A player's level from 0 to 3, raised by crimes a witness saw, which follows them out of the vault |
 | **Top prize** | The last deposit box of a vault, furthest from its door |
 | **Share** | What one player takes from one deposit box |
@@ -254,8 +254,8 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 |---|---|
 | HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
-| HEIST-11 | Being seen is not a crime. An NPC adds heat only when it sees a crime, which is when its awareness of the player reaches 100 while the crime goes on (AWARE-6). A crime is trespassing in a vault room or barracks, except in disguise as WAYS-4 says, picking a lock, fighting, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, loud movement, and unsuppressed shots (QUIET-2) add heat without a witness. A guard also adds heat for a body, fresh blood, or waking from a takedown (QUIET-6 to QUIET-8), and for a lamp he sees go dark (GUN-14) |
-| HEIST-73 | Killing an NPC adds no heat unless another NPC sees it, or a guard later finds the body (QUIET-6). Guards attack on sight only once a structure is at stirring or above, and only once their awareness of the player is full (AWARE-3, AWARE-5). A struck guard fights back alone, and does not call others who did not see it |
+| HEIST-11 | Being seen is not a crime. An NPC adds heat only when it sees a crime, which is when its awareness of the player reaches 100 while the crime goes on (AWARE-6). A crime is trespassing in a vault room or barracks, except in disguise as WAYS-4 says, picking a lock, pickpocketing, fighting, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, loud movement, and unsuppressed shots (QUIET-2) add heat without a witness. A guard also adds heat for a body, fresh blood, or waking from a takedown (QUIET-6 to QUIET-8), and for a lamp he sees go dark (GUN-14) |
+| HEIST-73 | Killing an NPC adds no heat unless another NPC sees it, or a guard later finds the body (QUIET-6). Guards attack on sight only once a structure is at stirring or above, and only once their awareness of the player is full (AWARE-6). A struck guard fights back alone, and does not call others who did not see it |
 | HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
 | HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, enemy behaviour, and the heat panel |
 | HEIST-70 | Inside a structure, a small panel in vanilla tooltip style sits in the top left of the screen. It shows the heat on a bar with the band limits marked, the band as a short line of text, and an item that stands for the band. It hides with the HUD and the debug screen, and when the player leaves |
@@ -271,32 +271,32 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 
 #### Being Noticed
 
-No watcher reacts the moment it sees something. Each one has its own awareness of each player, which fills while it sees them do something worth noticing. The player sees it fill above the watcher's head, and a wedge on their screen points to every watcher that is noticing them, so a guard can be dodged, hidden from, or taken down before he reports.
+No watcher reacts the moment it sees something. Each one has its own awareness of each player, which fills while it sees them do something worth noticing. The player sees it fill above the watcher's head, and a wedge on their screen points to every watcher that is noticing them.
 
 | Requirement | Statement |
 |---|---|
-| AWARE-1 | Watchers are Counting Order members, Ledger Eyes (COOP-6), villagers and iron golems. Each watcher holds one awareness value from 0 to 100 for each player, kept on the server. It is calm at 0, suspicious while it is above 0 and rising or held, searching while it is above 0 and falling, and alerted at 100 |
-| AWARE-2 | A watcher can see a player within 16 blocks, 8 while the player sneaks and 3 while they are invisible, and 12 for a guard outdoors at night (COOP-3). The player must be within 80° either side of where the watcher faces, or 30° for a Ledger Eye, with a clear line from the watcher's eyes to the player's eyes or feet. A smoke cloud (BOOM-3) between them, or around either of them, blocks sight. Creative and spectator players are never seen |
-| AWARE-3 | A seen player draws notice while they commit a crime (HEIST-11, WANTED-1), while they are disguised and show a tell (WAYS-5), and, inside a structure at stirring or above, whenever they are not in an intact disguise. Anything else draws no notice, so awareness does not rise |
-| AWARE-4 | A crime, or being seen at stirring, fills awareness at 100 a second divided by a reaction time: 0.5 seconds within 4 blocks, rising evenly to 3 seconds at the edge of sight. The rate is halved while the player is more than 30° off the watcher's facing, and halved again while the light at the player's eyes is 4 or less. It is scaled by `noticeSpeed`. Tells fill it at the rates WAYS-5 gives, and every source that applies at once adds up |
-| AWARE-5 | Awareness goes to 100 at once when the player hits the watcher, when the watcher sees them fire a gun or throw an explosive, and, inside a structure at alarm or above, whenever it sees a player who is not in an intact disguise |
-| AWARE-6 | At 100 the watcher is alerted to that player and acts on what drew notice: a crime is seen (HEIST-11, WANTED-1), a disguise is seen through (WAYS-7), and at stirring or above a guard attacks (HEIST-73). Awareness stays at 100 while the watcher can still see the player, and for 10 seconds after |
+| AWARE-1 | Watchers are Counting Order members, Ledger Eyes (COOP-6), villagers and iron golems. Counting Order hounds are not watchers: they smell (COOP-7). Each watcher holds one awareness value from 0 to 100 for each player, kept on the server. It is calm at 0, suspicious while it is above 0 and rising or held, searching while it is above 0 and falling, and alerted at 100 |
+| AWARE-2 | A watcher's sight range is 16 blocks. It is 12 for a Counting Order member who can see the sky from his eyes while the world's time of day is from 13000 to 23000 (COOP-3), 8 while the player sneaks, and 3 while the player has the Invisibility effect, whatever they wear. When more than one applies, the shortest counts. A watcher can see a player within its sight range whose eyes or feet are within 80° either side of its head's facing and within 60° above or below it, or 30° either side and 30° above or below for a Ledger Eye's lens, with a clear line from the watcher's eyes to that point. A smoke cloud (BOOM-3) that the line passes through, or that holds either of them, blocks sight. A blinded watcher sees nothing (AWARE-9). Creative and spectator players are never seen |
+| AWARE-3 | A seen player draws notice while they commit a crime (HEIST-11, WANTED-1) and for 3 seconds after each criminal act, while they are disguised and show a tell (WAYS-5), and, inside a structure at stirring or above, whenever they are not in an intact disguise. A Bailiff also takes notice of any player he sees who is not in an intact disguise, at any heat, and an iron golem of any player he sees at wanted level 2 or above. An intact disguise is a Counting Order uniform worn in the chest slot that is not burned for that structure (WAYS-4, WAYS-7). Anything else draws no notice, so awareness does not rise |
+| AWARE-4 | A crime, and every other notice in AWARE-3 that is not a tell, fills awareness at 100 a second divided by a reaction time: 0.5 seconds at a quarter of the watcher's sight range or closer, rising evenly to 3 seconds at its full sight range. The rate is halved while the player is more than 30° off the watcher's facing, and halved again while the light at the player's eyes is 4 or less, where the light is the larger of the block light and the sky light less the world's current sky darkening, as vanilla works it out for mob spawning. It is scaled by `noticeSpeed`. Tells fill it at the rates WAYS-5 gives, scaled by `suspicionGain` and by nothing in this requirement. Every source that applies at once adds up |
+| AWARE-5 | Awareness goes to 100 at once when the player hits the watcher with a blow that does not kill it, knock it out or put it to sleep; when the watcher sees them fire a gun, throw an explosive, or at the end of a tracer's path or a laser's beam that leads back to them; inside a structure at alarm or above, whenever it sees a player who is not in an intact disguise; and for a bounty party member, toward its target from the moment it spawns (WANTED-6). A blow that kills, knocks out or puts the watcher to sleep raises nothing, and AWARE-9 applies |
+| AWARE-6 | At 100 the watcher is alerted to that player and acts on what drew notice: a crime is seen (HEIST-11, WANTED-1), a disguise is seen through (WAYS-7), a guard at stirring or above attacks (HEIST-73), a Bailiff walks after the player (HEIST-60), and an iron golem attacks a player at wanted level 2 or above. Awareness stays at 100 while the watcher can still see the player, and for 10 seconds after |
 | AWARE-7 | When nothing has drawn notice for 2 seconds, and any alerted hold has run out, awareness falls by 10 a second to 0 |
-| AWARE-8 | A Counting Order member who stops seeing a player while his awareness of them is 50 or more searches: he walks to where he last saw them, looks around for 5 seconds, then goes back to his post. A villager or iron golem turns to face that spot. A Ledger Eye stops its sweep and holds on that spot while its awareness is above 0. A watcher who sees the player again picks up from the value it had |
-| AWARE-9 | A watcher that is killed, knocked out, put to sleep, blinded (GUN-18), or for a Ledger Eye switched off or jammed, before it reaches 100 loses all its awareness and reports nothing. One that is already alerted has already reported |
+| AWARE-8 | A Counting Order member who stops seeing a player while his awareness of them is 50 or more searches: he walks to where he last saw them, looks around for 5 seconds, then goes back to his post. An alerted member who may attack that player (HEIST-73), or a Bailiff walking after them (HEIST-60), follows them instead of searching. A villager or iron golem turns to face that spot. A Ledger Eye stops its sweep and holds on that spot while its awareness is above 0. A watcher who sees the player again goes on from its current value |
+| AWARE-9 | A watcher that is killed, knocked out, put to sleep, or blinded by a flare (GUN-18), a flashbang (BOOM-2) or a flashlight (5.9), or for a Ledger Eye switched off or jammed, loses all its awareness. If that happens before it reaches 100, it reports nothing. One that is already alerted has already reported. A blinded watcher sees nothing for as long as the blinding lasts |
 | AWARE-10 | Every watcher keeps its own value. One watcher reaching 100 raises no other watcher's awareness, but the heat it adds and the noise it makes act as HEIST-11 and HEIST-14 say |
 
 #### Showing Who Has Noticed You
 
 | Requirement | Statement |
 |---|---|
-| AWARE-11 | A marker floats 0.6 blocks above the head of each watcher whose awareness of the player is above 0, or in front of a Ledger Eye's lens. Only the player it concerns sees it. It is drawn within 32 blocks, hidden behind blocks as a name tag is, and at the same size on screen at any distance: 9 by 12 pixels at GUI scale 1, scaled with the GUI |
+| AWARE-11 | A marker floats 0.6 blocks above the head of each watcher whose awareness of the player is above 0, or 0.6 blocks in front of a Ledger Eye's lens. Only the player it concerns sees it. It is drawn within 32 blocks, is hidden by any block between it and the camera, and shows at the same size on screen at any distance: 9 by 12 pixels at GUI scale 1, scaled with the GUI |
 | AWARE-12 | While suspicious, the marker is a white diamond outline that fills from the bottom with amber, `#F2C230`, as awareness rises. While searching, it shows a white question mark over the amber fill, which drains as awareness falls. When alerted, it turns into a red exclamation mark, `#E5382B`, that pops from 1.5 times its size to its own over 4 ticks, and stays until the alerted hold ends |
-| AWARE-13 | Around the crosshair, on a ring of radius 36 GUI pixels, each watcher whose awareness of the player is above 0 has a wedge that points from the centre toward it, at its direction from where the camera faces, with straight ahead at the top. A wedge is 12 GUI pixels wide where it meets the ring, and grows from 6 to 18 pixels long as awareness rises. It uses the marker's colour for its state, with an outline only while searching. An alerted wedge is solid red, flashes twice at 2 a second, and stays until the hold ends. A small chevron inside a wedge points up or down when the watcher is more than 4 blocks above or below the player |
-| AWARE-14 | At most 8 wedges show, highest awareness first. A wedge's direction and length ease over 4 ticks, and it fades out over 20 ticks once its awareness reaches 0. A watcher on screen still has its wedge |
-| AWARE-15 | Three sounds go with awareness, heard only by the player it concerns, in the Hostile Creatures volume: a soft tick when a watcher's awareness first rises above 0, at most once every 3 seconds for that watcher, a held tone while any watcher's awareness is 50 or more, and a sharp sting when a watcher becomes alerted |
-| AWARE-16 | Markers and wedges hide with the HUD and the debug screen. `awarenessIndicators`, on by default, is a server setting: off, the server sends no awareness to players and nothing is drawn or heard, while the rules in AWARE-1 to AWARE-10 still apply |
-| AWARE-17 | The server sends each player only the watchers within 48 blocks whose awareness of them is above 0, as a whole number with its state and the watcher's position, when the value or state changes and at most once every 2 ticks. When every watcher is calm, it sends nothing |
+| AWARE-13 | Around the crosshair, on a ring of radius 36 GUI pixels, each watcher whose awareness of the player is above 0 has a wedge that points from the centre toward it, at its horizontal direction from where the camera faces, with straight ahead at the top. A wedge is 12 GUI pixels wide where it meets the ring, and grows from 6 to 18 pixels long as awareness rises. It uses the marker's colour for its state, with an outline only while searching. An alerted wedge is solid red, flashes twice at 2 a second, and stays until the hold ends. A small chevron inside a wedge points up or down when the watcher is more than 4 blocks above or below the player |
+| AWARE-14 | At most 8 wedges show, highest awareness first. A wedge's direction and length ease over 4 ticks, and it fades out over 20 ticks once its awareness reaches 0 or its watcher is removed (AWARE-17). A watcher on screen still has its wedge |
+| AWARE-15 | Three sound events go with awareness, heard only by the player it concerns, in the Hostile Creatures volume: `notice_tick`, a soft tick when a watcher's awareness first rises above 0, at most once every 3 seconds for that watcher; `notice_tone`, a held tone while any watcher's awareness is from 50 to 99; and `notice_sting`, a sharp sting when a watcher becomes alerted. They play whether or not the markers and wedges show |
+| AWARE-16 | Markers and wedges hide with the HUD and the debug screen. `awarenessMarkers` and `awarenessWedges` are client state (UI-6), both showing by default, and each hides one of them. `awarenessIndicators`, on by default, is a server setting: off, the server sends no awareness to players and nothing is drawn or heard, while the rules in AWARE-1 to AWARE-10 still apply |
+| AWARE-17 | The server sends each player the watchers within 48 blocks whose awareness of them is above 0, as a whole number with its state and the watcher's position, when the value or state changes and at most once every 2 ticks. It sends a removal once when a watcher's awareness of the player reaches 0, or the watcher dies, unloads or moves beyond 48 blocks. When every watcher is calm and every removal is sent, it sends nothing |
 
 **Enforcement:** the server owns every watcher's awareness, what it sees, and what it does at 100. The client draws markers, wedges and sounds from what it is sent, and cannot report that it was not seen.
 
@@ -385,7 +385,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 | HEIST-33 | The Counting Order is an illager faction. Its members are the Turnkey, the Bellringer, the Clerk, the Bailiff, and the Auditor |
 | HEIST-34 | The Auditor is the Black Treasury's boss, and scales to the stolen goods the player carries |
 | HEIST-59 | Every bell has a pull a Bellringer can reach on foot, on a route that crosses the room so a player can stop him. A short ring at the pull swings the bell. A blocked Bellringer stands down, and a cut pull looks cut |
-| HEIST-60 | A Bailiff stands at his post until he sees a player or the structure reaches alarm, then walks after them until they die or leave. He never sprints or leaps, so a sprinting player escapes and a player who stops is caught. With no player inside, he walks back |
+| HEIST-60 | A Bailiff stands at his post until he is alerted to a player (AWARE-6) or the structure reaches alarm, then walks after them until they die or leave. He never sprints or leaps, so a sprinting player escapes and a player who stops is caught. With no player inside, he walks back |
 | HEIST-61 | A Bailiff's heavy armoured tread is heard through walls at short range |
 | HEIST-62 | Each Counting Order member has its own walk, idle actions, action or attack, hit reaction, and death |
 | HEIST-63 | Every attack has a wind up a player can read, and its hit lands when the animation shows it |
@@ -400,8 +400,8 @@ These fill the gaps between planning and payout: getting a downed friend out, ne
 | COOP-2 | Guards attack a downed player as any other. A player alone in a ward is never downed |
 | COOP-3 | **Weather and time.** Outdoors, rain makes every heard-at range 75% as far. At night, a guard outdoors sees 12 blocks instead of 16 |
 | COOP-4 | **Shift change.** Guard posts change at in-game dawn and dusk for 30 seconds, while half of them stand empty |
-| COOP-5 | **Pickpocketing.** Sneak within 1.5 blocks of an unaware Counting Order member and hold use for 40 ticks to take one thing. A Turnkey has a staff key half the time. With a wax tablet in the other hand, it takes an impression instead (PLAN-9). Otherwise it rolls `gameplay/pickpocket` once. If he turns or another guard sees it, it is a crime |
-| COOP-6 | **Watcher eyes.** A Ledger Eye is a wall block that sees crimes in a 60° cone up to 16 blocks with a clear line, as a guard does, sweeping 90° every 4 seconds. A wire kit turns it off in 3 seconds as Engineer or 6 without, and a redstone jammer turns it off while jammed. Breaking one where another eye or a guard sees it is a crime. It has no recipe and drops nothing |
+| COOP-5 | **Pickpocketing.** Sneak within 1.5 blocks of an unaware Counting Order member and hold use for 40 ticks to take one thing. A Turnkey has a staff key half the time. With a wax tablet in the other hand, it takes an impression instead (PLAN-9). Otherwise it rolls `gameplay/pickpocket` once. Pickpocketing is a crime (HEIST-11), and draws notice from the victim too if he turns to face the player (AWARE-3) |
+| COOP-6 | **Watcher eyes.** A Ledger Eye is a wall block that watches for crimes as AWARE-2 says, sweeping 90° every 4 seconds. A wire kit turns it off in 3 seconds as Engineer or 6 without, and a redstone jammer turns it off while jammed. Breaking one is a crime. It has no recipe and drops nothing |
 | COOP-7 | **Guard hounds.** Bank, Deep Reserve and Black Treasury runs hold 1 to 2 Counting Order hounds. A hound smells a player within 6 blocks through walls and barks, adding 10 noise heat at most once every 5 seconds. Cooked meat thrown near it distracts it for 20 seconds, and a sleep dart puts it to sleep |
 | COOP-8 | **Pings.** A rebindable key, the middle mouse button by default, marks the block or creature the player looks at within 128 blocks for their crew for 10 seconds, at most once a second |
 | COOP-9 | **Safes.** Bank, Deep Reserve and Black Treasury runs hold one combination safe. Its dial has 3 numbers from 0 to 39. Turning it with a stethoscope in the other hand gives a click at each right number. Without one, a thermal drill opens it in 90 seconds and raises heat to alarm. It rolls `gameplay/vault_safe` once per player |
@@ -644,7 +644,7 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. O
 |---|---|---|
 | 0 | Nothing seen, or every crime done masked | Nothing |
 | 1 | Any crime seen by a witness while unmasked | Honest villagers charge 50% more |
-| 2 | Seen taking a top prize, or seen killing a guard, villager or iron golem | Honest villagers refuse to trade. Iron golems attack on sight |
+| 2 | Seen taking a top prize, or seen killing a guard, villager or iron golem | Honest villagers refuse to trade. Iron golems attack once alerted (AWARE-6) |
 | 3 | A failsafe ran while they were in the ward, or a level 2 offence while already at 2 | Bounty parties hunt them |
 
 | Requirement | Statement |
@@ -734,7 +734,7 @@ Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 ar
 
 | ID | Weapon | Made from, at the bench | What it does | Fence |
 |---|---|---|---|---|
-| GUN-10 | Fibre wire | 4 string and 2 iron nuggets | Hold use within 2 blocks of an unaware target for 40 ticks. Both are held still, then the target dies with no sound. Anyone who sees the struggle sees a crime. On a player it deals 20 damage. 32 uses | Journeyman |
+| GUN-10 | Fibre wire | 4 string and 2 iron nuggets | Hold use within 2 blocks of an unaware target for 40 ticks. Both are held still, then the target dies with no sound. The struggle is fighting, a crime (HEIST-11). On a player it deals 20 damage. 32 uses | Journeyman |
 | GUN-11 | Throwing knife | An iron ingot and a stick make 4 | Thrown 20 blocks. Deals 6, or 12 to an unaware target. Silent, stacks to 8, and is picked back up | Apprentice |
 | GUN-12 | Tranquilliser pistol | Frame, short barrel, trigger group | One dart, 24 blocks true range, 1.5 second reload. A mob sleeps for 60 seconds. A player gets Blindness and Slowness IV for 5 seconds. Darts: an arrow and a fermented spider eye make 4 | Apprentice |
 | GUN-13 | Cosh | 2 leather, an iron ingot and a stick | One blow knocks an unaware target out for 120 seconds. An aware target takes 3. 200 durability | Novice |
@@ -781,7 +781,7 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 | Armour piercing | Rifle rounds | The target's armour counts as a quarter. Shields do not block it |
 | Rubber | Pistol rounds and shells | 50% damage. A mob brought to 0 health is knocked out for 120 seconds instead of dying. A player cannot be killed by it and is left at 1 health |
 | Breaching shell | Shells | One slug, 10 damage. A wooden or iron door hit within 4 blocks loses its lock, which breaks, and swings open (LOCK-20). Never a sealed vault door. Heard at 80 |
-| Tracer | Rifle rounds | Draws its path for 2 seconds. A guard who sees the path sees the shooter |
+| Tracer | Rifle rounds | Draws its path for 2 seconds. A guard who sees the path is alerted to the shooter (AWARE-5) |
 | Silver | All | Counts as silver for Nightborn through `c:ammunition/silver` (LINK-4) |
 
 | Requirement | Statement |
@@ -828,7 +828,7 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 | Optic | 4x scope | Aim zoom 4 times | Revolver, carbine, marksman rifle | Fence |
 | Optic | 8x scope | Aim zoom 8 times | Marksman rifle | Fence |
 | Optic | Sculk lens | Aim zoom 2 times. While aiming, outlines living creatures within 16 blocks through walls | Carbine, marksman rifle | Fence |
-| Underbarrel | Laser | Moving spread 60%. A guard who sees the beam within 16 blocks sees the shooter | Service pistol, shotgun, SMG, carbine | Bench-made: an iron nugget, a redstone, a glass pane |
+| Underbarrel | Laser | Moving spread 60%. A guard who sees the beam within 16 blocks is alerted to the shooter (AWARE-5) | Service pistol, shotgun, SMG, carbine | Bench-made: an iron nugget, a redstone, a glass pane |
 | Underbarrel | Flashlight | Sneak and use toggles a light of level 12 ahead. Shone at a guard within 8 blocks, blinds him for 20 ticks | Service pistol, shotgun, SMG, carbine | Bench-made: an iron ingot, a glowstone dust |
 | Underbarrel | Grip | 75% recoil | Shotgun, SMG, carbine | Bench-made: 2 sticks, a leather |
 | Underbarrel | Bayonet | Melee with the gun deals 6 | Shotgun, carbine | Bench-made: an iron ingot, an iron nugget |
@@ -1989,7 +1989,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
 | PERF-12 | Advancements add no per-tick cost, except one distance check per tick for the five seconds after a player rings a doorbell |
 | PERF-13 | Vault lamps cost nothing to draw while their structure is quiet, and a lamp's light changes on its beat and never between. Six active lamps in a room, or thirty enemies in view, stay close to normal frame time |
-| PERF-14 | Awareness is worked out every 2 ticks, and only for watcher and player pairs within sight range (AWARE-2). Outside a ward it costs nothing for a player who is not committing a crime. Drawing 8 markers and 8 wedges stays close to normal frame time |
+| PERF-14 | Awareness is worked out every 2 ticks, and only for watcher and player pairs within sight range (AWARE-2). Outside a ward it costs nothing for a player who is not committing a crime. With 4 players and 30 watchers in one ward it adds under 0.2 ms to the server tick, and drawing 8 markers and 8 wedges adds under 0.5 ms to the client frame, both read from the debug profiler |
 
 ### Persistence
 
@@ -2037,7 +2037,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
-| A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off. Two more, also on by default, turn the awareness markers (AWARE-11) and the awareness wedges (AWARE-13) off |
+| A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off. The awareness markers and wedges have their own client options (AWARE-16) |
 | A11Y-7 | Every player-facing string ships in English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese, with the same keys, placeholders and line breaks in each |
 
 ### Compatibility
@@ -2071,7 +2071,6 @@ Guns, gore and awareness are written once, in the shared library repo, `grabartl
 | LINK-3 | Each mod nests the shared modules it uses with Loom's `include`. With both mods installed, Fabric loads one copy of each module |
 | LINK-4 | Because both mods run on one `guns` module, ammo, magazines, carriers, cleaning tools and silver rounds work across both mods with no tags of their own. The item tags `c:ammunition`, `c:ammunition/silver`, `c:ammo_carriers`, `c:tools/gun_cleaning` and `c:tools/guns` are still shipped, so other mods can join in |
 | LINK-5 | Neither mod needs the other to load, and neither mod's code refers to the other's classes |
-| LINK-6 | HeistCraft's guns wait on the `guns` module, its gore on the `gore` module, and its awareness on the `awareness` module, in the shared library's rollout |
 | LINK-7 | The shared `awareness` module holds the per-watcher, per-player awareness value and its four states, its sync to the client, the marker and wedge drawing, their sounds, and their client options. Each mod supplies its own watchers and what draws their notice, as HeistCraft does in AWARE-1 to AWARE-10 |
 
 ### Heists As Data
@@ -2097,7 +2096,7 @@ Every model and animation is authored in the bbmodel MCP, to the same bar as the
 | ART-5 | Counting Order members get a knocked-out pose, a sleeping pose, a carried pose, a struggle clip for the fibre wire and a pickpocket reaction. The hound gets walk, sniff, bark, sleep and distracted clips. A downed player has a crawl clip |
 | ART-6 | Every grenade, the sticky bomb and the detonator have a model, a throw clip and a burst effect. The smoke and gas clouds are particle effects that block sight as BOOM-3 and BOOM-4 say |
 | ART-7 | Every new item has an inventory sprite, and every new screen (the plan screen, the Blueprint map, the bench, the safe dial, the heist summary) is drawn in vanilla style |
-| ART-8 | The awareness marker in its three shapes, the wedge, and the up and down chevron are drawn as crisp pixel art that reads at GUI scale 1 against bright sky and dark stone alike. The tick, the held tone and the sting are short, clean interface sounds that are told apart by ear alone |
+| ART-8 | The awareness marker in its three shapes, the wedge, and the up and down chevron are crisp pixel art, checked on a contact sheet at GUI scale 1 over a daytime sky and over deepslate. The tick lasts under 0.1 seconds, the tone loops, and the sting lasts 0.3 to 0.6 seconds, and each sits at least an octave from the others |
 
 ## 9. Release Criteria
 

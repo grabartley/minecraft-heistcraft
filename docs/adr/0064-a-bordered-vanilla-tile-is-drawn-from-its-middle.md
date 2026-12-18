@@ -31,7 +31,7 @@ Painting a borderless copy would break ADR 0063, since a resource pack would no 
 
 **Glass shows a glint so a shut door reads as shut.** The middle of vanilla glass is empty, so the split alone made a pane look like a hole. Each leaf or hatch gets one group of glint quads in a corner cell, never in `inner` or `middle`, so it appears once at any size. The quads read the glint pixels of the same vanilla file, uv 2 to 5 and uv 12 to 14, at their true pixel size. They sit just proud of the pane on both sides and draw only their two large faces. A stained glass door uses its own colour's file, because the pixels are in the same place. The right hinge model mirrors the group, so a double door shows a matched pair.
 
-**A frame on both faces is one cube through the leaf.** The split multiplies cubes, and this keeps every cell inside the limit of 30. `VanillaMaterialTexturesTest` checks that limit, the window, and the checkerboard on the shipped models.
+**A frame on both faces is one cube through the leaf.** The split multiplies cubes, and this keeps every cell inside the limit of 30. `LeafIndexTest` checks that limit on every shipped leaf up to nine by nine, and `VanillaMaterialTexturesTest` checks the window and the checkerboard on the shipped models.
 
 ## Consequences
 

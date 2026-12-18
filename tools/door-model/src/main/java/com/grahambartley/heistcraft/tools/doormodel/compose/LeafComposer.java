@@ -1,11 +1,13 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
+import com.grahambartley.heistcraft.leaf.FlapColumn;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.TreeSet;
 
 public final class LeafComposer {
 
@@ -67,11 +69,20 @@ public final class LeafComposer {
   }
 
   public static LeafSeams growth(final Map<String, Object> recipe, final LeafSize size) {
-    final int flap = LeafSize.WIDEST / 2;
     return LeafSeams.of(
         carved(recipe, size, parts(recipe, "parts")),
         LeafLayout.of(Spec.child(recipe, "layout"), size),
-        hasFlap(recipe) ? Set.of(flap, flap + 1) : Set.of());
+        hasFlap(recipe) ? flapSeams() : Set.of());
+  }
+
+  private static Set<Integer> flapSeams() {
+    final Set<Integer> seams = new TreeSet<>();
+    for (final boolean rightward : List.of(true, false)) {
+      final int column = FlapColumn.of(LeafSize.WIDEST, rightward);
+      seams.add(column);
+      seams.add(column + 1);
+    }
+    return seams;
   }
 
   public static List<Map<String, Object>> grown(

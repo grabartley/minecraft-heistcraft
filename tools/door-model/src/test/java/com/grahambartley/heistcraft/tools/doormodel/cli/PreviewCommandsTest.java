@@ -224,7 +224,7 @@ class PreviewCommandsTest {
   void previewPanelDoorNamesItsFileAfterTheProgress(final String progress, final int percent) {
     folders
         .cell("leaf/curtain_door/piece")
-        .leaves("curtain_door", "{\"sizes\":{\"1x1\":{\"left\":[\"piece\"]}}}")
+        .leaves("curtain_door", "{\"hinged\":false,\"sizes\":{\"1x1\":{\"left\":[\"piece\"]}}}")
         .vanillaTexture("oak_planks")
         .vanillaTexture("stone");
     final Path out = preview("curtain_door_stage_" + percent);

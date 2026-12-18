@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.dye.DoorDye;
 import java.util.Optional;
@@ -26,5 +28,13 @@ class WholeLeafModelsTest {
     assertEquals(
         Optional.empty(),
         WholeLeafModels.piece("barn_door", 1, 2, 0, 0, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("a style missing a piece is reported once, not every frame")
+  void aMissingPieceIsReportedOncePerStyle() {
+    assertTrue(WholeLeafModels.reportMissing("lost_door"));
+    assertFalse(WholeLeafModels.reportMissing("lost_door"));
+    assertTrue(WholeLeafModels.reportMissing("stray_door"));
   }
 }

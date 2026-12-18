@@ -52,6 +52,9 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
         PanelPieces.of(structure, entity.offsetAt(world.getTime() + tickDelta), door.headDepth())) {
       final BlockPos pos = structure.posAt(piece.column(), piece.row());
       final BlockState state = world.getBlockState(pos);
+      if (!(state.getBlock() instanceof SlidingDoorBlock)) {
+        continue;
+      }
       final Optional<BakedModel> whole =
           WholeLeafModels.piece(
               style,
@@ -61,7 +64,7 @@ public final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoo
               piece.row(),
               DoorHinge.LEFT,
               DoorDye.UNDYED);
-      if (state.getBlock() instanceof SlidingDoorBlock && whole.isPresent()) {
+      if (whole.isPresent()) {
         final BakedModel model = clippedModels.cut(whole.get(), piece.cut().inModelTurned(turn));
         final int tint = tintOf(world, pos, piece);
         matrices.push();

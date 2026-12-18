@@ -74,7 +74,7 @@ loom {
 }
 
 sourceSets {
-	client {
+	main {
 		java.srcDir "src/leaf/java"
 	}
 	clientTest {

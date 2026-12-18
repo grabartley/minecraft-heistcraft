@@ -18,7 +18,7 @@ class PanelStagerTest {
         .cell("leaf/" + style + "/piece", "heistcraft:block/oak", PreviewAssets.UV_CUBE)
         .leaves(
             style,
-            "{\"sizes\":{\"1x1\":{\"left\":[\"piece\"]},\"2x1\":{\"left\":[\"piece\",\"piece\"]},"
+            "{\"hinged\":false,\"sizes\":{\"1x1\":{\"left\":[\"piece\"]},\"2x1\":{\"left\":[\"piece\",\"piece\"]},"
                 + "\"1x2\":{\"left\":[\"piece\",\"piece\"]}}}")
         .stage();
   }

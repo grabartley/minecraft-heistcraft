@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
-class VanillaMaterialTexturesTest {
+public class VanillaMaterialTexturesTest {
 
   private static final Path BLOCK_TEXTURES =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
@@ -43,7 +43,7 @@ class VanillaMaterialTexturesTest {
   private static final int WINDOW_LOW = 4;
   private static final int WINDOW_HIGH = 12;
   private static final int QUAD = 8;
-  private static final int CUBE_LIMIT = 30;
+  public static final int CUBE_LIMIT = 30;
 
   private static final Set<List<Double>> GLINTS =
       Set.of(List.of(2.0, 2.0, 5.0, 5.0), List.of(12.0, 12.0, 14.0, 14.0));
@@ -488,31 +488,6 @@ class VanillaMaterialTexturesTest {
           elementsOf(modelAt(file)).count() <= CUBE_LIMIT,
           file.getFileName() + " has too many cubes");
     }
-  }
-
-  @Test
-  @DisplayName("every composed leaf stays inside the cube limit per cell at every size")
-  void everyComposedLeafStaysInsideTheCubeLimit() throws IOException {
-    int checked = 0;
-    try (Stream<Path> indexes = Files.list(LEAF_INDEXES)) {
-      for (final Path index : indexes.sorted().toList()) {
-        final String style = index.getFileName().toString().replace(".json", "");
-        for (final Map.Entry<String, JsonElement> size :
-            leafIndexOf(style).getAsJsonObject("sizes").asMap().entrySet()) {
-          long cubes = 0;
-          int cells = 0;
-          for (final JsonElement piece : size.getValue().getAsJsonObject().getAsJsonArray("left")) {
-            cubes += elementsOf(modelAt(leafPiece(style, piece.getAsString()))).count();
-            cells++;
-          }
-          checked++;
-          assertTrue(
-              cubes <= (long) CUBE_LIMIT * cells,
-              style + " draws " + cubes + " cubes over " + cells + " cells at " + size.getKey());
-        }
-      }
-    }
-    assertTrue(checked > 0);
   }
 
   @Test

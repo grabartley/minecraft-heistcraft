@@ -12,12 +12,16 @@ import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.leaf.LeafGrid;
 import com.grahambartley.heistcraft.leaf.LeafGrowth;
 import com.grahambartley.heistcraft.pet.PetFlapColumn;
+import com.grahambartley.heistcraft.registry.VanillaMaterialTexturesTest;
 import com.grahambartley.heistcraft.structure.DutchDoorParts;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
@@ -333,5 +337,59 @@ class LeafIndexTest {
         }
       }
     }
+  }
+
+  @ParameterizedTest
+  @MethodSource("shippedIndexes")
+  @DisplayName("every shipped leaf stays inside the cube limit per cell up to nine by nine")
+  void everyShippedLeafStaysInsideTheCubeLimitUpToNineByNine(final Path file) throws IOException {
+    final String style = file.getFileName().toString().replace(".json", "");
+    final LeafGrid grid = shipped(style).grid();
+    final Map<String, Long> cubes = new HashMap<>();
+    for (final String hinge : List.of(LeafGrid.LEFT, LeafGrid.RIGHT)) {
+      for (int width = 1; width <= 9; width++) {
+        for (int height = 1; height <= 9; height++) {
+          long total = 0;
+          for (int column = 0; column < width; column++) {
+            final Optional<String> flap = grid.flap(width, height, column, hinge);
+            for (int row = 0; row < height; row++) {
+              final long cell =
+                  grid.piece(width, height, column, row, hinge)
+                      .map(piece -> cubes(style, piece, cubes))
+                      .orElse(0L);
+              total +=
+                  row == 0
+                      ? Math.max(cell, flap.map(piece -> cubes(style, piece, cubes)).orElse(0L))
+                      : cell;
+            }
+          }
+          assertTrue(
+              total <= (long) VanillaMaterialTexturesTest.CUBE_LIMIT * width * height,
+              style + " draws " + total + " cubes at " + width + "x" + height + " " + hinge);
+        }
+      }
+    }
+  }
+
+  private static long cubes(final String style, final String piece, final Map<String, Long> seen) {
+    return seen.computeIfAbsent(
+        piece,
+        name -> {
+          try {
+            final JsonObject model =
+                JsonParser.parseString(
+                        Files.readString(
+                            Path.of(
+                                "src/main/resources/assets/heistcraft/models/block/leaf/"
+                                    + style
+                                    + "/"
+                                    + name
+                                    + ".json")))
+                    .getAsJsonObject();
+            return model.has("elements") ? (long) model.getAsJsonArray("elements").size() : 0L;
+          } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
   }
 }

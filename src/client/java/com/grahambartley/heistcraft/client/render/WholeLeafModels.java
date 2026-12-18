@@ -8,7 +8,9 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
@@ -25,6 +27,7 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
   static final String FOLDER = "door_leaves";
   private static final String SUFFIX = ".json";
   private static volatile Map<String, LeafIndex> loaded = Map.of();
+  private static final Set<String> MISSING = ConcurrentHashMap.newKeySet();
 
   private WholeLeafModels() {}
 
@@ -55,15 +58,31 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
 
   private static Optional<BakedModel> baked(
       final String style, final Function<LeafIndex, Optional<Identifier>> lookup) {
-    return Optional.ofNullable(loaded.get(style))
-        .flatMap(lookup)
-        .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
+    final LeafIndex index = loaded.get(style);
+    if (index == null) {
+      return Optional.empty();
+    }
+    final Optional<Identifier> id = lookup.apply(index);
+    if (id.isEmpty()) {
+      reportMissing(style);
+    }
+    return id.map(found -> MinecraftClient.getInstance().getBakedModelManager().getModel(found));
+  }
+
+  static boolean reportMissing(final String style) {
+    if (!MISSING.add(style)) {
+      return false;
+    }
+    HeistCraft.LOGGER.warn(
+        "The leaf index of {} has no piece for a cell, so that cell is not drawn", style);
+    return true;
   }
 
   @Override
   public void onInitializeModelLoader(
       final Map<String, LeafIndex> indexes, final ModelLoadingPlugin.Context context) {
     loaded = Map.copyOf(indexes);
+    MISSING.clear();
     indexes.values().forEach(index -> context.addModels(index.pieces()));
   }
 

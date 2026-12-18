@@ -33,7 +33,7 @@ class PanelPreviewTest {
             "leaf/" + style + "/piece",
             "heistcraft:block/" + style + "_cloth",
             PreviewAssets.UV_CUBE)
-        .leaves(style, "{\"sizes\":{\"1x1\":{\"left\":[\"piece\"]}}}");
+        .leaves(style, "{\"hinged\":false,\"sizes\":{\"1x1\":{\"left\":[\"piece\"]}}}");
   }
 
   private static PanelPreview.Options options(

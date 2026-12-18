@@ -90,16 +90,12 @@ public final class VaultSteps extends StructurePiece {
         }
       }
       final BlockPos.Mutable below = step.tread().mutableCopy().move(Direction.DOWN);
-      while (below.getY() > step.ground() && canFill(world.getBlockState(below))) {
+      while (below.getY() > step.ground()) {
         world.setBlockState(
             below, Blocks.COBBLED_DEEPSLATE.getDefaultState(), Block.NOTIFY_LISTENERS);
         below.move(Direction.DOWN);
       }
     }
-  }
-
-  private static boolean canFill(final BlockState state) {
-    return state.isAir() || state.isReplaceable() || !state.getFluidState().isEmpty();
   }
 
   private static BlockState stair(final Direction facing) {

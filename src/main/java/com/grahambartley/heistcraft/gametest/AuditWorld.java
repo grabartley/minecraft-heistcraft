@@ -28,8 +28,13 @@ public enum AuditWorld {
       DimensionTypes.OVERWORLD,
       ChunkGeneratorSettings.OVERWORLD,
       MultiNoiseBiomeSourceParameterLists.OVERWORLD),
-  NETHER(
-      "audit_nether",
+  SITE_OVERWORLD(
+      "site_overworld",
+      DimensionTypes.OVERWORLD,
+      ChunkGeneratorSettings.OVERWORLD,
+      MultiNoiseBiomeSourceParameterLists.OVERWORLD),
+  SITE_NETHER(
+      "site_nether",
       DimensionTypes.THE_NETHER,
       ChunkGeneratorSettings.NETHER,
       MultiNoiseBiomeSourceParameterLists.NETHER);

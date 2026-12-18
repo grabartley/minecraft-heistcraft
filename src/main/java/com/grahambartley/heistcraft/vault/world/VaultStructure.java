@@ -173,7 +173,7 @@ public final class VaultStructure extends Structure {
     if (!hasItsFooting(context, start) || !isClearOfShunnedBiomes(context, start)) {
       return Optional.empty();
     }
-    final VaultBlocks blocks = VaultBlocks.of(context);
+    final VaultColumns blocks = VaultColumns.of(context);
     for (int attempt = 0; attempt < ROTATION_ATTEMPTS; attempt++) {
       final Optional<StructurePosition> whole =
           laidOutAt(context, start)
@@ -219,7 +219,7 @@ public final class VaultStructure extends Structure {
   }
 
   private Optional<StructurePosition> whole(
-      final Context context, final VaultBlocks blocks, final StructurePosition position) {
+      final Context context, final VaultColumns blocks, final StructurePosition position) {
     final StructurePiecesCollector collector = position.generate();
     final List<StructurePiece> pieces = collector.toList().pieces();
     final long found = pieces.stream().filter(VaultAdoption::isVaultRoom).count();
@@ -241,7 +241,7 @@ public final class VaultStructure extends Structure {
   }
 
   private Optional<StructurePosition> onItsGround(
-      final Context context, final VaultBlocks blocks, final StructurePosition position) {
+      final Context context, final VaultColumns blocks, final StructurePosition position) {
     return rules.siting().isPresent()
         ? rules.siting().get().settle(context, blocks, position)
         : Optional.of(position);

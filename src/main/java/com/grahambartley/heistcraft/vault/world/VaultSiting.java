@@ -74,9 +74,14 @@ public record VaultSiting(
     boolean at(int x, int y, int z);
   }
 
-  public interface Ground extends Heights, Solid {
+  public interface Ground extends Heights, Solid, VaultStepPlan.Terrain {
 
     int bottomY();
+
+    @Override
+    default boolean at(final int x, final int y, final int z) {
+      return cell(x, y, z) == VaultStepPlan.Cell.SOLID;
+    }
   }
 
   @FunctionalInterface
@@ -129,10 +134,9 @@ public record VaultSiting(
 
   public Optional<Structure.StructurePosition> settle(
       final Structure.Context context,
-      final VaultBlocks blocks,
+      final VaultColumns blocks,
       final Structure.StructurePosition position) {
     final StructureTemplateManager templates = context.structureTemplateManager();
-    final Solid solid = blocks.solid();
     return settle(
         position,
         new Ground() {
@@ -149,8 +153,8 @@ public record VaultSiting(
           }
 
           @Override
-          public boolean at(final int x, final int y, final int z) {
-            return solid.at(x, y, z);
+          public VaultStepPlan.Cell cell(final int x, final int y, final int z) {
+            return blocks.cell(x, y, z);
           }
         },
         pieces -> {

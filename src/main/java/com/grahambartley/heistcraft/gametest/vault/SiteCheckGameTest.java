@@ -18,6 +18,8 @@ import com.grahambartley.heistcraft.gametest.audit.Template;
 import com.grahambartley.heistcraft.gametest.audit.TemplateFiles;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
+import com.grahambartley.heistcraft.vault.world.VaultStepPlan;
+import com.grahambartley.heistcraft.vault.world.VaultSteps;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.io.IOException;
 import java.io.InputStream;
@@ -67,6 +69,8 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private static final int RING = 12;
   private static final int ABOVE = 12;
   private static final int LAST_RING = 24;
+  private static final long LOCATE_BUDGET_MILLIS = 1000;
+  private static final long NANOS_PER_MILLI = 1_000_000;
   private static final String HIDEOUT = "/hideout";
   private static final String SHOP = "/locksmith_shop";
   private static final List<String> VILLAGE_STYLES =
@@ -101,7 +105,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
     final MinecraftServer server = context.getWorld().getServer();
     final List<Target> targets = new ArrayList<>();
     vaults(server, targets);
-    villages(AuditWorld.OVERWORLD.of(server), targets);
+    villages(AuditWorld.SITE_OVERWORLD.of(server), targets);
     awaitLoaded(context, targets.size(), new ArrayDeque<>(targets), new ArrayList<>());
   }
 
@@ -180,8 +184,8 @@ public final class SiteCheckGameTest implements FabricGameTest {
   }
 
   private void vaults(final MinecraftServer server, final List<Target> targets) {
-    final ServerWorld overworld = AuditWorld.OVERWORLD.of(server);
-    final ServerWorld nether = AuditWorld.NETHER.of(server);
+    final ServerWorld overworld = AuditWorld.SITE_OVERWORLD.of(server);
+    final ServerWorld nether = AuditWorld.SITE_NETHER.of(server);
     overworld
         .getRegistryManager()
         .get(RegistryKeys.STRUCTURE)
@@ -191,10 +195,17 @@ public final class SiteCheckGameTest implements FabricGameTest {
             entry -> {
               final ServerWorld world = livesIn(entry.value(), nether) ? nether : overworld;
               final String name = entry.registryKey().getValue().getPath();
+              final long began = System.nanoTime();
               final StructureStart start =
                   firstStart(world, entry, ignored -> true)
                       .orElseThrow(
                           () -> new IllegalStateException("No real " + name + " near the spawn"));
+              final long searched = (System.nanoTime() - began) / NANOS_PER_MILLI;
+              HeistCraft.LOGGER.info("Located {} in {} ms", name, searched);
+              if (searched > LOCATE_BUDGET_MILLIS) {
+                throw new IllegalStateException(
+                    "Locating " + name + " took " + searched + " ms, a visible stall");
+              }
               targets.add(
                   new Target(
                       name,
@@ -321,6 +332,17 @@ public final class SiteCheckGameTest implements FabricGameTest {
     final AuditSite site =
         layouts.inWorld(
             name, grid, placed(world, pieces), SiteRing.around(grid, roof(world)), cells);
+    pieces.stream()
+        .filter(VaultSteps.class::isInstance)
+        .flatMap(piece -> ((VaultSteps) piece).steps().stream())
+        .forEach(
+            step -> {
+              for (int y = step.ground() + 1;
+                  y <= step.tread().getY() + VaultStepPlan.HEADROOM;
+                  y++) {
+                site.markBuilt(step.tread().getX(), y, step.tread().getZ());
+              }
+            });
     StructureAudit.walkRules(site);
     StructureAudit.shapeRules(site);
     site.faults()

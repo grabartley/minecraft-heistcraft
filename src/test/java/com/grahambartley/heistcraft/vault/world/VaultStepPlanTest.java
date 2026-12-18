@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.vault.world.VaultStepPlan.Cell;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.util.math.BlockBox;
@@ -18,20 +19,33 @@ class VaultStepPlanTest {
   private static final VaultThreshold DOOR =
       new VaultThreshold(new BlockPos(0, 64, 0), Direction.NORTH);
 
-  private static List<VaultStepPlan.Step> plan(final VaultSiting.Solid solid) {
-    return VaultStepPlan.plan(DOOR, List.of(), solid, -64).orElseThrow();
+  @FunctionalInterface
+  private interface Height {
+    int at(int z);
+  }
+
+  private static VaultStepPlan.Terrain ground(final Height top) {
+    return (x, y, z) -> y <= top.at(z) ? Cell.SOLID : Cell.OPEN;
+  }
+
+  private static List<VaultStepPlan.Step> plan(final VaultStepPlan.Terrain terrain) {
+    return VaultStepPlan.plan(DOOR, List.of(), terrain, -64).orElseThrow();
+  }
+
+  private static List<BlockPos> treads(final List<VaultStepPlan.Step> steps) {
+    return steps.stream().map(VaultStepPlan.Step::tread).toList();
   }
 
   @Test
   @DisplayName("level ground needs no steps")
   void levelGround() {
-    assertTrue(plan((x, y, z) -> y <= 64).isEmpty());
+    assertTrue(plan(ground(z -> 64)).isEmpty());
   }
 
   @Test
-  @DisplayName("low ground gets steps that walk down to it, three wide, facing back to the door")
+  @DisplayName("low ground gets steps one block down per row, three wide, facing the door")
   void lowGround() {
-    final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 60);
+    final List<VaultStepPlan.Step> steps = plan(ground(z -> 60));
     assertEquals(12, steps.size());
     assertEquals(new BlockPos(-1, 64, -1), steps.getFirst().tread());
     assertEquals(new BlockPos(1, 61, -4), steps.getLast().tread());
@@ -42,37 +56,70 @@ class VaultStepPlanTest {
   }
 
   @Test
-  @DisplayName("ground one block under the floor still gets a step flush with the floor")
+  @DisplayName("ground one block under the floor gets a step flush with the floor")
   void groundOneBelow() {
-    final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 63);
     assertEquals(
         List.of(new BlockPos(-1, 64, -1), new BlockPos(0, 64, -1), new BlockPos(1, 64, -1)),
-        steps.stream().map(VaultStepPlan.Step::tread).toList());
+        treads(plan(ground(z -> 63))));
   }
 
   @Test
-  @DisplayName("a hillside gets steps cut up into it, facing away from the door")
+  @DisplayName("ground one block over the floor gets a step up out of the door")
+  void groundOneAbove() {
+    final List<VaultStepPlan.Step> steps = plan(ground(z -> z < 0 ? 65 : 64));
+    assertEquals(
+        List.of(new BlockPos(-1, 65, -1), new BlockPos(0, 65, -1), new BlockPos(1, 65, -1)),
+        treads(steps));
+    assertEquals(Direction.NORTH, steps.getFirst().facing());
+  }
+
+  @Test
+  @DisplayName("a hillside is cut one block up per row until the steps meet its top")
   void hillside() {
-    final List<VaultStepPlan.Step> steps = plan((x, y, z) -> y <= 64 + 2 * Math.min(-z, 5));
-    assertEquals(3 * 9, steps.size());
-    final VaultStepPlan.Step first = steps.getFirst();
-    assertEquals(Direction.NORTH, first.facing());
-    assertEquals(new BlockPos(-1, 65, -1), first.tread());
+    final List<VaultStepPlan.Step> steps = plan(ground(z -> 64 + 2 * Math.min(-z, 5)));
+    assertEquals(30, steps.size());
+    for (int row = 0; row < 10; row++) {
+      assertEquals(new BlockPos(0, 65 + row, -1 - row), steps.get(row * 3 + 1).tread());
+    }
   }
 
   @Test
-  @DisplayName("a piece in the way keeps its columns clear of steps")
+  @DisplayName("steps stop where they meet ground and ignore a ravine further out")
+  void farRavine() {
+    assertEquals(12, plan(ground(z -> z <= -15 && z >= -17 ? 40 : 60)).size());
+  }
+
+  @Test
+  @DisplayName("a mountain further out adds no steps to a level door")
+  void farMountain() {
+    assertTrue(plan(ground(z -> z <= -10 ? 90 : 64)).isEmpty());
+  }
+
+  @Test
+  @DisplayName("steps that would end in a pool refuse the door")
+  void pool() {
+    assertEquals(
+        Optional.empty(),
+        VaultStepPlan.plan(
+            DOOR,
+            List.of(),
+            (x, y, z) -> y <= 60 ? Cell.SOLID : y <= 63 ? Cell.FLUID : Cell.OPEN,
+            -64));
+  }
+
+  @Test
+  @DisplayName("a door facing into another piece needs no steps")
   void pieceInTheWay() {
     assertEquals(
         Optional.of(List.of()),
         VaultStepPlan.plan(
-            DOOR, List.of(new BlockBox(-1, 50, -9, 1, 70, -1)), (x, y, z) -> y <= 60, -64));
+            DOOR, List.of(new BlockBox(-1, 50, -9, 1, 70, -1)), ground(z -> 60), -64));
   }
 
   @Test
   @DisplayName("steps that never meet ground, as over a lava sea, refuse the door")
   void neverMeetsGround() {
-    assertEquals(Optional.empty(), VaultStepPlan.plan(DOOR, List.of(), (x, y, z) -> y <= 0, -64));
+    assertEquals(Optional.empty(), VaultStepPlan.plan(DOOR, List.of(), ground(z -> 0), -64));
   }
 
   @ParameterizedTest(name = "piece from y {0} to {1}, column at x {2}: {3}")

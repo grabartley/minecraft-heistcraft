@@ -22,6 +22,15 @@ public final class AuditSite {
   private final boolean buried;
   private final CellSource cells;
   private final BitSet insidePieces;
+  private static final Set<String> GROWTH =
+      Set.of(
+          "minecraft:glow_lichen",
+          "minecraft:snow",
+          "minecraft:short_grass",
+          "minecraft:tall_grass",
+          "minecraft:fern",
+          "minecraft:large_fern",
+          "minecraft:moss_carpet");
   private final BitSet built;
   private final BitSet builtEmpty;
   private boolean placedInWorld;
@@ -148,13 +157,54 @@ public final class AuditSite {
     return placedInWorld
         && grid.contains(x, y, z)
         && builtEmpty.get(grid.index(x, y, z))
-        && !grid.at(x, y, z).isAir();
+        && grows(grid.at(x, y, z));
+  }
+
+  private static boolean grows(final AuditCell cell) {
+    return cell.named("_leaves")
+        || cell.named("vine")
+        || cell.named("vines")
+        || GROWTH.contains(cell.block());
+  }
+
+  private boolean isNaturalBlock(final int x, final int y, final int z) {
+    return placedInWorld && isTerrain(x, y, z) && !grid.at(x, y, z).isAir();
+  }
+
+  public void markBuilt(final int x, final int y, final int z) {
+    if (grid.contains(x, y, z)) {
+      built.set(grid.index(x, y, z));
+    }
+  }
+
+  public boolean holdsBuilt(final LongSet cells) {
+    return !placedInWorld
+        || cells
+            .longStream()
+            .anyMatch(
+                cell ->
+                    !isTerrain(WalkMap.keyX(cell), WalkMap.keyY(cell), WalkMap.keyZ(cell))
+                        || !isTerrain(
+                            WalkMap.keyX(cell), WalkMap.keyY(cell) - 1, WalkMap.keyZ(cell)));
+  }
+
+  public boolean builtNear(final int x, final int y, final int z, final int reach) {
+    for (int dx = -reach; dx <= reach; dx++) {
+      for (int dz = -reach; dz <= reach; dz++) {
+        for (int dy = -2; dy <= 1; dy++) {
+          if (grid.contains(x + dx, y + dy, z + dz) && !isTerrain(x + dx, y + dy, z + dz)) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
   }
 
   public void report(
       final AuditRule rule, final int x, final int y, final int z, final String note) {
     final PlacedPiece owner = ownerOf(x, y, z);
-    if (owner == null || (placedInWorld && isTerrain(x, y, z)) || grewIn(x, y, z)) {
+    if (owner == null || isNaturalBlock(x, y, z) || grewIn(x, y, z)) {
       return;
     }
     final int[] local = owner.local(x, y, z);

@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.vault.world.VaultDoor;
 import com.grahambartley.heistcraft.vault.world.VaultSiting;
+import com.grahambartley.heistcraft.vault.world.VaultStepPlan;
 import com.grahambartley.heistcraft.vault.world.VaultSteps;
 import com.grahambartley.heistcraft.vault.world.VaultThreshold;
 import com.grahambartley.heistcraft.vault.world.VaultWindows;
@@ -113,8 +114,8 @@ public final class VaultSitingGameTest implements FabricGameTest {
       }
 
       @Override
-      public boolean at(final int x, final int y, final int z) {
-        return solid.at(x, y, z);
+      public VaultStepPlan.Cell cell(final int x, final int y, final int z) {
+        return solid.at(x, y, z) ? VaultStepPlan.Cell.SOLID : VaultStepPlan.Cell.OPEN;
       }
 
       @Override

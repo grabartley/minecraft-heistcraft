@@ -7,18 +7,19 @@ import net.minecraft.world.gen.chunk.VerticalBlockSample;
 import net.minecraft.world.gen.structure.Structure;
 
 @FunctionalInterface
-public interface VaultBlocks {
+public interface VaultColumns {
 
   BlockState at(int x, int y, int z);
 
-  default VaultSiting.Solid solid() {
-    return (x, y, z) -> {
-      final BlockState state = at(x, y, z);
-      return !state.isAir() && state.getFluidState().isEmpty();
-    };
+  default VaultStepPlan.Cell cell(final int x, final int y, final int z) {
+    final BlockState state = at(x, y, z);
+    if (!state.getFluidState().isEmpty()) {
+      return VaultStepPlan.Cell.FLUID;
+    }
+    return state.isAir() ? VaultStepPlan.Cell.OPEN : VaultStepPlan.Cell.SOLID;
   }
 
-  static VaultBlocks of(final Structure.Context context) {
+  static VaultColumns of(final Structure.Context context) {
     final Long2ObjectOpenHashMap<VerticalBlockSample> columns = new Long2ObjectOpenHashMap<>();
     return (x, y, z) ->
         columns

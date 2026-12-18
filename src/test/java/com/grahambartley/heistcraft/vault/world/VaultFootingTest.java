@@ -29,7 +29,7 @@ class VaultFootingTest {
     return y <= SEA ? Blocks.LAVA.getDefaultState() : Blocks.AIR.getDefaultState();
   }
 
-  private static VaultBlocks rockAt(final int rockX, final int rockY, final int rockZ) {
+  private static VaultColumns rockAt(final int rockX, final int rockY, final int rockZ) {
     return (x, y, z) ->
         x == rockX && y == rockY && z == rockZ ? Blocks.NETHERRACK.getDefaultState() : sea(y);
   }

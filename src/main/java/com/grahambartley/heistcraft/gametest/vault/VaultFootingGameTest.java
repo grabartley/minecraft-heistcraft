@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
-import com.grahambartley.heistcraft.vault.world.VaultBlocks;
+import com.grahambartley.heistcraft.vault.world.VaultColumns;
 import com.grahambartley.heistcraft.vault.world.VaultFooting;
 import java.util.List;
 import java.util.Optional;
@@ -25,9 +25,9 @@ public final class VaultFootingGameTest implements FabricGameTest {
   private static final VaultFooting LAVA =
       new VaultFooting(
           SEA, Blocks.LAVA, 0, Optional.of(new VaultFooting.Body(List.of("/landing_"))));
-  private static final VaultBlocks OPEN_SEA =
+  private static final VaultColumns OPEN_SEA =
       (x, y, z) -> (y <= SEA ? Blocks.LAVA : Blocks.AIR).getDefaultState();
-  private static final VaultBlocks SHORE =
+  private static final VaultColumns SHORE =
       (x, y, z) -> (y <= SEA ? Blocks.NETHERRACK : Blocks.AIR).getDefaultState();
 
   private static PoolStructurePiece piece(final TestContext context, final String name) {

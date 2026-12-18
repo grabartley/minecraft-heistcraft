@@ -120,4 +120,34 @@ class AuditSiteTest {
     site.report(AuditRule.ROOM, 1, 2, 3, "note");
     assertEquals(1, site.faults().size());
   }
+
+  @Test
+  @DisplayName("in the world, lava that flowed into the template's air is still reported")
+  void fluidInTemplateAirIsReported() {
+    final Sketch sketch = new Sketch();
+    sketch.grid().put(1, 2, 3, Sketch.cell("minecraft:lava"));
+    final AuditSite site = placedWithAirAt(sketch.grid(), 1, 2, 3);
+    assertFalse(site.grewIn(1, 2, 3));
+    site.report(AuditRule.OVERHANG, 1, 2, 3, "note");
+    assertEquals(1, site.faults().size());
+  }
+
+  @Test
+  @DisplayName("in the world, a fault on an open cell the template left unset is still reported")
+  void openUnsetCellsAreReported() {
+    final AuditSite site = placedWithAirAt(new Sketch().grid(), 9, 9, 9);
+    site.report(AuditRule.DOOR_GAP, 1, 2, 3, "note");
+    assertEquals(1, site.faults().size());
+  }
+
+  @Test
+  @DisplayName(
+      "in the world, a fault on natural rock the template left unset is not the template's")
+  void naturalRockIsNotReported() {
+    final Sketch sketch = new Sketch();
+    sketch.grid().put(1, 2, 3, Sketch.cell("minecraft:stone"));
+    final AuditSite site = placedWithAirAt(sketch.grid(), 9, 9, 9);
+    site.report(AuditRule.OVERHANG, 1, 2, 3, "note");
+    assertTrue(site.faults().isEmpty());
+  }
 }

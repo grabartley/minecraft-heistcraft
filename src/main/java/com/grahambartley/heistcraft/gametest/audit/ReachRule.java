@@ -33,6 +33,7 @@ final class ReachRule {
   private static final int LAMP_BELOW = 5;
   private static final int LAMP_ABOVE = 1;
   private static final int ROOF_SEARCH = 8;
+  private static final int CLEAR_OF_THE_STRUCTURE = 3;
 
   private ReachRule() {}
 
@@ -81,7 +82,9 @@ final class ReachRule {
       final int x = WalkMap.keyX(cell);
       final int y = WalkMap.keyY(cell);
       final int z = WalkMap.keyZ(cell);
-      if (site.isTerrain(x, y - 1, z) && site.grid().at(x, y - 1, z).hasBody()) {
+      if (site.isTerrain(x, y - 1, z)
+          && site.grid().at(x, y - 1, z).hasBody()
+          && !site.builtNear(x, y, z, CLEAR_OF_THE_STRUCTURE)) {
         ground.add(new int[] {x, y, z});
       }
     }
@@ -184,7 +187,8 @@ final class ReachRule {
           if (isNew
               && !pocket.leaks()
               && hasOpenFloor(open, pocket)
-              && !site.excusesAnyOf(AuditRule.ROOM, pocket.cellsStood())) {
+              && !site.excusesAnyOf(AuditRule.ROOM, pocket.cellsStood())
+              && site.holdsBuilt(pocket.cellsStood())) {
             site.report(
                 AuditRule.ROOM, x, y, z, "a room of " + pocket.cells() + " cells has no way in");
           }

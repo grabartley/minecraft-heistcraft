@@ -68,6 +68,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
           VaultTypes.BANK, "bank_plains",
           VaultTypes.DEEP_RESERVE, "deep_reserve");
   private static final int GRID = 12;
+  private static final int TREASURY_GRID = 24;
   private static final int MEASURED_SEEDS = 16;
   private static final double DOUBLE_SPREAD_AT_LEAST = 1.6;
   private static final int SURVEY_Y = 64;
@@ -491,8 +492,8 @@ public final class VaultGenerationGameTest implements FabricGameTest {
       final int skipping) {
     final int size = placement.getSpacing();
     int left = skipping;
-    for (int x = -GRID; x < GRID; x++) {
-      for (int z = -GRID; z < GRID; z++) {
+    for (int x = -TREASURY_GRID; x < TREASURY_GRID; x++) {
+      for (int z = -TREASURY_GRID; z < TREASURY_GRID; z++) {
         final ChunkPos start = placement.getStartChunk(worldSeed, x * size, z * size);
         if (startAt(nether, treasury, start, worldSeed).hasChildren() && left-- == 0) {
           return start;

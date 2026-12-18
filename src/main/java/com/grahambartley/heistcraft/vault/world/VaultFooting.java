@@ -66,7 +66,7 @@ public record VaultFooting(int y, Block block, int reach, Optional<Body> body) {
     return true;
   }
 
-  public boolean carries(final List<StructurePiece> pieces, final VaultBlocks blocks) {
+  public boolean carries(final List<StructurePiece> pieces, final VaultColumns blocks) {
     return body.map(
             whole ->
                 pieces.stream()
@@ -75,7 +75,7 @@ public record VaultFooting(int y, Block block, int reach, Optional<Body> body) {
         .orElse(true);
   }
 
-  boolean standsOver(final BlockBox box, final VaultBlocks blocks) {
+  boolean standsOver(final BlockBox box, final VaultColumns blocks) {
     return VaultClear.columns(box).stream()
         .allMatch(point -> blocks.at(point.x(), y, point.z()).isOf(block));
   }

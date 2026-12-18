@@ -21,18 +21,15 @@ class SpotsPartTest {
   }
 
   @Test
-  void aSpotIsARoundDiscOnBothFaces() {
+  void aSpotIsARoundDiscThroughTheLeaf() {
     final List<Map<String, Object>> cubes = spots("[[0.5,0.5,0.75]]", 1, 2);
-    assertEquals(0, cubes.size() % 2);
     double widest = 0;
     for (final Map<String, Object> cube : cubes) {
-      final boolean front = PartCubes.to(cube, 0) == 0;
-      final boolean back = PartCubes.from(cube, 0) == 3;
-      assertTrue(front || back);
+      assertTrue(PartCubes.from(cube, 0) < 0 && PartCubes.to(cube, 0) > 3, cube.toString());
       widest = Math.max(widest, PartCubes.to(cube, 2) - PartCubes.from(cube, 2));
       assertEquals(8, (PartCubes.from(cube, 2) + PartCubes.to(cube, 2)) / 2);
     }
-    assertEquals(9, widest);
+    assertEquals(8, widest);
   }
 
   @Test

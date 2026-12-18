@@ -36,17 +36,20 @@ public final class BarsPart implements LeafPart {
       final Span across = upright ? bay.along() : bay.up();
       final boolean capped = upright && !caps.isEmpty() && bay.up().to() >= size.high();
       final boolean toothed = upright && !teeth.isEmpty() && bay.row() == 0;
-      for (final double centre : centres(spec, size, across, thickness)) {
+      final boolean grows =
+          upright ? size.width() == LeafSize.WIDEST : size.height() == LeafSize.TALLEST;
+      for (final double centre : centres(spec, size, across, thickness, grows)) {
         final Span bar = Span.around(centre, thickness);
         cubes.add(
-            upright
-                ? Cubes.cube(material, through, bay.up(), bar)
-                : Cubes.cube(material, through, bar, bay.along()));
+            LeafSeams.run(
+                upright
+                    ? Cubes.cube(material, through, bay.up(), bar)
+                    : Cubes.cube(material, through, bar, bay.along())));
         if (capped) {
-          cubes.add(cap(caps, size, centre));
+          cubes.add(LeafSeams.run(cap(caps, size, centre)));
         }
         if (toothed) {
-          cubes.add(tooth(teeth, size, bay.up().from(), centre));
+          cubes.add(LeafSeams.run(tooth(teeth, size, bay.up().from(), centre)));
         }
       }
     }
@@ -86,7 +89,8 @@ public final class BarsPart implements LeafPart {
       final Map<String, Object> spec,
       final LeafSize size,
       final Span across,
-      final double thickness) {
+      final double thickness,
+      final boolean grows) {
     final int count =
         spec.containsKey("spacing")
             ? (int) Math.rint(across.length() / Spec.number(spec, "spacing", size, 4)) - 1
@@ -98,11 +102,32 @@ public final class BarsPart implements LeafPart {
     if (gap < 0) {
       throw new IllegalArgumentException(count + " bars do not fit a span of " + across.length());
     }
+    if (grows && spec.containsKey("spacing")) {
+      return tiling(across, thickness, gap + thickness);
+    }
     final List<Double> centres = new ArrayList<>();
     for (int i = 0; i < count; i++) {
-      centres.add(
-          Math.rint((across.from() + gap * (i + 1) + thickness * i + thickness / 2) * 2) / 2);
+      centres.add(halfPixel(across.from() + gap * (i + 1) + thickness * i + thickness / 2));
     }
     return centres;
+  }
+
+  static List<Double> tiling(final Span across, final double thickness, final double pitch) {
+    final double tiled = (double) LeafSize.CELL / Math.max(1, Math.rint(LeafSize.CELL / pitch));
+    final int count = (int) Math.rint((across.length() + thickness) / tiled) - 1;
+    if (count < 1 || (count - 1) * tiled + thickness > across.length()) {
+      throw new IllegalArgumentException(
+          "Bars " + tiled + " apart do not fit a span of " + across.length());
+    }
+    final double middle = (across.from() + across.to()) / 2;
+    final List<Double> centres = new ArrayList<>();
+    for (int i = 0; i < count; i++) {
+      centres.add(halfPixel(middle + (i - (count - 1) / 2.0) * tiled));
+    }
+    return centres;
+  }
+
+  private static double halfPixel(final double at) {
+    return Math.rint(at * 2) / 2;
   }
 }

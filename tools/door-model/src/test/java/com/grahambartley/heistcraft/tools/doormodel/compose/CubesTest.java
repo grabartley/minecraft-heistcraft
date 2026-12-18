@@ -32,6 +32,13 @@ class CubesTest {
   }
 
   @Test
+  void aThroughCubeOnARaisedPartStandsProudOfItOnBothFaces() {
+    final Map<String, Object> cube = Cubes.through("m", 0.3, 0.2, UP, ALONG);
+    assertEquals(-0.5, PartCubes.from(cube, 0));
+    assertEquals(3.5, PartCubes.to(cube, 0));
+  }
+
+  @Test
   void aPartOnBothFacesSitsOnWhatItRestsOn() {
     assertEquals(
         List.of(

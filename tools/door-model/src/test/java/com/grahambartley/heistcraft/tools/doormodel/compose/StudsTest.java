@@ -2,8 +2,6 @@ package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,13 +19,10 @@ class StudsTest {
   }
 
   @Test
-  void aStudSitsOnBothFacesAboveWhatItStandsOn() {
-    final List<Map<String, Object>> cubes = new Studs("n", 2, 0.2, 6).at(0.3, 10, 5);
+  void aStudIsOneCubeThroughTheLeafProudOfWhatItStandsOnBothFaces() {
     assertEquals(
-        List.of(
-            Recipes.of("{'name':'n','from':[-0.5,9,4],'to':[-0.3,11,6]}"),
-            Recipes.of("{'name':'n','from':[3.3,9,4],'to':[3.5,11,6]}")),
-        cubes);
+        Recipes.of("{'name':'n','from':[-0.5,9,4],'to':[3.5,11,6],'run':true}"),
+        new Studs("n", 2, 0.2, 6).at(0.3, 10, 5));
   }
 
   @ParameterizedTest

@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.leaf.LeafGrid;
 import com.grahambartley.heistcraft.tools.common.JsonReader;
+import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchBlockstate;
 import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchDisplay;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.io.IOException;
@@ -61,6 +63,44 @@ class LeafWriterTest {
   }
 
   @Test
+  void writesGrowthForEverySizeAtTheLargestHeightOrWidthOnly(@TempDir final Path assets) {
+    LeafWriter.write("test_door", RECIPE, assets);
+    final Map<String, Object> sizes =
+        Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"));
+    for (final LeafSize size : LeafFrame.STANDING.sizes()) {
+      final Object grow = Docs.map(sizes.get(size.id())).get(LeafGrid.GROW);
+      final boolean largest = size.width() == LeafSize.WIDEST || size.height() == LeafSize.TALLEST;
+      assertEquals(largest, grow != null, size.id());
+    }
+  }
+
+  @Test
+  void aPlainLeafGrowsAtEveryInnerSeamIntoPiecesLikeItsOwnRows(@TempDir final Path assets)
+      throws IOException {
+    LeafWriter.write("test_door", RECIPE, assets);
+    final Map<String, Object> size =
+        Docs.map(
+            Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"))
+                .get("5x5"));
+    final Map<String, Object> grow = Docs.map(size.get(LeafGrid.GROW));
+    assertEquals(List.of(List.of(1L, 2L, 3L, 4L)), grow.get("rows"));
+    assertEquals(List.of(List.of(1L, 2L, 3L, 4L)), grow.get("columns"));
+    for (final String hinge : List.of("left", "right")) {
+      final List<Object> grid = Docs.list(size.get(hinge));
+      final Map<String, Object> grown = Docs.map(grow.get(hinge));
+      assertEquals(4 * 5 + 4 * 5 + 4 * 4, grown.size());
+      assertEquals(grid.get(2 * 5), grown.get("0,g2"), hinge);
+      assertEquals(grid.get(5 + 2), grown.get("g2,1"), hinge);
+      assertEquals(grid.get(2 * 5 + 2), grown.get("g3,g3"), hinge);
+      for (final Object name : grown.values()) {
+        assertTrue(
+            Files.isRegularFile(assets.resolve("models/block/leaf/test_door/" + name + ".json")),
+            hinge + " " + name);
+      }
+    }
+  }
+
+  @Test
   void aRecipeWithAFlapAlsoWritesOneFlapCutPerColumnOnEachHinge(@TempDir final Path assets) {
     final Map<String, Object> recipe = new java.util.LinkedHashMap<>(RECIPE);
     recipe.put(
@@ -108,9 +148,13 @@ class LeafWriterTest {
     LeafWriter.write("test_door", recipe, assets);
     final Map<String, Object> index =
         JsonReader.object(assets.resolve("door_leaves/test_door.json"));
-    assertEquals(false, index.get(LeafComposer.HINGED));
+    assertEquals(false, index.get(LeafGrid.HINGED));
     for (final Object hinges : Docs.map(index.get("sizes")).values()) {
-      assertEquals(Set.of("left"), Docs.map(hinges).keySet());
+      assertFalse(Docs.map(hinges).containsKey("right"));
+      final Object grow = Docs.map(hinges).get(LeafGrid.GROW);
+      if (grow != null) {
+        assertFalse(Docs.map(grow).containsKey("right"));
+      }
     }
   }
 
@@ -123,13 +167,16 @@ class LeafWriterTest {
         JsonReader.object(assets.resolve("door_leaves/test_hatch.json"));
     final Map<String, Object> sizes = Docs.map(index.get("sizes"));
     assertEquals(25, sizes.size());
-    assertEquals(false, index.get(LeafComposer.HINGED));
+    assertEquals(false, index.get(LeafGrid.HINGED));
     final Object wholeLeaf = Docs.list(Docs.map(sizes.get("1x1")).get("left")).get(0);
     final Map<String, Object> item =
         JsonReader.object(assets.resolve("models/item/test_hatch.json"));
     assertEquals("heistcraft:block/leaf/test_hatch/" + wholeLeaf, item.get("parent"));
     assertEquals(HatchDisplay.DISPLAY.keySet(), Docs.map(item.get("display")).keySet());
     assertTrue(Files.isRegularFile(assets.resolve("models/block/test_hatch_hinge.json")));
+    final Map<String, Object> variants =
+        Docs.map(JsonReader.object(assets.resolve("blockstates/test_hatch.json")).get("variants"));
+    assertEquals(HatchBlockstate.composed("test_hatch").get("variants"), variants);
   }
 
   @Test
@@ -137,6 +184,17 @@ class LeafWriterTest {
     LeafWriter.write("test_door", RECIPE, assets);
     assertFalse(Files.exists(assets.resolve("models/item/test_door.json")));
     assertFalse(Files.exists(assets.resolve("models/block/test_door_hinge.json")));
+  }
+
+  @Test
+  void aStandingRecipeDrawsNothingFromItsBlockstateButItsParticle(@TempDir final Path assets) {
+    LeafWriter.write("test_door", RECIPE, assets);
+    assertEquals(
+        Map.of("variants", Map.of("", Map.of("model", "heistcraft:block/test_door"))),
+        JsonReader.object(assets.resolve("blockstates/test_door.json")));
+    assertEquals(
+        Map.of("textures", Map.of("particle", RECIPE.get("particle"))),
+        JsonReader.object(assets.resolve("models/block/test_door.json")));
   }
 
   @Test

@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.doormodel.compose.LeafIndex;
 import com.grahambartley.heistcraft.tools.doormodel.compose.LeafSize;
-import com.grahambartley.heistcraft.tools.doormodel.families.PanelDoors;
 import com.grahambartley.heistcraft.tools.doormodel.num.Py;
 import java.util.List;
 import java.util.Map;

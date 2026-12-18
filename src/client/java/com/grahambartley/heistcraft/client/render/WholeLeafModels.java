@@ -8,9 +8,10 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
 import net.minecraft.block.enums.DoorHinge;
@@ -25,6 +26,7 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
   static final String FOLDER = "door_leaves";
   private static final String SUFFIX = ".json";
   private static volatile Map<String, LeafIndex> loaded = Map.of();
+  private static final Set<String> MISSING = ConcurrentHashMap.newKeySet();
 
   private WholeLeafModels() {}
 
@@ -40,7 +42,16 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int row,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return baked(style, index -> index.piece(leafWidth, height, column, row, hinge, dye));
+    final LeafIndex index = loaded.get(style);
+    if (index == null) {
+      return Optional.empty();
+    }
+    final Optional<Identifier> id = index.piece(leafWidth, height, column, row, hinge, dye);
+    if (id.isEmpty()) {
+      reportMissing(
+          style, leafWidth + "x" + height + " cell " + column + "," + row + " " + hinge.asString());
+    }
+    return id.map(WholeLeafModels::baked);
   }
 
   public static Optional<BakedModel> flapPiece(
@@ -50,20 +61,37 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       final int column,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return baked(style, index -> index.flapPiece(leafWidth, height, column, hinge, dye));
+    final LeafIndex index = loaded.get(style);
+    if (index == null) {
+      return Optional.empty();
+    }
+    final Optional<Identifier> id = index.flapPiece(leafWidth, height, column, hinge, dye);
+    if (id.isEmpty()) {
+      reportMissing(style, leafWidth + "x" + height + " flap " + column + " " + hinge.asString());
+    }
+    return id.map(WholeLeafModels::baked);
   }
 
-  private static Optional<BakedModel> baked(
-      final String style, final Function<LeafIndex, Optional<Identifier>> lookup) {
-    return Optional.ofNullable(loaded.get(style))
-        .flatMap(lookup)
-        .map(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(id));
+  private static BakedModel baked(final Identifier id) {
+    return MinecraftClient.getInstance().getBakedModelManager().getModel(id);
+  }
+
+  static boolean reportMissing(final String style, final String cell) {
+    if (!MISSING.add(style)) {
+      return false;
+    }
+    HeistCraft.LOGGER.warn(
+        "The leaf index of {} has no piece for {}, so that cell and any others missing are not drawn",
+        style,
+        cell);
+    return true;
   }
 
   @Override
   public void onInitializeModelLoader(
       final Map<String, LeafIndex> indexes, final ModelLoadingPlugin.Context context) {
     loaded = Map.copyOf(indexes);
+    MISSING.clear();
     indexes.values().forEach(index -> context.addModels(index.pieces()));
   }
 
@@ -96,7 +124,7 @@ public final class WholeLeafModels implements PreparableModelLoadingPlugin<Map<S
       return Optional.of(LeafIndex.parse(style, JsonParser.parseReader(reader).getAsJsonObject()));
     } catch (final IOException | RuntimeException e) {
       HeistCraft.LOGGER.error(
-          "The leaf index of {} cannot be read, so it draws its cells", style, e);
+          "The leaf index of {} cannot be read, so its door is not drawn", style, e);
       return Optional.empty();
     }
   }

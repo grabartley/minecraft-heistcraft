@@ -1,0 +1,42 @@
+plugins {
+	id 'java'
+	id 'checkstyle'
+}
+
+repositories {
+	mavenCentral()
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+dependencies {
+	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+checkstyle {
+	toolVersion = rootProject.checkstyle_version
+	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	maxWarnings = 0
+	maxErrors = 0
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+}
+
+tasks.register('showGametestFailures', JavaExec) {
+	group = 'heistcraft tools'
+	description = 'Prints each failed gametest in build/gametest-results.xml as a GitHub Actions annotation.'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.grahambartley.heistcraft.tools.ci.GametestFailures'
+	args rootProject.layout.projectDirectory.file('build/gametest-results.xml').asFile.absolutePath
+}

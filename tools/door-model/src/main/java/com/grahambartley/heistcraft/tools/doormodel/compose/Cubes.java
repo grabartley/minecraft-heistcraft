@@ -26,7 +26,16 @@ public final class Cubes {
 
   public static Map<String, Object> through(
       final String material, final double proud, final Span up, final Span along) {
-    return cube(material, new Span(FRONT - proud, BACK + proud), up, along);
+    return through(material, 0, proud, up, along);
+  }
+
+  public static Map<String, Object> through(
+      final String material,
+      final double base,
+      final double proud,
+      final Span up,
+      final Span along) {
+    return cube(material, new Span(FRONT - base - proud, BACK + base + proud), up, along);
   }
 
   public static List<Map<String, Object>> bothFaces(

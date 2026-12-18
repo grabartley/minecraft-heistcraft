@@ -11,13 +11,16 @@ import com.google.gson.JsonObject;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.hatch.ModHatches;
+import com.grahambartley.heistcraft.leaf.LeafGrid;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -57,19 +60,7 @@ class VanillaMaterialTexturesTest {
           "vault_lamp_failsafe",
           "vault_lamp_quiet",
           "vault_lamp_stirring",
-          "curtain_door_bottom_first",
-          "curtain_door_bottom_inner",
-          "curtain_door_bottom_last",
-          "curtain_door_bottom_only",
           "curtain_door_cloth",
-          "curtain_door_middle_first",
-          "curtain_door_middle_inner",
-          "curtain_door_middle_last",
-          "curtain_door_middle_only",
-          "curtain_door_top_first",
-          "curtain_door_top_inner",
-          "curtain_door_top_last",
-          "curtain_door_top_only",
           "door_hardware",
           "keyhole_switch_copper",
           "keyhole_switch_diamond",
@@ -114,20 +105,20 @@ class VanillaMaterialTexturesTest {
         Arguments.of("automatic_door", List.of("glass", "copper_block")),
         Arguments.of("barn_door", List.of("mangrove_planks", "birch_planks")),
         Arguments.of("barred_door", List.of("iron_block")),
-        Arguments.of("bone_door", List.of("bone_block_side", "bone_block_top")),
-        Arguments.of("deepslate_door", List.of("deepslate", "deepslate_tiles")),
+        Arguments.of("bone_door", List.of("bone_block_side", "polished_deepslate")),
+        Arguments.of("deepslate_door", List.of("deepslate", "polished_deepslate")),
         Arguments.of("drawbridge_door", List.of("spruce_planks", "dark_oak_planks")),
-        Arguments.of("dutch_door", List.of("oak_planks", "spruce_planks")),
+        Arguments.of("dutch_door", List.of("oak_planks", "dark_oak_planks", "stripped_oak_log")),
         Arguments.of("gilded_blackstone_door", List.of("polished_blackstone", "gold_block")),
         Arguments.of("glass_door", List.of("glass", "oak_planks")),
-        Arguments.of("gold_door", List.of("gold_block", "raw_gold_block")),
+        Arguments.of("gold_door", List.of("gold_block")),
         Arguments.of("ice_door", List.of("ice", "packed_ice")),
         Arguments.of("keep_door", List.of("dark_oak_planks")),
         Arguments.of("mushroom_door", List.of("red_mushroom_block", "mushroom_stem")),
         Arguments.of("netherite_door", List.of("netherite_block")),
-        Arguments.of("pet_door", List.of("oak_planks", "spruce_planks")),
+        Arguments.of("pet_door", List.of("jungle_planks", "stripped_jungle_log")),
         Arguments.of("portcullis_door", List.of("dark_oak_planks", "anvil")),
-        Arguments.of("porthole_door", List.of("spruce_planks", "glass", "copper_block")),
+        Arguments.of("porthole_door", List.of("spruce_planks", "glass")),
         Arguments.of("prismarine_door", List.of("prismarine", "sea_lantern")),
         Arguments.of("purpur_door", List.of("purpur_block", "end_rod")),
         Arguments.of("quartz_door", List.of("quartz_block_bottom")),
@@ -136,51 +127,25 @@ class VanillaMaterialTexturesTest {
         Arguments.of("sandstone_door", List.of("sandstone_top", "cut_sandstone")),
         Arguments.of("screen_door", List.of("birch_planks")),
         Arguments.of("sculk_door", List.of("sculk")),
-        Arguments.of("shoji_door", List.of("cherry_planks", "stripped_mangrove_log")),
+        Arguments.of("shoji_door", List.of("spruce_planks", "stripped_dark_oak_log")),
         Arguments.of("tuff_brick_door", List.of("tuff_bricks", "copper_block")),
         Arguments.of("vault_door", List.of("iron_block")),
-        Arguments.of("windowed_door", List.of("oak_planks", "glass", "stripped_oak_log")),
+        Arguments.of("windowed_door", List.of("oak_planks", "glass", "spruce_planks")),
         Arguments.of("wrought_iron_door", List.of("anvil")));
   }
 
   private static Stream<Arguments> blockMaterials() {
     return Stream.of(
-        Arguments.of("glass_hatch_inner_inner", "glass"),
-        Arguments.of("iron_hatch_inner_inner", "iron_block"),
-        Arguments.of("oak_hatch_inner_inner", "oak_planks"),
+        Arguments.of("glass_hatch", "glass"),
+        Arguments.of("iron_hatch", "iron_block"),
+        Arguments.of("oak_hatch", "oak_planks"),
         Arguments.of("vault_hatch_inner_inner", "iron_block"),
         Arguments.of("locksmith_bench", "oak_planks"));
   }
 
   private static Stream<Arguments> quadPanels() {
     return Stream.of(
-        Arguments.of("automatic_door_middle_inner"),
-        Arguments.of("gilded_blackstone_door_middle_inner_left"),
-        Arguments.of("gilded_blackstone_door_middle_inner_right"),
-        Arguments.of("glass_door_middle_inner_left"),
-        Arguments.of("glass_hatch_inner_inner"),
-        Arguments.of("gold_door_middle_inner_left"),
-        Arguments.of("gold_door_middle_inner_right"),
-        Arguments.of("iron_hatch_inner_inner"),
-        Arguments.of("netherite_door_middle_inner_left"),
-        Arguments.of("stained_glass_door_lead_middle_inner_left"),
-        Arguments.of("vault_door_middle_inner_left"),
-        Arguments.of("vault_hatch_inner_inner"));
-  }
-
-  private static Stream<Arguments> glintCells() {
-    return Stream.of(
-        Arguments.of("automatic_door_top_first"),
-        Arguments.of("automatic_door_bottom_last"),
-        Arguments.of("glass_door_top_first_left"),
-        Arguments.of("glass_door_top_only_right"),
-        Arguments.of("glass_hatch_last_first"),
-        Arguments.of("glass_hatch_only_only"),
-        Arguments.of("porthole_door_top_last_left"),
-        Arguments.of("porthole_door_top_only_left"),
-        Arguments.of("stained_glass_door_lead_top_first_left"),
-        Arguments.of("windowed_door_top_first_left"),
-        Arguments.of("windowed_door_top_only_left"));
+        Arguments.of("vault_door_middle_inner_left"), Arguments.of("vault_hatch_inner_inner"));
   }
 
   private static boolean isGlint(final JsonObject face) {
@@ -216,6 +181,15 @@ class VanillaMaterialTexturesTest {
     }
   }
 
+  private static Stream<Path> drawnModels() throws IOException {
+    final List<Path> models = new ArrayList<>(cellModels().toList());
+    ModDoors.DEFINITIONS.forEach(
+        definition -> models.addAll(DoorStyleResources.forDefinition(definition).leafPieces()));
+    ModHatches.DEFINITIONS.forEach(
+        definition -> models.addAll(new DoorStyleResources(definition.name(), null).leafPieces()));
+    return models.stream();
+  }
+
   private static JsonObject modelAt(final Path file) throws IOException {
     return new Gson().fromJson(Files.readString(file), JsonObject.class);
   }
@@ -227,6 +201,15 @@ class VanillaMaterialTexturesTest {
     }
     final JsonElement texture = model.getAsJsonObject("textures").get(reference.substring(1));
     return texture != null && BORDERED.contains(texture.getAsString());
+  }
+
+  private static boolean drawsGlass(final JsonObject model, final JsonObject face) {
+    final String reference = face.get("texture").getAsString();
+    if (DYED_GLASS_SLOT.equals(reference)) {
+      return true;
+    }
+    final JsonElement texture = model.getAsJsonObject("textures").get(reference.substring(1));
+    return texture != null && texture.getAsString().matches("minecraft:block/([a-z_]+_)?glass");
   }
 
   private static double[] uvOf(final JsonObject face) {
@@ -277,8 +260,12 @@ class VanillaMaterialTexturesTest {
   @MethodSource("blockMaterials")
   @DisplayName("a hatch and a block draw the vanilla material they are made of")
   void aHatchOrBlockDrawsItsVanillaMaterial(final String model, final String material) {
+    final DoorStyleResources resources = new DoorStyleResources(model, null);
     final Set<String> drawn =
-        DoorStyleResources.texturesDrawnBy(new DoorStyleResources(model, null).blockModel(model));
+        new TreeSet<>(DoorStyleResources.texturesDrawnBy(resources.blockModel(model)));
+    resources
+        .leafPieces()
+        .forEach(piece -> drawn.addAll(DoorStyleResources.texturesDrawnBy(piece)));
 
     assertTrue(drawn.contains(VANILLA_BLOCK + material), model + " does not draw " + material);
   }
@@ -318,7 +305,7 @@ class VanillaMaterialTexturesTest {
   @Test
   @DisplayName("a bordered vanilla texture is only ever drawn from inside its border")
   void aBorderedTextureIsDrawnFromInsideItsBorder() throws IOException {
-    final List<Path> models = cellModels().toList();
+    final List<Path> models = drawnModels().toList();
 
     assertFalse(models.isEmpty());
     for (final Path file : models) {
@@ -341,13 +328,6 @@ class VanillaMaterialTexturesTest {
     }
   }
 
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("glintCells")
-  @DisplayName("a clear pane shows a glint from the vanilla glass in a corner cell")
-  void aClearPaneShowsAGlintInACornerCell(final String name) throws IOException {
-    assertTrue(glintsIn(modelAt(BLOCK_MODELS.resolve(name + ".json"))) > 0, name);
-  }
-
   @Test
   @DisplayName("a glint never sits in a cell that repeats on a big door")
   void aGlintNeverSitsInACellThatRepeats() throws IOException {
@@ -357,6 +337,101 @@ class VanillaMaterialTexturesTest {
         assertEquals(0, glintsIn(modelAt(file)), name + " repeats its glint");
       }
     }
+  }
+
+  @Test
+  @DisplayName("every style with clear glass is checked for a glint")
+  void everyGlassStyleIsChecked() throws IOException {
+    final List<String> styles = clearPaneStyles().toList();
+
+    assertTrue(
+        styles.containsAll(List.of("glass_door", "glass_hatch", "porthole_door")),
+        styles::toString);
+  }
+
+  private static Stream<String> clearPaneStyles() throws IOException {
+    final List<String> styles = new ArrayList<>();
+    for (final String style : DoorStyleResources.leafStyles()) {
+      if (drawsClearGlass(style)) {
+        styles.add(style);
+      }
+    }
+    return styles.stream();
+  }
+
+  private static boolean drawsClearGlass(final String style) throws IOException {
+    for (final JsonElement size : leafIndexOf(style).getAsJsonObject("sizes").asMap().values()) {
+      for (final JsonElement piece : size.getAsJsonObject().getAsJsonArray("left")) {
+        final JsonObject model = modelAt(leafPiece(style, piece.getAsString()));
+        final boolean glass =
+            elementsOf(model)
+                .flatMap(
+                    element ->
+                        element
+                            .getAsJsonObject()
+                            .getAsJsonObject("faces")
+                            .asMap()
+                            .values()
+                            .stream())
+                .map(JsonElement::getAsJsonObject)
+                .anyMatch(face -> model.has("textures") && drawsGlass(model, face));
+        if (glass) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("clearPaneStyles")
+  @DisplayName("a clear pane shows a glint from the vanilla glass at every size")
+  void aClearPaneShowsAGlintAtEverySize(final String style) throws IOException {
+    final JsonObject sizes = leafIndexOf(style).getAsJsonObject("sizes");
+
+    assertFalse(sizes.isEmpty());
+    for (final Map.Entry<String, JsonElement> size : sizes.entrySet()) {
+      long glints = 0;
+      for (final JsonElement piece : size.getValue().getAsJsonObject().getAsJsonArray("left")) {
+        glints += glintsIn(modelAt(leafPiece(style, piece.getAsString())));
+      }
+      assertTrue(glints > 0, style + " shows no glint at " + size.getKey());
+    }
+  }
+
+  @Test
+  @DisplayName("a glint never sits in a piece that a big door grows or repeats")
+  void aGlintNeverSitsInAPieceThatGrows() throws IOException {
+    int grown = 0;
+    for (final String style : DoorStyleResources.leafStyles()) {
+      for (final JsonElement size : leafIndexOf(style).getAsJsonObject("sizes").asMap().values()) {
+        final JsonObject grow = size.getAsJsonObject().getAsJsonObject("grow");
+        if (grow == null) {
+          continue;
+        }
+        for (final String hinge : List.of("left", "right")) {
+          if (!grow.has(hinge)) {
+            continue;
+          }
+          for (final JsonElement piece : grow.getAsJsonObject(hinge).asMap().values()) {
+            grown++;
+            assertEquals(
+                0,
+                glintsIn(modelAt(leafPiece(style, piece.getAsString()))),
+                style + " grows a glint in " + piece.getAsString());
+          }
+        }
+      }
+    }
+    assertTrue(grown > 0);
+  }
+
+  private static JsonObject leafIndexOf(final String style) {
+    return new DoorStyleResources(style, null).readLeafIndex();
+  }
+
+  private static Path leafPiece(final String style, final String piece) {
+    return BLOCK_MODELS.resolve("leaf").resolve(style).resolve(piece + ".json");
   }
 
   @ParameterizedTest(name = "{0}")
@@ -399,9 +474,139 @@ class VanillaMaterialTexturesTest {
                 turnedAt.put(corner.get(0) + ":" + corner.get(1), uvOf(face)[0] > uvOf(face)[2]));
   }
 
+  static Stream<String> leafStyles() {
+    return DoorStyleResources.leafStyles().stream();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("leafStyles")
+  @DisplayName("nothing solid sits inside a pane, so every pane is clear through the leaf")
+  void nothingSolidSitsInsideAPane(final String style) throws IOException {
+    for (final Path piece : new DoorStyleResources(style, null).leafPieces()) {
+      assertEquals(0, solidsInsidePanes(modelAt(piece)), piece.toString());
+    }
+  }
+
   @Test
-  @DisplayName("every cell of a door or hatch stays inside the cube limit")
-  void everyCellStaysInsideTheCubeLimit() throws IOException {
+  @DisplayName("a stud inside a pane is caught, and a frame round its edge is not")
+  void aStudInsideAPaneIsCaught() {
+    final String frame =
+        "{\"from\":[0,0,6],\"to\":[16,2,10],\"faces\":{\"north\":{\"texture\":\"#t1\"}}}";
+    final String pane =
+        "{\"from\":[1,1,7.5],\"to\":[15,15,8.5],\"faces\":{\"north\":{\"texture\":\"#t0\"}}}";
+    final String stud =
+        "{\"from\":[7,7,6],\"to\":[9,9,10],\"faces\":{\"north\":{\"texture\":\"#t1\"}}}";
+    final String textures =
+        "\"textures\":{\"t0\":\"minecraft:block/glass\",\"t1\":\"minecraft:block/iron_block\"}";
+    assertEquals(
+        0,
+        solidsInsidePanes(
+            new Gson()
+                .fromJson(
+                    "{" + textures + ",\"elements\":[" + frame + "," + pane + "]}",
+                    JsonObject.class)));
+    assertEquals(
+        1,
+        solidsInsidePanes(
+            new Gson()
+                .fromJson(
+                    "{" + textures + ",\"elements\":[" + frame + "," + pane + "," + stud + "]}",
+                    JsonObject.class)));
+  }
+
+  private static long solidsInsidePanes(final JsonObject model) {
+    final List<JsonObject> panes = new ArrayList<>();
+    final List<JsonObject> solids = new ArrayList<>();
+    elementsOf(model)
+        .map(JsonElement::getAsJsonObject)
+        .forEach(element -> (isGlass(model, element) ? panes : solids).add(element));
+    long inside = 0;
+    for (final JsonObject pane : panes) {
+      final int[] across = broadAxes(pane);
+      for (final JsonObject solid : solids) {
+        if (within(solid, pane, across[0]) && within(solid, pane, across[1])) {
+          inside++;
+        }
+      }
+    }
+    return inside;
+  }
+
+  private static boolean isGlass(final JsonObject model, final JsonObject element) {
+    return element.getAsJsonObject("faces").asMap().values().stream()
+        .anyMatch(face -> drawsGlass(model, face.getAsJsonObject()));
+  }
+
+  private static int[] broadAxes(final JsonObject element) {
+    int thinnest = 0;
+    for (int axis = 1; axis < 3; axis++) {
+      if (size(element, axis) < size(element, thinnest)) {
+        thinnest = axis;
+      }
+    }
+    return thinnest == 0 ? new int[] {1, 2} : thinnest == 1 ? new int[] {0, 2} : new int[] {0, 1};
+  }
+
+  private static double size(final JsonObject element, final int axis) {
+    return element.getAsJsonArray("to").get(axis).getAsDouble()
+        - element.getAsJsonArray("from").get(axis).getAsDouble();
+  }
+
+  private static boolean within(final JsonObject solid, final JsonObject pane, final int axis) {
+    return solid.getAsJsonArray("from").get(axis).getAsDouble()
+            > pane.getAsJsonArray("from").get(axis).getAsDouble()
+        && solid.getAsJsonArray("to").get(axis).getAsDouble()
+            < pane.getAsJsonArray("to").get(axis).getAsDouble();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("leafStyles")
+  @DisplayName("every composed leaf stays inside the cube limit per cell up to nine by nine")
+  void everyComposedLeafStaysInsideTheCubeLimitUpToNineByNine(final String style)
+      throws IOException {
+    final LeafGrid grid = LeafGrid.parse(style, leafIndexOf(style));
+    final Map<String, Long> cubes = new HashMap<>();
+    for (final String hinge : List.of(LeafGrid.LEFT, LeafGrid.RIGHT)) {
+      for (int width = 1; width <= 9; width++) {
+        for (int height = 1; height <= 9; height++) {
+          long total = 0;
+          for (int column = 0; column < width; column++) {
+            final Optional<String> flap = grid.flap(width, height, column, hinge);
+            for (int row = 0; row < height; row++) {
+              final long cell =
+                  grid.piece(width, height, column, row, hinge)
+                      .map(piece -> cubes(style, piece, cubes))
+                      .orElse(0L);
+              total +=
+                  row == 0
+                      ? Math.max(cell, flap.map(piece -> cubes(style, piece, cubes)).orElse(0L))
+                      : cell;
+            }
+          }
+          assertTrue(
+              total <= (long) CUBE_LIMIT * width * height,
+              style + " draws " + total + " cubes at " + width + "x" + height + " " + hinge);
+        }
+      }
+    }
+  }
+
+  private static long cubes(final String style, final String piece, final Map<String, Long> seen) {
+    return seen.computeIfAbsent(
+        piece,
+        name -> {
+          try {
+            return elementsOf(modelAt(leafPiece(style, name))).count();
+          } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+          }
+        });
+  }
+
+  @Test
+  @DisplayName(
+      "every door or hatch block model, such as a kept cell or a hatch rail, stays inside the cube limit")
+  void everyDoorBlockModelStaysInsideTheCubeLimit() throws IOException {
     for (final Path file : cellModels().toList()) {
       assertTrue(
           elementsOf(modelAt(file)).count() <= CUBE_LIMIT,

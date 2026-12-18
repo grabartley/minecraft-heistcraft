@@ -1,13 +1,13 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
-import com.grahambartley.heistcraft.tools.doormodel.families.SaloonDoor;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
 public final class SaloonPreview {
 
+  public static final String STYLE = "saloon_door";
   public static final String RESTING = "resting";
   public static final List<String> SWINGS = List.of(RESTING, "forward", "back");
   private static final List<String> HALVES = List.of("lower", "upper");
@@ -24,7 +24,8 @@ public final class SaloonPreview {
     final Stage stage = new Stage(options.assets(), options.vanilla());
     final Map<String, Object> states =
         Docs.map(
-            JsonReader.object(options.assets().resolve("blockstates/" + SaloonDoor.STYLE + ".json"))
+            JsonReader.object(
+                    options.assets().resolve("blockstates/" + SaloonPreview.STYLE + ".json"))
                 .get("variants"));
     final List<String> hinges = List.of("right", "left");
     for (int column = 0; column < hinges.size(); column++) {

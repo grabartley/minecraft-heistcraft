@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
-import java.util.List;
 import java.util.Map;
 
 record Studs(String material, double side, double proud, double spacing) {
@@ -13,8 +12,9 @@ record Studs(String material, double side, double proud, double spacing) {
         Spec.number(spec, "spacing", size, 6));
   }
 
-  List<Map<String, Object>> at(final double base, final double up, final double along) {
-    return Cubes.bothFaces(material, base, proud, Span.around(up, side), Span.around(along, side));
+  Map<String, Object> at(final double base, final double up, final double along) {
+    return LeafSeams.run(
+        Cubes.through(material, base, proud, Span.around(up, side), Span.around(along, side)));
   }
 
   static double snapped(final double at) {

@@ -1,14 +1,14 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import com.grahambartley.heistcraft.tools.doormodel.ArtFolder;
-import com.grahambartley.heistcraft.tools.doormodel.families.PetDoor;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 public final class DoorPreview {
 
   public static final String DEFAULT_SIZES = "1x2,2x3,3x3,4x4,5x5";
-  public static final String DEFAULT_FLAP = PetDoor.FLAPS.get(0);
+  public static final String DEFAULT_FLAP = PetFlap.STATES.get(0);
 
   public record Options(
       String style,
@@ -45,7 +45,8 @@ public final class DoorPreview {
 
   public static String render(final Options options) {
     final Stage stage = new Stage(options.assets(), options.vanilla());
-    final CellState cellState = CellState.forStyle(options.style(), options.flap());
+    final Optional<String> flap =
+        options.style().equals(PetFlap.STYLE) ? Optional.of(options.flap()) : Optional.empty();
     final long margin = options.wall() != null ? 3L : 1L;
     long x = 0;
     long y = 0;
@@ -70,7 +71,7 @@ public final class DoorPreview {
           x,
           options.opening(),
           options.split(),
-          cellState);
+          flap);
       if (options.mechanism()) {
         VaultMechanism.stage(stage, size.width(), size.height(), x);
       }

@@ -9,6 +9,11 @@ public final class FlapPart implements LeafPart {
   static final double OPENING_HIGH = 7;
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final double column = Spec.number(spec, "column", size, -1);

@@ -51,13 +51,13 @@ public final class FramePart implements LeafPart {
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (final double y : spread(up, studs.spacing())) {
       for (final double z : List.of(along.from(), along.to())) {
-        cubes.addAll(studs.at(base, y, z));
+        cubes.add(studs.at(base, y, z));
       }
     }
     final List<Double> across = spread(along, studs.spacing());
     for (final double z : across.subList(1, across.size() - 1)) {
       for (final double y : List.of(up.from(), up.to())) {
-        cubes.addAll(studs.at(base, y, z));
+        cubes.add(studs.at(base, y, z));
       }
     }
     return cubes;

@@ -45,4 +45,31 @@ class CircleTest {
         List.of(new Span(17, 19), new Span(21, 23)),
         Circle.across(new Circle.Band(new Span(0, 1), 3, 1), 20));
   }
+
+  @Test
+  void noBandReachesPastTheRadius() {
+    for (final double radius : List.of(3.5, 3.75, 4.5, 7.5)) {
+      for (final Circle.Band band : Circle.bands(20, radius, radius - 1)) {
+        assertTrue(band.outer() <= radius, radius + " " + band);
+        assertTrue(band.inner() <= radius - 1, radius + " " + band);
+      }
+    }
+  }
+
+  @Test
+  void hiddenBandsJoinOnlyWhereTheHoleIsTheSameWidthAndKeepTheNarrowerRim() {
+    final List<Circle.Band> hidden =
+        Circle.hidden(
+            List.of(
+                new Circle.Band(new Span(0, 1), 3, 0),
+                new Circle.Band(new Span(1, 2), 4, 2),
+                new Circle.Band(new Span(2, 4), 5, 2),
+                new Circle.Band(new Span(4, 5), 4, 1)));
+    assertEquals(
+        List.of(
+            new Circle.Band(new Span(0, 1), 3, 0),
+            new Circle.Band(new Span(1, 4), 4, 2),
+            new Circle.Band(new Span(4, 5), 4, 1)),
+        hidden);
+  }
 }

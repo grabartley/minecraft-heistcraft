@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.door;
 
+import com.grahambartley.heistcraft.leaf.DutchRows;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
-import com.grahambartley.heistcraft.structure.DutchDoorParts;
 import com.grahambartley.heistcraft.structure.DutchDoorState;
 import com.grahambartley.heistcraft.structure.DutchDoorToggle;
 import net.minecraft.block.DoorBlock;
@@ -29,8 +29,7 @@ public final class DutchDoorHandler implements DoorInteractionHandler {
       final DoorInteractionContext context) {
     final int row = context.pos().getY() - structure.origin().getY();
     final DutchDoorState current = DutchDoorToggle.stateOf(world, structure);
-    final DutchDoorState target =
-        current.afterClicking(DutchDoorParts.isUpper(row, structure.height()));
+    final DutchDoorState target = current.afterClicking(DutchRows.isUpper(row, structure.height()));
     if (DutchDoorToggle.moveTo(world, structure, target, context.player())) {
       return ActionResult.SUCCESS;
     }

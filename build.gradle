@@ -74,6 +74,9 @@ loom {
 }
 
 sourceSets {
+	main {
+		java.srcDir "src/leaf/java"
+	}
 	clientTest {
 		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output
 		runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output + sourceSets.test.output

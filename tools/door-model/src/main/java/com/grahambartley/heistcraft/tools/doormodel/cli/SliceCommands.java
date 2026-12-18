@@ -25,8 +25,8 @@ final class SliceCommands {
   }
 
   static String sliceHatch(final Args args) {
-    final String style = args.required("style", Inputs.HATCH_EXAMPLE);
-    if (Files.isRegularFile(Path.of(ComposeCommands.RECIPES, style + ".json"))) {
+    final String style = args.required("style", Inputs.SLICED_HATCH_EXAMPLE);
+    if (Files.isRegularFile(Inputs.recipe(args, style))) {
       throw new UsageException(style + " is composed from its recipe, so run composeDoor for it.");
     }
     final String particle = args.required("particle", "minecraft:block/oak_planks");

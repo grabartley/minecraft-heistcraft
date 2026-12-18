@@ -17,10 +17,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class EdgeStaggerTest {
 
-  private static final EdgeStagger.Edge NORTH = new EdgeStagger.Edge(2, false, 0, 0);
-  private static final EdgeStagger.Edge SOUTH = new EdgeStagger.Edge(2, true, 0, 0);
-  private static final EdgeStagger.Edge DOWN = new EdgeStagger.Edge(1, false, 0, 0);
-  private static final EdgeStagger.Edge UP = new EdgeStagger.Edge(1, true, 0, 0);
+  private static final EdgeStagger.Edge NORTH = EdgeStagger.Edge.slicedCell(2, false);
+  private static final EdgeStagger.Edge SOUTH = EdgeStagger.Edge.slicedCell(2, true);
+  private static final EdgeStagger.Edge DOWN = EdgeStagger.Edge.slicedCell(1, false);
+  private static final EdgeStagger.Edge UP = EdgeStagger.Edge.slicedCell(1, true);
 
   @SuppressWarnings("unchecked")
   private static List<Map<String, Object>> elements(final String json) {
@@ -183,8 +183,8 @@ class EdgeStaggerTest {
       final boolean overlap) {
     final Map<String, Object> a = element("{\"from\":" + aFrom + ",\"to\":" + aTo + "}");
     final Map<String, Object> b = element("{\"from\":" + bFrom + ",\"to\":" + bTo + "}");
-    assertEquals(overlap, EdgeStagger.overlaps(a, b, new EdgeStagger.Edge(axis, false, 0, 0)));
-    assertEquals(overlap, EdgeStagger.overlaps(b, a, new EdgeStagger.Edge(axis, false, 0, 0)));
+    assertEquals(overlap, EdgeStagger.overlaps(a, b, EdgeStagger.Edge.slicedCell(axis, false)));
+    assertEquals(overlap, EdgeStagger.overlaps(b, a, EdgeStagger.Edge.slicedCell(axis, false)));
   }
 
   @ParameterizedTest

@@ -1,6 +1,7 @@
 {
   "particle": "minecraft:block/iron_block",
   "flat": true,
+  "rail": {"studs": "@iron.stud"},
   "layout": {
     "stile": {"by": "scale", "values": [2, 2, 3, 3, 3]},
     "topRail": {"by": "scale", "values": [2, 2, 3, 3, 3]},
@@ -24,7 +25,7 @@
       "kind": "ring",
       "material": "@iron.bevel",
       "plate": "@darkiron.flat",
-      "y": {"by": "height", "values": [10.5, 19, 27, 35, 43]},
+      "y": "middle",
       "inset": {"by": "scale", "values": [4, 5, 6, 6, 6]},
       "size": {"by": "scale", "values": [3, 3.5, 4, 4, 4]},
       "base": 0.3

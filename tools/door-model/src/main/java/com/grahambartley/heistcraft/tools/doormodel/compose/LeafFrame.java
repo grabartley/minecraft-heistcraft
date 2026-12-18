@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 public enum LeafFrame {
-  STANDING(2, 1, 0, 2, Cubes.FRONT),
-  FLAT(0, 2, 1, 1, LeafSize.CELL - Cubes.BACK);
+  STANDING(2, 1, 0, LeafSize.LOWEST_DOOR, Cubes.FRONT),
+  FLAT(0, 2, 1, LeafSize.MIN_HEIGHT, LeafSize.CELL - Cubes.BACK);
 
   private static final Map<String, String> FLAT_FACES =
       Map.of(

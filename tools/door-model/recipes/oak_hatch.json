@@ -25,7 +25,7 @@
       "kind": "ring",
       "material": "@darkiron.bevel",
       "plate": "@darkiron.flat",
-      "y": {"by": "height", "values": [10.5, 19, 27, 35, 43]},
+      "y": "middle",
       "inset": {"by": "scale", "values": [4, 5, 6, 6, 6]},
       "size": {"by": "scale", "values": [3, 3.5, 4, 4, 4]},
       "base": 0.2

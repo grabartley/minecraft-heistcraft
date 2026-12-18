@@ -6,7 +6,6 @@ import com.grahambartley.heistcraft.tools.doormodel.slice.Project;
 import com.grahambartley.heistcraft.tools.doormodel.slice.Slots;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -89,9 +88,6 @@ public final class HatchSlicer {
     }
     BlockModels.write(
         out.resolve(style + "_item.json"), BlockModels.model(elements, slots, particle));
-    final Map<String, Object> item = new LinkedHashMap<>();
-    item.put("parent", "heistcraft:block/" + style + "_item");
-    item.put("display", HatchDisplay.DISPLAY);
-    BlockModels.writeIndented(assets.resolve("models/item/" + style + ".json"), item);
+    HatchDisplay.writeItem(assets, style, "heistcraft:block/" + style + "_item");
   }
 }

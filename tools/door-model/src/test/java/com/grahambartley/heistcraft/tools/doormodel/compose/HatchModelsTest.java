@@ -20,7 +20,7 @@ class HatchModelsTest {
 
   @Test
   void theRailLiesAlongTheHingeEdgeAtTheTopOfTheCell() {
-    final Map<String, Object> rail = HatchModels.rail("minecraft:block/oak_planks");
+    final Map<String, Object> rail = HatchModels.rail("minecraft:block/oak_planks", Map.of());
     final List<Object> elements = Docs.list(rail.get("elements"));
     assertEquals(2, elements.size());
     assertEquals(List.of(0.0, 14.0, 0.0), corner(elements.get(0), "from"));
@@ -31,8 +31,17 @@ class HatchModelsTest {
   }
 
   @Test
+  void aRailWithStudsRivetsItTwiceAlongEachCell() {
+    final List<Object> elements =
+        Docs.list(HatchModels.rail("p", Map.of("studs", "@iron.stud")).get("elements"));
+    assertEquals(4, elements.size());
+    assertEquals(List.of(1.5, 15.0, 3.0), corner(elements.get(2), "from"));
+    assertEquals(List.of(2.5, 15.5, 12.0), corner(elements.get(3), "to"));
+  }
+
+  @Test
   void theItemIsTheWholeOneByOneLeafHeldLikeAHatch(@TempDir final Path assets) {
-    HatchModels.write("test_hatch", "minecraft:block/oak_planks", "abc123", assets);
+    HatchModels.write("test_hatch", "minecraft:block/oak_planks", Map.of(), "abc123", assets);
     final Map<String, Object> item =
         JsonReader.object(assets.resolve("models/item/test_hatch.json"));
     assertEquals("heistcraft:block/leaf/test_hatch/abc123", item.get("parent"));

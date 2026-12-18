@@ -10,6 +10,8 @@ final class Inputs {
   static final String SHIPPED_ASSETS = "src/main/resources/assets/heistcraft";
   static final String DOOR_EXAMPLE = "barn_door";
   static final String HATCH_EXAMPLE = "oak_hatch";
+  static final String SLICED_HATCH_EXAMPLE = "vault_hatch";
+  static final String RECIPES = "tools/door-model/recipes";
   static final String PANEL_DOOR_EXAMPLE = "shoji_door";
 
   private Inputs() {}
@@ -23,6 +25,10 @@ final class Inputs {
               + ". Pass -Passets=<folder>, or run the task from the repo.");
     }
     return assets;
+  }
+
+  static Path recipe(final Args args, final String style) {
+    return Path.of(args.optional("recipe", RECIPES + "/" + style + ".json"));
   }
 
   static Project project(final Args args, final String style) {

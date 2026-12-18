@@ -18,6 +18,10 @@ public final class EdgeStagger {
         throw new IllegalArgumentException("An edge runs along the leaf, not through it");
       }
     }
+
+    public static Edge slicedCell(final int axis, final boolean high) {
+      return new Edge(axis, high, 0, 0);
+    }
   }
 
   private record Placed(Map<String, Object> element, int depth) {}
@@ -29,16 +33,16 @@ public final class EdgeStagger {
     final String highEnd = side.equals("left") ? "last" : "first";
     final List<Edge> edges = new ArrayList<>();
     if (col.equals(lowEnd) || col.equals("only")) {
-      edges.add(new Edge(2, false, 0, 0));
+      edges.add(Edge.slicedCell(2, false));
     }
     if (col.equals(highEnd) || col.equals("only")) {
-      edges.add(new Edge(2, true, 0, 0));
+      edges.add(Edge.slicedCell(2, true));
     }
     if (seg.equals("bottom") || seg.equals("flap")) {
-      edges.add(new Edge(1, false, 0, 0));
+      edges.add(Edge.slicedCell(1, false));
     }
     if (seg.equals("top")) {
-      edges.add(new Edge(1, true, 0, 0));
+      edges.add(Edge.slicedCell(1, true));
     }
     return edges;
   }

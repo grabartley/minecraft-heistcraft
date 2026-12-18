@@ -30,7 +30,7 @@
       "kind": "bar",
       "material": "@iron.bevel",
       "plate": "@darkiron.flat",
-      "y": {"by": "height", "values": [8, 16, 24, 32, 40]},
+      "y": "middle",
       "inset": 1,
       "size": {"by": "height", "values": [6, 8, 10, 12, 14]},
       "base": 0.2

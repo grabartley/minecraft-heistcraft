@@ -56,7 +56,7 @@ The first release is an alpha, and it is the heist from end to end. All six vaul
 
 It ships with the heist around the vault: three ways into every vault, an inside that changes every run, planning with a Blueprint and a Plan Board, crews with roles and fair shares, downing, pickpocketing, watcher eyes, hounds, safes, and a heist summary, and a wanted level that follows a thief home.
 
-It ships with the heist expansion: heist gear, modern guns with their ammo, mods and Gunsmith's Bench, stealth weapons, explosives, quiet takedowns and gore, shared with Nightborn through one library. It ships with three more jobs, the tax caravan, the village museum and the minecart bullion run, with contracts, reputation and hideout upgrades, and with every heist defined as data. Every model, animation and sound it needs ships with it.
+It ships with heist gear, modern guns with their ammo, mods and Gunsmith's Bench, stealth weapons, explosives, quiet takedowns and gore, shared with Nightborn through one library. It ships with three more jobs, the tax caravan, the village museum and the minecart bullion run, with contracts, reputation and hideout upgrades, and with every heist defined as data. Every model, animation and sound it needs ships with it.
 
 It ships with everything a heist is made of, which a builder can use with no vault in sight: locks and keys on every door, a way through for a player without the key, doors that fill their openings, doors that slide, rise, lower, and open themselves as well as swing, and knocking and doorbells. It is configurable end to end by an operator with no client mod.
 
@@ -734,7 +734,7 @@ Hold use to pull the pin and cook, release to throw up to 24 blocks. Grenades st
 | BOOM-6 | Detonator | An iron ingot, a copper ingot, a redstone torch and a button | Sneak and use with a sticky bomb in the other hand to link it, up to 5 bombs. Use fires every linked bomb within 64 blocks | Expert |
 | BOOM-7 | All explosives | | Never break a reinforced shell or a sealed vault door (HEIST-3). Outside a ward they break blocks as TNT does, by `explosivesBreakBlocks`, on by default. Inside a ward they break nothing, by `explosivesBreakBlocksInWard`, off by default. Every explosion raises heat to alarm | |
 
-Opening a weak wall (WAYS-3) is not breaking blocks under BOOM-7: a breaching charge or a sticky bomb opens one inside a ward whatever `explosivesBreakBlocksInWard` says.
+A breaching charge is placed only on a weak wall, and breaks no other block, inside a ward or out (KIT-6). Opening a weak wall (WAYS-3) is not breaking blocks under BOOM-7: a breaching charge or a sticky bomb opens one inside a ward whatever `explosivesBreakBlocksInWard` says.
 
 #### Ammo, Reloading And Cleaning
 
@@ -917,7 +917,7 @@ Gore and dismemberment follow Nightborn's GORE-1 to GORE-17: blood from where a 
 
 **Actor:** the player without the key.
 
-Three new jobs join the six vaults. Every job has its own heat value, ward, witnesses and share rules, as a vault does. Where a heist rule says structure, it holds for every job.
+Three more jobs join the six vaults. Every job has its own heat value, ward, witnesses and share rules, as a vault does. Where a heist rule says structure, it holds for every job.
 
 | Requirement | Statement |
 |---|---|
@@ -999,7 +999,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
 | LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
 | LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
-| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston, except a breaching shell. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) destroys a fitted lock whatever `dropLockOnBreak` is set to. On a door with a built-in lock it unlocks the lock and swings the door open, and the lock stays |
+| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston, except a breaching shell. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) destroys a fitted lock whatever `dropLockOnBreak` is set to. On a wooden or iron door the shell hits (5.8) that has a built-in lock, it unlocks the lock and swings the door open, and the lock stays |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
 **Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch, other than the locks a vault puts on its own deposit boxes; a lock surviving its door's removal.
@@ -1701,7 +1701,7 @@ Every feature below has one settings section, following the same shape: one type
 
 | Requirement | Statement |
 |---|---|
-| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Gear And Guns table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, which a data pack can change |
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Gear And Guns table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
 | CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
 | CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
@@ -1856,7 +1856,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | PERM-4 | Every mutating configuration path requires operator permission level 2, whether reached from a command or from a screen |
 | PERM-5 | Every access decision is made on the server against server-held state |
 | PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
-| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, or by breaking the door, except a sealed vault door |
+| PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, by breaking the door, or, for a fitted lock, by breaking the lock with a breaching shell (LOCK-20), except on a sealed vault door |
 | PERM-8 | Any player holding a lock may apply it to any door that takes one, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
 | PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, break the door and take the lock, or the door itself for a built-in lock, or break a fitted lock with a breaching shell (5.8). A sealed vault door cannot be broken |
 

@@ -34,6 +34,7 @@ public final class VaultHeatHud {
   private static final int CLEAN_TOP = 19;
   private static final int LINE_HEIGHT = 10;
   private static final int LINES_TOP = 8;
+  private static final int CREW_TEXT_GAP = 2;
   private static final int MARK_COLOR = 0xFF000000;
   private static final int TROUGH_COLOR = 0xFF1A1A1A;
   private static final int WHITE = 0xFFFFFFFF;
@@ -84,17 +85,19 @@ public final class VaultHeatHud {
   }
 
   private static int drawCrew(final DrawContext context, final TextRenderer font, final int top) {
+    final List<Text> rows = CrewClient.mates().stream().map(VaultHeatHud::crewRow).toList();
+    if (rows.isEmpty()) {
+      return top;
+    }
+    final int width = rows.stream().mapToInt(font::getWidth).max().orElse(0);
+    final int height = rows.size() * LINE_HEIGHT - CREW_TEXT_GAP;
+    TooltipBackgroundRenderer.render(context, LEFT, top, width, height, 0);
     int y = top;
-    for (final CrewMate mate : CrewClient.mates()) {
-      final Text text =
-          Text.literal(mate.name() + " ")
-              .append(
-                  Text.translatable("heistcraft.hud.crew." + mate.state().key())
-                      .formatted(crewFormat(mate.state())));
-      context.drawText(font, text, LEFT, y, WHITE, true);
+    for (final Text row : rows) {
+      context.drawText(font, row, LEFT, y, WHITE, true);
       y += LINE_HEIGHT;
     }
-    return y;
+    return top + height + LINES_TOP;
   }
 
   private static void drawBar(
@@ -151,10 +154,17 @@ public final class VaultHeatHud {
     };
   }
 
+  private static Text crewRow(final CrewMate mate) {
+    return Text.literal(mate.name() + " ")
+        .append(
+            Text.translatable("heistcraft.hud.crew." + mate.state().key())
+                .formatted(crewFormat(mate.state())));
+  }
+
   private static Formatting crewFormat(final CrewState state) {
     return switch (state) {
       case FINE -> Formatting.GREEN;
-      case OUT -> Formatting.DARK_GRAY;
+      case OUT -> Formatting.GRAY;
     };
   }
 

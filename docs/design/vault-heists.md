@@ -62,7 +62,7 @@ Each structure keeps one shared heat value, 0 to 100. You read it from bells, th
 
 The server sends each client the band for the site it is in, on entry and on change. All other timing comes from world time, so lamps turn together on every client.
 
-**Heat panel** A small tooltip style panel in the top left shows the player what the game is thinking. A feather, spyglass, bell or TNT stands for the band, next to a line such as "Someone heard that...". A bar shows the heat, with the band limits marked. Below it, the clean run line tells them what the run needs. Each rise pops up a line under the panel with its cause, such as "+10 Butterfingers! A pick slipped", and gives the panel a small jolt. It only shows inside a vault, and players can turn it off. In a crew, the panel lists each crewmate as fine or out below it.
+**Heat panel** A small tooltip style panel in the top left shows the player what the game is thinking. A feather, spyglass, bell or TNT stands for the band, next to a line such as "Someone heard that...". A bar shows the heat, with the band limits marked. Below it, the clean run line tells them what the run needs. Each rise pops up a line under the panel with its cause, such as "+10 Butterfingers! A pick slipped", and gives the panel a small jolt. It only shows inside a vault, and players can turn it off. In a crew, a second small panel below it lists each crewmate as fine or out, and the rise lines appear under that.
 
 **Fairness rules** Every failsafe is telegraphed. Always one exit route stays open. Never a sealed room with no way out. Floods drain and rooms reset, so nothing permanent happens to the world. A reset walks the structure one chunk a tick, carries on after a restart, and holds back the re-arm until it is done.
 

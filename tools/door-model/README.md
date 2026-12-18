@@ -69,14 +69,14 @@ A recipe that cannot be composed fails with the recipe's path and what is wrong,
 ### sliceDoor
 
 ```bash
-./gradlew :tools:door-model:sliceDoor -Pstyle=barn_door -Pframed
+./gradlew :tools:door-model:sliceDoor -Pstyle=netherite_door -Pframed
 ```
 
 Slices one door project into its cell block models under `<assets>/models/block`, then runs the edge pull-in (`doorEdges`) over every door cell model.
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `style` | required | The door style, such as `barn_door` |
+| `style` | required | The door style, such as `netherite_door` |
 | `assets` | the repo's assets | Assets folder to write into |
 | `project` | `~/blockbench/heistcraft/<style>/<style>.bbmodel` | The Blockbench project to slice |
 | `profile` | `swing` | `swing` for a door whose leaf runs along z, `panel` for a sliding, parting or rising door whose leaf runs along x |

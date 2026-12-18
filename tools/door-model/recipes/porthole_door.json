@@ -1,0 +1,33 @@
+{
+  "particle": "minecraft:block/spruce_planks",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/spruce_planks~", "within": "frame"},
+    {"part": "frame", "material": "@v:block/dark_oak_planks", "stileMaterial": "@v:block/dark_oak_planks~", "proud": 0.3},
+    {
+      "part": "porthole",
+      "material": "@brass.bevel",
+      "size": {"by": "min", "values": [10, 12, 16, 18, 22]},
+      "rim": {"by": "min", "values": [2, 2, 2.5, 3, 3]},
+      "y": {"by": "height", "values": [22, 22, 32, 40, 48]},
+      "proud": 0.45,
+      "longs": {"by": "min", "values": [1, 1, 2, 2, 2]},
+      "shorts": 1,
+      "bolts": {"material": "@bronze.stud", "count": {"by": "min", "values": [4, 4, 8, 8, 8]}, "size": 1, "proud": 0.15}
+    },
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@brass.bevel",
+      "plate": "@bronze.flat",
+      "y": {"by": "height", "values": [15, 15, 17, 19, 21]},
+      "inset": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+      "size": {"by": "height", "values": [5, 5, 6, 7, 8]},
+      "base": 0.3
+    }
+  ]
+}

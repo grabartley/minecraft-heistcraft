@@ -53,4 +53,18 @@ class CubesTest {
     assertEquals(Recipes.of("{'o':[1.5,4,3]}").get("o"), cube.get("origin"));
     assertEquals(Recipes.of("{'r':[45,0,0]}").get("r"), cube.get("rotation"));
   }
+
+  @Test
+  void aCarvedCubeIsMarkedForCarving() {
+    final Map<String, Object> cube = Cubes.carved(Cubes.through("m", 0, UP, ALONG));
+    assertEquals(true, cube.get(Carving.CARVED));
+  }
+
+  @Test
+  void aHoleRunsRightThroughTheLeaf() {
+    final Map<String, Object> hole = Cubes.hole(UP, ALONG);
+    assertEquals(Carving.HOLE, hole.get("name"));
+    assertEquals(Cubes.FRONT, PartCubes.from(hole, 0));
+    assertEquals(Cubes.BACK, PartCubes.to(hole, 0));
+  }
 }

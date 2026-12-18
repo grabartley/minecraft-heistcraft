@@ -5,7 +5,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | Door | Built into | Its one idea |
 |---|---|---|
 | `glass_door` | Shop fronts, conservatories | Almost nothing: a slim oak frame, clear glass, and one glint in the top corner |
-| `windowed_door` | Cottages, front doors | One clear light across the top row, plain boards below. A one wide door gets a cross in its light |
+| `windowed_door` | Cottages, front doors | A clear light across the top row in small panes, plain oak boards below, in a spruce frame. A one wide door gets a cross in its light |
 | `gold_door` | Palaces, treasuries | Smooth gold with a slim brass edge and one crest in the top corner by the handle |
 | `netherite_door` | Nether forts, bunkers | Black slab with two heavy belts, one low and one high |
 | `deepslate_door` | Dungeons, mines | Plain rough slab, iron studs round the frame only |

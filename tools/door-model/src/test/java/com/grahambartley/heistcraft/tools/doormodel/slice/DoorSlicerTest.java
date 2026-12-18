@@ -107,8 +107,8 @@ class DoorSlicerTest {
               "panel":"minecraft:block/oak_planks","particle":"minecraft:block/oak_planks"},
              "elements":[
               {"from":[0,0,0],"to":[3,16,16],"faces":{
-                "west":{"uv":[16,0,0,16],"texture":"#panel","rotation":90},
-                "east":{"uv":[0,0,16,16],"texture":"#panel","rotation":90},
+                "west":{"uv":[0,16,16,0],"texture":"#panel","rotation":90},
+                "east":{"uv":[16,16,0,0],"texture":"#panel","rotation":90},
                 "south":{"uv":[0,0,3,16],"texture":"#panel"},
                 "north":{"uv":[3,0,0,16],"texture":"#panel"}}},
               {"from":[0,0,12],"to":[3,16,16],"faces":{
@@ -137,8 +137,8 @@ class DoorSlicerTest {
             {"ambientocclusion":false,"textures":{
               "panel":"minecraft:block/oak_planks","particle":"minecraft:block/oak_planks"},
              "elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{
-              "west":{"uv":[16,0,0,16],"texture":"#panel","rotation":90},
-              "east":{"uv":[0,0,16,16],"texture":"#panel","rotation":90},
+              "west":{"uv":[0,16,16,0],"texture":"#panel","rotation":90},
+              "east":{"uv":[16,16,0,0],"texture":"#panel","rotation":90},
               "south":{"uv":[0,0,3,16],"texture":"#panel"},
               "north":{"uv":[3,0,0,16],"texture":"#panel"},
               "up":{"uv":[16,16,0,13],"texture":"#panel","cullface":"up"}}}]}"""),

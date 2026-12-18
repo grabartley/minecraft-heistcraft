@@ -10,7 +10,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 class LeafPartsTest {
 
   @ParameterizedTest
-  @ValueSource(strings = {"slab", "frame", "rails", "bays", "bands", "handle", "crest", "glint"})
+  @ValueSource(
+      strings = {
+        "slab",
+        "frame",
+        "rails",
+        "bays",
+        "bands",
+        "handle",
+        "crest",
+        "glint",
+        "bars",
+        "porthole"
+      })
   void knowsEveryPart(final String name) {
     assertInstanceOf(LeafPart.class, LeafParts.of(name));
   }

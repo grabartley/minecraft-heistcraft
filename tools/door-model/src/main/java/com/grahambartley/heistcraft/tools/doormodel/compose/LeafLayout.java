@@ -40,6 +40,23 @@ public record LeafLayout(
     return new Span(bottomRail, size.high() - topRail);
   }
 
+  public Span rowsUp(final String which) {
+    final List<Span> rows = between(openingUp(), rails);
+    Span covered = null;
+    for (int row = 0; row < rows.size(); row++) {
+      if (Bay.matches(which, row, rows.size())) {
+        covered =
+            covered == null
+                ? rows.get(row)
+                : new Span(covered.from(), Math.max(covered.to(), rows.get(row).to()));
+      }
+    }
+    if (covered == null) {
+      throw new IllegalArgumentException("No " + which + " rows on a leaf " + size.id());
+    }
+    return covered;
+  }
+
   public List<Bay> bays() {
     final List<Span> columns = between(openingAlong(), mullions);
     final List<Span> rows = between(openingUp(), rails);

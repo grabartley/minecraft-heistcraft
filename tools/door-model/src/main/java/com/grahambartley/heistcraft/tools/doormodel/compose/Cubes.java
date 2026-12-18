@@ -11,6 +11,7 @@ public final class Cubes {
 
   public static final double FRONT = 0;
   public static final double BACK = 3;
+  public static final List<String> BROAD_FACES = List.of("west", "east");
 
   private Cubes() {}
 
@@ -43,6 +44,15 @@ public final class Cubes {
       final Map<String, Object> cube, final List<String> faces) {
     cube.put("keep", List.copyOf(faces));
     return cube;
+  }
+
+  public static Map<String, Object> carved(final Map<String, Object> cube) {
+    cube.put(Carving.CARVED, true);
+    return cube;
+  }
+
+  public static Map<String, Object> hole(final Span up, final Span along) {
+    return cube(Carving.HOLE, new Span(FRONT, BACK), up, along);
   }
 
   public static Map<String, Object> turned(final Map<String, Object> cube, final double degrees) {

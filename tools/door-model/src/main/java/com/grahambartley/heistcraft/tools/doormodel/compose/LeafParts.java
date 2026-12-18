@@ -13,7 +13,9 @@ public final class LeafParts {
           "bands", new BandsPart(),
           "handle", new HandlePart(),
           "crest", new CrestPart(),
-          "glint", new GlintPart());
+          "glint", new GlintPart(),
+          "bars", new BarsPart(),
+          "porthole", new PortholePart());
 
   private LeafParts() {}
 

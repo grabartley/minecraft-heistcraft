@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -84,5 +85,26 @@ class BarsPartTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> BarsPart.centres(Recipes.of("{'count':7}"), new LeafSize(1, 2), new Span(2, 14), 2));
+  }
+
+  @Test
+  void capsCrownOnlyTheBarsThatReachTheTopOfTheLeaf() {
+    final LeafLayout open =
+        LeafLayout.of(
+            Recipes.of("{'stile':2,'topRail':0,'bottomRail':2,'rails':{'at':[20],'thickness':2}}"),
+            new LeafSize(1, 2));
+    final List<Map<String, Object>> cubes =
+        part.cubes(
+            Recipes.of("{'part':'bars','material':'b','count':2,'caps':{'material':'c','size':2}}"),
+            open);
+    final List<Map<String, Object>> caps = PartCubes.named(cubes, "c");
+    assertEquals(2, caps.size());
+    for (final Map<String, Object> cap : caps) {
+      assertEquals(45, ((Number) ((List<?>) cap.get("rotation")).get(0)).doubleValue());
+      final double reach = 2 / Math.sqrt(2);
+      final double up = (PartCubes.from(cap, 1) + PartCubes.to(cap, 1)) / 2;
+      assertEquals(32, up + reach, 0.01);
+      assertTrue(up + reach <= 32);
+    }
   }
 }

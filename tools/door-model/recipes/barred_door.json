@@ -1,0 +1,27 @@
+{
+  "particle": "minecraft:block/iron_block",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [16], [24], [21, 43], [27, 53]]},
+      "thickness": {"by": "scale", "values": [2, 2, 2, 3, 3]}
+    }
+  },
+  "parts": [
+    {"part": "frame", "material": "@v:block/iron_block", "proud": 0.3},
+    {"part": "rails", "material": "@v:block/iron_block", "proud": 0.3},
+    {"part": "bars", "material": "@v:block/iron_block", "spacing": 4, "thickness": 1.5, "depth": [0.5, 2.5]},
+    {
+      "part": "handle",
+      "kind": "lockbox",
+      "material": "@darkiron.bevel",
+      "plate": "@v:block/iron_block",
+      "y": {"by": "height", "values": [16, 16, 24, 21, 27]},
+      "inset": {"by": "scale", "values": [4, 4, 5, 5, 6]},
+      "size": {"by": "scale", "values": [5, 5, 6, 6, 7]},
+      "base": 0.5
+    }
+  ]
+}

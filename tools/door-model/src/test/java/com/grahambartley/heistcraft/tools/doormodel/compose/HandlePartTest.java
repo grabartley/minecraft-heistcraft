@@ -54,4 +54,23 @@ class HandlePartTest {
   void refusesAHandleItDoesNotKnow(final String kind) {
     assertThrows(IllegalArgumentException.class, () -> handle(kind, 2));
   }
+
+  @ParameterizedTest
+  @CsvSource({"5, 8", "7, 10"})
+  void aLockboxIsOneBoxThroughTheLeafWithAKeyholeAndAPullOnEachFace(
+      final double width, final double height) {
+    final List<Map<String, Object>> made = handle("lockbox", width);
+    assertEquals(5, made.size());
+    final Map<String, Object> box = made.get(0);
+    assertEquals("p", box.get("name"));
+    assertEquals(-0.3, PartCubes.from(box, 0));
+    assertEquals(3.3, PartCubes.to(box, 0));
+    assertEquals(width, PartCubes.to(box, 2) - PartCubes.from(box, 2));
+    assertEquals(height, PartCubes.to(box, 1) - PartCubes.from(box, 1));
+    for (final Map<String, Object> cube : made.subList(1, made.size())) {
+      assertTrue(PartCubes.from(cube, 1) >= PartCubes.from(box, 1));
+      assertTrue(PartCubes.to(cube, 1) <= PartCubes.to(box, 1));
+      assertTrue(PartCubes.to(cube, 0) <= -0.3 || PartCubes.from(cube, 0) >= 3.3);
+    }
+  }
 }

@@ -21,6 +21,7 @@ public final class HandlePart implements LeafPart {
       case "ring" -> ring(material, plate, base, y, z, scale / RING);
       case "bar" -> bar(material, plate, base, y, z, scale);
       case "knob" -> knob(material, plate, base, y, z, scale);
+      case "lockbox" -> lockbox(material, plate, base, y, z, scale);
       default -> throw new IllegalArgumentException("No handle is a " + spec.get("kind"));
     };
   }
@@ -62,6 +63,26 @@ public final class HandlePart implements LeafPart {
     cubes.addAll(Cubes.bothFaces(plate, base, 0.4, new Span(up.from(), up.from() + 1), along));
     cubes.addAll(Cubes.bothFaces(plate, base, 0.4, new Span(up.to() - 1, up.to()), along));
     cubes.addAll(Cubes.bothFaces(material, base + 0.4, 0.35, up, along));
+    return cubes;
+  }
+
+  static List<Map<String, Object>> lockbox(
+      final String material,
+      final String plate,
+      final double base,
+      final double y,
+      final double z,
+      final double width) {
+    final Span along = Span.around(z, width);
+    final Span up = Span.around(y, Math.rint(width * 1.5));
+    final List<Map<String, Object>> cubes = new ArrayList<>();
+    cubes.add(Cubes.through(plate, base, up, along));
+    cubes.addAll(
+        Cubes.bothFaces(
+            material, base, 0.2, new Span(up.to() - 2, up.to() - 1), Span.around(z, 1)));
+    cubes.addAll(
+        Cubes.bothFaces(
+            material, base, 0.55, Span.around(up.from() + 2, 1), Span.around(z, width - 1)));
     return cubes;
   }
 

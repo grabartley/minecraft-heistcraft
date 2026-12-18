@@ -228,7 +228,7 @@ final class VaultPlacements {
         "deep_reserve",
         "vault/deep_reserve/head",
         UNDERGROUND,
-        "bury",
+        "none",
         7,
         116,
         0,

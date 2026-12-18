@@ -927,7 +927,7 @@
   "heistcraft.hint.breaching_charge": "Revienta un muro débil tras 4 segundos",
   "heistcraft.hint.caltrops": "Lánzalos para frenar a quien pase por encima",
   "heistcraft.info.noisemaker": "Se lanza como una bola de nieve. Suena durante 3 segundos donde cae y los guardias a 16 bloques o menos van a mirar. No añade calor.",
-  "heistcraft.info.counting_order_uniform": "Armadura de pecho que llevan los Carceleros y los Escribientes. Un Carcelero o Escribiente muerto suelta uno de cada cuatro veces. Los Peristas nunca lo venden.",
+  "heistcraft.info.counting_order_uniform": "Armadura de pecho de la Orden del Recuento. Un Carcelero o Escribiente muerto suelta uno de cada cuatro veces. Los Peristas nunca la venden.",
   "heistcraft.info.heist_mask": "Armadura de cabeza hecha con 3 de cuero y un tinte, que se vuelve a teñir como la armadura de cuero. Mientras la llevas, los jugadores que no son de tu banda no ven tu nombre.",
   "heistcraft.info.crowbar": "Golpea con 5 como arma. Fuerza los bloques de la etiqueta heistcraft:crowbar_pries/sewer_grates en 4 segundos y los de heistcraft:crowbar_pries/supply_crates en 1. Ambas etiquetas empiezan vacías para que las llenen los paquetes de datos.",
   "heistcraft.info.breaching_charge": "Solo se pega a bloques de la etiqueta heistcraft:weak_walls, que empieza vacía para que la llenen los paquetes de datos. Tras 4 segundos estalla, abre ese muro y hiere a quien esté cerca, sin romper ningún otro bloque. Sube el calor de la cámara a alarma.",

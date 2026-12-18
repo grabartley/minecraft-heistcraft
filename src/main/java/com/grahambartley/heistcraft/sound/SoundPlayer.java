@@ -53,6 +53,10 @@ public final class SoundPlayer {
     return at(world, actor, Vec3d.ofCenter(pos), cue);
   }
 
+  public int at(final WorldAccess world, final Vec3d pos, final SoundCue cue) {
+    return at(world, null, pos, cue);
+  }
+
   public int atEntity(final PlayerEntity actor, final SoundCue cue) {
     return at(actor.getWorld(), actor, actor.getPos(), cue);
   }

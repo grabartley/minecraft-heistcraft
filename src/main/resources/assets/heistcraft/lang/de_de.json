@@ -927,7 +927,7 @@
   "heistcraft.hint.breaching_charge": "Sprengt nach 4 Sekunden eine schwache Wand auf",
   "heistcraft.hint.caltrops": "Wirf sie, um jeden zu bremsen, der darüber läuft",
   "heistcraft.info.noisemaker": "Wird wie ein Schneeball geworfen. Er klingelt 3 Sekunden lang dort, wo er landet, und Wachen im Umkreis von 16 Blöcken gehen nachsehen. Er erzeugt keine Hitze.",
-  "heistcraft.info.counting_order_uniform": "Brustpanzer, den Schließer und Schreiber tragen. Ein getöteter Schließer oder Schreiber lässt in einem von vier Fällen eine fallen. Hehler verkaufen sie nie.",
+  "heistcraft.info.counting_order_uniform": "Brustpanzer des Zählordens. Ein getöteter Schließer oder Schreiber lässt in einem von vier Fällen einen fallen. Hehler verkaufen ihn nie.",
   "heistcraft.info.heist_mask": "Kopfschutz aus 3 Leder und einem Farbstoff, der sich wie Lederrüstung umfärben lässt. Solange du sie trägst, sehen Spieler außerhalb deiner Crew dein Namensschild nicht.",
   "heistcraft.info.crowbar": "Trifft als Waffe mit 5. Hebelt Blöcke aus dem Tag heistcraft:crowbar_pries/sewer_grates in 4 Sekunden und aus heistcraft:crowbar_pries/supply_crates in 1 Sekunde auf. Beide Tags sind leer, damit Datenpakete sie füllen.",
   "heistcraft.info.breaching_charge": "Haftet nur an Blöcken aus dem Tag heistcraft:weak_walls, der leer ist, damit Datenpakete ihn füllen. Nach 4 Sekunden explodiert sie, öffnet diese Wand und verletzt alle in der Nähe, ohne andere Blöcke zu zerstören. Sie hebt die Hitze des Tresors auf Alarm.",

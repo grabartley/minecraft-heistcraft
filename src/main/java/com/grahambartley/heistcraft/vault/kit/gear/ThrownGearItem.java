@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.sound.SoundCue;
+import com.grahambartley.heistcraft.sound.SoundPlayer;
 import java.util.function.BiFunction;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,15 +36,15 @@ public class ThrownGearItem extends Item {
   public TypedActionResult<ItemStack> use(
       final World world, final PlayerEntity user, final Hand hand) {
     final ItemStack stack = user.getStackInHand(hand);
-    world.playSound(
-        null,
-        user.getX(),
-        user.getY(),
-        user.getZ(),
-        SoundEvents.ENTITY_SNOWBALL_THROW,
-        SoundCategory.PLAYERS,
-        THROW_VOLUME,
-        THROW_PITCH / (world.getRandom().nextFloat() * PITCH_SPREAD + LOWEST_PITCH));
+    SoundPlayer.shared()
+        .atEntity(
+            user,
+            new SoundCue(
+                SoundEvents.ENTITY_SNOWBALL_THROW,
+                SoundCategory.PLAYERS,
+                THROW_VOLUME,
+                THROW_PITCH / (world.getRandom().nextFloat() * PITCH_SPREAD + LOWEST_PITCH),
+                SoundCue.DEFAULT_RADIUS));
     if (!world.isClient) {
       final ThrownItemEntity entity = thrown.apply(world, user);
       entity.setItem(stack.copyWithCount(1));

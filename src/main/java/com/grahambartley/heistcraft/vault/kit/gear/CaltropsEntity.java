@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.sound.SoundCue;
+import com.grahambartley.heistcraft.sound.SoundPlayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -59,14 +61,12 @@ public class CaltropsEntity extends Entity {
             .getEntitiesByClass(LivingEntity.class, field, EntityPredicates.EXCEPT_SPECTATOR)) {
       if (CaltropsField.steppedOn(field, walker.getPos(), walker.isOnGround())) {
         if (!walker.hasStatusEffect(StatusEffects.SLOWNESS)) {
-          getWorld()
-              .playSound(
-                  null,
+          SoundPlayer.shared()
+              .atBlock(
+                  getWorld(),
                   walker.getBlockPos(),
-                  SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK,
-                  SoundCategory.NEUTRAL,
-                  STEP_VOLUME,
-                  STEP_PITCH);
+                  SoundCue.block(SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK, STEP_VOLUME, STEP_PITCH)
+                      .in(SoundCategory.NEUTRAL));
         }
         walker.addStatusEffect(
             new StatusEffectInstance(

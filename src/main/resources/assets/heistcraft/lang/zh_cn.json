@@ -927,7 +927,7 @@
   "heistcraft.hint.breaching_charge": "4 秒后炸开一面薄弱墙",
   "heistcraft.hint.caltrops": "扔出去，让踩上去的人减速",
   "heistcraft.info.noisemaker": "像雪球一样扔出。它在落点响 3 秒，16 格内的守卫会走过去查看。不会增加热度。",
-  "heistcraft.info.counting_order_uniform": "狱卒和书记员穿的胸甲。被杀的狱卒或书记员有四分之一的几率掉落一件。销赃人从不出售。",
+  "heistcraft.info.counting_order_uniform": "计数会的胸甲。被杀的狱卒或书记员有四分之一的几率掉落一件。销赃人从不出售。",
   "heistcraft.info.heist_mask": "用 3 张皮革和一种染料制成的头盔，可像皮革盔甲一样重新染色。戴着它时，团伙以外的玩家看不到你的名字。",
   "heistcraft.info.crowbar": "作为武器造成 5 点伤害。4 秒撬开 heistcraft:crowbar_pries/sewer_grates 标签中的方块，1 秒撬开 heistcraft:crowbar_pries/supply_crates 标签中的方块。两个标签初始为空，由数据包填充。",
   "heistcraft.info.breaching_charge": "只能贴在 heistcraft:weak_walls 标签中的方块上，该标签初始为空，由数据包填充。4 秒后爆炸，炸开那面墙并伤及附近的人，不会破坏其他方块。它会把金库的热度直接升到警报。",

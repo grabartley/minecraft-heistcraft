@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.stream.LongStream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MovementType;
@@ -61,6 +62,7 @@ public final class HeistGearGameTest implements FabricGameTest {
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
+  private static final BlockPos BOUNDARY_WALL = new BlockPos(2, 1, 0);
   private static final int ROLLS = 400;
   private static final List<String> RECIPES =
       List.of(
@@ -177,7 +179,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     context.setBlockState(MIDDLE.east(), Blocks.GLASS);
     final ServerWorld world = context.getWorld();
     world.spawnEntity(
-        BreachingChargeEntity.placedOn(world, context.getAbsolutePos(MIDDLE), Direction.UP));
+        BreachingChargeEntity.placedOn(world, context.getAbsolutePos(MIDDLE), Direction.UP, null));
     VaultEnemySupport.when(
         context,
         BreachingChargeEntity.FUSE_TICKS + 30,
@@ -189,6 +191,120 @@ public final class HeistGearGameTest implements FabricGameTest {
           context.dontExpectEntity(HeistGear.breachingChargeEntity());
           rig.finish();
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "heist-gear-burst-outside", tickLimit = 140)
+  public void aBreachingChargeOnTheOutsideOfAVaultWallRaisesAlarm(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    context.setBlockState(BOUNDARY_WALL, Blocks.STONE);
+    final ServerWorld world = context.getWorld();
+    final BreachingChargeEntity charge =
+        BreachingChargeEntity.placedOn(
+            world, context.getAbsolutePos(BOUNDARY_WALL), Direction.NORTH, null);
+    context.assertTrue(
+        !rig.site().bounds().contains(charge.getBlockPos()),
+        "The charge should sit outside the vault for this test to mean anything");
+    world.spawnEntity(charge);
+    VaultEnemySupport.when(
+        context,
+        BreachingChargeEntity.FUSE_TICKS + 30,
+        () -> rig.site().run().band() == HeatBand.ALARM,
+        "A charge on the outside face of a vault wall should still raise heat to alarm",
+        rig::finish);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "heist-gear-lure-arrived", tickLimit = 20)
+  public void aGuardForgetsTheNoisemakerOnceHeReachesIt(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final TurnkeyEntity guard = calmGuard(context, rig);
+    GuardLures.lure(context.getWorld(), guard.getBlockPos());
+    context.assertTrue(GuardLures.of(guard).isPresent(), "The guard should hear the noisemaker");
+    context.assertFalse(
+        new WalkToNoiseGoal(guard).canStart(), "A guard standing on the spot has nothing to check");
+    context.assertTrue(GuardLures.of(guard).isEmpty(), "The guard should forget the noisemaker");
+    rig.finish();
+  }
+
+  @GameTest(
+      templateName = TEMPLATE,
+      batchId = "heist-gear-caltrops-life",
+      tickLimit = CaltropsField.LIFETIME_TICKS + 40)
+  public void caltropsCrumbleAfterAMinute(final TestContext context) {
+    final CaltropsEntity caltrops = context.spawnEntity(HeistGear.caltropsEntity(), MIDDLE);
+    context.waitAndRun(
+        CaltropsField.LIFETIME_TICKS - 20,
+        () -> {
+          context.assertTrue(caltrops.isAlive(), "Caltrops should last a minute");
+          VaultEnemySupport.when(
+              context,
+              40,
+              () -> caltrops.isRemoved(),
+              "Caltrops should be gone after a minute",
+              context::complete);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aCrowbarHeldOnAGrateForFourSecondsPriesItOpen(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.IRON_TRAPDOOR);
+    final ServerPlayerEntity player = prier(context);
+    CrowbarItem.startPrying(
+        player, Hand.MAIN_HAND, context.getAbsolutePos(MIDDLE), PryTarget.SEWER_GRATE);
+    hold(player, PryTarget.SEWER_GRATE.ticks() - 1);
+    context.assertFalse(
+        context.getBlockState(MIDDLE).get(Properties.OPEN), "The grate holds until 4 seconds");
+    context.assertTrue(player.isUsingItem(), "The player should still be prying");
+    hold(player, 1);
+    context.assertTrue(
+        context.getBlockState(MIDDLE).get(Properties.OPEN), "The grate opens at 4 seconds");
+    context.assertFalse(player.isUsingItem(), "Prying ends once the grate opens");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void aCrowbarHeldOnACrateForOneSecondBreaksIt(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.BARREL);
+    final ServerPlayerEntity player = prier(context);
+    CrowbarItem.startPrying(
+        player, Hand.MAIN_HAND, context.getAbsolutePos(MIDDLE), PryTarget.SUPPLY_CRATE);
+    hold(player, PryTarget.SUPPLY_CRATE.ticks() - 1);
+    context.expectBlock(Blocks.BARREL, MIDDLE);
+    hold(player, 1);
+    context.expectBlock(Blocks.AIR, MIDDLE);
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void lookingAwayFromTheGrateStopsThePry(final TestContext context) {
+    context.setBlockState(MIDDLE, Blocks.IRON_TRAPDOOR);
+    final ServerPlayerEntity player = prier(context);
+    CrowbarItem.startPrying(
+        player, Hand.MAIN_HAND, context.getAbsolutePos(MIDDLE), PryTarget.SEWER_GRATE);
+    hold(player, PryTarget.SEWER_GRATE.ticks() / 2);
+    player.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES,
+        Vec3d.ofCenter(context.getAbsolutePos(LEFT.west(3).up(3))));
+    hold(player, PryTarget.SEWER_GRATE.ticks());
+    context.assertFalse(player.isUsingItem(), "Looking away should stop the pry");
+    context.assertFalse(
+        context.getBlockState(MIDDLE).get(Properties.OPEN), "The grate should stay shut");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  private static ServerPlayerEntity prier(final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT).player();
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(HeistGear.crowbar()));
+    player.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES,
+        Vec3d.ofBottomCenter(context.getAbsolutePos(MIDDLE)).add(0.0, 0.1, 0.0));
+    return player;
+  }
+
+  private static void hold(final ServerPlayerEntity player, final int ticks) {
+    for (int tick = 0; tick < ticks; tick++) {
+      player.playerTick();
+    }
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)

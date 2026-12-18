@@ -1,9 +1,12 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.sound.SoundCue;
+import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MovementType;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
@@ -20,7 +23,6 @@ import net.minecraft.world.event.GameEvent;
 public class NoisemakerEntity extends ThrownItemEntity {
 
   private static final String KEY_LANDED = "ringing_for";
-  private static final float RING_VOLUME = 2.0f;
   private static final float HIGH_PITCH = 1.6f;
   private static final float LOW_PITCH = 1.2f;
   private static final int NOT_LANDED = -1;
@@ -51,6 +53,12 @@ public class NoisemakerEntity extends ThrownItemEntity {
       return;
     }
     baseTick();
+    setVelocity(0.0, getVelocity().y, 0.0);
+    applyGravity();
+    move(MovementType.SELF, getVelocity());
+    if (isOnGround()) {
+      setVelocity(Vec3d.ZERO);
+    }
     if (getWorld() instanceof ServerWorld world) {
       ring(world);
     }
@@ -58,15 +66,16 @@ public class NoisemakerEntity extends ThrownItemEntity {
 
   private void ring(final ServerWorld world) {
     if (NoisemakerRing.ringsAt(ringingFor)) {
-      world.playSound(
-          null,
-          getX(),
-          getY(),
-          getZ(),
-          SoundEvents.BLOCK_NOTE_BLOCK_BELL,
-          SoundCategory.PLAYERS,
-          RING_VOLUME,
-          NoisemakerRing.highNoteAt(ringingFor) ? HIGH_PITCH : LOW_PITCH);
+      SoundPlayer.shared()
+          .at(
+              world,
+              getPos(),
+              new SoundCue(
+                  SoundEvents.BLOCK_NOTE_BLOCK_BELL.value(),
+                  SoundCategory.PLAYERS,
+                  1.0f,
+                  NoisemakerRing.highNoteAt(ringingFor) ? HIGH_PITCH : LOW_PITCH,
+                  (int) GuardLures.HEARD_WITHIN));
       GuardLures.lure(world, getBlockPos());
     }
     ringingFor++;
@@ -86,7 +95,6 @@ public class NoisemakerEntity extends ThrownItemEntity {
               ? new Vec3d(hit.getPos().x, struck.getEntity().getY(), hit.getPos().z)
               : hit.getPos();
       setVelocity(Vec3d.ZERO);
-      setNoGravity(true);
       setPosition(at.x, at.y, at.z);
       ringingFor = 0;
     }

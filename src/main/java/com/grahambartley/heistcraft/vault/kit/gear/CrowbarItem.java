@@ -1,10 +1,13 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.sound.SoundCue;
+import com.grahambartley.heistcraft.sound.SoundPlayer;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
@@ -22,6 +25,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -48,6 +52,8 @@ public class CrowbarItem extends Item {
 
   public static void register() {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> PRYING.clear());
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> PRYING.remove(handler.getPlayer().getUuid()));
   }
 
   public static AttributeModifiersComponent strikes() {
@@ -72,18 +78,34 @@ public class CrowbarItem extends Item {
   @Override
   public ActionResult useOnBlock(final ItemUsageContext context) {
     final PlayerEntity player = context.getPlayer();
-    final Optional<PryTarget> target =
-        PryTarget.of(context.getWorld().getBlockState(context.getBlockPos()));
+    final BlockState state = context.getWorld().getBlockState(context.getBlockPos());
+    final Optional<PryTarget> target = PryTarget.of(state);
     if (player == null
         || target.isEmpty()
+        || alreadyOpen(target.get(), state)
         || !context.getWorld().canPlayerModifyAt(player, context.getBlockPos())) {
       return ActionResult.PASS;
     }
-    if (!context.getWorld().isClient) {
-      PRYING.put(player.getUuid(), new Prying(context.getBlockPos().toImmutable(), target.get()));
-    }
-    player.setCurrentHand(context.getHand());
+    startPrying(player, context.getHand(), context.getBlockPos(), target.get());
     return ActionResult.CONSUME;
+  }
+
+  public static void startPrying(
+      final PlayerEntity player, final Hand hand, final BlockPos pos, final PryTarget target) {
+    if (!player.getWorld().isClient) {
+      PRYING.put(
+          player.getUuid(),
+          new Prying(pos.toImmutable(), target, player.getWorld().getBlockState(pos)));
+    }
+    player.setCurrentHand(hand);
+  }
+
+  private static boolean opens(final PryTarget target, final BlockState state) {
+    return target == PryTarget.SEWER_GRATE && state.contains(Properties.OPEN);
+  }
+
+  private static boolean alreadyOpen(final PryTarget target, final BlockState state) {
+    return opens(target, state) && state.get(Properties.OPEN);
   }
 
   @Override
@@ -107,19 +129,21 @@ public class CrowbarItem extends Item {
       user.stopUsingItem();
       return;
     }
-    final int held = HOLD_TICKS - ticksLeft;
+    final int held = HOLD_TICKS - ticksLeft + 1;
     if (held >= prying.target().ticks()) {
       pry(server, prying.pos(), user, prying.target());
       stack.damage(1, user, LivingEntity.getSlotForHand(user.getActiveHand()));
       user.stopUsingItem();
     } else if (held % TICKS_BETWEEN_SCRAPES == 0) {
-      server.playSound(
-          null,
-          prying.pos(),
-          SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR,
-          SoundCategory.PLAYERS,
-          SCRAPE_VOLUME,
-          SCRAPE_PITCH + server.random.nextFloat() * SCRAPE_PITCH_SPREAD);
+      SoundPlayer.shared()
+          .atBlock(
+              server,
+              prying.pos(),
+              SoundCue.block(
+                      SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR,
+                      SCRAPE_VOLUME,
+                      SCRAPE_PITCH + server.random.nextFloat() * SCRAPE_PITCH_SPREAD)
+                  .in(SoundCategory.PLAYERS));
     }
   }
 
@@ -147,7 +171,7 @@ public class CrowbarItem extends Item {
     return hit instanceof BlockHitResult block
         && hit.getType() == HitResult.Type.BLOCK
         && block.getBlockPos().equals(prying.pos())
-        && PryTarget.of(world.getBlockState(prying.pos())).equals(Optional.of(prying.target()));
+        && world.getBlockState(prying.pos()).equals(prying.state());
   }
 
   public static void pry(
@@ -156,10 +180,11 @@ public class CrowbarItem extends Item {
       final LivingEntity user,
       final PryTarget target) {
     final BlockState state = world.getBlockState(pos);
-    if (target == PryTarget.SEWER_GRATE && state.contains(Properties.OPEN)) {
+    if (opens(target, state)) {
       world.setBlockState(pos, state.with(Properties.OPEN, true));
-      world.playSound(
-          null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0f, OPEN_PITCH);
+      SoundPlayer.shared()
+          .atBlock(
+              world, pos, SoundCue.block(SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, 1.0f, OPEN_PITCH));
     } else if (user instanceof ServerPlayerEntity player) {
       player.interactionManager.tryBreakBlock(pos);
     } else {
@@ -167,5 +192,5 @@ public class CrowbarItem extends Item {
     }
   }
 
-  private record Prying(BlockPos pos, PryTarget target) {}
+  private record Prying(BlockPos pos, PryTarget target, BlockState state) {}
 }

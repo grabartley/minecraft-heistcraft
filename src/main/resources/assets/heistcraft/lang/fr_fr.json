@@ -927,7 +927,7 @@
   "heistcraft.hint.breaching_charge": "Fait sauter un mur fragile après 4 secondes",
   "heistcraft.hint.caltrops": "Lancez-les pour ralentir quiconque marche dessus",
   "heistcraft.info.noisemaker": "Se lance comme une boule de neige. Elle sonne pendant 3 secondes là où elle tombe et les gardes à 16 blocs ou moins viennent voir. Elle n'ajoute aucune chaleur.",
-  "heistcraft.info.counting_order_uniform": "Armure de torse que portent les Geôliers et les Commis. Un Geôlier ou un Commis tué en lâche un une fois sur quatre. Les Receleurs n'en vendent jamais.",
+  "heistcraft.info.counting_order_uniform": "Armure de torse de l'Ordre du Décompte. Un Geôlier ou un Commis tué en lâche une une fois sur quatre. Les Receleurs n'en vendent jamais.",
   "heistcraft.info.heist_mask": "Armure de tête faite de 3 cuirs et d'une teinture, qui se reteint comme l'armure en cuir. Tant que vous le portez, les joueurs hors de votre équipe ne voient pas votre nom.",
   "heistcraft.info.crowbar": "Frappe à 5 comme arme. Force les blocs du tag heistcraft:crowbar_pries/sewer_grates en 4 secondes et ceux de heistcraft:crowbar_pries/supply_crates en 1. Les deux tags sont vides au départ pour que les packs de données les remplissent.",
   "heistcraft.info.breaching_charge": "Ne colle qu'aux blocs du tag heistcraft:weak_walls, vide au départ pour que les packs de données le remplissent. Après 4 secondes elle explose, ouvre ce mur et blesse les personnes proches, sans casser d'autre bloc. Elle fait monter la chaleur du coffre à l'alarme.",

@@ -927,7 +927,7 @@
   "heistcraft.hint.breaching_charge": "Explode uma parede fraca após 4 segundos",
   "heistcraft.hint.caltrops": "Jogue para desacelerar quem passar por cima",
   "heistcraft.info.noisemaker": "Jogado como uma bola de neve. Toca por 3 segundos onde cai, e os guardas a até 16 blocos vão conferir. Não gera calor.",
-  "heistcraft.info.counting_order_uniform": "Armadura de peito usada por Carcereiros e Escriturários. Um Carcereiro ou Escriturário morto deixa cair um em cada quatro vezes. Receptadores nunca vendem.",
+  "heistcraft.info.counting_order_uniform": "Armadura de peito da Ordem da Contagem. Um Carcereiro ou Escriturário morto deixa cair uma em cada quatro vezes. Receptadores nunca a vendem.",
   "heistcraft.info.heist_mask": "Armadura de cabeça feita com 3 couros e um corante, que pode ser tingida de novo como armadura de couro. Enquanto você a usa, jogadores de fora da sua equipe não veem seu nome.",
   "heistcraft.info.crowbar": "Acerta com 5 como arma. Arromba blocos da tag heistcraft:crowbar_pries/sewer_grates em 4 segundos e os de heistcraft:crowbar_pries/supply_crates em 1. As duas tags começam vazias para pacotes de dados preencherem.",
   "heistcraft.info.breaching_charge": "Só gruda em blocos da tag heistcraft:weak_walls, que começa vazia para pacotes de dados preencherem. Após 4 segundos ela explode, abre essa parede e fere quem estiver perto, sem quebrar nenhum outro bloco. Ela eleva o calor do cofre para alarme.",

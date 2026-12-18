@@ -927,7 +927,7 @@
   "heistcraft.hint.breaching_charge": "Bursts open a weak wall after 4 seconds",
   "heistcraft.hint.caltrops": "Throw them to slow anyone who walks over them",
   "heistcraft.info.noisemaker": "Thrown like a snowball. It rings for 3 seconds where it lands, and guards within 16 blocks walk over to check. It adds no heat.",
-  "heistcraft.info.counting_order_uniform": "Chest armour worn by Turnkeys and Clerks. A killed Turnkey or Clerk drops one a quarter of the time. Fences never sell it.",
+  "heistcraft.info.counting_order_uniform": "Chest armour of the Counting Order. A killed Turnkey or Clerk drops one a quarter of the time. Fences never sell it.",
   "heistcraft.info.heist_mask": "Head armour made from 3 leather and a dye, and dyed again like leather armour. Players outside your crew cannot see your name tag while you wear it.",
   "heistcraft.info.crowbar": "Strikes for 5 as a weapon. It pries open blocks in the heistcraft:crowbar_pries/sewer_grates tag in 4 seconds and in heistcraft:crowbar_pries/supply_crates in 1. Both tags start empty for data packs to fill.",
   "heistcraft.info.breaching_charge": "Sticks only to blocks in the heistcraft:weak_walls tag, which starts empty for data packs to fill. After 4 seconds it bursts, opens that wall and hurts anyone nearby, breaking no other block. It raises the vault's heat to alarm.",

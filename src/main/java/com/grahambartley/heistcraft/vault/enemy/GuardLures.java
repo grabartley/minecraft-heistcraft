@@ -30,7 +30,7 @@ public final class GuardLures {
             guard ->
                 guard.isAlive()
                     && guard.squaredDistanceTo(pos.toCenterPos()) <= HEARD_WITHIN * HEARD_WITHIN);
-    LURED.values().removeIf(old -> heard.tick() - old.tick() > FORGOTTEN_AFTER_TICKS);
+    LURED.values().removeIf(old -> forgotten(old.tick(), heard.tick()));
     guards.forEach(guard -> LURED.put(guard.getUuid(), heard));
   }
 
@@ -43,10 +43,14 @@ public final class GuardLures {
     if (heard == null) {
       return Optional.empty();
     }
-    if (guard.getWorld().getTime() - heard.tick() > FORGOTTEN_AFTER_TICKS) {
+    if (forgotten(heard.tick(), guard.getWorld().getTime())) {
       LURED.remove(guard.getUuid(), heard);
       return Optional.empty();
     }
     return Optional.of(heard);
+  }
+
+  static boolean forgotten(final long heardAt, final long now) {
+    return now - heardAt > FORGOTTEN_AFTER_TICKS;
   }
 }

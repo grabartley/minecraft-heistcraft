@@ -1,6 +1,6 @@
 # Feature Designs
 
-These are the designs behind [PRD sections 5.8 to 5.13, 5.23, 5.25 and 5.29](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
+These are the designs behind [PRD sections 5.14 to 5.19, 5.29, 5.31 and 5.35](../prd.md). The images are blockouts. The requirements are in the PRD, and they win if the two disagree.
 
 ## Settings and loot
 

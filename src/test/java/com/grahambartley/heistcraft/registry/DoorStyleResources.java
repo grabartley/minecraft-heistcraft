@@ -4,9 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.block.DoorSegment;
-import com.grahambartley.heistcraft.block.DutchSplit;
-import com.grahambartley.heistcraft.dye.DoorDye;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 
 public record DoorStyleResources(String style, DoorKind kind) {
@@ -31,34 +29,42 @@ public record DoorStyleResources(String style, DoorKind kind) {
   private static final List<String> SALOON_SEGMENTS = List.of("bottom", "top");
   private static final List<String> SALOON_SWINGS = List.of("");
 
-  private static final List<String> FLAP_POSES = List.of("", "_open");
-  private static final int TALLEST_CHECKED_DOOR = 8;
   private static final String MOD_TEXTURE_PREFIX = HeistCraft.MOD_ID + ":";
 
-  public static final String SLIDING_PANEL_MODEL = "sliding_panel";
-  public static final String CURTAIN_PANEL_MODEL = "curtain_panel";
-  public static final String DRAWBRIDGE_PANEL_MODEL = "drawbridge_panel";
   public static final int MULTI_BLOCK_VARIANTS = 192;
   public static final int SALOON_VARIANTS = 48;
-  public static final int SLIDING_VARIANTS = 48;
   public static final int BOOKSHELF_VARIANTS = 25;
-  public static final int DYED_VARIANTS = 192;
-  public static final int DUTCH_VARIANTS = 576;
-  public static final int PET_VARIANTS = 768;
+  public static final int COMPOSED_VARIANTS = 1;
 
   public static DoorStyleResources forDefinition(final DoorDefinition definition) {
     return new DoorStyleResources(definition.name(), definition.kind());
   }
 
   public int variantCount() {
+    if (composed()) {
+      return COMPOSED_VARIANTS;
+    }
     return switch (kind) {
-      case MULTI_BLOCK, VAULT -> MULTI_BLOCK_VARIANTS;
       case BOOKSHELF, CAMOUFLAGE -> BOOKSHELF_VARIANTS;
-      case DYED -> DYED_VARIANTS;
-      case DUTCH -> DUTCH_VARIANTS;
-      case PET -> PET_VARIANTS;
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, DRAWBRIDGE -> SLIDING_VARIANTS;
       case SALOON -> SALOON_VARIANTS;
+      default -> MULTI_BLOCK_VARIANTS;
+    };
+  }
+
+  public boolean composed() {
+    return switch (kind) {
+      case BOOKSHELF, CAMOUFLAGE, VAULT, SALOON -> false;
+      case MULTI_BLOCK,
+              DYED,
+              DUTCH,
+              PET,
+              SLIDING,
+              PORTCULLIS,
+              ROLLER_SHUTTER,
+              CURTAIN,
+              AUTOMATIC,
+              DRAWBRIDGE ->
+          true;
     };
   }
 
@@ -75,15 +81,30 @@ public record DoorStyleResources(String style, DoorKind kind) {
   }
 
   public List<Path> blockModels() {
+    if (composed()) {
+      return List.of(blockModel(style));
+    }
     return switch (kind) {
-      case MULTI_BLOCK, VAULT -> multiBlockModels();
       case BOOKSHELF, CAMOUFLAGE -> bookshelfModels();
-      case DYED -> dyedModels();
-      case DUTCH -> dutchModels();
-      case PET -> petModels();
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, CURTAIN, AUTOMATIC, DRAWBRIDGE -> slidingModels();
       case SALOON -> saloonModels();
+      default -> multiBlockModels();
     };
+  }
+
+  public Path leafIndex() {
+    return ASSETS.resolve("door_leaves").resolve(style + ".json");
+  }
+
+  public List<Path> leafPieces() {
+    final Path folder = ASSETS.resolve("models/block/leaf").resolve(style);
+    if (!Files.isDirectory(folder)) {
+      return List.of();
+    }
+    try (Stream<Path> files = Files.walk(folder)) {
+      return files.filter(Files::isRegularFile).sorted().toList();
+    } catch (final IOException failure) {
+      throw new UncheckedIOException(failure);
+    }
   }
 
   private List<Path> bookshelfModels() {
@@ -97,72 +118,6 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return models;
   }
 
-  private List<Path> dyedModels() {
-    final List<Path> models = new ArrayList<>();
-    for (final DoorDye dye : DoorDye.values()) {
-      for (final String segment : SEGMENTS) {
-        for (final String column : COLUMNS) {
-          for (final String hinge : HINGES) {
-            for (final String swing : SWINGS) {
-              models.add(
-                  blockModel(
-                      style
-                          + "_"
-                          + dye.asString()
-                          + "_"
-                          + segment
-                          + "_"
-                          + column
-                          + "_"
-                          + hinge
-                          + swing));
-            }
-          }
-        }
-      }
-    }
-    return models;
-  }
-
-  public static Set<String> dutchSegmentSplits() {
-    final Set<String> pairs = new LinkedHashSet<>();
-    for (int height = 2; height <= TALLEST_CHECKED_DOOR; height++) {
-      for (int row = 0; row < height; row++) {
-        pairs.add(
-            DoorSegment.forRow(row, height).asString()
-                + "_"
-                + DutchSplit.forRow(row, height).asString());
-      }
-    }
-    return pairs;
-  }
-
-  private List<Path> dutchModels() {
-    final List<Path> models = new ArrayList<>();
-    for (final String pair : dutchSegmentSplits()) {
-      for (final String column : COLUMNS) {
-        for (final String hinge : HINGES) {
-          for (final String swing : SWINGS) {
-            models.add(blockModel(style + "_" + pair + "_" + column + "_" + hinge + swing));
-          }
-        }
-      }
-    }
-    return models;
-  }
-
-  private List<Path> petModels() {
-    final List<Path> models = new ArrayList<>(multiBlockModels());
-    for (final String column : COLUMNS) {
-      for (final String hinge : HINGES) {
-        for (final String pose : FLAP_POSES) {
-          models.add(blockModel(style + "_flap_" + column + "_" + hinge + pose));
-        }
-      }
-    }
-    return models;
-  }
-
   private List<Path> saloonModels() {
     final List<Path> models = new ArrayList<>();
     for (final String segment : SALOON_SEGMENTS) {
@@ -170,16 +125,6 @@ public record DoorStyleResources(String style, DoorKind kind) {
         for (final String swing : SALOON_SWINGS) {
           models.add(blockModel(style + "_" + segment + "_" + hinge + swing));
         }
-      }
-    }
-    return models;
-  }
-
-  private List<Path> slidingModels() {
-    final List<Path> models = new ArrayList<>();
-    for (final String segment : SEGMENTS) {
-      for (final String column : COLUMNS) {
-        models.add(blockModel(style + "_" + segment + "_" + column));
       }
     }
     return models;
@@ -221,7 +166,7 @@ public record DoorStyleResources(String style, DoorKind kind) {
 
   public List<Path> textures() {
     final Set<Path> textures = new LinkedHashSet<>();
-    final List<Path> models = new ArrayList<>(blockModels());
+    final List<Path> models = new ArrayList<>(drawnModels());
     models.add(itemModel());
     for (final Path model : models) {
       for (final String texture : texturesNamedBy(model)) {
@@ -258,9 +203,15 @@ public record DoorStyleResources(String style, DoorKind kind) {
     }
   }
 
+  private List<Path> drawnModels() {
+    final List<Path> models = new ArrayList<>(blockModels());
+    models.addAll(leafPieces());
+    return models;
+  }
+
   public Set<String> texturesDrawn() {
     final Set<String> drawn = new LinkedHashSet<>();
-    blockModels().forEach(model -> drawn.addAll(texturesDrawnBy(model)));
+    drawnModels().forEach(model -> drawn.addAll(texturesDrawnBy(model)));
     return drawn;
   }
 
@@ -308,31 +259,12 @@ public record DoorStyleResources(String style, DoorKind kind) {
     return ASSETS.resolve("textures/item").resolve(style + ".png");
   }
 
-  private List<Path> requiredSharedModels() {
-    return switch (kind) {
-      case MULTI_BLOCK, BOOKSHELF, DYED, DUTCH, PET, VAULT -> sharedBlockModels();
-      case SLIDING, PORTCULLIS, ROLLER_SHUTTER, AUTOMATIC ->
-          List.of(blockModel(SLIDING_PANEL_MODEL));
-      case CURTAIN -> List.of(blockModel(CURTAIN_PANEL_MODEL));
-      case DRAWBRIDGE -> List.of(blockModel(DRAWBRIDGE_PANEL_MODEL));
-      case SALOON, CAMOUFLAGE -> List.of();
-    };
-  }
-
-  public static List<Path> sharedBlockModels() {
-    final List<Path> shared = new ArrayList<>();
-    for (final String hinge : HINGES) {
-      for (final String swing : SWINGS) {
-        shared.add(
-            ASSETS.resolve("models/block").resolve("door_middle_" + hinge + swing + ".json"));
-      }
-    }
-    return shared;
-  }
-
   public List<Path> requiredFiles() {
-    final List<Path> files = new ArrayList<>(requiredSharedModels());
+    final List<Path> files = new ArrayList<>();
     files.add(blockstate());
+    if (composed()) {
+      files.add(leafIndex());
+    }
     files.addAll(blockModels());
     files.add(itemModel());
     files.add(recipe());

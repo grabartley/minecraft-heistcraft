@@ -118,8 +118,8 @@ class LeafIndexTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"3, 2, 0, 0", "2, 3, 0, 0", "2, 2, 2, 0", "2, 2, -1, 0", "2, 2, 0, 2", "6, 6, 0, 0"})
-  @DisplayName("a size or cell the index lacks has no piece, so the door falls back to its cells")
+  @CsvSource({"1, 2, 0, 0", "2, 1, 0, 0", "2, 2, 2, 0", "2, 2, -1, 0", "2, 2, 0, 2", "2, 2, 0, -1"})
+  @DisplayName("a cell outside the leaf, or a size smaller than any composed, has no piece")
   void aSizeOrCellTheIndexLacksHasNoPiece(
       final int leafWidth, final int height, final int column, final int row) {
     assertEquals(
@@ -178,7 +178,7 @@ class LeafIndexTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"2, 2, 2", "2, 2, -1", "1, 2, 0", "2, 3, 0"})
+  @CsvSource({"2, 2, 2", "2, 2, -1", "1, 2, 0", "3, 2, 3"})
   @DisplayName("a flap the index lacks has no piece")
   void aFlapTheIndexLacksHasNoPiece(final int leafWidth, final int height, final int column) {
     assertEquals(
@@ -209,5 +209,44 @@ class LeafIndexTest {
     final LeafIndex index =
         LeafIndex.parse(style, JsonParser.parseString(Files.readString(file)).getAsJsonObject());
     assertFalse(index.pieces().isEmpty(), style);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0, 4, 5, 0",
+    "3, 4, 5, 3",
+    "0, 9, 5, 0",
+    "1, 9, 5, 1",
+    "2, 9, 5, 2",
+    "4, 9, 5, 2",
+    "6, 9, 5, 2",
+    "7, 9, 5, 3",
+    "8, 9, 5, 4",
+    "0, 3, 2, 0",
+    "1, 3, 2, 1",
+    "2, 3, 2, 1"
+  })
+  @DisplayName("a leaf larger than any composed keeps its outer cells and repeats the centre one")
+  void aLargerLeafKeepsItsOuterCellsAndRepeatsTheCentre(
+      final int cell, final int cells, final int largest, final int fitted) {
+    assertEquals(fitted, LeafIndex.fitted(cell, cells, largest));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, 0, a", "1, 0, b", "2, 0, b", "0, 2, c", "2, 2, a", "1, 1, a"})
+  @DisplayName("a leaf larger than any composed draws the pieces of the largest composed leaf")
+  void aLargerLeafDrawsThePiecesOfTheLargestComposed(
+      final int column, final int row, final String piece) {
+    assertEquals(
+        Optional.of(Identifier.of("heistcraft", "block/leaf/keep_door/" + piece)),
+        INDEX.piece(3, 3, column, row, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("a flap on a leaf larger than any composed draws the flap of the largest leaf")
+  void aFlapOnALargerLeafDrawsTheFlapOfTheLargestLeaf() {
+    assertEquals(
+        Optional.of(Identifier.of("heistcraft", "block/leaf/pet_door/q")),
+        FLAPPED.flapPiece(4, 3, 3, DoorHinge.LEFT, DoorDye.UNDYED));
   }
 }

@@ -57,19 +57,7 @@ class VanillaMaterialTexturesTest {
           "vault_lamp_failsafe",
           "vault_lamp_quiet",
           "vault_lamp_stirring",
-          "curtain_door_bottom_first",
-          "curtain_door_bottom_inner",
-          "curtain_door_bottom_last",
-          "curtain_door_bottom_only",
           "curtain_door_cloth",
-          "curtain_door_middle_first",
-          "curtain_door_middle_inner",
-          "curtain_door_middle_last",
-          "curtain_door_middle_only",
-          "curtain_door_top_first",
-          "curtain_door_top_inner",
-          "curtain_door_top_last",
-          "curtain_door_top_only",
           "door_hardware",
           "keyhole_switch_copper",
           "keyhole_switch_diamond",
@@ -114,20 +102,20 @@ class VanillaMaterialTexturesTest {
         Arguments.of("automatic_door", List.of("glass", "copper_block")),
         Arguments.of("barn_door", List.of("mangrove_planks", "birch_planks")),
         Arguments.of("barred_door", List.of("iron_block")),
-        Arguments.of("bone_door", List.of("bone_block_side", "bone_block_top")),
-        Arguments.of("deepslate_door", List.of("deepslate", "deepslate_tiles")),
+        Arguments.of("bone_door", List.of("bone_block_side", "polished_deepslate")),
+        Arguments.of("deepslate_door", List.of("deepslate", "polished_deepslate")),
         Arguments.of("drawbridge_door", List.of("spruce_planks", "dark_oak_planks")),
-        Arguments.of("dutch_door", List.of("oak_planks", "spruce_planks")),
+        Arguments.of("dutch_door", List.of("oak_planks", "dark_oak_planks", "stripped_oak_log")),
         Arguments.of("gilded_blackstone_door", List.of("polished_blackstone", "gold_block")),
         Arguments.of("glass_door", List.of("glass", "oak_planks")),
-        Arguments.of("gold_door", List.of("gold_block", "raw_gold_block")),
+        Arguments.of("gold_door", List.of("gold_block")),
         Arguments.of("ice_door", List.of("ice", "packed_ice")),
         Arguments.of("keep_door", List.of("dark_oak_planks")),
         Arguments.of("mushroom_door", List.of("red_mushroom_block", "mushroom_stem")),
         Arguments.of("netherite_door", List.of("netherite_block")),
-        Arguments.of("pet_door", List.of("oak_planks", "spruce_planks")),
+        Arguments.of("pet_door", List.of("jungle_planks", "stripped_jungle_log")),
         Arguments.of("portcullis_door", List.of("dark_oak_planks", "anvil")),
-        Arguments.of("porthole_door", List.of("spruce_planks", "glass", "copper_block")),
+        Arguments.of("porthole_door", List.of("spruce_planks", "glass")),
         Arguments.of("prismarine_door", List.of("prismarine", "sea_lantern")),
         Arguments.of("purpur_door", List.of("purpur_block", "end_rod")),
         Arguments.of("quartz_door", List.of("quartz_block_bottom")),
@@ -136,51 +124,25 @@ class VanillaMaterialTexturesTest {
         Arguments.of("sandstone_door", List.of("sandstone_top", "cut_sandstone")),
         Arguments.of("screen_door", List.of("birch_planks")),
         Arguments.of("sculk_door", List.of("sculk")),
-        Arguments.of("shoji_door", List.of("cherry_planks", "stripped_mangrove_log")),
+        Arguments.of("shoji_door", List.of("spruce_planks", "stripped_dark_oak_log")),
         Arguments.of("tuff_brick_door", List.of("tuff_bricks", "copper_block")),
         Arguments.of("vault_door", List.of("iron_block")),
-        Arguments.of("windowed_door", List.of("oak_planks", "glass", "stripped_oak_log")),
+        Arguments.of("windowed_door", List.of("oak_planks", "glass", "spruce_planks")),
         Arguments.of("wrought_iron_door", List.of("anvil")));
   }
 
   private static Stream<Arguments> blockMaterials() {
     return Stream.of(
-        Arguments.of("glass_hatch_inner_inner", "glass"),
-        Arguments.of("iron_hatch_inner_inner", "iron_block"),
-        Arguments.of("oak_hatch_inner_inner", "oak_planks"),
+        Arguments.of("glass_hatch", "glass"),
+        Arguments.of("iron_hatch", "iron_block"),
+        Arguments.of("oak_hatch", "oak_planks"),
         Arguments.of("vault_hatch_inner_inner", "iron_block"),
         Arguments.of("locksmith_bench", "oak_planks"));
   }
 
   private static Stream<Arguments> quadPanels() {
     return Stream.of(
-        Arguments.of("automatic_door_middle_inner"),
-        Arguments.of("gilded_blackstone_door_middle_inner_left"),
-        Arguments.of("gilded_blackstone_door_middle_inner_right"),
-        Arguments.of("glass_door_middle_inner_left"),
-        Arguments.of("glass_hatch_inner_inner"),
-        Arguments.of("gold_door_middle_inner_left"),
-        Arguments.of("gold_door_middle_inner_right"),
-        Arguments.of("iron_hatch_inner_inner"),
-        Arguments.of("netherite_door_middle_inner_left"),
-        Arguments.of("stained_glass_door_lead_middle_inner_left"),
-        Arguments.of("vault_door_middle_inner_left"),
-        Arguments.of("vault_hatch_inner_inner"));
-  }
-
-  private static Stream<Arguments> glintCells() {
-    return Stream.of(
-        Arguments.of("automatic_door_top_first"),
-        Arguments.of("automatic_door_bottom_last"),
-        Arguments.of("glass_door_top_first_left"),
-        Arguments.of("glass_door_top_only_right"),
-        Arguments.of("glass_hatch_last_first"),
-        Arguments.of("glass_hatch_only_only"),
-        Arguments.of("porthole_door_top_last_left"),
-        Arguments.of("porthole_door_top_only_left"),
-        Arguments.of("stained_glass_door_lead_top_first_left"),
-        Arguments.of("windowed_door_top_first_left"),
-        Arguments.of("windowed_door_top_only_left"));
+        Arguments.of("vault_door_middle_inner_left"), Arguments.of("vault_hatch_inner_inner"));
   }
 
   private static boolean isGlint(final JsonObject face) {
@@ -214,6 +176,15 @@ class VanillaMaterialTexturesTest {
           .toList()
           .stream();
     }
+  }
+
+  private static Stream<Path> drawnModels() throws IOException {
+    final List<Path> models = new ArrayList<>(cellModels().toList());
+    ModDoors.DEFINITIONS.forEach(
+        definition -> models.addAll(DoorStyleResources.forDefinition(definition).leafPieces()));
+    ModHatches.DEFINITIONS.forEach(
+        definition -> models.addAll(new DoorStyleResources(definition.name(), null).leafPieces()));
+    return models.stream();
   }
 
   private static JsonObject modelAt(final Path file) throws IOException {
@@ -277,8 +248,12 @@ class VanillaMaterialTexturesTest {
   @MethodSource("blockMaterials")
   @DisplayName("a hatch and a block draw the vanilla material they are made of")
   void aHatchOrBlockDrawsItsVanillaMaterial(final String model, final String material) {
+    final DoorStyleResources resources = new DoorStyleResources(model, null);
     final Set<String> drawn =
-        DoorStyleResources.texturesDrawnBy(new DoorStyleResources(model, null).blockModel(model));
+        new TreeSet<>(DoorStyleResources.texturesDrawnBy(resources.blockModel(model)));
+    resources
+        .leafPieces()
+        .forEach(piece -> drawn.addAll(DoorStyleResources.texturesDrawnBy(piece)));
 
     assertTrue(drawn.contains(VANILLA_BLOCK + material), model + " does not draw " + material);
   }
@@ -318,7 +293,7 @@ class VanillaMaterialTexturesTest {
   @Test
   @DisplayName("a bordered vanilla texture is only ever drawn from inside its border")
   void aBorderedTextureIsDrawnFromInsideItsBorder() throws IOException {
-    final List<Path> models = cellModels().toList();
+    final List<Path> models = drawnModels().toList();
 
     assertFalse(models.isEmpty());
     for (final Path file : models) {
@@ -339,13 +314,6 @@ class VanillaMaterialTexturesTest {
                 }
               });
     }
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @MethodSource("glintCells")
-  @DisplayName("a clear pane shows a glint from the vanilla glass in a corner cell")
-  void aClearPaneShowsAGlintInACornerCell(final String name) throws IOException {
-    assertTrue(glintsIn(modelAt(BLOCK_MODELS.resolve(name + ".json"))) > 0, name);
   }
 
   @Test

@@ -133,8 +133,15 @@ class DoorStagerTest {
     DoorStager.stageDoor(stage, "swing", 1, 1, 0L, Opening.CLOSED, true, CellState.petFlap(state));
     assertEquals(2, stage.elements().size());
     final Map<String, Object> flap = stage.elements().get(1);
-    assertEquals(List.of(0L, 0L, angle), flap.get("rotation"));
-    assertEquals(List.of(1.5, 7.0, 8.0), flap.get("origin"));
+    assertEquals(List.of(-angle, 0L, 0L), flap.get("rotation"));
+    assertEquals(List.of(8.0, 7.0, 1.5), flap.get("origin"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"false, left, 90", "false, right, 90", "true, left, 180", "true, right, 0"})
+  void aComposedLeafTurnsLikeTheDoorItStandsIn(
+      final boolean opened, final String hingeSide, final long turn) {
+    assertEquals(turn, DoorStager.leafTurn(opened, hingeSide));
   }
 
   @Test

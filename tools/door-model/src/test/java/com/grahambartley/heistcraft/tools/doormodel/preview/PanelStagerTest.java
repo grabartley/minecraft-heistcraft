@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.heistcraft.tools.doormodel.families.PanelDoors;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;

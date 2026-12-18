@@ -27,33 +27,23 @@ class MaterialsExportTest {
   }
 
   @Test
-  void writesTheFiveTablesInOrderIntoANewFolder() {
+  void writesTheFourTablesInOrderIntoANewFolder() {
     assertEquals(
-        List.of("panels", "turned", "bordered", "dyes", "glint"),
-        new ArrayList<>(written().keySet()));
+        List.of("panels", "bordered", "dyes", "glint"), new ArrayList<>(written().keySet()));
   }
 
   @Test
   @SuppressWarnings("unchecked")
   void panelsAreSortedByStyleWithTheVanillaNamespace() {
     final Map<String, Object> panels = (Map<String, Object>) written().get("panels");
-    final List<String> keys = new ArrayList<>(panels.keySet());
-    assertEquals(31, keys.size());
-    assertEquals("amethyst_door", keys.get(0));
-    assertEquals("automatic_door", keys.get(1));
-    assertEquals("wrought_iron_door", keys.get(30));
-    assertEquals("minecraft:block/mangrove_planks", panels.get("barn_door"));
-    assertEquals("minecraft:block/anvil", panels.get("wrought_iron_door"));
+    assertEquals(List.of("saloon_door", "vault_door"), new ArrayList<>(panels.keySet()));
+    assertEquals("minecraft:block/iron_block", panels.get("vault_door"));
   }
 
   @Test
   @SuppressWarnings("unchecked")
   void listsHoldTheTables() {
     final Map<String, Object> values = written();
-    assertEquals(
-        List.of(
-            "barn_door", "dutch_door", "keep_door", "pet_door", "porthole_door", "windowed_door"),
-        values.get("turned"));
     assertEquals(DoorMaterials.DYES, values.get("dyes"));
     final List<Object> bordered = (List<Object>) values.get("bordered");
     assertEquals(31, bordered.size());
@@ -69,7 +59,7 @@ class MaterialsExportTest {
     final Path file = dir.resolve("door_materials.json");
     MaterialsExport.write(file);
     final String text = Files.readString(file);
-    assertTrue(text.startsWith("{\n  \"panels\": {\n    \"amethyst_door\": "));
+    assertTrue(text.startsWith("{\n  \"panels\": {\n    \"saloon_door\": "));
     assertTrue(text.endsWith("}\n"));
   }
 

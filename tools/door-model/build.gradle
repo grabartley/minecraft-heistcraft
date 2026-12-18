@@ -71,10 +71,10 @@ def doorModelTask = { String name, String text, List<String> params ->
 }
 
 doorModelTask('sliceDoor',
-	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges.',
-	['style', 'assets', 'project', 'profile', 'noPanel', 'framed', 'cull', 'head'])
+	'Slices a door project into its cell block models, then pulls frame ends in off the outer edges. Refuses a style that has a recipe.',
+	['style', 'assets', 'project', 'recipe'])
 doorModelTask('composeDoor',
-	'Composes a door style from its recipe into whole leaf models, one set per leaf size.',
+	'Composes a door style from its recipe into whole leaf models, one set per leaf size, and writes its blockstate.',
 	['style', 'assets', 'recipe'])
 doorModelTask('doorEdges',
 	'Pulls frame ends in off the outer edges of every door cell model. Safe to run twice.',

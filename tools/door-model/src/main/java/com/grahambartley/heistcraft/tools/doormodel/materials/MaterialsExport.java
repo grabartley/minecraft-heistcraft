@@ -22,7 +22,6 @@ public final class MaterialsExport {
     glint.put("short", DoorMaterials.GLINT_SHORT);
     final Map<String, Object> values = new LinkedHashMap<>();
     values.put("panels", panels);
-    values.put("turned", DoorMaterials.TURNED.stream().sorted().toList());
     values.put("bordered", DoorMaterials.BORDERED.stream().sorted().toList());
     values.put("dyes", DoorMaterials.DYES);
     values.put("glint", glint);

@@ -14,6 +14,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import net.minecraft.block.Block;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -201,16 +203,20 @@ class DoorStyleResourcesTest {
         dye == DoorDye.UNDYED
             ? "minecraft:block/glass"
             : "minecraft:block/" + dye.asString() + "_stained_glass";
-    final String prefix = "stained_glass_door_" + dye.asString() + "_";
-    final List<Path> models =
+    final String folder = dye == DoorDye.UNDYED ? "stained_glass_door" : dye.asString();
+    final List<Path> pieces =
         new DoorStyleResources("stained_glass_door", DoorKind.DYED)
-            .blockModels().stream()
-                .filter(model -> model.getFileName().toString().startsWith(prefix))
+            .leafPieces().stream()
+                .filter(piece -> piece.getParent().getFileName().toString().equals(folder))
                 .toList();
 
-    assertFalse(models.isEmpty(), "no models for " + dye);
-    for (final Path model : models) {
-      assertEquals(List.of(expected), DoorStyleResources.texturesNamedBy(model), model.toString());
+    assertFalse(pieces.isEmpty(), "no pieces for " + dye);
+    final Set<String> glass = new TreeSet<>();
+    for (final Path piece : pieces) {
+      DoorStyleResources.texturesNamedBy(piece).stream()
+          .filter(texture -> texture.startsWith("minecraft:") && texture.endsWith("glass"))
+          .forEach(glass::add);
     }
+    assertEquals(Set.of(expected), glass, dye + " draws other glass");
   }
 }

@@ -25,7 +25,7 @@ public final class SaloonDoor implements DoorFamily {
     int written = 0;
     for (final String seg : SEGMENTS) {
       final Slots slots = new Slots();
-      final String cell = DoorMaterials.panelTexture(STYLE, seg, "only");
+      final String cell = DoorMaterials.panel(STYLE);
       final List<Map<String, Object>> elements =
           CellSlicer.cell(project, seg, "only", "z", slots).stream()
               .map(SaloonDoor::shifted)

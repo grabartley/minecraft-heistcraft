@@ -21,7 +21,8 @@ class HatchResourcesTest {
   private static final Path ROOT = Path.of("src/main/resources");
   private static final Path ASSETS = ROOT.resolve("assets").resolve(HeistCraft.MOD_ID);
   private static final Path DATA = ROOT.resolve("data").resolve(HeistCraft.MOD_ID);
-  private static final int VARIANTS = 4 * 4 * 4 * 2;
+  private static final int SLICED_VARIANTS = 4 * 4 * 4 * 2;
+  private static final int COMPOSED_VARIANTS = 4 * 2;
   private static final String MOD_PREFIX = HeistCraft.MOD_ID + ":";
 
   static Stream<HatchDefinition> hatches() {
@@ -40,7 +41,9 @@ class HatchResourcesTest {
         read(ASSETS.resolve("blockstates").resolve(hatch.name() + ".json"))
             .getAsJsonObject("variants");
 
-    assertEquals(VARIANTS, variants.size());
+    final boolean composed =
+        Files.exists(ASSETS.resolve("door_leaves").resolve(hatch.name() + ".json"));
+    assertEquals(composed ? COMPOSED_VARIANTS : SLICED_VARIANTS, variants.size());
     for (final String key : variants.keySet()) {
       final String model =
           variants.getAsJsonObject(key).get("model").getAsString().substring(MOD_PREFIX.length());

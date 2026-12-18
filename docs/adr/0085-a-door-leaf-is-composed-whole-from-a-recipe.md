@@ -18,13 +18,13 @@ A kit cannot fix this. A real door changes with its size: a taller door has more
 
 **The leaf is written as pieces, one per cell, and an index.** A block model element cannot be wider than three blocks, so a whole leaf cannot be one model file. The composed leaf is cut at each cell seam, as the slicer always did, and each cell is written to `models/block/leaf/<style>/`. A piece is named by a hash of what it holds, so the many cells that match share one file. `door_leaves/<style>.json` lists the pieces of every leaf size for each hinge.
 
-**The game draws the pieces the index names.** The client reads every index when models load. The swinging door renderer asks for the piece of each cell by style, leaf size, cell and hinge, turns it to the door's facing, and shades each face by where it then points. The sliding door renderer does the same for a sliding, parting or rising panel: it turns the piece along the door's wall, turns the cell's cut into the piece's own frame, and tints the dyed faces with the door's dye. A style with no index, or a door bigger than the index covers, draws its blockstate cell models as before. The blockstate models stay for break particles and for that fallback.
+**The game draws the pieces the index names.** The client reads every index when models load. The swinging door renderer asks for the piece of each cell by style, leaf size, cell and hinge, turns it to the door's facing, and shades each face by where it then points. The sliding door renderer does the same for a sliding, parting or rising panel: it turns the piece along the door's wall, turns the cell's cut into the piece's own frame, and tints the dyed faces with the door's dye. A door bigger than the index covers draws the pieces of the largest leaf: the two outer cells at each side keep their place and the centre cell repeats between them. A composed style.s blockstate draws nothing but the particle the block breaks into, and the style has no cell models.
 
 **What ADR 0047 and ADR 0064 decided about materials still holds.** Vanilla materials draw vanilla textures by reference ([ADR 0063](0063-vanilla-materials-draw-vanilla-textures.md)), a bordered tile is still drawn from its middle in 8 pixel quads, metal hardware still reads the shared sheet, and a glass pane still gets one glint. The composer writes its pieces through the same model writer as the slicer, so these come for free.
 
 **Collision, outlines, placement, locks and clips do not change.** Only what is drawn changes.
 
-**The keep door, gold door and glass door are the first three recipes.** Every other style keeps its sliced cells until it gets a recipe. The vault door is finished and is never given one.
+**The keep door, gold door and glass door were the first three recipes.** Every swinging door, panel door and hatch followed. The vault hatch and the saloon, bookshelf and camouflage doors stay sliced, because each is a shape of its own rather than a leaf. The vault door is finished and is never given one.
 
 ## Consequences
 
@@ -34,6 +34,6 @@ The drawbacks accepted:
 
 - **A swinging door is no longer modelled by hand in Blockbench.** Its look is limited to what the parts can say. A style that needs a new shape needs a new part in the composer first. Moving parts and every other model are still made in Blockbench.
 - **More model files.** One file per cell would be 420 per style. Sharing by hash brings the keep door to 380, the gold door to 264 and the glass door to 159. A style with more detail in it shares less.
-- **Two ways to draw a door until every style has a recipe.** The fallback also stays for doors wider or taller than five, which a server can allow in its settings. Those still repeat the middle cell.
+- **Two ways to draw a door.** The vault door, the vault hatch and the saloon, bookshelf and camouflage doors keep their sliced cells. A door wider or taller than five, which a server can allow in its settings, repeats the centre cell of the largest leaf.
 - **A piece is lit from its own cell.** The old path lit a face on a cell's edge from the block beside it. The new path does not, so a leaf's edge is never black against a wall, and it also never picks up the light of the block beside it.
 - **Leaves do not know about each other.** Both leaves of a double door are the same leaf mirrored, so the two meeting stiles read as one wide stile.

@@ -1,11 +1,14 @@
 package com.grahambartley.heistcraft.tools.doormodel.preview;
 
-import com.grahambartley.heistcraft.tools.doormodel.families.DutchDoor;
-import com.grahambartley.heistcraft.tools.doormodel.families.PetDoor;
+import java.util.List;
 import java.util.Map;
 
 @FunctionalInterface
 public interface CellState {
+
+  String DUTCH_DOOR = "dutch_door";
+  String PET_DOOR = "pet_door";
+  List<String> FLAPS = List.of("shut", "forward", "back");
 
   CellState NONE = (want, row, column, width, height) -> {};
 
@@ -13,8 +16,8 @@ public interface CellState {
 
   static CellState forStyle(final String style, final String flap) {
     return switch (style) {
-      case DutchDoor.STYLE -> dutchSplit();
-      case PetDoor.STYLE -> petFlap(flap);
+      case DUTCH_DOOR -> dutchSplit();
+      case PET_DOOR -> petFlap(flap);
       default -> NONE;
     };
   }

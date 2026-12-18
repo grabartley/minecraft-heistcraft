@@ -3,10 +3,9 @@ package com.grahambartley.heistcraft.tools.doormodel.hatch;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.tools.common.JsonWriter;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -21,24 +20,21 @@ class HatchBlockstateTest {
   }
 
   @Test
-  void writesTheSameFileAsThePythonSlicer() throws NoSuchAlgorithmException {
-    final String text = JsonWriter.indented(HatchBlockstate.variants("oak_hatch")) + "\n";
+  void writesTheShippedVaultHatchBlockstate() throws IOException {
     assertEquals(
-        "6bd4be6341d6dd78b8d04d4d5413f8a617aa7d43e0c3d2b3d273548c2efd0e97",
-        HexFormat.of()
-            .formatHex(
-                MessageDigest.getInstance("SHA-256")
-                    .digest(text.getBytes(StandardCharsets.UTF_8))));
+        Files.readString(
+            Path.of("../../src/main/resources/assets/heistcraft/blockstates/vault_hatch.json")),
+        JsonWriter.indented(HatchBlockstate.variants("vault_hatch")) + "\n");
   }
 
   @Test
   void coversEveryFacingCellAndOpenState() {
-    assertEquals(128, variants("oak_hatch").size());
+    assertEquals(128, variants("vault_hatch").size());
   }
 
   @Test
   void ordersVariantsByFacingThenColumnThenRowThenShutBeforeOpen() {
-    final List<String> keys = List.copyOf(variants("oak_hatch").keySet());
+    final List<String> keys = List.copyOf(variants("vault_hatch").keySet());
     assertEquals(
         List.of(
             "column=first,facing=east,open=false,row=first",
@@ -61,5 +57,22 @@ class HatchBlockstateTest {
     final Map<String, Object> expected =
         y < 0 ? Map.of("model", model) : Map.of("model", model, "y", y);
     assertEquals(expected, variants("birch_hatch").get(key));
+  }
+
+  @SuppressWarnings("unchecked")
+  @ParameterizedTest
+  @CsvSource({"east, -1", "south, 90", "west, 180", "north, 270"})
+  void aComposedHatchDrawsOnlyItsHingeTurnedToFace(final String facing, final long y) {
+    final Map<String, Object> variants =
+        (Map<String, Object>) HatchBlockstate.composed("oak_hatch").get("variants");
+    assertEquals(8, variants.size());
+    assertEquals(
+        Map.of("model", "heistcraft:block/oak_hatch"),
+        variants.get("facing=" + facing + ",open=false"));
+    assertEquals(
+        y < 0
+            ? Map.of("model", "heistcraft:block/oak_hatch_hinge")
+            : Map.of("model", "heistcraft:block/oak_hatch_hinge", "y", y),
+        variants.get("facing=" + facing + ",open=true"));
   }
 }

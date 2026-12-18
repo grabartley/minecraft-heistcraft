@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.tools.doormodel.materials;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,25 +13,24 @@ class DoorMaterialsTest {
 
   @ParameterizedTest
   @CsvSource({
-    "barn_door, top, only, minecraft:block/mangrove_planks",
-    "sandstone_door, bottom, first, minecraft:block/sandstone_top",
-    "wrought_iron_door, middle, last, minecraft:block/anvil",
-    "oak_vault_door, middle, inner, heistcraft:block/oak_vault_door_middle_inner",
-    "unknown, bottom, only, heistcraft:block/unknown_bottom_only"
+    "saloon_door, minecraft:block/jungle_planks",
+    "vault_door, minecraft:block/iron_block"
   })
-  void panelTextureUsesTheVanillaPanelOrTheStylesOwnCellTexture(
-      final String style, final String seg, final String col, final String expected) {
-    assertEquals(expected, DoorMaterials.panelTexture(style, seg, col));
+  void panelIsTheVanillaTileOfAStyleTheSlicerDraws(final String style, final String expected) {
+    assertEquals(expected, DoorMaterials.panel(style));
   }
 
   @Test
-  void tablesHoldThePythonEntries() {
-    assertEquals(31, DoorMaterials.PANELS.size());
-    assertEquals(31, DoorMaterials.BORDERED.size());
+  void aStyleWithNoPanelIsRefused() {
     assertEquals(
-        Set.of(
-            "barn_door", "dutch_door", "keep_door", "pet_door", "porthole_door", "windowed_door"),
-        DoorMaterials.TURNED);
+        "No panel material for keep_door",
+        assertThrows(IllegalArgumentException.class, () -> DoorMaterials.panel("keep_door"))
+            .getMessage());
+  }
+
+  @Test
+  void borderedHoldsThirtyOneTiles() {
+    assertEquals(31, DoorMaterials.BORDERED.size());
   }
 
   @Test

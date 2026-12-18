@@ -22,7 +22,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class DoorHingesTest {
 
   private static final Path BLOCKSTATE =
-      new DoorStyleResources("glass_door", DoorKind.MULTI_BLOCK).blockstate();
+      new DoorStyleResources("vault_door", DoorKind.VAULT).blockstate();
   private static final Direction UNROTATED_HINGE_SIDE = Direction.NORTH;
   private static final int QUARTER_TURN = 90;
 

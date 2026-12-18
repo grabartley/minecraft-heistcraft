@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import com.grahambartley.heistcraft.tools.common.JsonWriter;
+import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchBlockstate;
 import com.grahambartley.heistcraft.tools.doormodel.slice.BlockModels;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,7 +21,8 @@ import java.util.stream.Stream;
 
 public final class LeafWriter {
 
-  public static final String MODELS = "models/block/leaf";
+  private static final String BLOCK_MODELS = "models/block";
+  public static final String MODELS = BLOCK_MODELS + "/leaf";
   public static final String INDEXES = "door_leaves";
   private static final int NAME_LENGTH = 12;
 
@@ -72,10 +74,22 @@ public final class LeafWriter {
       index.put(DyedLeaves.KEY, DyedLeaves.COLOURS);
     }
     BlockModels.write(assets.resolve(INDEXES).resolve(style + ".json"), index);
+    BlockModels.write(
+        assets.resolve(BLOCK_MODELS).resolve(style + ".json"),
+        Map.of("textures", Map.of("particle", particle)));
     if (frame == LeafFrame.FLAT) {
       HatchModels.write(style, particle, Spec.child(recipe, "rail"), wholeLeaf, assets);
+      BlockModels.writeIndented(blockstate(assets, style), HatchBlockstate.composed(style));
+    } else {
+      BlockModels.writeIndented(
+          blockstate(assets, style),
+          Map.of("variants", Map.of("", Map.of("model", "heistcraft:block/" + style))));
     }
     return pieces.size();
+  }
+
+  private static Path blockstate(final Path assets, final String style) {
+    return assets.resolve("blockstates").resolve(style + ".json");
   }
 
   private static Map<String, Object> flaps(

@@ -8,29 +8,22 @@ public final class SwingPanel {
 
   private SwingPanel() {}
 
-  public static Map<String, Object> panel(
-      final String seg, final String slot, final boolean turned, final boolean framed) {
+  public static Map<String, Object> panel(final String seg, final String slot) {
     final String texture = "#" + slot;
     final Map<String, Object> faces = new LinkedHashMap<>();
     faces.put("west", face(List.of(0L, 0L, 16L, 16L), texture));
     faces.put("east", face(List.of(16L, 0L, 0L, 16L), texture));
-    if (turned) {
-      ((Map<String, Object>) faces.get("west")).put("rotation", 90L);
-      ((Map<String, Object>) faces.get("east")).put("rotation", 90L);
+    faces.put("north", face(List.of(3L, 0L, 0L, 16L), texture));
+    faces.put("south", face(List.of(0L, 0L, 3L, 16L), texture));
+    if (seg.equals("bottom")) {
+      final Map<String, Object> down = face(List.of(16L, 13L, 0L, 16L), texture);
+      down.put("cullface", "down");
+      faces.put("down", down);
     }
-    if (!framed) {
-      faces.put("north", face(List.of(3L, 0L, 0L, 16L), texture));
-      faces.put("south", face(List.of(0L, 0L, 3L, 16L), texture));
-      if (seg.equals("bottom")) {
-        final Map<String, Object> down = face(List.of(16L, 13L, 0L, 16L), texture);
-        down.put("cullface", "down");
-        faces.put("down", down);
-      }
-      if (seg.equals("top")) {
-        final Map<String, Object> up = face(List.of(16L, 13L, 0L, 16L), texture);
-        up.put("cullface", "up");
-        faces.put("up", up);
-      }
+    if (seg.equals("top")) {
+      final Map<String, Object> up = face(List.of(16L, 13L, 0L, 16L), texture);
+      up.put("cullface", "up");
+      faces.put("up", up);
     }
     final Map<String, Object> panel = new LinkedHashMap<>();
     panel.put("from", List.of(0L, 0L, 0L));

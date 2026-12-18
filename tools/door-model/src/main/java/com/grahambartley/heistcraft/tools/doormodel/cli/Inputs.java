@@ -9,6 +9,7 @@ final class Inputs {
 
   static final String SHIPPED_ASSETS = "src/main/resources/assets/heistcraft";
   static final String DOOR_EXAMPLE = "barn_door";
+  static final String SLICED_DOOR_EXAMPLE = "vault_door";
   static final String HATCH_EXAMPLE = "oak_hatch";
   static final String SLICED_HATCH_EXAMPLE = "vault_hatch";
   static final String RECIPES = "tools/door-model/recipes";

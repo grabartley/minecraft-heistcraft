@@ -10,6 +10,18 @@ public final class HatchBlockstate {
 
   private HatchBlockstate() {}
 
+  public static Map<String, Object> composed(final String style) {
+    final Map<String, Object> variants = new LinkedHashMap<>();
+    for (int i = 0; i < FACINGS.size(); i++) {
+      final String facing = FACINGS.get(i);
+      variants.put("facing=" + facing + ",open=false", model("heistcraft:block/" + style, 0));
+      variants.put(
+          "facing=" + facing + ",open=true",
+          model("heistcraft:block/" + style + "_hinge", i * 90L));
+    }
+    return Map.of("variants", variants);
+  }
+
   public static Map<String, Object> variants(final String style) {
     final Map<String, Object> variants = new LinkedHashMap<>();
     for (int i = 0; i < FACINGS.size(); i++) {

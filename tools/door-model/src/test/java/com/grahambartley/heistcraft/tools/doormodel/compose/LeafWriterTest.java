@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
+import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchBlockstate;
 import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchDisplay;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Docs;
 import java.io.IOException;
@@ -130,6 +131,9 @@ class LeafWriterTest {
     assertEquals("heistcraft:block/leaf/test_hatch/" + wholeLeaf, item.get("parent"));
     assertEquals(HatchDisplay.DISPLAY.keySet(), Docs.map(item.get("display")).keySet());
     assertTrue(Files.isRegularFile(assets.resolve("models/block/test_hatch_hinge.json")));
+    final Map<String, Object> variants =
+        Docs.map(JsonReader.object(assets.resolve("blockstates/test_hatch.json")).get("variants"));
+    assertEquals(HatchBlockstate.composed("test_hatch").get("variants"), variants);
   }
 
   @Test
@@ -137,6 +141,17 @@ class LeafWriterTest {
     LeafWriter.write("test_door", RECIPE, assets);
     assertFalse(Files.exists(assets.resolve("models/item/test_door.json")));
     assertFalse(Files.exists(assets.resolve("models/block/test_door_hinge.json")));
+  }
+
+  @Test
+  void aStandingRecipeDrawsNothingFromItsBlockstateButItsParticle(@TempDir final Path assets) {
+    LeafWriter.write("test_door", RECIPE, assets);
+    assertEquals(
+        Map.of("variants", Map.of("", Map.of("model", "heistcraft:block/test_door"))),
+        JsonReader.object(assets.resolve("blockstates/test_door.json")));
+    assertEquals(
+        Map.of("textures", Map.of("particle", RECIPE.get("particle"))),
+        JsonReader.object(assets.resolve("models/block/test_door.json")));
   }
 
   @Test

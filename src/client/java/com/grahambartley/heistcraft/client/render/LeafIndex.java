@@ -17,7 +17,12 @@ import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
 
 public record LeafIndex(
-    String style, Map<String, List<String>> grids, Map<String, List<String>> flaps, boolean dyed) {
+    String style,
+    Map<String, List<String>> grids,
+    Map<String, List<String>> flaps,
+    boolean dyed,
+    int widest,
+    int tallest) {
 
   private static final String FOLDER = "block/leaf/";
   private static final String FLAP = "flap";
@@ -32,6 +37,8 @@ public record LeafIndex(
   public static LeafIndex parse(final String style, final JsonObject json) {
     final Map<String, List<String>> grids = new HashMap<>();
     final Map<String, List<String>> flaps = new HashMap<>();
+    int widest = 0;
+    int tallest = 0;
     final List<DoorHinge> hinged =
         !json.has(HINGED) || json.get(HINGED).getAsBoolean()
             ? List.of(DoorHinge.values())
@@ -39,15 +46,18 @@ public record LeafIndex(
     for (final Map.Entry<String, JsonElement> size : json.getAsJsonObject("sizes").entrySet()) {
       final JsonObject hinges = size.getValue().getAsJsonObject();
       final JsonObject flap = hinges.getAsJsonObject(FLAP);
+      final int[] sides = sides(size.getKey());
+      widest = Math.max(widest, sides[0]);
+      tallest = Math.max(tallest, sides[1]);
       for (final DoorHinge hinge : hinged) {
         final String key = key(size.getKey(), hinge);
-        grids.put(key, names(hinges, hinge, cells(size.getKey()), style, size.getKey()));
+        grids.put(key, names(hinges, hinge, sides[0] * sides[1], style, size.getKey()));
         if (flap != null) {
-          flaps.put(key, names(flap, hinge, width(size.getKey()), style, size.getKey()));
+          flaps.put(key, names(flap, hinge, sides[0], style, size.getKey()));
         }
       }
     }
-    return new LeafIndex(style, grids, flaps, dyed(json, style));
+    return new LeafIndex(style, grids, flaps, dyed(json, style), widest, tallest);
   }
 
   public Optional<Identifier> piece(
@@ -57,10 +67,14 @@ public record LeafIndex(
       final int row,
       final DoorHinge hinge,
       final DoorDye dye) {
-    if (column < 0 || column >= leafWidth) {
+    if (column < 0 || column >= leafWidth || row < 0 || row >= height) {
       return Optional.empty();
     }
-    return at(grids.get(key(leafWidth + "x" + height, hinge)), row * leafWidth + column, dye);
+    final int width = Math.min(leafWidth, widest);
+    return at(
+        grids.get(key(width + "x" + Math.min(height, tallest), hinge)),
+        fitted(row, height, tallest) * width + fitted(column, leafWidth, widest),
+        dye);
   }
 
   public Optional<Identifier> flapPiece(
@@ -69,7 +83,13 @@ public record LeafIndex(
       final int column,
       final DoorHinge hinge,
       final DoorDye dye) {
-    return at(flaps.get(key(leafWidth + "x" + height, hinge)), column, dye);
+    if (column < 0 || column >= leafWidth) {
+      return Optional.empty();
+    }
+    return at(
+        flaps.get(key(Math.min(leafWidth, widest) + "x" + Math.min(height, tallest), hinge)),
+        fitted(column, leafWidth, widest),
+        dye);
   }
 
   public List<Identifier> pieces() {
@@ -82,6 +102,18 @@ public record LeafIndex(
     return (dyed ? Arrays.stream(DoorDye.values()) : Stream.of(DoorDye.UNDYED))
         .flatMap(dye -> names.stream().map(name -> id(name, dye)))
         .toList();
+  }
+
+  static int fitted(final int cell, final int cells, final int largest) {
+    if (cells <= largest) {
+      return cell;
+    }
+    final int edge = largest / 2;
+    final int fromFarEnd = cells - 1 - cell;
+    if (cell < edge) {
+      return cell;
+    }
+    return fromFarEnd < edge ? largest - 1 - fromFarEnd : edge;
   }
 
   private Optional<Identifier> at(final List<String> names, final int cell, final DoorDye dye) {
@@ -129,15 +161,6 @@ public record LeafIndex(
     final List<String> grid = new ArrayList<>(names.size());
     names.forEach(name -> grid.add(name.getAsString()));
     return List.copyOf(grid);
-  }
-
-  private static int cells(final String size) {
-    final int[] sides = sides(size);
-    return sides[0] * sides[1];
-  }
-
-  private static int width(final String size) {
-    return sides(size)[0];
   }
 
   private static int[] sides(final String size) {

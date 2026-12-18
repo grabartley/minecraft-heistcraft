@@ -1,8 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.cli;
 
 import com.grahambartley.heistcraft.tools.doormodel.compose.DyedLeaves;
-import com.grahambartley.heistcraft.tools.doormodel.families.DutchDoor;
-import com.grahambartley.heistcraft.tools.doormodel.families.StainedGlassDoor;
+import com.grahambartley.heistcraft.tools.doormodel.preview.CellState;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.heistcraft.tools.doormodel.preview.ModelSwap;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Opening;
@@ -12,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 final class PreviewArgs {
+
+  private static final String STAINED_GLASS_DOOR = "stained_glass_door";
 
   private PreviewArgs() {}
 
@@ -55,8 +56,8 @@ final class PreviewArgs {
       case "false" -> Opening.CLOSED;
       case "true" -> Opening.OPEN;
       case "upper" -> {
-        if (!style.equals(DutchDoor.STYLE)) {
-          throw new UsageException("-Popen=upper is for " + DutchDoor.STYLE + " only.");
+        if (!style.equals(CellState.DUTCH_DOOR)) {
+          throw new UsageException("-Popen=upper is for " + CellState.DUTCH_DOOR + " only.");
         }
         yield Opening.UPPER;
       }
@@ -68,8 +69,8 @@ final class PreviewArgs {
     if (!args.given("dyes")) {
       return List.of();
     }
-    if (!style.equals(StainedGlassDoor.STYLE)) {
-      throw new UsageException("-Pdyes is for " + StainedGlassDoor.STYLE + " only.");
+    if (!style.equals(STAINED_GLASS_DOOR)) {
+      throw new UsageException("-Pdyes is for " + STAINED_GLASS_DOOR + " only.");
     }
     final List<String> dyes = List.of(args.required("dyes", "red,blue,undyed").split(",", -1));
     for (final String dye : dyes) {

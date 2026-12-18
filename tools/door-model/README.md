@@ -1,6 +1,6 @@
 # Door model tools
 
-This Gradle module composes a swinging door's leaves from its recipe, turns any other door's or hatch's Blockbench project into the block models the mod ships, and builds preview `.bbmodel` files from those shipped models so they can be rendered and reviewed. It also draws `door_hardware.png`. The `door-model` skill in `.claude/skills/door-model/` describes how a door is modelled. This file covers the tools.
+This Gradle module composes each door and hatch from its recipe into whole leaf models, slices the few doors and the hatch that have no recipe from their Blockbench projects, and builds preview `.bbmodel` files from those shipped models so they can be rendered and reviewed. It also draws `door_hardware.png`. The `door-model` skill in `.claude/skills/door-model/` describes how a door is modelled. This file covers the tools.
 
 The module is plain Java with no Minecraft dependency. It is not part of the mod jar. You only need the JDK the mod already uses.
 
@@ -8,7 +8,7 @@ The module is plain Java with no Minecraft dependency. It is not part of the mod
 
 Every task is in the `heistcraft tools` group, so `./gradlew tasks --group "heistcraft tools"` lists them with a one line description.
 
-- Parameters are Gradle properties: `-Pstyle=barn_door`. A flag is on when given with no value (`-PnoPanel`) or `=true`. Any other parameter given with no value fails.
+- Parameters are Gradle properties: `-Pstyle=barn_door`. A flag is on when given with no value (`-PnoSplit`) or `=true`. Any other parameter given with no value fails.
 - A missing or bad parameter fails the task with a message that names it and shows an example, such as `Missing -Pstyle. For example: -Pstyle=barn_door`.
 - Relative paths are read from the repo root, so the tasks work from any folder.
 - `-Passets` defaults to the repo's `src/main/resources/assets/heistcraft`. Point it at a copy to try a change without touching what ships.
@@ -36,12 +36,11 @@ No parameters. Unpacks the vanilla block textures and block models from the Mine
 |---|---|---|
 | `out` | `~/blockbench/heistcraft/door_materials.json` | Where to write the file |
 
-Writes the material tables the slicer uses, as JSON, so scripts that write cubes into a project can read them instead of keeping their own copy:
+Writes the material tables the slicer and composer use, as JSON, so scripts that write cubes into a project can read them instead of keeping their own copy:
 
 | Key | What it holds |
 |---|---|
-| `panels` | Style to the vanilla texture its panel and particle use. A style not listed uses its own `heistcraft:block/<style>_<segment>_<column>` texture |
-| `turned` | Styles whose planks run upright |
+| `panels` | Each sliced style to the vanilla texture its panel and particle use |
 | `bordered` | Vanilla textures with a border round their edge, which the slicer draws from their middle |
 | `dyes` | The 16 dye names in vanilla order |
 | `glint` | The two material names a glass glint is drawn with: `long` and `short` |
@@ -60,7 +59,7 @@ Writes the material tables the slicer uses, as JSON, so scripts that write cubes
 | `assets` | the repo's assets | Assets folder to write into |
 | `recipe` | `tools/door-model/recipes/<style>.json` | The recipe to compose |
 
-Composes a whole leaf for every size from one by two to five by five. A recipe with `"flat": true` is a hatch: its leaf lies down and comes in every size from one by one, with one hinge. A hatch also gets its rail, `<assets>/models/block/<style>_hinge.json`, riveted with the `studs` material when the recipe has `"rail": {"studs": ...}`, and its item model, `<assets>/models/item/<style>.json`, which shows the one by one leaf. A recipe with `"hinged": false`, such as a panel door, gets one leaf per size, listed as the left hinge, and the index says `"hinged": false`. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. A recipe with a `flap` list also gets, for each leaf size and hinge, a flap cut of the bottom cell in every column, listed under `flap` in the index. The game draws it on the cell the pet flap sits in. A recipe with `dyes` also gets a child of every piece for each of the 16 dyes, in `leaf/<style>/<dye>/`, with the `from` texture swapped for the `to` texture, `<dye>` filled in. The index lists the dyes, and the game draws the child for the dye of the door. It prints `<style>: wrote <n> leaf pieces`.
+Composes a whole leaf for every size from one by two to five by five. A recipe with `"flat": true` is a hatch: its leaf lies down and comes in every size from one by one, with one hinge. A hatch also gets its rail, `<assets>/models/block/<style>_hinge.json`, riveted with the `studs` material when the recipe has `"rail": {"studs": ...}`, and its item model, `<assets>/models/item/<style>.json`, which shows the one by one leaf. A recipe with `"hinged": false`, such as a panel door, gets one leaf per size, listed as the left hinge, and the index says `"hinged": false`. It cuts each leaf at its cell seams, pulls proud parts in off the outer edges, and writes the pieces to `<assets>/models/block/leaf/<style>/`, deleting that style's old pieces first. A piece is named by a hash of what it holds, so cells that match share one file. `<assets>/door_leaves/<style>.json` lists the pieces of each leaf size for each hinge, bottom row first and hinge column first. The game and `previewDoor` both read that index. A recipe with a `flap` list also gets, for each leaf size and hinge, a flap cut of the bottom cell in every column, listed under `flap` in the index. The game draws it on the cell the pet flap sits in. A recipe with `dyes` also gets a child of every piece for each of the 16 dyes, in `leaf/<style>/<dye>/`, with the `from` texture swapped for the `to` texture, `<dye>` filled in. The index lists the dyes, and the game draws the child for the dye of the door. It also writes `<assets>/models/block/<style>.json`, which holds only the particle the block breaks into, and the style.s blockstate. A door.s blockstate has one variant that points at that model, because the game draws the pieces itself. A hatch.s points at that model when shut, and at its rail turned to face when open. It prints `<style>: wrote <n> leaf pieces`.
 
 A recipe that cannot be composed fails with the recipe's path and what is wrong, such as a part it does not know or a rail that does not fit a leaf. The `door-model` skill lists what a recipe may hold.
 
@@ -69,49 +68,27 @@ A recipe that cannot be composed fails with the recipe's path and what is wrong,
 ### sliceDoor
 
 ```bash
-./gradlew :tools:door-model:sliceDoor -Pstyle=netherite_door -Pframed
+./gradlew :tools:door-model:sliceDoor -Pstyle=vault_door
 ```
 
-Slices one door project into its cell block models under `<assets>/models/block`, then runs the edge pull-in (`doorEdges`) over every door cell model.
+Slices one door project into its cell block models under `<assets>/models/block`, then runs the edge pull-in (`doorEdges`) over every door cell model. Only the vault door and the families below are sliced. A style with a recipe is composed with `composeDoor`, so `sliceDoor` refuses it.
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `style` | required | The door style, such as `netherite_door` |
+| `style` | required | The door style, such as `vault_door` |
 | `assets` | the repo's assets | Assets folder to write into |
 | `project` | `~/blockbench/heistcraft/<style>/<style>.bbmodel` | The Blockbench project to slice |
-| `profile` | `swing` | `swing` for a door whose leaf runs along z, `panel` for a sliding, parting or rising door whose leaf runs along x |
-| `noPanel` | off | Swing doors only: leave out the textured panel, for a door made of bars |
-| `framed` | off | Swing doors only: the panel keeps only its two broad faces, because a frame drawn right through the leaf owns its edges |
-| `cull` | off | Drop every face another cube covers. Clear doors need this, because they would show the hidden faces |
-| `head` | `0` | Panel doors only: the fraction of a block at the top that stays put when the door opens. A top row cube below the cut line loses its down face |
+| `recipe` | `tools/door-model/recipes/<style>.json` | If a recipe is here, the style is composed and `sliceDoor` refuses it |
 
-A swing door writes four files per cell: `<style>_<segment>_<column>_left.json`, `_right.json` (the mirror), and `_left_open.json` and `_right_open.json`, which point at the other hinge's closed model. A panel door writes one `<style>_<segment>_<column>.json` per cell. It prints `<style>: wrote <n> models; edge pull-in changed <m> models`.
+A plain door, such as the vault door, gets the panel its style names in `DoorMaterials` behind every cell, and writes four files per cell: `<style>_<segment>_<column>_left.json`, `_right.json` (the mirror), and `_left_open.json` and `_right_open.json`, which point at the other hinge's closed model. A style with no recipe and no panel fails. It prints `<style>: wrote <n> models; edge pull-in changed <m> models`.
 
-Some doors need more than these options. Their slicing lives in a family class in the `families` package, and `sliceDoor` picks it from the style. For these styles `sliceDoor` takes only `style`, `assets` and `project`, and fails if any other option is given at all, even as `=false`.
+Some doors are sliced by a family class in the `families` package, which `sliceDoor` picks from the style:
 
 | Style | What its family does |
 |---|---|
-| `dutch_door` | Seven bands of the project, one per row and split state, stacked 64 apart. Writes `dutch_door_<row>_<split>_<column>_*` |
-| `pet_door` | The door from the lower 56 pixels, and the flap cells from the band at 64. The flap pieces come from `~/blockbench/heistcraft/pet_door/source/flap_cut_source.json`. Also writes `mechanism/pet_flap.json` |
 | `bookshelf_door` | Open leaves only. The closed door is the vanilla bookshelf |
 | `saloon_door` | Two short bands, moved to the middle of the block, on `minecraft:block/block` |
-| `stained_glass_door` | Culled lead models with no glass of their own, and a child per dye that names its glass. Deletes its old models first and adds the `column` property to its blockstate |
 | `camouflage_door` | One leaf cube that culls every face but the room side. The closed door is plain stone |
-| `shoji_door`, `curtain_door`, `automatic_door`, `portcullis_door`, `roller_shutter_door`, `drawbridge_door` | The panel profile, with each door's own head: 1/16 for the curtain, 3/16 for the automatic door, 1/4 for the roller shutter, none for the rest |
-
-Examples:
-
-```bash
-./gradlew :tools:door-model:sliceDoor -Pstyle=barred_door -PnoPanel
-```
-
-```bash
-./gradlew :tools:door-model:sliceDoor -Pstyle=sandstone_door -Pframed -Pcull
-```
-
-```bash
-./gradlew :tools:door-model:sliceDoor -Pstyle=dutch_door
-```
 
 ### doorEdges
 
@@ -258,7 +235,7 @@ Stands doors side by side, so you can check no two look alike, or compare a few 
 
 ## Adding a door family
 
-Most doors only need `sliceDoor` with the right options. A door that needs more, such as extra blockstate properties or a part cut from a source model, gets a class in `families/` that implements `DoorFamily` and is named in `DoorFamilies`. Build it from the shared pieces in `slice/`: `CellSlicer.cell` for one cell's cubes, `SwingPanel`, `Mirror.z`, `SwingSet` and `BlockModels`, and `Band` to slice one band of a stacked project. Give it a `<Class>Test` beside the others.
+A new door gets a recipe and is composed. A sliced door that needs more than a panel behind its cells, such as extra blockstate properties or a part cut from a source model, gets a class in `families/` that implements `DoorFamily` and is named in `DoorFamilies`. Build it from the shared pieces in `slice/`: `CellSlicer.cell` for one cell's cubes, `SwingPanel`, `Mirror.z`, `SwingSet` and `BlockModels`. Give it a `<Class>Test` beside the others.
 
 ## Layout
 
@@ -266,12 +243,12 @@ Most doors only need `sliceDoor` with the right options. A door that needs more,
 |---|---|
 | `cli` | The command line entry point the tasks call, and argument checks |
 | `compose` | Composing a leaf from a recipe: sizes, rules, the layout, each part, and writing the pieces and their index |
-| `slice` | Cutting a project into cell models: cells, faces, materials, the quad split, mirroring, culling |
-| `families` | Door families with their own slicing, and the panel door table |
+| `slice` | Cutting a project into cell models: cells, faces, materials, the quad split, mirroring |
+| `families` | Door families with their own slicing |
 | `edges` | The edge pull-in |
-| `hatch` | The hatch slicer |
-| `preview` | The preview stage and each kind of preview |
-| `materials` | Panel textures, turned and bordered tiles, and their JSON export |
+| `hatch` | The hatch slicer, and the blockstate every hatch uses |
+| `preview` | The preview stage, each kind of preview, and the panel door table |
+| `materials` | Panel textures, bordered tiles, dyes, glass, and their JSON export |
 | `hardware` | The hardware sheet and the seeded random numbers it uses |
 
 Shared JSON reading, writing and copying lives in `tools/common`.

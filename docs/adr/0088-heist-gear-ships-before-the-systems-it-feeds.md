@@ -11,7 +11,7 @@ Three items overlap with our other mods. Volley has a grapple that pulls a playe
 
 ## Decision
 
-**The noisemaker, heist mask, crowbar, breaching charge, caltrops, wax tablet, wire kit and counting order uniform ship now.** Each item's target is a block tag: the crowbar pries blocks in `crowbar_pries/*` and the breaching charge opens walls in `weak_walls`. These tags ship empty. The issue that builds a target fills its tag, so it does not touch the gear. This follows [ADR 0087](0087-crews-are-a-server-roster-and-roles-belong-to-a-plan.md), where role kits are tags and unbuilt kits ship empty.
+**The noisemaker, heist mask, crowbar, breaching charge, caltrops, wax tablet, wire kit and counting order uniform ship now.** Each item's target is a block tag: the crowbar pries blocks in `crowbar_pries/*` and the breaching charge opens walls in `weak_walls`. A pried grate opens with the same vibration as one opened by hand, so vault sculk hears it. These tags ship empty. The issue that builds a target fills its tag, so it does not touch the gear. This follows [ADR 0087](0087-crews-are-a-server-roster-and-roles-belong-to-a-plan.md), where role kits are tags and unbuilt kits ship empty.
 
 **The grappling hook, chest rig and saddlebags wait for shared code.** Building them here would write a second copy of Volley's pull and Nightborn's store, and give a horse two saddlebag systems with different rules once Horses Unbridled builds its own. They are built once that code lives in minecraft-shared and one mod owns horse saddlebags.
 
@@ -21,7 +21,7 @@ Three items overlap with our other mods. Volley has a grapple that pulls a playe
 
 **The heist mask is dyeable leather armour that hides the name tag on the client.** It uses the vanilla `dyeable` tag and dyed colour component, so vanilla dyeing works. A viewer's client skips the name tag of a masked player outside the viewer's crew. The server still sends the name, so a modified client can show it, and the tab list and chat still name the player. The mask is a disguise for honest play, not a secret.
 
-**The Fence sells the gear by level, and the uniform is a drop.** A deal can sell a pack of more than one item, so noisemakers and caltrops come in packs. The uniform is never sold: a killed Turnkey or Clerk drops one a quarter of the time. KIT-2 also has one drop every time a guard is knocked out, which waits on the first way to knock a guard out.
+**The Fence sells the gear by level, and the uniform is a drop.** A deal can sell a pack of more than one item, so noisemakers and caltrops come in packs. With `fenceEnabled` off the master locksmith sells the same gear, read from the same price list. The uniform is never sold: a killed Turnkey or Clerk drops one a quarter of the time. KIT-2 also has one drop every time a guard is knocked out, which waits on the first way to knock a guard out.
 
 ## Consequences
 

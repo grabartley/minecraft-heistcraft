@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,12 @@ class FencePlanTest {
         .toList();
   }
 
+  private static List<String> sold(final int level, final VaultConfig vaults) {
+    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+        .map(deal -> deal.gear().map(GearSale::name).orElse(deal.good().name()))
+        .toList();
+  }
+
   @ParameterizedTest
   @CsvSource({"1,7", "2,10", "3,17", "4,19", "5,21"})
   @DisplayName("each level adds to what a Fence sells")
@@ -42,21 +49,21 @@ class FencePlanTest {
   void vaultsOff() {
     assertEquals(
         List.of(
-            FenceGood.ROPE_CUTTERS,
-            FenceGood.HEIST_MASK,
-            FenceGood.CROWBAR,
-            FenceGood.NOISEMAKER,
-            FenceGood.WAX_TABLET,
-            FenceGood.STEEL_PICK,
-            FenceGood.BREACHING_CHARGE,
-            FenceGood.CALTROPS,
-            FenceGood.WIRE_KIT,
-            FenceGood.MASTER_PICK,
-            FenceGood.LOCK_OIL,
-            FenceGood.SOFT_BOOTS,
-            FenceGood.MANACLES,
-            FenceGood.SIGNET),
-        goods(5, OFF));
+            "ROPE_CUTTERS",
+            "HEIST_MASK",
+            "CROWBAR",
+            "NOISEMAKER",
+            "STEEL_PICK",
+            "WAX_TABLET",
+            "MASTER_PICK",
+            "LOCK_OIL",
+            "BREACHING_CHARGE",
+            "CALTROPS",
+            "WIRE_KIT",
+            "SOFT_BOOTS",
+            "MANACLES",
+            "SIGNET"),
+        sold(5, OFF));
   }
 
   @Test
@@ -80,16 +87,16 @@ class FencePlanTest {
     "WIRE_KIT,3,1,6"
   })
   @DisplayName("heist gear is sold at the PRD level and price, noisemakers and caltrops in packs")
-  void gearLevels(final FenceGood good, final int level, final int count, final int emeralds) {
+  void gearLevels(final GearSale gear, final int level, final int count, final int emeralds) {
     final FenceDeal deal =
         FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
-            .filter(sold -> sold.good() == good)
+            .filter(sold -> sold.gear().equals(Optional.of(gear)))
             .findFirst()
             .orElseThrow();
     assertEquals(level, deal.level());
     assertEquals(count, deal.count());
     assertEquals(emeralds, deal.emeralds());
-    assertFalse(goods(level - 1, ON).contains(good));
+    assertFalse(sold(level - 1, ON).contains(gear.name()));
   }
 
   @ParameterizedTest

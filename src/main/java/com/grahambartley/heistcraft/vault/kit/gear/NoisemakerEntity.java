@@ -7,6 +7,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
@@ -26,6 +29,8 @@ public class NoisemakerEntity extends ThrownItemEntity {
   private static final float HIGH_PITCH = 1.6f;
   private static final float LOW_PITCH = 1.2f;
   private static final int NOT_LANDED = -1;
+  private static final TrackedData<Boolean> LANDED =
+      DataTracker.registerData(NoisemakerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
   private int ringingFor = NOT_LANDED;
 
@@ -42,8 +47,19 @@ public class NoisemakerEntity extends ThrownItemEntity {
     return HeistGear.noisemaker();
   }
 
+  @Override
+  protected void initDataTracker(final DataTracker.Builder builder) {
+    super.initDataTracker(builder);
+    builder.add(LANDED, false);
+  }
+
   public boolean isRinging() {
-    return ringingFor != NOT_LANDED;
+    return dataTracker.get(LANDED);
+  }
+
+  private void land() {
+    ringingFor = 0;
+    dataTracker.set(LANDED, true);
   }
 
   @Override
@@ -96,7 +112,7 @@ public class NoisemakerEntity extends ThrownItemEntity {
               : hit.getPos();
       setVelocity(Vec3d.ZERO);
       setPosition(at.x, at.y, at.z);
-      ringingFor = 0;
+      land();
     }
   }
 
@@ -109,7 +125,8 @@ public class NoisemakerEntity extends ThrownItemEntity {
   @Override
   public void readCustomDataFromNbt(final NbtCompound nbt) {
     super.readCustomDataFromNbt(nbt);
-    if (nbt.contains(KEY_LANDED)) {
+    if (nbt.contains(KEY_LANDED) && nbt.getInt(KEY_LANDED) != NOT_LANDED) {
+      land();
       ringingFor = nbt.getInt(KEY_LANDED);
     }
   }

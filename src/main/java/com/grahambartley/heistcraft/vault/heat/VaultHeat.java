@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -19,12 +20,7 @@ public final class VaultHeat {
 
   public static void addAmount(
       final ServerWorld world, final BlockPos pos, final HeatSource source, final int amount) {
-    siteAt(world, pos)
-        .ifPresent(
-            site -> {
-              VaultEvents.NOISE.invoker().onNoise(world, site, pos);
-              raise(world, site, source, amount);
-            });
+    heardAt(world, pos, site -> raise(world, site, source, amount));
   }
 
   public static void add(final ServerWorld world, final VaultSite site, final HeatSource source) {
@@ -53,11 +49,16 @@ public final class VaultHeat {
 
   public static void raiseToBandAt(
       final ServerWorld world, final BlockPos pos, final HeatBand band, final HeatSource source) {
+    heardAt(world, pos, site -> raiseToBand(world, site, band, source));
+  }
+
+  private static void heardAt(
+      final ServerWorld world, final BlockPos pos, final Consumer<VaultSite> raise) {
     siteAt(world, pos)
         .ifPresent(
             site -> {
               VaultEvents.NOISE.invoker().onNoise(world, site, pos);
-              raiseToBand(world, site, band, source);
+              raise.accept(site);
             });
   }
 

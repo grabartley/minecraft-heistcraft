@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.vault.alarm.VaultBells;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
+import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -24,6 +25,7 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BellBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.MerchantScreenHandler;
@@ -167,6 +169,49 @@ public final class VaultKitGameTest implements FabricGameTest {
         () -> {
           LocksmithTestSupport.trade(player, master);
           context.assertTrue(onlyPicksSoldBy(master), "Vaults off again should clear the kit");
+          player.closeHandledScreen();
+        });
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = TRADE_BATCH, tickLimit = LIMIT)
+  public void aMasterSellsTheHeistGearOnlyWhenNoFenceCanBeFound(TestContext context) {
+    final ServerPlayerEntity player = AdvancementTestSupport.survivorAt(context, BUYER);
+    final VillagerEntity master =
+        LocksmithTestSupport.locksmith(context, STALL, LocksmithTrades.MASTER);
+    final List<Item> gear =
+        List.of(
+            HeistGear.heistMask(),
+            HeistGear.crowbar(),
+            HeistGear.noisemaker(),
+            HeistGear.waxTablet(),
+            HeistGear.breachingCharge(),
+            HeistGear.caltrops(),
+            HeistGear.wireKit());
+
+    VaultLootSupport.withVaults(
+        vaults -> vaults.withVaultsEnabled(true),
+        () -> {
+          LocksmithTestSupport.trade(player, master);
+          context.assertTrue(
+              kitSoldBy(master).stream().noneMatch(sold -> gear.contains(sold.getItem())),
+              "With a Fence about, a master should sell no heist gear");
+          player.closeHandledScreen();
+        });
+
+    VaultLootSupport.withVaultsAndNoFence(
+        vaults -> vaults.withVaultsEnabled(true),
+        () -> {
+          LocksmithTestSupport.trade(player, master);
+          for (final Item item : gear) {
+            context.assertTrue(
+                kitSoldBy(master).stream().anyMatch(sold -> sold.isOf(item)),
+                "With no Fence, a master should sell " + item);
+          }
+          context.assertTrue(
+              kitSoldBy(master).stream()
+                  .anyMatch(sold -> sold.isOf(HeistGear.caltrops()) && sold.getCount() == 8),
+              "Caltrops should come in a pack of 8");
           player.closeHandledScreen();
         });
     ConnectedTestPlayer.finish(context, player);

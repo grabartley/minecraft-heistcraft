@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.locksmith.LocksmithTrades;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -44,8 +45,14 @@ public final class HeistKitOffers {
 
   private static boolean sells(final TradeOffer offer, final KitDeal deal) {
     final ItemStack sold = offer.getSellItem();
-    return sold.isOf(VaultKit.item(deal.item()))
+    return ItemStack.areItemsEqual(sold, sold(deal))
         && (deal.survey().isEmpty() || deal.survey().equals(surveyOf(sold)));
+  }
+
+  private static ItemStack sold(final KitDeal deal) {
+    return deal.gear()
+        .map(GearSale::stack)
+        .orElseGet(() -> new ItemStack(VaultKit.item(deal.item())));
   }
 
   private static Optional<SurveyTarget> surveyOf(final ItemStack stack) {
@@ -53,7 +60,7 @@ public final class HeistKitOffers {
   }
 
   private static TradeOffer offer(final KitDeal deal) {
-    final ItemStack sold = new ItemStack(VaultKit.item(deal.item()));
+    final ItemStack sold = sold(deal);
     deal.survey().ifPresent(target -> sold.set(VaultKit.surveyTarget(), target));
     return new TradeOffer(
         new TradedItem(Items.EMERALD, deal.emeralds()), sold, deal.stock(), XP, PRICE_MULTIPLIER);

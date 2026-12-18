@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.fence;
 
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
 import java.util.Optional;
 import net.minecraft.registry.RegistryKey;
 
@@ -8,6 +9,7 @@ public record FenceDeal(
     int level,
     FenceGood good,
     Optional<RegistryKey<VaultType>> survey,
+    Optional<GearSale> gear,
     int emeralds,
     int count,
     int stock,
@@ -23,7 +25,26 @@ public record FenceDeal(
   static FenceDeal pack(
       final int level, final FenceGood good, final int count, final int emeralds, final int stock) {
     return new FenceDeal(
-        level, good, Optional.empty(), emeralds, count, stock, taught(level, good, emeralds));
+        level,
+        good,
+        Optional.empty(),
+        Optional.empty(),
+        emeralds,
+        count,
+        stock,
+        taught(level, good, emeralds));
+  }
+
+  static FenceDeal gear(final GearSale sale) {
+    return new FenceDeal(
+        sale.fenceLevel(),
+        FenceGood.HEIST_GEAR,
+        Optional.empty(),
+        Optional.of(sale),
+        sale.emeralds(),
+        sale.count(),
+        GearSale.STOCK,
+        taught(sale.fenceLevel(), FenceGood.HEIST_GEAR, sale.emeralds()));
   }
 
   static FenceDeal survey(final int level, final RegistryKey<VaultType> type, final int emeralds) {
@@ -31,6 +52,7 @@ public record FenceDeal(
         level,
         FenceGood.SURVEY_MAP,
         Optional.of(type),
+        Optional.empty(),
         emeralds,
         1,
         2,
@@ -44,6 +66,6 @@ public record FenceDeal(
   }
 
   FenceDeal priced(final int scaled) {
-    return new FenceDeal(level, good, survey, scaled, count, stock, xp);
+    return new FenceDeal(level, good, survey, gear, scaled, count, stock, xp);
   }
 }

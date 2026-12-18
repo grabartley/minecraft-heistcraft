@@ -31,6 +31,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 
 public class CrowbarItem extends Item {
 
@@ -167,7 +168,9 @@ public class CrowbarItem extends Item {
 
   private static boolean stillOn(
       final ServerWorld world, final LivingEntity user, final Prying prying) {
-    final HitResult hit = user.raycast(REACH, 0.0f, false);
+    final double reach =
+        user instanceof PlayerEntity player ? player.getBlockInteractionRange() : REACH;
+    final HitResult hit = user.raycast(reach, 0.0f, false);
     return hit instanceof BlockHitResult block
         && hit.getType() == HitResult.Type.BLOCK
         && block.getBlockPos().equals(prying.pos())
@@ -182,6 +185,7 @@ public class CrowbarItem extends Item {
     final BlockState state = world.getBlockState(pos);
     if (opens(target, state)) {
       world.setBlockState(pos, state.with(Properties.OPEN, true));
+      world.emitGameEvent(user, GameEvent.BLOCK_OPEN, pos);
       SoundPlayer.shared()
           .atBlock(
               world, pos, SoundCue.block(SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, 1.0f, OPEN_PITCH));

@@ -29,6 +29,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
@@ -193,6 +194,64 @@ public final class HeistGearGameTest implements FabricGameTest {
         });
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void aNoisemakerThatHitsACreatureDropsToTheGroundAndRings(final TestContext context) {
+    final ZombieEntity zombie = context.spawnEntity(EntityType.ZOMBIE, MIDDLE);
+    zombie.setAiDisabled(true);
+    final NoisemakerEntity noisemaker =
+        context.spawnEntity(HeistGear.noisemakerEntity(), new Vec3d(1.5, 2.5, 2.5));
+    noisemaker.setVelocity(0.8, 0.0, 0.0);
+    BlockPos floor = context.getAbsolutePos(MIDDLE);
+    while (context.getWorld().getBlockState(floor).isAir()) {
+      floor = floor.down();
+    }
+    final double ground = floor.getY() + 1.0;
+    VaultEnemySupport.when(
+        context,
+        50,
+        () -> noisemaker.isRinging() && noisemaker.isOnGround(),
+        "A noisemaker that hits a creature should land and ring",
+        () -> {
+          context.assertTrue(
+              Math.abs(noisemaker.getY() - ground) < 0.01,
+              "The noisemaker should rest on the floor, at y " + noisemaker.getY());
+          context.assertTrue(
+              Math.abs(noisemaker.getX() - zombie.getX()) < zombie.getWidth(),
+              "The noisemaker should stop where it struck the creature");
+          context.assertTrue(
+              noisemaker.getVelocity().horizontalLength() == 0.0,
+              "A ringing noisemaker should not slide");
+          context.killAllEntities();
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "heist-gear-burst-blame", tickLimit = 140)
+  public void aBreachingChargeHurtsACreatureNearbyInThePlacersName(final TestContext context) {
+    final ServerPlayerEntity placer =
+        ConnectedTestPlayer.join(context).standingAt(context, RIGHT).player();
+    final HuskEntity husk = context.spawnEntity(EntityType.HUSK, MIDDLE.up());
+    husk.setAiDisabled(true);
+    final ServerWorld world = context.getWorld();
+    context.setBlockState(MIDDLE, Blocks.STONE);
+    world.spawnEntity(
+        BreachingChargeEntity.placedOn(
+            world, context.getAbsolutePos(MIDDLE), Direction.UP, placer));
+    VaultEnemySupport.when(
+        context,
+        BreachingChargeEntity.FUSE_TICKS + 30,
+        () -> husk.getHealth() < husk.getMaxHealth(),
+        "The burst should hurt a creature beside it",
+        () -> {
+          context.assertTrue(
+              husk.getRecentDamageSource() != null
+                  && husk.getRecentDamageSource().getAttacker() == placer,
+              "The player who placed the charge should get the blame");
+          context.killAllEntities(HuskEntity.class);
+          ConnectedTestPlayer.finish(context, placer);
+        });
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = "heist-gear-burst-outside", tickLimit = 140)
   public void aBreachingChargeOnTheOutsideOfAVaultWallRaisesAlarm(final TestContext context) {
     final VaultTestRig rig = rig(context);
@@ -225,14 +284,11 @@ public final class HeistGearGameTest implements FabricGameTest {
     rig.finish();
   }
 
-  @GameTest(
-      templateName = TEMPLATE,
-      batchId = "heist-gear-caltrops-life",
-      tickLimit = CaltropsField.LIFETIME_TICKS + 40)
+  @GameTest(templateName = TEMPLATE, batchId = "heist-gear-caltrops-life", tickLimit = 1240)
   public void caltropsCrumbleAfterAMinute(final TestContext context) {
     final CaltropsEntity caltrops = context.spawnEntity(HeistGear.caltropsEntity(), MIDDLE);
     context.waitAndRun(
-        CaltropsField.LIFETIME_TICKS - 20,
+        1180,
         () -> {
           context.assertTrue(caltrops.isAlive(), "Caltrops should last a minute");
           VaultEnemySupport.when(
@@ -250,7 +306,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     final ServerPlayerEntity player = prier(context);
     CrowbarItem.startPrying(
         player, Hand.MAIN_HAND, context.getAbsolutePos(MIDDLE), PryTarget.SEWER_GRATE);
-    hold(player, PryTarget.SEWER_GRATE.ticks() - 1);
+    hold(player, 79);
     context.assertFalse(
         context.getBlockState(MIDDLE).get(Properties.OPEN), "The grate holds until 4 seconds");
     context.assertTrue(player.isUsingItem(), "The player should still be prying");
@@ -267,7 +323,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     final ServerPlayerEntity player = prier(context);
     CrowbarItem.startPrying(
         player, Hand.MAIN_HAND, context.getAbsolutePos(MIDDLE), PryTarget.SUPPLY_CRATE);
-    hold(player, PryTarget.SUPPLY_CRATE.ticks() - 1);
+    hold(player, 19);
     context.expectBlock(Blocks.BARREL, MIDDLE);
     hold(player, 1);
     context.expectBlock(Blocks.AIR, MIDDLE);
@@ -280,11 +336,11 @@ public final class HeistGearGameTest implements FabricGameTest {
     final ServerPlayerEntity player = prier(context);
     CrowbarItem.startPrying(
         player, Hand.MAIN_HAND, context.getAbsolutePos(MIDDLE), PryTarget.SEWER_GRATE);
-    hold(player, PryTarget.SEWER_GRATE.ticks() / 2);
+    hold(player, 40);
     player.lookAt(
         EntityAnchorArgumentType.EntityAnchor.EYES,
         Vec3d.ofCenter(context.getAbsolutePos(LEFT.west(3).up(3))));
-    hold(player, PryTarget.SEWER_GRATE.ticks());
+    hold(player, 80);
     context.assertFalse(player.isUsingItem(), "Looking away should stop the pry");
     context.assertFalse(
         context.getBlockState(MIDDLE).get(Properties.OPEN), "The grate should stay shut");

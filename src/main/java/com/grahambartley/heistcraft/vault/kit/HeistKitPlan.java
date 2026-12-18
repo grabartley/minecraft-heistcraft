@@ -3,7 +3,9 @@ package com.grahambartley.heistcraft.vault.kit;
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.kit.gear.GearSale;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +45,9 @@ public final class HeistKitPlan {
     }
     if (noFence && config.drillEnabled()) {
       deals.add(KitDeal.tool(KitItem.THERMAL_DRILL, THERMAL_DRILL_EMERALDS, DRILL_STOCK));
+    }
+    if (noFence) {
+      Arrays.stream(GearSale.values()).map(KitDeal::gear).forEach(deals::add);
     }
     vaults.entrySet().stream()
         .filter(vault -> vault.getValue().generates(config))

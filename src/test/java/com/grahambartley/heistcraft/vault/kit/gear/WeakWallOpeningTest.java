@@ -40,8 +40,6 @@ class WeakWallOpeningTest {
   @Test
   @DisplayName("one charge never opens more than 32 blocks, however big the weak wall is")
   void capped() {
-    assertEquals(
-        WeakWallOpening.MOST_BLOCKS,
-        WeakWallOpening.wall(BlockPos.ORIGIN, pos -> pos.getZ() == 0).size());
+    assertEquals(32, WeakWallOpening.wall(BlockPos.ORIGIN, pos -> pos.getZ() == 0).size());
   }
 }

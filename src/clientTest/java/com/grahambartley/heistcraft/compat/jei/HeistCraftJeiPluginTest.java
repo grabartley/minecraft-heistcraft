@@ -14,23 +14,29 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.compat.AccessoryInfo;
 import com.grahambartley.heistcraft.compat.AccessoryItems;
+import com.grahambartley.heistcraft.compat.GunsmithingSource;
 import com.grahambartley.heistcraft.compat.RecipeViewerInfo;
 import com.grahambartley.heistcraft.compat.RecordingExampleStacks;
 import com.grahambartley.heistcraft.compat.TestDoors;
 import com.grahambartley.heistcraft.compat.TestDyes;
 import com.grahambartley.heistcraft.compat.TestLocks;
+import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingDisplay;
+import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
 import com.grahambartley.heistcraft.lock.KeyCopyingRecipe;
 import com.grahambartley.heistcraft.registry.DoorKind;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
+import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.CraftingRecipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.text.Text;
@@ -51,7 +57,31 @@ class HeistCraftJeiPluginTest {
   }
 
   private final Function<DyeColor, DyeItem> dyes = TestDyes.unbound();
+  private static final Item BENCH = new Item(new Item.Settings());
+
   private final RecordingExampleStacks stacks = new RecordingExampleStacks();
+  private List<GunsmithingDisplay> displays = List.of();
+
+  @Test
+  @DisplayName("gunsmithing recipes go to the Gunsmithing category, with the bench as its catalyst")
+  void gunsmithingRecipesGoToTheirCategory() {
+    final IRecipeRegistration recipes = mock(IRecipeRegistration.class);
+    final IRecipeCatalystRegistration catalysts = mock(IRecipeCatalystRegistration.class);
+    displays =
+        List.of(
+            new GunsmithingDisplay(
+                Identifier.of("heistcraft", "gunsmithing/gun_frame"),
+                GunsmithingRecipe.Kind.ASSEMBLE,
+                List.of(),
+                ItemStack.EMPTY,
+                Optional.empty()));
+
+    plugin(List.of()).registerRecipes(recipes);
+    plugin(List.of()).registerRecipeCatalysts(catalysts);
+
+    verify(recipes).addRecipes(GunsmithingJeiCategory.TYPE, displays);
+    verify(catalysts).addRecipeCatalyst(BENCH, GunsmithingJeiCategory.TYPE);
+  }
 
   @Test
   @DisplayName("the plugin uid is namespaced to the mod, so JEI cannot collide it with another mod")
@@ -149,6 +179,12 @@ class HeistCraftJeiPluginTest {
 
   private HeistCraftJeiPlugin plugin(
       final List<RegisteredDoor> doors, final List<RecipeViewerInfo> accessories) {
-    return new HeistCraftJeiPlugin(() -> doors, () -> accessories, dyes, stacks, List::of);
+    return new HeistCraftJeiPlugin(
+        () -> doors,
+        () -> accessories,
+        dyes,
+        stacks,
+        List::of,
+        new GunsmithingSource(() -> BENCH, () -> displays));
   }
 }

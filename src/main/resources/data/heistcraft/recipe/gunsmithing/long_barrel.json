@@ -1,0 +1,21 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:long_barrel"
+  }
+}

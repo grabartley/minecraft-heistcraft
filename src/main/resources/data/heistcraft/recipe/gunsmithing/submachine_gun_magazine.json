@@ -1,0 +1,21 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "item": "heistcraft:submachine_gun"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "returns": {
+    "item": "heistcraft:submachine_gun"
+  },
+  "result": {
+    "id": "heistcraft:submachine_gun_magazine"
+  }
+}

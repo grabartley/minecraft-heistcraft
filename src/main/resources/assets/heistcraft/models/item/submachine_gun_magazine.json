@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heistcraft:item/submachine_gun_magazine"
+  }
+}

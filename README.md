@@ -38,6 +38,8 @@ his route on the map.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
+- **Arm yourself.** Build guns from parts at the Gunsmith's Bench, fill their magazines, and load your own rounds and
+shells, from hollow points to tracers.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
 end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter

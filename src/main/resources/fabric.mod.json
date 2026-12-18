@@ -34,6 +34,7 @@
     ],
     "fabric-gametest": [
       "com.grahambartley.heistcraft.gametest.crew.CrewGameTest",
+      "com.grahambartley.heistcraft.gametest.gunsmith.GunsmithBenchGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BlueprintGameTest",
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.HeistGearGameTest",
@@ -166,6 +167,7 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": ">=0.116.12+1.21.1",
-    "geckolib": ">=4.7"
+    "geckolib": ">=4.7",
+    "grahambartley_guns": ">=0.2.0 <1.0.0"
   }
 }

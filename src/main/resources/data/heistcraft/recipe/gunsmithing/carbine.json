@@ -1,0 +1,24 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "item": "heistcraft:gun_frame"
+    },
+    {
+      "item": "heistcraft:rifled_barrel"
+    },
+    {
+      "item": "heistcraft:trigger_group"
+    },
+    {
+      "item": "heistcraft:automatic_sear"
+    },
+    {
+      "item": "heistcraft:gun_stock"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:carbine"
+  }
+}

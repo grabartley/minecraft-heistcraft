@@ -1,0 +1,11 @@
+{
+  "values": [
+    "heistcraft:service_pistol",
+    "heistcraft:pocket_pistol",
+    "heistcraft:revolver",
+    "heistcraft:pump_shotgun",
+    "heistcraft:submachine_gun",
+    "heistcraft:carbine",
+    "heistcraft:marksman_rifle"
+  ]
+}

@@ -39,7 +39,7 @@ public record VaultFooting(int y, Block block, int reach, Optional<Body> body) {
     }
 
     boolean isShore(final StructurePiece piece) {
-      return piece instanceof PoolStructurePiece && !holds(piece);
+      return piece instanceof VaultSteps || piece instanceof PoolStructurePiece && !holds(piece);
     }
   }
 

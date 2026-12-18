@@ -40,11 +40,12 @@ public final class VaultFeatureGuard {
       decoration.run();
       return;
     }
+    final VaultFeatureGuard outer = DECORATING.get();
     DECORATING.set(new VaultFeatureGuard(region));
     try {
       decoration.run();
     } finally {
-      DECORATING.remove();
+      DECORATING.set(outer);
     }
   }
 

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
@@ -48,9 +49,10 @@ class VaultBasinTest {
     final VaultBasin read = new VaultBasin(null, nbt);
     final BlockBox box = basin.getBoundingBox();
     assertEquals(box, read.getBoundingBox());
+    final Predicate<BlockPos> held = basin.cells(SHOALS);
+    final Predicate<BlockPos> readHeld = read.cells(SHOALS);
     BlockPos.stream(box)
-        .forEach(
-            pos -> assertEquals(basin.holds(pos, SHOALS), read.holds(pos, SHOALS), "at " + pos));
+        .forEach(pos -> assertEquals(held.test(pos), readHeld.test(pos), "at " + pos));
   }
 
   @Test

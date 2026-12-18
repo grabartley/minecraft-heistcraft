@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-01
+- **Amended by [ADR 0091](0091-world-features-never-write-into-a-vault.md):** a layout must now stay within seven chunks of its start, one inside vanilla's reach, so features beside it can find its start.
 
 ## Context
 

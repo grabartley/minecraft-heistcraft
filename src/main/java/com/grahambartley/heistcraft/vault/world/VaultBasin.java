@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.world;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
@@ -43,8 +44,8 @@ public final class VaultBasin extends StructurePiece {
     nbt.put(PLAN, VaultBasinPlan.CODEC.encodeStart(NbtOps.INSTANCE, plan).getOrThrow());
   }
 
-  public boolean holds(final BlockPos pos, final VaultColumns terrain) {
-    return plan.holds(pos, terrain);
+  public Predicate<BlockPos> cells(final VaultColumns terrain) {
+    return plan.cells(terrain);
   }
 
   @Override
@@ -56,9 +57,11 @@ public final class VaultBasin extends StructurePiece {
       final BlockBox chunkBox,
       final ChunkPos chunk,
       final BlockPos pivot) {
+    final BlockPos.Mutable reading = new BlockPos.Mutable();
     plan.place(
         chunkBox,
         VaultColumns.of(generator, world, world.toServerWorld().getChunkManager().getNoiseConfig()),
+        (x, y, z) -> world.getBlockState(reading.set(x, y, z)),
         (pos, state) -> world.setBlockState(pos, state, Block.NOTIFY_LISTENERS));
   }
 }

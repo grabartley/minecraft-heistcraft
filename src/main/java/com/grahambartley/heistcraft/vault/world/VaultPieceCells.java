@@ -33,7 +33,7 @@ public final class VaultPieceCells {
       return steps::holds;
     }
     if (piece instanceof VaultBasin basin) {
-      return pos -> basin.holds(pos, terrain);
+      return basin.cells(terrain);
     }
     if (piece instanceof PoolStructurePiece pool
         && pool.getPoolElement() instanceof SinglePoolElement single) {

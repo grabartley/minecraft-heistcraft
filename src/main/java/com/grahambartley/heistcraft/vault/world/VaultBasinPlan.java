@@ -2,10 +2,11 @@ package com.grahambartley.heistcraft.vault.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -22,6 +23,9 @@ public final class VaultBasinPlan {
   private static final double EDGE_SCALE = 1.0 / 14.0;
   private static final double DEPTH_OFFSET = 4096.0;
   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+  private static final int[][] SUPPORTS = {
+    {0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}
+  };
 
   public static final Codec<VaultBasinPlan> CODEC =
       RecordCodecBuilder.create(
@@ -82,8 +86,6 @@ public final class VaultBasinPlan {
   private final List<BlockBox> shore;
   private final BlockBox box;
   private final SimplexNoiseSampler noise;
-  private final Map<Long, Column> columns = new ConcurrentHashMap<>();
-  private final Map<Long, Integer> banks = new ConcurrentHashMap<>();
 
   public VaultBasinPlan(
       final int sea,
@@ -118,110 +120,169 @@ public final class VaultBasinPlan {
     return box;
   }
 
-  public boolean holds(final BlockPos pos, final VaultColumns terrain) {
-    if (!box.contains(pos)) {
-      return false;
-    }
-    final Column column = column(pos.getX(), pos.getZ(), terrain);
-    return column.open() && pos.getY() >= column.lowest() && pos.getY() <= column.top()
-        || isBank(pos.getX(), pos.getY(), pos.getZ(), terrain);
+  public Predicate<BlockPos> cells(final VaultColumns terrain) {
+    return new Planner(terrain)::holds;
   }
 
   public void place(
       final BlockBox chunkBox,
       final VaultColumns terrain,
+      final VaultColumns placed,
       final BiConsumer<BlockPos, BlockState> set) {
-    final BlockPos.Mutable pos = new BlockPos.Mutable();
-    for (int x = Math.max(chunkBox.getMinX(), box.getMinX());
-        x <= Math.min(chunkBox.getMaxX(), box.getMaxX());
-        x++) {
-      for (int z = Math.max(chunkBox.getMinZ(), box.getMinZ());
-          z <= Math.min(chunkBox.getMaxZ(), box.getMaxZ());
-          z++) {
-        final Column column = column(x, z, terrain);
-        if (column.open()) {
-          fill(pos, x, z, column, set);
-        }
-        for (int y = deepest(); y <= sea; y++) {
-          if (isBank(x, y, z, terrain)) {
-            set.accept(pos.set(x, y, z), terrain.at(x, y, z));
+    new Planner(terrain).place(chunkBox, placed, set);
+  }
+
+  Planner planner(final VaultColumns terrain) {
+    return new Planner(terrain);
+  }
+
+  final class Planner {
+
+    private final VaultColumns terrain;
+    private final Long2ObjectOpenHashMap<Column> columns = new Long2ObjectOpenHashMap<>();
+    private final Long2IntOpenHashMap banks = new Long2IntOpenHashMap();
+
+    private Planner(final VaultColumns terrain) {
+      this.terrain = terrain;
+    }
+
+    boolean holds(final BlockPos pos) {
+      if (!box.contains(pos)) {
+        return false;
+      }
+      final Column column = column(pos.getX(), pos.getZ());
+      return column.open() && pos.getY() >= column.lowest() && pos.getY() <= column.top()
+          || isBank(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    void place(
+        final BlockBox chunkBox,
+        final VaultColumns placed,
+        final BiConsumer<BlockPos, BlockState> set) {
+      final BlockPos.Mutable pos = new BlockPos.Mutable();
+      for (int x = Math.max(chunkBox.getMinX(), box.getMinX());
+          x <= Math.min(chunkBox.getMaxX(), box.getMaxX());
+          x++) {
+        for (int z = Math.max(chunkBox.getMinZ(), box.getMinZ());
+            z <= Math.min(chunkBox.getMaxZ(), box.getMaxZ());
+            z++) {
+          final Column column = column(x, z);
+          if (column.open()) {
+            fill(pos, x, z, column, placed, set);
+          }
+          for (int y = deepest(); y <= sea; y++) {
+            if (isBank(x, y, z)) {
+              patch(pos, x, y, z, placed, set);
+            }
           }
         }
       }
     }
-  }
 
-  private void fill(
-      final BlockPos.Mutable pos,
-      final int x,
-      final int z,
-      final Column column,
-      final BiConsumer<BlockPos, BlockState> set) {
-    if (column.bed() != null) {
-      set.accept(pos.set(x, column.floor() - 1, z), column.bed());
+    private void fill(
+        final BlockPos.Mutable pos,
+        final int x,
+        final int z,
+        final Column column,
+        final VaultColumns placed,
+        final BiConsumer<BlockPos, BlockState> set) {
+      if (column.bed() != null) {
+        patch(pos, x, column.floor() - 1, z, placed, set);
+      }
+      final BlockState lava = fluid.getDefaultState();
+      for (int y = column.floor(); y <= sea; y++) {
+        set.accept(pos.set(x, y, z), lava);
+      }
+      for (int y = sea + 1; y <= column.top(); y++) {
+        set.accept(pos.set(x, y, z), Blocks.AIR.getDefaultState());
+      }
+      for (int y = column.top() + 1;
+          !placed.at(x, y, z).isAir() && terrain.cell(x, y, z) != VaultStepPlan.Cell.SOLID;
+          y++) {
+        set.accept(pos.set(x, y, z), Blocks.AIR.getDefaultState());
+      }
     }
-    final BlockState lava = fluid.getDefaultState();
-    for (int y = column.floor(); y <= sea; y++) {
-      set.accept(pos.set(x, y, z), lava);
+
+    private void patch(
+        final BlockPos.Mutable pos,
+        final int x,
+        final int y,
+        final int z,
+        final VaultColumns placed,
+        final BiConsumer<BlockPos, BlockState> set) {
+      if (placed.cell(x, y, z) == VaultStepPlan.Cell.SOLID) {
+        return;
+      }
+      for (final int[] side : SUPPORTS) {
+        if (placed.cell(x + side[0], y + side[1], z + side[2]) == VaultStepPlan.Cell.SOLID) {
+          set.accept(pos.set(x, y, z), placed.at(x + side[0], y + side[1], z + side[2]));
+          return;
+        }
+      }
+      set.accept(pos.set(x, y, z), terrain.at(x, y, z));
     }
-    for (int y = sea + 1; y <= column.top(); y++) {
-      set.accept(pos.set(x, y, z), Blocks.AIR.getDefaultState());
+
+    private boolean isBank(final int x, final int y, final int z) {
+      return y >= deepest() && y <= sea && (bankMask(x, z) & (1 << (y - deepest()))) != 0;
+    }
+
+    private int bankMask(final int x, final int z) {
+      final long key = ColumnPos.pack(x, z);
+      if (!banks.containsKey(key)) {
+        banks.put(key, banksOf(x, z));
+      }
+      return banks.get(key);
+    }
+
+    private int banksOf(final int x, final int z) {
+      final Column own = column(x, z);
+      final int below = own.open() ? own.lowest() - 1 : sea;
+      int mask = 0;
+      for (int y = deepest(); y <= below; y++) {
+        if (terrain.cell(x, y, z) == VaultStepPlan.Cell.SOLID && besideLava(x, y, z)) {
+          mask |= 1 << (y - deepest());
+        }
+      }
+      return mask;
+    }
+
+    private boolean besideLava(final int x, final int y, final int z) {
+      for (final int[] side : SIDES) {
+        if (column(x + side[0], z + side[1]).lavaAt(y, sea)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    Column column(final int x, final int z) {
+      return columns.computeIfAbsent(ColumnPos.pack(x, z), key -> plan(x, z));
+    }
+
+    private Column plan(final int x, final int z) {
+      final double distance = distanceToBody(x, z);
+      final double reach = shape.margin() + shape.spread() * unit(x * EDGE_SCALE, z * EDGE_SCALE);
+      final int top = sea + shape.headroom();
+      if (distance > reach
+          || nearShore(x, z)
+          || terrain.cell(x, top, z) == VaultStepPlan.Cell.SOLID) {
+        return Column.NONE;
+      }
+      final double inland = reach <= 0 ? 1 : MathHelper.clamp(1 - distance / reach, 0, 1);
+      final double ripple = unit(x * EDGE_SCALE + DEPTH_OFFSET, z * EDGE_SCALE + DEPTH_OFFSET);
+      final int depth = 1 + (int) Math.round((shape.depth() - 1) * inland * (0.5 + 0.5 * ripple));
+      final int floor = sea - depth + 1;
+      return new Column(
+          floor,
+          top,
+          terrain.cell(x, floor - 1, z) == VaultStepPlan.Cell.SOLID
+              ? terrain.at(x, floor - 1, z)
+              : null);
     }
   }
 
   private int deepest() {
     return sea - shape.depth() + 1;
-  }
-
-  private boolean isBank(final int x, final int y, final int z, final VaultColumns terrain) {
-    return y >= deepest() && y <= sea && (bankMask(x, z, terrain) & (1 << (y - deepest()))) != 0;
-  }
-
-  private int bankMask(final int x, final int z, final VaultColumns terrain) {
-    return banks.computeIfAbsent(ColumnPos.pack(x, z), key -> banksOf(x, z, terrain));
-  }
-
-  private int banksOf(final int x, final int z, final VaultColumns terrain) {
-    final Column own = column(x, z, terrain);
-    final int below = own.open() ? own.lowest() - 1 : sea;
-    int mask = 0;
-    for (int y = deepest(); y <= below; y++) {
-      if (isSolid(terrain.at(x, y, z)) && besideLava(x, y, z, terrain)) {
-        mask |= 1 << (y - deepest());
-      }
-    }
-    return mask;
-  }
-
-  private boolean besideLava(final int x, final int y, final int z, final VaultColumns terrain) {
-    for (final int[] side : SIDES) {
-      if (column(x + side[0], z + side[1], terrain).lavaAt(y, sea)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  Column column(final int x, final int z, final VaultColumns terrain) {
-    return columns.computeIfAbsent(ColumnPos.pack(x, z), key -> plan(x, z, terrain));
-  }
-
-  private Column plan(final int x, final int z, final VaultColumns terrain) {
-    final double distance = distanceToBody(x, z);
-    final double reach = shape.margin() + shape.spread() * unit(x * EDGE_SCALE, z * EDGE_SCALE);
-    if (distance > reach || nearShore(x, z)) {
-      return Column.NONE;
-    }
-    final int top = sea + shape.headroom();
-    if (isSolid(terrain.at(x, top, z)) && isSolid(terrain.at(x, top + 1, z))) {
-      return Column.NONE;
-    }
-    final double inland = reach <= 0 ? 1 : MathHelper.clamp(1 - distance / reach, 0, 1);
-    final double ripple = unit(x * EDGE_SCALE + DEPTH_OFFSET, z * EDGE_SCALE + DEPTH_OFFSET);
-    final int depth = 1 + (int) Math.round((shape.depth() - 1) * inland * (0.5 + 0.5 * ripple));
-    final int floor = sea - depth + 1;
-    final BlockState below = terrain.at(x, floor - 1, z);
-    return new Column(floor, top, isSolid(below) ? below : null);
   }
 
   private double unit(final double x, final double z) {
@@ -246,9 +307,5 @@ public final class VaultBasinPlan {
                     && x <= piece.getMaxX() + shape.shoreGap()
                     && z >= piece.getMinZ() - shape.shoreGap()
                     && z <= piece.getMaxZ() + shape.shoreGap());
-  }
-
-  private static boolean isSolid(final BlockState state) {
-    return !state.isAir() && state.getFluidState().isEmpty();
   }
 }

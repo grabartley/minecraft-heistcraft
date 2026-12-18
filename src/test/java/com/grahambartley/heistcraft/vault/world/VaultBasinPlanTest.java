@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockBox;
@@ -22,9 +23,13 @@ class VaultBasinPlanTest {
 
   private static final int SEA = 31;
   private static final VaultBasinPlan.Shape SHAPE = new VaultBasinPlan.Shape(3, 0, 4, 8, 2);
+  private static final int TOP = SEA + SHAPE.headroom();
   private static final BlockBox BODY = new BlockBox(0, 40, 0, 9, 60, 9);
   private static final BlockBox SHORE = new BlockBox(13, 40, 0, 18, 50, 9);
+  private static final BlockBox ALL = new BlockBox(-6, 0, -6, 14, 255, 14);
   private static final BlockState STONE = Blocks.NETHERRACK.getDefaultState();
+  private static final BlockState SOUL_SOIL = Blocks.SOUL_SOIL.getDefaultState();
+  private static final BlockState BASALT = Blocks.BASALT.getDefaultState();
   private static final BlockState LAVA = Blocks.LAVA.getDefaultState();
   private static final BlockState AIR = Blocks.AIR.getDefaultState();
 
@@ -33,113 +38,144 @@ class VaultBasinPlanTest {
   private static final VaultColumns CLIFF = (x, y, z) -> y <= 60 ? STONE : AIR;
   private static final VaultColumns SHOALS =
       (x, y, z) -> y <= SEA - 2 ? STONE : y <= SEA ? LAVA : AIR;
+  private static final VaultColumns EMPTY = (x, y, z) -> AIR;
 
   private static VaultBasinPlan basin() {
     return new VaultBasinPlan(SEA, Blocks.LAVA, 42L, SHAPE, List.of(BODY), List.of(SHORE));
   }
 
+  private static VaultBasinPlan.Column column(
+      final int x, final int z, final VaultColumns terrain) {
+    return basin().planner(terrain).column(x, z);
+  }
+
   @Test
   @DisplayName("over open lava the basin runs its full depth and clears the headroom")
   void openSea() {
-    final VaultBasinPlan.Column column = basin().column(5, 5, OPEN_SEA);
+    final VaultBasinPlan.Column column = column(5, 5, OPEN_SEA);
     assertTrue(column.floor() >= SEA - SHAPE.depth() + 1 && column.floor() <= SEA - 1);
-    assertEquals(SEA + SHAPE.headroom(), column.top());
+    assertEquals(TOP, column.top());
     assertNull(column.bed());
   }
 
   @Test
   @DisplayName("an island is cut away and the rock under it becomes the basin's bed")
   void island() {
-    final VaultBasinPlan.Column column = basin().column(5, 5, ISLAND);
+    final VaultBasinPlan.Column column = column(5, 5, ISLAND);
     assertTrue(column.open());
     assertEquals(STONE, column.bed());
   }
 
   @Test
-  @DisplayName("rock that rises past the headroom stays whole")
+  @DisplayName("rock that reaches the top of the headroom stays whole")
   void cliff() {
-    assertFalse(basin().column(5, 5, CLIFF).open());
-  }
-
-  @Test
-  @DisplayName(
-      "rock at the headroom with air above it is cleared, since nothing left above rests on it")
-  void ledgeUnderAGap() {
-    final int top = SEA + SHAPE.headroom();
-    final VaultColumns ledge = (x, y, z) -> y <= SEA || y == top || y >= top + 2 ? STONE : AIR;
-    final VaultBasinPlan.Column column = basin().column(5, 5, ledge);
-    assertTrue(column.open());
-    assertEquals(top, column.top());
+    assertFalse(column(5, 5, CLIFF).open());
+    final VaultColumns ledge = (x, y, z) -> y <= SEA || y == TOP ? STONE : AIR;
+    assertFalse(column(5, 5, ledge).open());
   }
 
   @Test
   @DisplayName("the basin ends past its reach from the body")
   void reach() {
-    assertTrue(basin().column(-3, 5, OPEN_SEA).open());
-    assertFalse(basin().column(-4, 5, OPEN_SEA).open());
+    assertTrue(column(-3, 5, OPEN_SEA).open());
+    assertFalse(column(-4, 5, OPEN_SEA).open());
   }
 
   @Test
   @DisplayName("the basin keeps clear of the shore pieces")
   void shore() {
-    assertTrue(basin().column(10, 5, OPEN_SEA).open());
-    assertFalse(basin().column(11, 5, OPEN_SEA).open());
+    assertTrue(column(10, 5, OPEN_SEA).open());
+    assertFalse(column(11, 5, OPEN_SEA).open());
   }
 
   @Test
   @DisplayName("the lava gets shallower toward the edge")
   void shelves() {
-    final VaultBasinPlan basin = basin();
-    assertTrue(basin.column(0, 5, SHOALS).floor() < basin.column(-2, 5, SHOALS).floor());
-    assertEquals(SEA, basin.column(-3, 5, SHOALS).floor());
+    final VaultBasinPlan.Planner planner = basin().planner(SHOALS);
+    assertTrue(planner.column(0, 5).floor() < planner.column(-2, 5).floor());
+    assertEquals(SEA, planner.column(-3, 5).floor());
   }
 
   @Test
-  @DisplayName("placing writes the bed, lava to sea level and air through the headroom")
+  @DisplayName("placing lays lava to sea level and air through the headroom, and keeps the bed")
   void placesTheColumn() {
-    final Map<BlockPos, BlockState> written = place(ISLAND, new BlockBox(5, 0, 5, 5, 255, 5));
-    final int floor = basin().column(5, 5, ISLAND).floor();
-    assertEquals(STONE, written.get(new BlockPos(5, floor - 1, 5)));
+    final Map<BlockPos, BlockState> written =
+        place(ISLAND, ISLAND, new BlockBox(5, 0, 5, 5, 255, 5));
+    final int floor = column(5, 5, ISLAND).floor();
     for (int y = floor; y <= SEA; y++) {
       assertEquals(LAVA, written.get(new BlockPos(5, y, 5)));
     }
-    for (int y = SEA + 1; y <= SEA + SHAPE.headroom(); y++) {
+    for (int y = SEA + 1; y <= TOP; y++) {
       assertEquals(AIR, written.get(new BlockPos(5, y, 5)));
     }
-    assertFalse(written.containsKey(new BlockPos(5, SEA + SHAPE.headroom() + 1, 5)));
-    assertFalse(written.containsKey(new BlockPos(5, floor - 2, 5)));
+    assertFalse(written.containsKey(new BlockPos(5, floor - 1, 5)), "A sound bed is left alone");
+    assertFalse(written.containsKey(new BlockPos(5, TOP + 1, 5)));
   }
 
   @Test
-  @DisplayName("rock beside new lava is laid back as the noise made it, so no cave can drain it")
+  @DisplayName("a hole in the bed is filled from the real ground beside it, not from the noise")
+  void patchesTheBed() {
+    final int floor = column(5, 5, ISLAND).floor();
+    final BlockPos bed = new BlockPos(5, floor - 1, 5);
+    final VaultColumns placed =
+        (x, y, z) -> x == 5 && z == 5 && y == bed.getY() ? AIR : y <= 35 ? SOUL_SOIL : AIR;
+    final Map<BlockPos, BlockState> written =
+        place(ISLAND, placed, new BlockBox(5, 0, 5, 5, 255, 5));
+    assertEquals(SOUL_SOIL, written.get(bed));
+  }
+
+  @Test
+  @DisplayName("blocks a feature stacked on the cleared rock are cleared with it")
+  void clearsWhatRestedOnTheHeadroom() {
+    final VaultColumns placed =
+        (x, y, z) -> y <= 35 ? STONE : x == 5 && z == 5 && y <= TOP + 3 ? BASALT : AIR;
+    final Map<BlockPos, BlockState> written =
+        place(ISLAND, placed, new BlockBox(5, 0, 5, 5, 255, 5));
+    for (int y = TOP + 1; y <= TOP + 3; y++) {
+      assertEquals(AIR, written.get(new BlockPos(5, y, 5)), "at " + y);
+    }
+    assertFalse(written.containsKey(new BlockPos(5, TOP + 4, 5)));
+  }
+
+  @Test
+  @DisplayName("sound rock beside new lava is left as it is, and a cave beside it is filled")
   void banks() {
-    final VaultBasinPlan basin = basin();
-    final Map<BlockPos, BlockState> written = place(ISLAND, new BlockBox(-4, 0, 5, -4, 255, 5));
-    assertEquals(SEA, basin.column(-3, 5, ISLAND).floor());
-    assertEquals(STONE, written.get(new BlockPos(-4, SEA, 5)));
-    assertFalse(written.containsKey(new BlockPos(-4, SEA - 1, 5)));
-    assertTrue(basin.holds(new BlockPos(-4, SEA, 5), ISLAND));
-    assertFalse(basin.holds(new BlockPos(-4, SEA - 1, 5), ISLAND));
+    final Predicate<BlockPos> held = basin().cells(ISLAND);
+    assertEquals(SEA, column(-3, 5, ISLAND).floor());
+    assertTrue(held.test(new BlockPos(-4, SEA, 5)));
+    assertFalse(held.test(new BlockPos(-4, SEA - 1, 5)));
+    final BlockBox bank = new BlockBox(-4, 0, 5, -4, 255, 5);
+    assertFalse(place(ISLAND, ISLAND, bank).containsKey(new BlockPos(-4, SEA, 5)));
+    final VaultColumns cave =
+        (x, y, z) -> x == -4 && z == 5 && y == SEA ? AIR : y <= 35 ? SOUL_SOIL : AIR;
+    assertEquals(SOUL_SOIL, place(ISLAND, cave, bank).get(new BlockPos(-4, SEA, 5)));
   }
 
   @Test
-  @DisplayName("the basin holds exactly the cells it writes")
+  @DisplayName("over open ground the basin writes exactly the cells it holds")
   void holdsWhatItWrites() {
-    final VaultBasinPlan basin = basin();
-    final BlockBox area = new BlockBox(-6, 0, -6, 14, 255, 14);
-    final Map<BlockPos, BlockState> written = place(ISLAND, area);
+    final Predicate<BlockPos> held = basin().cells(ISLAND);
+    final Map<BlockPos, BlockState> written = place(ISLAND, EMPTY, ALL);
     BlockPos.stream(new BlockBox(-6, SEA - 6, -6, 14, SEA + 10, 14))
         .forEach(
             pos ->
                 assertEquals(
-                    written.containsKey(pos.toImmutable()),
-                    basin.holds(pos, ISLAND),
-                    "mismatch at " + pos));
+                    written.containsKey(pos.toImmutable()), held.test(pos), "mismatch at " + pos));
   }
 
-  private static Map<BlockPos, BlockState> place(final VaultColumns terrain, final BlockBox area) {
+  @Test
+  @DisplayName("the basin never writes a cell it does not hold below the headroom")
+  void writesOnlyHeldCells() {
+    final Predicate<BlockPos> held = basin().cells(ISLAND);
+    place(ISLAND, ISLAND, ALL).keySet().stream()
+        .filter(pos -> pos.getY() <= TOP)
+        .forEach(pos -> assertTrue(held.test(pos), "wrote unheld " + pos));
+  }
+
+  private static Map<BlockPos, BlockState> place(
+      final VaultColumns terrain, final VaultColumns placed, final BlockBox area) {
     final Map<BlockPos, BlockState> written = new HashMap<>();
-    basin().place(area, terrain, (pos, state) -> written.put(pos.toImmutable(), state));
+    basin().place(area, terrain, placed, (pos, state) -> written.put(pos.toImmutable(), state));
     return written;
   }
 }

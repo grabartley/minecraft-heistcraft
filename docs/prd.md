@@ -128,12 +128,12 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Sealed vault door** | A vault door in a vault structure, which cannot be broken |
 | **Ward** | The space a vault structure protects from teleporting in |
 | **Heat** | One structure's shared alarm level, from 0 to 100 |
-| **Run** | One visit to a structure, ending when the player leaves its ward or dies. A structure rolls its interior, its open side entries, and each player's boxes once per re-arm, and every run until the next re-arm shares that roll, so a player who comes back before then finds the same layout and their boxes already opened |
+| **Run** | One visit to a structure, ending when the player leaves its ward or dies. A structure rolls its interior, its open side entries, and each player's boxes once per re-arm, and every run until the next re-arm shares that roll, so a player who comes back before then finds the same layout and their boxes already opened. Where a requirement says a structure rolls or a box opens once per run, that roll holds until the next re-arm |
 | **Run counter** | How many times a structure has re-armed. It starts at 0 and seeds the structure's rolls (ROLL-7) |
-| **Approach** | How a vault is robbed: Ghost, unseen, Con, in disguise, or Loud, by force. Each vault favours one |
+| **Approach** | How a vault is robbed: Ghost (unseen), Con (in disguise) or Loud (by force). Each vault favours one |
 | **Main door** | A vault structure's front entrance |
 | **Side entry** | A way into a vault structure other than its main door, built into its template: a sewer grate, a roof hatch, a vent, a weak wall, or a staff door. It leads into the building, never through a vault room's reinforced shell |
-| **Suspicion** | A disguised player's own reading, from 0 to 100 per structure, of how close a guard is to seeing through them |
+| **Suspicion** | A disguised player's value, from 0 to 100 per structure, of how close a guard is to seeing through them |
 | **Blueprint** | An item bound to one vault structure, recording the rooms its holder has cased |
 | **Plan Board** | A placed block where a crew leader turns a cased Blueprint into a committed plan |
 | **Crew** | One to `crewMaxSize` players who plan and rob together |
@@ -284,14 +284,14 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 | Requirement | Statement |
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
-| HEIST-29 | Each player gets their own share of a vault on each run, however many others robbed it, as SHARE-7 says |
+| HEIST-29 | Each player gets their own share of a vault once per re-arm, however many others robbed it, as SHARE-7 says |
 | HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and for its ward to be empty |
 | HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
 | HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
 | HEIST-44 | A box rolls its table through the game's loot system as a chest does, with its position, the opening player, and their luck |
 | HEIST-45 | Items another mod adds to a vault table reach the player. A deposit box never caps or filters what a table returns, and settings act only on the number of rolls and on this mod's own entries |
-| HEIST-46 | A box rolls once per player per run, and shows the same items however often that player opens it in that run |
+| HEIST-46 | A box rolls once per player until the structure re-arms, and shows the same items however often that player opens it before then |
 | HEIST-47 | A box opens as a normal container screen, showing the viewing player's own items |
 | HEIST-36 | A Skeleton Key has one use, and opens one sealed vault door below netherite. It does nothing to a player's lock |
 | HEIST-48 | With no player inside, a structure's heat falls to quiet after `heatResetMinutes`. A player who disconnected inside counts as inside for `disconnectHoldMinutes` |
@@ -378,7 +378,7 @@ The building stays where it is, but its insides change every run, so casing and 
 | ROLL-9 | Every room variant, in every socket it can fill, passes the structure audit, and so do 256 whole rolls per vault type in both the template audit and the real-terrain site check (#210), all in `./gradlew check` |
 | ROLL-10 | `interiorRerollEnabled` turns re-rolling off, so a structure keeps its first layout |
 
-**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its door; vaults in chunks that already exist; a Bellringer ringing a bell any way but by its pull.
+**Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its sealed door; vaults in chunks that already exist; a Bellringer ringing a bell any way but by its pull.
 
 **Enforcement:** the server owns heat, suspicion, the seal, every failsafe, each run's roll, and each player's share. A client cannot report that it was unseen.
 
@@ -449,7 +449,7 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 | FENCE-3 | A Fence launders stolen emeralds into ordinary ones at a poor rate, so a player is never stuck with them |
 | FENCE-4 | A Fence levels by selling gear. What a sale teaches is set from what vaults pay, so a level takes about two raids of the tier below. Laundering teaches nothing. `fencePriceScale` scales his prices, not how fast he learns |
 | FENCE-5 | With `vaultsEnabled`, `stolenOnly` or `fenceEnabled` off, stolen emeralds spend anywhere, and a Fence still standing takes both kinds |
-| FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled`. With vaults off he drops survey maps, drills and laundering, and keeps the rest of his shelf |
+| FENCE-6 | A Fence's offers follow `vaultsEnabled` and `drillEnabled`. With vaults off he drops survey maps, drills, Blueprints and laundering, and keeps the rest of his shelf. With `wantedEnabled` off he does not lower wanted levels |
 | FENCE-7 | With `vaultsEnabled` and `fenceEnabled` on, `hideoutChance` of newly generated villages hold one hideout, in the village's style, in plains, desert, savanna, snowy, and taiga villages |
 | FENCE-8 | A hideout is reached by a hidden way down from an ordinary building, with a clue above ground. It stays dry and survives a raid |
 | FENCE-9 | A hideout holds one persistent Fence, who never despawns, and his job site block, which has no recipe, sits in the creative tab, and drops nothing when broken |
@@ -464,7 +464,7 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 
 **Actor:** the player without the key.
 
-Planning is optional, and a planned run is safer and pays 15% more. A blind run is always possible. The player cases a vault with a Blueprint, marks its guards, and takes the plan to a Plan Board, where their crew picks an approach and a role each.
+Planning is optional, and a planned run is safer and pays 15% more. A blind run is always possible. The player cases a vault with a Blueprint, marks its guards, and takes the plan to a Plan Board, where the crew leader picks an approach and a role for each member.
 
 | Requirement | Statement |
 |---|---|
@@ -1415,7 +1415,7 @@ Each vault also has a hidden elite advancement, earned by meeting all three of i
 
 ## 6. Permissions
 
-HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concepts in the mod are operator permission over configuration and a crew leader's say over who is invited to or kicked from their crew (CREW-2).
+HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration. The crew commands have one rule of their own: only a crew's leader invites and kicks (CREW-2).
 
 **The adversary is a modified client.** Every rule that matters is decided on the server. Hiding a control, greying out a field, or omitting a screen is never the enforcement of a rule.
 

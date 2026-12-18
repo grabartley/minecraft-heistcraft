@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.audit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
@@ -65,6 +66,21 @@ class LayoutSitesTest {
     assertEquals(VaultFixture.RESCUE_BOX, site.fixtures().get(0).kind());
     assertEquals(VaultFixture.DEPOSIT_BOX, site.fixtures().get(1).kind());
     assertEquals(VaultFixture.LOCKER, site.fixtures().get(2).kind());
+  }
+
+  @Test
+  @DisplayName("a box with no kind is a plain box")
+  void aBoxWithNoKindIsPlain() {
+    final AuditSite site =
+        site(OptionalInt.empty(), block(0, 0, 0, "heistcraft:deposit_box", Map.of()));
+    assertEquals(VaultFixture.DEPOSIT_BOX, site.fixtures().getFirst().kind());
+  }
+
+  @Test
+  @DisplayName("a box of a kind the game does not know is refused")
+  void anUnknownBoxKindIsRefused() {
+    final Template.Block box = block(0, 0, 0, "heistcraft:deposit_box", Map.of("kind", "lockr"));
+    assertThrows(IllegalArgumentException.class, () -> site(OptionalInt.empty(), box));
   }
 
   @Test

@@ -119,13 +119,19 @@ public final class LayoutSites {
 
   private static VaultFixture fixtureOf(final AuditCell cell) {
     if (cell.is("heistcraft:deposit_box")) {
-      return Arrays.stream(DepositBoxKind.values())
-          .filter(kind -> kind.asString().equals(cell.property("kind")))
-          .findFirst()
-          .orElse(DepositBoxKind.ORDINARY)
-          .fixture();
+      return boxKindNamed(cell.property("kind")).fixture();
     }
     return BLOCK_FIXTURES.get(cell.block());
+  }
+
+  private static DepositBoxKind boxKindNamed(final String name) {
+    if (name.isEmpty()) {
+      return DepositBoxKind.ORDINARY;
+    }
+    return Arrays.stream(DepositBoxKind.values())
+        .filter(kind -> kind.asString().equals(name))
+        .findFirst()
+        .orElseThrow(() -> new IllegalArgumentException("No deposit box kind " + name));
   }
 
   private static AuditFixture markerFixture(final AuditCell cell, final int[] at) {

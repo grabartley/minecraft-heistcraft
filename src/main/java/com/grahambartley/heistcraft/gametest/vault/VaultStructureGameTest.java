@@ -185,7 +185,12 @@ public final class VaultStructureGameTest implements FabricGameTest {
               .orElse(null);
       context.assertTrue(
           nearest != null && nearest.getSquaredDistance(locker) <= LOCKER_REACH * LOCKER_REACH,
-          name + "footlocker at " + locker + " is not beside a barracks");
+          name
+              + "footlocker at "
+              + locker
+              + " is more than "
+              + LOCKER_REACH
+              + " blocks from any barracks");
       lockersBy.merge(nearest, 1, Integer::sum);
     }
     lockersBy.forEach(

@@ -8,6 +8,8 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class ReachRuleTest {
 
@@ -29,10 +31,13 @@ class ReachRuleTest {
     assertFalse(Sketch.rules(site).contains(AuditRule.REACH));
   }
 
-  @Test
-  @DisplayName("a fixture behind a wall is named with its position")
-  void walledOffFails() {
-    final AuditSite site = twoRooms().fixture(VaultFixture.DEPOSIT_BOX, 6, 1, 2).site();
+  @ParameterizedTest
+  @EnumSource(
+      value = VaultFixture.class,
+      names = {"DEPOSIT_BOX", "LOCKER"})
+  @DisplayName("a box behind a wall is named with its position")
+  void walledOffFails(final VaultFixture box) {
+    final AuditSite site = twoRooms().fixture(box, 6, 1, 2).site();
     ReachRule.check(site);
     assertEquals(AuditRule.REACH, site.faults().getFirst().rule());
     assertEquals(6, site.faults().getFirst().x());

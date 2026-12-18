@@ -216,6 +216,63 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void eachPlayerBuildsTheirOwnSuspicion(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity armed = disguised(context);
+    final ServerPlayerEntity crewmate = disguised(context);
+    armed.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
+    context.waitAndRun(
+        45,
+        () -> {
+          final int crewmateSuspicion = suspicion(context, rig, crewmate);
+          context.assertTrue(crewmateSuspicion > 0, "A guard close by draws suspicion on each");
+          context.assertTrue(
+              suspicion(context, rig, armed) > crewmateSuspicion,
+              "Only the player holding a weapon should draw the extra suspicion");
+          rig.finish(armed, crewmate);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void oneBlownCoverLeavesACrewmateDisguised(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity blown = disguised(context);
+    final ServerPlayerEntity crewmate = disguised(context);
+    CoverBlowing.blow(context.getWorld(), rig.site(), blown);
+    context.assertTrue(state(context, rig, blown) == CoverState.BLOWN, "Cover should be blown");
+    context.assertTrue(
+        rig.site().run().band().atLeast(HeatBand.ALARM), "A blown cover raises the alarm for all");
+    context.assertTrue(
+        state(context, rig, crewmate) == CoverState.HELD
+            && Disguises.covered(context.getWorld(), rig.site(), crewmate),
+        "A crewmate's uniform still disguises them");
+    context.assertTrue(
+        suspicion(context, rig, crewmate) == 0, "A crewmate does not take on the suspicion");
+    rig.finish(blown, crewmate);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardAtAlarmHuntsTheBlownPlayerNotTheCoveredCrewmate(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity blown = disguised(context);
+    final ServerPlayerEntity crewmate = disguised(context);
+    CoverBlowing.blow(context.getWorld(), rig.site(), blown);
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, LEFT);
+    when(
+        context,
+        160,
+        () -> blown.equals(guard.getTarget()),
+        "A guard at alarm goes for the player whose cover is blown",
+        () -> {
+          context.assertTrue(
+              crewmate.getHealth() == crewmate.getMaxHealth(),
+              "A guard at alarm should leave the covered crewmate alone");
+          rig.finish(blown, crewmate);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void withoutTheUniformThereIsNoCover(TestContext context) {
     final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
     final ServerPlayerEntity player = disguised(context);

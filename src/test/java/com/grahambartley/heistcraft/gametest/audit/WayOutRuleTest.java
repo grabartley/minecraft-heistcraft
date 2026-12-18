@@ -7,6 +7,8 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class WayOutRuleTest {
 
@@ -50,16 +52,19 @@ class WayOutRuleTest {
     assertTrue(site.faults().isEmpty());
   }
 
-  @Test
+  @ParameterizedTest
+  @EnumSource(
+      value = VaultFixture.class,
+      names = {"DEPOSIT_BOX", "LOCKER"})
   @DisplayName("a box in a shut room does not count a spot on the far side of its wall")
-  void aBoxDoesNotReachThroughAWall() {
+  void aBoxDoesNotReachThroughAWall(final VaultFixture box) {
     final AuditSite site =
         new Sketch()
             .layer(0, "#########", "#########", "#########", "#########", "#########", "#########")
             .layer(1, "#########", ".........", "#########", "#...#...#", "#.......#", "#########")
             .layer(2, "#########", ".........", "#########", "#.......#", "#.......#", "#########")
             .layer(3, "#########", "#########", "#########", "#########", "#########", "#########")
-            .fixture(VaultFixture.DEPOSIT_BOX, 4, 1, 3)
+            .fixture(box, 4, 1, 3)
             .way(0, 1, 1)
             .site();
     WayOutRule.check(site);

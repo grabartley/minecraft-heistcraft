@@ -29,7 +29,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 
 public final class GuardMarking {
 
@@ -139,16 +138,7 @@ public final class GuardMarking {
     final Vec3d eye = player.getEyePos();
     final Vec3d look = player.getRotationVec(1.0f);
     final Vec3d far = eye.add(look.multiply(SPYGLASS_REACH));
-    final Vec3d end =
-        world
-            .raycast(
-                new RaycastContext(
-                    eye,
-                    far,
-                    RaycastContext.ShapeType.VISUAL,
-                    RaycastContext.FluidHandling.NONE,
-                    player))
-            .getPos();
+    final Vec3d end = SightLine.cast(world, eye, far).getPos();
     final Box sweep = player.getBoundingBox().stretch(end.subtract(eye)).expand(1.0);
     final EntityHitResult hit =
         ProjectileUtil.raycast(

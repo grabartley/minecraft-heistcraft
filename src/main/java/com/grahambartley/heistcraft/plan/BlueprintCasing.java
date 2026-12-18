@@ -27,7 +27,7 @@ public final class BlueprintCasing {
   private static final SoundCue CASED =
       SoundCue.block(SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 0.7f, 1.0f)
           .in(SoundCategory.PLAYERS);
-  private static final Map<UUID, CasingClock> CLOCKS = new HashMap<>();
+  private static final Map<UUID, Watch> CLOCKS = new HashMap<>();
 
   private BlueprintCasing() {}
 
@@ -106,15 +106,17 @@ public final class BlueprintCasing {
       final ItemStack stack,
       final VaultSite site,
       final BlueprintRecord record) {
-    CasingClock clock = CLOCKS.get(player.getUuid());
-    if (clock == null || clock.site() != site.key()) {
-      clock = new CasingClock(site.key());
-      CLOCKS.put(player.getUuid(), clock);
+    final DimensionKey key = DimensionKey.of(world, site);
+    Watch watch = CLOCKS.get(player.getUuid());
+    if (watch == null || watch.stack() != stack || !watch.clock().site().equals(key)) {
+      watch = new Watch(stack, new CasingClock(key));
+      CLOCKS.put(player.getUuid(), watch);
     }
+    final CasingClock clock = watch.clock();
     final Set<Integer> inSight = new HashSet<>();
     for (int index = 0; index < site.rooms().size(); index++) {
       if (!record.hasCased(index)
-          && RoomSight.sees(world, player, site.key(), index, site.rooms().get(index))) {
+          && RoomSight.sees(world, player, key, index, site.rooms().get(index))) {
         inSight.add(index);
       }
     }
@@ -129,4 +131,6 @@ public final class BlueprintCasing {
       stack.set(Blueprints.record(), updated);
     }
   }
+
+  private record Watch(ItemStack stack, CasingClock clock) {}
 }

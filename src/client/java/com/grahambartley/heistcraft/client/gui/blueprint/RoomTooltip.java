@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 public final class RoomTooltip {
 
@@ -21,15 +20,13 @@ public final class RoomTooltip {
 
   public static List<Text> of(final CasedRoom room) {
     final List<Text> lines = new ArrayList<>();
-    lines.add(BlueprintText.room(room.name()).copy().formatted(Formatting.GOLD));
+    lines.add(BlueprintText.room(room.name()));
     for (final RoomMarkKind kind : RoomMarkKind.values()) {
       final long count = room.count(kind);
       if (count == 0) {
         continue;
       }
-      lines.add(
-          Text.translatable(BlueprintText.key("screen." + countKey(kind)), count)
-              .formatted(Formatting.GRAY));
+      lines.add(Text.translatable(BlueprintText.key("screen." + countKey(kind)), count));
       if (LOCKED.contains(kind)) {
         lines.add(locks(room.marks(kind)));
       }
@@ -54,7 +51,7 @@ public final class RoomTooltip {
   }
 
   private static Text locks(final List<RoomMark> marks) {
-    final MutableText line = Text.literal("  ").formatted(Formatting.DARK_GRAY);
+    final MutableText line = Text.literal("  ");
     for (int index = 0; index < marks.size(); index++) {
       if (index > 0) {
         line.append(", ");

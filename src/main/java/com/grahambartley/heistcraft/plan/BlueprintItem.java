@@ -19,8 +19,6 @@ import net.minecraft.world.World;
 
 public final class BlueprintItem extends Item {
 
-  private static final int CHECK_EVERY_TICKS = 20;
-
   public BlueprintItem(final Settings settings) {
     super(settings);
   }
@@ -51,7 +49,7 @@ public final class BlueprintItem extends Item {
       final Entity entity,
       final int slot,
       final boolean selected) {
-    if (world instanceof ServerWorld server && server.getTime() % CHECK_EVERY_TICKS == 0) {
+    if (world instanceof ServerWorld server) {
       refresh(server.getServer(), stack);
     }
   }

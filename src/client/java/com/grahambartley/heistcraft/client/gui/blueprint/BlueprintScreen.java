@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -26,11 +25,12 @@ public final class BlueprintScreen extends Screen {
   public static final int GRID = 0x2A9ECFFF;
   public static final int ROOM_FILL = 0x269ECFFF;
   public static final int OTHER_LEVEL = 0x669ECFFF;
+  public static final int PANEL = 0xF01E5092;
   private static final int GRID_STEP = 8;
   private static final int FRAME_GAP = 4;
   private static final int MOST_SIZE = 256;
   private static final float INSET_SHARE = 0.09f;
-  private static final int BUTTON = 20;
+  private static final int TOOLTIP_PAD = 4;
   private static final int HOVER_REACH = 4;
 
   private final Hand hand;
@@ -41,8 +41,6 @@ public final class BlueprintScreen extends Screen {
   private int mapSize;
   private int inset;
   private BlueprintLayout layout;
-  private ButtonWidget down;
-  private ButtonWidget up;
 
   public BlueprintScreen(final Hand hand) {
     super(Blueprints.blueprint().getName());
@@ -59,33 +57,51 @@ public final class BlueprintScreen extends Screen {
   @Override
   protected void init() {
     record = held().map(BlueprintItem::recordOf).orElse(BlueprintRecord.BLANK);
-    mapSize = Math.min(MOST_SIZE, Math.min(width - 20, height - BUTTON - 20));
+    mapSize = Math.min(MOST_SIZE, Math.min(width - 20, height - 20));
     mapLeft = (width - mapSize) / 2;
-    mapTop = (height - mapSize - BUTTON - 4) / 2;
+    mapTop = (height - mapSize) / 2;
     inset = Math.round(mapSize * INSET_SHARE);
     layOut();
-    final int buttonsY = mapTop + mapSize + 4;
-    down =
-        addDrawableChild(
-            ButtonWidget.builder(Text.literal("<"), button -> turnTo(level - 1))
-                .dimensions(mapLeft, buttonsY, BUTTON, BUTTON)
-                .build());
-    up =
-        addDrawableChild(
-            ButtonWidget.builder(Text.literal(">"), button -> turnTo(level + 1))
-                .dimensions(mapLeft + mapSize - BUTTON, buttonsY, BUTTON, BUTTON)
-                .build());
-    refreshButtons();
+  }
+
+  private int stripRoom() {
+    return textRenderer.fontHeight + 4;
+  }
+
+  private int titleLine() {
+    return mapTop + inset + textRenderer.fontHeight + 1;
+  }
+
+  private int footerLine() {
+    return mapTop + mapSize - inset - textRenderer.fontHeight - 2;
+  }
+
+  private BlueprintLayout.Rect arrow(final boolean forward) {
+    final int arrowWidth = textRenderer.getWidth(">") + 4;
+    final int top = footerLine() + 1;
+    final int bottom = top + textRenderer.fontHeight + 2;
+    return forward
+        ? new BlueprintLayout.Rect(
+            mapLeft + mapSize - inset - arrowWidth, top, mapLeft + mapSize - inset, bottom)
+        : new BlueprintLayout.Rect(mapLeft + inset, top, mapLeft + inset + arrowWidth, bottom);
+  }
+
+  private static boolean inside(
+      final BlueprintLayout.Rect rect, final double mouseX, final double mouseY) {
+    return mouseX >= rect.x1() && mouseX < rect.x2() && mouseY >= rect.y1() && mouseY < rect.y2();
+  }
+
+  private boolean canTurn(final boolean forward) {
+    return forward ? level < layout.levels() - 1 : level > 0;
   }
 
   private void layOut() {
-    final int titleRoom = textRenderer.fontHeight + 4;
-    final int ink = mapSize - inset * 2 - titleRoom;
+    final int ink = mapSize - inset * 2 - stripRoom() * 2;
     layout =
         BlueprintLayout.of(
             record,
             mapLeft + inset + (mapSize - inset * 2 - ink) / 2,
-            mapTop + inset + titleRoom,
+            mapTop + inset + stripRoom(),
             ink);
     level = Math.clamp(level, 0, layout.levels() - 1);
   }
@@ -101,7 +117,6 @@ public final class BlueprintScreen extends Screen {
     if (!current.equals(record)) {
       record = current;
       layOut();
-      refreshButtons();
     }
   }
 
@@ -111,15 +126,19 @@ public final class BlueprintScreen extends Screen {
       level = next;
       ClientSoundPlayer.of(client).playInterface(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0f, 1.0f);
     }
-    refreshButtons();
   }
 
-  private void refreshButtons() {
-    final boolean pages = layout.levels() > 1;
-    down.visible = pages;
-    up.visible = pages;
-    down.active = level > 0;
-    up.active = level < layout.levels() - 1;
+  @Override
+  public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+    if (button == 0 && layout.levels() > 1) {
+      for (final boolean forward : new boolean[] {false, true}) {
+        if (inside(arrow(forward), mouseX, mouseY)) {
+          turnTo(level + (forward ? 1 : -1));
+          return true;
+        }
+      }
+    }
+    return super.mouseClicked(mouseX, mouseY, button);
   }
 
   @Override
@@ -153,14 +172,54 @@ public final class BlueprintScreen extends Screen {
     } else {
       drawPlan(context);
     }
-    if (layout.levels() > 1) {
-      final Text label =
-          Text.translatable(BlueprintText.key("screen.level"), level + 1, layout.levels());
-      context.drawCenteredTextWithShadow(
-          textRenderer, label, width / 2, mapTop + mapSize + 10, 0xFFFFFFFF);
+    drawFooter(context, mouseX, mouseY);
+    hovered(mouseX, mouseY).ifPresent(lines -> drawTooltip(context, lines, mouseX, mouseY));
+  }
+
+  private void drawFooter(final DrawContext context, final int mouseX, final int mouseY) {
+    final int textY = footerLine() + 3;
+    final Text label =
+        Text.translatable(BlueprintText.key("screen.level"), level + 1, layout.levels());
+    context.drawText(
+        textRenderer,
+        label,
+        mapLeft + (mapSize - textRenderer.getWidth(label)) / 2,
+        textY,
+        LINE,
+        false);
+    if (layout.levels() < 2) {
+      return;
     }
-    hovered(mouseX, mouseY)
-        .ifPresent(lines -> context.drawTooltip(textRenderer, lines, mouseX, mouseY));
+    for (final boolean forward : new boolean[] {false, true}) {
+      final BlueprintLayout.Rect rect = arrow(forward);
+      final int color =
+          !canTurn(forward) ? OTHER_LEVEL : inside(rect, mouseX, mouseY) ? CHALK : LINE;
+      context.drawText(textRenderer, forward ? ">" : "<", rect.x1() + 2, textY, color, false);
+    }
+  }
+
+  private void drawTooltip(
+      final DrawContext context, final List<Text> lines, final int mouseX, final int mouseY) {
+    final int lineHeight = textRenderer.fontHeight + 1;
+    final int boxWidth =
+        lines.stream().mapToInt(textRenderer::getWidth).max().orElse(0) + TOOLTIP_PAD * 2;
+    final int boxHeight = lines.size() * lineHeight + TOOLTIP_PAD * 2 - 1;
+    final int x = Math.min(mouseX + 10, width - boxWidth - 2);
+    final int y = Math.clamp(mouseY - 6, 2, Math.max(2, height - boxHeight - 2));
+    context.getMatrices().push();
+    context.getMatrices().translate(0, 0, 400);
+    context.fill(x, y, x + boxWidth, y + boxHeight, PANEL);
+    context.drawBorder(x, y, boxWidth, boxHeight, LINE);
+    for (int index = 0; index < lines.size(); index++) {
+      context.drawText(
+          textRenderer,
+          lines.get(index),
+          x + TOOLTIP_PAD,
+          y + TOOLTIP_PAD + index * lineHeight,
+          index == 0 ? CHALK : LINE,
+          false);
+    }
+    context.getMatrices().pop();
   }
 
   private Optional<Text> notice() {
@@ -188,16 +247,18 @@ public final class BlueprintScreen extends Screen {
     final int top = mapTop + inset - FRAME_GAP;
     final int right = mapLeft + mapSize - inset + FRAME_GAP;
     final int bottom = mapTop + mapSize - inset + FRAME_GAP;
-    final int titleLine = mapTop + inset + textRenderer.fontHeight + 1;
+    final int titleLine = titleLine();
+    final int footerLine = footerLine();
     for (int x = left + GRID_STEP; x < right; x += GRID_STEP) {
-      context.fill(x, titleLine + 1, x + 1, bottom, GRID);
+      context.fill(x, titleLine + 1, x + 1, footerLine, GRID);
     }
-    for (int y = titleLine + GRID_STEP; y < bottom; y += GRID_STEP) {
+    for (int y = titleLine + GRID_STEP; y < footerLine; y += GRID_STEP) {
       context.fill(left + 1, y, right - 1, y + 1, GRID);
     }
     context.drawBorder(left, top, right - left, bottom - top, LINE);
     context.drawBorder(left - 2, top - 2, right - left + 4, bottom - top + 4, LINE);
     context.fill(left, titleLine, right, titleLine + 1, LINE);
+    context.fill(left, footerLine, right, footerLine + 1, LINE);
   }
 
   private void drawPlan(final DrawContext context) {

@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.item.ItemStack;
@@ -141,7 +142,17 @@ public final class BlueprintGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 40)
-  public void casingARoomThroughAWindowFromOutsideTheWardAddsNoHeat(final TestContext context) {
+  public void casingARoomThroughGlassPanesFromOutsideTheWardAddsNoHeat(final TestContext context) {
+    casesThroughAWindow(context, Blocks.GLASS_PANE, "blueprint-pane");
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = WAIT_TICKS + 40)
+  public void casingARoomThroughIronBarsFromOutsideTheWardAddsNoHeat(final TestContext context) {
+    casesThroughAWindow(context, Blocks.IRON_BARS, "blueprint-bars");
+  }
+
+  private static void casesThroughAWindow(
+      final TestContext context, final Block window, final String name) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.BANK, LockMetal.IRON);
     final ServerWorld world = context.getWorld();
     VaultSites.of(world)
@@ -155,9 +166,9 @@ public final class BlueprintGameTest implements FabricGameTest {
                             BlockBox.create(
                                 context.getAbsolutePos(WINDOW_ROOM_MIN),
                                 context.getAbsolutePos(WINDOW_ROOM_MAX))))));
-    context.setBlockState(WINDOW, Blocks.GLASS);
-    context.setBlockState(WINDOW.up(), Blocks.GLASS);
-    final ServerPlayerEntity player = standingStill(context, "blueprint-window", PEEPER);
+    context.setBlockState(WINDOW, window);
+    context.setBlockState(WINDOW.up(), window);
+    final ServerPlayerEntity player = standingStill(context, name, PEEPER);
     context.assertFalse(
         rig.site().warded(player.getBlockPos()), "The player should stand outside the ward");
     player.lookAt(

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.plan;
 
+import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,14 +11,14 @@ public final class CasingClock {
 
   public static final int CASE_TICKS = 40;
 
-  private final long site;
+  private final DimensionKey site;
   private final Map<Integer, Integer> watched = new HashMap<>();
 
-  public CasingClock(final long site) {
+  public CasingClock(final DimensionKey site) {
     this.site = site;
   }
 
-  public long site() {
+  public DimensionKey site() {
     return site;
   }
 

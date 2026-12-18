@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.plan;
 
+import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import java.util.HashMap;
 import java.util.Map;
@@ -10,7 +11,6 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 
 public final class RoomSight {
 
@@ -29,7 +29,7 @@ public final class RoomSight {
   public static boolean sees(
       final ServerWorld world,
       final PlayerEntity player,
-      final long site,
+      final DimensionKey site,
       final int index,
       final VaultRoom room) {
     if (!world.isChunkLoaded(room.box().getCenter())) {
@@ -43,14 +43,7 @@ public final class RoomSight {
         || !faces(player.getRotationVec(1.0f), target.subtract(eye))) {
       return false;
     }
-    final BlockHitResult hit =
-        world.raycast(
-            new RaycastContext(
-                eye,
-                target,
-                RaycastContext.ShapeType.VISUAL,
-                RaycastContext.FluidHandling.NONE,
-                player));
+    final BlockHitResult hit = SightLine.cast(world, eye, target);
     return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(focus);
   }
 
@@ -72,5 +65,5 @@ public final class RoomSight {
     return centre;
   }
 
-  private record FocusKey(long site, int index) {}
+  private record FocusKey(DimensionKey site, int index) {}
 }

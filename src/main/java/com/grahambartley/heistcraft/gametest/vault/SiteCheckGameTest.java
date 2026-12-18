@@ -172,9 +172,9 @@ public final class SiteCheckGameTest implements FabricGameTest {
       if (built == null) {
         return Optional.of("no start was built there");
       }
-      final StructureContext context = StructureContext.from(world);
+      final StructureContext saving = StructureContext.from(world);
       final StructureStart reloaded =
-          StructureStart.fromNbt(context, built.toNbt(context, start.getPos()), world.getSeed());
+          StructureStart.fromNbt(saving, built.toNbt(saving, start.getPos()), world.getSeed());
       if (reloaded == null) {
         return Optional.of("the built start did not load back from its save");
       }

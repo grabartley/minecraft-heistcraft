@@ -58,7 +58,11 @@ class BuiltPiecesTest {
   }
 
   private static StructurePiece other(final BlockBox box) {
-    return new StructurePiece(StructurePieceType.MINESHAFT_ROOM, 0, box) {
+    return other(StructurePieceType.MINESHAFT_ROOM, box);
+  }
+
+  private static StructurePiece other(final StructurePieceType type, final BlockBox box) {
+    return new StructurePiece(type, 0, box) {
       @Override
       protected void writeNbt(final StructureContext context, final NbtCompound nbt) {}
 
@@ -121,7 +125,7 @@ class BuiltPiecesTest {
   @DisplayName("a missing piece is a difference that names both counts")
   void aMissingPieceDiffers() {
     assertEquals(
-        Optional.of("planned 2 pieces but 1 were built"),
+        Optional.of("planned 2 pieces, built 1"),
         PIECES.difference(
             List.of(
                 jigsaw(NESTED, AT, BlockRotation.NONE, 1),
@@ -137,5 +141,26 @@ class BuiltPiecesTest {
     assertEquals(Optional.empty(), PIECES.difference(List.of(other(box)), List.of(other(box))));
     assertTrue(
         PIECES.difference(List.of(other(box)), List.of(other(box.offset(0, 1, 0)))).isPresent());
+  }
+
+  @Test
+  @DisplayName("two pieces with the same box but different types differ")
+  void otherPiecesOfDifferentTypesDiffer() {
+    final BlockBox box = new BlockBox(0, 0, 0, 4, 4, 4);
+
+    assertTrue(
+        PIECES
+            .difference(
+                List.of(other(box)), List.of(other(StructurePieceType.MINESHAFT_CORRIDOR, box)))
+            .isPresent());
+  }
+
+  @Test
+  @DisplayName("a jigsaw piece never matches a piece that is not one")
+  void aJigsawPieceNeverMatchesAnotherKind() {
+    final StructurePiece jigsaw = jigsaw(NESTED, AT, BlockRotation.NONE, 1);
+
+    assertTrue(
+        PIECES.difference(List.of(jigsaw), List.of(other(jigsaw.getBoundingBox()))).isPresent());
   }
 }

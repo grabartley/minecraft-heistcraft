@@ -43,8 +43,8 @@ uniform and guards take you for staff, until they grow suspicious or see a crime
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
-the top prize out of the building and a cut of the haul is yours. Once the alarm rings, the guards' footlockers in the
-barracks open too.
+the top prize out of the building and a cut of the haul is yours. Once the alarm rings, the guards' barracks footlockers
+open too.
 - **Come back later.** A robbed vault fills up again after a while.
 
 <details>

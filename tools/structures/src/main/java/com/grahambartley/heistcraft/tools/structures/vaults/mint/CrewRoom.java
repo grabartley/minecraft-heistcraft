@@ -24,9 +24,9 @@ final class CrewRoom {
 
   static void furnish(final Template t, final String variant) {
     t.fill(1, 6, 20, 6, 9, 23, "deepslate_bricks");
-    t.fill(1, 2, 21, 1, 3, 22, "barrel");
-    VaultFixtures.box(t, 1, 2, 20, "east", "locker");
-    VaultFixtures.box(t, 1, 2, 23, "east", "locker");
+    t.fill(1, 2, 20, 1, 3, 23, "barrel");
+    VaultFixtures.box(t, 1, 2, 18, "north", "locker");
+    VaultFixtures.box(t, 2, 2, 18, "north", "locker");
     t.fill(2, 2, 22, 3, 2, 22, of("spruce_slab", "type", "top"));
     t.set(2, 3, 22, of("cake", "bites", variant.equals("a") ? "2" : "4"));
     t.set(3, 3, 22, "decorated_pot");

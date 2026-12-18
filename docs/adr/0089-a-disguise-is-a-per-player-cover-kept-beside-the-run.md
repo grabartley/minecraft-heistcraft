@@ -19,7 +19,7 @@
 
 **Guards hold off a covered player at Stirring.** A Turnkey or Bailiff on alert does not pick a covered player as a target. The Auditor is a boss fight and ignores disguises.
 
-**Lockers are a deposit box kind.** A footlocker is `DepositBoxKind.LOCKER` with its own `LOCKER` fixture. It reuses the per player shares, the stolen stamp and the box screens, and only adds one rule: it refuses to open below Alarm. It rolls `gameplay/vault_locker`. Each barracks has two, placed by the structure generator, and the structure gametest checks every barracks holds 2 to 4. It uses vanilla textures on the deposit box model, like the other kinds.
+**Lockers are a deposit box kind.** A footlocker is `DepositBoxKind.LOCKER` with its own `LOCKER` fixture. It reuses the per player shares, the stolen stamp and the box screens, and only adds one rule: it refuses to open below Alarm. It rolls `gameplay/vault_locker`. Each barracks has two, placed by the structure generator. A barracks that shutters close at Alarm keeps them in the hall outside its door, because a locker that only opens at Alarm must not sit where Alarm seals the player in. The structure audit's way out rule now ignores a standing spot on the far side of a wall, which is how it catches that, and the structure gametest checks every barracks holds 2 to 4. It uses vanilla textures on the deposit box model, like the other kinds.
 
 **Nightborn's village suspicion stays separate.** It is a whole village's view of one kind of player, fading over nights. Cover is one player's standing with the guards who can see them right now, rising and falling each second. Sharing a class would join two rules that only share a word, so nothing moves to minecraft-shared.
 

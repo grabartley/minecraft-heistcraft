@@ -49,4 +49,36 @@ class WayOutRuleTest {
     WayOutRule.check(site);
     assertTrue(site.faults().isEmpty());
   }
+
+  @Test
+  @DisplayName("a box in a shut room does not count a spot on the far side of its wall")
+  void aBoxDoesNotReachThroughAWall() {
+    final AuditSite site =
+        new Sketch()
+            .layer(0, "#########", "#########", "#########", "#########", "#########", "#########")
+            .layer(1, "#########", ".........", "#########", "#...#...#", "#.......#", "#########")
+            .layer(2, "#########", ".........", "#########", "#.......#", "#.......#", "#########")
+            .layer(3, "#########", "#########", "#########", "#########", "#########", "#########")
+            .fixture(VaultFixture.DEPOSIT_BOX, 4, 1, 3)
+            .way(0, 1, 1)
+            .site();
+    WayOutRule.check(site);
+    assertEquals(List.of(AuditRule.WAY_OUT), Sketch.rules(site));
+  }
+
+  @Test
+  @DisplayName("a box reached across a waist high counter still finds its way out")
+  void aBoxReachedAcrossACounterPasses() {
+    final AuditSite site =
+        new Sketch()
+            .layer(0, "#########", "#########", "#########", "#########")
+            .layer(1, "#########", ".........", "#########", "#########")
+            .layer(2, "#########", ".........", ".........", "#########")
+            .layer(3, "#########", "#########", "#########", "#########")
+            .fixture(VaultFixture.DEPOSIT_BOX, 4, 1, 3)
+            .way(0, 1, 1)
+            .site();
+    WayOutRule.check(site);
+    assertTrue(site.faults().isEmpty());
+  }
 }

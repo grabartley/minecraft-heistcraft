@@ -395,7 +395,7 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
 
-**Footlockers.** Each barracks holds two Barracks Footlockers, a deposit box kind of its own. One stays shut until the site reaches Alarm, then rolls `heistcraft:gameplay/vault_locker` for each player like any other box: modest coin, arrows, food and the odd uniform. Taking from one counts as a box taken. Footlockers are their own fixture, so they never count toward a vault's deposit boxes.
+**Footlockers.** Each barracks holds two Barracks Footlockers, a deposit box kind of its own. One stays shut until the site reaches Alarm, then rolls `heistcraft:gameplay/vault_locker` for each player like any other box: modest coin, arrows, food and the odd uniform. Taking from one counts as a box taken. Shutters close some barracks at Alarm, so those keep their footlockers in the hall outside the door, where the way out stays open. Footlockers are their own fixture, so they never count toward a vault's deposit boxes.
 
 **Too much loot.** A screen holds 54 stacks. If a table returns more, the rest wait, and move into the screen as slots free up. Nothing is capped or dropped.
 

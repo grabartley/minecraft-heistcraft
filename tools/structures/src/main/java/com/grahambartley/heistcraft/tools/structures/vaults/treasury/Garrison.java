@@ -21,13 +21,14 @@ final class Garrison {
       t.set(xx, deck + 1, z(6), bench);
     }
     Furnishing.decor(t, x(14), deck + 3, z(6), "key_rack", "north");
-    VaultFixtures.box(t, x(8), deck + 1, z(3), "north", "locker");
-    VaultFixtures.box(t, x(9), deck + 1, z(3), "north", "locker");
+    t.set(x(9), deck + 1, z(3), "barrel");
     t.set(x(9), deck + 1, z(4), "smithing_table");
-    VaultFixtures.box(t, x(19), deck + 1, z(3), "north", "locker");
-    VaultFixtures.box(t, x(20), deck + 1, z(3), "north", "locker");
+    t.set(x(19), deck + 1, z(3), "barrel");
     t.set(variant.equals("a") ? x(19) : x(18), deck + 1, z(4), of("anvil", "facing", "east"));
     t.set(x(14), deck + 4, z(4), TreasuryLayout.HANGING_LANTERN);
     t.fill(x(14), deck + 5, z(4), x(14), TreasuryLayout.Y_TOP, z(4), TreasuryLayout.CHAIN);
+    for (final int px : new int[] {3, 4, 24, 25}) {
+      VaultFixtures.box(t, x(px), deck + 1, z(8), "south", "locker");
+    }
   }
 }

@@ -160,22 +160,6 @@ class LeafIndexTest {
     assertEquals(Optional.empty(), panel.piece(1, 2, 0, 1, DoorHinge.RIGHT, DoorDye.UNDYED));
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "{\"sizes\":{\"2x2\":{\"left\":[\"a\"],\"right\":[\"e\",\"f\",\"g\",\"h\"]}}}",
-        "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"]}}}",
-        "{\"sizes\":{\"big\":{\"left\":[],\"right\":[]}}}",
-        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
-            + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\"]}}}}"
-      })
-  @DisplayName("an index that lacks a piece for a cell is refused whole")
-  void anIndexThatLacksAPieceIsRefused(final String json) {
-    assertThrows(
-        JsonParseException.class,
-        () -> LeafIndex.parse("keep_door", JsonParser.parseString(json).getAsJsonObject()));
-  }
-
   @Test
   @DisplayName("every piece is listed once, however many cells share it")
   void everyPieceIsListedOnce() {
@@ -286,28 +270,6 @@ class LeafIndexTest {
         GROWN.pieces().stream()
             .map(id -> id.getPath().substring("block/leaf/pet_door/".length()))
             .toList());
-  }
-
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "{\"rows\":[],\"columns\":[[1]],\"left\":{}}",
-        "{\"columns\":[[1]],\"left\":{},\"right\":{}}",
-        "{\"rows\":[[]],\"columns\":[],\"left\":{},\"right\":{}}"
-      })
-  @DisplayName("growth that lacks a hinge, an axis or a seam is refused")
-  void growthThatLacksAHingeAxisOrSeamIsRefused(final String grow) {
-    assertThrows(
-        JsonParseException.class,
-        () ->
-            LeafIndex.parse(
-                "keep_door",
-                JsonParser.parseString(
-                        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
-                            + "\"grow\":"
-                            + grow
-                            + "}}}")
-                    .getAsJsonObject()));
   }
 
   @ParameterizedTest

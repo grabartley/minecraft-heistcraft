@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.leaf.LeafGrid;
 import com.grahambartley.heistcraft.tools.common.JsonReader;
 import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchBlockstate;
 import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchDisplay;
@@ -67,7 +68,7 @@ class LeafWriterTest {
     final Map<String, Object> sizes =
         Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"));
     for (final LeafSize size : LeafFrame.STANDING.sizes()) {
-      final Object grow = Docs.map(sizes.get(size.id())).get(LeafWriter.GROW);
+      final Object grow = Docs.map(sizes.get(size.id())).get(LeafGrid.GROW);
       final boolean largest = size.width() == LeafSize.WIDEST || size.height() == LeafSize.TALLEST;
       assertEquals(largest, grow != null, size.id());
     }
@@ -81,7 +82,7 @@ class LeafWriterTest {
         Docs.map(
             Docs.map(JsonReader.object(assets.resolve("door_leaves/test_door.json")).get("sizes"))
                 .get("5x5"));
-    final Map<String, Object> grow = Docs.map(size.get(LeafWriter.GROW));
+    final Map<String, Object> grow = Docs.map(size.get(LeafGrid.GROW));
     assertEquals(List.of(List.of(1L, 2L, 3L, 4L)), grow.get("rows"));
     assertEquals(List.of(List.of(1L, 2L, 3L, 4L)), grow.get("columns"));
     for (final String hinge : List.of("left", "right")) {
@@ -147,10 +148,10 @@ class LeafWriterTest {
     LeafWriter.write("test_door", recipe, assets);
     final Map<String, Object> index =
         JsonReader.object(assets.resolve("door_leaves/test_door.json"));
-    assertEquals(false, index.get(LeafComposer.HINGED));
+    assertEquals(false, index.get(LeafGrid.HINGED));
     for (final Object hinges : Docs.map(index.get("sizes")).values()) {
       assertFalse(Docs.map(hinges).containsKey("right"));
-      final Object grow = Docs.map(hinges).get(LeafWriter.GROW);
+      final Object grow = Docs.map(hinges).get(LeafGrid.GROW);
       if (grow != null) {
         assertFalse(Docs.map(grow).containsKey("right"));
       }
@@ -166,7 +167,7 @@ class LeafWriterTest {
         JsonReader.object(assets.resolve("door_leaves/test_hatch.json"));
     final Map<String, Object> sizes = Docs.map(index.get("sizes"));
     assertEquals(25, sizes.size());
-    assertEquals(false, index.get(LeafComposer.HINGED));
+    assertEquals(false, index.get(LeafGrid.HINGED));
     final Object wholeLeaf = Docs.list(Docs.map(sizes.get("1x1")).get("left")).get(0);
     final Map<String, Object> item =
         JsonReader.object(assets.resolve("models/item/test_hatch.json"));

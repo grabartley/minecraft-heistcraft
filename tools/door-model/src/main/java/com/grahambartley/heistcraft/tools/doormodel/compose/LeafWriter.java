@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
+import com.grahambartley.heistcraft.leaf.LeafGrid;
 import com.grahambartley.heistcraft.tools.common.JsonWriter;
 import com.grahambartley.heistcraft.tools.doormodel.hatch.HatchBlockstate;
 import com.grahambartley.heistcraft.tools.doormodel.slice.BlockModels;
@@ -26,7 +27,6 @@ public final class LeafWriter {
   private static final String BLOCK_MODELS = "models/block";
   public static final String MODELS = BLOCK_MODELS + "/leaf";
   public static final String INDEXES = "door_leaves";
-  public static final String GROW = "grow";
   private static final int NAME_LENGTH = 12;
 
   private LeafWriter() {}
@@ -56,16 +56,16 @@ public final class LeafWriter {
         wholeLeaf = left.get(0);
       }
       final Map<String, Object> hinges = new LinkedHashMap<>();
-      hinges.put("left", left);
+      hinges.put(LeafGrid.LEFT, left);
       if (hinged) {
-        hinges.put("right", right);
+        hinges.put(LeafGrid.RIGHT, right);
       }
       if (LeafComposer.hasFlap(recipe)) {
-        hinges.put(LeafComposer.FLAP, flaps(pieces, recipe, size, particle, hinged));
+        hinges.put(LeafGrid.FLAP, flaps(pieces, recipe, size, particle, hinged));
       }
       final LeafSeams growth = LeafComposer.growth(recipe, size);
       if (!growth.rows().seams().isEmpty() || !growth.columns().seams().isEmpty()) {
-        hinges.put(GROW, grow(pieces, recipe, size, growth, particle, hinged));
+        hinges.put(LeafGrid.GROW, grow(pieces, recipe, size, growth, particle, hinged));
       }
       sizes.put(size.id(), hinges);
     }
@@ -73,13 +73,13 @@ public final class LeafWriter {
     clear(folder);
     pieces.forEach((name, model) -> BlockModels.write(folder.resolve(name + ".json"), model));
     final Map<String, Object> index = new LinkedHashMap<>();
-    index.put("sizes", sizes);
+    index.put(LeafGrid.SIZES, sizes);
     if (!hinged) {
-      index.put(LeafComposer.HINGED, false);
+      index.put(LeafGrid.HINGED, false);
     }
     if (DyedLeaves.dyed(recipe)) {
       DyedLeaves.write(style, recipe, pieces, folder);
-      index.put(DyedLeaves.KEY, DyedLeaves.COLOURS);
+      index.put(LeafGrid.DYES, DyedLeaves.COLOURS);
     }
     BlockModels.write(assets.resolve(INDEXES).resolve(style + ".json"), index);
     BlockModels.write(
@@ -124,9 +124,9 @@ public final class LeafWriter {
       piece.right().ifPresent(model -> right.add(named(pieces, model)));
     }
     final Map<String, Object> hinges = new LinkedHashMap<>();
-    hinges.put("left", left);
+    hinges.put(LeafGrid.LEFT, left);
     if (hinged) {
-      hinges.put("right", right);
+      hinges.put(LeafGrid.RIGHT, right);
     }
     return hinges;
   }
@@ -166,11 +166,11 @@ public final class LeafWriter {
       }
     }
     final Map<String, Object> grow = new LinkedHashMap<>();
-    grow.put("rows", growth.rows().seams());
-    grow.put("columns", growth.columns().seams());
-    grow.put("left", left);
+    grow.put(LeafGrid.ROWS, growth.rows().seams());
+    grow.put(LeafGrid.COLUMNS, growth.columns().seams());
+    grow.put(LeafGrid.LEFT, left);
     if (hinged) {
-      grow.put("right", right);
+      grow.put(LeafGrid.RIGHT, right);
     }
     return grow;
   }

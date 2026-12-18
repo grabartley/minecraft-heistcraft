@@ -13,7 +13,6 @@ public final class DoorStager {
   private static final String PET_FLAP = "heistcraft:block/mechanism/pet_flap";
   private static final List<Object> FLAP_PIVOT = Docs.numbers(1.5, 7.0, 8.0);
   private static final double FLAP_SWING = 45.0;
-  private static final long SOUTH_TURN = 90;
   private static final long QUARTER_TURN = 90;
 
   private DoorStager() {}
@@ -105,9 +104,9 @@ public final class DoorStager {
 
   static long leafTurn(final boolean opened, final String hingeSide) {
     if (!opened) {
-      return SOUTH_TURN;
+      return QUARTER_TURN;
     }
-    return "left".equals(hingeSide) ? SOUTH_TURN + QUARTER_TURN : SOUTH_TURN - QUARTER_TURN;
+    return "left".equals(hingeSide) ? 2 * QUARTER_TURN : 0;
   }
 
   static Map<String, Object> swung(final Map<String, Object> flap, final String state) {

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -114,5 +116,66 @@ class LeafGridTest {
             "a0", "a1", "b0", "b1", "c0", "c1", "c2", "c3", "f0", "f1", "k0", "k1", "kr", "r0",
             "r1"),
         GRID.names().toList());
+  }
+
+  private static LeafGrid parsed(final String json) {
+    return LeafGrid.parse("keep_door", JsonParser.parseString(json).getAsJsonObject());
+  }
+
+  @Test
+  @DisplayName("an index reads into the cells, flaps and growth of each size")
+  void anIndexReadsIntoEachSize() {
+    final LeafGrid grid =
+        parsed(
+            "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"c\",\"d\"],"
+                + "\"flap\":{\"left\":[\"p\"],\"right\":[\"q\"]},"
+                + "\"grow\":{\"rows\":[[1]],\"columns\":[],"
+                + "\"left\":{\"0,g1\":\"x\"},\"right\":{\"0,g1\":\"y\"}}}}}");
+    assertEquals(Optional.of("d"), grid.piece(1, 2, 0, 1, LeafGrid.RIGHT));
+    assertEquals(Optional.of("p"), grid.flap(1, 2, 0, LeafGrid.LEFT));
+    assertEquals(List.of(List.of(1)), grid.sizes().get("1x2").growth().rows());
+    assertEquals(Optional.of("x"), grid.piece(1, 3, 0, 1, LeafGrid.LEFT));
+  }
+
+  @Test
+  @DisplayName("an unhinged index needs only its left pieces")
+  void anUnhingedIndexNeedsOnlyItsLeftPieces() {
+    final LeafGrid grid = parsed("{\"hinged\":false,\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"]}}}");
+    assertEquals(Optional.of("b"), grid.piece(1, 2, 0, 1, LeafGrid.LEFT));
+    assertEquals(Optional.empty(), grid.piece(1, 2, 0, 1, LeafGrid.RIGHT));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{}",
+        "{\"sizes\":{\"2x2\":{\"left\":[\"a\"],\"right\":[\"e\",\"f\",\"g\",\"h\"]}}}",
+        "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"]}}}",
+        "{\"sizes\":{\"big\":{\"left\":[],\"right\":[]}}}",
+        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
+            + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\"]}}}}"
+      })
+  @DisplayName("an index that lacks its sizes or a piece for a cell is refused whole")
+  void anIndexThatLacksAPieceIsRefused(final String json) {
+    assertThrows(JsonParseException.class, () -> parsed(json));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"rows\":[],\"columns\":[[1]],\"left\":{}}",
+        "{\"columns\":[[1]],\"left\":{},\"right\":{}}",
+        "{\"rows\":[[]],\"columns\":[],\"left\":{},\"right\":{}}"
+      })
+  @DisplayName("growth that lacks a hinge, an axis or a seam is refused")
+  void growthThatLacksAHingeAxisOrSeamIsRefused(final String grow) {
+    assertThrows(
+        JsonParseException.class,
+        () ->
+            parsed(
+                "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
+                    + "\"grow\":"
+                    + grow
+                    + "}}}"));
   }
 }

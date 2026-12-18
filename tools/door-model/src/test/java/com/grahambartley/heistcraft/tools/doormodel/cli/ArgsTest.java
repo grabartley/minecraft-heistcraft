@@ -18,7 +18,7 @@ class ArgsTest {
 
   @Test
   void theFirstWordIsTheCommand() {
-    assertEquals("sliceDoor", Args.parse("sliceDoor", "--style", "barn_door").command());
+    assertEquals("composeDoor", Args.parse("composeDoor", "--style", "barn_door").command());
     assertEquals("doorEdges", Args.parse("doorEdges").command());
   }
 
@@ -31,7 +31,7 @@ class ArgsTest {
   void aWordWithoutDashesIsRejected() {
     assertEquals(
         "Expected an option starting with --, got style",
-        failure(() -> Args.parse("sliceDoor", "style", "barn_door")));
+        failure(() -> Args.parse("composeDoor", "style", "barn_door")));
   }
 
   @Test

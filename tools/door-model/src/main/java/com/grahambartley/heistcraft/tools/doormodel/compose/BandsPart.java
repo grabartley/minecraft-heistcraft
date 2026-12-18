@@ -16,6 +16,9 @@ public final class BandsPart implements LeafPart {
     final double tip = Spec.number(spec, "tip", size, 0);
     final Span along = along(spec, size);
     final boolean fromHinge = along.from() == 0;
+    if (tip > 0 && "middle".equals(spec.get("side"))) {
+      throw new IllegalArgumentException("A band from the middle has no far end to tip");
+    }
     final Map<String, Object> studs = Spec.child(spec, "studs");
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (final double at : Rule.numbers(spec.get("at"), size)) {
@@ -44,9 +47,14 @@ public final class BandsPart implements LeafPart {
     final double asked = Spec.number(spec, "length", size, 1);
     final double length =
         Math.min(size.wide(), asked <= 1 ? Math.rint(asked * size.wide()) : asked);
-    return Spec.text(spec, "side", "hinge").equals("handle")
-        ? new Span(size.wide() - length, size.wide())
-        : new Span(0, length);
+    return switch (Spec.text(spec, "side", "hinge")) {
+      case "hinge" -> new Span(0, length);
+      case "handle" -> new Span(size.wide() - length, size.wide());
+      case "middle" -> Span.around(size.wide() / 2, length);
+      default ->
+          throw new IllegalArgumentException(
+              "A band runs from the hinge, the handle or the middle, not " + spec.get("side"));
+    };
   }
 
   static List<Map<String, Object>> studs(

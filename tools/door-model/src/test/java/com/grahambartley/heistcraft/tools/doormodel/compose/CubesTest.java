@@ -67,4 +67,14 @@ class CubesTest {
     assertEquals(Cubes.FRONT, PartCubes.from(hole, 0));
     assertEquals(Cubes.BACK, PartCubes.to(hole, 0));
   }
+
+  @Test
+  void movesACubeAndItsTurningPointAcrossTheCell() {
+    final Map<String, Object> cube =
+        Cubes.across(Cubes.turned(Cubes.through("m", 0, UP, ALONG), 45), 6.5);
+    assertEquals(Recipes.of("{'p':[6.5,2,1]}").get("p"), cube.get("from"));
+    assertEquals(Recipes.of("{'p':[9.5,6,5]}").get("p"), cube.get("to"));
+    assertEquals(Recipes.of("{'p':[8,4,3]}").get("p"), cube.get("origin"));
+    assertEquals(Recipes.of("{'r':[45,0,0]}").get("r"), cube.get("rotation"));
+  }
 }

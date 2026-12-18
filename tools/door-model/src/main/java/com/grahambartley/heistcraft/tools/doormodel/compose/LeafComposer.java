@@ -8,6 +8,7 @@ import java.util.Map;
 public final class LeafComposer {
 
   public static final String FLAP = "flap";
+  public static final String FRONT = "front";
 
   private LeafComposer() {}
 
@@ -27,6 +28,14 @@ public final class LeafComposer {
     return compose(recipe, size, parts);
   }
 
+  public static double front(final Map<String, Object> recipe) {
+    final Object front = recipe.getOrDefault(FRONT, Cubes.FRONT);
+    if (!(front instanceof Number number)) {
+      throw new IllegalArgumentException("A leaf's front is one number of pixels, not " + front);
+    }
+    return number.doubleValue();
+  }
+
   public static boolean hasFlap(final Map<String, Object> recipe) {
     return recipe.containsKey(FLAP);
   }
@@ -42,7 +51,8 @@ public final class LeafComposer {
         cubes.addAll(LeafParts.of(Spec.text(spec, "part")).cubes(spec, layout));
       }
     }
-    return Carving.carve(cubes);
+    final double front = front(recipe);
+    return Carving.carve(cubes).stream().map(cube -> Cubes.across(cube, front)).toList();
   }
 
   @SuppressWarnings("unchecked")

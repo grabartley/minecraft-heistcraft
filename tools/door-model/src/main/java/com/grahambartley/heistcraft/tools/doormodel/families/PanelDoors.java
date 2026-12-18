@@ -11,7 +11,15 @@ public final class PanelDoors {
     LOWER
   }
 
-  public record PanelDoor(Motion motion, double head, String wall) {}
+  public record PanelDoor(Motion motion, double head, String wall) {
+
+    private static final long ALONG_ITS_WIDTH = 270;
+    private static final long LIKE_A_LEAF = 90;
+
+    public long southTurn() {
+      return motion == Motion.LOWER ? LIKE_A_LEAF : ALONG_ITS_WIDTH;
+    }
+  }
 
   public static final Map<String, PanelDoor> DOORS =
       Map.of(

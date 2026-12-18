@@ -37,7 +37,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `glass_hatch` | Skylights, conservatories | One clear pane in a slim dark frame, with one glint at a corner |
 | `vault_hatch` | Bank floors, bunkers | The vault door's wheel, lying flat |
 | `pet_door` | Homes | A plain door with a flap at the foot |
-| `shoji_door` | Japanese builds | Cherry lattice over paper |
+| `shoji_door` | Japanese builds | Spruce lattice over paper in a dark frame |
 | `curtain_door` | Theatres, market stalls, tents | Deep pleats on a rod |
 | `automatic_door` | Labs, modern shops | Glass with a slim copper frame and a sensor |
 | `portcullis_door` | Castle gates | Open grid with spiked teeth |

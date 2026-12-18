@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Map;
@@ -24,7 +25,13 @@ class BandsPartTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"hinge, 0.75, 0, 36", "handle, 0.75, 12, 48", "hinge, 20, 0, 20", "hinge, 90, 0, 48"})
+  @CsvSource({
+    "hinge, 0.75, 0, 36",
+    "handle, 0.75, 12, 48",
+    "middle, 4, 22, 26",
+    "hinge, 20, 0, 20",
+    "hinge, 90, 0, 48"
+  })
   void aBandIsAsLongAsAskedAndNeverLongerThanTheLeaf(
       final String side, final double length, final double from, final double to) {
     assertEquals(
@@ -70,5 +77,19 @@ class BandsPartTest {
             Recipes.plain(1, 2));
     assertEquals(2, cubes.size());
     assertEquals(0.0, PartCubes.to(cubes.get(0), 0));
+  }
+
+  @Test
+  void refusesASideItDoesNotKnowAndATipOnAMiddleBand() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> BandsPart.along(Recipes.of("{'side':'top'}"), new LeafSize(3, 2)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            part.cubes(
+                Recipes.of(
+                    "{'part':'bands','material':'m','at':[8],'thickness':4,'length':8,'side':'middle','tip':2}"),
+                Recipes.plain(2, 2)));
   }
 }

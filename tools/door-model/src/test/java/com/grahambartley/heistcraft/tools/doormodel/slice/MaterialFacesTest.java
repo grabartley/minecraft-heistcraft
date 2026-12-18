@@ -83,6 +83,15 @@ class MaterialFacesTest {
                 + "\"down\":{\"uv\":[1,10,0,14],\"texture\":\"#t0\",\"rotation\":90}}",
             "heistcraft:block/plank"),
         Arguments.of(
+            "@m:block/cloth*",
+            "[0,0,0]",
+            "[1,4,4]",
+            Set.of("west", "up"),
+            "[0,0,0]",
+            "{\"west\":{\"uv\":[0,12,4,16],\"texture\":\"#t0\",\"tint\":0},"
+                + "\"up\":{\"uv\":[0,0,1,4],\"texture\":\"#t0\",\"tint\":0}}",
+            "heistcraft:block/cloth"),
+        Arguments.of(
             "@iron.flat",
             "[0,0,0]",
             "[0,4,4]",

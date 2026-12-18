@@ -10,12 +10,14 @@ public sealed interface NamedMaterial {
       List.of("iron", "darkiron", "gold", "copper", "brass", "bronze", "netherite");
   List<String> KINDS = List.of("bevel", "flat", "stud", "rough");
   String HARDWARE = "heistcraft:block/door_hardware";
+  String DYED = "*";
+  long DYE_TINT = 0;
 
   Pattern WINDOW = Pattern.compile("(.*)\\[([\\d.]+),([\\d.]+),([\\d.]+),([\\d.]+)\\](\\^?)");
 
   record Window(String texture, double[] area, boolean sampled) implements NamedMaterial {}
 
-  record Whole(String texture, boolean turned) implements NamedMaterial {}
+  record Whole(String texture, boolean turned, boolean dyed) implements NamedMaterial {}
 
   record Swatch(int metal, int kind) implements NamedMaterial {}
 
@@ -34,15 +36,19 @@ public sealed interface NamedMaterial {
       final String namespace = texture.startsWith("v:") ? "minecraft:" : "heistcraft:";
       return new Window(namespace + texture.substring(2), area, window.group(6).equals("^"));
     }
+    final boolean dyed = tag.endsWith(DYED);
+    if (dyed) {
+      tag = tag.substring(0, tag.length() - 1);
+    }
     final boolean turned = tag.endsWith("~");
     if (turned) {
       tag = tag.substring(0, tag.length() - 1);
     }
     if (tag.startsWith("v:")) {
-      return new Whole("minecraft:" + tag.substring(2), turned);
+      return new Whole("minecraft:" + tag.substring(2), turned, dyed);
     }
     if (tag.startsWith("m:")) {
-      return new Whole("heistcraft:" + tag.substring(2), turned);
+      return new Whole("heistcraft:" + tag.substring(2), turned, dyed);
     }
     final String[] parts = tag.split("\\.", -1);
     if (parts.length != 2 || !SWATCHES.contains(parts[0]) || !KINDS.contains(parts[1])) {

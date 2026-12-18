@@ -1,0 +1,19 @@
+{
+  "particle": "minecraft:block/glass",
+  "front": 6.5,
+  "layout": {
+    "stile": 1.5,
+    "topRail": 4.5,
+    "bottomRail": 2.5,
+    "mullions": {"at": {"by": "width", "values": [[8], [16], [24], [32], [40]]}, "thickness": 2}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/glass", "depth": [1, 2], "within": "frame"},
+    {"part": "frame", "material": "@v:block/copper_block", "proud": 0.2},
+    {"part": "rails", "material": "@v:block/copper_block", "proud": 0.2},
+    {"part": "glint", "corner": "hinge", "longs": {"by": "width", "values": [3, 4, 4, 4, 4]}, "shorts": {"by": "width", "values": [2, 3, 3, 3, 3]}},
+    {"part": "glint", "corner": "handle", "longs": {"by": "width", "values": [3, 4, 4, 4, 4]}, "shorts": {"by": "width", "values": [2, 3, 3, 3, 3]}},
+    {"part": "bands", "material": "@v:block/copper_block", "at": [-1.5], "thickness": 3, "proud": 1.5},
+    {"part": "bands", "material": "@m:block/automatic_door_sensor", "at": [-1.5], "thickness": 2, "length": 4, "side": "middle", "proud": 1.75}
+  ]
+}

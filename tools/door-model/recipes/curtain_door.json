@@ -1,0 +1,11 @@
+{
+  "particle": "heistcraft:block/curtain_door_cloth",
+  "front": 6.5,
+  "layout": {"stile": 0, "topRail": 1, "bottomRail": 0},
+  "parts": [
+    {"part": "slab", "material": "@m:block/curtain_door_cloth*", "depth": [1, 2], "within": "frame"},
+    {"part": "bars", "material": "@m:block/curtain_door_cloth*", "direction": "up", "thickness": 2, "spacing": 4, "depth": [-0.5, 3.5]},
+    {"part": "bands", "material": "@m:block/curtain_door_cloth*", "at": [1], "thickness": 2, "proud": 0.75},
+    {"part": "bands", "material": "@brass.bevel", "at": [-0.5], "thickness": 1, "proud": 1.5}
+  ]
+}

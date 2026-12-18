@@ -47,5 +47,7 @@ class CreepPartTest {
     assertThrows(IllegalArgumentException.class, () -> CreepPart.edge(List.of()));
     assertThrows(IllegalArgumentException.class, () -> CreepPart.edge(List.of(List.of(0, 1))));
     assertThrows(IllegalArgumentException.class, () -> CreepPart.edge(List.of(List.of(2))));
+    assertThrows(IllegalArgumentException.class, () -> CreepPart.edge(List.of(List.of(2, 1.5))));
+    assertThrows(IllegalArgumentException.class, () -> CreepPart.edge(List.of(List.of(2, -0.1))));
   }
 }

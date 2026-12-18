@@ -35,8 +35,11 @@ public final class CreepPart implements LeafPart {
           || pair.size() != 2
           || !(pair.get(0) instanceof Number width)
           || !(pair.get(1) instanceof Number share)
-          || width.doubleValue() <= 0) {
-        throw new IllegalArgumentException("A creep step is [width, share]: " + step);
+          || width.doubleValue() <= 0
+          || share.doubleValue() < 0
+          || share.doubleValue() > 1) {
+        throw new IllegalArgumentException(
+            "A creep step is [width, share], with a share from 0 to 1: " + step);
       }
       edge.add(new double[] {width.doubleValue(), share.doubleValue()});
     }

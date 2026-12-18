@@ -16,7 +16,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `saloon_door` | Taverns, Western towns | Short louvred batwing leaf |
 | `stained_glass_door` | Churches, grand halls | One calm colour field in a lead frame, with a single lead line under the top row |
 | `keep_door` | Castles, keeps | Dark planks with iron bands at the top and foot, and short straps between |
-| `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame |
+| `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame with a cut copper bead inside it |
 | `sandstone_door` | Desert temples | Smooth sandstone with a carved band across the top and a thin terracotta line under it |
 | `prismarine_door` | Ocean monuments, harbours | Plain prismarine in a dark frame, with a single slit of sea lantern |
 | `purpur_door` | End cities | Plain purpur in a pillar frame, with a tall end rod for a handle at the meeting edge |

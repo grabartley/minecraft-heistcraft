@@ -38,24 +38,19 @@ public final class FramePart implements LeafPart {
   static List<Map<String, Object>> studs(
       final Map<String, Object> spec, final LeafLayout layout, final double base) {
     final LeafSize size = layout.size();
-    final String material = Spec.text(spec, "material");
-    final double side = Spec.number(spec, "size", size, 1);
-    final double proud = Spec.number(spec, "proud", size, 0.15);
-    final double spacing = Spec.number(spec, "spacing", size, 6);
+    final Studs studs = Studs.of(spec, size);
     final Span up = new Span(layout.bottomRail() / 2, size.high() - layout.topRail() / 2);
     final Span along = new Span(layout.stile() / 2, size.wide() - layout.stile() / 2);
     final List<Map<String, Object>> cubes = new ArrayList<>();
-    for (final double y : spread(up, spacing)) {
+    for (final double y : spread(up, studs.spacing())) {
       for (final double z : List.of(along.from(), along.to())) {
-        cubes.addAll(
-            Cubes.bothFaces(material, base, proud, Span.around(y, side), Span.around(z, side)));
+        cubes.addAll(studs.at(base, y, z));
       }
     }
-    final List<Double> across = spread(along, spacing);
+    final List<Double> across = spread(along, studs.spacing());
     for (final double z : across.subList(1, across.size() - 1)) {
       for (final double y : List.of(up.from(), up.to())) {
-        cubes.addAll(
-            Cubes.bothFaces(material, base, proud, Span.around(y, side), Span.around(z, side)));
+        cubes.addAll(studs.at(base, y, z));
       }
     }
     return cubes;
@@ -65,7 +60,7 @@ public final class FramePart implements LeafPart {
     final int gaps = Math.max(1, (int) Math.rint(span.length() / spacing));
     final List<Double> at = new ArrayList<>();
     for (int i = 0; i <= gaps; i++) {
-      at.add(Math.rint((span.from() + span.length() * i / gaps) * 2) / 2);
+      at.add(Studs.snapped(span.from() + span.length() * i / gaps));
     }
     return at;
   }

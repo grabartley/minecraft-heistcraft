@@ -747,7 +747,7 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 | Hollow point | Pistol and rifle rounds | 125% damage to a target with no armour, 75% to one with any. Twice the limb roll chance |
 | Armour piercing | Rifle rounds | The target's armour counts as a quarter. Shields do not block it |
 | Rubber | Pistol rounds and shells | 50% damage. A mob brought to 0 health is knocked out for 120 seconds instead of dying. A player cannot be killed by it and is left at 1 health |
-| Breaching shell | Shells | One slug, 10 damage. A wooden or iron door hit within 4 blocks loses its lock, which breaks, and swings open. Never a sealed vault door. Heard at 80 |
+| Breaching shell | Shells | One slug, 10 damage. A wooden or iron door hit within 4 blocks loses its lock, which breaks, and swings open (LOCK-20). Never a sealed vault door. Heard at 80 |
 | Tracer | Rifle rounds | Draws its path for 2 seconds. A guard who sees the path sees the shooter |
 | Silver | All | Counts as silver for Nightborn through `c:ammunition/silver` (LINK-4) |
 
@@ -849,7 +849,7 @@ The Gunsmith's Bench makes guns, parts, ammo, magazines and bench-made mods, and
 | Magazine | The gun it is for and 2 iron ingots. The gun comes back with the magazine |
 | Speedloader | An iron ingot, a leather |
 
-The tranquilliser pistol (GUN-12) is made from the same parts as the pocket pistol, so Assemble takes a tranquilliser dart with them to make it. The dart is used up.
+Some Assemble recipes take the same items: the pocket pistol and the tranquilliser pistol, the choke and the folding stock, and the compensator and the short barrel. When the grid matches more than one recipe, Assemble lists every match beside the output slot, as a stonecutter lists its recipes, and the player picks one.
 
 | Made at Load | Casing, powder, bullet, modifier | Makes |
 |---|---|---|
@@ -887,14 +887,14 @@ Quiet weapons are Ghost tools. Heat still follows HEIST-11: only what is seen or
 | QUIET-7 | A guard who wakes from a knock-out or sleep raises heat to at least stirring |
 | QUIET-8 | A guard who sees blood splatter less than 60 seconds old within 8 blocks raises heat to at least stirring |
 
-QUIET-1 covers a shot that adds no noise heat of its own, which is a suppressed shot. An unsuppressed shot always adds its noise heat, as QUIET-2 and the table below say, whether or not a guard hears it.
+QUIET-1 covers a shot that QUIET-2 gives no noise heat, such as a suppressed shot or a dart. An unsuppressed shot always adds its noise heat, as QUIET-2 and the table below say, whether or not a guard hears it.
 
 | Action | Heard at | Heat inside a ward |
 |---|---|---|
 | Fibre wire, cosh, throwing knife, sleep dart | Not heard | None unless seen |
 | Suppressed shot with subsonic rounds | 4 blocks | None unless seen |
 | Suppressed shot | 8 blocks, 12 from a rifle | None unless seen |
-| Unsuppressed pistol, revolver or submachine gun | 48 to 56 blocks, per gun | 10 a shot, at most 10 a second |
+| Unsuppressed pistol, revolver or submachine gun | 40 to 56 blocks, per gun | 10 a shot, at most 10 a second |
 | Shotgun, carbine or marksman rifle | 64 to 80 blocks, per gun | 15 a shot |
 | Breaching shell, any explosion | 64 to 80 blocks | Straight to alarm |
 
@@ -999,7 +999,7 @@ The player crafts a lock in a metal, which arrives with one matching key. They a
 | LOCK-17 | A dropped lock retains its UUID, so every existing key still operates it after it is applied to another door |
 | LOCK-18 | A configuration option destroys the lock instead of dropping it when a locked door is broken |
 | LOCK-19 | Breaking any part of a multi-block door drops exactly one lock, not one per block |
-| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) is the one route that destroys a fitted lock instead of dropping it. On a door with a built-in lock it unlocks the lock and swings the door open, and the lock stays |
+| LOCK-20 | Every removal route behaves identically, including breaking, replacement, explosion, command, and piston, except a breaching shell. A piston destroys a door, so its lock drops. A piston moves a trapdoor, so its lock moves with it. A breaching shell (5.8) destroys a fitted lock whatever `dropLockOnBreak` is set to. On a door with a built-in lock it unlocks the lock and swings the door open, and the lock stays |
 | LOCK-21 | Breaking in creative mode drops nothing, matching vanilla |
 
 **Not supported:** ownership, trust lists, or transfer; revoking a key that has been given away or stolen; locking a container, a chest, or anything that is not a door, a trapdoor, or a keyhole switch, other than the locks a vault puts on its own deposit boxes; a lock surviving its door's removal.
@@ -1699,10 +1699,9 @@ Every feature below has one settings section, following the same shape: one type
 | `jobs` | `contractsEnabled` | On | |
 | `jobs` | `contractBonus` | 50% | 0 to 200% |
 
-
 | Requirement | Statement |
 |---|---|
-| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, CONTRACT, REP, and HIDE requirements with their tables and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, which a data pack can change |
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Gear And Guns table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, which a data pack can change |
 | CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
 | CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
@@ -1859,7 +1858,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | PERM-6 | A client is never trusted to report which items it holds, whether it solved a pick, or what a configuration value is |
 | PERM-7 | A lock on a door nobody holds a key for is administered by nobody. It is opened by picking it, or by breaking the door, except a sealed vault door |
 | PERM-8 | Any player holding a lock may apply it to any door that takes one, including one they did not place. Because there is no ownership, the mod does not distinguish the two |
-| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, break the door and take the lock, or the door itself for a built-in lock, or break the lock with a breaching shell (5.8). A sealed vault door cannot be broken |
+| PERM-9 | The counterplay to an unwanted lock is the counterplay to any lock: pick it, break the door and take the lock, or the door itself for a built-in lock, or break a fitted lock with a breaching shell (5.8). A sealed vault door cannot be broken |
 
 ## 7. Client And Server
 

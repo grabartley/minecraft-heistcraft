@@ -1,35 +1,38 @@
 # ADR 0078: A structure fits its ground
 
-- **Status:** Accepted
-- **Date:** 2026-11-01
+- **Status:** Accepted, revised
+- **Date:** 2026-11-01, revised 2026-12-18
 
 ## Context
 
 The site audit in ADR 0077 walks vaults on real terrain. It showed vault shells above ground, doors no one could walk to, and windows against rock. Templates cannot fix these, because each one depends on the ground at that site.
 
-Refusing bad sites did not work. A site refused for shallow ground moved the structure somewhere else, and the new site brought its own faults. The count went up.
+The first answer changed the ground after placing, in `postPlace`: a cap over shallow rooms, a cut-and-fill approach to the door, and light wells beside windows. Each pass could only read its own chunk, so the result depended on which chunks existed, and the passes fought the terrain instead of choosing it. Nightborn picks its ground before it places anything, and that is the model this ADR now follows.
 
 ## Decision
 
-**A vault structure changes the ground around itself in `postPlace`.** The generator does this for every chunk of a structure, so it works on any terrain.
+**A vault picks its ground before any block is placed.** `VaultSiting` reads the noise heightmaps and column samples the chunk generator gives for any position, whether or not that chunk exists. Two generations of one seed see the same ground, so they build the same blocks. Nothing changes the ground after placing.
 
-- `VaultGroundCap` lays ground over a shallow vault room and two blocks past its walls, up to the structure's `cover` height.
-- `VaultApproach` builds a walkable way from the ground to the entrance, by cutting and filling.
-- `VaultLightWell` clears terrain standing against a window.
+The `siting` settings are:
 
-**Each pass reads and writes only the chunk being generated.** A chunk's neighbours may or may not exist yet, so a pass that looked at them built different blocks from one run to the next. The cap takes its surface from its own chunk, an approach lays only its own columns, and light wells are worked out from the window positions in the templates, not from panes already in the world.
+- `entrance`: the layout moves up or down so the entrance floor meets the ground one step outside it. The site is refused if the ground under the entrance piece is under water or rises more than `max_rise`.
+- `doors`: each named door gets a `VaultSteps` piece, planned before placing. The steps run down from a tread flush with the door's floor to the ground, three wide, or are cut up into a hillside. A door whose steps never meet ground, as over a lava sea, refuses the site.
+- `cover`: every vault room needs this much ground over it and two blocks past its walls, and no window may face ground higher than itself. Otherwise the site is refused.
+- `clear`: a named piece needs open air from a set height to its top, such as the Customs House hall over its floor.
 
-**A structure with a `ground` rule meets the ground at its door.** Before any piece is placed, `VaultGround` moves the whole layout up or down so the entrance floor is level with the ground one step outside it, then refuses the site if the ground under the entrance piece is under water or rises more than `max_rise`. The Bank and the Deep Reserve use this in place of an approach, because a stair cut to a door that sat well below a hillside looked wrong.
+**A footing can carry the whole body.** `footing` names a block at a height, sampled at the start and at `reach` around it. With a `body`, every piece except the named `shore` pieces must have that block at that height under every sampled column. The Black Treasury uses this: its body stands over open lava, and only its landings touch the shore. Rock that hangs over the sea is not checked, because the Nether's lava seas are almost all under overhangs. The bridges and the gatehouse clear rock out of their own boxes up to where players walk, so an overhang cannot crowd a rail or a rampart.
 
-**A structure keeps clear of others.** The `avoids` setting lists the structures it must not overlap, such as fortresses, outposts and villages. A site is refused only for this and for a `ground` rule, because no ground change can fix two structures in one place or a door under a hillside.
+**A structure keeps clear of others.** The `avoids` setting lists the structures it must not overlap, such as fortresses, outposts and villages.
 
-`VaultSiteRules` holds these settings beside `footing`, `wards` and `openings`, so the structure JSON stays flat.
+`VaultSiteRules` holds these settings beside `wards` and `openings`, so the structure JSON stays flat.
+
+**Bury adaptation is used only where it fits.** The Mint and the Deep Reserve use no terrain adaptation. `bury` encased their surface buildings in sand and stone, and siting already seats them on their ground.
+
+**The site check proves it.** `SiteCheckGameTest` runs in `./gradlew check` on seed 0. It finds the nearest real site of every vault type and of the hideout and locksmith shop in each village style, without generating chunks, loads them, checks the world built the start the search planned, and runs the audit from ADR 0077 on the real blocks. It must find zero faults, with no list of known faults. Blocks that grew into a structure's air after placing, such as leaves and vines, are not the template's fault and are not reported.
 
 ## Consequences
 
-- Vault rooms stop showing above ground wherever the cap runs.
-- Vaults are a little rarer, because `avoids` refuses some sites. The size of that change has not been measured.
-- Ground laid by a structure is ordinary blocks. A player can dig it, and it is not part of any ward.
-- A new vault type must set `cover` if it has a room near the surface.
-- A `ground` rule costs height lookups at every candidate site, so `VaultStructure` checks the settings, `avoids`, `footing` and `shuns` first. They are cheap and refuse most sites.
-- The Bank and Deep Reserve sit at whatever height their door ground is. Their vault rooms move with them, so `cover` still matters on a slope.
+- A vault is rarer than before, because siting refuses sites instead of changing them. The Black Treasury is the rarest, since few lava seas are wide enough for its body.
+- A new vault type must declare its `siting`, or its door and rooms will not be checked against the ground.
+- Siting costs column samples at each candidate site, so `VaultStructure` checks `avoids`, `footing` and `shuns` first. They are cheap and refuse most sites.
+- The Bank and Deep Reserve sit at whatever height their door ground is, and their vault rooms move with them, so `cover` still matters on a slope.

@@ -189,6 +189,20 @@ public final class Hideouts {
     Stairs.flight(t, 2, 4, 3, 0, 1, 4, "stone_brick_stairs");
     t.air(2, 1, 7, 2, 3, 7);
     t.air(3, 1, 7, 3, 2, 7);
+    t.set(
+        3,
+        1,
+        7,
+        of(
+            p.door() + "_fence_gate",
+            "facing",
+            "east",
+            "open",
+            "false",
+            "in_wall",
+            "false",
+            "powered",
+            "false"));
   }
 
   private static void den(final Template t) {
@@ -200,11 +214,16 @@ public final class Hideouts {
     Furnishing.crate(t, 6, 1, 1);
     t.set(7, 1, 7, "decorated_pot");
     t.set(6, 1, 7, "gold_block");
-    Books.loreLectern(t, 7, 1, 4, "west", "hideout", "informant", "Informant's Report");
+    Books.loreLectern(t, 7, 1, 6, "west", "hideout", "informant", "Informant's Report");
     Furnishing.banner(
         t, 7, 3, 4, "west", "black", List.of(new Furnishing.Pattern("skull", "white")));
     t.fill(5, 1, 3, 6, 1, 5, of("black_carpet"));
     t.set(5, 4, 4, of("lantern", "hanging", "true"));
     t.set(6, 4, 2, of("soul_lantern", "hanging", "true"));
+    final String shelf = of("dark_oak_slab", "type", "top");
+    t.fill(5, 3, 1, 7, 3, 1, shelf);
+    t.fill(6, 3, 6, 7, 3, 7, shelf);
+    t.fill(5, 4, 1, 7, 4, 1, "bookshelf");
+    t.fill(6, 4, 6, 7, 4, 7, "bookshelf");
   }
 }

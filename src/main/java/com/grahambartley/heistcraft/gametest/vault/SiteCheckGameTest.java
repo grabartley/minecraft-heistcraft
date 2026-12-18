@@ -37,12 +37,14 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.SinglePoolElement;
@@ -50,6 +52,7 @@ import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -158,9 +161,16 @@ public final class SiteCheckGameTest implements FabricGameTest {
     boolean builtAsPlanned() {
       final StructureStart built =
           world.getChunk(start.getPos().x, start.getPos().z).getStructureStart(structure);
-      return built != null
-          && built.getBoundingBox().equals(start.getBoundingBox())
-          && built.getChildren().size() == start.getChildren().size();
+      if (built == null) {
+        return false;
+      }
+      final StructureContext context = StructureContext.from(world);
+      final StructureStart reloaded =
+          StructureStart.fromNbt(context, built.toNbt(context, start.getPos()), world.getSeed());
+      final List<PieceIdentity> planned = identities(start);
+      return planned.equals(identities(built))
+          && reloaded != null
+          && planned.equals(identities(reloaded));
     }
 
     List<ChunkPos> chunks() {
@@ -180,6 +190,28 @@ public final class SiteCheckGameTest implements FabricGameTest {
     boolean loaded() {
       return chunks().stream().allMatch(chunk -> world.isChunkLoaded(chunk.x, chunk.z));
     }
+  }
+
+  private record PieceIdentity(
+      Identifier type, String element, BlockPos pos, BlockRotation rotation, BlockBox box) {}
+
+  private static List<PieceIdentity> identities(final StructureStart start) {
+    return start.getChildren().stream().map(SiteCheckGameTest::identity).toList();
+  }
+
+  private static PieceIdentity identity(final StructurePiece piece) {
+    final Identifier type = Registries.STRUCTURE_PIECE.getId(piece.getType());
+    if (piece instanceof PoolStructurePiece pool) {
+      return new PieceIdentity(
+          type,
+          templateOf(piece)
+              .map(Identifier::toString)
+              .orElseGet(() -> pool.getPoolElement().getClass().getName()),
+          pool.getPos(),
+          pool.getRotation(),
+          null);
+    }
+    return new PieceIdentity(type, null, null, null, piece.getBoundingBox());
   }
 
   private void vaults(final MinecraftServer server, final List<Target> targets) {

@@ -232,7 +232,7 @@ public final class VaultStructure extends Structure {
                         pieces, context.chunkGenerator(), context.world(), context.noiseConfig()));
     final boolean referenced =
         BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList())
-            .filter(box -> VaultReach.isReferenced(box, context.chunkPos().x, context.chunkPos().z))
+            .filter(box -> VaultReach.isGuarded(box, context.chunkPos().x, context.chunkPos().z))
             .isPresent();
     final boolean carried =
         rules.footing().map(footing -> footing.carries(pieces, blocks)).orElse(true);

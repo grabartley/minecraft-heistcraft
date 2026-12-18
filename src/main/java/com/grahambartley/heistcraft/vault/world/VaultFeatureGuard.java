@@ -1,0 +1,128 @@
+package com.grahambartley.heistcraft.vault.world;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.StructureTemplateManager;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.world.ChunkRegion;
+import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.gen.structure.Structure;
+
+public final class VaultFeatureGuard {
+
+  private static final ThreadLocal<VaultFeatureGuard> PLACING = new ThreadLocal<>();
+
+  private record Held(Predicate<BlockPos> cells, int step) {}
+
+  private final ChunkRegion region;
+  private final int step;
+  private final Long2ObjectMap<List<Held>> chunks = new Long2ObjectOpenHashMap<>();
+
+  private VaultFeatureGuard(final ChunkRegion region, final int step) {
+    this.region = region;
+    this.step = step;
+  }
+
+  public static boolean place(
+      final StructureWorldAccess world, final int step, final BooleanSupplier feature) {
+    if (!(world instanceof ChunkRegion region)) {
+      return feature.getAsBoolean();
+    }
+    final VaultFeatureGuard outer = PLACING.get();
+    PLACING.set(new VaultFeatureGuard(region, step));
+    try {
+      return feature.getAsBoolean();
+    } finally {
+      if (outer == null) {
+        PLACING.remove();
+      } else {
+        PLACING.set(outer);
+      }
+    }
+  }
+
+  public static boolean refuses(final ChunkRegion region, final BlockPos pos) {
+    final VaultFeatureGuard guard = PLACING.get();
+    return guard != null && guard.region == region && guard.holds(pos);
+  }
+
+  static boolean vaultKeeps(
+      final int vaultStep, final int featureStep, final boolean inDecoratingChunk) {
+    return !inDecoratingChunk || featureStep < vaultStep;
+  }
+
+  private boolean holds(final BlockPos pos) {
+    final int chunkX = ChunkSectionPos.getSectionCoord(pos.getX());
+    final int chunkZ = ChunkSectionPos.getSectionCoord(pos.getZ());
+    final ChunkPos centre = region.getCenterPos();
+    final boolean home = chunkX == centre.x && chunkZ == centre.z;
+    for (final Held held : chunks.computeIfAbsent(ChunkPos.toLong(chunkX, chunkZ), this::heldIn)) {
+      if (vaultKeeps(held.step(), step, home) && held.cells().test(pos)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private List<Held> heldIn(final long key) {
+    final ChunkPos at = new ChunkPos(key);
+    if (!region.isChunkLoaded(at.x, at.z)) {
+      return List.of();
+    }
+    final Chunk chunk = region.getChunk(at.x, at.z);
+    final List<Held> held = new ArrayList<>();
+    chunk
+        .getStructureReferences()
+        .forEach(
+            (structure, starts) -> {
+              if (structure instanceof VaultStructure) {
+                for (final long start : starts.toLongArray()) {
+                  piecesOf(structure, start, at)
+                      .forEach(
+                          piece ->
+                              held.add(
+                                  new Held(
+                                      VaultPieceCells.of(piece, templates()),
+                                      structure.getFeatureGenerationStep().ordinal())));
+                }
+              }
+            });
+    return held;
+  }
+
+  private List<StructurePiece> piecesOf(
+      final Structure structure, final long startKey, final ChunkPos at) {
+    final ChunkPos startChunk = new ChunkPos(startKey);
+    if (!region.isChunkLoaded(startChunk.x, startChunk.z)) {
+      return List.of();
+    }
+    final StructureStart start =
+        region
+            .getChunk(startChunk.x, startChunk.z, ChunkStatus.STRUCTURE_STARTS)
+            .getStructureStart(structure);
+    if (start == null || !start.hasChildren()) {
+      return List.of();
+    }
+    return start.getChildren().stream()
+        .filter(
+            piece ->
+                piece
+                    .getBoundingBox()
+                    .intersectsXZ(at.getStartX(), at.getStartZ(), at.getEndX(), at.getEndZ()))
+        .toList();
+  }
+
+  private StructureTemplateManager templates() {
+    return region.getServer().getStructureTemplateManager();
+  }
+}

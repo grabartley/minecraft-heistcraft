@@ -480,7 +480,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-generation-reach", tickLimit = FAST)
-  public void noShippedLayoutOutgrowsItsReferencedChunks(TestContext context) {
+  public void noShippedLayoutOutgrowsItsGuardedChunks(TestContext context) {
     final ServerWorld world = context.getWorld();
     final int[] farthest = new int[1];
     LARGEST_POOLS.forEach(
@@ -494,7 +494,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
                     .getBoundingBox();
             farthest[0] = Math.max(farthest[0], chunksFrom(box, chunk));
             context.assertTrue(
-                VaultReach.isReferenced(box, chunk.x, chunk.z),
+                VaultReach.isGuarded(box, chunk.x, chunk.z),
                 name + " seed " + seed + " would be refused, box " + box);
           }
         });

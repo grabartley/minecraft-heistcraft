@@ -50,6 +50,16 @@ public final class VaultSteps extends StructurePiece {
     return steps;
   }
 
+  public boolean holds(final BlockPos pos) {
+    return steps.stream()
+        .anyMatch(
+            step ->
+                step.tread().getX() == pos.getX()
+                    && step.tread().getZ() == pos.getZ()
+                    && pos.getY() > step.ground()
+                    && pos.getY() <= step.tread().getY() + VaultStepPlan.HEADROOM);
+  }
+
   private static BlockBox around(final List<VaultStepPlan.Step> steps) {
     return BlockBox.encompass(
             steps.stream()

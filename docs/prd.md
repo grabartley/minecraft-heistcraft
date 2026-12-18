@@ -728,7 +728,7 @@ HeistCraft's guns are modern: magazines, cartridges and quick reloads, on the sa
 | Carbine | Two | 20-round magazine, rifle rounds | 8 | Bursts of 3, 2 ticks apart, 8 ticks between bursts | 40 and 80 | 0.5° and 4° | 2° a shot | 2.0 s and 2.6 s | 64 | 900 |
 | Marksman rifle | Two | 5-round magazine, rifle rounds | 18 | 30 ticks, bolt | 96 and 192 | 0.1° aimed, 6° moving | 10° | 2.5 s and 3.2 s | 80 | 500 |
 
-Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 armour, Bailiff 44 with 14 armour): a service pistol drops a Clerk in 2 body shots and a Bellringer in 1 headshot and 2 body shots. Under vanilla's armour rule a Bailiff takes 14 pistol body shots, or 6 armour-piercing carbine rounds (armour-piercing rounds count his armour as a quarter).
+Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 armour, Bailiff 44 with 14 armour and 4 armour toughness): a service pistol drops a Clerk in 2 body shots and a Bellringer in 1 headshot and 2 body shots. Under vanilla's armour rule a Bailiff takes 15 pistol body shots, or 6 armour-piercing carbine rounds (armour-piercing rounds count his armour as a quarter).
 
 #### Stealth Weapons
 

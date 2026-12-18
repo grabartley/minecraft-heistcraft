@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.config.CamouflageConfig;
 import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.GateLeverConfig;
+import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.HatchConfig;
 import com.grahambartley.heistcraft.config.HeistConfig;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
@@ -197,6 +198,9 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           HeistConfig::markSeconds,
           HeistConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, GunConfig> GUNS =
+      PacketCodec.tuple(PacketCodecs.VAR_INT, GunConfig::gunDamage, GunConfig::new);
+
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -283,7 +287,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           new ConfigWireSection<>(
               LOCKSMITH, HeistCraftConfig::locksmith, HeistCraftConfig::withLocksmith),
           new ConfigWireSection<>(FENCE, HeistCraftConfig::fence, HeistCraftConfig::withFence),
-          new ConfigWireSection<>(HEISTS, HeistCraftConfig::heists, HeistCraftConfig::withHeists));
+          new ConfigWireSection<>(HEISTS, HeistCraftConfig::heists, HeistCraftConfig::withHeists),
+          new ConfigWireSection<>(GUNS, HeistCraftConfig::guns, HeistCraftConfig::withGuns));
 
   private static final PacketCodec<PacketByteBuf, HeistCraftConfig> CONFIG =
       PacketCodec.ofStatic(

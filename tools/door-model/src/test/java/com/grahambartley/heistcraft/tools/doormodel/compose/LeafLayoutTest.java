@@ -20,7 +20,7 @@ class LeafLayoutTest {
               + "'mullions':{'count':{'by':'width','values':[0,0,0,2,2]},'thickness':2}}");
 
   static List<LeafSize> sizes() {
-    return LeafSize.all();
+    return LeafFrame.STANDING.sizes();
   }
 
   @Test

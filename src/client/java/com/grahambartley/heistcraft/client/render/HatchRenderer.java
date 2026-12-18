@@ -1,11 +1,14 @@
 package com.grahambartley.heistcraft.client.render;
 
+import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.hatch.HatchBlock;
 import com.grahambartley.heistcraft.hatch.HatchBlockEntity;
 import com.grahambartley.heistcraft.hatch.VaultHatchBlock;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
@@ -14,13 +17,18 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity> {
 
   private static final double HALF_WAY = 0.5;
+
+  private final Random random = Random.create();
 
   public HatchRenderer(final BlockEntityRendererFactory.Context context) {}
 
@@ -49,9 +57,8 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
       for (int row = 0; row < structure.height(); row++) {
         final BlockPos closed = structure.posAt(column, row);
         final BlockState state = block.closedCell(structure, column, row);
-        final int cellLight =
-            WorldRenderer.getLightmapCoordinates(
-                world, swing < HALF_WAY ? closed : structure.openPosAt(column, row));
+        final BlockPos lit = swing < HALF_WAY ? closed : structure.openPosAt(column, row);
+        final int cellLight = WorldRenderer.getLightmapCoordinates(world, lit);
         matrices.push();
         matrices.translate(leaf.pivot().x, leaf.pivot().y, leaf.pivot().z);
         matrices.multiply(leaf.rotationAt(swing));
@@ -59,7 +66,8 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
             closed.getX() - controller.getX() - leaf.pivot().x,
             closed.getY() - controller.getY() - leaf.pivot().y,
             closed.getZ() - controller.getZ() - leaf.pivot().z);
-        draw(blocks, state, matrices, consumers, cellLight);
+        LeafPieceRenderer.cell(
+            world, piece(block, structure, column, row), state, lit, matrices, consumers, random);
         matrices.pop();
         if (swing > 0.0 && structure.keepsClosedCell(column, row)) {
           matrices.push();
@@ -72,12 +80,29 @@ public final class HatchRenderer implements BlockEntityRenderer<HatchBlockEntity
         }
       }
     }
-    final int partLight = WorldRenderer.getLightmapCoordinates(world, controller);
     if (block instanceof VaultHatchBlock) {
-      VaultHatchParts.render(structure, leaves, progress, swing, matrices, consumers, partLight);
-    } else {
-      HatchHandles.render(block, structure, leaves, swing, matrices, consumers, partLight);
+      VaultHatchParts.render(
+          structure,
+          leaves,
+          progress,
+          swing,
+          matrices,
+          consumers,
+          WorldRenderer.getLightmapCoordinates(world, controller));
     }
+  }
+
+  private static Optional<BakedModel> piece(
+      final HatchBlock block, final DoorStructure structure, final int column, final int row) {
+    final int leaf = structure.leafOf(column);
+    return WholeLeafModels.piece(
+        Registries.BLOCK.getId(block).getPath(),
+        structure.leafWidth(leaf),
+        structure.height(),
+        structure.leafLocalIndex(column),
+        structure.leafLocalRow(column, row),
+        DoorHinge.LEFT,
+        DoorDye.UNDYED);
   }
 
   private static void draw(

@@ -8,6 +8,7 @@ public final class HandlePart implements LeafPart {
 
   private static final double RING = 2.5;
   private static final double LOCKBOX_HEIGHT = 1.5;
+  private static final String MIDDLE = "middle";
 
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
@@ -28,6 +29,13 @@ public final class HandlePart implements LeafPart {
   }
 
   static double y(final Map<String, Object> spec, final LeafLayout layout) {
+    if (MIDDLE.equals(spec.get("y"))) {
+      final double lift =
+          "ring".equals(spec.get("kind"))
+              ? Spec.number(spec, "size", layout.size(), RING) / RING
+              : 0;
+      return layout.size().high() / 2 + lift;
+    }
     if (Rule.resolve(spec.get("y"), layout.size()) instanceof Map<?, ?> follow
         && follow.get("rail") instanceof Number rail) {
       if (rail.intValue() < 0 || rail.intValue() >= layout.rails().size()) {

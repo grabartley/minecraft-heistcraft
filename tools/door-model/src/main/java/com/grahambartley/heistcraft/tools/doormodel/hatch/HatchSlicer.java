@@ -6,7 +6,6 @@ import com.grahambartley.heistcraft.tools.doormodel.slice.Project;
 import com.grahambartley.heistcraft.tools.doormodel.slice.Slots;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,23 +34,15 @@ public final class HatchSlicer {
 
   private static void writeRail(
       final String style, final Project project, final Path out, final String particle) {
-    BlockModels.write(
-        out.resolve(style + "_hinge.json"), tagged(project, "#rail", 96, particle).model());
-    final Tagged handle = tagged(project, "#handle", 112, particle);
-    if (!handle.elements().isEmpty()) {
-      BlockModels.write(out.resolve("mechanism/" + style + "_handle.json"), handle.model());
-    }
+    BlockModels.write(out.resolve(style + "_hinge.json"), rail(project, particle));
   }
 
-  private record Tagged(Map<String, Object> model, List<Map<String, Object>> elements) {}
-
   @SuppressWarnings("unchecked")
-  private static Tagged tagged(
-      final Project project, final String tag, final long shiftX, final String particle) {
+  private static Map<String, Object> rail(final Project project, final String particle) {
     final Slots slots = new Slots();
     final List<Map<String, Object>> elements = new ArrayList<>();
     for (final Map<String, Object> cube : project.elements()) {
-      if (((String) cube.getOrDefault("name", "")).contains(tag)) {
+      if (((String) cube.getOrDefault("name", "")).contains("#rail")) {
         final Map<String, Object> e =
             CubeElement.element(
                 cube,
@@ -60,13 +51,13 @@ public final class HatchSlicer {
                 new ArrayList<>((List<Object>) cube.get("to")),
                 CubeElement.ALL_FACES,
                 slots,
-                List.of(shiftX, 0L, 0L));
+                List.of(96L, 0L, 0L));
         if (e != null) {
           elements.add(e);
         }
       }
     }
-    return new Tagged(BlockModels.model(elements, slots, particle), elements);
+    return BlockModels.model(elements, slots, particle);
   }
 
   @SuppressWarnings("unchecked")
@@ -80,10 +71,7 @@ public final class HatchSlicer {
     final List<Map<String, Object>> elements =
         new ArrayList<>(HatchCells.cell(project, "only", "only", slots));
     for (final Map<String, Object> cube : project.elements()) {
-      final String name = (String) cube.getOrDefault("name", "");
-      final Long shift =
-          name.contains("#handle") ? (Long) 112L : name.contains("#item") ? (Long) 128L : null;
-      if (shift != null) {
+      if (((String) cube.getOrDefault("name", "")).contains("#item")) {
         final Map<String, Object> e =
             CubeElement.element(
                 cube,
@@ -92,7 +80,7 @@ public final class HatchSlicer {
                 new ArrayList<>((List<Object>) cube.get("to")),
                 CubeElement.ALL_FACES,
                 slots,
-                List.of(shift, 0L, 0L));
+                List.of(128L, 0L, 0L));
         if (e != null) {
           elements.add(e);
         }
@@ -100,9 +88,6 @@ public final class HatchSlicer {
     }
     BlockModels.write(
         out.resolve(style + "_item.json"), BlockModels.model(elements, slots, particle));
-    final Map<String, Object> item = new LinkedHashMap<>();
-    item.put("parent", "heistcraft:block/" + style + "_item");
-    item.put("display", HatchDisplay.DISPLAY);
-    BlockModels.writeIndented(assets.resolve("models/item/" + style + ".json"), item);
+    HatchDisplay.writeItem(assets, style, "heistcraft:block/" + style + "_item");
   }
 }

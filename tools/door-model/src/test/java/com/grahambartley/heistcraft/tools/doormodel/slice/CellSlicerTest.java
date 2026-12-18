@@ -184,6 +184,7 @@ class CellSlicerTest {
             (List<Map<String, Object>>) json(cubes),
             List.of(),
             2,
+            1,
             new CellSlicer.Cell(64, 48, false, true, false, false),
             new Slots()));
   }

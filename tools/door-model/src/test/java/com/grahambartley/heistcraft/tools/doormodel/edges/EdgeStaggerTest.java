@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.tools.doormodel.edges;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.tools.common.JsonReader;
@@ -16,10 +17,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class EdgeStaggerTest {
 
-  private static final EdgeStagger.Edge NORTH = new EdgeStagger.Edge(2, false);
-  private static final EdgeStagger.Edge SOUTH = new EdgeStagger.Edge(2, true);
-  private static final EdgeStagger.Edge DOWN = new EdgeStagger.Edge(1, false);
-  private static final EdgeStagger.Edge UP = new EdgeStagger.Edge(1, true);
+  private static final EdgeStagger.Edge NORTH = EdgeStagger.Edge.slicedCell(2, false);
+  private static final EdgeStagger.Edge SOUTH = EdgeStagger.Edge.slicedCell(2, true);
+  private static final EdgeStagger.Edge DOWN = EdgeStagger.Edge.slicedCell(1, false);
+  private static final EdgeStagger.Edge UP = EdgeStagger.Edge.slicedCell(1, true);
 
   @SuppressWarnings("unchecked")
   private static List<Map<String, Object>> elements(final String json) {
@@ -72,6 +73,24 @@ class EdgeStaggerTest {
     assertEquals(
         JsonReader.parse("[[0,0,0],[2,2,0.08],[4,4,0.12],[-1,0,0.04],[0,0,0.5],[0,0,0],[0,0,0]]"),
         ends(elements, "from"));
+  }
+
+  @Test
+  void measuresProudFromTheLeafFrontNotTheCellFace() {
+    final EdgeStagger.Edge west = new EdgeStagger.Edge(0, false, 1, 13);
+    final List<Map<String, Object>> proud =
+        elements("[{\"from\":[0,12.7,0],\"to\":[16,16,16],\"faces\":{\"west\":{}}}]");
+    final List<Map<String, Object>> flush =
+        elements("[{\"from\":[0,13,0],\"to\":[16,16,16],\"faces\":{\"west\":{}}}]");
+    assertTrue(EdgeStagger.stagger(proud, west));
+    assertFalse(EdgeStagger.stagger(flush, west));
+    assertEquals(JsonReader.parse("[[0.04,12.7,0]]"), ends(proud, "from"));
+    assertEquals(JsonReader.parse("[[0,13,0]]"), ends(flush, "from"));
+  }
+
+  @Test
+  void refusesAnEdgeThroughTheLeafDepth() {
+    assertThrows(IllegalArgumentException.class, () -> new EdgeStagger.Edge(1, false, 1, 0));
   }
 
   @Test
@@ -164,8 +183,8 @@ class EdgeStaggerTest {
       final boolean overlap) {
     final Map<String, Object> a = element("{\"from\":" + aFrom + ",\"to\":" + aTo + "}");
     final Map<String, Object> b = element("{\"from\":" + bFrom + ",\"to\":" + bTo + "}");
-    assertEquals(overlap, EdgeStagger.overlaps(a, b, axis));
-    assertEquals(overlap, EdgeStagger.overlaps(b, a, axis));
+    assertEquals(overlap, EdgeStagger.overlaps(a, b, EdgeStagger.Edge.slicedCell(axis, false)));
+    assertEquals(overlap, EdgeStagger.overlaps(b, a, EdgeStagger.Edge.slicedCell(axis, false)));
   }
 
   @ParameterizedTest
@@ -173,6 +192,6 @@ class EdgeStaggerTest {
       delimiter = '|',
       value = {"[0,0,0] | [16,1,1] | 16", "[-1.5,0,0] | [2,1,1] | 3.5"})
   void widthIsTheSpanAlongX(final String from, final String to, final double width) {
-    assertEquals(width, EdgeStagger.width(element("{\"from\":" + from + ",\"to\":" + to + "}")));
+    assertEquals(width, EdgeStagger.width(element("{\"from\":" + from + ",\"to\":" + to + "}"), 0));
   }
 }

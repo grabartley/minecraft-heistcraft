@@ -31,18 +31,23 @@ public final class LeafWriter {
     final Map<String, Map<String, Object>> pieces = new TreeMap<>();
     final Map<String, Object> sizes = new LinkedHashMap<>();
     final boolean hinged = LeafComposer.hinged(recipe);
-    for (final LeafSize size : LeafSize.all()) {
+    final LeafFrame frame = LeafFrame.of(recipe);
+    final double front = LeafComposer.front(recipe);
+    String wholeLeaf = null;
+    for (final LeafSize size : frame.sizes()) {
       final List<Map<String, Object>> cubes = LeafComposer.compose(recipe, size);
-      final List<Object> left = new ArrayList<>();
-      final List<Object> right = new ArrayList<>();
+      final List<String> left = new ArrayList<>();
+      final List<String> right = new ArrayList<>();
       for (int row = 0; row < size.height(); row++) {
         for (int column = 0; column < size.width(); column++) {
-          final LeafCells.Piece piece = LeafCells.piece(cubes, size, column, row, particle);
+          final LeafCells.Piece piece =
+              LeafCells.piece(cubes, frame, front, size, column, row, particle, hinged);
           left.add(named(pieces, piece.left()));
-          if (hinged) {
-            right.add(named(pieces, piece.right()));
-          }
+          piece.right().ifPresent(model -> right.add(named(pieces, model)));
         }
+      }
+      if (size.width() == 1 && size.height() == 1) {
+        wholeLeaf = left.get(0);
       }
       final Map<String, Object> hinges = new LinkedHashMap<>();
       hinges.put("left", left);
@@ -67,6 +72,9 @@ public final class LeafWriter {
       index.put(DyedLeaves.KEY, DyedLeaves.COLOURS);
     }
     BlockModels.write(assets.resolve(INDEXES).resolve(style + ".json"), index);
+    if (frame == LeafFrame.FLAT) {
+      HatchModels.write(style, particle, Spec.child(recipe, "rail"), wholeLeaf, assets);
+    }
     return pieces.size();
   }
 
@@ -80,11 +88,17 @@ public final class LeafWriter {
     final List<Object> right = new ArrayList<>();
     for (int column = 0; column < size.width(); column++) {
       final LeafCells.Piece piece =
-          LeafCells.piece(LeafComposer.flapped(recipe, size, column), size, column, 0, particle);
+          LeafCells.piece(
+              LeafComposer.flapped(recipe, size, column),
+              LeafFrame.of(recipe),
+              LeafComposer.front(recipe),
+              size,
+              column,
+              0,
+              particle,
+              hinged);
       left.add(named(pieces, piece.left()));
-      if (hinged) {
-        right.add(named(pieces, piece.right()));
-      }
+      piece.right().ifPresent(model -> right.add(named(pieces, model)));
     }
     final Map<String, Object> hinges = new LinkedHashMap<>();
     hinges.put("left", left);

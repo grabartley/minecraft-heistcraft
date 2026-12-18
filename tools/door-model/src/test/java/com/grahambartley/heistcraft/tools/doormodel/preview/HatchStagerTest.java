@@ -73,20 +73,16 @@ class HatchStagerTest {
   }
 
   @Test
-  void handlesSitOnTheFreeEdgeOnlyWhenTheStyleHasOne() {
-    final Stage bare = hatch().stage();
-    HatchStager.addHandle(bare, "oak_hatch", 2, 3, 0L, false, 0.0);
-    assertEquals(0, bare.elements().size());
+  void aComposedHatchStagesItsLeafPiecesWithRowsCountedFromTheFarEndWhenTurned() {
     final Stage stage =
         hatch()
-            .model(
-                "block/mechanism/oak_hatch_handle",
-                "{\"textures\":{\"all\":\"heistcraft:block/oak\"},\"elements\":["
-                    + PreviewAssets.CUBE
-                    + "]}")
+            .cell("leaf/oak_hatch/near", "heistcraft:block/oak")
+            .cell("leaf/oak_hatch/far", "heistcraft:block/pine")
+            .leaves("oak_hatch", "{\"sizes\":{\"1x2\":{\"left\":[\"near\",\"far\"]}}}")
             .stage();
-    HatchStager.addHandle(stage, "oak_hatch", 2, 3, 0L, false, 0.0);
-    assertEquals(List.of(List.of(16L, 0L, 16L)), froms(stage));
+    HatchStager.addLeaf(stage, "oak_hatch", 1, 2, 0L, 32L, true, 0.0);
+    assertEquals(List.of(List.of(16L, 0L, 0L), List.of(16L, 0L, 16L)), froms(stage));
+    assertEquals("pine", stage.textures().get(0).get("name"));
   }
 
   @Test

@@ -17,11 +17,10 @@ final class HatchFixture {
   static final String ROT =
       cube("rot", "[6,3,6]", "[10,4,10]", ",\"rotation\":[0,45,0],\"origin\":[8,4,8]");
   static final String RAIL = cube("rail #rail", "[96,0,0]", "[98,16,2]", "");
-  static final String HANDLE = cube("pull #handle", "[112,0,0]", "[114,2,4]", "");
   static final String ITEM = cube("badge #item", "[128,0,0]", "[130,2,2]", "");
 
   static final List<String> ALL =
-      List.of(PANEL, KNOB, SOLO, STRIP, HIDDEN, MARKER, ROT, RAIL, HANDLE, ITEM);
+      List.of(PANEL, KNOB, SOLO, STRIP, HIDDEN, MARKER, ROT, RAIL, ITEM);
 
   private HatchFixture() {}
 

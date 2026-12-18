@@ -248,7 +248,7 @@ class SliceCommandsTest {
   void sliceHatchWritesTheHatchModels() {
     final Path hatch =
         CliFolders.write(
-            root.resolve("projects/oak_hatch.bbmodel"),
+            root.resolve("projects/vault_hatch.bbmodel"),
             "{\"resolution\":{\"width\":16,\"height\":16},"
                 + "\"textures\":[{\"name\":\"oak.png\",\"width\":16,\"height\":16}],"
                 + "\"elements\":["
@@ -260,27 +260,46 @@ class SliceCommandsTest {
                     hatchCube("badge #item", "[128,0,0]", "[130,2,2]"))
                 + "]}");
     assertEquals(
-        "oak_hatch: wrote 17 models",
+        "vault_hatch: wrote 17 models",
         run(
             "sliceHatch",
             "--style",
-            "oak_hatch",
+            "vault_hatch",
             "--particle",
             "minecraft:block/oak_planks",
             "--assets",
             folders.assets.toString(),
             "--project",
             hatch.toString()));
-    assertTrue(Files.exists(folders.assets.resolve("blockstates/oak_hatch.json")));
+    assertTrue(Files.exists(folders.assets.resolve("blockstates/vault_hatch.json")));
+  }
+
+  @Test
+  void sliceHatchRefusesAStyleWithARecipe() {
+    final Path recipe = CliFolders.write(root.resolve("recipes/oak_hatch.json"), "{}");
+    assertEquals(
+        "oak_hatch is composed from its recipe, so run composeDoor for it.",
+        failure(
+            () ->
+                run(
+                    "sliceHatch",
+                    "--style",
+                    "oak_hatch",
+                    "--particle",
+                    "minecraft:block/oak_planks",
+                    "--assets",
+                    folders.assets.toString(),
+                    "--recipe",
+                    recipe.toString())));
   }
 
   @Test
   void sliceHatchNeedsAStyleAParticleAndAssets() {
     assertEquals(
-        "Missing -Pstyle. For example: -Pstyle=oak_hatch", failure(() -> run("sliceHatch")));
+        "Missing -Pstyle. For example: -Pstyle=vault_hatch", failure(() -> run("sliceHatch")));
     assertEquals(
         "Missing -Pparticle. For example: -Pparticle=minecraft:block/oak_planks",
-        failure(() -> run("sliceHatch", "--style", "oak_hatch")));
+        failure(() -> run("sliceHatch", "--style", "vault_hatch")));
     assertEquals(
         "No assets folder at "
             + Path.of("a").toAbsolutePath()
@@ -290,7 +309,7 @@ class SliceCommandsTest {
                 run(
                     "sliceHatch",
                     "--style",
-                    "oak_hatch",
+                    "vault_hatch",
                     "--particle",
                     "minecraft:block/oak_planks",
                     "--assets",

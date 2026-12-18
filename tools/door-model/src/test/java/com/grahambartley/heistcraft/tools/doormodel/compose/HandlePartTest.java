@@ -88,4 +88,21 @@ class HandlePartTest {
     assertThrows(
         IllegalArgumentException.class, () -> HandlePart.y(Recipes.of("{'y':{'rail':2}}"), railed));
   }
+
+  @ParameterizedTest
+  @CsvSource({"ring, 1, 1", "ring, 3, 5", "bar, 2, 3", "knob, 4, 2", "lockbox, 5, 5"})
+  void aHandleInTheMiddleIsCentredOnTheLeaf(final String kind, final int width, final int height) {
+    final LeafSize size = new LeafSize(width, height);
+    final LeafLayout layout =
+        LeafLayout.of(Recipes.of("{'stile':2,'topRail':2,'bottomRail':2}"), size);
+    final List<Map<String, Object>> cubes =
+        new HandlePart()
+            .cubes(
+                Recipes.of("{'kind':'" + kind + "','material':'m','y':'middle','size':4}"), layout);
+    final double low =
+        cubes.stream().mapToDouble(cube -> PartCubes.from(cube, 1)).min().orElseThrow();
+    final double high =
+        cubes.stream().mapToDouble(cube -> PartCubes.to(cube, 1)).max().orElseThrow();
+    assertEquals(size.high() / 2, (low + high) / 2, 1e-9);
+  }
 }

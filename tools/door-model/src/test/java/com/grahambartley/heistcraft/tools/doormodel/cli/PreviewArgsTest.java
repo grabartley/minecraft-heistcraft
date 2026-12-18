@@ -62,27 +62,41 @@ class PreviewArgsTest {
   @ParameterizedTest
   @CsvSource({"false, CLOSED", "true, OPEN"})
   void openingReadsTrueOrFalse(final String value, final Opening expected) {
-    assertEquals(expected, PreviewArgs.opening(with("open", value), "barn_door"));
+    assertEquals(expected, PreviewArgs.opening(with("open", value), "barn_door", List.of()));
   }
 
   @Test
   void openingDefaultsToClosed() {
-    assertEquals(Opening.CLOSED, PreviewArgs.opening(Args.parse("x"), "barn_door"));
+    assertEquals(Opening.CLOSED, PreviewArgs.opening(Args.parse("x"), "barn_door", List.of()));
   }
 
   @Test
   void upperIsOnlyForTheDutchDoor() {
-    assertEquals(Opening.UPPER, PreviewArgs.opening(with("open", "upper"), "dutch_door"));
+    assertEquals(
+        Opening.UPPER, PreviewArgs.opening(with("open", "upper"), "dutch_door", List.of()));
     assertEquals(
         "-Popen=upper is for dutch_door only.",
-        failure(() -> PreviewArgs.opening(with("open", "upper"), "barn_door")));
+        failure(() -> PreviewArgs.opening(with("open", "upper"), "barn_door", List.of())));
+  }
+
+  @Test
+  void upperNeedsADutchDoorAtLeastTwoBlocksTall() {
+    assertEquals(
+        Opening.UPPER,
+        PreviewArgs.opening(with("open", "upper"), "dutch_door", List.of(new Size(3, 2))));
+    assertEquals(
+        "-Popen=upper needs a dutch_door at least two blocks tall.",
+        failure(
+            () ->
+                PreviewArgs.opening(
+                    with("open", "upper"), "dutch_door", List.of(new Size(3, 2), new Size(1, 1)))));
   }
 
   @Test
   void openingRejectsOtherWords() {
     assertEquals(
         "-Popen takes true, false or upper, not half",
-        failure(() -> PreviewArgs.opening(with("open", "half"), "dutch_door")));
+        failure(() -> PreviewArgs.opening(with("open", "half"), "dutch_door", List.of())));
   }
 
   @Test

@@ -1,1 +1,0 @@
-{"ambientocclusion":false,"textures":{"panel":"minecraft:block/oak_planks","particle":"minecraft:block/oak_planks"},"elements":[{"from":[0,0,0],"to":[3,16,16],"faces":{"west":{"uv":[0,16,16,0],"texture":"#panel","rotation":90},"east":{"uv":[16,16,0,0],"texture":"#panel","rotation":90}}}]}

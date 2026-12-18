@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.tools.doormodel.preview;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.heistcraft.tools.doormodel.families.PanelDoors;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +18,7 @@ class PanelStagerTest {
         .cell("leaf/" + style + "/piece", "heistcraft:block/oak", PreviewAssets.UV_CUBE)
         .leaves(
             style,
-            "{\"sizes\":{\"1x1\":{\"left\":[\"piece\"]},\"2x1\":{\"left\":[\"piece\",\"piece\"]},"
+            "{\"hinged\":false,\"sizes\":{\"1x1\":{\"left\":[\"piece\"]},\"2x1\":{\"left\":[\"piece\",\"piece\"]},"
                 + "\"1x2\":{\"left\":[\"piece\",\"piece\"]}}}")
         .stage();
   }

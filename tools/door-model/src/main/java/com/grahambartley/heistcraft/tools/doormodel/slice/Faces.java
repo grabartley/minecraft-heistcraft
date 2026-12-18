@@ -29,9 +29,6 @@ public final class Faces {
           "down", new Normal("y", false),
           "up", new Normal("y", true));
 
-  public static final List<String> NORMAL_ORDER =
-      List.of("north", "south", "west", "east", "down", "up");
-
   private Faces() {}
 
   public static int axis(final String name) {

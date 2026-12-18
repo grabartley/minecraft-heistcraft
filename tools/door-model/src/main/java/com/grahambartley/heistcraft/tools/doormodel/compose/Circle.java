@@ -26,6 +26,24 @@ final class Circle {
     return bands;
   }
 
+  static List<Band> hidden(final List<Band> bands) {
+    final List<Band> hidden = new ArrayList<>();
+    for (final Band band : bands) {
+      final Band last = hidden.isEmpty() ? null : hidden.get(hidden.size() - 1);
+      if (last != null && last.inner() == band.inner()) {
+        hidden.set(
+            hidden.size() - 1,
+            new Band(
+                new Span(last.up().from(), band.up().to()),
+                Math.min(last.outer(), band.outer()),
+                band.inner()));
+      } else {
+        hidden.add(band);
+      }
+    }
+    return hidden;
+  }
+
   static List<Span> across(final Band band, final double along) {
     if (band.inner() == 0) {
       return List.of(Span.around(along, 2 * band.outer()));
@@ -36,6 +54,6 @@ final class Circle {
   }
 
   private static double half(final double radius, final double reach) {
-    return Math.rint(Math.sqrt(radius * radius - reach * reach) * 2) / 2;
+    return Math.min(Math.rint(Math.sqrt(radius * radius - reach * reach)), Math.floor(radius));
   }
 }

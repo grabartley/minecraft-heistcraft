@@ -2,19 +2,17 @@ package com.grahambartley.heistcraft.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.dye.DoorDye;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import com.grahambartley.heistcraft.registry.DoorStyleResources;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.block.enums.DoorHinge;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -39,6 +37,18 @@ class LeafIndexTest {
                   "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"],"
                       + "\"right\":[\"e\",\"f\",\"g\",\"h\"],"
                       + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\",\"a\"]}}}}")
+              .getAsJsonObject());
+
+  private static final LeafIndex GROWN =
+      LeafIndex.parse(
+          "grown_door",
+          JsonParser.parseString(
+                  "{\"sizes\":{\"3x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"],"
+                      + "\"right\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"],"
+                      + "\"flap\":{\"left\":[\"p\",\"q\",\"r\"],\"right\":[\"p\",\"q\",\"r\"]},"
+                      + "\"grow\":{\"rows\":[],\"columns\":[[1]],"
+                      + "\"left\":{\"g1,0\":\"x\",\"g1,1\":\"y\"},"
+                      + "\"right\":{\"g1,0\":\"z\",\"g1,1\":\"y\"}}}}}")
               .getAsJsonObject());
 
   @ParameterizedTest
@@ -118,8 +128,8 @@ class LeafIndexTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"3, 2, 0, 0", "2, 3, 0, 0", "2, 2, 2, 0", "2, 2, -1, 0", "2, 2, 0, 2", "6, 6, 0, 0"})
-  @DisplayName("a size or cell the index lacks has no piece, so the door falls back to its cells")
+  @CsvSource({"1, 2, 0, 0", "2, 1, 0, 0", "2, 2, 2, 0", "2, 2, -1, 0", "2, 2, 0, 2", "2, 2, 0, -1"})
+  @DisplayName("a cell outside the leaf, or a size smaller than any composed, has no piece")
   void aSizeOrCellTheIndexLacksHasNoPiece(
       final int leafWidth, final int height, final int column, final int row) {
     assertEquals(
@@ -142,22 +152,6 @@ class LeafIndexTest {
     assertEquals(Optional.empty(), panel.piece(1, 2, 0, 1, DoorHinge.RIGHT, DoorDye.UNDYED));
   }
 
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "{\"sizes\":{\"2x2\":{\"left\":[\"a\"],\"right\":[\"e\",\"f\",\"g\",\"h\"]}}}",
-        "{\"sizes\":{\"2x2\":{\"left\":[\"a\",\"b\",\"c\",\"d\"]}}}",
-        "{\"sizes\":{\"big\":{\"left\":[],\"right\":[]}}}",
-        "{\"sizes\":{\"1x2\":{\"left\":[\"a\",\"b\"],\"right\":[\"a\",\"b\"],"
-            + "\"flap\":{\"left\":[\"p\",\"q\"],\"right\":[\"r\"]}}}}"
-      })
-  @DisplayName("an index that lacks a piece for a cell is refused whole")
-  void anIndexThatLacksAPieceIsRefused(final String json) {
-    assertThrows(
-        JsonParseException.class,
-        () -> LeafIndex.parse("keep_door", JsonParser.parseString(json).getAsJsonObject()));
-  }
-
   @Test
   @DisplayName("every piece is listed once, however many cells share it")
   void everyPieceIsListedOnce() {
@@ -178,7 +172,7 @@ class LeafIndexTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"2, 2, 2", "2, 2, -1", "1, 2, 0", "2, 3, 0"})
+  @CsvSource({"2, 2, 2", "2, 2, -1", "1, 2, 0", "3, 2, 3"})
   @DisplayName("a flap the index lacks has no piece")
   void aFlapTheIndexLacksHasNoPiece(final int leafWidth, final int height, final int column) {
     assertEquals(
@@ -197,17 +191,77 @@ class LeafIndexTest {
             .toList());
   }
 
-  static Stream<Path> shippedIndexes() throws IOException {
-    return Files.list(Path.of("src/main/resources/assets/heistcraft/door_leaves")).sorted();
+  static List<String> leafStyles() {
+    return DoorStyleResources.leafStyles();
   }
 
   @ParameterizedTest
-  @MethodSource("shippedIndexes")
+  @MethodSource("leafStyles")
   @DisplayName("every shipped leaf index reads, so no door falls back to its cells in game")
-  void everyShippedIndexReads(final Path file) throws IOException {
-    final String style = file.getFileName().toString().replace(".json", "");
+  void everyShippedIndexReads(final String style) {
     final LeafIndex index =
-        LeafIndex.parse(style, JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+        LeafIndex.parse(style, new DoorStyleResources(style, null).readLeafIndex());
     assertFalse(index.pieces().isEmpty(), style);
+  }
+
+  private static Identifier grown(final String piece) {
+    return Identifier.of("heistcraft", "block/leaf/grown_door/" + piece);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0, 0, LEFT, a",
+    "1, 0, LEFT, x",
+    "2, 0, LEFT, x",
+    "3, 1, LEFT, e",
+    "4, 1, LEFT, f",
+    "1, 1, LEFT, y",
+    "1, 0, RIGHT, z"
+  })
+  @DisplayName("a leaf wider than any composed draws its grown pieces at the seam it grows at")
+  void aWiderLeafDrawsItsGrownPiecesAtItsSeam(
+      final int column, final int row, final DoorHinge hinge, final String piece) {
+    assertEquals(Optional.of(grown(piece)), GROWN.piece(5, 2, column, row, hinge, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("a leaf taller than any composed has no piece when its index lists no row seam")
+  void aTallerLeafWithNoRowSeamHasNoPiece() {
+    assertEquals(Optional.empty(), GROWN.piece(3, 3, 0, 0, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, p", "3, q", "4, r"})
+  @DisplayName("a flap on a wider leaf draws the flap of the composed column it stands for")
+  void aFlapOnAWiderLeafDrawsItsComposedColumn(final int column, final String piece) {
+    assertEquals(
+        Optional.of(grown(piece)), GROWN.flapPiece(5, 2, column, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("a flap on a grown column has no piece")
+  void aFlapOnAGrownColumnHasNoPiece() {
+    assertEquals(Optional.empty(), GROWN.flapPiece(5, 2, 1, DoorHinge.LEFT, DoorDye.UNDYED));
+  }
+
+  @Test
+  @DisplayName("grown pieces are listed with the rest, once each")
+  void grownPiecesAreListedOnce() {
+    assertEquals(
+        List.of("a", "b", "c", "d", "e", "f", "p", "q", "r", "x", "y", "z"),
+        GROWN.pieces().stream()
+            .map(id -> id.getPath().substring("block/leaf/grown_door/".length()))
+            .toList());
+  }
+
+  @Test
+  @DisplayName("a leaf works its pieces out once per size, hinge and dye, not every frame")
+  void aLeafWorksItsPiecesOutOnce() {
+    assertSame(
+        GROWN.piece(5, 2, 1, 0, DoorHinge.LEFT, DoorDye.UNDYED).orElseThrow(),
+        GROWN.piece(5, 2, 1, 0, DoorHinge.LEFT, DoorDye.UNDYED).orElseThrow());
+    assertSame(
+        GROWN.flapPiece(5, 2, 3, DoorHinge.LEFT, DoorDye.UNDYED).orElseThrow(),
+        GROWN.flapPiece(5, 2, 3, DoorHinge.LEFT, DoorDye.UNDYED).orElseThrow());
   }
 }

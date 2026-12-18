@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 public final class DoorLineup {
@@ -53,7 +54,7 @@ public final class DoorLineup {
       final int before = stage.elements().size();
       stage.useSwap(entry.swap());
       DoorStager.stageDoor(
-          stage, entry.style(), width, height, stageX, Opening.CLOSED, true, CellState.NONE);
+          stage, entry.style(), width, height, stageX, Opening.CLOSED, true, Optional.empty());
       stage.useSwap(ModelSwap.NONE);
       if (options.wall() != null) {
         DoorStager.stageWall(stage, options.wall(), width, height, stageX);

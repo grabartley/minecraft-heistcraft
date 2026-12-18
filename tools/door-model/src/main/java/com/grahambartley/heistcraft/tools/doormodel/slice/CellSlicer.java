@@ -2,17 +2,13 @@ package com.grahambartley.heistcraft.tools.doormodel.slice;
 
 import com.grahambartley.heistcraft.tools.doormodel.num.Py;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public final class CellSlicer {
-
-  public static final Map<String, Long> SEGMENTS = ordered("bottom", 0L, "middle", 16L, "top", 32L);
-  public static final Map<String, Long> COLUMNS =
-      ordered("first", 0L, "inner", 16L, "last", 32L, "only", 64L);
 
   private CellSlicer() {}
 
@@ -24,40 +20,12 @@ public final class CellSlicer {
       boolean bottomRow,
       boolean topRow) {}
 
-  @SuppressWarnings("unchecked")
-  public static List<Map<String, Object>> cell(
-      final Project project,
-      final String seg,
-      final String col,
-      final String along,
-      final Slots slots) {
-    final int longAxis = Faces.axis(along);
-    final boolean only = col.equals("only");
-    final List<Map<String, Object>> band = new ArrayList<>();
-    for (final Map<String, Object> cube : project.elements()) {
-      if (cube.get("from") instanceof List<?> from && (Py.d(from.get(longAxis)) >= 56) == only) {
-        band.add(cube);
-      }
-    }
-    return cut(
-        band,
-        project.textures(),
-        longAxis,
-        1,
-        new Cell(
-            COLUMNS.get(col),
-            SEGMENTS.get(seg),
-            col.equals("first") || only,
-            col.equals("last") || only,
-            seg.equals("bottom"),
-            seg.equals("top")),
-        slots);
-  }
+  private record Clipped(
+      Map<String, Object> cube, List<Object> from, List<Object> to, Set<String> keep) {}
 
   @SuppressWarnings("unchecked")
   public static List<Map<String, Object>> cut(
       final List<Map<String, Object>> cubes,
-      final List<Project.Texture> textures,
       final int longAxis,
       final int upAxis,
       final Cell cell,
@@ -65,6 +33,10 @@ public final class CellSlicer {
     final long c0 = cell.columnStart();
     final long s0 = cell.rowStart();
     final List<Map<String, Object>> out = new ArrayList<>();
+    final List<Clipped> clipped = new ArrayList<>();
+    final List<Object> cellShift = new ArrayList<>(List.of(0L, 0L, 0L));
+    cellShift.set(longAxis, c0);
+    cellShift.set(upAxis, s0);
     for (final Map<String, Object> cube : cubes) {
       if (!"cube".equals(cube.getOrDefault("type", "cube"))
           || Boolean.FALSE.equals(cube.get("visibility"))) {
@@ -72,9 +44,6 @@ public final class CellSlicer {
       }
       final List<Object> from = new ArrayList<>((List<Object>) cube.get("from"));
       final List<Object> to = new ArrayList<>((List<Object>) cube.get("to"));
-      final List<Object> shift = new ArrayList<>(List.of(0L, 0L, 0L));
-      shift.set(longAxis, c0);
-      shift.set(upAxis, s0);
       final Set<String> wanted =
           cube.get("keep") instanceof List<?> named
               ? new HashSet<>((List<String>) named)
@@ -84,7 +53,7 @@ public final class CellSlicer {
         final double ol = Py.d(o.get(longAxis));
         final double oy = Py.d(o.get(upAxis));
         if (c0 <= ol && ol <= c0 + 16 && s0 <= oy && oy <= s0 + 16) {
-          add(out, CubeElement.element(cube, textures, from, to, wanted, slots, shift));
+          add(out, CubeElement.element(cube, from, to, wanted, slots, cellShift));
         }
         continue;
       }
@@ -130,9 +99,83 @@ public final class CellSlicer {
           }
         }
       }
-      add(out, CubeElement.element(cube, textures, newFrom, newTo, keep, slots, shift));
+      clipped.add(new Clipped(cube, newFrom, newTo, keep));
+    }
+    for (final Clipped piece : merged(clipped, List.of(longAxis, upAxis), cellShift)) {
+      add(
+          out,
+          CubeElement.element(
+              piece.cube(), piece.from(), piece.to(), piece.keep(), slots, cellShift));
     }
     return out;
+  }
+
+  private static List<Clipped> merged(
+      final List<Clipped> pieces, final List<Integer> axes, final List<Object> shift) {
+    final List<Clipped> out = new ArrayList<>(pieces);
+    boolean joined = true;
+    while (joined) {
+      joined = false;
+      for (int i = 0; i < out.size() && !joined; i++) {
+        for (int j = i + 1; j < out.size() && !joined; j++) {
+          for (final int axis : axes) {
+            final Clipped one = joined(out.get(i), out.get(j), axis, shift);
+            if (one != null) {
+              out.set(i, one);
+              out.remove(j);
+              joined = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  static Clipped joined(
+      final Clipped a, final Clipped b, final int axis, final List<Object> shift) {
+    if (!(NamedMaterial.parse((String) a.cube().getOrDefault("name", ""))
+            instanceof NamedMaterial.Whole)
+        || !rest(a.cube()).equals(rest(b.cube()))) {
+      return null;
+    }
+    for (int k = 0; k < 3; k++) {
+      if (k != axis
+          && (!Py.eq(a.from().get(k), b.from().get(k)) || !Py.eq(a.to().get(k), b.to().get(k)))) {
+        return null;
+      }
+    }
+    final Clipped low = Py.d(a.from().get(axis)) <= Py.d(b.from().get(axis)) ? a : b;
+    final Clipped high = low == a ? b : a;
+    final double start = Py.d(low.from().get(axis)) - Py.d(shift.get(axis));
+    final double end = Py.d(high.to().get(axis)) - Py.d(shift.get(axis));
+    if (!Py.eq(low.to().get(axis), high.from().get(axis)) || start < 0 || end > 16) {
+      return null;
+    }
+    final Set<String> keep = new HashSet<>();
+    for (final String name : Faces.ORDER) {
+      final Faces.Normal normal = Faces.NORMALS.get(name);
+      if (Faces.axis(normal.axis()) != axis) {
+        if (low.keep().contains(name) != high.keep().contains(name)) {
+          return null;
+        }
+        if (low.keep().contains(name)) {
+          keep.add(name);
+        }
+      } else if ((normal.high() ? high : low).keep().contains(name)) {
+        keep.add(name);
+      }
+    }
+    final List<Object> to = new ArrayList<>(low.to());
+    to.set(axis, high.to().get(axis));
+    return new Clipped(low.cube(), low.from(), to, keep);
+  }
+
+  private static Map<String, Object> rest(final Map<String, Object> cube) {
+    final Map<String, Object> rest = new HashMap<>(cube);
+    rest.keySet().removeAll(List.of("from", "to", "origin"));
+    return rest;
   }
 
   @SuppressWarnings("unchecked")
@@ -157,13 +200,5 @@ public final class CellSlicer {
     if (element != null) {
       out.add(element);
     }
-  }
-
-  private static Map<String, Long> ordered(final Object... pairs) {
-    final Map<String, Long> map = new LinkedHashMap<>();
-    for (int i = 0; i < pairs.length; i += 2) {
-      map.put((String) pairs[i], (Long) pairs[i + 1]);
-    }
-    return java.util.Collections.unmodifiableMap(map);
   }
 }

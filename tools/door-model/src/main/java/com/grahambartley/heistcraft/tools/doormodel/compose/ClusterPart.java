@@ -8,6 +8,11 @@ import java.util.Map;
 public final class ClusterPart implements LeafPart {
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final double tall = Spec.number(spec, "size", size, 6);

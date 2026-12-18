@@ -46,7 +46,7 @@ class FramePartTest {
   }
 
   @Test
-  void studsRunRoundTheMiddleOfTheFrameOnBothFaces() {
+  void studsRunRoundTheMiddleOfTheFrameThroughTheLeaf() {
     final List<Map<String, Object>> cubes =
         part.cubes(
             Recipes.of(
@@ -54,19 +54,15 @@ class FramePartTest {
                     + "'studs':{'material':'n','size':1,'spacing':6,'proud':0.2}}"),
             Recipes.framed(1, 2));
     final List<Map<String, Object>> studs = PartCubes.named(cubes, "n");
-    assertEquals(0, studs.size() % 2);
     for (final Map<String, Object> stud : studs) {
       final double up = (PartCubes.from(stud, 1) + PartCubes.to(stud, 1)) / 2;
       final double along = (PartCubes.from(stud, 2) + PartCubes.to(stud, 2)) / 2;
       final boolean onStile = along == 1 || along == 15;
       final boolean onRail = up == 2 || up == 31;
       assertTrue(onStile || onRail, "a stud sits on the frame: " + stud);
-      final boolean front = PartCubes.to(stud, 0) == -0.3;
-      final boolean back = PartCubes.from(stud, 0) == 3.3;
-      assertTrue(front || back, "a stud sits on the frame's face: " + stud);
+      assertEquals(-0.5, PartCubes.from(stud, 0), "a stud stands proud of the frame: " + stud);
+      assertEquals(3.5, PartCubes.to(stud, 0), "a stud stands proud of the frame: " + stud);
     }
-    assertEquals(
-        studs.size() / 2, studs.stream().filter(stud -> PartCubes.to(stud, 0) == -0.3).count());
   }
 
   @Test
@@ -85,7 +81,6 @@ class FramePartTest {
             Recipes.framed(1, 2));
     final List<List<Double>> front =
         PartCubes.named(cubes, "n").stream()
-            .filter(stud -> PartCubes.to(stud, 0) == -0.3)
             .map(
                 stud ->
                     List.of(

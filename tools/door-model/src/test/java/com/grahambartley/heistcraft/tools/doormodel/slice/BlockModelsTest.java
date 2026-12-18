@@ -65,12 +65,11 @@ class BlockModelsTest {
 
   @Test
   void splitsCubesWhoseSlotIsNamedAsBordered() {
-    final Slots slots = new Slots();
-    slots.put("block/oak", "t1");
+    final Slots slots = slots("block/x", "block/oak");
     assertEquals(
         json(
             """
-            {"ambientocclusion":false,"textures":{"t1":"block/oak","particle":"p"},
+            {"ambientocclusion":false,"textures":{"t0":"block/x","t1":"block/oak","particle":"p"},
              "elements":[{"from":[2,2,2],"to":[4,4,4],
                "faces":{"up":{"uv":[6,6,8,8],"texture":"#t1"}}}]}"""),
         BlockModels.model(List.of(map(OAK)), slots, "p", Set.of("#t1")));

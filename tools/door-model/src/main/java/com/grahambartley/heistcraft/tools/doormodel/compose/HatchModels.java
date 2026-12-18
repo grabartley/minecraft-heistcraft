@@ -40,7 +40,6 @@ final class HatchModels {
     return BlockModels.model(
         CellSlicer.cut(
             cubes,
-            List.of(),
             frame.along(),
             frame.up(),
             new CellSlicer.Cell(0L, 0L, true, true, true, true),

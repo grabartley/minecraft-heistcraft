@@ -12,6 +12,11 @@ public final class PortholePart implements LeafPart {
   private static final Span PANE = new Span(1, 2);
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final double radius = Spec.number(spec, "size", size, 10) / 2;
@@ -23,19 +28,21 @@ public final class PortholePart implements LeafPart {
     final String rim = Spec.text(spec, "material");
     fits(layout, up, along, radius);
     final List<Map<String, Object>> cubes = new ArrayList<>();
-    for (final Circle.Band band : Circle.bands(up, radius, inner)) {
-      cubes.add(Cubes.hole(band.up(), Span.around(along, 2 * band.outer())));
+    final List<Circle.Band> bands = Circle.bands(up, radius, inner);
+    for (final Circle.Band band : bands) {
       for (final Span across : Circle.across(band, along)) {
         cubes.add(Cubes.through(rim, proud, band.up(), across));
       }
-      if (band.inner() == 0) {
+    }
+    for (final Circle.Band hidden : Circle.hidden(bands)) {
+      if (hidden.inner() == 0) {
         continue;
       }
+      final Span opening = Span.around(along, 2 * hidden.inner());
+      cubes.add(Cubes.hole(hidden.up(), opening));
       cubes.add(
           Cubes.keeping(
-              Cubes.cube(
-                  DoorMaterials.GLASS, PANE, band.up(), Span.around(along, 2 * band.inner())),
-              Cubes.BROAD_FACES));
+              Cubes.cube(DoorMaterials.GLASS, PANE, hidden.up(), opening), Cubes.BROAD_FACES));
     }
     cubes.addAll(glint(spec, size, up, along, inner));
     final Map<String, Object> bolts = Spec.child(spec, "bolts");
@@ -119,8 +126,8 @@ public final class PortholePart implements LeafPart {
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (int i = 0; i < count; i++) {
       final double angle = Math.PI / 4 + 2 * Math.PI * i / count;
-      cubes.addAll(
-          Cubes.bothFaces(
+      cubes.add(
+          Cubes.through(
               material,
               base,
               proud,

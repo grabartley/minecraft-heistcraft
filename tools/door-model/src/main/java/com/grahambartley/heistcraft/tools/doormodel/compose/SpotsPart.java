@@ -17,6 +17,11 @@ public final class SpotsPart implements LeafPart {
   }
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final String material = Spec.text(spec, "material");
@@ -29,7 +34,7 @@ public final class SpotsPart implements LeafPart {
     for (final Disc disc : discs(spots(Rule.resolve(spec.get("at"), size)), layout, smallest)) {
       for (final Circle.Band band : Circle.bands(disc.up(), disc.radius(), 0)) {
         for (final Span row : Circle.across(band, disc.along())) {
-          cubes.addAll(Cubes.bothFaces(material, 0, proud, band.up(), row));
+          cubes.add(Cubes.through(material, proud, band.up(), row));
         }
       }
     }

@@ -1,8 +1,6 @@
 package com.grahambartley.heistcraft.tools.doormodel.cli;
 
 import com.grahambartley.heistcraft.tools.doormodel.compose.DyedLeaves;
-import com.grahambartley.heistcraft.tools.doormodel.families.DutchDoor;
-import com.grahambartley.heistcraft.tools.doormodel.families.StainedGlassDoor;
 import com.grahambartley.heistcraft.tools.doormodel.preview.DoorLineup;
 import com.grahambartley.heistcraft.tools.doormodel.preview.ModelSwap;
 import com.grahambartley.heistcraft.tools.doormodel.preview.Opening;
@@ -12,6 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 final class PreviewArgs {
+
+  private static final String STAINED_GLASS_DOOR = "stained_glass_door";
 
   private PreviewArgs() {}
 
@@ -49,14 +49,18 @@ final class PreviewArgs {
     }
   }
 
-  static Opening opening(final Args args, final String style) {
+  static Opening opening(final Args args, final String style, final List<Size> sizes) {
     final String open = args.flagOrValue("open", "false");
     return switch (open) {
       case "false" -> Opening.CLOSED;
       case "true" -> Opening.OPEN;
       case "upper" -> {
-        if (!style.equals(DutchDoor.STYLE)) {
-          throw new UsageException("-Popen=upper is for " + DutchDoor.STYLE + " only.");
+        if (!style.equals(Opening.UPPER_STYLE)) {
+          throw new UsageException("-Popen=upper is for " + Opening.UPPER_STYLE + " only.");
+        }
+        if (sizes.stream().anyMatch(size -> size.height() < 2)) {
+          throw new UsageException(
+              "-Popen=upper needs a " + Opening.UPPER_STYLE + " at least two blocks tall.");
         }
         yield Opening.UPPER;
       }
@@ -68,8 +72,8 @@ final class PreviewArgs {
     if (!args.given("dyes")) {
       return List.of();
     }
-    if (!style.equals(StainedGlassDoor.STYLE)) {
-      throw new UsageException("-Pdyes is for " + StainedGlassDoor.STYLE + " only.");
+    if (!style.equals(STAINED_GLASS_DOOR)) {
+      throw new UsageException("-Pdyes is for " + STAINED_GLASS_DOOR + " only.");
     }
     final List<String> dyes = List.of(args.required("dyes", "red,blue,undyed").split(",", -1));
     for (final String dye : dyes) {

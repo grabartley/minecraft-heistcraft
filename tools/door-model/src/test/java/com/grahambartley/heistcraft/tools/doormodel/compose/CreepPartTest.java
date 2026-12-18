@@ -24,8 +24,10 @@ class CreepPartTest {
   @Test
   void stepsAlongTheFootRisingToEachShareOfTheHeight() {
     final List<Map<String, Object>> cubes = creep(1);
-    assertEquals(Recipes.of("{'name':'c','from':[-0.4,0,0],'to':[3.4,10,3]}"), cubes.get(0));
-    assertEquals(Recipes.of("{'name':'c','from':[-0.4,0,3],'to':[3.4,5,5]}"), cubes.get(1));
+    assertEquals(
+        Recipes.of("{'name':'c','from':[-0.4,0,0],'to':[3.4,10,3],'run':true}"), cubes.get(0));
+    assertEquals(
+        Recipes.of("{'name':'c','from':[-0.4,0,3],'to':[3.4,5,5],'run':true}"), cubes.get(1));
     assertEquals(1, PartCubes.to(cubes.get(2), 1), "every step is at least a pixel high");
   }
 

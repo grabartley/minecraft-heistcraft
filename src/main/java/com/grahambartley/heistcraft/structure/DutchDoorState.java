@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.structure;
 
+import com.grahambartley.heistcraft.leaf.DutchRows;
+
 public enum DutchDoorState {
   CLOSED,
   UPPER_OPEN,
@@ -25,7 +27,7 @@ public enum DutchDoorState {
   public boolean opensRow(final int row, final int height) {
     return switch (this) {
       case CLOSED -> false;
-      case UPPER_OPEN -> DutchDoorParts.isUpper(row, height);
+      case UPPER_OPEN -> DutchRows.isUpper(row, height);
       case OPEN -> true;
     };
   }

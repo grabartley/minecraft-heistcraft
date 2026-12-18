@@ -11,6 +11,11 @@ public final class HandlePart implements LeafPart {
   private static final String MIDDLE = "middle";
 
   @Override
+  public boolean stretches() {
+    return false;
+  }
+
+  @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
     final String material = Spec.text(spec, "material");

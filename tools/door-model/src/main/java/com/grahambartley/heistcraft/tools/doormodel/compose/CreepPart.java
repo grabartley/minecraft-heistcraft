@@ -19,7 +19,8 @@ public final class CreepPart implements LeafPart {
       final double[] step = edge.get(i % edge.size());
       final double to = Math.min(size.wide(), along + step[0]);
       final double top = Math.max(1, Math.rint(height * step[1] * 2) / 2);
-      cubes.add(Cubes.through(material, proud, new Span(0, top), new Span(along, to)));
+      cubes.add(
+          LeafSeams.run(Cubes.through(material, proud, new Span(0, top), new Span(along, to))));
       along = to;
     }
     return cubes;

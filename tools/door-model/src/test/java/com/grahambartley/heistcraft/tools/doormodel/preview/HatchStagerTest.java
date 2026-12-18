@@ -78,7 +78,8 @@ class HatchStagerTest {
         hatch()
             .cell("leaf/oak_hatch/near", "heistcraft:block/oak")
             .cell("leaf/oak_hatch/far", "heistcraft:block/pine")
-            .leaves("oak_hatch", "{\"sizes\":{\"1x2\":{\"left\":[\"near\",\"far\"]}}}")
+            .leaves(
+                "oak_hatch", "{\"hinged\":false,\"sizes\":{\"1x2\":{\"left\":[\"near\",\"far\"]}}}")
             .stage();
     HatchStager.addLeaf(stage, "oak_hatch", 1, 2, 0L, 32L, true, 0.0);
     assertEquals(List.of(List.of(16L, 0L, 0L), List.of(16L, 0L, 16L)), froms(stage));

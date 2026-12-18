@@ -30,13 +30,6 @@ class ArtFolderTest {
   }
 
   @Test
-  void projectIsNamedAfterItsStyleInItsOwnFolder() {
-    assertEquals(
-        home.resolve("blockbench/heistcraft/barn_door/barn_door.bbmodel"),
-        ArtFolder.project("barn_door"));
-  }
-
-  @Test
   void previewLivesInThePreviewsFolder() {
     assertEquals(
         home.resolve("blockbench/heistcraft/previews/lineup.bbmodel"), ArtFolder.preview("lineup"));

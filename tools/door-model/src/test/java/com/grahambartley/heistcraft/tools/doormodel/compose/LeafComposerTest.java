@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -230,5 +231,50 @@ class LeafComposerTest {
   @Test
   void aRecipeWithNoFlapListHasNone() {
     assertEquals(false, LeafComposer.hasFlap(RECIPE));
+  }
+
+  private static final Map<String, Object> SLAB =
+      Recipes.of(
+          "{'layout':{'stile':2,'topRail':2,'bottomRail':2},'parts':["
+              + "{'part':'slab','material':'s'},"
+              + "{'part':'crest','material':'c','size':4}]}");
+
+  @Test
+  void aPlainLeafGrowsAtEveryInnerSeamOfItsLargestSize() {
+    final LeafSeams growth = LeafComposer.growth(SLAB, new LeafSize(5, 5));
+    assertEquals(List.of(1, 2, 3, 4), growth.columns().all());
+    assertEquals(false, growth.columns().repeats());
+    assertEquals(LeafSeams.Axis.NONE, LeafComposer.growth(SLAB, new LeafSize(4, 4)).columns());
+  }
+
+  @Test
+  void aFlapLeafHoldsTheSeamsBesideItsFlapColumn() {
+    final Map<String, Object> recipe = new LinkedHashMap<>(SLAB);
+    recipe.put("flap", List.of(Recipes.of("{'part':'flap','material':'f'}")));
+    assertEquals(List.of(1, 4), LeafComposer.growth(recipe, new LeafSize(5, 5)).columns().all());
+  }
+
+  @Test
+  void aGrownLeafStretchesItsSlabAndKeepsItsCrestTheSameSize() {
+    final LeafSize size = new LeafSize(5, 5);
+    final int seam = LeafComposer.growth(SLAB, size).columns().all().get(0);
+    final List<Map<String, Object>> base = LeafComposer.compose(SLAB, size);
+    final List<Map<String, Object>> grown =
+        LeafComposer.grown(SLAB, size, OptionalInt.empty(), OptionalInt.of(seam));
+    assertEquals(length(base, "s") + LeafSize.CELL, length(grown, "s"));
+    assertEquals(sizes(base, "c"), sizes(grown, "c"));
+  }
+
+  private static double length(final List<Map<String, Object>> cubes, final String material) {
+    final List<Map<String, Object>> named = PartCubes.named(cubes, material);
+    return named.stream().mapToDouble(cube -> PartCubes.to(cube, 2)).max().orElseThrow()
+        - named.stream().mapToDouble(cube -> PartCubes.from(cube, 2)).min().orElseThrow();
+  }
+
+  private static List<Double> sizes(final List<Map<String, Object>> cubes, final String material) {
+    return PartCubes.named(cubes, material).stream()
+        .map(cube -> PartCubes.to(cube, 2) - PartCubes.from(cube, 2))
+        .sorted()
+        .toList();
   }
 }

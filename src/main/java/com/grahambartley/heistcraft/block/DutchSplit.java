@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.block;
 
-import com.grahambartley.heistcraft.structure.DutchDoorParts;
+import com.grahambartley.heistcraft.leaf.DutchRows;
 import net.minecraft.util.StringIdentifiable;
 
 public enum DutchSplit implements StringIdentifiable {
@@ -15,7 +15,7 @@ public enum DutchSplit implements StringIdentifiable {
   }
 
   public static DutchSplit forRow(final int row, final int height) {
-    final int firstUpper = DutchDoorParts.firstUpperRow(height);
+    final int firstUpper = DutchRows.firstUpperRow(height);
     if (row == firstUpper) {
       return ABOVE;
     }

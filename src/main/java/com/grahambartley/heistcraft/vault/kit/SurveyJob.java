@@ -31,7 +31,7 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
 
-final class SurveyJob {
+public final class SurveyJob {
 
   private static final int RINGS = 8;
 
@@ -58,7 +58,7 @@ final class SurveyJob {
     this.search = search;
   }
 
-  static SurveyJob start(
+  public static SurveyJob start(
       final ServerWorld world, final UUID holder, final BlockPos from, final SurveyTarget target) {
     final StructurePlacementCalculator calculator =
         world.getChunkManager().getStructurePlacementCalculator();
@@ -120,7 +120,7 @@ final class SurveyJob {
     return !site.run().retired() && !site.run().sharesTaken().contains(holder);
   }
 
-  void work(final long stopAt) {
+  public void work(final long stopAt) {
     while (!isOver() && System.nanoTime() < stopAt) {
       if (layouts == null) {
         search.next().ifPresent(this::begin);
@@ -187,11 +187,11 @@ final class SurveyJob {
     return village != null && Hideouts.heldBy(village);
   }
 
-  boolean isOver() {
+  public boolean isOver() {
     return layouts == null && search.isOver();
   }
 
-  Optional<SurveySearch.Chunk> best() {
+  public Optional<SurveySearch.Chunk> best() {
     return search.best();
   }
 

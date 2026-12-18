@@ -6,12 +6,11 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.AuditWorld;
-import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.kit.SurveyJobs;
+import com.grahambartley.heistcraft.vault.kit.SurveyJob;
+import com.grahambartley.heistcraft.vault.kit.SurveySearch;
 import com.grahambartley.heistcraft.vault.kit.SurveyTarget;
-import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.world.VaultOpening;
@@ -22,27 +21,21 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.map.MapDecorationTypes;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -71,7 +64,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
   private static final int TREASURY_GRID = 24;
   private static final int MEASURED_SEEDS = 16;
   private static final double DOUBLE_SPREAD_AT_LEAST = 1.6;
-  private static final int SURVEY_Y = 64;
+  private static final long SURVEY_TICK_NANOS = 2_000_000L;
   private static final int REAL_GRID = 5;
   private static final int LAYOUT_SEEDS = 60;
   private static final Map<String, String> LARGEST_POOLS =
@@ -324,7 +317,7 @@ public final class VaultGenerationGameTest implements FabricGameTest {
       templateName = TEMPLATE,
       batchId = "vault-generation-survey",
       tickLimit = UNTIL_THE_SURVEY_ENDS)
-  public void aSurveyMapFindsARealTreasuryStartThroughTheGrid(TestContext context) {
+  public void aSurveyFindsATreasuryStartNoChunkHasGenerated(TestContext context) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
     final HeistCraftConfig original = service.get();
     service.update(original.withVaults(original.vaults().withVaultsEnabled(true)));
@@ -332,41 +325,24 @@ public final class VaultGenerationGameTest implements FabricGameTest {
     final Structure treasury = VaultStructureRig.structure(nether, "black_treasury");
     final long worldSeed =
         nether.getChunkManager().getStructurePlacementCalculator().getStructureSeed();
-    final VaultPlacement placement = placement(nether, "black_treasury");
-    final ChunkPos target = worldFootedTreasury(nether, treasury, placement, worldSeed);
-
-    final ServerPlayerEntity player =
-        ConnectedTestPlayer.join(context)
-            .inSurvival()
-            .standingAt(context, BlockPos.ORIGIN.up())
-            .player();
-    final BlockPos beside = target.getCenterAtY(SURVEY_Y);
-    player.teleport(nether, beside.getX(), beside.getY(), beside.getZ(), Set.of(), 0.0f, 0.0f);
-    final ItemStack map = new ItemStack(VaultKit.surveyMap());
-    map.set(VaultKit.surveyTarget(), SurveyTarget.of(VaultTypes.BLACK_TREASURY));
-    player.setStackInHand(Hand.MAIN_HAND, map);
-    player.getMainHandStack().use(nether, player, Hand.MAIN_HAND);
+    final ChunkPos target =
+        worldFootedTreasury(nether, treasury, placement(nether, "black_treasury"), worldSeed);
+    final SurveyJob job =
+        SurveyJob.start(
+            nether,
+            UUID.randomUUID(),
+            target.getStartPos(),
+            SurveyTarget.of(VaultTypes.BLACK_TREASURY));
 
     context.runAtEveryTick(
         () -> {
-          if (!SurveyJobs.isReading(player)) {
-            final ItemStack chart =
-                player.getInventory().main.stream()
-                    .filter(stack -> stack.isOf(Items.FILLED_MAP))
-                    .findFirst()
-                    .orElse(ItemStack.EMPTY);
-            final var marks = chart.get(DataComponentTypes.MAP_DECORATIONS);
-            context.assertTrue(
-                marks != null
-                    && marks.decorations().values().stream()
-                        .anyMatch(
-                            mark ->
-                                mark.type().equals(MapDecorationTypes.RED_X)
-                                    && mark.x() == beside.getX()
-                                    && mark.z() == beside.getZ()),
-                "The survey chart should mark the Treasury start");
+          job.work(System.nanoTime() + SURVEY_TICK_NANOS);
+          if (job.isOver()) {
             service.update(original);
-            ConnectedTestPlayer.finish(context, player);
+            context.assertTrue(
+                job.best().equals(Optional.of(new SurveySearch.Chunk(target.x, target.z))),
+                "The survey should find the Treasury start from the grid alone");
+            context.complete();
           }
         });
   }

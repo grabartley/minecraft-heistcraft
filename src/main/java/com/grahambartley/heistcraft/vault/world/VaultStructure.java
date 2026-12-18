@@ -170,7 +170,9 @@ public final class VaultStructure extends Structure {
         startHeight.get(
             context.random(), new HeightContext(context.chunkGenerator(), context.world()));
     final BlockPos start = new BlockPos(chunk.getStartX(), y, chunk.getStartZ());
-    if (!hasItsFooting(context, start) || !isClearOfShunnedBiomes(context, start)) {
+    if (!isInItsBiome(context, start.up(biomeOffset))
+        || !hasItsFooting(context, start)
+        || !isClearOfShunnedBiomes(context, start)) {
       return Optional.empty();
     }
     final VaultColumns blocks = VaultColumns.of(context);
@@ -200,11 +202,10 @@ public final class VaultStructure extends Structure {
             dimensionPadding,
             liquidSettings)
         .map(this::sampledAtBiomeOffset)
-        .filter(position -> isInItsBiome(context, position));
+        .filter(position -> isInItsBiome(context, position.position()));
   }
 
-  private static boolean isInItsBiome(final Context context, final StructurePosition position) {
-    final BlockPos sample = position.position();
+  private static boolean isInItsBiome(final Context context, final BlockPos sample) {
     return context
         .biomePredicate()
         .test(

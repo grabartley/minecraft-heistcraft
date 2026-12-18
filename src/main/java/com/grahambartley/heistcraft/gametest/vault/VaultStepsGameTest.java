@@ -38,21 +38,27 @@ public final class VaultStepsGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, tickLimit = 20)
-  public void stepsAcrossAChunkEdgeAreLaidOnceInEachChunk(final TestContext context) {
+  public void stepsSplitAcrossTwoChunksAreLaidInEach(final TestContext context) {
     final ServerWorld world = context.getWorld();
-    final BlockPos origin = context.getAbsolutePos(new BlockPos(0, 6, 0));
-    final ChunkPos chunk = new ChunkPos(origin);
-    final BlockPos edge = new BlockPos(chunk.getEndX(), origin.getY(), origin.getZ());
+    final BlockPos edge = context.getAbsolutePos(new BlockPos(4, 4, 4));
     final VaultSteps steps = new VaultSteps(across(edge));
-    for (final ChunkPos each : List.of(chunk, new ChunkPos(chunk.x + 1, chunk.z))) {
-      final BlockBox box =
-          new BlockBox(
-              each.getStartX(),
-              world.getBottomY(),
-              each.getStartZ(),
-              each.getEndX(),
-              world.getTopY(),
-              each.getEndZ());
+    final ChunkPos each = new ChunkPos(edge);
+    for (final BlockBox box :
+        List.of(
+            new BlockBox(
+                edge.getX() - 8,
+                world.getBottomY(),
+                edge.getZ() - 8,
+                edge.getX(),
+                world.getTopY(),
+                edge.getZ() + 8),
+            new BlockBox(
+                edge.getX() + 1,
+                world.getBottomY(),
+                edge.getZ() - 8,
+                edge.getX() + 8,
+                world.getTopY(),
+                edge.getZ() + 8))) {
       steps.generate(
           world,
           world.getStructureAccessor(),
@@ -68,7 +74,7 @@ public final class VaultStepsGameTest implements FabricGameTest {
         "The first tread faces back to the door");
     context.assertTrue(
         world.getBlockState(edge.east().down()).isOf(Blocks.COBBLED_DEEPSLATE_STAIRS),
-        "The tread in the next chunk is laid");
+        "The tread in the other chunk is laid");
     context.assertTrue(
         world.getBlockState(edge.down()).isOf(Blocks.COBBLED_DEEPSLATE)
             && world.getBlockState(edge.down(2)).isOf(Blocks.COBBLED_DEEPSLATE),
@@ -76,9 +82,6 @@ public final class VaultStepsGameTest implements FabricGameTest {
     context.assertTrue(
         world.getBlockState(edge.up()).isAir() && world.getBlockState(edge.up(3)).isAir(),
         "Headroom is cleared over the tread");
-    for (final BlockPos pos : BlockPos.iterate(edge.add(-1, -3, -1), edge.add(2, 4, 1))) {
-      world.setBlockState(pos, Blocks.AIR.getDefaultState());
-    }
     context.complete();
   }
 }

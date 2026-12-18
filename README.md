@@ -39,7 +39,7 @@ his route on the map.
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
 - **Arm yourself.** Build guns from parts at the Gunsmith's Bench, fill their magazines, and load your own rounds and
-shells, from hollow points to tracers.
+shells, from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil.
 - **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
 fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
 end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
@@ -245,6 +245,7 @@ straight away with no restart.
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
+| `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -356,6 +357,7 @@ leader can invite and kick.
 /heistcraft heists crewMaxSize <2..8>
 /heistcraft heists suspicionGain <10..500>
 /heistcraft heists markSeconds <10..600>
+/heistcraft guns gunDamage <10..500>
 /heistcraft crew create
 /heistcraft crew invite <player>
 /heistcraft crew join <member>
@@ -385,8 +387,8 @@ Minecraft `1.21.1` on Java `21`.
 
 | Mod | Version |
 |---|---|
-| Fabric Loader | `>=0.16.5` |
-| Fabric API | `>=0.116.12+1.21.1` |
+| Fabric Loader | `>=0.20.1` |
+| Fabric API | `>=0.116.19+1.21.1` |
 | GeckoLib | `>=4.7` |
 
 </details>

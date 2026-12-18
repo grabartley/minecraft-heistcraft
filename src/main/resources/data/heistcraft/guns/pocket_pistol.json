@@ -6,6 +6,7 @@
   "ammo": "#heistcraft:pistol_rounds",
   "water": "jam",
   "failure": "jam",
+  "repair": "minecraft:iron_ingot",
   "reload_steps": [
     {
       "name": "load",
@@ -13,6 +14,7 @@
     }
   ],
   "stats": {
+    "head_damage": 1.5,
     "clean_shots": 60,
     "fouled_shots": 0,
     "failure_start": 2,

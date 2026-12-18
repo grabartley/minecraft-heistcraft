@@ -9,17 +9,17 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `gold_door` | Palaces, treasuries | Smooth gold with a slim brass edge and one crest in the top corner by the handle |
 | `netherite_door` | Nether forts, bunkers | Black slab with two heavy belts, one low and one high |
 | `deepslate_door` | Dungeons, mines | Plain rough slab, iron studs round the frame only |
-| `quartz_door` | Mansions, modern builds | Smooth white with one recessed panel and a gold knob |
+| `quartz_door` | Mansions, modern builds | Smooth white in a quartz pillar frame, one recessed panel outlined in grey, and a gold knob |
 | `barn_door` | Farms, stables | Red boards, two pale ledgers, and long strap hinges |
 | `screen_door` | Porches, beach houses | Thin frame and fine mesh, with a solid kick plate |
 | `barred_door` | Jails, cellars | Evenly spaced iron bars and a lockbox |
 | `saloon_door` | Taverns, Western towns | Short louvred batwing leaf |
 | `stained_glass_door` | Churches, grand halls | One calm colour field in a lead frame, with a single lead line under the top row |
 | `keep_door` | Castles, keeps | Dark planks with iron bands at the top and foot, and short straps between |
-| `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame |
-| `sandstone_door` | Desert temples | Smooth sandstone with a carved lintel across the top row only |
+| `tuff_brick_door` | Trial chambers, modern brick builds | Tuff bricks in a copper frame with a cut copper bead inside it |
+| `sandstone_door` | Desert temples | Smooth sandstone with a carved band across the top and a thin terracotta line under it |
 | `prismarine_door` | Ocean monuments, harbours | Plain prismarine in a dark frame, with a single slit of sea lantern |
-| `purpur_door` | End cities | Plain purpur with one end rod at the door's meeting edge |
+| `purpur_door` | End cities | Plain purpur in a pillar frame, with a tall end rod for a handle at the meeting edge |
 | `gilded_blackstone_door` | Bastions | Blackstone with a thin line of gold block inside the frame |
 | `amethyst_door` | Wizard towers, geodes | Calcite frame, plain amethyst, one small cluster at the top corner |
 | `ice_door` | Ice palaces, igloos | Clear ice with a single bevelled edge and no tile grid |

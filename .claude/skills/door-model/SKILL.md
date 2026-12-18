@@ -31,7 +31,7 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 | Part | Draws | Keys |
 |---|---|---|
 | `slab` | The leaf's body | `material`. `depth` as `[front, back]`, 0 to 3 by default. `"within": "frame"` keeps it inside the frame, as glass needs. `rows` (`top`, `bottom`, `upper`, `lower` or `all`) fills only those rows of bays inside the frame, so one leaf can hold glass over boards. A slab is carved round any `porthole` |
-| `frame` | Stiles and top and bottom rails, right through the leaf | `material`, `proud`. `stileMaterial` lets grain run up the stiles |
+| `frame` | Stiles and top and bottom rails, right through the leaf | `material`, `proud`. `stileMaterial` lets grain run up the stiles. `studs` with `material`, `size`, `spacing`, `proud` sets a ring of studs down the middle of the frame |
 | `rails` | The rails and mullions of the layout | `material`, `mullionMaterial`, `proud` |
 | `bays` | A raised panel, a bead ring, or both, in each space the layout leaves | `material` for a panel, `proud`, `margin` from the bay's edge, `smallest` panel worth drawing. `bead` with `material`, `width`, `proud`. `rows` is `top`, `bottom`, `upper`, `lower` or `all` |
 | `bands` | Straps across the leaf. With no `material` it is a row of studs | `at` (centre heights, negative from the top), `thickness`, `proud`, `side` (`hinge` or `handle`). `length` of 1 or less is a share of the leaf's width, more is pixels. `tip` adds a narrow end to a band thicker than 2 that stops short of the far edge. `studs` with `material`, `size`, `spacing`, `proud` |
@@ -40,6 +40,7 @@ Any number may be a table, so the design changes with the leaf: `{"by": "height"
 | `glint` | The glass glint group, inside the frame's top corner | `corner` (`hinge` or `handle`), `longs`, `shorts`, `thick`, `inset`, and the pane's `depth` |
 | `bars` | A run of evenly spaced bars in each bay, such as glazing bars | `material`, `thickness`, `count` or `spacing` (at least one bar must fit), `direction` (`up` or `across`), `rows`, `proud`, or `depth` as `[front, back]` to sit inside the leaf |
 | `porthole` | A round window in the middle of the leaf: a stepped rim right through it, a hole carved out of the slab, clear vanilla glass, and a glint centred on the glass. Glint strokes that would cross the rim are left out | `material` for the rim, `size` across, `rim` width, `y` (centre height, negative from the top), `proud`, `longs`, `shorts`. `bolts` with `material`, `count`, `size`, `proud` |
+| `creep` | A ragged growth up from the foot, such as sculk | `material`, `height`, `proud`, and `edge`: a list of `[width, share]` steps, repeated along the leaf, each rising to that share of the height |
 
 `proud` is how far a part stands out of each face, in pixels.
 

@@ -28,6 +28,40 @@ public final class FramePart implements LeafPart {
           Cubes.through(
               material, proud, new Span(size.high() - layout.topRail(), size.high()), between));
     }
+    final Map<String, Object> studs = Spec.child(spec, "studs");
+    if (!studs.isEmpty()) {
+      cubes.addAll(studs(studs, layout, proud));
+    }
     return cubes;
+  }
+
+  static List<Map<String, Object>> studs(
+      final Map<String, Object> spec, final LeafLayout layout, final double base) {
+    final LeafSize size = layout.size();
+    final Studs studs = Studs.of(spec, size);
+    final Span up = new Span(layout.bottomRail() / 2, size.high() - layout.topRail() / 2);
+    final Span along = new Span(layout.stile() / 2, size.wide() - layout.stile() / 2);
+    final List<Map<String, Object>> cubes = new ArrayList<>();
+    for (final double y : spread(up, studs.spacing())) {
+      for (final double z : List.of(along.from(), along.to())) {
+        cubes.addAll(studs.at(base, y, z));
+      }
+    }
+    final List<Double> across = spread(along, studs.spacing());
+    for (final double z : across.subList(1, across.size() - 1)) {
+      for (final double y : List.of(up.from(), up.to())) {
+        cubes.addAll(studs.at(base, y, z));
+      }
+    }
+    return cubes;
+  }
+
+  static List<Double> spread(final Span span, final double spacing) {
+    final int gaps = Math.max(1, (int) Math.rint(span.length() / spacing));
+    final List<Double> at = new ArrayList<>();
+    for (int i = 0; i <= gaps; i++) {
+      at.add(Studs.snapped(span.from() + span.length() * i / gaps));
+    }
+    return at;
   }
 }

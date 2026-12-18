@@ -1,0 +1,27 @@
+{
+  "particle": "minecraft:block/quartz_block_bottom",
+  "layout": {
+    "stile": {"by": "scale", "values": [3, 3, 4, 5, 6]},
+    "topRail": {"by": "scale", "values": [3, 3, 4, 5, 6]},
+    "bottomRail": {"by": "scale", "values": [3, 4, 5, 6, 7]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/quartz_block_bottom", "depth": [0.4, 2.6], "within": "frame"},
+    {"part": "frame", "material": "@v:block/quartz_pillar~", "stileMaterial": "@v:block/quartz_pillar", "proud": 0.3},
+    {
+      "part": "bays",
+      "margin": {"by": "scale", "values": [2, 2, 3, 4, 5]},
+      "bead": {"material": "@v:block/light_gray_concrete", "width": {"by": "scale", "values": [0.5, 0.5, 1, 1, 1]}, "proud": -0.2}
+    },
+    {
+      "part": "handle",
+      "kind": "knob",
+      "material": "@gold.bevel",
+      "plate": "@gold.flat",
+      "y": {"by": "height", "values": [15, 15, 18, 21, 24]},
+      "inset": {"by": "scale", "values": [1.5, 1.5, 2, 2.5, 3]},
+      "size": {"by": "scale", "values": [1.5, 1.5, 2, 2.5, 2.5]},
+      "base": 0.3
+    }
+  ]
+}

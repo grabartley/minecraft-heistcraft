@@ -21,6 +21,7 @@ class VaultSiteTest {
   private static final VaultSite SITE =
       VaultSite.fresh(
           new ChunkPos(1, 2), VaultTypes.BANK, BOUNDS, List.of(WARD), new BlockPos(0, 1, 0));
+  private static final VaultRoom HALL = new VaultRoom("bank.hall", new BlockBox(2, 1, 2, 8, 4, 8));
 
   @Test
   @DisplayName("a site knows what lies inside it and inside its ward")
@@ -63,7 +64,9 @@ class VaultSiteTest {
   @DisplayName("a site survives being saved and read back")
   void roundTrips() {
     final VaultSite site =
-        SITE.withFixture(VaultFixture.WAY_OUT, new BlockPos(1, 1, 1))
+        SITE.withRooms(List.of(HALL))
+            .rearmed()
+            .withFixture(VaultFixture.WAY_OUT, new BlockPos(1, 1, 1))
             .withEntrance(new BlockPos(2, 2, 2));
     final JsonElement saved = VaultSite.CODEC.encodeStart(JsonOps.INSTANCE, site).getOrThrow();
     final VaultSite read = VaultSite.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
@@ -71,5 +74,34 @@ class VaultSiteTest {
     assertEquals(site.entrance(), read.entrance());
     assertEquals(site.fixtures(), read.fixtures());
     assertEquals(site.run(), read.run());
+    assertEquals(site.runs(), read.runs());
+    assertEquals(site.rooms(), read.rooms());
+  }
+
+  @Test
+  @DisplayName("a fresh site has no rooms and has never re-armed")
+  void freshSite() {
+    assertEquals(0, SITE.runs());
+    assertEquals(List.of(), SITE.rooms());
+  }
+
+  @Test
+  @DisplayName("re-arming counts the run and keeps the rooms")
+  void rearmingCountsRuns() {
+    final VaultSite site = SITE.withRooms(List.of(HALL)).rearmed().rearmed();
+    assertEquals(2, site.runs());
+    assertEquals(List.of(HALL), site.rooms());
+    assertEquals(List.of(HALL), site.withEntrance(new BlockPos(1, 1, 1)).rooms());
+  }
+
+  @Test
+  @DisplayName("a site saved before rooms and runs existed reads back with none")
+  void oldSaveReadsBack() {
+    final JsonElement saved = VaultSite.CODEC.encodeStart(JsonOps.INSTANCE, SITE).getOrThrow();
+    saved.getAsJsonObject().remove("runs");
+    saved.getAsJsonObject().remove("rooms");
+    final VaultSite read = VaultSite.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+    assertEquals(0, read.runs());
+    assertEquals(List.of(), read.rooms());
   }
 }

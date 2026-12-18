@@ -22,7 +22,9 @@ public record VaultSite(
     BlockPos entrance,
     Map<VaultFixture, List<BlockPos>> fixtures,
     VaultRun run,
-    VaultShift shift) {
+    VaultShift shift,
+    int runs,
+    List<VaultRoom> rooms) {
 
   public static final Codec<VaultSite> CODEC =
       RecordCodecBuilder.create(
@@ -40,8 +42,19 @@ public record VaultSite(
                       VaultRun.CODEC.fieldOf("run").forGetter(VaultSite::run),
                       VaultShift.CODEC
                           .optionalFieldOf("shift", VaultShift.FIRST)
-                          .forGetter(VaultSite::shift))
+                          .forGetter(VaultSite::shift),
+                      Codec.INT.optionalFieldOf("runs", 0).forGetter(VaultSite::runs),
+                      VaultRoom.CODEC
+                          .listOf()
+                          .optionalFieldOf("rooms", List.of())
+                          .forGetter(VaultSite::rooms))
                   .apply(instance, VaultSite::new));
+
+  public VaultSite {
+    wards = List.copyOf(wards);
+    fixtures = Map.copyOf(fixtures);
+    rooms = List.copyOf(rooms);
+  }
 
   public static VaultSite fresh(
       final ChunkPos start,
@@ -53,11 +66,13 @@ public record VaultSite(
         start.toLong(),
         type,
         bounds,
-        List.copyOf(wards),
+        wards,
         entrance,
         Map.of(),
         VaultRun.quiet(),
-        VaultShift.FIRST);
+        VaultShift.FIRST,
+        0,
+        List.of());
   }
 
   public boolean contains(final BlockPos pos) {
@@ -77,15 +92,33 @@ public record VaultSite(
   }
 
   public VaultSite withRun(final VaultRun updated) {
-    return new VaultSite(key, type, bounds, wards, entrance, fixtures, updated, shift);
+    return new VaultSite(key, type, bounds, wards, entrance, fixtures, updated, shift, runs, rooms);
   }
 
   public VaultSite withShift(final VaultShift updated) {
-    return new VaultSite(key, type, bounds, wards, entrance, fixtures, run, updated);
+    return new VaultSite(key, type, bounds, wards, entrance, fixtures, run, updated, runs, rooms);
   }
 
   public VaultSite withEntrance(final BlockPos updated) {
-    return new VaultSite(key, type, bounds, wards, updated, fixtures, run, shift);
+    return new VaultSite(key, type, bounds, wards, updated, fixtures, run, shift, runs, rooms);
+  }
+
+  public VaultSite withRooms(final List<VaultRoom> updated) {
+    return new VaultSite(key, type, bounds, wards, entrance, fixtures, run, shift, runs, updated);
+  }
+
+  public VaultSite rearmed() {
+    return new VaultSite(
+        key,
+        type,
+        bounds,
+        wards,
+        entrance,
+        fixtures,
+        run.rearmed(),
+        shift.nextArming(),
+        runs + 1,
+        rooms);
   }
 
   public VaultSite withFixture(final VaultFixture fixture, final BlockPos pos) {
@@ -93,6 +126,6 @@ public record VaultSite(
     final Set<BlockPos> positions = new HashSet<>(fixtures(fixture));
     positions.add(pos.toImmutable());
     merged.put(fixture, List.copyOf(positions));
-    return new VaultSite(key, type, bounds, wards, entrance, Map.copyOf(merged), run, shift);
+    return new VaultSite(key, type, bounds, wards, entrance, merged, run, shift, runs, rooms);
   }
 }

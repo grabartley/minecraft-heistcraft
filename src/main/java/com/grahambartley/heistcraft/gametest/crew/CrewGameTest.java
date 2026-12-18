@@ -116,21 +116,6 @@ public final class CrewGameTest implements FabricGameTest {
         .state();
   }
 
-  private static void crewOf(final ServerPlayerEntity leader, final ServerPlayerEntity... members) {
-    final Crews crews = Crews.of(leader.getServer());
-    crews.change(roster -> roster.create(leader.getUuid()));
-    for (final ServerPlayerEntity member : members) {
-      crews.change(roster -> roster.invite(leader.getUuid(), member.getUuid(), members.length + 1));
-      crews.change(roster -> roster.join(member.getUuid(), leader.getUuid(), members.length + 1));
-    }
-  }
-
-  private static void disband(final MinecraftServer server, final ServerPlayerEntity... players) {
-    for (final ServerPlayerEntity player : players) {
-      Crews.of(server).change(roster -> roster.leave(player.getUuid()));
-    }
-  }
-
   private static void planRole(
       final ServerPlayerEntity player, final DimensionKey site, final Role role) {
     final Crews crews = Crews.of(player.getServer());
@@ -157,7 +142,7 @@ public final class CrewGameTest implements FabricGameTest {
           context.assertTrue(
               expected.equals(MinigameTestSupport.attemptOf(player).puzzle().difficulty()),
               message);
-          disband(context.getWorld().getServer(), player);
+          CrewTestSupport.disband(context.getWorld().getServer(), player);
           VaultSites.of(context.getWorld()).remove(site.key());
           ConnectedTestPlayer.finish(context, player);
         });
@@ -203,7 +188,7 @@ public final class CrewGameTest implements FabricGameTest {
     context.assertFalse(
         friend.receivedMessageKeys().contains(NOTICE + "joined"),
         "The friend should not be told about their own join");
-    disband(context.getWorld().getServer(), leader.player(), friend.player());
+    CrewTestSupport.disband(context.getWorld().getServer(), leader.player(), friend.player());
     ConnectedTestPlayer.leaveWithoutFinishing(context, friend.player());
     ConnectedTestPlayer.finish(context, leader.player());
   }
@@ -213,7 +198,7 @@ public final class CrewGameTest implements FabricGameTest {
     final ConnectedTestPlayer leader = ConnectedTestPlayer.join(context, "kick-leader");
     final ConnectedTestPlayer stays = ConnectedTestPlayer.join(context, "kick-stays");
     final ConnectedTestPlayer kicked = ConnectedTestPlayer.join(context, "kick-kicked");
-    crewOf(leader.player(), stays.player(), kicked.player());
+    CrewTestSupport.crewOf(leader.player(), stays.player(), kicked.player());
     stays.forgetReceived();
     kicked.forgetReceived();
 
@@ -225,7 +210,7 @@ public final class CrewGameTest implements FabricGameTest {
     context.assertTrue(
         stays.receivedMessageKeys().contains(NOTICE + "kicked"),
         "The rest of the crew should see the kick");
-    disband(context.getWorld().getServer(), leader.player(), stays.player());
+    CrewTestSupport.disband(context.getWorld().getServer(), leader.player(), stays.player());
     ConnectedTestPlayer.leaveWithoutFinishing(context, kicked.player());
     ConnectedTestPlayer.leaveWithoutFinishing(context, stays.player());
     ConnectedTestPlayer.finish(context, leader.player());
@@ -235,7 +220,7 @@ public final class CrewGameTest implements FabricGameTest {
   public void whenTheLeaderLeavesTheNextMemberIsToldTheyLead(TestContext context) {
     final ConnectedTestPlayer leader = ConnectedTestPlayer.join(context, "lead-leaves");
     final ConnectedTestPlayer heir = ConnectedTestPlayer.join(context, "lead-heir");
-    crewOf(leader.player(), heir.player());
+    CrewTestSupport.crewOf(leader.player(), heir.player());
     heir.forgetReceived();
 
     run(leader.player(), "heistcraft crew leave");
@@ -244,7 +229,7 @@ public final class CrewGameTest implements FabricGameTest {
     context.assertTrue(
         told.contains(NOTICE + "left") && told.contains(NOTICE + "new_leader"),
         "The heir should hear the leader left and that they lead now, got " + told);
-    disband(context.getWorld().getServer(), heir.player());
+    CrewTestSupport.disband(context.getWorld().getServer(), heir.player());
     ConnectedTestPlayer.leaveWithoutFinishing(context, heir.player());
     ConnectedTestPlayer.finish(context, leader.player());
   }
@@ -259,7 +244,7 @@ public final class CrewGameTest implements FabricGameTest {
     context.assertTrue(
         leader.receivedMessageKeys().contains("heistcraft.command.crew.not_in_crew"),
         "Listing without a crew should say so");
-    crewOf(leader.player(), mate.player());
+    CrewTestSupport.crewOf(leader.player(), mate.player());
     mate.forgetReceived();
     run(mate.player(), "heistcraft crew list");
 
@@ -267,7 +252,7 @@ public final class CrewGameTest implements FabricGameTest {
     context.assertTrue(
         told.contains(NOTICE + "list") && told.contains(NOTICE + "list.leader"),
         "The list should show the crew and mark its leader, got " + told);
-    disband(context.getWorld().getServer(), leader.player(), mate.player());
+    CrewTestSupport.disband(context.getWorld().getServer(), leader.player(), mate.player());
     ConnectedTestPlayer.leaveWithoutFinishing(context, mate.player());
     ConnectedTestPlayer.finish(context, leader.player());
   }
@@ -286,7 +271,7 @@ public final class CrewGameTest implements FabricGameTest {
           sent.computeIfAbsent(viewer.getUuid(), id -> new ArrayList<>()).add(payload);
           return true;
         };
-    crewOf(leader, mate);
+    CrewTestSupport.crewOf(leader, mate);
 
     CrewSync.refresh(server, record);
     CrewSync.refresh(server, record);
@@ -300,7 +285,7 @@ public final class CrewGameTest implements FabricGameTest {
     context.assertTrue(
         toMate.size() == 2 && toMate.get(1).equals(CrewSyncPayload.NO_CREW),
         "The kicked mate should be sent no crew, got " + toMate);
-    disband(server, leader);
+    CrewTestSupport.disband(server, leader);
     ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
     ConnectedTestPlayer.finish(context, leader);
   }
@@ -349,7 +334,7 @@ public final class CrewGameTest implements FabricGameTest {
     final ServerPlayerEntity viewer = standingStill(context, "state-viewer", INSIDE_A);
     final ServerPlayerEntity mate = standingStill(context, "state-mate", INSIDE_B);
     final VaultSite site = siteOverTheTest(context);
-    crewOf(viewer, mate);
+    CrewTestSupport.crewOf(viewer, mate);
     final MinecraftServer server = context.getWorld().getServer();
 
     context.runAtTick(
@@ -367,7 +352,7 @@ public final class CrewGameTest implements FabricGameTest {
           context.assertTrue(
               stateOf(server, viewer, mate) == CrewState.OUT,
               "A crewmate who left the vault should be out");
-          disband(server, viewer, mate);
+          CrewTestSupport.disband(server, viewer, mate);
           VaultSites.of(context.getWorld()).remove(site.key());
           ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
           ConnectedTestPlayer.finish(context, viewer);
@@ -380,7 +365,7 @@ public final class CrewGameTest implements FabricGameTest {
     final ServerPlayerEntity mate = standingStill(context, "out-mate", INSIDE_B);
     final MinecraftServer server = context.getWorld().getServer();
     final UUID offline = UUID.randomUUID();
-    crewOf(viewer, mate);
+    CrewTestSupport.crewOf(viewer, mate);
     Crews.of(server).change(roster -> roster.invite(viewer.getUuid(), offline, 3));
     Crews.of(server).change(roster -> roster.join(offline, viewer.getUuid(), 3));
 
@@ -393,7 +378,7 @@ public final class CrewGameTest implements FabricGameTest {
                   .allMatch(view -> view.state() == CrewState.OUT),
               "With nobody in a vault, the online and the offline mate should both be out");
           Crews.of(server).change(roster -> roster.leave(offline));
-          disband(server, viewer, mate);
+          CrewTestSupport.disband(server, viewer, mate);
           ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
           ConnectedTestPlayer.finish(context, viewer);
         });
@@ -546,7 +531,7 @@ public final class CrewGameTest implements FabricGameTest {
           context.assertTrue(
               drill.seconds() == before + (armoured && plannedHere ? 1 : 0), message);
           world.removeBlock(spot, false);
-          disband(world.getServer(), muscle);
+          CrewTestSupport.disband(world.getServer(), muscle);
           rig.finish(mounter, muscle);
         });
   }

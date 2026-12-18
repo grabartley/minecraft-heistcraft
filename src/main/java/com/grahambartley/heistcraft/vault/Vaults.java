@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault;
 
+import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarm;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
@@ -46,6 +47,7 @@ public final class Vaults {
     VaultLootTypes.register();
     VaultKit.register();
     HeistGear.register();
+    Blueprints.register();
   }
 
   public static void register() {
@@ -69,5 +71,6 @@ public final class Vaults {
     ItemRescues.install(RescueBoxes::deposit);
     VaultKit.registerBehaviour();
     HeistGear.registerBehaviour();
+    Blueprints.registerBehaviour();
   }
 }

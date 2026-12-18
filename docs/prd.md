@@ -569,7 +569,7 @@ Planning is optional, and a planned run is safer and pays 15% more. A blind run 
 |---|---|
 | PLAN-1 | A Blueprint is crafted from a map, a feather and an ink sac, or bought from the Fence for 2 stolen emeralds. It binds to the first vault structure its holder enters the ward of, and shows that structure's name |
 | PLAN-2 | A Blueprint records what its holder sees. A room is cased when the holder has a clear line of sight to its centre from within 12 blocks for 2 seconds. A cased room shows its name, its doors and box locks with their metals, its box count, guard posts, bell pulls, tripwires, watcher eyes (COOP-6), and any side entry, marked open or bricked up |
-| PLAN-3 | Using a Blueprint opens a map screen of the structure's cased rooms, drawn in vanilla map style |
+| PLAN-3 | Using a Blueprint opens a map screen of the structure's cased rooms, drawn as a blueprint: light blue lines on blue paper |
 | PLAN-4 | Casing follows HEIST-11: looking is not a crime, and casing from outside the ward adds no heat |
 | PLAN-5 | Looking through a spyglass at a Counting Order member for 1 second, with a Blueprint in the other hand, marks him. A marked guard is outlined through walls for every crew member for `markSeconds`, 60 by default, and his patrol route is drawn on the Blueprint |
 | PLAN-6 | A Blueprint goes out of date when its structure re-arms. It then shows "Out of date" and records nothing until it is used to start a new casing, which clears it |

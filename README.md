@@ -32,6 +32,9 @@ doorway, and every one of them can take a lock.
 - **Find a target.** New worlds grow six kinds of vault. In order of difficulty they are the roadside Waystation
 Strongroom, the Tidewatch Customs House on the coast, the Old Mint inside a mountain, the Bank, the Deep Reserve far
 underground and the Black Treasury in the Nether.
+- **Case the job.** Carry a Blueprint into a vault and it draws each room you look over: its doors and their locks,
+its boxes, guard posts, bells and tripwires. Watch a guard through a spyglass to mark him for your whole crew and put
+his route on the map.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
@@ -239,6 +242,7 @@ straight away with no restart.
 | `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
+| `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -349,6 +353,7 @@ leader can invite and kick.
 /heistcraft vaults skeletonKeyEnabled <true|false>
 /heistcraft heists crewMaxSize <2..8>
 /heistcraft heists suspicionGain <10..500>
+/heistcraft heists markSeconds <10..600>
 /heistcraft crew create
 /heistcraft crew invite <player>
 /heistcraft crew join <member>

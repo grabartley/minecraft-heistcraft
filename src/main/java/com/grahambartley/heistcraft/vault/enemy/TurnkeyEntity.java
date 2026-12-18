@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.sound.EnemySoundEvents;
+import java.util.List;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -12,6 +13,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public final class TurnkeyEntity extends CountingOrderEntity {
@@ -66,6 +68,12 @@ public final class TurnkeyEntity extends CountingOrderEntity {
   @Override
   protected String enemyName() {
     return "turnkey";
+  }
+
+  @Override
+  public List<BlockPos> patrolStops() {
+    final List<BlockPos> route = site().map(PatrolRoute::of).orElse(List.of());
+    return route.isEmpty() ? super.patrolStops() : route;
   }
 
   @Override

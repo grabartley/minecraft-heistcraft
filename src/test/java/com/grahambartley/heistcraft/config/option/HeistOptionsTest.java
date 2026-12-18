@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class HeistOptionsTest {
 
   private static final HeistCraftConfig CHANGED =
-      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250));
+      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250, 120));
 
   private static ConfigOption<HeistCraftConfig> option(final String id) {
     return HeistOptions.section().option(id).orElseThrow();
@@ -22,6 +22,7 @@ class HeistOptionsTest {
   void readsItsField() {
     assertEquals("6", option(HeistOptions.CREW_MAX_SIZE).displayValue(CHANGED));
     assertEquals("250", option(HeistOptions.SUSPICION_GAIN).displayValue(CHANGED));
+    assertEquals("120", option(HeistOptions.MARK_SECONDS).displayValue(CHANGED));
   }
 
   @Test
@@ -29,6 +30,7 @@ class HeistOptionsTest {
   void defaultsAsTheTableSays() {
     assertEquals("4", option(HeistOptions.CREW_MAX_SIZE).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("100", option(HeistOptions.SUSPICION_GAIN).displayValue(HeistCraftConfig.DEFAULT));
+    assertEquals("60", option(HeistOptions.MARK_SECONDS).displayValue(HeistCraftConfig.DEFAULT));
   }
 
   @Test
@@ -37,6 +39,7 @@ class HeistOptionsTest {
     assertEquals("heists", HeistOptions.section().id());
     assertTrue(HeistOptions.options().contains(option(HeistOptions.CREW_MAX_SIZE)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.SUSPICION_GAIN)));
-    assertEquals(2, HeistOptions.options().size());
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.MARK_SECONDS)));
+    assertEquals(3, HeistOptions.options().size());
   }
 }

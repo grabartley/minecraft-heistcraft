@@ -266,6 +266,8 @@ A master locksmith sells the honest starter kit: a stethoscope and Waystation ma
 
 The tags under `heistcraft:` that these read ship empty until the side entries they belong to are built. A data pack can fill them sooner.
 
+**Blueprint.** Crafted from a map, a feather and an ink sac, or bought from a level 1 Fence for 2 emeralds. It binds to the first vault whose ward its holder enters while holding it. Facing a room's middle from within 12 blocks for 2 seconds cases it: the room goes on the map with its doors and box locks and their metals (a trapdoor only when it carries a lock), its boxes, guard posts, bell pulls and tripwires. Using it opens the map, drawn in light blue lines on blue paper, one floor at a time. With a Blueprint in the other hand, watching a guard through a spyglass for a second marks him: he is outlined through walls for the whole crew for `markSeconds`, and his route goes on that Blueprint's map. When the vault re-arms the Blueprint is out of date until it is used again, which clears it. See [ADR 0090](../adr/0090-a-blueprint-carries-its-own-plan.md).
+
 A pick is quiet and takes skill. A drill is loud and takes a strong team. A player with no good pick is never locked out, just pushed to a louder way in.
 
 ### Picks

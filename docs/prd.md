@@ -28,7 +28,7 @@ The tools of a heist belong to the player too. Locks, keys, and lockpicks work o
 
 | Claim | Why it holds |
 |---|---|
-| A vault is broken into, never mined into | Its shell and its sealed door cannot be broken, pushed, or teleported past, so the door is the only way in |
+| A vault is broken into, never mined into | Its shell and its sealed door cannot be broken, pushed, or teleported past, so its sealed door is the only way into a vault room |
 | Getting caught is a level, not a switch | A structure holds one heat value, raised by crimes that are seen and by noise, so staying quiet is a skill, and a run nobody notices pays more |
 | Every player gets their own share | A deposit box rolls its items for each player once per run, so nobody arrives at a vault someone else emptied |
 | Stolen goods have their own economy | Honest villagers refuse the stolen emeralds a vault pays, and a Fence turns them into the gear for the next vault |
@@ -40,7 +40,7 @@ The tools of a heist belong to the player too. Locks, keys, and lockpicks work o
 
 ### Non-Goals
 
-HeistCraft is not a dungeon to clear. Killing every guard does not open a vault. Only its door does, and a run that is never noticed pays more than one that is. It adds no vaults to chunks that already exist.
+HeistCraft is not a dungeon to clear. Killing every guard does not open a vault. Only its sealed door does, and a run that is never noticed pays more than one that is. It adds no vaults to chunks that already exist.
 
 It is not a protection mod. It has no claims, no player regions, no ownership, no trust lists, and no permission system, and adding one is out of scope no matter how often locks invite the comparison. A lock secures a door against a player without the key; it has never secured anything against a player with a pickaxe. The one exception is a sealed vault in a generated structure, which no player can build or place. A player who retires one owns ordinary blocks.
 
@@ -52,7 +52,7 @@ It does not notify players who are not there. Knocking and doorbells are sound, 
 
 The first release is an alpha, and it is the heist from end to end. All six vault structures can be found, broken into, looted, and escaped alive in survival. The Counting Order and each building's own trap defend them, the heist kit opens them, and the Fence carries a player from the Waystation Strongroom to the Black Treasury.
 
-It ships with the heist around the vault: three ways into every vault, an inside that changes every run, planning with a Blueprint and a Plan Board, crews with roles and fair shares, the moments section 5.1 adds, and a wanted level that follows a thief home.
+It ships with the heist around the vault: three ways into every vault, an inside that changes every run, planning with a Blueprint and a Plan Board, crews with roles and fair shares, downing, pickpocketing, watcher eyes, hounds, safes, and a heist summary, and a wanted level that follows a thief home.
 
 It ships with everything a heist is made of, which a builder can use with no vault in sight: locks and keys on every door, a way through for a player without the key, doors that fill their openings, doors that slide, rise, lower, and open themselves as well as swing, and knocking and doorbells. It is configurable end to end by an operator with no client mod.
 
@@ -96,7 +96,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **The player without the key** | A vault worth breaking into, a way through a lock that costs something, a fair chance to get out, and a way to get someone's attention on the other side of a door |
 | **The keyholder** | To lock and unlock a specific door, and to carry access to many doors without losing their inventory to keys |
 | **The player** | To place a door that fits, open it, and build with styles that suit what they are building |
-| **The server operator** | To turn any feature off, vaults included, tune every value, and do all of it from a command line over SSH with no client mod installed |
+| **The server operator** | To turn any feature off, vaults included, tune every value that is a setting, and do all of it from a command line over SSH with no client mod installed |
 | **The pack author** | To ship a configuration, and to know which values bound the mod's cost |
 
 ## 4. Domain Model
@@ -128,10 +128,11 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Sealed vault door** | A vault door in a vault structure, which cannot be broken |
 | **Ward** | The space a vault structure protects from teleporting in |
 | **Heat** | One structure's shared alarm level, from 0 to 100 |
-| **Run** | One visit to a structure, ending when the player leaves its ward or dies. What a structure rolls for a run, its interior, its open side entries, and each player's boxes, holds until it re-arms, so a player who comes back before then finds the same layout and their boxes already opened |
+| **Run** | One visit to a structure, ending when the player leaves its ward or dies. A structure rolls its interior, its open side entries, and each player's boxes once per re-arm, and every run until the next re-arm shares that roll, so a player who comes back before then finds the same layout and their boxes already opened |
 | **Run counter** | How many times a structure has re-armed. It starts at 0 and seeds the structure's rolls (ROLL-7) |
 | **Approach** | How a vault is robbed: Ghost, unseen, Con, in disguise, or Loud, by force. Each vault favours one |
-| **Side entry** | A way into a vault structure other than its main door, built into its template: a sewer grate, a roof hatch, a vent, a weak wall, or a staff door |
+| **Main door** | A vault structure's front entrance |
+| **Side entry** | A way into a vault structure other than its main door, built into its template: a sewer grate, a roof hatch, a vent, a weak wall, or a staff door. It leads into the building, never through a vault room's reinforced shell |
 | **Suspicion** | A disguised player's own reading, from 0 to 100 per structure, of how close a guard is to seeing through them |
 | **Blueprint** | An item bound to one vault structure, recording the rooms its holder has cased |
 | **Plan Board** | A placed block where a crew leader turns a cased Blueprint into a committed plan |
@@ -142,6 +143,7 @@ An alpha tolerates unpolished. It never tolerates unsafe: nothing in the first r
 | **Wanted level** | A player's level from 0 to 3, raised by crimes a witness saw, which follows them out of the vault |
 | **Top prize** | The last deposit box of a vault, furthest from its door |
 | **Share** | What one player takes from one deposit box |
+| **Crew share** | The part of a full roll each crew member's boxes pay, set by the crew's size (SHARE-1) |
 | **Deposit box** | A vault block that shows each player their own rolled items |
 | **Rescue box** | The box at a structure's entrance that holds an owner's items saved from failsafe lava |
 | **Seal** | An item won from a Deep Reserve |
@@ -194,7 +196,7 @@ The use cases run in the order a heist meets them: the vault, the way through a 
 
 Rare structures hide illager treasuries behind sealed vault doors. The player finds one, cases it, picks the lock or drills the door, takes their share, and gets out. Slip up and the bells ring, enemies flood in, and the building's own trap starts. Every vault can be robbed three ways, and each favours one.
 
-Vaults are on by default. They can be turned off with `vaultsEnabled`, each structure can be turned off on its own, and every number here can be set, as the `vaults` section lists.
+Vaults are on by default. They can be turned off with `vaultsEnabled`, each structure can be turned off on its own, and every number here that CFG-14 makes an option can be set, as the `vaults` and `heists` sections list.
 
 | Structure | Lock | Found in | Spacing and separation, in chunks | Failsafe | Favoured approach |
 |---|---|---|---|---|---|
@@ -283,7 +285,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
 | HEIST-29 | Each player gets their own share of a vault on each run, however many others robbed it, as SHARE-7 says |
-| HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress |
+| HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and for its ward to be empty |
 | HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
 | HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
@@ -297,7 +299,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 | HEIST-52 | A Sovereign Key is forged by using a Seal on a Locksmith's Bench while carrying `sealsRequired` Seals, which are used up. The key is used up when it opens a netherite vault door |
 | HEIST-53 | With `deepReserveEnabled` off, Seals come from a Bank's lowest level. With both off, the Black Treasury does not generate |
 | HEIST-54 | A sealed vault door is a `vault_door` placed by the structure, whatever its metal, and opens by use like one |
-| HEIST-55 | A survey map skips vaults its holder has taken a share from on their current run, and is bought for one structure type |
+| HEIST-55 | A survey map skips vaults its holder has taken a share from since it last re-armed, and is bought for one structure type |
 | HEIST-49 | The Whisper Pick is a lockpick that makes no scrape |
 | HEIST-50 | The Vault Crown is worn in the head slot, as a trophy with no armour value |
 | HEIST-58 | Vault loot pays about one lockpick per ten shares. A deposit box pays emeralds as stolen emeralds, and only emeralds carry the stolen mark, so other loot stacks with ordinary items |
@@ -434,7 +436,7 @@ Honest villagers refuse the emeralds a vault pays. The player finds a hidden hid
 
 | Level | Comes after | Sells |
 |---|---|---|
-| Novice | A Waystation | Laundering, rope cutters, Customs House and Mint survey maps |
+| Novice | A Waystation | Laundering, lowering a wanted level, Blueprints, rope cutters, Customs House and Mint survey maps |
 | Apprentice | A Customs House or Mint | Steel Picks, Bank survey maps |
 | Journeyman | A Bank | Master Picks, thermal drills, Deep Reserve survey maps, a one use item that eases strain on a lock |
 | Expert | A Deep Reserve | Quiet footwear that lowers noise heat, a tool that holds a Bellringer back |
@@ -539,7 +541,7 @@ Each player still rolls their own loot, but the rolls shrink as the crew grows, 
 
 **Actor:** the player without the key.
 
-Each player has a wanted level from 0 to 3 that follows them out of the vault. Only crimes a witness saw count, as in GTA VI, and a mask keeps the thief unknown.
+Each player has a wanted level from 0 to 3 that follows them out of the vault. Only crimes a witness saw count, and a mask keeps the thief unknown.
 
 | Level | Earned by | What happens to that player |
 |---|---|---|
@@ -1213,7 +1215,7 @@ An operator on a headless box, over SSH, with no client mod installed, changes a
 
 #### Feature Sections
 
-Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Numbers stated in use cases 5.1, 5.3 to 5.6, 5.8 to 5.13, 5.21, 5.23, 5.25 and 5.29 are these defaults.
+Every feature below has one settings section, following the same shape: one typed settings record with its bounds, one command branch at `/heistcraft <section>`, one headed group on the configuration screen, a tooltip for every setting, and one part of the status output. Where a number stated in use cases 5.1, 5.3 to 5.6, 5.8 to 5.13, 5.21, 5.23, 5.25 and 5.29 is an option, its default is here.
 
 | Section | Option | Default | Range |
 |---|---|---|---|
@@ -1294,7 +1296,7 @@ Every feature below has one settings section, following the same shape: one type
 
 | Requirement | Statement |
 |---|---|
-| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the WAYS, PLAN, CREW, SHARE, WANTED, ROLL, and COOP requirements, are the exception: only the options in the `heists` and `wanted` sections are settings, and every other number in them is a fixed design value |
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the WAYS, PLAN, CREW, SHARE, WANTED, ROLL, and COOP requirements with the role and prep job tables and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists` and `wanted` sections are settings, and every other number in them is a fixed design value |
 | CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
 | CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
@@ -1306,7 +1308,7 @@ There is no option to make a vault's shell breakable, and no option that lets an
 
 **Not supported:** a per-player configuration override; configuring the mod without operator permission; an option that exists only in the graphical screen; a client editing a server-owned value by editing its own files.
 
-**Enforcement:** the server. It is the only writer of configuration, and it gates every mutation behind operator permission level 2.
+**Enforcement:** the server. It is the only writer of configuration, and it gates every configuration change behind operator permission level 2.
 
 ### 5.28 Configure And Discover From The Client
 
@@ -1413,7 +1415,7 @@ Each vault also has a hidden elite advancement, earned by meeting all three of i
 
 ## 6. Permissions
 
-HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration.
+HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concepts in the mod are operator permission over configuration and a crew leader's say over who is invited to or kicked from their crew (CREW-2).
 
 **The adversary is a modified client.** Every rule that matters is decided on the server. Hiding a control, greying out a field, or omitting a screen is never the enforcement of a rule.
 
@@ -1539,7 +1541,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-7 | An automatic door costs one player search, bounded by its detection distance, every ten ticks while it is inside a player's simulation distance, and nothing otherwise |
 | PERF-8 | A door with an animated motion costs ticks only while it is moving, and nothing once it comes to rest |
 | PERF-9 | Deciding whether an entity passes a pet door costs one tamed check against the colliding entity, and never a search |
-| PERF-10 | A vault structure costs nothing while no player is inside its ward |
+| PERF-10 | A vault structure costs nothing while no player is inside its ward, apart from restoring itself (HEIST-51) and re-rolling its interior (ROLL-8) |
 | PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
 | PERF-12 | Advancements add no per-tick cost, except one distance check per tick for the five seconds after a player rings a doorbell |
 | PERF-13 | Vault lamps cost nothing to draw while their structure is quiet, and a lamp's light changes on its beat and never between. Six active lamps in a room, or thirty enemies in view, stay close to normal frame time |
@@ -1630,7 +1632,6 @@ A release ships when these hold, whatever the schedule. The first alpha is a rel
 | REL-12 | No structure template has an open fault from the structure audit in [`design/vault-heists.md`](design/vault-heists.md) |
 | REL-13 | Each of the six vault structures can be found, broken into, looted, and escaped alive by a player in survival, with no command and no creative item |
 | REL-14 | Every style meets STYLE-26 |
-| REL-15 | WAYS-9 holds for each of the six vaults |
 
 ## 10. References
 

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
@@ -41,5 +42,35 @@ class FramePartTest {
   void aLeafWithNoFrameInItsLayoutGetsNone() {
     assertEquals(
         List.of(), part.cubes(Recipes.of("{'part':'frame','material':'r'}"), Recipes.plain(1, 2)));
+  }
+
+  @Test
+  void studsRunRoundTheMiddleOfTheFrameOnBothFaces() {
+    final List<Map<String, Object>> cubes =
+        part.cubes(
+            Recipes.of(
+                "{'part':'frame','material':'r','proud':0.3,"
+                    + "'studs':{'material':'n','size':1,'spacing':6,'proud':0.2}}"),
+            Recipes.framed(1, 2));
+    final List<Map<String, Object>> studs = PartCubes.named(cubes, "n");
+    assertEquals(0, studs.size() % 2);
+    for (final Map<String, Object> stud : studs) {
+      final double up = (PartCubes.from(stud, 1) + PartCubes.to(stud, 1)) / 2;
+      final double along = (PartCubes.from(stud, 2) + PartCubes.to(stud, 2)) / 2;
+      final boolean onStile = along == 1 || along == 15;
+      final boolean onRail = up == 2 || up == 31;
+      assertTrue(onStile || onRail, "a stud sits on the frame: " + stud);
+      final boolean front = PartCubes.to(stud, 0) == -0.3;
+      final boolean back = PartCubes.from(stud, 0) == 3.3;
+      assertTrue(front || back, "a stud sits on the frame's face: " + stud);
+    }
+    assertEquals(
+        studs.size() / 2, studs.stream().filter(stud -> PartCubes.to(stud, 0) == -0.3).count());
+  }
+
+  @Test
+  void studsAreSpreadEvenlyFromEndToEnd() {
+    assertEquals(List.of(2.0, 8.0, 14.0), FramePart.spread(new Span(2, 14), 6));
+    assertEquals(List.of(2.0, 14.0), FramePart.spread(new Span(2, 14), 20));
   }
 }

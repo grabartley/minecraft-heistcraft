@@ -1,0 +1,29 @@
+{
+  "particle": "minecraft:block/sculk",
+  "layout": {
+    "stile": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "topRail": {"by": "scale", "values": [2, 2, 3, 3, 4]},
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 4]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/deepslate_tiles", "within": "frame"},
+    {"part": "frame", "material": "@v:block/polished_deepslate", "proud": 0.3},
+    {
+      "part": "creep",
+      "material": "@v:block/sculk",
+      "height": {"by": "height", "values": [9, 9, 13, 17, 21]},
+      "proud": 0.4,
+      "edge": [[3, 1], [2, 0.7], [1, 0.45], [3, 0.6], [2, 0.3], [4, 0.5], [1, 0.8], [2, 0.95], [3, 0.55], [2, 0.25], [1, 0.4], [3, 0.75], [2, 0.35]]
+    },
+    {
+      "part": "handle",
+      "kind": "ring",
+      "material": "@iron.bevel",
+      "plate": "@darkiron.bevel",
+      "y": {"by": "height", "values": [16, 16, 18, 21, 24]},
+      "inset": {"by": "scale", "values": [4.5, 4.5, 6, 7, 8]},
+      "size": {"by": "scale", "values": [2.5, 2.5, 3.75, 3.75, 5]},
+      "base": 0
+    }
+  ]
+}

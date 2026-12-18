@@ -1,21 +1,24 @@
 package com.grahambartley.heistcraft.tools.doormodel.compose;
 
+import static java.util.Map.entry;
+
 import java.util.Map;
 
 public final class LeafParts {
 
   private static final Map<String, LeafPart> PARTS =
-      Map.of(
-          "slab", new SlabPart(),
-          "frame", new FramePart(),
-          "rails", new RailsPart(),
-          "bays", new BaysPart(),
-          "bands", new BandsPart(),
-          "handle", new HandlePart(),
-          "crest", new CrestPart(),
-          "glint", new GlintPart(),
-          "bars", new BarsPart(),
-          "porthole", new PortholePart());
+      Map.ofEntries(
+          entry("slab", new SlabPart()),
+          entry("frame", new FramePart()),
+          entry("rails", new RailsPart()),
+          entry("bays", new BaysPart()),
+          entry("bands", new BandsPart()),
+          entry("handle", new HandlePart()),
+          entry("crest", new CrestPart()),
+          entry("glint", new GlintPart()),
+          entry("bars", new BarsPart()),
+          entry("porthole", new PortholePart()),
+          entry("creep", new CreepPart()));
 
   private LeafParts() {}
 

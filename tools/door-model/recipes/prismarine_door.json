@@ -1,0 +1,23 @@
+{
+  "particle": "minecraft:block/prismarine",
+  "layout": {
+    "stile": {"by": "scale", "values": [3, 3, 4, 4, 5]},
+    "topRail": {"by": "scale", "values": [3, 3, 4, 4, 5]},
+    "bottomRail": {"by": "scale", "values": [3, 3, 4, 4, 5]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/prismarine", "within": "frame"},
+    {"part": "frame", "material": "@v:block/dark_prismarine", "proud": 0.3},
+    {"part": "bars", "material": "@v:block/sea_lantern", "count": 1, "thickness": 1, "proud": 0.15},
+    {
+      "part": "handle",
+      "kind": "bar",
+      "material": "@copper.bevel",
+      "plate": "@copper.flat",
+      "y": {"by": "height", "values": [16, 16, 19, 22, 25]},
+      "inset": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2.5]},
+      "size": {"by": "height", "values": [6, 6, 8, 10, 12]},
+      "base": 0.3
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "particle": "minecraft:block/polished_blackstone",
+  "layout": {
+    "stile": {"by": "scale", "values": [3, 3, 4, 4, 5]},
+    "topRail": {"by": "scale", "values": [3, 3, 4, 4, 5]},
+    "bottomRail": {"by": "scale", "values": [3, 3, 4, 4, 5]}
+  },
+  "parts": [
+    {"part": "slab", "material": "@v:block/blackstone", "within": "frame"},
+    {"part": "frame", "material": "@v:block/polished_blackstone", "proud": 0.3},
+    {
+      "part": "bays",
+      "margin": {"by": "scale", "values": [1, 1, 1.5, 2, 2]},
+      "bead": {"material": "@v:block/gold_block", "width": {"by": "scale", "values": [0.5, 0.5, 0.5, 1, 1]}, "proud": 0.15}
+    },
+    {
+      "part": "handle",
+      "kind": "ring",
+      "material": "@gold.bevel",
+      "plate": "@darkiron.bevel",
+      "y": {"by": "height", "values": [16, 16, 18, 21, 24]},
+      "inset": {"by": "scale", "values": [6, 6, 8, 9, 10]},
+      "size": {"by": "scale", "values": [2.5, 2.5, 3.75, 3.75, 5]},
+      "base": 0
+    }
+  ]
+}

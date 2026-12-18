@@ -7,12 +7,12 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `glass_door` | Shop fronts, conservatories | Almost nothing: a slim oak frame, clear glass, and one glint in the top corner |
 | `windowed_door` | Cottages, front doors | A clear light across the top row in small panes, plain oak boards below, in a spruce frame. A one wide door gets a cross in its light |
 | `gold_door` | Palaces, treasuries | Smooth gold with a slim brass edge and one crest in the top corner by the handle |
-| `netherite_door` | Nether forts, bunkers | Black slab with two heavy belts, one low and one high |
+| `netherite_door` | Nether forts, bunkers | Black slab in a basalt frame with two heavy studded belts, one low and one high |
 | `deepslate_door` | Dungeons, mines | Plain rough slab, iron studs round the frame only |
 | `quartz_door` | Mansions, modern builds | Smooth white in a quartz pillar frame, one recessed panel outlined in grey, and a gold knob |
 | `barn_door` | Farms, stables | Red boards, two pale ledgers, and long strap hinges |
 | `screen_door` | Porches, beach houses | Thin frame and fine mesh, with a solid kick plate |
-| `barred_door` | Jails, cellars | Evenly spaced iron bars and a lockbox |
+| `barred_door` | Jails, cellars | Evenly spaced iron bars in an iron frame, with an iron lockbox |
 | `saloon_door` | Taverns, Western towns | Short louvred batwing leaf |
 | `stained_glass_door` | Churches, grand halls | One calm colour field in a lead frame, with a single lead line under the top row |
 | `keep_door` | Castles, keeps | Dark planks with iron bands at the top and foot, and short straps between |
@@ -29,7 +29,7 @@ Each door earns its place by doing a job no other door does. This is the build i
 | `bookshelf_door` | Secret rooms | Looks exactly like a bookshelf when shut |
 | `camouflage_door` | Hidden rooms in any wall | Draws the blocks around it, so its own model is a plain stone cube and a thick plain leaf |
 | `porthole_door` | Ships, submarines | One brass porthole per leaf |
-| `wrought_iron_door` | Estates, gardens | Gate pales with gold caps and one scroll in the top corner |
+| `wrought_iron_door` | Estates, gardens | Open gate pales with gold spear caps and one gold boss in the top corner |
 | `dutch_door` | Farmhouses, stables | Split in two, with a shelf on the lower half |
 | `vault_door` | Banks, bunkers | Riveted slab and a big wheel |
 | `oak_hatch` | Cellars, barns | Oak boards in a dark frame with short strap hinges |

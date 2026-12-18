@@ -26,21 +26,39 @@ public final class BarsPart implements LeafPart {
         depth.size() == 2
             ? new Span(depth.get(0), depth.get(1))
             : new Span(Cubes.FRONT - proud, Cubes.BACK + proud);
+    final Map<String, Object> caps = Spec.child(spec, "caps");
     final List<Map<String, Object>> cubes = new ArrayList<>();
     for (final Bay bay : layout.bays()) {
       if (!bay.matches(which)) {
         continue;
       }
       final Span across = upright ? bay.along() : bay.up();
+      final boolean capped = upright && !caps.isEmpty() && bay.up().to() >= size.high();
       for (final double centre : centres(spec, size, across, thickness)) {
         final Span bar = Span.around(centre, thickness);
         cubes.add(
             upright
                 ? Cubes.cube(material, through, bay.up(), bar)
                 : Cubes.cube(material, through, bar, bay.along()));
+        if (capped) {
+          cubes.add(cap(caps, size, centre));
+        }
       }
     }
     return cubes;
+  }
+
+  static Map<String, Object> cap(
+      final Map<String, Object> spec, final LeafSize size, final double centre) {
+    final double side = Spec.number(spec, "size", size, 2);
+    final double reach = side / Math.sqrt(2);
+    return Cubes.turned(
+        Cubes.through(
+            Spec.text(spec, "material"),
+            Spec.number(spec, "proud", size, 0.3),
+            Span.around(Math.floor((size.high() - reach) * 100) / 100, side),
+            Span.around(centre, side)),
+        45);
   }
 
   static List<Double> centres(

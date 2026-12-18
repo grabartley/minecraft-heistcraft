@@ -1,0 +1,43 @@
+{
+  "particle": "minecraft:block/anvil",
+  "layout": {
+    "stile": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2.5]},
+    "topRail": 0,
+    "bottomRail": {"by": "scale", "values": [2, 2, 3, 3, 3]},
+    "rails": {
+      "at": {"by": "height", "values": [[], [7, 24], [9, 37], [11, 51], [13, 65]]},
+      "thickness": {"by": "scale", "values": [1.5, 1.5, 2, 2, 2]}
+    }
+  },
+  "parts": [
+    {"part": "frame", "material": "@v:block/anvil", "proud": 0.2},
+    {"part": "rails", "material": "@v:block/anvil", "proud": 0.2},
+    {
+      "part": "bars",
+      "material": "@v:block/anvil",
+      "spacing": {"by": "scale", "values": [4, 4, 4.5, 5, 5]},
+      "thickness": 1,
+      "depth": [1, 2],
+      "caps": {"material": "@gold.bevel", "size": {"by": "scale", "values": [2, 2, 2, 2.5, 2.5]}, "proud": -0.5}
+    },
+    {
+      "part": "crest",
+      "material": "@gold.bevel",
+      "boss": "@gold.stud",
+      "size": {"by": "scale", "values": [4, 4, 5, 6, 7]},
+      "y": {"by": "height", "values": [0, 27, 42, 57, 72]},
+      "along": {"by": "width", "values": [-5, -7, -8, -9, -10]},
+      "proud": 0.2
+    },
+    {
+      "part": "handle",
+      "kind": "ring",
+      "material": "@gold.bevel",
+      "plate": "@darkiron.bevel",
+      "y": {"by": "height", "values": [16, 16, 18, 21, 24]},
+      "inset": {"by": "scale", "values": [3.5, 3.5, 4.5, 5, 6]},
+      "size": {"by": "scale", "values": [2.5, 2.5, 3.75, 3.75, 3.75]},
+      "base": 0
+    }
+  ]
+}

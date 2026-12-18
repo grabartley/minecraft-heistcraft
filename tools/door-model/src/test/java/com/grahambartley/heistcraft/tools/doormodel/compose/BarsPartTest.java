@@ -85,4 +85,23 @@ class BarsPartTest {
         IllegalArgumentException.class,
         () -> BarsPart.centres(Recipes.of("{'count':7}"), new LeafSize(1, 2), new Span(2, 14), 2));
   }
+
+  @Test
+  void capsCrownOnlyTheBarsThatReachTheTopOfTheLeaf() {
+    final LeafLayout open =
+        LeafLayout.of(
+            Recipes.of("{'stile':2,'topRail':0,'bottomRail':2,'rails':{'at':[20],'thickness':2}}"),
+            new LeafSize(1, 2));
+    final List<Map<String, Object>> cubes =
+        part.cubes(
+            Recipes.of("{'part':'bars','material':'b','count':2,'caps':{'material':'c','size':2}}"),
+            open);
+    final List<Map<String, Object>> caps = PartCubes.named(cubes, "c");
+    assertEquals(2, caps.size());
+    for (final Map<String, Object> cap : caps) {
+      assertEquals(45, ((Number) ((List<?>) cap.get("rotation")).get(0)).doubleValue());
+      assertEquals(29.58, PartCubes.from(cap, 1), 1e-9);
+      assertEquals(31.58, PartCubes.to(cap, 1), 1e-9);
+    }
+  }
 }

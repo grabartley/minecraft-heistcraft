@@ -273,7 +273,7 @@ A run, for Bank Job, lasts from entering a structure until leaving it or until i
 
 ### Rewards
 
-Each player gets their own share once, as with the vanilla vault block, so friends never fight over a box.
+Each player gets their own share once per run, so friends never fight over a box. A structure that re-arms starts a new run, and every player can rob it again (PRD SHARE-7).
 
 **Gold.** Iron, gold, emeralds, lock sets.
 
@@ -412,7 +412,7 @@ Models and animation are made in Blockbench, reviewed by render outside the game
 
 **3. Skeleton Key.** Sealed vault doors only. Player locks stay safe.
 
-**4. Loot.** Each player's share once. Defences re-arm after 7 in-game days.
+**4. Loot.** Each player's share once per run. Defences re-arm after 7 in-game days, which starts a new run.
 
 **5. Keep a vault.** Yes. A rare Deed retires a structure and turns its shell into ordinary blocks. Servers can turn Deeds off.
 

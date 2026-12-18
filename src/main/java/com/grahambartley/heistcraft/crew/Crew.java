@@ -4,8 +4,8 @@ import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -95,19 +95,19 @@ public record Crew(
     if (left.isEmpty()) {
       return Optional.empty();
     }
-    final Map<DimensionKey, CrewPlan> kept = new LinkedHashMap<>();
+    final Map<DimensionKey, CrewPlan> kept = new HashMap<>();
     plans.forEach((site, plan) -> kept.put(site, plan.without(player)));
     return Optional.of(new Crew(id, left, invited, kept));
   }
 
   public Crew withPlan(final CrewPlan plan) {
-    final Map<DimensionKey, CrewPlan> updated = new LinkedHashMap<>(plans);
+    final Map<DimensionKey, CrewPlan> updated = new HashMap<>(plans);
     updated.put(plan.site(), plan);
     return new Crew(id, members, invited, updated);
   }
 
   private static Map<DimensionKey, CrewPlan> bySite(final List<CrewPlan> list) {
-    final Map<DimensionKey, CrewPlan> map = new LinkedHashMap<>();
+    final Map<DimensionKey, CrewPlan> map = new HashMap<>();
     list.forEach(plan -> map.put(plan.site(), plan));
     return map;
   }

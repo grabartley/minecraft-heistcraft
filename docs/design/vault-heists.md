@@ -267,7 +267,7 @@ A simulated player over the puzzle maths must hit these before a playtest confir
 | Diamond | Steel Pick | About one pick in three |
 | Diamond | Master Pick | Usually opens within one pick, with real risk |
 
-A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, or 12 for a Muscle in their planned vault wearing three armour pieces, and every guard present at the end earns Loud And Proud.
+A survey map searches the structure grid over several ticks, with its layout checks on worker threads and a small time budget each tick, so it never stalls the server. The map is spent only when the chart is handed over. The drill keeps its seconds in its block entity, so breaking it off loses the progress, and it is used up when it breaks through. A guard is any player in survival or adventure within 8 blocks, or 12 for a Muscle in their planned vault wearing three pieces of iron armour or better, and every guard present at the end earns Loud And Proud.
 
 A run, for Bank Job, lasts from entering a structure until leaving it or until it re-arms. Levels looted are kept per player in a saved ledger beside the sites. Swim For It and The Floor Is Lava are checked when a player leaves after the failsafe has begun, and the ledger's record of a death in the structure rules them out, because a respawn looks like leaving.
 

@@ -560,7 +560,7 @@ A crew plans and robs together. Roles are not classes: a player gets a role's pe
 | Requirement | Statement |
 |---|---|
 | CREW-1 | A crew is 1 to `crewMaxSize` players, 4 by default. The first player to place a Blueprint on a Plan Board leads it. Others join by using that board within 8 blocks while the leader's plan screen is open |
-| CREW-2 | `/heistcraft crew` has `create`, `invite <player>`, `join <leader>`, `leave`, `kick <player>` and `list`, at permission level 0. Only the leader can invite and kick |
+| CREW-2 | `/heistcraft crew` has `create`, `invite <player>`, `join <member>`, `leave`, `kick <player>` and `list`, at permission level 0. Only the leader can invite and kick |
 | CREW-3 | A crew lasts until it is disbanded. When the leader leaves, the member who joined first leads. Crews persist across restarts |
 | CREW-4 | Inside a structure, crew members see each other's name tags through walls within 64 blocks, share spyglass marks and pings (COOP-8), and see each other's state under the heat panel: fine, downed or out |
 | CREW-5 | A player holds one role per committed plan. Its perk applies only while they carry its kit anywhere in their inventory |

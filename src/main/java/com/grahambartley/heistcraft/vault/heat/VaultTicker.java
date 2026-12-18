@@ -44,7 +44,6 @@ public final class VaultTicker {
         (handler, server) -> holdPlace(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
     VaultEvents.BAND_CHANGED.register(VaultTicker::onBandChanged);
-    VaultEvents.RETIRED.register((world, site) -> OCCUPANTS.remove(DimensionKey.of(world, site)));
   }
 
   public static List<ServerPlayerEntity> occupants(final ServerWorld world, final VaultSite site) {
@@ -54,10 +53,13 @@ public final class VaultTicker {
 
   public static Optional<DimensionKey> siteOf(final ServerPlayerEntity player) {
     final UUID id = player.getUuid();
+    final ServerWorld world = player.getServerWorld();
+    final VaultSites sites = VaultSites.of(world);
     return OCCUPANTS.entrySet().stream()
-        .filter(entry -> entry.getKey().dimension().equals(player.getWorld().getRegistryKey()))
+        .filter(entry -> entry.getKey().dimension().equals(world.getRegistryKey()))
         .filter(entry -> entry.getValue().contains(id))
         .map(Map.Entry::getKey)
+        .filter(key -> sites.byKey(key.key()).filter(site -> !site.run().retired()).isPresent())
         .findFirst();
   }
 

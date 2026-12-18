@@ -58,7 +58,8 @@ class PuzzleDifficultyTest {
 
   @ParameterizedTest(name = "{0}")
   @CsvSource({"GOLD,21,25", "COPPER,13,15", "IRON,7,9", "DIAMOND,5,7"})
-  @DisplayName("a Locksmith's sweet spot is the nearest width to 20% wider")
+  @DisplayName(
+      "a Locksmith's sweet spot is the nearest width to 20% wider, and at least one step wider")
   void locksmithWidensTheSweetSpot(final PickTier tier, final int width, final int widened) {
     final PuzzleDifficulty lock = PuzzleDifficulty.of(tier);
 
@@ -72,6 +73,16 @@ class PuzzleDifficultyTest {
   @DisplayName("a Locksmith's pick takes a third longer to snap, so it snaps 25% less often")
   void locksmithSnapsLessOften(final PickTier tier, final int ticks) {
     assertEquals(ticks, PuzzleDifficulty.of(tier).withLocksmithPerk().ticksToSnap());
+  }
+
+  @ParameterizedTest(name = "{0} lock, {1} pick")
+  @CsvSource({"IRON,COPPER", "DIAMOND,IRON"})
+  @DisplayName("a Locksmith one tier under still gets a wider sweet spot than the narrowest")
+  void oneUnderStillWidens(final PickTier lock, final PickTier pick) {
+    final PuzzleDifficulty oneUnder = PuzzleDifficulty.of(lock, pick);
+
+    assertEquals(3, oneUnder.sweetWidth());
+    assertEquals(5, oneUnder.withLocksmithPerk().sweetWidth());
   }
 
   @Test

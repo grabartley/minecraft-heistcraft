@@ -3,6 +3,8 @@ package com.grahambartley.heistcraft.gametest.crew;
 import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewOutcome;
+import com.grahambartley.heistcraft.crew.CrewState;
+import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
@@ -14,11 +16,13 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.LockpickItem;
 import com.grahambartley.heistcraft.lock.pick.PuzzleDifficulty;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.kit.DrillRules;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlockEntity;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrilling;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -60,6 +64,8 @@ public final class CrewGameTest implements FabricGameTest {
   private static final int SITE_KEY_SPREAD = 1_000_000;
   private static final BlockPos MUSCLE_POST = new BlockPos(8, 7, 8);
   private static final BlockPos FAR = new BlockPos(4, 1, -12);
+  private static final BlockPos INSIDE_A = new BlockPos(1, 1, 1);
+  private static final BlockPos INSIDE_B = new BlockPos(5, 1, 5);
 
   @BeforeBatch(batchId = BATCH)
   public void openTheMinigame(ServerWorld world) {
@@ -81,6 +87,27 @@ public final class CrewGameTest implements FabricGameTest {
     } catch (final CommandSyntaxException refused) {
       throw new IllegalStateException("/" + command + " was refused: " + refused.getMessage());
     }
+  }
+
+  private static ServerPlayerEntity standingStill(
+      final TestContext context, final String name, final BlockPos at) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context, name).inSurvival().standingAt(context, at).player();
+    player.setNoGravity(true);
+    player.setInvulnerable(true);
+    return player;
+  }
+
+  private static CrewState stateOf(
+      final MinecraftServer server,
+      final ServerPlayerEntity viewer,
+      final ServerPlayerEntity mate) {
+    final Crew crew = Crews.of(server).roster().crewOf(viewer.getUuid()).orElseThrow();
+    return CrewViews.matesOf(server, crew, viewer).stream()
+        .filter(view -> view.id().equals(mate.getUuid()))
+        .findFirst()
+        .orElseThrow()
+        .state();
   }
 
   private static void crewOf(final ServerPlayerEntity leader, final ServerPlayerEntity... members) {
@@ -248,6 +275,81 @@ public final class CrewGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCrewmateInTheSameVaultIsFineUntilTheyLeaveIt(TestContext context) {
+    final ServerPlayerEntity viewer = standingStill(context, "state-viewer", INSIDE_A);
+    final ServerPlayerEntity mate = standingStill(context, "state-mate", INSIDE_B);
+    final VaultSite site = siteOverTheTest(context);
+    crewOf(viewer, mate);
+    final MinecraftServer server = context.getWorld().getServer();
+
+    context.runAtTick(
+        OCCUPIED_TICK,
+        () -> {
+          context.assertTrue(
+              stateOf(server, viewer, mate) == CrewState.FINE,
+              "A crewmate in the same vault should be fine");
+          final Vec3d outside = Vec3d.ofBottomCenter(context.getAbsolutePos(FAR));
+          mate.refreshPositionAndAngles(outside.x, outside.y, outside.z, 0f, 0f);
+        });
+    context.runAtTick(
+        OCCUPIED_TICK * 2,
+        () -> {
+          context.assertTrue(
+              stateOf(server, viewer, mate) == CrewState.OUT,
+              "A crewmate who left the vault should be out");
+          disband(server, viewer, mate);
+          VaultSites.of(context.getWorld()).remove(site.key());
+          ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
+          ConnectedTestPlayer.finish(context, viewer);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void outsideAnyVaultEveryCrewmateIsOut(TestContext context) {
+    final ServerPlayerEntity viewer = standingStill(context, "out-viewer", INSIDE_A);
+    final ServerPlayerEntity mate = standingStill(context, "out-mate", INSIDE_B);
+    final MinecraftServer server = context.getWorld().getServer();
+    final UUID offline = UUID.randomUUID();
+    crewOf(viewer, mate);
+    Crews.of(server).change(roster -> roster.invite(viewer.getUuid(), offline, 3));
+    Crews.of(server).change(roster -> roster.join(offline, viewer.getUuid(), 3));
+
+    context.runAtTick(
+        OCCUPIED_TICK,
+        () -> {
+          final Crew crew = Crews.of(server).roster().crewOf(viewer.getUuid()).orElseThrow();
+          context.assertTrue(
+              CrewViews.matesOf(server, crew, viewer).stream()
+                  .allMatch(view -> view.state() == CrewState.OUT),
+              "With nobody in a vault, the online and the offline mate should both be out");
+          Crews.of(server).change(roster -> roster.leave(offline));
+          disband(server, viewer, mate);
+          ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
+          ConnectedTestPlayer.finish(context, viewer);
+        });
+  }
+
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void nobodyIsInsideARetiredVault(TestContext context) {
+    final ServerPlayerEntity player = standingStill(context, "retired-player", INSIDE_A);
+    final VaultSite site = siteOverTheTest(context);
+    final ServerWorld world = context.getWorld();
+
+    context.runAtTick(
+        OCCUPIED_TICK,
+        () -> {
+          context.assertTrue(
+              VaultTicker.siteOf(player).equals(Optional.of(DimensionKey.of(world, site))),
+              "The player should be inside the vault before it retires");
+          VaultSites.of(world).updateRun(site.key(), VaultRun::asRetired);
+          context.assertTrue(
+              VaultTicker.siteOf(player).isEmpty(), "A retired vault should count nobody inside");
+          VaultSites.of(world).remove(site.key());
+          ConnectedTestPlayer.finish(context, player);
+        });
+  }
+
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = LIMIT)
   public void everyLockpickCountsAsALocksmithsPick(TestContext context) {
     final TagKey<Item> picks = Role.kitTag("locksmith_picks");
@@ -313,16 +415,26 @@ public final class CrewGameTest implements FabricGameTest {
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void anArmouredMuscleGuardsTheDrillFromFurtherAway(TestContext context) {
-    assertTheMusclesDrill(context, true, "An armoured Muscle should keep the drill running");
+    assertTheMusclesDrill(context, true, true, "An armoured Muscle should keep the drill running");
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aMuscleWithoutArmourGuardsOnlyAtTheNormalDistance(TestContext context) {
-    assertTheMusclesDrill(context, false, "A Muscle without armour should not reach the drill");
+    assertTheMusclesDrill(
+        context, false, true, "A Muscle without armour should not reach the drill");
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aMusclePlannedForAnotherVaultGuardsOnlyAtTheNormalDistance(TestContext context) {
+    assertTheMusclesDrill(
+        context, true, false, "A Muscle planned for another vault should not reach the drill");
   }
 
   private static void assertTheMusclesDrill(
-      final TestContext context, final boolean armoured, final String message) {
+      final TestContext context,
+      final boolean armoured,
+      final boolean plannedHere,
+      final String message) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerWorld world = context.getWorld();
     final ServerPlayerEntity mounter =
@@ -351,14 +463,19 @@ public final class CrewGameTest implements FabricGameTest {
         !DrillRules.guards(squared, DrillRules.GUARD_RADIUS)
             && DrillRules.guards(squared, DrillRules.MUSCLE_GUARD_RADIUS),
         "The post should be past the normal guard radius but inside the Muscle's");
-    planRole(muscle, DimensionKey.of(world, rig.site()), Role.MUSCLE);
+    final DimensionKey here = DimensionKey.of(world, rig.site());
+    planRole(
+        muscle,
+        plannedHere ? here : new DimensionKey(here.dimension(), here.key() + 1),
+        Role.MUSCLE);
 
     context.runAtTick(
         OCCUPIED_TICK,
         () -> {
           final int before = drill.seconds();
           ThermalDrilling.second(world, drill);
-          context.assertTrue(drill.seconds() == before + (armoured ? 1 : 0), message);
+          context.assertTrue(
+              drill.seconds() == before + (armoured && plannedHere ? 1 : 0), message);
           world.removeBlock(spot, false);
           disband(world.getServer(), muscle);
           rig.finish(mounter, muscle);

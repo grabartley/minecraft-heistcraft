@@ -15,6 +15,7 @@ import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -53,6 +54,24 @@ class BenchResultSlotTest {
     slot.onTakeItem(player, took);
     verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 5);
     assertEquals(List.of(took), taken);
+  }
+
+  @Test
+  @DisplayName(
+      "a take counts what really left the slot, even when a result inventory gives up the whole stack")
+  void takingCountsWhatReallyLeft() {
+    final CraftingResultInventory whole = new CraftingResultInventory();
+    final BenchResultSlot resultSlot =
+        new BenchResultSlot(
+            whole,
+            new GunsmithLayout.Point(0, 0),
+            GunsmithTab.LOAD,
+            () -> GunsmithTab.LOAD,
+            player,
+            (who, stack) -> taken.add(stack));
+    whole.setStack(0, new ItemStack(Items.ARROW, 12));
+    resultSlot.onTakeItem(player, resultSlot.takeStack(6));
+    verify(player).increaseStat(Stats.CRAFTED.getOrCreateStat(Items.ARROW), 12);
   }
 
   @Test

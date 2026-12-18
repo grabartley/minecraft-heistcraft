@@ -27,6 +27,9 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.slot.SlotActionType;
@@ -36,6 +39,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
@@ -99,10 +103,10 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     return count;
   }
 
-  private static int dropped(final TestContext context, final Item item) {
+  private static int droppedAt(final TestContext context, final BlockPos where, final Item item) {
     return context
         .getWorld()
-        .getEntitiesByClass(ItemEntity.class, context.getTestBox().expand(8.0), drop -> true)
+        .getEntitiesByClass(ItemEntity.class, new Box(where).expand(2.0), drop -> true)
         .stream()
         .filter(drop -> drop.getStack().isOf(item))
         .mapToInt(drop -> drop.getStack().getCount())
@@ -118,7 +122,7 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
                     "{\"feed\":\"by_hand\",\"ammo\":\"minecraft:arrow\","
                         + "\"reload_steps\":[{\"name\":\"load\",\"action\":\"insert_round\"}],"
                         + "\"stats\":{\"true_range\":10,\"spent_range\":20},"
-                        + "\"mod_slots\":{\"optic\":[\"minecraft:spyglass\"],\"finish\":[]}}"))
+                        + "\"mod_slots\":{\"optic\":[\"minecraft:spyglass\",\"minecraft:glass_pane\"],\"finish\":[]}}"))
             .getOrThrow();
     return new GunData(
         Map.of(Gunsmithing.id(Firearm.SERVICE_PISTOL.id()), pistol),
@@ -127,6 +131,12 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
             Identifier.of("heistcraft", "test_scope"),
             new ModSpec(
                 ItemMatch.item(Identifier.ofVanilla("spyglass")),
+                GunModSlots.OPTIC,
+                StatChanges.NONE,
+                Optional.empty()),
+            Identifier.of("heistcraft", "test_lens"),
+            new ModSpec(
+                ItemMatch.item(Identifier.ofVanilla("glass_pane")),
                 GunModSlots.OPTIC,
                 StatChanges.NONE,
                 Optional.empty())));
@@ -413,7 +423,9 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     put(handler, GunsmithScreenHandler.LOAD_START + 2, new ItemStack(Items.IRON_NUGGET, 2));
     handler.onSlotClick(GunsmithScreenHandler.LOAD_RESULT, 0, SlotActionType.QUICK_MOVE, player);
     context.assertTrue(carried(player, round) == 64, "4 of the 12 rounds fit in the inventory");
-    context.assertTrue(dropped(context, round) == 8, "The other 8 rounds should be dropped");
+    context.assertTrue(
+        droppedAt(context, player.getBlockPos(), round) == 8,
+        "The other 8 rounds should be dropped");
     context.assertTrue(
         slot(handler, GunsmithScreenHandler.LOAD_START + 2).isEmpty(),
         "The batch's nuggets should be used");
@@ -435,6 +447,75 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         "A double click on the Load tab should leave the hidden Assemble grid alone");
     context.assertTrue(
         handler.getCursorStack().getCount() == 1, "Only the picked up ingot is held");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void theBenchRecipeCraftsTheBench(final TestContext context) {
+    final ItemStack iron = new ItemStack(Items.IRON_INGOT);
+    final ItemStack plank = new ItemStack(Items.OAK_PLANKS);
+    final CraftingRecipeInput grid =
+        CraftingRecipeInput.create(
+            3,
+            3,
+            List.of(
+                iron,
+                iron,
+                iron,
+                plank,
+                new ItemStack(Items.SMITHING_TABLE),
+                plank,
+                plank,
+                plank,
+                plank));
+    final ItemStack made =
+        context
+            .getWorld()
+            .getRecipeManager()
+            .getFirstMatch(RecipeType.CRAFTING, grid, context.getWorld())
+            .map(entry -> entry.value().craft(grid, context.getWorld().getRegistryManager()))
+            .orElse(ItemStack.EMPTY);
+    context.assertTrue(
+        made.isOf(Gunsmithing.benchItem()) && made.getCount() == 1,
+        "Iron, planks and a smithing table should craft one Gunsmith's Bench");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aBrokenBenchDropsItself(final TestContext context) {
+    context.setBlockState(BENCH, Gunsmithing.bench().getDefaultState());
+    context.assertTrue(
+        context.getBlockState(BENCH).isIn(BlockTags.AXE_MINEABLE), "An axe should mine the bench");
+    context.getWorld().breakBlock(context.getAbsolutePos(BENCH), true);
+    context.assertTrue(
+        droppedAt(context, context.getAbsolutePos(BENCH), Gunsmithing.benchItem()) == 1,
+        "A broken bench should drop one bench");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void clickingAModOntoAFittedOneSwapsThem(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player, pistolTakingAScope());
+    handler.onButtonClick(player, GunsmithTab.MODIFY.ordinal());
+    put(handler, GunsmithScreenHandler.GUN, new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL)));
+    final int optic = GunModSlots.ALL.indexOf(GunModSlots.OPTIC);
+    final int opticSlot = GunsmithScreenHandler.MODS_START + optic;
+    handler.setCursorStack(new ItemStack(Items.SPYGLASS));
+    handler.onSlotClick(opticSlot, 0, SlotActionType.PICKUP, player);
+    context.assertTrue(
+        handler.mods().getStack(optic).isOf(Items.SPYGLASS) && handler.getCursorStack().isEmpty(),
+        "Clicking the spyglass onto the empty optic slot should fit it");
+    handler.setCursorStack(new ItemStack(Items.GLASS_PANE));
+    handler.onSlotClick(opticSlot, 0, SlotActionType.PICKUP, player);
+    final ItemStack fitted = handler.mods().getStack(optic);
+    final ItemStack held = handler.getCursorStack();
+    context.assertTrue(
+        fitted.isOf(Items.GLASS_PANE) && fitted.getCount() == 1,
+        "The glass pane should now be the optic");
+    context.assertTrue(
+        held.isOf(Items.SPYGLASS) && held.getCount() == 1,
+        "The spyglass should come back on the cursor, once");
     context.complete();
   }
 }

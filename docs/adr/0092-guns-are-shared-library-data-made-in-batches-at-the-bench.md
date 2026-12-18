@@ -22,8 +22,8 @@ The Gunsmith's Bench ([issue #289](https://github.com/grabartley/minecraft-heist
 ## Consequences
 
 - Nightborn and HeistCraft read guns the same way, and a fix to firing or reloading in the library reaches both.
-- `CountedIngredient` is the same record as Volley's `FletchingIngredient`. It stays in HeistCraft for now: the shared `common` module cannot hold Minecraft classes, so sharing it needs a new shared runtime module, a library release and a move of Volley's recipes onto it. Until then a change to one must be made to the other.
+- `CountedIngredient` is the same record as Volley's `FletchingIngredient`, and both refuse a count outside 1 to 64. It stays in HeistCraft in this change. Moving it means a shared runtime module for it, a library release and moving Volley's recipes onto it, which is work in two other repos. Because the two match, that move is a straight swap.
 - No shipped Assemble grid matches two recipes yet. The tranquilliser pistol and the bench-made mods that share inputs come with later issues, so the picker is proven by its unit tests and a gametest that it lists the one match and refuses any other pick.
-- Shots, ammo effects, mods and the suppressor rebuild are not built here. The info pages say only what the bench does today.
+- Guns fire and aim through the shared library. Ammo effects, the mods themselves, the suppressor rebuild and the reload key are not built here. The info pages say only what works today.
 - The parts sold by the fence and dropped by vaults have item ids now, but they reach players only once the fence and loot tables add them.
 - The bench model, the item sprites and the screen textures are placeholders until the art issues land.

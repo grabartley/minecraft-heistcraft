@@ -26,10 +26,9 @@ public final class BenchResultSlot extends TabSlot {
 
   @Override
   public ItemStack takeStack(final int count) {
-    if (hasStack()) {
-      amount += Math.min(count, getStack().getCount());
-    }
-    return super.takeStack(count);
+    final ItemStack taken = super.takeStack(count);
+    amount += taken.getCount();
+    return taken;
   }
 
   @Override

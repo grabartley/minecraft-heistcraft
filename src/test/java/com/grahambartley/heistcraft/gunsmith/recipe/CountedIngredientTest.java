@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gunsmith.recipe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
@@ -55,5 +56,14 @@ class CountedIngredientTest {
 
   private static Optional<CountedIngredient> parse(final String json) {
     return CountedIngredient.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json)).result();
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, -1, 65})
+  @DisplayName("a count outside 1 to 64 is refused when built in code, as the codec refuses it")
+  void refusesACountOutOfRange(final int count) {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new CountedIngredient(Ingredient.ofItems(Items.FLINT), count));
   }
 }

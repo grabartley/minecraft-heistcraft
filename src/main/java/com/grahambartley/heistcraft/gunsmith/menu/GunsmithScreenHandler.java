@@ -375,7 +375,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
     final ItemStack moving = slot.getStack();
     final ItemStack before = moving.copy();
     if (index == ASSEMBLE_RESULT || index == LOAD_RESULT) {
-      moving.getItem().onCraftByPlayer(moving, mover.getWorld(), mover);
+      moving.getItem().onCraft(moving, mover.getWorld());
       if (!insertItem(moving, INVENTORY_START, SLOTS_END, true)) {
         return ItemStack.EMPTY;
       }
@@ -422,8 +422,8 @@ public class GunsmithScreenHandler extends ScreenHandler {
     if (moving.getItem() instanceof MagazineItem) {
       return insertItem(moving, MAGAZINE, MAGAZINE + 1, false);
     }
-    if (fitsMagazine(moving)) {
-      return insertItem(moving, ROUNDS, ROUNDS + 1, false);
+    if (fitsMagazine(moving) && insertItem(moving, ROUNDS, ROUNDS + 1, false)) {
+      return true;
     }
     return BenchRecipes.loadSlotFor(world, moving)
         .map(slot -> insertItem(moving, LOAD_START + slot, LOAD_START + slot + 1, false))

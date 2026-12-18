@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gunsmith.recipe;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Objects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -32,6 +33,14 @@ public record CountedIngredient(Ingredient ingredient, int count) {
           PacketCodecs.VAR_INT,
           CountedIngredient::count,
           CountedIngredient::new);
+
+  public CountedIngredient {
+    Objects.requireNonNull(ingredient, "ingredient");
+    if (count < 1 || count > MOST) {
+      throw new IllegalArgumentException(
+          "Ingredient count must be between 1 and " + MOST + " but was " + count);
+    }
+  }
 
   public boolean accepts(final ItemStack stack) {
     return !stack.isEmpty() && ingredient.test(stack);

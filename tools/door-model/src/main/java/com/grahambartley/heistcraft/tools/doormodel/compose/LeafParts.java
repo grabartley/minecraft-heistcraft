@@ -18,7 +18,9 @@ public final class LeafParts {
           entry("glint", new GlintPart()),
           entry("bars", new BarsPart()),
           entry("porthole", new PortholePart()),
-          entry("creep", new CreepPart()));
+          entry("creep", new CreepPart()),
+          entry("spots", new SpotsPart()),
+          entry("cluster", new ClusterPart()));
 
   private LeafParts() {}
 

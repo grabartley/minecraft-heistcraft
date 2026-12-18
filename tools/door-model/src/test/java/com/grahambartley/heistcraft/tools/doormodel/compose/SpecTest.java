@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.tools.doormodel.compose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,5 +32,22 @@ class SpecTest {
     final IllegalArgumentException thrown =
         assertThrows(IllegalArgumentException.class, () -> Spec.text(SPEC, key));
     assertEquals("A frame part needs " + key, thrown.getMessage());
+  }
+
+  @Test
+  void readsAListOfNumberTuples() {
+    final List<double[]> tuples = Spec.tuples(List.of(List.of(1, 2.5), List.of(3, 4)), 2, "pair");
+    assertEquals(2, tuples.size());
+    assertEquals(2.5, tuples.get(0)[1]);
+    assertEquals(3, tuples.get(1)[0]);
+  }
+
+  @Test
+  void refusesTuplesOfTheWrongShape() {
+    assertThrows(IllegalArgumentException.class, () -> Spec.tuples(null, 2, "pair"));
+    assertThrows(IllegalArgumentException.class, () -> Spec.tuples(List.of(List.of(1)), 2, "pair"));
+    assertThrows(
+        IllegalArgumentException.class, () -> Spec.tuples(List.of(List.of(1, "a")), 2, "pair"));
+    assertThrows(IllegalArgumentException.class, () -> Spec.tuples(List.of(3), 2, "pair"));
   }
 }

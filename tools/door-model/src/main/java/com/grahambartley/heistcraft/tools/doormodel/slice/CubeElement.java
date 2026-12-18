@@ -10,7 +10,7 @@ import java.util.Set;
 public final class CubeElement {
 
   public static final Set<String> ALL_FACES = Set.copyOf(Faces.ORDER);
-  private static final List<Double> ANGLES = List.of(-45.0, -22.5, 22.5, 45.0);
+  public static final List<Double> ANGLES = List.of(-45.0, -22.5, 22.5, 45.0);
 
   private CubeElement() {}
 

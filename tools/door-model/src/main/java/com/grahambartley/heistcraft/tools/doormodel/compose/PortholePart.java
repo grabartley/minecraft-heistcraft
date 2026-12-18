@@ -11,8 +11,6 @@ public final class PortholePart implements LeafPart {
 
   private static final Span PANE = new Span(1, 2);
 
-  record Band(Span up, double outer, double inner) {}
-
   @Override
   public List<Map<String, Object>> cubes(final Map<String, Object> spec, final LeafLayout layout) {
     final LeafSize size = layout.size();
@@ -25,16 +23,14 @@ public final class PortholePart implements LeafPart {
     final String rim = Spec.text(spec, "material");
     fits(layout, up, along, radius);
     final List<Map<String, Object>> cubes = new ArrayList<>();
-    for (final Band band : bands(up, radius, inner, 1)) {
-      final Span across = Span.around(along, 2 * band.outer());
-      cubes.add(Cubes.hole(band.up(), across));
-      if (band.inner() == 0) {
+    for (final Circle.Band band : Circle.bands(up, radius, inner)) {
+      cubes.add(Cubes.hole(band.up(), Span.around(along, 2 * band.outer())));
+      for (final Span across : Circle.across(band, along)) {
         cubes.add(Cubes.through(rim, proud, band.up(), across));
+      }
+      if (band.inner() == 0) {
         continue;
       }
-      cubes.add(
-          Cubes.through(rim, proud, band.up(), new Span(across.from(), along - band.inner())));
-      cubes.add(Cubes.through(rim, proud, band.up(), new Span(along + band.inner(), across.to())));
       cubes.add(
           Cubes.keeping(
               Cubes.cube(
@@ -107,28 +103,6 @@ public final class PortholePart implements LeafPart {
       }
     }
     return true;
-  }
-
-  static List<Band> bands(
-      final double centre, final double radius, final double inner, final double step) {
-    final List<Band> bands = new ArrayList<>();
-    for (double from = centre - radius; from < centre + radius - 1e-9; from += step) {
-      final double to = Math.min(from + step, centre + radius);
-      final double reach = Math.abs((from + to) / 2 - centre);
-      final double outer = half(radius, reach);
-      final double hollow = reach < inner ? half(inner, reach) : 0;
-      final Band last = bands.isEmpty() ? null : bands.get(bands.size() - 1);
-      if (last != null && last.outer() == outer && last.inner() == hollow) {
-        bands.set(bands.size() - 1, new Band(new Span(last.up().from(), to), outer, hollow));
-      } else {
-        bands.add(new Band(new Span(from, to), outer, hollow));
-      }
-    }
-    return bands;
-  }
-
-  private static double half(final double radius, final double reach) {
-    return Math.rint(Math.sqrt(radius * radius - reach * reach) * 2) / 2;
   }
 
   static List<Map<String, Object>> bolts(

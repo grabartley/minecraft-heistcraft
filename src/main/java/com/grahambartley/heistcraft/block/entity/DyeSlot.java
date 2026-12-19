@@ -23,7 +23,7 @@ public final class DyeSlot {
     nbt.putString(DYE_KEY, dye.asString());
   }
 
-  public boolean read(final NbtCompound nbt) {
-    return set(DoorDye.named(nbt.getString(DYE_KEY)));
+  public void read(final NbtCompound nbt) {
+    dye = DoorDye.named(nbt.getString(DYE_KEY));
   }
 }

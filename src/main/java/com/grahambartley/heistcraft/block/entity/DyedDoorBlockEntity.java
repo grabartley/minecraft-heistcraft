@@ -44,9 +44,7 @@ public class DyedDoorBlockEntity extends BlockEntity implements DyedCell {
   @Override
   protected void readNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.readNbt(nbt, registries);
-    if (slot.read(nbt) && world != null && world.isClient()) {
-      world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_ALL);
-    }
+    slot.read(nbt);
   }
 
   @Override

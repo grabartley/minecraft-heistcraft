@@ -166,7 +166,15 @@ public record DoorStyleResources(String style, DoorKind kind) {
   }
 
   public Path blockModel(final String name) {
-    return ASSETS.resolve("models/block").resolve(name + ".json");
+    return model(Identifier.of(HeistCraft.MOD_ID, "block/" + name));
+  }
+
+  public static Path model(final Identifier id) {
+    return RESOURCE_ROOT
+        .resolve("assets")
+        .resolve(id.getNamespace())
+        .resolve("models")
+        .resolve(id.getPath() + ".json");
   }
 
   public Path itemModel() {

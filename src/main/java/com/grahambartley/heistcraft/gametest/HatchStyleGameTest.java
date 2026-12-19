@@ -94,7 +94,7 @@ public final class HatchStyleGameTest implements FabricGameTest {
     final DoorStructure structure = placed(context, hatch);
     final BlockPos first = DoorTestSupport.relative(context, structure.origin());
     context.useBlock(first, DoorTestSupport.survivalPlayer(context));
-    final boolean byHand = hatch.block().getBlockSetType().canOpenByHand();
+    final boolean byHand = hatch.block().doorSounds().canOpenByHand();
     context.assertTrue(
         HatchTestSupport.isOpen(context, structure) == byHand,
         hatch.name() + " should open by hand: " + byHand);

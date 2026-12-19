@@ -292,7 +292,29 @@ tasks.register("verifyNoBundledMods") {
 	}
 }
 
+configurations {
+	remappedNamesCheck {
+		canBeConsumed = false
+		transitive = false
+	}
+}
+
+dependencies {
+	remappedNamesCheck "com.grahambartley.shared:gradle-plugin:${project.shared_version}"
+}
+
+def verifyRemappedNames = tasks.register('verifyRemappedNames', JavaExec) {
+	group = 'verification'
+	description = 'Fails if the remapped jar, or a jar it nests, still names a Minecraft class in a string.'
+	def jar = tasks.named('remapJar').flatMap { it.archiveFile }
+	inputs.file(jar)
+	classpath = configurations.remappedNamesCheck
+	mainClass = 'com.grahambartley.shared.gradle.UnmappedNames'
+	argumentProviders.add({ [jar.get().asFile.absolutePath] } as CommandLineArgumentProvider)
+}
+
 check {
+	dependsOn verifyRemappedNames
 	dependsOn spotlessCheck
 	dependsOn verifyMainSourceSideSafety
 	dependsOn verifyNoBundledMods

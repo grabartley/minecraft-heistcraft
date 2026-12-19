@@ -55,6 +55,7 @@ The canonical implementations are **Loot Lock** and **Dogs Unleashed**. Follow t
 - **Work with vanilla wherever possible.** A feature that only works on the mod's own blocks is worth much less than one that works on the blocks players already have. Where a feature genuinely cannot apply to vanilla content, say so explicitly rather than leaving it ambiguous.
 - **Optional integrations degrade cleanly.** EMI, JEI and Mod Menu are supported without being declared as dependencies. The mod loads and runs correctly with none of them installed, and no class referencing their types loads when they are absent.
 - **Vanilla materials draw vanilla's texture files.** A block or part made of a vanilla material always uses vanilla's own texture, so a resource pack reaches it.
+- **The built jar must work, not only the dev run.** Dev runs and tests use Yarn names, but players run the remapped jar. Never write a Minecraft class name in a string Loom does not remap, such as a mixin `args` value: use a class literal or a MixinExtras expression. `verifyRemappedNames`, part of `check`, runs the shared library's check on the remapped jar and the jars it nests, and fails on any Minecraft name left unremapped.
 - **Do not assume the player's video settings.** Particles are culled on reduced particle settings, and a meaningful number of players run Minimal. An effect whose readability depends on particles is invisible to them. Silhouettes must be geometry.
 
 ## Documentation

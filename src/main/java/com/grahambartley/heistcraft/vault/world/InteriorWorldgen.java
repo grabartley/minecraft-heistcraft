@@ -29,10 +29,12 @@ import net.minecraft.util.math.BlockPos;
 public final class InteriorWorldgen {
 
   private static final Comparator<PoolStructurePiece> SOCKET_ORDER =
-      Comparator.comparing((PoolStructurePiece piece) -> poolOf(piece).toString())
-          .thenComparingInt(piece -> piece.getBoundingBox().getMinX())
-          .thenComparingInt(piece -> piece.getBoundingBox().getMinY())
-          .thenComparingInt(piece -> piece.getBoundingBox().getMinZ());
+      InteriorPlans.socketOrder(
+          piece -> poolOf(piece).toString(),
+          piece -> {
+            final BlockBox box = piece.getBoundingBox();
+            return new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ());
+          });
 
   private InteriorWorldgen() {}
 

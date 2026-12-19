@@ -6,11 +6,13 @@ import com.grahambartley.heistcraft.mixin.StructureTemplateAccessor;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
@@ -23,17 +25,36 @@ import net.minecraft.structure.pool.SinglePoolElement;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 
 public final class InteriorPlans {
 
   public static final String ROOMS_FOLDER = "vault_rooms/";
+  private static final String VAULT_ROOM = "vault_room";
   private static final Map<StructureTemplate, RoomSpots> SPOTS =
       Collections.synchronizedMap(new WeakHashMap<>());
 
   private InteriorPlans() {}
 
   public static boolean isRoomTemplate(final Identifier template) {
-    return template.getPath().startsWith(ROOMS_FOLDER);
+    return isRoomPath(template.getPath());
+  }
+
+  public static boolean isRoomPath(final String path) {
+    return path.startsWith(ROOMS_FOLDER);
+  }
+
+  public static boolean isVaultRoom(final String path) {
+    final String name = path.substring(path.lastIndexOf('/') + 1);
+    return name.equals(VAULT_ROOM) || name.startsWith(VAULT_ROOM + "_");
+  }
+
+  public static <T> Comparator<T> socketOrder(
+      final Function<T, String> pool, final Function<T, BlockPos> corner) {
+    return Comparator.comparing(pool)
+        .thenComparingInt(piece -> corner.apply(piece).getX())
+        .thenComparingInt(piece -> corner.apply(piece).getY())
+        .thenComparingInt(piece -> corner.apply(piece).getZ());
   }
 
   public static Identifier poolOf(final Identifier template) {

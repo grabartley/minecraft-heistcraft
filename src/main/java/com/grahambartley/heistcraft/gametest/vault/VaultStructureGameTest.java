@@ -273,6 +273,9 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.assertTrue(
         !site.entrance().equals(site.bounds().getCenter()) && world.isAir(site.entrance()),
         name + "has no entrance marker");
+    context.assertFalse(
+        site.sockets().stream().anyMatch(socket -> socket.box().contains(site.entrance())),
+        name + "has its entrance inside a rolled room");
     site.wards().forEach(ward -> sealedAllRound(context, name, ward));
     nothingLeftBehind(context, name, site);
     topPrizeIsFurthest(context, name, site);

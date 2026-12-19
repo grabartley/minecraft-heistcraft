@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.vault.roll.InteriorPlan;
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.roll.InteriorSocket;
 import com.grahambartley.heistcraft.vault.roll.RoomPick;
@@ -15,20 +17,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public final class RolledLayouts {
 
   public static final int ROLLS_PER_VAULT = 256;
-  static final String ROOMS_FOLDER = "vault_rooms/";
-  private static final String MOD = "heistcraft:";
   private static final String AIR = "minecraft:air";
   private static final long AUDIT_SEED = 0x5EED_A0D1_7L;
   private static final Comparator<PlacedPiece> SOCKET_ORDER =
-      Comparator.comparing((PlacedPiece piece) -> poolOf(piece.template()))
-          .thenComparingInt(PlacedPiece::originX)
-          .thenComparingInt(PlacedPiece::originY)
-          .thenComparingInt(PlacedPiece::originZ);
+      InteriorPlans.socketOrder(
+          piece -> poolOf(piece.template()),
+          piece -> new BlockPos(piece.originX(), piece.originY(), piece.originZ()));
 
   private final TemplateLibrary library;
 
@@ -37,45 +37,33 @@ public final class RolledLayouts {
   }
 
   public static boolean isRoom(final Template template) {
-    return template.path().startsWith(ROOMS_FOLDER);
+    return InteriorPlans.isRoomPath(template.path());
   }
 
   static String poolOf(final Template room) {
-    final String path = room.path();
-    return MOD + path.substring(0, path.lastIndexOf('/'));
+    return InteriorPlans.poolOf(Identifier.of(HeistCraft.MOD_ID, room.path())).toString();
   }
 
   static String groupOf(final String pool) {
-    return pool.substring(0, pool.lastIndexOf('/'));
+    return InteriorPlans.groupOf(Identifier.of(pool));
   }
 
   List<Layout> of(final List<Layout> assembled) {
     final List<Layout> layouts = new ArrayList<>();
-    final Map<String, List<Layout>> hostsByVault = new LinkedHashMap<>();
+    final Set<String> vaults = new HashSet<>();
     final Set<String> hosts = new HashSet<>();
     for (final Layout layout : assembled) {
       if (sockets(layout).isEmpty()) {
         layouts.add(layout);
+      } else if (vaults.add(layout.structure().vault())) {
+        hosts.add(hostSignature(layout));
+        layouts.addAll(everyVariant(layout));
+        layouts.addAll(rolls(layout));
       } else if (hosts.add(hostSignature(layout))) {
-        hostsByVault
-            .computeIfAbsent(layout.structure().vault(), vault -> new ArrayList<>())
-            .add(layout);
+        layouts.add(firstRoll(layout));
       }
     }
-    hostsByVault
-        .values()
-        .forEach(
-            vaultHosts -> {
-              firstPerStructure(vaultHosts).forEach(host -> layouts.addAll(everyVariant(host)));
-              layouts.addAll(rolls(vaultHosts));
-            });
     return layouts;
-  }
-
-  private static List<Layout> firstPerStructure(final List<Layout> hosts) {
-    final Map<String, Layout> first = new LinkedHashMap<>();
-    hosts.forEach(host -> first.putIfAbsent(host.structure().name(), host));
-    return List.copyOf(first.values());
   }
 
   List<Layout> everyVariant(final Layout host) {
@@ -87,30 +75,57 @@ public final class RolledLayouts {
       for (int variant = 0; variant < variants.size(); variant++) {
         final int[] picks = filledAround(plan, socket, variant);
         if (picks.length > 0) {
-          final List<RoomPick> chosen =
-              IntStream.of(picks).mapToObj(pick -> new RoomPick(pick, List.of())).toList();
-          layouts.add(rebuilt(host, sockets, plan, chosen, "#" + variants.get(variant).template()));
+          final String name = "#" + variants.get(variant).template();
+          layouts.add(rebuilt(host, sockets, plan, kept(picks), name));
+          layouts.add(rebuilt(host, sockets, plan, mostCleared(plan, picks), name + "#cleared"));
         }
       }
     }
     return layouts;
   }
 
-  List<Layout> rolls(final List<Layout> hosts) {
+  List<Layout> rolls(final Layout host) {
+    final List<PlacedPiece> sockets = sockets(host);
+    final InteriorPlan plan = plan(host, sockets);
     final List<Layout> layouts = new ArrayList<>();
-    final Set<String> seen = new HashSet<>();
+    final Set<List<Integer>> seen = new HashSet<>();
     for (int roll = 0; roll < ROLLS_PER_VAULT; roll++) {
-      final int index = roll % hosts.size();
-      final Layout host = hosts.get(index);
-      final List<PlacedPiece> sockets = sockets(host);
-      final InteriorPlan plan = plan(host, sockets);
-      final List<RoomPick> picks =
-          InteriorRoll.roll(plan, InteriorRoll.seed(AUDIT_SEED, index, roll));
-      if (seen.add(index + "|" + picks)) {
+      final List<RoomPick> picks = InteriorRoll.roll(plan, InteriorRoll.seed(AUDIT_SEED, 0, roll));
+      if (seen.add(picks.stream().map(RoomPick::variant).toList())) {
         layouts.add(rebuilt(host, sockets, plan, picks, "#roll" + roll));
       }
     }
     return layouts;
+  }
+
+  private Layout firstRoll(final Layout host) {
+    final List<PlacedPiece> sockets = sockets(host);
+    final InteriorPlan plan = plan(host, sockets);
+    return rebuilt(
+        host,
+        sockets,
+        plan,
+        InteriorRoll.roll(plan, InteriorRoll.seed(AUDIT_SEED, 0, 0)),
+        "#roll0");
+  }
+
+  static List<RoomPick> kept(final int[] picks) {
+    return IntStream.of(picks).mapToObj(pick -> new RoomPick(pick, List.of())).toList();
+  }
+
+  static List<RoomPick> mostCleared(final InteriorPlan plan, final int[] picks) {
+    final List<RoomPick> chosen = new ArrayList<>();
+    for (int index = 0; index < picks.length; index++) {
+      final RoomSpots spots = plan.sockets().get(index).variants().get(picks[index]).spots();
+      final List<BlockPos> cleared = new ArrayList<>(spots.boxes());
+      cleared.addAll(spots.posts());
+      spots
+          .patrols()
+          .values()
+          .forEach(routes -> routes.values().stream().skip(1).forEach(cleared::addAll));
+      chosen.add(new RoomPick(picks[index], cleared));
+    }
+    return chosen;
   }
 
   static int[] filledAround(final InteriorPlan plan, final int socket, final int variant) {

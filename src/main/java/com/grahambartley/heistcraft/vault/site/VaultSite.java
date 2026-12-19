@@ -27,6 +27,8 @@ public record VaultSite(
     List<VaultRoom> rooms,
     List<VaultSocket> sockets) {
 
+  public static final int NEARBY = 32;
+
   public static final Codec<VaultSite> CODEC =
       RecordCodecBuilder.create(
           instance ->
@@ -84,6 +86,10 @@ public record VaultSite(
 
   public boolean contains(final BlockPos pos) {
     return bounds.contains(pos);
+  }
+
+  public boolean nearby(final BlockPos pos) {
+    return bounds.expand(NEARBY).contains(pos);
   }
 
   public boolean warded(final BlockPos pos) {

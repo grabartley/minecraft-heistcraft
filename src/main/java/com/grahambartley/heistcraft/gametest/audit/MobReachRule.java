@@ -63,7 +63,8 @@ final class MobReachRule {
       final Walker walker, final AuditFixture post, final Map<int[], WalkMap> walked) {
     final int[] at = {post.x(), post.y(), post.z()};
     for (final Map.Entry<int[], WalkMap> known : walked.entrySet()) {
-      if (walker.sameSpace(at, known.getKey())) {
+      if (known.getValue().reaches(at[0], at[1], at[2])
+          && walker.reachesAny(at, List.of(known.getKey()))) {
         return known.getValue();
       }
     }

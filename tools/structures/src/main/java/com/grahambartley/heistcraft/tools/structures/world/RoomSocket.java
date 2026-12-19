@@ -13,7 +13,11 @@ public record RoomSocket(String vault, String socket) {
   public static final String FOLDER = "vault_rooms/";
   public static final int FEWEST_ROOMS = 3;
   public static final int FEWEST_VAULT_PLACES = 2;
-  private static final String VAULT_ROOM = "/vault_room";
+  public static final int FEWEST_POSTS = 1;
+  public static final int MOST_POSTS = 3;
+  private static final String BOX = "box_";
+  private static final String POST = "_post";
+  private static final String VAULT_ROOM = "vault_room";
 
   public static void check(final Map<String, List<Template>> pools) {
     final Map<String, Integer> vaultPlaces = new TreeMap<>();
@@ -37,6 +41,21 @@ public record RoomSocket(String vault, String socket) {
               throw new IllegalStateException(
                   room.path() + " is not the same size as " + first.path() + " in " + pool);
             }
+            if (room.fixtures().stream().noneMatch(fixture -> fixture.kind().startsWith(BOX))) {
+              throw new IllegalStateException(room.path() + " marks no deposit box spots");
+            }
+            final long posts =
+                room.fixtures().stream().filter(fixture -> fixture.kind().endsWith(POST)).count();
+            if (posts < FEWEST_POSTS || posts > MOST_POSTS) {
+              throw new IllegalStateException(
+                  room.path()
+                      + " marks "
+                      + posts
+                      + " guard posts, not "
+                      + FEWEST_POSTS
+                      + " to "
+                      + MOST_POSTS);
+            }
             final String odd = faceDifference(first, room);
             if (odd != null) {
               throw new IllegalStateException(
@@ -47,7 +66,7 @@ public record RoomSocket(String vault, String socket) {
                       + odd);
             }
           }
-          if (rooms.stream().anyMatch(room -> room.path().contains(VAULT_ROOM))) {
+          if (rooms.stream().anyMatch(room -> isVaultRoom(room.path()))) {
             vaultPlaces.merge(group, 1, Integer::sum);
           }
         });
@@ -83,5 +102,10 @@ public record RoomSocket(String vault, String socket) {
 
   public String path(final String variant) {
     return FOLDER + vault + "/" + socket + "/" + variant;
+  }
+
+  static boolean isVaultRoom(final String path) {
+    final String name = path.substring(path.lastIndexOf('/') + 1);
+    return name.equals(VAULT_ROOM) || name.startsWith(VAULT_ROOM + "_");
   }
 }

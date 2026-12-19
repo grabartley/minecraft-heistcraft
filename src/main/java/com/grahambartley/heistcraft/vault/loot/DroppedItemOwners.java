@@ -9,6 +9,7 @@ import java.util.UUID;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.UserCache;
 
 public final class DroppedItemOwners {
 
@@ -24,11 +25,16 @@ public final class DroppedItemOwners {
       return Optional.of(player.getUuid());
     }
     final UUID thrower = ((ItemEntityAccessor) item).heistCraft$throwerUuid();
-    if (thrower != null && item.getOwner() == null) {
+    if (thrower != null && item.getOwner() == null && knownPlayer(world, thrower)) {
       return Optional.of(thrower);
     }
     return VaultAudience.of(world, site).stream()
         .min(Comparator.comparingDouble(player -> player.squaredDistanceTo(item)))
         .map(PlayerEntity::getUuid);
+  }
+
+  private static boolean knownPlayer(final ServerWorld world, final UUID uuid) {
+    final UserCache users = world.getServer().getUserCache();
+    return users != null && users.getByUuid(uuid).isPresent();
   }
 }

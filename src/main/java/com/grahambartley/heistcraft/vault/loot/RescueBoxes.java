@@ -8,7 +8,6 @@ import java.util.UUID;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public final class RescueBoxes {
@@ -34,10 +33,14 @@ public final class RescueBoxes {
 
   private static void leaveAtEntrance(
       final ServerWorld world, final VaultSite site, final UUID owner, final ItemStack stack) {
-    final BlockPos entrance = site.entrance();
-    final Vec3d at = Vec3d.ofCenter(entrance);
+    leaveAtEntrance(world, site, stack).setOwner(owner);
+  }
+
+  public static ItemEntity leaveAtEntrance(
+      final ServerWorld world, final VaultSite site, final ItemStack stack) {
+    final Vec3d at = Vec3d.ofCenter(site.entrance());
     final ItemEntity item = new ItemEntity(world, at.x, at.y, at.z, stack);
-    item.setOwner(owner);
     world.spawnEntity(item);
+    return item;
   }
 }

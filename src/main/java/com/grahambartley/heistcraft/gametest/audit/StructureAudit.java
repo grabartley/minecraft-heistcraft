@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -10,6 +11,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
+import net.minecraft.util.Identifier;
 
 public final class StructureAudit {
 
@@ -116,7 +118,9 @@ public final class StructureAudit {
   private static int widestPool(final TemplateLibrary library, final Layout layout) {
     return layout.pieces().stream()
         .flatMap(piece -> piece.template().jigsaws().stream())
-        .mapToInt(jigsaw -> library.pool(jigsaw.jigsaw().pool()).size())
+        .map(jigsaw -> jigsaw.jigsaw().pool())
+        .filter(pool -> !InteriorPlans.isRoomPath(Identifier.of(pool).getPath()))
+        .mapToInt(pool -> library.pool(pool).size())
         .max()
         .orElse(1);
   }
@@ -137,7 +141,7 @@ public final class StructureAudit {
     layouts.forEach(
         layout -> layout.pieces().forEach(piece -> never.remove(piece.template().path())));
     return never.stream()
-        .filter(path -> path.startsWith("vault/") || path.startsWith(RolledLayouts.ROOMS_FOLDER))
+        .filter(path -> path.startsWith("vault/") || InteriorPlans.isRoomPath(path))
         .map(
             path ->
                 new AuditFault(

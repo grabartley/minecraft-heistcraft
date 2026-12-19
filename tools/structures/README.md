@@ -71,7 +71,7 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 
 ## Room sockets
 
-A vault's interior can be rolled from rooms that share one doorway and one size. A room socket is a pool at `vault_rooms/<vault>/<socket>`, built with `RoomSocket`. Every template in it is one variant, and the pools of one vault form a group: each roll puts the vault room, any template whose path contains `/vault_room`, in exactly one socket of the group. A socket needs at least three variants, all with the same blocks on every outside face, and at least two sockets of a group must offer the vault room. `RoomSocket.check` refuses a pool that breaks any of these before anything is written.
+A vault's interior can be rolled from rooms that share one doorway and one size. A room socket is a pool at `vault_rooms/<vault>/<socket>`, built with `RoomSocket`. Every template in it is one variant, and the pools of one vault form a group: each roll puts the vault room, any template named `vault_room` or starting with `vault_room_`, in exactly one socket of the group. A socket needs at least three variants, all with the same blocks on every outside face, and at least two sockets of a group must offer the vault room. Every room marks at least one deposit box spot and one to three guard posts. `RoomSocket.check` refuses a pool that breaks any of these before anything is written.
 
 Mark what a roll can change inside a variant:
 

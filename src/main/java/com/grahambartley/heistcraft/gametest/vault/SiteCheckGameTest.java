@@ -99,6 +99,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final List<String> audited = new ArrayList<>();
   private final Map<RegistryKey<VaultType>, Integer> rollingTargets = new HashMap<>();
   private final List<String> rolledSites = new ArrayList<>();
+  private final List<String> socketedSites = new ArrayList<>();
   private static HeistCraftConfig original;
 
   @BeforeBatch(batchId = BATCH)
@@ -173,9 +174,13 @@ public final class SiteCheckGameTest implements FabricGameTest {
     context.assertTrue(
         audited.size() == expected,
         "Audited " + audited.size() + " of " + expected + " sites: " + audited);
+    context.assertFalse(socketedSites.isEmpty(), "No audited site has rolled rooms");
     context.assertTrue(
-        rolledSites.stream().anyMatch(name -> name.startsWith("waystation_")),
-        "The Waystation's rolls should be walked on real terrain: " + rolledSites);
+        rolledSites.equals(socketedSites),
+        "Every site with rolled rooms should be walked: walked "
+            + rolledSites
+            + " of "
+            + socketedSites);
     faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
     context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
     context.complete();
@@ -365,6 +370,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
     if (site.sockets().isEmpty()) {
       return;
     }
+    socketedSites.add(target.name());
     final List<PlacedPiece> built = placed(world, target.pieces());
     final int rolls = Math.ceilDiv(RolledLayouts.ROLLS_PER_VAULT, rollingTargets.get(site.type()));
     final Set<Integer> walked = new HashSet<>();

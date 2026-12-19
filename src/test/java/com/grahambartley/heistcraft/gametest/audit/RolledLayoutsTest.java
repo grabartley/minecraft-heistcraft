@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.vault.roll.InteriorPlan;
 import com.grahambartley.heistcraft.vault.roll.InteriorSocket;
+import com.grahambartley.heistcraft.vault.roll.RoomPick;
 import com.grahambartley.heistcraft.vault.roll.RoomSpots;
 import com.grahambartley.heistcraft.vault.roll.RoomVariant;
 import java.util.List;
@@ -106,5 +107,37 @@ class RolledLayoutsTest {
         List.of(block(0, "minecraft:air", Map.of()), block(1, "minecraft:stone", Map.of())),
         cleared.blocks());
     assertEquals(room.path(), cleared.path());
+  }
+
+  @Test
+  @DisplayName("a kept room drops none of its spots")
+  void kept() {
+    assertEquals(
+        List.of(new RoomPick(2, List.of()), new RoomPick(0, List.of())),
+        RolledLayouts.kept(new int[] {2, 0}));
+  }
+
+  @Test
+  @DisplayName("the most cleared room drops every box and post, and every route but one per patrol")
+  void mostCleared() {
+    final RoomSpots spots =
+        new RoomSpots(
+            List.of(new BlockPos(1, 0, 0)),
+            1,
+            List.of(new BlockPos(2, 0, 0)),
+            Map.of(
+                0, Map.of(0, List.of(new BlockPos(3, 0, 0)), 1, List.of(new BlockPos(4, 0, 0)))));
+    final InteriorPlan plan =
+        new InteriorPlan(
+            List.of(
+                new InteriorSocket(
+                    "end", "hall", List.of(VAULT, new RoomVariant("p/store_room", spots)))),
+            4);
+
+    assertEquals(
+        List.of(
+            new RoomPick(
+                1, List.of(new BlockPos(1, 0, 0), new BlockPos(2, 0, 0), new BlockPos(4, 0, 0)))),
+        RolledLayouts.mostCleared(plan, new int[] {1}));
   }
 }

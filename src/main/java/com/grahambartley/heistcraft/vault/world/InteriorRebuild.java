@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
 import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
@@ -22,7 +23,11 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
@@ -91,13 +96,8 @@ public final class InteriorRebuild {
     return rolled;
   }
 
-  public static boolean occupied(final ServerWorld world, final VaultSite site) {
-    return world.getPlayers().stream()
-        .filter(player -> !player.isSpectator())
-        .anyMatch(
-            player ->
-                site.sockets().stream()
-                    .anyMatch(socket -> socket.box().contains(player.getBlockPos())));
+  public static boolean playerNearby(final ServerWorld world, final VaultSite site) {
+    return world.getPlayers().stream().map(PlayerEntity::getBlockPos).anyMatch(site::nearby);
   }
 
   public static void rebuildIn(
@@ -191,6 +191,10 @@ public final class InteriorRebuild {
     }
   }
 
+  public static void vacate(final ServerWorld world, final VaultSite site) {
+    site.sockets().forEach(socket -> VaultGarrison.clearRoom(world, site, socket.box()));
+  }
+
   private static void clear(final ServerWorld world, final VaultSite site, final BlockBox clip) {
     for (final BlockPos pos :
         BlockPos.iterate(
@@ -212,6 +216,15 @@ public final class InteriorRebuild {
                 (owner, stacks) ->
                     stacks.forEach(stack -> RescueBoxes.deposit(world, site, owner, stack.copy())));
         world.removeBlockEntity(pos);
+      } else if (world.getBlockEntity(pos) instanceof Inventory inventory
+          && !(inventory instanceof LootableContainerBlockEntity lootable
+              && lootable.getLootTable() != null)) {
+        for (int slot = 0; slot < inventory.size(); slot++) {
+          final ItemStack stack = inventory.removeStack(slot);
+          if (!stack.isEmpty()) {
+            RescueBoxes.leaveAtEntrance(world, site, stack);
+          }
+        }
       }
       world.setBlockState(pos, Blocks.AIR.getDefaultState(), CLEARING);
     }

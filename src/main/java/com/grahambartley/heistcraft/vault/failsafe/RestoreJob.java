@@ -58,8 +58,8 @@ public record RestoreJob(
     return new RestoreJob(site, chunks, afterFailsafe, afterRearm, List.copyOf(chunked), true);
   }
 
-  public RestoreJob rolled() {
-    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, rebuilds, false);
+  public RestoreJob rebuilt() {
+    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, List.of(), false);
   }
 
   public RestoreJob joinedWith(final RestoreJob later) {
@@ -75,29 +75,20 @@ public record RestoreJob(
   }
 
   public boolean rebuildsNext() {
-    return !rebuilds.isEmpty();
+    return chunks.isEmpty() && !rebuilds.isEmpty();
+  }
+
+  public List<ChunkPos> rebuildChunks() {
+    return rebuilds.stream().map(ChunkPos::new).toList();
   }
 
   public ChunkPos next() {
-    return new ChunkPos(rebuildsNext() ? rebuilds.getFirst() : chunks.getFirst());
+    return new ChunkPos(chunks.getFirst());
   }
 
   public RestoreJob advanced() {
-    return rebuildsNext()
-        ? new RestoreJob(
-            site,
-            chunks,
-            afterFailsafe,
-            afterRearm,
-            rebuilds.subList(1, rebuilds.size()),
-            rollPending)
-        : new RestoreJob(
-            site,
-            chunks.subList(1, chunks.size()),
-            afterFailsafe,
-            afterRearm,
-            rebuilds,
-            rollPending);
+    return new RestoreJob(
+        site, chunks.subList(1, chunks.size()), afterFailsafe, afterRearm, rebuilds, rollPending);
   }
 
   public boolean isDone() {

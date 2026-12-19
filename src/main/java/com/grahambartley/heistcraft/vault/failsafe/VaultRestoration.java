@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
@@ -58,31 +59,47 @@ public final class VaultRestoration {
       final VaultRestores restores,
       final VaultSite site,
       final RestoreJob job) {
-    if (job.rebuildsNext() && InteriorRebuild.occupied(world, site)) {
-      return false;
+    if (job.rebuildsNext()) {
+      return rebuild(world, restores, site, job);
     }
     final ChunkPos chunk = job.next();
     if (!SiteChunks.editable(world, chunk)) {
       SiteChunks.request(world, chunk);
       return true;
     }
-    VaultSite current = site;
-    RestoreJob walked = job;
-    if (job.rebuildsNext()) {
-      if (job.rollPending()) {
-        current = InteriorRebuild.reroll(world, site);
-        walked = job.rolled();
-      }
-      InteriorRebuild.rebuildIn(world, current, chunk);
-    } else {
-      restore(world, site, job, chunk);
-    }
-    final RestoreJob advanced = walked.advanced();
-    restores.save(advanced);
-    if (advanced.isDone() && job.afterFailsafe()) {
-      FailsafeCells.of(world).forgetFluids(site.key());
-    }
+    restore(world, site, job, chunk);
+    finish(world, restores, job.advanced());
     return true;
+  }
+
+  private static boolean rebuild(
+      final ServerWorld world,
+      final VaultRestores restores,
+      final VaultSite site,
+      final RestoreJob job) {
+    if (InteriorRebuild.playerNearby(world, site)) {
+      return false;
+    }
+    final List<ChunkPos> chunks = job.rebuildChunks();
+    final List<ChunkPos> unloaded =
+        chunks.stream().filter(chunk -> !SiteChunks.editable(world, chunk)).toList();
+    if (!unloaded.isEmpty()) {
+      unloaded.forEach(chunk -> SiteChunks.request(world, chunk));
+      return true;
+    }
+    final VaultSite rolled = job.rollPending() ? InteriorRebuild.reroll(world, site) : site;
+    InteriorRebuild.vacate(world, rolled);
+    chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, rolled, chunk));
+    finish(world, restores, job.rebuilt());
+    return true;
+  }
+
+  private static void finish(
+      final ServerWorld world, final VaultRestores restores, final RestoreJob job) {
+    restores.save(job);
+    if (job.isDone() && job.afterFailsafe()) {
+      FailsafeCells.of(world).forgetFluids(job.site());
+    }
   }
 
   private static void restore(

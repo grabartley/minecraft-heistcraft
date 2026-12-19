@@ -55,17 +55,18 @@ class RestoreJobTest {
   }
 
   @Test
-  void rebuildsEachRoomChunkOnceBeforeTheRestoreWalk() {
+  void rebuildsEachRoomChunkOnceAfterTheRestoreWalk() {
     RestoreJob job =
         RestoreJob.over(1L, TWO_CHUNKS, false, true)
             .rerolling(List.of(new BlockBox(0, 0, 0, 3, 3, 3), new BlockBox(2, 0, 0, 20, 3, 3)));
-    final List<ChunkPos> rebuilt = new ArrayList<>();
-    while (job.rebuildsNext()) {
-      rebuilt.add(job.next());
+    int walked = 0;
+    while (!job.rebuildsNext()) {
       job = job.advanced();
+      walked++;
     }
-    assertEquals(List.of(new ChunkPos(0, 0), new ChunkPos(1, 0)), rebuilt);
-    assertEquals(4, job.chunks().size());
+    assertEquals(4, walked);
+    assertEquals(List.of(new ChunkPos(0, 0), new ChunkPos(1, 0)), job.rebuildChunks());
+    assertTrue(job.rebuilt().isDone());
   }
 
   @Test
@@ -82,18 +83,19 @@ class RestoreJobTest {
     final RestoreJob job =
         new RestoreJob(1L, List.of(), false, true, List.of(new ChunkPos(0, 0).toLong()), false);
     assertFalse(job.isDone());
-    assertTrue(job.advanced().isDone());
+    assertTrue(job.rebuildsNext());
+    assertTrue(job.rebuilt().isDone());
   }
 
   @Test
-  void aRerollWaitsToRollUntilItsFirstRebuildAndRollsOnce() {
+  void aRerollRollsOnceWhenItsRoomsAreRebuilt() {
     final RestoreJob job =
         RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
     assertTrue(job.rollPending());
     assertFalse(RestoreJob.over(1L, TWO_CHUNKS, false, true).rollPending());
-    assertFalse(job.rolled().rollPending());
-    assertEquals(job.rebuilds(), job.rolled().rebuilds());
     assertTrue(job.advanced().rollPending());
+    assertFalse(job.rebuilt().rollPending());
+    assertEquals(List.of(), job.rebuilt().rebuilds());
   }
 
   @Test

@@ -12,12 +12,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.alias.StructurePoolAliasBinding;
@@ -225,17 +227,31 @@ public final class VaultStructure extends Structure {
                     context.noiseConfig().getMultiNoiseSampler()));
   }
 
+  public List<StructurePiece> firstRoll(
+      final List<StructurePiece> pieces,
+      final DynamicRegistryManager registries,
+      final StructureTemplateManager templates,
+      final long worldSeed,
+      final ChunkPos chunk) {
+    return InteriorWorldgen.rolled(
+        pieces,
+        registries,
+        templates,
+        liquidSettings,
+        vault.value().depositBoxes(),
+        InteriorRoll.seed(worldSeed, chunk.toLong(), 0));
+  }
+
   private Optional<StructurePosition> whole(
       final Context context, final VaultColumns blocks, final StructurePosition position) {
     final StructurePiecesCollector laid = position.generate();
     final List<StructurePiece> built =
-        InteriorWorldgen.rolled(
+        firstRoll(
             laid.toList().pieces(),
             context.dynamicRegistryManager(),
             context.structureTemplateManager(),
-            liquidSettings,
-            vault.value().depositBoxes(),
-            InteriorRoll.seed(context.seed(), context.chunkPos().toLong(), 0));
+            context.seed(),
+            context.chunkPos());
     final StructurePiecesCollector collector = new StructurePiecesCollector();
     withBasin(built, context.seed(), context.chunkPos()).forEach(collector::addPiece);
     final List<StructurePiece> pieces = collector.toList().pieces();

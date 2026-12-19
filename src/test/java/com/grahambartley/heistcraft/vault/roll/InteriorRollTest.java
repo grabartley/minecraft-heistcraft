@@ -152,7 +152,7 @@ class InteriorRollTest {
         clearedPosts +=
             (int) roomPosts.stream().filter(picks.get(index).cleared()::contains).count();
       }
-      assertEquals(InteriorRoll.postsFilled(posts), posts - clearedPosts);
+      assertEquals((posts * 6 + 9) / 10, posts - clearedPosts);
     }
   }
 

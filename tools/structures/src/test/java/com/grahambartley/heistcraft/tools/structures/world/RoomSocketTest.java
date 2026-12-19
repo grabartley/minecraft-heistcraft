@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.grahambartley.heistcraft.tools.structures.template.Fixture;
+import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 import java.util.Arrays;
 import java.util.List;
@@ -18,8 +20,24 @@ class RoomSocketTest {
 
   private static List<Template> rooms(final String socket, final String... names) {
     return Arrays.stream(names)
-        .map(name -> new Template("vault_rooms/a/" + socket + "/" + name, 5, 4, 6))
+        .map(name -> room("vault_rooms/a/" + socket + "/" + name, 5, 4, 6))
         .toList();
+  }
+
+  private static Template room(final String path, final int x, final int y, final int z) {
+    return room(path, x, y, z, 1, 1);
+  }
+
+  private static Template room(
+      final String path, final int x, final int y, final int z, final int boxes, final int posts) {
+    final Template room = new Template(path, x, y, z);
+    for (int box = 0; box < boxes; box++) {
+      room.addFixture(Fixture.at("box_ordinary", new Pos(1, 1, box + 1)));
+    }
+    for (int post = 0; post < posts; post++) {
+      room.addFixture(Fixture.at("turnkey_post", new Pos(2, 1, post + 1)));
+    }
+    return room;
   }
 
   @Test
@@ -63,9 +81,9 @@ class RoomSocketTest {
                 Map.of(
                     "heistcraft:vault_rooms/a/end",
                     List.of(
-                        new Template("vault_rooms/a/end/vault_room_a", 5, 4, 6),
-                        new Template("vault_rooms/a/end/b", 5, 4, 6),
-                        new Template("vault_rooms/a/end/c", 5, 4, 7)),
+                        room("vault_rooms/a/end/vault_room_a", 5, 4, 6),
+                        room("vault_rooms/a/end/b", 5, 4, 6),
+                        room("vault_rooms/a/end/c", 5, 4, 7)),
                     "heistcraft:vault_rooms/a/side",
                     rooms("side", "vault_room_a", "b", "c"))));
   }
@@ -109,5 +127,33 @@ class RoomSocketTest {
                     end,
                     "heistcraft:vault_rooms/a/side",
                     rooms("side", "vault_room_a", "b", "c"))));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "vault_rooms/waystation/end/vault_room_a, true",
+    "vault_rooms/waystation/end/vault_room, true",
+    "vault_rooms/waystation/end/vault_roomy_closet, false",
+    "vault_rooms/waystation/end/store_room, false"
+  })
+  void knowsAVaultRoomByItsOwnName(final String path, final boolean vaultRoom) {
+    assertEquals(vaultRoom, RoomSocket.isVaultRoom(path));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0, 1", "1, 0", "1, 4"})
+  void refusesARoomWithoutBoxSpotsOrWithTooFewOrTooManyPosts(final int boxes, final int posts) {
+    final List<Template> end =
+        List.of(
+            room("vault_rooms/a/end/vault_room_a", 5, 4, 6),
+            room("vault_rooms/a/end/b", 5, 4, 6),
+            room("vault_rooms/a/end/c", 5, 4, 6, boxes, posts));
+    final Map<String, List<Template>> pools =
+        Map.of(
+            "heistcraft:vault_rooms/a/end",
+            end,
+            "heistcraft:vault_rooms/a/side",
+            rooms("side", "vault_room_a", "b", "c"));
+    assertThrows(IllegalStateException.class, () -> RoomSocket.check(pools));
   }
 }

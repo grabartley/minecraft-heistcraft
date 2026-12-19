@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.world;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -35,7 +36,6 @@ import net.minecraft.world.chunk.WorldChunk;
 
 public final class VaultAdoption {
 
-  private static final String WARD_PIECE = "/vault_room";
   private static final int JACKET = 1;
   private static final int ADOPTIONS_PER_TICK = 4;
   private static final int REQUESTED_AT_ONCE = 64;
@@ -242,7 +242,7 @@ public final class VaultAdoption {
   }
 
   static boolean isVaultRoom(final StructurePiece piece) {
-    return isPiece(piece, WARD_PIECE);
+    return templatePath(piece).map(InteriorPlans::isVaultRoom).orElse(false);
   }
 
   static boolean isPiece(final StructurePiece piece, final String pathFragment) {

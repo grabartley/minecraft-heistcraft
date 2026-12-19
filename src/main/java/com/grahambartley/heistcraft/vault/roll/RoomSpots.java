@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.roll;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,11 @@ public record RoomSpots(
   public RoomSpots {
     boxes = List.copyOf(boxes);
     posts = List.copyOf(posts);
-    patrols = Map.copyOf(patrols);
+    final TreeMap<Integer, Map<Integer, List<BlockPos>>> ordered = new TreeMap<>();
+    patrols.forEach(
+        (patrol, routes) ->
+            ordered.put(patrol, Collections.unmodifiableSortedMap(new TreeMap<>(routes))));
+    patrols = Collections.unmodifiableSortedMap(ordered);
   }
 
   public static RoomSpots of(final List<SpotBlock> blocks) {

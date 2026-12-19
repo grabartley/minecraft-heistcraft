@@ -1,12 +1,12 @@
 package com.grahambartley.heistcraft.vault.world;
 
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import java.util.Optional;
 import java.util.Set;
 
 public final class RoomNames {
 
   private static final String VAULT_FOLDER = "vault/";
-  private static final String ROOMS_FOLDER = "vault_rooms/";
   private static final int ROOM_PATH_PARTS = 3;
   private static final Set<String> SHELL_PIECES =
       Set.of("skin_side", "skin_end", "vault_roof", "vault_keel");
@@ -14,8 +14,8 @@ public final class RoomNames {
   private RoomNames() {}
 
   public static Optional<String> of(final String templatePath) {
-    if (templatePath.startsWith(ROOMS_FOLDER)) {
-      final String[] parts = templatePath.substring(ROOMS_FOLDER.length()).split("/");
+    if (InteriorPlans.isRoomPath(templatePath)) {
+      final String[] parts = templatePath.substring(InteriorPlans.ROOMS_FOLDER.length()).split("/");
       return parts.length == ROOM_PATH_PARTS
           ? Optional.of(parts[0] + "." + withoutVariant(parts[2]))
           : Optional.empty();

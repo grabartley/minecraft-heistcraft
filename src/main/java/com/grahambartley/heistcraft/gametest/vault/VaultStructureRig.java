@@ -1,10 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
-import com.grahambartley.heistcraft.vault.world.InteriorWorldgen;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.ArrayList;
@@ -131,13 +129,12 @@ public final class VaultStructureRig {
       return pieces;
     }
     return new StructurePiecesList(
-        InteriorWorldgen.rolled(
+        vault.firstRoll(
             pieces.pieces(),
             world.getRegistryManager(),
             world.getStructureTemplateManager(),
-            vault.liquidSettings(),
-            vault.vault().value().depositBoxes(),
-            InteriorRoll.seed(world.getSeed(), chunk.toLong(), 0)));
+            world.getSeed(),
+            chunk));
   }
 
   public static VaultStructureRig around(

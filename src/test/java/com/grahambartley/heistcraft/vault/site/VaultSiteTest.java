@@ -46,6 +46,16 @@ class VaultSiteTest {
   }
 
   @Test
+  @DisplayName("a player is nearby inside the site or within 32 blocks of it")
+  void nearby() {
+    assertTrue(SITE.nearby(new BlockPos(10, 5, 10)));
+    assertTrue(SITE.nearby(new BlockPos(52, 10, 20)));
+    assertTrue(SITE.nearby(new BlockPos(-32, -32, -32)));
+    assertFalse(SITE.nearby(new BlockPos(53, 10, 20)));
+    assertFalse(SITE.nearby(new BlockPos(10, 43, 10)));
+  }
+
+  @Test
   @DisplayName("retiring a site lifts its ward")
   void retiredLiftsTheWard() {
     assertFalse(SITE.withRun(SITE.run().asRetired()).warded(new BlockPos(5, 1, 5)));

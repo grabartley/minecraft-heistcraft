@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.site;
 
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -50,6 +51,6 @@ public record VaultSocket(
   }
 
   public boolean holdsVaultRoom() {
-    return template.getPath().contains("/vault_room");
+    return InteriorPlans.isVaultRoom(template.getPath());
   }
 }

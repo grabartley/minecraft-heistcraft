@@ -2,13 +2,17 @@ package com.grahambartley.heistcraft.vault.roll;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class RoomSpotsTest {
+
+  private static final int PATROLS = 16;
 
   private static SpotBlock box(final int x, final int y, final int z, final String kind) {
     return new SpotBlock(new BlockPos(x, y, z), RoomSpots.DEPOSIT_BOX, Map.of("kind", kind));
@@ -73,6 +77,25 @@ class RoomSpotsTest {
             1,
             Map.of(0, List.of(new BlockPos(2, 2, 1)))),
         spots.patrols());
+  }
+
+  @Test
+  @DisplayName("patrols and their routes keep number order however they were given")
+  void patrolOrder() {
+    final Map<Integer, Map<Integer, List<BlockPos>>> given = new LinkedHashMap<>();
+    for (int patrol = PATROLS - 1; patrol >= 0; patrol--) {
+      final Map<Integer, List<BlockPos>> routes = new LinkedHashMap<>();
+      for (int route = PATROLS - 1; route >= 0; route--) {
+        routes.put(route, List.of(new BlockPos(patrol, 2, route)));
+      }
+      given.put(patrol, routes);
+    }
+
+    final RoomSpots spots = new RoomSpots(List.of(), 0, List.of(), given);
+
+    final List<Integer> numbers = IntStream.range(0, PATROLS).boxed().toList();
+    assertEquals(numbers, List.copyOf(spots.patrols().keySet()));
+    spots.patrols().values().forEach(routes -> assertEquals(numbers, List.copyOf(routes.keySet())));
   }
 
   @Test

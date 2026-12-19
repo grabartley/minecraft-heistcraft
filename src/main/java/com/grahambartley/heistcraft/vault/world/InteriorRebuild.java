@@ -5,7 +5,6 @@ import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
 import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
@@ -189,12 +188,9 @@ public final class InteriorRebuild {
         final Vec3d entrance = Vec3d.ofCenter(site.entrance());
         item.refreshPositionAndAngles(
             entrance.x, entrance.y, entrance.z, item.getYaw(), item.getPitch());
+        item.setNeverDespawn();
       }
     }
-  }
-
-  public static void vacate(final ServerWorld world, final VaultSite site) {
-    site.sockets().forEach(socket -> VaultGarrison.clearRoom(world, site, socket.box()));
   }
 
   private static void clear(final ServerWorld world, final VaultSite site, final BlockBox clip) {

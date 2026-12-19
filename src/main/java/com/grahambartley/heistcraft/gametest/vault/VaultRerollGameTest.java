@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
@@ -8,9 +9,8 @@ import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.mixin.ItemEntityAccessor;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
-import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
-import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestores;
@@ -24,6 +24,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
+import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -39,12 +40,19 @@ import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.pool.StructurePool;
+import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -62,7 +70,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   private static final String OFF_BATCH = "vault-reroll-off";
   private static final String THROWER_BATCH = "vault-reroll-thrower";
   private static final String STASH_BATCH = "vault-reroll-stash";
-  private static final String GUARD_BATCH = "vault-reroll-guard";
+  private static final String RETIRED_BATCH = "vault-reroll-retired";
   private static final String DOOR_BATCH = "vault-reroll-door";
   private static final String POST_BATCH = "vault-reroll-post";
   private static final String GONE_BATCH = "vault-reroll-gone";
@@ -74,6 +82,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   private static final int WAITED = 60;
   private static final int MOST_RUNS = 64;
   private static final int ENTRANCE_REACH = 3;
+  private static final int NEVER_DESPAWNS = Short.MIN_VALUE;
   private static HeistCraftConfig original;
 
   private record Rolled(VaultStructureRig rig, VaultSite site, List<VaultSocket> expected) {}
@@ -176,9 +185,11 @@ public final class VaultRerollGameTest implements FabricGameTest {
         () -> !VaultRestores.of(world).isRunning(rolled.site().key()),
         "The re-arm walk should finish",
         () -> {
-          final VaultSite site = rolled.rig().site();
-          rolled.rig().remove();
-          check.accept(site);
+          try {
+            check.accept(rolled.rig().site());
+          } finally {
+            rolled.rig().remove();
+          }
           context.complete();
         });
   }
@@ -276,7 +287,6 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final ItemEntity dropped =
         new ItemEntity(world, inside.x, inside.y, inside.z, new ItemStack(Items.NAUTILUS_SHELL));
     dropped.setThrower(owner);
-    dropped.setNeverDespawn();
     world.spawnEntity(dropped);
     VaultRestoration.rearm(world, rolled.site());
     afterRestore(
@@ -300,6 +310,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
           context.assertTrue(left.isEmpty(), "Nothing dropped should stay in a rebuilt room");
           context.assertTrue(moved.size() == 1, "The item should wait at the entrance");
           context.assertTrue(owned, "Only the player who dropped it should be able to pick it up");
+          context.assertTrue(neverDespawns(moved), "The item should not despawn while it waits");
         });
   }
 
@@ -312,7 +323,6 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final ItemEntity waiting =
         new ItemEntity(world, inside.x, inside.y, inside.z, new ItemStack(Items.HEART_OF_THE_SEA));
     waiting.setOwner(owner);
-    waiting.setNeverDespawn();
     world.spawnEntity(waiting);
     VaultRestoration.rearm(world, rolled.site());
     afterRestore(
@@ -325,6 +335,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
           context.assertTrue(
               owner.equals(((ItemEntityAccessor) moved.getFirst()).heistCraft$pickupOwner()),
               "It should still wait for its owner");
+          context.assertTrue(neverDespawns(moved), "The item should not despawn while it waits");
         });
   }
 
@@ -357,6 +368,9 @@ public final class VaultRerollGameTest implements FabricGameTest {
           context.assertTrue(
               ((ItemEntityAccessor) fromGone.getFirst()).heistCraft$pickupOwner() == null,
               "A mob that is gone is not an owner either");
+          context.assertTrue(
+              neverDespawns(fromAlive) && neverDespawns(fromGone),
+              "The items should not despawn while they wait");
         });
   }
 
@@ -373,7 +387,6 @@ public final class VaultRerollGameTest implements FabricGameTest {
       final ServerWorld world, final Vec3d at, final Item item, final AllayEntity thrower) {
     final ItemEntity entity = new ItemEntity(world, at.x, at.y, at.z, new ItemStack(item));
     entity.setThrower(thrower);
-    entity.setNeverDespawn();
     world.spawnEntity(entity);
   }
 
@@ -394,28 +407,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
           moved.forEach(ItemEntity::discard);
           context.assertTrue(
               moved.size() == 1, "What was in the barrel should wait at the entrance");
-        });
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = GUARD_BATCH, tickLimit = LIMIT)
-  public void guardsLeaveARebuiltRoom(final TestContext context) {
-    final ServerWorld world = context.getWorld();
-    final Rolled rolled = armedForAMove(world, 140);
-    final Vec3d inside = openFloor(world, rolled.site().sockets().getFirst().box());
-    final BlockPos outsidePost = rolled.site().entrance();
-    final TurnkeyEntity postedInside =
-        guard(world, rolled.site(), inside, BlockPos.ofFloored(inside));
-    final TurnkeyEntity postedOutside = guard(world, rolled.site(), inside, outsidePost);
-    VaultRestoration.rearm(world, rolled.site());
-    afterRestore(
-        context,
-        rolled,
-        site -> {
-          final boolean returned = postedOutside.getBlockPos().equals(outsidePost);
-          postedOutside.discard();
-          context.assertTrue(
-              postedInside.isRemoved(), "A guard posted in the old room should be dismissed");
-          context.assertTrue(returned, "A guard posted elsewhere should go back to its post");
+          context.assertTrue(neverDespawns(moved), "It should not despawn while it waits");
         });
   }
 
@@ -474,6 +466,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
           final List<BlockPos> posts = postsInRooms(site);
           VaultEvents.ENTERED.invoker().onPlayerAtSite(world, site, player);
           final List<CountingOrderEntity> guards = VaultGarrison.enemies(world, site);
+          guards.forEach(guard -> guard.setAiDisabled(true));
           final boolean everyPostManned =
               posts.stream()
                   .allMatch(post -> guards.stream().anyMatch(guard -> guard.post().equals(post)));
@@ -508,14 +501,8 @@ public final class VaultRerollGameTest implements FabricGameTest {
     return posts;
   }
 
-  private static TurnkeyEntity guard(
-      final ServerWorld world, final VaultSite site, final Vec3d at, final BlockPos post) {
-    final TurnkeyEntity guard = VaultEnemies.TURNKEY.create(world);
-    guard.setAiDisabled(true);
-    guard.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
-    guard.stationAt(site, post);
-    world.spawnEntity(guard);
-    return guard;
+  private static boolean neverDespawns(final List<ItemEntity> items) {
+    return items.stream().allMatch(item -> item.getItemAge() == NEVER_DESPAWNS);
   }
 
   private static List<ItemEntity> atEntrance(
@@ -559,6 +546,56 @@ public final class VaultRerollGameTest implements FabricGameTest {
           context.assertTrue(
               site.sockets().equals(orphaned.sockets()), "The rooms should keep their layout");
           context.assertTrue(topBoxIn(world, vaultRoom), "The vault room should stay where it was");
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = GONE_BATCH)
+  public void aVaultWhoseRoomPoolsAreGoneGeneratesWithItsAuthoredRooms(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final VaultStructure vault =
+        (VaultStructure)
+            world
+                .getRegistryManager()
+                .get(RegistryKeys.STRUCTURE)
+                .get(Identifier.of(HeistCraft.MOD_ID, STRUCTURE));
+    final List<StructurePiece> authored =
+        List.of(
+            new PoolStructurePiece(
+                world.getStructureTemplateManager(),
+                StructurePoolElement.ofSingle(HeistCraft.MOD_ID + ":vault_rooms/gone/hall")
+                    .apply(StructurePool.Projection.RIGID),
+                BlockPos.ORIGIN,
+                0,
+                BlockRotation.NONE,
+                new BlockBox(0, 0, 0, 4, 4, 4),
+                StructureLiquidSettings.IGNORE_WATERLOGGING));
+    final List<StructurePiece> built =
+        vault.rolledOrAuthored(
+            authored,
+            world.getRegistryManager(),
+            world.getStructureTemplateManager(),
+            world.getSeed(),
+            new ChunkPos(FAR, FAR));
+    context.assertTrue(built.equals(authored), "The vault should keep its authored rooms");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = RETIRED_BATCH, tickLimit = LIMIT)
+  public void aVaultRetiredBeforeItsReArmStaysRetired(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 220);
+    VaultRestoration.rearm(world, rolled.site());
+    VaultRetirement.abandon(world, rolled.site());
+    afterRestore(
+        context,
+        rolled,
+        site -> {
+          context.assertTrue(site.run().retired(), "The vault should stay retired");
+          context.assertTrue(
+              site.runs() == rolled.site().runs(), "A retired vault should not start a new run");
+          context.assertTrue(
+              site.sockets().equals(rolled.site().sockets()),
+              "A retired vault should keep its rooms");
         });
   }
 

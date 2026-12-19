@@ -40,6 +40,7 @@ public final class RescueBoxes {
       final ServerWorld world, final VaultSite site, final ItemStack stack) {
     final Vec3d at = Vec3d.ofCenter(site.entrance());
     final ItemEntity item = new ItemEntity(world, at.x, at.y, at.z, stack);
+    item.setNeverDespawn();
     world.spawnEntity(item);
     return item;
   }

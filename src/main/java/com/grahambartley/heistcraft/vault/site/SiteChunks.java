@@ -35,6 +35,9 @@ public final class SiteChunks {
   }
 
   public static boolean editable(final ServerWorld world, final ChunkPos chunk) {
+    if (!world.isChunkLoaded(chunk.toLong())) {
+      return false;
+    }
     for (int x = chunk.x - TICKET_RADIUS; x <= chunk.x + TICKET_RADIUS; x++) {
       for (int z = chunk.z - TICKET_RADIUS; z <= chunk.z + TICKET_RADIUS; z++) {
         if (!world.isChunkLoaded(x, z)) {

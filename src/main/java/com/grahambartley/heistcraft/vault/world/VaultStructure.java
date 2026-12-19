@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.world;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -242,12 +243,28 @@ public final class VaultStructure extends Structure {
         InteriorRoll.seed(worldSeed, chunk.toLong(), 0));
   }
 
+  public List<StructurePiece> rolledOrAuthored(
+      final List<StructurePiece> authored,
+      final DynamicRegistryManager registries,
+      final StructureTemplateManager templates,
+      final long worldSeed,
+      final ChunkPos chunk) {
+    try {
+      return firstRoll(authored, registries, templates, worldSeed, chunk);
+    } catch (final IllegalStateException failed) {
+      HeistCraft.LOGGER.warn(
+          "Vault at chunk {} keeps its authored rooms because its room pools do not roll: {}",
+          chunk,
+          failed.getMessage());
+      return authored;
+    }
+  }
+
   private Optional<StructurePosition> whole(
       final Context context, final VaultColumns blocks, final StructurePosition position) {
-    final StructurePiecesCollector laid = position.generate();
     final List<StructurePiece> built =
-        firstRoll(
-            laid.toList().pieces(),
+        rolledOrAuthored(
+            position.generate().toList().pieces(),
             context.dynamicRegistryManager(),
             context.structureTemplateManager(),
             context.seed(),

@@ -432,6 +432,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
     final List<PlacedPiece> placed = new ArrayList<>(built);
     for (final VaultSocket socket : sockets) {
       final BlockBox box = socket.box();
+      int matched = 0;
       for (int index = 0; index < placed.size(); index++) {
         final PlacedPiece piece = placed.get(index);
         if (RolledLayouts.isRoom(piece.template())
@@ -446,7 +447,12 @@ public final class SiteCheckGameTest implements FabricGameTest {
                   piece.originX(),
                   piece.originY(),
                   piece.originZ()));
+          matched++;
         }
+      }
+      if (matched != 1) {
+        throw new IllegalStateException(
+            "The room socket at " + box + " matched " + matched + " built rooms, not one");
       }
     }
     return placed;

@@ -80,6 +80,10 @@ public final class VaultRestoration {
       final VaultRestores restores,
       final VaultSite site,
       final RestoreJob job) {
+    if (site.run().retired()) {
+      finish(world, restores, job.armed());
+      return true;
+    }
     if (world.getTime() < job.retryAt()) {
       return false;
     }
@@ -100,12 +104,11 @@ public final class VaultRestoration {
             ? Optional.empty()
             : rerolled(world, armed);
     rolled.ifPresent(
-        layout -> {
-          InteriorRebuild.vacate(world, layout);
-          chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, layout, chunk));
-        });
+        layout -> chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, layout, chunk)));
     finish(world, restores, job.armed());
-    VaultEvents.ARMED.invoker().onSiteChanged(world, rolled.orElse(armed));
+    VaultEvents.ARMED
+        .invoker()
+        .onSiteChanged(world, VaultSites.of(world).byKey(site.key()).orElse(armed));
     return true;
   }
 

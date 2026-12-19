@@ -37,6 +37,11 @@ class VanillaMaterialTexturesTest {
 
   private static final Path BLOCK_TEXTURES =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
+  private static final Path ITEM_TEXTURES =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/item");
+  private static final Path ITEM_MODELS =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/item");
+  private static final String ITEM_TILE = "heistcraft:item/arms/";
   private static final Path BLOCK_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/block");
   private static final String VANILLA_BLOCK = "minecraft:block/";
@@ -624,5 +629,120 @@ class VanillaMaterialTexturesTest {
     }
 
     assertEquals(new TreeSet<>(KEPT_MOD_TEXTURES), shipped);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @ValueSource(
+      strings = {
+        "frag_grenade",
+        "flashbang",
+        "smoke_grenade",
+        "sleep_gas_grenade",
+        "sticky_bomb",
+        "detonator",
+        "service_pistol",
+        "pocket_pistol",
+        "revolver",
+        "submachine_gun",
+        "carbine",
+        "marksman_rifle",
+        "pump_shotgun",
+        "gun_frame",
+        "gun_spring",
+        "gun_stock",
+        "long_barrel",
+        "short_barrel",
+        "rifled_barrel",
+        "trigger_group",
+        "automatic_sear",
+        "precision_bolt",
+        "pistol_round",
+        "rifle_round",
+        "shotgun_shell",
+        "armour_piercing_rifle_round",
+        "hollow_point_pistol_round",
+        "hollow_point_rifle_round",
+        "rubber_pistol_round",
+        "silver_pistol_round",
+        "silver_rifle_round",
+        "subsonic_pistol_round",
+        "subsonic_rifle_round",
+        "tracer_rifle_round",
+        "breaching_shotgun_shell",
+        "rubber_shotgun_shell",
+        "silver_shotgun_shell",
+        "carbine_magazine",
+        "marksman_rifle_magazine",
+        "service_pistol_magazine",
+        "submachine_gun_magazine",
+        "speedloader",
+        "crowbar",
+        "thermal_drill",
+        "rope_cutters",
+        "stethoscope",
+        "wire_kit",
+        "lock_oil",
+        "manacles",
+        "noisemaker",
+        "caltrops",
+        "breaching_charge",
+        "copper_key",
+        "iron_key",
+        "gold_key",
+        "diamond_key",
+        "netherite_key",
+        "skeleton_key",
+        "sovereign_key",
+        "keyring",
+        "copper_lock",
+        "iron_lock",
+        "gold_lock",
+        "diamond_lock",
+        "netherite_lock"
+      })
+  @DisplayName(
+      "a weapon, thrown prop or tool is a 3d model drawn from vanilla textures and arms tiles")
+  void everyWieldedItemIsAThreeDimensionalModel(final String item) throws IOException {
+    final JsonObject model = modelAt(ITEM_MODELS.resolve(item + ".json"));
+    assertTrue(elementsOf(model).count() > 1, item + " is flat");
+    assertFalse(Files.exists(ITEM_TEXTURES.resolve(item + ".png")), item + " still ships a sprite");
+    for (final Map.Entry<String, JsonElement> texture :
+        model.getAsJsonObject("textures").entrySet()) {
+      final String id = texture.getValue().getAsString();
+      if (id.startsWith(VANILLA_BLOCK)) {
+        continue;
+      }
+      assertTrue(id.startsWith(ITEM_TILE), item + " draws " + id);
+      assertTrue(
+          Files.exists(
+              ITEM_TEXTURES.resolve("arms").resolve(id.substring(ITEM_TILE.length()) + ".png")),
+          item + " draws a missing tile " + id);
+    }
+  }
+
+  @Test
+  @DisplayName("every arms tile the mod ships is drawn by an item model")
+  void everyArmsTileIsDrawn() throws IOException {
+    final Set<String> drawn = new TreeSet<>();
+    try (Stream<Path> files = Files.list(ITEM_MODELS)) {
+      for (final Path file : files.toList()) {
+        final JsonObject textures = modelAt(file).getAsJsonObject("textures");
+        if (textures == null) {
+          continue;
+        }
+        for (final Map.Entry<String, JsonElement> texture : textures.entrySet()) {
+          final String id = texture.getValue().getAsString();
+          if (id.startsWith(ITEM_TILE)) {
+            drawn.add(id.substring(ITEM_TILE.length()));
+          }
+        }
+      }
+    }
+    final Set<String> shipped = new TreeSet<>();
+    try (Stream<Path> files = Files.list(ITEM_TEXTURES.resolve("arms"))) {
+      files.forEach(file -> shipped.add(file.getFileName().toString().replace(".png", "")));
+    }
+
+    assertEquals(shipped, drawn);
   }
 }

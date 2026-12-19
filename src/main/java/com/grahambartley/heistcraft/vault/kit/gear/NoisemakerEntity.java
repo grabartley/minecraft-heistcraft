@@ -1,8 +1,11 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
+import com.grahambartley.heistcraft.explosive.ThrownProp;
+import com.grahambartley.heistcraft.explosive.ThrownSpin;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -13,6 +16,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -23,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public class NoisemakerEntity extends ThrownItemEntity {
+public class NoisemakerEntity extends ThrownItemEntity implements ThrownProp {
 
   private static final String KEY_LANDED = "ringing_for";
   private static final float HIGH_PITCH = 1.6f;
@@ -32,6 +36,7 @@ public class NoisemakerEntity extends ThrownItemEntity {
   private static final TrackedData<Boolean> LANDED =
       DataTracker.registerData(NoisemakerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
+  private final ThrownSpin spin = new ThrownSpin();
   private int ringingFor = NOT_LANDED;
 
   public NoisemakerEntity(final EntityType<? extends NoisemakerEntity> type, final World world) {
@@ -66,6 +71,9 @@ public class NoisemakerEntity extends ThrownItemEntity {
   public void tick() {
     if (!isRinging()) {
       super.tick();
+      if (getWorld().isClient) {
+        spin.advance(getPos().subtract(prevX, prevY, prevZ), false);
+      }
       return;
     }
     baseTick();
@@ -98,6 +106,27 @@ public class NoisemakerEntity extends ThrownItemEntity {
     if (NoisemakerRing.doneAt(ringingFor)) {
       discard();
     }
+  }
+
+  @Override
+  public void onSpawnPacket(final EntitySpawnS2CPacket packet) {
+    super.onSpawnPacket(packet);
+    spin.aim(getVelocity());
+  }
+
+  @Override
+  public ThrownSpin spin() {
+    return spin;
+  }
+
+  @Override
+  public boolean liesOnItsSide() {
+    return false;
+  }
+
+  @Override
+  public Optional<Vec3d> stuckFacing() {
+    return isRinging() ? Optional.of(new Vec3d(0.0, 1.0, 0.0)) : Optional.empty();
   }
 
   @Override

@@ -172,7 +172,7 @@ Every heist rule in this document holds to these.
 | **Heist gear** | The items in 5.7 that open an approach rather than add damage |
 | **Gun** | A weapon defined by one data file, `heistcraft:guns/<gun>.json`, whose rounds, wear and fitted mods are stored on the item |
 | **Mod** | A part fitted to one of a gun's slots that changes its stats or looks, and shows on its model |
-| **Gunsmith's Bench** | A placed block that makes guns, parts, ammo and bench-made mods, and fits mods |
+| **Gunsmith's Bench** | A placed block with one crafting grid that makes guns, parts, ammo and bench-made mods, and takes mods off guns |
 | **Unaware** | A target attacked from within 60° of its back that is either a watcher not alerted to its attacker (AWARE-7), or any other creature or player that has not seen its attacker in the last 5 seconds |
 | **Body** | A Counting Order member lying killed, knocked out or asleep inside a ward, which a guard can find (QUIET-3) |
 | **Contract** | A job with one modifier, taken from a hideout's contract board, that pays a bonus when met |
@@ -346,7 +346,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
 | HEIST-29 | Each player gets their own share of a vault once per re-arm, however many others robbed it, as SHARE-7 says |
-| HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and for its ward to be empty |
+| HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and until no player is nearby (ROLL-12) |
 | HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
 | HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
@@ -435,9 +435,12 @@ The building stays where it is, but its insides change every run, so casing and 
 | ROLL-5 | A run places tripwires, bell pulls, alarm lamps and watcher eyes at marked spots in the room variants it chose, and opens side entries as WAYS-2 says |
 | ROLL-6 | A run picks its top prize from `gameplay/vault_prize/<vault>` |
 | ROLL-7 | A run is rolled from the world seed, the structure's position and its run counter, which starts at 0 and rises by 1 at each re-arm. The same run always builds the same blocks |
-| ROLL-8 | A structure re-rolls when it re-arms (HEIST-30), and only while no player is inside its ward. It waits until the ward is empty. It rebuilds its interior through the restore path HEIST-51 already uses, and moves any dropped items inside to the rescue box at its entrance (HEIST-35) |
+| ROLL-8 | A structure re-rolls when it re-arms (HEIST-30), and only while no player is nearby (ROLL-12). It waits until no player is nearby. It rebuilds its interior through the restore path HEIST-51 already uses, and moves any dropped items inside to the rescue box at its entrance (HEIST-35) |
 | ROLL-9 | Every room variant, in every socket it can fill, passes the structure audit, and so do 256 whole rolls per vault type in both the template audit and the real-terrain site check (#210), all in `./gradlew check` |
 | ROLL-10 | `interiorRerollEnabled` turns re-rolling off, so a structure keeps its first layout |
+| ROLL-11 | Every structure the mod generates repairs itself, so every job can be run again however it was left: its outer building and grounds as well as its interior. A vault, bank or other ward structure repairs when it re-arms, with its re-roll (ROLL-8), and still repairs at re-arm when `interiorRerollEnabled` is off. Any other generated structure, such as a hideout, a Locksmith's shop, a museum or a bullion station, repairs `structureRepairMinutes` after it last lost a block, 10 by default. A repair puts back every block of the structure's template that was broken, burned, blown up or changed, removes blocks players placed in its footprint, and moves their items and any dropped items to the rescue box at its entrance (HEIST-35), or to its entrance where it has none |
+| ROLL-12 | A repair never happens while a player is nearby, meaning within the structure's footprint or 32 blocks of it. Then it is put off and tried again every 30 seconds until no player is nearby, so a repair is never seen happening. It carries on after a restart |
+| ROLL-13 | `structureRepairEnabled` turns repairs off. A retired structure (HEIST-39) never repairs |
 
 **Not supported:** retiring a structure with another structure's Deed; turning a retired structure back into a vault; breaking into a vault in survival by any means but its sealed door; vaults in chunks that already exist; a Bellringer ringing a bell any way but by its pull.
 
@@ -529,6 +532,7 @@ Prices are in stolen emeralds, scaled by `fencePriceScale`.
 | Novice | Cosh, heist mask, crowbar, noisemaker (4), flare gun | 4 each |
 | Novice | 24 standard pistol rounds | 2 |
 | Novice | Gun oil | 2 |
+| Novice | Crew's Notebook | 1 |
 | Apprentice | Pocket pistol, tranquilliser pistol | 10 each |
 | Apprentice | Revolver | 16 |
 | Apprentice | Suppressor | 12 |
@@ -679,7 +683,7 @@ Heist gear opens approaches rather than adding damage. Each item but the uniform
 | KIT-5 | Grappling hook | A crossbow, a tripwire hook and 4 string | Fires up to 24 blocks at a block edge in sight and pulls its user up to it in under 1 second. 2 second cooldown, 64 uses | Apprentice |
 | KIT-6 | Breaching charge | A TNT, an iron ingot and a slimeball | Placed on a weak wall, bursts after 4 seconds, opens that wall and hurts creatures as TNT of power 2 does, breaking no other block. Raises heat to alarm | Journeyman |
 | KIT-7 | Caltrops | 4 iron nuggets make 8 | Thrown, covers 3 by 3 blocks for 60 seconds. A creature that walks on them gets Slowness II for 3 seconds | Journeyman |
-| KIT-8 | Chest rig | 4 leather, 2 string and an iron ingot | Carried, opened like a bundle. Holds 8 stacks of rounds, magazines and grenades. Reloads draw from it first (AMMO-5) | Apprentice |
+| KIT-8 | Chest rig | 4 leather, 2 string and an iron ingot | Carried, opened like a bundle. Holds 8 stacks of rounds, shells and grenades. Reloads draw from it first (AMMO-5) | Apprentice |
 | KIT-9 | Saddlebags | 4 leather and 2 chests | Put on a saddled horse, donkey or mule. It carries 2 loot bags (SHARE-5) | Apprentice |
 | KIT-10 | Wax tablet | A honeycomb and a paper | Takes a key impression (PLAN-9) | Apprentice |
 | KIT-11 | Wire kit | 2 iron nuggets, a redstone and a string | Engineer's kit (CREW-5). 64 uses | Journeyman |
@@ -704,7 +708,7 @@ Guns, stealth weapons and explosives work on every living mob in the game, vanil
 
 #### Guns
 
-HeistCraft's guns are modern: magazines, cartridges and quick reloads, on the same model as Nightborn's guns. Every stat below is the default in that gun's data file, `heistcraft:guns/<gun>.json`, so the data file is the one place a gun is defined.
+HeistCraft's guns are modern: cartridges and quick reloads, on the same model as Nightborn's guns. They are quick to pick up: use fires, R reloads and sneak aims, and nothing else needs learning to shoot. Every stat below is the default in that gun's data file, `heistcraft:guns/<gun>.json`, so the data file is the one place a gun is defined.
 
 | Requirement | Statement |
 |---|---|
@@ -720,15 +724,31 @@ HeistCraft's guns are modern: magazines, cartridges and quick reloads, on the sa
 
 | Gun | Hands | Feeds | Damage | Fire interval | True and spent range | Spread steady and moving | Recoil | Reload, partial and empty | Heard at | Durability |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Service pistol | One | 12-round magazine, pistol rounds | 6 | 4 ticks, semi | 24 and 48 | 1° and 5° | 2° | 1.2 s and 1.6 s | 48 | 600 |
+| Service pistol | One | 12 pistol rounds | 6 | 4 ticks, semi | 24 and 48 | 1° and 5° | 2° | 1.2 s and 1.6 s | 48 | 600 |
 | Pocket pistol | One | 2 pistol rounds by hand | 7 | 6 ticks, semi | 10 and 24 | 2° and 6° | 3° | 2.0 s for both | 40 | 300 |
 | Revolver | One | 6 pistol rounds, by hand or speedloader | 10 | 10 ticks, semi | 28 and 56 | 0.5° and 5° | 6° | 0.6 s a round, 1.5 s with a speedloader | 56 | 800 |
 | Pump shotgun | Two | 6 shells by hand | 8 pellets of 2.5, in an 8° cone | 16 ticks, pump | 6 and 20 | 8° and 12° cone | 8° | 0.7 s a shell | 64 | 500 |
-| Submachine gun | Two | 30-round magazine, pistol rounds | 3 | 2 ticks, automatic | 16 and 32 | 3° and 8° | 1° a shot | 1.8 s and 2.4 s | 56 | 900 |
-| Carbine | Two | 20-round magazine, rifle rounds | 8 | Bursts of 3, 2 ticks apart, 8 ticks between bursts | 40 and 80 | 0.5° and 4° | 2° a shot | 2.0 s and 2.6 s | 64 | 900 |
-| Marksman rifle | Two | 5-round magazine, rifle rounds | 18 | 30 ticks, bolt | 96 and 192 | 0.1° aimed, 6° moving | 10° | 2.5 s and 3.2 s | 80 | 500 |
+| Submachine gun | Two | 30 pistol rounds | 3 | 2 ticks, automatic | 16 and 32 | 3° and 8° | 1° a shot | 1.8 s and 2.4 s | 56 | 900 |
+| Carbine | Two | 20 rifle rounds | 8 | Bursts of 3, 2 ticks apart, 8 ticks between bursts | 40 and 80 | 0.5° and 4° | 2° a shot | 2.0 s and 2.6 s | 64 | 900 |
+| Marksman rifle | Two | 5 rifle rounds | 18 | 30 ticks, bolt | 96 and 192 | 0.1° aimed, 6° moving | 10° | 2.5 s and 3.2 s | 80 | 500 |
 
 Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 armour, Bailiff 44 with 14 armour and 4 armour toughness): a service pistol drops a Clerk in 2 body shots and a Bellringer in 1 headshot and 2 body shots. Under vanilla's armour rule a Bailiff takes 15 pistol body shots, or 6 armour-piercing carbine rounds (armour-piercing rounds count his armour as a quarter).
+
+#### How A Gun Feels
+
+Every gun should be satisfying to fire. All of this lives in the shared `guns` module (LINK-1), so Nightborn's guns get it too, and each gun's flash, casing and sounds come from its data file.
+
+| Requirement | Statement |
+|---|---|
+| FEEL-1 | Each shot shows a muzzle flash at the barrel, in first and third person, sized by the gun. A flash hider or suppressor removes it |
+| FEEL-2 | A gun that ejects a casing throws one to the side on each shot, or on each pump or bolt for those guns, and a revolver drops its spent casings on reload. A casing bounces, clinks on the block it lands on and fades after 3 seconds |
+| FEEL-3 | A shot that hits a block plays an impact sound and throws particles that fit the block's material: stone chips, wood splinters, metal sparks with a ricochet, glass, dirt or sand puffs, and a splash on water |
+| FEEL-4 | A hit on a creature or player plays a short hit confirm sound to the shooter and marks the crosshair for 6 ticks, with a stronger version for a headshot and another for a kill |
+| FEEL-5 | Each shot shakes the shooter's view a little, scaled by the gun's recoil, on top of the kick in GUN-5. Explosions shake the view of players near them. `cameraShake` (UI-6) sets how strong it is |
+| FEEL-6 | A shot passing within 2 blocks of a player who did not fire it plays a near-miss crack to that player |
+| FEEL-7 | A shot fired under a roof has a short, tight echo. One fired in the open has a long tail. The far fire sound (ART-3) is what players beyond 32 blocks hear |
+
+**Enforcement:** the server decides every shot, hit and kill, and tells clients which effects to draw. Clients draw flashes, casings, particles, shake and sounds only.
 
 #### Stealth Weapons
 
@@ -750,7 +770,7 @@ Each fires one round and reloads in 2 seconds unless stated.
 | GUN-14 | Redstone jammer | Jammer dart: a redstone, a copper ingot and an arrow make 2 | Cuts all redstone power within 6 blocks of where the dart lands for 600 ticks: lamps go dark, shutters and tripwires stop. A guard who sees a lit lamp go dark (AWARE-3) raises heat to stirring | Journeyman |
 | GUN-15 | Net launcher | Net: 4 string and a slimeball | Pins a target for 80 ticks within 16 blocks. A boss is slowed by 50% instead | Expert |
 | GUN-16 | Harpoon gun | Harpoon: an iron ingot and a string, picked back up | Within 24 blocks, pulls a creature no wider than 2 blocks, an item or a loot bag towards the shooter at 0.8 blocks a tick. Fired at a block, then used on a second block within 24, it strings a zipline that carries a player at 0.6 blocks a tick for 120 seconds | Expert |
-| GUN-17 | Paint marker | A dye makes 8 paint pellets. 16-pellet magazine | Marks a creature for `markSeconds` (PLAN-5) | Apprentice |
+| GUN-17 | Paint marker | A dye makes 8 paint pellets. Holds 16 | Marks a creature for `markSeconds` (PLAN-5) | Apprentice |
 | GUN-18 | Flare gun | Flare: a paper, a gunpowder and a glowstone dust make 2 | The flare lights its landing spot at level 15 for 30 seconds and gives Glowing to creatures within 6 blocks. A watcher that sees it (AWARE-3) from within 8 blocks is blinded for 2 seconds (AWARE-10) | Novice |
 | GUN-19 | Gas launcher | Sleep gas grenades (BOOM-4) | Throws a grenade 32 blocks | Expert |
 | GUN-20 | The Auditor's Ledger Gun | Pistol rounds | A golden revolver, dropped by the Auditor, one per player per kill. Damage 12, otherwise a revolver. Each kill of a hostile mob with it drops 1 stolen emerald. Has no recipe | Never sold |
@@ -788,9 +808,9 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 
 | Requirement | Statement |
 |---|---|
-| AMMO-1 | A gun stores, on the item, its loaded magazine or rounds, the chambered round, its ammo type, its fitted mods and its wear, so all of it stays with the gun when it is dropped, traded or stored |
-| AMMO-2 | Magazines are items for one gun each, made at the bench from 2 iron ingots: service pistol 12, submachine gun 30, carbine 20, marksman rifle 5. Rounds dropped on a magazine in the inventory fill it, as Nightborn fills a gun with gunpowder |
-| AMMO-3 | Reload is a rebindable key, R by default, or holding use with an empty gun. A partial reload keeps the chambered round, so the gun holds one more |
+| AMMO-1 | A gun stores, on the item, its loaded rounds, the chambered round, its ammo type, its fitted mods and its wear, so all of it stays with the gun when it is dropped, traded or stored |
+| AMMO-2 | A gun holds its own rounds, up to the capacity in its table. There are no magazine items: the Magazine mod slot (extended, drum, quick release) is how a gun holds more or reloads faster. Rounds dropped on a gun in the inventory load it, as Nightborn fills a gun with gunpowder |
+| AMMO-3 | Reload is a rebindable key, R by default, which reloads any gun that is not full, or holding use with an empty gun. Reloading takes rounds of the gun's loaded type first, then any type that fits. A partial reload keeps the chambered round, so the gun holds one more |
 | AMMO-4 | A player cannot sprint while reloading. Sprinting stops a reload, and a reload of rounds by hand keeps the rounds already loaded. Firing stops a by-hand reload |
 | AMMO-5 | A reload takes from a chest rig first, then any carried item in the `c:ammo_carriers` tag, such as Nightborn's cartridge box, then the inventory |
 | AMMO-6 | The first `gunCleanShots` shots after cleaning, 60 by default, never jam. After that each shot may jam, at `gunJamStart` 2% rising by 1% a shot to `gunJamMax` 15%. A jam clicks, and use clears it in 20 ticks. `gunJamsEnabled` turns jams off |
@@ -798,10 +818,12 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 | AMMO-8 | A suppressor lasts 150 shots, then becomes a worn suppressor that does nothing until it is rebuilt at the bench with 2 iron ingots |
 | AMMO-9 | A gun that goes fully under water jams on its next shot. Rain does nothing |
 | AMMO-10 | The tooltip shows rounds loaded and capacity, the ammo type and the fitted mods. A bar under the durability bar shows wear |
+| AMMO-11 | While a gun is held, a counter beside the hotbar shows rounds loaded, capacity, the ammo type and the rounds of that type carried. It turns red with 25% or less loaded, and shows the reload key when empty. Text and colour both carry it (A11Y-1) |
+| AMMO-12 | The first time a player holds a gun, the action bar names its controls with the player's own keys: fire, aim and reload. It shows once per player, and the guidebook (5.36) repeats it |
 
 `gunsEnabled` turns guns off: off, guns, ammo and gun mods leave the recipes and the Fence's shelf.
 
-**Not supported:** a shot that hits instantly; a shot that breaks a block; knocking out, sleeping, netting or wiring a boss.
+**Not supported:** a shot that hits instantly; a shot that breaks a block; knocking out, sleeping, netting or wiring a boss; magazine items; a separate screen for loading or fitting mods.
 
 **Enforcement:** the server owns every shot, hit, jam, reload and explosion. A client draws the view kick, the zoom and the shot it is told about.
 
@@ -815,7 +837,8 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 
 | Requirement | Statement |
 |---|---|
-| MOD-1 | A gun holds at most one mod per slot. Muzzle and optic mods are swapped in the field by dropping them on the gun in the inventory. All other mods are fitted at the bench (BENCH-5) |
+| MOD-1 | A gun holds at most one mod per slot. Any mod is fitted by dropping it on the gun in the inventory, anywhere, with no screen. A mod dropped on a gun whose slot is taken swaps in and hands back the old one. A mod that does not fit the gun is refused with a sound and a line naming the guns it fits |
+| MOD-4 | A gun placed alone in the bench grid lists each fitted mod beside the output, as BENCH-3 lists matching recipes. Picking one takes it off and gives it back as an item |
 | MOD-2 | Mod effects multiply the gun's stats and stack across slots |
 | MOD-3 | A mod marked bench-made is crafted at the bench. The rest come only from the Fence or vault boxes |
 
@@ -848,16 +871,16 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 
 #### The Gunsmith's Bench
 
-The Gunsmith's Bench makes guns, parts, ammo, magazines and bench-made mods, and fits mods. Its screen is a vanilla container screen with three tabs.
+The Gunsmith's Bench makes guns, parts, ammo and bench-made mods, and takes mods off guns. Its screen is one vanilla crafting screen with no tabs.
 
 | Requirement | Statement |
 |---|---|
 | BENCH-1 | The Gunsmith's Bench is crafted from 3 iron ingots across the top, a plank, a smithing table and a plank across the middle, and 3 planks across the bottom. It faces the player who places it |
-| BENCH-2 | Using it opens a vanilla-style container screen, 176 pixels wide, with the player's inventory and hotbar at the bottom and three tabs across the top, drawn like the creative inventory's tabs: Assemble, Load and Modify. Items left in its slots return to the player when the screen closes, as a crafting table's do |
-| BENCH-3 | Assemble has a 3 by 3 grid and an output slot. Its recipes are shapeless: the parts can go in any slots. It makes parts, guns, magazines, speedloaders, bench-made mods, stealth weapons, fun guns, explosives and gear marked "at the bench" |
-| BENCH-4 | Load has a casing slot, a powder slot, a bullet slot, a modifier slot and an output slot for ammo, a pistol and rifle mode toggle because both rounds use the same materials, and beside them a magazine slot and a rounds slot that fill the magazine |
-| BENCH-5 | Modify has a gun slot and the gun's mod slots around a preview that turns once every 4 seconds and updates as mods change, as the layout below describes. A slot the gun lacks is greyed out, and a mod that does not fit that gun cannot be placed |
-| BENCH-6 | Taking a mod out of a Modify slot gives it back as an item. A worn suppressor is rebuilt in Assemble with 2 iron ingots |
+| BENCH-2 | Using it opens a vanilla-style crafting screen, 176 pixels wide, with a 3 by 3 grid, an output slot, and the player's inventory and hotbar at the bottom. Items left in the grid return to the player when the screen closes, as a crafting table's do |
+| BENCH-3 | Its recipes are shapeless: the items can go in any slots. It makes parts, guns, ammo, speedloaders, bench-made mods, stealth weapons, fun guns, explosives and gear marked "at the bench". When the grid matches more than one recipe, every match is listed beside the output slot, as a stonecutter lists its recipes, and the player picks one |
+| BENCH-4 | Shift-clicking the output makes as many of the picked recipe (BENCH-3) as the grid allows, as a crafting table does, so a stack of rounds is one click |
+| BENCH-5 | Mods are fitted in the inventory (MOD-1) and taken off in the grid (MOD-4). The bench has no mod slots |
+| BENCH-6 | A worn suppressor is rebuilt in the grid with 2 iron ingots |
 | BENCH-7 | Every bench recipe is data, of the `heistcraft:gunsmithing` recipe type, so a data pack can change it. EMI and JEI show them under one Gunsmithing category, written once (UI-8) |
 
 | Part | Made from | Also from |
@@ -872,7 +895,7 @@ The Gunsmith's Bench makes guns, parts, ammo, magazines and bench-made mods, and
 | Rifled barrel | Not crafted | Fence at Expert, Mint and Bank top prizes |
 | Precision bolt | Not crafted | Fence at Master, Deep Reserve top prizes |
 
-| Made at Assemble | Parts |
+| Made at the bench | Parts |
 |---|---|
 | Service pistol | Frame, short barrel, trigger group, spring |
 | Pocket pistol | Frame, short barrel, trigger group |
@@ -881,15 +904,14 @@ The Gunsmith's Bench makes guns, parts, ammo, magazines and bench-made mods, and
 | Submachine gun | Frame, short barrel, trigger group, automatic sear, spring |
 | Carbine | Frame, rifled barrel, trigger group, automatic sear, stock |
 | Marksman rifle | Frame, rifled barrel, precision bolt, stock |
-| Magazine | The gun it is for and 2 iron ingots. The gun comes back with the magazine |
 | Speedloader | An iron ingot, a leather |
 
-Some Assemble recipes take the same items: the pocket pistol and the tranquilliser pistol, the choke and the folding stock, and the compensator and the short barrel. When the grid matches more than one recipe, Assemble lists every match beside the output slot, as a stonecutter lists its recipes, and the player picks one.
+Some bench recipes take the same items: the pocket pistol and the tranquilliser pistol, the choke and the folding stock, the compensator and the short barrel, and pistol and rifle rounds. BENCH-3's list of matches is how the player picks.
 
-| Made at Load | Casing, powder, bullet, modifier | Makes |
+| Ammo made at the bench | Items in the grid | Makes |
 |---|---|---|
-| Pistol rounds | A copper ingot, a gunpowder, 2 iron nuggets, in pistol mode | 12 |
-| Rifle rounds | A copper ingot, a gunpowder, 2 iron nuggets, in rifle mode | 6 |
+| Pistol rounds | A copper ingot, a gunpowder, 2 iron nuggets | 12 |
+| Rifle rounds | A copper ingot, a gunpowder, 2 iron nuggets | 6 |
 | Shotgun shells | A paper, a gunpowder, 4 iron nuggets | 6 |
 | Subsonic | Standard rounds and a slimeball | As many as went in, up to 24 |
 | Hollow point | Standard rounds and a flint | As many as went in, up to 24 |
@@ -899,9 +921,7 @@ Some Assemble recipes take the same items: the pocket pistol and the tranquillis
 | Tracer | Rifle rounds and a glowstone dust | As many as went in, up to 24 |
 | Silver | Standard rounds and silver nuggets from any mod in `c:nuggets/silver` | As many as went in, up to 24 |
 
-The Modify tab is laid out like this. The Assemble, Load and Modify tabs run across the top. The gun slot sits at the left. The gun preview sits in the middle. The Optic slot is above the preview and the Finish slot is at the top right. The Muzzle and Barrel slots are left of the preview, one above the other, and the Stock slot is to its right. The Underbarrel and Magazine slots are below it, side by side. Under them a line reads "Drop a mod in a slot to fit it, take it out to remove it". The player's 3 inventory rows and the hotbar sit at the bottom, as on every vanilla screen.
-
-**Not supported:** two mods in one slot; fitting a mod the gun's data file does not list for it.
+**Not supported:** two mods in one slot; fitting a mod the gun's data file does not list for it; a bench screen with tabs or mod slots.
 
 **Enforcement:** the server owns every bench recipe, every fitted mod, and what each mod does.
 
@@ -1714,6 +1734,8 @@ Every feature below has one settings section, following the same shape: one type
 | `heists` | `crewMaxSize` | 4 | 2 to 8 |
 | `heists` | `crewShareScale` | 100%, 75%, 60%, 50%, 45% | Each 10 to 100%, never rising with crew size |
 | `heists` | `interiorRerollEnabled` | On | |
+| `heists` | `structureRepairEnabled` | On | |
+| `heists` | `structureRepairMinutes` | 10 | 1 to 120 |
 | `heists` | `downedEnabled` | On | |
 | `wanted` | `wantedEnabled` | On | |
 | `wanted` | `bountyPartiesEnabled` | On | |
@@ -1765,7 +1787,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-3 | A change to a server-owned value is sent to the server rather than applied locally |
 | UI-4 | A non-operator on a dedicated server sees current values, cannot change server-owned ones, and is shown why rather than having input silently discarded |
 | UI-5 | Numeric inputs are constrained to the same ranges the configuration enforces, and a rejected value is reported clearly |
-| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18) are client state |
+| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18), and `cameraShake` (FEEL-5, 100% by default, from 0 to 100%) are client state |
 | UI-7 | The mod runs correctly with none of Mod Menu, EMI, or JEI installed, and with any combination of them |
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
@@ -1855,6 +1877,26 @@ Each vault also has a hidden elite advancement, earned by meeting all three of i
 
 **Enforcement:** the server decides every criterion.
 
+### 5.36 Learn The Mod From The Crew's Notebook
+
+**Actor:** the player.
+
+A player reads the Crew's Notebook to learn how to do anything in the mod. It is a battered notebook passed from crew to crew, written as thieves would write it, and it still teaches every rule with its real numbers.
+
+| Requirement | Statement |
+|---|---|
+| GUIDE-1 | The guide is one book, the Crew's Notebook, built on Patchouli through the shared `journal` module (LINK-8). Its cover, pages and fonts are in the mod's style |
+| GUIDE-2 | Every player is given one the first time they join a world with the mod. It is also crafted at a crafting table from a book and an iron nugget, shapeless, and a Fence sells it at Novice (FENCE stock in 5.3) |
+| GUIDE-3 | It covers every mechanic in this document: doors and their styles, locks, keys and keyrings, picking and the minigame, alarms and knocking, the Locksmith, vaults and heat, the three ways in, guards and awareness, crews and fair loot, planning, the Fence and laundering, wanted levels, contracts and reputation, the other jobs, gear, guns and controls, ammo, mods, the bench, explosives, stealth weapons and gore |
+| GUIDE-4 | An entry about something the player has not met yet stays hidden until the advancement behind it is earned. Controls, doors, locks and guns are open from the start |
+| GUIDE-5 | It is written by people who live in the world: a notebook added to by several crews, in a heist voice, with notes in the margin, warnings underlined and lines struck out. It names controls by the player's own keys and never speaks of players, settings or mods |
+| GUIDE-6 | Most entries carry a pencil sketch on the page after their first, drawn from the mod's own models in a blueprint and graphite style, as Nightborn's plates are drawn from its models (its GUIDE-6) |
+| GUIDE-7 | Every page is translated into every shipped language (A11Y-7) |
+
+**Not supported:** a guide outside Patchouli; entries that need the internet.
+
+**Enforcement:** the server gives the book and grants the advancements that open its entries. The client draws the pages.
+
 ## 6. Permissions
 
 HeistCraft has no ownership model and no permission system for doors. Access to a locked door is proven by an item, and the only permission concept in the mod is operator permission over configuration. The crew commands have one rule of their own: only a crew's leader invites and kicks (CREW-2).
@@ -1919,7 +1961,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Each enemy's state, and when its attack lands | Plays that state's animation |
 | Every watcher's awareness of every player, and what a watcher sees | Draws the awareness markers and wedges and plays their sounds from what it is sent |
 | Suspicion, casing, plans, crews, roles, shares, wanted levels, and each run's interior | Draws the suspicion reading, the Blueprint map, the plan screen, pings, the wanted bells, and the heist summary from what it is sent |
-| Every shot, hit, jam, reload, explosion, fitted mod, and limb roll, and every bench recipe | Draws the gun, its pose and mods, the view kick and zoom, shots, smoke, and gore at its `goreLevel` |
+| Every shot, hit, jam, reload, explosion, fitted mod, and limb roll, every bench recipe, and every structure repair | Draws the gun, its pose and mods, the view kick and zoom, shots, smoke, muzzle flash, casings, impacts, hit marks, shake, the ammo counter, and gore at its `goreLevel` |
 | Each job's route and heat, contracts, and reputation | Draws the contract board and the Fence's contacts from what it is sent |
 
 | Requirement | Statement |
@@ -2039,6 +2081,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
+| A11Y-8 | Camera shake (FEEL-5) can be turned down or off with `cameraShake` (UI-6), and no gun effect flashes the whole screen |
 | A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off. The awareness markers and wedges have their own client options (AWARE-18) |
 | A11Y-7 | Every player-facing string ships in English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese, with the same keys, placeholders and line breaks in each |
 
@@ -2051,7 +2094,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-3 | Uninstalling the mod leaves an ordinary world of ordinary doors. Generated vaults, shops, hideouts, museums, and bullion stations lose their mod blocks |
 | COMPAT-4 | Other mods inspecting vanilla doors continue to work |
 | COMPAT-5 | The mod's surface against vanilla stays minimal, so mods touching doors are not gratuitously conflicted with |
-| COMPAT-6 | Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none installed |
+| COMPAT-6 | Mod Menu, EMI, and JEI are suggested dependencies. The mod loads and runs correctly with none installed. Patchouli is required, for the guidebook (GUIDE-1), and nested in the jar as Nightborn does |
 | COMPAT-7 | No class referencing an optional integration's types loads when that integration is absent |
 | COMPAT-8 | Every declared dependency is genuinely used |
 | COMPAT-9 | Features that cannot apply to vanilla doors say so explicitly rather than leaving it ambiguous |
@@ -2068,11 +2111,13 @@ Guns, gore and awareness are written once, in the shared library repo, `grabartl
 
 | Requirement | Statement |
 |---|---|
-| LINK-1 | The shared `guns` module holds what every gun does: projectile shots, damage falloff, spread, recoil, aiming, ammo and wear stored on the item, reloading, jams, cleaning, mod slots and the gun data file format. Nightborn's black-powder guns and HeistCraft's modern guns are both data files on it. Nightborn's priming, ramming and fouling are its own settings in that data, not separate code |
+| LINK-1 | The shared `guns` module holds what every gun does: projectile shots, damage falloff, spread, recoil, aiming, ammo and wear stored on the item, reloading and the reload key, the ammo counter, fitting mods in the inventory, jams, cleaning, mod slots, how a gun feels (FEEL-1 to FEEL-7) and the gun data file format. Nightborn's black-powder guns and HeistCraft's modern guns are both data files on it. Nightborn's priming, ramming and fouling are its own settings in that data, not separate code |
 | LINK-2 | The shared `gore` module holds body state, hit zones, severing, bleeding, wounds, crawling, splatter and the gore client option. Nightborn's own rules (its GORE-13 to GORE-16) stay in Nightborn, on hooks the module provides |
 | LINK-3 | Each mod nests the shared modules it uses with Loom's `include`. With both mods installed, Fabric loads one copy of each module |
-| LINK-4 | Because both mods run on one `guns` module, ammo, magazines, carriers, cleaning tools and silver rounds work across both mods with no tags of their own. The item tags `c:ammunition`, `c:ammunition/silver`, `c:ammo_carriers`, `c:tools/gun_cleaning` and `c:tools/guns` are still shipped, so other mods can join in |
+| LINK-4 | Because both mods run on one `guns` module, ammo, carriers, cleaning tools and silver rounds work across both mods with no tags of their own. The item tags `c:ammunition`, `c:ammunition/silver`, `c:ammo_carriers`, `c:tools/gun_cleaning` and `c:tools/guns` are still shipped, so other mods can join in |
 | LINK-5 | Neither mod needs the other to load, and neither mod's code refers to the other's classes |
+| LINK-8 | The shared `journal` module holds the Patchouli guidebook plumbing both mods use: giving a book, hiding an entry until its advancement is earned, live pages, and the plate style. It moves out of Nightborn, which keeps its two journals as content on it. HeistCraft's notebook (5.36) is content on it too |
+| LINK-9 | The shared `animation` module plays player clips in first and third person, blends them, and syncs them to other clients. It moves out of Nightborn, whose player clips become content on it. Guns, explosives and gear in both mods use it |
 | LINK-7 | The shared `awareness` module holds the per-watcher, per-player awareness value and its four states, its sync to the client, the marker and wedge drawing, their sounds, and their client options. Each mod supplies its own watchers and what draws their notice, as HeistCraft does in AWARE-1 to AWARE-11 |
 
 ### Heists As Data
@@ -2087,18 +2132,20 @@ A new heist should be data, not code. This extends HEIST-77 to every job.
 
 ### Art, Animation And Sound
 
-Every model and animation is authored in the bbmodel MCP, to the same bar as the doors, and judged on contact sheets before any in-game check. Every gun, tool and creature has its own sounds.
+Every model and animation is authored in the bbmodel MCP, to the same bar as the doors, and judged on contact sheets before any in-game check. Every gun, tool and creature has its own sounds. Nothing the player does with the mod is unanimated: a feature is not finished until its animations ship with it.
 
 | Requirement | Statement |
 |---|---|
 | ART-1 | Every gun is a 3D model with a first-person and a third-person pose, and every fitted mod is its own part on that model (5.9) |
-| ART-2 | Every gun has clips for draw, idle, fire, reload partial, reload empty, jam and clear, aim in and aim out, and cleaning, on the arm that holds it, as Nightborn's GEAR-15 does |
-| ART-3 | Every gun has its own fire sound, a suppressed fire sound, a dry click, and one sound per reload step. A fire sound has a near and a far version, blended by distance |
+| ART-2 | Every gun has clips for draw, idle, fire, reload partial, reload empty, jam and clear, aim in and aim out, and cleaning. Each plays on the gun, on the arms in first person, and on the whole player body in third person, so others see a player aim, fire, kick back and reload. A two-handed gun is held in both hands |
+| ART-3 | Every gun has its own realistic fire sound, recorded from or modelled on the real kind of gun, a suppressed fire sound, a dry click, and one sound per reload step. A fire sound has a near and a far version, blended by distance, and an enclosed and an open echo (FEEL-7). Impacts by material, casings, the hit confirm and the near-miss crack (FEEL-2 to FEEL-6) have their own sounds |
 | ART-4 | The tax wagon, its horses' harness, the armoured bullion cart, the guard cart, the Ledger Eye, the Counting Order hound, the museum relic case, the contract board, the Plan Board, the Gun Rack, the Planning Table, the Safe House Bed and the Gunsmith's Bench are 3D models |
 | ART-5 | Counting Order members get a knocked-out pose, a sleeping pose, a carried pose, a struggle clip for the fibre wire and a pickpocket reaction. The hound gets walk, sniff, bark, sleep and distracted clips. A downed player has a crawl clip |
-| ART-6 | Every grenade, the sticky bomb and the detonator have a model, a throw clip and a burst effect. The smoke and gas clouds are particle effects that block sight as BOOM-3 and BOOM-4 say |
+| ART-6 | Every grenade, the sticky bomb and the detonator have a model, a burst effect, and player clips in first and third person: pulling a pin, holding a cooking grenade, throwing, planting a sticky bomb, linking a bomb to the detonator and pressing it. The smoke and gas clouds are particle effects that block sight as BOOM-3 and BOOM-4 say |
 | ART-7 | Every weapon, round, part and piece of kit the player holds is a 3D model drawn from vanilla textures where a vanilla material exists. Paper, seals, worn clothes and door items keep flat sprites, which read at hotbar size. Every new screen (the plan screen, the Blueprint map, the bench, the safe dial, the heist summary) is drawn in vanilla style |
 | ART-8 | The awareness marker in its three shapes, the wedge, and the up and down chevron are crisp pixel art, checked on a contact sheet at GUI scale 1 over a daytime sky and over deepslate. The tick lasts under 0.1 seconds, the tone loops, and the sting lasts 0.3 to 0.6 seconds, and each sits at least an octave from the others |
+| ART-9 | Every other action the player takes with the mod has a player clip in first and third person: prying with the crowbar, firing and riding the grappling hook, planting a breaching charge, throwing knives, noisemakers and caltrops, swinging the cosh, the fibre wire from the attacker's side, pickpocketing, carrying a knocked-out body, oiling a gun, picking a lock, ringing a doorbell and knocking, and working at the Gunsmith's Bench |
+| ART-10 | Player clips blend in and out over 2 to 4 ticks and never snap. They are drawn through the shared `animation` module (LINK-9), and every clip is data, so a resource pack can change it |
 
 ## 9. Release Criteria
 

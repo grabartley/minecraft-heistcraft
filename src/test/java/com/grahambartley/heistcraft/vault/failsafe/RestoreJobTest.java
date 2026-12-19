@@ -55,61 +55,77 @@ class RestoreJobTest {
   }
 
   @Test
-  void rebuildsEachRoomChunkOnceAfterTheRestoreWalk() {
+  void armsAndRebuildsEachRoomChunkOnceAfterTheRestoreWalk() {
     RestoreJob job =
         RestoreJob.over(1L, TWO_CHUNKS, false, true)
-            .rerolling(List.of(new BlockBox(0, 0, 0, 3, 3, 3), new BlockBox(2, 0, 0, 20, 3, 3)));
+            .arming(List.of(new BlockBox(0, 0, 0, 3, 3, 3), new BlockBox(2, 0, 0, 20, 3, 3)));
     int walked = 0;
-    while (!job.rebuildsNext()) {
+    while (!job.armsNext()) {
       job = job.advanced();
       walked++;
     }
     assertEquals(4, walked);
     assertEquals(List.of(new ChunkPos(0, 0), new ChunkPos(1, 0)), job.rebuildChunks());
-    assertTrue(job.rebuilt().isDone());
-  }
-
-  @Test
-  void joiningKeepsRebuildsStillToDo() {
-    final RestoreJob rebuilding =
-        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
-    final RestoreJob joined = rebuilding.joinedWith(RestoreJob.over(1L, TWO_CHUNKS, true, false));
-    assertEquals(rebuilding.rebuilds(), joined.rebuilds());
-    assertTrue(joined.afterFailsafe() && joined.afterRearm());
-  }
-
-  @Test
-  void isNotDoneWhileRebuildsRemain() {
-    final RestoreJob job =
-        new RestoreJob(1L, List.of(), false, true, List.of(new ChunkPos(0, 0).toLong()), false);
     assertFalse(job.isDone());
-    assertTrue(job.rebuildsNext());
-    assertTrue(job.rebuilt().isDone());
+    assertTrue(job.armed().isDone());
+    assertEquals(List.of(), job.armed().rebuilds());
   }
 
   @Test
-  void aRerollRollsOnceWhenItsRoomsAreRebuilt() {
+  void aReArmWithNoRoomsStillWaitsToArm() {
     final RestoreJob job =
-        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
-    assertTrue(job.rollPending());
-    assertFalse(RestoreJob.over(1L, TWO_CHUNKS, false, true).rollPending());
-    assertTrue(job.advanced().rollPending());
-    assertFalse(job.rebuilt().rollPending());
-    assertEquals(List.of(), job.rebuilt().rebuilds());
+        RestoreJob.over(1L, new BlockBox(0, 0, 0, 1, 1, 1), false, true).arming(List.of());
+    assertFalse(job.advanced().advanced().isDone());
+    assertTrue(job.advanced().advanced().armsNext());
+    assertTrue(job.advanced().advanced().armed().isDone());
   }
 
   @Test
-  void joiningKeepsARollStillToDo() {
-    final RestoreJob rerolling =
-        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
-    assertTrue(rerolling.joinedWith(RestoreJob.over(1L, TWO_CHUNKS, true, false)).rollPending());
-    assertTrue(RestoreJob.over(1L, TWO_CHUNKS, true, false).joinedWith(rerolling).rollPending());
+  void aJobWithoutAReArmNeverArms() {
+    final RestoreJob job = RestoreJob.over(1L, new BlockBox(0, 0, 0, 1, 1, 1), true, false);
+    assertFalse(job.advanced().advanced().armsNext());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0,600,600", "1200,600,1200", "600,0,600"})
+  void joiningKeepsTheLaterRetry(final long first, final long later, final long kept) {
+    final RestoreJob joined =
+        RestoreJob.over(1L, TWO_CHUNKS, false, true)
+            .arming(List.of(TWO_CHUNKS))
+            .retriedAt(first)
+            .joinedWith(RestoreJob.over(1L, TWO_CHUNKS, true, false).retriedAt(later));
+    assertEquals(kept, joined.retryAt());
+  }
+
+  @Test
+  void joiningKeepsTheArmingStillToDo() {
+    final RestoreJob arming =
+        RestoreJob.over(1L, TWO_CHUNKS, false, true).arming(List.of(TWO_CHUNKS));
+    final RestoreJob joined = arming.joinedWith(RestoreJob.over(1L, TWO_CHUNKS, true, false));
+    assertEquals(arming.rebuilds(), joined.rebuilds());
+    assertTrue(joined.afterFailsafe() && joined.afterRearm() && joined.arms());
+    assertTrue(RestoreJob.over(1L, TWO_CHUNKS, true, false).joinedWith(arming).arms());
+  }
+
+  @Test
+  void aRetryAndTheArmingSurviveTheWalk() {
+    final RestoreJob job =
+        RestoreJob.over(1L, TWO_CHUNKS, false, true)
+            .arming(List.of(TWO_CHUNKS))
+            .retriedAt(600L)
+            .advanced();
+    assertTrue(job.arms());
+    assertEquals(600L, job.retryAt());
+    assertEquals(0L, job.armed().retryAt());
   }
 
   @Test
   void aJobSurvivesASave() {
     final RestoreJob job =
-        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS)).advanced();
+        RestoreJob.over(1L, TWO_CHUNKS, false, true)
+            .arming(List.of(TWO_CHUNKS))
+            .retriedAt(1200L)
+            .advanced();
     assertEquals(
         job,
         RestoreJob.CODEC
@@ -118,16 +134,18 @@ class RestoreJobTest {
   }
 
   @Test
-  void aJobSavedBeforeRerollsReadsBackWithNone() {
+  void aJobSavedBeforeReArmsWaitedReadsBackWithNoArming() {
     final NbtCompound saved =
         (NbtCompound)
             RestoreJob.CODEC
                 .encodeStart(NbtOps.INSTANCE, RestoreJob.over(1L, TWO_CHUNKS, true, false))
                 .getOrThrow();
     saved.remove("rebuilds");
-    saved.remove("roll_pending");
+    saved.remove("arms");
+    saved.remove("retry_at");
     final RestoreJob read = RestoreJob.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
     assertEquals(List.of(), read.rebuilds());
-    assertFalse(read.rollPending());
+    assertFalse(read.arms());
+    assertEquals(0L, read.retryAt());
   }
 }

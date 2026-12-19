@@ -73,14 +73,16 @@ public final class InteriorRebuild {
             });
   }
 
+  public static InteriorPlan plan(final ServerWorld world, final VaultSite site) {
+    return InteriorPlans.of(
+        world.getRegistryManager(),
+        world.getStructureTemplateManager(),
+        site.sockets().stream().map(VaultSocket::pool).toList(),
+        VaultTypes.of(world, site.type()).depositBoxes());
+  }
+
   public static List<VaultSocket> rolledSockets(final ServerWorld world, final VaultSite site) {
-    final List<Identifier> pools = site.sockets().stream().map(VaultSocket::pool).toList();
-    final InteriorPlan plan =
-        InteriorPlans.of(
-            world.getRegistryManager(),
-            world.getStructureTemplateManager(),
-            pools,
-            VaultTypes.of(world, site.type()).depositBoxes());
+    final InteriorPlan plan = plan(world, site);
     final List<RoomPick> picks = InteriorRoll.roll(plan, seed(world, site));
     final List<VaultSocket> rolled = new ArrayList<>();
     for (int index = 0; index < picks.size(); index++) {
@@ -179,7 +181,7 @@ public final class InteriorRebuild {
       final ServerWorld world, final VaultSite site, final BlockBox clip) {
     for (final ItemEntity item :
         world.getEntitiesByClass(ItemEntity.class, Box.from(clip), ItemEntity::isAlive)) {
-      final Optional<UUID> owner = DroppedItemOwners.of(world, site, item);
+      final Optional<UUID> owner = DroppedItemOwners.of(world, item);
       if (owner.isPresent()) {
         RescueBoxes.deposit(world, site, owner.get(), item.getStack().copy());
         item.discard();

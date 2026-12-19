@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.failsafe;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultLamps;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutters;
@@ -17,24 +18,26 @@ import net.minecraft.util.math.ChunkPos;
 
 public final class VaultRestoration {
 
+  public static final long RETRY_TICKS = 600L;
+
   private VaultRestoration() {}
 
   public static void register() {
     ServerTickEvents.END_WORLD_TICK.register(VaultRestoration::step);
-    VaultEvents.ARMED.register(VaultRestoration::afterRearm);
   }
 
   public static void afterFailsafe(final ServerWorld world, final VaultSite site) {
     VaultRestores.of(world).start(RestoreJob.over(site.key(), site.bounds(), true, false));
   }
 
-  public static void afterRearm(final ServerWorld world, final VaultSite site) {
-    final RestoreJob job = RestoreJob.over(site.key(), site.bounds(), false, true);
+  public static void rearm(final ServerWorld world, final VaultSite site) {
     VaultRestores.of(world)
         .start(
-            InteriorRebuild.rerolls(site)
-                ? job.rerolling(site.sockets().stream().map(VaultSocket::box).toList())
-                : job);
+            RestoreJob.over(site.key(), site.bounds(), false, true)
+                .arming(
+                    InteriorRebuild.rerolls(site)
+                        ? site.sockets().stream().map(VaultSocket::box).toList()
+                        : List.of()));
   }
 
   private static void step(final ServerWorld world) {
@@ -59,8 +62,8 @@ public final class VaultRestoration {
       final VaultRestores restores,
       final VaultSite site,
       final RestoreJob job) {
-    if (job.rebuildsNext()) {
-      return rebuild(world, restores, site, job);
+    if (job.armsNext()) {
+      return arm(world, restores, site, job);
     }
     final ChunkPos chunk = job.next();
     if (!SiteChunks.editable(world, chunk)) {
@@ -72,12 +75,16 @@ public final class VaultRestoration {
     return true;
   }
 
-  private static boolean rebuild(
+  private static boolean arm(
       final ServerWorld world,
       final VaultRestores restores,
       final VaultSite site,
       final RestoreJob job) {
+    if (world.getTime() < job.retryAt()) {
+      return false;
+    }
     if (InteriorRebuild.playerNearby(world, site)) {
+      restores.save(job.retriedAt(world.getTime() + RETRY_TICKS));
       return false;
     }
     final List<ChunkPos> chunks = job.rebuildChunks();
@@ -87,11 +94,31 @@ public final class VaultRestoration {
       unloaded.forEach(chunk -> SiteChunks.request(world, chunk));
       return true;
     }
-    final VaultSite rolled = job.rollPending() ? InteriorRebuild.reroll(world, site) : site;
-    InteriorRebuild.vacate(world, rolled);
-    chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, rolled, chunk));
-    finish(world, restores, job.rebuilt());
+    final VaultSite armed = VaultSites.of(world).update(site.key(), VaultSite::rearmed);
+    final Optional<VaultSite> rolled =
+        chunks.isEmpty() || !InteriorRebuild.rerolls(armed)
+            ? Optional.empty()
+            : rerolled(world, armed);
+    rolled.ifPresent(
+        layout -> {
+          InteriorRebuild.vacate(world, layout);
+          chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, layout, chunk));
+        });
+    finish(world, restores, job.armed());
+    VaultEvents.ARMED.invoker().onSiteChanged(world, rolled.orElse(armed));
     return true;
+  }
+
+  private static Optional<VaultSite> rerolled(final ServerWorld world, final VaultSite site) {
+    try {
+      return Optional.of(InteriorRebuild.reroll(world, site));
+    } catch (final IllegalStateException failed) {
+      HeistCraft.LOGGER.warn(
+          "Vault at {} keeps its rooms because its room pools no longer roll: {}",
+          site.entrance(),
+          failed.getMessage());
+      return Optional.empty();
+    }
   }
 
   private static void finish(

@@ -16,7 +16,8 @@ public record RestoreJob(
     boolean afterFailsafe,
     boolean afterRearm,
     List<Long> rebuilds,
-    boolean rollPending) {
+    boolean arms,
+    long retryAt) {
 
   private static final int PASSES = 2;
 
@@ -33,9 +34,8 @@ public record RestoreJob(
                           .listOf()
                           .optionalFieldOf("rebuilds", List.of())
                           .forGetter(RestoreJob::rebuilds),
-                      Codec.BOOL
-                          .optionalFieldOf("roll_pending", false)
-                          .forGetter(RestoreJob::rollPending))
+                      Codec.BOOL.optionalFieldOf("arms", false).forGetter(RestoreJob::arms),
+                      Codec.LONG.optionalFieldOf("retry_at", 0L).forGetter(RestoreJob::retryAt))
                   .apply(instance, RestoreJob::new));
 
   public RestoreJob {
@@ -49,17 +49,22 @@ public record RestoreJob(
     for (int pass = 0; pass < PASSES; pass++) {
       walk.addAll(SiteChunks.of(bounds));
     }
-    return new RestoreJob(site, walk, afterFailsafe, rearm, List.of(), false);
+    return new RestoreJob(site, walk, afterFailsafe, rearm, List.of(), false, 0L);
   }
 
-  public RestoreJob rerolling(final List<BlockBox> rooms) {
+  public RestoreJob arming(final List<BlockBox> rooms) {
     final Set<Long> chunked = new LinkedHashSet<>(rebuilds);
     rooms.forEach(room -> chunked.addAll(SiteChunks.of(room)));
-    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, List.copyOf(chunked), true);
+    return new RestoreJob(
+        site, chunks, afterFailsafe, afterRearm, List.copyOf(chunked), true, retryAt);
   }
 
-  public RestoreJob rebuilt() {
-    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, List.of(), false);
+  public RestoreJob retriedAt(final long tick) {
+    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, rebuilds, arms, tick);
+  }
+
+  public RestoreJob armed() {
+    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, List.of(), false, 0L);
   }
 
   public RestoreJob joinedWith(final RestoreJob later) {
@@ -71,11 +76,12 @@ public record RestoreJob(
         afterFailsafe || later.afterFailsafe,
         afterRearm || later.afterRearm,
         List.copyOf(chunked),
-        rollPending || later.rollPending);
+        arms || later.arms,
+        Math.max(retryAt, later.retryAt));
   }
 
-  public boolean rebuildsNext() {
-    return chunks.isEmpty() && !rebuilds.isEmpty();
+  public boolean armsNext() {
+    return chunks.isEmpty() && arms;
   }
 
   public List<ChunkPos> rebuildChunks() {
@@ -88,10 +94,10 @@ public record RestoreJob(
 
   public RestoreJob advanced() {
     return new RestoreJob(
-        site, chunks.subList(1, chunks.size()), afterFailsafe, afterRearm, rebuilds, rollPending);
+        site, chunks.subList(1, chunks.size()), afterFailsafe, afterRearm, rebuilds, arms, retryAt);
   }
 
   public boolean isDone() {
-    return chunks.isEmpty() && rebuilds.isEmpty();
+    return chunks.isEmpty() && !arms;
   }
 }

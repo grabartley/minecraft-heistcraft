@@ -66,7 +66,8 @@ public final class VaultLootRoll {
             .build(LootContextTypes.CHEST);
     final List<ItemStack> rolled =
         new ArrayList<>(
-            table.generateLoot(parameters, ShareSeed.of(site.key(), box.asLong(), owner)));
+            table.generateLoot(
+                parameters, ShareSeed.of(site.key(), site.runs(), box.asLong(), owner)));
     if (kind == DepositBoxKind.TOP) {
       rolled.addAll(prize(world, site, box, player));
     }
@@ -88,6 +89,10 @@ public final class VaultLootRoll {
                 .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(box))
                 .add(LootContextParameters.THIS_ENTITY, player)
                 .build(LootContextTypes.CHEST),
-            InteriorRoll.seed(world.getSeed(), site.key(), site.runs()) ^ PRIZE_SALT);
+            prizeSeed(world.getSeed(), site.key(), site.runs(), box));
+  }
+
+  static long prizeSeed(final long worldSeed, final long site, final int run, final BlockPos box) {
+    return InteriorRoll.seed(worldSeed, site, run) ^ PRIZE_SALT ^ box.asLong();
   }
 }

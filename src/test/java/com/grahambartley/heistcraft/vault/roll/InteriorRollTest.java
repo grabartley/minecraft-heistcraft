@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +19,22 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 class InteriorRollTest {
+
+  private static final Map<Integer, Integer> FILLED_POSTS =
+      Map.ofEntries(
+          Map.entry(0, 0),
+          Map.entry(1, 1),
+          Map.entry(2, 2),
+          Map.entry(3, 2),
+          Map.entry(4, 3),
+          Map.entry(5, 3),
+          Map.entry(6, 4),
+          Map.entry(7, 5),
+          Map.entry(8, 5),
+          Map.entry(9, 6),
+          Map.entry(10, 6),
+          Map.entry(11, 7),
+          Map.entry(12, 8));
 
   private static final int SEEDS = 500;
 
@@ -152,7 +169,8 @@ class InteriorRollTest {
         clearedPosts +=
             (int) roomPosts.stream().filter(picks.get(index).cleared()::contains).count();
       }
-      assertEquals((posts * 6 + 9) / 10, posts - clearedPosts);
+      assertTrue(FILLED_POSTS.containsKey(posts), "No expected count for " + posts + " posts");
+      assertEquals(FILLED_POSTS.get(posts), posts - clearedPosts);
     }
   }
 
@@ -201,8 +219,6 @@ class InteriorRollTest {
     for (int roll = 0; roll < SEEDS; roll++) {
       seen.add(InteriorRoll.boxesWanted(today, random));
     }
-    assertEquals(
-        IntStream.rangeClosed(fewest, most).boxed().collect(java.util.stream.Collectors.toSet()),
-        seen);
+    assertEquals(IntStream.rangeClosed(fewest, most).boxed().collect(Collectors.toSet()), seen);
   }
 }

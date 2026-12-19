@@ -84,7 +84,7 @@ public final class VaultChunkGameTest implements FabricGameTest {
     final BlockPos floor = site.entrance();
     VaultSites.of(world).put(site);
     FailsafeCells.of(world).addFloor(site.key(), floor, Blocks.GOLD_BLOCK.getDefaultState());
-    VaultRestoration.afterRearm(world, site);
+    VaultRestoration.rearm(world, site);
     context.assertTrue(
         !world.isChunkLoaded(floor), "Starting a restore should not load anything on the spot");
     TestWaits.when(

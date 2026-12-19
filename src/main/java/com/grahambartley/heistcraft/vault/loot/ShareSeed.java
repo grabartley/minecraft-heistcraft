@@ -9,8 +9,9 @@ public final class ShareSeed {
 
   private ShareSeed() {}
 
-  public static long of(final long site, final long box, final UUID owner) {
+  public static long of(final long site, final int run, final long box, final UUID owner) {
     long seed = stir(site);
+    seed = stir(seed ^ run);
     seed = stir(seed ^ box);
     seed = stir(seed ^ owner.getMostSignificantBits());
     return stir(seed ^ owner.getLeastSignificantBits());

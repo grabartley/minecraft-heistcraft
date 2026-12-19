@@ -231,7 +231,7 @@ straight away with no restart.
 | `failsafesEnabled` | On | Off stops the traps. Bells still ring |
 | `failsafeWarningSeconds` | 30 | The warning before a trap starts, from 5 to 120 seconds |
 | `failsafeLavaDestroysItems` | On | Off moves items caught in failsafe lava to a box only their owner can open |
-| `rearmDays` | 7 | Days until a robbed vault re-arms, from 0 to 100, where 0 never re-arms |
+| `rearmDays` | 7 | Days until a robbed vault re-arms, from 0 to 100, where 0 never re-arms. It waits until no player is within 32 blocks |
 | `perPlayerLoot` | On | Off gives each box one shared roll |
 | `vaultLootScale` | 100 | How much vault boxes pay, from 25 to 400% |
 | `drillEnabled` | On | Off stops thermal drills working and stops them being sold |

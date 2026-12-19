@@ -121,15 +121,22 @@ class ExplosivesTest {
         "sticky_bomb",
         "detonator"
       })
-  @DisplayName("every explosive has a flat item model and a 16 pixel sprite")
-  void modelsAndSprites(final String name) throws Exception {
+  @DisplayName("every explosive is a 3d model whose textures all exist")
+  void modelsAreThreeDimensional(final String name) throws Exception {
     final Path assets = Path.of("src/main/resources/assets/heistcraft");
-    final String model = Files.readString(assets.resolve("models/item/" + name + ".json"));
-    assertTrue(model.contains("minecraft:item/generated"), name);
-    assertTrue(model.contains("heistcraft:item/" + name), name);
-    final var sprite =
-        javax.imageio.ImageIO.read(assets.resolve("textures/item/" + name + ".png").toFile());
-    assertEquals(16, sprite.getWidth());
-    assertEquals(16, sprite.getHeight());
+    final var model =
+        com.google.gson.JsonParser.parseString(
+                Files.readString(assets.resolve("models/item/" + name + ".json")))
+            .getAsJsonObject();
+    assertTrue(model.getAsJsonArray("elements").size() > 1, name);
+    for (final var texture : model.getAsJsonObject("textures").entrySet()) {
+      final String id = texture.getValue().getAsString();
+      if (id.startsWith("minecraft:")) {
+        continue;
+      }
+      assertTrue(id.startsWith("heistcraft:item/arms/"), id);
+      final Path png = assets.resolve("textures/" + id.substring("heistcraft:".length()) + ".png");
+      assertTrue(Files.exists(png), id);
+    }
   }
 }

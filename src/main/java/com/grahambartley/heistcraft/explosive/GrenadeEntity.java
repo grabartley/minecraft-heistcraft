@@ -10,6 +10,7 @@ import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -18,7 +19,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class GrenadeEntity extends ThrownItemEntity {
+public class GrenadeEntity extends ThrownItemEntity implements ThrownProp {
 
   public static final double BOUNCE = 0.35;
   public static final double SKID = 0.6;
@@ -29,6 +30,7 @@ public class GrenadeEntity extends ThrownItemEntity {
   private static final String KEY_FUSE = "fuse";
   private static final String KEY_RESTING = "resting";
 
+  private final ThrownSpin spin = new ThrownSpin();
   private int fuse;
   private boolean resting;
 
@@ -68,10 +70,34 @@ public class GrenadeEntity extends ThrownItemEntity {
         setVelocity(Vec3d.ZERO);
       }
     }
+    if (getWorld().isClient) {
+      spin.advance(getPos().subtract(prevX, prevY, prevZ), supported());
+    }
     if (getWorld() instanceof ServerWorld world && !isRemoved() && --fuse <= 0) {
       discard();
       grenade().ifPresent(kind -> GrenadeBursts.burst(kind, world, getPos(), this, getOwner()));
     }
+  }
+
+  @Override
+  public void onSpawnPacket(final EntitySpawnS2CPacket packet) {
+    super.onSpawnPacket(packet);
+    spin.aim(getVelocity());
+  }
+
+  @Override
+  public ThrownSpin spin() {
+    return spin;
+  }
+
+  @Override
+  public boolean liesOnItsSide() {
+    return true;
+  }
+
+  @Override
+  public Optional<Vec3d> stuckFacing() {
+    return Optional.empty();
   }
 
   private boolean supported() {

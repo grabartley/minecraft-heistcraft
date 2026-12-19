@@ -708,31 +708,64 @@ Guns, stealth weapons and explosives work on every living mob in the game, vanil
 
 #### Guns
 
-HeistCraft's guns are modern: cartridges and quick reloads, on the same model as Nightborn's guns. They are quick to pick up: use fires, R reloads and sneak aims, and nothing else needs learning to shoot. Every stat below is the default in that gun's data file, `heistcraft:guns/<gun>.json`, so the data file is the one place a gun is defined.
+HeistCraft's guns are modern: cartridges and quick reloads, on the same model as Nightborn's guns. They handle the way guns do in modern shooters and in the leading Minecraft gun mods: attack fires, holding use aims down the sights, and R reloads. A gun can be fired from the hip or aimed, and each looks, moves and shoots differently. Every stat below is the default in that gun's data file, `heistcraft:guns/<gun>.json`, so the data file is the one place a gun is defined.
 
 | Requirement | Statement |
 |---|---|
-| GUN-1 | A shot is a fast projectile, never an instant hit. It flies at 8 blocks a tick from a pistol, a revolver or a submachine gun and 12 from a carbine or rifle, falls 0.01 blocks a tick per tick, stops at the first solid block, and never breaks a block. Shotgun pellets fly at 6 |
+| GUN-1 | A shot is a fast projectile, never an instant hit. It flies at 8 blocks a tick from a pistol, a revolver or a submachine gun and 12 from a carbine or rifle, falls 0.01 blocks a tick per tick, stops at the first solid block not in `gb_guns:penetrable` (AIM-13), and never breaks a block. Shotgun pellets fly at 6 |
 | GUN-2 | A shot deals full damage out to its true range, then falls evenly to nothing at its spent range |
-| GUN-3 | Use fires. Holding use fires again at the gun's fire interval on an automatic gun, and once per press on the others |
-| GUN-4 | Holding sneak aims: the view zooms by 1.15 times, or by the optic's zoom, and spread drops to the steady value at once. Otherwise spread is steady after the shooter has stood still for 10 ticks, and moving while they move, jump, or for 20 ticks after being hit, as in Nightborn's GEAR-15 |
+| GUN-3 | Attack fires. Holding attack fires again at the gun's fire interval on an automatic gun, and once per press on the others |
+| GUN-4 | Aiming and hip fire follow AIM-1 to AIM-14 below. Spread is the gun's aimed value while it is aimed and its hip value while it is not, adjusted by AIM-3, AIM-5 and AIM-6. It is the moving value while the shooter moves unaimed, while they jump, and for 20 ticks after being hit, aimed or not, as in Nightborn's GEAR-15 |
 | GUN-5 | Each shot kicks the view up by the gun's recoil, which settles back over 6 ticks |
-| GUN-6 | One-handed guns fire from either hand. Two-handed guns fire only while the other hand is empty |
+| GUN-6 | A one-handed gun fires from the main hand, or from the other hand when the main hand holds a one-handed gun too (AIM-11). Two-handed guns fire only while the other hand is empty |
 | GUN-7 | A hit on the head zone (Nightborn's GORE-7) deals 1.5 times damage, or 2 times from a marksman rifle |
 | GUN-8 | A shot costs 1 durability. Guns are mended with iron ingots or by combining two of the same gun |
 | GUN-9 | `gunDamage` scales every gun's damage, 100% by default |
 
-| Gun | Hands | Feeds | Damage | Fire interval | True and spent range | Spread steady and moving | Recoil | Reload, partial and empty | Heard at | Durability |
+| Gun | Hands | Feeds | Damage | Fire interval | True and spent range | Spread aimed, hip and moving | Recoil | Reload, partial and empty | Heard at | Durability |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Service pistol | One | 12 pistol rounds | 6 | 4 ticks, semi | 24 and 48 | 1° and 5° | 2° | 1.2 s and 1.6 s | 48 | 600 |
-| Pocket pistol | One | 2 pistol rounds by hand | 7 | 6 ticks, semi | 10 and 24 | 2° and 6° | 3° | 2.0 s for both | 40 | 300 |
-| Revolver | One | 6 pistol rounds, by hand or speedloader | 10 | 10 ticks, semi | 28 and 56 | 0.5° and 5° | 6° | 0.6 s a round, 1.5 s with a speedloader | 56 | 800 |
-| Pump shotgun | Two | 6 shells by hand | 8 pellets of 2.5, in an 8° cone | 16 ticks, pump | 6 and 20 | 8° and 12° cone | 8° | 0.7 s a shell | 64 | 500 |
-| Submachine gun | Two | 30 pistol rounds | 3 | 2 ticks, automatic | 16 and 32 | 3° and 8° | 1° a shot | 1.8 s and 2.4 s | 56 | 900 |
-| Carbine | Two | 20 rifle rounds | 8 | Bursts of 3, 2 ticks apart, 8 ticks between bursts | 40 and 80 | 0.5° and 4° | 2° a shot | 2.0 s and 2.6 s | 64 | 900 |
-| Marksman rifle | Two | 5 rifle rounds | 18 | 30 ticks, bolt | 96 and 192 | 0.1° aimed, 6° moving | 10° | 2.5 s and 3.2 s | 80 | 500 |
+| Service pistol | One | 12 pistol rounds | 6 | 4 ticks, semi | 24 and 48 | 1°, 3° and 5° | 2° | 1.2 s and 1.6 s | 48 | 600 |
+| Pocket pistol | One | 2 pistol rounds by hand | 7 | 6 ticks, semi | 10 and 24 | 2°, 4° and 6° | 3° | 2.0 s for both | 40 | 300 |
+| Revolver | One | 6 pistol rounds, by hand or speedloader | 10 | 10 ticks, semi | 28 and 56 | 0.5°, 3° and 5° | 6° | 0.6 s a round, 1.5 s with a speedloader | 56 | 800 |
+| Pump shotgun | Two | 6 shells by hand | 8 pellets of 2.5 | 16 ticks, pump | 6 and 20 | 6°, 8° and 12° cone | 8° | 0.7 s a shell | 64 | 500 |
+| Submachine gun | Two | 30 pistol rounds | 3 | 2 ticks, automatic | 16 and 32 | 2°, 4° and 8° | 1° a shot | 1.8 s and 2.4 s | 56 | 900 |
+| Carbine | Two | 20 rifle rounds | 8 | Bursts of 3, 2 ticks apart, 8 ticks between bursts | 40 and 80 | 0.5°, 3° and 5° | 2° a shot | 2.0 s and 2.6 s | 64 | 900 |
+| Marksman rifle | Two | 5 rifle rounds | 18 | 30 ticks, bolt | 96 and 192 | 0.1°, 5° and 8° | 10° | 2.5 s and 3.2 s | 80 | 500 |
 
 Against the Counting Order (Clerk 12 health, Bellringer 16, Turnkey 24 with 2 armour, Bailiff 44 with 14 armour and 4 armour toughness): a service pistol drops a Clerk in 2 body shots and a Bellringer in 1 headshot and 2 body shots. Under vanilla's armour rule a Bailiff takes 15 pistol body shots, or 6 armour-piercing carbine rounds (armour-piercing rounds count his armour as a quarter).
+
+#### Aiming Down The Sights And Handling
+
+These are the mechanics modern shooters share, as Call of Duty, Battlefield, Apex Legends, Counter-Strike and Valorant work them, and as the leading Minecraft gun mods (Timeless and Classics Zero, MrCrayfish's Gun Mod and Vic's Point Blank) map them to Minecraft's keys. All of it lives in the shared `guns` module (LINK-1), so Nightborn's guns handle the same way once they move onto it (grabartley/minecraft-nightborn#632). Each gun's values are in its data file. Every gun in this section and in Stealth Weapons and Fun And Utility Guns follows it.
+
+| Gun | Aim time | Move speed aimed | Sprint to fire | Draw |
+|---|---|---|---|---|
+| Service pistol, pocket pistol, revolver | 4 ticks | 100% | 3 ticks | 6 ticks |
+| Submachine gun | 5 ticks | 75% | 3 ticks | 10 ticks |
+| Pump shotgun | 6 ticks | 60% | 4 ticks | 10 ticks |
+| Carbine | 6 ticks | 50% | 5 ticks | 10 ticks |
+| Marksman rifle | 8 ticks | 40% | 6 ticks | 14 ticks |
+
+The tranquilliser pistol, paint marker, flare gun and redstone jammer use the service pistol's row and spread. The net launcher, harpoon gun and gas launcher use the pump shotgun's row and its spread. The Ledger Gun is a revolver.
+
+| Requirement | Statement |
+|---|---|
+| AIM-1 | With a gun in the main hand, attack fires and holding use aims down the sights. Releasing use stops aiming. `aimToggle` (UI-6) makes one press of use start aiming and the next stop. Attack and use never break, place or use a block or a creature while a gun is in the main hand |
+| AIM-2 | An interact key, rebindable, O by default, uses the block or creature the player looks at as an empty hand would, so a player with a gun out can open a door, press a button or pick up a body. It stands in for use in every gesture, held or sneaking ones too: sneak and interact picks up or puts down a body (QUIET-4), and holding interact pickpockets (COOP-5). Knocking (KNOCK-1) needs an empty hand |
+| AIM-3 | Aiming raises the gun to the eye over the gun's aim time, longer by 1 tick with a 4x scope or 2 ticks with an 8x scope. Over that time the view zooms to 1.25 times, or to the optic's zoom, and spread moves evenly from the hip value to the aimed value. Lowering takes the same time. A shot fired part way uses the spread reached so far |
+| AIM-4 | While aiming, the crosshair is hidden and the gun's sights or scope show where the shot goes. While not aiming, the crosshair shows the current spread and opens as it grows |
+| AIM-5 | While aiming, the shooter moves at the gun's aimed move speed and cannot sprint. Walking while aimed doubles the aimed spread, still never more than the hip value |
+| AIM-6 | Each hip shot adds 0.5° of spread, up to the gun's moving value, and spread shrinks back by 4° a second. Aimed shots add none. A shotgun's pellet cone grows and shrinks the same way |
+| AIM-7 | Each shot kicks the view up by the gun's recoil (GUN-5) and to one side by a random amount up to a quarter of it. Upward kick is the same every shot, so it can be learned and pulled down. Sneaking scales both by 0.75 |
+| AIM-8 | While sprinting, the gun is lowered. Pressing attack or use stops the sprint, and the gun fires or aims once its sprint to fire time has passed |
+| AIM-9 | A gun cannot fire for its draw time after it is selected or picked up into the hand. Switching away is instant |
+| AIM-10 | Aimed through a 4x or 8x scope, the view sways slowly. Holding the sprint key while aimed holds the breath, since sprinting is not possible while aimed: the sway stops for up to 5 seconds, then returns, and breath cannot be held again for 3 seconds |
+| AIM-11 | With a one-handed gun in each hand, attack fires the main hand gun and use fires the other. Neither can be aimed, and each keeps its own hip spread |
+| AIM-12 | Attack with an empty gun plays a dry click, and a second press starts a reload. With a gun in each hand (AIM-11), use does the same for the other hand's gun, and clears its jam. R reloads the main hand gun first, then the other |
+| AIM-13 | A shot passes through a block in the `gb_guns:penetrable` tag, which holds glass, glass panes, leaves, the vanilla wooden doors, trapdoors, fences and gates, and this mod's wood and glass door and hatch styles, losing 20% of its damage each time, through at most 2. It breaks nothing. Every other block stops it (GUN-1). A breaching shell's slug stops at the first door it hits (LOCK-20) |
+| AIM-14 | An inspect key, rebindable, I by default, plays the gun's inspect clip. A bash key, rebindable, Y by default, strikes with the gun for 3 damage from a one-handed gun or 4 from a two-handed one, with knockback, once every 20 ticks |
+
+**Not supported:** switching a gun's fire mode, since each gun is built for one; aim assist.
 
 #### How A Gun Feels
 
@@ -743,7 +776,7 @@ Every gun should be satisfying to fire. All of this lives in the shared `guns` m
 | FEEL-1 | Each shot shows a muzzle flash at the barrel, in first and third person, sized by the gun. A flash hider or suppressor removes it |
 | FEEL-2 | A gun that ejects a casing throws one to the side on each shot, or on each pump or bolt for those guns, and a revolver drops its spent casings on reload. A casing bounces, clinks on the block it lands on and fades after 3 seconds |
 | FEEL-3 | A shot that hits a block plays an impact sound and throws particles that fit the block's material: stone chips, wood splinters, metal sparks with a ricochet, glass, dirt or sand puffs, and a splash on water |
-| FEEL-4 | A hit on a creature or player plays a short hit confirm sound to the shooter and marks the crosshair for 6 ticks, with a stronger version for a headshot and another for a kill |
+| FEEL-4 | A hit on a creature or player plays a short hit confirm sound to the shooter and marks the crosshair for 6 ticks, with a stronger version for a headshot and another for a kill. While aiming, the mark shows at the centre of the screen |
 | FEEL-5 | Each shot shakes the shooter's view a little, scaled by the gun's recoil, on top of the kick in GUN-5. Explosions shake the view of players near them. `cameraShake` (UI-6) sets how strong it is |
 | FEEL-6 | A shot passing within 2 blocks of a player who did not fire it plays a near-miss crack to that player |
 | FEEL-7 | A shot fired under a roof has a short, tight echo. One fired in the open has a long tail. The far fire sound (ART-3) is what players beyond 32 blocks hear |
@@ -769,7 +802,7 @@ Each fires one round and reloads in 2 seconds unless stated.
 |---|---|---|---|---|
 | GUN-14 | Redstone jammer | Jammer dart: a redstone, a copper ingot and an arrow make 2 | Cuts all redstone power within 6 blocks of where the dart lands for 600 ticks: lamps go dark, shutters and tripwires stop. A guard who sees a lit lamp go dark (AWARE-3) raises heat to stirring | Journeyman |
 | GUN-15 | Net launcher | Net: 4 string and a slimeball | Pins a target for 80 ticks within 16 blocks. A boss is slowed by 50% instead | Expert |
-| GUN-16 | Harpoon gun | Harpoon: an iron ingot and a string, picked back up | Within 24 blocks, pulls a creature no wider than 2 blocks, an item or a loot bag towards the shooter at 0.8 blocks a tick. Fired at a block, then used on a second block within 24, it strings a zipline that carries a player at 0.6 blocks a tick for 120 seconds | Expert |
+| GUN-16 | Harpoon gun | Harpoon: an iron ingot and a string, picked back up | Within 24 blocks, pulls a creature no wider than 2 blocks, an item or a loot bag towards the shooter at 0.8 blocks a tick. Fired at a block, then at a second block within 24, it strings a zipline that carries a player at 0.6 blocks a tick for 120 seconds | Expert |
 | GUN-17 | Paint marker | A dye makes 8 paint pellets. Holds 16 | Marks a creature for `markSeconds` (PLAN-5) | Apprentice |
 | GUN-18 | Flare gun | Flare: a paper, a gunpowder and a glowstone dust make 2 | The flare lights its landing spot at level 15 for 30 seconds and gives Glowing to creatures within 6 blocks. A watcher that sees it (AWARE-3) from within 8 blocks is blinded for 2 seconds (AWARE-10) | Novice |
 | GUN-19 | Gas launcher | Sleep gas grenades (BOOM-4) | Throws a grenade 32 blocks | Expert |
@@ -810,22 +843,22 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 |---|---|
 | AMMO-1 | A gun stores, on the item, its loaded rounds, the chambered round, its ammo type, its fitted mods and its wear, so all of it stays with the gun when it is dropped, traded or stored |
 | AMMO-2 | A gun holds its own rounds, up to the capacity in its table. There are no magazine items: the Magazine mod slot (extended, drum, quick release) is how a gun holds more or reloads faster. Rounds dropped on a gun in the inventory load it, as Nightborn fills a gun with gunpowder |
-| AMMO-3 | Reload is a rebindable key, R by default, which reloads any gun that is not full, or holding use with an empty gun. Reloading takes rounds of the gun's loaded type first, then any type that fits. A partial reload keeps the chambered round, so the gun holds one more |
+| AMMO-3 | Reload is a rebindable key, R by default, which reloads any gun that is not full, or a second press of attack on an empty gun (AIM-12). Reloading takes rounds of the gun's loaded type first, then any type that fits. A partial reload keeps the chambered round, so the gun holds one more |
 | AMMO-4 | A player cannot sprint while reloading. Sprinting stops a reload, and a reload of rounds by hand keeps the rounds already loaded. Firing stops a by-hand reload |
 | AMMO-5 | A reload takes from a chest rig first, then any carried item in the `c:ammo_carriers` tag, such as Nightborn's cartridge box, then the inventory |
-| AMMO-6 | The first `gunCleanShots` shots after cleaning, 60 by default, never jam. After that each shot may jam, at `gunJamStart` 2% rising by 1% a shot to `gunJamMax` 15%. A jam clicks, and use clears it in 20 ticks. `gunJamsEnabled` turns jams off |
-| AMMO-7 | Gun oil is made from a glass bottle, a kelp and a coal, with 16 uses. Held in the other hand, it clears all wear in 60 ticks for one use. Any item in the `c:tools/gun_cleaning` tag, such as Nightborn's cleaning kit, does the same |
+| AMMO-6 | The first `gunCleanShots` shots after cleaning, 60 by default, never jam. After that each shot may jam, at `gunJamStart` 2% rising by 1% a shot to `gunJamMax` 15%. A jam clicks, and attack clears it in 20 ticks. `gunJamsEnabled` turns jams off |
+| AMMO-7 | Gun oil is made from a glass bottle, a kelp and a coal, with 16 uses. Held in the main hand with the gun in the other hand, holding use for 60 ticks clears all wear, for one use. Any item in the `c:tools/gun_cleaning` tag, such as Nightborn's cleaning kit, does the same |
 | AMMO-8 | A suppressor lasts 150 shots, then becomes a worn suppressor that does nothing until it is rebuilt at the bench with 2 iron ingots |
 | AMMO-9 | A gun that goes fully under water jams on its next shot. Rain does nothing |
 | AMMO-10 | The tooltip shows rounds loaded and capacity, the ammo type and the fitted mods. A bar under the durability bar shows wear |
 | AMMO-11 | While a gun is held, a counter beside the hotbar shows rounds loaded, capacity, the ammo type and the rounds of that type carried. It turns red with 25% or less loaded, and shows the reload key when empty. Text and colour both carry it (A11Y-1) |
-| AMMO-12 | The first time a player holds a gun, the action bar names its controls with the player's own keys: fire, aim and reload. It shows once per player, and the guidebook (5.36) repeats it |
+| AMMO-12 | The first time a player holds a gun, the action bar names its controls with the player's own keys: fire, aim, reload, interact, inspect and bash. It shows once per player, and the guidebook (5.36) repeats it |
 
 `gunsEnabled` turns guns off: off, guns, ammo and gun mods leave the recipes and the Fence's shelf.
 
 **Not supported:** a shot that hits instantly; a shot that breaks a block; knocking out, sleeping, netting or wiring a boss; magazine items; a separate screen for loading or fitting mods.
 
-**Enforcement:** the server owns every shot, hit, jam, reload and explosion. A client draws the view kick, the zoom and the shot it is told about.
+**Enforcement:** the server owns every shot, hit, jam, reload and explosion. A client draws the view kick, the zoom, the sway and the shot it is told about. For aiming, the client sends only when the player starts and stops aiming. The server times the aim itself (AIM-3) and works out spread and move speed from it, never from a value the client sends.
 
 ### 5.9 Build And Mod A Gun At The Gunsmith's Bench
 
@@ -848,24 +881,24 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 | Muzzle | Heavy suppressor | Heard at 4 blocks, or 6 from a rifle. 90% damage. Wears out after 300 shots | Carbine, marksman rifle | Fence |
 | Muzzle | Compensator | 60% recoil. Heard 8 blocks further | Service pistol, shotgun, SMG, carbine | Bench-made: 2 iron ingots, a copper ingot |
 | Muzzle | Flash hider | No muzzle flash, so a guard more than 16 blocks away who did not see the shooter cannot place them | Carbine, marksman rifle | Bench-made: 2 iron ingots, a coal |
-| Muzzle | Choke | 60% cone | Shotgun | Bench-made: 2 iron ingots |
-| Optic | Red dot | Steady spread 70% | All but the pocket pistol | Bench-made: an iron ingot, a glass pane, a redstone |
+| Muzzle | Choke | Pellet cone 60%, aimed, hip and moving | Shotgun | Bench-made: 2 iron ingots |
+| Optic | Red dot | Aimed spread 70% | All but the pocket pistol | Bench-made: an iron ingot, a glass pane, a redstone |
 | Optic | 4x scope | Aim zoom 4 times | Revolver, carbine, marksman rifle | Fence |
 | Optic | 8x scope | Aim zoom 8 times | Marksman rifle | Fence |
 | Optic | Sculk lens | Aim zoom 2 times. While aiming, outlines living creatures within 16 blocks through walls | Carbine, marksman rifle | Fence |
-| Underbarrel | Laser | Moving spread 60%. A watcher who sees the beam (AWARE-3) is alerted to the shooter (AWARE-6) | Service pistol, shotgun, SMG, carbine | Bench-made: an iron nugget, a redstone, a glass pane |
-| Underbarrel | Flashlight | Sneak and use toggles a light of level 12 ahead. Shone at a watcher within 8 blocks, blinds it for 20 ticks (AWARE-10) | Service pistol, shotgun, SMG, carbine | Bench-made: an iron ingot, a glowstone dust |
+| Underbarrel | Laser | Hip and moving spread 60%. A watcher who sees the beam (AWARE-3) is alerted to the shooter (AWARE-6) | Service pistol, shotgun, SMG, carbine | Bench-made: an iron nugget, a redstone, a glass pane |
+| Underbarrel | Flashlight | The interact key (AIM-2), pressed while looking at nothing it could use, toggles a light of level 12 ahead. Shone at a watcher within 8 blocks, blinds it for 20 ticks (AWARE-10) | Service pistol, shotgun, SMG, carbine | Bench-made: an iron ingot, a glowstone dust |
 | Underbarrel | Grip | 75% recoil | Shotgun, SMG, carbine | Bench-made: 2 sticks, a leather |
-| Underbarrel | Bayonet | Melee with the gun deals 6 | Shotgun, carbine | Bench-made: an iron ingot, an iron nugget |
+| Underbarrel | Bayonet | Bash (AIM-14) deals 6 | Shotgun, carbine | Bench-made: an iron ingot, an iron nugget |
 | Magazine | Extended | 150% capacity: pistol 18, SMG 45, carbine 30, rifle 8 | Service pistol, SMG, carbine, marksman rifle | Bench-made: 3 iron ingots |
 | Magazine | Drum | 200% capacity. Reloads take 150% as long, and the holder moves at 90% | SMG, carbine | Fence |
 | Magazine | Quick release | Reloads take 70% as long | Service pistol, SMG, carbine | Fence |
 | Barrel | Long | 130% true and spent range. Heard 8 blocks further | Revolver, shotgun, carbine, marksman rifle | Bench-made: a long barrel |
 | Barrel | Short | 70% true and spent range. Counts as concealed (Stock: Folding) | Revolver, shotgun | Bench-made: a short barrel |
-| Barrel | Match grade | Steady spread 50% | Carbine, marksman rifle | Fence |
+| Barrel | Match grade | Aimed spread 50% | Carbine, marksman rifle | Fence |
 | Stock | Folding | The gun is concealed: holding it adds no suspicion (WAYS-5) until it is fired or aimed | Service pistol, shotgun, SMG | Bench-made: 2 iron ingots |
 | Stock | Padded | 70% recoil | Shotgun, carbine, marksman rifle | Bench-made: a stock, a wool |
-| Stock | Marksman | Steady spread 70%, aim zoom plus 0.5 | Carbine, marksman rifle | Fence |
+| Stock | Marksman | Aimed spread 70%, aim zoom plus 0.5 | Carbine, marksman rifle | Fence |
 | Finish | Gold, netherite, camo, engraved | Looks only | All | Bench-made: 4 of the material, or a green and a brown dye for camo, an amethyst shard for engraved |
 | Finish | Vault Crown | Looks only. Gold with the crown's crest | All | The Black Treasury only |
 
@@ -1787,7 +1820,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-3 | A change to a server-owned value is sent to the server rather than applied locally |
 | UI-4 | A non-operator on a dedicated server sees current values, cannot change server-owned ones, and is shown why rather than having input silently discarded |
 | UI-5 | Numeric inputs are constrained to the same ranges the configuration enforces, and a rejected value is reported clearly |
-| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18), and `cameraShake` (FEEL-5, 100% by default, from 0 to 100%) are client state |
+| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18), `cameraShake` (FEEL-5, 100% by default, from 0 to 100%) and `aimToggle` (AIM-1, off by default) are client state |
 | UI-7 | The mod runs correctly with none of Mod Menu, EMI, or JEI installed, and with any combination of them |
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
@@ -1961,7 +1994,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Each enemy's state, and when its attack lands | Plays that state's animation |
 | Every watcher's awareness of every player, and what a watcher sees | Draws the awareness markers and wedges and plays their sounds from what it is sent |
 | Suspicion, casing, plans, crews, roles, shares, wanted levels, and each run's interior | Draws the suspicion reading, the Blueprint map, the plan screen, pings, the wanted bells, and the heist summary from what it is sent |
-| Every shot, hit, jam, reload, explosion, fitted mod, and limb roll, every bench recipe, and every structure repair | Draws the gun, its pose and mods, the view kick and zoom, shots, smoke, muzzle flash, casings, impacts, hit marks, shake, the ammo counter, and gore at its `goreLevel` |
+| Every shot, hit, jam, reload, explosion, fitted mod, and limb roll, every bench recipe, and every structure repair | Draws the gun, its pose and mods, the view kick, zoom, sway and crosshair spread, shots, smoke, muzzle flash, casings, impacts, hit marks, shake, the ammo counter, and gore at its `goreLevel`, and sends when it starts and stops aiming |
 | Each job's route and heat, contracts, and reputation | Draws the contract board and the Fence's contacts from what it is sent |
 
 | Requirement | Statement |
@@ -2084,6 +2117,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-8 | Camera shake (FEEL-5) can be turned down or off with `cameraShake` (UI-6), and no gun effect flashes the whole screen |
 | A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off. The awareness markers and wedges have their own client options (AWARE-18) |
 | A11Y-7 | Every player-facing string ships in English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese, with the same keys, placeholders and line breaks in each |
+| A11Y-9 | With `aimToggle` (UI-6) on, aiming never needs a button held |
 
 ### Compatibility
 
@@ -2111,7 +2145,7 @@ Guns, gore and awareness are written once, in the shared library repo, `grabartl
 
 | Requirement | Statement |
 |---|---|
-| LINK-1 | The shared `guns` module holds what every gun does: projectile shots, damage falloff, spread, recoil, aiming, ammo and wear stored on the item, reloading and the reload key, the ammo counter, fitting mods in the inventory, jams, cleaning, mod slots, how a gun feels (FEEL-1 to FEEL-7) and the gun data file format. Nightborn's black-powder guns and HeistCraft's modern guns are both data files on it. Nightborn's priming, ramming and fouling are its own settings in that data, not separate code |
+| LINK-1 | The shared `guns` module holds what every gun does: projectile shots, damage falloff, spread, recoil, aiming down the sights and hip fire with the controls and keys of AIM-1 to AIM-14, ammo and wear stored on the item, reloading and the reload key, the ammo counter, fitting mods in the inventory, jams, cleaning, mod slots, how a gun feels (FEEL-1 to FEEL-7) and the gun data file format. Nightborn's black-powder guns and HeistCraft's modern guns are both data files on it. Nightborn's priming, ramming and fouling are its own settings in that data, not separate code |
 | LINK-2 | The shared `gore` module holds body state, hit zones, severing, bleeding, wounds, crawling, splatter and the gore client option. Nightborn's own rules (its GORE-13 to GORE-16) stay in Nightborn, on hooks the module provides |
 | LINK-3 | Each mod nests the shared modules it uses with Loom's `include`. With both mods installed, Fabric loads one copy of each module |
 | LINK-4 | Because both mods run on one `guns` module, ammo, carriers, cleaning tools and silver rounds work across both mods with no tags of their own. The item tags `c:ammunition`, `c:ammunition/silver`, `c:ammo_carriers`, `c:tools/gun_cleaning` and `c:tools/guns` are still shipped, so other mods can join in |
@@ -2137,7 +2171,7 @@ Every model and animation is authored in the bbmodel MCP, to the same bar as the
 | Requirement | Statement |
 |---|---|
 | ART-1 | Every gun is a 3D model with a first-person and a third-person pose, and every fitted mod is its own part on that model (5.9) |
-| ART-2 | Every gun has clips for draw, idle, fire, reload partial, reload empty, jam and clear, aim in and aim out, and cleaning. Each plays on the gun, on the arms in first person, and on the whole player body in third person, so others see a player aim, fire, kick back and reload. A two-handed gun is held in both hands |
+| ART-2 | Every gun has clips for draw, hip idle, aimed idle, walking hip and aimed, sprint with the gun lowered, aim in and aim out, fire from the hip, fire aimed, reload partial, reload empty, dry click, jam and clear, inspect, bash and cleaning. A gun whose slide or bolt locks back when empty has an empty idle. With a one-handed gun in each hand (AIM-11), each hand has its own idle, fire and reload, and holding the breath (AIM-10) has a short steadying clip. Hip and aimed clips differ: from the hip the gun is held at the chest, aimed it is raised to the eye with the sights lined up. Each plays on the gun, on the arms in first person, and on the whole player body in third person, so others see a player aim, fire, kick back and reload. A two-handed gun is held in both hands |
 | ART-3 | Every gun has its own realistic fire sound, recorded from or modelled on the real kind of gun, a suppressed fire sound, a dry click, and one sound per reload step. A fire sound has a near and a far version, blended by distance, and an enclosed and an open echo (FEEL-7). Impacts by material, casings, the hit confirm and the near-miss crack (FEEL-2 to FEEL-6) have their own sounds |
 | ART-4 | The tax wagon, its horses' harness, the armoured bullion cart, the guard cart, the Ledger Eye, the Counting Order hound, the museum relic case, the contract board, the Plan Board, the Gun Rack, the Planning Table, the Safe House Bed and the Gunsmith's Bench are 3D models |
 | ART-5 | Counting Order members get a knocked-out pose, a sleeping pose, a carried pose, a struggle clip for the fibre wire and a pickpocket reaction. The hound gets walk, sniff, bark, sleep and distracted clips. A downed player has a crawl clip |

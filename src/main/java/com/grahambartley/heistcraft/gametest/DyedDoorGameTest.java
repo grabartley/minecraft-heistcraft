@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.block.DyedDoorBlock;
+import com.grahambartley.heistcraft.block.entity.DyedAnimatedLeafBlockEntity;
 import com.grahambartley.heistcraft.block.entity.DyedDoorBlockEntity;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.dye.DoorDyeing;
@@ -166,8 +167,27 @@ public final class DyedDoorGameTest implements FabricGameTest {
     loaded.read(nbt, context.getWorld().getRegistryManager());
 
     context.assertTrue(loaded.dye() == DoorDye.BROWN, "the colour should survive a save and load");
+
+    final DyedDoorBlockEntity onClient =
+        new DyedDoorBlockEntity(
+            door.posAt(0, 1), context.getWorld().getBlockState(door.posAt(0, 1)));
+    onClient.read(
+        saved.toInitialChunkDataNbt(context.getWorld().getRegistryManager()),
+        context.getWorld().getRegistryManager());
     context.assertTrue(
-        saved.getRenderData() == DoorDye.BROWN, "clients should be handed the colour to draw");
+        onClient.dye() == DoorDye.BROWN, "clients should be handed the colour to pick the block");
+
+    final DyedAnimatedLeafBlockEntity controller =
+        (DyedAnimatedLeafBlockEntity) context.getWorld().getBlockEntity(door.origin());
+    final DyedAnimatedLeafBlockEntity controllerOnClient =
+        new DyedAnimatedLeafBlockEntity(
+            door.origin(), context.getWorld().getBlockState(door.origin()));
+    controllerOnClient.read(
+        controller.toInitialChunkDataNbt(context.getWorld().getRegistryManager()),
+        context.getWorld().getRegistryManager());
+    context.assertTrue(
+        controllerOnClient.dye() == DoorDye.BROWN,
+        "clients should be handed the colour the leaf is drawn in");
     context.complete();
   }
 

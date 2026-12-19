@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.registry.DoorStyleResources;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -202,6 +203,20 @@ class LeafIndexTest {
     final LeafIndex index =
         LeafIndex.parse(style, new DoorStyleResources(style, null).readLeafIndex());
     assertFalse(index.pieces().isEmpty(), style);
+  }
+
+  @ParameterizedTest
+  @MethodSource("leafStyles")
+  @DisplayName("every piece a shipped leaf index has the game load has a model file, in every dye")
+  void everyPieceTheGameLoadsHasAModelFile(final String style) {
+    final List<Identifier> missing =
+        LeafIndex.parse(style, new DoorStyleResources(style, null).readLeafIndex())
+            .pieces()
+            .stream()
+            .filter(id -> !Files.isRegularFile(DoorStyleResources.model(id)))
+            .toList();
+
+    assertEquals(List.of(), missing, style + " asks for models that do not ship");
   }
 
   private static Identifier grown(final String piece) {

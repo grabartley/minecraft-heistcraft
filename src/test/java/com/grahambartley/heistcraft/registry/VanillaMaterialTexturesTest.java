@@ -8,6 +8,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.dye.DoorDye;
 import com.grahambartley.heistcraft.hatch.ModHatches;
@@ -24,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -448,7 +450,8 @@ class VanillaMaterialTexturesTest {
   }
 
   private static Path leafPiece(final String style, final String piece) {
-    return BLOCK_MODELS.resolve("leaf").resolve(style).resolve(piece + ".json");
+    return DoorStyleResources.model(
+        Identifier.of(HeistCraft.MOD_ID, "block/leaf/" + style + "/" + piece));
   }
 
   @ParameterizedTest(name = "{0}")

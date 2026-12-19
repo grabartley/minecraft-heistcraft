@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-01
 - **Amended by [ADR 0043](0043-a-parting-door-is-cut-at-the-sides-of-its-doorway.md):** the curtain keeps its colour in the same entities, tinted rather than drawn from a model per colour.
-- **Amended by [ADR 0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md):** the stained glass door is composed from a recipe. Its leaf index lists a set of pieces for each colour, and the leaf renderer draws the piece for the cell's dye. The model loading plugin and its per-pose colour models described below are gone. The colour no longer goes through Fabric render data: the leaf renderer reads it from the block entity, so the door no longer depends on the Fabric renderer API.
+- **Amended by [ADR 0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md):** the stained glass door is composed from a recipe. Its leaf index lists a set of pieces for each colour, and the leaf renderer draws the whole leaf in the dye its controller cell holds. The other cells still keep their dye for drops and pick block. The model loading plugin and its per-pose colour models described below are gone. The colour no longer goes through Fabric render data, and the curtain never used it either, since its renderer tints each cell from the block entity. So no dyed door depends on the Fabric renderer API any more.
 
 ## Context
 

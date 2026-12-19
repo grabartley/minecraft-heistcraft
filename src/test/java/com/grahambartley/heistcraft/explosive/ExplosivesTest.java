@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class ExplosivesTest {
@@ -109,34 +108,5 @@ class ExplosivesTest {
         Files.readString(
                 Path.of("src/main/resources/data/minecraft/tags/damage_type/is_explosion.json"))
             .contains("heistcraft:shrapnel"));
-  }
-
-  @ParameterizedTest
-  @ValueSource(
-      strings = {
-        "frag_grenade",
-        "flashbang",
-        "smoke_grenade",
-        "sleep_gas_grenade",
-        "sticky_bomb",
-        "detonator"
-      })
-  @DisplayName("every explosive is a 3d model whose textures all exist")
-  void modelsAreThreeDimensional(final String name) throws Exception {
-    final Path assets = Path.of("src/main/resources/assets/heistcraft");
-    final var model =
-        com.google.gson.JsonParser.parseString(
-                Files.readString(assets.resolve("models/item/" + name + ".json")))
-            .getAsJsonObject();
-    assertTrue(model.getAsJsonArray("elements").size() > 1, name);
-    for (final var texture : model.getAsJsonObject("textures").entrySet()) {
-      final String id = texture.getValue().getAsString();
-      if (id.startsWith("minecraft:")) {
-        continue;
-      }
-      assertTrue(id.startsWith("heistcraft:item/arms/"), id);
-      final Path png = assets.resolve("textures/" + id.substring("heistcraft:".length()) + ".png");
-      assertTrue(Files.exists(png), id);
-    }
   }
 }

@@ -2,7 +2,9 @@ package com.grahambartley.heistcraft.vault.kit.gear;
 
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -10,7 +12,6 @@ import net.minecraft.entity.MovementType;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -23,7 +24,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public class NoisemakerEntity extends ThrownItemEntity {
+public class NoisemakerEntity extends ThrownPropEntity {
 
   private static final String KEY_LANDED = "ringing_for";
   private static final float HIGH_PITCH = 1.6f;
@@ -66,6 +67,7 @@ public class NoisemakerEntity extends ThrownItemEntity {
   public void tick() {
     if (!isRinging()) {
       super.tick();
+      spinSinceLastTick(false);
       return;
     }
     baseTick();
@@ -98,6 +100,16 @@ public class NoisemakerEntity extends ThrownItemEntity {
     if (NoisemakerRing.doneAt(ringingFor)) {
       discard();
     }
+  }
+
+  @Override
+  public boolean liesOnItsSide() {
+    return false;
+  }
+
+  @Override
+  public Optional<Vec3d> stuckFacing() {
+    return isRinging() ? Optional.of(new Vec3d(0.0, 1.0, 0.0)) : Optional.empty();
   }
 
   @Override

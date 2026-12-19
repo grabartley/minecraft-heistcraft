@@ -35,11 +35,28 @@ import org.junit.jupiter.params.provider.ValueSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class VanillaMaterialTexturesTest {
 
-  private static final Path BLOCK_TEXTURES =
-      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
+  private static final Path TEXTURES =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures");
+  private static final Path BLOCK_TEXTURES = TEXTURES.resolve("block");
+  private static final Path ITEM_TEXTURES = TEXTURES.resolve("item");
+  private static final Path ITEM_MODELS =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/item");
+  private static final String ITEM_TILE = "heistcraft:item/arms/";
+  private static final String MOD_TEXTURE = "heistcraft:";
   private static final Path BLOCK_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/block");
   private static final String VANILLA_BLOCK = "minecraft:block/";
+  private static final Set<String> FLAT_BY_DESIGN =
+      Set.of(
+          "blueprint",
+          "deed",
+          "seal",
+          "fence_signet",
+          "survey_map",
+          "doorbell",
+          "counting_order_uniform",
+          "heist_mask",
+          "soft_boots");
   private static final String DYED_GLASS_SLOT = "#glass";
   private static final int WINDOW_LOW = 4;
   private static final int WINDOW_HIGH = 12;
@@ -624,5 +641,90 @@ class VanillaMaterialTexturesTest {
     }
 
     assertEquals(new TreeSet<>(KEPT_MOD_TEXTURES), shipped);
+  }
+
+  private static Stream<String> itemModels() throws IOException {
+    try (Stream<Path> files = Files.list(ITEM_MODELS)) {
+      return files
+          .map(file -> file.getFileName().toString().replace(".json", ""))
+          .sorted()
+          .toList()
+          .stream();
+    }
+  }
+
+  private static Stream<String> solidModels() throws IOException {
+    final List<String> solid = new ArrayList<>();
+    for (final String item : itemModels().toList()) {
+      if (modelAt(ITEM_MODELS.resolve(item + ".json")).has("elements")) {
+        solid.add(item);
+      }
+    }
+    return solid.stream();
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("itemModels")
+  @DisplayName(
+      "an item is a flat sprite only when it is a door, a paper, a doorbell or something worn")
+  void anItemIsFlatOnlyByDesign(final String item) throws IOException {
+    final String parent =
+        Optional.ofNullable(modelAt(ITEM_MODELS.resolve(item + ".json")).get("parent"))
+            .map(JsonElement::getAsString)
+            .orElse("");
+    final boolean flat = parent.endsWith("item/generated") || parent.endsWith("item/handheld");
+
+    assertEquals(item.endsWith("_door") || FLAT_BY_DESIGN.contains(item), flat, item);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("solidModels")
+  @DisplayName("a solid item model draws only textures that ship, and no leftover sprite")
+  void aSolidModelDrawsOnlyShippedTextures(final String item) throws IOException {
+    final JsonObject model = modelAt(ITEM_MODELS.resolve(item + ".json"));
+    assertTrue(elementsOf(model).count() > 1, item + " is flat");
+    final Set<String> drawn = new TreeSet<>();
+    for (final Map.Entry<String, JsonElement> texture :
+        model.getAsJsonObject("textures").entrySet()) {
+      final String id = texture.getValue().getAsString();
+      drawn.add(id);
+      if (id.startsWith("minecraft:")) {
+        continue;
+      }
+      assertTrue(id.startsWith(MOD_TEXTURE), item + " draws " + id);
+      assertTrue(
+          Files.exists(TEXTURES.resolve(id.substring(MOD_TEXTURE.length()) + ".png")),
+          item + " draws a missing texture " + id);
+    }
+    assertFalse(
+        Files.exists(ITEM_TEXTURES.resolve(item + ".png"))
+            && !drawn.contains(MOD_TEXTURE + "item/" + item),
+        item + " ships a sprite its model never draws");
+  }
+
+  @Test
+  @DisplayName("every arms tile the mod ships is drawn by an item model")
+  void everyArmsTileIsDrawn() throws IOException {
+    final Set<String> drawn = new TreeSet<>();
+    try (Stream<Path> files = Files.list(ITEM_MODELS)) {
+      for (final Path file : files.toList()) {
+        final JsonObject textures = modelAt(file).getAsJsonObject("textures");
+        if (textures == null) {
+          continue;
+        }
+        for (final Map.Entry<String, JsonElement> texture : textures.entrySet()) {
+          final String id = texture.getValue().getAsString();
+          if (id.startsWith(ITEM_TILE)) {
+            drawn.add(id.substring(ITEM_TILE.length()));
+          }
+        }
+      }
+    }
+    final Set<String> shipped = new TreeSet<>();
+    try (Stream<Path> files = Files.list(ITEM_TEXTURES.resolve("arms"))) {
+      files.forEach(file -> shipped.add(file.getFileName().toString().replace(".png", "")));
+    }
+
+    assertEquals(shipped, drawn);
   }
 }

@@ -32,7 +32,7 @@
 | `keyhole_switch_*` | The escutcheon and keyhole. The plate around them is the vanilla block |
 | `door_hardware` | Hinge, handle, stud, and strap swatches, and metals vanilla lacks: brass, bronze, and dark iron |
 
-Item sprites stay ours. They are flat icons, as vanilla's own doors have, not surfaces of a block.
+Door item sprites stay ours. They are flat icons, as vanilla's own doors have, not surfaces of a block. Wielded items are 3D models that follow this rule, as [ADR 0094](0094-wielded-items-are-3d-models-of-vanilla-textures-and-arms-tiles.md) records.
 
 `VanillaMaterialTexturesTest` reads the shipped models. Each listed style must draw its vanilla textures and ship no panel PNG, and the block texture folder must hold exactly the list above, so a new painted texture has to be argued for.
 

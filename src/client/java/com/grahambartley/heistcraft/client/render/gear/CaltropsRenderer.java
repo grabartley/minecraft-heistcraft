@@ -1,26 +1,30 @@
 package com.grahambartley.heistcraft.client.render.gear;
 
+import com.grahambartley.heistcraft.client.render.thrown.PropDrawing;
+import com.grahambartley.heistcraft.client.render.thrown.PropShape;
 import com.grahambartley.heistcraft.vault.kit.gear.CaltropsEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
+import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class CaltropsRenderer extends EntityRenderer<CaltropsEntity> {
 
   private static final int ACROSS = 3;
   private static final float SPACING = 1.0f;
   private static final float SCATTER = 0.35f;
-  private static final float SIZE = 0.55f;
+  private static final float SIZE = 0.4f;
+  private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
   private static final float LIFT = 0.02f;
 
   private final ItemRenderer items;
@@ -39,6 +43,13 @@ public class CaltropsRenderer extends EntityRenderer<CaltropsEntity> {
       final VertexConsumerProvider consumers,
       final int light) {
     final ItemStack stack = new ItemStack(HeistGear.caltrops());
+    final BakedModel model = items.getModel(stack, caltrops.getWorld(), null, caltrops.getId());
+    final PropShape shape = PropDrawing.shapeOf(model);
+    if (shape.empty()) {
+      return;
+    }
+    final float scale = SIZE / shape.longest();
+    final float lift = LIFT - shape.reach(new Quaternionf(), scale, UP);
     final Random scatter = Random.create(caltrops.getUuid().getLeastSignificantBits());
     final float half = (ACROSS - 1) / 2.0f;
     for (int x = 0; x < ACROSS; x++) {
@@ -46,20 +57,10 @@ public class CaltropsRenderer extends EntityRenderer<CaltropsEntity> {
         matrices.push();
         matrices.translate(
             (x - half) * SPACING + (scatter.nextFloat() - 0.5f) * SCATTER,
-            LIFT,
+            lift,
             (z - half) * SPACING + (scatter.nextFloat() - 0.5f) * SCATTER);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(scatter.nextFloat() * 360.0f));
-        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0f));
-        matrices.scale(SIZE, SIZE, SIZE);
-        items.renderItem(
-            stack,
-            ModelTransformationMode.FIXED,
-            light,
-            OverlayTexture.DEFAULT_UV,
-            matrices,
-            consumers,
-            caltrops.getWorld(),
-            caltrops.getId());
+        PropDrawing.drawCentred(items, stack, model, shape, scale, matrices, consumers, light);
         matrices.pop();
       }
     }

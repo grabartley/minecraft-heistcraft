@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.client.render.gear;
 
+import com.grahambartley.heistcraft.client.render.thrown.ThrownPropRenderer;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.component.type.DyedColorComponent;
 
 public final class GearRenderers {
@@ -14,9 +14,8 @@ public final class GearRenderers {
   private GearRenderers() {}
 
   public static void register() {
-    EntityRendererRegistry.register(HeistGear.noisemakerEntity(), FlyingItemEntityRenderer::new);
-    EntityRendererRegistry.register(
-        HeistGear.thrownCaltropsEntity(), FlyingItemEntityRenderer::new);
+    EntityRendererRegistry.register(HeistGear.noisemakerEntity(), ThrownPropRenderer::new);
+    EntityRendererRegistry.register(HeistGear.thrownCaltropsEntity(), ThrownPropRenderer::new);
     EntityRendererRegistry.register(HeistGear.caltropsEntity(), CaltropsRenderer::new);
     EntityRendererRegistry.register(
         HeistGear.breachingChargeEntity(), BreachingChargeRenderer::new);

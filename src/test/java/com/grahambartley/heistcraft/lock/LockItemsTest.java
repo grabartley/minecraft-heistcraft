@@ -7,10 +7,17 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.lock.pick.LockpickItem;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.component.DataComponentTypes;
@@ -23,9 +30,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class LockItemsTest {
+
+  private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models");
+  private static final Path FITTED = MODELS.resolve("block/mechanism");
+  private static final Path ITEMS = MODELS.resolve("item");
+  private static final double DOOR_FACE = 8.0;
 
   private RecordingLockRegistrations registrations;
 
@@ -122,5 +135,75 @@ class LockItemsTest {
   @DisplayName("a catalogue needs somewhere to register its items")
   void refusesToRegisterNowhere() {
     assertThrows(IllegalArgumentException.class, () -> LockItems.register(null));
+  }
+
+  @ParameterizedTest
+  @EnumSource(LockMetal.class)
+  @DisplayName("a held lock is the fitted padlock without its hasp, moved along z only")
+  void aHeldLockIsTheFittedPadlock(final LockMetal metal) throws IOException {
+    final List<JsonElement> fitted =
+        elements(FITTED.resolve("lock_locked.json")).stream()
+            .filter(e -> !e.getAsJsonObject().get("name").getAsString().startsWith("hasp"))
+            .toList();
+    final List<JsonElement> held = elements(ITEMS.resolve(metal.asString() + "_lock.json"));
+
+    assertEquals(fitted.size(), held.size());
+    final double shift = z(held.get(0), "from") - z(fitted.get(0), "from");
+    for (int i = 0; i < fitted.size(); i++) {
+      final JsonObject a = fitted.get(i).getAsJsonObject();
+      final JsonObject b = held.get(i).getAsJsonObject();
+      assertEquals(a.get("name"), b.get("name"));
+      assertEquals(a.get("faces"), b.get("faces"), a.get("name").toString());
+      for (final String corner : List.of("from", "to")) {
+        final JsonArray p = a.getAsJsonArray(corner);
+        final JsonArray q = b.getAsJsonArray(corner);
+        assertEquals(p.get(0).getAsDouble(), q.get(0).getAsDouble(), 1e-3);
+        assertEquals(p.get(1).getAsDouble(), q.get(1).getAsDouble(), 1e-3);
+        assertEquals(p.get(2).getAsDouble() + shift, q.get(2).getAsDouble(), 1e-3);
+      }
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"lock_unlocked", "lock_locked_alarmed", "lock_unlocked_alarmed"})
+  @DisplayName("every fitted lock is the locked padlock apart from its shackle and alarm")
+  void everyFittedLockSharesTheLockedBody(final String template) throws IOException {
+    final List<JsonElement> locked = body(FITTED.resolve("lock_locked.json"));
+    final List<JsonElement> other = body(FITTED.resolve(template + ".json"));
+
+    assertEquals(locked, other);
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"lock_locked", "lock_unlocked", "lock_locked_alarmed", "lock_unlocked_alarmed"})
+  @DisplayName("no part of a fitted lock sits behind the face of the door")
+  void noFittedPartSitsBehindTheDoor(final String template) throws IOException {
+    for (final JsonElement element : elements(FITTED.resolve(template + ".json"))) {
+      assertTrue(
+          z(element, "from") >= DOOR_FACE,
+          template + " " + element.getAsJsonObject().get("name") + " starts behind the door");
+    }
+  }
+
+  private static List<JsonElement> body(final Path model) throws IOException {
+    return elements(model).stream()
+        .filter(
+            e -> {
+              final String name = e.getAsJsonObject().get("name").getAsString();
+              return !name.startsWith("shackle") && !name.startsWith("alarm");
+            })
+        .toList();
+  }
+
+  private static List<JsonElement> elements(final Path model) throws IOException {
+    return new Gson()
+        .fromJson(Files.readString(model), JsonObject.class)
+        .getAsJsonArray("elements")
+        .asList();
+  }
+
+  private static double z(final JsonElement element, final String corner) {
+    return element.getAsJsonObject().getAsJsonArray(corner).get(2).getAsDouble();
   }
 }

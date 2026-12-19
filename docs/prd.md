@@ -346,7 +346,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 |---|---|
 | HEIST-28 | Loot scales with the difficulty of picking the lock, across gold, copper, iron, diamond, and netherite |
 | HEIST-29 | Each player gets their own share of a vault once per re-arm, however many others robbed it, as SHARE-7 says |
-| HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and for its ward to be empty |
+| HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and until no player is nearby (ROLL-12) |
 | HEIST-31 | A run below stirring, judged as HEIST-17 says, opens a bonus deposit box |
 | HEIST-32 | Whisper Pick, the Vault Crown, and the Skeleton Key are found only in the Black Treasury |
 | HEIST-43 | All vault loot comes from data-driven loot tables, one per metal, that another mod or a data pack can change like any other table |
@@ -435,10 +435,10 @@ The building stays where it is, but its insides change every run, so casing and 
 | ROLL-5 | A run places tripwires, bell pulls, alarm lamps and watcher eyes at marked spots in the room variants it chose, and opens side entries as WAYS-2 says |
 | ROLL-6 | A run picks its top prize from `gameplay/vault_prize/<vault>` |
 | ROLL-7 | A run is rolled from the world seed, the structure's position and its run counter, which starts at 0 and rises by 1 at each re-arm. The same run always builds the same blocks |
-| ROLL-8 | A structure re-rolls when it re-arms (HEIST-30), and only while no player is nearby (ROLL-11). It waits until no player is nearby. It rebuilds its interior through the restore path HEIST-51 already uses, and moves any dropped items inside to the rescue box at its entrance (HEIST-35) |
+| ROLL-8 | A structure re-rolls when it re-arms (HEIST-30), and only while no player is nearby (ROLL-12). It waits until no player is nearby. It rebuilds its interior through the restore path HEIST-51 already uses, and moves any dropped items inside to the rescue box at its entrance (HEIST-35) |
 | ROLL-9 | Every room variant, in every socket it can fill, passes the structure audit, and so do 256 whole rolls per vault type in both the template audit and the real-terrain site check (#210), all in `./gradlew check` |
 | ROLL-10 | `interiorRerollEnabled` turns re-rolling off, so a structure keeps its first layout |
-| ROLL-11 | Every structure the mod generates repairs itself, so every job can be run again however it was left: its outer building and grounds as well as its interior. A vault, bank or other ward structure repairs when it re-arms, with its re-roll (ROLL-8). Any other generated structure, such as a hideout, a Locksmith's shop, a museum or a bullion station, repairs `structureRepairMinutes` after it last lost a block, 10 by default. A repair puts back every block of the structure's template that was broken, burned, blown up or changed, removes blocks players placed in its footprint, and moves their items and any dropped items to the rescue box at its entrance (HEIST-35), or to its entrance where it has none |
+| ROLL-11 | Every structure the mod generates repairs itself, so every job can be run again however it was left: its outer building and grounds as well as its interior. A vault, bank or other ward structure repairs when it re-arms, with its re-roll (ROLL-8), and still repairs at re-arm when `interiorRerollEnabled` is off. Any other generated structure, such as a hideout, a Locksmith's shop, a museum or a bullion station, repairs `structureRepairMinutes` after it last lost a block, 10 by default. A repair puts back every block of the structure's template that was broken, burned, blown up or changed, removes blocks players placed in its footprint, and moves their items and any dropped items to the rescue box at its entrance (HEIST-35), or to its entrance where it has none |
 | ROLL-12 | A repair never happens while a player is nearby, meaning within the structure's footprint or 32 blocks of it. Then it is put off and tried again every 30 seconds until no player is nearby, so a repair is never seen happening. It carries on after a restart |
 | ROLL-13 | `structureRepairEnabled` turns repairs off. A retired structure (HEIST-39) never repairs |
 
@@ -532,6 +532,7 @@ Prices are in stolen emeralds, scaled by `fencePriceScale`.
 | Novice | Cosh, heist mask, crowbar, noisemaker (4), flare gun | 4 each |
 | Novice | 24 standard pistol rounds | 2 |
 | Novice | Gun oil | 2 |
+| Novice | Crew's Notebook | 1 |
 | Apprentice | Pocket pistol, tranquilliser pistol | 10 each |
 | Apprentice | Revolver | 16 |
 | Apprentice | Suppressor | 12 |
@@ -743,7 +744,7 @@ Every gun should be satisfying to fire. All of this lives in the shared `guns` m
 | FEEL-2 | A gun that ejects a casing throws one to the side on each shot, or on each pump or bolt for those guns, and a revolver drops its spent casings on reload. A casing bounces, clinks on the block it lands on and fades after 3 seconds |
 | FEEL-3 | A shot that hits a block plays an impact sound and throws particles that fit the block's material: stone chips, wood splinters, metal sparks with a ricochet, glass, dirt or sand puffs, and a splash on water |
 | FEEL-4 | A hit on a creature or player plays a short hit confirm sound to the shooter and marks the crosshair for 6 ticks, with a stronger version for a headshot and another for a kill |
-| FEEL-5 | Each shot shakes the shooter's view a little, scaled by the gun's recoil, on top of the kick in GUN-5. Explosions shake the view of players near them. A client option, on by default, sets the shake from off to full |
+| FEEL-5 | Each shot shakes the shooter's view a little, scaled by the gun's recoil, on top of the kick in GUN-5. Explosions shake the view of players near them. `cameraShake` (UI-6) sets how strong it is |
 | FEEL-6 | A shot passing within 2 blocks of a player who did not fire it plays a near-miss crack to that player |
 | FEEL-7 | A shot fired under a roof has a short, tight echo. One fired in the open has a long tail. The far fire sound (ART-3) is what players beyond 32 blocks hear |
 
@@ -877,7 +878,7 @@ The Gunsmith's Bench makes guns, parts, ammo and bench-made mods, and takes mods
 | BENCH-1 | The Gunsmith's Bench is crafted from 3 iron ingots across the top, a plank, a smithing table and a plank across the middle, and 3 planks across the bottom. It faces the player who places it |
 | BENCH-2 | Using it opens a vanilla-style crafting screen, 176 pixels wide, with a 3 by 3 grid, an output slot, and the player's inventory and hotbar at the bottom. Items left in the grid return to the player when the screen closes, as a crafting table's do |
 | BENCH-3 | Its recipes are shapeless: the items can go in any slots. It makes parts, guns, ammo, speedloaders, bench-made mods, stealth weapons, fun guns, explosives and gear marked "at the bench". When the grid matches more than one recipe, every match is listed beside the output slot, as a stonecutter lists its recipes, and the player picks one |
-| BENCH-4 | Shift-clicking the output makes as many as the grid allows, as a crafting table does, so a stack of rounds is one click |
+| BENCH-4 | Shift-clicking the output makes as many of the picked recipe (BENCH-3) as the grid allows, as a crafting table does, so a stack of rounds is one click |
 | BENCH-5 | Mods are fitted in the inventory (MOD-1) and taken off in the grid (MOD-4). The bench has no mod slots |
 | BENCH-6 | A worn suppressor is rebuilt in the grid with 2 iron ingots |
 | BENCH-7 | Every bench recipe is data, of the `heistcraft:gunsmithing` recipe type, so a data pack can change it. EMI and JEI show them under one Gunsmithing category, written once (UI-8) |
@@ -1786,7 +1787,7 @@ A player opens the mod's configuration screen from Mod Menu and sees what the se
 | UI-3 | A change to a server-owned value is sent to the server rather than applied locally |
 | UI-4 | A non-operator on a dedicated server sees current values, cannot change server-owned ones, and is shown why rather than having input silently discarded |
 | UI-5 | Numeric inputs are constrained to the same ranges the configuration enforces, and a rejected value is reported clearly |
-| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18) and `cameraShake` (FEEL-5), 100% by default from 0 to 100%, are client state |
+| UI-6 | Client state applies locally, persists per installation, and is sent nowhere. `goreLevel` (GORE-6), `awarenessMarkers` and `awarenessWedges` (AWARE-18), and `cameraShake` (FEEL-5, 100% by default, from 0 to 100%) are client state |
 | UI-7 | The mod runs correctly with none of Mod Menu, EMI, or JEI installed, and with any combination of them |
 | UI-8 | Recipe viewer entries are written once and shared, so EMI and JEI show identical content |
 | UI-9 | The mod declares an icon, so it is identifiable in the mod list and on its distribution page |
@@ -1885,7 +1886,7 @@ A player reads the Crew's Notebook to learn how to do anything in the mod. It is
 | Requirement | Statement |
 |---|---|
 | GUIDE-1 | The guide is one book, the Crew's Notebook, built on Patchouli through the shared `journal` module (LINK-8). Its cover, pages and fonts are in the mod's style |
-| GUIDE-2 | Every player is given one the first time they join a world with the mod. It is also crafted from a book and an iron nugget, and a Fence sells it at Novice for 1 stolen emerald |
+| GUIDE-2 | Every player is given one the first time they join a world with the mod. It is also crafted at a crafting table from a book and an iron nugget, shapeless, and a Fence sells it at Novice (FENCE stock in 5.3) |
 | GUIDE-3 | It covers every mechanic in this document: doors and their styles, locks, keys and keyrings, picking and the minigame, alarms and knocking, the Locksmith, vaults and heat, the three ways in, guards and awareness, crews and fair loot, planning, the Fence and laundering, wanted levels, contracts and reputation, the other jobs, gear, guns and controls, ammo, mods, the bench, explosives, stealth weapons and gore |
 | GUIDE-4 | An entry about something the player has not met yet stays hidden until the advancement behind it is earned. Controls, doors, locks and guns are open from the start |
 | GUIDE-5 | It is written by people who live in the world: a notebook added to by several crews, in a heist voice, with notes in the margin, warnings underlined and lines struck out. It names controls by the player's own keys and never speaks of players, settings or mods |
@@ -2080,7 +2081,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A11Y-3 | No effect's readability depends on particles, since a meaningful number of players run reduced particle settings |
 | A11Y-4 | Every player-facing string is a translation key with shipped English text |
 | A11Y-5 | The sculk door's silence covers opening and closing only. Its rattle, its knock, and every refusal stay audible, so A11Y-2 holds for it |
-| A11Y-8 | Camera shake (FEEL-5) has a client option, `cameraShake`, from off to full, and no gun effect flashes the whole screen |
+| A11Y-8 | Camera shake (FEEL-5) can be turned down or off with `cameraShake` (UI-6), and no gun effect flashes the whole screen |
 | A11Y-6 | Siren light never flashes faster than about three times a second, and a client state option, on by default, turns its beams and pulse off. Another, also on by default, turns the heat panel off. The awareness markers and wedges have their own client options (AWARE-18) |
 | A11Y-7 | Every player-facing string ships in English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese, with the same keys, placeholders and line breaks in each |
 

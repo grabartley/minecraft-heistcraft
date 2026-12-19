@@ -2117,6 +2117,7 @@ Guns, gore and awareness are written once, in the shared library repo, `grabartl
 | LINK-4 | Because both mods run on one `guns` module, ammo, carriers, cleaning tools and silver rounds work across both mods with no tags of their own. The item tags `c:ammunition`, `c:ammunition/silver`, `c:ammo_carriers`, `c:tools/gun_cleaning` and `c:tools/guns` are still shipped, so other mods can join in |
 | LINK-5 | Neither mod needs the other to load, and neither mod's code refers to the other's classes |
 | LINK-8 | The shared `journal` module holds the Patchouli guidebook plumbing both mods use: giving a book, hiding an entry until its advancement is earned, live pages, and the plate style. It moves out of Nightborn, which keeps its two journals as content on it. HeistCraft's notebook (5.36) is content on it too |
+| LINK-9 | The shared `animation` module plays player clips in first and third person, blends them, and syncs them to other clients. It moves out of Nightborn, whose player clips become content on it. Guns, explosives and gear in both mods use it |
 | LINK-7 | The shared `awareness` module holds the per-watcher, per-player awareness value and its four states, its sync to the client, the marker and wedge drawing, their sounds, and their client options. Each mod supplies its own watchers and what draws their notice, as HeistCraft does in AWARE-1 to AWARE-11 |
 
 ### Heists As Data
@@ -2131,18 +2132,20 @@ A new heist should be data, not code. This extends HEIST-77 to every job.
 
 ### Art, Animation And Sound
 
-Every model and animation is authored in the bbmodel MCP, to the same bar as the doors, and judged on contact sheets before any in-game check. Every gun, tool and creature has its own sounds.
+Every model and animation is authored in the bbmodel MCP, to the same bar as the doors, and judged on contact sheets before any in-game check. Every gun, tool and creature has its own sounds. Nothing the player does with the mod is unanimated: a feature is not finished until its animations ship with it.
 
 | Requirement | Statement |
 |---|---|
 | ART-1 | Every gun is a 3D model with a first-person and a third-person pose, and every fitted mod is its own part on that model (5.9) |
-| ART-2 | Every gun has clips for draw, idle, fire, reload partial, reload empty, jam and clear, aim in and aim out, and cleaning, on the arm that holds it, as Nightborn's GEAR-15 does |
+| ART-2 | Every gun has clips for draw, idle, fire, reload partial, reload empty, jam and clear, aim in and aim out, and cleaning. Each plays on the gun, on the arms in first person, and on the whole player body in third person, so others see a player aim, fire, kick back and reload. A two-handed gun is held in both hands |
 | ART-3 | Every gun has its own realistic fire sound, recorded from or modelled on the real kind of gun, a suppressed fire sound, a dry click, and one sound per reload step. A fire sound has a near and a far version, blended by distance, and an enclosed and an open echo (FEEL-7). Impacts by material, casings, the hit confirm and the near-miss crack (FEEL-2 to FEEL-6) have their own sounds |
 | ART-4 | The tax wagon, its horses' harness, the armoured bullion cart, the guard cart, the Ledger Eye, the Counting Order hound, the museum relic case, the contract board, the Plan Board, the Gun Rack, the Planning Table, the Safe House Bed and the Gunsmith's Bench are 3D models |
 | ART-5 | Counting Order members get a knocked-out pose, a sleeping pose, a carried pose, a struggle clip for the fibre wire and a pickpocket reaction. The hound gets walk, sniff, bark, sleep and distracted clips. A downed player has a crawl clip |
-| ART-6 | Every grenade, the sticky bomb and the detonator have a model, a throw clip and a burst effect. The smoke and gas clouds are particle effects that block sight as BOOM-3 and BOOM-4 say |
+| ART-6 | Every grenade, the sticky bomb and the detonator have a model, a burst effect, and player clips in first and third person: pulling a pin, holding a cooking grenade, throwing, planting a sticky bomb, linking a bomb to the detonator and pressing it. The smoke and gas clouds are particle effects that block sight as BOOM-3 and BOOM-4 say |
 | ART-7 | Every weapon, round, part and piece of kit the player holds is a 3D model drawn from vanilla textures where a vanilla material exists. Paper, seals, worn clothes and door items keep flat sprites, which read at hotbar size. Every new screen (the plan screen, the Blueprint map, the bench, the safe dial, the heist summary) is drawn in vanilla style |
 | ART-8 | The awareness marker in its three shapes, the wedge, and the up and down chevron are crisp pixel art, checked on a contact sheet at GUI scale 1 over a daytime sky and over deepslate. The tick lasts under 0.1 seconds, the tone loops, and the sting lasts 0.3 to 0.6 seconds, and each sits at least an octave from the others |
+| ART-9 | Every other action the player takes with the mod has a player clip in first and third person: prying with the crowbar, firing and riding the grappling hook, planting a breaching charge, throwing knives, noisemakers and caltrops, swinging the cosh, the fibre wire from the attacker's side, pickpocketing, carrying a knocked-out body, oiling a gun, picking a lock, ringing a doorbell and knocking, and working at the Gunsmith's Bench |
+| ART-10 | Player clips blend in and out over 2 to 4 ticks and never snap. They are drawn through the shared `animation` module (LINK-9), and every clip is data, so a resource pack can change it |
 
 ## 9. Release Criteria
 

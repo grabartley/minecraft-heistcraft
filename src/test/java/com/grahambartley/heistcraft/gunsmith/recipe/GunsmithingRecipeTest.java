@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.heistcraft.explosive.Explosives;
+import com.grahambartley.heistcraft.explosive.Grenade;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
@@ -46,6 +48,7 @@ class GunsmithingRecipeTest {
   @BeforeAll
   static void load() throws IOException {
     Gunsmithing.register();
+    Explosives.register();
     try (Stream<Path> files = Files.list(RECIPES)) {
       for (final Path file : files.toList()) {
         final JsonElement json =
@@ -102,6 +105,9 @@ class GunsmithingRecipeTest {
     }
     expected.add(Gunsmithing.SPEEDLOADER_NAME);
     Stream.of(Round.values()).map(Round::id).forEach(expected::add);
+    Stream.of(Grenade.values()).map(Grenade::id).forEach(expected::add);
+    expected.add(Explosives.STICKY_BOMB_NAME);
+    expected.add(Explosives.DETONATOR_NAME);
     assertEquals(expected.stream().sorted().toList(), SHIPPED.keySet().stream().sorted().toList());
     SHIPPED.forEach(
         (name, recipe) ->
@@ -125,7 +131,13 @@ class GunsmithingRecipeTest {
         "submachine_gun | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group heistcraft:automatic_sear heistcraft:gun_spring",
         "carbine | heistcraft:gun_frame heistcraft:rifled_barrel heistcraft:trigger_group heistcraft:automatic_sear heistcraft:gun_stock",
         "marksman_rifle | heistcraft:gun_frame heistcraft:rifled_barrel heistcraft:precision_bolt heistcraft:gun_stock",
-        "speedloader | minecraft:iron_ingot minecraft:leather"
+        "speedloader | minecraft:iron_ingot minecraft:leather",
+        "frag_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:gunpowder minecraft:tripwire_hook",
+        "flashbang | minecraft:iron_ingot minecraft:gunpowder minecraft:glowstone_dust",
+        "smoke_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:charcoal",
+        "sleep_gas_grenade | minecraft:iron_ingot minecraft:gunpowder minecraft:phantom_membrane",
+        "sticky_bomb | minecraft:tnt minecraft:slime_ball minecraft:redstone",
+        "detonator | minecraft:iron_ingot minecraft:copper_ingot minecraft:redstone_torch #minecraft:buttons"
       })
   @DisplayName("each assemble recipe takes the PRD's parts and gives nothing back")
   void assembleMatchesThePrd(final String name, final String parts) {

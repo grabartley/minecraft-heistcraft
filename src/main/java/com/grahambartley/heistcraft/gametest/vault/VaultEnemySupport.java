@@ -3,7 +3,6 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
-import java.util.function.BooleanSupplier;
 import net.minecraft.entity.EntityType;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockBox;
@@ -30,21 +29,6 @@ final class VaultEnemySupport {
       final EntityType<T> type,
       final BlockPos post) {
     return stationed(context, rig, type, post, post);
-  }
-
-  static void when(
-      final TestContext context,
-      final int ticksLeft,
-      final BooleanSupplier condition,
-      final String failure,
-      final Runnable then) {
-    if (condition.getAsBoolean()) {
-      then.run();
-    } else if (ticksLeft <= 0) {
-      context.assertTrue(false, failure);
-    } else {
-      context.waitAndRun(1, () -> when(context, ticksLeft - 1, condition, failure, then));
-    }
   }
 
   static void shrinkBounds(

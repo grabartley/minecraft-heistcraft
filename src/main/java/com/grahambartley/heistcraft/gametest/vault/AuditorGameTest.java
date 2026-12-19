@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
-import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.when;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;

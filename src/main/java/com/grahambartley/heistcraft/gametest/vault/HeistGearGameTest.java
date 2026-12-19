@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
@@ -96,7 +97,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     final NoisemakerEntity noisemaker =
         context.spawnEntity(HeistGear.noisemakerEntity(), RIGHT.up(2));
     noisemaker.setVelocity(0.0, -0.5, 0.0);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         30,
         () -> GuardLures.of(guard).isPresent(),
@@ -131,7 +132,7 @@ public final class HeistGearGameTest implements FabricGameTest {
               caltrops.getX(), caltrops.getY() + 1.0, caltrops.getZ(), 0.0f, 0.0f);
           zombie.move(MovementType.SELF, new Vec3d(0.0, -2.0, 0.0));
         });
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         50,
         () -> zombie.hasStatusEffect(StatusEffects.SLOWNESS),
@@ -184,7 +185,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     world.spawnEntity(
         BreachingChargeEntity.placedOn(world, context.getAbsolutePos(MIDDLE), Direction.UP, null));
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         BreachingChargeEntity.FUSE_TICKS + 30,
         () -> rig.site().run().band() == HeatBand.ALARM,
@@ -209,7 +210,7 @@ public final class HeistGearGameTest implements FabricGameTest {
       floor = floor.down();
     }
     final double ground = floor.getY() + 1.0;
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         50,
         () -> noisemaker.isRinging() && noisemaker.isOnGround(),
@@ -240,7 +241,7 @@ public final class HeistGearGameTest implements FabricGameTest {
     world.spawnEntity(
         BreachingChargeEntity.placedOn(
             world, context.getAbsolutePos(MIDDLE), Direction.UP, placer));
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         BreachingChargeEntity.FUSE_TICKS + 30,
         () -> husk.getHealth() < husk.getMaxHealth(),
@@ -271,7 +272,7 @@ public final class HeistGearGameTest implements FabricGameTest {
         context.getTestBox().contains(charge.getPos()),
         "The charge should sit inside the test area, where the game keeps entities ticking");
     world.spawnEntity(charge);
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         BreachingChargeEntity.FUSE_TICKS + 30,
         () -> rig.site().run().band() == HeatBand.ALARM,
@@ -298,7 +299,7 @@ public final class HeistGearGameTest implements FabricGameTest {
         1180,
         () -> {
           context.assertTrue(caltrops.isAlive(), "Caltrops should last a minute");
-          VaultEnemySupport.when(
+          TestWaits.when(
               context,
               40,
               () -> caltrops.isRemoved(),

@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.plan;
+package com.grahambartley.heistcraft.sight;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import net.minecraft.block.Block;

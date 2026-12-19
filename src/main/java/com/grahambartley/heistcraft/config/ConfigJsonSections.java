@@ -30,6 +30,8 @@ public final class ConfigJsonSections {
   static final String KEY_STOLEN_ONLY = "stolenOnly";
   static final String KEY_GUNS = "guns";
   static final String KEY_GUN_DAMAGE = "gunDamage";
+  static final String KEY_EXPLOSIVES_BREAK_BLOCKS = "explosivesBreakBlocks";
+  static final String KEY_EXPLOSIVES_BREAK_BLOCKS_IN_WARD = "explosivesBreakBlocksInWard";
   static final String KEY_HEISTS = "heists";
   static final String KEY_CREW_MAX_SIZE = "crewMaxSize";
   static final String KEY_SUSPICION_GAIN = "suspicionGain";
@@ -417,11 +419,19 @@ public final class ConfigJsonSections {
   private static JsonObject gunsJson(final GunConfig config) {
     final JsonObject section = new JsonObject();
     section.addProperty(KEY_GUN_DAMAGE, config.gunDamage());
+    section.addProperty(KEY_EXPLOSIVES_BREAK_BLOCKS, config.explosivesBreakBlocks());
+    section.addProperty(KEY_EXPLOSIVES_BREAK_BLOCKS_IN_WARD, config.explosivesBreakBlocksInWard());
     return section;
   }
 
   private static GunConfig readGuns(final JsonObject object) {
-    return new GunConfig(readInt(object, KEY_GUN_DAMAGE, GunConfig.DEFAULT_GUN_DAMAGE));
+    return new GunConfig(
+        readInt(object, KEY_GUN_DAMAGE, GunConfig.DEFAULT_GUN_DAMAGE),
+        readBoolean(object, KEY_EXPLOSIVES_BREAK_BLOCKS, GunConfig.DEFAULT_EXPLOSIVES_BREAK_BLOCKS),
+        readBoolean(
+            object,
+            KEY_EXPLOSIVES_BREAK_BLOCKS_IN_WARD,
+            GunConfig.DEFAULT_EXPLOSIVES_BREAK_BLOCKS_IN_WARD));
   }
 
   private static JsonObject heistsJson(final HeistConfig config) {

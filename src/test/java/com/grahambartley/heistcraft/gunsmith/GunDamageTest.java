@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class GunDamageTest {
 
-  private static final GunConfig DOUBLED = new GunConfig(200);
+  private static final GunConfig DOUBLED = GunConfig.DEFAULT.withGunDamage(200);
 
   @BeforeAll
   static void register() {

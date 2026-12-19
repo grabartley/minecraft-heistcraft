@@ -21,6 +21,10 @@ public record SoundCue(
     return new SoundCue(sound, SoundCategory.BLOCKS, volume, pitch, DEFAULT_RADIUS);
   }
 
+  public static SoundCue player(final SoundEvent sound, final float volume, final float pitch) {
+    return new SoundCue(sound, SoundCategory.PLAYERS, volume, pitch, DEFAULT_RADIUS);
+  }
+
   public SoundCue reaching(final int blocks) {
     return new SoundCue(sound, category, volume, pitch, blocks);
   }

@@ -29,7 +29,8 @@ class HeatSourceTest {
     "TRIPWIRE,12",
     "LOUD_MOVEMENT,1",
     "EXTRA_BOX,8",
-    "COVER_BLOWN,0"
+    "COVER_BLOWN,0",
+    "EXPLOSIVE,0"
   })
   @DisplayName("each source carries its own heat")
   void heats(final HeatSource source, final int heat) {

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
@@ -101,8 +102,7 @@ public final class VaultDrownedGameTest implements FabricGameTest {
         VaultPostings.of(reloaded).equals(VaultPostings.of(drowned)), "The stamp should be saved");
     VaultSites.of(world)
         .update(rig.site().key(), site -> site.withShift(site.shift().nextArming()));
-    VaultEnemySupport.when(
-        context, 40, drowned::isRemoved, "A stale drowned should leave", rig::finish);
+    TestWaits.when(context, 40, drowned::isRemoved, "A stale drowned should leave", rig::finish);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -116,7 +116,7 @@ public final class VaultDrownedGameTest implements FabricGameTest {
         world.getEntitiesByClass(WardenEntity.class, Box.from(rig.site().bounds()), warden -> true);
     context.assertTrue(called.size() == 1, "One warden should come");
     VaultSites.of(world).update(rig.site().key(), site -> site.withShift(site.shift().nextAlarm()));
-    VaultEnemySupport.when(
+    TestWaits.when(
         context, 40, called.getFirst()::isRemoved, "A stale warden should leave", rig::finish);
   }
 

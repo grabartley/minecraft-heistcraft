@@ -63,8 +63,7 @@ final class RetirementSweep {
   }
 
   private static boolean retires(final BlockState state) {
-    return state.getBlock() instanceof ShellBlock
-        || SealedDoors.isSealed(state)
+    return SealedDoors.isVaultProof(state)
         || (state.getBlock() instanceof DepositBoxBlock
             && state.get(DepositBoxBlock.KIND) != DepositBoxKind.RESCUE);
   }

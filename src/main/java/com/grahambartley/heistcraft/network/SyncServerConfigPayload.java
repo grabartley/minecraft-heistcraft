@@ -199,7 +199,14 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           HeistConfig::new);
 
   private static final PacketCodec<PacketByteBuf, GunConfig> GUNS =
-      PacketCodec.tuple(PacketCodecs.VAR_INT, GunConfig::gunDamage, GunConfig::new);
+      PacketCodec.tuple(
+          PacketCodecs.VAR_INT,
+          GunConfig::gunDamage,
+          PacketCodecs.BOOL,
+          GunConfig::explosivesBreakBlocks,
+          PacketCodecs.BOOL,
+          GunConfig::explosivesBreakBlocksInWard,
+          GunConfig::new);
 
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(

@@ -93,6 +93,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0090](0090-a-blueprint-carries-its-own-plan.md) | A Blueprint carries its own plan |
 | [0091](0091-world-features-never-write-into-a-vault.md) | World features never write into a vault |
 | [0092](0092-guns-are-shared-library-data-made-in-batches-at-the-bench.md) | Guns are shared library data, made in batches at the bench |
+| [0093](0093-stuns-and-smoke-stop-mobs-at-sight-and-thinking.md) | Stuns and smoke stop mobs at sight and thinking |
 
 ## Writing A New Record
 

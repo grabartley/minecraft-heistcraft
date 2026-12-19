@@ -210,7 +210,9 @@ class ServerConfigOptionsTest {
             "heists.crewMaxSize",
             "heists.suspicionGain",
             "heists.markSeconds",
-            "guns.gunDamage"),
+            "guns.gunDamage",
+            "guns.explosivesBreakBlocks",
+            "guns.explosivesBreakBlocksInWard"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

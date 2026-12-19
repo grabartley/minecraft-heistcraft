@@ -4,6 +4,8 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
+import com.grahambartley.heistcraft.sight.Sight;
+import com.grahambartley.heistcraft.sight.SightLine;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -148,7 +150,9 @@ public final class GuardMarking {
             sweep,
             entity -> entity instanceof CountingOrderEntity guard && guard.isAlive(),
             eye.squaredDistanceTo(end));
-    return hit != null && hit.getEntity() instanceof CountingOrderEntity guard
+    return hit != null
+            && hit.getEntity() instanceof CountingOrderEntity guard
+            && !Sight.smoky(world, eye, guard.getEyePos())
         ? Optional.of(guard)
         : Optional.empty();
   }

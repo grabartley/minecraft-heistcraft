@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
 import com.grahambartley.heistcraft.block.StructureBlock;
+import com.grahambartley.heistcraft.sight.Sight;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -114,6 +115,9 @@ public final class CheckOpenDoorGoal extends Goal {
   private boolean canSee(final BlockPos pos) {
     final Vec3d eye = mob.getEyePos();
     final Vec3d target = pos.toCenterPos();
+    if (Sight.lost(mob, target)) {
+      return false;
+    }
     final BlockHitResult hit =
         mob.getWorld()
             .raycast(

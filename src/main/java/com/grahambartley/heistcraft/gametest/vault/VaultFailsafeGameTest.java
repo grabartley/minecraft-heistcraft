@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
@@ -70,7 +71,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
   private static void afterRestore(
       final TestContext context, final VaultTestRig rig, final Runnable check) {
     final ServerWorld world = context.getWorld();
-    VaultEnemySupport.when(
+    TestWaits.when(
         context,
         RESTORE_LIMIT,
         () -> !VaultRestores.of(world).isRunning(rig.site().key()),
@@ -478,7 +479,7 @@ public final class VaultFailsafeGameTest implements FabricGameTest {
           context.assertTrue(left + 20L >= warned, "The warning should wait, left " + left);
           final ServerPlayerEntity returning =
               ConnectedTestPlayer.join(context).standingAt(context, VaultTestRig.OUTSIDE).player();
-          VaultEnemySupport.when(
+          TestWaits.when(
               context,
               200,
               () -> countInWard(context, FluidTags.LAVA) > 0,

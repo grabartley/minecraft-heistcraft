@@ -9,6 +9,8 @@ import com.grahambartley.heistcraft.frame.Opening;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.hatch.RegisteredHatch;
 import com.grahambartley.heistcraft.hatch.VaultHatchBlock;
+import com.grahambartley.heistcraft.registry.DoorDefinition;
+import com.grahambartley.heistcraft.registry.DoorKind;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.registry.RegisteredDoor;
 import com.grahambartley.heistcraft.structure.AnimatedLeafToggle;
@@ -42,20 +44,37 @@ public final class DoorMotionGameTest implements FabricGameTest {
 
   @CustomTestProvider
   public Collection<TestFunction> everySwingingDoorHoldsItsDoorwayUntilItHasTurned() {
-    return ModDoors.doors().stream()
-        .filter(door -> door.block() instanceof AnimatedLeafDoorBlock)
-        .filter(door -> !(door.block() instanceof VaultDoorBlock))
+    return ModDoors.DEFINITIONS.stream()
+        .filter(definition -> definition.kind().swingsALeaf())
+        .filter(definition -> definition.kind() != DoorKind.VAULT)
         .map(
-            door ->
+            definition ->
                 new TestFunction(
                     BATCH,
-                    "doormotiongametest." + door.name(),
+                    "doormotiongametest." + definition.name(),
                     TEMPLATE,
                     TICK_LIMIT,
                     0L,
                     true,
-                    context -> holdsTheDoorway(context, door)))
+                    context -> holdsTheDoorway(context, registered(definition))))
         .toList();
+  }
+
+  private static RegisteredDoor registered(final DoorDefinition definition) {
+    return ModDoors.doors().stream()
+        .filter(door -> door.definition() == definition)
+        .findFirst()
+        .orElseThrow(() -> new IllegalStateException(definition.name() + " is not registered"));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aKindSwingsALeafExactlyWhenItsBlockIsAnAnimatedLeafDoor(final TestContext context) {
+    for (final RegisteredDoor door : ModDoors.doors()) {
+      context.assertTrue(
+          door.definition().kind().swingsALeaf() == door.block() instanceof AnimatedLeafDoorBlock,
+          door.name() + " should swing a leaf exactly when its block is an animated leaf door");
+    }
+    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH)

@@ -1105,6 +1105,7 @@
   "item.heistcraft.detonator.links": "%s bombes reliées sur %s",
   "heistcraft.detonator.full": "Ce détonateur a déjà %s bombes reliées",
   "heistcraft.detonator.cleared": "Détonateur vidé. Ses anciennes bombes n'explosent plus",
+  "heistcraft.detonator.hold_bombs": "Tiens des bombes collantes dans l'autre main pour les relier, ou rien pour le vider",
   "heistcraft.detonator.fired": "%s bombes déclenchées",
   "heistcraft.detonator.none_in_range": "Aucune bombe reliée à moins de %s blocs",
   "heistcraft.info.frag_grenade": "Explose 3 secondes après le retrait de la goupille, avec une puissance de 2,5. Toute personne à moins de 5 blocs en ligne dégagée subit aussi 4 dégâts d'éclats. Elle fait monter la chaleur d'un coffre à l'alarme.",

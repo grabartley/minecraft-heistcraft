@@ -1105,6 +1105,7 @@
   "item.heistcraft.detonator.links": "%s de %s bombas vinculadas",
   "heistcraft.detonator.full": "Este detonador ya tiene %s bombas vinculadas",
   "heistcraft.detonator.cleared": "Detonador vaciado. Sus bombas anteriores ya no estallan",
+  "heistcraft.detonator.hold_bombs": "Sujeta bombas adhesivas en la otra mano para vincularlas, o nada para vaciarlo",
   "heistcraft.detonator.fired": "%s bombas detonadas",
   "heistcraft.detonator.none_in_range": "No hay bombas vinculadas a menos de %s bloques",
   "heistcraft.info.frag_grenade": "Estalla 3 segundos después de quitar la anilla, como una explosión de potencia 2,5. Quien esté a menos de 5 bloques con línea despejada también recibe 4 de daño por metralla. Sube el calor de una cámara a alarma.",

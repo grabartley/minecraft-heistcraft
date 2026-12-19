@@ -27,6 +27,9 @@ public class StickyBombItem extends HeldThrowItem {
   public TypedActionResult<ItemStack> use(
       final World world, final PlayerEntity user, final Hand hand) {
     final ItemStack stack = user.getStackInHand(hand);
+    if (user.isSneaking() && user.getStackInHand(other(hand)).isOf(Explosives.detonator())) {
+      return TypedActionResult.pass(stack);
+    }
     if (!stack.contains(Explosives.linkedDetonator())) {
       if (!world.isClient) {
         user.sendMessage(Text.translatable(NOT_LINKED_KEY), true);
@@ -34,6 +37,10 @@ public class StickyBombItem extends HeldThrowItem {
       return TypedActionResult.fail(stack);
     }
     return super.use(world, user, hand);
+  }
+
+  private static Hand other(final Hand hand) {
+    return hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
   }
 
   @Override

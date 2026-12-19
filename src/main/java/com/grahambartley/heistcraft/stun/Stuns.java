@@ -10,6 +10,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKeys;
@@ -95,6 +96,9 @@ public final class Stuns {
     mob.sidewaysSpeed = 0.0f;
     mob.upwardSpeed = 0.0f;
     mob.setVelocity(0.0, Math.min(0.0, mob.getVelocity().y), 0.0);
+    if (mob instanceof CreeperEntity creeper) {
+      creeper.setFuseSpeed(-1);
+    }
   }
 
   public static void forgetTarget(final MobEntity mob) {

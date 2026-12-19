@@ -1105,6 +1105,7 @@
   "item.heistcraft.detonator.links": "%s von %s Bomben verbunden",
   "heistcraft.detonator.full": "Mit diesem Zünder sind schon %s Bomben verbunden",
   "heistcraft.detonator.cleared": "Zünder geleert. Seine alten Bomben zünden nicht mehr",
+  "heistcraft.detonator.hold_bombs": "Halte Haftbomben in der anderen Hand, um sie zu verbinden, oder nichts, um ihn zu leeren",
   "heistcraft.detonator.fired": "%s Bomben gezündet",
   "heistcraft.detonator.none_in_range": "Keine verbundenen Bomben im Umkreis von %s Blöcken",
   "heistcraft.info.frag_grenade": "Explodiert 3 Sekunden nach dem Ziehen des Stifts mit Stärke 2,5. Wer innerhalb von 5 Blöcken freie Sicht auf sie hat, nimmt zusätzlich 4 Splitterschaden. Sie hebt die Hitze eines Tresors auf Alarm.",

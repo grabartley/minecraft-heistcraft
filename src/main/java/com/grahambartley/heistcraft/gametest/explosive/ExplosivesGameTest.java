@@ -32,6 +32,7 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.HuskEntity;
 import net.minecraft.entity.mob.PiglinEntity;
 import net.minecraft.entity.mob.WardenEntity;
@@ -41,6 +42,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.scoreboard.Scoreboard;
@@ -51,6 +53,7 @@ import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -503,7 +506,7 @@ public final class ExplosivesGameTest implements FabricGameTest {
   public void aStickyBombOnAPigTurnsWithIt(final TestContext context) {
     final PigEntity pig = context.spawnEntity(EntityType.PIG, CENTRE.east(2));
     pig.setAiDisabled(true);
-    pig.setYaw(0.0f);
+    turn(pig, 0.0f);
     final StickyBombEntity bomb = thrownAt(context, pig);
     TestWaits.when(
         context,
@@ -512,13 +515,13 @@ public final class ExplosivesGameTest implements FabricGameTest {
         "A sticky bomb should stick to the pig it hits",
         () -> {
           final Vec3d before = bomb.getPos().subtract(pig.getPos());
-          final Vec3d facingBefore = pig.getRotationVector(0.0f, pig.getYaw());
-          pig.setYaw(90.0f);
+          final Vec3d facingBefore = pig.getRotationVector(0.0f, pig.getBodyYaw());
+          turn(pig, 90.0f);
           context.waitAndRun(
               2,
               () -> {
                 final Vec3d after = bomb.getPos().subtract(pig.getPos());
-                final Vec3d facingAfter = pig.getRotationVector(0.0f, pig.getYaw());
+                final Vec3d facingAfter = pig.getRotationVector(0.0f, pig.getBodyYaw());
                 context.assertTrue(
                     Math.abs(along(facingAfter, after) - along(facingBefore, before)) < 0.01
                         && Math.abs(across(facingAfter, after) - across(facingBefore, before))
@@ -528,6 +531,41 @@ public final class ExplosivesGameTest implements FabricGameTest {
                 context.assertTrue(
                     after.subtract(before).horizontalLength() > 0.3,
                     "The bomb should swing round with the pig");
+                bomb.discard();
+                pig.discard();
+                context.complete();
+              });
+        });
+  }
+
+  private static void turn(final LivingEntity entity, final float yaw) {
+    entity.setYaw(yaw);
+    entity.setBodyYaw(yaw);
+    entity.setHeadYaw(yaw);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void aStickyBombOnAPigFollowsItsBodyNotItsHead(final TestContext context) {
+    final PigEntity pig = context.spawnEntity(EntityType.PIG, CENTRE.east(2));
+    pig.setAiDisabled(true);
+    turn(pig, 0.0f);
+    final StickyBombEntity bomb = thrownAt(context, pig);
+    TestWaits.when(
+        context,
+        30,
+        () -> bomb.host().isPresent(),
+        "A sticky bomb should stick to the pig it hits",
+        () -> {
+          final Vec3d before = bomb.getPos().subtract(pig.getPos());
+          pig.setYaw(60.0f);
+          pig.setHeadYaw(60.0f);
+          context.waitAndRun(
+              1,
+              () -> {
+                final Vec3d after = bomb.getPos().subtract(pig.getPos());
+                context.assertTrue(
+                    after.subtract(before).length() < 0.01,
+                    "Turning only the pig's head should leave the bomb where it is on the body");
                 bomb.discard();
                 pig.discard();
                 context.complete();
@@ -660,6 +698,70 @@ public final class ExplosivesGameTest implements FabricGameTest {
     }
     context.assertTrue(linked == 5, "Five linked bombs should be in the inventory, not " + linked);
     ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void sneakUsingBombsWithTheDetonatorInTheOtherHandLinksThem(final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, CENTRE).player();
+    final ServerWorld world = context.getWorld();
+    final ItemStack bombs = new ItemStack(Explosives.stickyBomb(), 3);
+    final ItemStack detonator = new ItemStack(Explosives.detonator());
+    player.setStackInHand(Hand.MAIN_HAND, bombs);
+    player.setStackInHand(Hand.OFF_HAND, detonator);
+    player.setSneaking(true);
+    context.assertTrue(
+        bombs.use(world, player, Hand.MAIN_HAND).getResult() == ActionResult.PASS
+            && !player.isUsingItem(),
+        "Sticky bombs should pass the use on to a detonator in the other hand");
+    detonator.use(world, player, Hand.OFF_HAND);
+    final DetonatorLink link = detonator.get(Explosives.detonatorLink());
+    context.assertTrue(
+        link != null
+            && link.linked() == 3
+            && link.id().equals(player.getMainHandStack().get(Explosives.linkedDetonator())),
+        "The detonator in the off hand should link the bombs in the main hand");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)
+  public void sneakUsingTheDetonatorWithSomethingElseInHandLeavesItAsItWas(
+      final TestContext context) {
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, CENTRE).player();
+    final ItemStack detonator = new ItemStack(Explosives.detonator());
+    detonator.set(Explosives.detonatorLink(), DetonatorLink.fresh());
+    final DetonatorLink before = detonator.get(Explosives.detonatorLink());
+    player.setStackInHand(Hand.MAIN_HAND, detonator);
+    player.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.COMPASS));
+    player.setSneaking(true);
+    detonator.use(context.getWorld(), player, Hand.MAIN_HAND);
+    context.assertTrue(
+        before.equals(detonator.get(Explosives.detonatorLink())),
+        "Sneak use with neither bombs nor an empty hand should keep the detonator's link");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void sleepGasPutsOutALitCreeper(final TestContext context) {
+    final CreeperEntity creeper = context.spawnEntity(EntityType.CREEPER, CENTRE);
+    creeper.setAiDisabled(true);
+    creeper.setFuseSpeed(1);
+    context.waitAndRun(
+        5,
+        () -> {
+          Stuns.sedate(creeper);
+          context.assertTrue(creeper.getFuseSpeed() == -1, "A gassed creeper's fuse should stop");
+          context.waitAndRun(
+              40,
+              () -> {
+                context.assertTrue(
+                    creeper.isAlive() && Stuns.isAsleep(creeper),
+                    "A gassed creeper should sleep instead of exploding");
+                creeper.discard();
+                context.complete();
+              });
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 20)

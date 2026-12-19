@@ -1105,6 +1105,7 @@
   "item.heistcraft.detonator.links": "已连接 %s / %s 枚炸弹",
   "heistcraft.detonator.full": "此引爆器已连接 %s 枚炸弹",
   "heistcraft.detonator.cleared": "引爆器已清空，旧炸弹不再引爆",
+  "heistcraft.detonator.hold_bombs": "另一只手拿着粘性炸弹可连接它们，空手则清空引爆器",
   "heistcraft.detonator.fired": "引爆了 %s 枚炸弹",
   "heistcraft.detonator.none_in_range": "%s 格内没有已连接的炸弹",
   "heistcraft.info.frag_grenade": "拔出插销 3 秒后爆炸，威力为 2.5。5 格内视线畅通的生物还会受到 4 点破片伤害。它会把金库的热度提升到警报。",

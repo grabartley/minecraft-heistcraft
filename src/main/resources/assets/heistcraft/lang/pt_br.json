@@ -1105,6 +1105,7 @@
   "item.heistcraft.detonator.links": "%s de %s bombas ligadas",
   "heistcraft.detonator.full": "Este detonador já tem %s bombas ligadas",
   "heistcraft.detonator.cleared": "Detonador limpo. As bombas antigas não explodem mais",
+  "heistcraft.detonator.hold_bombs": "Segure bombas adesivas na outra mão para ligá-las, ou nada para limpá-lo",
   "heistcraft.detonator.fired": "%s bombas detonadas",
   "heistcraft.detonator.none_in_range": "Nenhuma bomba ligada a até %s blocos",
   "heistcraft.info.frag_grenade": "Explode 3 segundos após puxar o pino, como uma explosão de força 2,5. Quem estiver a até 5 blocos com linha livre também sofre 4 de dano de estilhaços. Ela eleva o calor de um cofre para alarme.",

@@ -24,6 +24,7 @@ public class DetonatorItem extends Item {
   public static final String CLEARED_KEY = "heistcraft.detonator.cleared";
   public static final String FIRED_KEY = "heistcraft.detonator.fired";
   public static final String NONE_IN_RANGE_KEY = "heistcraft.detonator.none_in_range";
+  public static final String HOLD_BOMBS_KEY = "heistcraft.detonator.hold_bombs";
   public static final String LINKS_KEY = "item.heistcraft.detonator.links";
 
   public DetonatorItem(final Settings settings) {
@@ -44,6 +45,8 @@ public class DetonatorItem extends Item {
       } else if (other.isEmpty()) {
         detonator.set(Explosives.detonatorLink(), DetonatorLink.fresh());
         user.sendMessage(Text.translatable(CLEARED_KEY), true);
+      } else {
+        user.sendMessage(Text.translatable(HOLD_BOMBS_KEY), true);
       }
     }
     return TypedActionResult.success(detonator, world.isClient);

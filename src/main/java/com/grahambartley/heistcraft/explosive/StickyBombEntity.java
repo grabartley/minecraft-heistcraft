@@ -172,10 +172,14 @@ public class StickyBombEntity extends ThrownItemEntity implements ThrownProp {
       loosen();
       return;
     }
-    final float turn = -carrier.getYaw() * MathHelper.RADIANS_PER_DEGREE;
+    final float turn = -turnOf(carrier) * MathHelper.RADIANS_PER_DEGREE;
     final Vec3d at = carrier.getPos().add(offset.rotateY(turn));
     setPosition(at.x, at.y, at.z);
     track(facing.rotateY(turn));
+  }
+
+  static float turnOf(final Entity host) {
+    return host instanceof LivingEntity living ? living.getBodyYaw() : host.getYaw();
   }
 
   private void track(final Vec3d normal) {
@@ -213,7 +217,7 @@ public class StickyBombEntity extends ThrownItemEntity implements ThrownProp {
         struck.getBoundingBox().raycast(getPos(), getPos().add(getVelocity())).orElse(getPos());
     setPosition(at.x, at.y, at.z);
     host = struck.getUuid();
-    final float turn = struck.getYaw() * MathHelper.RADIANS_PER_DEGREE;
+    final float turn = turnOf(struck) * MathHelper.RADIANS_PER_DEGREE;
     offset = at.subtract(struck.getPos()).rotateY(turn);
     final Vec3d normal = Vec3d.of(faceOf(struck.getBoundingBox(), at).getVector());
     facing = normal.rotateY(turn);

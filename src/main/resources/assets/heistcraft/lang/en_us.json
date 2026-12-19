@@ -1105,6 +1105,7 @@
   "item.heistcraft.detonator.links": "%s of %s bombs linked",
   "heistcraft.detonator.full": "This detonator already has %s bombs linked",
   "heistcraft.detonator.cleared": "Detonator cleared. Its old bombs no longer fire",
+  "heistcraft.detonator.hold_bombs": "Hold sticky bombs in your other hand to link them, or nothing to clear it",
   "heistcraft.detonator.fired": "Fired %s bombs",
   "heistcraft.detonator.none_in_range": "No linked bombs within %s blocks",
   "heistcraft.info.frag_grenade": "Bursts 3 seconds after the pin is pulled, as an explosion of power 2.5. Anyone within 5 blocks with a clear line to it also takes 4 shrapnel damage. It raises a vault's heat to alarm.",

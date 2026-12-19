@@ -35,16 +35,28 @@ import org.junit.jupiter.params.provider.ValueSource;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class VanillaMaterialTexturesTest {
 
-  private static final Path BLOCK_TEXTURES =
-      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/block");
-  private static final Path ITEM_TEXTURES =
-      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures/item");
+  private static final Path TEXTURES =
+      DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/textures");
+  private static final Path BLOCK_TEXTURES = TEXTURES.resolve("block");
+  private static final Path ITEM_TEXTURES = TEXTURES.resolve("item");
   private static final Path ITEM_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/item");
   private static final String ITEM_TILE = "heistcraft:item/arms/";
+  private static final String MOD_TEXTURE = "heistcraft:";
   private static final Path BLOCK_MODELS =
       DoorStyleResources.RESOURCE_ROOT.resolve("assets/heistcraft/models/block");
   private static final String VANILLA_BLOCK = "minecraft:block/";
+  private static final Set<String> FLAT_BY_DESIGN =
+      Set.of(
+          "blueprint",
+          "deed",
+          "seal",
+          "fence_signet",
+          "survey_map",
+          "doorbell",
+          "counting_order_uniform",
+          "heist_mask",
+          "soft_boots");
   private static final String DYED_GLASS_SLOT = "#glass";
   private static final int WINDOW_LOW = 4;
   private static final int WINDOW_HIGH = 12;
@@ -631,18 +643,6 @@ class VanillaMaterialTexturesTest {
     assertEquals(new TreeSet<>(KEPT_MOD_TEXTURES), shipped);
   }
 
-  private static final Set<String> FLAT_BY_DESIGN =
-      Set.of(
-          "blueprint",
-          "deed",
-          "seal",
-          "fence_signet",
-          "survey_map",
-          "doorbell",
-          "counting_order_uniform",
-          "heist_mask",
-          "soft_boots");
-
   private static Stream<String> itemModels() throws IOException {
     try (Stream<Path> files = Files.list(ITEM_MODELS)) {
       return files
@@ -653,18 +653,14 @@ class VanillaMaterialTexturesTest {
     }
   }
 
-  private static Stream<String> armsModels() throws IOException {
-    final List<String> arms = new ArrayList<>();
+  private static Stream<String> solidModels() throws IOException {
+    final List<String> solid = new ArrayList<>();
     for (final String item : itemModels().toList()) {
-      final JsonObject textures =
-          modelAt(ITEM_MODELS.resolve(item + ".json")).getAsJsonObject("textures");
-      if (textures != null
-          && textures.entrySet().stream()
-              .anyMatch(texture -> texture.getValue().getAsString().startsWith(ITEM_TILE))) {
-        arms.add(item);
+      if (modelAt(ITEM_MODELS.resolve(item + ".json")).has("elements")) {
+        solid.add(item);
       }
     }
-    return arms.stream();
+    return solid.stream();
   }
 
   @ParameterizedTest(name = "{0}")
@@ -682,24 +678,28 @@ class VanillaMaterialTexturesTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @MethodSource("armsModels")
-  @DisplayName("an arms model draws only vanilla textures and arms tiles that ship, and no sprite")
-  void anArmsModelDrawsVanillaTexturesAndArmsTiles(final String item) throws IOException {
+  @MethodSource("solidModels")
+  @DisplayName("a solid item model draws only textures that ship, and no leftover sprite")
+  void aSolidModelDrawsOnlyShippedTextures(final String item) throws IOException {
     final JsonObject model = modelAt(ITEM_MODELS.resolve(item + ".json"));
     assertTrue(elementsOf(model).count() > 1, item + " is flat");
-    assertFalse(Files.exists(ITEM_TEXTURES.resolve(item + ".png")), item + " still ships a sprite");
+    final Set<String> drawn = new TreeSet<>();
     for (final Map.Entry<String, JsonElement> texture :
         model.getAsJsonObject("textures").entrySet()) {
       final String id = texture.getValue().getAsString();
+      drawn.add(id);
       if (id.startsWith("minecraft:")) {
         continue;
       }
-      assertTrue(id.startsWith(ITEM_TILE), item + " draws " + id);
+      assertTrue(id.startsWith(MOD_TEXTURE), item + " draws " + id);
       assertTrue(
-          Files.exists(
-              ITEM_TEXTURES.resolve("arms").resolve(id.substring(ITEM_TILE.length()) + ".png")),
-          item + " draws a missing tile " + id);
+          Files.exists(TEXTURES.resolve(id.substring(MOD_TEXTURE.length()) + ".png")),
+          item + " draws a missing texture " + id);
     }
+    assertFalse(
+        Files.exists(ITEM_TEXTURES.resolve(item + ".png"))
+            && !drawn.contains(MOD_TEXTURE + "item/" + item),
+        item + " ships a sprite its model never draws");
   }
 
   @Test

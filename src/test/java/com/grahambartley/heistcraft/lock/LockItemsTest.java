@@ -30,9 +30,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class LockItemsTest {
+
+  private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models");
+  private static final Path FITTED = MODELS.resolve("block/mechanism");
+  private static final Path ITEMS = MODELS.resolve("item");
+  private static final double DOOR_FACE = 8.0;
 
   private RecordingLockRegistrations registrations;
 
@@ -135,13 +141,11 @@ class LockItemsTest {
   @EnumSource(LockMetal.class)
   @DisplayName("a held lock is the fitted padlock without its hasp, moved along z only")
   void aHeldLockIsTheFittedPadlock(final LockMetal metal) throws IOException {
-    final Path models = Path.of("src/main/resources/assets/heistcraft/models");
     final List<JsonElement> fitted =
-        elements(models.resolve("block/mechanism/lock_locked.json")).stream()
+        elements(FITTED.resolve("lock_locked.json")).stream()
             .filter(e -> !e.getAsJsonObject().get("name").getAsString().startsWith("hasp"))
             .toList();
-    final List<JsonElement> held =
-        elements(models.resolve("item/" + metal.asString() + "_lock.json"));
+    final List<JsonElement> held = elements(ITEMS.resolve(metal.asString() + "_lock.json"));
 
     assertEquals(fitted.size(), held.size());
     final double shift = z(held.get(0), "from") - z(fitted.get(0), "from");
@@ -158,6 +162,38 @@ class LockItemsTest {
         assertEquals(p.get(2).getAsDouble() + shift, q.get(2).getAsDouble(), 1e-3);
       }
     }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"lock_unlocked", "lock_locked_alarmed", "lock_unlocked_alarmed"})
+  @DisplayName("every fitted lock is the locked padlock apart from its shackle and alarm")
+  void everyFittedLockSharesTheLockedBody(final String template) throws IOException {
+    final List<JsonElement> locked = body(FITTED.resolve("lock_locked.json"));
+    final List<JsonElement> other = body(FITTED.resolve(template + ".json"));
+
+    assertEquals(locked, other);
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"lock_locked", "lock_unlocked", "lock_locked_alarmed", "lock_unlocked_alarmed"})
+  @DisplayName("no part of a fitted lock sits behind the face of the door")
+  void noFittedPartSitsBehindTheDoor(final String template) throws IOException {
+    for (final JsonElement element : elements(FITTED.resolve(template + ".json"))) {
+      assertTrue(
+          z(element, "from") >= DOOR_FACE,
+          template + " " + element.getAsJsonObject().get("name") + " starts behind the door");
+    }
+  }
+
+  private static List<JsonElement> body(final Path model) throws IOException {
+    return elements(model).stream()
+        .filter(
+            e -> {
+              final String name = e.getAsJsonObject().get("name").getAsString();
+              return !name.startsWith("shackle") && !name.startsWith("alarm");
+            })
+        .toList();
   }
 
   private static List<JsonElement> elements(final Path model) throws IOException {

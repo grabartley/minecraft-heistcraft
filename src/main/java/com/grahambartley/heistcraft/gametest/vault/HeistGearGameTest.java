@@ -205,6 +205,8 @@ public final class HeistGearGameTest implements FabricGameTest {
     final NoisemakerEntity noisemaker =
         context.spawnEntity(HeistGear.noisemakerEntity(), new Vec3d(1.5, 2.5, 2.5));
     noisemaker.setVelocity(0.8, 0.0, 0.0);
+    context.assertTrue(
+        noisemaker.stuckFacing().isEmpty(), "A noisemaker in flight should tumble, not stand");
     BlockPos floor = context.getAbsolutePos(MIDDLE);
     while (context.getWorld().getBlockState(floor).isAir()) {
       floor = floor.down();
@@ -227,7 +229,7 @@ public final class HeistGearGameTest implements FabricGameTest {
               "A ringing noisemaker should not slide");
           context.assertTrue(
               noisemaker.stuckFacing().filter(up -> up.y == 1.0).isPresent(),
-              "A ringing noisemaker should stand upright, facing " + noisemaker.stuckFacing());
+              "A landed noisemaker should stand upright, facing " + noisemaker.stuckFacing());
           context.killAllEntities();
           context.complete();
         });

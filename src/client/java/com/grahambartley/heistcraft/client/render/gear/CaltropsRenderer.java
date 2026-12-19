@@ -28,8 +28,6 @@ public class CaltropsRenderer extends EntityRenderer<CaltropsEntity> {
   private static final float LIFT = 0.02f;
 
   private final ItemRenderer items;
-  private BakedModel shaped;
-  private PropShape shape;
 
   public CaltropsRenderer(final EntityRendererFactory.Context context) {
     super(context);
@@ -46,10 +44,7 @@ public class CaltropsRenderer extends EntityRenderer<CaltropsEntity> {
       final int light) {
     final ItemStack stack = new ItemStack(HeistGear.caltrops());
     final BakedModel model = items.getModel(stack, caltrops.getWorld(), null, caltrops.getId());
-    if (model != shaped) {
-      shaped = model;
-      shape = PropShape.of(model);
-    }
+    final PropShape shape = PropDrawing.shapeOf(model);
     if (shape.empty()) {
       return;
     }

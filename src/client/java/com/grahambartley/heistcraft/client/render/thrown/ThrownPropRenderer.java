@@ -2,9 +2,7 @@ package com.grahambartley.heistcraft.client.render.thrown;
 
 import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import com.grahambartley.heistcraft.thrown.ThrownSpin;
-import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -27,7 +25,6 @@ public class ThrownPropRenderer<T extends ThrownPropEntity> extends EntityRender
   private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
 
   private final ItemRenderer items;
-  private final Map<BakedModel, PropShape> shapes = new WeakHashMap<>();
 
   public ThrownPropRenderer(final EntityRendererFactory.Context context) {
     super(context);
@@ -48,7 +45,7 @@ public class ThrownPropRenderer<T extends ThrownPropEntity> extends EntityRender
     }
     final ItemStack stack = prop.getStack();
     final BakedModel model = items.getModel(stack, prop.getWorld(), null, prop.getId());
-    final PropShape shape = shapes.computeIfAbsent(model, PropShape::of);
+    final PropShape shape = PropDrawing.shapeOf(model);
     if (shape.empty()) {
       return;
     }

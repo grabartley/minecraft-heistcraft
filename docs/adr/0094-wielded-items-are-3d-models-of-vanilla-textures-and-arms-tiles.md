@@ -25,5 +25,6 @@ Guns, gun parts, ammo and heist kit shipped as flat 16x16 sprites ([ADR 0088](00
 
 - Resource packs reach every vanilla material on these models.
 - A new gun or piece of kit needs a Blockbench model and a pose before it can ship. The test catches a flat placeholder.
-- Gun clips (draw, fire, reload, aim) are not part of this. They are ART-2, in [issue #278](https://github.com/grabartley/minecraft-heistcraft/issues/278).
-- Nightborn's guns and thrown items are still flat sprites, and the arms tiles live only in this mod. Sharing them is not done here.
+- Nightborn draws its two guns in hand through its own GeckoLib renderer, `HeldGeoItemRenderer` with `GunModel`, so they can play clips, and keeps a flat sprite in the inventory. This change writes no renderer: HeistCraft's guns are plain vanilla item models in every view, including the inventory.
+- Gun clips (draw, fire, reload, aim) and fitted mods as parts need a rig, which plain item models cannot play. They are ART-1 and ART-2, in [issue #278](https://github.com/grabartley/minecraft-heistcraft/issues/278). When they land, HeistCraft's guns are drawn through Nightborn's held renderer moved into the shared guns library, not a second copy, and the Blockbench models here become the rig's geometry.
+- No other mod ships material tiles for held items, so the arms tiles copy nothing.

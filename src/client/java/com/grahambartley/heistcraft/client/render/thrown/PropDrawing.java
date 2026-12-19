@@ -1,5 +1,7 @@
 package com.grahambartley.heistcraft.client.render.thrown;
 
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -10,7 +12,13 @@ import net.minecraft.item.ItemStack;
 
 public final class PropDrawing {
 
+  private static final Map<BakedModel, PropShape> SHAPES = new WeakHashMap<>();
+
   private PropDrawing() {}
+
+  public static PropShape shapeOf(final BakedModel model) {
+    return SHAPES.computeIfAbsent(model, PropShape::of);
+  }
 
   public static void drawCentred(
       final ItemRenderer items,

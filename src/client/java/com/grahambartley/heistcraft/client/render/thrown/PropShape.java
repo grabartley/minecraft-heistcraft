@@ -25,7 +25,7 @@ public final class PropShape {
     this.size = size;
   }
 
-  public static PropShape of(final BakedModel model) {
+  static PropShape of(final BakedModel model) {
     final List<BakedQuad> quads = new ArrayList<>();
     final Random random = Random.create(QUAD_SEED);
     for (final Direction side : Direction.values()) {

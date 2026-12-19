@@ -31,10 +31,14 @@ repositories {
 		name = 'BlameJared'
 		url 'https://maven.blamejared.com/'
 	}
-	maven {
-		name = 'Minecraft Shared'
-		url 'https://grabartley.github.io/minecraft-shared'
-		content {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Minecraft Shared'
+				url 'https://grabartley.github.io/minecraft-shared'
+			}
+		}
+		filter {
 			includeGroup 'com.grahambartley.shared'
 		}
 	}

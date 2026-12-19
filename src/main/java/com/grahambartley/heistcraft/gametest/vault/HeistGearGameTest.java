@@ -225,6 +225,9 @@ public final class HeistGearGameTest implements FabricGameTest {
           context.assertTrue(
               noisemaker.getVelocity().horizontalLength() == 0.0,
               "A ringing noisemaker should not slide");
+          context.assertTrue(
+              noisemaker.stuckFacing().filter(up -> up.y == 1.0).isPresent(),
+              "A ringing noisemaker should stand upright, facing " + noisemaker.stuckFacing());
           context.killAllEntities();
           context.complete();
         });

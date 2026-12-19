@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.explosive;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.GearTags;
 import java.util.Optional;
@@ -15,14 +16,12 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -35,7 +34,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-public class StickyBombEntity extends ThrownItemEntity implements ThrownProp {
+public class StickyBombEntity extends ThrownPropEntity {
 
   public static final int HOST_GRACE_TICKS = 20;
   private static final String KEY_DETONATOR = "detonator";
@@ -56,7 +55,6 @@ public class StickyBombEntity extends ThrownItemEntity implements ThrownProp {
   private Vec3d offset = Vec3d.ZERO;
   private Vec3d facing = Vec3d.ZERO;
   private int hostMissing;
-  private final ThrownSpin spin = new ThrownSpin();
 
   public StickyBombEntity(final EntityType<? extends StickyBombEntity> type, final World world) {
     super(type, world);
@@ -94,11 +92,6 @@ public class StickyBombEntity extends ThrownItemEntity implements ThrownProp {
   }
 
   @Override
-  public ThrownSpin spin() {
-    return spin;
-  }
-
-  @Override
   public boolean liesOnItsSide() {
     return false;
   }
@@ -132,17 +125,11 @@ public class StickyBombEntity extends ThrownItemEntity implements ThrownProp {
   }
 
   @Override
-  public void onSpawnPacket(final EntitySpawnS2CPacket packet) {
-    super.onSpawnPacket(packet);
-    spin.aim(getVelocity());
-  }
-
-  @Override
   public void tick() {
     if (!stuck()) {
       super.tick();
-      if (getWorld().isClient && stuckFacing().isEmpty()) {
-        spin.advance(getPos().subtract(prevX, prevY, prevZ), false);
+      if (stuckFacing().isEmpty()) {
+        spinSinceLastTick(false);
       }
       return;
     }

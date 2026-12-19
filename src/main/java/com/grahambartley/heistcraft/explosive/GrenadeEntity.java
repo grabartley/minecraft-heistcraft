@@ -3,14 +3,13 @@ package com.grahambartley.heistcraft.explosive;
 import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -19,7 +18,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-public class GrenadeEntity extends ThrownItemEntity implements ThrownProp {
+public class GrenadeEntity extends ThrownPropEntity {
 
   public static final double BOUNCE = 0.35;
   public static final double SKID = 0.6;
@@ -30,7 +29,6 @@ public class GrenadeEntity extends ThrownItemEntity implements ThrownProp {
   private static final String KEY_FUSE = "fuse";
   private static final String KEY_RESTING = "resting";
 
-  private final ThrownSpin spin = new ThrownSpin();
   private int fuse;
   private boolean resting;
 
@@ -70,24 +68,11 @@ public class GrenadeEntity extends ThrownItemEntity implements ThrownProp {
         setVelocity(Vec3d.ZERO);
       }
     }
-    if (getWorld().isClient) {
-      spin.advance(getPos().subtract(prevX, prevY, prevZ), supported());
-    }
+    spinSinceLastTick(supported());
     if (getWorld() instanceof ServerWorld world && !isRemoved() && --fuse <= 0) {
       discard();
       grenade().ifPresent(kind -> GrenadeBursts.burst(kind, world, getPos(), this, getOwner()));
     }
-  }
-
-  @Override
-  public void onSpawnPacket(final EntitySpawnS2CPacket packet) {
-    super.onSpawnPacket(packet);
-    spin.aim(getVelocity());
-  }
-
-  @Override
-  public ThrownSpin spin() {
-    return spin;
   }
 
   @Override

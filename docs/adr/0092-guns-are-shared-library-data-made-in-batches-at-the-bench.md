@@ -26,4 +26,4 @@ The Gunsmith's Bench ([issue #289](https://github.com/grabartley/minecraft-heist
 - No shipped Assemble grid matches two recipes yet. The tranquilliser pistol and the bench-made mods that share inputs come with later issues, so the picker is proven by its unit tests and a gametest that it lists the one match and refuses any other pick.
 - Guns fire and aim through the shared library. Ammo effects, the mods themselves, the suppressor rebuild and the reload key are not built here. The info pages say only what works today.
 - The parts sold by the fence and dropped by vaults have item ids now, but they reach players only once the fence and loot tables add them.
-- The bench model, the item sprites and the screen textures are placeholders until the art issues land.
+- The bench model and the screen textures are placeholders until the art issues land. Guns, parts and ammo are 3D models, as [ADR 0094](0094-wielded-items-are-3d-models-of-vanilla-textures-and-arms-tiles.md) records.

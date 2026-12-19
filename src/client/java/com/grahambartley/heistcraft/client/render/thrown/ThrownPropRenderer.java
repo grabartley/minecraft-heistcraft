@@ -1,20 +1,17 @@
-package com.grahambartley.heistcraft.client.render.explosive;
+package com.grahambartley.heistcraft.client.render.thrown;
 
-import com.grahambartley.heistcraft.explosive.ThrownProp;
-import com.grahambartley.heistcraft.explosive.ThrownSpin;
+import com.grahambartley.heistcraft.thrown.ThrownPropEntity;
+import com.grahambartley.heistcraft.thrown.ThrownSpin;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -22,7 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-public class ThrownPropRenderer<T extends ThrownItemEntity & ThrownProp> extends EntityRenderer<T> {
+public class ThrownPropRenderer<T extends ThrownPropEntity> extends EntityRenderer<T> {
 
   public static final float SIZE = 0.35f;
   private static final float HIDDEN_NEAR_CAMERA = 12.25f;
@@ -66,18 +63,7 @@ public class ThrownPropRenderer<T extends ThrownItemEntity & ThrownProp> extends
     matrices.push();
     matrices.translate(out.x * lift, out.y * lift, out.z * lift);
     matrices.multiply(turn);
-    matrices.scale(scale, scale, scale);
-    matrices.translate(
-        0.5f - shape.centre().x(), 0.5f - shape.centre().y(), 0.5f - shape.centre().z());
-    items.renderItem(
-        stack,
-        ModelTransformationMode.NONE,
-        false,
-        matrices,
-        consumers,
-        light,
-        OverlayTexture.DEFAULT_UV,
-        model);
+    PropDrawing.drawCentred(items, stack, model, shape, scale, matrices, consumers, light);
     matrices.pop();
     super.render(prop, yaw, tickDelta, matrices, consumers, light);
   }

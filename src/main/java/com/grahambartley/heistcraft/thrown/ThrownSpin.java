@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.explosive;
+package com.grahambartley.heistcraft.thrown;
 
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;

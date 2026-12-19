@@ -2,7 +2,7 @@
   "gui_light": "side",
   "textures": {
     "3": "heistcraft:item/arms/brass",
-    "5": "heistcraft:item/arms/copper",
+    "5": "minecraft:block/copper_block",
     "17": "heistcraft:item/arms/polymer",
     "24": "heistcraft:item/arms/slate_paint",
     "27": "heistcraft:item/arms/steel",

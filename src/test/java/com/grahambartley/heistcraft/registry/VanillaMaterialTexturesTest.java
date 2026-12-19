@@ -631,85 +631,67 @@ class VanillaMaterialTexturesTest {
     assertEquals(new TreeSet<>(KEPT_MOD_TEXTURES), shipped);
   }
 
+  private static final Set<String> FLAT_BY_DESIGN =
+      Set.of(
+          "blueprint",
+          "deed",
+          "seal",
+          "fence_signet",
+          "survey_map",
+          "doorbell",
+          "counting_order_uniform",
+          "heist_mask",
+          "soft_boots");
+
+  private static Stream<String> itemModels() throws IOException {
+    try (Stream<Path> files = Files.list(ITEM_MODELS)) {
+      return files
+          .map(file -> file.getFileName().toString().replace(".json", ""))
+          .sorted()
+          .toList()
+          .stream();
+    }
+  }
+
+  private static Stream<String> armsModels() throws IOException {
+    final List<String> arms = new ArrayList<>();
+    for (final String item : itemModels().toList()) {
+      final JsonObject textures =
+          modelAt(ITEM_MODELS.resolve(item + ".json")).getAsJsonObject("textures");
+      if (textures != null
+          && textures.entrySet().stream()
+              .anyMatch(texture -> texture.getValue().getAsString().startsWith(ITEM_TILE))) {
+        arms.add(item);
+      }
+    }
+    return arms.stream();
+  }
+
   @ParameterizedTest(name = "{0}")
-  @ValueSource(
-      strings = {
-        "frag_grenade",
-        "flashbang",
-        "smoke_grenade",
-        "sleep_gas_grenade",
-        "sticky_bomb",
-        "detonator",
-        "service_pistol",
-        "pocket_pistol",
-        "revolver",
-        "submachine_gun",
-        "carbine",
-        "marksman_rifle",
-        "pump_shotgun",
-        "gun_frame",
-        "gun_spring",
-        "gun_stock",
-        "long_barrel",
-        "short_barrel",
-        "rifled_barrel",
-        "trigger_group",
-        "automatic_sear",
-        "precision_bolt",
-        "pistol_round",
-        "rifle_round",
-        "shotgun_shell",
-        "armour_piercing_rifle_round",
-        "hollow_point_pistol_round",
-        "hollow_point_rifle_round",
-        "rubber_pistol_round",
-        "silver_pistol_round",
-        "silver_rifle_round",
-        "subsonic_pistol_round",
-        "subsonic_rifle_round",
-        "tracer_rifle_round",
-        "breaching_shotgun_shell",
-        "rubber_shotgun_shell",
-        "silver_shotgun_shell",
-        "carbine_magazine",
-        "marksman_rifle_magazine",
-        "service_pistol_magazine",
-        "submachine_gun_magazine",
-        "speedloader",
-        "crowbar",
-        "thermal_drill",
-        "rope_cutters",
-        "stethoscope",
-        "wire_kit",
-        "lock_oil",
-        "manacles",
-        "noisemaker",
-        "caltrops",
-        "breaching_charge",
-        "copper_key",
-        "iron_key",
-        "gold_key",
-        "diamond_key",
-        "netherite_key",
-        "skeleton_key",
-        "sovereign_key",
-        "keyring",
-        "copper_lock",
-        "iron_lock",
-        "gold_lock",
-        "diamond_lock",
-        "netherite_lock"
-      })
+  @MethodSource("itemModels")
   @DisplayName(
-      "a weapon, thrown prop or tool is a 3d model drawn from vanilla textures and arms tiles")
-  void everyWieldedItemIsAThreeDimensionalModel(final String item) throws IOException {
+      "an item is a flat sprite only when it is a door, a paper, a doorbell or something worn")
+  void anItemIsFlatOnlyByDesign(final String item) throws IOException {
+    final String parent =
+        Optional.ofNullable(modelAt(ITEM_MODELS.resolve(item + ".json")).get("parent"))
+            .map(JsonElement::getAsString)
+            .orElse("");
+    final boolean flat = parent.endsWith("item/generated") || parent.endsWith("item/handheld");
+
+    assertEquals(item.endsWith("_door") || FLAT_BY_DESIGN.contains(item), flat, item);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("armsModels")
+  @DisplayName("an arms model draws only vanilla textures and arms tiles that ship, and no sprite")
+  void anArmsModelDrawsVanillaTexturesAndArmsTiles(final String item) throws IOException {
     final JsonObject model = modelAt(ITEM_MODELS.resolve(item + ".json"));
     assertTrue(elementsOf(model).count() > 1, item + " is flat");
     assertFalse(Files.exists(ITEM_TEXTURES.resolve(item + ".png")), item + " still ships a sprite");
     for (final Map.Entry<String, JsonElement> texture :
         model.getAsJsonObject("textures").entrySet()) {
       final String id = texture.getValue().getAsString();
-      if (id.startsWith(VANILLA_BLOCK)) {
+      if (id.startsWith("minecraft:")) {
         continue;
       }
       assertTrue(id.startsWith(ITEM_TILE), item + " draws " + id);

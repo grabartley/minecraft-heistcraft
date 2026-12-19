@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.explosive;
+package com.grahambartley.heistcraft.thrown;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

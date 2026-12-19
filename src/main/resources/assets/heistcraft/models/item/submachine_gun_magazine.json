@@ -4,7 +4,7 @@
     "0": "heistcraft:item/arms/gunmetal",
     "1": "heistcraft:item/arms/black_paint",
     "3": "heistcraft:item/arms/brass",
-    "5": "heistcraft:item/arms/copper",
+    "5": "minecraft:block/copper_block",
     "17": "heistcraft:item/arms/polymer",
     "27": "heistcraft:item/arms/steel",
     "particle": "heistcraft:item/arms/gunmetal"

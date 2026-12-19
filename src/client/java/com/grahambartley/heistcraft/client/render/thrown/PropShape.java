@@ -1,4 +1,4 @@
-package com.grahambartley.heistcraft.client.render.explosive;
+package com.grahambartley.heistcraft.client.render.thrown;
 
 import java.util.ArrayList;
 import java.util.List;

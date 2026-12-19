@@ -3,7 +3,7 @@
   "textures": {
     "0": "heistcraft:item/arms/gunmetal",
     "1": "heistcraft:item/arms/black_paint",
-    "5": "heistcraft:item/arms/copper",
+    "5": "minecraft:block/copper_block",
     "27": "heistcraft:item/arms/steel",
     "particle": "heistcraft:item/arms/gunmetal"
   },

@@ -1,15 +1,14 @@
 package com.grahambartley.heistcraft.client.render.gear;
 
-import com.grahambartley.heistcraft.client.render.explosive.PropShape;
+import com.grahambartley.heistcraft.client.render.thrown.PropDrawing;
+import com.grahambartley.heistcraft.client.render.thrown.PropShape;
 import com.grahambartley.heistcraft.vault.kit.gear.CaltropsEntity;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -66,18 +65,7 @@ public class CaltropsRenderer extends EntityRenderer<CaltropsEntity> {
             lift,
             (z - half) * SPACING + (scatter.nextFloat() - 0.5f) * SCATTER);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(scatter.nextFloat() * 360.0f));
-        matrices.scale(scale, scale, scale);
-        matrices.translate(
-            0.5f - shape.centre().x(), 0.5f - shape.centre().y(), 0.5f - shape.centre().z());
-        items.renderItem(
-            stack,
-            ModelTransformationMode.NONE,
-            false,
-            matrices,
-            consumers,
-            light,
-            OverlayTexture.DEFAULT_UV,
-            model);
+        PropDrawing.drawCentred(items, stack, model, shape, scale, matrices, consumers, light);
         matrices.pop();
       }
     }

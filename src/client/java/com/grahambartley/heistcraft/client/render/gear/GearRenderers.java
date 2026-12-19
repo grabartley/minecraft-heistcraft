@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.client.render.gear;
 
-import com.grahambartley.heistcraft.client.render.explosive.ThrownPropRenderer;
+import com.grahambartley.heistcraft.client.render.thrown.ThrownPropRenderer;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;

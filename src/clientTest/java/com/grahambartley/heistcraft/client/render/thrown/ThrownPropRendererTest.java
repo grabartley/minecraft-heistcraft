@@ -1,8 +1,8 @@
-package com.grahambartley.heistcraft.client.render.explosive;
+package com.grahambartley.heistcraft.client.render.thrown;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.heistcraft.explosive.ThrownSpin;
+import com.grahambartley.heistcraft.thrown.ThrownSpin;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.DisplayName;

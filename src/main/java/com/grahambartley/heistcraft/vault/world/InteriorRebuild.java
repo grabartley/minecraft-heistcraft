@@ -106,7 +106,11 @@ public final class InteriorRebuild {
     for (final VaultSocket socket : site.sockets()) {
       final Optional<BlockBox> clip = clipped(socket.box(), chunk);
       if (clip.isPresent()) {
-        rescueDroppedItems(world, site, clip.get());
+        if (world.isChunkLoaded(chunk.toLong())) {
+          rescueDroppedItems(world, site, clip.get());
+        } else {
+          PendingRoomRescues.of(world).expect(chunk, site.key());
+        }
         clear(world, site, clip.get());
         InteriorWorldgen.rolledElement(
                 socket.pool(), socket.template(), socket.cleared(), world.getRegistryManager())
@@ -180,16 +184,20 @@ public final class InteriorRebuild {
       final ServerWorld world, final VaultSite site, final BlockBox clip) {
     for (final ItemEntity item :
         world.getEntitiesByClass(ItemEntity.class, Box.from(clip), ItemEntity::isAlive)) {
-      final Optional<UUID> owner = DroppedItemOwners.of(world, item);
-      if (owner.isPresent()) {
-        RescueBoxes.deposit(world, site, owner.get(), item.getStack().copy());
-        item.discard();
-      } else {
-        final Vec3d entrance = Vec3d.ofCenter(site.entrance());
-        item.refreshPositionAndAngles(
-            entrance.x, entrance.y, entrance.z, item.getYaw(), item.getPitch());
-        item.setNeverDespawn();
-      }
+      rescue(world, site, item);
+    }
+  }
+
+  public static void rescue(final ServerWorld world, final VaultSite site, final ItemEntity item) {
+    final Optional<UUID> owner = DroppedItemOwners.of(world, item);
+    if (owner.isPresent()) {
+      RescueBoxes.deposit(world, site, owner.get(), item.getStack().copy());
+      item.discard();
+    } else {
+      final Vec3d entrance = Vec3d.ofCenter(site.entrance());
+      item.refreshPositionAndAngles(
+          entrance.x, entrance.y, entrance.z, item.getYaw(), item.getPitch());
+      item.setNeverDespawn();
     }
   }
 

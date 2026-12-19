@@ -24,9 +24,11 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
+import com.grahambartley.heistcraft.vault.world.PendingRoomRescues;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -74,6 +76,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   private static final String DOOR_BATCH = "vault-reroll-door";
   private static final String POST_BATCH = "vault-reroll-post";
   private static final String GONE_BATCH = "vault-reroll-gone";
+  private static final String LATE_BATCH = "vault-reroll-late";
   private static final String POST_SUFFIX = "_post";
   private static final String STRUCTURE = "waystation_plains";
   private static final String START_POOL = "vault/waystation/plains/cabin";
@@ -610,5 +613,64 @@ public final class VaultRerollGameTest implements FabricGameTest {
         site ->
             context.assertTrue(
                 site.sockets().equals(rolled.site().sockets()), "The layout should stay"));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = LATE_BATCH, tickLimit = LIMIT)
+  public void aRoomRebuiltBeforeItsItemsLoadWaitsToRescueThem(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 240);
+    final ChunkPos chunk = new ChunkPos(rolled.site().sockets().getFirst().box().getCenter());
+    final boolean entitiesLoaded = world.isChunkLoaded(chunk.toLong());
+    InteriorRebuild.rebuildIn(world, rolled.site(), chunk);
+    final Optional<Long> waiting = PendingRoomRescues.of(world).siteFor(chunk);
+    rolled.rig().remove();
+    context.assertFalse(entitiesLoaded, "A chunk built this tick should not have its items yet");
+    context.assertTrue(
+        waiting.equals(Optional.of(rolled.site().key())),
+        "The rebuilt room should wait to rescue the items its chunk has not loaded");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = LATE_BATCH, tickLimit = LIMIT)
+  public void anItemLoadingInAWaitingRoomMovesToTheEntrance(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 260);
+    final BlockBox room = rolled.site().sockets().getFirst().box();
+    final Vec3d inside = openFloor(world, room);
+    final ItemEntity item =
+        new ItemEntity(world, inside.x, inside.y, inside.z, new ItemStack(Items.NAUTILUS_SHELL));
+    PendingRoomRescues.onLoad(item, world);
+    final boolean stayedWhileNotWaiting = item.getPos().equals(inside);
+    PendingRoomRescues.of(world).expect(item.getChunkPos(), rolled.site().key());
+    PendingRoomRescues.onLoad(item, world);
+    final double fromEntrance = item.getPos().distanceTo(Vec3d.ofCenter(rolled.site().entrance()));
+    final boolean neverDespawns = item.getItemAge() == NEVER_DESPAWNS;
+    rolled.rig().remove();
+    context.assertTrue(
+        stayedWhileNotWaiting, "An item in a room that is not waiting should stay where it is");
+    context.assertTrue(fromEntrance < 1.0E-6, "The item should move to the entrance");
+    context.assertTrue(neverDespawns, "The item should not despawn while it waits");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = LATE_BATCH, tickLimit = LIMIT)
+  public void aWaitingRoomIsForgottenOnceItsItemsHaveLoaded(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 280);
+    final ChunkPos loaded = new ChunkPos(context.getAbsolutePos(BlockPos.ORIGIN));
+    final ChunkPos gone = new ChunkPos(rolled.site().entrance());
+    final PendingRoomRescues pending = PendingRoomRescues.of(world);
+    pending.expect(loaded, rolled.site().key());
+    final boolean entitiesLoaded = world.isChunkLoaded(loaded.toLong());
+    PendingRoomRescues.forgetLoaded(world);
+    final boolean loadedForgotten = pending.siteFor(loaded).isEmpty();
+    rolled.rig().remove();
+    pending.expect(gone, rolled.site().key());
+    PendingRoomRescues.forgetLoaded(world);
+    context.assertTrue(entitiesLoaded, "The test's own chunk should have its items loaded");
+    context.assertTrue(loadedForgotten, "A room whose items have loaded should stop waiting");
+    context.assertTrue(
+        pending.siteFor(gone).isEmpty(), "A room whose vault is gone should stop waiting");
+    context.complete();
   }
 }

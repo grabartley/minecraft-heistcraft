@@ -1,0 +1,50 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault_rooms/waystation/end/vault_room_a",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault_rooms/waystation/end/vault_room_b",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault_rooms/waystation/end/store_room",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault_rooms/waystation/end/guard_room",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "heistcraft:vault_rooms/waystation/end/assay_office",
+        "processors": "heistcraft:vault/weathered_masonry",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "heistcraft:vault/waystation/vault_room_a",
+        "location": "heistcraft:vault/waystation/vault_hall_a",
         "processors": "heistcraft:vault/weathered_masonry",
         "projection": "rigid"
       }
@@ -14,7 +14,7 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "heistcraft:vault/waystation/vault_room_b",
+        "location": "heistcraft:vault/waystation/vault_hall_b",
         "processors": "heistcraft:vault/weathered_masonry",
         "projection": "rigid"
       }

@@ -17,10 +17,10 @@ final class VaultRoom {
 
   private VaultRoom() {}
 
-  static Template build(final String variant) {
+  static Template build(final String path, final String variant) {
     final boolean light = variant.equals("a");
     final String shell = light ? SHELL_STONE : SHELL_DEEP;
-    final Template t = new Template("vault/waystation/vault_room_" + variant, W, H, D);
+    final Template t = new Template(path, W, H, D);
     t.fill(0, 0, 0, W - 1, H - 1, D - 1, shell);
     t.air(1, 1, 1, W - 2, H - 2, D - 2);
     t.fill(1, 1, 1, W - 2, 1, D - 2, light ? "polished_andesite" : "polished_deepslate");
@@ -66,6 +66,7 @@ final class VaultRoom {
     VaultFixtures.box(t, 7, 2, 1, "south", "ordinary");
     VaultFixtures.box(t, 7, 2, 10, "north", "ordinary");
     VaultFixtures.box(t, 10, 2, 2, "south", "bonus");
+    VaultFixtures.marker(t, 6, 2, 8, "clerk_post");
     t.fill(12, 2, 4, 12, 4, 4, "iron_bars");
     t.fill(12, 2, 7, 12, 4, 7, "iron_bars");
     t.fill(13, 1, 4, 13, 1, 7, "chiseled_stone_bricks");
@@ -78,6 +79,7 @@ final class VaultRoom {
     VaultFixtures.box(t, 6, 2, 1, "south", "ordinary");
     VaultFixtures.box(t, 6, 2, 10, "north", "ordinary");
     VaultFixtures.box(t, 10, 2, 10, "north", "bonus");
+    VaultFixtures.marker(t, 7, 2, 3, "clerk_post");
     t.fill(12, 1, 3, 13, 1, 8, "chiseled_deepslate");
     VaultFixtures.box(t, 13, 2, 6, "west", "top");
   }

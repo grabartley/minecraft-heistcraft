@@ -38,11 +38,11 @@ class VaultStairTest {
   }
 
   @Test
-  void opensOntoTheVaultRoom() {
+  void opensOntoTheVaultHall() {
     final Template t = VaultStair.build("b");
     assertTrue(t.fixtures().contains(Fixture.at("way_out", new Pos(7, 2, 2))));
     assertEquals(new Pos(0, 28, 1), t.jigsaws().get(0).pos());
     assertEquals(new Pos(8, 1, 1), t.jigsaws().get(1).pos());
-    assertEquals("heistcraft:vault/waystation/vault_room", t.jigsaws().get(1).pool());
+    assertEquals("heistcraft:vault/waystation/vault_hall", t.jigsaws().get(1).pool());
   }
 }

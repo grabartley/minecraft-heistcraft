@@ -37,7 +37,7 @@ public final class Jacket {
     }
     for (final Fixture fixture : outer.fixtures()) {
       if (fixture.kind().equals("door_seed")) {
-        openDoorway(outer, fixture);
+        openDoorway(outer, fixture.pos(), fixture.facing(), fixture.width(), fixture.height());
       }
     }
     for (final Jigsaw jigsaw : inner.jigsaws()) {
@@ -46,12 +46,21 @@ public final class Jacket {
     return outer;
   }
 
-  private static void openDoorway(final Template outer, final Fixture seed) {
-    final Pos span = Facing.STEP.get(Facing.CLOCKWISE.get(seed.facing()));
-    final Pos out = Facing.STEP.get(Facing.OPPOSITE.get(seed.facing()));
-    final Pos pos = seed.pos();
-    for (int c = 0; c < seed.width(); c++) {
-      for (int r = 0; r < seed.height(); r++) {
+  public static void openWay(
+      final Template outer,
+      final Pos inner,
+      final String facing,
+      final int width,
+      final int height) {
+    openDoorway(outer, inner.offset(1, 1, 1), facing, width, height);
+  }
+
+  private static void openDoorway(
+      final Template outer, final Pos pos, final String facing, final int width, final int height) {
+    final Pos span = Facing.STEP.get(Facing.CLOCKWISE.get(facing));
+    final Pos out = Facing.STEP.get(Facing.OPPOSITE.get(facing));
+    for (int c = 0; c < width; c++) {
+      for (int r = 0; r < height; r++) {
         outer.place(
             new Pos(
                 pos.x() + span.x() * c + out.x(), pos.y() + r, pos.z() + span.z() * c + out.z()),

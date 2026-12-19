@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class WaystationTest {
 
@@ -40,8 +41,18 @@ class WaystationTest {
             "vault/waystation/cellar_b",
             "vault/waystation/vault_stair_a",
             "vault/waystation/vault_stair_b",
-            "vault/waystation/vault_room_a",
-            "vault/waystation/vault_room_b",
+            "vault/waystation/vault_hall_a",
+            "vault/waystation/vault_hall_b",
+            "vault_rooms/waystation/end/vault_room_a",
+            "vault_rooms/waystation/end/vault_room_b",
+            "vault_rooms/waystation/end/store_room",
+            "vault_rooms/waystation/end/guard_room",
+            "vault_rooms/waystation/end/assay_office",
+            "vault_rooms/waystation/side/vault_room_a",
+            "vault_rooms/waystation/side/vault_room_b",
+            "vault_rooms/waystation/side/store_room",
+            "vault_rooms/waystation/side/guard_room",
+            "vault_rooms/waystation/side/assay_office",
             "vault/waystation/plains/cabin_a",
             "vault/waystation/plains/cabin_b",
             "vault/waystation/taiga/cabin_a",
@@ -69,8 +80,8 @@ class WaystationTest {
             "heistcraft:vault/weathered_masonry",
             "rigid"),
         Arguments.of(
-            "vault_room",
-            List.of("vault_room_a:1", "vault_room_b:1"),
+            "vault_hall",
+            List.of("vault_hall_a:1", "vault_hall_b:1"),
             "heistcraft:vault/weathered_masonry",
             "rigid"),
         Arguments.of(
@@ -108,12 +119,37 @@ class WaystationTest {
     assertEquals(members, found);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"end", "side"})
+  void fillsEachRoomSocketWithBothVaultRoomsAndThreeOtherRooms(final String socket)
+      throws IOException {
+    new Waystation().build().write(new OutputTree(out), new HashSet<>());
+    final JsonObject json =
+        JsonParser.parseString(
+                Files.readString(
+                    out.resolve(
+                        "worldgen/template_pool/vault_rooms/waystation/" + socket + ".json")))
+            .getAsJsonObject();
+    final List<String> found = new ArrayList<>();
+    for (final JsonElement entry : json.getAsJsonArray("elements")) {
+      final JsonObject element = entry.getAsJsonObject().getAsJsonObject("element");
+      found.add(
+          element
+              .get("location")
+              .getAsString()
+              .replace("heistcraft:vault_rooms/waystation/" + socket + "/", ""));
+      assertEquals("heistcraft:vault/weathered_masonry", element.get("processors").getAsString());
+    }
+    assertEquals(
+        List.of("vault_room_a", "vault_room_b", "store_room", "guard_room", "assay_office"), found);
+  }
+
   @Test
   void jacketsTheVaultRoomsInStoneBricks() {
     final Template room =
         new Waystation()
             .build().templates().stream()
-                .filter(t -> t.path().equals("vault/waystation/vault_room_a"))
+                .filter(t -> t.path().equals("vault_rooms/waystation/side/vault_room_a"))
                 .findFirst()
                 .orElseThrow();
     assertEquals(VaultRoom.W + 2, room.sizeX());

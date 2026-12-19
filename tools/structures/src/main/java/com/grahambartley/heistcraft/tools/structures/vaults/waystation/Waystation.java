@@ -3,8 +3,8 @@ package com.grahambartley.heistcraft.tools.structures.vaults.waystation;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 
 import com.grahambartley.heistcraft.tools.structures.vaults.Vault;
-import com.grahambartley.heistcraft.tools.structures.world.Jacket;
 import com.grahambartley.heistcraft.tools.structures.world.Pools;
+import com.grahambartley.heistcraft.tools.structures.world.RoomSocket;
 import java.util.List;
 
 public final class Waystation implements Vault {
@@ -28,11 +28,16 @@ public final class Waystation implements Vault {
       pools.add(NAMESPACE + "vault/waystation/vault_stair", VaultStair.build(variant), 1, WEATHER);
     }
     for (final String variant : VARIANTS) {
-      pools.add(
-          NAMESPACE + "vault/waystation/vault_room",
-          Jacket.wrap(VaultRoom.build(variant), "stone_bricks"),
-          1,
-          WEATHER);
+      pools.add(NAMESPACE + "vault/waystation/vault_hall", VaultHall.build(variant), 1, WEATHER);
+    }
+    for (final RoomSocket socket : List.of(VaultHall.END, VaultHall.SIDE)) {
+      for (final String variant : VARIANTS) {
+        final String path = socket.path("vault_room_" + variant);
+        pools.add(socket.pool(), WaystationRooms.jacketedVault(path, variant), 1, WEATHER);
+      }
+      for (final String room : WaystationRooms.ROOMS) {
+        pools.add(socket.pool(), WaystationRooms.build(socket.path(room), room), 1, WEATHER);
+      }
     }
     for (final String biome : WaystationPalette.BIOMES.keySet()) {
       for (final String variant : VARIANTS) {

@@ -26,6 +26,8 @@ public final class TemplateFiles {
   private static final String MOD = "heistcraft:";
   private static final String JIGSAW = "minecraft:jigsaw";
   private static final String BURY = "bury";
+  private static final String VAULT = "vault";
+  private static final String DEPOSIT_BOXES = "deposit_boxes";
 
   private TemplateFiles() {}
 
@@ -142,21 +144,30 @@ public final class TemplateFiles {
     try (Stream<Path> files = Files.list(dataRoot.resolve("worldgen/structure"))) {
       for (final Path file : files.filter(TemplateFiles::isJson).sorted().toList()) {
         final String name = file.getFileName().toString().replace(".json", "");
-        structures.add(structure(name, json(file)));
+        structures.add(structure(dataRoot, name, json(file)));
       }
     }
     return structures;
   }
 
-  private static StructureDef structure(final String name, final JsonObject json) {
+  private static StructureDef structure(
+      final Path dataRoot, final String name, final JsonObject json) throws IOException {
     final boolean projected = json.has("project_start_to_heightmap");
     final int height = json.getAsJsonObject("start_height").get("absolute").getAsInt();
+    final String vault = json.has(VAULT) ? json.get(VAULT).getAsString().replace(MOD, "") : "";
     return new StructureDef(
         name,
         json.get("start_pool").getAsString(),
         json.get("size").getAsInt(),
         projected ? OptionalInt.of(-height) : OptionalInt.empty(),
-        BURY.equals(json.get("terrain_adaptation").getAsString()));
+        BURY.equals(json.get("terrain_adaptation").getAsString()),
+        vault,
+        vault.isEmpty() ? 0 : boxes(dataRoot, vault));
+  }
+
+  private static int boxes(final Path dataRoot, final String vault) throws IOException {
+    final JsonObject type = json(dataRoot.resolve("heistcraft/vault_type/" + vault + ".json"));
+    return type.has(DEPOSIT_BOXES) ? type.get(DEPOSIT_BOXES).getAsInt() : 0;
   }
 
   private static JsonObject json(final Path file) throws IOException {

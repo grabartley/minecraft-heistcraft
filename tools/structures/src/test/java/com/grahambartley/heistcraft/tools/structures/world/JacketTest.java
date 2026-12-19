@@ -43,6 +43,16 @@ class JacketTest {
   }
 
   @Test
+  void opensAWayThroughTheShellWithNoDoor() {
+    final Template outer = Jacket.wrap(new Template("r", 3, 3, 3), "stone");
+    Jacket.openWay(outer, new Pos(0, 0, 1), "east", 2, 2);
+    assertEquals("minecraft:air", outer.get(0, 1, 2));
+    assertEquals("minecraft:air", outer.get(0, 2, 3));
+    assertEquals("minecraft:stone", outer.get(0, 3, 2));
+    assertEquals("minecraft:stone", outer.get(0, 1, 4));
+  }
+
+  @Test
   void pushesEachJigsawOutIntoTheShell() {
     final Template inner = new Template("r", 3, 3, 3);
     inner.jigsaw(0, 1, 1, "west", "a", "b", "pool", "minecraft:glass", "aligned", "north", 0);

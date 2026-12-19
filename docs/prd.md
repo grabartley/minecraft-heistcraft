@@ -858,7 +858,7 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 
 **Not supported:** a shot that hits instantly; a shot that breaks a block; knocking out, sleeping, netting or wiring a boss; magazine items; a separate screen for loading or fitting mods.
 
-**Enforcement:** the server owns every shot, hit, jam, reload and explosion. A client draws the view kick, the zoom, the sway and the shot it is told about. The client sends only when the player starts and stops aiming. The server times the aim itself (AIM-3) and works out spread and move speed from it, never from a value the client sends.
+**Enforcement:** the server owns every shot, hit, jam, reload and explosion. A client draws the view kick, the zoom, the sway and the shot it is told about. For aiming, the client sends only when the player starts and stops aiming. The server times the aim itself (AIM-3) and works out spread and move speed from it, never from a value the client sends.
 
 ### 5.9 Build And Mod A Gun At The Gunsmith's Bench
 

@@ -38,9 +38,14 @@ final class VaultPlacements {
     data.vaultType(
         "waystation",
         object(
-            "metals", array("gold"),
-            "switches", "waystation",
-            "survey", object("kit_emeralds", 8, "kit_sells_beside_fence", true)));
+            "deposit_boxes",
+            4,
+            "metals",
+            array("gold"),
+            "switches",
+            "waystation",
+            "survey",
+            object("kit_emeralds", 8, "kit_sells_beside_fence", true)));
     for (final String g : List.of("plains", "taiga", "meadow")) {
       data.structure(
           "waystation_" + g,
@@ -82,11 +87,18 @@ final class VaultPlacements {
     data.vaultType(
         "customs_house",
         object(
-            "metals", array("copper"),
-            "switches", "customs_house",
-            "survey", object("kit_emeralds", 12, "fence", fence(1, 12)),
-            "failsafe", NAMESPACE + "tidewatch",
-            "milestones", object("escape", "flood_escaped")));
+            "deposit_boxes",
+            6,
+            "metals",
+            array("copper"),
+            "switches",
+            "customs_house",
+            "survey",
+            object("kit_emeralds", 12, "fence", fence(1, 12)),
+            "failsafe",
+            NAMESPACE + "tidewatch",
+            "milestones",
+            object("escape", "flood_escaped")));
     for (final String g : List.of("temperate", "cold")) {
       data.structure(
           "customs_house_" + g,
@@ -129,6 +141,8 @@ final class VaultPlacements {
     data.vaultType(
         "mint",
         object(
+            "deposit_boxes",
+            7,
             "metals",
             array("iron"),
             "switches",
@@ -183,6 +197,7 @@ final class VaultPlacements {
     data.vaultType(
         "bank",
         object(
+            "deposit_boxes", 17,
             "metals", array("gold", "iron", "diamond"),
             "switches", "bank",
             "survey", object("kit_emeralds", 24, "fence", fence(2, 30)),
@@ -226,6 +241,7 @@ final class VaultPlacements {
     data.vaultType(
         "deep_reserve",
         object(
+            "deposit_boxes", 6,
             "metals", array("diamond"),
             "switches", "deep_reserve",
             "survey", object("kit_emeralds", 28, "fence", fence(3, 44)),
@@ -283,6 +299,8 @@ final class VaultPlacements {
     data.vaultType(
         "black_treasury",
         object(
+            "deposit_boxes",
+            6,
             "metals",
             array("netherite"),
             "switches",

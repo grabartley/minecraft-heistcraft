@@ -36,6 +36,7 @@ public final class ConfigJsonSections {
   static final String KEY_CREW_MAX_SIZE = "crewMaxSize";
   static final String KEY_SUSPICION_GAIN = "suspicionGain";
   static final String KEY_MARK_SECONDS = "markSeconds";
+  static final String KEY_INTERIOR_REROLL_ENABLED = "interiorRerollEnabled";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -439,6 +440,7 @@ public final class ConfigJsonSections {
     section.addProperty(KEY_CREW_MAX_SIZE, config.crewMaxSize());
     section.addProperty(KEY_SUSPICION_GAIN, config.suspicionGain());
     section.addProperty(KEY_MARK_SECONDS, config.markSeconds());
+    section.addProperty(KEY_INTERIOR_REROLL_ENABLED, config.interiorRerollEnabled());
     return section;
   }
 
@@ -446,7 +448,9 @@ public final class ConfigJsonSections {
     return new HeistConfig(
         readInt(object, KEY_CREW_MAX_SIZE, HeistConfig.DEFAULT_CREW_MAX_SIZE),
         readInt(object, KEY_SUSPICION_GAIN, HeistConfig.DEFAULT_SUSPICION_GAIN),
-        readInt(object, KEY_MARK_SECONDS, HeistConfig.DEFAULT_MARK_SECONDS));
+        readInt(object, KEY_MARK_SECONDS, HeistConfig.DEFAULT_MARK_SECONDS),
+        readBoolean(
+            object, KEY_INTERIOR_REROLL_ENABLED, HeistConfig.DEFAULT_INTERIOR_REROLL_ENABLED));
   }
 
   private static FenceConfig readFence(final JsonObject object) {

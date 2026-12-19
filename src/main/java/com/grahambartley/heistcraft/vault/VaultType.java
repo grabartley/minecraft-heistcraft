@@ -19,9 +19,11 @@ public record VaultType(
     Optional<Seals> seals,
     Optional<Identifier> failsafe,
     Milestones milestones,
-    boolean furnacesMaskFootsteps) {
+    boolean furnacesMaskFootsteps,
+    int depositBoxes) {
 
   private static final int DEFAULT_RARITY_PERCENT = 100;
+  private static final int MOST_DEPOSIT_BOXES = 64;
 
   public static final Codec<VaultType> CODEC =
       RecordCodecBuilder.create(
@@ -45,7 +47,10 @@ public record VaultType(
                           .forGetter(VaultType::milestones),
                       Codec.BOOL
                           .optionalFieldOf("furnaces_mask_footsteps", false)
-                          .forGetter(VaultType::furnacesMaskFootsteps))
+                          .forGetter(VaultType::furnacesMaskFootsteps),
+                      Codec.intRange(0, MOST_DEPOSIT_BOXES)
+                          .optionalFieldOf("deposit_boxes", 0)
+                          .forGetter(VaultType::depositBoxes))
                   .apply(instance, VaultType::new));
 
   public LockMetal topMetal() {

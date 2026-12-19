@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.deed.DeedRecord;
+import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
@@ -58,7 +59,7 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
               context.getWorld(),
               site,
               context.getAbsolutePos(BOX),
-              DepositBoxKind.ORDINARY,
+              context.getBlockState(BOX).get(DepositBoxBlock.KIND),
               player,
               UUID.randomUUID()));
     }
@@ -70,6 +71,11 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
   }
 
   private static VaultSite as(final VaultSite site, final RegistryKey<VaultType> type) {
+    return inRun(site, type, site.runs());
+  }
+
+  private static VaultSite inRun(
+      final VaultSite site, final RegistryKey<VaultType> type, final int run) {
     return new VaultSite(
         site.key(),
         type,
@@ -79,8 +85,9 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
         site.fixtures(),
         site.run(),
         site.shift(),
-        site.runs(),
-        site.rooms());
+        run,
+        site.rooms(),
+        site.sockets());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-loot-tables", tickLimit = LIMIT)
@@ -93,7 +100,10 @@ public final class VaultLootTablesGameTest implements FabricGameTest {
       if (type == VaultTypes.BANK) {
         continue;
       }
-      final List<ItemStack> rolled = rollMany(context, as(rig.site(), type), player, MANY_ROLLS);
+      final List<ItemStack> rolled = new ArrayList<>();
+      for (int run = 0; run < MANY_ROLLS; run++) {
+        rolled.addAll(rollMany(context, inRun(rig.site(), type, run), player, 1));
+      }
       context.assertFalse(rolled.isEmpty(), type + " should pay");
       final boolean treasury = type == VaultTypes.BLACK_TREASURY;
       for (final Item relic :

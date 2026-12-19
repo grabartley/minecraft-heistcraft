@@ -13,14 +13,15 @@ class ShareSeedTest {
 
   @Test
   void theSameShareAlwaysGetsTheSameSeed() {
-    assertEquals(ShareSeed.of(7L, 9L, FIRST), ShareSeed.of(7L, 9L, FIRST));
+    assertEquals(ShareSeed.of(7L, 2, 9L, FIRST), ShareSeed.of(7L, 2, 9L, FIRST));
   }
 
   @Test
   void everyPartChangesTheSeed() {
-    final long seed = ShareSeed.of(7L, 9L, FIRST);
-    assertNotEquals(seed, ShareSeed.of(8L, 9L, FIRST));
-    assertNotEquals(seed, ShareSeed.of(7L, 10L, FIRST));
-    assertNotEquals(seed, ShareSeed.of(7L, 9L, SECOND));
+    final long seed = ShareSeed.of(7L, 2, 9L, FIRST);
+    assertNotEquals(seed, ShareSeed.of(8L, 2, 9L, FIRST));
+    assertNotEquals(seed, ShareSeed.of(7L, 3, 9L, FIRST));
+    assertNotEquals(seed, ShareSeed.of(7L, 2, 10L, FIRST));
+    assertNotEquals(seed, ShareSeed.of(7L, 2, 9L, SECOND));
   }
 }

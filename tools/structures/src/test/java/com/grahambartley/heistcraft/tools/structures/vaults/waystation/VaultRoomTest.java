@@ -12,6 +12,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class VaultRoomTest {
 
+  private static final String PATH = "vault_rooms/waystation/end/vault_room";
+
   @ParameterizedTest
   @CsvSource({
     "a, heistcraft:reinforced_stone_bricks, minecraft:polished_andesite",
@@ -19,7 +21,7 @@ class VaultRoomTest {
   })
   void buildsTheShellAndFloorForEachVariant(
       final String variant, final String shell, final String floor) {
-    final Template t = VaultRoom.build(variant);
+    final Template t = VaultRoom.build(PATH, variant);
     assertEquals(List.of(15, 7, 12), List.of(t.sizeX(), t.sizeY(), t.sizeZ()));
     assertEquals(shell, t.get(0, 0, 0));
     assertEquals(floor, t.get(2, 1, 2));
@@ -39,7 +41,8 @@ class VaultRoomTest {
   })
   void placesDepositBoxesAndTheLamp(
       final String variant, final String kind, final int x, final int y, final int z) {
-    assertTrue(VaultRoom.build(variant).fixtures().contains(Fixture.at(kind, new Pos(x, y, z))));
+    assertTrue(
+        VaultRoom.build(PATH, variant).fixtures().contains(Fixture.at(kind, new Pos(x, y, z))));
   }
 
   @ParameterizedTest
@@ -58,6 +61,6 @@ class VaultRoomTest {
   })
   void furnishesTheVault(
       final String variant, final int x, final int y, final int z, final String state) {
-    assertEquals(state, VaultRoom.build(variant).get(x, y, z));
+    assertEquals(state, VaultRoom.build(PATH, variant).get(x, y, z));
   }
 }

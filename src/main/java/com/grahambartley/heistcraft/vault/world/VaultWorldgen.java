@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.world;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.vault.roll.RolledSpotsProcessor;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.structure.StructurePieceType;
@@ -35,6 +36,7 @@ public final class VaultWorldgen {
             Registries.STRUCTURE_PIECE,
             Identifier.of(HeistCraft.MOD_ID, "vault_basin"),
             (StructurePieceType) VaultBasin::new);
+    RolledSpotsProcessor.register();
   }
 
   public static StructureType<VaultStructure> structureType() {

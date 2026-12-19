@@ -199,8 +199,7 @@ public final class VaultTicker {
         || VaultRestores.of(world).isRunning(site.key())) {
       return;
     }
-    final VaultSite rearmed = VaultSites.of(world).update(site.key(), VaultSite::rearmed);
-    VaultEvents.ARMED.invoker().onSiteChanged(world, rearmed);
+    VaultRestoration.rearm(world, site);
   }
 
   private static boolean bellringerRunning(final ServerWorld world, final VaultSite site) {

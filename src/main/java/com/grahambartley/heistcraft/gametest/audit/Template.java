@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import java.util.List;
 import java.util.Map;
 
@@ -26,7 +27,7 @@ public record Template(
   }
 
   public boolean isVaultRoom() {
-    return path.contains("/vault_room");
+    return InteriorPlans.isVaultRoom(path);
   }
 
   public List<Block> jigsaws() {

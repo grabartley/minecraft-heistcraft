@@ -126,6 +126,34 @@ class VaultTypeTest {
     assertEquals(Optional.empty(), vault.failsafe());
     assertEquals(VaultType.Milestones.NONE, vault.milestones());
     assertFalse(vault.furnacesMaskFootsteps());
+    assertEquals(0, vault.depositBoxes());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "waystation,4",
+    "customs_house,6",
+    "mint,7",
+    "bank,17",
+    "deep_reserve,6",
+    "black_treasury,6"
+  })
+  @DisplayName("each shipped vault states how many ordinary boxes a roll centres on")
+  void depositBoxes(final String name, final int boxes) {
+    assertEquals(boxes, shipped(name).depositBoxes());
+  }
+
+  @Test
+  @DisplayName("a vault type asking for more boxes than a roll can place does not load")
+  void tooManyBoxes() {
+    assertTrue(
+        VaultType.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    "{\"metals\": [\"iron\"], \"survey\": {\"kit_emeralds\": 9},"
+                        + " \"deposit_boxes\": 65}"))
+            .isError());
   }
 
   @Test

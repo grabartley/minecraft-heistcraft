@@ -28,6 +28,7 @@ import com.grahambartley.heistcraft.vault.loot.VaultLootTypes;
 import com.grahambartley.heistcraft.vault.relic.SealedDoorTools;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.heistcraft.vault.world.PendingRoomRescues;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultWorldgen;
 
@@ -60,6 +61,7 @@ public final class Vaults {
     VaultAlarm.register();
     VaultFailsafeInstall.register();
     VaultRestoration.register();
+    PendingRoomRescues.register();
     VaultPostings.register();
     VaultDrowned.register();
     VaultGarrison.register();

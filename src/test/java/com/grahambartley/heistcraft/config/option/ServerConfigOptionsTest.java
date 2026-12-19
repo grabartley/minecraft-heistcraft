@@ -210,6 +210,7 @@ class ServerConfigOptionsTest {
             "heists.crewMaxSize",
             "heists.suspicionGain",
             "heists.markSeconds",
+            "heists.interiorRerollEnabled",
             "guns.gunDamage",
             "guns.explosivesBreakBlocks",
             "guns.explosivesBreakBlocksInWard"),

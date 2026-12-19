@@ -21,6 +21,17 @@ public final class VaultFixtures {
     t.addFixture(Fixture.at(kind, new Pos(x, y, z)));
   }
 
+  public static void route(
+      final Template t, final int x, final int y, final int z, final int patrol, final int route) {
+    t.set(
+        x,
+        y,
+        z,
+        BlockState.of(
+            NAMESPACE + "vault_marker", "kind", "route", "patrol", patrol, "route", route));
+    t.addFixture(Fixture.at("route", new Pos(x, y, z)));
+  }
+
   public static void seed(
       final Template t,
       final int x,

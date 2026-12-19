@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -10,12 +11,20 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.IntStream;
+import net.minecraft.util.Identifier;
 
 public final class StructureAudit {
 
   private static final String SHOP_FOLDER = "village/";
 
   private StructureAudit() {}
+
+  private record Audited(List<AuditFault> faults, Set<String> excused) {
+
+    static Audited of(final AuditSite site) {
+      return new Audited(List.copyOf(site.faults()), Set.copyOf(site.excused()));
+    }
+  }
 
   public static void walkRules(final AuditSite site) {
     ReachRule.check(site);
@@ -38,8 +47,8 @@ public final class StructureAudit {
     final List<Layout> layouts = layouts(library, assembler);
     final Map<String, AuditFault> faults = new TreeMap<>();
     final Set<String> excused = new HashSet<>();
-    for (final AuditSite site :
-        layouts.parallelStream().map(layout -> audited(sites, layout)).toList()) {
+    for (final Audited site :
+        layouts.parallelStream().map(layout -> Audited.of(audited(sites, layout))).toList()) {
       site.faults().forEach(fault -> faults.putIfAbsent(fault.key(), fault));
       excused.addAll(site.excused());
     }
@@ -85,11 +94,13 @@ public final class StructureAudit {
             .forEach(layout -> layouts.putIfAbsent(signature(layout), layout));
       }
     }
+    final List<Layout> rolled = new RolledLayouts(library).of(List.copyOf(layouts.values()));
+    final List<Layout> all = new ArrayList<>(rolled);
     library.templates().values().stream()
         .filter(template -> template.path().startsWith(SHOP_FOLDER))
         .map(StructureAudit::shopAlone)
-        .forEach(layout -> layouts.putIfAbsent(signature(layout), layout));
-    return List.copyOf(layouts.values());
+        .forEach(all::add);
+    return all;
   }
 
   private static Layout shopAlone(final Template template) {
@@ -107,7 +118,9 @@ public final class StructureAudit {
   private static int widestPool(final TemplateLibrary library, final Layout layout) {
     return layout.pieces().stream()
         .flatMap(piece -> piece.template().jigsaws().stream())
-        .mapToInt(jigsaw -> library.pool(jigsaw.jigsaw().pool()).size())
+        .map(jigsaw -> jigsaw.jigsaw().pool())
+        .filter(pool -> !InteriorPlans.isRoomPath(Identifier.of(pool).getPath()))
+        .mapToInt(pool -> library.pool(pool).size())
         .max()
         .orElse(1);
   }
@@ -128,7 +141,7 @@ public final class StructureAudit {
     layouts.forEach(
         layout -> layout.pieces().forEach(piece -> never.remove(piece.template().path())));
     return never.stream()
-        .filter(path -> path.startsWith("vault/"))
+        .filter(path -> path.startsWith("vault/") || InteriorPlans.isRoomPath(path))
         .map(
             path ->
                 new AuditFault(

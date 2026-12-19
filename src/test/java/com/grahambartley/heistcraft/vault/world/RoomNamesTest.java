@@ -25,7 +25,9 @@ class RoomNamesTest {
     "vault/bank/hall, bank.hall",
     "vault/bank/level_iron, bank.level_iron",
     "vault/mint/adit_far_far_b, mint.adit_far_far",
-    "vault/deep_reserve/shafts/shaft_mid_a, deep_reserve.shaft_mid"
+    "vault/deep_reserve/shafts/shaft_mid_a, deep_reserve.shaft_mid",
+    "vault_rooms/waystation/end/vault_room_a, waystation.vault_room",
+    "vault_rooms/waystation/side/store_room, waystation.store_room"
   })
   @DisplayName("a room is named by its vault and piece, without the variant letter")
   void namesRooms(final String path, final String room) {
@@ -40,7 +42,9 @@ class RoomNamesTest {
         "vault/mint/vault_roof_a",
         "vault/mint/vault_keel",
         "door_pad",
-        "vault/hall_a"
+        "vault/hall_a",
+        "vault_rooms/waystation/end",
+        "vault_rooms/waystation"
       })
   @DisplayName("shell pieces and paths outside a vault are not rooms")
   void skipsNonRooms(final String path) {

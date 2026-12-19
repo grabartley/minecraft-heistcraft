@@ -1,13 +1,15 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.TurnkeyEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
+import com.grahambartley.heistcraft.vault.failsafe.VaultRestores;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultSculkCreep;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
@@ -256,9 +258,15 @@ public final class VaultSculkGameTest implements FabricGameTest {
     context.expectBlock(Blocks.SCULK, new BlockPos(1, 0, 2));
     VaultSculkCreep.grow(world, context.getAbsolutePos(new BlockPos(0, 0, 0).add(1, 0, -3)));
     context.expectBlock(Blocks.REDSTONE_LAMP, FIXTURE_ROW);
-    VaultEvents.ARMED.invoker().onSiteChanged(world, rig.site());
-    context.waitAndRun(
-        12,
+    final long key = rig.site().key();
+    VaultRestoration.rearm(world, rig.site());
+    TestWaits.when(
+        context,
+        LIMIT / 2,
+        () ->
+            VaultRestores.of(world).jobs().stream()
+                .noneMatch(job -> job.site() == key && !job.chunks().isEmpty()),
+        "The re-arm should walk the whole site",
         () -> {
           context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 1));
           context.expectBlock(Blocks.DEEPSLATE_TILES, new BlockPos(1, 0, 2));

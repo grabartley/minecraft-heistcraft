@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ class HeistConfigTest {
     assertEquals(4, HeistConfig.DEFAULT.crewMaxSize());
     assertEquals(100, HeistConfig.DEFAULT.suspicionGain());
     assertEquals(60, HeistConfig.DEFAULT.markSeconds());
+    assertTrue(HeistConfig.DEFAULT.interiorRerollEnabled());
   }
 
   @ParameterizedTest
@@ -41,16 +43,17 @@ class HeistConfigTest {
   @Test
   @DisplayName("changing one setting keeps the others")
   void withersKeepTheOtherField() {
-    final HeistConfig config = new HeistConfig(6, 300, 90);
-    assertEquals(new HeistConfig(3, 300, 90), config.withCrewMaxSize(3));
-    assertEquals(new HeistConfig(6, 50, 90), config.withSuspicionGain(50));
-    assertEquals(new HeistConfig(6, 300, 30), config.withMarkSeconds(30));
+    final HeistConfig config = new HeistConfig(6, 300, 90, true);
+    assertEquals(new HeistConfig(3, 300, 90, true), config.withCrewMaxSize(3));
+    assertEquals(new HeistConfig(6, 50, 90, true), config.withSuspicionGain(50));
+    assertEquals(new HeistConfig(6, 300, 30, true), config.withMarkSeconds(30));
+    assertEquals(new HeistConfig(6, 300, 90, false), config.withInteriorRerollEnabled(false));
   }
 
   @Test
   @DisplayName("building a config clamps every setting")
   void constructorClamps() {
-    final HeistConfig config = new HeistConfig(99, 1, 9999);
+    final HeistConfig config = new HeistConfig(99, 1, 9999, true);
     assertEquals(8, config.crewMaxSize());
     assertEquals(10, config.suspicionGain());
     assertEquals(600, config.markSeconds());

@@ -2,12 +2,12 @@ package com.grahambartley.heistcraft.vault.failsafe;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
+import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -42,12 +42,11 @@ public final class LavaItemRescue {
 
   private static Optional<UUID> ownerOf(
       final ServerWorld world, final VaultSite site, final ItemEntity item) {
-    final Entity thrower = item.getOwner();
-    if (thrower instanceof PlayerEntity player) {
-      return Optional.of(player.getUuid());
-    }
-    return VaultAudience.of(world, site).stream()
-        .min(Comparator.comparingDouble(player -> player.squaredDistanceTo(item)))
-        .map(PlayerEntity::getUuid);
+    return DroppedItemOwners.of(world, item)
+        .or(
+            () ->
+                VaultAudience.of(world, site).stream()
+                    .min(Comparator.comparingDouble(player -> player.squaredDistanceTo(item)))
+                    .map(PlayerEntity::getUuid));
   }
 }

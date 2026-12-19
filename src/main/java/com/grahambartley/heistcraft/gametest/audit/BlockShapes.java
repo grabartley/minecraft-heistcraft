@@ -30,7 +30,9 @@ final class BlockShapes {
           "heistcraft:vault_bell_rope",
           "minecraft:light_weighted_pressure_plate",
           "minecraft:heavy_weighted_pressure_plate",
-          "minecraft:cobweb");
+          "minecraft:cobweb",
+          "minecraft:tripwire",
+          "minecraft:tripwire_hook");
   private static final Map<String, double[]> DECOR =
       Map.of(
           "heistcraft:ledger_stack", new double[] {2, 0, 3, 14, 7, 13},

@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
+import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -68,7 +69,8 @@ public final class VaultStructureRig {
       final int y,
       final long seed) {
     final Structure structure = structure(world, name);
-    final StructurePiecesList pieces = pieces(world, pool, chunk, y, seed, REACH);
+    final StructurePiecesList pieces =
+        rolled(world, structure, pieces(world, pool, chunk, y, seed, REACH), chunk);
     final VaultStructureRig rig =
         new VaultStructureRig(world, structure, new StructureStart(structure, chunk, 0, pieces));
     rig.placeEveryChunk();
@@ -116,6 +118,23 @@ public final class VaultStructureRig {
         .orElseThrow(() -> new IllegalStateException("Nothing generated for " + pool))
         .generate()
         .toList();
+  }
+
+  private static StructurePiecesList rolled(
+      final ServerWorld world,
+      final Structure structure,
+      final StructurePiecesList pieces,
+      final ChunkPos chunk) {
+    if (!(structure instanceof VaultStructure vault)) {
+      return pieces;
+    }
+    return new StructurePiecesList(
+        vault.firstRoll(
+            pieces.pieces(),
+            world.getRegistryManager(),
+            world.getStructureTemplateManager(),
+            world.getSeed(),
+            chunk));
   }
 
   public static VaultStructureRig around(

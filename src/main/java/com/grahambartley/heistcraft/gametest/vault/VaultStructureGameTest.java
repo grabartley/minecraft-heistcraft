@@ -10,6 +10,9 @@ import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.failsafe.TreasuryChains;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
+import com.grahambartley.heistcraft.vault.roll.InteriorPlan;
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
+import com.grahambartley.heistcraft.vault.roll.RoomSpots;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorSeedBlock;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import com.grahambartley.heistcraft.vault.seal.ShellBlock;
@@ -19,6 +22,7 @@ import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.VaultBasin;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
 import java.util.Comparator;
@@ -66,6 +70,9 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final int LOCKERS_PER_BARRACKS = 2;
   private static final int MOST_LOCKERS_PER_BARRACKS = 4;
   private static final int LOCKER_REACH = 8;
+
+  private static final int FEWEST_ROLLED_BOXES = 2;
+  private static final int ROLLED_BOX_SPREAD = 2;
 
   private record Spec(
       RegistryKey<VaultType> type,
@@ -203,6 +210,31 @@ public final class VaultStructureGameTest implements FabricGameTest {
                 name + "barracks at " + post + " has " + lockers + " footlockers"));
   }
 
+  private static int keptBoxSpots(final ServerWorld world, final VaultSite site) {
+    final List<VaultSocket> sockets = site.sockets();
+    final InteriorPlan plan =
+        InteriorPlans.of(
+            world.getRegistryManager(),
+            world.getStructureTemplateManager(),
+            sockets.stream().map(VaultSocket::pool).toList(),
+            0);
+    int kept = 0;
+    for (int index = 0; index < sockets.size(); index++) {
+      final VaultSocket socket = sockets.get(index);
+      final RoomSpots spots =
+          plan.sockets().get(index).variants().stream()
+              .filter(variant -> variant.template().equals(socket.template().getPath()))
+              .findFirst()
+              .orElseThrow()
+              .spots();
+      kept +=
+          spots.fixedBoxes()
+              + (int)
+                  spots.boxes().stream().filter(spot -> !socket.cleared().contains(spot)).count();
+    }
+    return kept;
+  }
+
   private static void proves(final TestContext context, final Spec spec, final VaultSite site) {
     final ServerWorld world = context.getWorld();
     final String name = spec.structure() + " ";
@@ -212,9 +244,18 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.assertTrue(
         site.fixtures(VaultFixture.SEALED_DOOR).size() == spec.doors(),
         name + "has " + site.fixtures(VaultFixture.SEALED_DOOR).size() + " sealed doors");
-    context.assertTrue(
-        site.fixtures(VaultFixture.DEPOSIT_BOX).size() == spec.boxes(),
-        name + "has " + site.fixtures(VaultFixture.DEPOSIT_BOX).size() + " boxes");
+    final int boxes = site.fixtures(VaultFixture.DEPOSIT_BOX).size();
+    if (site.sockets().isEmpty()) {
+      context.assertTrue(boxes == spec.boxes(), name + "has " + boxes + " boxes");
+    } else {
+      context.assertTrue(
+          boxes >= Math.max(FEWEST_ROLLED_BOXES, spec.boxes() - ROLLED_BOX_SPREAD)
+              && boxes <= spec.boxes() + ROLLED_BOX_SPREAD,
+          name + "rolled " + boxes + " boxes");
+      context.assertTrue(
+          boxes == keptBoxSpots(world, site),
+          name + "has " + boxes + " boxes, not the " + keptBoxSpots(world, site) + " it rolled");
+    }
     lockersBesideEachBarracks(context, name, site);
     for (final BlockPos locker : site.fixtures(VaultFixture.LOCKER)) {
       final BlockState state = world.getBlockState(locker);
@@ -232,6 +273,9 @@ public final class VaultStructureGameTest implements FabricGameTest {
     context.assertTrue(
         !site.entrance().equals(site.bounds().getCenter()) && world.isAir(site.entrance()),
         name + "has no entrance marker");
+    context.assertFalse(
+        site.sockets().stream().anyMatch(socket -> socket.box().contains(site.entrance())),
+        name + "has its entrance inside a rolled room");
     site.wards().forEach(ward -> sealedAllRound(context, name, ward));
     nothingLeftBehind(context, name, site);
     topPrizeIsFurthest(context, name, site);
@@ -340,8 +384,11 @@ public final class VaultStructureGameTest implements FabricGameTest {
                 .min(Comparator.comparingInt(pos -> Math.abs(pos.getY() - box.getY())))
                 .orElseThrow();
         final double distance = box.getSquaredDistance(door);
+        final List<BlockBox> wards =
+            site.wards().stream().filter(ward -> ward.contains(box)).toList();
         for (final BlockPos other : site.fixtures(VaultFixture.DEPOSIT_BOX)) {
-          if (Math.abs(other.getY() - box.getY()) <= 2) {
+          if (Math.abs(other.getY() - box.getY()) <= 2
+              && wards.stream().anyMatch(ward -> ward.contains(other))) {
             context.assertTrue(
                 other.getSquaredDistance(door) <= distance, name + "top prize is not furthest");
           }

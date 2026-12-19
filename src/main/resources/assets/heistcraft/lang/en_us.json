@@ -437,6 +437,8 @@
   "heistcraft.config.option.heists.suspicionGain.description": "How fast a disguised player's suspicion rises while a guard can see them, as a percentage.",
   "heistcraft.config.option.heists.markSeconds": "Mark time",
   "heistcraft.config.option.heists.markSeconds.description": "How many seconds a guard marked through a spyglass stays outlined for the crew.",
+  "heistcraft.config.option.heists.interiorRerollEnabled": "New layout on re-arm",
+  "heistcraft.config.option.heists.interiorRerollEnabled.description": "When a vault re-arms, it rebuilds its rooms in a new layout. Off keeps each vault's first layout.",
   "heistcraft.command.status.guns": "Guns: damage %s%%",
   "heistcraft.config.section.guns": "Guns",
   "heistcraft.config.section.guns.description": "How guns behave on this world.",

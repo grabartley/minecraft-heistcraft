@@ -437,6 +437,8 @@
   "heistcraft.config.option.heists.suspicionGain.description": "伪装的玩家被守卫看见时，怀疑值上升的速度，以百分比表示。",
   "heistcraft.config.option.heists.markSeconds": "标记时长",
   "heistcraft.config.option.heists.markSeconds.description": "通过望远镜标记的守卫对团伙保持轮廓显示的秒数。",
+  "heistcraft.config.option.heists.interiorRerollEnabled": "重新布防时更换布局",
+  "heistcraft.config.option.heists.interiorRerollEnabled.description": "金库重新布防时，会以新的布局重建房间。关闭后每座金库保持最初的布局。",
   "heistcraft.command.status.guns": "枪械：伤害 %s%%",
   "heistcraft.config.section.guns": "枪械",
   "heistcraft.config.section.guns.description": "此世界中枪械的规则。",

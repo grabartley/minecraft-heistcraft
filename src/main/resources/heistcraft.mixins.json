@@ -24,6 +24,7 @@
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
 		"SealedDoorBreakMixin",
+		"ItemEntityAccessor",
 		"SinglePoolElementAccessor",
 		"LostSightMixin",
 		"StructurePoolAccessor",

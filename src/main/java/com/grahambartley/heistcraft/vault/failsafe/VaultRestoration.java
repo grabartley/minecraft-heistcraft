@@ -7,6 +7,8 @@ import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.site.VaultSocket;
+import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
@@ -26,7 +28,13 @@ public final class VaultRestoration {
   }
 
   public static void afterRearm(final ServerWorld world, final VaultSite site) {
-    VaultRestores.of(world).start(RestoreJob.over(site.key(), site.bounds(), false, true));
+    final VaultSite rolled = InteriorRebuild.reroll(world, site);
+    final RestoreJob job = RestoreJob.over(rolled.key(), rolled.bounds(), false, true);
+    VaultRestores.of(world)
+        .start(
+            rolled == site
+                ? job
+                : job.rebuilding(rolled.sockets().stream().map(VaultSocket::box).toList()));
   }
 
   private static void step(final ServerWorld world) {
@@ -56,7 +64,14 @@ public final class VaultRestoration {
       SiteChunks.request(world, chunk);
       return;
     }
-    restore(world, site, job, chunk);
+    if (job.rebuildsNext()) {
+      if (InteriorRebuild.occupied(world, site)) {
+        return;
+      }
+      InteriorRebuild.rebuildIn(world, site, chunk);
+    } else {
+      restore(world, site, job, chunk);
+    }
     final RestoreJob advanced = job.advanced();
     restores.save(advanced);
     if (advanced.isDone() && job.afterFailsafe()) {

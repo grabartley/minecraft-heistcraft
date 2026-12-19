@@ -437,6 +437,8 @@
   "heistcraft.config.option.heists.suspicionGain.description": "A que velocidade a suspeita sobre um jogador disfarçado sobe enquanto um guarda o vê, em porcentagem.",
   "heistcraft.config.option.heists.markSeconds": "Tempo de marcação",
   "heistcraft.config.option.heists.markSeconds.description": "Por quantos segundos um guarda marcado pela luneta fica contornado para a quadrilha.",
+  "heistcraft.config.option.heists.interiorRerollEnabled": "Nova planta ao rearmar",
+  "heistcraft.config.option.heists.interiorRerollEnabled.description": "Quando um cofre é rearmado, ele reconstrói suas salas com uma nova planta. Desligado mantém a primeira planta de cada cofre.",
   "heistcraft.command.status.guns": "Armas: dano %s%%",
   "heistcraft.config.section.guns": "Armas",
   "heistcraft.config.section.guns.description": "Como as armas de fogo funcionam neste mundo.",

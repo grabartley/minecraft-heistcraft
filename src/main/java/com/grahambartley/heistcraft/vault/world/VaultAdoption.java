@@ -204,7 +204,9 @@ public final class VaultAdoption {
     final VaultSite fresh =
         VaultSite.fresh(
                 start.getPos(), structure.vaultKey(), bounds, wardsOf(start), bounds.getCenter())
-            .withRooms(roomsOf(start));
+            .withRooms(roomsOf(start))
+            .withSockets(
+                InteriorWorldgen.siteSockets(start.getChildren(), structure.liquidSettings()));
     sites.put(fresh);
     return Optional.of(fresh);
   }
@@ -229,7 +231,7 @@ public final class VaultAdoption {
     return rooms;
   }
 
-  private static BlockBox insideJacket(final BlockBox piece) {
+  static BlockBox insideJacket(final BlockBox piece) {
     return new BlockBox(
         piece.getMinX() + JACKET,
         piece.getMinY() + JACKET,

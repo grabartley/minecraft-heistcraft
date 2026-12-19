@@ -1,0 +1,215 @@
+package com.grahambartley.heistcraft.vault.world;
+
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.lock.DoorLocks;
+import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
+import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
+import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
+import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
+import com.grahambartley.heistcraft.vault.roll.InteriorPlan;
+import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
+import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
+import com.grahambartley.heistcraft.vault.roll.RoomPick;
+import com.grahambartley.heistcraft.vault.site.VaultRoom;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.site.VaultSocket;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+
+public final class InteriorRebuild {
+
+  private static final int CLEARING = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
+
+  private InteriorRebuild() {}
+
+  public static boolean enabled() {
+    return ServerConfigHolder.current().heists().interiorRerollEnabled();
+  }
+
+  public static long seed(final ServerWorld world, final VaultSite site) {
+    return InteriorRoll.seed(world.getSeed(), site.key(), site.runs());
+  }
+
+  public static VaultSite reroll(final ServerWorld world, final VaultSite site) {
+    if (!enabled() || site.sockets().isEmpty()) {
+      return site;
+    }
+    final List<VaultSocket> sockets = rolledSockets(world, site);
+    return VaultSites.of(world)
+        .update(
+            site.key(),
+            current -> {
+              VaultSite rolled =
+                  current.withInterior(wards(current, sockets), rooms(current, sockets), sockets);
+              for (final VaultSocket socket : sockets) {
+                rolled = rolled.withoutFixturesIn(socket.box());
+              }
+              return rolled;
+            });
+  }
+
+  public static List<VaultSocket> rolledSockets(final ServerWorld world, final VaultSite site) {
+    final List<Identifier> pools = site.sockets().stream().map(VaultSocket::pool).toList();
+    final InteriorPlan plan =
+        InteriorPlans.of(
+            world.getRegistryManager(),
+            world.getStructureTemplateManager(),
+            pools,
+            VaultTypes.of(world, site.type()).depositBoxes());
+    final List<RoomPick> picks = InteriorRoll.roll(plan, seed(world, site));
+    final List<VaultSocket> rolled = new ArrayList<>();
+    for (int index = 0; index < picks.size(); index++) {
+      final RoomPick pick = picks.get(index);
+      final VaultSocket socket = site.sockets().get(index);
+      rolled.add(
+          socket.rolled(
+              Identifier.of(
+                  socket.pool().getNamespace(),
+                  plan.sockets().get(index).variants().get(pick.variant()).template()),
+              pick.cleared()));
+    }
+    return rolled;
+  }
+
+  public static boolean occupied(final ServerWorld world, final VaultSite site) {
+    return world.getPlayers().stream()
+        .filter(player -> !player.isSpectator())
+        .anyMatch(
+            player ->
+                site.sockets().stream()
+                    .anyMatch(socket -> socket.box().contains(player.getBlockPos())));
+  }
+
+  public static void rebuildIn(
+      final ServerWorld world, final VaultSite site, final ChunkPos chunk) {
+    for (final VaultSocket socket : site.sockets()) {
+      final Optional<BlockBox> clip = clipped(socket.box(), chunk);
+      if (clip.isPresent()) {
+        rescueDroppedItems(world, site, clip.get());
+        clear(world, site, clip.get());
+        InteriorWorldgen.rolledElement(
+                socket.pool(), socket.template(), socket.cleared(), world.getRegistryManager())
+            .generate(
+                world.getStructureTemplateManager(),
+                world,
+                world.getStructureAccessor(),
+                world.getChunkManager().getChunkGenerator(),
+                socket.pos(),
+                socket.pivot(),
+                socket.rotation(),
+                clip.get(),
+                Random.create(seed(world, site) ^ chunk.toLong()),
+                socket.liquids(),
+                false);
+        VaultFixtureScan.scan(
+            world,
+            world.getChunk(chunk.x, chunk.z),
+            VaultSites.of(world),
+            VaultSites.of(world).byKey(site.key()).orElse(site),
+            clip.get());
+      }
+    }
+  }
+
+  public static Optional<BlockBox> clipped(final BlockBox box, final ChunkPos chunk) {
+    final int minX = Math.max(box.getMinX(), chunk.getStartX());
+    final int maxX = Math.min(box.getMaxX(), chunk.getEndX());
+    final int minZ = Math.max(box.getMinZ(), chunk.getStartZ());
+    final int maxZ = Math.min(box.getMaxZ(), chunk.getEndZ());
+    return minX > maxX || minZ > maxZ
+        ? Optional.empty()
+        : Optional.of(new BlockBox(minX, box.getMinY(), minZ, maxX, box.getMaxY(), maxZ));
+  }
+
+  static List<BlockBox> wards(final VaultSite site, final List<VaultSocket> sockets) {
+    final List<BlockBox> wards = new ArrayList<>();
+    for (final BlockBox ward : site.wards()) {
+      if (sockets.stream().noneMatch(socket -> encloses(socket.box(), ward))) {
+        wards.add(ward);
+      }
+    }
+    for (final VaultSocket socket : sockets) {
+      if (socket.holdsVaultRoom()) {
+        wards.add(VaultAdoption.insideJacket(socket.box()));
+      }
+    }
+    return wards;
+  }
+
+  private static boolean encloses(final BlockBox outer, final BlockBox inner) {
+    return outer.contains(inner.getMinX(), inner.getMinY(), inner.getMinZ())
+        && outer.contains(inner.getMaxX(), inner.getMaxY(), inner.getMaxZ());
+  }
+
+  static List<VaultRoom> rooms(final VaultSite site, final List<VaultSocket> sockets) {
+    final List<VaultRoom> rooms = new ArrayList<>();
+    for (final VaultRoom room : site.rooms()) {
+      if (sockets.stream().noneMatch(socket -> socket.box().equals(room.box()))) {
+        rooms.add(room);
+      }
+    }
+    for (final VaultSocket socket : sockets) {
+      RoomNames.of(socket.template().getPath())
+          .ifPresent(name -> rooms.add(new VaultRoom(name, socket.box())));
+    }
+    return rooms;
+  }
+
+  private static void rescueDroppedItems(
+      final ServerWorld world, final VaultSite site, final BlockBox clip) {
+    for (final ItemEntity item :
+        world.getEntitiesByClass(ItemEntity.class, Box.from(clip), ItemEntity::isAlive)) {
+      final Optional<UUID> owner = DroppedItemOwners.of(world, site, item);
+      if (owner.isPresent()) {
+        RescueBoxes.deposit(world, site, owner.get(), item.getStack().copy());
+        item.discard();
+      } else {
+        final Vec3d entrance = Vec3d.ofCenter(site.entrance());
+        item.refreshPositionAndAngles(
+            entrance.x, entrance.y, entrance.z, item.getYaw(), item.getPitch());
+      }
+    }
+  }
+
+  private static void clear(final ServerWorld world, final VaultSite site, final BlockBox clip) {
+    for (final BlockPos pos :
+        BlockPos.iterate(
+            clip.getMinX(),
+            clip.getMinY(),
+            clip.getMinZ(),
+            clip.getMaxX(),
+            clip.getMaxY(),
+            clip.getMaxZ())) {
+      DoorStructures.at(world, pos)
+          .ifPresent(
+              door -> {
+                DoorStructureDismantler.shared().dismantle(world, door, false);
+                DoorLocks.store(world).detach(door.origin());
+              });
+      if (world.getBlockEntity(pos) instanceof DepositBoxBlockEntity box) {
+        box.leftovers()
+            .forEach(
+                (owner, stacks) ->
+                    stacks.forEach(stack -> RescueBoxes.deposit(world, site, owner, stack.copy())));
+        world.removeBlockEntity(pos);
+      }
+      world.setBlockState(pos, Blocks.AIR.getDefaultState(), CLEARING);
+    }
+  }
+}

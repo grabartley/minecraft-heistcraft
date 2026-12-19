@@ -437,6 +437,8 @@
   "heistcraft.config.option.heists.suspicionGain.description": "Wie schnell der Verdacht gegen einen verkleideten Spieler steigt, solange eine Wache ihn sieht, in Prozent.",
   "heistcraft.config.option.heists.markSeconds": "Markierungsdauer",
   "heistcraft.config.option.heists.markSeconds.description": "Wie viele Sekunden eine durch ein Fernrohr markierte Wache für die Crew umrandet bleibt.",
+  "heistcraft.config.option.heists.interiorRerollEnabled": "Neuer Grundriss beim Scharfschalten",
+  "heistcraft.config.option.heists.interiorRerollEnabled.description": "Wenn ein Tresor wieder scharf wird, baut er seine Räume in einem neuen Grundriss auf. Aus behält jeder Tresor seinen ersten Grundriss.",
   "heistcraft.command.status.guns": "Waffen: Schaden %s%%",
   "heistcraft.config.section.guns": "Waffen",
   "heistcraft.config.section.guns.description": "Wie sich Schusswaffen in dieser Welt verhalten.",

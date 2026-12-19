@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.world;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -156,6 +157,10 @@ public final class VaultStructure extends Structure {
     return rules.openings();
   }
 
+  public StructureLiquidSettings liquidSettings() {
+    return liquidSettings;
+  }
+
   public int reach() {
     return maxDistanceFromCenter;
   }
@@ -223,7 +228,14 @@ public final class VaultStructure extends Structure {
   private Optional<StructurePosition> whole(
       final Context context, final VaultColumns blocks, final StructurePosition position) {
     final StructurePiecesCollector laid = position.generate();
-    final List<StructurePiece> built = laid.toList().pieces();
+    final List<StructurePiece> built =
+        InteriorWorldgen.rolled(
+            laid.toList().pieces(),
+            context.dynamicRegistryManager(),
+            context.structureTemplateManager(),
+            liquidSettings,
+            vault.value().depositBoxes(),
+            InteriorRoll.seed(context.seed(), context.chunkPos().toLong(), 0));
     final StructurePiecesCollector collector = new StructurePiecesCollector();
     withBasin(built, context.seed(), context.chunkPos()).forEach(collector::addPiece);
     final List<StructurePiece> pieces = collector.toList().pieces();

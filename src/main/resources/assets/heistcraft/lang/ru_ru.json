@@ -437,6 +437,8 @@
   "heistcraft.config.option.heists.suspicionGain.description": "Как быстро растёт подозрение к переодетому игроку, пока его видит стражник, в процентах.",
   "heistcraft.config.option.heists.markSeconds": "Время отметки",
   "heistcraft.config.option.heists.markSeconds.description": "Сколько секунд стражник, отмеченный через подзорную трубу, остаётся обведённым для банды.",
+  "heistcraft.config.option.heists.interiorRerollEnabled": "Новая планировка при перезарядке",
+  "heistcraft.config.option.heists.interiorRerollEnabled.description": "Когда хранилище снова встаёт на охрану, оно перестраивает комнаты по новой планировке. Если выключено, хранилище сохраняет первую планировку.",
   "heistcraft.command.status.guns": "Оружие: урон %s%%",
   "heistcraft.config.section.guns": "Оружие",
   "heistcraft.config.section.guns.description": "Как огнестрельное оружие работает в этом мире.",

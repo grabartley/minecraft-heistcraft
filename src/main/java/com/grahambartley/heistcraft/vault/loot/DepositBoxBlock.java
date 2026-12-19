@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.world.VaultFixtureBlock;
@@ -97,7 +98,10 @@ public final class DepositBoxBlock extends BlockWithEntity implements VaultFixtu
           state.with(
               LOCK,
               BoxLockRules.roll(
-                  state.get(KIND), VaultTypes.of(world, site.type()), world.getRandom())),
+                  state.get(KIND),
+                  VaultTypes.of(world, site.type()),
+                  Random.create(
+                      InteriorRoll.seed(world.getSeed(), site.key(), site.runs()) ^ pos.asLong()))),
           Block.NOTIFY_LISTENERS);
     }
   }

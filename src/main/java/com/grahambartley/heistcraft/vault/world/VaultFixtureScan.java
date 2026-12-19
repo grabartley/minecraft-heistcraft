@@ -14,6 +14,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -31,6 +32,15 @@ final class VaultFixtureScan {
       final WorldChunk chunk,
       final VaultSites sites,
       final VaultSite site) {
+    scan(world, chunk, sites, site, site.bounds());
+  }
+
+  static void scan(
+      final ServerWorld world,
+      final WorldChunk chunk,
+      final VaultSites sites,
+      final VaultSite site,
+      final BlockBox within) {
     final ChunkSection[] sections = chunk.getSectionArray();
     final ChunkPos pos = chunk.getPos();
     for (int index = 0; index < sections.length; index++) {
@@ -44,7 +54,7 @@ final class VaultFixtureScan {
           for (int x = 0; x < SECTION_SIZE; x++) {
             final BlockState state = section.getBlockState(x, y, z);
             final BlockPos cell = new BlockPos(pos.getStartX() + x, baseY + y, pos.getStartZ() + z);
-            if (state.isIn(VaultBlocks.FIXTURES) && site.contains(cell)) {
+            if (state.isIn(VaultBlocks.FIXTURES) && site.contains(cell) && within.contains(cell)) {
               fixture(world, sites, site.key(), cell, state);
             }
           }

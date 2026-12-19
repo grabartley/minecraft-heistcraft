@@ -196,6 +196,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           HeistConfig::suspicionGain,
           PacketCodecs.VAR_INT,
           HeistConfig::markSeconds,
+          PacketCodecs.BOOL,
+          HeistConfig::interiorRerollEnabled,
           HeistConfig::new);
 
   private static final PacketCodec<PacketByteBuf, GunConfig> GUNS =

@@ -4,11 +4,14 @@ import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
 
-public record RestoreJob(long site, List<Long> chunks, boolean afterFailsafe, boolean afterRearm) {
+public record RestoreJob(
+    long site, List<Long> chunks, boolean afterFailsafe, boolean afterRearm, List<Long> rebuilds) {
 
   private static final int PASSES = 2;
 
@@ -20,8 +23,17 @@ public record RestoreJob(long site, List<Long> chunks, boolean afterFailsafe, bo
                       Codec.LONG.fieldOf("site").forGetter(RestoreJob::site),
                       Codec.LONG.listOf().fieldOf("chunks").forGetter(RestoreJob::chunks),
                       Codec.BOOL.fieldOf("after_failsafe").forGetter(RestoreJob::afterFailsafe),
-                      Codec.BOOL.fieldOf("after_rearm").forGetter(RestoreJob::afterRearm))
+                      Codec.BOOL.fieldOf("after_rearm").forGetter(RestoreJob::afterRearm),
+                      Codec.LONG
+                          .listOf()
+                          .optionalFieldOf("rebuilds", List.of())
+                          .forGetter(RestoreJob::rebuilds))
                   .apply(instance, RestoreJob::new));
+
+  public RestoreJob {
+    chunks = List.copyOf(chunks);
+    rebuilds = List.copyOf(rebuilds);
+  }
 
   public static RestoreJob over(
       final long site, final BlockBox bounds, final boolean afterFailsafe, final boolean rearm) {
@@ -29,24 +41,43 @@ public record RestoreJob(long site, List<Long> chunks, boolean afterFailsafe, bo
     for (int pass = 0; pass < PASSES; pass++) {
       walk.addAll(SiteChunks.of(bounds));
     }
-    return new RestoreJob(site, List.copyOf(walk), afterFailsafe, rearm);
+    return new RestoreJob(site, walk, afterFailsafe, rearm, List.of());
+  }
+
+  public RestoreJob rebuilding(final List<BlockBox> rooms) {
+    final Set<Long> chunked = new LinkedHashSet<>(rebuilds);
+    rooms.forEach(room -> chunked.addAll(SiteChunks.of(room)));
+    return new RestoreJob(site, chunks, afterFailsafe, afterRearm, List.copyOf(chunked));
   }
 
   public RestoreJob joinedWith(final RestoreJob later) {
+    final Set<Long> chunked = new LinkedHashSet<>(rebuilds);
+    chunked.addAll(later.rebuilds);
     return new RestoreJob(
-        site, later.chunks, afterFailsafe || later.afterFailsafe, afterRearm || later.afterRearm);
+        site,
+        later.chunks,
+        afterFailsafe || later.afterFailsafe,
+        afterRearm || later.afterRearm,
+        List.copyOf(chunked));
+  }
+
+  public boolean rebuildsNext() {
+    return !rebuilds.isEmpty();
   }
 
   public ChunkPos next() {
-    return new ChunkPos(chunks.getFirst());
+    return new ChunkPos(rebuildsNext() ? rebuilds.getFirst() : chunks.getFirst());
   }
 
   public RestoreJob advanced() {
-    return new RestoreJob(
-        site, List.copyOf(chunks.subList(1, chunks.size())), afterFailsafe, afterRearm);
+    return rebuildsNext()
+        ? new RestoreJob(
+            site, chunks, afterFailsafe, afterRearm, rebuilds.subList(1, rebuilds.size()))
+        : new RestoreJob(
+            site, chunks.subList(1, chunks.size()), afterFailsafe, afterRearm, rebuilds);
   }
 
   public boolean isDone() {
-    return chunks.isEmpty();
+    return chunks.isEmpty() && rebuilds.isEmpty();
   }
 }

@@ -8,6 +8,9 @@ import com.google.gson.JsonElement;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
+import net.minecraft.structure.StructureLiquidSettings;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -21,6 +24,16 @@ class VaultSiteTest {
   private static final VaultSite SITE =
       VaultSite.fresh(
           new ChunkPos(1, 2), VaultTypes.BANK, BOUNDS, List.of(WARD), new BlockPos(0, 1, 0));
+  private static final VaultSocket SOCKET =
+      new VaultSocket(
+          Identifier.of("heistcraft", "vault_rooms/waystation/end"),
+          Identifier.of("heistcraft", "vault_rooms/waystation/end/store_room"),
+          new BlockPos(3, 1, 3),
+          BlockRotation.CLOCKWISE_90,
+          new BlockBox(3, 1, 3, 9, 6, 9),
+          BlockPos.ORIGIN,
+          StructureLiquidSettings.IGNORE_WATERLOGGING,
+          List.of(new BlockPos(4, 2, 4)));
   private static final VaultRoom HALL = new VaultRoom("bank.hall", new BlockBox(2, 1, 2, 8, 4, 8));
 
   @Test
@@ -65,6 +78,7 @@ class VaultSiteTest {
   void roundTrips() {
     final VaultSite site =
         SITE.withRooms(List.of(HALL))
+            .withSockets(List.of(SOCKET))
             .rearmed()
             .withFixture(VaultFixture.WAY_OUT, new BlockPos(1, 1, 1))
             .withEntrance(new BlockPos(2, 2, 2));
@@ -76,6 +90,7 @@ class VaultSiteTest {
     assertEquals(site.run(), read.run());
     assertEquals(site.runs(), read.runs());
     assertEquals(site.rooms(), read.rooms());
+    assertEquals(site.sockets(), read.sockets());
   }
 
   @Test
@@ -100,8 +115,36 @@ class VaultSiteTest {
     final JsonElement saved = VaultSite.CODEC.encodeStart(JsonOps.INSTANCE, SITE).getOrThrow();
     saved.getAsJsonObject().remove("runs");
     saved.getAsJsonObject().remove("rooms");
+    saved.getAsJsonObject().remove("sockets");
     final VaultSite read = VaultSite.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
     assertEquals(0, read.runs());
     assertEquals(List.of(), read.rooms());
+    assertEquals(List.of(), read.sockets());
+  }
+
+  @Test
+  @DisplayName("a new interior swaps the wards, rooms and sockets and keeps the run")
+  void withInterior() {
+    final BlockBox ward = new BlockBox(4, 2, 4, 8, 5, 8);
+    final VaultSite site =
+        SITE.rearmed().withInterior(List.of(ward), List.of(HALL), List.of(SOCKET));
+    assertEquals(List.of(ward), site.wards());
+    assertEquals(List.of(HALL), site.rooms());
+    assertEquals(List.of(SOCKET), site.sockets());
+    assertEquals(1, site.runs());
+  }
+
+  @Test
+  @DisplayName("fixtures inside a rebuilt room are forgotten and the rest are kept")
+  void withoutFixturesIn() {
+    final BlockPos inside = new BlockPos(4, 2, 4);
+    final BlockPos outside = new BlockPos(15, 2, 15);
+    final VaultSite site =
+        SITE.withFixture(VaultFixture.LAMP, inside)
+            .withFixture(VaultFixture.LAMP, outside)
+            .withFixture(VaultFixture.BELL, inside)
+            .withoutFixturesIn(SOCKET.box());
+    assertEquals(List.of(outside), site.fixtures(VaultFixture.LAMP));
+    assertEquals(List.of(), site.fixtures(VaultFixture.BELL));
   }
 }

@@ -46,8 +46,12 @@ public final class InteriorRebuild {
     return InteriorRoll.seed(world.getSeed(), site.key(), site.runs());
   }
 
+  public static boolean rerolls(final VaultSite site) {
+    return enabled() && !site.sockets().isEmpty();
+  }
+
   public static VaultSite reroll(final ServerWorld world, final VaultSite site) {
-    if (!enabled() || site.sockets().isEmpty()) {
+    if (site.sockets().isEmpty()) {
       return site;
     }
     final List<VaultSocket> sockets = rolledSockets(world, site);

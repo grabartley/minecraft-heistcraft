@@ -51,7 +51,8 @@ crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
 the top prize out of the building and a cut of the haul is yours. Once the alarm rings, the guards' barracks footlockers
 open too.
-- **Come back later.** A robbed vault fills up again after a while.
+- **Come back later.** A robbed vault fills up again after a while. The Waystation also lays out its back rooms
+afresh: where the vault room sits, which rooms stand around it, how many boxes there are and where the guards stand.
 
 <details>
 <summary><b>Case files: all six vaults</b></summary>
@@ -246,6 +247,7 @@ straight away with no restart.
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
+| `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
@@ -360,6 +362,7 @@ leader can invite and kick.
 /heistcraft heists crewMaxSize <2..8>
 /heistcraft heists suspicionGain <10..500>
 /heistcraft heists markSeconds <10..600>
+/heistcraft heists interiorRerollEnabled <true|false>
 /heistcraft guns gunDamage <10..500>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>

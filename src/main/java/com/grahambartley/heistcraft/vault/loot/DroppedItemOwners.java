@@ -16,6 +16,10 @@ public final class DroppedItemOwners {
 
   public static Optional<UUID> of(
       final ServerWorld world, final VaultSite site, final ItemEntity item) {
+    final UUID pickupOwner = ((ItemEntityAccessor) item).heistCraft$pickupOwner();
+    if (pickupOwner != null) {
+      return Optional.of(pickupOwner);
+    }
     if (item.getOwner() instanceof PlayerEntity player) {
       return Optional.of(player.getUuid());
     }

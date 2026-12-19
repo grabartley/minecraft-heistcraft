@@ -10,4 +10,7 @@ public interface ItemEntityAccessor {
 
   @Accessor("throwerUuid")
   UUID heistCraft$throwerUuid();
+
+  @Accessor("owner")
+  UUID heistCraft$pickupOwner();
 }

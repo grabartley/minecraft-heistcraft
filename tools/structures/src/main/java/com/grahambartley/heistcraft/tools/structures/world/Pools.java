@@ -51,6 +51,10 @@ public final class Pools {
   }
 
   public void write(final OutputTree out, final Set<String> loreKeys) {
+    final Map<String, List<Template>> rooms = new LinkedHashMap<>();
+    pools.forEach(
+        (pool, elements) -> rooms.put(pool, elements.stream().map(Element::template).toList()));
+    RoomSocket.check(rooms);
     pools.forEach(
         (pool, elements) -> out.json(poolFile(pool), JsonWriter.indented(poolJson(elements))));
     for (final Template template : templates) {

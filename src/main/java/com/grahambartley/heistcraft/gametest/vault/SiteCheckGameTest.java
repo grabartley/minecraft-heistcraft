@@ -12,12 +12,19 @@ import com.grahambartley.heistcraft.gametest.audit.BuiltPieces;
 import com.grahambartley.heistcraft.gametest.audit.GameCells;
 import com.grahambartley.heistcraft.gametest.audit.LayoutSites;
 import com.grahambartley.heistcraft.gametest.audit.PlacedPiece;
+import com.grahambartley.heistcraft.gametest.audit.RolledLayouts;
 import com.grahambartley.heistcraft.gametest.audit.ShapeBook;
 import com.grahambartley.heistcraft.gametest.audit.SiteRing;
 import com.grahambartley.heistcraft.gametest.audit.StructureAudit;
 import com.grahambartley.heistcraft.gametest.audit.Template;
 import com.grahambartley.heistcraft.gametest.audit.TemplateFiles;
 import com.grahambartley.heistcraft.mixin.SinglePoolElementAccessor;
+import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.site.SiteChunks;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.heistcraft.vault.site.VaultSocket;
+import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
 import com.grahambartley.heistcraft.vault.world.VaultAdoption;
 import com.grahambartley.heistcraft.vault.world.VaultStepPlan;
 import com.grahambartley.heistcraft.vault.world.VaultSteps;
@@ -28,10 +35,13 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -40,6 +50,7 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtSizeTracker;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -86,6 +97,8 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final Map<Identifier, Template> templates = new HashMap<>();
   private final Map<String, AuditFault> faults = new TreeMap<>();
   private final List<String> audited = new ArrayList<>();
+  private final Map<RegistryKey<VaultType>, Integer> rollingTargets = new HashMap<>();
+  private final List<String> rolledSites = new ArrayList<>();
   private static HeistCraftConfig original;
 
   @BeforeBatch(batchId = BATCH)
@@ -139,7 +152,15 @@ public final class SiteCheckGameTest implements FabricGameTest {
         if (target.vault()) {
           target.chunks().forEach(chunk -> VaultAdoption.adopt(target.world(), chunk));
         }
-        audit(target.world(), target.name(), target.box(), target.pieces());
+        audit(
+            target.world(),
+            target.name(),
+            target.box(),
+            placed(target.world(), target.pieces()),
+            target.pieces());
+        if (target.vault()) {
+          rolls(target);
+        }
         target.forced(false);
         loading.remove(target);
         audited.add(target.name());
@@ -152,6 +173,9 @@ public final class SiteCheckGameTest implements FabricGameTest {
     context.assertTrue(
         audited.size() == expected,
         "Audited " + audited.size() + " of " + expected + " sites: " + audited);
+    context.assertTrue(
+        rolledSites.stream().anyMatch(name -> name.startsWith("waystation_")),
+        "The Waystation's rolls should be walked on real terrain: " + rolledSites);
     faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
     context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
     context.complete();
@@ -242,6 +266,8 @@ public final class SiteCheckGameTest implements FabricGameTest {
                       true,
                       entry.value(),
                       start));
+              rollingTargets.merge(
+                  ((VaultStructure) entry.value()).vault().getKey().orElseThrow(), 1, Integer::sum);
             });
   }
 
@@ -332,10 +358,87 @@ public final class SiteCheckGameTest implements FabricGameTest {
     return Optional.empty();
   }
 
+  private void rolls(final Target target) {
+    final ServerWorld world = target.world();
+    final VaultSite site =
+        VaultSites.of(world).byKey(target.start().getPos().toLong()).orElseThrow();
+    if (site.sockets().isEmpty()) {
+      return;
+    }
+    final List<PlacedPiece> built = placed(world, target.pieces());
+    final int rolls = Math.ceilDiv(RolledLayouts.ROLLS_PER_VAULT, rollingTargets.get(site.type()));
+    final Set<Integer> walked = new HashSet<>();
+    VaultSite run = site;
+    for (int roll = 1; roll <= rolls; roll++) {
+      run = run.rearmed();
+      final VaultSite rolled = run.withSockets(InteriorRebuild.rolledSockets(world, run));
+      if (!walked.add(vaultPlace(rolled.sockets()))) {
+        continue;
+      }
+      final long began = System.nanoTime();
+      final Set<ChunkPos> chunks = new LinkedHashSet<>();
+      rolled
+          .sockets()
+          .forEach(
+              socket ->
+                  SiteChunks.of(socket.box()).forEach(chunk -> chunks.add(new ChunkPos(chunk))));
+      chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, rolled, chunk));
+      audit(
+          world,
+          target.name() + "#roll" + roll,
+          target.box(),
+          withRooms(world, built, rolled.sockets()),
+          target.pieces());
+      HeistCraft.LOGGER.info(
+          "Walked {} roll {} of {}, vault place {}, in {} ms",
+          target.name(),
+          roll,
+          rolls,
+          walked.size(),
+          (System.nanoTime() - began) / NANOS_PER_MILLI);
+    }
+    rolledSites.add(target.name());
+  }
+
+  private static int vaultPlace(final List<VaultSocket> sockets) {
+    for (int index = 0; index < sockets.size(); index++) {
+      if (sockets.get(index).holdsVaultRoom()) {
+        return index;
+      }
+    }
+    throw new IllegalStateException("A roll left out the vault room: " + sockets);
+  }
+
+  private List<PlacedPiece> withRooms(
+      final ServerWorld world, final List<PlacedPiece> built, final List<VaultSocket> sockets) {
+    final List<PlacedPiece> placed = new ArrayList<>(built);
+    for (final VaultSocket socket : sockets) {
+      final BlockBox box = socket.box();
+      for (int index = 0; index < placed.size(); index++) {
+        final PlacedPiece piece = placed.get(index);
+        if (RolledLayouts.isRoom(piece.template())
+            && piece.originX() == box.getMinX()
+            && piece.originY() == box.getMinY()
+            && piece.originZ() == box.getMinZ()) {
+          placed.set(
+              index,
+              new PlacedPiece(
+                  RolledLayouts.cleared(template(world, socket.template()), socket.cleared()),
+                  piece.turns(),
+                  piece.originX(),
+                  piece.originY(),
+                  piece.originZ()));
+        }
+      }
+    }
+    return placed;
+  }
+
   private void audit(
       final ServerWorld world,
       final String name,
       final BlockBox box,
+      final List<PlacedPiece> placed,
       final List<StructurePiece> pieces) {
     final AuditGrid grid =
         new AuditGrid(
@@ -357,8 +460,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
       }
     }
     final AuditSite site =
-        layouts.inWorld(
-            name, grid, placed(world, pieces), SiteRing.around(grid, roof(world)), cells);
+        layouts.inWorld(name, grid, placed, SiteRing.around(grid, roof(world)), cells);
     pieces.stream()
         .filter(VaultSteps.class::isInstance)
         .flatMap(piece -> ((VaultSteps) piece).steps().stream())

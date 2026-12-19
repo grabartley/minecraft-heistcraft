@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
 import org.junit.jupiter.api.Test;
@@ -56,7 +58,7 @@ class RestoreJobTest {
   void rebuildsEachRoomChunkOnceBeforeTheRestoreWalk() {
     RestoreJob job =
         RestoreJob.over(1L, TWO_CHUNKS, false, true)
-            .rebuilding(List.of(new BlockBox(0, 0, 0, 3, 3, 3), new BlockBox(2, 0, 0, 20, 3, 3)));
+            .rerolling(List.of(new BlockBox(0, 0, 0, 3, 3, 3), new BlockBox(2, 0, 0, 20, 3, 3)));
     final List<ChunkPos> rebuilt = new ArrayList<>();
     while (job.rebuildsNext()) {
       rebuilt.add(job.next());
@@ -69,7 +71,7 @@ class RestoreJobTest {
   @Test
   void joiningKeepsRebuildsStillToDo() {
     final RestoreJob rebuilding =
-        RestoreJob.over(1L, TWO_CHUNKS, false, true).rebuilding(List.of(TWO_CHUNKS));
+        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
     final RestoreJob joined = rebuilding.joinedWith(RestoreJob.over(1L, TWO_CHUNKS, true, false));
     assertEquals(rebuilding.rebuilds(), joined.rebuilds());
     assertTrue(joined.afterFailsafe() && joined.afterRearm());
@@ -78,8 +80,52 @@ class RestoreJobTest {
   @Test
   void isNotDoneWhileRebuildsRemain() {
     final RestoreJob job =
-        new RestoreJob(1L, List.of(), false, true, List.of(new ChunkPos(0, 0).toLong()));
+        new RestoreJob(1L, List.of(), false, true, List.of(new ChunkPos(0, 0).toLong()), false);
     assertFalse(job.isDone());
     assertTrue(job.advanced().isDone());
+  }
+
+  @Test
+  void aRerollWaitsToRollUntilItsFirstRebuildAndRollsOnce() {
+    final RestoreJob job =
+        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
+    assertTrue(job.rollPending());
+    assertFalse(RestoreJob.over(1L, TWO_CHUNKS, false, true).rollPending());
+    assertFalse(job.rolled().rollPending());
+    assertEquals(job.rebuilds(), job.rolled().rebuilds());
+    assertTrue(job.advanced().rollPending());
+  }
+
+  @Test
+  void joiningKeepsARollStillToDo() {
+    final RestoreJob rerolling =
+        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS));
+    assertTrue(rerolling.joinedWith(RestoreJob.over(1L, TWO_CHUNKS, true, false)).rollPending());
+    assertTrue(RestoreJob.over(1L, TWO_CHUNKS, true, false).joinedWith(rerolling).rollPending());
+  }
+
+  @Test
+  void aJobSurvivesASave() {
+    final RestoreJob job =
+        RestoreJob.over(1L, TWO_CHUNKS, false, true).rerolling(List.of(TWO_CHUNKS)).advanced();
+    assertEquals(
+        job,
+        RestoreJob.CODEC
+            .parse(NbtOps.INSTANCE, RestoreJob.CODEC.encodeStart(NbtOps.INSTANCE, job).getOrThrow())
+            .getOrThrow());
+  }
+
+  @Test
+  void aJobSavedBeforeRerollsReadsBackWithNone() {
+    final NbtCompound saved =
+        (NbtCompound)
+            RestoreJob.CODEC
+                .encodeStart(NbtOps.INSTANCE, RestoreJob.over(1L, TWO_CHUNKS, true, false))
+                .getOrThrow();
+    saved.remove("rebuilds");
+    saved.remove("roll_pending");
+    final RestoreJob read = RestoreJob.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+    assertEquals(List.of(), read.rebuilds());
+    assertFalse(read.rollPending());
   }
 }

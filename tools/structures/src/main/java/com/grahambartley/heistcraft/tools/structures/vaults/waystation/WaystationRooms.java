@@ -92,8 +92,8 @@ final class WaystationRooms {
       t.set(x, STAND, 2, of("red_bed", "facing", "north", "part", "foot", "occupied", "false"));
       t.set(x, STAND, 1, of("red_bed", "facing", "north", "part", "head", "occupied", "false"));
     }
-    VaultFixtures.box(t, 11, STAND, 1, "south", "locker");
-    VaultFixtures.box(t, 12, STAND, 1, "south", "locker");
+    t.set(11, STAND, 1, "barrel");
+    t.set(12, STAND, 1, "barrel");
     t.fill(7, STAND, 6, 9, STAND, 7, of("spruce_slab", "type", "top"));
     t.set(8, STAND + 1, 6, of("candle", "candles", 2, "lit", "false"));
     t.set(6, STAND, 6, of("spruce_slab", "type", "bottom"));

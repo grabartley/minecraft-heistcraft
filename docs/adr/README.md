@@ -95,6 +95,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0092](0092-guns-are-shared-library-data-made-in-batches-at-the-bench.md) | Guns are shared library data, made in batches at the bench |
 | [0093](0093-stuns-and-smoke-stop-mobs-at-sight-and-thinking.md) | Stuns and smoke stop mobs at sight and thinking |
 | [0094](0094-wielded-items-are-3d-models-of-vanilla-textures-and-arms-tiles.md) | Wielded items are 3D models of vanilla textures and arms tiles |
+| [0095](0095-vault-interiors-roll-from-room-sockets.md) | Vault interiors roll from room sockets |
 
 ## Writing A New Record
 

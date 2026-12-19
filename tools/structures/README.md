@@ -65,9 +65,23 @@ Builds everything into `tools/structures/build/structures-check/` and compares i
 | `files` | Writing the output folder, the indented JSON format the worldgen files use, and the shipped-file diff |
 | `template` | The template being built, block states, fence and wall connections, and saving to NBT |
 | `decor` | Shared parts: doors, roofs, stairs, books, signs, furnishing, vault fixtures such as markers, boxes and lamps, and the lore key check |
-| `world` | The reinforced jacket around a vault room, and template pools |
+| `world` | The reinforced jacket around a vault room, template pools, and room sockets |
 | `data` | Each vault's facts, structure, placement, biome tags and processor lists |
 | `vaults` | One package per structure: `waystation`, `customs`, `mint`, `bank`, `reserve`, `treasury`, `hideout` and `village` |
+
+## Room sockets
+
+A vault's interior can be rolled from rooms that share one doorway and one size. A room socket is a pool at `vault_rooms/<vault>/<socket>`, built with `RoomSocket`. Every template in it is one variant, and the pools of one vault form a group: each roll puts the vault room, any template whose path contains `/vault_room`, in exactly one socket of the group. A socket needs at least three variants, all with the same blocks on every outside face, and at least two sockets of a group must offer the vault room. `RoomSocket.check` refuses a pool that breaks any of these before anything is written.
+
+Mark what a roll can change inside a variant:
+
+| Spot | How to mark it | What a roll does |
+|---|---|---|
+| Box | An ordinary `deposit_box` | Keeps enough boxes to land within two of the vault's `deposit_boxes`, never fewer than two, and turns the rest to air. Top and bonus boxes always stay |
+| Guard post | Any `vault_marker` whose kind ends in `_post` | Fills six in ten posts across the structure, rounded up |
+| Patrol route | `VaultFixtures.route(t, x, y, z, patrol, route)` | Keeps one route for each patrol number |
+
+Tripwires, bells, bell pulls and lamps in a variant are fixed parts of that variant. The structure audit walks every variant of every socket, and 256 rolls for each vault type. The site check on real terrain walks one roll for each socket the vault room can stand in.
 
 ## Lore books
 

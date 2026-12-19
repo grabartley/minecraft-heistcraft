@@ -27,7 +27,7 @@ class RoomNamesTest {
     "vault/mint/adit_far_far_b, mint.adit_far_far",
     "vault/deep_reserve/shafts/shaft_mid_a, deep_reserve.shaft_mid",
     "vault_rooms/waystation/end/vault_room_a, waystation.vault_room",
-    "vault_rooms/waystation/side/strongroom_west, waystation.strongroom_west"
+    "vault_rooms/waystation/side/store_room, waystation.store_room"
   })
   @DisplayName("a room is named by its vault and piece, without the variant letter")
   void namesRooms(final String path, final String room) {

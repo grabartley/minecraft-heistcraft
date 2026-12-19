@@ -118,8 +118,9 @@ A working toll post on a quiet road. Small enough to finish in ten minutes, and 
 1. **Cabin.** Two guards play dice. Walk past or take them out.
 2. **Cellar.** A ledger on the table marks the patrol and hints the bell.
 3. **Gold vault door.** The lock with the widest sweet spot in the game.
-4. **Strongroom.** Three deposit boxes. Reinforced shell on every side.
-5. **Yard bell.** One Bellringer, running for the bell pull. Reach it and two more guards come. That is the only failsafe.
+4. **Vault hall.** A hall at the foot of the cellar stair, with a door at its far end and one in its side. One of them leads to the strongroom, and the other to a store room, guard room or assay office. Which is which changes each time the Waystation re-arms.
+5. **Strongroom.** Two to six deposit boxes. Reinforced shell on every side.
+6. **Yard bell.** One Bellringer, running for the bell pull. Reach it and two more guards come. That is the only failsafe.
 
 The clerk works behind a counter in the corner of the cabin, with the toll box, key rack and duty board in reach. Past it the guards left a meal on the table, two bunks fill the back room, and iron straps from the cellar hatch lean against the wall.
 
@@ -393,7 +394,7 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **When a box rolls.** A box rolls the first time a player opens it, and the list is saved, so it shows the same items on every open and survives a restart. Looking is free. Heat, the share, and the top prize alarm all happen when the first item leaves the box.
 
-**Which table a box rolls.** Each box rolls `heistcraft:chests/vault_<metal>`. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays.
+**Which table a box rolls.** Each box rolls `heistcraft:chests/vault_<metal>`. The top box also rolls the vault's prize table, `heistcraft:gameplay/vault_prize/<vault>`, once a run. In a structure with one metal, that is the metal. In the Bank, a box takes the metal of the sealed door on its own level: the door with the smallest height difference, and then the nearest across the floor. If no door has been adopted yet, it falls back to the structure's softest metal, so it never overpays.
 
 **What the tables can see.** A box passes its position, the opening player, and their luck, as a chest does. Pools that only top prize or bonus boxes pay check the box's `kind` with a normal `location_check`. `vaultLootScale` lives in this mod's `heistcraft:vault_rolls` number provider, so it changes the rolls of this mod's pools and leaves pools other mods add alone. It never goes below one roll. Seals and Deeds are table entries too, behind the `heistcraft:seal_due` and `heistcraft:deed_roll` conditions, so a data pack can move them.
 
@@ -406,6 +407,10 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 ## Generation
 
 Each structure is a normal data pack: `worldgen/structure`, `structure_set`, `template_pool`, `processor_list` and `tags/worldgen/biome/has_structure` under `data/heistcraft`, with templates in `structure/vault`. A data pack can change or replace any of it. Each vault's own facts, its lock metals, survey prices, Seals, failsafe and advancements, are one file in `heistcraft/vault_type`, so a new vault is data only. See ADR 0086. Biome groups are separate structures in one set, as villages are, so the Waystation has plains, taiga and meadow builds. `#heistcraft:waystation` and the like name the whole set for `/locate`. Each pool holds two variants.
+
+**Rolled interiors.** Some pieces are room sockets: a pool at `vault_rooms/<vault>/<socket>` whose rooms share one doorway, one size and the same outside face. The structure is first assembled as usual, then each socket's room is rolled from a seed made of the world seed, the site and its run count, so one run always builds the same blocks and a re-arm builds a new layout. Each socket group holds the vault room in exactly one place, which also sets the way its door faces. Boxes are kept within two of the vault type's `deposit_boxes`, never fewer than two, and six in ten guard posts are filled, rounded up. Each patrol keeps one of its routes. A `heistcraft:rolled_spots` processor turns the spots the roll dropped to air, so the template stays whole for data packs. The top box's prize comes from `heistcraft:gameplay/vault_prize/<vault>`, rolled once a run from the same seed, so every share in a run sees the same prize.
+
+When a site re-arms with `interiorRerollEnabled` on, it waits until nobody stands inside a socket's room, then rolls again and rebuilds those rooms through the restore walk, one chunk a tick. Items dropped there go to their owner's rescue box, and any with no owner move to the entrance. Its wards and room names follow the new layout. See ADR 0095.
 
 A template marks what a site needs with fixtures. A vault room's piece path contains `/vault_room`, and its bounding box is the ward. A sealed door seed spans clockwise from its facing, so the door still fits when the jigsaw rotates the piece. When any chunk of a site loads, the site's other chunks are loaded a few at a time, so guards are posted before anyone gets there. A chunk is only scanned once the chunks around it are loaded, because a door at its edge reaches into them. A post found after the garrison arrived gets its guard then.
 

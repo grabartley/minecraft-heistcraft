@@ -1,0 +1,27 @@
+# ADR 0095: Vault interiors roll from room sockets
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+
+## Context
+
+Every vault of one type and biome had the same rooms in the same places, so a player who had robbed one knew every other ([issue #288](https://github.com/grabartley/minecraft-heistcraft/issues/288), PRD ROLL-1 to ROLL-10). Jigsaw pools already pick between variants, but only once, when the structure generates, and their picks cannot agree with each other: two sockets could both take the vault room, or neither.
+
+## Decision
+
+**A room socket is a pool at `vault_rooms/<vault>/<socket>`.** Its rooms share one doorway, one size and the same blocks on every outside face, so any of them fits and meets the ground the same way. The structure generator refuses a socket that breaks this. The pools under one vault form a group, and the roll puts the vault room in exactly one socket of the group.
+
+**The structure assembles first and rolls after.** `VaultStructure` lets the jigsaw assemble as usual, finds the socket pieces, and swaps in the rolled rooms. The roll reads each room's spots from its template: ordinary boxes, guard posts and patrol routes. It keeps boxes within two of the type's `deposit_boxes`, never fewer than two, fills six in ten posts rounded up, and keeps one route per patrol. A `heistcraft:rolled_spots` processor turns the dropped spots to air, so the shipped templates stay whole for data packs.
+
+**One seed per run.** The roll's seed mixes the world seed, the site and its run count. The same run always builds the same blocks, box locks and prize, and a re-arm builds a new layout.
+
+**A re-arm rebuilds through the restore walk.** The site saves each socket's place, rotation and rolled room. With `interiorRerollEnabled` on, the walk waits until no player stands inside a socket's room, rolls again, clears those rooms, rebuilds them a chunk at a time and scans them for fixtures. Dropped items go to their owner's rescue box. An item nobody owns moves to the entrance, because a rescue box only opens for its owner. The site's wards and room names follow the new layout.
+
+**The audit walks rolls, not only templates.** Each variant in each socket is walked once beside the other sockets' first fit, and 256 whole rolls per vault type are walked too. The site check on real terrain walks one roll for each socket the vault room can stand in, since that is what moves the ward and the Reinforced Shell. Because every room in a socket shows the same outside face, the other rooms change nothing the terrain can touch, and walking every roll on open ground would take several minutes per site.
+
+## Consequences
+
+- A vault built before this change has no sockets and never re-rolls. A new one does.
+- A data pack can add a room to a socket by adding a template of the same size, doorway and outside face to its pool. The audit walks it with the rest.
+- The Waystation is the first vault built from sockets. Each other vault needs its rooms split into sockets of one size before it can roll.
+- Each roll is a whole layout walk, so the audit's run time grows with the number of vault types that roll.

@@ -17,9 +17,9 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import net.minecraft.util.math.BlockPos;
 
-final class RolledLayouts {
+public final class RolledLayouts {
 
-  static final int ROLLS_PER_VAULT = 256;
+  public static final int ROLLS_PER_VAULT = 256;
   static final String ROOMS_FOLDER = "vault_rooms/";
   private static final String MOD = "heistcraft:";
   private static final String AIR = "minecraft:air";
@@ -36,7 +36,7 @@ final class RolledLayouts {
     this.library = library;
   }
 
-  static boolean isRoom(final Template template) {
+  public static boolean isRoom(final Template template) {
     return template.path().startsWith(ROOMS_FOLDER);
   }
 
@@ -195,7 +195,7 @@ final class RolledLayouts {
             .toList());
   }
 
-  static Template cleared(final Template room, final List<BlockPos> cleared) {
+  public static Template cleared(final Template room, final List<BlockPos> cleared) {
     if (cleared.isEmpty()) {
       return room;
     }

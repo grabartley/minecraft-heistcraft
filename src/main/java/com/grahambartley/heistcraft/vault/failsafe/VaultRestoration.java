@@ -28,13 +28,12 @@ public final class VaultRestoration {
   }
 
   public static void afterRearm(final ServerWorld world, final VaultSite site) {
-    final VaultSite rolled = InteriorRebuild.reroll(world, site);
-    final RestoreJob job = RestoreJob.over(rolled.key(), rolled.bounds(), false, true);
+    final RestoreJob job = RestoreJob.over(site.key(), site.bounds(), false, true);
     VaultRestores.of(world)
         .start(
-            rolled == site
-                ? job
-                : job.rebuilding(rolled.sockets().stream().map(VaultSocket::box).toList()));
+            InteriorRebuild.rerolls(site)
+                ? job.rerolling(site.sockets().stream().map(VaultSocket::box).toList())
+                : job);
   }
 
   private static void step(final ServerWorld world) {
@@ -47,36 +46,43 @@ public final class VaultRestoration {
       final Optional<VaultSite> site = sites.byKey(job.site());
       if (site.isEmpty()) {
         restores.drop(job.site());
-      } else if (site.get().run().retired() || !site.get().run().band().atLeast(HeatBand.ALARM)) {
-        walk(world, restores, site.get(), job);
+      } else if ((site.get().run().retired() || !site.get().run().band().atLeast(HeatBand.ALARM))
+          && walk(world, restores, site.get(), job)) {
         return;
       }
     }
   }
 
-  private static void walk(
+  private static boolean walk(
       final ServerWorld world,
       final VaultRestores restores,
       final VaultSite site,
       final RestoreJob job) {
+    if (job.rebuildsNext() && InteriorRebuild.occupied(world, site)) {
+      return false;
+    }
     final ChunkPos chunk = job.next();
     if (!SiteChunks.editable(world, chunk)) {
       SiteChunks.request(world, chunk);
-      return;
+      return true;
     }
+    VaultSite current = site;
+    RestoreJob walked = job;
     if (job.rebuildsNext()) {
-      if (InteriorRebuild.occupied(world, site)) {
-        return;
+      if (job.rollPending()) {
+        current = InteriorRebuild.reroll(world, site);
+        walked = job.rolled();
       }
-      InteriorRebuild.rebuildIn(world, site, chunk);
+      InteriorRebuild.rebuildIn(world, current, chunk);
     } else {
       restore(world, site, job, chunk);
     }
-    final RestoreJob advanced = job.advanced();
+    final RestoreJob advanced = walked.advanced();
     restores.save(advanced);
     if (advanced.isDone() && job.afterFailsafe()) {
       FailsafeCells.of(world).forgetFluids(site.key());
     }
+    return true;
   }
 
   private static void restore(

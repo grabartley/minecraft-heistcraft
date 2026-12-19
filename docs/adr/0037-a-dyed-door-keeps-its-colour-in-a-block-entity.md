@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-10-01
 - **Amended by [ADR 0043](0043-a-parting-door-is-cut-at-the-sides-of-its-doorway.md):** the curtain keeps its colour in the same entities, tinted rather than drawn from a model per colour.
+- **Amended by [ADR 0085](0085-a-door-leaf-is-composed-whole-from-a-recipe.md):** the stained glass door is composed from a recipe. Its leaf index lists a set of pieces for each colour, and the leaf renderer draws the piece for the cell's dye. The model loading plugin and its per-pose colour models described below are gone.
 
 ## Context
 

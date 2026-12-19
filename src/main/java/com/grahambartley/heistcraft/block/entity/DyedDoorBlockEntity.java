@@ -36,11 +36,6 @@ public class DyedDoorBlockEntity extends BlockEntity implements DyedCell {
   }
 
   @Override
-  public Object getRenderData() {
-    return slot.dye();
-  }
-
-  @Override
   protected void writeNbt(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     super.writeNbt(nbt, registries);
     slot.write(nbt);

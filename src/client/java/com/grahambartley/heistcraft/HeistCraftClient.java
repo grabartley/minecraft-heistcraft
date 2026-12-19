@@ -26,7 +26,6 @@ import com.grahambartley.heistcraft.client.registry.DoorRenderLayers;
 import com.grahambartley.heistcraft.client.registry.DyedDoorTints;
 import com.grahambartley.heistcraft.client.registry.VaultRenderLayers;
 import com.grahambartley.heistcraft.client.render.AnimatedLeafRenderer;
-import com.grahambartley.heistcraft.client.render.DyedDoorModels;
 import com.grahambartley.heistcraft.client.render.GateLeverRenderer;
 import com.grahambartley.heistcraft.client.render.HatchRenderer;
 import com.grahambartley.heistcraft.client.render.MechanismModels;
@@ -94,7 +93,6 @@ public class HeistCraftClient implements ClientModInitializer {
     StolenTooltip.register();
     VaultHintTooltip.register();
     DyedDoorTints.register(ModDoors.doors());
-    DyedDoorModels.register(ModDoors.doors());
     CamouflageModels.register(ModDoors.doors());
     CamouflageTints.register(ModDoors.doors(), camouflage);
     CamouflageAppearance.useClientLooks(pos -> camouflage.at(pos).map(ClientCamouflage.Cell::look));

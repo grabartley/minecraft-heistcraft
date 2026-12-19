@@ -166,8 +166,15 @@ public final class DyedDoorGameTest implements FabricGameTest {
     loaded.read(nbt, context.getWorld().getRegistryManager());
 
     context.assertTrue(loaded.dye() == DoorDye.BROWN, "the colour should survive a save and load");
+
+    final DyedDoorBlockEntity onClient =
+        new DyedDoorBlockEntity(
+            door.posAt(0, 1), context.getWorld().getBlockState(door.posAt(0, 1)));
+    onClient.read(
+        saved.toInitialChunkDataNbt(context.getWorld().getRegistryManager()),
+        context.getWorld().getRegistryManager());
     context.assertTrue(
-        saved.getRenderData() == DoorDye.BROWN, "clients should be handed the colour to draw");
+        onClient.dye() == DoorDye.BROWN, "clients should be handed the colour to draw");
     context.complete();
   }
 

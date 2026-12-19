@@ -20,11 +20,6 @@ public class DyedAnimatedLeafBlockEntity extends AnimatedLeafBlockEntity impleme
   }
 
   @Override
-  public Object getRenderData() {
-    return dye();
-  }
-
-  @Override
   public void setDye(final DoorDye newDye) {
     if (slot.set(newDye)) {
       publish();

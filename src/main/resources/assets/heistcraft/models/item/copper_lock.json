@@ -789,7 +789,7 @@
     "firstperson_righthand": {
       "rotation": [
         0,
-        45,
+        -40,
         0
       ],
       "translation": [

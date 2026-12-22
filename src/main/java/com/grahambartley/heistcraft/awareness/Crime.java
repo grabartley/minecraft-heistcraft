@@ -34,6 +34,10 @@ public enum Crime {
     return raisesToAlarm;
   }
 
+  public boolean isGrave() {
+    return this == TOP_PRIZE || this == KILLING;
+  }
+
   public boolean goesOn() {
     return goesOn;
   }

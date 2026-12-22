@@ -76,7 +76,8 @@ class FenceDealTest {
             1,
             VAULTS,
             FenceConfig.DEFAULT.withFencePriceScale(priceScale),
-            ShippedVaultTypes.all());
+            ShippedVaultTypes.all(),
+            0);
     final List<FenceDeal> gear =
         novice.stream().filter(deal -> deal.good() != FenceGood.LAUNDERED_EMERALDS).toList();
     assertEquals(

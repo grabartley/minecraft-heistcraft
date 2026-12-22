@@ -66,6 +66,7 @@ import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.VaultItems;
+import com.grahambartley.heistcraft.wanted.WantedLevels;
 import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.api.ModInitializer;
@@ -166,6 +167,7 @@ public class HeistCraft implements ModInitializer {
     PickingSync.register();
     Vaults.register();
     HeistWatchers.register();
+    WantedLevels.register();
     HeistCraftCommands.register();
     ConfigEditRequests.register();
     LOGGER.info("HeistCraft initialized");

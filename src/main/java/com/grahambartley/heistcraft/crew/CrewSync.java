@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.crew;
 
 import com.grahambartley.heistcraft.network.CrewSyncPayload;
+import com.grahambartley.heistcraft.network.SyncLedger;
 import java.util.function.BiPredicate;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -12,7 +13,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class CrewSync {
 
   private static final int TICKS_PER_SECOND = 20;
-  private static final CrewSyncLedger LEDGER = new CrewSyncLedger();
+  private static final SyncLedger<CrewSyncPayload> LEDGER = new SyncLedger<>();
 
   private CrewSync() {}
 

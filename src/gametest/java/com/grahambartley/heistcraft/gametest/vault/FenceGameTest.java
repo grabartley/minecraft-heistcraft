@@ -79,7 +79,7 @@ public final class FenceGameTest implements FabricGameTest {
   public void aFenceTakesStolenEmeraldsAndNothingElse(final TestContext context) {
     vaultsOn(context, true);
     final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
-    FenceOffers.settle(fence);
+    FenceOffers.settle(fence, 0);
     final TradeOffer laundering = fence.getOffers().get(0);
     vaultsOn(context, false);
     context.assertTrue(
@@ -97,7 +97,7 @@ public final class FenceGameTest implements FabricGameTest {
   public void withVaultsOffAFenceKeepsTradingAndTakesBothKinds(final TestContext context) {
     vaultsOn(context, false);
     final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
-    FenceOffers.settle(fence);
+    FenceOffers.settle(fence, 0);
     context.assertFalse(fence.getOffers().isEmpty(), "A standing Fence should keep trading");
     final TradedItem price = fence.getOffers().get(0).getFirstBuyItem();
     final int count = price.count();
@@ -139,10 +139,10 @@ public final class FenceGameTest implements FabricGameTest {
     fence.setAiDisabled(true);
     fence.getOffers().clear();
     fence.setCustomer(context.createMockPlayer(GameMode.SURVIVAL));
-    FenceOffers.settle(fence);
+    FenceOffers.settle(fence, 0);
     final boolean untouched = fence.getOffers().isEmpty();
     fence.setCustomer(null);
-    FenceOffers.settle(fence);
+    FenceOffers.settle(fence, 0);
     final boolean filled = !fence.getOffers().isEmpty();
     vaultsOn(context, false);
     fence.discard();
@@ -212,7 +212,7 @@ public final class FenceGameTest implements FabricGameTest {
     vaultsOn(context, true);
     final VillagerEntity fence = Fences.spawnAt(context.getWorld(), context.getAbsolutePos(WHERE));
     fence.setAiDisabled(true);
-    FenceOffers.settle(fence);
+    FenceOffers.settle(fence, 0);
     final TradeOfferList offers = fence.getOffers();
     final int count = offers.size();
     final TradeOffer cutters =
@@ -234,7 +234,7 @@ public final class FenceGameTest implements FabricGameTest {
             cutters.getMaxUses(),
             8,
             cutters.getPriceMultiplier()));
-    FenceOffers.settle(fence);
+    FenceOffers.settle(fence, 0);
     context.assertTrue(offers.size() == count, "The old offer is swapped, not kept beside the new");
     context.assertTrue(
         offers.stream()

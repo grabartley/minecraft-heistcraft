@@ -11,6 +11,7 @@ import com.grahambartley.shared.awareness.api.SearchPlan;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -37,6 +38,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private static final String KEY_ARMED = "vault_shift_armed";
   private static final String KEY_ALARM = "vault_shift_alarm";
   private static final String KEY_CALLED_OUT = "vault_called_out";
+  private static final String KEY_BOUNTY_PARTY = "bounty_party";
+  private static final String KEY_QUARRY = "bounty_quarry";
   private static final int TICKS_PER_SECOND = 20;
 
   private static final float MOVING_LIMB_SPEED = 0.08f;
@@ -47,6 +50,8 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   private ClipCuePlayer cuePlayer;
   private VaultPosting posting;
   private BlockPos post;
+  private UUID bountyParty;
+  private UUID quarry;
 
   protected CountingOrderEntity(
       final EntityType<? extends CountingOrderEntity> type, final World world) {
@@ -145,6 +150,19 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   public final void callOut() {
     addCommandTag(VaultGarrison.CALLED_OUT);
     posting = posting.asCalledOut();
+  }
+
+  public final void joinBountyParty(final UUID party, final UUID target) {
+    bountyParty = party;
+    quarry = target;
+  }
+
+  public final Optional<UUID> bountyParty() {
+    return Optional.ofNullable(bountyParty);
+  }
+
+  protected final boolean huntsSomeoneElse(final LivingEntity target) {
+    return quarry != null && !quarry.equals(target.getUuid());
   }
 
   public final Optional<VaultSite> site() {
@@ -273,6 +291,10 @@ public abstract class CountingOrderEntity extends IllagerEntity {
       nbt.putBoolean(KEY_CALLED_OUT, posting.calledOut());
       nbt.put(KEY_POST, NbtHelper.fromBlockPos(post()));
     }
+    if (bountyParty != null) {
+      nbt.putUuid(KEY_BOUNTY_PARTY, bountyParty);
+      nbt.putUuid(KEY_QUARRY, quarry);
+    }
   }
 
   @Override
@@ -285,6 +307,9 @@ public abstract class CountingOrderEntity extends IllagerEntity {
               new VaultShift(nbt.getLong(KEY_ARMED), nbt.getLong(KEY_ALARM)),
               nbt.getBoolean(KEY_CALLED_OUT));
       post = NbtHelper.toBlockPos(nbt, KEY_POST).orElse(getBlockPos());
+    }
+    if (nbt.containsUuid(KEY_BOUNTY_PARTY) && nbt.containsUuid(KEY_QUARRY)) {
+      joinBountyParty(nbt.getUuid(KEY_BOUNTY_PARTY), nbt.getUuid(KEY_QUARRY));
     }
   }
 }

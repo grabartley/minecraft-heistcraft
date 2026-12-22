@@ -2,8 +2,10 @@ package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.fence.FenceOffers;
 import com.grahambartley.heistcraft.fence.Fences;
+import com.grahambartley.heistcraft.wanted.WantedLevels;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,8 +20,8 @@ abstract class FenceVillagerMixin {
   private void heistCraft$settleTheFence(
       final PlayerEntity player, final Hand hand, final CallbackInfoReturnable<ActionResult> info) {
     final VillagerEntity villager = (VillagerEntity) (Object) this;
-    if (!villager.getWorld().isClient() && Fences.isFence(villager)) {
-      FenceOffers.settle(villager);
+    if (player instanceof ServerPlayerEntity customer && Fences.isFence(villager)) {
+      FenceOffers.settle(villager, WantedLevels.of(customer));
     }
   }
 }

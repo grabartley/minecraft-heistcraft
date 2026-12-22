@@ -1,15 +1,16 @@
-package com.grahambartley.heistcraft.crew;
+package com.grahambartley.heistcraft.network;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.heistcraft.network.CrewSyncPayload;
+import com.grahambartley.heistcraft.crew.CrewMate;
+import com.grahambartley.heistcraft.crew.CrewState;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-class CrewSyncLedgerTest {
+class SyncLedgerTest {
 
   private static final UUID VIEWER = UUID.randomUUID();
   private static final UUID OTHER = UUID.randomUUID();
@@ -19,7 +20,7 @@ class CrewSyncLedgerTest {
   private static final CrewSyncPayload OUT =
       new CrewSyncPayload(List.of(new CrewMate(MATE, "Mate", CrewState.OUT)));
 
-  private final CrewSyncLedger ledger = new CrewSyncLedger();
+  private final SyncLedger<CrewSyncPayload> ledger = new SyncLedger<>();
 
   @Test
   @DisplayName("a viewer who was sent nothing needs even the empty list")

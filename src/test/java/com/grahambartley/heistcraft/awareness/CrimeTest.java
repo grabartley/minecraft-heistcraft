@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -41,5 +43,13 @@ class CrimeTest {
     assertTrue(Crime.TRESPASS.goesOn());
     assertTrue(Crime.PICKING.goesOn());
     assertEquals(2, Arrays.stream(Crime.values()).filter(Crime::goesOn).count());
+  }
+
+  @Test
+  @DisplayName("only taking a top prize and killing are grave")
+  void grave() {
+    assertEquals(
+        Set.of(Crime.TOP_PRIZE, Crime.KILLING),
+        Arrays.stream(Crime.values()).filter(Crime::isGrave).collect(Collectors.toSet()));
   }
 }

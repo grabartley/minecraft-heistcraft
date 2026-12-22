@@ -18,6 +18,8 @@ public final class FencePlan {
 
   private static final int WHOLE_PERCENT = 100;
   private static final int LAUNDERING_STOCK = 32;
+  private static final int CHEAPEST_NOTICE = 8;
+  private static final int NOTICE_STOCK = 1;
 
   private static final List<FenceDeal> GOODS =
       List.of(
@@ -38,9 +40,10 @@ public final class FencePlan {
       final int level,
       final VaultConfig vaults,
       final FenceConfig fence,
-      final Map<RegistryKey<VaultType>, VaultType> types) {
+      final Map<RegistryKey<VaultType>, VaultType> types,
+      final int wantedLevel) {
     final boolean stolenMoneyHolds = stolenMoneyRuleHolds(vaults, fence);
-    return Stream.of(GOODS.stream(), gear(), surveys(vaults, types))
+    return Stream.of(GOODS.stream(), notice(wantedLevel), gear(), surveys(vaults, types))
         .flatMap(deals -> deals)
         .sorted(Comparator.comparingInt(FenceDeal::level))
         .filter(deal -> deal.level() <= level)
@@ -50,6 +53,14 @@ public final class FencePlan {
             deal -> vaults.vaultsEnabled() || deal.gear().filter(GearSale::needsVaults).isEmpty())
         .map(deal -> scaled(deal, fence.fencePriceScale()))
         .toList();
+  }
+
+  private static Stream<FenceDeal> notice(final int wantedLevel) {
+    return wantedLevel == 0
+        ? Stream.empty()
+        : Stream.of(
+            FenceDeal.of(
+                1, FenceGood.WANTED_NOTICE, CHEAPEST_NOTICE << (wantedLevel - 1), NOTICE_STOCK));
   }
 
   private static Stream<FenceDeal> gear() {

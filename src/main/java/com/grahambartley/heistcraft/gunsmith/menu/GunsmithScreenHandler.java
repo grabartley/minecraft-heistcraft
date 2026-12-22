@@ -7,10 +7,7 @@ import com.grahambartley.heistcraft.gunsmith.recipe.LoadMode;
 import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
-import com.grahambartley.shared.guns.data.GunData;
-import com.grahambartley.shared.guns.data.GunDefinitions;
-import com.grahambartley.shared.guns.item.GunItem;
-import com.grahambartley.shared.guns.item.MagazineItem;
+import com.grahambartley.shared.guns.api.GunItem;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -36,9 +33,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
   public static final int GRID_START = 1;
   public static final int LOAD_RESULT = GRID_START + GunsmithingInput.GRID_SIZE;
   public static final int LOAD_START = LOAD_RESULT + 1;
-  public static final int MAGAZINE = LOAD_START + GunsmithingInput.LOAD_SIZE;
-  public static final int ROUNDS = MAGAZINE + 1;
-  public static final int GUN = ROUNDS + 1;
+  public static final int GUN = LOAD_START + GunsmithingInput.LOAD_SIZE;
   public static final int MODS_START = GUN + 1;
   public static final int INVENTORY_START = MODS_START + 7;
   public static final int HOTBAR_START = INVENTORY_START + 27;
@@ -60,12 +55,9 @@ public class GunsmithScreenHandler extends ScreenHandler {
   private final CraftingResultInventory assembleResult = new CraftingResultInventory();
   private final SimpleInventory loadInputs = new SimpleInventory(GunsmithingInput.LOAD_SIZE);
   private final CraftingResultInventory loadResult = new CraftingResultInventory();
-  private final SimpleInventory magazine = new SimpleInventory(1);
-  private final SimpleInventory rounds = new SimpleInventory(1);
   private final SimpleInventory gun = new SimpleInventory(1);
   private final GunModInventory mods;
   private List<RecipeEntry<GunsmithingRecipe>> matches = List.of();
-  private boolean filling;
 
   public GunsmithScreenHandler(final int syncId, final PlayerInventory inventory) {
     this(syncId, inventory, ScreenHandlerContext.EMPTY);
@@ -73,26 +65,20 @@ public class GunsmithScreenHandler extends ScreenHandler {
 
   public GunsmithScreenHandler(
       final int syncId, final PlayerInventory inventory, final ScreenHandlerContext context) {
-    this(
-        syncId,
-        inventory,
-        context,
-        () -> GunDefinitions.of(inventory.player.getWorld()),
-        new ArrayPropertyDelegate(3));
+    this(syncId, inventory, context, new ArrayPropertyDelegate(3));
   }
 
   public GunsmithScreenHandler(
       final int syncId,
       final PlayerInventory inventory,
       final ScreenHandlerContext context,
-      final Supplier<GunData> data,
       final PropertyDelegate properties) {
     super(ModScreenHandlers.GUNSMITH, syncId);
     this.context = context;
     this.player = inventory.player;
     this.world = inventory.player.getWorld();
     this.properties = properties;
-    this.mods = new GunModInventory(gun, data);
+    this.mods = new GunModInventory(player, gun);
     final Supplier<GunsmithTab> showing = this::tab;
     addSlot(
         new BenchResultSlot(
@@ -135,17 +121,6 @@ public class GunsmithScreenHandler extends ScreenHandler {
     }
     addSlot(
         new TabSlot(
-            magazine,
-            0,
-            GunsmithLayout.MAGAZINE,
-            GunsmithTab.LOAD,
-            showing,
-            stack -> stack.getItem() instanceof MagazineItem));
-    addSlot(
-        new TabSlot(
-            rounds, 0, GunsmithLayout.ROUNDS, GunsmithTab.LOAD, showing, this::fitsMagazine));
-    addSlot(
-        new TabSlot(
             gun,
             0,
             GunsmithLayout.GUN,
@@ -183,13 +158,6 @@ public class GunsmithScreenHandler extends ScreenHandler {
     addProperties(properties);
     grid.addListener(sender -> onContentChanged(sender));
     loadInputs.addListener(sender -> onContentChanged(sender));
-    magazine.addListener(sender -> onContentChanged(sender));
-    rounds.addListener(sender -> onContentChanged(sender));
-  }
-
-  private boolean fitsMagazine(final ItemStack stack) {
-    return magazine.getStack(0).getItem() instanceof MagazineItem held
-        && held.rounds().matches(stack);
   }
 
   public GunsmithTab tab() {
@@ -251,8 +219,6 @@ public class GunsmithScreenHandler extends ScreenHandler {
       updateAssembled();
     } else if (changed == loadInputs) {
       updateLoad();
-    } else if (changed == magazine || changed == rounds) {
-      fillMagazine();
     }
     super.onContentChanged(changed);
   }
@@ -284,21 +250,6 @@ public class GunsmithScreenHandler extends ScreenHandler {
     final Optional<BenchRecipes.Load> found = BenchRecipes.loaded(world, loadInput());
     loadResult.setStack(0, found.map(load -> load.batch().output()).orElse(ItemStack.EMPTY));
     loadResult.setLastRecipe(found.map(BenchRecipes.Load::recipe).orElse(null));
-  }
-
-  private void fillMagazine() {
-    if (world.isClient() || filling) {
-      return;
-    }
-    filling = true;
-    final ItemStack held = rounds.getStack(0);
-    final int added = MagazineItem.fill(magazine.getStack(0), held, held.getCount());
-    if (added > 0) {
-      held.decrement(added);
-      rounds.markDirty();
-      magazine.markDirty();
-    }
-    filling = false;
   }
 
   private void takeAssembled(final PlayerEntity taker, final ItemStack made) {
@@ -419,12 +370,6 @@ public class GunsmithScreenHandler extends ScreenHandler {
   }
 
   private boolean moveIntoLoad(final ItemStack moving) {
-    if (moving.getItem() instanceof MagazineItem) {
-      return insertItem(moving, MAGAZINE, MAGAZINE + 1, false);
-    }
-    if (fitsMagazine(moving) && insertItem(moving, ROUNDS, ROUNDS + 1, false)) {
-      return true;
-    }
     return BenchRecipes.loadSlotFor(world, moving)
         .map(slot -> insertItem(moving, LOAD_START + slot, LOAD_START + slot + 1, false))
         .orElse(false);
@@ -461,7 +406,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
     super.onClosed(closer);
     context.run(
         (at, pos) -> {
-          for (final Inventory held : List.of(grid, loadInputs, magazine, rounds, gun)) {
+          for (final Inventory held : List.of(grid, loadInputs, gun)) {
             dropInventory(closer, held);
           }
         });

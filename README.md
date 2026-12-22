@@ -38,8 +38,8 @@ his route on the map.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
-- **Arm yourself.** Build guns from parts at the Gunsmith's Bench, fill their magazines, and load your own rounds and
-shells, from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil. Throw
+- **Arm yourself.** Build guns from parts at the Gunsmith's Bench and make your own rounds and shells to feed them,
+from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil. Throw
 frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
 - **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
 notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you

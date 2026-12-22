@@ -2,15 +2,12 @@ package com.grahambartley.heistcraft.gunsmith;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
-import com.grahambartley.shared.guns.data.ItemMatch;
-import com.grahambartley.shared.guns.item.GunItem;
-import com.grahambartley.shared.guns.item.MagazineItem;
+import com.grahambartley.shared.guns.api.GunItem;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.enums.NoteBlockInstrument;
@@ -42,7 +39,6 @@ public final class Gunsmithing {
   private static volatile RecipeSerializer<GunsmithingRecipe> recipeSerializer;
   private static final Map<GunPart, Item> PARTS = new EnumMap<>(GunPart.class);
   private static final Map<Firearm, Item> GUNS = new EnumMap<>(Firearm.class);
-  private static final Map<Firearm, Item> MAGAZINES = new EnumMap<>(Firearm.class);
   private static final Map<Round, Item> ROUNDS = new EnumMap<>(Round.class);
 
   private Gunsmithing() {}
@@ -63,17 +59,6 @@ public final class Gunsmithing {
           item(
               gun.id(),
               new GunItem(id(gun.id()), new Item.Settings().maxDamage(gun.durability()))));
-      gun.magazineId()
-          .ifPresent(
-              name ->
-                  MAGAZINES.put(
-                      gun,
-                      item(
-                          name,
-                          new MagazineItem(
-                              new Item.Settings(),
-                              gun.magazineCapacity(),
-                              ItemMatch.tag(gun.rounds().tag())))));
     }
     speedloader = item(SPEEDLOADER_NAME, new Item(new Item.Settings().maxCount(SPEEDLOADER_STACK)));
     for (final Round round : Round.values()) {
@@ -119,10 +104,7 @@ public final class Gunsmithing {
     final List<Item> items = new ArrayList<>();
     items.add(benchItem());
     items.addAll(require(PARTS).values());
-    for (final Firearm gun : Firearm.values()) {
-      items.add(gun(gun));
-      magazine(gun).ifPresent(items::add);
-    }
+    items.addAll(require(GUNS).values());
     items.add(speedloader());
     items.addAll(require(ROUNDS).values());
     return List.copyOf(items);
@@ -142,11 +124,6 @@ public final class Gunsmithing {
 
   public static Item gun(final Firearm gun) {
     return require(GUNS.get(gun));
-  }
-
-  public static Optional<Item> magazine(final Firearm gun) {
-    require(bench);
-    return Optional.ofNullable(MAGAZINES.get(gun));
   }
 
   public static Item speedloader() {

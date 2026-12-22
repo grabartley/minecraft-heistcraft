@@ -9,8 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
-import com.grahambartley.shared.guns.item.GunItem;
-import com.grahambartley.shared.guns.item.MagazineItem;
+import com.grahambartley.shared.guns.api.GunItem;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -72,21 +71,6 @@ class GunsmithingTest {
   }
 
   @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName("only magazine-fed guns get a magazine, sized to the gun")
-  void magazinesRegister(final Firearm gun) {
-    assertEquals(gun.magazineId().isPresent(), Gunsmithing.magazine(gun).isPresent());
-    gun.magazineId()
-        .ifPresent(
-            name -> {
-              final Item item = Gunsmithing.magazine(gun).orElseThrow();
-              assertSame(item, Registries.ITEM.get(Gunsmithing.id(name)));
-              final MagazineItem magazine = assertInstanceOf(MagazineItem.class, item);
-              assertEquals(gun.magazineCapacity(), magazine.capacity());
-            });
-  }
-
-  @ParameterizedTest
   @EnumSource(Round.class)
   @DisplayName("every round stacks to 64")
   void roundsRegister(final Round round) {
@@ -108,16 +92,8 @@ class GunsmithingTest {
   @DisplayName("the creative list holds the bench first and every item once")
   void allListsEveryItemOnce() {
     final List<Item> all = Gunsmithing.all();
-    final int magazines =
-        (int)
-            List.of(Firearm.values()).stream().filter(gun -> gun.magazineId().isPresent()).count();
     final int expected =
-        1
-            + GunPart.values().length
-            + Firearm.values().length
-            + magazines
-            + 1
-            + Round.values().length;
+        1 + GunPart.values().length + Firearm.values().length + 1 + Round.values().length;
     assertSame(Gunsmithing.benchItem(), all.get(0));
     assertEquals(expected, all.size());
     assertEquals(expected, new HashSet<>(all).size());

@@ -7,12 +7,10 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
-import com.grahambartley.shared.guns.data.GunDefinitions;
-import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.fire.Gunfire;
-import com.grahambartley.shared.guns.state.GunComponents;
-import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.api.GunContents;
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -71,28 +69,28 @@ public final class FirearmGameTest implements FabricGameTest {
           new Target("turnkey", VaultEnemies.TURNKEY, 2, 0.0),
           new Target("bailiff", VaultEnemies.BAILIFF, 14, 4.0));
 
-  private static GunOverrides previous = GunOverrides.NONE;
+  private static boolean steady;
   private static int previousGunDamage = HeistCraftConfig.DEFAULT.guns().gunDamage();
 
-  private static GunOverrides steady() {
-    GunOverrides steady = GunOverrides.NONE;
-    for (final Firearm gun : Firearm.values()) {
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.AIMED_SPREAD, 0.0);
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.HIP_SPREAD, 0.0);
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.MOVING_SPREAD, 0.0);
-    }
-    return steady;
+  static {
+    GunEvents.STATS.register(
+        (holder, gun, stats) ->
+            steady
+                ? stats
+                    .with(GunStat.AIMED_SPREAD, 0.0)
+                    .with(GunStat.HIP_SPREAD, 0.0)
+                    .with(GunStat.MOVING_SPREAD, 0.0)
+                : stats);
   }
 
   @BeforeBatch(batchId = BATCH)
   public void holdSteady(final ServerWorld world) {
-    previous = GunDefinitions.overrides();
-    GunDefinitions.overrides(steady());
+    steady = true;
   }
 
   @AfterBatch(batchId = BATCH)
   public void letGo(final ServerWorld world) {
-    GunDefinitions.overrides(previous);
+    steady = false;
   }
 
   @BeforeBatch(batchId = DOUBLED_BATCH)
@@ -119,7 +117,7 @@ public final class FirearmGameTest implements FabricGameTest {
     final Round round =
         Round.of(gun.rounds()).stream().filter(Round::standard).findFirst().orElseThrow();
     final ItemStack stack = new ItemStack(Gunsmithing.gun(gun));
-    GunComponents.set(stack, GunState.EMPTY.withChamber(new ItemStack(Gunsmithing.round(round))));
+    GunContents.loaded(new ItemStack(Gunsmithing.round(round)), List.of()).putIn(stack);
     return stack;
   }
 
@@ -161,8 +159,8 @@ public final class FirearmGameTest implements FabricGameTest {
     final ItemStack stack = loaded(gun);
     shooter.setStackInHand(Hand.MAIN_HAND, stack);
     context.assertEquals(
-        Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, stack, 0.0F, null),
-        Gunfire.Outcome.FIRED,
+        GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
+        GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot from the " + gun.id());
   }
 
@@ -368,8 +366,8 @@ public final class FirearmGameTest implements FabricGameTest {
           final ItemStack stack = loaded(Firearm.SERVICE_PISTOL);
           shooter.setStackInHand(Hand.MAIN_HAND, stack);
           context.assertEquals(
-              Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, stack, 0.0F, null),
-              Gunfire.Outcome.FIRED,
+              GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
+              GunShooting.Outcome.FIRED,
               "the outcome of a clean loaded shot at a player");
         });
     context.runAtTick(

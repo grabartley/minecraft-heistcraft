@@ -5,6 +5,9 @@
   "name": "HeistCraft Gametests",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "com.grahambartley.heistcraft.gametest.gunsmith.TestPistol"
+    ],
     "fabric-gametest": [
       "com.grahambartley.heistcraft.gametest.crew.CrewGameTest",
       "com.grahambartley.heistcraft.gametest.explosive.ExplosivesGameTest",

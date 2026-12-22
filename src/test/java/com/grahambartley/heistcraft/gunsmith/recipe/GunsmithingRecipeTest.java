@@ -99,10 +99,7 @@ class GunsmithingRecipeTest {
   void oneRecipePerItem() {
     final List<String> expected = new ArrayList<>();
     Stream.of(GunPart.values()).filter(GunPart::crafted).map(GunPart::id).forEach(expected::add);
-    for (final Firearm gun : Firearm.values()) {
-      expected.add(gun.id());
-      gun.magazineId().ifPresent(expected::add);
-    }
+    Stream.of(Firearm.values()).map(Firearm::id).forEach(expected::add);
     expected.add(Gunsmithing.SPEEDLOADER_NAME);
     Stream.of(Round.values()).map(Round::id).forEach(expected::add);
     Stream.of(Grenade.values()).map(Grenade::id).forEach(expected::add);
@@ -139,26 +136,13 @@ class GunsmithingRecipeTest {
         "sticky_bomb | minecraft:tnt minecraft:slime_ball minecraft:redstone",
         "detonator | minecraft:iron_ingot minecraft:copper_ingot minecraft:redstone_torch #minecraft:buttons"
       })
-  @DisplayName("each assemble recipe takes the PRD's parts and gives nothing back")
+  @DisplayName("each assemble recipe takes the PRD's parts")
   void assembleMatchesThePrd(final String name, final String parts) {
     final AssembleRecipe recipe = assertInstanceOf(AssembleRecipe.class, SHIPPED.get(name));
     assertEquals(
         Stream.of(parts.split(" ")).sorted().toList(),
         recipe.parts().stream().flatMap(part -> names(part).stream()).sorted().toList());
-    assertTrue(recipe.returns().isEmpty());
     assertEquals(1, recipe.result().getCount());
-  }
-
-  @ParameterizedTest
-  @CsvSource({"service_pistol", "submachine_gun", "carbine", "marksman_rifle"})
-  @DisplayName("a magazine takes its gun and 2 iron ingots, and the gun comes back")
-  void magazinesReturnTheGun(final String gun) {
-    final AssembleRecipe recipe =
-        assertInstanceOf(AssembleRecipe.class, SHIPPED.get(gun + "_magazine"));
-    assertEquals(
-        List.of("heistcraft:" + gun, "minecraft:iron_ingot", "minecraft:iron_ingot"),
-        recipe.parts().stream().flatMap(part -> names(part).stream()).sorted().toList());
-    assertEquals(List.of("heistcraft:" + gun), names(recipe.returns().orElseThrow()));
   }
 
   @ParameterizedTest
@@ -251,12 +235,6 @@ class GunsmithingRecipeTest {
             assertEquals(
                 load.slots().stream().map(slot -> slot.map(CountedIngredient::count)).toList(),
                 back.slots().stream().map(slot -> slot.map(CountedIngredient::count)).toList(),
-                name);
-          }
-          if (recipe instanceof AssembleRecipe assemble) {
-            assertEquals(
-                assemble.returns().map(GunsmithingRecipeTest::matching),
-                ((AssembleRecipe) read).returns().map(GunsmithingRecipeTest::matching),
                 name);
           }
         });

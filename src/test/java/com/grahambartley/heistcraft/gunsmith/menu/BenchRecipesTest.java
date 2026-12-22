@@ -50,10 +50,7 @@ class BenchRecipesTest {
   private static RecipeEntry<GunsmithingRecipe> assemble(final String path, final Item result) {
     return entry(
         path,
-        new AssembleRecipe(
-            List.of(Ingredient.ofItems(Items.IRON_INGOT)),
-            Optional.empty(),
-            new ItemStack(result)));
+        new AssembleRecipe(List.of(Ingredient.ofItems(Items.IRON_INGOT)), new ItemStack(result)));
   }
 
   private static Optional<CountedIngredient> want(final Item item) {

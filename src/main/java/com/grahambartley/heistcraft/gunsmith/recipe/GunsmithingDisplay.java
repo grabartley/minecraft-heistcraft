@@ -78,8 +78,7 @@ public record GunsmithingDisplay(
       inputs.add(
           new Input(stacks(recipe.parts().get(index), 1), index % 3 * SLOT, index / 3 * SLOT));
     }
-    final Optional<Text> note = recipe.returns().map(given -> Text.translatable(KEY + "returns"));
-    return new GunsmithingDisplay(id, recipe.kind(), inputs, recipe.result(), note);
+    return new GunsmithingDisplay(id, recipe.kind(), inputs, recipe.result(), Optional.empty());
   }
 
   static GunsmithingDisplay loaded(final Identifier id, final LoadRecipe recipe) {

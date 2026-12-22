@@ -43,8 +43,7 @@ class GunsmithingDisplayTest {
             Ingredient.ofItems(Items.LEATHER),
             Ingredient.ofItems(Items.REDSTONE));
     final GunsmithingDisplay display =
-        GunsmithingDisplay.assembled(
-            ID, new AssembleRecipe(parts, Optional.empty(), new ItemStack(Items.CROSSBOW)));
+        GunsmithingDisplay.assembled(ID, new AssembleRecipe(parts, new ItemStack(Items.CROSSBOW)));
     assertEquals(GunsmithingRecipe.Kind.ASSEMBLE, display.tab());
     assertEquals(4, display.inputs().size());
     assertEquals(0, display.inputs().get(0).x());
@@ -55,19 +54,6 @@ class GunsmithingDisplayTest {
     assertEquals(1, display.inputs().get(0).stacks().get(0).getCount());
     assertEquals(Items.CROSSBOW, display.output().getItem());
     assertTrue(display.note().isEmpty());
-  }
-
-  @Test
-  @DisplayName("a recipe that gives the gun back says so")
-  void returnsNote() {
-    final GunsmithingDisplay display =
-        GunsmithingDisplay.assembled(
-            ID,
-            new AssembleRecipe(
-                List.of(Ingredient.ofItems(Items.CROSSBOW), Ingredient.ofItems(Items.IRON_INGOT)),
-                Optional.of(Ingredient.ofItems(Items.CROSSBOW)),
-                new ItemStack(Items.ARROW)));
-    assertEquals(GunsmithingDisplay.KEY + "returns", key(display));
   }
 
   @Test
@@ -150,16 +136,12 @@ class GunsmithingDisplayTest {
         new RecipeEntry<>(
             Identifier.of("heistcraft", "gunsmithing/c"),
             new AssembleRecipe(
-                List.of(Ingredient.ofItems(Items.STICK)),
-                Optional.empty(),
-                new ItemStack(Items.TORCH)));
+                List.of(Ingredient.ofItems(Items.STICK)), new ItemStack(Items.TORCH)));
     final RecipeEntry<GunsmithingRecipe> first =
         new RecipeEntry<>(
             Identifier.of("heistcraft", "gunsmithing/b"),
             new AssembleRecipe(
-                List.of(Ingredient.ofItems(Items.COAL)),
-                Optional.empty(),
-                new ItemStack(Items.TORCH)));
+                List.of(Ingredient.ofItems(Items.COAL)), new ItemStack(Items.TORCH)));
     final List<GunsmithingDisplay> shown =
         GunsmithingDisplay.makeable(List.of(second, silver, first));
     assertEquals(

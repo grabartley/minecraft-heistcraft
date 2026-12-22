@@ -28,17 +28,7 @@ class AssembleRecipeTest {
               Ingredient.ofItems(Items.IRON_INGOT),
               Ingredient.ofItems(Items.IRON_INGOT),
               Ingredient.ofItems(Items.STICK)),
-          Optional.empty(),
           new ItemStack(Items.IRON_BARS));
-
-  private static final AssembleRecipe RETURNING =
-      new AssembleRecipe(
-          List.of(
-              Ingredient.ofItems(Items.CROSSBOW),
-              Ingredient.ofItems(Items.IRON_INGOT),
-              Ingredient.ofItems(Items.IRON_INGOT)),
-          Optional.of(Ingredient.ofItems(Items.CROSSBOW)),
-          new ItemStack(Items.ARROW));
 
   private static GunsmithingInput grid(final Object... cells) {
     final List<ItemStack> stacks = new ArrayList<>();
@@ -106,25 +96,11 @@ class AssembleRecipeTest {
   }
 
   @Test
-  @DisplayName("the returned item comes back once, in the slot it sat in, as one item")
-  void returnsTheGun() {
-    final GunsmithingInput input =
-        grid(ItemStack.EMPTY, Items.IRON_INGOT, Items.CROSSBOW, Items.IRON_INGOT);
-    final DefaultedList<ItemStack> left = RETURNING.getRemainder(input);
-    assertEquals(Items.CROSSBOW, left.get(2).getItem());
-    assertEquals(1, left.get(2).getCount());
-    assertTrue(left.get(1).isEmpty());
-    assertTrue(left.get(3).isEmpty());
-  }
-
-  @Test
-  @DisplayName("without a returned item only vanilla remainders come back, like a bucket")
+  @DisplayName("vanilla remainders come back, like a bucket")
   void vanillaRemainders() {
     final AssembleRecipe bucketed =
         new AssembleRecipe(
-            List.of(Ingredient.ofItems(Items.WATER_BUCKET)),
-            Optional.empty(),
-            new ItemStack(Items.ICE));
+            List.of(Ingredient.ofItems(Items.WATER_BUCKET)), new ItemStack(Items.ICE));
     final DefaultedList<ItemStack> left = bucketed.getRemainder(grid(Items.WATER_BUCKET));
     assertEquals(Items.BUCKET, left.get(0).getItem());
     assertTrue(

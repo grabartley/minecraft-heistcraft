@@ -2,7 +2,6 @@ package com.grahambartley.heistcraft.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import java.util.List;
@@ -20,19 +19,6 @@ class GunsmithInfoTest {
     assertEquals(
         List.of(part.crafted() ? GunsmithInfo.PART_KEY : GunsmithInfo.RARE_PART_KEY),
         GunsmithInfo.keysFor(part));
-  }
-
-  @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName("every gun page explains use, then how that gun is fed")
-  void guns(final Firearm gun) {
-    assertEquals(
-        List.of(
-            GunsmithInfo.GUN_KEY,
-            gun.magazineId().isPresent()
-                ? GunsmithInfo.MAGAZINE_FEED_KEY
-                : GunsmithInfo.HAND_FEED_KEY),
-        GunsmithInfo.keysFor(gun));
   }
 
   @ParameterizedTest

@@ -1,26 +1,28 @@
 package com.grahambartley.heistcraft.gunsmith;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
-import com.grahambartley.shared.guns.data.Feed;
-import com.grahambartley.shared.guns.data.FireAction;
-import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.data.GunStats;
-import com.grahambartley.shared.guns.data.Hands;
-import com.grahambartley.shared.guns.data.ItemMatch;
-import com.mojang.serialization.JsonOps;
+import com.grahambartley.shared.guns.api.Feed;
+import com.grahambartley.shared.guns.api.FireAction;
+import com.grahambartley.shared.guns.api.GunInfo;
+import com.grahambartley.shared.guns.api.GunStat;
+import com.grahambartley.shared.guns.api.GunStats;
+import com.grahambartley.shared.guns.api.Hands;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,10 +35,18 @@ class FirearmTest {
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
 
-  private static GunSpec spec(final Firearm gun) throws IOException {
+  @BeforeAll
+  static void register() {
+    Gunsmithing.register();
+  }
+
+  private static JsonObject file(final Firearm gun) throws IOException {
     final String json = Files.readString(GUNS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
-    return GunSpec.CODEC
-        .parse(JsonOps.INSTANCE, JsonParser.parseString(json))
+    return JsonParser.parseString(json).getAsJsonObject();
+  }
+
+  private static GunInfo info(final Firearm gun) throws IOException {
+    return GunInfo.parse(Gunsmithing.id(gun.id()), file(gun))
         .getOrThrow(message -> new AssertionError(gun.id() + ": " + message));
   }
 
@@ -81,11 +91,11 @@ class FirearmTest {
       final double heardAt,
       final int durability)
       throws IOException {
-    final GunSpec spec = spec(gun);
-    final GunStats stats = spec.stats();
-    assertEquals(hands, spec.hands());
-    assertEquals(action, spec.action());
-    assertEquals(feed, spec.feed());
+    final GunInfo info = info(gun);
+    final GunStats stats = info.stats();
+    assertEquals(hands, info.hands());
+    assertEquals(action, info.action());
+    assertEquals(feed, info.feed());
     assertEquals(damage, stats.get(GunStat.DAMAGE));
     assertEquals(interval, stats.get(GunStat.FIRE_INTERVAL));
     assertEquals(trueRange, stats.get(GunStat.TRUE_RANGE));
@@ -106,33 +116,27 @@ class FirearmTest {
   @CsvSource({"POCKET_PISTOL, 2", "REVOLVER, 6", "PUMP_SHOTGUN, 6"})
   @DisplayName("hand-fed guns hold the PRD's round count, one of them in the chamber")
   void handFedCapacity(final Firearm gun, final int rounds) throws IOException {
-    assertEquals(rounds, spec(gun).stats().integer(GunStat.CAPACITY) + 1);
+    assertEquals(rounds, info(gun).stats().integer(GunStat.CAPACITY) + 1);
   }
 
   @ParameterizedTest
   @CsvSource({"SERVICE_PISTOL, 12", "SUBMACHINE_GUN, 30", "CARBINE, 20", "MARKSMAN_RIFLE, 5"})
-  @DisplayName("magazine guns name their own magazine, sized as the PRD says")
-  void magazines(final Firearm gun, final int capacity) throws IOException {
-    assertEquals(capacity, gun.magazineCapacity());
-    assertEquals(
-        "heistcraft:" + gun.magazineId().orElseThrow(),
-        spec(gun).magazines().orElseThrow().asString());
+  @DisplayName("magazine-fed guns hold as many rounds as the PRD gives their magazine")
+  void magazineCapacity(final Firearm gun, final int rounds) throws IOException {
+    assertEquals(rounds, info(gun).stats().integer(GunStat.CAPACITY));
   }
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
-  @DisplayName(
-      "each gun takes its own kind of round, by tag, and only magazine guns have a magazine")
+  @DisplayName("each gun takes its own kind of round, by tag")
   void ammo(final Firearm gun) throws IOException {
-    final GunSpec spec = spec(gun);
-    assertEquals("#" + gun.rounds().tag().id(), spec.ammo().asString());
-    assertEquals(spec.feed() == Feed.MAGAZINE, gun.magazineId().isPresent());
+    assertEquals("#" + gun.rounds().tag().id(), file(gun).get("ammo").getAsString());
   }
 
   @Test
   @DisplayName("the shotgun fires 8 pellets at 6 blocks a tick in an 8 degree cone, 12 moving")
   void shotgunPellets() throws IOException {
-    final GunStats stats = spec(Firearm.PUMP_SHOTGUN).stats();
+    final GunStats stats = info(Firearm.PUMP_SHOTGUN).stats();
     assertEquals(8, stats.get(GunStat.PELLETS));
     assertEquals(6, stats.get(GunStat.SPEED));
     assertEquals(8, stats.get(GunStat.CONE) + stats.get(GunStat.HIP_SPREAD));
@@ -144,7 +148,7 @@ class FirearmTest {
   @DisplayName(
       "spread settles after 10 ticks still, stays wide 20 ticks after a hit, and recoil settles over 6")
   void settles(final Firearm gun) throws IOException {
-    final GunStats stats = spec(gun).stats();
+    final GunStats stats = info(gun).stats();
     assertEquals(10.0, stats.get(GunStat.SETTLE_TICKS));
     assertEquals(20.0, stats.get(GunStat.SHAKEN_TICKS));
     assertEquals(6.0, stats.get(GunStat.RECOIL_SETTLE_TICKS));
@@ -155,20 +159,21 @@ class FirearmTest {
   @DisplayName("a head shot deals 1.5 times damage, or 2 times from the marksman rifle")
   void headDamage(final Firearm gun) throws IOException {
     final double expected = gun == Firearm.MARKSMAN_RIFLE ? 2.0 : 1.5;
-    assertEquals(expected, spec(gun).stats().get(GunStat.HEAD_DAMAGE));
+    assertEquals(expected, info(gun).stats().get(GunStat.HEAD_DAMAGE));
   }
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
   @DisplayName("every gun is mended with iron ingots")
   void mendedWithIron(final Firearm gun) throws IOException {
-    assertEquals(Optional.of("minecraft:iron_ingot"), spec(gun).repair().map(ItemMatch::asString));
+    assertTrue(info(gun).repairedBy(new ItemStack(Items.IRON_INGOT)));
+    assertFalse(info(gun).repairedBy(new ItemStack(Items.GOLD_INGOT)));
   }
 
   @Test
   @DisplayName("the carbine fires bursts of 3, 2 ticks apart")
   void carbineBurst() throws IOException {
-    final GunStats stats = spec(Firearm.CARBINE).stats();
+    final GunStats stats = info(Firearm.CARBINE).stats();
     assertEquals(3, stats.get(GunStat.BURST_SHOTS));
     assertEquals(2, stats.get(GunStat.BURST_GAP));
   }
@@ -176,17 +181,16 @@ class FirearmTest {
   @Test
   @DisplayName("the revolver takes the speedloader and loads with it in 1.5 seconds")
   void revolverSpeedloader() throws IOException {
-    final GunSpec spec = spec(Firearm.REVOLVER);
-    assertEquals(
-        Optional.of("heistcraft:speedloader"), spec.speedloader().map(ItemMatch::asString));
-    assertEquals(30, spec.stats().get(GunStat.SPEEDLOADER_RELOAD_TICKS));
+    final GunInfo info = info(Firearm.REVOLVER);
+    assertTrue(info.speedloadedBy(new ItemStack(Gunsmithing.speedloader())));
+    assertEquals(30, info.stats().get(GunStat.SPEEDLOADER_RELOAD_TICKS));
   }
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
   @DisplayName("shots fly at 12 blocks a tick from rifles, 8 from pistols, and fall 0.01 a tick")
   void shotSpeed(final Firearm gun) throws IOException {
-    final GunStats stats = spec(gun).stats();
+    final GunStats stats = info(gun).stats();
     final double expected =
         switch (gun) {
           case CARBINE, MARKSMAN_RIFLE -> 12;
@@ -210,14 +214,14 @@ class FirearmTest {
   })
   @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
   void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {
-    assertEquals(Set.of(slots.split(" ")), spec(gun).modSlots().keySet());
+    assertEquals(Set.of(slots.split(" ")), info(gun).modSlots());
   }
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
   @DisplayName("every mod slot a gun lists is one the bench can show")
   void modSlotsAreKnown(final Firearm gun) throws IOException {
-    assertTrue(GunModSlots.ALL.containsAll(spec(gun).modSlots().keySet()));
-    assertTrue(spec(gun).modSlots().containsKey(GunModSlots.FINISH));
+    assertTrue(GunModSlots.ALL.containsAll(info(gun).modSlots()));
+    assertTrue(info(gun).modSlots().contains(GunModSlots.FINISH));
   }
 }

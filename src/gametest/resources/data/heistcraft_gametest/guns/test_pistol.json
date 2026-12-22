@@ -1,0 +1,21 @@
+{
+  "feed": "by_hand",
+  "ammo": "minecraft:arrow",
+  "reload_steps": [
+    {
+      "name": "load",
+      "action": "insert_round"
+    }
+  ],
+  "stats": {
+    "true_range": 10,
+    "spent_range": 20
+  },
+  "mod_slots": {
+    "optic": [
+      "minecraft:spyglass",
+      "minecraft:glass_pane"
+    ],
+    "finish": []
+  }
+}

@@ -15,6 +15,7 @@ import java.util.List;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -75,8 +76,11 @@ public final class AuditorEntity extends CountingOrderEntity {
     super.initGoals();
     goalSelector.add(3, new AuditorLevyGoal(this));
     goalSelector.add(4, new WindUpMeleeGoal(this, CHASE_SPEED, WIND_UP_TICKS));
+    goalSelector.add(5, searchGoal());
     goalSelector.add(9, new LookAroundGoal(this));
-    targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, false));
+    targetSelector.add(1, new RevengeGoal(this));
+    targetSelector.add(
+        2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false, this::huntsOnSight));
   }
 
   @Override

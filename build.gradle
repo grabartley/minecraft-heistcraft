@@ -102,6 +102,12 @@ dependencies {
 	modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:${project.geckolib_version}"
 	modImplementation "com.grahambartley.shared:guns:${project.shared_version}"
 	include "com.grahambartley.shared:guns:${project.shared_version}"
+	modImplementation "com.grahambartley.shared:controls:${project.shared_version}"
+	include "com.grahambartley.shared:controls:${project.shared_version}"
+	modImplementation "com.grahambartley.shared:awareness:${project.shared_version}"
+	include "com.grahambartley.shared:awareness:${project.shared_version}"
+	modImplementation "com.grahambartley.shared:config:${project.shared_version}"
+	include "com.grahambartley.shared:config:${project.shared_version}"
 
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"

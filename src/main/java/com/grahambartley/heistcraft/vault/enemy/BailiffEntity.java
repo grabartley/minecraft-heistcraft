@@ -13,6 +13,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
@@ -47,9 +48,15 @@ public final class BailiffEntity extends CountingOrderEntity {
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new BailiffPursuitGoal(this));
+    goalSelector.add(4, searchGoal());
     targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(
-        2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, this::huntsOnSight));
+        2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false, this::alertedTo));
+  }
+
+  @Override
+  protected boolean followsWhileAlerted(final ServerPlayerEntity player) {
+    return site().filter(site -> site.contains(player.getBlockPos())).isPresent();
   }
 
   @Override

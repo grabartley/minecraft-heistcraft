@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class HeistOptionsTest {
 
   private static final HeistCraftConfig CHANGED =
-      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250, 120, false));
+      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250, 300, false, 120, false));
 
   private static ConfigOption<HeistCraftConfig> option(final String id) {
     return HeistOptions.section().option(id).orElseThrow();
@@ -22,6 +22,8 @@ class HeistOptionsTest {
   void readsItsField() {
     assertEquals("6", option(HeistOptions.CREW_MAX_SIZE).displayValue(CHANGED));
     assertEquals("250", option(HeistOptions.SUSPICION_GAIN).displayValue(CHANGED));
+    assertEquals("300", option(HeistOptions.NOTICE_SPEED).displayValue(CHANGED));
+    assertEquals("false", option(HeistOptions.AWARENESS_INDICATORS).displayValue(CHANGED));
     assertEquals("120", option(HeistOptions.MARK_SECONDS).displayValue(CHANGED));
     assertEquals("false", option(HeistOptions.INTERIOR_REROLL_ENABLED).displayValue(CHANGED));
   }
@@ -31,6 +33,9 @@ class HeistOptionsTest {
   void defaultsAsTheTableSays() {
     assertEquals("4", option(HeistOptions.CREW_MAX_SIZE).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("100", option(HeistOptions.SUSPICION_GAIN).displayValue(HeistCraftConfig.DEFAULT));
+    assertEquals("100", option(HeistOptions.NOTICE_SPEED).displayValue(HeistCraftConfig.DEFAULT));
+    assertEquals(
+        "true", option(HeistOptions.AWARENESS_INDICATORS).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("60", option(HeistOptions.MARK_SECONDS).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals(
         "true",
@@ -43,8 +48,10 @@ class HeistOptionsTest {
     assertEquals("heists", HeistOptions.section().id());
     assertTrue(HeistOptions.options().contains(option(HeistOptions.CREW_MAX_SIZE)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.SUSPICION_GAIN)));
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.NOTICE_SPEED)));
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.AWARENESS_INDICATORS)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.MARK_SECONDS)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.INTERIOR_REROLL_ENABLED)));
-    assertEquals(4, HeistOptions.options().size());
+    assertEquals(6, HeistOptions.options().size());
   }
 }

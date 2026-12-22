@@ -55,6 +55,7 @@
       "com.grahambartley.heistcraft.gametest.vault.VaultEnemyGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultGarrisonGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultLootGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.VaultAwarenessGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultDisguiseGameTest",
       "com.grahambartley.heistcraft.gametest.vault.GetawayRewardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BoxPickingGameTest",
@@ -171,6 +172,9 @@
     "java": ">=21",
     "fabric-api": ">=0.116.19+1.21.1",
     "geckolib": ">=4.7",
-    "gb_guns": ">=0.10.0 <1.0.0"
+    "gb_guns": ">=0.13.0 <1.0.0",
+    "gb_controls": ">=0.13.0 <1.0.0",
+    "gb_awareness": ">=0.13.0 <1.0.0",
+    "gb_config": ">=0.13.0 <1.0.0"
   }
 }

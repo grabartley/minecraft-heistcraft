@@ -1,0 +1,326 @@
+package com.grahambartley.heistcraft.gametest.vault;
+
+import static com.grahambartley.heistcraft.gametest.TestWaits.when;
+import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
+
+import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.sight.SightLine;
+import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
+import com.grahambartley.heistcraft.vault.enemy.BailiffPursuitGoal;
+import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.Watcher;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+
+public final class VaultAwarenessGameTest implements FabricGameTest {
+
+  private static final String TEMPLATE = VaultTestRig.TEMPLATE;
+  private static final String BATCH = "vault-awareness";
+  private static final String HEAT_BATCH = "vault-awareness-heat";
+  private static final String SPEED_BATCH = "vault-awareness-speed";
+  private static final String INDICATOR_BATCH = "vault-awareness-indicators";
+  private static final int LIMIT = 200;
+  private static final float FACING_THE_MIDDLE = 90.0f;
+  private static final float FACING_AWAY = -90.0f;
+  private static final BlockPos LEFT = new BlockPos(1, 1, 2);
+  private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
+  private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
+  private static final int STIRRING_HEAT = 30;
+  private static final int SOME_AWARENESS = 50;
+  private static final int SLEEP_TICKS = 200;
+  private static final int LOWEST_SPEED = 25;
+  private static final double SPEED_RATIO = 4.0;
+  private static final double CLOSE_ENOUGH = 1.0e-6;
+  private static final List<String> SEE_THROUGH_DOORS =
+      List.of("barred_door", "glass_door", "glass_hatch", "portcullis_door", "stained_glass_door");
+
+  private static VaultTestRig rig(final TestContext context) {
+    return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
+  }
+
+  private static ServerPlayerEntity player(final TestContext context) {
+    return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, MIDDLE).player();
+  }
+
+  private static <T extends CountingOrderEntity> T guard(
+      final TestContext context,
+      final VaultTestRig rig,
+      final EntityType<T> type,
+      final float yaw) {
+    final T guard = stationed(context, rig, type, RIGHT);
+    guard.setAiDisabled(true);
+    guard.setHeadYaw(yaw);
+    return guard;
+  }
+
+  private static <T extends MobEntity> T local(
+      final TestContext context, final EntityType<T> type) {
+    final T mob = context.spawnEntity(type, RIGHT);
+    mob.setAiDisabled(true);
+    mob.setHeadYaw(FACING_THE_MIDDLE);
+    return mob;
+  }
+
+  private static double awareness(final LivingEntity watcher, final ServerPlayerEntity player) {
+    return HeistWatchers.CHANNEL.value(Watcher.of(watcher), player);
+  }
+
+  private static void strike(final LivingEntity watcher, final ServerPlayerEntity player) {
+    watcher.damage(player.getDamageSources().playerAttack(player), 1.0f);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = HEAT_BATCH, tickLimit = LIMIT)
+  public void trespassFillsAwarenessThenAddsHeatOnce(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    when(
+        context,
+        40,
+        () -> awareness(guard, player) > 0.0,
+        "A guard facing a trespasser should start to notice them",
+        () -> {
+          context.assertTrue(
+              awareness(guard, player) < AwarenessChannel.MAX,
+              "Awareness should build up, not jump straight to alerted");
+          context.assertTrue(rig.site().run().heat() == 0, "Heat waits for the alert");
+          when(
+              context,
+              60,
+              () -> HeistWatchers.alertedTo(guard, player) && rig.site().run().heat() > 0,
+              "Once alerted, the guard should add heat for the trespass",
+              () -> {
+                final int heat = rig.site().run().heat();
+                context.waitAndRun(
+                    60,
+                    () -> {
+                      context.assertTrue(
+                          rig.site().run().heat() <= heat,
+                          "One alert should add heat for the trespass once, not every check");
+                      rig.finish(player);
+                    });
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardFacingAwayNeverNotices(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
+    context.waitAndRun(
+        60,
+        () -> {
+          context.assertTrue(
+              awareness(guard, player) == 0.0, "A trespasser behind a guard is not noticed");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void beingSeenIsNotACrime(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    context.waitAndRun(
+        60,
+        () -> {
+          context.assertTrue(
+              HeistWatchers.sighting(guard, player).isPresent(), "The guard should see the player");
+          context.assertTrue(
+              awareness(guard, player) == 0.0,
+              "A player doing nothing wrong at quiet heat is not noticed");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void hittingAGuardFacingAwayAlertsHimAtOnce(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
+    strike(guard, player);
+    context.assertTrue(HeistWatchers.alertedTo(guard, player), "A struck guard is alerted");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void hittingAVillagerAlertsItAtOnce(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final LivingEntity villager = local(context, EntityType.VILLAGER);
+    strike(villager, player);
+    context.assertTrue(HeistWatchers.alertedTo(villager, player), "A struck villager is alerted");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void hittingAnIronGolemAlertsItAtOnce(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final LivingEntity golem = local(context, EntityType.IRON_GOLEM);
+    strike(golem, player);
+    context.assertTrue(HeistWatchers.alertedTo(golem, player), "A struck iron golem is alerted");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void sleepWipesAWatchersAwareness(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
+    HeistWatchers.alert(guard, player);
+    Stuns.sleep(guard, SLEEP_TICKS);
+    context.assertTrue(awareness(guard, player) == 0.0, "A watcher put to sleep forgets");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void blindingForgetsOnlyWhatIsNotAlerted(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity alerted = player(context);
+    final ServerPlayerEntity noticed = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
+    HeistWatchers.alert(guard, alerted);
+    HeistWatchers.CHANNEL.set(Watcher.of(guard), noticed, SOME_AWARENESS);
+    Stuns.blind(guard, SLEEP_TICKS);
+    context.assertTrue(
+        HeistWatchers.alertedTo(guard, alerted), "A blinded watcher stays alerted to who it knew");
+    context.assertTrue(
+        awareness(guard, noticed) == 0.0, "A blinded watcher forgets who it had half noticed");
+    rig.finish(alerted, noticed);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void atAlarmAGuardIsAlertedTheMomentHeSeesAnIntruder(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    rig.heatTo(VaultConfig.DEFAULT_HEAT_ALARM);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    when(
+        context,
+        40,
+        () -> awareness(guard, player) > 0.0,
+        "A guard at alarm should notice an intruder he can see",
+        () -> {
+          context.assertTrue(
+              HeistWatchers.alertedTo(guard, player),
+              "At alarm the first look should alert the guard outright");
+          rig.finish(player);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void onlyAnAlertedGuardOnEdgeHunts(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
+    HeistWatchers.alert(guard, player);
+    context.assertFalse(guard.huntsOnSight(player), "At quiet heat an alerted guard does not hunt");
+    rig.heatTo(STIRRING_HEAT);
+    context.assertTrue(guard.huntsOnSight(player), "At stirring an alerted guard hunts");
+    HeistWatchers.forget(guard);
+    context.assertFalse(guard.huntsOnSight(player), "A guard who is not alerted does not hunt");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffChasingAPlayerKeepsHisAwarenessHeld(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final BailiffEntity bailiff = guard(context, rig, VaultEnemies.BAILIFF, FACING_AWAY);
+    final Watcher key = Watcher.of(bailiff);
+    HeistWatchers.alert(bailiff, player);
+    HeistWatchers.CHANNEL.release(key, player);
+    bailiff.setTarget(player);
+    final BailiffPursuitGoal pursuit = new BailiffPursuitGoal(bailiff);
+    pursuit.tick();
+    context.assertTrue(
+        HeistWatchers.CHANNEL.held(key, player), "A Bailiff holds his awareness while he chases");
+    pursuit.stop();
+    context.assertFalse(
+        HeistWatchers.CHANNEL.held(key, player), "Giving up the chase lets awareness fall");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void theModsSeeThroughDoorsLetSightPass(TestContext context) {
+    for (final String door : SEE_THROUGH_DOORS) {
+      context.assertTrue(
+          Registries.BLOCK
+              .get(Identifier.of(HeistCraft.MOD_ID, door))
+              .getDefaultState()
+              .isIn(SightLine.SEE_THROUGH),
+          door + " should let a watcher see through it");
+    }
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = SPEED_BATCH, tickLimit = LIMIT)
+  public void theNoticeSpeedSettingScalesHowFastAwarenessFills(TestContext context) {
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    final HeistCraftConfig original = service.get();
+    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    when(
+        context,
+        40,
+        () -> awareness(guard, player) > 0.0,
+        "A guard facing a trespasser should start to notice them",
+        () -> {
+          final double atDefault = awareness(guard, player);
+          service.update(original.withHeists(original.heists().withNoticeSpeed(LOWEST_SPEED)));
+          when(
+              context,
+              10,
+              () -> awareness(guard, player) > atDefault,
+              "Awareness should keep rising at the lowest speed",
+              () -> {
+                final double atLowest = awareness(guard, player) - atDefault;
+                service.update(original);
+                context.assertTrue(
+                    Math.abs(atDefault / atLowest - SPEED_RATIO) < CLOSE_ENOUGH,
+                    "A quarter of the notice speed should fill a quarter as fast, was "
+                        + atDefault
+                        + " then "
+                        + atLowest);
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = INDICATOR_BATCH, tickLimit = LIMIT)
+  public void theIndicatorSettingSwitchesTheIndicators(TestContext context) {
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    final HeistCraftConfig original = service.get();
+    final var server = context.getWorld().getServer();
+    context.assertTrue(HeistWatchers.CHANNEL.indicatorsOn(server), "Indicators are on by default");
+    service.update(original.withHeists(original.heists().withAwarenessIndicators(false)));
+    final boolean offWhenSwitchedOff = HeistWatchers.CHANNEL.indicatorsOn(server);
+    service.update(original);
+    context.assertFalse(offWhenSwitchedOff, "Switching the setting off hides the indicators");
+    context.complete();
+  }
+}

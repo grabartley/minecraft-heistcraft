@@ -40,9 +40,10 @@ public final class TurnkeyEntity extends CountingOrderEntity {
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new WindUpMeleeGoal(this, CHASE_SPEED, WIND_UP_TICKS));
-    goalSelector.add(4, new WalkToNoiseGoal(this));
-    goalSelector.add(5, new CheckOpenDoorGoal(this));
-    goalSelector.add(6, new WalkRouteGoal(this));
+    goalSelector.add(4, searchGoal());
+    goalSelector.add(5, new WalkToNoiseGoal(this));
+    goalSelector.add(6, new CheckOpenDoorGoal(this));
+    goalSelector.add(7, new WalkRouteGoal(this));
     goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
     goalSelector.add(9, new LookAroundGoal(this));
     targetSelector.add(1, new RevengeGoal(this));

@@ -1,13 +1,15 @@
 package com.grahambartley.heistcraft.vault.disguise;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtList;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,75 +23,76 @@ class CoverLedgerTest {
   private static final UUID BEN = UUID.fromString("00000000-0000-0000-0000-00000000000b");
 
   @Test
-  @DisplayName("a player with no entry has a clear cover")
-  void unknownIsClear() {
-    assertEquals(PlayerCover.CLEAR, new CoverLedger().cover(SITE, ANNA));
+  @DisplayName("a player with no entry is not burned")
+  void unknownIsNotBurned() {
+    assertFalse(new CoverLedger().burned(SITE, ANNA));
   }
 
   @Test
-  @DisplayName("covers are kept per site and per player")
+  @DisplayName("a burned cover is kept per site and per player")
   void keptPerVisit() {
     final CoverLedger ledger = new CoverLedger();
-    ledger.update(SITE, ANNA, cover -> cover.withSuspicion(300));
-    assertEquals(300, ledger.cover(SITE, ANNA).suspicionTenths());
-    assertEquals(PlayerCover.CLEAR, ledger.cover(SITE, BEN));
-    assertEquals(PlayerCover.CLEAR, ledger.cover(OTHER_SITE, ANNA));
+    ledger.burn(SITE, ANNA);
+    assertTrue(ledger.burned(SITE, ANNA));
+    assertFalse(ledger.burned(SITE, BEN));
+    assertFalse(ledger.burned(OTHER_SITE, ANNA));
   }
 
   @Test
-  @DisplayName("a change marks the ledger for saving, and no change does not")
+  @DisplayName("burning marks the ledger for saving, and burning again does not")
   void marksDirtyOnlyOnChange() {
     final CoverLedger ledger = new CoverLedger();
-    ledger.update(SITE, ANNA, cover -> cover);
-    assertFalse(ledger.isDirty());
-    ledger.update(SITE, ANNA, cover -> cover.withSuspicion(10));
+    ledger.burn(SITE, ANNA);
     assertTrue(ledger.isDirty());
+    ledger.setDirty(false);
+    ledger.burn(SITE, ANNA);
+    assertFalse(ledger.isDirty());
   }
 
   @Test
-  @DisplayName("cooling lowers everyone at the site who is not being watched")
-  void coolsTheUnwatched() {
-    final CoverLedger ledger = new CoverLedger();
-    ledger.update(SITE, ANNA, cover -> cover.withSuspicion(300));
-    ledger.update(SITE, BEN, cover -> cover.withSuspicion(300));
-    ledger.update(OTHER_SITE, BEN, cover -> cover.withSuspicion(300));
-    ledger.coolAllBut(SITE, Set.of(ANNA));
-    assertEquals(300, ledger.cover(SITE, ANNA).suspicionTenths());
-    assertEquals(250, ledger.cover(SITE, BEN).suspicionTenths());
-    assertEquals(300, ledger.cover(OTHER_SITE, BEN).suspicionTenths());
-  }
-
-  @Test
-  @DisplayName("cooling never mends a burned cover")
-  void coolingKeepsBurned() {
-    final CoverLedger ledger = new CoverLedger();
-    ledger.update(SITE, ANNA, PlayerCover::asBurned);
-    for (int second = 0; second < 30; second++) {
-      ledger.coolAllBut(SITE, Set.of());
-    }
-    assertTrue(ledger.cover(SITE, ANNA).burned());
-  }
-
-  @Test
-  @DisplayName("clearing a site forgets only that site's covers")
+  @DisplayName("clearing a site forgets only that site's burned covers")
   void clearForgetsOneSite() {
     final CoverLedger ledger = new CoverLedger();
-    ledger.update(SITE, ANNA, PlayerCover::asBurned);
-    ledger.update(OTHER_SITE, ANNA, cover -> cover.withSuspicion(200));
+    ledger.burn(SITE, ANNA);
+    ledger.burn(OTHER_SITE, ANNA);
     ledger.clear(SITE);
-    assertEquals(PlayerCover.CLEAR, ledger.cover(SITE, ANNA));
-    assertEquals(200, ledger.cover(OTHER_SITE, ANNA).suspicionTenths());
+    assertFalse(ledger.burned(SITE, ANNA));
+    assertTrue(ledger.burned(OTHER_SITE, ANNA));
   }
 
   @Test
-  @DisplayName("covers survive a save and load")
+  @DisplayName("burned covers survive a save and load")
   void survivesSaving() {
     final CoverLedger ledger = new CoverLedger();
-    ledger.update(SITE, ANNA, PlayerCover::asBurned);
-    ledger.update(OTHER_SITE, BEN, cover -> cover.withSuspicion(420));
-    final NbtCompound saved = ledger.writeNbt(new NbtCompound(), null);
+    ledger.burn(SITE, ANNA);
+    ledger.burn(OTHER_SITE, BEN);
+    final CoverLedger loaded = CoverLedger.read(ledger.writeNbt(new NbtCompound(), null), null);
+    assertTrue(loaded.burned(SITE, ANNA));
+    assertTrue(loaded.burned(OTHER_SITE, BEN));
+    assertFalse(loaded.burned(SITE, BEN));
+  }
+
+  @Test
+  @DisplayName("an older save keeps its burned covers and drops the old suspicion")
+  void readsOlderSaves() {
+    final NbtList lines = new NbtList();
+    lines.addAll(List.of(oldLine(SITE, ANNA, 1000, true), oldLine(SITE, BEN, 420, false)));
+    final NbtCompound saved = new NbtCompound();
+    saved.put("covers", lines);
     final CoverLedger loaded = CoverLedger.read(saved, null);
-    assertEquals(ledger.cover(SITE, ANNA), loaded.cover(SITE, ANNA));
-    assertEquals(ledger.cover(OTHER_SITE, BEN), loaded.cover(OTHER_SITE, BEN));
+    assertTrue(loaded.burned(SITE, ANNA));
+    assertFalse(loaded.burned(SITE, BEN));
+  }
+
+  private static NbtElement oldLine(
+      final long site, final UUID player, final int suspicion, final boolean burned) {
+    final NbtCompound cover = new NbtCompound();
+    cover.putInt("suspicion", suspicion);
+    cover.putBoolean("burned", burned);
+    final NbtCompound line = new NbtCompound();
+    line.putLong("site", site);
+    line.put("player", NbtHelper.fromUuid(player));
+    line.put("cover", cover);
+    return line;
   }
 }

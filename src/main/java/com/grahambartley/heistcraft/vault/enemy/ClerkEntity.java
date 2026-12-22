@@ -60,6 +60,7 @@ public final class ClerkEntity extends CountingOrderEntity {
             HIDE_SPEED,
             BOLT_SPEED,
             player -> !VaultWards.isExempt(player)));
+    goalSelector.add(4, searchGoal());
     goalSelector.add(9, new LookAroundGoal(this));
   }
 

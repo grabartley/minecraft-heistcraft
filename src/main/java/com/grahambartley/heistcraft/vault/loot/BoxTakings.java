@@ -1,10 +1,8 @@
 package com.grahambartley.heistcraft.vault.loot;
 
+import com.grahambartley.heistcraft.awareness.Crime;
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.enemy.VaultWitnesses;
-import com.grahambartley.heistcraft.vault.heat.HeatBand;
-import com.grahambartley.heistcraft.vault.heat.HeatSource;
-import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -39,18 +37,17 @@ public final class BoxTakings {
     final BoxTakeRules rules =
         BoxTakeRules.of(kind, before.run().band(), before.run().boxesLootedBy(id));
     sites.updateRun(before.key(), run -> recorded(run, id, rules, world));
-    final boolean seen =
-        (rules.extraBox() || rules.topPrize()) && VaultWitnesses.caught(world, before, player);
-    if (seen && rules.extraBox()) {
-      VaultHeat.add(world, box, HeatSource.EXTRA_BOX);
-    }
-    if (seen && rules.topPrize()) {
-      VaultHeat.raiseToBand(
-          world, sites.byKey(before.key()).orElseThrow(), HeatBand.ALARM, HeatSource.TOP_PRIZE);
-    }
+    HeistWatchers.committed(player, before, crimeOf(rules));
     VaultEvents.BOX_TAKEN
         .invoker()
         .onBoxTaken(world, sites.byKey(before.key()).orElseThrow(), player, box, rules.topPrize());
+  }
+
+  static Crime crimeOf(final BoxTakeRules rules) {
+    if (rules.topPrize()) {
+      return Crime.TOP_PRIZE;
+    }
+    return rules.extraBox() ? Crime.EXTRA_BOX : Crime.LOOTED;
   }
 
   private static VaultRun recorded(

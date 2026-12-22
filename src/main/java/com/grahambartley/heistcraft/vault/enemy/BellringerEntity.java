@@ -47,6 +47,7 @@ public final class BellringerEntity extends CountingOrderEntity {
   protected void initGoals() {
     super.initGoals();
     goalSelector.add(3, new RingBellGoal(this));
+    goalSelector.add(4, searchGoal());
     goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
     goalSelector.add(9, new LookAroundGoal(this));
   }

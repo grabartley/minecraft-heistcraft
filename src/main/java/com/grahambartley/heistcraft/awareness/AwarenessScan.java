@@ -1,0 +1,225 @@
+package com.grahambartley.heistcraft.awareness;
+
+import com.grahambartley.heistcraft.awareness.NoticeRules.Facts;
+import com.grahambartley.heistcraft.awareness.NoticeRules.Tells;
+import com.grahambartley.heistcraft.config.HeistConfig;
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.lock.pick.PickAttempts;
+import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
+import com.grahambartley.heistcraft.vault.disguise.DisguiseTags;
+import com.grahambartley.heistcraft.vault.disguise.Disguises;
+import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
+import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.VaultCrimes;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.AwarenessEvents;
+import com.grahambartley.shared.awareness.api.NoticeRate;
+import com.grahambartley.shared.awareness.api.Sighting;
+import com.grahambartley.shared.awareness.api.Watcher;
+import com.grahambartley.shared.awareness.api.WatcherLook;
+import com.grahambartley.shared.awareness.api.WatcherSight;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+
+public final class AwarenessScan {
+
+  private static final AwarenessChannel CHANNEL = HeistWatchers.CHANNEL;
+  private static final Set<UUID> NOTICED = new HashSet<>();
+
+  private AwarenessScan() {}
+
+  static void register() {
+    ServerTickEvents.END_WORLD_TICK.register(AwarenessScan::tick);
+    AwarenessEvents.NOTICED.register(
+        (channel, watcher, player) -> {
+          if (channel == CHANNEL) {
+            NOTICED.add(player.getUuid());
+          }
+        });
+    AwarenessEvents.ALERTED.register(
+        (channel, watcher, player) -> {
+          if (channel == CHANNEL) {
+            CrimeLog.shared().newAlert(watcher, player.getUuid());
+          }
+        });
+    ServerLifecycleEvents.SERVER_STOPPED.register(
+        server -> {
+          NOTICED.clear();
+          CrimeLog.shared().clear();
+        });
+  }
+
+  private static void tick(final ServerWorld world) {
+    if (world.getTime() % AwarenessChannel.SCAN_INTERVAL_TICKS != 0) {
+      return;
+    }
+    world.getProfiler().push("heistcraft_awareness");
+    final long now = world.getServer().getTicks();
+    final CrimeLog log = CrimeLog.shared();
+    log.prune(now);
+    final Set<UUID> criminals = log.players(now);
+    final VaultSites sites = VaultSites.of(world);
+    for (final ServerPlayerEntity player : world.getPlayers()) {
+      final UUID id = player.getUuid();
+      final Optional<VaultSite> site =
+          sites.at(player.getBlockPos()).filter(found -> !found.run().retired());
+      if (!WatcherSight.seeable(player)
+          || site.isEmpty() && !criminals.contains(id) && !NOTICED.contains(id)) {
+        continue;
+      }
+      site.ifPresent(found -> noteOngoing(world, found, player, now));
+      if (!watch(world, site, player, now)) {
+        NOTICED.remove(id);
+      }
+    }
+    world.getProfiler().pop();
+  }
+
+  private static void noteOngoing(
+      final ServerWorld world,
+      final VaultSite site,
+      final ServerPlayerEntity player,
+      final long now) {
+    final UUID id = player.getUuid();
+    if (PuzzleAttempts.shared().of(id).isPresent() || PickAttempts.shared().of(id).isPresent()) {
+      CrimeLog.shared().commit(id, Crime.PICKING, site.key(), now);
+    }
+    if (VaultCrimes.isStaffOnly(site, player.getBlockPos())
+        && !Disguises.covered(world, site, player)) {
+      CrimeLog.shared().commit(id, Crime.TRESPASS, site.key(), now);
+    }
+  }
+
+  private static boolean watch(
+      final ServerWorld world,
+      final Optional<VaultSite> site,
+      final ServerPlayerEntity player,
+      final long now) {
+    final Seen seen = Seen.of(world, site, player, now);
+    boolean aware = false;
+    for (final LivingEntity watcher : HeistWatchers.near(world, player)) {
+      final Watcher key = Watcher.of(watcher);
+      HeistWatchers.sighting(watcher, player)
+          .ifPresent(sighting -> judge(world, watcher, key, player, sighting, seen, now));
+      if (CHANNEL.value(key, player) > 0.0) {
+        aware = true;
+        turnToSearch(watcher, key, player);
+      }
+    }
+    return aware;
+  }
+
+  private static void judge(
+      final ServerWorld world,
+      final LivingEntity watcher,
+      final Watcher key,
+      final ServerPlayerEntity player,
+      final Sighting sighting,
+      final Seen seen,
+      final long now) {
+    final Facts facts = seen.factsFor(watcher, player);
+    if (NoticeRules.instant(facts)) {
+      CHANNEL.set(key, player, AwarenessChannel.MAX);
+    } else {
+      final double rate =
+          NoticeRules.perSecond(
+              facts,
+              NoticeRate.perSecond(sighting, HeistWatchers.rangeOf(watcher, player), seen.light()),
+              seen.config().noticeSpeed(),
+              seen.config().suspicionGain());
+      if (rate > 0.0) {
+        CHANNEL.add(key, player, NoticeRate.over(rate, AwarenessChannel.SCAN_INTERVAL_TICKS));
+      }
+    }
+    if (CHANNEL.value(key, player) <= 0.0) {
+      return;
+    }
+    CHANNEL.saw(key, player, sighting.at());
+    if (CHANNEL.value(key, player) >= AwarenessChannel.MAX) {
+      CrimeLog.shared()
+          .witness(key, player.getUuid(), now)
+          .forEach(act -> CrimeReports.seen(world, watcher, player, act));
+    }
+  }
+
+  private static void turnToSearch(
+      final LivingEntity watcher, final Watcher key, final ServerPlayerEntity player) {
+    if (!(watcher instanceof CountingOrderEntity)
+        && watcher instanceof MobEntity mob
+        && CHANNEL.searches(key, player)) {
+      CHANNEL.lastSighting(key, player).ifPresent(last -> WatcherLook.face(mob, last.at()));
+    }
+  }
+
+  private static boolean drawsSuspicion(final ItemStack stack) {
+    return stack.isIn(DisguiseTags.DRAWS_SUSPICION);
+  }
+
+  private record Seen(
+      Optional<VaultSite> site,
+      boolean crime,
+      boolean intact,
+      Tells tellsAfar,
+      int light,
+      HeistConfig config) {
+
+    static Seen of(
+        final ServerWorld world,
+        final Optional<VaultSite> site,
+        final ServerPlayerEntity player,
+        final long now) {
+      final boolean intact =
+          site.filter(found -> Disguises.covered(world, found, player)).isPresent();
+      final Tells tells =
+          intact
+              ? new Tells(
+                  false,
+                  player.isSprinting(),
+                  drawsSuspicion(player.getMainHandStack())
+                      || drawsSuspicion(player.getOffHandStack()),
+                  player.getInventory().containsAny(stack -> stack.isIn(DisguiseTags.LOOT_BAGS)),
+                  VaultCrimes.isStaffOnly(site.get(), player.getBlockPos()))
+              : Tells.NONE;
+      return new Seen(
+          site,
+          CrimeLog.shared().drawsNotice(player.getUuid(), now),
+          intact,
+          tells,
+          NoticeRate.lightAt(world, player.getEyePos()),
+          ServerConfigHolder.current().heists());
+    }
+
+    Facts factsFor(final LivingEntity watcher, final ServerPlayerEntity player) {
+      final boolean member = watcher instanceof CountingOrderEntity;
+      final Tells tells =
+          member && intact
+              ? new Tells(
+                  watcher.distanceTo(player) <= NoticeRules.CLOSE_REACH,
+                  tellsAfar.sprinting(),
+                  tellsAfar.armed(),
+                  tellsAfar.carryingLoot(),
+                  tellsAfar.staffOnly())
+              : Tells.NONE;
+      return new Facts(
+          crime,
+          site.filter(found -> found.contains(watcher.getBlockPos())).isPresent(),
+          site.map(found -> found.run().band()).orElse(HeatBand.QUIET),
+          intact,
+          member,
+          watcher instanceof BailiffEntity,
+          tells);
+    }
+  }
+}

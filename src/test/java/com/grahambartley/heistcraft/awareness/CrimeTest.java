@@ -1,0 +1,44 @@
+package com.grahambartley.heistcraft.awareness;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import java.util.Arrays;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class CrimeTest {
+
+  @Test
+  @DisplayName("each seen crime adds the heat its source names")
+  void heatPerCrime() {
+    assertEquals(Optional.of(HeatSource.TRESPASS), Crime.TRESPASS.heat());
+    assertEquals(Optional.of(HeatSource.PICKING_SEEN), Crime.PICKING.heat());
+    assertEquals(Optional.of(HeatSource.FIGHTING), Crime.FIGHTING.heat());
+    assertEquals(Optional.of(HeatSource.FIGHTING), Crime.FIRED_GUN.heat());
+    assertEquals(Optional.of(HeatSource.EXTRA_BOX), Crime.EXTRA_BOX.heat());
+    assertEquals(Optional.of(HeatSource.TOP_PRIZE), Crime.TOP_PRIZE.heat());
+    assertEquals(Optional.of(HeatSource.EXPLOSIVE), Crime.EXPLOSIVE.heat());
+    assertEquals(Optional.of(HeatSource.SNAPPED_PICK), Crime.SNAPPED_PICK.heat());
+    assertEquals(Optional.of(HeatSource.GAVE_UP), Crime.GAVE_UP.heat());
+    assertEquals(Optional.empty(), Crime.LOOTED.heat());
+  }
+
+  @Test
+  @DisplayName("a seen top prize or thrown explosive raises heat to alarm")
+  void someRaiseToAlarm() {
+    assertTrue(Crime.TOP_PRIZE.raisesToAlarm());
+    assertTrue(Crime.EXPLOSIVE.raisesToAlarm());
+    assertEquals(2, Arrays.stream(Crime.values()).filter(Crime::raisesToAlarm).count());
+  }
+
+  @Test
+  @DisplayName("only trespassing and picking a lock go on")
+  void onlySomeGoOn() {
+    assertTrue(Crime.TRESPASS.goesOn());
+    assertTrue(Crime.PICKING.goesOn());
+    assertEquals(2, Arrays.stream(Crime.values()).filter(Crime::goesOn).count());
+  }
+}

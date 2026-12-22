@@ -3,13 +3,10 @@ package com.grahambartley.heistcraft.vault.disguise;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.UnaryOperator;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
@@ -27,46 +24,24 @@ public final class CoverLedger extends PersistentState {
   private static final PersistentState.Type<CoverLedger> TYPE =
       new PersistentState.Type<>(CoverLedger::new, CoverLedger::read, DataFixTypes.LEVEL);
 
-  private final Map<Visit, PlayerCover> covers = new HashMap<>();
+  private final Set<Visit> burned = new HashSet<>();
 
   public static CoverLedger of(final ServerWorld world) {
     return world.getPersistentStateManager().getOrCreate(TYPE, SAVED_DATA_ID);
   }
 
-  public PlayerCover cover(final long site, final UUID player) {
-    return covers.getOrDefault(new Visit(site, player), PlayerCover.CLEAR);
+  public boolean burned(final long site, final UUID player) {
+    return burned.contains(new Visit(site, player));
   }
 
-  public PlayerCover update(
-      final long site, final UUID player, final UnaryOperator<PlayerCover> change) {
-    final Visit visit = new Visit(site, player);
-    final PlayerCover before = covers.getOrDefault(visit, PlayerCover.CLEAR);
-    final PlayerCover after = change.apply(before);
-    if (after.equals(before)) {
-      return after;
-    }
-    if (after.isClear()) {
-      covers.remove(visit);
-    } else {
-      covers.put(visit, after);
-    }
-    markDirty();
-    return after;
-  }
-
-  public void coolAllBut(final long site, final Set<UUID> watched) {
-    for (final Visit visit : List.copyOf(covers.keySet())) {
-      if (visit.site() == site && !watched.contains(visit.player())) {
-        update(
-            site,
-            visit.player(),
-            cover -> cover.withSuspicion(SuspicionRules.fallen(cover.suspicionTenths())));
-      }
+  public void burn(final long site, final UUID player) {
+    if (burned.add(new Visit(site, player))) {
+      markDirty();
     }
   }
 
   public void clear(final long site) {
-    if (covers.keySet().removeIf(visit -> visit.site() == site)) {
+    if (burned.removeIf(visit -> visit.site() == site)) {
       markDirty();
     }
   }
@@ -74,25 +49,30 @@ public final class CoverLedger extends PersistentState {
   @Override
   public NbtCompound writeNbt(
       final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
-    final List<Line> lines = new ArrayList<>();
-    covers.forEach((visit, cover) -> lines.add(new Line(visit.site(), visit.player(), cover)));
+    final List<Line> lines =
+        burned.stream().map(visit -> new Line(visit.site(), visit.player(), true)).toList();
     LINES.encodeStart(NbtOps.INSTANCE, lines).result().ifPresent(list -> nbt.put(KEY_COVERS, list));
     return nbt;
   }
 
   static CoverLedger read(final NbtCompound nbt, final RegistryWrapper.WrapperLookup registries) {
     final CoverLedger ledger = new CoverLedger();
-    LINES
-        .parse(NbtOps.INSTANCE, nbt.get(KEY_COVERS))
-        .result()
-        .orElse(List.of())
-        .forEach(line -> ledger.covers.put(new Visit(line.site(), line.player()), line.cover()));
+    LINES.parse(NbtOps.INSTANCE, nbt.get(KEY_COVERS)).result().orElse(List.of()).stream()
+        .filter(Line::burned)
+        .forEach(line -> ledger.burned.add(new Visit(line.site(), line.player())));
     return ledger;
   }
 
   private record Visit(long site, UUID player) {}
 
-  private record Line(long site, UUID player, PlayerCover cover) {
+  private record Line(long site, UUID player, boolean burned) {
+
+    private static final Codec<Boolean> COVER =
+        RecordCodecBuilder.create(
+            instance ->
+                instance
+                    .group(Codec.BOOL.optionalFieldOf("burned", false).forGetter(value -> value))
+                    .apply(instance, value -> value));
 
     private static final Codec<Line> CODEC =
         RecordCodecBuilder.create(
@@ -101,7 +81,7 @@ public final class CoverLedger extends PersistentState {
                     .group(
                         Codec.LONG.fieldOf("site").forGetter(Line::site),
                         Uuids.CODEC.fieldOf("player").forGetter(Line::player),
-                        PlayerCover.CODEC.fieldOf("cover").forGetter(Line::cover))
+                        COVER.fieldOf("cover").forGetter(Line::burned))
                     .apply(instance, Line::new));
   }
 }

@@ -9,6 +9,8 @@ public final class HeistOptions {
   public static final String SECTION = "heists";
   public static final String CREW_MAX_SIZE = OptionIds.of(SECTION, "crewMaxSize");
   public static final String SUSPICION_GAIN = OptionIds.of(SECTION, "suspicionGain");
+  public static final String NOTICE_SPEED = OptionIds.of(SECTION, "noticeSpeed");
+  public static final String AWARENESS_INDICATORS = OptionIds.of(SECTION, "awarenessIndicators");
   public static final String MARK_SECONDS = OptionIds.of(SECTION, "markSeconds");
   public static final String INTERIOR_REROLL_ENABLED =
       OptionIds.of(SECTION, "interiorRerollEnabled");
@@ -30,6 +32,17 @@ public final class HeistOptions {
               (config, value) ->
                   ConfigChange.accepted(
                       config.withHeists(config.heists().withSuspicionGain(value)))),
+          new IntOption<>(
+              NOTICE_SPEED,
+              HeistConfig.LOWEST_NOTICE_SPEED,
+              HeistConfig.HIGHEST_NOTICE_SPEED,
+              config -> config.heists().noticeSpeed(),
+              (config, value) ->
+                  ConfigChange.accepted(config.withHeists(config.heists().withNoticeSpeed(value)))),
+          new BooleanOption<>(
+              AWARENESS_INDICATORS,
+              config -> config.heists().awarenessIndicators(),
+              (config, value) -> config.withHeists(config.heists().withAwarenessIndicators(value))),
           new IntOption<>(
               MARK_SECONDS,
               HeistConfig.LOWEST_MARK_SECONDS,

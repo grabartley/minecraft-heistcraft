@@ -51,12 +51,20 @@ public final class BailiffEntity extends CountingOrderEntity {
     goalSelector.add(4, searchGoal());
     targetSelector.add(1, new RevengeGoal(this));
     targetSelector.add(
-        2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false, this::alertedTo));
+        2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, false, false, this::chases));
   }
 
   @Override
   protected boolean followsWhileAlerted(final ServerPlayerEntity player) {
-    return site().filter(site -> site.contains(player.getBlockPos())).isPresent();
+    return inHisVault(player);
+  }
+
+  boolean chases(final LivingEntity target) {
+    return alertedTo(target) && inHisVault(target);
+  }
+
+  boolean inHisVault(final LivingEntity target) {
+    return site().map(site -> site.contains(target.getBlockPos())).orElse(true);
   }
 
   @Override

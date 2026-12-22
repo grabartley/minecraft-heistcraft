@@ -1,7 +1,6 @@
 {
   "hands": "two",
   "action": "automatic",
-  "aims": true,
   "feed": "magazine",
   "ammo": "#heistcraft:pistol_rounds",
   "magazines": "heistcraft:submachine_gun_magazine",

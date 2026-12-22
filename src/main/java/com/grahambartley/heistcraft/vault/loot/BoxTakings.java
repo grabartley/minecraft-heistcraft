@@ -7,6 +7,8 @@ import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,17 +39,24 @@ public final class BoxTakings {
     final BoxTakeRules rules =
         BoxTakeRules.of(kind, before.run().band(), before.run().boxesLootedBy(id));
     sites.updateRun(before.key(), run -> recorded(run, id, rules, world));
-    HeistWatchers.committed(player, before, crimeOf(rules));
+    crimesOf(rules).forEach(crime -> HeistWatchers.committed(player, before, crime));
     VaultEvents.BOX_TAKEN
         .invoker()
         .onBoxTaken(world, sites.byKey(before.key()).orElseThrow(), player, box, rules.topPrize());
   }
 
-  static Crime crimeOf(final BoxTakeRules rules) {
-    if (rules.topPrize()) {
-      return Crime.TOP_PRIZE;
+  static List<Crime> crimesOf(final BoxTakeRules rules) {
+    if (!rules.extraBox() && !rules.topPrize()) {
+      return List.of(Crime.LOOTED);
     }
-    return rules.extraBox() ? Crime.EXTRA_BOX : Crime.LOOTED;
+    final List<Crime> crimes = new ArrayList<>();
+    if (rules.extraBox()) {
+      crimes.add(Crime.EXTRA_BOX);
+    }
+    if (rules.topPrize()) {
+      crimes.add(Crime.TOP_PRIZE);
+    }
+    return List.copyOf(crimes);
   }
 
   private static VaultRun recorded(

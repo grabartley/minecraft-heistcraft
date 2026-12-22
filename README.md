@@ -248,7 +248,7 @@ straight away with no restart.
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
 | `noticeSpeed` | 100 | How fast guards, villagers and iron golems notice a player they can see, from 25 to 400% |
-| `awarenessIndicators` | On | Off hides the marker over a watcher who is noticing you |
+| `awarenessIndicators` | On | Off sends no awareness to players: no markers, wedges or sounds |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |

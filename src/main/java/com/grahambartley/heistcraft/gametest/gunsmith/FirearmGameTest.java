@@ -89,7 +89,8 @@ public final class FirearmGameTest implements FabricGameTest {
   private static GunOverrides steady() {
     GunOverrides steady = GunOverrides.NONE;
     for (final Firearm gun : Firearm.values()) {
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.STEADY_SPREAD, 0.0);
+      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.AIMED_SPREAD, 0.0);
+      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.HIP_SPREAD, 0.0);
       steady = steady.with(Gunsmithing.id(gun.id()), GunStat.MOVING_SPREAD, 0.0);
     }
     return steady;

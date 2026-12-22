@@ -33,8 +33,8 @@ public final class CrimeReports {
                         } else {
                           VaultHeat.add(world, site, source);
                         }
+                        VaultNoise.hear(world, site, player.getBlockPos());
                       });
-              VaultNoise.hear(world, site, player.getBlockPos());
             });
     if (watcher instanceof CountingOrderEntity member) {
       member.witnessedCrime();

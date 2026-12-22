@@ -115,7 +115,9 @@ public final class AwarenessScan {
           .ifPresent(sighting -> judge(world, watcher, key, player, sighting, seen, now));
       if (CHANNEL.value(key, player) > 0.0) {
         aware = true;
-        turnToSearch(watcher, key, player);
+        if (!(watcher instanceof CountingOrderEntity) && watcher instanceof MobEntity mob) {
+          WatcherLook.faceWhileSearching(CHANNEL, mob, player);
+        }
       }
     }
     return aware;
@@ -151,15 +153,6 @@ public final class AwarenessScan {
       CrimeLog.shared()
           .witness(key, player.getUuid(), now)
           .forEach(act -> CrimeReports.seen(world, watcher, player, act));
-    }
-  }
-
-  private static void turnToSearch(
-      final LivingEntity watcher, final Watcher key, final ServerPlayerEntity player) {
-    if (!(watcher instanceof CountingOrderEntity)
-        && watcher instanceof MobEntity mob
-        && CHANNEL.searches(key, player)) {
-      CHANNEL.lastSighting(key, player).ifPresent(last -> WatcherLook.face(mob, last.at()));
     }
   }
 

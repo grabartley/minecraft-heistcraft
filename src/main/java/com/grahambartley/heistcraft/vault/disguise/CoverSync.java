@@ -22,7 +22,7 @@ import net.minecraft.util.math.Box;
 
 public final class CoverSync {
 
-  public static final int FULL = 100;
+  public static final int FULL = (int) AwarenessChannel.MAX;
 
   private static final Map<UUID, CoverPayload> SENT = new HashMap<>();
 
@@ -38,27 +38,37 @@ public final class CoverSync {
 
   public static void refresh(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    send(player, reading(world, site, player));
+    send(player, reading(world, site, members(world, site), player));
   }
 
-  static CoverPayload reading(
-      final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
+  private static CoverPayload reading(
+      final ServerWorld world,
+      final VaultSite site,
+      final List<CountingOrderEntity> members,
+      final ServerPlayerEntity player) {
     final CoverState state = Disguises.stateOf(world, site, player);
     return switch (state) {
       case NONE -> CoverPayload.NONE;
       case BLOWN -> new CoverPayload(state, FULL);
-      case HELD -> new CoverPayload(state, suspicion(world, site, player));
+      case HELD -> new CoverPayload(state, suspicion(members, player));
     };
   }
 
   public static int suspicion(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    final List<CountingOrderEntity> members =
-        world.getEntitiesByClass(
-            CountingOrderEntity.class,
-            Box.from(site.bounds()),
-            member -> member.site().filter(home -> home.key() == site.key()).isPresent());
+    return suspicion(members(world, site), player);
+  }
+
+  private static int suspicion(
+      final List<CountingOrderEntity> members, final ServerPlayerEntity player) {
     return (int) Math.floor(HeistWatchers.highestOf(members, player));
+  }
+
+  private static List<CountingOrderEntity> members(final ServerWorld world, final VaultSite site) {
+    return world.getEntitiesByClass(
+        CountingOrderEntity.class,
+        Box.from(site.bounds()),
+        member -> member.site().filter(home -> home.key() == site.key()).isPresent());
   }
 
   private static void tick(final ServerWorld world) {
@@ -67,7 +77,11 @@ public final class CoverSync {
     }
     for (final VaultSite site : VaultSites.of(world).all()) {
       if (!site.run().retired()) {
-        VaultAudience.of(world, site).forEach(player -> refresh(world, site, player));
+        final List<ServerPlayerEntity> audience = VaultAudience.of(world, site);
+        if (!audience.isEmpty()) {
+          final List<CountingOrderEntity> members = members(world, site);
+          audience.forEach(player -> send(player, reading(world, site, members, player)));
+        }
       }
     }
   }

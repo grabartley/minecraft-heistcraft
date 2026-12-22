@@ -4,6 +4,7 @@ import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
@@ -21,23 +22,34 @@ import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.Watcher;
+import com.grahambartley.shared.guns.api.GunEvents;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MovementType;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.AfterBatch;
+import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public final class VaultAwarenessGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-awareness";
   private static final String HEAT_BATCH = "vault-awareness-heat";
+  private static HeistCraftConfig savedConfig;
   private static final String SPEED_BATCH = "vault-awareness-speed";
   private static final String INDICATOR_BATCH = "vault-awareness-indicators";
   private static final int LIMIT = 200;
@@ -47,6 +59,11 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
   private static final int STIRRING_HEAT = 30;
+  private static final BlockPos WARD_LEFT = new BlockPos(1, 1, 7);
+  private static final BlockPos BAILIFF_ONLY_FROM = new BlockPos(6, 0, 0);
+  private static final BlockPos BAILIFF_ONLY_TO = new BlockPos(8, 7, 3);
+  private static final int SETTLE_TICKS = 5;
+  private static final double GUNSHOT_HEARD_AT = 32.0;
   private static final int SOME_AWARENESS = 50;
   private static final int SLEEP_TICKS = 200;
   private static final int LOWEST_SPEED = 25;
@@ -277,6 +294,26 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     context.complete();
   }
 
+  @BeforeBatch(batchId = SPEED_BATCH)
+  public void saveConfigBeforeSpeed(ServerWorld world) {
+    savedConfig = ServerConfigHolder.service().orElseThrow().get();
+  }
+
+  @AfterBatch(batchId = SPEED_BATCH)
+  public void restoreConfigAfterSpeed(ServerWorld world) {
+    ServerConfigHolder.service().orElseThrow().update(savedConfig);
+  }
+
+  @BeforeBatch(batchId = INDICATOR_BATCH)
+  public void saveConfigBeforeIndicators(ServerWorld world) {
+    savedConfig = ServerConfigHolder.service().orElseThrow().get();
+  }
+
+  @AfterBatch(batchId = INDICATOR_BATCH)
+  public void restoreConfigAfterIndicators(ServerWorld world) {
+    ServerConfigHolder.service().orElseThrow().update(savedConfig);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = SPEED_BATCH, tickLimit = LIMIT)
   public void theNoticeSpeedSettingScalesHowFastAwarenessFills(TestContext context) {
     final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
@@ -299,7 +336,6 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
               "Awareness should keep rising at the lowest speed",
               () -> {
                 final double atLowest = awareness(guard, player) - atDefault;
-                service.update(original);
                 context.assertTrue(
                     Math.abs(atDefault / atLowest - SPEED_RATIO) < CLOSE_ENOUGH,
                     "A quarter of the notice speed should fill a quarter as fast, was "
@@ -318,9 +354,149 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     final var server = context.getWorld().getServer();
     context.assertTrue(HeistWatchers.CHANNEL.indicatorsOn(server), "Indicators are on by default");
     service.update(original.withHeists(original.heists().withAwarenessIndicators(false)));
-    final boolean offWhenSwitchedOff = HeistWatchers.CHANNEL.indicatorsOn(server);
-    service.update(original);
-    context.assertFalse(offWhenSwitchedOff, "Switching the setting off hides the indicators");
+    context.assertFalse(
+        HeistWatchers.CHANNEL.indicatorsOn(server),
+        "Switching the setting off hides the indicators");
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffLetsGoOfAPlayerWhoLeavesHisVault(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final BailiffEntity bailiff = guard(context, rig, VaultEnemies.BAILIFF, FACING_AWAY);
+    final Watcher key = Watcher.of(bailiff);
+    HeistWatchers.alert(bailiff, player);
+    bailiff.setTarget(player);
+    final BailiffPursuitGoal pursuit = new BailiffPursuitGoal(bailiff);
+    pursuit.tick();
+    context.assertTrue(
+        HeistWatchers.CHANNEL.held(key, player), "He holds on while the player is inside");
+    VaultEnemySupport.shrinkBounds(context, rig, BAILIFF_ONLY_FROM, BAILIFF_ONLY_TO);
+    pursuit.canStart();
+    context.assertTrue(bailiff.getTarget() == null, "A player who left is no longer chased");
+    context.assertFalse(
+        HeistWatchers.CHANNEL.held(key, player), "A player who left lets his awareness fall");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBailiffWhoLostSightWalksToWhereHeLastSawThePlayer(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final BailiffEntity bailiff = guard(context, rig, VaultEnemies.BAILIFF, FACING_AWAY);
+    final Vec3d lastSeen = Vec3d.ofBottomCenter(context.getAbsolutePos(LEFT));
+    bailiff.move(MovementType.SELF, new Vec3d(0.0, -1.0, 0.0));
+    context.assertTrue(bailiff.isOnGround(), "The Bailiff should stand on the floor");
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          HeistWatchers.alert(bailiff, player);
+          HeistWatchers.CHANNEL.saw(Watcher.of(bailiff), player, lastSeen);
+          context.waitAndRun(
+              SETTLE_TICKS,
+              () -> {
+                context.assertFalse(
+                    HeistWatchers.CHANNEL.inSight(Watcher.of(bailiff), player),
+                    "The Bailiff faces away, so he has lost sight");
+                bailiff.setTarget(player);
+                new BailiffPursuitGoal(bailiff).tick();
+                context.assertTrue(
+                    BlockPos.ofFloored(lastSeen).equals(bailiff.getNavigation().getTargetPos()),
+                    "He walks to the last sighting, not to the player");
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGunFiredInsideTheWardAlertsAWatcherWhoSeesIt(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.INSIDE)
+            .player();
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, WARD_LEFT);
+    guard.setAiDisabled(true);
+    guard.setHeadYaw(FACING_AWAY);
+    context.assertTrue(
+        HeistWatchers.sighting(guard, player).isPresent(), "The guard sees the shooter");
+    fire(player);
+    context.assertTrue(HeistWatchers.alertedTo(guard, player), "A shot in the ward alerts at once");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGunFiredOutsideTheWardIsNoticedOverTime(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    fire(player);
+    context.assertFalse(
+        HeistWatchers.alertedTo(guard, player), "Outside the ward a shot is not an instant alert");
+    when(
+        context,
+        (int) CrimeLog.NOTICE_TICKS,
+        () -> HeistWatchers.alertedTo(guard, player),
+        "A guard who saw the shot is alerted as his awareness fills",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void shootingAVillagerAlertsEveryoneWhoSeesTheShooter(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, LEFT);
+    villager.setAiDisabled(true);
+    GunEvents.HIT
+        .invoker()
+        .damage(
+            new GunEvents.Hit(
+                player,
+                villager,
+                player,
+                villager.getPos(),
+                ItemStack.EMPTY,
+                ItemStack.EMPTY,
+                1,
+                false,
+                0.0),
+            1.0);
+    context.assertTrue(
+        HeistWatchers.alertedTo(guard, player), "A guard who sees a villager shot is alerted");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSearchingVillagerTurnsToWhereItLastSawThePlayer(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final VillagerEntity villager = context.spawnEntity(EntityType.VILLAGER, RIGHT);
+    villager.setAiDisabled(true);
+    villager.setHeadYaw(FACING_AWAY);
+    final Vec3d lastSeen = Vec3d.ofBottomCenter(context.getAbsolutePos(LEFT));
+    HeistWatchers.CHANNEL.set(Watcher.of(villager), player, SOME_AWARENESS);
+    HeistWatchers.CHANNEL.saw(Watcher.of(villager), player, lastSeen);
+    when(
+        context,
+        SETTLE_TICKS * 2,
+        () ->
+            villager
+                .getBrain()
+                .getOptionalRegisteredMemory(MemoryModuleType.LOOK_TARGET)
+                .filter(target -> target.getPos().equals(lastSeen))
+                .isPresent(),
+        "A villager that lost sight of a player turns to where it last saw them",
+        () -> rig.finish(player));
+  }
+
+  private static void fire(final ServerPlayerEntity player) {
+    GunEvents.FIRED
+        .invoker()
+        .fired(
+            new GunEvents.Shot(
+                player, Hand.MAIN_HAND, ItemStack.EMPTY, ItemStack.EMPTY, null, GUNSHOT_HEARD_AT));
   }
 }

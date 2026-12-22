@@ -1,7 +1,6 @@
 {
   "hands": "two",
   "action": "burst",
-  "aims": true,
   "feed": "magazine",
   "ammo": "#heistcraft:rifle_rounds",
   "magazines": "heistcraft:carbine_magazine",

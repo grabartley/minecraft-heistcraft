@@ -90,7 +90,8 @@ class FirearmTest {
     assertEquals(interval, stats.get(GunStat.FIRE_INTERVAL));
     assertEquals(trueRange, stats.get(GunStat.TRUE_RANGE));
     assertEquals(spentRange, stats.get(GunStat.SPENT_RANGE));
-    assertEquals(steady, stats.get(GunStat.STEADY_SPREAD));
+    assertEquals(steady, stats.get(GunStat.AIMED_SPREAD));
+    assertEquals(steady, stats.get(GunStat.HIP_SPREAD));
     assertEquals(moving, stats.get(GunStat.MOVING_SPREAD));
     assertEquals(recoil, stats.get(GunStat.RECOIL));
     assertEquals(reload, stats.get(GunStat.RELOAD_TICKS));
@@ -99,7 +100,6 @@ class FirearmTest {
     }
     assertEquals(heardAt, stats.get(GunStat.HEARD_AT));
     assertEquals(durability, gun.durability());
-    assertTrue(spec.aims());
   }
 
   @ParameterizedTest
@@ -135,7 +135,7 @@ class FirearmTest {
     final GunStats stats = spec(Firearm.PUMP_SHOTGUN).stats();
     assertEquals(8, stats.get(GunStat.PELLETS));
     assertEquals(6, stats.get(GunStat.SPEED));
-    assertEquals(8, stats.get(GunStat.CONE) + stats.get(GunStat.STEADY_SPREAD));
+    assertEquals(8, stats.get(GunStat.CONE) + stats.get(GunStat.HIP_SPREAD));
     assertEquals(12, stats.get(GunStat.CONE) + stats.get(GunStat.MOVING_SPREAD));
   }
 

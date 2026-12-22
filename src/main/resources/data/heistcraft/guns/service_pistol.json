@@ -1,7 +1,6 @@
 {
   "hands": "one",
   "action": "semi",
-  "aims": true,
   "feed": "magazine",
   "ammo": "#heistcraft:pistol_rounds",
   "magazines": "heistcraft:service_pistol_magazine",

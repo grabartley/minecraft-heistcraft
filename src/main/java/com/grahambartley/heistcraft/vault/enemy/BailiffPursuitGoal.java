@@ -37,8 +37,14 @@ public final class BailiffPursuitGoal extends Goal {
 
   @Override
   public boolean canStart() {
+    letGoOfAPlayerWhoLeft();
     answerTheAlarm();
-    return mob.getTarget() != null || !isOnPost() && !HeistWatchers.searchDue(mob);
+    return mob.getTarget() != null || !isOnPost() && !searching();
+  }
+
+  private boolean searching() {
+    return mob.getWorld() instanceof ServerWorld world
+        && HeistWatchers.CHANNEL.searchesAnyone(Watcher.of(mob), world);
   }
 
   @Override
@@ -61,6 +67,7 @@ public final class BailiffPursuitGoal extends Goal {
 
   @Override
   public void tick() {
+    letGoOfAPlayerWhoLeft();
     cooldown = Math.max(0, cooldown - 1);
     sinceRepath++;
     final LivingEntity target = mob.getTarget();
@@ -92,6 +99,14 @@ public final class BailiffPursuitGoal extends Goal {
     held = player;
     if (held != null) {
       HeistWatchers.CHANNEL.holdUntilReleased(Watcher.of(mob), held);
+    }
+  }
+
+  private void letGoOfAPlayerWhoLeft() {
+    final LivingEntity target = mob.getTarget();
+    if (target != null && (!target.isAlive() || !mob.inHisVault(target))) {
+      mob.setTarget(null);
+      holdOn(null);
     }
   }
 

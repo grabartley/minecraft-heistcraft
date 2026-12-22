@@ -17,7 +17,7 @@ import com.grahambartley.shared.awareness.api.WatcherSight;
 import com.grahambartley.shared.awareness.level.FallRule;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -46,6 +46,14 @@ public final class HeistWatchers {
   public static void register() {
     AwarenessScan.register();
     Provocations.register();
+    ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> unloaded(entity));
+  }
+
+  private static void unloaded(final Entity entity) {
+    final Entity.RemovalReason reason = entity.getRemovalReason();
+    if (reason != null && reason.shouldDestroy() && kind(entity)) {
+      CrimeLog.shared().forget(Watcher.of(entity));
+    }
   }
 
   public static void committed(
@@ -100,9 +108,7 @@ public final class HeistWatchers {
   }
 
   public static void alert(final LivingEntity watcher, final ServerPlayerEntity player) {
-    final Watcher key = Watcher.of(watcher);
-    CHANNEL.set(key, player, AwarenessChannel.MAX);
-    CHANNEL.hold(key, player, AwarenessChannel.ALERT_HOLD_TICKS);
+    CHANNEL.alert(Watcher.of(watcher), player);
   }
 
   public static void alertThoseWhoSee(final ServerWorld world, final ServerPlayerEntity player) {
@@ -114,20 +120,6 @@ public final class HeistWatchers {
                 CHANNEL.saw(Watcher.of(watcher), player, seen.at());
               });
     }
-  }
-
-  public static boolean searchDue(final LivingEntity watcher) {
-    if (!(watcher.getWorld() instanceof ServerWorld world)) {
-      return false;
-    }
-    final Watcher key = Watcher.of(watcher);
-    for (final UUID id : CHANNEL.playersOf(key)) {
-      final ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
-      if (player != null && player.getWorld() == world && CHANNEL.searches(key, player)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   public static void forget(final Entity watcher) {

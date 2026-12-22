@@ -1,7 +1,6 @@
 {
   "hands": "two",
   "action": "pump",
-  "aims": true,
   "feed": "by_hand",
   "ammo": "#heistcraft:shotgun_shells",
   "water": "jam",

@@ -172,13 +172,20 @@ public final class Walker {
       if (!insideGrid(nx, nz)) {
         continue;
       }
+      final long ahead = node(nx, nz, feet);
+      if (map.settled(ahead)) {
+        continue;
+      }
       if (collides(nx, nz, feet)) {
         final OptionalInt top = stepUp(x, z, nx, nz, feet);
         if (top.isPresent()) {
           visit(node(nx, nz, top.getAsInt()), seen, queue);
         }
-      } else if (held(nx, nz, feet)) {
-        visit(node(nx, nz, feet), seen, queue);
+        continue;
+      }
+      map.settle(ahead);
+      if (held(nx, nz, feet)) {
+        visit(ahead, seen, queue);
       } else {
         final OptionalInt land = landing(nx, nz, feet, drop);
         if (land.isPresent()) {

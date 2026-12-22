@@ -19,6 +19,7 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import com.grahambartley.heistcraft.vault.roll.RoomSpots;
 import com.grahambartley.heistcraft.vault.seal.SealedDoors;
+import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -26,6 +27,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
 import com.grahambartley.heistcraft.vault.world.PendingRoomRescues;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
+import com.grahambartley.shared.chunks.ChunkEntities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -77,6 +79,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
   private static final String POST_BATCH = "vault-reroll-post";
   private static final String GONE_BATCH = "vault-reroll-gone";
   private static final String LATE_BATCH = "vault-reroll-late";
+  private static final String HIDDEN_BATCH = "vault-reroll-hidden";
   private static final String POST_SUFFIX = "_post";
   private static final String STRUCTURE = "waystation_plains";
   private static final String START_POOL = "vault/waystation/plains/cabin";
@@ -185,8 +188,12 @@ public final class VaultRerollGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         budget,
-        () -> !VaultRestores.of(world).isRunning(rolled.site().key()),
-        "The re-arm walk should finish",
+        () -> {
+          SiteChunks.hold(world, rolled.site());
+          return !VaultRestores.of(world).isRunning(rolled.site().key())
+              && !PendingRoomRescues.of(world).isWaitingFor(rolled.site().key());
+        },
+        "The re-arm walk and its rescues should finish",
         () -> {
           try {
             check.accept(rolled.rig().site());
@@ -620,7 +627,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final Rolled rolled = armedForAMove(world, 240);
     final ChunkPos chunk = new ChunkPos(rolled.site().sockets().getFirst().box().getCenter());
-    final boolean entitiesLoaded = world.isChunkLoaded(chunk.toLong());
+    final boolean entitiesLoaded = ChunkEntities.shown(world, chunk);
     InteriorRebuild.rebuildIn(world, rolled.site(), chunk);
     final Optional<Long> waiting = PendingRoomRescues.of(world).siteFor(chunk);
     rolled.rig().remove();
@@ -661,7 +668,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final ChunkPos gone = new ChunkPos(rolled.site().entrance());
     final PendingRoomRescues pending = PendingRoomRescues.of(world);
     pending.expect(loaded, rolled.site().key());
-    final boolean entitiesLoaded = world.isChunkLoaded(loaded.toLong());
+    final boolean entitiesLoaded = ChunkEntities.shown(world, loaded);
     PendingRoomRescues.forgetLoaded(world);
     final boolean loadedForgotten = pending.siteFor(loaded).isEmpty();
     rolled.rig().remove();
@@ -672,5 +679,61 @@ public final class VaultRerollGameTest implements FabricGameTest {
     context.assertTrue(
         pending.siteFor(gone).isEmpty(), "A room whose vault is gone should stop waiting");
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = HIDDEN_BATCH, tickLimit = LIMIT)
+  public void aWaitingRoomKeepsWaitingWhileItsItemsAreHidden(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 300);
+    final ChunkPos here = new ChunkPos(context.getAbsolutePos(BlockPos.ORIGIN));
+    final PendingRoomRescues pending = PendingRoomRescues.of(world);
+    pending.expect(here, rolled.site().key());
+    final boolean waitingWhileHidden =
+        ChunkEntities.whileHidden(
+            world,
+            here,
+            () -> {
+              PendingRoomRescues.forgetLoaded(world);
+              return pending.siteFor(here).isPresent();
+            });
+    rolled.rig().remove();
+    PendingRoomRescues.forgetLoaded(world);
+    context.assertTrue(
+        waitingWhileHidden,
+        "A room should keep waiting while its chunk is hiding its items to unload them");
+    context.assertTrue(
+        pending.siteFor(here).isEmpty(), "The room should stop waiting once its vault is gone");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = HIDDEN_BATCH, tickLimit = LIMIT)
+  public void aRoomRebuiltWhileItsItemsAreHiddenWaitsToRescueThem(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 320);
+    final ChunkPos room = new ChunkPos(rolled.site().sockets().getFirst().box().getCenter());
+    TestWaits.when(
+        context,
+        LIMIT - 20,
+        () -> {
+          SiteChunks.request(world, room);
+          return ChunkEntities.shown(world, room);
+        },
+        "The room's chunk should show its entities",
+        () -> {
+          final Optional<Long> waiting =
+              ChunkEntities.whileHidden(
+                  world,
+                  room,
+                  () -> {
+                    InteriorRebuild.rebuildIn(world, rolled.site(), room);
+                    return PendingRoomRescues.of(world).siteFor(room);
+                  });
+          rolled.rig().remove();
+          PendingRoomRescues.forgetLoaded(world);
+          context.assertTrue(
+              waiting.equals(Optional.of(rolled.site().key())),
+              "A room rebuilt while its chunk is hiding its items should wait to rescue them");
+          context.complete();
+        });
   }
 }

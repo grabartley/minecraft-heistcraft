@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.world;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.chunks.ChunkEntities;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -40,6 +41,10 @@ public final class PendingRoomRescues extends PersistentState {
     markDirty();
   }
 
+  public boolean isWaitingFor(final long site) {
+    return sitesByChunk.containsValue(site);
+  }
+
   public Optional<Long> siteFor(final ChunkPos chunk) {
     return Optional.ofNullable(sitesByChunk.get(chunk.toLong()));
   }
@@ -67,7 +72,8 @@ public final class PendingRoomRescues extends PersistentState {
         .entrySet()
         .removeIf(
             entry ->
-                world.isChunkLoaded(entry.getKey()) || sites.byKey(entry.getValue()).isEmpty())) {
+                ChunkEntities.shown(world, new ChunkPos(entry.getKey()))
+                    || sites.byKey(entry.getValue()).isEmpty())) {
       pending.markDirty();
     }
   }

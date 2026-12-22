@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -161,6 +162,29 @@ class WalkerTest {
             .layer(1, "#######", "...d...", "#######")
             .layer(2, "#######", "...u...", "#######");
     assertTrue(walks(swung, Body.PLAYER, Stride.WALK));
+  }
+
+  @Test
+  @DisplayName("a step up blocked from one side is still taken from the other")
+  void aBlockedStepUpStaysOpenToOtherSides() {
+    final Body thin = new Body("thin", 0.2, 1.8);
+    final AuditCell post = shaped(BlockShape.ofBoxes(7, 0, 0, 9, 16, 16));
+    final AuditCell ceilingOnTheWest = shaped(BlockShape.ofBoxes(0, 0, 0, 6, 16, 16));
+    final Sketch sketch =
+        floor()
+            .use('p', post)
+            .use('c', ceilingOnTheWest)
+            .layer(1, "#######", "...p...", "#######")
+            .layer(3, "#######", "...c...", "#######");
+    final Walker walker = new Walker(sketch.grid(), thin, Stride.WALK);
+    final int[] west = {2, 1, 1};
+    final int[] east = {4, 1, 1};
+    assertFalse(walker.from(List.of(west)).reaches(3, 2, 1));
+    assertTrue(walker.from(List.of(west, east)).reaches(3, 2, 1));
+  }
+
+  private static AuditCell shaped(final BlockShape shape) {
+    return new AuditCell("audit:shaped", Map.of(), shape, AuditCell.Trait.PLAIN);
   }
 
   @Test

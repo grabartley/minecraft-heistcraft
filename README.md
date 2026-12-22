@@ -407,7 +407,7 @@ Minecraft `1.21.1` on Java `21`.
 |---|---|
 | Fabric Loader | `>=0.20.1` |
 | Fabric API | `>=0.116.19+1.21.1` |
-| GeckoLib | `>=4.7` |
+| GeckoLib | `>=4.9.3` |
 
 </details>
 

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-10
+- **Updated:** 2026-12-22. The rule and its test now live in the shared build plugin.
 
 ## Context
 
@@ -17,7 +18,7 @@ That lexer is the problem. When it is right it silently rewrites your file, whic
 
 Checkstyle fails the build on any comment. It never edits source.
 
-[`../../config/checkstyle/checkstyle.xml`](../../config/checkstyle/checkstyle.xml) carries one rule, a `MatchXpath` query over the parsed comment nodes:
+The shared build plugin in [minecraft-shared](https://github.com/grabartley/minecraft-shared) carries the Checkstyle config. It has one rule, a `MatchXpath` query over the parsed comment nodes:
 
 ```xml
 <property name="query" value="//SINGLE_LINE_COMMENT | //BLOCK_COMMENT_BEGIN"/>
@@ -25,7 +26,7 @@ Checkstyle fails the build on any comment. It never edits source.
 
 The query runs against Checkstyle's real Java AST, so a string literal is never mistaken for a comment and no regular expression is involved anywhere. `SINGLE_LINE_COMMENT` covers `//`, and `BLOCK_COMMENT_BEGIN` covers both `/* */` and `/** */`, so javadoc is not a special case and gets no exemption.
 
-The Gradle `checkstyle` plugin attaches a task per source set, and `check` picks all four up on its own: `checkstyleMain`, `checkstyleClient`, `checkstyleTest`, and `checkstyleClientTest`. CI already runs `./gradlew check`, so the gate needed no workflow change of its own.
+The Gradle `checkstyle` plugin attaches a task per source set, and `check` picks them all up on its own, `checkstyleGametest` included. CI already runs `./gradlew check`, so the gate needed no workflow change of its own.
 
 `MatchXpath` was chosen over the built-in `TodoComment` with a catch-all format, which was tried first and rejected. Checkstyle hands `TodoComment` the content `"\n"` for a bare `//`, and `"\n".split("\n")` in Java returns an empty array, so an empty comment matches nothing and passes. `MatchXpath` sees the node itself and does not care what is inside it.
 
@@ -35,11 +36,9 @@ This decision was reached first in [minecraft-total-storage](https://github.com/
 
 The failure mode worth guarding against is a gate that silently stops gating: a mistyped query matches nothing, reports zero violations, and reads exactly like a clean tree. Nothing about a passing build distinguishes that from a genuinely clean one, so the gate is tested rather than trusted.
 
-`NoCommentsRuleTest` runs Checkstyle in-process against `src/test/resources/comment-gate/CommentGateFixture.java.txt`, using this repository's own `config/checkstyle/checkstyle.xml` rather than a copy. It asserts the exact violation count, the exact lines reported, the exact lines not reported, that every violation carries the `NoComments` id, and that every violation names `docs/standards.md`, so a reader who trips the gate is told which rule they met and where it is written down. The id and message assertions refuse an empty violation list first, because a gate that reported nothing would otherwise satisfy both of them vacuously. The fixture is a `.txt` resource because a `.java` file holding deliberate comments would fail the very gate it exists to prove, and each case names the form it covers so a failure says which one broke.
+The shared plugin's own test runs Checkstyle against a fixture that holds every comment form, and checks which lines are reported and which are not. This mod kept its own copy of that test and of the config until it moved to the plugin.
 
 The fixture covers every comment form: javadoc on the type, a plain `//`, a trailing `//` after code, a bare `//` with no text, a `/* */` block, and an inline `/* */` after code. It also covers the four literals that defeat naive matching, `"https://example.com/a//b"`, `"/* not a comment */"`, `'"'` and `"a \" // still a string"`, plus a text block containing `//`, `/*` and `*/`.
-
-`test` declares the config file as an input, so editing the query re-runs the test instead of serving a cached pass.
 
 ## Consequences
 
@@ -51,4 +50,4 @@ The drawbacks accepted:
 - **Consumers of the published sources jar get no hover documentation.** The build publishes sources, and a reader outside this repository has no javadoc and no access to these records unless they find the repository. The API surface is small and the names are long, which is the bet being made.
 - **A genuinely surprising piece of code has nowhere in-file to explain itself.** That pressure is intended. It is meant to push the explanation into a record here, or push the code into a shape that does not need one, and it will occasionally be the wrong answer for a truly obscure workaround.
 - **A second tool now runs on every build.** Checkstyle is configured with exactly one rule and is not a general style gate. Growing it into one is a separate decision, and it should be resisted while Spotless and `googleJavaFormat` own formatting.
-- **The gate is duplicated rather than shared.** Each mod in the family carries its own copy of `config/checkstyle/checkstyle.xml`, so a change to the rule has to be made in each repository. A shared convention plugin would fix that and is not worth its own build for one rule.
+- **The rule is changed in one place, for every mod.** A mod gets the change when it moves to the next shared version.

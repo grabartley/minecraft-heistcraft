@@ -1,10 +1,10 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,8 +24,8 @@ import net.minecraft.world.EmptyBlockView;
 public final class GameCells implements CellSource {
 
   private static final double SIXTEENTHS = 16.0;
-  private final Map<String, AuditCell> known = new HashMap<>();
-  private final Map<BlockState, AuditCell> byState = new HashMap<>();
+  private final Map<String, AuditCell> known = new ConcurrentHashMap<>();
+  private final Map<BlockState, AuditCell> byState = new ConcurrentHashMap<>();
 
   @Override
   public AuditCell cell(

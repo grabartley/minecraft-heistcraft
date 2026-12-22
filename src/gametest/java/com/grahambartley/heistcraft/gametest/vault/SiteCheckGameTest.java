@@ -44,6 +44,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -98,6 +99,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final LayoutSites layouts = new LayoutSites(new ShapeBook());
   private final Map<Identifier, Template> templates = new HashMap<>();
   private final Map<String, AuditFault> faults = new TreeMap<>();
+  private final List<CompletableFuture<List<AuditFault>>> walks = new ArrayList<>();
   private final List<String> audited = new ArrayList<>();
   private final List<String> socketedSites = new ArrayList<>();
   private static HeistCraftConfig original;
@@ -167,7 +169,9 @@ public final class SiteCheckGameTest implements FabricGameTest {
         audited.add(target.name());
       }
     }
-    if (!loading.isEmpty() || !waiting.isEmpty()) {
+    if (!loading.isEmpty()
+        || !waiting.isEmpty()
+        || !walks.stream().allMatch(CompletableFuture::isDone)) {
       context.waitAndRun(LOAD_CHECK_TICKS, () -> awaitLoaded(context, expected, waiting, loading));
       return;
     }
@@ -175,6 +179,9 @@ public final class SiteCheckGameTest implements FabricGameTest {
         audited.size() == expected,
         "Audited " + audited.size() + " of " + expected + " sites: " + audited);
     context.assertFalse(socketedSites.isEmpty(), "No audited site has rolled rooms");
+    walks.stream()
+        .flatMap(walk -> walk.join().stream())
+        .forEach(fault -> faults.putIfAbsent(fault.key(), fault));
     faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
     context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
     context.complete();
@@ -378,7 +385,6 @@ public final class SiteCheckGameTest implements FabricGameTest {
       if (!walked.add(vaultPlace(rolled.sockets()))) {
         continue;
       }
-      final long began = System.nanoTime();
       final Set<ChunkPos> chunks = new LinkedHashSet<>();
       rolled
           .sockets()
@@ -392,13 +398,6 @@ public final class SiteCheckGameTest implements FabricGameTest {
           target.box(),
           withRooms(world, built, rolled.sockets()),
           target.pieces());
-      HeistCraft.LOGGER.info(
-          "Walked {} roll {}, vault place {} of {}, in {} ms",
-          target.name(),
-          roll,
-          walked.size(),
-          places.size(),
-          (System.nanoTime() - began) / NANOS_PER_MILLI);
     }
     if (!walked.equals(places)) {
       final AuditFault fault =
@@ -496,20 +495,26 @@ public final class SiteCheckGameTest implements FabricGameTest {
                 site.markBuilt(step.tread().getX(), y, step.tread().getZ());
               }
             });
+    walks.add(CompletableFuture.supplyAsync(() -> walked(site)));
+  }
+
+  private static List<AuditFault> walked(final AuditSite site) {
+    final long began = System.nanoTime();
     StructureAudit.walkRules(site);
     StructureAudit.shapeRules(site);
-    site.faults()
-        .forEach(
+    HeistCraft.LOGGER.info(
+        "Walked {} in {} ms", site.name(), (System.nanoTime() - began) / NANOS_PER_MILLI);
+    return site.faults().stream()
+        .map(
             fault ->
-                faults.putIfAbsent(
-                    fault.key(),
-                    new AuditFault(
-                        fault.rule(),
-                        fault.template(),
-                        fault.x(),
-                        fault.y(),
-                        fault.z(),
-                        fault.note() + " [" + name + "]")));
+                new AuditFault(
+                    fault.rule(),
+                    fault.template(),
+                    fault.x(),
+                    fault.y(),
+                    fault.z(),
+                    fault.note() + " [" + site.name() + "]"))
+        .toList();
   }
 
   private static OptionalInt roof(final ServerWorld world) {

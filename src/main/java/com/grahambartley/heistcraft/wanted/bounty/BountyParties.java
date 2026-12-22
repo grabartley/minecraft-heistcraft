@@ -108,7 +108,7 @@ public final class BountyParties {
     for (int at = 0; at < PARTY.size(); at++) {
       final CountingOrderEntity member = PARTY.get(at).create(world);
       if (member == null) {
-        return false;
+        continue;
       }
       final BlockPos spot = spots.get(at);
       member.refreshPositionAndAngles(spot, world.random.nextFloat() * 360.0f, 0.0f);
@@ -116,7 +116,12 @@ public final class BountyParties {
       Objects.requireNonNull(member.getAttributeInstance(EntityAttributes.GENERIC_FOLLOW_RANGE))
           .setBaseValue(FOLLOWS_FROM);
       member.joinBountyParty(party, player.getUuid());
-      members.add(member);
+      if (world.spawnEntity(member)) {
+        members.add(member);
+      }
+    }
+    if (members.isEmpty()) {
+      return false;
     }
     WantedRecords.of(world.getServer())
         .keep(
@@ -126,7 +131,6 @@ public final class BountyParties {
                 members.stream().map(Entity::getUuid).toList(),
                 GlobalPos.create(world.getRegistryKey(), spots.getFirst()),
                 0));
-    members.forEach(world::spawnEntity);
     members.forEach(member -> holdOn(member, player));
     return true;
   }

@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.GlobalPos;
@@ -24,6 +25,7 @@ import net.minecraft.util.math.GlobalPos;
 public final class WantedLevels {
 
   private static final int TICKS_PER_SECOND = 20;
+  private static final double TRADES_WITHIN = 16.0;
   private static final SoundCue RAISED = SoundCue.block(DoorSoundEvents.VAULT_KLAXON, 0.25f, 1.0f);
 
   private WantedLevels() {}
@@ -72,7 +74,7 @@ public final class WantedLevels {
   }
 
   public static void lower(final ServerPlayerEntity player) {
-    change(player, WantedRecord::lowered);
+    apply(player, WantedRecord::lowered);
   }
 
   private static boolean isOn() {
@@ -114,7 +116,29 @@ public final class WantedLevels {
     }
   }
 
-  private static void change(
+  static void change(final ServerPlayerEntity player, final UnaryOperator<WantedRecord> change) {
+    final int before = of(player);
+    apply(player, change);
+    if (of(player) != before) {
+      endTradeAtOldPrices(player);
+    }
+  }
+
+  private static void endTradeAtOldPrices(final ServerPlayerEntity player) {
+    final boolean trading =
+        !player
+            .getServerWorld()
+            .getEntitiesByClass(
+                VillagerEntity.class,
+                player.getBoundingBox().expand(TRADES_WITHIN),
+                villager -> villager.getCustomer() == player)
+            .isEmpty();
+    if (trading) {
+      player.closeHandledScreen();
+    }
+  }
+
+  private static void apply(
       final ServerPlayerEntity player, final UnaryOperator<WantedRecord> change) {
     if (!isOn()) {
       return;

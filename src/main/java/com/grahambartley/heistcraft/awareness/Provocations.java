@@ -7,10 +7,12 @@ import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.WatcherSight;
 import com.grahambartley.shared.guns.api.GunEvents;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -39,8 +41,10 @@ public final class Provocations {
   }
 
   private static void hurt(final LivingEntity victim, final DamageSource source) {
-    if (HeistWatchers.isWatcher(victim) && culprit(source.getAttacker()).isPresent()) {
-      final ServerPlayerEntity player = culprit(source.getAttacker()).get();
+    final Optional<ServerPlayerEntity> attacker = attacker(source);
+    if (HeistWatchers.isWatcher(victim) && attacker.isPresent()) {
+      final ServerPlayerEntity player = attacker.get();
+      Assaults.remember(victim, player.getUuid());
       commitAgainst(player, victim, Crime.FIGHTING, Weapons.used(source));
       if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
         attackedLocal(player, victim);
@@ -55,7 +59,7 @@ public final class Provocations {
     if (!HeistWatchers.canWatch(victim)) {
       return;
     }
-    culprit(source.getAttacker())
+    killer(victim, source)
         .ifPresent(
             player -> {
               commitAgainst(player, victim, Crime.KILLING, true);
@@ -64,6 +68,24 @@ public final class Provocations {
               }
             });
     HeistWatchers.forget(victim);
+  }
+
+  private static Optional<ServerPlayerEntity> killer(
+      final LivingEntity victim, final DamageSource source) {
+    final Optional<UUID> blamed = Assaults.takeBlame(victim);
+    return source.getAttacker() == null || isOwnDoing(source)
+        ? blamed
+            .map(id -> victim.getServer().getPlayerManager().getPlayer(id))
+            .flatMap(Provocations::culprit)
+        : culprit(source.getAttacker());
+  }
+
+  private static Optional<ServerPlayerEntity> attacker(final DamageSource source) {
+    return isOwnDoing(source) ? Optional.empty() : culprit(source.getAttacker());
+  }
+
+  private static boolean isOwnDoing(final DamageSource source) {
+    return source.isOf(DamageTypes.THORNS);
   }
 
   private static void armed(final Entity actor, final Crime crime) {

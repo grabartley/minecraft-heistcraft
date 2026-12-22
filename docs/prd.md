@@ -649,7 +649,7 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. O
 | Level | Earned by | What happens to that player |
 |---|---|---|
 | 0 | Nothing seen, or every crime done masked | Nothing |
-| 1 | Any crime seen by a witness while unmasked | Honest villagers charge 50% more |
+| 1 | Any crime seen by a witness while unmasked | Honest villagers charge 50% more, up to a full stack |
 | 2 | Seen taking a top prize, or seen killing a guard, villager or iron golem | Honest villagers refuse to trade. Iron golems attack once alerted (AWARE-7) |
 | 3 | A failsafe ran while they were in the ward, or a level 2 offence while already at 2 | Bounty parties hunt them |
 

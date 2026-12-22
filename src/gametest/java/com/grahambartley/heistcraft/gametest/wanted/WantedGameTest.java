@@ -13,11 +13,13 @@ import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.sound.DoorSoundEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.vault.failsafe.FailsafeClock;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.wanted.WantedClock;
 import com.grahambartley.heistcraft.wanted.WantedLevels;
 import com.grahambartley.heistcraft.wanted.WantedPrices;
@@ -72,6 +74,14 @@ public final class WantedGameTest implements FabricGameTest {
     return villager;
   }
 
+  private static VillagerEntity alertedOnlooker(
+      final TestContext context, final ServerPlayerEntity player) {
+    final VillagerEntity onlooker = villager(context);
+    onlooker.setHeadYaw(FACING_THE_PLAYER);
+    HeistWatchers.alert(onlooker, player);
+    return onlooker;
+  }
+
   private static VillagerEntity farmer(final TestContext context) {
     final VillagerEntity farmer = villager(context);
     farmer.setVillagerData(new VillagerData(VillagerType.PLAINS, VillagerProfession.FARMER, 1));
@@ -92,6 +102,12 @@ public final class WantedGameTest implements FabricGameTest {
             new CrimeLog.Act(crime, Optional.empty(), player.getServer().getTicks(), false), true));
   }
 
+  private static long klaxons(final ConnectedTestPlayer client) {
+    return client.receivedSounds().stream()
+        .filter(sound -> sound.sound().equals(DoorSoundEvents.VAULT_KLAXON.getId()))
+        .count();
+  }
+
   private static void wearing(
       final ServerPlayerEntity player, final EquipmentSlot slot, final ItemStack stack) {
     player.equipStack(slot, stack);
@@ -100,9 +116,14 @@ public final class WantedGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aWitnessedCrimeRaisesPricesAndAKillingEndsTrade(final TestContext context) {
-    final ServerPlayerEntity player = player(context);
+    final ConnectedTestPlayer client =
+        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT);
+    final ServerPlayerEntity player = client.player();
     final VillagerEntity farmer = farmer(context);
     sees(farmer, player, Crime.FIGHTING);
+    context.assertEquals(1L, klaxons(client), "A raise sounds the klaxon");
+    sees(farmer, player, Crime.FIGHTING);
+    context.assertEquals(1L, klaxons(client), "The same level again does not");
     context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "A seen crime");
     farmer.interactMob(player, Hand.MAIN_HAND);
     context.assertTrue(farmer.getCustomer() == player, "He still trades");
@@ -110,8 +131,8 @@ public final class WantedGameTest implements FabricGameTest {
         15,
         farmer.getOffers().getFirst().getDisplayedFirstBuyItem().getCount(),
         "He charges half as much again");
-    player.closeHandledScreen();
     sees(farmer, player, Crime.KILLING);
+    context.assertTrue(farmer.getCustomer() == null, "The open trade is over");
     context.assertEquals(WantedRecord.SHUNNED, WantedLevels.of(player), "A seen killing");
     farmer.interactMob(player, Hand.MAIN_HAND);
     context.assertTrue(farmer.getCustomer() == null, "He will not trade");
@@ -146,7 +167,7 @@ public final class WantedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
-  public void aFailsafeMarksThoseInTheWard(final TestContext context) {
+  public void aRunningFailsafeMarksTheUnmaskedInTheWard(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity outside = player(context);
     final ServerPlayerEntity inside =
@@ -154,10 +175,24 @@ public final class WantedGameTest implements FabricGameTest {
             .inSurvival()
             .standingAt(context, VaultTestRig.INSIDE)
             .player();
-    VaultEvents.FAILSAFE_RAN.invoker().onSiteChanged(context.getWorld(), rig.site());
+    final ServerPlayerEntity masked =
+        ConnectedTestPlayer.join(context, "wanted-masked")
+            .inSurvival()
+            .standingAt(context, VaultTestRig.INSIDE)
+            .player();
+    masked.equipStack(EquipmentSlot.HEAD, new ItemStack(HeistGear.heistMask()));
+    final ServerWorld world = context.getWorld();
+    rig.heatTo(95);
+    FailsafeClock.second(world, rig.site());
+    context.assertEquals(WantedRecord.NONE, WantedLevels.of(inside), "While it only warns");
+    VaultSites.of(world)
+        .updateRun(rig.site().key(), run -> run.withFailsafe(world.getTime(), 0, 0L));
+    FailsafeClock.second(world, rig.site());
     context.assertEquals(WantedRecord.HUNTED, WantedLevels.of(inside), "In the ward");
+    context.assertEquals(WantedRecord.NONE, WantedLevels.of(masked), "In the ward, masked");
     context.assertEquals(WantedRecord.NONE, WantedLevels.of(outside), "Outside the ward");
-    rig.finish(outside, inside);
+    rig.heatTo(0);
+    rig.finish(outside, inside, masked);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
@@ -171,6 +206,42 @@ public final class WantedGameTest implements FabricGameTest {
     wearing(player, EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
     context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "Two items do");
     ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void clothesChangedInFrontOfAWitnessFoolNobody(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final VillagerEntity witness = villager(context);
+    witness.setHeadYaw(FACING_THE_PLAYER);
+    sees(witness, player, Crime.FIGHTING);
+    HeistWatchers.alert(witness, player);
+    context.assertTrue(
+        HeistWatchers.isSeen(context.getWorld(), player), "The witness is looking at the player");
+    wearing(player, EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+    wearing(player, EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+    context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "He saw both changes");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void dyingIsNoDisguise(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    wearing(player, EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+    wearing(player, EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+    final VillagerEntity witness = villager(context);
+    sees(witness, player, Crime.FIGHTING);
+    witness.discard();
+    player.kill();
+    final ServerPlayerEntity back =
+        player
+            .getServer()
+            .getPlayerManager()
+            .respawnPlayer(player, false, Entity.RemovalReason.KILLED);
+    context.assertTrue(
+        back.getEquippedStack(EquipmentSlot.CHEST).isEmpty(), "The clothes were lost");
+    wearing(back, EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+    context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(back), "One item since the death");
+    ConnectedTestPlayer.finish(context, back);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
@@ -209,6 +280,47 @@ public final class WantedGameTest implements FabricGameTest {
                 context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "A sword");
                 ConnectedTestPlayer.finish(context, player);
               });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void armourThatStingsBackIsNoCrime(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    player.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+    final VillagerEntity onlooker = alertedOnlooker(context, player);
+    final VillagerEntity stung = villager(context);
+    stung.damage(player.getDamageSources().thorns(player), 1.0f);
+    stung.timeUntilRegen = 0;
+    stung.damage(player.getDamageSources().thorns(player), Float.MAX_VALUE);
+    context.assertTrue(stung.isDead(), "The thorns killed him");
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "Nobody attacked");
+          strike(onlooker, player);
+          context.waitAndRun(
+              SETTLE_TICKS,
+              () -> {
+                context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "A blow");
+                ConnectedTestPlayer.finish(context, player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aVictimWhoBurnsToDeathWasKilled(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    alertedOnlooker(context, player);
+    final VillagerEntity victim = villager(context);
+    strike(victim, player);
+    victim.timeUntilRegen = 0;
+    victim.damage(player.getDamageSources().onFire(), Float.MAX_VALUE);
+    context.assertTrue(victim.isDead(), "The fire killed him");
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          context.assertEquals(WantedRecord.SHUNNED, WantedLevels.of(player), "A killing");
+          ConnectedTestPlayer.finish(context, player);
         });
   }
 

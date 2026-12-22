@@ -49,8 +49,12 @@ public final class WantedClock {
     final WantedRecords records = WantedRecords.of(server);
     for (final UUID id : records.wanted()) {
       final ServerPlayerEntity player = server.getPlayerManager().getPlayer(id);
-      final boolean lyingLow = player != null && isLyingLow(player, records.of(id));
-      records.change(id, record -> record.passed(WantedFade.faded(ticks, lyingLow), perLevel));
+      if (player == null) {
+        records.change(id, record -> record.passed(WantedFade.faded(ticks, false), perLevel));
+        continue;
+      }
+      final long faded = WantedFade.faded(ticks, isLyingLow(player, records.of(id)));
+      WantedLevels.change(player, record -> record.passed(faded, perLevel));
     }
   }
 

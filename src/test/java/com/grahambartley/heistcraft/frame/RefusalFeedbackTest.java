@@ -2,10 +2,13 @@ package com.grahambartley.heistcraft.frame;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import net.minecraft.sound.SoundEvents;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class RefusalFeedbackTest {
 
   @Test

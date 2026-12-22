@@ -2,15 +2,18 @@ package com.grahambartley.heistcraft.sound;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class VaultTravelSoundsTest {
 
   private static List<SoundEvent> sounds(final List<SoundCue> cues) {

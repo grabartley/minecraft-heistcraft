@@ -1,0 +1,338 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "java_block",
+		"box_uv": false
+	},
+	"name": "horse_bridle_plume",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"uuid": "28b5a203-4f76-494f-b503-b72cd1a4944f",
+			"name": "plume_stem",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 0,
+			"type": "cube",
+			"from": [
+				7.6,
+				0,
+				7.6
+			],
+			"to": [
+				8.4,
+				1.5,
+				8.4
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						7.6,
+						14.5,
+						8.4,
+						16
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						7.6,
+						14.5,
+						8.4,
+						16
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						7.6,
+						14.5,
+						8.4,
+						16
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						7.6,
+						14.5,
+						8.4,
+						16
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						7.6,
+						7.6,
+						8.4,
+						8.4
+					],
+					"texture": 0
+				},
+				"down": {
+					"uv": [
+						7.6,
+						7.6,
+						8.4,
+						8.4
+					],
+					"texture": 0
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "6595dcdd-c81c-47c8-b474-960e7d6629c2",
+			"name": "plume",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 1,
+			"type": "cube",
+			"from": [
+				6.9,
+				1.2,
+				6.9
+			],
+			"to": [
+				9.1,
+				5,
+				9.1
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						6.9,
+						11,
+						9.1,
+						14.8
+					],
+					"texture": 1
+				},
+				"east": {
+					"uv": [
+						6.9,
+						11,
+						9.1,
+						14.8
+					],
+					"texture": 1
+				},
+				"south": {
+					"uv": [
+						6.9,
+						11,
+						9.1,
+						14.8
+					],
+					"texture": 1
+				},
+				"west": {
+					"uv": [
+						6.9,
+						11,
+						9.1,
+						14.8
+					],
+					"texture": 1
+				},
+				"up": {
+					"uv": [
+						6.9,
+						6.9,
+						9.1,
+						9.1
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						6.9,
+						6.9,
+						9.1,
+						9.1
+					],
+					"texture": 1
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		},
+		{
+			"uuid": "0b39a196-0917-43a0-93a6-8cb69cc48815",
+			"name": "plume_tip",
+			"origin": [
+				0,
+				0,
+				0
+			],
+			"color": 2,
+			"type": "cube",
+			"from": [
+				7.3,
+				5,
+				7.6
+			],
+			"to": [
+				8.7,
+				6.6,
+				9.4
+			],
+			"box_uv": false,
+			"faces": {
+				"north": {
+					"uv": [
+						7.3,
+						9.4,
+						8.7,
+						11
+					],
+					"texture": 1
+				},
+				"east": {
+					"uv": [
+						6.6,
+						9.4,
+						8.4,
+						11
+					],
+					"texture": 1
+				},
+				"south": {
+					"uv": [
+						7.3,
+						9.4,
+						8.7,
+						11
+					],
+					"texture": 1
+				},
+				"west": {
+					"uv": [
+						7.6,
+						9.4,
+						9.4,
+						11
+					],
+					"texture": 1
+				},
+				"up": {
+					"uv": [
+						7.3,
+						7.6,
+						8.7,
+						9.4
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						7.3,
+						6.6,
+						8.7,
+						8.4
+					],
+					"texture": 1
+				}
+			},
+			"rescale": false,
+			"locked": false,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"autouv": 0
+		}
+	],
+	"groups": [],
+	"outliner": [
+		"28b5a203-4f76-494f-b503-b72cd1a4944f",
+		"6595dcdd-c81c-47c8-b474-960e7d6629c2",
+		"0b39a196-0917-43a0-93a6-8cb69cc48815"
+	],
+	"textures": [
+		{
+			"uuid": "88e5a1cd-a65d-4647-b2e8-40b4abfe5aa3",
+			"name": "brass.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
+			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "item/arms",
+			"namespace": "heistcraft",
+			"id": "brass",
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		},
+		{
+			"uuid": "79381924-7452-4998-8f59-bf338c6568ae",
+			"name": "red_wool.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAbFBMVEW4NCyvLiavLSWuLSWtLCSsLCSsKySrKySqKyOpKiOoKiOnKSOmKSKlKCKkKCKjJyKiJyKhJyKfJiGdJSGcJSGbJCGaJCGZJCGYIyGXIyGWIyGVIiGUIiCTIiCSIiCSISCRISCQISCPICCOICAm0KgWAAAAxUlEQVR42g3FW2KDIBAF0JvUgSoPZQBHwKjQ/e+xOT8HTT6N51qc6WcI5wP2gDYpt6fkv1siNOX4pi0bsvYF48GyUBammohYoOBj5Xnp4wjlmuez4+6V6mhSh+SntB3A78Icg4ZLgNkg8s2RamUh5ycFY+9DuSpHLg+nz4Uj7Xr0tFYPRAtATcaAjJt0Dp5PxlnXVWS2rR6+991DZHT1vgbPwQL+gXUvKBPyiJZiJOD9w4mCX6DLsVlpeKramtArilOtavoHGXsQkBhgHNAAAAAASUVORK5CYII=",
+			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/red_wool.png",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"folder": "block",
+			"namespace": "minecraft",
+			"id": "red_wool",
+			"particle": true,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": true
+		}
+	],
+	"java_block_version": "1.9.0",
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {
+		"format_version": "1.9.0"
+	},
+	"ai_used": true,
+	"ai_agents": "batch"
+}

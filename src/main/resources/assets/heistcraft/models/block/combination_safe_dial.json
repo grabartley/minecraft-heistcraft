@@ -1,0 +1,575 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"dial": "heistcraft:block/safe_dial",
+		"particle": "heistcraft:item/arms/gunmetal",
+		"gunmetal": "heistcraft:item/arms/gunmetal",
+		"knurl": "heistcraft:item/arms/knurl",
+		"brass": "heistcraft:item/arms/brass"
+	},
+	"elements": [
+		{
+			"name": "face",
+			"from": [
+				4.2,
+				6.4,
+				7.5
+			],
+			"to": [
+				11.8,
+				9.6,
+				8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						4.632,
+						16,
+						11.368
+					],
+					"texture": "#dial"
+				},
+				"east": {
+					"uv": [
+						7.8,
+						6.4,
+						8.5,
+						9.6
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						4.2,
+						6.4,
+						11.8,
+						9.6
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						6.4,
+						8.2,
+						9.6
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						4.2,
+						7.5,
+						11.8,
+						8.2
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						4.2,
+						7.8,
+						11.8,
+						8.5
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "face",
+			"from": [
+				4.9,
+				9.6,
+				7.5
+			],
+			"to": [
+				11.1,
+				10.9,
+				8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1.474,
+						1.895,
+						14.526,
+						4.632
+					],
+					"texture": "#dial"
+				},
+				"east": {
+					"uv": [
+						7.8,
+						5.1,
+						8.5,
+						6.4
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						4.9,
+						5.1,
+						11.1,
+						6.4
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						5.1,
+						8.2,
+						6.4
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						4.9,
+						7.5,
+						11.1,
+						8.2
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						4.9,
+						7.8,
+						11.1,
+						8.5
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "face",
+			"from": [
+				4.9,
+				5.1,
+				7.5
+			],
+			"to": [
+				11.1,
+				6.4,
+				8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1.474,
+						11.368,
+						14.526,
+						14.105
+					],
+					"texture": "#dial"
+				},
+				"east": {
+					"uv": [
+						7.8,
+						9.6,
+						8.5,
+						10.9
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						4.9,
+						9.6,
+						11.1,
+						10.9
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						9.6,
+						8.2,
+						10.9
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						4.9,
+						7.5,
+						11.1,
+						8.2
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						4.9,
+						7.8,
+						11.1,
+						8.5
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "face",
+			"from": [
+				6.2,
+				10.9,
+				7.5
+			],
+			"to": [
+				9.8,
+				11.8,
+				8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.211,
+						0,
+						11.789,
+						1.895
+					],
+					"texture": "#dial"
+				},
+				"east": {
+					"uv": [
+						7.8,
+						4.2,
+						8.5,
+						5.1
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						6.2,
+						4.2,
+						9.8,
+						5.1
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						4.2,
+						8.2,
+						5.1
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						6.2,
+						7.5,
+						9.8,
+						8.2
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						6.2,
+						7.8,
+						9.8,
+						8.5
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "face",
+			"from": [
+				6.2,
+				4.2,
+				7.5
+			],
+			"to": [
+				9.8,
+				5.1,
+				8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.211,
+						14.105,
+						11.789,
+						16
+					],
+					"texture": "#dial"
+				},
+				"east": {
+					"uv": [
+						7.8,
+						10.9,
+						8.5,
+						11.8
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						6.2,
+						10.9,
+						9.8,
+						11.8
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						10.9,
+						8.2,
+						11.8
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						6.2,
+						7.5,
+						9.8,
+						8.2
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						6.2,
+						7.8,
+						9.8,
+						8.5
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "knob",
+			"from": [
+				6.2,
+				6.2,
+				5.6
+			],
+			"to": [
+				9.8,
+				9.8,
+				7.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.2,
+						6.2,
+						9.8,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"east": {
+					"uv": [
+						8.5,
+						6.2,
+						10.4,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"south": {
+					"uv": [
+						6.2,
+						6.2,
+						9.8,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"west": {
+					"uv": [
+						5.6,
+						6.2,
+						7.5,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"up": {
+					"uv": [
+						6.2,
+						5.6,
+						9.8,
+						7.5
+					],
+					"texture": "#knurl"
+				},
+				"down": {
+					"uv": [
+						6.2,
+						8.5,
+						9.8,
+						10.4
+					],
+					"texture": "#knurl"
+				}
+			}
+		},
+		{
+			"name": "knob_turned",
+			"from": [
+				6.2,
+				6.2,
+				5.7
+			],
+			"to": [
+				9.8,
+				9.8,
+				7.5
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.2,
+						6.2,
+						9.8,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"east": {
+					"uv": [
+						8.5,
+						6.2,
+						10.3,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"south": {
+					"uv": [
+						6.2,
+						6.2,
+						9.8,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"west": {
+					"uv": [
+						5.7,
+						6.2,
+						7.5,
+						9.8
+					],
+					"texture": "#knurl"
+				},
+				"up": {
+					"uv": [
+						6.2,
+						5.7,
+						9.8,
+						7.5
+					],
+					"texture": "#knurl"
+				},
+				"down": {
+					"uv": [
+						6.2,
+						8.5,
+						9.8,
+						10.3
+					],
+					"texture": "#knurl"
+				}
+			}
+		},
+		{
+			"name": "knob_cap",
+			"from": [
+				6.7,
+				6.7,
+				5.3
+			],
+			"to": [
+				9.3,
+				9.3,
+				5.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.7,
+						6.7,
+						9.3,
+						9.3
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						10.4,
+						6.7,
+						10.7,
+						9.3
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						6.7,
+						6.7,
+						9.3,
+						9.3
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						5.3,
+						6.7,
+						5.6,
+						9.3
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						6.7,
+						5.3,
+						9.3,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						6.7,
+						10.4,
+						9.3,
+						10.7
+					],
+					"texture": "#brass"
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,3872 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"steel": "heistcraft:item/arms/steel",
+		"dark_oak_planks": "minecraft:block/dark_oak_planks",
+		"particle": "minecraft:block/stripped_dark_oak_log",
+		"stripped_dark_oak_log": "minecraft:block/stripped_dark_oak_log",
+		"gunmetal": "heistcraft:item/arms/gunmetal",
+		"brass": "heistcraft:item/arms/brass"
+	},
+	"elements": [
+		{
+			"name": "tyre",
+			"from": [
+				6.7,
+				17.4,
+				5.951
+			],
+			"to": [
+				9.3,
+				18,
+				10.049
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.7,
+						14,
+						9.3,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.7,
+						14,
+						9.3,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.95,
+				15.6,
+				6.08
+			],
+			"to": [
+				9.05,
+				16,
+				9.92
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.95,
+				16,
+				6.08
+			],
+			"to": [
+				9.05,
+				17.4,
+				9.92
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						14.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						14.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.73,
+				5.951,
+				17.4
+			],
+			"to": [
+				9.27,
+				10.049,
+				18
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.73,
+						1.4,
+						9.27,
+						2
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.73,
+						14,
+						9.27,
+						14.6
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.98,
+				6.08,
+				15.6
+			],
+			"to": [
+				9.02,
+				9.92,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						15.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.98,
+				6.08,
+				16
+			],
+			"to": [
+				9.02,
+				9.92,
+				17.4
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						14.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.7,
+				-2,
+				5.951
+			],
+			"to": [
+				9.3,
+				-1.4,
+				10.049
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.7,
+						1.4,
+						9.3,
+						2
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.7,
+						1.4,
+						9.3,
+						2
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.95,
+				-1.4,
+				6.08
+			],
+			"to": [
+				9.05,
+				0,
+				9.92
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.95,
+				0,
+				6.08
+			],
+			"to": [
+				9.05,
+				0.4,
+				9.92
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						15.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						15.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.73,
+				5.951,
+				-2
+			],
+			"to": [
+				9.27,
+				10.049,
+				-1.4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.73,
+						14,
+						9.27,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.73,
+						1.4,
+						9.27,
+						2
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.98,
+				6.08,
+				-1.4
+			],
+			"to": [
+				9.02,
+				9.92,
+				0
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						14.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.98,
+				6.08,
+				0
+			],
+			"to": [
+				9.02,
+				9.92,
+				0.4
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						15.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.76,
+				17.4,
+				5.951
+			],
+			"to": [
+				9.24,
+				18,
+				10.049
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.76,
+						14,
+						9.24,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.76,
+						14,
+						9.24,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.01,
+				15.6,
+				6.08
+			],
+			"to": [
+				8.99,
+				16,
+				9.92
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.01,
+				16,
+				6.08
+			],
+			"to": [
+				8.99,
+				17.4,
+				9.92
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						14.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						14.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.79,
+				5.951,
+				17.4
+			],
+			"to": [
+				9.21,
+				10.049,
+				18
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.79,
+						1.4,
+						9.21,
+						2
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.79,
+						14,
+						9.21,
+						14.6
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.04,
+				6.08,
+				15.6
+			],
+			"to": [
+				8.96,
+				9.92,
+				16
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						15.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.04,
+				6.08,
+				16
+			],
+			"to": [
+				8.96,
+				9.92,
+				17.4
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						14.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.76,
+				-2,
+				5.951
+			],
+			"to": [
+				9.24,
+				-1.4,
+				10.049
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.76,
+						1.4,
+						9.24,
+						2
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.76,
+						1.4,
+						9.24,
+						2
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.01,
+				-1.4,
+				6.08
+			],
+			"to": [
+				8.99,
+				0,
+				9.92
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.01,
+				0,
+				6.08
+			],
+			"to": [
+				8.99,
+				0.4,
+				9.92
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						15.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						15.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.79,
+				5.951,
+				-2
+			],
+			"to": [
+				9.21,
+				10.049,
+				-1.4
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.79,
+						14,
+						9.21,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.79,
+						1.4,
+						9.21,
+						2
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.04,
+				6.08,
+				-1.4
+			],
+			"to": [
+				8.96,
+				9.92,
+				0
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						14.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.04,
+				6.08,
+				0
+			],
+			"to": [
+				8.96,
+				9.92,
+				0.4
+			],
+			"rotation": {
+				"angle": 22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						15.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.7,
+				17.4,
+				5.951
+			],
+			"to": [
+				9.3,
+				18,
+				10.049
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.7,
+						14,
+						9.3,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.7,
+						14,
+						9.3,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.95,
+				15.6,
+				6.08
+			],
+			"to": [
+				9.05,
+				16,
+				9.92
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.95,
+				16,
+				6.08
+			],
+			"to": [
+				9.05,
+				17.4,
+				9.92
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						14.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						14.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.73,
+				5.951,
+				17.4
+			],
+			"to": [
+				9.27,
+				10.049,
+				18
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.73,
+						1.4,
+						9.27,
+						2
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.73,
+						14,
+						9.27,
+						14.6
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.98,
+				6.08,
+				15.6
+			],
+			"to": [
+				9.02,
+				9.92,
+				16
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						15.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.98,
+				6.08,
+				16
+			],
+			"to": [
+				9.02,
+				9.92,
+				17.4
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						14.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.7,
+				-2,
+				5.951
+			],
+			"to": [
+				9.3,
+				-1.4,
+				10.049
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.7,
+						1.4,
+						9.3,
+						2
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.7,
+						1.4,
+						9.3,
+						2
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.7,
+						5.951,
+						9.3,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.95,
+				-1.4,
+				6.08
+			],
+			"to": [
+				9.05,
+				0,
+				9.92
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						0,
+						9.05,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.95,
+				0,
+				6.08
+			],
+			"to": [
+				9.05,
+				0.4,
+				9.92
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.95,
+						15.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.95,
+						15.6,
+						9.05,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.95,
+						6.08,
+						9.05,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.73,
+				5.951,
+				-2
+			],
+			"to": [
+				9.27,
+				10.049,
+				-1.4
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.73,
+						5.951,
+						9.27,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.73,
+						14,
+						9.27,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.73,
+						1.4,
+						9.27,
+						2
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				6.98,
+				6.08,
+				-1.4
+			],
+			"to": [
+				9.02,
+				9.92,
+				0
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						14.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				6.98,
+				6.08,
+				0
+			],
+			"to": [
+				9.02,
+				9.92,
+				0.4
+			],
+			"rotation": {
+				"angle": -22.5,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						6.98,
+						6.08,
+						9.02,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						6.98,
+						0,
+						9.02,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						6.98,
+						15.6,
+						9.02,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.76,
+				17.4,
+				5.951
+			],
+			"to": [
+				9.24,
+				18,
+				10.049
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.76,
+						14,
+						9.24,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.76,
+						14,
+						9.24,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						14,
+						10.049,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.01,
+				15.6,
+				6.08
+			],
+			"to": [
+				8.99,
+				16,
+				9.92
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.01,
+				16,
+				6.08
+			],
+			"to": [
+				8.99,
+				17.4,
+				9.92
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						14.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						14.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						14.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.79,
+				5.951,
+				17.4
+			],
+			"to": [
+				9.21,
+				10.049,
+				18
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.79,
+						1.4,
+						9.21,
+						2
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.79,
+						14,
+						9.21,
+						14.6
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.04,
+				6.08,
+				15.6
+			],
+			"to": [
+				8.96,
+				9.92,
+				16
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						15.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.04,
+				6.08,
+				16
+			],
+			"to": [
+				8.96,
+				9.92,
+				17.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						14.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.76,
+				-2,
+				5.951
+			],
+			"to": [
+				9.24,
+				-1.4,
+				10.049
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.76,
+						1.4,
+						9.24,
+						2
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.76,
+						1.4,
+						9.24,
+						2
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						5.951,
+						1.4,
+						10.049,
+						2
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.76,
+						5.951,
+						9.24,
+						10.049
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.01,
+				-1.4,
+				6.08
+			],
+			"to": [
+				8.99,
+				0,
+				9.92
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						0,
+						8.99,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						0,
+						9.92,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.01,
+				0,
+				6.08
+			],
+			"to": [
+				8.99,
+				0.4,
+				9.92
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.01,
+						15.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.01,
+						15.6,
+						8.99,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						6.08,
+						15.6,
+						9.92,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.01,
+						6.08,
+						8.99,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "tyre",
+			"from": [
+				6.79,
+				5.951,
+				-2
+			],
+			"to": [
+				9.21,
+				10.049,
+				-1.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"east": {
+					"uv": [
+						1.4,
+						5.951,
+						2,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"south": {
+					"uv": [
+						6.79,
+						5.951,
+						9.21,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"west": {
+					"uv": [
+						14,
+						5.951,
+						14.6,
+						10.049
+					],
+					"texture": "#steel"
+				},
+				"up": {
+					"uv": [
+						6.79,
+						14,
+						9.21,
+						14.6
+					],
+					"texture": "#steel"
+				},
+				"down": {
+					"uv": [
+						6.79,
+						1.4,
+						9.21,
+						2
+					],
+					"texture": "#steel"
+				}
+			}
+		},
+		{
+			"name": "rim",
+			"from": [
+				7.04,
+				6.08,
+				-1.4
+			],
+			"to": [
+				8.96,
+				9.92,
+				0
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"east": {
+					"uv": [
+						0,
+						6.08,
+						1.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						14.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						14.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						1.4
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "rim_2",
+			"from": [
+				7.04,
+				6.08,
+				0
+			],
+			"to": [
+				8.96,
+				9.92,
+				0.4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						15.6,
+						6.08,
+						16,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"south": {
+					"uv": [
+						7.04,
+						6.08,
+						8.96,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"west": {
+					"uv": [
+						0,
+						6.08,
+						0.4,
+						9.92
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"up": {
+					"uv": [
+						7.04,
+						0,
+						8.96,
+						0.4
+					],
+					"texture": "#dark_oak_planks"
+				},
+				"down": {
+					"uv": [
+						7.04,
+						15.6,
+						8.96,
+						16
+					],
+					"texture": "#dark_oak_planks"
+				}
+			}
+		},
+		{
+			"name": "spoke",
+			"from": [
+				7.272,
+				0.2,
+				7.4
+			],
+			"to": [
+				8.728,
+				15.8,
+				8.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7.272,
+						0.2,
+						8.728,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"east": {
+					"uv": [
+						7.4,
+						0.2,
+						8.6,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"south": {
+					"uv": [
+						7.272,
+						0.2,
+						8.728,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"west": {
+					"uv": [
+						7.4,
+						0.2,
+						8.6,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"up": {
+					"uv": [
+						7.272,
+						7.4,
+						8.728,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"down": {
+					"uv": [
+						7.272,
+						7.4,
+						8.728,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				}
+			}
+		},
+		{
+			"name": "spoke",
+			"from": [
+				7.322,
+				7.4,
+				0.2
+			],
+			"to": [
+				8.678,
+				8.6,
+				15.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7.322,
+						7.4,
+						8.678,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"east": {
+					"uv": [
+						0.2,
+						7.4,
+						15.8,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"south": {
+					"uv": [
+						7.322,
+						7.4,
+						8.678,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"west": {
+					"uv": [
+						0.2,
+						7.4,
+						15.8,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"up": {
+					"uv": [
+						7.322,
+						0.2,
+						8.678,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"down": {
+					"uv": [
+						7.322,
+						0.2,
+						8.678,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				}
+			}
+		},
+		{
+			"name": "spoke",
+			"from": [
+				7.372,
+				0.2,
+				7.4
+			],
+			"to": [
+				8.628,
+				15.8,
+				8.6
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.372,
+						0.2,
+						8.628,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"east": {
+					"uv": [
+						7.4,
+						0.2,
+						8.6,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"south": {
+					"uv": [
+						7.372,
+						0.2,
+						8.628,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"west": {
+					"uv": [
+						7.4,
+						0.2,
+						8.6,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"up": {
+					"uv": [
+						7.372,
+						7.4,
+						8.628,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"down": {
+					"uv": [
+						7.372,
+						7.4,
+						8.628,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				}
+			}
+		},
+		{
+			"name": "spoke",
+			"from": [
+				7.422,
+				0.2,
+				7.4
+			],
+			"to": [
+				8.578,
+				15.8,
+				8.6
+			],
+			"rotation": {
+				"angle": -45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7.422,
+						0.2,
+						8.578,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"east": {
+					"uv": [
+						7.4,
+						0.2,
+						8.6,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"south": {
+					"uv": [
+						7.422,
+						0.2,
+						8.578,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"west": {
+					"uv": [
+						7.4,
+						0.2,
+						8.6,
+						15.8
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"up": {
+					"uv": [
+						7.422,
+						7.4,
+						8.578,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				},
+				"down": {
+					"uv": [
+						7.422,
+						7.4,
+						8.578,
+						8.6
+					],
+					"texture": "#stripped_dark_oak_log"
+				}
+			}
+		},
+		{
+			"name": "hub",
+			"from": [
+				6.388,
+				5.9,
+				5.9
+			],
+			"to": [
+				9.612,
+				10.1,
+				10.1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6.388,
+						5.9,
+						9.612,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"east": {
+					"uv": [
+						5.9,
+						5.9,
+						10.1,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						6.388,
+						5.9,
+						9.612,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						5.9,
+						5.9,
+						10.1,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						6.388,
+						5.9,
+						9.612,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						6.388,
+						5.9,
+						9.612,
+						10.1
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "hub_turned",
+			"from": [
+				6.44,
+				5.9,
+				5.9
+			],
+			"to": [
+				9.56,
+				10.1,
+				10.1
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "x",
+				"origin": [
+					8,
+					8,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.44,
+						5.9,
+						9.56,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"east": {
+					"uv": [
+						5.9,
+						5.9,
+						10.1,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"south": {
+					"uv": [
+						6.44,
+						5.9,
+						9.56,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"west": {
+					"uv": [
+						5.9,
+						5.9,
+						10.1,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"up": {
+					"uv": [
+						6.44,
+						5.9,
+						9.56,
+						10.1
+					],
+					"texture": "#gunmetal"
+				},
+				"down": {
+					"uv": [
+						6.44,
+						5.9,
+						9.56,
+						10.1
+					],
+					"texture": "#gunmetal"
+				}
+			}
+		},
+		{
+			"name": "hub_cap",
+			"from": [
+				5.92,
+				6.845,
+				6.845
+			],
+			"to": [
+				10.08,
+				9.155,
+				9.155
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.92,
+						6.845,
+						10.08,
+						9.155
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						6.845,
+						6.845,
+						9.155,
+						9.155
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						5.92,
+						6.845,
+						10.08,
+						9.155
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						6.845,
+						6.845,
+						9.155,
+						9.155
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						5.92,
+						6.845,
+						10.08,
+						9.155
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						5.92,
+						6.845,
+						10.08,
+						9.155
+					],
+					"texture": "#brass"
+				}
+			}
+		}
+	]
+}

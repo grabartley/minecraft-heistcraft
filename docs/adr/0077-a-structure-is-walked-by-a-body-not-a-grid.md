@@ -32,7 +32,7 @@ Three things had to be decided: how to model a walk, where the block shapes come
 - A new block in a template with a shape other than a full cube needs a line in `BlockShapes`. The gametest fails until it has one.
 - Gap jumps are not modelled. A sprint jump over a pit is a real route that the walker does not see, so a barrier check can pass where a skilled player gets across.
 - A gap that fits a body only off centre, on neither a quarter nor a half block, reads as blocked. No shipped shape does this.
-- The real site check loads only the chunks of the sites it audits. The server copies each site and three worker threads walk the copies. It is the slowest test in the suite.
+- The real site check loads only the chunks of the sites it audits. The server copies each site and two worker threads walk the copies. It is the slowest test in the suite.
 - Placing a structure in the world joins panes, bars, fences and walls to their neighbours. The template check joins them the same way before it walks, so a row of panes is a wall there too.
 - A site's terrain depends on the test world's seed, so a site found on one seed says nothing direct about another. The range of sites is what gives the confidence.
 - Rooms are found by shape: a floor of at least three by three with three blocks of clearance, that no walk reaches. A small sealed void is not reported, and a large one is, until it is tagged.

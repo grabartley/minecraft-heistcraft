@@ -45,6 +45,9 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -99,10 +102,13 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final LayoutSites layouts = new LayoutSites(new ShapeBook());
   private final Map<Identifier, Template> templates = new HashMap<>();
   private final Map<String, AuditFault> faults = new TreeMap<>();
-  private final List<CompletableFuture<List<AuditFault>>> walks = new ArrayList<>();
+  private final List<Walk> walks = new ArrayList<>();
   private final List<String> audited = new ArrayList<>();
   private final List<String> socketedSites = new ArrayList<>();
   private static HeistCraftConfig original;
+  private static ExecutorService walkers;
+
+  private record Walk(String site, CompletableFuture<List<AuditFault>> faults) {}
 
   @BeforeBatch(batchId = BATCH)
   public void structuresOn(final ServerWorld world) {
@@ -113,10 +119,13 @@ public final class SiteCheckGameTest implements FabricGameTest {
             .withVaults(original.vaults().withVaultsEnabled(true))
             .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
     world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = true;
+    walkers =
+        Executors.newFixedThreadPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 1));
   }
 
   @AfterBatch(batchId = BATCH)
   public void structuresBack(final ServerWorld world) {
+    walkers.shutdownNow();
     world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = false;
     ServerConfigHolder.service().orElseThrow().update(original);
   }
@@ -169,9 +178,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
         audited.add(target.name());
       }
     }
-    if (!loading.isEmpty()
-        || !waiting.isEmpty()
-        || !walks.stream().allMatch(CompletableFuture::isDone)) {
+    if (!loading.isEmpty() || !waiting.isEmpty()) {
       context.waitAndRun(LOAD_CHECK_TICKS, () -> awaitLoaded(context, expected, waiting, loading));
       return;
     }
@@ -179,10 +186,18 @@ public final class SiteCheckGameTest implements FabricGameTest {
         audited.size() == expected,
         "Audited " + audited.size() + " of " + expected + " sites: " + audited);
     context.assertFalse(socketedSites.isEmpty(), "No audited site has rolled rooms");
-    walks.stream()
-        .flatMap(walk -> walk.join().stream())
-        .forEach(fault -> faults.putIfAbsent(fault.key(), fault));
+    final List<String> unfinished = new ArrayList<>();
+    for (final Walk walk : walks) {
+      try {
+        walk.faults().join().forEach(fault -> faults.putIfAbsent(fault.key(), fault));
+      } catch (final CompletionException failure) {
+        HeistCraft.LOGGER.error("Could not walk {}", walk.site(), failure.getCause());
+        unfinished.add(walk.site());
+      }
+    }
     faults.values().forEach(fault -> HeistCraft.LOGGER.error("Site fault: {}", fault.line()));
+    context.assertTrue(
+        unfinished.isEmpty(), "Could not walk " + unfinished + ", see the log for the errors");
     context.assertTrue(faults.isEmpty(), faults.size() + " site faults, see the log");
     context.complete();
   }
@@ -495,7 +510,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
                 site.markBuilt(step.tread().getX(), y, step.tread().getZ());
               }
             });
-    walks.add(CompletableFuture.supplyAsync(() -> walked(site)));
+    walks.add(new Walk(name, CompletableFuture.supplyAsync(() -> walked(site), walkers)));
   }
 
   private static List<AuditFault> walked(final AuditSite site) {

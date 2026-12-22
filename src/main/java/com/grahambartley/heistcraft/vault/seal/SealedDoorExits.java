@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.seal;
 import com.grahambartley.heistcraft.door.DoorOperationGates;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
+import com.grahambartley.heistcraft.lock.LockUseEvents;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -17,6 +18,22 @@ import net.minecraft.util.math.Direction;
 public final class SealedDoorExits {
 
   private SealedDoorExits() {}
+
+  public static void register() {
+    LockUseEvents.BEFORE_USE.register(SealedDoorExits::beforeUse);
+  }
+
+  private static boolean beforeUse(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final BlockState state,
+      final PlayerEntity player) {
+    if (letThrough(world, anchor, state, player)) {
+      return true;
+    }
+    freeFor(world, anchor, state, player);
+    return false;
+  }
 
   public static void freeFor(
       final ServerWorld world,

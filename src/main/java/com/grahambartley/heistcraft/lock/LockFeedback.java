@@ -5,7 +5,6 @@ import com.grahambartley.heistcraft.lock.pick.Lockpicks;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
-import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -13,7 +12,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.event.GameEvent;
 
 public final class LockFeedback {
 
@@ -57,9 +55,7 @@ public final class LockFeedback {
       final ServerWorld world, final BlockPos pos, final PlayerEntity picker) {
     if (Lockpicks.scrapes(picker)) {
       SoundPlayer.shared().atBlock(world, pos, SoundCue.block(ModSounds.pick(), VOLUME, PITCH));
-      if (VaultSites.of(world).at(pos).isPresent()) {
-        world.emitGameEvent(picker, GameEvent.BLOCK_ACTIVATE, pos);
-      }
+      LockUseEvents.SCRAPED.invoker().onScraped(world, pos, picker);
     }
   }
 

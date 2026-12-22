@@ -5,7 +5,6 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.hatch.ModHatches;
 import com.grahambartley.heistcraft.registry.ModDoors;
-import com.grahambartley.heistcraft.vault.seal.SealedVaultDoorBlock;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -37,7 +36,7 @@ public final class BuiltInLocks {
   }
 
   public static boolean isBuiltIn(final Block block, final HeistCraftConfig config) {
-    return block instanceof SealedVaultDoorBlock
+    return block instanceof SealedLock
         || (config.builtInLocks().builtInLocksEnabled() && slotOf(block).isPresent());
   }
 

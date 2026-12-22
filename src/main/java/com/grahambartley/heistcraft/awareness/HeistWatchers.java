@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.awareness;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
+import com.grahambartley.heistcraft.stun.StunEvents;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -52,6 +53,8 @@ public final class HeistWatchers {
   public static void register() {
     AwarenessScan.register();
     Provocations.register();
+    StunEvents.SLEPT.register(HeistWatchers::forget);
+    StunEvents.BLINDED.register(HeistWatchers::blinded);
     AwarenessEvents.WATCHER_REMOVED.register(CrimeLog.shared()::forget);
   }
 

@@ -9,8 +9,6 @@ import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.lock.pick.PickTiers;
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempts;
 import com.grahambartley.heistcraft.lock.pick.PuzzlePicking;
-import com.grahambartley.heistcraft.vault.seal.SealedDoorExits;
-import com.grahambartley.heistcraft.vault.seal.SealedDoors;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
@@ -51,10 +49,9 @@ public final class LockUse {
       final ItemStack held) {
     final HeistCraftConfig config = ServerConfigHolder.current();
     final BlockState state = world.getBlockState(anchor);
-    if (SealedDoorExits.letThrough(world, anchor, state, player)) {
+    if (LockUseEvents.BEFORE_USE.invoker().handles(world, anchor, state, player)) {
       return ActionResult.SUCCESS;
     }
-    SealedDoorExits.freeFor(world, anchor, state, player);
     final LockConfig locks = TrapdoorLocks.rulesFor(config, state);
     final Optional<DoorLock> fitted = DoorLocks.store(world).get(anchor);
     final LockOutcome ruled =
@@ -65,7 +62,7 @@ public final class LockUse {
             KeyAccess.isKey(held),
             fitted.filter(lock -> KeyAccess.grantsAccess(held, lock.id())).isPresent(),
             locks);
-    final LockOutcome decided = SealedDoors.isSealed(state) ? ruled.onSealedDoor() : ruled;
+    final LockOutcome decided = SealedLock.on(state) ? ruled.onSealedDoor() : ruled;
     return switch (decided) {
       case FITTED ->
           act(world, anchor, player, LockApplication.apply(world, anchor, player, held, decided));

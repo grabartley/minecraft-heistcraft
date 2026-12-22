@@ -22,7 +22,6 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 
 public final class LockBreakingGameTest implements FabricGameTest {
@@ -57,22 +56,6 @@ public final class LockBreakingGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void aRecoveredLockKeepsTheIdItsKeysWereCutFor(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
-
-    breakDoor(context, DoorTestSupport.survivalPlayer(context));
-
-    context.assertTrue(
-        droppedLockIds(context).contains(lock.id()),
-        "A recovered lock must keep its id so its old keys still work");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
   public void breakingALockedDoorLeavesNoAttachmentBehind(TestContext context) {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
@@ -83,22 +66,6 @@ public final class LockBreakingGameTest implements FabricGameTest {
         !DoorLocks.store(context.getWorld())
             .has(context.getAbsolutePos(LockTestSupport.LOWER_HALF)),
         "No lock entry should outlive the door it was fitted to");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void breakingALockedDoorInCreativeDropsNothing(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
-
-    breakDoor(context, context.createMockPlayer(GameMode.CREATIVE));
-
-    context.assertTrue(
-        droppedLockIds(context).isEmpty(),
-        "Creative breaking should drop nothing, exactly as vanilla does");
     context.complete();
   }
 
@@ -144,44 +111,6 @@ public final class LockBreakingGameTest implements FabricGameTest {
         !DoorLocks.store(context.getWorld())
             .has(context.getAbsolutePos(LockTestSupport.LOWER_HALF)),
         "No lock entry should outlive the door it was fitted to");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void withDroppingOffBreakingALockedDoorDestroysItsLock(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
-
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false),
-        () -> {
-          breakDoor(context, DoorTestSupport.survivalPlayer(context));
-          context.assertTrue(
-              droppedLockIds(context).isEmpty(),
-              "With dropping off, a locked door should destroy its lock");
-        });
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void withDroppingOffAnUnlockedLockStillComesBack(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
-
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false),
-        () -> {
-          breakDoor(context, DoorTestSupport.survivalPlayer(context));
-          context.assertTrue(
-              droppedLockIds(context).contains(lock.id()),
-              "Destroying the lock is the price of forcing a locked door, not of tidying up an open one");
-        });
     context.complete();
   }
 

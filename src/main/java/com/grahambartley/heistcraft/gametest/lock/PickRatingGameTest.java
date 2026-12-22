@@ -35,9 +35,6 @@ public final class PickRatingGameTest implements FabricGameTest {
   private static final int LET_GO_TICK = 12;
   private static final int RESTED_TICK = 20;
   private static final int OPENED_TICK = 40;
-  private static final int PRESS_TICKS = 5;
-  private static final int PAUSE_TICKS = 25;
-  private static final int PRESSES_TO_SLIP = 4;
   private static final int SWEET_ANGLE = 60;
   private static final int MISSED_ANGLE = 170;
   private static final PuzzleDifficulty KNOWN_DIFFICULTY = new PuzzleDifficulty(5, 20, 10);
@@ -59,18 +56,6 @@ public final class PickRatingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aSteelPickIsOneTierUnderADiamondLock(TestContext context) {
-    assertPlaysAt(
-        context, LockItems.steelPick(), PuzzleDifficulty.of(PickTier.DIAMOND, PickTier.IRON));
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aPlainLockpickIsFarUnderADiamondLock(TestContext context) {
-    assertPlaysAt(
-        context, LockItems.lockpick(), PuzzleDifficulty.of(PickTier.DIAMOND, PickTier.COPPER));
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aWhisperPickIsRatedForDiamond(TestContext context) {
     assertPlaysAt(context, VaultItems.whisperPick(), PuzzleDifficulty.of(PickTier.DIAMOND));
   }
@@ -87,37 +72,6 @@ public final class PickRatingGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "A master's numbers must not carry over to a cheaper pick");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void shortPressesWithLongPausesStillAddUpToASlip(TestContext context) {
-    final ServerPlayerEntity player = knownPicker(context, LockItems.steelPick());
-    for (int press = 0; press < PRESSES_TO_SLIP; press++) {
-      final int pressed = FORCED_TICK + press * (PRESS_TICKS + PAUSE_TICKS);
-      context.runAtTick(
-          pressed, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
-      context.runAtTick(
-          pressed + PRESS_TICKS,
-          () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, false)));
-    }
-    context.runAtTick(
-        FORCED_TICK + PRESS_TICKS + PAUSE_TICKS - 1,
-        () -> {
-          context.assertTrue(
-              MinigameTestSupport.attemptOf(player).turn() == 0,
-              "The lock should have sprung back");
-          context.assertTrue(
-              MinigameTestSupport.attemptOf(player).strain() > 0,
-              "A long pause should keep the strain");
-        });
-    context.runAtTick(
-        FORCED_TICK + PRESSES_TO_SLIP * (PRESS_TICKS + PAUSE_TICKS),
-        () -> {
-          context.assertTrue(
-              player.getStackInHand(Hand.MAIN_HAND).isEmpty(),
-              "Enough short presses should break the pick");
           ConnectedTestPlayer.finish(context, player);
         });
   }

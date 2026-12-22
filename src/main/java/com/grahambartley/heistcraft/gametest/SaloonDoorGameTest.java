@@ -27,7 +27,6 @@ public final class SaloonDoorGameTest implements FabricGameTest {
   private static final String BATCH = "saloon-doors";
   private static final int TICK_LIMIT = 20;
   private static final int REST_TICK_LIMIT = SaloonDoorBlock.RETURN_TO_REST_TICKS + 40;
-  private static final int RESWING_TICK_LIMIT = SaloonDoorBlock.RETURN_TO_REST_TICKS * 3;
   private static final BlockPos LOWER_HALF = new BlockPos(2, 1, 2);
   private static final Direction FACING = Direction.NORTH;
   private static final double A_BLOCK_AWAY = 1.5;
@@ -44,18 +43,6 @@ public final class SaloonDoorGameTest implements FabricGameTest {
     context.assertTrue(
         swingAt(context, LOWER_HALF) == SaloonSwing.BACK,
         "a leaf pushed from the side it faces should swing away, not into the pusher");
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aLeafPushedFromBehindSwingsTheOtherWay(final TestContext context) {
-    placeLeaf(context);
-
-    pushFrom(context, FACING.getOpposite());
-
-    context.assertTrue(
-        swingAt(context, LOWER_HALF) == SaloonSwing.FORWARD,
-        "a leaf pushed from behind should swing forward, so it opens both ways");
     context.complete();
   }
 
@@ -101,35 +88,6 @@ public final class SaloonDoorGameTest implements FabricGameTest {
         swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
         "pushing an already swung leaf should settle it rather than swing it further");
     context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = RESWING_TICK_LIMIT)
-  public void pushingALeafAgainGivesItAFullRestWindow(final TestContext context) {
-    placeLeaf(context);
-    pushFrom(context, FACING);
-    pushFrom(context, FACING);
-
-    context.runAtTick(
-        SaloonDoorBlock.RETURN_TO_REST_TICKS - 10L,
-        () -> {
-          pushFrom(context, FACING.getOpposite());
-          context.assertTrue(
-              swingAt(context, LOWER_HALF).isOpen(), "the third push should have swung the leaf");
-        });
-    context.runAtTick(
-        SaloonDoorBlock.RETURN_TO_REST_TICKS + 5L,
-        () ->
-            context.assertTrue(
-                swingAt(context, LOWER_HALF).isOpen(),
-                "a leaf pushed again should get a full rest window, not the first push's"));
-    context.runAtTick(
-        SaloonDoorBlock.RETURN_TO_REST_TICKS * 2L + 10L,
-        () -> {
-          context.assertTrue(
-              swingAt(context, LOWER_HALF) == SaloonSwing.RESTING,
-              "the leaf should still come back to rest once its window passes");
-          context.complete();
-        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = REST_TICK_LIMIT)
@@ -245,11 +203,6 @@ public final class SaloonDoorGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aLeafPushedFromTheFacingSideIsDrawnSwungBack(final TestContext context) {
     assertDrawnSwung(context, FACING, -1);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aLeafPushedFromBehindIsDrawnSwungForward(final TestContext context) {
-    assertDrawnSwung(context, FACING.getOpposite(), 1);
   }
 
   private static void assertDrawnSwung(

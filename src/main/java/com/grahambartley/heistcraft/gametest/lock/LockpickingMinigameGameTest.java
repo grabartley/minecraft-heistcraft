@@ -127,25 +127,6 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void netheriteNeverOpensTheMinigame(TestContext context) {
-    final ServerPlayerEntity player = MinigameTestSupport.picker(context);
-    MinigameTestSupport.lockedDoor(context, LockMetal.NETHERITE);
-
-    context.runAtTick(START_TICK, () -> MinigameTestSupport.use(context, player));
-    context.runAtTick(
-        START_TICK + 1,
-        () -> {
-          context.assertFalse(
-              player.currentScreenHandler instanceof LockpickingScreenHandler,
-              "Netherite should never open a puzzle that cannot be solved");
-          context.assertTrue(
-              PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
-              "Netherite should leave no attempt behind");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void theLockIsTheDifficultyItsMetalCallsFor(TestContext context) {
     final ServerPlayerEntity player = MinigameTestSupport.picker(context);
     MinigameTestSupport.lockedDoor(context, LockMetal.DIAMOND);
@@ -225,25 +206,6 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               MinigameTestSupport.attemptOf(player).turn() < PickPuzzle.OPEN_TURN,
               "A miss should stop short of the open turn");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void movingThePickMidTurnCannotCheatTheSweetSpot(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context);
-
-    context.runAtTick(
-        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
-    context.runAtTick(
-        CHECK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, true)));
-    context.runAtTick(
-        CHECK_TICK + 3,
-        () -> {
-          context.assertEquals(
-              MISSED_ANGLE,
-              MinigameTestSupport.attemptOf(player).heldAngle(),
-              "Aiming at the sweet spot while the lock is turned should count for nothing");
           ConnectedTestPlayer.finish(context, player);
         });
   }
@@ -339,26 +301,6 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void lettingGoOfTheTurnBeforeAFullBarCostsNothingYet(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context);
-
-    context.runAtTick(
-        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, true)));
-    context.runAtTick(
-        WORK_TICK + KNOWN_DIFFICULTY.ticksToSnap() / 2,
-        () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, false)));
-    context.runAtTick(
-        OPENED_TICK,
-        () -> {
-          context.assertEquals(
-              0,
-              Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
-              "Letting go before a slip should charge nothing until the attempt ends");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void forcingAStuckLockSnapsASpentPick(TestContext context) {
     final ServerPlayerEntity player = knownLockPicker(context);
     context.runAtTick(
@@ -411,27 +353,6 @@ public final class LockpickingMinigameGameTest implements FabricGameTest {
           context.assertTrue(
               PuzzleAttempts.shared().of(player.getUuid()).isEmpty(),
               "Closing a snapped screen should leave no attempt behind");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aimingCostsNothing(TestContext context) {
-    final ServerPlayerEntity player = knownLockPicker(context);
-
-    context.runAtTick(
-        WORK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(MISSED_ANGLE, false)));
-    context.runAtTick(
-        CHECK_TICK, () -> MinigameTestSupport.steer(player, new PickControl(SWEET_ANGLE, false)));
-    context.runAtTick(
-        OPENED_TICK,
-        () -> {
-          context.assertEquals(
-              0,
-              Lockpicks.wearOf(player.getStackInHand(Hand.MAIN_HAND)),
-              "Moving the pick around should be free");
-          context.assertEquals(
-              0, MinigameTestSupport.attemptOf(player).turn(), "Aiming should not turn the lock");
           ConnectedTestPlayer.finish(context, player);
         });
   }

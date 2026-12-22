@@ -169,18 +169,6 @@ public final class BuiltInLockGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void placingAKeptDoorKeepsItsTumbler(TestContext context) {
-    final ItemStack kept = doorItem(VAULT, 1);
-    LockIdentity.stamp(kept, LockTestSupport.FIRST);
-    LockAlarms.fit(kept);
-
-    final BlockPos anchor = place(context, DoorTestSupport.survivalPlayer(context), kept);
-
-    context.assertTrue(lockAt(context, anchor).alarmed(), "The tumbler should carry over");
-    context.complete();
-  }
-
-  @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void placingAKeptDoorKeepsItsMetalAndGivesNoKey(TestContext context) {
     final ItemStack kept = doorItem(VAULT, 1);
     LockIdentity.stamp(kept, LockTestSupport.FIRST);

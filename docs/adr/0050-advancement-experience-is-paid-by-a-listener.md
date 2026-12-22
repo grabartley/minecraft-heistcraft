@@ -27,6 +27,6 @@ Experience follows the settings at the moment an advancement is earned. Changing
 
 Accepted drawback: a mixin on a vanilla method has to be rechecked on every Minecraft update. The injection is required, so a target that moves fails at startup rather than silently paying nothing.
 
-Accepted drawback: Door Hoarder lists every style in its JSON, because vanilla's `inventory_changed` needs one criterion per step. A new door has to be added there too. `AdvancementTreeGameTest` fails if one is missed.
+Accepted drawback: Door Hoarder lists every style in its JSON, because vanilla's `inventory_changed` needs one criterion per step. A new door has to be added there too. `AdvancementTreeTest` fails if one is missed.
 
 Crossing a drawbridge is read from `onEntityCollision` rather than `onSteppedOn`. The deck is 3/16 of a block thick, and vanilla looks 0.2 below the feet for `onSteppedOn`, so that call lands on the block under the deck.

@@ -59,7 +59,15 @@ class OptionCommandNodesTest {
         Arguments.of("locks pickDuration copper 70", "locks.pickDuration.copper", "70"),
         Arguments.of("locks pickDuration iron 120", "locks.pickDuration.iron", "120"),
         Arguments.of("locks pickDuration diamond 200", "locks.pickDuration.diamond", "200"),
-        Arguments.of("locks minigameEnabled false", "locks.minigameEnabled", "false"));
+        Arguments.of("locks minigameEnabled false", "locks.minigameEnabled", "false"),
+        Arguments.of("knocking knockingEnabled false", "knocking.knockingEnabled", "false"),
+        Arguments.of("knocking knockRadius 9", "knocking.knockRadius", "9"),
+        Arguments.of("knocking knockVolume 30", "knocking.knockVolume", "30"),
+        Arguments.of("knocking doorbellsEnabled false", "knocking.doorbellsEnabled", "false"),
+        Arguments.of("knocking doorbellRadius 40", "knocking.doorbellRadius", "40"),
+        Arguments.of("knocking doorbellVolume 55", "knocking.doorbellVolume", "55"),
+        Arguments.of("knocking doorbellCooldown 100", "knocking.doorbellCooldown", "100"),
+        Arguments.of("sliding slidingDoorsEnabled false", "sliding.slidingDoorsEnabled", "false"));
   }
 
   @BeforeEach
@@ -112,7 +120,8 @@ class OptionCommandNodesTest {
         "locks keyringCapacity 0",
         "size minDoorHeight 1",
         "locks pickDuration gold 0",
-        "locks locksEnabled maybe"
+        "locks locksEnabled maybe",
+        "knocking knockRadius 65"
       })
   @DisplayName("a value outside what an option accepts is refused by the argument itself")
   void anOutOfRangeValueIsRefusedByTheArgument(final String command) {

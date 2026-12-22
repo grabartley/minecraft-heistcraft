@@ -15,13 +15,13 @@ java {
 
 dependencies {
 	implementation project(':tools:common')
-	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.mod.versions.junit()}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 checkstyle {
-	toolVersion = rootProject.checkstyle_version
-	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	toolVersion = rootProject.checkstyle.toolVersion
+	config = rootProject.checkstyle.config
 	maxWarnings = 0
 	maxErrors = 0
 }

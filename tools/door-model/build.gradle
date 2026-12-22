@@ -21,13 +21,13 @@ sourceSets {
 
 dependencies {
 	implementation project(':tools:common')
-	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.junit_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter:${rootProject.mod.versions.junit()}"
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 checkstyle {
-	toolVersion = rootProject.checkstyle_version
-	configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+	toolVersion = rootProject.checkstyle.toolVersion
+	config = rootProject.checkstyle.config
 	maxWarnings = 0
 	maxErrors = 0
 }
@@ -41,7 +41,7 @@ test {
 }
 
 def artFolder = new File(System.getProperty('user.home'), 'blockbench/heistcraft')
-def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.minecraft_version}/minecraft-client.jar")
+def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${rootProject.mod.versions.minecraft()}/minecraft-client.jar")
 
 tasks.register('setupDoorArt', Copy) {
 	group = 'heistcraft tools'

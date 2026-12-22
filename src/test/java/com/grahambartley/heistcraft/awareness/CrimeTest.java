@@ -17,6 +17,7 @@ class CrimeTest {
     assertEquals(Optional.of(HeatSource.TRESPASS), Crime.TRESPASS.heat());
     assertEquals(Optional.of(HeatSource.PICKING_SEEN), Crime.PICKING.heat());
     assertEquals(Optional.of(HeatSource.FIGHTING), Crime.FIGHTING.heat());
+    assertEquals(Optional.of(HeatSource.FIGHTING), Crime.KILLING.heat());
     assertEquals(Optional.of(HeatSource.FIGHTING), Crime.FIRED_GUN.heat());
     assertEquals(Optional.of(HeatSource.EXTRA_BOX), Crime.EXTRA_BOX.heat());
     assertEquals(Optional.of(HeatSource.TOP_PRIZE), Crime.TOP_PRIZE.heat());

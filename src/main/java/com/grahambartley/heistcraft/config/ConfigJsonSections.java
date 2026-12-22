@@ -465,8 +465,7 @@ public final class ConfigJsonSections {
         readBoolean(
             object, KEY_BOUNTY_PARTIES_ENABLED, WantedConfig.DEFAULT_BOUNTY_PARTIES_ENABLED),
         readInt(object, KEY_WANTED_DECAY_DAYS, WantedConfig.DEFAULT_WANTED_DECAY_DAYS),
-        readInt(
-            object, KEY_BOUNTY_INTERVAL_MINUTES, WantedConfig.DEFAULT_BOUNTY_INTERVAL_MINUTES));
+        readInt(object, KEY_BOUNTY_INTERVAL_MINUTES, WantedConfig.DEFAULT_BOUNTY_INTERVAL_MINUTES));
   }
 
   private static JsonObject heistsJson(final HeistConfig config) {

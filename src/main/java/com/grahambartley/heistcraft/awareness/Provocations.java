@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.awareness;
 
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -39,7 +40,7 @@ public final class Provocations {
   private static void hurt(final LivingEntity victim, final DamageSource source) {
     if (HeistWatchers.isWatcher(victim) && culprit(source.getAttacker()).isPresent()) {
       final ServerPlayerEntity player = culprit(source.getAttacker()).get();
-      commit(player, victim.getBlockPos(), Crime.FIGHTING);
+      commitAgainst(player, victim, Crime.FIGHTING, Weapons.used(source));
       if (!Stuns.isAsleep(victim) && HeistWatchers.notices(victim, player)) {
         HeistWatchers.alert(victim, player);
       }
@@ -51,7 +52,7 @@ public final class Provocations {
       return;
     }
     culprit(source.getAttacker())
-        .ifPresent(player -> commit(player, victim.getBlockPos(), Crime.FIGHTING));
+        .ifPresent(player -> commitAgainst(player, victim, Crime.KILLING, true));
     HeistWatchers.forget(victim);
   }
 
@@ -68,19 +69,32 @@ public final class Provocations {
   }
 
   private static void shotAtLocals(final Entity shooter, final Entity target) {
-    if (target instanceof VillagerEntity || target instanceof IronGolemEntity) {
+    if (isLocal(target)) {
       culprit(shooter)
           .ifPresent(player -> HeistWatchers.alertThoseWhoSee(player.getServerWorld(), player));
     }
   }
 
+  private static void commitAgainst(
+      final ServerPlayerEntity player,
+      final LivingEntity victim,
+      final Crime crime,
+      final boolean armed) {
+    final Optional<VaultSite> site = siteAt(player, victim.getBlockPos());
+    if (site.isPresent()) {
+      HeistWatchers.committed(player, site.get(), crime);
+    } else if (armed && isLocal(victim) && ServerConfigHolder.current().wanted().wantedEnabled()) {
+      HeistWatchers.committed(player, crime, Optional.empty());
+    }
+  }
+
+  private static boolean isLocal(final Entity entity) {
+    return entity instanceof VillagerEntity || entity instanceof IronGolemEntity;
+  }
+
   private static void commit(
       final ServerPlayerEntity player, final BlockPos at, final Crime crime) {
-    siteAt(player, at)
-        .ifPresent(
-            site ->
-                CrimeLog.shared()
-                    .commit(player.getUuid(), crime, site.key(), player.getServer().getTicks()));
+    siteAt(player, at).ifPresent(site -> HeistWatchers.committed(player, site, crime));
   }
 
   private static Optional<VaultSite> siteAt(final ServerPlayerEntity player, final BlockPos at) {

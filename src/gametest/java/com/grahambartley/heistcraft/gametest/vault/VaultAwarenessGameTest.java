@@ -32,6 +32,7 @@ import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.Watcher;
 import com.grahambartley.shared.guns.api.GunEvents;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
@@ -451,7 +452,11 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
     final long now = context.getWorld().getServer().getTicks();
     CrimeReports.seen(
-        context.getWorld(), guard, player, new CrimeLog.Act(Crime.LOOTED, rig.site().key(), now));
+        context.getWorld(),
+        guard,
+        player,
+        new CrimeLog.Witnessed(
+            new CrimeLog.Act(Crime.LOOTED, Optional.of(rig.site().key()), now, false), true));
     context.assertTrue(
         VaultNoise.last(context.getWorld(), rig.site()).isEmpty(),
         "Looting the first box adds no heat, so nobody comes to look");
@@ -459,7 +464,8 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
         context.getWorld(),
         guard,
         player,
-        new CrimeLog.Act(Crime.EXTRA_BOX, rig.site().key(), now));
+        new CrimeLog.Witnessed(
+            new CrimeLog.Act(Crime.EXTRA_BOX, Optional.of(rig.site().key()), now, false), true));
     context.assertTrue(
         VaultNoise.last(context.getWorld(), rig.site())
             .filter(heard -> heard.pos().equals(player.getBlockPos()))
@@ -475,7 +481,8 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
     final Watcher key = Watcher.of(villager);
     final UUID thief = UUID.randomUUID();
     final long now = context.getWorld().getServer().getTicks();
-    CrimeLog.shared().commit(thief, Crime.TRESPASS, rig.site().key(), now);
+    CrimeLog.shared()
+        .commit(thief, new CrimeLog.Act(Crime.TRESPASS, Optional.of(rig.site().key()), now, false));
     context.assertEquals(
         1, CrimeLog.shared().witness(key, thief, now).size(), "The villager sees the trespass");
     context.assertEquals(

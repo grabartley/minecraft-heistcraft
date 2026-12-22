@@ -23,8 +23,7 @@ public record WantedConfig(
           DEFAULT_BOUNTY_INTERVAL_MINUTES);
 
   public WantedConfig {
-    wantedDecayDays =
-        Math.clamp(wantedDecayDays, FEWEST_WANTED_DECAY_DAYS, MOST_WANTED_DECAY_DAYS);
+    wantedDecayDays = Math.clamp(wantedDecayDays, FEWEST_WANTED_DECAY_DAYS, MOST_WANTED_DECAY_DAYS);
     bountyIntervalMinutes =
         Math.clamp(
             bountyIntervalMinutes, FEWEST_BOUNTY_INTERVAL_MINUTES, MOST_BOUNTY_INTERVAL_MINUTES);

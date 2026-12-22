@@ -7,6 +7,7 @@ public enum Crime {
   TRESPASS(HeatSource.TRESPASS, false, true),
   PICKING(HeatSource.PICKING_SEEN, false, true),
   FIGHTING(HeatSource.FIGHTING, false, false),
+  KILLING(HeatSource.FIGHTING, false, false),
   FIRED_GUN(HeatSource.FIGHTING, false, false),
   EXPLOSIVE(HeatSource.EXPLOSIVE, true, false),
   LOOTED(null, false, false),

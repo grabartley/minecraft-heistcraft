@@ -19,7 +19,7 @@
 
 **Shrapnel is told apart by its damage type.** It counts as an explosion, so the module picks an arm or a leg at random. The type is in the module's `never_severs` tag, so the module does not roll for it a second time. The blast of the grenade itself stays under the module's usual rules for explosions.
 
-**Both sides have to agree.** A part comes off only when HeistCraft's two options and the module's own settings allow it. HeistCraft's options are a `MAY_LOSE_PART` listener, which the module asks before every cut. That covers the cuts it makes by itself, such as an axe's, so `dismembermentEnabled` means no lost parts from anything on that world.
+**Both sides have to agree.** A part comes off only when HeistCraft's two options and the module's own settings allow it. HeistCraft's options are a `MAY_LOSE_PART` listener, which the module asks before every hit that could take a part. That covers the cuts it makes by itself, such as an axe's, so with `dismembermentEnabled` off no hit takes a part from anyone. It does not cover the operator command `/gore body cut`, or a mod that calls `Bodies.sever` and so skips every rule on purpose.
 
 **The gore level has one home.** The module already saves it and has the `/gorelevel` command. HeistCraft's settings screen reads and writes that same value, with the module's own words, so two of our mods in one game never disagree about it.
 
@@ -28,7 +28,8 @@
 ## Consequences
 
 - The other Counting Order guards only bleed. GORE-3 names vanilla mobs, and their models have no severed look.
-- Any other mod that cuts parts through the module is held to HeistCraft's two options as well.
+- Any other mod whose hits take parts through the module's rules is held to HeistCraft's two options as well.
 - Nightborn still has its own gore, so with both mods installed each runs its own. Its move to the module is [Nightborn issue #624](https://github.com/grabartley/minecraft-nightborn/issues/624).
+- An enderman only bleeds. Its long thin body does not match the module's humanoid zones, so a shot at its leg would be read as another part.
 - An addon's mob only bleeds until someone adds a body rule for it.
 - A mob that dies to a limb shot keeps the limb.

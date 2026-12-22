@@ -54,6 +54,7 @@ import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 
 public final class DismembermentGameTest implements FabricGameTest {
@@ -62,6 +63,8 @@ public final class DismembermentGameTest implements FabricGameTest {
   private static final String OFF_BATCH = "gore-off";
   private static final String PLAYERS_BATCH = "gore-players";
   private static final String PLAYERS_OFF_BATCH = "gore-players-off";
+  private static final String NO_PVP_BATCH = "gore-no-pvp";
+  private static final BlockPos PAST_SHOTGUN_REACH = new BlockPos(4, 1, 8);
   private static final int TICK_LIMIT = 40;
   private static final int PLAYER_READY = 62;
   private static final Identifier LUCK_PHASE = Identifier.of(HeistCraft.MOD_ID, "test_luck");
@@ -126,8 +129,12 @@ public final class DismembermentGameTest implements FabricGameTest {
   }
 
   private static void setUp(final ServerWorld world, final GoreConfig gore) {
+    setUp(world, gore, true);
+  }
+
+  private static void setUp(final ServerWorld world, final GoreConfig gore, final boolean pvp) {
     FirearmTestSupport.holdSteady();
-    FirearmTestSupport.setPvp(world, true);
+    FirearmTestSupport.setPvp(world, pvp);
     previousGore = ServerConfigHolder.current().gore();
     setGore(gore);
   }
@@ -184,6 +191,16 @@ public final class DismembermentGameTest implements FabricGameTest {
     tearDown(world);
   }
 
+  @BeforeBatch(batchId = NO_PVP_BATCH)
+  public void noPvp(final ServerWorld world) {
+    setUp(world, GoreConfig.DEFAULT, false);
+  }
+
+  @AfterBatch(batchId = NO_PVP_BATCH)
+  public void noPvpDone(final ServerWorld world) {
+    tearDown(world);
+  }
+
   private static List<BodyPart> lost(final LivingEntity victim) {
     return Arrays.stream(BodyPart.values()).filter(part -> Bodies.missing(victim, part)).toList();
   }
@@ -194,7 +211,14 @@ public final class DismembermentGameTest implements FabricGameTest {
       final ItemStack gun,
       final Luck luck,
       final boolean severs) {
-    final MobEntity target = lucky(roomy(context, type), luck);
+    checkLegShot(context, lucky(roomy(context, type), luck), gun, severs);
+  }
+
+  private static void checkLegShot(
+      final TestContext context,
+      final MobEntity target,
+      final ItemStack gun,
+      final boolean severs) {
     final ServerPlayerEntity shooter = shooter(context);
     context.runAtTick(1, () -> fireAt(context, shooter, gun, target, LEG));
     context.runAtTick(
@@ -366,6 +390,15 @@ public final class DismembermentGameTest implements FabricGameTest {
         false);
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aShotgunPastFiveBlocksTakesNothing(final TestContext context) {
+    checkLegShot(
+        context,
+        lucky(roomy(context, EntityType.HUSK, PAST_SHOTGUN_REACH), Luck.UNDER_20_PERCENT),
+        loaded(Firearm.PUMP_SHOTGUN),
+        false);
+  }
+
   private static void chopALeg(
       final TestContext context, final LivingEntity target, final int parts) {
     final ServerPlayerEntity axeman = shooter(context);
@@ -463,7 +496,8 @@ public final class DismembermentGameTest implements FabricGameTest {
     chopAPlayer(context, 0);
   }
 
-  private static void shootAPlayersLeg(final TestContext context, final int parts) {
+  private static void shootAPlayersLeg(
+      final TestContext context, final boolean lands, final int parts) {
     final ServerPlayerEntity shooter = shooter(context);
     onAPlayer(
         context,
@@ -479,7 +513,8 @@ public final class DismembermentGameTest implements FabricGameTest {
           context.waitAndRun(
               FLIGHT_TICKS,
               () -> {
-                context.assertTrue(target.getHealth() < target.getMaxHealth(), "the shot lands");
+                context.assertEquals(
+                    target.getHealth() < target.getMaxHealth(), lands, "whether the shot hurts");
                 context.assertEquals(lost(target).size(), parts, "the parts the player lost");
                 ConnectedTestPlayer.finish(context, target);
               });
@@ -488,7 +523,7 @@ public final class DismembermentGameTest implements FabricGameTest {
 
   @GameTest(templateName = TEMPLATE, batchId = PLAYERS_BATCH, tickLimit = PLAYER_READY + TICK_LIMIT)
   public void aPlayerLosesALegToAnotherPlayer(final TestContext context) {
-    shootAPlayersLeg(context, 1);
+    shootAPlayersLeg(context, true, 1);
   }
 
   @GameTest(
@@ -496,6 +531,11 @@ public final class DismembermentGameTest implements FabricGameTest {
       batchId = PLAYERS_OFF_BATCH,
       tickLimit = PLAYER_READY + TICK_LIMIT)
   public void aPlayerStaysWholeWithPlayersSpared(final TestContext context) {
-    shootAPlayersLeg(context, 0);
+    shootAPlayersLeg(context, true, 0);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = NO_PVP_BATCH, tickLimit = PLAYER_READY + TICK_LIMIT)
+  public void aPlayerStaysWholeWithPvpOff(final TestContext context) {
+    shootAPlayersLeg(context, false, 0);
   }
 }

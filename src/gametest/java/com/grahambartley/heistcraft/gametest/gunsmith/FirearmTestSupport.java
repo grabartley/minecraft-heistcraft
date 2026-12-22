@@ -86,7 +86,12 @@ public final class FirearmTestSupport {
 
   public static MobEntity facingAway(
       final TestContext context, final EntityType<? extends MobEntity> type) {
-    final MobEntity target = context.spawnEntity(type, TARGET);
+    return facingAway(context, type, TARGET);
+  }
+
+  private static MobEntity facingAway(
+      final TestContext context, final EntityType<? extends MobEntity> type, final BlockPos at) {
+    final MobEntity target = context.spawnEntity(type, at);
     target.setAiDisabled(true);
     target.refreshPositionAndAngles(target.getX(), target.getY(), target.getZ(), 0.0F, 0.0F);
     target.setBodyYaw(0.0F);
@@ -96,7 +101,12 @@ public final class FirearmTestSupport {
 
   public static MobEntity roomy(
       final TestContext context, final EntityType<? extends MobEntity> type) {
-    final MobEntity target = facingAway(context, type);
+    return roomy(context, type, TARGET);
+  }
+
+  public static MobEntity roomy(
+      final TestContext context, final EntityType<? extends MobEntity> type, final BlockPos at) {
+    final MobEntity target = facingAway(context, type, at);
     target.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(ROOMY_HEALTH);
     target.setHealth(ROOMY_HEALTH);
     return target;

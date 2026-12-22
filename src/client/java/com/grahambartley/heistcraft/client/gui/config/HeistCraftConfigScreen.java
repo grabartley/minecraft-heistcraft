@@ -189,7 +189,9 @@ public final class HeistCraftConfigScreen extends Screen {
   }
 
   private static boolean saved(final ClientSettings settings) {
-    GoreOptions.set(settings.goreLevel());
+    if (settings.goreLevel() != GoreOptions.level()) {
+      GoreOptions.set(settings.goreLevel());
+    }
     return HeistCraftClient.clientState().update(state -> settings.state());
   }
 

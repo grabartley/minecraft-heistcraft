@@ -263,7 +263,7 @@ straight away with no restart.
 | `bountyPartiesEnabled` | On | Off stops bounty parties and leaves the rest of the wanted system on |
 | `wantedDecayDays` | 2 | In-game days without a new seen crime before a wanted level falls by one, from 1 to 30 |
 | `bountyIntervalMinutes` | 20 | Real minutes between bounty parties at wanted level 3, from 5 to 120 |
-| `dismembermentEnabled` | On | Off means nobody loses an arm, a leg or a head. Bodies still bleed. `/gore settings set enabled false` stops lost parts too |
+| `dismembermentEnabled` | On | Off means no hit takes an arm, a leg or a head. Bodies still bleed. `/gore settings set enabled false` stops lost parts too |
 | `playersCanBeMaimed` | On | Off keeps players whole, and so does `/gore settings set playersMaimed false`. A hit from another player also needs PvP on |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import com.grahambartley.heistcraft.gametest.HiddenChunkEntities;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.failsafe.FailsafeCells;
@@ -7,6 +8,7 @@ import com.grahambartley.heistcraft.vault.failsafe.RestoreJob;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestores;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -29,6 +31,7 @@ public final class VaultChunkGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-chunks";
+  private static final String HIDDEN_BATCH = "vault-chunks-hidden";
   private static final int FAR_CHUNK = 900_000;
   private static final int WATCH_TICKS = 45;
   private static final Set<Long> LOADED = ConcurrentHashMap.newKeySet();
@@ -148,6 +151,26 @@ public final class VaultChunkGameTest implements FabricGameTest {
     final NbtCompound saved = restores.writeNbt(new NbtCompound(), world.getRegistryManager());
     final VaultRestores read = VaultRestores.read(saved, world.getRegistryManager());
     context.assertTrue(read.jobs().equals(List.of(job)), "The walk should resume where it stood");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = HIDDEN_BATCH, tickLimit = 20)
+  public void aChunkCountsAsLoadedOnlyWhileItsEntitiesShow(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final ChunkPos here = new ChunkPos(context.getAbsolutePos(BlockPos.ORIGIN));
+    final boolean shown = SiteChunks.entitiesLoaded(world, here);
+    final boolean readWhileHidden =
+        HiddenChunkEntities.during(world, here, () -> world.isChunkLoaded(here.toLong()));
+    final boolean hidden =
+        HiddenChunkEntities.during(world, here, () -> SiteChunks.entitiesLoaded(world, here));
+    final boolean shownAgain = SiteChunks.entitiesLoaded(world, here);
+    final boolean neverLoaded =
+        SiteChunks.entitiesLoaded(world, new ChunkPos(-FAR_CHUNK, -FAR_CHUNK));
+    context.assertTrue(shown, "A chunk whose entities show should count as loaded");
+    context.assertTrue(readWhileHidden, "Hiding a chunk's entities should keep them read");
+    context.assertFalse(hidden, "A chunk whose entities are read but hidden should not count");
+    context.assertTrue(shownAgain, "The chunk should count again once its entities show");
+    context.assertFalse(neverLoaded, "A chunk that never loaded should not count");
     context.complete();
   }
 }

@@ -52,4 +52,17 @@ class PendingRoomRescuesTest {
     assertEquals(Optional.of(SITE), loaded.siteFor(CHUNK));
     assertEquals(Optional.of(12L), loaded.siteFor(OTHER));
   }
+
+  @Test
+  @DisplayName("a vault is waiting while any of its chunks is, and no longer once none are")
+  void waitingForASite() {
+    assertFalse(pending.isWaitingFor(SITE));
+
+    pending.expect(CHUNK, SITE);
+    pending.expect(OTHER, 12L);
+
+    assertTrue(pending.isWaitingFor(SITE));
+    assertTrue(pending.isWaitingFor(12L));
+    assertFalse(pending.isWaitingFor(99L));
+  }
 }

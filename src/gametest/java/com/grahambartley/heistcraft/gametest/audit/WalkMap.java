@@ -27,6 +27,17 @@ public final class WalkMap {
     settled.add(node);
   }
 
+  void forgetSettled() {
+    settled.clear();
+    settled.trim();
+  }
+
+  void keepOnlyCells() {
+    forgetSettled();
+    nodes.clear();
+    nodes.trim();
+  }
+
   void leaked() {
     leaks = true;
   }

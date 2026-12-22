@@ -58,4 +58,32 @@ class MobReachRuleTest {
     MobReachRule.check(site);
     assertEquals(List.of(AuditRule.MOB_REACH), Sketch.rules(site));
   }
+
+  @Test
+  @DisplayName("a second post past where the first walk stopped is walked too")
+  void aSecondPostIsWalkedFromWhereItStands() {
+    final AuditSite site =
+        hall()
+            .fixture(VaultFixture.BELLRINGER_POST, 1, 1, 1)
+            .fixture(VaultFixture.BELLRINGER_POST, 8, 1, 1)
+            .fixture(VaultFixture.BELL_PULL, 3, 2, 1)
+            .site();
+    MobReachRule.check(site);
+    assertTrue(site.faults().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a second post walled off from the pull is a fault though the first reaches it")
+  void aWalledOffSecondPostIsAFault() {
+    final AuditSite site =
+        hall()
+            .layer(1, "#########", "......#..", "#########")
+            .layer(2, "#########", "......#..", "#########")
+            .fixture(VaultFixture.BELLRINGER_POST, 1, 1, 1)
+            .fixture(VaultFixture.BELLRINGER_POST, 8, 1, 1)
+            .fixture(VaultFixture.BELL_PULL, 3, 2, 1)
+            .site();
+    MobReachRule.check(site);
+    assertEquals(List.of(AuditRule.MOB_REACH), Sketch.rules(site));
+  }
 }

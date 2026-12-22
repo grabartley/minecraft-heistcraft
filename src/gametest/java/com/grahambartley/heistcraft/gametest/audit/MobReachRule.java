@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest.audit;
 
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.Map;
 final class MobReachRule {
 
   private static final int PULL_REACH = 2;
+  private static final int PLACE_REACH = 1;
   private static final Map<VaultFixture, Body> POSTS =
       Map.of(
           VaultFixture.TURNKEY_POST, Body.TURNKEY,
@@ -46,21 +48,40 @@ final class MobReachRule {
           body.name() + " does not fit at its " + post.kind().asString());
       return;
     }
-    final WalkMap map = mapFor(walker, post, walked);
-    if (post.kind() == VaultFixture.BELLRINGER_POST) {
-      site.fixtures(VaultFixture.BELL_PULL).forEach(pull -> toPull(site, map, post, pull));
-    }
+    final WalkMap map = mapFor(walker, post, goals(site, post), walked);
+    pulls(site, post).forEach(pull -> toPull(site, map, post, pull));
+    places(site, post).forEach(place -> toPlace(site, map, post, place, body));
+  }
+
+  private static List<AuditFixture> pulls(final AuditSite site, final AuditFixture post) {
+    return post.kind() == VaultFixture.BELLRINGER_POST
+        ? site.fixtures(VaultFixture.BELL_PULL)
+        : List.of();
+  }
+
+  private static List<AuditFixture> places(final AuditSite site, final AuditFixture post) {
+    final List<AuditFixture> places = new ArrayList<>();
     if (post.kind() == VaultFixture.TURNKEY_POST || post.kind() == VaultFixture.BARRACKS) {
-      site.fixtures(VaultFixture.ROUTE).forEach(route -> toPlace(site, map, post, route, body));
+      places.addAll(site.fixtures(VaultFixture.ROUTE));
     }
     if (post.kind() != VaultFixture.BOSS_POST) {
-      final List<AuditFixture> entrance = site.fixtures(VaultFixture.ENTRANCE);
-      entrance.forEach(door -> toPlace(site, map, post, door, body));
+      places.addAll(site.fixtures(VaultFixture.ENTRANCE));
     }
+    return places;
+  }
+
+  private static List<Near> goals(final AuditSite site, final AuditFixture post) {
+    final List<Near> goals = new ArrayList<>();
+    pulls(site, post).forEach(pull -> goals.add(Near.around(pull, PULL_REACH)));
+    places(site, post).forEach(place -> goals.add(Near.around(place, PLACE_REACH)));
+    return goals;
   }
 
   private static WalkMap mapFor(
-      final Walker walker, final AuditFixture post, final Map<int[], WalkMap> walked) {
+      final Walker walker,
+      final AuditFixture post,
+      final List<Near> goals,
+      final Map<int[], WalkMap> walked) {
     final int[] at = {post.x(), post.y(), post.z()};
     for (final Map.Entry<int[], WalkMap> known : walked.entrySet()) {
       if (known.getValue().reaches(at[0], at[1], at[2])
@@ -68,14 +89,14 @@ final class MobReachRule {
         return known.getValue();
       }
     }
-    final WalkMap map = walker.from(at[0], at[1], at[2]);
+    final WalkMap map = walker.untilReached(List.of(at), goals);
     walked.put(at, map);
     return map;
   }
 
   private static void toPull(
       final AuditSite site, final WalkMap map, final AuditFixture post, final AuditFixture pull) {
-    if (!map.reachesNear(pull.x(), pull.y(), pull.z(), PULL_REACH, PULL_REACH, PULL_REACH)) {
+    if (!Near.around(pull, PULL_REACH).reachedBy(map)) {
       site.report(
           AuditRule.MOB_REACH,
           pull.x(),
@@ -97,7 +118,7 @@ final class MobReachRule {
       final AuditFixture post,
       final AuditFixture place,
       final Body body) {
-    if (!map.reachesNear(place.x(), place.y(), place.z(), 1, 1, 1)) {
+    if (!Near.around(place, PLACE_REACH).reachedBy(map)) {
       site.report(
           AuditRule.MOB_REACH,
           post.x(),

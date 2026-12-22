@@ -32,7 +32,7 @@ Three things had to be decided: how to model a walk, where the block shapes come
 - A new block in a template with a shape other than a full cube needs a line in `BlockShapes`. The gametest fails until it has one.
 - Gap jumps are not modelled. A sprint jump over a pit is a real route that the walker does not see, so a barrier check can pass where a skilled player gets across.
 - A gap that fits a body only off centre, on neither a quarter nor a half block, reads as blocked. No shipped shape does this.
-- The real site check takes about three minutes in CI, loading only the chunks of the sites it audits, and it is the slowest test in the suite.
+- The real site check loads only the chunks of the sites it audits. The server copies each site and two worker threads walk the copies. It is the slowest test in the suite.
 - Placing a structure in the world joins panes, bars, fences and walls to their neighbours. The template check joins them the same way before it walks, so a row of panes is a wall there too.
 - A site's terrain depends on the test world's seed, so a site found on one seed says nothing direct about another. The range of sites is what gives the confidence.
 - Rooms are found by shape: a floor of at least three by three with three blocks of clearance, that no walk reaches. A small sealed void is not reported, and a large one is, until it is tagged.
@@ -51,6 +51,6 @@ Templates carried about 7,900 exemptions that excused nothing. Most came from ta
 
 ## Update: the site check is back
 
-`SiteCheckGameTest` checks real sites again, in about three minutes. It finds each site with the game's own placement and `createStructureStart`, so the search generates no chunks, then loads only the chunks of three sites at a time. It checks the world built the start the search planned, audits it, and fails if it audited fewer sites than it found. `AuditOverworld` is now `AuditWorld`, which builds the overworld and the Nether with the server's seed, and the `GeneratorOptions` access widener is back so the batch can turn structures on. It has no known faults list. ADR 0078 covers what it found and how sites are chosen.
+`SiteCheckGameTest` checks real sites again. It finds each site with the game's own placement and `createStructureStart`, so the search generates no chunks, then loads only the chunks of three sites at a time. It checks the world built the start the search planned, audits it, and fails if it audited fewer sites than it found. `AuditOverworld` is now `AuditWorld`, which builds the overworld and the Nether with the server's seed, and the `GeneratorOptions` access widener is back so the batch can turn structures on. It has no known faults list. ADR 0078 covers what it found and how sites are chosen.
 
 In the world, the steps check starts from any ground a player can reach, because a jump across natural terrain on the way is not the structure's fault. A jump onto the structure itself still fails.

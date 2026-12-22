@@ -60,14 +60,19 @@ final class ReachRule {
     if (site.waysIn().isEmpty()) {
       return;
     }
-    final WalkMap stepped = new Walker(open, Body.PLAYER, Stride.STEPS_ONLY).from(stepStarts(site));
-    for (final AuditFixture entrance : site.fixtures(VaultFixture.ENTRANCE)) {
-      if (!stepped.reachesNear(entrance.x(), entrance.y(), entrance.z(), 0, 1, 1)) {
+    final List<Near> doors =
+        site.fixtures(VaultFixture.ENTRANCE).stream()
+            .map(entrance -> new Near(entrance.x(), entrance.y(), entrance.z(), 0, 1, 1))
+            .toList();
+    final WalkMap stepped =
+        new Walker(open, Body.PLAYER, Stride.STEPS_ONLY).untilReached(stepStarts(site), doors);
+    for (final Near door : doors) {
+      if (!door.reachedBy(stepped)) {
         site.report(
             AuditRule.ENTRANCE_STEPS,
-            entrance.x(),
-            entrance.y(),
-            entrance.z(),
+            door.x(),
+            door.y(),
+            door.z(),
             "the door can only be reached by jumping, not by walking up steps");
       }
     }

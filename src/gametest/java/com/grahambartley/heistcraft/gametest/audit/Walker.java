@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.concurrent.CancellationException;
+import java.util.function.LongPredicate;
 
 public final class Walker {
 
@@ -59,11 +61,32 @@ public final class Walker {
   }
 
   public WalkMap from(final List<int[]> cells) {
+    return walk(standings(cells), node -> false);
+  }
+
+  WalkMap untilReached(final List<int[]> cells, final List<Near> goals) {
+    final List<Near> left = new ArrayList<>(goals);
+    final LongOpenHashSet checked = new LongOpenHashSet();
+    final WalkMap map =
+        walk(
+            standings(cells),
+            node -> {
+              final long cell = cellOf(node);
+              if (checked.add(cell)) {
+                left.removeIf(goal -> goal.holds(cell));
+              }
+              return left.isEmpty();
+            });
+    map.keepOnlyCells();
+    return map;
+  }
+
+  private List<Long> standings(final List<int[]> cells) {
     final List<Long> starts = new ArrayList<>();
     for (final int[] cell : cells) {
       standing(cell[0], cell[1], cell[2]).ifPresent(starts::add);
     }
-    return walk(starts);
+    return starts;
   }
 
   public WalkMap pocketFrom(final long start, final LongOpenHashSet known) {
@@ -80,10 +103,11 @@ public final class Walker {
         expand(node, seen, queue, map);
       }
     }
+    map.forgetSettled();
     return map;
   }
 
-  private WalkMap walk(final List<Long> starts) {
+  private WalkMap walk(final List<Long> starts, final LongPredicate done) {
     final WalkMap map = new WalkMap();
     final LongOpenHashSet seen = map.nodes();
     final LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
@@ -93,8 +117,13 @@ public final class Walker {
       }
     }
     while (!queue.isEmpty()) {
-      expand(queue.dequeueLong(), seen, queue, map);
+      final long node = queue.dequeueLong();
+      expand(node, seen, queue, map);
+      if (done.test(node)) {
+        break;
+      }
     }
+    map.forgetSettled();
     return map;
   }
 
@@ -155,6 +184,9 @@ public final class Walker {
       final LongOpenHashSet seen,
       final LongArrayFIFOQueue queue,
       final WalkMap map) {
+    if (Thread.currentThread().isInterrupted()) {
+      throw new CancellationException("The walk was stopped");
+    }
     final int x = nodeX(from);
     final int z = nodeZ(from);
     final int feet = nodeFeet(from);

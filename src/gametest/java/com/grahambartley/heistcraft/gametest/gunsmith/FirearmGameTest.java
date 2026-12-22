@@ -1,5 +1,19 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.BODY;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.FLIGHT_TICKS;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.HEAD;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.ROOMY_HEALTH;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.TARGET;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.TEMPLATE;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.facingAway;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.fireAt;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.loaded;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.restorePvp;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.roomy;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.setPvp;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.shooter;
+
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
@@ -8,16 +22,13 @@ import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.shared.guns.api.GunContents;
-import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunShooting;
-import com.grahambartley.shared.guns.api.GunStat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -36,29 +47,19 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
 public final class FirearmGameTest implements FabricGameTest {
 
-  private static final String TEMPLATE = "heistcraft:frame_pad";
   private static final String BATCH = "firearm-damage";
   private static final String DOUBLED_BATCH = "firearm-doubled-gun-damage";
   private static final String MEND_BATCH = "firearm-mending";
   private static final String RELOAD_BATCH = "firearm-reload";
   private static final String PVP_ON_BATCH = "firearm-pvp-on";
   private static final String PVP_OFF_BATCH = "firearm-pvp-off";
-  private static final BlockPos SHOOTER = new BlockPos(4, 1, 1);
-  private static final BlockPos TARGET = new BlockPos(4, 1, 3);
-  private static final float ROOMY_HEALTH = 1000.0F;
-  private static final int FLIGHT_TICKS = 5;
   private static final int TICK_LIMIT = 40;
   private static final int RELOAD_TICK_LIMIT = 100;
-  private static final double BODY = 0.5;
-  private static final double HEAD = 0.9;
   private static final int DOUBLED = 200;
   private static final int BAILIFF_PISTOL_SHOTS = 15;
   private static final int JOIN_PROTECTION_TICKS = 60;
@@ -73,28 +74,16 @@ public final class FirearmGameTest implements FabricGameTest {
           new Target("turnkey", VaultEnemies.TURNKEY, 2, 0.0),
           new Target("bailiff", VaultEnemies.BAILIFF, 14, 4.0));
 
-  private static boolean steady;
   private static int previousGunDamage = HeistCraftConfig.DEFAULT.guns().gunDamage();
-
-  static {
-    GunEvents.STATS.register(
-        (holder, gun, stats) ->
-            steady
-                ? stats
-                    .with(GunStat.AIMED_SPREAD, 0.0)
-                    .with(GunStat.HIP_SPREAD, 0.0)
-                    .with(GunStat.MOVING_SPREAD, 0.0)
-                : stats);
-  }
 
   @BeforeBatch(batchId = BATCH)
   public void holdSteady(final ServerWorld world) {
-    steady = true;
+    FirearmTestSupport.holdSteady();
   }
 
   @AfterBatch(batchId = BATCH)
   public void letGo(final ServerWorld world) {
-    steady = false;
+    FirearmTestSupport.letGo();
   }
 
   @BeforeBatch(batchId = DOUBLED_BATCH)
@@ -117,57 +106,6 @@ public final class FirearmGameTest implements FabricGameTest {
         .update(now.withGuns(now.guns().withGunDamage(percent)));
   }
 
-  private static ItemStack loaded(final Firearm gun) {
-    final Round round =
-        Round.of(gun.rounds()).stream().filter(Round::standard).findFirst().orElseThrow();
-    final ItemStack stack = new ItemStack(Gunsmithing.gun(gun));
-    GunContents.loaded(new ItemStack(Gunsmithing.round(round)), List.of()).putIn(stack);
-    return stack;
-  }
-
-  private static ServerPlayerEntity shooter(final TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    final Vec3d at = context.getAbsolute(Vec3d.ofBottomCenter(SHOOTER));
-    player.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
-    return player;
-  }
-
-  private static MobEntity facingAway(
-      final TestContext context, final EntityType<? extends MobEntity> type) {
-    final MobEntity target = context.spawnEntity(type, TARGET);
-    target.setAiDisabled(true);
-    target.refreshPositionAndAngles(target.getX(), target.getY(), target.getZ(), 0.0F, 0.0F);
-    target.setBodyYaw(0.0F);
-    target.setHeadYaw(0.0F);
-    return target;
-  }
-
-  private static MobEntity roomy(
-      final TestContext context, final EntityType<? extends MobEntity> type) {
-    final MobEntity target = facingAway(context, type);
-    target.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(ROOMY_HEALTH);
-    target.setHealth(ROOMY_HEALTH);
-    return target;
-  }
-
-  private static void fireAt(
-      final TestContext context,
-      final ServerPlayerEntity shooter,
-      final Firearm gun,
-      final MobEntity target,
-      final double height) {
-    final Box body = target.getBoundingBox();
-    shooter.lookAt(
-        EntityAnchorArgumentType.EntityAnchor.EYES,
-        new Vec3d(body.getCenter().x, body.minY + body.getLengthY() * height, body.minZ));
-    final ItemStack stack = loaded(gun);
-    shooter.setStackInHand(Hand.MAIN_HAND, stack);
-    context.assertEquals(
-        GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
-        GunShooting.Outcome.FIRED,
-        "the outcome of a clean loaded shot from the " + gun.id());
-  }
-
   private static float afterArmour(final MobEntity target, final double blow) {
     return DamageUtil.getDamageLeft(
         target,
@@ -184,7 +122,7 @@ public final class FirearmGameTest implements FabricGameTest {
       final double height,
       final double blow) {
     final ServerPlayerEntity shooter = shooter(context);
-    context.runAtTick(1, () -> fireAt(context, shooter, gun, target, height));
+    context.runAtTick(1, () -> fireAt(context, shooter, loaded(gun), target, height));
     context.runAtTick(
         1 + FLIGHT_TICKS,
         () -> {
@@ -284,7 +222,7 @@ public final class FirearmGameTest implements FabricGameTest {
           () -> {
             context.assertTrue(
                 target.isAlive(), "the " + name + " stands after " + fired + " shots");
-            fireAt(context, shooter, Firearm.SERVICE_PISTOL, target, shots[fired]);
+            fireAt(context, shooter, loaded(Firearm.SERVICE_PISTOL), target, shots[fired]);
           });
     }
     context.runAtTick(
@@ -315,13 +253,6 @@ public final class FirearmGameTest implements FabricGameTest {
     dropsAfter(context, VaultEnemies.BAILIFF, shots);
   }
 
-  private static boolean previousPvp = true;
-
-  private static void setPvp(final ServerWorld world, final boolean pvp) {
-    previousPvp = world.getServer().isPvpEnabled();
-    world.getServer().setPvpEnabled(pvp);
-  }
-
   @BeforeBatch(batchId = PVP_ON_BATCH)
   public void pvpOn(final ServerWorld world) {
     holdSteady(world);
@@ -330,7 +261,7 @@ public final class FirearmGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = PVP_ON_BATCH)
   public void pvpOnDone(final ServerWorld world) {
-    world.getServer().setPvpEnabled(previousPvp);
+    restorePvp(world);
     letGo(world);
   }
 
@@ -342,7 +273,7 @@ public final class FirearmGameTest implements FabricGameTest {
 
   @AfterBatch(batchId = PVP_OFF_BATCH)
   public void pvpOffDone(final ServerWorld world) {
-    world.getServer().setPvpEnabled(previousPvp);
+    restorePvp(world);
     letGo(world);
   }
 
@@ -361,19 +292,7 @@ public final class FirearmGameTest implements FabricGameTest {
         });
     final long ready = JOIN_PROTECTION_TICKS + 2;
     context.runAtTick(
-        ready,
-        () -> {
-          final Box body = target.getBoundingBox();
-          shooter.lookAt(
-              EntityAnchorArgumentType.EntityAnchor.EYES,
-              new Vec3d(body.getCenter().x, body.minY + body.getLengthY() * BODY, body.minZ));
-          final ItemStack stack = loaded(Firearm.SERVICE_PISTOL);
-          shooter.setStackInHand(Hand.MAIN_HAND, stack);
-          context.assertEquals(
-              GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
-              GunShooting.Outcome.FIRED,
-              "the outcome of a clean loaded shot at a player");
-        });
+        ready, () -> fireAt(context, shooter, loaded(Firearm.SERVICE_PISTOL), target, BODY));
     context.runAtTick(
         ready + FLIGHT_TICKS,
         () -> {

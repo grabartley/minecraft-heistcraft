@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "没有新的罪行被目击时，通缉等级下降一级所需的游戏天数。",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "小队间隔分钟",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "向通缉等级为 3 的玩家派出赏金小队的现实分钟间隔。",
+  "heistcraft.command.status.gore": "血腥：断肢 %s，玩家可断肢 %s",
+  "heistcraft.config.section.gore": "血腥",
+  "heistcraft.config.section.gore.description": "此世界中的身体是否会失去部位。",
+  "heistcraft.config.option.gore.dismembermentEnabled": "断肢",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "攻击是否会打断手臂、腿或头部。关闭后，身体只会流血。",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "玩家可断肢",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "玩家是否也会失去身体部位。来自其他玩家的攻击还需要开启 PvP。",
   "heistcraft.fence.wanted_notice": "撕下的通缉令",
   "heistcraft.fence.wanted_notice.description": "购买后你的通缉等级降低一级",
   "heistcraft.hud.heat.source.explosive": "有东西爆炸了"

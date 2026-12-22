@@ -10,6 +10,7 @@ import com.grahambartley.heistcraft.config.BuiltInLockConfig;
 import com.grahambartley.heistcraft.config.CamouflageConfig;
 import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.GateLeverConfig;
+import com.grahambartley.heistcraft.config.GoreConfig;
 import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.HatchConfig;
 import com.grahambartley.heistcraft.config.HeistConfig;
@@ -83,7 +84,8 @@ class SyncServerConfigPayloadTest {
             .withLocksmith(new LocksmithConfig(false, false, false, 4))
             .withHeists(new HeistConfig(7, 250, 150, false, 45, false))
             .withGuns(new GunConfig(250, false, true))
-            .withWanted(new WantedConfig(false, false, 9, 45)));
+            .withWanted(new WantedConfig(false, false, 9, 45))
+            .withGore(new GoreConfig(false, false)));
   }
 
   private static HeistCraftConfig roundTrip(final HeistCraftConfig config) {

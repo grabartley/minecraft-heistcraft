@@ -12,11 +12,11 @@ public final class OptionLabels {
   private OptionLabels() {}
 
   public static String optionKey(final ConfigOption<?> option) {
-    return OPTION_PREFIX + option.id();
+    return option.texts().label();
   }
 
   public static String optionDescriptionKey(final ConfigOption<?> option) {
-    return optionKey(option) + DESCRIPTION_SUFFIX;
+    return option.texts().description();
   }
 
   public static String sectionKey(final ConfigSection<?> section) {
@@ -33,6 +33,10 @@ public final class OptionLabels {
 
   public static Text choice(final String choice) {
     return Text.translatable(choiceKey(choice));
+  }
+
+  public static Text choice(final ConfigOption<?> option, final String choice) {
+    return Text.translatable(option.texts().choice(choice));
   }
 
   public static Text option(final ConfigOption<?> option) {

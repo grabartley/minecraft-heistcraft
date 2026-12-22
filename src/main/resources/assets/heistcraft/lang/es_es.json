@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "Días de juego sin un nuevo delito visto hasta que el nivel de búsqueda baja uno.",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutos entre partidas",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Minutos reales entre las partidas enviadas contra un jugador con nivel de búsqueda 3.",
+  "heistcraft.command.status.gore": "Sangre: desmembramiento %s, jugadores mutilables %s",
+  "heistcraft.config.section.gore": "Sangre",
+  "heistcraft.config.section.gore.description": "Si los cuerpos pueden perder partes en este mundo.",
+  "heistcraft.config.option.gore.dismembermentEnabled": "Desmembramiento",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "Si un golpe puede arrancar un brazo, una pierna o la cabeza. Apagado, los cuerpos solo sangran.",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "Jugadores mutilables",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "Si los jugadores también pueden perder partes. El golpe de otro jugador necesita además el PvP.",
   "heistcraft.fence.wanted_notice": "Cartel de búsqueda roto",
   "heistcraft.fence.wanted_notice.description": "Comprarlo baja uno tu nivel de búsqueda",
   "heistcraft.hud.heat.source.explosive": "Algo ha explotado"

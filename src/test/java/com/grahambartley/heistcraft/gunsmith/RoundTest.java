@@ -48,6 +48,13 @@ class RoundTest {
 
   @ParameterizedTest
   @EnumSource(Round.class)
+  @DisplayName("exactly the hollow points are hollow points, and their name says so")
+  void hollowPoint(final Round round) {
+    assertEquals(round.id().startsWith("hollow_point_"), round.hollowPoint());
+  }
+
+  @ParameterizedTest
+  @EnumSource(Round.class)
   @DisplayName("every round id ends with its kind's word")
   void ids(final Round round) {
     final String suffix = round.kind() == RoundKind.SHELL ? "_shell" : "_round";

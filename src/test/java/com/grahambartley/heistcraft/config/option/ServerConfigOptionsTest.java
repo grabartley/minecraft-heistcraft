@@ -39,7 +39,8 @@ class ServerConfigOptionsTest {
             FenceOptions.section(),
             HeistOptions.section(),
             GunOptions.section(),
-            WantedOptions.section()),
+            WantedOptions.section(),
+            GoreOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -66,7 +67,8 @@ class ServerConfigOptionsTest {
             + FenceOptions.options().size()
             + HeistOptions.options().size()
             + GunOptions.options().size()
-            + WantedOptions.options().size(),
+            + WantedOptions.options().size()
+            + GoreOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -221,7 +223,9 @@ class ServerConfigOptionsTest {
             "wanted.wantedEnabled",
             "wanted.bountyPartiesEnabled",
             "wanted.wantedDecayDays",
-            "wanted.bountyIntervalMinutes"),
+            "wanted.bountyIntervalMinutes",
+            "gore.dismembermentEnabled",
+            "gore.playersCanBeMaimed"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

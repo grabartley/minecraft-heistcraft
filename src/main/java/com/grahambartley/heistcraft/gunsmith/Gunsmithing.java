@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.enums.NoteBlockInstrument;
@@ -132,6 +133,21 @@ public final class Gunsmithing {
 
   public static Item round(final Round round) {
     return require(ROUNDS.get(round));
+  }
+
+  public static Optional<Firearm> firearmOf(final Item item) {
+    return keyOf(GUNS, item);
+  }
+
+  public static Optional<Round> roundOf(final Item item) {
+    return keyOf(ROUNDS, item);
+  }
+
+  private static <K> Optional<K> keyOf(final Map<K, Item> items, final Item item) {
+    return items.entrySet().stream()
+        .filter(entry -> entry.getValue() == item)
+        .map(Map.Entry::getKey)
+        .findFirst();
   }
 
   public static RecipeType<GunsmithingRecipe> recipeType() {

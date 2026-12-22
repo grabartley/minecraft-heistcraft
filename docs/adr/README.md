@@ -98,6 +98,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0095](0095-vault-interiors-roll-from-room-sockets.md) | Vault interiors roll from room sockets |
 | [0096](0096-per-watcher-awareness-replaces-instant-sight.md) | Per-watcher awareness replaces instant sight |
 | [0097](0097-wanted-levels-are-a-record-per-player-fed-by-witnesses.md) | Wanted levels are a record per player, fed by witnesses |
+| [0098](0098-lost-parts-roll-on-the-shared-gore-module.md) | Lost parts roll by HeistCraft's own chances on the shared gore module |
 
 ## Writing A New Record
 

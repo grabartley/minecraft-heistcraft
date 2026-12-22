@@ -65,7 +65,7 @@ public final class OptionWidgets {
 
   private static <S> ClickableWidget cycle(
       final ChoiceOption<S> option, final ConfigDraft<S> draft, final int width, final int height) {
-    return CyclingButtonWidget.builder(OptionLabels::choice)
+    return CyclingButtonWidget.<String>builder(choice -> OptionLabels.choice(option, choice))
         .values(option.choices())
         .initially(draft.valueOf(option))
         .omitKeyText()

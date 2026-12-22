@@ -6,7 +6,11 @@ import java.util.function.Function;
 import net.minecraft.text.Text;
 
 public record ChoiceOption<S>(
-    String id, List<String> choices, Function<S, String> reader, BiFunction<S, String, S> writer)
+    String id,
+    OptionTexts texts,
+    List<String> choices,
+    Function<S, String> reader,
+    BiFunction<S, String, S> writer)
     implements ConfigOption<S> {
 
   public static final String NOT_A_CHOICE_KEY = "heistcraft.config.not_a_choice";
@@ -17,6 +21,14 @@ public record ChoiceOption<S>(
     if (choices.isEmpty()) {
       throw new IllegalArgumentException("Option " + id + " has nothing to choose from");
     }
+  }
+
+  public ChoiceOption(
+      final String id,
+      final List<String> choices,
+      final Function<S, String> reader,
+      final BiFunction<S, String, S> writer) {
+    this(id, OptionTexts.of(id), choices, reader, writer);
   }
 
   public String read(final S subject) {

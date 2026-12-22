@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "Игровые дни без нового замеченного преступления, после которых уровень розыска падает на один.",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "Минут между отрядами",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Реальные минуты между отрядами, посланными за игроком с уровнем розыска 3.",
+  "heistcraft.command.status.gore": "Расчленение: включено %s, для игроков %s",
+  "heistcraft.config.section.gore": "Расчленение",
+  "heistcraft.config.section.gore.description": "Могут ли тела терять части в этом мире.",
+  "heistcraft.config.option.gore.dismembermentEnabled": "Расчленение",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "Может ли удар лишить руки, ноги или головы. Если выключить, тела только кровоточат.",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "Игроков можно калечить",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "Могут ли игроки тоже терять части тела. Для удара другого игрока нужен ещё и PvP.",
   "heistcraft.fence.wanted_notice": "Сорванное объявление о розыске",
   "heistcraft.fence.wanted_notice.description": "Покупка снижает ваш уровень розыска на один",
   "heistcraft.hud.heat.source.explosive": "Что-то взорвалось"

@@ -1,7 +1,5 @@
 package com.grahambartley.heistcraft.vault.site;
 
-import com.grahambartley.heistcraft.mixin.ServerEntityManagerAccessor;
-import com.grahambartley.heistcraft.mixin.ServerWorldAccessor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -9,7 +7,6 @@ import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.entity.EntityTrackingStatus;
 
 public final class SiteChunks {
 
@@ -46,16 +43,6 @@ public final class SiteChunks {
       }
     }
     return true;
-  }
-
-  // isChunkLoaded(long) only means the entity data is read. Lookups and ENTITY_LOAD wait for the
-  // chunk's tracking status, which Minecraft updates later on the main thread.
-  public static boolean entitiesLoaded(final ServerWorld world, final ChunkPos chunk) {
-    final EntityTrackingStatus status =
-        ((ServerEntityManagerAccessor) ((ServerWorldAccessor) world).heistCraft$entityManager())
-            .heistCraft$trackingStatuses()
-            .get(chunk.toLong());
-    return world.isChunkLoaded(chunk.toLong()) && status != null && status.shouldTrack();
   }
 
   public static void request(final ServerWorld world, final ChunkPos chunk) {

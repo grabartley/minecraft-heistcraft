@@ -4,7 +4,6 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
-import com.grahambartley.heistcraft.gametest.HiddenChunkEntities;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
@@ -28,6 +27,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.world.InteriorRebuild;
 import com.grahambartley.heistcraft.vault.world.PendingRoomRescues;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
+import com.grahambartley.shared.chunks.ChunkEntities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -625,7 +625,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final ServerWorld world = context.getWorld();
     final Rolled rolled = armedForAMove(world, 240);
     final ChunkPos chunk = new ChunkPos(rolled.site().sockets().getFirst().box().getCenter());
-    final boolean entitiesLoaded = SiteChunks.entitiesLoaded(world, chunk);
+    final boolean entitiesLoaded = ChunkEntities.shown(world, chunk);
     InteriorRebuild.rebuildIn(world, rolled.site(), chunk);
     final Optional<Long> waiting = PendingRoomRescues.of(world).siteFor(chunk);
     rolled.rig().remove();
@@ -666,7 +666,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final ChunkPos gone = new ChunkPos(rolled.site().entrance());
     final PendingRoomRescues pending = PendingRoomRescues.of(world);
     pending.expect(loaded, rolled.site().key());
-    final boolean entitiesLoaded = SiteChunks.entitiesLoaded(world, loaded);
+    final boolean entitiesLoaded = ChunkEntities.shown(world, loaded);
     PendingRoomRescues.forgetLoaded(world);
     final boolean loadedForgotten = pending.siteFor(loaded).isEmpty();
     rolled.rig().remove();
@@ -687,7 +687,7 @@ public final class VaultRerollGameTest implements FabricGameTest {
     final PendingRoomRescues pending = PendingRoomRescues.of(world);
     pending.expect(here, rolled.site().key());
     final boolean waitingWhileHidden =
-        HiddenChunkEntities.during(
+        ChunkEntities.whileHidden(
             world,
             here,
             () -> {
@@ -695,9 +695,43 @@ public final class VaultRerollGameTest implements FabricGameTest {
               return pending.siteFor(here).isPresent();
             });
     rolled.rig().remove();
+    PendingRoomRescues.forgetLoaded(world);
     context.assertTrue(
         waitingWhileHidden,
-        "A room should keep waiting while its chunk has read its items but not shown them");
+        "A room should keep waiting while its chunk is hiding its items to unload them");
+    context.assertTrue(
+        pending.siteFor(here).isEmpty(), "The room should stop waiting once its vault is gone");
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = HIDDEN_BATCH, tickLimit = LIMIT)
+  public void aRoomRebuiltWhileItsItemsAreHiddenWaitsToRescueThem(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final Rolled rolled = armedForAMove(world, 320);
+    final ChunkPos room = new ChunkPos(rolled.site().sockets().getFirst().box().getCenter());
+    TestWaits.when(
+        context,
+        LIMIT - 20,
+        () -> {
+          SiteChunks.request(world, room);
+          return ChunkEntities.shown(world, room);
+        },
+        "The room's chunk should show its entities",
+        () -> {
+          final Optional<Long> waiting =
+              ChunkEntities.whileHidden(
+                  world,
+                  room,
+                  () -> {
+                    InteriorRebuild.rebuildIn(world, rolled.site(), room);
+                    return PendingRoomRescues.of(world).siteFor(room);
+                  });
+          rolled.rig().remove();
+          PendingRoomRescues.forgetLoaded(world);
+          context.assertTrue(
+              waiting.equals(Optional.of(rolled.site().key())),
+              "A room rebuilt while its chunk is hiding its items should wait to rescue them");
+          context.complete();
+        });
   }
 }

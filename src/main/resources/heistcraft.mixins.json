@@ -24,8 +24,6 @@
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
 		"SealedDoorBreakMixin",
-		"ServerEntityManagerAccessor",
-		"ServerWorldAccessor",
 		"ItemEntityAccessor",
 		"SinglePoolElementAccessor",
 		"LostSightMixin",

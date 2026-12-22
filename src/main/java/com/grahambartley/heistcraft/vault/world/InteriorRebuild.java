@@ -12,11 +12,11 @@ import com.grahambartley.heistcraft.vault.roll.InteriorPlan;
 import com.grahambartley.heistcraft.vault.roll.InteriorPlans;
 import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.roll.RoomPick;
-import com.grahambartley.heistcraft.vault.site.SiteChunks;
 import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
+import com.grahambartley.shared.chunks.ChunkEntities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -107,7 +107,7 @@ public final class InteriorRebuild {
     for (final VaultSocket socket : site.sockets()) {
       final Optional<BlockBox> clip = clipped(socket.box(), chunk);
       if (clip.isPresent()) {
-        if (SiteChunks.entitiesLoaded(world, chunk)) {
+        if (ChunkEntities.shown(world, chunk)) {
           rescueDroppedItems(world, site, clip.get());
         } else {
           PendingRoomRescues.of(world).expect(chunk, site.key());

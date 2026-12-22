@@ -16,6 +16,7 @@ class GunWoundTest {
     "PUMP_SHOTGUN, SHELL, 0.0, 8, 0.2",
     "PUMP_SHOTGUN, SHELL, 5.0, 5, 0.2",
     "PUMP_SHOTGUN, SILVER_SHELL, 3.0, 8, 0.2",
+    "PUMP_SHOTGUN, RUBBER_SHELL, 3.0, 8, 0.2",
     "PUMP_SHOTGUN, SHELL, 5.01, 8, 0.0",
     "PUMP_SHOTGUN, SHELL, 2.0, 4, 0.0",
     "PUMP_SHOTGUN, BREACHING_SHELL, 2.0, 1, 0.0",
@@ -36,14 +37,22 @@ class GunWoundTest {
       final double distance,
       final int pellets,
       final double chance) {
-    assertEquals(chance, GunWound.of(gun, round, distance, pellets).limbChance());
+    assertEquals(chance, GunWound.of(gun, round, distance, pellets, 1.0).limbChance());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1.0, 0.2", "0.0, 0.0", "0.5, 0.1", "2.0, 0.4"})
+  @DisplayName("a round's own limb chance multiplies the chance of a lost limb")
+  void limbMultiplier(final double multiplier, final double chance) {
+    assertEquals(
+        chance, GunWound.of(Firearm.MARKSMAN_RIFLE, Round.RIFLE, 1.0, 1, multiplier).limbChance());
   }
 
   @ParameterizedTest
   @CsvSource({"HOLLOW_POINT_PISTOL, 0.4", "PISTOL, 0.0", ", 0.0"})
   @DisplayName("a gun from another mod takes limbs only with a hollow point")
   void anotherModsGun(final Round round, final double chance) {
-    assertEquals(new GunWound(chance, 0.0, false), GunWound.of(null, round, 1.0, 8));
+    assertEquals(new GunWound(chance, 0.0, false), GunWound.of(null, round, 1.0, 8, 1.0));
   }
 
   @ParameterizedTest
@@ -51,7 +60,8 @@ class GunWoundTest {
   @DisplayName("only the marksman rifle can take a head, half the time")
   void headChance(final Firearm gun) {
     assertEquals(
-        gun == Firearm.MARKSMAN_RIFLE ? 0.5 : 0.0, GunWound.of(gun, null, 1.0, 8).headChance());
+        gun == Firearm.MARKSMAN_RIFLE ? 0.5 : 0.0,
+        GunWound.of(gun, null, 1.0, 8, 1.0).headChance());
   }
 
   @ParameterizedTest
@@ -63,6 +73,6 @@ class GunWoundTest {
   })
   @DisplayName("blood scatters when more than one pellet of a shotgun lands")
   void scattered(final Firearm gun, final int pellets, final boolean scattered) {
-    assertEquals(scattered, GunWound.of(gun, null, 20.0, pellets).scattered());
+    assertEquals(scattered, GunWound.of(gun, null, 20.0, pellets, 1.0).scattered());
   }
 }

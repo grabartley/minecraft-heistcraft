@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.gore;
 
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.BODY;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.FLIGHT_TICKS;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.HEAD;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.LEG;
@@ -8,6 +9,7 @@ import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.facingAway;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.fireAt;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.loaded;
+import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.lookAt;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.roomy;
 import static com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport.shooter;
 
@@ -22,10 +24,13 @@ import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.shared.gore.api.Bodies;
 import com.grahambartley.shared.gore.api.BodyPart;
+import com.grahambartley.shared.gore.api.GoreEvents;
+import com.grahambartley.shared.gore.api.Spray;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -38,6 +43,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
@@ -46,6 +52,7 @@ import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.test.TestFunction;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 
@@ -58,8 +65,12 @@ public final class DismembermentGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 40;
   private static final int PLAYER_READY = 62;
   private static final Identifier LUCK_PHASE = Identifier.of(HeistCraft.MOD_ID, "test_luck");
+  private static final Identifier SEEN_PHASE = Identifier.of(HeistCraft.MOD_ID, "test_seen");
+  private static final float HURT = 12.0F;
+  private static final float AXE_BLOW = 9.0F;
 
   private enum Luck {
+    UNDER_10_PERCENT(0.0F, 0.1F, 4),
     UNDER_20_PERCENT(0.0F, 0.2F, 8),
     FROM_20_TO_40_PERCENT(0.2F, 0.4F, 8),
     FROM_40_TO_50_PERCENT(0.4F, 0.5F, 4),
@@ -83,6 +94,7 @@ public final class DismembermentGameTest implements FabricGameTest {
   }
 
   private static final Map<UUID, Luck> LUCK = new ConcurrentHashMap<>();
+  private static final Map<UUID, Optional<Spray>> SPRAYED = new ConcurrentHashMap<>();
 
   private static GoreConfig previousGore = GoreConfig.DEFAULT;
 
@@ -92,6 +104,13 @@ public final class DismembermentGameTest implements FabricGameTest {
         LUCK_PHASE, (victim, source, dealt, taken, blocked) -> deal(victim));
     ServerLivingEntityEvents.AFTER_DEATH.addPhaseOrdering(LUCK_PHASE, Event.DEFAULT_PHASE);
     ServerLivingEntityEvents.AFTER_DEATH.register(LUCK_PHASE, (victim, source) -> deal(victim));
+    GoreEvents.SPRAY.addPhaseOrdering(Event.DEFAULT_PHASE, SEEN_PHASE);
+    GoreEvents.SPRAY.register(
+        SEEN_PHASE,
+        (victim, source, spray) -> {
+          SPRAYED.put(victim.getUuid(), spray);
+          return spray;
+        });
   }
 
   private static void deal(final LivingEntity victim) {
@@ -118,6 +137,7 @@ public final class DismembermentGameTest implements FabricGameTest {
     FirearmTestSupport.restorePvp(world);
     FirearmTestSupport.letGo();
     LUCK.clear();
+    SPRAYED.clear();
   }
 
   private static void setGore(final GoreConfig gore) {
@@ -346,36 +366,123 @@ public final class DismembermentGameTest implements FabricGameTest {
         false);
   }
 
-  private static void shootAPlayersLeg(final TestContext context, final int parts) {
-    final ServerPlayerEntity shooter = shooter(context);
+  private static void chopALeg(
+      final TestContext context, final LivingEntity target, final int parts) {
+    final ServerPlayerEntity axeman = shooter(context);
+    axeman.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+    lookAt(axeman, target, LEG);
+    target.setHealth(HURT);
+    target.damage(context.getWorld().getDamageSources().playerAttack(axeman), AXE_BLOW);
+    context.assertTrue(
+        target.isAlive() && target.getHealth() < HURT, "the axe hurts and does not kill");
+    context.assertEquals(lost(target).size(), parts, "the parts lost to the axe, " + lost(target));
+  }
+
+  private static void chopAHusk(final TestContext context, final int parts) {
+    chopALeg(context, lucky(facingAway(context, EntityType.HUSK), Luck.UNDER_10_PERCENT), parts);
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void anAxeTakesALeg(final TestContext context) {
+    chopAHusk(context, 1);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = OFF_BATCH, tickLimit = TICK_LIMIT)
+  public void anAxeTakesNothingWithDismembermentOff(final TestContext context) {
+    chopAHusk(context, 0);
+  }
+
+  private static TestFunction sprayed(final String name, final Firearm gun, final Spray expected) {
+    return test(
+        BATCH,
+        name,
+        context -> {
+          final MobEntity target = roomy(context, EntityType.HUSK);
+          final ServerPlayerEntity shooter = shooter(context);
+          context.runAtTick(1, () -> fireAt(context, shooter, loaded(gun), target, BODY));
+          context.runAtTick(
+              1 + FLIGHT_TICKS,
+              () -> {
+                context.assertEquals(
+                    SPRAYED.get(target.getUuid()), Optional.of(expected), "the blood drawn");
+                context.complete();
+              });
+        });
+  }
+
+  @CustomTestProvider
+  public Collection<TestFunction> aShotgunScattersBlood() {
+    return List.of(
+        sprayed("shotgunblood", Firearm.PUMP_SHOTGUN, Spray.SCATTER),
+        sprayed("pistolblood", Firearm.SERVICE_PISTOL, Spray.SHOT));
+  }
+
+  private static void onAPlayer(
+      final TestContext context,
+      final String name,
+      final Luck luck,
+      final Consumer<ServerPlayerEntity> body) {
     final ServerPlayerEntity target =
         lucky(
-            ConnectedTestPlayer.join(context, "gore-target")
+            ConnectedTestPlayer.join(context, name)
                 .standingAt(context, TARGET)
                 .inSurvival()
                 .player(),
-            Luck.UNDER_20_PERCENT);
+            luck);
     context.runAtEveryTick(
         () -> {
           if (!target.isRemoved()) {
             target.playerTick();
           }
         });
-    context.runAtTick(
-        PLAYER_READY,
-        () ->
-            fireAt(
-                context,
-                shooter,
-                loaded(Firearm.SERVICE_PISTOL, Round.HOLLOW_POINT_PISTOL),
-                target,
-                LEG));
-    context.runAtTick(
-        PLAYER_READY + FLIGHT_TICKS,
-        () -> {
-          context.assertTrue(target.getHealth() < target.getMaxHealth(), "the shot lands");
-          context.assertEquals(lost(target).size(), parts, "the parts the player lost");
+    context.runAtTick(PLAYER_READY, () -> body.accept(target));
+  }
+
+  private static void chopAPlayer(final TestContext context, final int parts) {
+    onAPlayer(
+        context,
+        "gore-chopped",
+        Luck.UNDER_10_PERCENT,
+        target -> {
+          chopALeg(context, target, parts);
           ConnectedTestPlayer.finish(context, target);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PLAYERS_BATCH, tickLimit = PLAYER_READY + TICK_LIMIT)
+  public void aPlayerLosesALegToAnAxe(final TestContext context) {
+    chopAPlayer(context, 1);
+  }
+
+  @GameTest(
+      templateName = TEMPLATE,
+      batchId = PLAYERS_OFF_BATCH,
+      tickLimit = PLAYER_READY + TICK_LIMIT)
+  public void anAxeTakesNothingFromASparedPlayer(final TestContext context) {
+    chopAPlayer(context, 0);
+  }
+
+  private static void shootAPlayersLeg(final TestContext context, final int parts) {
+    final ServerPlayerEntity shooter = shooter(context);
+    onAPlayer(
+        context,
+        "gore-shot",
+        Luck.UNDER_20_PERCENT,
+        target -> {
+          fireAt(
+              context,
+              shooter,
+              loaded(Firearm.SERVICE_PISTOL, Round.HOLLOW_POINT_PISTOL),
+              target,
+              LEG);
+          context.waitAndRun(
+              FLIGHT_TICKS,
+              () -> {
+                context.assertTrue(target.getHealth() < target.getMaxHealth(), "the shot lands");
+                context.assertEquals(lost(target).size(), parts, "the parts the player lost");
+                ConnectedTestPlayer.finish(context, target);
+              });
         });
   }
 

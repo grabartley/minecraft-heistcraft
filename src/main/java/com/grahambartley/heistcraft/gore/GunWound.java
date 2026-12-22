@@ -16,9 +16,10 @@ public record GunWound(double limbChance, double headChance, boolean scattered) 
       @Nullable final Firearm gun,
       @Nullable final Round round,
       final double distance,
-      final int pellets) {
+      final int pellets,
+      final double limbMultiplier) {
     return new GunWound(
-        limbChance(gun, round, distance, pellets),
+        limbChance(gun, round, distance, pellets) * limbMultiplier,
         gun == Firearm.MARKSMAN_RIFLE ? HEAD_CHANCE : 0.0,
         gun == Firearm.PUMP_SHOTGUN && pellets > 1);
   }

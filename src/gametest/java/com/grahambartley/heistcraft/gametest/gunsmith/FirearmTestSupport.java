@@ -102,16 +102,21 @@ public final class FirearmTestSupport {
     return target;
   }
 
+  public static void lookAt(
+      final ServerPlayerEntity player, final LivingEntity target, final double height) {
+    final Box body = target.getBoundingBox();
+    player.lookAt(
+        EntityAnchorArgumentType.EntityAnchor.EYES,
+        new Vec3d(body.getCenter().x, body.minY + body.getLengthY() * height, body.minZ));
+  }
+
   public static void fireAt(
       final TestContext context,
       final ServerPlayerEntity shooter,
       final ItemStack gun,
       final LivingEntity target,
       final double height) {
-    final Box body = target.getBoundingBox();
-    shooter.lookAt(
-        EntityAnchorArgumentType.EntityAnchor.EYES,
-        new Vec3d(body.getCenter().x, body.minY + body.getLengthY() * height, body.minZ));
+    lookAt(shooter, target, height);
     shooter.setStackInHand(Hand.MAIN_HAND, gun);
     context.assertEquals(
         GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),

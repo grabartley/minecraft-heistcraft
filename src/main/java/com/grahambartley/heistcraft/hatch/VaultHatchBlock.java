@@ -25,7 +25,7 @@ public class VaultHatchBlock extends HatchBlock {
                   .group(
                       BlockSetType.CODEC
                           .fieldOf("block_set_type")
-                          .forGetter(VaultHatchBlock::getBlockSetType),
+                          .forGetter(VaultHatchBlock::doorSounds),
                       createSettingsCodec())
                   .apply(instance, VaultHatchBlock::new));
 

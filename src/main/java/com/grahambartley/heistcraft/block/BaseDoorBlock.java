@@ -110,6 +110,11 @@ public abstract class BaseDoorBlock extends DoorBlock implements StructureBlock 
     return new ItemStack(asItem());
   }
 
+  @Override
+  public BlockSetType doorSounds() {
+    return getBlockSetType();
+  }
+
   public BlockState cellState(
       final BlockState state, final DoorStructure structure, final int column, final int row) {
     return state;

@@ -193,7 +193,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   }
 
   public final boolean huntsOnSight(final LivingEntity target) {
-    return isOnAlert() && alertedTo(target);
+    return isOnAlert() && alertedTo(target) && !huntsSomeoneElse(target);
   }
 
   public final boolean alertedTo(final LivingEntity target) {

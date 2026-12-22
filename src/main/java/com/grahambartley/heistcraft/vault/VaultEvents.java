@@ -53,7 +53,7 @@ public final class VaultEvents {
                 }
               });
 
-  public static final Event<SiteChanged> FAILSAFE_STARTED =
+  public static final Event<SiteChanged> FAILSAFE_RAN =
       EventFactory.createArrayBacked(
           SiteChanged.class,
           listeners ->

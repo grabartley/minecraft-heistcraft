@@ -44,6 +44,12 @@ class FenceDealTest {
   }
 
   @Test
+  @DisplayName("lowering a wanted level is no gear sale, so it teaches nothing")
+  void aNoticeTeachesNothing() {
+    assertEquals(0, FenceDeal.of(1, FenceGood.WANTED_NOTICE, 32, 1).xp());
+  }
+
+  @Test
   @DisplayName("a pack sells several items for one price and keeps its count when the price scales")
   void packKeepsItsCount() {
     final FenceDeal caltrops = FenceDeal.gear(GearSale.CALTROPS);

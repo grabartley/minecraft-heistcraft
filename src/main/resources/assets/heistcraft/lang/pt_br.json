@@ -1131,7 +1131,7 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Se granadas e bombas adesivas quebram blocos fora da proteção de um cofre, como TNT.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Explosivos quebram blocos em proteções",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Se granadas e bombas adesivas quebram blocos dentro da proteção de um cofre. A casca e a porta lacrada de um cofre nunca quebram.",
-  "heistcraft.command.status.wanted": "Procurado: níveis %s, caçadores de recompensa %s, cai a cada %s dias",
+  "heistcraft.command.status.wanted": "Procurado: níveis %s, caçadores de recompensa %s, cai a cada %s dias, um grupo a cada %s minutos",
   "heistcraft.config.section.wanted": "Procurado",
   "heistcraft.config.section.wanted.description": "Como os crimes vistos sem máscara perseguem um jogador.",
   "heistcraft.config.option.wanted.wantedEnabled": "Níveis de procurado",

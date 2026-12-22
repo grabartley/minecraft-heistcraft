@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.EntityType;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
@@ -36,10 +38,8 @@ public final class BountyGround {
 
   private BountyGround() {}
 
-  public static boolean allows(final ServerWorld world) {
-    return world.getRegistryKey() != World.NETHER
-        && world.getRegistryKey() != World.END
-        && world.getDifficulty() != Difficulty.PEACEFUL;
+  static boolean allows(final RegistryKey<World> world, final Difficulty difficulty) {
+    return world != World.NETHER && world != World.END && difficulty != Difficulty.PEACEFUL;
   }
 
   public static List<BlockPos> find(
@@ -79,14 +79,15 @@ public final class BountyGround {
   private static Optional<BlockPos> homeIn(
       final ServerWorld world, final ServerPlayerEntity player) {
     final BlockPos chosen = player.getSpawnPointPosition();
-    if (chosen == null) {
-      return world.getRegistryKey() == World.OVERWORLD
-          ? Optional.of(world.getSpawnPos())
-          : Optional.empty();
-    }
-    return player.getSpawnPointDimension() == world.getRegistryKey()
-        ? Optional.of(chosen)
-        : Optional.empty();
+    final GlobalPos respawn =
+        chosen == null
+            ? GlobalPos.create(World.OVERWORLD, world.getSpawnPos())
+            : GlobalPos.create(player.getSpawnPointDimension(), chosen);
+    return homeIn(world.getRegistryKey(), respawn);
+  }
+
+  static Optional<BlockPos> homeIn(final RegistryKey<World> world, final GlobalPos respawn) {
+    return respawn.dimension() == world ? Optional.of(respawn.pos()) : Optional.empty();
   }
 
   private static List<BlockPos> spotsAround(

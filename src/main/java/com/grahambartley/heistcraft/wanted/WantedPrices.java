@@ -12,8 +12,14 @@ public final class WantedPrices {
 
   public static void raise(final TradeOfferList offers) {
     for (final TradeOffer offer : offers) {
-      offer.increaseSpecialPrice(markup(offer.getDisplayedFirstBuyItem().getCount()));
+      final int asked = shown(offer);
+      offer.clearSpecialPrice();
+      offer.setSpecialPrice(asked + markup(asked) - shown(offer));
     }
+  }
+
+  private static int shown(final TradeOffer offer) {
+    return offer.getDisplayedFirstBuyItem().getCount();
   }
 
   static int markup(final int price) {

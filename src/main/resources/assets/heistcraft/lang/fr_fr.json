@@ -1131,7 +1131,7 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Si les grenades et les bombes collantes cassent les blocs hors de la protection d'un coffre, comme la TNT.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Les explosifs cassent les blocs sous protection",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Si les grenades et les bombes collantes cassent les blocs dans la protection d'un coffre. L'enveloppe et la porte scellée d'un coffre ne cassent jamais.",
-  "heistcraft.command.status.wanted": "Recherche : niveaux %s, chasseurs de primes %s, baisse tous les %s jours",
+  "heistcraft.command.status.wanted": "Recherche : niveaux %s, chasseurs de primes %s, baisse tous les %s jours, un groupe toutes les %s minutes",
   "heistcraft.config.section.wanted": "Recherche",
   "heistcraft.config.section.wanted.description": "Comment les crimes vus sans masque poursuivent un joueur.",
   "heistcraft.config.option.wanted.wantedEnabled": "Niveaux de recherche",

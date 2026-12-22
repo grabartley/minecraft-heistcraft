@@ -1131,7 +1131,7 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Ломают ли гранаты и липкие бомбы блоки вне защиты хранилища, как динамит.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Взрывчатка ломает блоки в защите",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Ломают ли гранаты и липкие бомбы блоки внутри защиты хранилища. Оболочка и опечатанная дверь хранилища не ломаются никогда.",
-  "heistcraft.command.status.wanted": "Розыск: уровни %s, охотники за головами %s, спадает каждые %s дн.",
+  "heistcraft.command.status.wanted": "Розыск: уровни %s, охотники за головами %s, спадает каждые %s дн. Отряды каждые %s мин.",
   "heistcraft.config.section.wanted": "Розыск",
   "heistcraft.config.section.wanted.description": "Как преступления, замеченные без маски, преследуют игрока.",
   "heistcraft.config.option.wanted.wantedEnabled": "Уровни розыска",

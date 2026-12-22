@@ -34,11 +34,13 @@ public final class WantedClock {
         });
   }
 
-  static void second(final MinecraftServer server) {
+  public static void second(final MinecraftServer server, final boolean counts) {
     final Sample now = Sample.of(server.getOverworld());
     final long passed = last.map(now::since).orElse(0L);
     last = Optional.of(now);
-    pass(server, passed);
+    if (counts) {
+      pass(server, passed);
+    }
   }
 
   public static void pass(final MinecraftServer server, final long ticks) {

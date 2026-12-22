@@ -37,7 +37,7 @@ public final class WantedLevels {
                 record -> record.seen(act.crime().isGrave(), WantedLook.of(player), at(player)));
           }
         });
-    VaultEvents.FAILSAFE_STARTED.register(WantedLevels::failsafeStarted);
+    VaultEvents.FAILSAFE_RAN.register(WantedLevels::failsafeRan);
     ServerEntityEvents.EQUIPMENT_CHANGE.register(
         (entity, slot, before, after) -> {
           if (entity instanceof ServerPlayerEntity player && player.isAlive()) {
@@ -59,9 +59,7 @@ public final class WantedLevels {
           if (server.getTicks() % TICKS_PER_SECOND != 0) {
             return;
           }
-          if (isOn()) {
-            WantedClock.second(server);
-          }
+          WantedClock.second(server, isOn());
           BountyParties.second(server);
           WantedSync.refresh(server);
         });
@@ -81,7 +79,7 @@ public final class WantedLevels {
     return ServerConfigHolder.current().wanted().wantedEnabled();
   }
 
-  private static void failsafeStarted(final ServerWorld world, final VaultSite site) {
+  private static void failsafeRan(final ServerWorld world, final VaultSite site) {
     for (final ServerPlayerEntity player : world.getPlayers()) {
       if (player.isAlive() && !VaultWards.isExempt(player) && site.warded(player.getBlockPos())) {
         identify(player, record -> record.ranTheFailsafe(WantedLook.of(player), at(player)));

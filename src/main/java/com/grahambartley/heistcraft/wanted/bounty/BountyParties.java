@@ -93,13 +93,16 @@ public final class BountyParties {
 
   public static boolean send(final ServerPlayerEntity player) {
     final ServerWorld world = player.getServerWorld();
-    if (!WatcherSight.seeable(player) || !BountyGround.allows(world)) {
+    if (!WatcherSight.seeable(player)
+        || !BountyGround.allows(world.getRegistryKey(), world.getDifficulty())) {
       return false;
     }
     final List<BlockPos> spots = BountyGround.find(player, PARTY);
-    if (spots.isEmpty()) {
-      return false;
-    }
+    return !spots.isEmpty() && sendTo(player, spots);
+  }
+
+  public static boolean sendTo(final ServerPlayerEntity player, final List<BlockPos> spots) {
+    final ServerWorld world = player.getServerWorld();
     final UUID party = UUID.randomUUID();
     final List<CountingOrderEntity> members = new ArrayList<>();
     for (int at = 0; at < PARTY.size(); at++) {

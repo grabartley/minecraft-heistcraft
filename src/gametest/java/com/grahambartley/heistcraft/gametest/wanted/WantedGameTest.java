@@ -5,10 +5,12 @@ import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.CrimeReports;
 import com.grahambartley.heistcraft.awareness.GolemGrudgeGoal;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.fence.FenceNotice;
 import com.grahambartley.heistcraft.fence.Fences;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
-import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.VaultEvents;
@@ -16,7 +18,9 @@ import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
+import com.grahambartley.heistcraft.wanted.WantedClock;
 import com.grahambartley.heistcraft.wanted.WantedLevels;
+import com.grahambartley.heistcraft.wanted.WantedPrices;
 import com.grahambartley.heistcraft.wanted.WantedRecord;
 import com.grahambartley.heistcraft.wanted.WantedRecords;
 import com.grahambartley.heistcraft.wanted.bounty.BountyParties;
@@ -24,7 +28,9 @@ import com.grahambartley.heistcraft.wanted.bounty.BountyParty;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -32,7 +38,9 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -50,7 +58,9 @@ public final class WantedGameTest implements FabricGameTest {
   private static final String BATCH = "wanted";
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
-  private static final int PARTY_LIMIT = 400;
+  private static final String CLOCK_BATCH = "wanted-clock";
+  private static final float FACING_THE_PLAYER = 90.0f;
+  private static final int SETTLE_TICKS = 8;
 
   private static ServerPlayerEntity player(final TestContext context) {
     return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, LEFT).player();
@@ -144,7 +154,7 @@ public final class WantedGameTest implements FabricGameTest {
             .inSurvival()
             .standingAt(context, VaultTestRig.INSIDE)
             .player();
-    VaultEvents.FAILSAFE_STARTED.invoker().onSiteChanged(context.getWorld(), rig.site());
+    VaultEvents.FAILSAFE_RAN.invoker().onSiteChanged(context.getWorld(), rig.site());
     context.assertEquals(WantedRecord.HUNTED, WantedLevels.of(inside), "In the ward");
     context.assertEquals(WantedRecord.NONE, WantedLevels.of(outside), "Outside the ward");
     rig.finish(outside, inside);
@@ -180,23 +190,122 @@ public final class WantedGameTest implements FabricGameTest {
     ConnectedTestPlayer.finish(context, player);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = PARTY_LIMIT + 40)
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aWeaponUsedOnAVillagerIsACrimeAnywhere(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final VillagerEntity villager = villager(context);
+    villager.setHeadYaw(FACING_THE_PLAYER);
+    strike(villager, player);
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "A bare hand");
+          player.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+          villager.timeUntilRegen = 0;
+          strike(villager, player);
+          context.waitAndRun(
+              SETTLE_TICKS,
+              () -> {
+                context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "A sword");
+                ConnectedTestPlayer.finish(context, player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aBlastThatHurtsAVillagerAlertsWhoeverSeesTheThrower(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final VillagerEntity onlooker = villager(context);
+    onlooker.setHeadYaw(FACING_THE_PLAYER);
+    villager(context).damage(player.getDamageSources().explosion(null, player), 1.0f);
+    context.assertTrue(HeistWatchers.alertedTo(onlooker, player), "The onlooker is alerted");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aDiscountedTradeStillCostsHalfAsMuchAgain(final TestContext context) {
+    final TradeOfferList offers = farmer(context).getOffers();
+    offers.getFirst().setSpecialPrice(-20);
+    WantedPrices.raise(offers);
+    context.assertEquals(
+        2, offers.getFirst().getDisplayedFirstBuyItem().getCount(), "One emerald becomes two");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = CLOCK_BATCH, tickLimit = 40)
+  public void aLevelFallsWithTimeAndTwiceAsFastInHiding(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final MinecraftServer server = player.getServer();
+    final VillagerEntity witness = villager(context);
+    final long day = 24000L;
+
+    sees(witness, player, Crime.FIGHTING);
+    WantedClock.pass(server, 2 * day - 1);
+    context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "Just short of two days");
+    WantedClock.pass(server, 1);
+    context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "Two days");
+
+    sees(witness, player, Crime.FIGHTING);
+    player.setPosition(player.getPos().add(1001.0, 0.0, 0.0));
+    WantedClock.pass(server, day);
+    context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "One day far away");
+
+    player.setPosition(player.getPos().add(-1001.0, 0.0, 0.0));
+    sees(witness, player, Crime.FIGHTING);
+    context.setBlockState(RIGHT, Blocks.PURPLE_BED);
+    player.setSleepingPosition(context.getAbsolutePos(RIGHT));
+    WantedClock.pass(server, day);
+    player.clearSleepingPosition();
+    context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "One day in a safe bed");
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = CLOCK_BATCH + "-off", tickLimit = 40)
+  public void turningWantedLevelsOffHoldsThemStill(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final MinecraftServer server = player.getServer();
+    final ServerWorld overworld = server.getOverworld();
+    final VillagerEntity witness = villager(context);
+    sees(witness, player, Crime.FIGHTING);
+    WantedClock.second(server, true);
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    final HeistCraftConfig config = service.get();
+    final long time = overworld.getTimeOfDay();
+    try {
+      service.update(config.withWanted(config.wanted().withWantedEnabled(false)));
+      context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "Off");
+      sees(witness, player, Crime.KILLING);
+      overworld.setTimeOfDay(time + 24000L * 6);
+      WantedClock.second(server, false);
+      service.update(config);
+      WantedClock.second(server, true);
+      context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "On again, as it was");
+    } finally {
+      service.update(config);
+      overworld.setTimeOfDay(time);
+    }
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aBountyPartyHuntsUntilTheLevelFalls(final TestContext context) {
     final ServerPlayerEntity player = player(context);
+    final ServerPlayerEntity bystander =
+        ConnectedTestPlayer.join(context, "wanted-bystander")
+            .inSurvival()
+            .standingAt(context, LEFT)
+            .player();
     final VillagerEntity witness = villager(context);
     sees(witness, player, Crime.KILLING);
     sees(witness, player, Crime.KILLING);
     context.assertEquals(WantedRecord.HUNTED, WantedLevels.of(player), "Two killings");
-    TestWaits.when(
-        context,
-        PARTY_LIMIT,
-        () -> BountyParties.send(player),
-        "A party should find ground once the land around is loaded",
-        () -> huntedThenLeftAlone(context, player));
-  }
-
-  private static void huntedThenLeftAlone(
-      final TestContext context, final ServerPlayerEntity player) {
+    context.assertTrue(
+        BountyParties.sendTo(
+            player,
+            Stream.of(RIGHT, RIGHT.south(), RIGHT.west(), RIGHT.west().south())
+                .map(context::getAbsolutePos)
+                .toList()),
+        "A party is sent");
     final WantedRecords records = WantedRecords.of(player.getServer());
     final BountyParty party =
         records.parties().stream()
@@ -212,15 +321,21 @@ public final class WantedGameTest implements FabricGameTest {
         members.stream().map(Entity::getType).toList(),
         "The party");
     for (final CountingOrderEntity member : members) {
-      final double away = Math.hypot(member.getX() - player.getX(), member.getZ() - player.getZ());
-      context.assertTrue(away > 62.0 && away < 98.0, "Spawned " + away + " blocks away");
-      context.assertTrue(HeistWatchers.alertedTo(member, player), "He knows who he is after");
+      HeistWatchers.alert(member, bystander);
+      context.assertTrue(member.huntsOnSight(player), "He is after the player");
+      context.assertFalse(member.huntsOnSight(bystander), "And nobody else");
+      context.assertFalse(member.followsWhileAlerted(bystander), "Nor does he follow them");
     }
     WantedLevels.lower(player);
     BountyParties.second(player.getServer());
     context.assertFalse(records.isHunting(party.id()), "The hunt is off");
     context.assertTrue(members.stream().allMatch(Entity::isRemoved), "The party is gone");
-    ConnectedTestPlayer.finish(context, player);
+    ConnectedTestPlayer.leaveWithoutFinishing(context, player);
+    ConnectedTestPlayer.finish(context, bystander);
+  }
+
+  private static void strike(final VillagerEntity villager, final ServerPlayerEntity player) {
+    villager.damage(player.getDamageSources().playerAttack(player), 1.0f);
   }
 
   private static CountingOrderEntity member(final ServerPlayerEntity player, final UUID id) {

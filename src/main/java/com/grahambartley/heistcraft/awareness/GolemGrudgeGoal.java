@@ -37,7 +37,7 @@ public final class GolemGrudgeGoal extends TrackTargetGoal {
   }
 
   private Optional<ServerPlayerEntity> wanted() {
-    if (golem.isPlayerCreated() || !(golem.getWorld() instanceof ServerWorld world)) {
+    if (!(golem.getWorld() instanceof ServerWorld world)) {
       return Optional.empty();
     }
     return world.getPlayers().stream()

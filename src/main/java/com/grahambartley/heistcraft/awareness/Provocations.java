@@ -13,6 +13,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -28,7 +29,7 @@ public final class Provocations {
     GunEvents.FIRED.register(shot -> armed(shot.shooter(), Crime.FIRED_GUN));
     GunEvents.HIT.register(
         (hit, damage) -> {
-          shotAtLocals(hit.shooter(), hit.target());
+          attackedLocal(hit.shooter(), hit.target());
           return damage;
         });
   }
@@ -41,6 +42,9 @@ public final class Provocations {
     if (HeistWatchers.isWatcher(victim) && culprit(source.getAttacker()).isPresent()) {
       final ServerPlayerEntity player = culprit(source.getAttacker()).get();
       commitAgainst(player, victim, Crime.FIGHTING, Weapons.used(source));
+      if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
+        attackedLocal(player, victim);
+      }
       if (!Stuns.isAsleep(victim) && HeistWatchers.notices(victim, player)) {
         HeistWatchers.alert(victim, player);
       }
@@ -52,7 +56,13 @@ public final class Provocations {
       return;
     }
     culprit(source.getAttacker())
-        .ifPresent(player -> commitAgainst(player, victim, Crime.KILLING, true));
+        .ifPresent(
+            player -> {
+              commitAgainst(player, victim, Crime.KILLING, true);
+              if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
+                attackedLocal(player, victim);
+              }
+            });
     HeistWatchers.forget(victim);
   }
 
@@ -68,9 +78,9 @@ public final class Provocations {
             });
   }
 
-  private static void shotAtLocals(final Entity shooter, final Entity target) {
+  private static void attackedLocal(final Entity attacker, final Entity target) {
     if (isLocal(target)) {
-      culprit(shooter)
+      culprit(attacker)
           .ifPresent(player -> HeistWatchers.alertThoseWhoSee(player.getServerWorld(), player));
     }
   }

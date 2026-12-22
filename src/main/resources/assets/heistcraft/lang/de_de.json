@@ -1131,7 +1131,7 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Ob Granaten und Haftbomben außerhalb des Schutzes eines Tresors Blöcke brechen, wie TNT.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Sprengstoff bricht Blöcke im Schutz",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Ob Granaten und Haftbomben im Schutz eines Tresors Blöcke brechen. Hülle und versiegelte Tür eines Tresors brechen nie.",
-  "heistcraft.command.status.wanted": "Fahndung: Stufen %s, Kopfgeldtrupps %s, sinkt alle %s Tage",
+  "heistcraft.command.status.wanted": "Fahndung: Stufen %s, Kopfgeldtrupps %s, sinkt alle %s Tage, ein Trupp alle %s Minuten",
   "heistcraft.config.section.wanted": "Fahndung",
   "heistcraft.config.section.wanted.description": "Wie ohne Maske gesehene Verbrechen einen Spieler verfolgen.",
   "heistcraft.config.option.wanted.wantedEnabled": "Fahndungsstufen",

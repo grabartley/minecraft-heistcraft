@@ -60,7 +60,7 @@ public record FenceDeal(
   }
 
   static int taught(final int level, final FenceGood good, final int emeralds) {
-    return good == FenceGood.LAUNDERED_EMERALDS
+    return good == FenceGood.LAUNDERED_EMERALDS || good == FenceGood.WANTED_NOTICE
         ? 0
         : Math.ceilDiv(emeralds * XP_TO_NEXT_LEVEL[level - 1], TWO_RAIDS_PAY[level - 1]);
   }

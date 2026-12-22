@@ -56,11 +56,11 @@ public final class BailiffEntity extends CountingOrderEntity {
 
   @Override
   public boolean followsWhileAlerted(final ServerPlayerEntity player) {
-    return inHisVault(player);
+    return challenges(player);
   }
 
   public boolean chases(final LivingEntity target) {
-    return alertedTo(target) && inHisVault(target);
+    return alertedTo(target) && challenges(target);
   }
 
   public boolean challenges(final LivingEntity target) {

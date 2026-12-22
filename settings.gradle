@@ -12,7 +12,7 @@ pluginManagement {
 		mavenCentral()
 	}
 	plugins {
-		id 'com.grahambartley.shared.mod' version '0.21.0+1.21.1'
+		id 'com.grahambartley.shared.mod' version '0.21.1+1.21.1'
 	}
 }
 

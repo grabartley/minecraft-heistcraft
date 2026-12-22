@@ -5,6 +5,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
@@ -15,9 +16,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@ExtendWith(MinecraftBootstrapExtension.class)
 class SoundPlayerTest {
 
   private static final Vec3d DOOR = new Vec3d(0.5, 64.5, 0.5);

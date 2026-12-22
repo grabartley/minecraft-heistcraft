@@ -73,7 +73,13 @@ class VanillaMaterialTexturesTest {
   private static final Set<String> KEPT_MOD_TEXTURES =
       Set.of(
           "automatic_door_sensor",
+          "counting_order_crest",
+          "counting_order_lacquer",
+          "heist_papers",
+          "leather",
+          "ledger_eye_iris",
           "reinforced_overlay",
+          "safe_dial",
           "vault_bell_pull",
           "vault_lamp_alarm",
           "vault_lamp_failsafe",
@@ -159,7 +165,15 @@ class VanillaMaterialTexturesTest {
         Arguments.of("iron_hatch", "iron_block"),
         Arguments.of("oak_hatch", "oak_planks"),
         Arguments.of("vault_hatch_inner_inner", "iron_block"),
-        Arguments.of("locksmith_bench", "oak_planks"));
+        Arguments.of("locksmith_bench", "oak_planks"),
+        Arguments.of("combination_safe", "anvil"),
+        Arguments.of("contract_board", "stripped_dark_oak_log"),
+        Arguments.of("gun_rack", "dark_oak_planks"),
+        Arguments.of("gunsmith_bench", "dark_oak_planks"),
+        Arguments.of("plan_board", "packed_mud"),
+        Arguments.of("planning_table", "dark_oak_planks"),
+        Arguments.of("relic_case_top", "gold_block"),
+        Arguments.of("safe_house_bed_head", "white_wool"));
   }
 
   private static Stream<Arguments> quadPanels() {
@@ -206,10 +220,11 @@ class VanillaMaterialTexturesTest {
         definition -> models.addAll(DoorStyleResources.forDefinition(definition).leafPieces()));
     ModHatches.DEFINITIONS.forEach(
         definition -> models.addAll(new DoorStyleResources(definition.name(), null).leafPieces()));
+    models.addAll(HeistPropAssetsTest.models().toList());
     return models.stream();
   }
 
-  private static JsonObject modelAt(final Path file) throws IOException {
+  static JsonObject modelAt(final Path file) throws IOException {
     return new Gson().fromJson(Files.readString(file), JsonObject.class);
   }
 
@@ -241,7 +256,7 @@ class VanillaMaterialTexturesTest {
     };
   }
 
-  private static Stream<JsonElement> elementsOf(final JsonObject model) {
+  static Stream<JsonElement> elementsOf(final JsonObject model) {
     final JsonArray elements = model.getAsJsonArray("elements");
     return elements == null ? Stream.empty() : elements.asList().stream();
   }

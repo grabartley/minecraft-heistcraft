@@ -30,6 +30,11 @@
 | `pet_door_flap` | A small painted flap face |
 | `automatic_door_sensor` | A painted sensor lens |
 | `keyhole_switch_*` | The escutcheon and keyhole. The plate around them is the vanilla block |
+| `counting_order_lacquer`, `counting_order_crest` | The Counting Order's navy paint and its crest. Vanilla has no such paint |
+| `leather` | Harness, bridle and case leather. Vanilla has leather only as an item |
+| `heist_papers` | Blueprints, contracts, maps, notes and brass plaques. Vanilla has no printed paper |
+| `ledger_eye_iris` | The Ledger Eye's lit iris |
+| `safe_dial` | A dial face with 40 marks |
 | `door_hardware` | Hinge, handle, stud, and strap swatches, and metals vanilla lacks: brass, bronze, and dark iron |
 
 Door item sprites stay ours. They are flat icons, as vanilla's own doors have, not surfaces of a block. Wielded items are 3D models that follow this rule, as [ADR 0094](0094-wielded-items-are-3d-models-of-vanilla-textures-and-arms-tiles.md) records.

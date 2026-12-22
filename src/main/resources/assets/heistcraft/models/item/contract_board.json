@@ -1,0 +1,30 @@
+{
+  "parent": "heistcraft:block/contract_board",
+  "display": {
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, -3.5],
+      "scale": [0.5, 0.5, 0.5]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, -1.5],
+      "scale": [0.25, 0.25, 0.25]
+    },
+    "gui": {
+      "rotation": [15, 205, 0],
+      "translation": [2.2, -1.2, 0],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 215, 0],
+      "translation": [1.6, 0, 2.3],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 215, 0],
+      "translation": [1.6, 0, 2.3],
+      "scale": [0.4, 0.4, 0.4]
+    }
+  }
+}

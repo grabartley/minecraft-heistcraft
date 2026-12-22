@@ -1,0 +1,1253 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "heistcraft:block/leather",
+		"leather": "heistcraft:block/leather",
+		"brass": "heistcraft:item/arms/brass"
+	},
+	"elements": [
+		{
+			"name": "cheek",
+			"from": [
+				4.6,
+				26,
+				-4
+			],
+			"to": [
+				4.95,
+				31.2,
+				-2.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						11.05,
+						0.8,
+						11.4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						2.8,
+						0.8,
+						4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						4.6,
+						0.8,
+						4.95,
+						6
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						12,
+						0.8,
+						13.2,
+						6
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						4.6,
+						12,
+						4.95,
+						13.2
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						4.6,
+						2.8,
+						4.95,
+						4
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "blinker",
+			"from": [
+				4.25,
+				28,
+				-6.3
+			],
+			"to": [
+				4.95,
+				30.8,
+				-3.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						11.05,
+						1.2,
+						11.75,
+						4
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						3.6,
+						1.2,
+						6.3,
+						4
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						4.25,
+						1.2,
+						4.95,
+						4
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						9.7,
+						1.2,
+						12.4,
+						4
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						4.25,
+						9.7,
+						4.95,
+						12.4
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						4.25,
+						3.6,
+						4.95,
+						6.3
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "rosette",
+			"from": [
+				4.3,
+				30.2,
+				-3.05
+			],
+			"to": [
+				4.9,
+				31.3,
+				-1.9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						11.1,
+						0.7,
+						11.7,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						1.9,
+						0.7,
+						3.05,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						4.3,
+						0.7,
+						4.9,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						12.95,
+						0.7,
+						14.1,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						4.3,
+						12.95,
+						4.9,
+						14.1
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						4.3,
+						1.9,
+						4.9,
+						3.05
+					],
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"name": "cheek",
+			"from": [
+				11.05,
+				26,
+				-4
+			],
+			"to": [
+				11.4,
+				31.2,
+				-2.8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.6,
+						0.8,
+						4.95,
+						6
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						2.8,
+						0.8,
+						4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						11.05,
+						0.8,
+						11.4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						12,
+						0.8,
+						13.2,
+						6
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						11.05,
+						12,
+						11.4,
+						13.2
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						11.05,
+						2.8,
+						11.4,
+						4
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "blinker",
+			"from": [
+				11.05,
+				28,
+				-6.3
+			],
+			"to": [
+				11.75,
+				30.8,
+				-3.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.25,
+						1.2,
+						4.95,
+						4
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						3.6,
+						1.2,
+						6.3,
+						4
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						11.05,
+						1.2,
+						11.75,
+						4
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						9.7,
+						1.2,
+						12.4,
+						4
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						11.05,
+						9.7,
+						11.75,
+						12.4
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						11.05,
+						3.6,
+						11.75,
+						6.3
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "rosette",
+			"from": [
+				11.1,
+				30.2,
+				-3.05
+			],
+			"to": [
+				11.7,
+				31.3,
+				-1.9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.3,
+						0.7,
+						4.9,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						1.9,
+						0.7,
+						3.05,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						11.1,
+						0.7,
+						11.7,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						12.95,
+						0.7,
+						14.1,
+						1.8
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						11.1,
+						12.95,
+						11.7,
+						14.1
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						11.1,
+						1.9,
+						11.7,
+						3.05
+					],
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"name": "crown",
+			"from": [
+				4.6,
+				31,
+				-3
+			],
+			"to": [
+				11.4,
+				31.4,
+				-1.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.6,
+						0.6,
+						11.4,
+						1
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						1.6,
+						0.6,
+						3,
+						1
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						4.6,
+						0.6,
+						11.4,
+						1
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						13,
+						0.6,
+						14.4,
+						1
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						4.6,
+						13,
+						11.4,
+						14.4
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						4.6,
+						1.6,
+						11.4,
+						3
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "browband",
+			"from": [
+				4.6,
+				29.9,
+				-6.35
+			],
+			"to": [
+				11.4,
+				31,
+				-5.95
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.6,
+						1,
+						11.4,
+						2.1
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						5.95,
+						1,
+						6.35,
+						2.1
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						4.6,
+						1,
+						11.4,
+						2.1
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						9.65,
+						1,
+						10.05,
+						2.1
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						4.6,
+						9.65,
+						11.4,
+						10.05
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						4.6,
+						5.95,
+						11.4,
+						6.35
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "throat",
+			"from": [
+				4.6,
+				25.6,
+				-3.6
+			],
+			"to": [
+				11.4,
+				26,
+				-2.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.6,
+						6,
+						11.4,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						2.6,
+						6,
+						3.6,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						4.6,
+						6,
+						11.4,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						12.4,
+						6,
+						13.4,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						4.6,
+						12.4,
+						11.4,
+						13.4
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						4.6,
+						2.6,
+						11.4,
+						3.6
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "noseband_top",
+			"from": [
+				5.6,
+				31,
+				-9.4
+			],
+			"to": [
+				10.4,
+				31.4,
+				-8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.6,
+						0.6,
+						10.4,
+						1
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						8.2,
+						0.6,
+						9.4,
+						1
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						5.6,
+						0.6,
+						10.4,
+						1
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						6.6,
+						0.6,
+						7.8,
+						1
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						5.6,
+						6.6,
+						10.4,
+						7.8
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						5.6,
+						8.2,
+						10.4,
+						9.4
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "noseband_foot",
+			"from": [
+				5.6,
+				25.6,
+				-9.4
+			],
+			"to": [
+				10.4,
+				26,
+				-8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.6,
+						6,
+						10.4,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						8.2,
+						6,
+						9.4,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						5.6,
+						6,
+						10.4,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						6.6,
+						6,
+						7.8,
+						6.4
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						5.6,
+						6.6,
+						10.4,
+						7.8
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						5.6,
+						8.2,
+						10.4,
+						9.4
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "noseband_side",
+			"from": [
+				5.6,
+				26,
+				-9.4
+			],
+			"to": [
+				5.95,
+				31,
+				-8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						10.05,
+						1,
+						10.4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						8.2,
+						1,
+						9.4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						5.6,
+						1,
+						5.95,
+						6
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						6.6,
+						1,
+						7.8,
+						6
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						5.6,
+						6.6,
+						5.95,
+						7.8
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						5.6,
+						8.2,
+						5.95,
+						9.4
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "cheek_strap",
+			"from": [
+				5.55,
+				27.4,
+				-8.2
+			],
+			"to": [
+				6,
+				28.4,
+				-6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						10,
+						3.6,
+						10.45,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						6,
+						3.6,
+						8.2,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						5.55,
+						3.6,
+						6,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						7.8,
+						3.6,
+						10,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						5.55,
+						7.8,
+						6,
+						10
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						5.55,
+						6,
+						6,
+						8.2
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "noseband_side",
+			"from": [
+				10.05,
+				26,
+				-9.4
+			],
+			"to": [
+				10.4,
+				31,
+				-8.2
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.6,
+						1,
+						5.95,
+						6
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						8.2,
+						1,
+						9.4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						10.05,
+						1,
+						10.4,
+						6
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						6.6,
+						1,
+						7.8,
+						6
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						10.05,
+						6.6,
+						10.4,
+						7.8
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						10.05,
+						8.2,
+						10.4,
+						9.4
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "cheek_strap",
+			"from": [
+				10,
+				27.4,
+				-8.2
+			],
+			"to": [
+				10.45,
+				28.4,
+				-6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.55,
+						3.6,
+						6,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"east": {
+					"uv": [
+						6,
+						3.6,
+						8.2,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"south": {
+					"uv": [
+						10,
+						3.6,
+						10.45,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"west": {
+					"uv": [
+						7.8,
+						3.6,
+						10,
+						4.6
+					],
+					"texture": "#leather"
+				},
+				"up": {
+					"uv": [
+						10,
+						7.8,
+						10.45,
+						10
+					],
+					"texture": "#leather"
+				},
+				"down": {
+					"uv": [
+						10,
+						6,
+						10.45,
+						8.2
+					],
+					"texture": "#leather"
+				}
+			}
+		},
+		{
+			"name": "bit_ring",
+			"from": [
+				5.2,
+				26.4,
+				-9.6
+			],
+			"to": [
+				5.9,
+				28,
+				-8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						10.1,
+						4,
+						10.8,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						8,
+						4,
+						9.6,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						5.2,
+						4,
+						5.9,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						6.4,
+						4,
+						8,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						5.2,
+						6.4,
+						5.9,
+						8
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						5.2,
+						8,
+						5.9,
+						9.6
+					],
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"name": "bit_ring",
+			"from": [
+				10.1,
+				26.4,
+				-9.6
+			],
+			"to": [
+				10.8,
+				28,
+				-8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						5.2,
+						4,
+						5.9,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						8,
+						4,
+						9.6,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						10.1,
+						4,
+						10.8,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						6.4,
+						4,
+						8,
+						5.6
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						10.1,
+						6.4,
+						10.8,
+						8
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						10.1,
+						8,
+						10.8,
+						9.6
+					],
+					"texture": "#brass"
+				}
+			}
+		},
+		{
+			"name": "plume_cup",
+			"from": [
+				7.3,
+				31.4,
+				-3
+			],
+			"to": [
+				8.7,
+				32,
+				-1.6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7.3,
+						0,
+						8.7,
+						0.6
+					],
+					"texture": "#brass"
+				},
+				"east": {
+					"uv": [
+						1.6,
+						0,
+						3,
+						0.6
+					],
+					"texture": "#brass"
+				},
+				"south": {
+					"uv": [
+						7.3,
+						0,
+						8.7,
+						0.6
+					],
+					"texture": "#brass"
+				},
+				"west": {
+					"uv": [
+						13,
+						0,
+						14.4,
+						0.6
+					],
+					"texture": "#brass"
+				},
+				"up": {
+					"uv": [
+						7.3,
+						13,
+						8.7,
+						14.4
+					],
+					"texture": "#brass"
+				},
+				"down": {
+					"uv": [
+						7.3,
+						1.6,
+						8.7,
+						3
+					],
+					"texture": "#brass"
+				}
+			}
+		}
+	]
+}

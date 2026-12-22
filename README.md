@@ -48,6 +48,9 @@ rings, the guards come out, and in the end the vault's own trap starts, such as 
 to draw guards off their posts, scatter caltrops to slow whoever follows, and wear a heist mask to hide your name
 tag from strangers. Wear a Counting Order uniform and guards take you for staff, until they grow suspicious or see
 a crime.
+- **Mind your name.** Get seen without a mask and you become wanted, shown by small bells beside your hotbar. Villagers
+raise their prices, then refuse to trade, iron golems come after you, and in the end bounty parties hunt you down. Lie
+low, change your clothes out of sight or pay a Fence to clear your name.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry

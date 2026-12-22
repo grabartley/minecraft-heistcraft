@@ -13,6 +13,7 @@ import com.grahambartley.heistcraft.config.option.LocksmithOptions;
 import com.grahambartley.heistcraft.config.option.LootOptions;
 import com.grahambartley.heistcraft.config.option.SwitchOptions;
 import com.grahambartley.heistcraft.config.option.VaultOptions;
+import com.grahambartley.heistcraft.config.option.WantedOptions;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -50,7 +51,8 @@ public final class HeistCraftCommands {
             new OptionSectionCommands(executor, VaultOptions.section()),
             new OptionSectionCommands(executor, FenceOptions.section()),
             new OptionSectionCommands(executor, HeistOptions.section()),
-            new OptionSectionCommands(executor, GunOptions.section()));
+            new OptionSectionCommands(executor, GunOptions.section()),
+            new OptionSectionCommands(executor, WantedOptions.section()));
     final LiteralArgumentBuilder<ServerCommandSource> root = CommandManager.literal(ROOT);
 
     root.then(new StatusCommand(executor, sections).node());

@@ -1131,5 +1131,18 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Se granadas e bombas adesivas quebram blocos fora da proteção de um cofre, como TNT.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Explosivos quebram blocos em proteções",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Se granadas e bombas adesivas quebram blocos dentro da proteção de um cofre. A casca e a porta lacrada de um cofre nunca quebram.",
+  "heistcraft.command.status.wanted": "Procurado: níveis %s, caçadores de recompensa %s, cai a cada %s dias",
+  "heistcraft.config.section.wanted": "Procurado",
+  "heistcraft.config.section.wanted.description": "Como os crimes vistos sem máscara perseguem um jogador.",
+  "heistcraft.config.option.wanted.wantedEnabled": "Níveis de procurado",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Se crimes vistos aumentam o nível de procurado. Desligado, preços, golems e caçadores de recompensa ignoram o que os jogadores fizeram.",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled": "Grupos de caçadores de recompensa",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Se caçadores perseguem um jogador no nível de procurado 3.",
+  "heistcraft.config.option.wanted.wantedDecayDays": "Dias para cair",
+  "heistcraft.config.option.wanted.wantedDecayDays.description": "Dias de jogo sem um novo crime visto até o nível de procurado cair um.",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutos entre grupos",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Minutos reais entre os grupos enviados contra um jogador no nível de procurado 3.",
+  "heistcraft.fence.wanted_notice": "Cartaz de procurado rasgado",
+  "heistcraft.fence.wanted_notice.description": "Comprar isto diminui seu nível de procurado em um",
   "heistcraft.hud.heat.source.explosive": "Algo explodiu"
 }

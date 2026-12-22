@@ -1131,5 +1131,18 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Si las granadas y las bombas adhesivas rompen bloques fuera de la protección de una cámara, como la dinamita.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Los explosivos rompen bloques en protecciones",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Si las granadas y las bombas adhesivas rompen bloques dentro de la protección de una cámara. La carcasa y la puerta sellada de una cámara nunca se rompen.",
+  "heistcraft.command.status.wanted": "Búsqueda: niveles %s, cazarrecompensas %s, baja cada %s días",
+  "heistcraft.config.section.wanted": "Búsqueda",
+  "heistcraft.config.section.wanted.description": "Cómo persiguen a un jugador los delitos vistos sin máscara.",
+  "heistcraft.config.option.wanted.wantedEnabled": "Niveles de búsqueda",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Si los delitos vistos suben el nivel de búsqueda. Apagado, los precios, los gólems y los cazarrecompensas ignoran lo que hagan los jugadores.",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled": "Partidas de cazarrecompensas",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Si los cazadores van a por un jugador con nivel de búsqueda 3.",
+  "heistcraft.config.option.wanted.wantedDecayDays": "Días para bajar",
+  "heistcraft.config.option.wanted.wantedDecayDays.description": "Días de juego sin un nuevo delito visto hasta que el nivel de búsqueda baja uno.",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutos entre partidas",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Minutos reales entre las partidas enviadas contra un jugador con nivel de búsqueda 3.",
+  "heistcraft.fence.wanted_notice": "Cartel de búsqueda roto",
+  "heistcraft.fence.wanted_notice.description": "Comprarlo baja uno tu nivel de búsqueda",
   "heistcraft.hud.heat.source.explosive": "Algo ha explotado"
 }

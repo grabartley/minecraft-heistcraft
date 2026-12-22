@@ -24,6 +24,7 @@ import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.config.SlidingDoorConfig;
 import com.grahambartley.heistcraft.config.SwitchConfig;
+import com.grahambartley.heistcraft.config.WantedConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import io.netty.buffer.Unpooled;
 import java.util.stream.Stream;
@@ -81,7 +82,8 @@ class SyncServerConfigPayloadTest {
             .withAlarms(new AlarmConfig(false, 12, 60, 400, 0, false))
             .withLocksmith(new LocksmithConfig(false, false, false, 4))
             .withHeists(new HeistConfig(7, 250, 150, false, 45, false))
-            .withGuns(new GunConfig(250, false, true)));
+            .withGuns(new GunConfig(250, false, true))
+            .withWanted(new WantedConfig(false, false, 9, 45)));
   }
 
   private static HeistCraftConfig roundTrip(final HeistCraftConfig config) {

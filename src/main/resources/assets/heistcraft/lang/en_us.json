@@ -1131,5 +1131,18 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Whether grenades and sticky bombs break blocks outside a vault's ward, as TNT does.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Explosives break blocks in wards",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Whether grenades and sticky bombs break blocks inside a vault's ward. A vault's shell and sealed door never break.",
+  "heistcraft.command.status.wanted": "Wanted: levels %s, bounty parties %s, falls every %s days",
+  "heistcraft.config.section.wanted": "Wanted",
+  "heistcraft.config.section.wanted.description": "How crimes seen without a mask follow a player around.",
+  "heistcraft.config.option.wanted.wantedEnabled": "Wanted levels",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Whether seen crimes raise a wanted level. Off, prices, golems and bounty hunters ignore what players have done.",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled": "Bounty parties",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Whether hunters come for a player at wanted level 3.",
+  "heistcraft.config.option.wanted.wantedDecayDays": "Days to fall",
+  "heistcraft.config.option.wanted.wantedDecayDays.description": "In-game days without a new seen crime before a wanted level falls by one.",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutes between parties",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Real minutes between the bounty parties sent after a player at wanted level 3.",
+  "heistcraft.fence.wanted_notice": "Torn Wanted Notice",
+  "heistcraft.fence.wanted_notice.description": "Buying this lowers your wanted level by one",
   "heistcraft.hud.heat.source.explosive": "Something blew up"
 }

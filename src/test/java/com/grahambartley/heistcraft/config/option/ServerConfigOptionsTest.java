@@ -38,7 +38,8 @@ class ServerConfigOptionsTest {
             VaultOptions.section(),
             FenceOptions.section(),
             HeistOptions.section(),
-            GunOptions.section()),
+            GunOptions.section(),
+            WantedOptions.section()),
         ServerConfigOptions.sections());
   }
 
@@ -64,7 +65,8 @@ class ServerConfigOptionsTest {
             + VaultOptions.options().size()
             + FenceOptions.options().size()
             + HeistOptions.options().size()
-            + GunOptions.options().size(),
+            + GunOptions.options().size()
+            + WantedOptions.options().size(),
         all.size());
     assertEquals(all.size(), all.stream().map(ConfigOption::id).collect(Collectors.toSet()).size());
     assertEquals(SizeOptions.options(), all.subList(0, SizeOptions.options().size()));
@@ -215,7 +217,11 @@ class ServerConfigOptionsTest {
             "heists.interiorRerollEnabled",
             "guns.gunDamage",
             "guns.explosivesBreakBlocks",
-            "guns.explosivesBreakBlocksInWard"),
+            "guns.explosivesBreakBlocksInWard",
+            "wanted.wantedEnabled",
+            "wanted.bountyPartiesEnabled",
+            "wanted.wantedDecayDays",
+            "wanted.bountyIntervalMinutes"),
         ServerConfigOptions.all().stream().map(ConfigOption::id).collect(Collectors.toSet()));
   }
 

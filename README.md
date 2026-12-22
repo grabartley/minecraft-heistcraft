@@ -255,6 +255,10 @@ straight away with no restart.
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
+| `wantedEnabled` | On | Off means no wanted levels, no bounty parties, and no price rises or refused trades |
+| `bountyPartiesEnabled` | On | Off stops bounty parties and leaves the rest of the wanted system on |
+| `wantedDecayDays` | 2 | In-game days without a new seen crime before a wanted level falls by one, from 1 to 30 |
+| `bountyIntervalMinutes` | 20 | Real minutes between bounty parties at wanted level 3, from 5 to 120 |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
@@ -376,6 +380,10 @@ leader can invite and kick.
 /heistcraft guns gunDamage <10..500>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>
+/heistcraft wanted wantedEnabled <true|false>
+/heistcraft wanted bountyPartiesEnabled <true|false>
+/heistcraft wanted wantedDecayDays <1..30>
+/heistcraft wanted bountyIntervalMinutes <5..120>
 /heistcraft crew create
 /heistcraft crew invite <player>
 /heistcraft crew join <member>

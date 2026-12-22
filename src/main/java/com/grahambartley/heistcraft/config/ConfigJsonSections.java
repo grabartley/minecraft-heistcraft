@@ -29,6 +29,11 @@ public final class ConfigJsonSections {
   static final String KEY_FENCE_PRICE_SCALE = "fencePriceScale";
   static final String KEY_STOLEN_ONLY = "stolenOnly";
   static final String KEY_GUNS = "guns";
+  static final String KEY_WANTED = "wanted";
+  static final String KEY_WANTED_ENABLED = "wantedEnabled";
+  static final String KEY_BOUNTY_PARTIES_ENABLED = "bountyPartiesEnabled";
+  static final String KEY_WANTED_DECAY_DAYS = "wantedDecayDays";
+  static final String KEY_BOUNTY_INTERVAL_MINUTES = "bountyIntervalMinutes";
   static final String KEY_GUN_DAMAGE = "gunDamage";
   static final String KEY_EXPLOSIVES_BREAK_BLOCKS = "explosivesBreakBlocks";
   static final String KEY_EXPLOSIVES_BREAK_BLOCKS_IN_WARD = "explosivesBreakBlocksInWard";
@@ -193,6 +198,14 @@ public final class ConfigJsonSections {
           HeistCraftConfig::withGuns,
           ConfigJsonSections::gunsJson,
           ConfigJsonSections::readGuns);
+
+  public static final ConfigJsonSection<WantedConfig> WANTED =
+      new ConfigJsonSection<>(
+          KEY_WANTED,
+          HeistCraftConfig::wanted,
+          HeistCraftConfig::withWanted,
+          ConfigJsonSections::wantedJson,
+          ConfigJsonSections::readWanted);
 
   public static final ConfigJsonSection<HeistConfig> HEISTS =
       new ConfigJsonSection<>(
@@ -435,6 +448,25 @@ public final class ConfigJsonSections {
             object,
             KEY_EXPLOSIVES_BREAK_BLOCKS_IN_WARD,
             GunConfig.DEFAULT_EXPLOSIVES_BREAK_BLOCKS_IN_WARD));
+  }
+
+  private static JsonObject wantedJson(final WantedConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_WANTED_ENABLED, config.wantedEnabled());
+    section.addProperty(KEY_BOUNTY_PARTIES_ENABLED, config.bountyPartiesEnabled());
+    section.addProperty(KEY_WANTED_DECAY_DAYS, config.wantedDecayDays());
+    section.addProperty(KEY_BOUNTY_INTERVAL_MINUTES, config.bountyIntervalMinutes());
+    return section;
+  }
+
+  private static WantedConfig readWanted(final JsonObject object) {
+    return new WantedConfig(
+        readBoolean(object, KEY_WANTED_ENABLED, WantedConfig.DEFAULT_WANTED_ENABLED),
+        readBoolean(
+            object, KEY_BOUNTY_PARTIES_ENABLED, WantedConfig.DEFAULT_BOUNTY_PARTIES_ENABLED),
+        readInt(object, KEY_WANTED_DECAY_DAYS, WantedConfig.DEFAULT_WANTED_DECAY_DAYS),
+        readInt(
+            object, KEY_BOUNTY_INTERVAL_MINUTES, WantedConfig.DEFAULT_BOUNTY_INTERVAL_MINUTES));
   }
 
   private static JsonObject heistsJson(final HeistConfig config) {

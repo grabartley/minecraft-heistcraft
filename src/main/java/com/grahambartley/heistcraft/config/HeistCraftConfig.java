@@ -19,7 +19,8 @@ public record HeistCraftConfig(
     VaultConfig vaults,
     FenceConfig fence,
     HeistConfig heists,
-    GunConfig guns) {
+    GunConfig guns,
+    WantedConfig wanted) {
 
   public static final HeistCraftConfig DEFAULT = new Edit().finished();
 
@@ -37,6 +38,10 @@ public record HeistCraftConfig(
 
   public HeistCraftConfig withGuns(final GunConfig updated) {
     return edited(edit -> edit.guns = updated);
+  }
+
+  public HeistCraftConfig withWanted(final WantedConfig updated) {
+    return edited(edit -> edit.wanted = updated);
   }
 
   public HeistCraftConfig withSlidingDoors(final SlidingDoorConfig updated) {
@@ -116,6 +121,7 @@ public record HeistCraftConfig(
     private FenceConfig fence = FenceConfig.DEFAULT;
     private HeistConfig heists = HeistConfig.DEFAULT;
     private GunConfig guns = GunConfig.DEFAULT;
+    private WantedConfig wanted = WantedConfig.DEFAULT;
 
     private Edit() {}
 
@@ -137,6 +143,7 @@ public record HeistCraftConfig(
       fence = config.fence;
       heists = config.heists;
       guns = config.guns;
+      wanted = config.wanted;
     }
 
     private HeistCraftConfig finished() {
@@ -157,7 +164,8 @@ public record HeistCraftConfig(
           vaults,
           fence,
           heists,
-          guns);
+          guns,
+          wanted);
     }
   }
 }

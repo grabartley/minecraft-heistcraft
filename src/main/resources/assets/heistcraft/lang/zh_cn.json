@@ -1131,5 +1131,18 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "手雷和粘性炸弹是否像 TNT 一样破坏金库保护外的方块。",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "爆炸物破坏保护内方块",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "手雷和粘性炸弹是否破坏金库保护内的方块。金库的外壳和封存门永远不会被破坏。",
+  "heistcraft.command.status.wanted": "通缉：等级 %s，赏金小队 %s，每 %s 天下降",
+  "heistcraft.config.section.wanted": "通缉",
+  "heistcraft.config.section.wanted.description": "未戴面具时被目击的罪行会如何影响玩家。",
+  "heistcraft.config.option.wanted.wantedEnabled": "通缉等级",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "被目击的罪行是否会提高通缉等级。关闭后，价格、铁傀儡和赏金猎人都不理会玩家的所作所为。",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled": "赏金小队",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "猎人是否会追捕通缉等级为 3 的玩家。",
+  "heistcraft.config.option.wanted.wantedDecayDays": "下降所需天数",
+  "heistcraft.config.option.wanted.wantedDecayDays.description": "没有新的罪行被目击时，通缉等级下降一级所需的游戏天数。",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes": "小队间隔分钟",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "向通缉等级为 3 的玩家派出赏金小队的现实分钟间隔。",
+  "heistcraft.fence.wanted_notice": "撕下的通缉令",
+  "heistcraft.fence.wanted_notice.description": "购买后你的通缉等级降低一级",
   "heistcraft.hud.heat.source.explosive": "有东西爆炸了"
 }

@@ -11,11 +11,20 @@ public final class WalkMap {
 
   private final LongSet stood = new LongOpenHashSet();
   private final LongOpenHashSet nodes = new LongOpenHashSet();
+  private final LongOpenHashSet settled = new LongOpenHashSet();
 
   private boolean leaks;
 
   LongOpenHashSet nodes() {
     return nodes;
+  }
+
+  boolean settled(final long node) {
+    return settled.contains(node);
+  }
+
+  void settle(final long node) {
+    settled.add(node);
   }
 
   void leaked() {

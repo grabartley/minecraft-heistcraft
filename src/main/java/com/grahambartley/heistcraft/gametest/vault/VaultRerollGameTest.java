@@ -188,9 +188,11 @@ public final class VaultRerollGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         budget,
-        () ->
-            !VaultRestores.of(world).isRunning(rolled.site().key())
-                && !PendingRoomRescues.of(world).isWaitingFor(rolled.site().key()),
+        () -> {
+          SiteChunks.hold(world, rolled.site());
+          return !VaultRestores.of(world).isRunning(rolled.site().key())
+              && !PendingRoomRescues.of(world).isWaitingFor(rolled.site().key());
+        },
         "The re-arm walk and its rescues should finish",
         () -> {
           try {

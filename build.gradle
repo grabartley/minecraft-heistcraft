@@ -108,8 +108,8 @@ dependencies {
 	include "com.grahambartley.shared:awareness:${project.shared_version}"
 	modImplementation "com.grahambartley.shared:config:${project.shared_version}"
 	include "com.grahambartley.shared:config:${project.shared_version}"
-	modImplementation "com.grahambartley.shared:chunks:${project.shared_version}"
-	include "com.grahambartley.shared:chunks:${project.shared_version}"
+	modImplementation "com.grahambartley.shared:chunks:${project.shared_chunks_version}"
+	include "com.grahambartley.shared:chunks:${project.shared_chunks_version}"
 
 	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"

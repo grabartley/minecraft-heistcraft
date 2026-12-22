@@ -54,7 +54,7 @@ class PendingRoomRescuesTest {
   }
 
   @Test
-  @DisplayName("a vault is waiting while any of its chunks is, and no longer once none are")
+  @DisplayName("a vault is waiting while any of its chunks is, and other vaults are not")
   void waitingForASite() {
     assertFalse(pending.isWaitingFor(SITE));
 

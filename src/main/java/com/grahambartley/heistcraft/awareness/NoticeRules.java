@@ -1,0 +1,76 @@
+package com.grahambartley.heistcraft.awareness;
+
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
+
+public final class NoticeRules {
+
+  public static final double CLOSE_REACH = 4.0;
+  public static final int CLOSE_PER_SECOND = 5;
+  public static final int SPRINTING_PER_SECOND = 10;
+  public static final int ARMED_PER_SECOND = 15;
+  public static final int LOOT_BAG_PER_SECOND = 10;
+  public static final int STAFF_ONLY_PER_SECOND = 8;
+  private static final double PERCENT = 100.0;
+
+  private NoticeRules() {}
+
+  public static boolean instant(final Facts facts) {
+    return facts.inStructure() && facts.band().atLeast(HeatBand.ALARM) && !facts.intact();
+  }
+
+  public static int sources(final Facts facts) {
+    int sources = facts.crime() ? 1 : 0;
+    if (facts.inStructure() && facts.band().atLeast(HeatBand.STIRRING) && !facts.intact()) {
+      sources++;
+    }
+    if (facts.bailiffsGround() && !facts.intact()) {
+      sources++;
+    }
+    return sources;
+  }
+
+  public static int tellsPerSecond(final Tells tells) {
+    int rise = 0;
+    if (tells.close()) {
+      rise += CLOSE_PER_SECOND;
+    }
+    if (tells.sprinting()) {
+      rise += SPRINTING_PER_SECOND;
+    }
+    if (tells.armed()) {
+      rise += ARMED_PER_SECOND;
+    }
+    if (tells.carryingLoot()) {
+      rise += LOOT_BAG_PER_SECOND;
+    }
+    if (tells.staffOnly()) {
+      rise += STAFF_ONLY_PER_SECOND;
+    }
+    return rise;
+  }
+
+  public static double perSecond(
+      final Facts facts, final double noticeRate, final int noticeSpeed, final int suspicionGain) {
+    final double notice = sources(facts) * noticeRate * noticeSpeed / PERCENT;
+    final double tells =
+        facts.member() && facts.intact()
+            ? tellsPerSecond(facts.tells()) * suspicionGain / PERCENT
+            : 0.0;
+    return notice + tells;
+  }
+
+  public record Facts(
+      boolean crime,
+      boolean inStructure,
+      HeatBand band,
+      boolean intact,
+      boolean member,
+      boolean bailiffsGround,
+      Tells tells) {}
+
+  public record Tells(
+      boolean close, boolean sprinting, boolean armed, boolean carryingLoot, boolean staffOnly) {
+
+    public static final Tells NONE = new Tells(false, false, false, false, false);
+  }
+}

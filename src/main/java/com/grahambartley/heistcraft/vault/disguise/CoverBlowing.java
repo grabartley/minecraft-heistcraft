@@ -1,10 +1,16 @@
 package com.grahambartley.heistcraft.vault.disguise;
 
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.AwarenessEvents;
+import com.grahambartley.shared.awareness.api.Watcher;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -15,20 +21,36 @@ public final class CoverBlowing {
 
   private CoverBlowing() {}
 
-  public static void crimeSeen(
-      final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    if (Disguises.covered(world, site, player)) {
-      blow(world, site, player);
-    }
+  public static void register() {
+    AwarenessEvents.ALERTED.register(CoverBlowing::onAlerted);
+    VaultEvents.ARMED.register((world, site) -> CoverLedger.of(world).clear(site.key()));
+    VaultEvents.RETIRED.register((world, site) -> CoverLedger.of(world).clear(site.key()));
+    CoverSync.register();
   }
 
   public static void blow(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    CoverLedger.of(world).update(site.key(), player.getUuid(), PlayerCover::asBurned);
+    CoverLedger.of(world).burn(site.key(), player.getUuid());
     final VaultSites sites = VaultSites.of(world);
     VaultHeat.raiseToBand(
         world, sites.byKey(site.key()).orElse(site), HeatBand.ALARM, HeatSource.COVER_BLOWN);
     player.sendMessage(Text.translatable(BLOWN_KEY), true);
     CoverSync.refresh(world, sites.byKey(site.key()).orElse(site), player);
+  }
+
+  private static void onAlerted(
+      final AwarenessChannel channel, final Watcher watcher, final ServerPlayerEntity player) {
+    if (channel != HeistWatchers.CHANNEL
+        || !(watcher instanceof Watcher.EntityWatcher entityWatcher)) {
+      return;
+    }
+    final ServerWorld world = player.getServerWorld();
+    if (world.getEntity(entityWatcher.uuid()) instanceof CountingOrderEntity member) {
+      member
+          .site()
+          .filter(site -> site.contains(player.getBlockPos()))
+          .filter(site -> Disguises.covered(world, site, player))
+          .ifPresent(site -> blow(world, site, player));
+    }
   }
 }

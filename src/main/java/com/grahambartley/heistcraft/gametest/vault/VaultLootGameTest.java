@@ -1,5 +1,8 @@
 package com.grahambartley.heistcraft.gametest.vault;
 
+import static com.grahambartley.heistcraft.gametest.TestWaits.when;
+
+import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
@@ -366,9 +369,15 @@ public final class VaultLootGameTest implements FabricGameTest {
     VaultLootSupport.use(context, player, BOX);
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
-    context.assertTrue(rig.site().run().band() == HeatBand.ALARM, "A seen prize raises the alarm");
-    guard.discard();
-    rig.finish(player);
+    when(
+        context,
+        (int) CrimeLog.NOTICE_TICKS,
+        () -> rig.site().run().band() == HeatBand.ALARM,
+        "A seen prize raises the alarm once the guard is alerted",
+        () -> {
+          guard.discard();
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

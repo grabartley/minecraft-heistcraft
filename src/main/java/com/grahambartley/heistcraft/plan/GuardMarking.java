@@ -5,7 +5,6 @@ import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.sight.Sight;
-import com.grahambartley.heistcraft.sight.SightLine;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -140,7 +139,7 @@ public final class GuardMarking {
     final Vec3d eye = player.getEyePos();
     final Vec3d look = player.getRotationVec(1.0f);
     final Vec3d far = eye.add(look.multiply(SPYGLASS_REACH));
-    final Vec3d end = SightLine.cast(world, eye, far).getPos();
+    final Vec3d end = Sight.cast(world, eye, far).getPos();
     final Box sweep = player.getBoundingBox().stretch(end.subtract(eye)).expand(1.0);
     final EntityHitResult hit =
         ProjectileUtil.raycast(

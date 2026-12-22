@@ -209,6 +209,8 @@ class ServerConfigOptionsTest {
             "fence.stolenOnly",
             "heists.crewMaxSize",
             "heists.suspicionGain",
+            "heists.noticeSpeed",
+            "heists.awarenessIndicators",
             "heists.markSeconds",
             "heists.interiorRerollEnabled",
             "guns.gunDamage",

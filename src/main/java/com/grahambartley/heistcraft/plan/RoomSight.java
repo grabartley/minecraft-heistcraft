@@ -1,7 +1,6 @@
 package com.grahambartley.heistcraft.plan;
 
 import com.grahambartley.heistcraft.sight.Sight;
-import com.grahambartley.heistcraft.sight.SightLine;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultRoom;
 import java.util.HashMap;
@@ -45,7 +44,7 @@ public final class RoomSight {
         || !faces(player.getRotationVec(1.0f), target.subtract(eye))) {
       return false;
     }
-    final BlockHitResult hit = SightLine.cast(world, eye, target);
+    final BlockHitResult hit = Sight.cast(world, eye, target);
     return (hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(focus))
         && !Sight.smoky(world, eye, target);
   }

@@ -35,6 +35,8 @@ public final class ConfigJsonSections {
   static final String KEY_HEISTS = "heists";
   static final String KEY_CREW_MAX_SIZE = "crewMaxSize";
   static final String KEY_SUSPICION_GAIN = "suspicionGain";
+  static final String KEY_NOTICE_SPEED = "noticeSpeed";
+  static final String KEY_AWARENESS_INDICATORS = "awarenessIndicators";
   static final String KEY_MARK_SECONDS = "markSeconds";
   static final String KEY_INTERIOR_REROLL_ENABLED = "interiorRerollEnabled";
   static final String KEY_SWITCHES = "switches";
@@ -439,6 +441,8 @@ public final class ConfigJsonSections {
     final JsonObject section = new JsonObject();
     section.addProperty(KEY_CREW_MAX_SIZE, config.crewMaxSize());
     section.addProperty(KEY_SUSPICION_GAIN, config.suspicionGain());
+    section.addProperty(KEY_NOTICE_SPEED, config.noticeSpeed());
+    section.addProperty(KEY_AWARENESS_INDICATORS, config.awarenessIndicators());
     section.addProperty(KEY_MARK_SECONDS, config.markSeconds());
     section.addProperty(KEY_INTERIOR_REROLL_ENABLED, config.interiorRerollEnabled());
     return section;
@@ -448,6 +452,8 @@ public final class ConfigJsonSections {
     return new HeistConfig(
         readInt(object, KEY_CREW_MAX_SIZE, HeistConfig.DEFAULT_CREW_MAX_SIZE),
         readInt(object, KEY_SUSPICION_GAIN, HeistConfig.DEFAULT_SUSPICION_GAIN),
+        readInt(object, KEY_NOTICE_SPEED, HeistConfig.DEFAULT_NOTICE_SPEED),
+        readBoolean(object, KEY_AWARENESS_INDICATORS, HeistConfig.DEFAULT_AWARENESS_INDICATORS),
         readInt(object, KEY_MARK_SECONDS, HeistConfig.DEFAULT_MARK_SECONDS),
         readBoolean(
             object, KEY_INTERIOR_REROLL_ENABLED, HeistConfig.DEFAULT_INTERIOR_REROLL_ENABLED));

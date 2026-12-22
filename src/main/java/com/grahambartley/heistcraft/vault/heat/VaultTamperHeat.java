@@ -1,8 +1,9 @@
 package com.grahambartley.heistcraft.vault.heat;
 
+import com.grahambartley.heistcraft.awareness.Crime;
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.lock.LockTamper;
 import com.grahambartley.heistcraft.lock.LockTamperEvents;
-import com.grahambartley.heistcraft.vault.enemy.VaultWitnesses;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -28,12 +29,11 @@ public final class VaultTamperHeat {
     VaultSites.of(world)
         .at(anchor)
         .filter(site -> !site.run().retired())
-        .filter(site -> VaultWitnesses.caught(world, site, player))
         .ifPresent(
             site ->
-                VaultHeat.add(
-                    world,
-                    anchor,
-                    tamper == LockTamper.SNAPPED ? HeatSource.SNAPPED_PICK : HeatSource.GAVE_UP));
+                HeistWatchers.committed(
+                    player,
+                    site,
+                    tamper == LockTamper.SNAPPED ? Crime.SNAPPED_PICK : Crime.GAVE_UP));
   }
 }

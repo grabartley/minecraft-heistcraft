@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.advancement.DoorbellGetaways;
 import com.grahambartley.heistcraft.advancement.DrawbridgeCrossings;
 import com.grahambartley.heistcraft.advancement.ModCriteria;
 import com.grahambartley.heistcraft.alarm.AlarmListener;
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.block.SaloonRests;
 import com.grahambartley.heistcraft.block.entity.ModBlockEntities;
 import com.grahambartley.heistcraft.camouflage.CamouflageLooks;
@@ -160,6 +161,7 @@ public class HeistCraft implements ModInitializer {
     CamouflageSync.register();
     PickingSync.register();
     Vaults.register();
+    HeistWatchers.register();
     HeistCraftCommands.register();
     ConfigEditRequests.register();
     LOGGER.info("HeistCraft initialized");

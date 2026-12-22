@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.explosive;
 
+import com.grahambartley.heistcraft.awareness.Provocations;
 import com.grahambartley.heistcraft.item.Throws;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -55,6 +56,9 @@ public abstract class HeldThrowItem extends Item {
         0.0f,
         THROW_PITCH,
         one -> thrown((ServerWorld) world, user, one, held));
+    if (!world.isClient) {
+      Provocations.threw(user);
+    }
   }
 
   protected void onReadied(final ServerWorld world, final PlayerEntity user) {}

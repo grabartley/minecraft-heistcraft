@@ -1,7 +1,12 @@
 package com.grahambartley.heistcraft.config;
 
 public record HeistConfig(
-    int crewMaxSize, int suspicionGain, int markSeconds, boolean interiorRerollEnabled) {
+    int crewMaxSize,
+    int suspicionGain,
+    int noticeSpeed,
+    boolean awarenessIndicators,
+    int markSeconds,
+    boolean interiorRerollEnabled) {
 
   public static final int DEFAULT_CREW_MAX_SIZE = 4;
   public static final int LOWEST_CREW_MAX_SIZE = 2;
@@ -9,6 +14,10 @@ public record HeistConfig(
   public static final int DEFAULT_SUSPICION_GAIN = 100;
   public static final int LOWEST_SUSPICION_GAIN = 10;
   public static final int HIGHEST_SUSPICION_GAIN = 500;
+  public static final int DEFAULT_NOTICE_SPEED = 100;
+  public static final int LOWEST_NOTICE_SPEED = 25;
+  public static final int HIGHEST_NOTICE_SPEED = 400;
+  public static final boolean DEFAULT_AWARENESS_INDICATORS = true;
   public static final int DEFAULT_MARK_SECONDS = 60;
   public static final int LOWEST_MARK_SECONDS = 10;
   public static final int HIGHEST_MARK_SECONDS = 600;
@@ -18,28 +27,60 @@ public record HeistConfig(
       new HeistConfig(
           DEFAULT_CREW_MAX_SIZE,
           DEFAULT_SUSPICION_GAIN,
+          DEFAULT_NOTICE_SPEED,
+          DEFAULT_AWARENESS_INDICATORS,
           DEFAULT_MARK_SECONDS,
           DEFAULT_INTERIOR_REROLL_ENABLED);
 
   public HeistConfig {
     crewMaxSize = Math.clamp(crewMaxSize, LOWEST_CREW_MAX_SIZE, HIGHEST_CREW_MAX_SIZE);
     suspicionGain = Math.clamp(suspicionGain, LOWEST_SUSPICION_GAIN, HIGHEST_SUSPICION_GAIN);
+    noticeSpeed = Math.clamp(noticeSpeed, LOWEST_NOTICE_SPEED, HIGHEST_NOTICE_SPEED);
     markSeconds = Math.clamp(markSeconds, LOWEST_MARK_SECONDS, HIGHEST_MARK_SECONDS);
   }
 
   public HeistConfig withCrewMaxSize(final int updated) {
-    return new HeistConfig(updated, suspicionGain, markSeconds, interiorRerollEnabled);
+    return new HeistConfig(
+        updated,
+        suspicionGain,
+        noticeSpeed,
+        awarenessIndicators,
+        markSeconds,
+        interiorRerollEnabled);
   }
 
   public HeistConfig withSuspicionGain(final int updated) {
-    return new HeistConfig(crewMaxSize, updated, markSeconds, interiorRerollEnabled);
+    return new HeistConfig(
+        crewMaxSize, updated, noticeSpeed, awarenessIndicators, markSeconds, interiorRerollEnabled);
+  }
+
+  public HeistConfig withNoticeSpeed(final int updated) {
+    return new HeistConfig(
+        crewMaxSize,
+        suspicionGain,
+        updated,
+        awarenessIndicators,
+        markSeconds,
+        interiorRerollEnabled);
+  }
+
+  public HeistConfig withAwarenessIndicators(final boolean updated) {
+    return new HeistConfig(
+        crewMaxSize, suspicionGain, noticeSpeed, updated, markSeconds, interiorRerollEnabled);
   }
 
   public HeistConfig withMarkSeconds(final int updated) {
-    return new HeistConfig(crewMaxSize, suspicionGain, updated, interiorRerollEnabled);
+    return new HeistConfig(
+        crewMaxSize,
+        suspicionGain,
+        noticeSpeed,
+        awarenessIndicators,
+        updated,
+        interiorRerollEnabled);
   }
 
   public HeistConfig withInteriorRerollEnabled(final boolean updated) {
-    return new HeistConfig(crewMaxSize, suspicionGain, markSeconds, updated);
+    return new HeistConfig(
+        crewMaxSize, suspicionGain, noticeSpeed, awarenessIndicators, markSeconds, updated);
   }
 }

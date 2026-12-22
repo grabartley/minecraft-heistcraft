@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.client.gui.heat;
 
-import com.grahambartley.heistcraft.vault.disguise.SuspicionRules;
+import com.grahambartley.heistcraft.vault.disguise.CoverSync;
 
 public final class SuspicionGauge {
 
@@ -10,7 +10,7 @@ public final class SuspicionGauge {
   private SuspicionGauge() {}
 
   public static int pixelAt(final int suspicion, final int width) {
-    return Math.clamp((long) suspicion * width / SuspicionRules.FULL, 0, width);
+    return Math.clamp((long) suspicion * width / CoverSync.FULL, 0, width);
   }
 
   public static int color(final int suspicion) {

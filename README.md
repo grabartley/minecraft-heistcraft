@@ -41,11 +41,13 @@ the Deep Reserve.
 - **Arm yourself.** Build guns from parts at the Gunsmith's Bench, fill their magazines, and load your own rounds and
 shells, from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil. Throw
 frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
-- **Keep the heat down.** Nobody minds you walking around. Heat rises when someone sees you trespass, pick a lock,
-fight or loot more than one box, and when you make noise. As it climbs a bell rings, the guards come out, and in the
-end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
-caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Wear a Counting Order
-uniform and guards take you for staff, until they grow suspicious or see a crime.
+- **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
+notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
+trespassing, picking a lock, fighting or looting more than one box, and when you make noise. As it climbs a bell
+rings, the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Throw a noisemaker
+to draw guards off their posts, scatter caltrops to slow whoever follows, and wear a heist mask to hide your name
+tag from strangers. Wear a Counting Order uniform and guards take you for staff, until they grow suspicious or see
+a crime.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry
@@ -246,6 +248,8 @@ straight away with no restart.
 | `stolenOnly` | On | Off lets stolen goods spend anywhere, and a Fence takes clean money too |
 | `crewMaxSize` | 4 | The most players in one crew, from 2 to 8. Lowering it removes nobody |
 | `suspicionGain` | 100 | How fast guards grow suspicious of a disguise, from 10 to 500% |
+| `noticeSpeed` | 100 | How fast guards, villagers and iron golems notice a player they can see, from 25 to 400% |
+| `awarenessIndicators` | On | Off sends no awareness to players: no markers, wedges or sounds |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
@@ -253,6 +257,10 @@ straight away with no restart.
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
+
+Each player can also hide the awareness markers and screen wedges on their own screen, with
+`/awareness hud awarenessMarkers <true|false>` and `/awareness hud awarenessWedges <true|false>`. These are kept on
+their own computer and need no operator.
 
 </details>
 
@@ -361,6 +369,8 @@ leader can invite and kick.
 /heistcraft vaults skeletonKeyEnabled <true|false>
 /heistcraft heists crewMaxSize <2..8>
 /heistcraft heists suspicionGain <10..500>
+/heistcraft heists noticeSpeed <25..400>
+/heistcraft heists awarenessIndicators <true|false>
 /heistcraft heists markSeconds <10..600>
 /heistcraft heists interiorRerollEnabled <true|false>
 /heistcraft guns gunDamage <10..500>

@@ -1,11 +1,14 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
-import com.grahambartley.heistcraft.vault.disguise.Disguises;
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultPosting;
 import com.grahambartley.heistcraft.vault.site.VaultShift;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import com.grahambartley.shared.awareness.api.AwarenessSearchGoal;
+import com.grahambartley.shared.awareness.api.SearchPlan;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
@@ -172,10 +175,34 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   }
 
   public final boolean huntsOnSight(final LivingEntity target) {
-    return isOnAlert()
-        && !(target instanceof ServerPlayerEntity player
-            && getWorld() instanceof ServerWorld world
-            && Disguises.covered(world, player));
+    return isOnAlert() && alertedTo(target);
+  }
+
+  public final boolean alertedTo(final LivingEntity target) {
+    return target instanceof ServerPlayerEntity player && HeistWatchers.alertedTo(this, player);
+  }
+
+  public boolean followsWhileAlerted(final ServerPlayerEntity player) {
+    return huntsOnSight(player);
+  }
+
+  protected final AwarenessSearchGoal searchGoal() {
+    return new AwarenessSearchGoal(
+        this,
+        HeistWatchers.CHANNEL,
+        new SearchPlan() {
+          @Override
+          public BlockPos home() {
+            return patrolStops().stream()
+                .min(Comparator.comparingDouble(stop -> stop.getSquaredDistance(getPos())))
+                .orElse(post());
+          }
+
+          @Override
+          public boolean follows(final ServerPlayerEntity player) {
+            return followsWhileAlerted(player);
+          }
+        });
   }
 
   public void witnessedCrime() {}

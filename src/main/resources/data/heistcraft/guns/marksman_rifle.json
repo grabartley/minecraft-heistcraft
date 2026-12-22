@@ -1,7 +1,6 @@
 {
   "hands": "two",
   "action": "bolt",
-  "aims": true,
   "feed": "magazine",
   "ammo": "#heistcraft:rifle_rounds",
   "magazines": "heistcraft:marksman_rifle_magazine",

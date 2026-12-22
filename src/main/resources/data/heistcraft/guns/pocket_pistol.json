@@ -1,7 +1,6 @@
 {
   "hands": "one",
   "action": "semi",
-  "aims": true,
   "feed": "by_hand",
   "ammo": "#heistcraft:pistol_rounds",
   "water": "jam",

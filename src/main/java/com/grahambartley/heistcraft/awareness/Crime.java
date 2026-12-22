@@ -1,0 +1,39 @@
+package com.grahambartley.heistcraft.awareness;
+
+import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import java.util.Optional;
+
+public enum Crime {
+  TRESPASS(HeatSource.TRESPASS, false, true),
+  PICKING(HeatSource.PICKING_SEEN, false, true),
+  FIGHTING(HeatSource.FIGHTING, false, false),
+  FIRED_GUN(HeatSource.FIGHTING, false, false),
+  EXPLOSIVE(HeatSource.EXPLOSIVE, true, false),
+  LOOTED(null, false, false),
+  EXTRA_BOX(HeatSource.EXTRA_BOX, false, false),
+  TOP_PRIZE(HeatSource.TOP_PRIZE, true, false),
+  SNAPPED_PICK(HeatSource.SNAPPED_PICK, false, false),
+  GAVE_UP(HeatSource.GAVE_UP, false, false);
+
+  private final HeatSource heat;
+  private final boolean raisesToAlarm;
+  private final boolean goesOn;
+
+  Crime(final HeatSource heat, final boolean raisesToAlarm, final boolean goesOn) {
+    this.heat = heat;
+    this.raisesToAlarm = raisesToAlarm;
+    this.goesOn = goesOn;
+  }
+
+  public Optional<HeatSource> heat() {
+    return Optional.ofNullable(heat);
+  }
+
+  public boolean raisesToAlarm() {
+    return raisesToAlarm;
+  }
+
+  public boolean goesOn() {
+    return goesOn;
+  }
+}

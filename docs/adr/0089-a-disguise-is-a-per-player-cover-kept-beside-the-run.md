@@ -1,6 +1,7 @@
 # ADR 0089: A disguise is a per player cover kept beside the run
 
 - **Status:** Accepted
+- **Superseded in part by [ADR 0096](0096-per-watcher-awareness-replaces-instant-sight.md):** suspicion is no longer its own value checked by `CoverWatch` and `SuspicionRules`. It is the highest awareness of the vault's guards, and the ledger keeps only whether a cover is burned.
 - **Date:** 2026-12-18
 
 ## Context

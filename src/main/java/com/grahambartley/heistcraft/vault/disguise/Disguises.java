@@ -21,7 +21,7 @@ public final class Disguises {
     return !VaultWards.isExempt(player)
         && wearsDisguise(player)
         && !site.run().retired()
-        && !CoverLedger.of(world).cover(site.key(), player.getUuid()).burned();
+        && !CoverLedger.of(world).burned(site.key(), player.getUuid());
   }
 
   public static boolean covered(final ServerWorld world, final ServerPlayerEntity player) {
@@ -36,7 +36,7 @@ public final class Disguises {
     if (VaultWards.isExempt(player) || !wearsDisguise(player) || site.run().retired()) {
       return CoverState.NONE;
     }
-    return CoverLedger.of(world).cover(site.key(), player.getUuid()).burned()
+    return CoverLedger.of(world).burned(site.key(), player.getUuid())
         ? CoverState.BLOWN
         : CoverState.HELD;
   }

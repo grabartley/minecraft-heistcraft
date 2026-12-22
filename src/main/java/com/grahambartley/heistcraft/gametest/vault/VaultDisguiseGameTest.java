@@ -18,8 +18,8 @@ import com.grahambartley.heistcraft.lock.pick.PuzzlePicking;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
-import com.grahambartley.heistcraft.vault.disguise.CoverLedger;
 import com.grahambartley.heistcraft.vault.disguise.CoverState;
+import com.grahambartley.heistcraft.vault.disguise.CoverSync;
 import com.grahambartley.heistcraft.vault.disguise.Disguises;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
@@ -44,6 +44,7 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   private static final String GAIN_BATCH = "vault-disguise-gain";
   private static final int LIMIT = 300;
   private static final float FACING_THE_MIDDLE = 90.0f;
+  private static final float FACING_AWAY = -90.0f;
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
@@ -78,7 +79,7 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
 
   private static int suspicion(
       final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
-    return CoverLedger.of(context.getWorld()).cover(rig.site().key(), player.getUuid()).suspicion();
+    return CoverSync.suspicion(context.getWorld(), rig.site(), player);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
@@ -124,7 +125,7 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(
               suspicion(context, rig, player) > 0, "A guard close by should draw suspicion");
-          guard.discard();
+          guard.setHeadYaw(FACING_AWAY);
           when(
               context,
               120,
@@ -135,18 +136,17 @@ public final class VaultDisguiseGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aFightAGuardSeesBlowsCover(TestContext context) {
+  public void hittingAClerkBlowsCoverAtOnce(TestContext context) {
     final VaultTestRig rig = rig(context);
     final ServerPlayerEntity player = disguised(context);
     final CountingOrderEntity clerk = stationed(context, rig, VaultEnemies.CLERK, LEFT);
-    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
     context.waitAndRun(
         5,
         () -> {
           clerk.damage(player.getDamageSources().playerAttack(player), 1.0f);
           context.assertTrue(
               state(context, rig, player) == CoverState.BLOWN,
-              "Hitting a clerk in front of a guard should blow cover");
+              "A struck clerk is alerted at once, which blows cover");
           context.assertTrue(
               rig.site().run().band().atLeast(HeatBand.ALARM), "A blown cover raises the alarm");
           rig.finish(player);

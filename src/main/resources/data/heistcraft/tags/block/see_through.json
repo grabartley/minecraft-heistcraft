@@ -1,6 +1,11 @@
 {
   "values": [
     "minecraft:iron_bars",
+    "heistcraft:barred_door",
+    "heistcraft:glass_door",
+    "heistcraft:glass_hatch",
+    "heistcraft:portcullis_door",
+    "heistcraft:stained_glass_door",
     {
       "id": "#c:glass_blocks/cheap",
       "required": false

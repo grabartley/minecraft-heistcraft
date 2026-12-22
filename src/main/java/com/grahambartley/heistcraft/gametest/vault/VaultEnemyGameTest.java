@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.vault;
 import static com.grahambartley.heistcraft.gametest.TestWaits.when;
 import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stationed;
 
+import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
@@ -50,6 +51,7 @@ public final class VaultEnemyGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-enemy";
   private static final int LIMIT = 300;
+  private static final int PAST_THE_NOTICE_WINDOW = (int) CrimeLog.NOTICE_TICKS + 2;
   private static final float FACING_THE_MIDDLE = 90.0f;
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
@@ -253,17 +255,20 @@ public final class VaultEnemyGameTest implements FabricGameTest {
     LockTamperEvents.TAMPERED
         .invoker()
         .onTampered(context.getWorld(), door, LockTamper.SNAPPED, player);
-    context.assertTrue(rig.site().run().heat() == 0, "An unseen snap adds no heat");
-    watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
     context.waitAndRun(
-        2,
+        PAST_THE_NOTICE_WINDOW,
         () -> {
+          context.assertTrue(rig.site().run().heat() == 0, "An unseen snap adds no heat");
+          watching(stationed(context, rig, VaultEnemies.TURNKEY, RIGHT));
           LockTamperEvents.TAMPERED
               .invoker()
               .onTampered(context.getWorld(), door, LockTamper.SNAPPED, player);
-          context.assertTrue(
-              rig.site().run().heat() >= HeatSource.SNAPPED_PICK.heat(), "A seen snap adds heat");
-          rig.finish(player);
+          when(
+              context,
+              (int) CrimeLog.NOTICE_TICKS,
+              () -> rig.site().run().heat() >= HeatSource.SNAPPED_PICK.heat(),
+              "A seen snap adds heat once the guard is alerted",
+              () -> rig.finish(player));
         });
   }
 
@@ -277,8 +282,12 @@ public final class VaultEnemyGameTest implements FabricGameTest {
         () -> {
           clerk.damage(player.getDamageSources().playerAttack(player), 100.0f);
           context.assertTrue(clerk.isDead(), "The hit should kill");
-          context.assertTrue(rig.site().run().heat() == 0, "An unseen kill adds no heat");
-          rig.finish(player);
+          context.waitAndRun(
+              PAST_THE_NOTICE_WINDOW,
+              () -> {
+                context.assertTrue(rig.site().run().heat() == 0, "An unseen kill adds no heat");
+                rig.finish(player);
+              });
         });
   }
 
@@ -292,9 +301,12 @@ public final class VaultEnemyGameTest implements FabricGameTest {
         5,
         () -> {
           clerk.damage(player.getDamageSources().playerAttack(player), 100.0f);
-          context.assertTrue(
-              rig.site().run().heat() >= HeatSource.FIGHTING.heat(), "A seen kill adds heat");
-          rig.finish(player);
+          when(
+              context,
+              (int) CrimeLog.NOTICE_TICKS,
+              () -> rig.site().run().heat() >= HeatSource.FIGHTING.heat(),
+              "A seen kill adds heat once the guard is alerted",
+              () -> rig.finish(player));
         });
   }
 

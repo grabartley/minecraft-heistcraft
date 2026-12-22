@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.stun;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -45,6 +46,9 @@ public final class Stuns {
     }
     stamp(mob, require(asleepUntil), ticks);
     hold(mob);
+    if (!mob.getWorld().isClient) {
+      HeistWatchers.forget(mob);
+    }
     return true;
   }
 
@@ -66,6 +70,9 @@ public final class Stuns {
   public static void blind(final MobEntity mob, final int ticks) {
     stamp(mob, require(blindUntil), ticks);
     forgetTarget(mob);
+    if (!mob.getWorld().isClient) {
+      HeistWatchers.blinded(mob);
+    }
   }
 
   public static boolean isAsleep(final Entity entity) {

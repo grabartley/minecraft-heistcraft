@@ -3,7 +3,6 @@
   "action": "semi",
   "feed": "magazine",
   "ammo": "#heistcraft:pistol_rounds",
-  "magazines": "heistcraft:service_pistol_magazine",
   "water": "jam",
   "failure": "jam",
   "repair": "minecraft:iron_ingot",
@@ -43,6 +42,7 @@
     "steady_spread": 1,
     "moving_spread": 5,
     "recoil": 2,
+    "capacity": 12,
     "reload_ticks": 24,
     "empty_reload_ticks": 32,
     "heard_at": 48

@@ -74,9 +74,7 @@ class GunsmithLayoutTest {
             GunsmithLayout.POWDER,
             GunsmithLayout.BULLET,
             GunsmithLayout.MODIFIER,
-            GunsmithLayout.LOAD_RESULT,
-            GunsmithLayout.ROUNDS,
-            GunsmithLayout.MAGAZINE));
+            GunsmithLayout.LOAD_RESULT));
     assertTrue(
         GunsmithLayout.MODE_BUTTON.y() + GunsmithLayout.MODE_HEIGHT
             < GunsmithLayout.INVENTORY_LABEL_Y);

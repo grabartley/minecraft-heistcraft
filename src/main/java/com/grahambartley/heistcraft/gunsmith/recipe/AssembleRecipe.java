@@ -4,7 +4,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -15,7 +14,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
-public record AssembleRecipe(List<Ingredient> parts, Optional<Ingredient> returns, ItemStack result)
+public record AssembleRecipe(List<Ingredient> parts, ItemStack result)
     implements GunsmithingRecipe {
 
   public static final MapCodec<AssembleRecipe> CODEC =
@@ -28,9 +27,6 @@ public record AssembleRecipe(List<Ingredient> parts, Optional<Ingredient> return
                           .validate(AssembleRecipe::fitsTheGrid)
                           .fieldOf("ingredients")
                           .forGetter(AssembleRecipe::parts),
-                      Ingredient.DISALLOW_EMPTY_CODEC
-                          .optionalFieldOf("returns")
-                          .forGetter(AssembleRecipe::returns),
                       ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(AssembleRecipe::result))
                   .apply(instance, AssembleRecipe::new));
 
@@ -38,8 +34,6 @@ public record AssembleRecipe(List<Ingredient> parts, Optional<Ingredient> return
       PacketCodec.tuple(
           Ingredient.PACKET_CODEC.collect(PacketCodecs.toList()),
           AssembleRecipe::parts,
-          PacketCodecs.optional(Ingredient.PACKET_CODEC),
-          AssembleRecipe::returns,
           ItemStack.PACKET_CODEC,
           AssembleRecipe::result,
           AssembleRecipe::new);
@@ -91,16 +85,9 @@ public record AssembleRecipe(List<Ingredient> parts, Optional<Ingredient> return
   @Override
   public DefaultedList<ItemStack> getRemainder(final GunsmithingInput input) {
     final DefaultedList<ItemStack> left = DefaultedList.ofSize(input.getSize(), ItemStack.EMPTY);
-    boolean returned = false;
     for (int slot = 0; slot < input.getSize(); slot++) {
       final ItemStack stack = input.getStackInSlot(slot);
-      if (stack.isEmpty()) {
-        continue;
-      }
-      if (!returned && returns.isPresent() && returns.get().test(stack)) {
-        left.set(slot, stack.copyWithCount(1));
-        returned = true;
-      } else if (stack.getItem().hasRecipeRemainder()) {
+      if (stack.getItem().hasRecipeRemainder()) {
         left.set(slot, new ItemStack(stack.getItem().getRecipeRemainder()));
       }
     }

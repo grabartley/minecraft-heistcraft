@@ -17,9 +17,7 @@ public final class GunsmithInfo {
   public static final String PART_KEY = KEY_PREFIX + "gun_part";
   public static final String RARE_PART_KEY = KEY_PREFIX + "rare_gun_part";
   public static final String GUN_KEY = KEY_PREFIX + "gun";
-  public static final String MAGAZINE_FEED_KEY = KEY_PREFIX + "gun_feed.magazine";
-  public static final String HAND_FEED_KEY = KEY_PREFIX + "gun_feed.by_hand";
-  public static final String MAGAZINE_KEY = KEY_PREFIX + "magazine";
+  public static final String GUN_FEED_KEY = KEY_PREFIX + "gun_feed";
   public static final String SPEEDLOADER_KEY = KEY_PREFIX + "speedloader";
   public static final String ROUND_KEY = KEY_PREFIX + "round";
   public static final String VARIANT_KEY = KEY_PREFIX + "round_variant";
@@ -39,11 +37,6 @@ public final class GunsmithInfo {
     }
     for (final Firearm gun : Firearm.values()) {
       pages.add(page(gun.id(), Gunsmithing.gun(gun), keysFor(gun)));
-      gun.magazineId()
-          .ifPresent(
-              name ->
-                  pages.add(
-                      page(name, Gunsmithing.magazine(gun).orElseThrow(), List.of(MAGAZINE_KEY))));
     }
     pages.add(
         page(Gunsmithing.SPEEDLOADER_NAME, Gunsmithing.speedloader(), List.of(SPEEDLOADER_KEY)));
@@ -58,7 +51,7 @@ public final class GunsmithInfo {
   }
 
   public static List<String> keysFor(final Firearm gun) {
-    return List.of(GUN_KEY, gun.magazineId().isPresent() ? MAGAZINE_FEED_KEY : HAND_FEED_KEY);
+    return List.of(GUN_KEY, GUN_FEED_KEY);
   }
 
   public static List<String> keysFor(final Round round) {

@@ -4,7 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.shared.guns.api.GunEvents;
-import com.grahambartley.shared.guns.item.GunItem;
+import com.grahambartley.shared.guns.api.GunItem;
 import net.minecraft.item.ItemStack;
 
 public final class GunDamage {

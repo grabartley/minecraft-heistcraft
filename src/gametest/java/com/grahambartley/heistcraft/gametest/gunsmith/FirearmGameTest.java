@@ -7,12 +7,10 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
-import com.grahambartley.shared.guns.data.GunDefinitions;
-import com.grahambartley.shared.guns.data.GunOverrides;
-import com.grahambartley.shared.guns.data.GunStat;
-import com.grahambartley.shared.guns.fire.Gunfire;
-import com.grahambartley.shared.guns.state.GunComponents;
-import com.grahambartley.shared.guns.state.GunState;
+import com.grahambartley.shared.guns.api.GunContents;
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunShooting;
+import com.grahambartley.shared.guns.api.GunStat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -24,6 +22,7 @@ import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.AnvilScreenHandler;
@@ -41,6 +40,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public final class FirearmGameTest implements FabricGameTest {
 
@@ -48,6 +48,7 @@ public final class FirearmGameTest implements FabricGameTest {
   private static final String BATCH = "firearm-damage";
   private static final String DOUBLED_BATCH = "firearm-doubled-gun-damage";
   private static final String MEND_BATCH = "firearm-mending";
+  private static final String RELOAD_BATCH = "firearm-reload";
   private static final String PVP_ON_BATCH = "firearm-pvp-on";
   private static final String PVP_OFF_BATCH = "firearm-pvp-off";
   private static final BlockPos SHOOTER = new BlockPos(4, 1, 1);
@@ -55,6 +56,7 @@ public final class FirearmGameTest implements FabricGameTest {
   private static final float ROOMY_HEALTH = 1000.0F;
   private static final int FLIGHT_TICKS = 5;
   private static final int TICK_LIMIT = 40;
+  private static final int RELOAD_TICK_LIMIT = 100;
   private static final double BODY = 0.5;
   private static final double HEAD = 0.9;
   private static final int DOUBLED = 200;
@@ -71,28 +73,28 @@ public final class FirearmGameTest implements FabricGameTest {
           new Target("turnkey", VaultEnemies.TURNKEY, 2, 0.0),
           new Target("bailiff", VaultEnemies.BAILIFF, 14, 4.0));
 
-  private static GunOverrides previous = GunOverrides.NONE;
+  private static boolean steady;
   private static int previousGunDamage = HeistCraftConfig.DEFAULT.guns().gunDamage();
 
-  private static GunOverrides steady() {
-    GunOverrides steady = GunOverrides.NONE;
-    for (final Firearm gun : Firearm.values()) {
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.AIMED_SPREAD, 0.0);
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.HIP_SPREAD, 0.0);
-      steady = steady.with(Gunsmithing.id(gun.id()), GunStat.MOVING_SPREAD, 0.0);
-    }
-    return steady;
+  static {
+    GunEvents.STATS.register(
+        (holder, gun, stats) ->
+            steady
+                ? stats
+                    .with(GunStat.AIMED_SPREAD, 0.0)
+                    .with(GunStat.HIP_SPREAD, 0.0)
+                    .with(GunStat.MOVING_SPREAD, 0.0)
+                : stats);
   }
 
   @BeforeBatch(batchId = BATCH)
   public void holdSteady(final ServerWorld world) {
-    previous = GunDefinitions.overrides();
-    GunDefinitions.overrides(steady());
+    steady = true;
   }
 
   @AfterBatch(batchId = BATCH)
   public void letGo(final ServerWorld world) {
-    GunDefinitions.overrides(previous);
+    steady = false;
   }
 
   @BeforeBatch(batchId = DOUBLED_BATCH)
@@ -119,7 +121,7 @@ public final class FirearmGameTest implements FabricGameTest {
     final Round round =
         Round.of(gun.rounds()).stream().filter(Round::standard).findFirst().orElseThrow();
     final ItemStack stack = new ItemStack(Gunsmithing.gun(gun));
-    GunComponents.set(stack, GunState.EMPTY.withChamber(new ItemStack(Gunsmithing.round(round))));
+    GunContents.loaded(new ItemStack(Gunsmithing.round(round)), List.of()).putIn(stack);
     return stack;
   }
 
@@ -161,8 +163,8 @@ public final class FirearmGameTest implements FabricGameTest {
     final ItemStack stack = loaded(gun);
     shooter.setStackInHand(Hand.MAIN_HAND, stack);
     context.assertEquals(
-        Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, stack, 0.0F, null),
-        Gunfire.Outcome.FIRED,
+        GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
+        GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot from the " + gun.id());
   }
 
@@ -368,8 +370,8 @@ public final class FirearmGameTest implements FabricGameTest {
           final ItemStack stack = loaded(Firearm.SERVICE_PISTOL);
           shooter.setStackInHand(Hand.MAIN_HAND, stack);
           context.assertEquals(
-              Gunfire.fire(context.getWorld(), shooter, Hand.MAIN_HAND, stack, 0.0F, null),
-              Gunfire.Outcome.FIRED,
+              GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
+              GunShooting.Outcome.FIRED,
               "the outcome of a clean loaded shot at a player");
         });
     context.runAtTick(
@@ -426,5 +428,25 @@ public final class FirearmGameTest implements FabricGameTest {
         combined.isOf(Gunsmithing.gun(gun)) && combined.getDamage() < wear,
         "two worn guns combine into one less worn: " + combined);
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = RELOAD_BATCH, tickLimit = RELOAD_TICK_LIMIT)
+  public void aServicePistolReloadsFromLooseRounds(final TestContext context) {
+    final ServerPlayerEntity player = shooter(context);
+    player.changeGameMode(GameMode.SURVIVAL);
+    player.getInventory().clear();
+    final Item round = Gunsmithing.round(Round.PISTOL);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL)));
+    player.getInventory().insertStack(new ItemStack(round, 20));
+    context.assertTrue(
+        GunShooting.startReload(player, Hand.MAIN_HAND), "an empty pistol starts reloading");
+    context.runAtEveryTick(player::playerTick);
+    context.addInstantFinalTask(
+        () -> {
+          context.assertFalse(GunShooting.reloading(player), "the reload should be done");
+          context.assertEquals(
+              GunContents.of(player.getMainHandStack()).count(), 12, "the rounds in the pistol");
+          context.assertEquals(player.getInventory().count(round), 8, "the loose rounds left");
+        });
   }
 }

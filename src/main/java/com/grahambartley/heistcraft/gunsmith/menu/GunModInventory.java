@@ -1,53 +1,40 @@
 package com.grahambartley.heistcraft.gunsmith.menu;
 
 import com.grahambartley.heistcraft.gunsmith.GunModSlots;
-import com.grahambartley.shared.guns.data.GunData;
-import com.grahambartley.shared.guns.data.GunSpec;
-import com.grahambartley.shared.guns.data.ModSpec;
-import com.grahambartley.shared.guns.item.GunItem;
-import com.grahambartley.shared.guns.item.GunMods;
-import com.grahambartley.shared.guns.state.GunComponents;
+import com.grahambartley.shared.guns.api.FittedMods;
+import com.grahambartley.shared.guns.api.GunInfo;
 import java.util.Optional;
-import java.util.function.Supplier;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 
 public final class GunModInventory implements Inventory {
 
+  private final PlayerEntity player;
   private final Inventory gun;
-  private final Supplier<GunData> data;
 
-  public GunModInventory(final Inventory gun, final Supplier<GunData> data) {
+  public GunModInventory(final PlayerEntity player, final Inventory gun) {
+    this.player = player;
     this.gun = gun;
-    this.data = data;
   }
 
   public static String slotName(final int index) {
     return GunModSlots.ALL.get(index);
   }
 
-  public Optional<GunSpec> spec() {
-    final ItemStack held = gun.getStack(0);
-    return held.getItem() instanceof GunItem item ? data.get().gun(item.gun()) : Optional.empty();
-  }
-
   public boolean has(final int index) {
-    return spec().map(found -> found.modSlots().containsKey(slotName(index))).orElse(false);
+    return GunInfo.of(player.getWorld(), gun.getStack(0))
+        .map(found -> found.modSlots().contains(slotName(index)))
+        .orElse(false);
   }
 
   public boolean fits(final int index, final ItemStack mod) {
-    return spec()
-        .flatMap(found -> GunMods.fitting(found, data.get(), mod))
-        .map(ModSpec::slot)
-        .filter(slotName(index)::equals)
-        .isPresent();
+    return slotFor(mod).filter(slot -> slot == index).isPresent();
   }
 
   public Optional<Integer> slotFor(final ItemStack mod) {
-    return spec()
-        .flatMap(found -> GunMods.fitting(found, data.get(), mod))
-        .map(found -> GunModSlots.ALL.indexOf(found.slot()))
+    return FittedMods.slotFor(player.getWorld(), gun.getStack(0), mod)
+        .map(GunModSlots.ALL::indexOf)
         .filter(index -> index >= 0);
   }
 
@@ -58,7 +45,7 @@ public final class GunModInventory implements Inventory {
 
   @Override
   public boolean isEmpty() {
-    return GunComponents.state(gun.getStack(0)).mods().isEmpty();
+    return FittedMods.list(gun.getStack(0)).isEmpty();
   }
 
   @Override
@@ -67,7 +54,7 @@ public final class GunModInventory implements Inventory {
     if (held.isEmpty()) {
       return ItemStack.EMPTY;
     }
-    return GunComponents.state(held).mods().getOrDefault(slotName(index), ItemStack.EMPTY).copy();
+    return FittedMods.list(held).getOrDefault(slotName(index), ItemStack.EMPTY);
   }
 
   @Override
@@ -84,7 +71,7 @@ public final class GunModInventory implements Inventory {
     if (held.isEmpty()) {
       return ItemStack.EMPTY;
     }
-    final ItemStack removed = GunMods.remove(held, slotName(index));
+    final ItemStack removed = FittedMods.takeOff(player, held, slotName(index));
     markDirty();
     return removed;
   }
@@ -96,9 +83,9 @@ public final class GunModInventory implements Inventory {
       return;
     }
     if (stack.isEmpty()) {
-      GunMods.remove(held, slotName(index));
+      FittedMods.takeOff(player, held, slotName(index));
     } else if (fits(index, stack)) {
-      GunMods.fit(held, stack, data.get());
+      FittedMods.fit(player, held, stack);
     }
     markDirty();
   }

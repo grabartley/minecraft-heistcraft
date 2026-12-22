@@ -3,7 +3,6 @@
   "action": "bolt",
   "feed": "magazine",
   "ammo": "#heistcraft:rifle_rounds",
-  "magazines": "heistcraft:marksman_rifle_magazine",
   "water": "jam",
   "failure": "jam",
   "repair": "minecraft:iron_ingot",
@@ -43,6 +42,7 @@
     "steady_spread": 0.1,
     "moving_spread": 6,
     "recoil": 10,
+    "capacity": 5,
     "reload_ticks": 50,
     "empty_reload_ticks": 64,
     "heard_at": 80

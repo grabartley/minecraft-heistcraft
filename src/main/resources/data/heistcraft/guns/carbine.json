@@ -3,7 +3,6 @@
   "action": "burst",
   "feed": "magazine",
   "ammo": "#heistcraft:rifle_rounds",
-  "magazines": "heistcraft:carbine_magazine",
   "water": "jam",
   "failure": "jam",
   "repair": "minecraft:iron_ingot",
@@ -45,6 +44,7 @@
     "steady_spread": 0.5,
     "moving_spread": 4,
     "recoil": 2,
+    "capacity": 20,
     "reload_ticks": 40,
     "empty_reload_ticks": 52,
     "heard_at": 64

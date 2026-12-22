@@ -44,10 +44,6 @@ public class GunsmithScreen extends HandledScreen<GunsmithScreenHandler> {
           "bullet",
           GunsmithScreenHandler.LOAD_START + 3,
           "modifier",
-          GunsmithScreenHandler.MAGAZINE,
-          "magazine",
-          GunsmithScreenHandler.ROUNDS,
-          "rounds",
           GunsmithScreenHandler.GUN,
           "gun");
 

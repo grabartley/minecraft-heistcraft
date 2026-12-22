@@ -34,8 +34,6 @@ public final class GunsmithLayout {
   public static final Point MODE_BUTTON = new Point(34, 74);
   public static final int MODE_WIDTH = 46;
   public static final int MODE_HEIGHT = 16;
-  public static final Point ROUNDS = new Point(134, 18);
-  public static final Point MAGAZINE = new Point(134, 58);
 
   public static final Point GUN = new Point(10, 51);
   public static final Point PREVIEW_TOP_LEFT = new Point(60, 38);

@@ -24,15 +24,10 @@ class GunsmithInfoTest {
 
   @ParameterizedTest
   @EnumSource(Firearm.class)
-  @DisplayName("every gun page explains use, then how that gun is fed")
+  @DisplayName("every gun says how it is fed")
   void guns(final Firearm gun) {
     assertEquals(
-        List.of(
-            GunsmithInfo.GUN_KEY,
-            gun.magazineId().isPresent()
-                ? GunsmithInfo.MAGAZINE_FEED_KEY
-                : GunsmithInfo.HAND_FEED_KEY),
-        GunsmithInfo.keysFor(gun));
+        List.of(GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY), GunsmithInfo.keysFor(gun));
   }
 
   @ParameterizedTest

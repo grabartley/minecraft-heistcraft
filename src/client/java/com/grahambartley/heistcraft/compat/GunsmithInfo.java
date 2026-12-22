@@ -36,7 +36,7 @@ public final class GunsmithInfo {
       pages.add(page(part.id(), Gunsmithing.part(part), keysFor(part)));
     }
     for (final Firearm gun : Firearm.values()) {
-      pages.add(page(gun.id(), Gunsmithing.gun(gun), List.of(GUN_KEY, GUN_FEED_KEY)));
+      pages.add(page(gun.id(), Gunsmithing.gun(gun), keysFor(gun)));
     }
     pages.add(
         page(Gunsmithing.SPEEDLOADER_NAME, Gunsmithing.speedloader(), List.of(SPEEDLOADER_KEY)));
@@ -48,6 +48,10 @@ public final class GunsmithInfo {
 
   public static List<String> keysFor(final GunPart part) {
     return List.of(part.crafted() ? PART_KEY : RARE_PART_KEY);
+  }
+
+  public static List<String> keysFor(final Firearm gun) {
+    return List.of(GUN_KEY, GUN_FEED_KEY);
   }
 
   public static List<String> keysFor(final Round round) {

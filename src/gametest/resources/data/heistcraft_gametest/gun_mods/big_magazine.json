@@ -1,0 +1,9 @@
+{
+  "items": "minecraft:bundle",
+  "slot": "magazine",
+  "changes": {
+    "capacity": {
+      "multiply": 2
+    }
+  }
+}

@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.menu.GunsmithScreenHandler;
 import com.grahambartley.heistcraft.gunsmith.menu.GunsmithTab;
 import com.grahambartley.heistcraft.gunsmith.recipe.LoadMode;
+import com.grahambartley.shared.guns.api.GunContents;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
@@ -28,6 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public final class GunsmithBenchGameTest implements FabricGameTest {
 
@@ -414,6 +416,34 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         "The bench should offer only the slots the gun's file lists");
     context.assertTrue(handler.mods().isEmpty(), "The muzzle mod should not be fitted");
     context.assertTrue(carried(player, Items.IRON_BARS) == 1, "The player keeps the muzzle mod");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void takingOffABigMagazineGivesTheSpareRoundsBack(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    player.changeGameMode(GameMode.SURVIVAL);
+    final GunsmithScreenHandler handler = bench(context, player);
+    handler.onButtonClick(player, GunsmithTab.MODIFY.ordinal());
+    put(handler, GunsmithScreenHandler.GUN, new ItemStack(TestPistol.ITEM));
+    final int magazine = GunModSlots.ALL.indexOf(GunModSlots.MAGAZINE);
+    handler.mods().setStack(magazine, new ItemStack(Items.BUNDLE));
+    GunContents.loaded(ItemStack.EMPTY, List.of(new ItemStack(Items.ARROW, 7)))
+        .putIn(handler.gunStack());
+    for (int slot = 0; slot < PlayerInventory.MAIN_SIZE; slot++) {
+      player.getInventory().setStack(slot, new ItemStack(Items.DIRT, 64));
+    }
+    player.getInventory().setStack(FIRST_STORAGE_SLOT, ItemStack.EMPTY);
+    handler.quickMove(player, GunsmithScreenHandler.MODS_START + magazine);
+    context.assertTrue(
+        carried(player, Items.BUNDLE) == 1 && handler.mods().getStack(magazine).isEmpty(),
+        "The magazine should take the last free slot");
+    context.assertEquals(
+        GunContents.of(handler.gunStack()).count(), 4, "the rounds the gun keeps without it");
+    context.assertEquals(
+        droppedAt(context, context.getAbsolutePos(BENCH.south()), Items.ARROW),
+        3,
+        "the spare rounds at the player's feet");
     context.complete();
   }
 }

@@ -8,6 +8,7 @@
     }
   ],
   "stats": {
+    "capacity": 4,
     "true_range": 10,
     "spent_range": 20
   },
@@ -15,6 +16,9 @@
     "optic": [
       "minecraft:spyglass",
       "minecraft:glass_pane"
+    ],
+    "magazine": [
+      "minecraft:bundle"
     ],
     "finish": []
   }

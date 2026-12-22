@@ -22,6 +22,7 @@ import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.AnvilScreenHandler;
@@ -39,6 +40,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 
 public final class FirearmGameTest implements FabricGameTest {
 
@@ -46,6 +48,7 @@ public final class FirearmGameTest implements FabricGameTest {
   private static final String BATCH = "firearm-damage";
   private static final String DOUBLED_BATCH = "firearm-doubled-gun-damage";
   private static final String MEND_BATCH = "firearm-mending";
+  private static final String RELOAD_BATCH = "firearm-reload";
   private static final String PVP_ON_BATCH = "firearm-pvp-on";
   private static final String PVP_OFF_BATCH = "firearm-pvp-off";
   private static final BlockPos SHOOTER = new BlockPos(4, 1, 1);
@@ -53,6 +56,7 @@ public final class FirearmGameTest implements FabricGameTest {
   private static final float ROOMY_HEALTH = 1000.0F;
   private static final int FLIGHT_TICKS = 5;
   private static final int TICK_LIMIT = 40;
+  private static final int RELOAD_TICK_LIMIT = 100;
   private static final double BODY = 0.5;
   private static final double HEAD = 0.9;
   private static final int DOUBLED = 200;
@@ -424,5 +428,25 @@ public final class FirearmGameTest implements FabricGameTest {
         combined.isOf(Gunsmithing.gun(gun)) && combined.getDamage() < wear,
         "two worn guns combine into one less worn: " + combined);
     context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = RELOAD_BATCH, tickLimit = RELOAD_TICK_LIMIT)
+  public void aServicePistolReloadsFromLooseRounds(final TestContext context) {
+    final ServerPlayerEntity player = shooter(context);
+    player.changeGameMode(GameMode.SURVIVAL);
+    player.getInventory().clear();
+    final Item round = Gunsmithing.round(Round.PISTOL);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Gunsmithing.gun(Firearm.SERVICE_PISTOL)));
+    player.getInventory().insertStack(new ItemStack(round, 20));
+    context.assertTrue(
+        GunShooting.startReload(player, Hand.MAIN_HAND), "an empty pistol starts reloading");
+    context.runAtEveryTick(player::playerTick);
+    context.addInstantFinalTask(
+        () -> {
+          context.assertFalse(GunShooting.reloading(player), "the reload should be done");
+          context.assertEquals(
+              GunContents.of(player.getMainHandStack()).count(), 12, "the rounds in the pistol");
+          context.assertEquals(player.getInventory().count(round), 8, "the loose rounds left");
+        });
   }
 }

@@ -50,7 +50,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
   private final ScreenHandlerContext context;
   private final PlayerEntity player;
   private final World world;
-  private final PropertyDelegate properties;
+  private final PropertyDelegate properties = new ArrayPropertyDelegate(3);
   private final SimpleInventory grid = new SimpleInventory(GunsmithingInput.GRID_SIZE);
   private final CraftingResultInventory assembleResult = new CraftingResultInventory();
   private final SimpleInventory loadInputs = new SimpleInventory(GunsmithingInput.LOAD_SIZE);
@@ -65,19 +65,10 @@ public class GunsmithScreenHandler extends ScreenHandler {
 
   public GunsmithScreenHandler(
       final int syncId, final PlayerInventory inventory, final ScreenHandlerContext context) {
-    this(syncId, inventory, context, new ArrayPropertyDelegate(3));
-  }
-
-  public GunsmithScreenHandler(
-      final int syncId,
-      final PlayerInventory inventory,
-      final ScreenHandlerContext context,
-      final PropertyDelegate properties) {
     super(ModScreenHandlers.GUNSMITH, syncId);
     this.context = context;
     this.player = inventory.player;
     this.world = inventory.player.getWorld();
-    this.properties = properties;
     this.mods = new GunModInventory(player, gun);
     final Supplier<GunsmithTab> showing = this::tab;
     addSlot(
@@ -333,10 +324,8 @@ public class GunsmithScreenHandler extends ScreenHandler {
       slot.onQuickTransfer(moving, before);
     } else if (index < INVENTORY_START) {
       if (index >= MODS_START) {
-        final ItemStack removed = slot.takeStack(1);
-        if (!insertItem(removed, INVENTORY_START, SLOTS_END, false)) {
-          slot.setStack(removed);
-          return ItemStack.EMPTY;
+        if (insertItem(before, INVENTORY_START, SLOTS_END, false)) {
+          slot.takeStack(1);
         }
         return ItemStack.EMPTY;
       }

@@ -211,7 +211,7 @@ public final class AwarenessScan {
           site.map(found -> found.run().band()).orElse(HeatBand.QUIET),
           intact,
           member,
-          watcher instanceof BailiffEntity,
+          watcher instanceof BailiffEntity bailiff && bailiff.inHisVault(player),
           tells);
     }
   }

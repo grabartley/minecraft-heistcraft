@@ -3,11 +3,13 @@ package com.grahambartley.heistcraft.awareness;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
-import com.grahambartley.heistcraft.sight.SightLine;
+import com.grahambartley.heistcraft.sight.Sight;
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
+import com.grahambartley.shared.awareness.api.AwarenessEvents;
 import com.grahambartley.shared.awareness.api.Gaze;
 import com.grahambartley.shared.awareness.api.SightRange;
 import com.grahambartley.shared.awareness.api.Sighting;
@@ -17,7 +19,6 @@ import com.grahambartley.shared.awareness.api.WatcherSight;
 import com.grahambartley.shared.awareness.level.FallRule;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -29,14 +30,14 @@ import net.minecraft.util.math.Box;
 
 public final class HeistWatchers {
 
-  public static final int QUIET_TICKS = 40;
-  public static final double FALL_PER_SECOND = 10.0;
+  private static final int QUIET_TICKS = 40;
+  private static final double FALL_PER_SECOND = 10.0;
 
   public static final AwarenessChannel CHANNEL =
       AwarenessChannel.builder(
               Identifier.of(HeistCraft.MOD_ID, "watchers"),
               FallRule.of(QUIET_TICKS, FALL_PER_SECOND))
-          .seeThrough(SightLine.SEE_THROUGH)
+          .seeThrough(Sight.SEE_THROUGH)
           .blocksSight(ExplosiveClouds::hides)
           .indicators(server -> ServerConfigHolder.current().heists().awarenessIndicators())
           .register();
@@ -46,14 +47,7 @@ public final class HeistWatchers {
   public static void register() {
     AwarenessScan.register();
     Provocations.register();
-    ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> unloaded(entity));
-  }
-
-  private static void unloaded(final Entity entity) {
-    final Entity.RemovalReason reason = entity.getRemovalReason();
-    if (reason != null && reason.shouldDestroy() && kind(entity)) {
-      CrimeLog.shared().forget(Watcher.of(entity));
-    }
+    AwarenessEvents.WATCHER_REMOVED.register(CrimeLog.shared()::forget);
   }
 
   public static void committed(
@@ -89,11 +83,15 @@ public final class HeistWatchers {
 
   public static Optional<Sighting> sighting(
       final LivingEntity watcher, final ServerPlayerEntity player) {
-    if (Stuns.seesNothing(watcher)) {
+    if (Stuns.seesNothing(watcher) || !notices(watcher, player)) {
       return Optional.empty();
     }
     return WatcherSight.player(
         CHANNEL, Gaze.of(watcher), ViewCone.EYES, player, rangeOf(watcher, player));
+  }
+
+  public static boolean notices(final LivingEntity watcher, final ServerPlayerEntity player) {
+    return !(watcher instanceof BailiffEntity bailiff) || bailiff.inHisVault(player);
   }
 
   public static List<LivingEntity> near(final ServerWorld world, final ServerPlayerEntity player) {

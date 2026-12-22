@@ -1093,7 +1093,7 @@
   "heistcraft.info.gunsmith_bench.returns": "Ce qui reste dans ses emplacements te revient à la fermeture.",
   "heistcraft.info.gun_part": "Une pièce d'arme, fabriquée dans l'onglet Assembler de l'établi d'armurier et montée sur les armes au même endroit.",
   "heistcraft.info.rare_gun_part": "Une pièce d'arme qu'on ne peut pas fabriquer. Les armes qui en ont besoin s'assemblent dans l'onglet Assembler de l'établi d'armurier.",
-  "heistcraft.info.gun": "S'assemble à partir de pièces dans l'onglet Assembler de l'établi d'armurier. Attaquer tire, utiliser vise, et la touche d'interaction (O) utilise les portes et les créatures. Se répare à l'enclume avec des lingots de fer ou une autre arme identique.",
+  "heistcraft.info.gun": "S'assemble à partir de pièces dans l'onglet Assembler de l'établi d'armurier. Attaquer tire, utiliser vise, et la touche d'interaction utilise les portes et les créatures. Se répare à l'enclume avec des lingots de fer ou une autre arme identique.",
   "heistcraft.info.gun_feed.magazine": "Se charge avec un chargeur qui lui est propre : fabrique-le dans Assembler avec cette arme et 2 lingots de fer. L'arme est rendue.",
   "heistcraft.info.gun_feed.by_hand": "Se charge munition par munition depuis l'inventaire.",
   "heistcraft.info.magazine": "Contient les munitions d'une arme. Fais un clic droit dessus avec des munitions dans l'inventaire, ou place-le dans l'onglet Charger à côté de munitions, pour le remplir.",

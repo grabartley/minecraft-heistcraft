@@ -40,7 +40,7 @@ public final class Provocations {
     if (HeistWatchers.isWatcher(victim) && culprit(source.getAttacker()).isPresent()) {
       final ServerPlayerEntity player = culprit(source.getAttacker()).get();
       commit(player, victim.getBlockPos(), Crime.FIGHTING);
-      if (!Stuns.isAsleep(victim)) {
+      if (!Stuns.isAsleep(victim) && HeistWatchers.notices(victim, player)) {
         HeistWatchers.alert(victim, player);
       }
     }

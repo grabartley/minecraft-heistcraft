@@ -59,11 +59,11 @@ public final class BailiffEntity extends CountingOrderEntity {
     return inHisVault(player);
   }
 
-  boolean chases(final LivingEntity target) {
+  public boolean chases(final LivingEntity target) {
     return alertedTo(target) && inHisVault(target);
   }
 
-  boolean inHisVault(final LivingEntity target) {
+  public boolean inHisVault(final LivingEntity target) {
     return site().map(site -> site.contains(target.getBlockPos())).orElse(true);
   }
 

@@ -55,13 +55,27 @@ class NoticeRulesTest {
     assertEquals(RATE * 2, NoticeRules.perSecond(both, RATE, 100, 100));
   }
 
-  @Test
-  @DisplayName("a Bailiff notices an undisguised player at any heat")
-  void bailiffNoticesAtAnyHeat() {
-    final Facts bailiff = new Facts(false, true, HeatBand.QUIET, false, true, true, Tells.NONE);
-    assertEquals(1, NoticeRules.sources(bailiff));
-    final Facts fooled = new Facts(false, true, HeatBand.QUIET, true, true, true, Tells.NONE);
-    assertEquals(0, NoticeRules.sources(fooled));
+  @ParameterizedTest
+  @CsvSource({
+    "true,true,false,1",
+    "false,true,false,1",
+    "true,true,true,0",
+    "true,false,false,0",
+    "false,false,false,0"
+  })
+  @DisplayName(
+      "a Bailiff notices an undisguised player at any heat, but only on his own ground,"
+          + " which is anywhere for a Bailiff with no vault")
+  void bailiffNoticesOnlyOnHisGround(
+      final boolean inStructure,
+      final boolean bailiffsGround,
+      final boolean intact,
+      final int sources) {
+    assertEquals(
+        sources,
+        NoticeRules.sources(
+            new Facts(
+                false, inStructure, HeatBand.QUIET, intact, true, bailiffsGround, Tells.NONE)));
   }
 
   @ParameterizedTest

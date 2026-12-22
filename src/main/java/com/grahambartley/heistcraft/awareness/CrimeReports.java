@@ -14,7 +14,7 @@ public final class CrimeReports {
 
   private CrimeReports() {}
 
-  static void seen(
+  public static void seen(
       final ServerWorld world,
       final LivingEntity watcher,
       final ServerPlayerEntity player,

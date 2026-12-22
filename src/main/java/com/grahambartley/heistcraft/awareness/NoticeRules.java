@@ -23,7 +23,7 @@ public final class NoticeRules {
     if (facts.inStructure() && facts.band().atLeast(HeatBand.STIRRING) && !facts.intact()) {
       sources++;
     }
-    if (facts.bailiff() && facts.inStructure() && !facts.intact()) {
+    if (facts.bailiffsGround() && !facts.intact()) {
       sources++;
     }
     return sources;
@@ -65,7 +65,7 @@ public final class NoticeRules {
       HeatBand band,
       boolean intact,
       boolean member,
-      boolean bailiff,
+      boolean bailiffsGround,
       Tells tells) {}
 
   public record Tells(

@@ -196,4 +196,38 @@ class WalkerTest {
     assertTrue(walker.reachesAny(new int[] {0, 1, 1}, List.of(new int[] {1, 1, 1})));
     assertTrue(walker.sameSpace(new int[] {0, 1, 1}, new int[] {1, 1, 1}));
   }
+
+  private static WalkMap until(final Sketch sketch, final Near... goals) {
+    return new Walker(sketch.grid(), Body.PLAYER, Stride.WALK)
+        .untilReached(List.of(new int[] {0, 1, 1}), List.of(goals));
+  }
+
+  @Test
+  @DisplayName("a walk with goals stops once it has reached them all")
+  void aWalkStopsAtItsLastGoal() {
+    final Sketch sketch = floor().layer(1, "#######", ".......", "#######");
+    final Near close = new Near(1, 1, 1, 0, 0, 0);
+    final Near further = new Near(3, 1, 1, 0, 0, 0);
+
+    final WalkMap map = until(sketch, further, close);
+
+    assertTrue(close.reachedBy(map));
+    assertTrue(further.reachedBy(map));
+    assertFalse(map.reaches(6, 1, 1));
+  }
+
+  @Test
+  @DisplayName("a walk with a goal it cannot reach covers everything it can")
+  void aWalkLooksEverywhereForAGoal() {
+    final Sketch sketch = floor().layer(1, "#######", ".......", "#######");
+    final Near close = new Near(1, 1, 1, 0, 0, 0);
+    final Near outside = new Near(3, 9, 1, 0, 0, 0);
+
+    final WalkMap map = until(sketch, close, outside);
+
+    assertFalse(outside.reachedBy(map));
+    assertEquals(
+        new Walker(sketch.grid(), Body.PLAYER, Stride.WALK).from(0, 1, 1).cellsStood(),
+        map.cellsStood());
+  }
 }

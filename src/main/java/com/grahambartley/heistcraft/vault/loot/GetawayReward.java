@@ -34,7 +34,7 @@ public final class GetawayReward {
   private static void onLeft(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
     final VaultSites sites = VaultSites.of(world);
-    final VaultRun run = sites.byKey(site.key()).orElse(site).run();
+    final VaultRun run = sites.latest(site).run();
     final UUID id = player.getUuid();
     final boolean gotAway = player.isAlive() && !player.isRemoved() && !VaultWards.isExempt(player);
     if (!GetawayRules.pays(run, id, gotAway)) {

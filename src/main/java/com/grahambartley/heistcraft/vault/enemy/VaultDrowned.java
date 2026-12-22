@@ -41,7 +41,7 @@ public final class VaultDrowned {
       final VaultSite site,
       final VaultFixture fixture,
       final BlockPos pos) {
-    if (fixture == VaultFixture.DROWNED_POST && site.run().garrisoned() && !site.run().retired()) {
+    if (fixture == VaultFixture.DROWNED_POST && site.run().garrisoned() && site.active()) {
       stand(world, site, pos);
     }
   }

@@ -58,7 +58,7 @@ public final class SealedDoorExits {
       final BlockState state,
       final PlayerEntity player) {
     final BlockPos standing = player.getBlockPos();
-    return VaultSites.of(world).at(anchor).filter(site -> !site.run().retired()).stream()
+    return VaultSites.of(world).activeAt(anchor).stream()
         .flatMap(site -> site.wards().stream())
         .filter(ward -> ward.contains(standing))
         .anyMatch(ward -> onInnerSide(ward, anchor, state.get(DoorBlock.FACING), standing));

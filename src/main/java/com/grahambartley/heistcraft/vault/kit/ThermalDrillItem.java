@@ -67,8 +67,7 @@ public final class ThermalDrillItem extends Item implements SealedDoorTool {
       final BlockHitResult hit) {
     final Direction side = hit.getSide();
     final BlockPos spot = hit.getBlockPos().offset(side);
-    final Optional<VaultSite> site =
-        VaultSites.of(world).at(anchor).filter(found -> !found.run().retired());
+    final Optional<VaultSite> site = VaultSites.of(world).activeAt(anchor);
     if (site.isEmpty() || !side.getAxis().isHorizontal() || !roomAt(world, spot)) {
       player.sendMessage(Text.translatable(NO_ROOM_KEY), true);
       return;

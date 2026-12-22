@@ -57,12 +57,7 @@ public final class RopeCutting {
       final Hand hand) {
     final VaultSites sites = VaultSites.of(world);
     final Optional<VaultSite> site =
-        sites
-            .at(pull)
-            .filter(
-                found ->
-                    !found.run().retired()
-                        && found.fixtures(VaultFixture.BELL_PULL).contains(pull));
+        sites.activeAt(pull).filter(found -> found.fixtures(VaultFixture.BELL_PULL).contains(pull));
     final Optional<BlockPos> bell = site.flatMap(found -> VaultBells.bellOf(found, pull));
     if (bell.isEmpty()) {
       cutter.sendMessage(Text.translatable(NOT_A_VAULT_KEY), true);

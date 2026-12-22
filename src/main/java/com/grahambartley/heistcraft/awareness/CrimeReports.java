@@ -1,8 +1,8 @@
 package com.grahambartley.heistcraft.awareness;
 
 import com.grahambartley.heistcraft.awareness.CrimeLog.Act;
+import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
-import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
@@ -20,8 +20,7 @@ public final class CrimeReports {
       final ServerPlayerEntity player,
       final Act act) {
     VaultSites.of(world)
-        .byKey(act.site())
-        .filter(site -> !site.run().retired())
+        .activeByKey(act.site())
         .ifPresent(
             site -> {
               act.crime()
@@ -33,7 +32,7 @@ public final class CrimeReports {
                         } else {
                           VaultHeat.add(world, site, source);
                         }
-                        VaultNoise.hear(world, site, player.getBlockPos());
+                        VaultEvents.NOISE.invoker().onNoise(world, site, player.getBlockPos());
                         if (watcher instanceof CountingOrderEntity member) {
                           member.witnessedCrime();
                         }

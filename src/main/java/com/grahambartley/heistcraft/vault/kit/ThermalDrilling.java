@@ -46,9 +46,7 @@ public final class ThermalDrilling {
         drill.door().filter(anchor -> SealedDoors.isSealed(world.getBlockState(anchor)));
     final Optional<DoorLock> lock =
         door.flatMap(anchor -> DoorLocks.store(world).get(anchor)).filter(DoorLock::locked);
-    final Optional<VaultSite> site =
-        door.flatMap(anchor -> VaultSites.of(world).at(anchor))
-            .filter(found -> !found.run().retired());
+    final Optional<VaultSite> site = door.flatMap(anchor -> VaultSites.of(world).activeAt(anchor));
     if (lock.isEmpty() || site.isEmpty()) {
       world.breakBlock(pos, true);
       return;

@@ -30,6 +30,9 @@ public final class ConfigJsonSections {
   static final String KEY_STOLEN_ONLY = "stolenOnly";
   static final String KEY_GUNS = "guns";
   static final String KEY_WANTED = "wanted";
+  static final String KEY_GORE = "gore";
+  static final String KEY_DISMEMBERMENT_ENABLED = "dismembermentEnabled";
+  static final String KEY_PLAYERS_CAN_BE_MAIMED = "playersCanBeMaimed";
   static final String KEY_WANTED_ENABLED = "wantedEnabled";
   static final String KEY_BOUNTY_PARTIES_ENABLED = "bountyPartiesEnabled";
   static final String KEY_WANTED_DECAY_DAYS = "wantedDecayDays";
@@ -206,6 +209,14 @@ public final class ConfigJsonSections {
           HeistCraftConfig::withWanted,
           ConfigJsonSections::wantedJson,
           ConfigJsonSections::readWanted);
+
+  public static final ConfigJsonSection<GoreConfig> GORE =
+      new ConfigJsonSection<>(
+          KEY_GORE,
+          HeistCraftConfig::gore,
+          HeistCraftConfig::withGore,
+          ConfigJsonSections::goreJson,
+          ConfigJsonSections::readGore);
 
   public static final ConfigJsonSection<HeistConfig> HEISTS =
       new ConfigJsonSection<>(
@@ -448,6 +459,19 @@ public final class ConfigJsonSections {
             object,
             KEY_EXPLOSIVES_BREAK_BLOCKS_IN_WARD,
             GunConfig.DEFAULT_EXPLOSIVES_BREAK_BLOCKS_IN_WARD));
+  }
+
+  private static JsonObject goreJson(final GoreConfig config) {
+    final JsonObject section = new JsonObject();
+    section.addProperty(KEY_DISMEMBERMENT_ENABLED, config.dismembermentEnabled());
+    section.addProperty(KEY_PLAYERS_CAN_BE_MAIMED, config.playersCanBeMaimed());
+    return section;
+  }
+
+  private static GoreConfig readGore(final JsonObject object) {
+    return new GoreConfig(
+        readBoolean(object, KEY_DISMEMBERMENT_ENABLED, GoreConfig.DEFAULT_DISMEMBERMENT_ENABLED),
+        readBoolean(object, KEY_PLAYERS_CAN_BE_MAIMED, GoreConfig.DEFAULT_PLAYERS_CAN_BE_MAIMED));
   }
 
   private static JsonObject wantedJson(final WantedConfig config) {

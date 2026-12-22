@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.EnglishText;
-import com.grahambartley.heistcraft.client.config.ClientState;
+import com.grahambartley.heistcraft.client.config.ClientSettings;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +17,7 @@ class HeistCraftConfigScreenTest {
 
   private static HeistCraftConfigScreen screenOver(final HeistCraftConfigScreen parent) {
     return new HeistCraftConfigScreen(
-        parent, ServerConfigAccess.EDITABLE, HeistCraftConfig.DEFAULT, ClientState.DEFAULT);
+        parent, ServerConfigAccess.EDITABLE, HeistCraftConfig.DEFAULT, ClientSettings.DEFAULT);
   }
 
   @Test

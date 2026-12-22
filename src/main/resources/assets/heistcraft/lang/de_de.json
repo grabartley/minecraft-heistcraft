@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "Spieltage ohne neues gesehenes Verbrechen, bis die Fahndungsstufe um eins sinkt.",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minuten zwischen Trupps",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Echte Minuten zwischen den Kopfgeldtrupps gegen einen Spieler auf Fahndungsstufe 3.",
+  "heistcraft.command.status.gore": "Gore: Verstümmelung %s, Spieler verstümmelbar %s",
+  "heistcraft.config.section.gore": "Gore",
+  "heistcraft.config.section.gore.description": "Ob Körper auf dieser Welt Teile verlieren können.",
+  "heistcraft.config.option.gore.dismembermentEnabled": "Verstümmelung",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "Ob ein Treffer einen Arm, ein Bein oder den Kopf abtrennen kann. Ist dies aus, bluten Körper nur.",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "Spieler verstümmelbar",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "Ob auch Spieler Körperteile verlieren können. Bei Treffern durch andere Spieler muss zusätzlich PvP an sein.",
   "heistcraft.fence.wanted_notice": "Zerrissener Steckbrief",
   "heistcraft.fence.wanted_notice.description": "Der Kauf senkt deine Fahndungsstufe um eins",
   "heistcraft.hud.heat.source.explosive": "Etwas ist explodiert"

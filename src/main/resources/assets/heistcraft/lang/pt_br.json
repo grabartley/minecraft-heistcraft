@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "Dias de jogo sem um novo crime visto até o nível de procurado cair um.",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutos entre grupos",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Minutos reais entre os grupos enviados contra um jogador no nível de procurado 3.",
+  "heistcraft.command.status.gore": "Sangue: desmembramento %s, jogadores mutiláveis %s",
+  "heistcraft.config.section.gore": "Sangue",
+  "heistcraft.config.section.gore.description": "Se os corpos podem perder partes neste mundo.",
+  "heistcraft.config.option.gore.dismembermentEnabled": "Desmembramento",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "Se um golpe pode arrancar um braço, uma perna ou a cabeça. Desligado, os corpos só sangram.",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "Jogadores mutiláveis",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "Se os jogadores também podem perder partes. O golpe de outro jogador também exige PvP.",
   "heistcraft.fence.wanted_notice": "Cartaz de procurado rasgado",
   "heistcraft.fence.wanted_notice.description": "Comprar isto diminui seu nível de procurado em um",
   "heistcraft.hud.heat.source.explosive": "Algo explodiu"

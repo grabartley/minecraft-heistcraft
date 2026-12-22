@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.EnglishText;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.text.TranslatableTextContent;
 import org.junit.jupiter.api.DisplayName;
@@ -66,5 +67,21 @@ class OptionLabelsTest {
   @DisplayName("a choice is named by its own key")
   void choiceKeys() {
     assertEquals("heistcraft.config.choice.iron", OptionLabels.choiceKey("iron"));
+  }
+
+  @Test
+  @DisplayName("an option names its choices with its own texts")
+  void choicesOfAnOption() {
+    final ChoiceOption<String> option =
+        new ChoiceOption<>(
+            "test.mode",
+            new OptionTexts("label", "description", "other.mode."),
+            List.of("fast"),
+            mode -> mode,
+            (mode, picked) -> picked);
+
+    assertEquals(
+        "other.mode.fast",
+        ((TranslatableTextContent) OptionLabels.choice(option, "fast").getContent()).getKey());
   }
 }

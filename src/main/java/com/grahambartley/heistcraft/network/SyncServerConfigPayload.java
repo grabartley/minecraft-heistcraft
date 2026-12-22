@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.config.CamouflageConfig;
 import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.FenceConfig;
 import com.grahambartley.heistcraft.config.GateLeverConfig;
+import com.grahambartley.heistcraft.config.GoreConfig;
 import com.grahambartley.heistcraft.config.GunConfig;
 import com.grahambartley.heistcraft.config.HatchConfig;
 import com.grahambartley.heistcraft.config.HeistConfig;
@@ -227,6 +228,14 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           WantedConfig::bountyIntervalMinutes,
           WantedConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, GoreConfig> GORE =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          GoreConfig::dismembermentEnabled,
+          PacketCodecs.BOOL,
+          GoreConfig::playersCanBeMaimed,
+          GoreConfig::new);
+
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -315,7 +324,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           new ConfigWireSection<>(FENCE, HeistCraftConfig::fence, HeistCraftConfig::withFence),
           new ConfigWireSection<>(HEISTS, HeistCraftConfig::heists, HeistCraftConfig::withHeists),
           new ConfigWireSection<>(GUNS, HeistCraftConfig::guns, HeistCraftConfig::withGuns),
-          new ConfigWireSection<>(WANTED, HeistCraftConfig::wanted, HeistCraftConfig::withWanted));
+          new ConfigWireSection<>(WANTED, HeistCraftConfig::wanted, HeistCraftConfig::withWanted),
+          new ConfigWireSection<>(GORE, HeistCraftConfig::gore, HeistCraftConfig::withGore));
 
   private static final PacketCodec<PacketByteBuf, HeistCraftConfig> CONFIG =
       PacketCodec.ofStatic(

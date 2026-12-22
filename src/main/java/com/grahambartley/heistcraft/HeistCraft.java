@@ -25,6 +25,7 @@ import com.grahambartley.heistcraft.fence.Hideouts;
 import com.grahambartley.heistcraft.fence.LockOil;
 import com.grahambartley.heistcraft.gate.GateLeverCatchUp;
 import com.grahambartley.heistcraft.gate.GateLevers;
+import com.grahambartley.heistcraft.gore.Dismemberment;
 import com.grahambartley.heistcraft.gunsmith.GunDamage;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.hatch.HatchFalls;
@@ -125,6 +126,7 @@ public class HeistCraft implements ModInitializer {
     Stuns.register();
     Explosives.register();
     ExplosiveClouds.register();
+    Dismemberment.register();
     Fences.register();
     LockOil.register();
     LocksmithTrades.register();

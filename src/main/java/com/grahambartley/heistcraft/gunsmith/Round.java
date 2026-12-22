@@ -43,6 +43,10 @@ public enum Round {
     return this == SILVER_PISTOL || this == SILVER_RIFLE || this == SILVER_SHELL;
   }
 
+  public boolean hollowPoint() {
+    return this == HOLLOW_POINT_PISTOL || this == HOLLOW_POINT_RIFLE;
+  }
+
   public static List<Round> of(final RoundKind kind) {
     return List.of(values()).stream().filter(round -> round.kind == kind).toList();
   }

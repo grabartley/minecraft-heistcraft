@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "Jours de jeu sans nouveau crime vu avant que le niveau de recherche baisse d'un.",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutes entre les groupes",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Minutes réelles entre les groupes envoyés contre un joueur au niveau de recherche 3.",
+  "heistcraft.command.status.gore": "Gore : démembrement %s, joueurs mutilables %s",
+  "heistcraft.config.section.gore": "Gore",
+  "heistcraft.config.section.gore.description": "Si les corps peuvent perdre des membres dans ce monde.",
+  "heistcraft.config.option.gore.dismembermentEnabled": "Démembrement",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "Si un coup peut arracher un bras, une jambe ou la tête. Désactivé, les corps ne font que saigner.",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "Joueurs mutilables",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "Si les joueurs peuvent aussi perdre des membres. Le coup d'un autre joueur exige aussi le JcJ.",
   "heistcraft.fence.wanted_notice": "Avis de recherche déchiré",
   "heistcraft.fence.wanted_notice.description": "L'acheter baisse votre niveau de recherche d'un",
   "heistcraft.hud.heat.source.explosive": "Quelque chose a explosé"

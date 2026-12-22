@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -77,6 +78,22 @@ class GunsmithingTest {
     final Item item = Gunsmithing.round(round);
     assertSame(item, Registries.ITEM.get(Gunsmithing.id(round.id())));
     assertEquals(Gunsmithing.ROUND_STACK, item.getMaxCount());
+  }
+
+  @ParameterizedTest
+  @EnumSource(Firearm.class)
+  @DisplayName("a gun's item names its gun and no round")
+  void firearmOf(final Firearm gun) {
+    assertEquals(Optional.of(gun), Gunsmithing.firearmOf(Gunsmithing.gun(gun)));
+    assertEquals(Optional.empty(), Gunsmithing.roundOf(Gunsmithing.gun(gun)));
+  }
+
+  @ParameterizedTest
+  @EnumSource(Round.class)
+  @DisplayName("a round's item names its round and no gun")
+  void roundOf(final Round round) {
+    assertEquals(Optional.of(round), Gunsmithing.roundOf(Gunsmithing.round(round)));
+    assertEquals(Optional.empty(), Gunsmithing.firearmOf(Gunsmithing.round(round)));
   }
 
   @Test

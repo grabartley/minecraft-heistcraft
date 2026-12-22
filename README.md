@@ -39,8 +39,9 @@ his route on the map.
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
 - **Arm yourself.** Build guns from parts at the Gunsmith's Bench and make your own rounds and shells to feed them,
-from hollow points to tracers. A shot to the head hits harder, and a worn gun is mended at an anvil. Throw
-frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a detonator.
+from hollow points to tracers. A shot to the head hits harder, a bad wound can cost an arm or a leg, and a worn gun
+is mended at an anvil. Throw frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar with a
+detonator.
 - **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
 notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
 trespassing, picking a lock, fighting or looting more than one box, and when you make noise. As it climbs a bell
@@ -262,12 +263,15 @@ straight away with no restart.
 | `bountyPartiesEnabled` | On | Off stops bounty parties and leaves the rest of the wanted system on |
 | `wantedDecayDays` | 2 | In-game days without a new seen crime before a wanted level falls by one, from 1 to 30 |
 | `bountyIntervalMinutes` | 20 | Real minutes between bounty parties at wanted level 3, from 5 to 120 |
+| `dismembermentEnabled` | On | Off means no hit takes an arm, a leg or a head. Bodies still bleed. `/gore settings set enabled false` stops lost parts too |
+| `playersCanBeMaimed` | On | Off keeps players whole, and so does `/gore settings set playersMaimed false`. A hit from another player also needs PvP on |
 
 A new size limit applies to the next door placed. Doors already standing keep their size.
 
 Each player can also hide the awareness markers and screen wedges on their own screen, with
-`/awareness hud awarenessMarkers <true|false>` and `/awareness hud awarenessWedges <true|false>`. These are kept on
-their own computer and need no operator.
+`/awareness hud awarenessMarkers <true|false>` and `/awareness hud awarenessWedges <true|false>`, and choose how much
+blood and gore they see with `/gorelevel <full|reduced|off>`. These are kept on their own computer and need no
+operator.
 
 </details>
 
@@ -387,6 +391,8 @@ leader can invite and kick.
 /heistcraft wanted bountyPartiesEnabled <true|false>
 /heistcraft wanted wantedDecayDays <1..30>
 /heistcraft wanted bountyIntervalMinutes <5..120>
+/heistcraft gore dismembermentEnabled <true|false>
+/heistcraft gore playersCanBeMaimed <true|false>
 /heistcraft crew create
 /heistcraft crew invite <player>
 /heistcraft crew join <member>

@@ -1142,6 +1142,13 @@
   "heistcraft.config.option.wanted.wantedDecayDays.description": "In-game days without a new seen crime before a wanted level falls by one.",
   "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutes between parties",
   "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Real minutes between the bounty parties sent after a player at wanted level 3.",
+  "heistcraft.command.status.gore": "Gore: dismemberment %s, players can be maimed %s",
+  "heistcraft.config.section.gore": "Gore",
+  "heistcraft.config.section.gore.description": "Whether bodies can lose parts on this world.",
+  "heistcraft.config.option.gore.dismembermentEnabled": "Dismemberment",
+  "heistcraft.config.option.gore.dismembermentEnabled.description": "Whether a hit can take off an arm, a leg or a head. Off, bodies only bleed.",
+  "heistcraft.config.option.gore.playersCanBeMaimed": "Players can be maimed",
+  "heistcraft.config.option.gore.playersCanBeMaimed.description": "Whether players can lose parts too. A hit from another player also needs PvP.",
   "heistcraft.fence.wanted_notice": "Torn Wanted Notice",
   "heistcraft.fence.wanted_notice.description": "Buying this lowers your wanted level by one",
   "heistcraft.hud.heat.source.explosive": "Something blew up"

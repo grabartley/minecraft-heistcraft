@@ -1,11 +1,12 @@
 package com.grahambartley.heistcraft.client.gui.config;
 
 import com.grahambartley.heistcraft.HeistCraftClient;
-import com.grahambartley.heistcraft.client.config.ClientState;
+import com.grahambartley.heistcraft.client.config.ClientSettings;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.option.ConfigSection;
 import com.grahambartley.heistcraft.config.option.ServerConfigOptions;
 import com.grahambartley.heistcraft.network.ConfigEditPayload;
+import com.grahambartley.shared.gore.client.api.GoreOptions;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
@@ -38,7 +39,7 @@ public final class HeistCraftConfigScreen extends Screen {
   private static final int PROBLEM_LINE_HEIGHT = 9;
 
   @Nullable private final Screen parent;
-  private final ConfigDraft<ClientState> clientDraft;
+  private final ConfigDraft<ClientSettings> clientDraft;
 
   private ServerConfigAccess access;
   @Nullable private ThreePartsLayoutWidget layout;
@@ -51,12 +52,12 @@ public final class HeistCraftConfigScreen extends Screen {
       @Nullable final Screen parent,
       final ServerConfigAccess access,
       final HeistCraftConfig serverConfig,
-      final ClientState clientState) {
+      final ClientSettings clientSettings) {
     super(Text.translatable(TITLE_KEY));
     this.parent = parent;
     this.access = access;
     this.serverDraft = new ConfigDraft<>(serverConfig);
-    this.clientDraft = new ConfigDraft<>(clientState);
+    this.clientDraft = new ConfigDraft<>(clientSettings);
   }
 
   public static HeistCraftConfigScreen create(@Nullable final Screen parent) {
@@ -64,7 +65,7 @@ public final class HeistCraftConfigScreen extends Screen {
         parent,
         ServerConfigAccess.of(MinecraftClient.getInstance()),
         HeistCraftClient.serverConfig().get(),
-        HeistCraftClient.clientState().get());
+        new ClientSettings(HeistCraftClient.clientState().get(), GoreOptions.level()));
   }
 
   @Nullable
@@ -87,7 +88,7 @@ public final class HeistCraftConfigScreen extends Screen {
         list.addSection(section, serverDraft, access.editable());
       }
     }
-    list.addSection(ClientStateOptions.section(), clientDraft, true);
+    list.addSection(ClientOptions.section(), clientDraft, true);
 
     layout.setFooterHeight(FOOTER_HEIGHT);
     layout.addFooter(buildFooter());
@@ -166,7 +167,7 @@ public final class HeistCraftConfigScreen extends Screen {
     if (access.editable()) {
       serverDraft.reset(HeistCraftConfig.DEFAULT, ServerConfigOptions.all());
     }
-    clientDraft.reset(ClientState.DEFAULT, ClientStateOptions.options());
+    clientDraft.reset(ClientSettings.DEFAULT, ClientOptions.options());
     clearAndInit();
   }
 
@@ -177,9 +178,7 @@ public final class HeistCraftConfigScreen extends Screen {
     if (access.editable() && serverDraft.isDirty()) {
       ClientPlayNetworking.send(new ConfigEditPayload(serverDraft.changes()));
     }
-    if (clientDraft.isDirty()
-        && !HeistCraftClient.clientState().update(state -> clientDraft.current())
-        && client != null) {
+    if (clientDraft.isDirty() && !saved(clientDraft.current()) && client != null) {
       SystemToast.show(
           client.getToastManager(),
           SystemToast.Type.PERIODIC_NOTIFICATION,
@@ -187,6 +186,13 @@ public final class HeistCraftConfigScreen extends Screen {
           Text.translatable(SAVE_FAILED_KEY));
     }
     close();
+  }
+
+  private static boolean saved(final ClientSettings settings) {
+    if (settings.goreLevel() != GoreOptions.level()) {
+      GoreOptions.set(settings.goreLevel());
+    }
+    return HeistCraftClient.clientState().update(state -> settings.state());
   }
 
   @Override

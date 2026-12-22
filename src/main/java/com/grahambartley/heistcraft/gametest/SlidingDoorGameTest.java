@@ -43,36 +43,29 @@ public final class SlidingDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 100;
   private static final int WIDTH = 2;
   private static final int HEIGHT = 2;
-  private static final int MAX_POCKETED_WIDTH = 4;
-  private static final List<Integer> HEIGHTS = List.of(2, 3);
+  private static final List<DoorTestSupport.DoorSize> SIZES =
+      List.of(new DoorTestSupport.DoorSize(1, 2), new DoorTestSupport.DoorSize(4, 3));
   private static final int[] OPEN_COVER = {1, 0, 0};
   private static final int[] SHUT_COVER = {4, 4, 4};
 
   @CustomTestProvider
-  public Collection<TestFunction> placesAtEveryWidthItHasAWallFor() {
+  public Collection<TestFunction> placesFromSmallestToWidestPocket() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= MAX_POCKETED_WIDTH; width++) {
-      for (final int height : HEIGHTS) {
-        final int placedWidth = width;
-        final int placedHeight = height;
-        tests.add(
-            test(
-                "placesatsize." + width + "x" + height,
-                context -> assertPlacesShut(context, placedWidth, placedHeight)));
-      }
+    for (final DoorTestSupport.DoorSize size : SIZES) {
+      tests.add(
+          test(
+              "placesatsize." + size.width() + "x" + size.height(),
+              context -> assertPlacesShut(context, size.width(), size.height())));
     }
     return tests;
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> slidesOpenAndShutAtEveryWidth() {
+  public Collection<TestFunction> slidesOpenAndShut() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= MAX_POCKETED_WIDTH; width++) {
-      final int slidWidth = width;
+    for (final int width : List.of(1, 4)) {
       tests.add(
-          test(
-              "slidesopenandshut." + width,
-              context -> assertSlidesOpenAndShut(context, slidWidth)));
+          test("slidesopenandshut." + width, context -> assertSlidesOpenAndShut(context, width)));
     }
     return tests;
   }

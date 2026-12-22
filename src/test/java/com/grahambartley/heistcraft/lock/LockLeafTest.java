@@ -1,9 +1,13 @@
 package com.grahambartley.heistcraft.lock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.block.PartingDoorBlock;
+import com.grahambartley.heistcraft.block.SaloonDoorBlock;
 import com.grahambartley.heistcraft.block.SlidingDoorBlock;
 import com.grahambartley.heistcraft.door.DoorInteractionPipeline;
 import com.grahambartley.heistcraft.registry.DoorSettings;
@@ -14,6 +18,8 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.fluid.FluidState;
@@ -21,6 +27,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -92,5 +99,33 @@ class LockLeafTest {
             BlockPos.ORIGIN, Direction.NORTH, width, 2, width, DoorMotion.SLIDE_TOWARD_FIRST);
 
     assertEquals(width, LockLeaf.widthAt(doorway(sliding, door), door.origin()));
+  }
+
+  private static BlockView only(final BlockState state) {
+    final BlockView world = mock(BlockView.class);
+    when(world.getBlockState(any())).thenReturn(Blocks.AIR.getDefaultState());
+    when(world.getBlockState(BlockPos.ORIGIN)).thenReturn(state);
+    return world;
+  }
+
+  @Test
+  @DisplayName("a vanilla door is one block of leaf")
+  void aPlainDoorIsOneBlockOfLeaf() {
+    assertEquals(1, LockLeaf.widthAt(only(Blocks.OAK_DOOR.getDefaultState()), BlockPos.ORIGIN));
+  }
+
+  @Test
+  @DisplayName("a saloon door holds no lock, so it has no leaf")
+  void aSaloonDoorHasNoLeaf() {
+    final DoorBlock saloon =
+        new SaloonDoorBlock(BlockSetType.OAK, DoorSettings.wool(MapColor.WHITE).get());
+
+    assertEquals(0, LockLeaf.widthAt(only(saloon.getDefaultState()), BlockPos.ORIGIN));
+  }
+
+  @Test
+  @DisplayName("a block that is not a door has no leaf")
+  void aBlockThatIsNotADoorHasNoLeaf() {
+    assertEquals(0, LockLeaf.widthAt(only(Blocks.STONE.getDefaultState()), BlockPos.ORIGIN));
   }
 }

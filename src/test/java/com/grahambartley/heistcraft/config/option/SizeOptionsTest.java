@@ -97,4 +97,22 @@ class SizeOptionsTest {
 
     assertEquals(rule == null ? IntOption.AT_LEAST_KEY : rule.translationKey(), key);
   }
+
+  @Test
+  @DisplayName("a maximum lowered under its minimum is refused rather than dragging it down")
+  void refusesAMaximumUnderItsMinimum() {
+    final HeistCraftConfig raised =
+        (HeistCraftConfig)
+            assertInstanceOf(
+                    ConfigChange.Accepted.class,
+                    option("size.minDoorHeight").propose(HeistCraftConfig.DEFAULT, "4"))
+                .value();
+    final ConfigChange.Rejected<?> rejected =
+        assertInstanceOf(
+            ConfigChange.Rejected.class, option("size.maxDoorHeight").propose(raised, "3"));
+
+    assertEquals(
+        BoundsViolation.MIN_HEIGHT_ABOVE_MAX_HEIGHT.translationKey(),
+        assertInstanceOf(TranslatableTextContent.class, rejected.reason().getContent()).getKey());
+  }
 }

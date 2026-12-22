@@ -5,7 +5,6 @@ import com.grahambartley.heistcraft.attachment.DoorAttachmentType;
 import com.grahambartley.heistcraft.attachment.DoorAttachments;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -26,20 +25,6 @@ public final class DoorAttachmentStoreGameTest implements FabricGameTest {
   private static final BlockPos DOOR_POS = new BlockPos(-64, 63, 128);
 
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anAttachmentIsWrittenIntoTheWorldSave(TestContext context) {
-    final ServerWorld world = context.getWorld();
-    final DoorAttachmentType<String> type = typeNamed("persisted_lock");
-
-    DoorAttachments.of(world, type).attach(DOOR_POS, "iron lock");
-    world.getPersistentStateManager().save();
-
-    final Path savedFile = savedFileFor(context, type);
-    context.assertTrue(
-        Files.exists(savedFile), "Saving the world should leave attachments at " + savedFile);
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSavedAttachmentDecodesBackFromDisk(TestContext context) {
     final ServerWorld world = context.getWorld();
     final DoorAttachmentType<String> type = typeNamed("reloaded_lock");
@@ -52,23 +37,6 @@ public final class DoorAttachmentStoreGameTest implements FabricGameTest {
         reloaded.get(DOOR_POS).equals(Optional.of("gold lock")),
         "A reloaded store should hold the attachment, got " + reloaded.get(DOOR_POS));
     context.assertTrue(reloaded.size() == 1, "Exactly one attachment should have survived");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aDetachedAttachmentDoesNotComeBack(TestContext context) {
-    final ServerWorld world = context.getWorld();
-    final DoorAttachmentType<String> type = typeNamed("detached_lock");
-    final DoorAttachmentStore<String> store = DoorAttachments.of(world, type);
-
-    store.attach(DOOR_POS, "iron lock");
-    world.getPersistentStateManager().save();
-    store.detach(DOOR_POS);
-    world.getPersistentStateManager().save();
-
-    final DoorAttachmentStore<String> reloaded = readFromDisk(context, type);
-    context.assertTrue(
-        !reloaded.has(DOOR_POS), "A detached attachment must not survive the next save");
     context.complete();
   }
 

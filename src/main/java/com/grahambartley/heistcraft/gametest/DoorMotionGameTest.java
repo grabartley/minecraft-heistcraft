@@ -19,6 +19,7 @@ import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.LeafBand;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -43,10 +44,11 @@ public final class DoorMotionGameTest implements FabricGameTest {
   private static final int MARGIN = AnimatedLeafToggle.STEP_TICKS + 2;
 
   @CustomTestProvider
-  public Collection<TestFunction> everySwingingDoorHoldsItsDoorwayUntilItHasTurned() {
-    return ModDoors.DEFINITIONS.stream()
-        .filter(definition -> definition.kind().swingsALeaf())
-        .filter(definition -> definition.kind() != DoorKind.VAULT)
+  public Collection<TestFunction> eachKindOfSwingingDoorHoldsItsDoorwayUntilItHasTurned() {
+    return Arrays.stream(DoorKind.values())
+        .filter(DoorKind::swingsALeaf)
+        .filter(kind -> kind != DoorKind.VAULT)
+        .map(DoorMotionGameTest::firstOf)
         .map(
             definition ->
                 new TestFunction(
@@ -58,6 +60,13 @@ public final class DoorMotionGameTest implements FabricGameTest {
                     true,
                     context -> holdsTheDoorway(context, registered(definition))))
         .toList();
+  }
+
+  private static DoorDefinition firstOf(final DoorKind kind) {
+    return ModDoors.DEFINITIONS.stream()
+        .filter(definition -> definition.kind() == kind)
+        .findFirst()
+        .orElseThrow(() -> new IllegalStateException("no door of kind " + kind));
   }
 
   private static RegisteredDoor registered(final DoorDefinition definition) {

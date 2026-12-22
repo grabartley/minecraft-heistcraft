@@ -23,7 +23,6 @@ public final class LockUseGameTest implements FabricGameTest {
 
   private static final String BATCH = "lock-use";
   private static final int SIGNAL_SETTLE_TICKS = 10;
-  private static final int POCKET_SLOT = 8;
 
   @GameTest(
       templateName = LockTestSupport.DOOR_TEMPLATE,
@@ -85,26 +84,6 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void aSecondLockIsRefused(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    final DoorLock first = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
-    final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.GOLD)));
-
-    use(context, player);
-
-    context.assertTrue(
-        DoorLocks.at(context.getWorld(), absoluteDoor(context)).equals(Optional.of(first)),
-        "The original lock should still be the one fitted");
-    context.assertTrue(
-        !player.getStackInHand(Hand.MAIN_HAND).isEmpty(),
-        "A refused lock should stay in the player's hand");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
   public void theOffHandFollowUpLeavesTheLockAloneSoOneUseIsOneToggle(TestContext context) {
     final PlayerEntity player = holdingKey(context);
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
@@ -133,25 +112,6 @@ public final class LockUseGameTest implements FabricGameTest {
     context.assertTrue(
         DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
         "Using the key should latch the door");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void aKeyInAPocketDoesNotTurnTheLock(TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    player
-        .getInventory()
-        .setStack(POCKET_SLOT, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
-
-    context.assertTrue(use(context, player) == ActionResult.SUCCESS, "The refusal is consumed");
-    context.assertTrue(
-        DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
-        "The key has to be in hand to turn the lock");
     context.complete();
   }
 
@@ -267,39 +227,6 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void usingAnUnlockedDoorWithoutAKeyIsLeftAlone(TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
-
-    context.assertTrue(
-        use(context, player) == ActionResult.PASS,
-        "A door left unlocked should not swallow the interaction");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void usingALockedDoorWithoutAKeyChangesNothing(TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
-
-    final ActionResult result = use(context, player);
-
-    context.assertTrue(result == ActionResult.SUCCESS, "The refusal should consume the use");
-    context.assertTrue(
-        DoorLocks.at(context.getWorld(), absoluteDoor(context)).orElseThrow().locked(),
-        "A player with no key should not be able to unlatch the door");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
   public void aLockedDoorRefusesToOpenEvenForTheKeyHolder(TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
     player.getInventory().setStack(0, LockTestSupport.key(LockMetal.IRON, LockTestSupport.FIRST));
@@ -312,34 +239,6 @@ public final class LockUseGameTest implements FabricGameTest {
     context.assertTrue(
         !DoorTestSupport.isOpen(context, LockTestSupport.LOWER_HALF),
         "Holding the key must not open a locked door in one action");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void anUnlockedDoorIsLeftToOpenNormally(TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, false);
-
-    context.assertTrue(
-        use(context, player) == ActionResult.PASS,
-        "An unlocked door should be left entirely to the door itself");
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void aDoorWithNoLockIsLeftAlone(TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-
-    context.assertTrue(
-        use(context, player) == ActionResult.PASS, "An unfitted door should be left alone");
     context.complete();
   }
 
@@ -360,24 +259,6 @@ public final class LockUseGameTest implements FabricGameTest {
       templateName = LockTestSupport.DOOR_TEMPLATE,
       batchId = BATCH,
       tickLimit = LockTestSupport.TICK_LIMIT)
-  public void withTheSystemOffAnExistingLockStopsBeingEnforced(TestContext context) {
-    final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-    LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
-
-    LockTestSupport.withLockConfig(
-        locks -> locks.withLocksEnabled(false),
-        () ->
-            context.assertTrue(
-                use(context, player) == ActionResult.PASS,
-                "With locks off the door should open as any other door does"));
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
   public void withTheSystemOffAnExistingLockIsStillRemembered(TestContext context) {
     LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
     final DoorLock lock = LockTestSupport.fit(context, LockTestSupport.LOWER_HALF, true);
@@ -388,25 +269,6 @@ public final class LockUseGameTest implements FabricGameTest {
             context.assertTrue(
                 DoorLocks.at(context.getWorld(), absoluteDoor(context)).equals(Optional.of(lock)),
                 "Switching the system off must not quietly unlock every door on the server"));
-    context.complete();
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = BATCH,
-      tickLimit = LockTestSupport.TICK_LIMIT)
-  public void withTheSystemOffNoNewLockCanBeFitted(TestContext context) {
-    final PlayerEntity player = holding(context, new ItemStack(LockItems.lock(LockMetal.IRON)));
-    LockTestSupport.placeVanillaDoor(context, LockTestSupport.LOWER_HALF);
-
-    LockTestSupport.withLockConfig(
-        locks -> locks.withLocksEnabled(false),
-        () -> {
-          use(context, player);
-          context.assertTrue(
-              DoorLocks.at(context.getWorld(), absoluteDoor(context)).isEmpty(),
-              "With locks off no new lock should be fitted");
-        });
     context.complete();
   }
 

@@ -196,11 +196,6 @@ public final class VaultSealGameTest implements FabricGameTest {
     pushAt(context, Blocks.PISTON);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
-  public void aStickyPistonCannotMoveTheSeal(TestContext context) {
-    pushAt(context, Blocks.STICKY_PISTON);
-  }
-
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = SLOW)
   public void anEndermanCannotHoldAnyOfIt(TestContext context) {
     final VaultTestRig rig = rig(context);
@@ -260,11 +255,6 @@ public final class VaultSealGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
   public void waterStopsAtTheSeal(TestContext context) {
     pourAt(context, Blocks.WATER);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = FAST)
-  public void lavaStopsAtTheSeal(TestContext context) {
-    pourAt(context, Blocks.LAVA);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = SLOW)

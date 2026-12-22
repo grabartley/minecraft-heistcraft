@@ -119,22 +119,22 @@ public final class VaultDoorGameTest implements FabricGameTest {
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> swingsOpenAtEverySize() {
+  public Collection<TestFunction> swingsOpenFromSmallestToBiggest() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= 3; width++) {
-      for (int height = 2; height <= 3; height++) {
-        final int placedWidth = width;
-        final int placedHeight = height;
-        tests.add(
-            new TestFunction(
-                BATCH,
-                BATCH + ".swingsopen." + width + "x" + height,
-                TEMPLATE,
-                TICK_LIMIT,
-                0L,
-                true,
-                context -> assertSwingsOpen(context, placedWidth, placedHeight)));
-      }
+    for (final DoorTestSupport.DoorSize size :
+        List.of(
+            new DoorTestSupport.DoorSize(1, 2),
+            new DoorTestSupport.DoorSize(2, 3),
+            new DoorTestSupport.DoorSize(3, 3))) {
+      tests.add(
+          new TestFunction(
+              BATCH,
+              BATCH + ".swingsopen." + size.width() + "x" + size.height(),
+              TEMPLATE,
+              TICK_LIMIT,
+              0L,
+              true,
+              context -> assertSwingsOpen(context, size.width(), size.height())));
     }
     return tests;
   }

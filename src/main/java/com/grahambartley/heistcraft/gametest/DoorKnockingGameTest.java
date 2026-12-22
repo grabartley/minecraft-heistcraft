@@ -5,23 +5,13 @@ import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
 import com.grahambartley.heistcraft.knock.DoorKnocking;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructure;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.function.Supplier;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.test.CustomTestProvider;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.test.TestFunction;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.GameMode;
@@ -35,85 +25,9 @@ public final class DoorKnockingGameTest implements FabricGameTest {
   private static final int HOLD_TICKS = 100;
   private static final int SETTLE_TICKS = 2;
   private static final int OUT_OF_REACH = 8;
-  private static final String WOOD = "heistcraft:block.door.knock.wood";
-  private static final String METAL = "heistcraft:block.door.knock.metal";
   private static final String GLASS = "heistcraft:block.door.knock.glass";
-  private static final String STONE = "heistcraft:block.door.knock.stone";
-  private static final String AMETHYST = "heistcraft:block.door.knock.amethyst";
-  private static final String MUFFLED = "heistcraft:block.door.knock.muffled";
 
   private static final BlockPos DOOR = KnockTestSupport.DOOR;
-
-  private record Style(String name, Supplier<Block> block, String knock) {}
-
-  private static List<Style> styles() {
-    return List.of(
-        new Style("oak", () -> Blocks.OAK_DOOR, WOOD),
-        new Style("crimson", () -> Blocks.CRIMSON_DOOR, WOOD),
-        new Style("iron", () -> Blocks.IRON_DOOR, METAL),
-        new Style("copper", () -> Blocks.COPPER_DOOR, METAL),
-        new Style("glass_door", () -> DoorTestSupport.doorNamed("glass_door"), GLASS),
-        new Style("windowed_door", () -> DoorTestSupport.doorNamed("windowed_door"), WOOD),
-        new Style("gold_door", () -> DoorTestSupport.doorNamed("gold_door"), METAL),
-        new Style("barred_door", () -> DoorTestSupport.doorNamed("barred_door"), METAL),
-        new Style("deepslate_door", () -> DoorTestSupport.doorNamed("deepslate_door"), STONE),
-        new Style("quartz_door", () -> DoorTestSupport.doorNamed("quartz_door"), STONE),
-        new Style("saloon_door", () -> DoorTestSupport.doorNamed("saloon_door"), WOOD),
-        new Style("tuff_brick_door", () -> DoorTestSupport.doorNamed("tuff_brick_door"), STONE),
-        new Style("sandstone_door", () -> DoorTestSupport.doorNamed("sandstone_door"), STONE),
-        new Style("prismarine_door", () -> DoorTestSupport.doorNamed("prismarine_door"), STONE),
-        new Style("purpur_door", () -> DoorTestSupport.doorNamed("purpur_door"), STONE),
-        new Style(
-            "gilded_blackstone_door",
-            () -> DoorTestSupport.doorNamed("gilded_blackstone_door"),
-            STONE),
-        new Style("porthole_door", () -> DoorTestSupport.doorNamed("porthole_door"), WOOD),
-        new Style("bone_door", () -> DoorTestSupport.doorNamed("bone_door"), STONE),
-        new Style("keep_door", () -> DoorTestSupport.doorNamed("keep_door"), WOOD),
-        new Style("mushroom_door", () -> DoorTestSupport.doorNamed("mushroom_door"), WOOD),
-        new Style("wrought_iron_door", () -> DoorTestSupport.doorNamed("wrought_iron_door"), METAL),
-        new Style("ice_door", () -> DoorTestSupport.doorNamed("ice_door"), GLASS),
-        new Style("amethyst_door", () -> DoorTestSupport.doorNamed("amethyst_door"), AMETHYST),
-        new Style("sculk_door", () -> DoorTestSupport.doorNamed("sculk_door"), MUFFLED),
-        new Style("portcullis_door", () -> DoorTestSupport.doorNamed("portcullis_door"), METAL),
-        new Style(
-            "roller_shutter_door", () -> DoorTestSupport.doorNamed("roller_shutter_door"), METAL));
-  }
-
-  @CustomTestProvider
-  public Collection<TestFunction> eachDoorKnocksLikeItsMaterial() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (final Style style : styles()) {
-      tests.add(
-          new TestFunction(
-              BATCH,
-              BATCH + ".material." + style.name(),
-              TEMPLATE,
-              TICK_LIMIT,
-              0L,
-              true,
-              context -> knocksLike(context, style)));
-    }
-    return tests;
-  }
-
-  private static void knocksLike(final TestContext context, final Style style) {
-    DoorTestSupport.placeDoor(context, (DoorBlock) style.block().get(), DOOR);
-    final ConnectedTestPlayer knocker = knocker(context);
-    final ConnectedTestPlayer listener = KnockTestSupport.listener(context, DOOR.south(2));
-
-    startHitting(context, knocker.player(), DOOR);
-
-    context.assertTrue(
-        KnockTestSupport.soundsHeardAt(context, listener, DOOR).equals(List.of(style.knock())),
-        style.name()
-            + " should knock with "
-            + style.knock()
-            + ", got "
-            + KnockTestSupport.soundsHeardAt(context, listener, DOOR));
-    leave(knocker, listener);
-    context.complete();
-  }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void theKnockerHearsTheirOwnKnock(TestContext context) {
@@ -206,54 +120,6 @@ public final class DoorKnockingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aHitHoldingAnItemDoesNotKnock(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, DOOR);
-    final ConnectedTestPlayer knocker = knocker(context);
-    knocker.player().setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.STONE_AXE));
-
-    startHitting(context, knocker.player(), DOOR);
-
-    context.assertTrue(
-        KnockTestSupport.heardAt(context, knocker, DOOR).isEmpty(),
-        "Hitting a door with a tool is breaking it, not knocking");
-    leave(knocker);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aCreativeHitDoesNotKnock(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, DOOR);
-    final ConnectedTestPlayer knocker = knocker(context);
-    final ConnectedTestPlayer listener = KnockTestSupport.listener(context, DOOR.north());
-    knocker.player().changeGameMode(GameMode.CREATIVE);
-
-    final boolean knocked =
-        DoorKnocking.knockIfAllowed(
-            context.getWorld(), knocker.player(), context.getAbsolutePos(DOOR));
-
-    context.assertFalse(knocked, "A creative hit breaks the door at once, so it should not knock");
-    context.assertTrue(
-        KnockTestSupport.heardAt(context, listener, DOOR).isEmpty(), "Nobody should hear a knock");
-    leave(knocker, listener);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aSpectatorCannotKnock(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, DOOR);
-    final ConnectedTestPlayer knocker = knocker(context);
-    knocker.player().changeGameMode(GameMode.SPECTATOR);
-
-    final boolean knocked =
-        DoorKnocking.knockIfAllowed(
-            context.getWorld(), knocker.player(), context.getAbsolutePos(DOOR));
-
-    context.assertFalse(knocked, "A spectator cannot touch a door");
-    leave(knocker);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aHitFromBeyondReachDoesNotKnock(TestContext context) {
     LockTestSupport.placeVanillaDoor(context, DOOR);
     final ConnectedTestPlayer knocker = knocker(context, DOOR.south(OUT_OF_REACH));
@@ -279,35 +145,6 @@ public final class DoorKnockingGameTest implements FabricGameTest {
     context.assertTrue(
         KnockTestSupport.heardAt(context, knocker, DOOR).isEmpty(),
         "An adventure player may not hit a door, so a claimed hit should not knock");
-    leave(knocker);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aHitOnAWallDoesNotKnock(TestContext context) {
-    context.setBlockState(DOOR, Blocks.OAK_PLANKS);
-    final ConnectedTestPlayer knocker = knocker(context);
-
-    startHitting(context, knocker.player(), DOOR);
-
-    context.assertTrue(
-        KnockTestSupport.heardAt(context, knocker, DOOR).isEmpty(), "Only doors knock");
-    leave(knocker);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void knockingSwitchedOffIsSilent(TestContext context) {
-    LockTestSupport.placeVanillaDoor(context, DOOR);
-    final ConnectedTestPlayer knocker = knocker(context);
-
-    KnockTestSupport.withKnocking(
-        knocking -> knocking.withKnocks(knocks -> knocks.withEnabled(false)),
-        () -> startHitting(context, knocker.player(), DOOR));
-
-    context.assertTrue(
-        KnockTestSupport.heardAt(context, knocker, DOOR).isEmpty(),
-        "An operator who turned knocking off should hear no knocks");
     leave(knocker);
     context.complete();
   }

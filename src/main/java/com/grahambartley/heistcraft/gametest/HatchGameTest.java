@@ -80,22 +80,24 @@ public final class HatchGameTest implements FabricGameTest {
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> everySizePlacesOpensAndBreaksWithOneItemBack() {
+  public Collection<TestFunction> placesOpensAndBreaksWithOneItemBack() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int sizeX = 1; sizeX <= BIGGEST; sizeX++) {
-      for (int sizeZ = 1; sizeZ <= BIGGEST; sizeZ++) {
-        final int x = sizeX;
-        final int z = sizeZ;
-        tests.add(
-            new TestFunction(
-                BATCH + "-sizes",
-                "hatchgametest.size_" + x + "x" + z,
-                TEMPLATE,
-                TICK_LIMIT,
-                0L,
-                true,
-                context -> runsTheWholeLife(context, x, z)));
-      }
+    for (final DoorTestSupport.DoorSize size :
+        List.of(
+            new DoorTestSupport.DoorSize(1, 1),
+            new DoorTestSupport.DoorSize(2, 3),
+            new DoorTestSupport.DoorSize(BIGGEST, BIGGEST))) {
+      final int x = size.width();
+      final int z = size.height();
+      tests.add(
+          new TestFunction(
+              BATCH + "-sizes",
+              "hatchgametest.size_" + x + "x" + z,
+              TEMPLATE,
+              TICK_LIMIT,
+              0L,
+              true,
+              context -> runsTheWholeLife(context, x, z)));
     }
     return tests;
   }

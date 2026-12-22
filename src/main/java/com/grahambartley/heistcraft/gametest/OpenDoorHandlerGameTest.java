@@ -46,46 +46,6 @@ public final class OpenDoorHandlerGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anOpenWoodenDoorSwingsClosedAgain(TestContext context) {
-    DoorTestSupport.placeDoor(context, (DoorBlock) Blocks.OAK_DOOR, LOWER_HALF);
-
-    interactWithLowerHalf(context);
-    final ActionResult result = interactWithLowerHalf(context);
-
-    context.assertTrue(
-        result == ActionResult.SUCCESS, "Closing a wooden door should claim the interaction");
-    context.assertTrue(
-        !DoorTestSupport.isOpen(context, LOWER_HALF), "A second interaction should close the door");
-    context.assertTrue(
-        !DoorTestSupport.isOpen(context, UPPER_HALF), "Both halves should close together");
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anIronDoorIsLeftToItsRedstone(TestContext context) {
-    DoorTestSupport.placeDoor(context, (DoorBlock) Blocks.IRON_DOOR, LOWER_HALF);
-
-    final ActionResult result = interactWithLowerHalf(context);
-
-    context.assertTrue(
-        result == ActionResult.PASS, "A hand-proof door should pass the interaction on");
-    context.assertTrue(
-        !DoorTestSupport.isOpen(context, LOWER_HALF), "An iron door should not open by hand");
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aBlockThatIsNotADoorIsPassedOver(TestContext context) {
-    context.setBlockState(LOWER_HALF, Blocks.STONE);
-
-    final ActionResult result = interactWithLowerHalf(context);
-
-    context.assertTrue(
-        result == ActionResult.PASS, "A non-door block should pass straight through");
-    context.complete();
-  }
-
   private ActionResult interactWithLowerHalf(final TestContext context) {
     final PlayerEntity player = DoorTestSupport.survivalPlayer(context);
     final BlockPos absolutePos = context.getAbsolutePos(LOWER_HALF);

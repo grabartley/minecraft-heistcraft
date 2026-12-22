@@ -169,29 +169,27 @@ public final class DoorTestSupport {
     return context.getWorld().getBlockState(absolutePos).get(DoorBlock.OPEN);
   }
 
-  public static List<TestFunction> everySizeUpTo(
+  public record DoorSize(int width, int height) {}
+
+  public static List<TestFunction> placingAtSizes(
       final String batch,
       final String template,
       final int tickLimit,
       final List<String> styles,
-      final int maxWidth,
-      final List<Integer> heights,
+      final List<DoorSize> sizes,
       final SizedDoorCheck check) {
     final List<TestFunction> tests = new ArrayList<>();
     for (final String style : styles) {
-      for (int width = 1; width <= maxWidth; width++) {
-        for (final int height : heights) {
-          final int placedWidth = width;
-          tests.add(
-              new TestFunction(
-                  batch,
-                  batch + ".placesatsize." + style + "." + width + "x" + height,
-                  template,
-                  tickLimit,
-                  0L,
-                  true,
-                  context -> check.run(context, style, placedWidth, height)));
-        }
+      for (final DoorSize size : sizes) {
+        tests.add(
+            new TestFunction(
+                batch,
+                batch + ".placesatsize." + style + "." + size.width() + "x" + size.height(),
+                template,
+                tickLimit,
+                0L,
+                true,
+                context -> check.run(context, style, size.width(), size.height())));
       }
     }
     return tests;

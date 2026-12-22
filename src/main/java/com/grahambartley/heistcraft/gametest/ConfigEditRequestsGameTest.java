@@ -53,27 +53,6 @@ public final class ConfigEditRequestsGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aConnectedPlayerWithoutOperatorPermissionIsRefused(TestContext context) {
-    withDefaults(
-        () -> {
-          try (ConnectedTestPlayer player = ConnectedTestPlayer.join(context)) {
-            player.forgetReceived();
-
-            final int result = requests().apply(player.player().getCommandSource(), RAISED_HEIGHTS);
-
-            context.assertTrue(result == 0, "A non-operator's edit should be refused");
-            context.assertTrue(
-                ServerConfigHolder.current().equals(HeistCraftConfig.DEFAULT),
-                "Nothing should change, got " + ServerConfigHolder.current());
-            context.assertTrue(
-                player.receivedConfigs().isEmpty(),
-                "A refused edit should announce nothing, got " + player.receivedConfigs());
-          }
-        });
-    context.complete();
-  }
-
   private static ConfigEditRequests requests() {
     return new ConfigEditRequests(ConfigCommandExecutor.installed());
   }

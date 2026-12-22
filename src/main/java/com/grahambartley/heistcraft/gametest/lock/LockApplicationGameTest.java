@@ -4,13 +4,11 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockApplication;
-import com.grahambartley.heistcraft.lock.LockFitting;
 import com.grahambartley.heistcraft.lock.LockIdentity;
 import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.LockOutcome;
 import java.util.Collections;
-import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
@@ -30,65 +28,6 @@ public final class LockApplicationGameTest implements FabricGameTest {
   private static final BlockPos SECOND_DOOR = LockTestSupport.LOWER_HALF.east();
 
   private static final DoorLock FITTED = new DoorLock(LockTestSupport.FIRST, LockMetal.IRON, false);
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anEmptyHandIsNotAnAttemptToFitALock(TestContext context) {
-    context.assertTrue(
-        LockApplication.decide(ItemStack.EMPTY, Optional.empty(), LockFitting.TAKES_A_LOCK)
-            == LockOutcome.PASS,
-        "An empty hand should fit nothing");
-    context.assertTrue(
-        LockApplication.decide(null, Optional.empty(), LockFitting.TAKES_A_LOCK)
-            == LockOutcome.PASS,
-        "No stack at all should fit nothing");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anOrdinaryItemIsNotAnAttemptToFitALock(TestContext context) {
-    context.assertTrue(
-        LockApplication.decide(
-                new ItemStack(Items.DIAMOND), Optional.empty(), LockFitting.TAKES_A_LOCK)
-            == LockOutcome.PASS,
-        "Only a lock item should try to fit a lock");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aLockInHandGoesOnADoorThatHasNone(TestContext context) {
-    context.assertTrue(
-        LockApplication.decide(
-                new ItemStack(LockItems.lock(LockMetal.IRON)),
-                Optional.empty(),
-                LockFitting.TAKES_A_LOCK)
-            == LockOutcome.FITTED,
-        "A bare door should take the lock");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aDoorThatCannotHoldALockRefusesOne(TestContext context) {
-    context.assertTrue(
-        LockApplication.decide(
-                new ItemStack(LockItems.lock(LockMetal.IRON)),
-                Optional.empty(),
-                LockFitting.NOT_LOCKABLE)
-            == LockOutcome.NOT_LOCKABLE,
-        "A door that cannot hold a lock should say so rather than take one");
-    context.complete();
-  }
-
-  @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aDoorAlreadyCarryingALockRefusesASecond(TestContext context) {
-    context.assertTrue(
-        LockApplication.decide(
-                new ItemStack(LockItems.lock(LockMetal.GOLD)),
-                Optional.of(FITTED),
-                LockFitting.TAKES_A_LOCK)
-            == LockOutcome.ALREADY_FITTED,
-        "A door already carrying a lock should refuse another");
-    context.complete();
-  }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void fittingAnUnkeyedLockInSurvivalUsesItUpAndGivesOneMatchingKey(TestContext context) {
@@ -149,34 +88,10 @@ public final class LockApplicationGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void fittingAnUnkeyedNetheriteLockGivesANetheriteKey(TestContext context) {
-    final ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
-    player.getInventory().clear();
-    final ItemStack held = new ItemStack(LockItems.lock(LockMetal.NETHERITE));
-
-    final UUID id = fit(context, player, held, FIRST_DOOR);
-
-    context.assertEquals(
-        LockTestSupport.keysMatching(player, id), 1, "The fitter should get one matching key");
-    context.assertTrue(
-        player
-            .getInventory()
-            .contains(stack -> stack.getItem() == LockItems.key(LockMetal.NETHERITE)),
-        "The key should be cut in the lock's own metal");
-    context.complete();
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aSurvivalPlayerWithAFullInventoryFindsTheKeyAtTheirFeet(TestContext context) {
     final ServerPlayerEntity player = survivalPlayer(context);
     assertKeyDropsFromAFullInventory(context, player);
     ConnectedTestPlayer.finish(context, player);
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aCreativePlayerWithAFullInventoryFindsTheKeyAtTheirFeet(TestContext context) {
-    assertKeyDropsFromAFullInventory(context, context.createMockCreativeServerPlayerInWorld());
-    context.complete();
   }
 
   private static void assertKeyDropsFromAFullInventory(

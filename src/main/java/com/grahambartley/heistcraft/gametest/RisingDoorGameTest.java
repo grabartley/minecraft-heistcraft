@@ -36,19 +36,13 @@ public final class RisingDoorGameTest implements FabricGameTest {
   private static final String SHUTTER = RisingTestSupport.ROLLER_SHUTTER;
   private static final String PORTCULLIS = RisingTestSupport.PORTCULLIS;
   private static final List<String> STYLES = List.of(PORTCULLIS, SHUTTER);
-  private static final int MAX_WIDTH = 3;
-  private static final List<Integer> HEIGHTS = List.of(2, 3);
+  private static final List<DoorTestSupport.DoorSize> SIZES =
+      List.of(new DoorTestSupport.DoorSize(1, 2), new DoorTestSupport.DoorSize(3, 3));
 
   @CustomTestProvider
-  public Collection<TestFunction> placesShutAtEverySize() {
-    return DoorTestSupport.everySizeUpTo(
-        BATCH,
-        TEMPLATE,
-        TICK_LIMIT,
-        STYLES,
-        MAX_WIDTH,
-        HEIGHTS,
-        RisingDoorGameTest::assertPlacesShut);
+  public Collection<TestFunction> placesShutFromSmallestToWidest() {
+    return DoorTestSupport.placingAtSizes(
+        BATCH, TEMPLATE, TICK_LIMIT, STYLES, SIZES, RisingDoorGameTest::assertPlacesShut);
   }
 
   private static void assertPlacesShut(

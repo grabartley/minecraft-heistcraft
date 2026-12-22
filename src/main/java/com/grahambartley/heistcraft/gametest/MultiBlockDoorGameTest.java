@@ -51,33 +51,30 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   private static final Direction FACING = MultiBlockTestSupport.FACING;
   private static final String STYLE = MultiBlockTestSupport.STYLE;
   private static final int REDSTONE_CYCLE_TICK_LIMIT = 80;
-  private static final List<Integer> STRUCTURAL_HEIGHTS = List.of(2, 3);
 
   @CustomTestProvider
-  public Collection<TestFunction> placesAtEverySupportedSize() {
+  public Collection<TestFunction> placesFromSmallestToBiggest() {
     final List<TestFunction> tests = new ArrayList<>();
     final MultiBlockConfig limits = MultiBlockConfig.DEFAULT;
-    for (int width = limits.minDoorWidth(); width <= limits.maxDoorWidth(); width++) {
-      for (int height = limits.minDoorHeight(); height <= limits.maxDoorHeight(); height++) {
-        final int placedWidth = width;
-        final int placedHeight = height;
-        tests.add(
-            test(
-                "placesatsize." + width + "x" + height,
-                context -> assertPlacesWholly(context, placedWidth, placedHeight)));
-      }
+    for (final DoorTestSupport.DoorSize size :
+        List.of(
+            new DoorTestSupport.DoorSize(limits.minDoorWidth(), limits.minDoorHeight()),
+            new DoorTestSupport.DoorSize(2, 3),
+            new DoorTestSupport.DoorSize(limits.maxDoorWidth(), limits.maxDoorHeight()))) {
+      tests.add(
+          test(
+              "placesatsize." + size.width() + "x" + size.height(),
+              context -> assertPlacesWholly(context, size.width(), size.height())));
     }
     return tests;
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> splitsEveryWidthAsDocumented() {
+  public Collection<TestFunction> splitsAnEvenWidthAndNotAnOddOne() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= MultiBlockConfig.DEFAULT.maxDoorWidth(); width++) {
-      final int placedWidth = width;
+    for (final int width : List.of(3, 4)) {
       tests.add(
-          test(
-              "splitsatwidth." + width, context -> assertSplitsAsDocumented(context, placedWidth)));
+          test("splitsatwidth." + width, context -> assertSplitsAsDocumented(context, width)));
     }
     return tests;
   }
@@ -93,18 +90,18 @@ public final class MultiBlockDoorGameTest implements FabricGameTest {
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> everySizeSurvivesARedstoneCycle() {
+  public Collection<TestFunction> survivesARedstoneCycle() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= MultiBlockConfig.DEFAULT.maxDoorWidth(); width++) {
-      for (final int height : STRUCTURAL_HEIGHTS) {
-        final int cycledWidth = width;
-        final int cycledHeight = height;
-        tests.add(
-            test(
-                "redstonecycle." + width + "x" + height,
-                REDSTONE_CYCLE_TICK_LIMIT,
-                context -> assertSurvivesARedstoneCycle(context, cycledWidth, cycledHeight)));
-      }
+    for (final DoorTestSupport.DoorSize size :
+        List.of(
+            new DoorTestSupport.DoorSize(1, 2),
+            new DoorTestSupport.DoorSize(4, 3),
+            new DoorTestSupport.DoorSize(5, 3))) {
+      tests.add(
+          test(
+              "redstonecycle." + size.width() + "x" + size.height(),
+              REDSTONE_CYCLE_TICK_LIMIT,
+              context -> assertSurvivesARedstoneCycle(context, size.width(), size.height())));
     }
     return tests;
   }

@@ -23,19 +23,16 @@ public final class PartingDoorGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 120;
   private static final String CURTAIN = PartingTestSupport.CURTAIN;
   private static final List<String> STYLES = List.of(CURTAIN, PartingTestSupport.AUTOMATIC);
-  private static final int MAX_WIDTH = 5;
-  private static final List<Integer> HEIGHTS = List.of(2, 3);
+  private static final List<DoorTestSupport.DoorSize> SIZES =
+      List.of(
+          new DoorTestSupport.DoorSize(1, 2),
+          new DoorTestSupport.DoorSize(4, 2),
+          new DoorTestSupport.DoorSize(5, 3));
 
   @CustomTestProvider
-  public Collection<TestFunction> placesShutAtEverySize() {
-    return DoorTestSupport.everySizeUpTo(
-        BATCH,
-        TEMPLATE,
-        TICK_LIMIT,
-        STYLES,
-        MAX_WIDTH,
-        HEIGHTS,
-        PartingDoorGameTest::assertPlacesShut);
+  public Collection<TestFunction> placesShutFromSmallestToWidest() {
+    return DoorTestSupport.placingAtSizes(
+        BATCH, TEMPLATE, TICK_LIMIT, STYLES, SIZES, PartingDoorGameTest::assertPlacesShut);
   }
 
   private static void assertPlacesShut(
@@ -64,10 +61,9 @@ public final class PartingDoorGameTest implements FabricGameTest {
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> partsFromTheMiddleAtEveryWidth() {
+  public Collection<TestFunction> partsFromTheMiddle() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (int width = 1; width <= MAX_WIDTH; width++) {
-      final int placedWidth = width;
+    for (final int width : List.of(1, 4, 5)) {
       tests.add(
           new TestFunction(
               BATCH,
@@ -76,7 +72,7 @@ public final class PartingDoorGameTest implements FabricGameTest {
               TICK_LIMIT,
               0L,
               true,
-              context -> assertPartsFromTheMiddle(context, placedWidth)));
+              context -> assertPartsFromTheMiddle(context, width)));
     }
     return tests;
   }

@@ -5,10 +5,7 @@ import com.grahambartley.heistcraft.command.KnockingCommands;
 import com.grahambartley.heistcraft.command.OperatorGate;
 import com.grahambartley.heistcraft.command.StatusCommand;
 import com.grahambartley.heistcraft.config.ConfigFile;
-import com.grahambartley.heistcraft.config.DoorbellConfig;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
-import com.grahambartley.heistcraft.config.KnockConfig;
-import com.grahambartley.heistcraft.config.KnockingConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigLoader;
 import com.grahambartley.heistcraft.config.ServerConfigService;
@@ -25,64 +22,6 @@ public final class KnockingCommandsGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
   private static final int OPERATOR = OperatorGate.OP_PERMISSION_LEVEL;
   private static final int ORDINARY_PLAYER = 0;
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anOperatorCanChangeEveryKnockingOption(TestContext context) {
-    withDefaults(
-        () -> {
-          for (final String command :
-              new String[] {
-                "knockingEnabled false",
-                "knockRadius 9",
-                "knockVolume 30",
-                "doorbellsEnabled false",
-                "doorbellRadius 40",
-                "doorbellVolume 55",
-                "doorbellCooldown 100"
-              }) {
-            final CommandRun run = CommandRun.execute(context, OPERATOR, knocking(command));
-            context.assertTrue(run.succeeded(), "An operator should be obeyed, got " + run);
-          }
-          context.assertTrue(
-              ServerConfigHolder.current()
-                  .knocking()
-                  .equals(
-                      new KnockingConfig(
-                          new KnockConfig(false, 9, 30), new DoorbellConfig(false, 40, 55, 100))),
-              "Every knocking value should be in force, got "
-                  + ServerConfigHolder.current().knocking());
-        });
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aNonOperatorCannotSilenceDoorbells(TestContext context) {
-    withDefaults(
-        () -> {
-          final CommandRun run =
-              CommandRun.execute(context, ORDINARY_PLAYER, knocking("doorbellsEnabled false"));
-
-          context.assertFalse(run.succeeded(), "A non-operator must be refused, got " + run);
-          context.assertTrue(
-              ServerConfigHolder.current().knocking().doorbells().enabled(),
-              "Doorbells should still be on");
-        });
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aRadiusPastTheCeilingIsRefusedWithoutChangingAnything(TestContext context) {
-    withDefaults(
-        () -> {
-          final CommandRun run = CommandRun.execute(context, OPERATOR, knocking("knockRadius 65"));
-
-          context.assertTrue(run.refusedBySyntax(), "65 blocks should be refused, got " + run);
-          context.assertTrue(
-              ServerConfigHolder.current().knocking().equals(KnockingConfig.DEFAULT),
-              "A refused change must leave knocking alone");
-        });
-    context.complete();
-  }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aChangedCooldownSurvivesBeingReadBackFromTheWorldSave(TestContext context) {

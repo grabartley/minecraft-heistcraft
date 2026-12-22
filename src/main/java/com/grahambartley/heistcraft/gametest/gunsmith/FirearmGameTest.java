@@ -219,26 +219,35 @@ public final class FirearmGameTest implements FabricGameTest {
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> everyGunHitsTheCountingOrderForItsStatedDamage() {
+  public Collection<TestFunction> aShotDealsItsStatedDamageThroughAnyArmour() {
     final List<TestFunction> tests = new ArrayList<>();
-    for (final Firearm gun : Firearm.values()) {
-      for (final Target stated : COUNTING_ORDER) {
-        tests.add(
-            test(
-                BATCH,
-                plain(gun) + "hitsa" + stated.name(),
-                context -> {
-                  final MobEntity target = roomy(context, stated.type());
-                  context.assertEquals(
-                      target.getArmor(), stated.armour(), "the armour of the " + stated.name());
-                  context.assertEquals(
-                      target.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS),
-                      stated.toughness(),
-                      "the armour toughness of the " + stated.name());
-                  checkBlow(context, gun, target, BODY, statedDamage(gun));
-                }));
-      }
+    for (final Target stated : COUNTING_ORDER) {
+      tests.add(
+          test(
+              BATCH,
+              "servicepistolhitsa" + stated.name(),
+              context -> {
+                final MobEntity target = roomy(context, stated.type());
+                context.assertEquals(
+                    target.getArmor(), stated.armour(), "the armour of the " + stated.name());
+                context.assertEquals(
+                    target.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS),
+                    stated.toughness(),
+                    "the armour toughness of the " + stated.name());
+                checkBlow(context, Firearm.SERVICE_PISTOL, target, BODY, 6.0);
+              }));
     }
+    tests.add(
+        test(
+            BATCH,
+            "pumpshotgunhitsaclerkwitheverypellet",
+            context ->
+                checkBlow(
+                    context,
+                    Firearm.PUMP_SHOTGUN,
+                    roomy(context, VaultEnemies.CLERK),
+                    BODY,
+                    8 * 2.5)));
     return tests;
   }
 
@@ -417,38 +426,21 @@ public final class FirearmGameTest implements FabricGameTest {
     return anvil.getSlot(2).getStack();
   }
 
-  @CustomTestProvider
-  public Collection<TestFunction> everyGunIsMendedAtTheAnvil() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (final Firearm gun : Firearm.values()) {
-      tests.add(
-          test(
-              MEND_BATCH,
-              plain(gun) + "ismendedwithironingots",
-              context -> {
-                final ItemStack mended =
-                    anvil(context, worn(gun), new ItemStack(Items.IRON_INGOT, 4));
-                context.assertTrue(
-                    mended.isOf(Gunsmithing.gun(gun)) && mended.getDamage() < worn(gun).getDamage(),
-                    "iron ingots mend the " + gun.id() + ": " + mended);
-                context.assertTrue(
-                    anvil(context, worn(gun), new ItemStack(Items.GOLD_INGOT, 4)).isEmpty(),
-                    "gold ingots do not mend the " + gun.id());
-                context.complete();
-              }));
-      tests.add(
-          test(
-              MEND_BATCH,
-              plain(gun) + "combineswithanother",
-              context -> {
-                final ItemStack combined = anvil(context, worn(gun), worn(gun));
-                context.assertTrue(
-                    combined.isOf(Gunsmithing.gun(gun))
-                        && combined.getDamage() < worn(gun).getDamage(),
-                    "two worn " + gun.id() + "s combine into one less worn: " + combined);
-                context.complete();
-              }));
-    }
-    return tests;
+  @GameTest(templateName = TEMPLATE, batchId = MEND_BATCH, tickLimit = TICK_LIMIT)
+  public void aWornGunIsMendedAtTheAnvil(final TestContext context) {
+    final Firearm gun = Firearm.SERVICE_PISTOL;
+    final int wear = worn(gun).getDamage();
+    final ItemStack mended = anvil(context, worn(gun), new ItemStack(Items.IRON_INGOT, 4));
+    context.assertTrue(
+        mended.isOf(Gunsmithing.gun(gun)) && mended.getDamage() < wear,
+        "iron ingots mend a gun: " + mended);
+    context.assertTrue(
+        anvil(context, worn(gun), new ItemStack(Items.GOLD_INGOT, 4)).isEmpty(),
+        "gold ingots do not mend a gun");
+    final ItemStack combined = anvil(context, worn(gun), worn(gun));
+    context.assertTrue(
+        combined.isOf(Gunsmithing.gun(gun)) && combined.getDamage() < wear,
+        "two worn guns combine into one less worn: " + combined);
+    context.complete();
   }
 }

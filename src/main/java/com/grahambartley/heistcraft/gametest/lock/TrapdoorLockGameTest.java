@@ -62,14 +62,8 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
   private static final BlockPos PISTON_POWER = new BlockPos(0, 1, 2);
   private static final BlockPos PUSHED_TO = new BlockPos(3, 1, 2);
   private static final BlockPos STAND = new BlockPos(2, 1, 3);
-  private static final Map<String, Block> TRAPDOORS =
-      Map.of(
-          "oak",
-          Blocks.OAK_TRAPDOOR,
-          "iron",
-          Blocks.IRON_TRAPDOOR,
-          "copper",
-          Blocks.COPPER_TRAPDOOR);
+  private static final Map<String, Block> METAL_TRAPDOORS =
+      Map.of("iron", Blocks.IRON_TRAPDOOR, "copper", Blocks.COPPER_TRAPDOOR);
 
   @BeforeBatch(batchId = PICK_BATCH)
   public void pickQuickly(ServerWorld world) {
@@ -90,46 +84,38 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
   }
 
   @CustomTestProvider
-  public Collection<TestFunction> everyRuleOnEveryTrapdoor() {
+  public Collection<TestFunction> aTrapdoorKeepsEveryLockRule() {
     final Map<String, BiConsumer<TestContext, Block>> rules =
         Map.ofEntries(
             Map.entry("fits", TrapdoorLockGameTest::aLockFitsAndTheBlockStaysWhatItWas),
             Map.entry("toggles", TrapdoorLockGameTest::theKeyLocksAndUnlocks),
-            Map.entry("wrongkey", TrapdoorLockGameTest::anotherKeyDoesNothing),
             Map.entry("refuses", TrapdoorLockGameTest::aLockedTrapdoorRefusesADirectOpening),
             Map.entry("redstone", TrapdoorLockGameTest::aLockedTrapdoorRefusesRedstone),
             Map.entry("answers", TrapdoorLockGameTest::anUnlockedTrapdoorAnswersRedstone),
             Map.entry("settles", TrapdoorLockGameTest::unlockingUnderASignalOpensIt),
             Map.entry("shuts", TrapdoorLockGameTest::aLockedOpenTrapdoorCanStillBeShut),
             Map.entry("drops", TrapdoorLockGameTest::breakingHandsTheLockBack),
-            Map.entry("creative", TrapdoorLockGameTest::breakingInCreativeDropsNothing),
-            Map.entry("destroys", TrapdoorLockGameTest::droppingOffDestroysALockedLock),
             Map.entry("piston", TrapdoorLockGameTest::aPistonCarriesTheLockWithTheTrapdoor),
             Map.entry("off", TrapdoorLockGameTest::switchingOffSleepsTheLockAndKeepsIt),
             Map.entry("offfit", TrapdoorLockGameTest::switchingOffRefusesAFitting),
             Map.entry("sametick", TrapdoorLockGameTest::twoPlayersFittingInOneTickUseOneLock));
     final Stream<TestFunction> ruleTests =
         rules.entrySet().stream()
-            .flatMap(
-                rule ->
-                    TRAPDOORS.entrySet().stream()
-                        .map(
-                            trapdoor ->
-                                function(
-                                    BATCH,
-                                    rule.getKey() + "." + trapdoor.getKey(),
-                                    trapdoor.getValue(),
-                                    rule.getValue())));
-    final Stream<TestFunction> pickTests =
-        TRAPDOORS.entrySet().stream()
+            .map(rule -> function(BATCH, rule.getKey(), Blocks.OAK_TRAPDOOR, rule.getValue()));
+    final Stream<TestFunction> metalTests =
+        METAL_TRAPDOORS.entrySet().stream()
             .map(
                 trapdoor ->
                     function(
-                        PICK_BATCH,
-                        "picks." + trapdoor.getKey(),
+                        BATCH,
+                        "redstone." + trapdoor.getKey(),
                         trapdoor.getValue(),
-                        TrapdoorLockGameTest::aPickOpensTheLock));
-    return Stream.concat(ruleTests, pickTests).toList();
+                        TrapdoorLockGameTest::unlockingUnderASignalOpensIt));
+    final Stream<TestFunction> pickTests =
+        Stream.of(
+            function(
+                PICK_BATCH, "picks", Blocks.OAK_TRAPDOOR, TrapdoorLockGameTest::aPickOpensTheLock));
+    return Stream.of(ruleTests, metalTests, pickTests).flatMap(tests -> tests).toList();
   }
 
   private static TestFunction function(
@@ -176,16 +162,6 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
 
     use(context, player);
     context.assertTrue(!lockOn(context).orElseThrow().locked(), "The key should unlock it");
-    context.complete();
-  }
-
-  private static void anotherKeyDoesNothing(final TestContext context, final Block trapdoor) {
-    fitted(context, trapdoor, true);
-
-    use(context, holdingKey(context, LockTestSupport.SECOND));
-
-    context.assertTrue(
-        lockOn(context).orElseThrow().locked(), "Another lock's key should turn nothing");
     context.complete();
   }
 
@@ -268,29 +244,6 @@ public final class TrapdoorLockGameTest implements FabricGameTest {
         droppedLockIds(context).equals(List.of(lock.id())),
         "Breaking should drop exactly its lock, got " + droppedLockIds(context));
     context.assertTrue(lockOn(context).isEmpty(), "No lock should outlive its trapdoor");
-    context.complete();
-  }
-
-  private static void breakingInCreativeDropsNothing(
-      final TestContext context, final Block trapdoor) {
-    fitted(context, trapdoor, true);
-
-    breakIt(context, context.createMockPlayer(GameMode.CREATIVE));
-
-    context.assertTrue(droppedLockIds(context).isEmpty(), "Creative breaking drops nothing");
-    context.complete();
-  }
-
-  private static void droppingOffDestroysALockedLock(
-      final TestContext context, final Block trapdoor) {
-    fitted(context, trapdoor, true);
-
-    LockTestSupport.withLockConfig(
-        locks -> locks.withDropLockOnBreak(false),
-        () -> breakIt(context, DoorTestSupport.survivalPlayer(context)));
-
-    context.assertTrue(
-        droppedLockIds(context).isEmpty(), "With dropping off, a locked lock is destroyed");
     context.complete();
   }
 

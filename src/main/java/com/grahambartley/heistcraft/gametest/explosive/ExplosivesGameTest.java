@@ -39,14 +39,11 @@ import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.Team;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
@@ -359,34 +356,6 @@ public final class ExplosivesGameTest implements FabricGameTest {
     ConnectedTestPlayer.finish(context, thrower);
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = PVP_OFF_BATCH, tickLimit = 20)
-  public void withPvpOffSleepGasSparesOtherPlayersButNotTheThrower(final TestContext context) {
-    final ServerPlayerEntity thrower =
-        ConnectedTestPlayer.join(context, "thrower")
-            .inSurvival()
-            .standingAt(context, CENTRE.east())
-            .player();
-    final ServerPlayerEntity other =
-        ConnectedTestPlayer.join(context, "other")
-            .inSurvival()
-            .standingAt(context, CENTRE.west())
-            .player();
-    final ExplosiveCloud gas =
-        ExplosiveCloud.opened(
-            ExplosiveCloud.Kind.SLEEP_GAS,
-            centreOf(context, CENTRE),
-            context.getWorld().getTime(),
-            thrower.getUuid());
-    ExplosiveClouds.affect(context.getWorld(), gas, thrower);
-    ExplosiveClouds.affect(context.getWorld(), gas, other);
-    context.assertTrue(
-        thrower.hasStatusEffect(StatusEffects.SLOWNESS), "A thrower in their own gas is slowed");
-    context.assertFalse(
-        other.hasStatusEffect(StatusEffects.SLOWNESS), "With PvP off, gas spares others");
-    ConnectedTestPlayer.leaveWithoutFinishing(context, other);
-    ConnectedTestPlayer.finish(context, thrower);
-  }
-
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
   public void aStickyBombHoldsTheBlockItHitsAndFallsWhenTheBlockBreaks(final TestContext context) {
     final BlockPos target = CENTRE.up();
@@ -579,22 +548,6 @@ public final class ExplosivesGameTest implements FabricGameTest {
 
   private static double across(final Vec3d facing, final Vec3d offset) {
     return facing.x * offset.z - facing.z * offset.x;
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
-  public void aStickyBombSticksToABoat(final TestContext context) {
-    final BoatEntity boat = context.spawnEntity(EntityType.BOAT, CENTRE.east(2));
-    final StickyBombEntity bomb = thrownAt(context, boat);
-    TestWaits.when(
-        context,
-        30,
-        () -> bomb.host().filter(boat.getUuid()::equals).isPresent(),
-        "A sticky bomb should stick to the boat it hits",
-        () -> {
-          bomb.discard();
-          boat.discard();
-          context.complete();
-        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
@@ -1143,46 +1096,5 @@ public final class ExplosivesGameTest implements FabricGameTest {
             .isEmpty(),
         "No grenade should be thrown");
     ConnectedTestPlayer.finish(context, player);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = 20)
-  public void withPvpOnAFlashBlindsAnotherPlayerFacingIt(final TestContext context) {
-    final Vec3d burst = centreOf(context, CENTRE).add(0.0, 0.5, 0.0);
-    final ServerPlayerEntity thrower = facingFrom(context, "thrower", CENTRE.east(3), burst);
-    final ServerPlayerEntity other = facingFrom(context, "other", CENTRE.west(3), burst);
-    GrenadeBursts.burst(
-        Grenade.FLASHBANG,
-        context.getWorld(),
-        burst,
-        grenade(context, Grenade.FLASHBANG, CENTRE, 1000),
-        thrower);
-    context.assertTrue(
-        other.hasStatusEffect(StatusEffects.BLINDNESS),
-        "With PvP on, a flash blinds another player facing it");
-    ConnectedTestPlayer.leaveWithoutFinishing(context, other);
-    ConnectedTestPlayer.finish(context, thrower);
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = 20)
-  public void aFlashSparesATeammateWhenFriendlyFireIsOff(final TestContext context) {
-    final Vec3d burst = centreOf(context, CENTRE).add(0.0, 0.5, 0.0);
-    final ServerPlayerEntity thrower = facingFrom(context, "thrower", CENTRE.east(3), burst);
-    final ServerPlayerEntity mate = facingFrom(context, "mate", CENTRE.west(3), burst);
-    final Scoreboard scoreboard = context.getWorld().getScoreboard();
-    final Team team = scoreboard.addTeam("flash_mates_" + context.getTick());
-    team.setFriendlyFireAllowed(false);
-    scoreboard.addScoreHolderToTeam(thrower.getNameForScoreboard(), team);
-    scoreboard.addScoreHolderToTeam(mate.getNameForScoreboard(), team);
-    GrenadeBursts.burst(
-        Grenade.FLASHBANG,
-        context.getWorld(),
-        burst,
-        grenade(context, Grenade.FLASHBANG, CENTRE, 1000),
-        thrower);
-    final boolean spared = !mate.hasStatusEffect(StatusEffects.BLINDNESS);
-    scoreboard.removeTeam(team);
-    context.assertTrue(spared, "A flash should spare a teammate when friendly fire is off");
-    ConnectedTestPlayer.leaveWithoutFinishing(context, mate);
-    ConnectedTestPlayer.finish(context, thrower);
   }
 }

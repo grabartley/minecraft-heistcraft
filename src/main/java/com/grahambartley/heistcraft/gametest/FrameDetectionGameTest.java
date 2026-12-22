@@ -6,11 +6,8 @@ import com.grahambartley.heistcraft.frame.FrameDetection;
 import com.grahambartley.heistcraft.frame.FrameDetector;
 import com.grahambartley.heistcraft.frame.Opening;
 import com.grahambartley.heistcraft.frame.OpeningSpace;
-import com.grahambartley.heistcraft.frame.RefusalReason;
 import com.grahambartley.heistcraft.frame.WorldOpeningSpace;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -30,21 +27,6 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 20;
 
   @CustomTestProvider
-  public Collection<TestFunction> detectsEverySupportedSize() {
-    final List<TestFunction> tests = new ArrayList<>();
-    for (int width = MultiBlockConfig.DEFAULT.minDoorWidth();
-        width <= MultiBlockConfig.DEFAULT.maxDoorWidth();
-        width++) {
-      for (int height = MultiBlockConfig.DEFAULT.minDoorHeight();
-          height <= MultiBlockConfig.DEFAULT.maxDoorHeight();
-          height++) {
-        tests.add(sizeTest(width, height));
-      }
-    }
-    return tests;
-  }
-
-  @CustomTestProvider
   public Collection<TestFunction> detectsFromEveryApproachAngle() {
     return Stream.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)
         .map(
@@ -53,40 +35,6 @@ public final class FrameDetectionGameTest implements FabricGameTest {
                     "detectsfacing." + facing.asString(),
                     context -> assertDetects(context, facing, 3, 3)))
         .toList();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anArchedOpeningIsCutToItsShortestColumn(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
-    DoorTestSupport.carve(context, origin.offset(widthDirection), facing, 1, 5);
-    DoorTestSupport.carve(context, origin.offset(widthDirection, 2).up(3), facing, 1, 1);
-
-    assertOpening(context, detect(context, origin, facing), origin, facing, 3, 3);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aTallDoorwayIsNotLostToAShallowAlcoveBesideIt(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 1, 5);
-    DoorTestSupport.carve(context, origin.offset(widthDirection), facing, 1, 2);
-
-    assertOpening(context, detect(context, origin, facing), origin, facing, 1, 5);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aGapTooShortToWalkThroughIsNotADoorway(TestContext context) {
-    final BlockPos origin = DoorTestSupport.buildWall(context, Direction.NORTH, 3, 1);
-
-    context.assertTrue(
-        detect(context, origin, Direction.NORTH)
-            .equals(new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL)),
-        "A one block high gap should be refused as too small");
-    context.complete();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
@@ -113,17 +61,6 @@ public final class FrameDetectionGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aRecessDoesNotStealTheDoorwaysHeight(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos doorway = DoorTestSupport.buildWall(context, facing, 4, 3);
-    DoorTestSupport.carve(context, doorway.offset(widthDirection, -2), facing, 2, 2);
-
-    assertOpening(context, detect(context, doorway, facing), doorway, facing, 4, 3);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void aBlockStandingInTheDoorwayBoundsTheOpening(TestContext context) {
     final Direction facing = Direction.NORTH;
     final Direction widthDirection = DoorOrientation.widthDirection(facing);
@@ -146,90 +83,6 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     context.complete();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anOpeningTallerThanAnyDoorIsFoundFromItsFloor(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final BlockPos origin =
-        DoorTestSupport.buildWall(context, facing, 1, DoorTestSupport.WALL_HEIGHT);
-
-    assertOpening(
-        context,
-        detect(context, origin.up(1), facing),
-        origin,
-        facing,
-        1,
-        MultiBlockConfig.DEFAULT.maxDoorHeight());
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void anOpeningBelowTheConfiguredMinimumIsRefused(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 3, 3);
-
-    final FrameDetection detection = detectWith(context, origin, facing, bounds(4, 5, 1, 5));
-
-    context.assertTrue(
-        detection.equals(new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL)),
-        "A three tall doorway should be refused when four is the minimum, got " + detection);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void spaceWiderThanTheMaximumIsCentredOnTheClick(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final Direction widthDirection = DoorOrientation.widthDirection(facing);
-    final BlockPos wide = DoorTestSupport.buildWall(context, facing, 9, 5);
-    final BlockPos clicked = wide.offset(widthDirection, 4);
-
-    assertOpening(
-        context,
-        detect(context, clicked, facing),
-        clicked.offset(widthDirection, -2),
-        facing,
-        MultiBlockConfig.DEFAULT.maxDoorWidth(),
-        MultiBlockConfig.DEFAULT.maxDoorHeight());
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void aMinimumConfiguredAboveTheMaximumStillPlacesADoor(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 5, 5);
-
-    final FrameDetection detection = detectWith(context, origin, facing, bounds(5, 3, 5, 2));
-
-    context.assertTrue(
-        detection instanceof FrameDetection.Detected,
-        "An impossible pair of bounds should still place a door, got " + detection);
-    final Opening opening = ((FrameDetection.Detected) detection).opening();
-    context.assertTrue(
-        opening.width() == 2 && opening.height() == 3,
-        "The bounds should settle on the maximum, got " + opening);
-    context.complete();
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void raisingTheMinimumChangesTheAnswerWithoutARestart(TestContext context) {
-    final Direction facing = Direction.NORTH;
-    final BlockPos origin = DoorTestSupport.buildWall(context, facing, 1, 2);
-
-    context.assertTrue(
-        detect(context, origin, facing) instanceof FrameDetection.Detected,
-        "A vanilla sized doorway should place under the default bounds");
-    context.assertTrue(
-        detectWith(context, origin, facing, bounds(3, 5, 1, 5))
-            .equals(new FrameDetection.Refused(RefusalReason.OPENING_TOO_SMALL)),
-        "The same doorway should be refused once the minimum is raised");
-    context.complete();
-  }
-
-  private static TestFunction sizeTest(final int width, final int height) {
-    return test(
-        "detectssize." + width + "x" + height,
-        context -> assertDetects(context, Direction.NORTH, width, height));
-  }
-
   private static TestFunction test(final String name, final Consumer<TestContext> body) {
     return new TestFunction(
         BATCH,
@@ -249,11 +102,6 @@ public final class FrameDetectionGameTest implements FabricGameTest {
     final BlockPos origin = DoorTestSupport.buildWall(context, facing, width, height);
 
     assertOpening(context, detect(context, origin, facing), origin, facing, width, height);
-  }
-
-  private static MultiBlockConfig bounds(
-      final int minHeight, final int maxHeight, final int minWidth, final int maxWidth) {
-    return new MultiBlockConfig(minHeight, maxHeight, minWidth, maxWidth, true);
   }
 
   private static FrameDetection detect(

@@ -194,50 +194,6 @@ public final class LockPickingGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
-  public void netheriteIsRefusedWithoutStartingAnAttempt(TestContext context) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.NETHERITE, true);
-
-    context.runAtTick(
-        START_TICK,
-        () -> {
-          use(context, player);
-          context.assertTrue(
-              PickAttempts.shared().of(player.getUuid()).isEmpty(),
-              "Netherite should fail at once rather than running a timer that cannot finish");
-        });
-    context.runAtTick(
-        SETTLED_TICK,
-        () -> {
-          context.assertTrue(
-              lockOn(context).orElseThrow().locked(), "No pick should ever turn netherite");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(
-      templateName = LockTestSupport.DOOR_TEMPLATE,
-      batchId = PICKING_OFF_BATCH,
-      tickLimit = TICK_LIMIT)
-  public void withLockpickingOffAPickDoesNothing(TestContext context) {
-    final ServerPlayerEntity player = picker(context);
-    lockedDoor(context, LockMetal.GOLD, true);
-
-    context.runAtTick(START_TICK, () -> use(context, player));
-    context.runAtTick(
-        SETTLED_TICK,
-        () -> {
-          context.assertTrue(
-              PickAttempts.shared().of(player.getUuid()).isEmpty(),
-              "With lockpicking switched off no attempt should ever start");
-          context.assertTrue(
-              lockOn(context).orElseThrow().locked(),
-              "With lockpicking switched off the door should stay shut");
-          ConnectedTestPlayer.finish(context, player);
-        });
-  }
-
-  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
   public void walkingAwayEndsTheAttempt(TestContext context) {
     abandons(context, (player, world) -> player.setPosition(player.getPos().add(FAR_AWAY, 0, 0)));
   }

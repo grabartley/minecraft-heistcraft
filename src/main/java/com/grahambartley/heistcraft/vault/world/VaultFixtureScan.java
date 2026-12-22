@@ -105,7 +105,7 @@ final class VaultFixtureScan {
   }
 
   private static boolean isRetired(final VaultSites sites, final long key) {
-    return sites.byKey(key).map(site -> site.run().retired()).orElse(true);
+    return sites.activeByKey(key).isEmpty();
   }
 
   private static void clear(final ServerWorld world, final BlockPos pos) {

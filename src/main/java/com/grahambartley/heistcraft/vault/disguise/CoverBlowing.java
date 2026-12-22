@@ -32,10 +32,9 @@ public final class CoverBlowing {
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
     CoverLedger.of(world).burn(site.key(), player.getUuid());
     final VaultSites sites = VaultSites.of(world);
-    VaultHeat.raiseToBand(
-        world, sites.byKey(site.key()).orElse(site), HeatBand.ALARM, HeatSource.COVER_BLOWN);
+    VaultHeat.raiseToBand(world, sites.latest(site), HeatBand.ALARM, HeatSource.COVER_BLOWN);
     player.sendMessage(Text.translatable(BLOWN_KEY), true);
-    CoverSync.refresh(world, sites.byKey(site.key()).orElse(site), player);
+    CoverSync.refresh(world, sites.latest(site), player);
   }
 
   private static void onAlerted(

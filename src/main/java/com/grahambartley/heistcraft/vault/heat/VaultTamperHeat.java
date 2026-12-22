@@ -27,8 +27,7 @@ public final class VaultTamperHeat {
       return;
     }
     VaultSites.of(world)
-        .at(anchor)
-        .filter(site -> !site.run().retired())
+        .activeAt(anchor)
         .ifPresent(
             site ->
                 HeistWatchers.committed(

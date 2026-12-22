@@ -117,7 +117,7 @@ public final class SurveyJob {
   }
 
   private boolean isOpenTo(final VaultSite site) {
-    return !site.run().retired() && !site.run().sharesTaken().contains(holder);
+    return site.active() && !site.run().sharesTaken().contains(holder);
   }
 
   public void work(final long stopAt) {

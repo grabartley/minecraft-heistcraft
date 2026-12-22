@@ -22,8 +22,7 @@ public final class VaultSculkCreep {
 
   public static void grow(final ServerWorld world, final BlockPos noise) {
     VaultSites.of(world)
-        .at(noise)
-        .filter(site -> !site.run().retired())
+        .activeAt(noise)
         .ifPresent(
             site ->
                 site.fixtures(VaultFixture.CATALYST).stream()

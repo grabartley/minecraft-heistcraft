@@ -4,9 +4,9 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
-import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.Optional;
@@ -25,7 +25,7 @@ public final class VaultHeatSync {
     VaultEvents.LEFT.register((world, site, player) -> send(player, VaultHeatPayload.OUTSIDE));
     VaultEvents.RETIRED.register(
         (world, site) ->
-            VaultTicker.occupants(world, site)
+            VaultOccupants.of(world, site)
                 .forEach(player -> send(player, VaultHeatPayload.OUTSIDE)));
   }
 
@@ -34,7 +34,7 @@ public final class VaultHeatSync {
       final VaultSite site,
       final Optional<HeatSource> source,
       final int rise) {
-    VaultTicker.occupants(world, site)
+    VaultOccupants.of(world, site)
         .forEach(player -> send(player, reading(site, player, source, rise)));
   }
 

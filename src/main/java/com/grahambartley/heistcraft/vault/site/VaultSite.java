@@ -84,6 +84,10 @@ public record VaultSite(
         List.of());
   }
 
+  public boolean active() {
+    return !run.retired();
+  }
+
   public boolean contains(final BlockPos pos) {
     return bounds.contains(pos);
   }
@@ -93,7 +97,7 @@ public record VaultSite(
   }
 
   public boolean warded(final BlockPos pos) {
-    return !run.retired() && wards.stream().anyMatch(ward -> ward.contains(pos));
+    return active() && wards.stream().anyMatch(ward -> ward.contains(pos));
   }
 
   public List<BlockPos> fixtures(final VaultFixture fixture) {

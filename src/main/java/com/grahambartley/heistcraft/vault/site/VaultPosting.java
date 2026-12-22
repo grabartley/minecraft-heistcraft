@@ -29,7 +29,7 @@ public record VaultPosting(long site, VaultShift shift, boolean calledOut) {
   }
 
   public boolean standsDown(final Optional<VaultSite> home) {
-    return home.map(found -> found.run().retired() || isStale(found.shift())).orElse(true);
+    return home.map(found -> !found.active() || isStale(found.shift())).orElse(true);
   }
 
   private boolean isStale(final VaultShift current) {

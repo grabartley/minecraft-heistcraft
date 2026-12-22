@@ -1,11 +1,13 @@
 package com.grahambartley.heistcraft.vault.failsafe;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultLamps;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutters;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
@@ -19,6 +21,7 @@ import net.minecraft.util.math.ChunkPos;
 public final class VaultRestoration {
 
   public static final long RETRY_TICKS = 600L;
+  private static final long TICKS_PER_DAY = 24000L;
 
   private VaultRestoration() {}
 
@@ -40,6 +43,18 @@ public final class VaultRestoration {
                         : List.of()));
   }
 
+  public static void rearmWhenDue(final ServerWorld world, final VaultSite site) {
+    final int days = ServerConfigHolder.current().vaults().rearmDays();
+    final long robbed = site.run().lastRobbedDay();
+    if (days == 0
+        || robbed == VaultRun.NEVER_ROBBED
+        || world.getTimeOfDay() / TICKS_PER_DAY - robbed < days
+        || VaultRestores.of(world).isRunning(site.key())) {
+      return;
+    }
+    rearm(world, site);
+  }
+
   private static void step(final ServerWorld world) {
     final VaultSites sites = VaultSites.of(world);
     if (sites.isEmpty()) {
@@ -50,7 +65,7 @@ public final class VaultRestoration {
       final Optional<VaultSite> site = sites.byKey(job.site());
       if (site.isEmpty()) {
         restores.drop(job.site());
-      } else if ((site.get().run().retired() || !site.get().run().band().atLeast(HeatBand.ALARM))
+      } else if ((!site.get().active() || !site.get().run().band().atLeast(HeatBand.ALARM))
           && walk(world, restores, site.get(), job)) {
         return;
       }
@@ -80,7 +95,7 @@ public final class VaultRestoration {
       final VaultRestores restores,
       final VaultSite site,
       final RestoreJob job) {
-    if (site.run().retired()) {
+    if (!site.active()) {
       finish(world, restores, job.armed());
       return true;
     }
@@ -106,9 +121,7 @@ public final class VaultRestoration {
     rolled.ifPresent(
         layout -> chunks.forEach(chunk -> InteriorRebuild.rebuildIn(world, layout, chunk)));
     finish(world, restores, job.armed());
-    VaultEvents.ARMED
-        .invoker()
-        .onSiteChanged(world, VaultSites.of(world).byKey(site.key()).orElse(armed));
+    VaultEvents.ARMED.invoker().onSiteChanged(world, VaultSites.of(world).latest(armed));
     return true;
   }
 

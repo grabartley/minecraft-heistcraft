@@ -7,6 +7,7 @@ import com.grahambartley.shared.awareness.api.LastSighting;
 import com.grahambartley.shared.awareness.api.Watcher;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.Optional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -37,9 +38,7 @@ public final class BailiffPursuitGoal extends Goal {
 
   @Override
   public boolean canStart() {
-    letGoOfAPlayerWhoLeft();
-    answerTheAlarm();
-    return mob.getTarget() != null || !isOnPost() && !searching();
+    return keeps(mob.getTarget()) || alarmTarget().isPresent() || !isOnPost() && !searching();
   }
 
   private boolean searching() {
@@ -68,6 +67,7 @@ public final class BailiffPursuitGoal extends Goal {
   @Override
   public void tick() {
     letGoOfAPlayerWhoLeft();
+    answerTheAlarm();
     cooldown = Math.max(0, cooldown - 1);
     sinceRepath++;
     final LivingEntity target = mob.getTarget();
@@ -102,25 +102,35 @@ public final class BailiffPursuitGoal extends Goal {
     }
   }
 
+  private boolean keeps(final LivingEntity target) {
+    return target != null && target.isAlive() && mob.inHisVault(target);
+  }
+
   private void letGoOfAPlayerWhoLeft() {
     final LivingEntity target = mob.getTarget();
-    if (target != null && (!target.isAlive() || !mob.inHisVault(target))) {
+    if (target != null && !keeps(target)) {
       mob.setTarget(null);
       holdOn(null);
     }
   }
 
   private void answerTheAlarm() {
-    if (mob.getTarget() == null && mob.getWorld() instanceof ServerWorld world) {
-      mob.site()
-          .filter(site -> site.run().band().atLeast(HeatBand.ALARM))
-          .flatMap(
-              site ->
-                  VaultAudience.of(world, site).stream()
-                      .filter(mob::canTarget)
-                      .min(Comparator.comparingDouble(mob::squaredDistanceTo)))
-          .ifPresent(mob::setTarget);
+    if (mob.getTarget() == null) {
+      alarmTarget().ifPresent(mob::setTarget);
     }
+  }
+
+  private Optional<ServerPlayerEntity> alarmTarget() {
+    if (keeps(mob.getTarget()) || !(mob.getWorld() instanceof ServerWorld world)) {
+      return Optional.empty();
+    }
+    return mob.site()
+        .filter(site -> site.run().band().atLeast(HeatBand.ALARM))
+        .flatMap(
+            site ->
+                VaultAudience.of(world, site).stream()
+                    .filter(mob::canTarget)
+                    .min(Comparator.comparingDouble(mob::squaredDistanceTo)));
   }
 
   private void pursue(final LivingEntity target) {

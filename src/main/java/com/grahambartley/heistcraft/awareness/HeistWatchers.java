@@ -3,7 +3,6 @@ package com.grahambartley.heistcraft.awareness;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
-import com.grahambartley.heistcraft.sight.Sight;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -19,16 +18,22 @@ import com.grahambartley.shared.awareness.api.WatcherSight;
 import com.grahambartley.shared.awareness.level.FallRule;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 
 public final class HeistWatchers {
+
+  public static final TagKey<Block> SEE_THROUGH =
+      TagKey.of(RegistryKeys.BLOCK, Identifier.of(HeistCraft.MOD_ID, "see_through"));
 
   private static final int QUIET_TICKS = 40;
   private static final double FALL_PER_SECOND = 10.0;
@@ -37,7 +42,7 @@ public final class HeistWatchers {
       AwarenessChannel.builder(
               Identifier.of(HeistCraft.MOD_ID, "watchers"),
               FallRule.of(QUIET_TICKS, FALL_PER_SECOND))
-          .seeThrough(Sight.SEE_THROUGH)
+          .seeThrough(SEE_THROUGH)
           .blocksSight(ExplosiveClouds::hides)
           .indicators(server -> ServerConfigHolder.current().heists().awarenessIndicators())
           .register();
@@ -62,11 +67,11 @@ public final class HeistWatchers {
 
   public static boolean isWatcher(final Entity entity) {
     return entity.isAlive()
-        && kind(entity)
+        && canWatch(entity)
         && !(entity instanceof VillagerEntity villager && villager.isSleeping());
   }
 
-  public static boolean kind(final Entity entity) {
+  public static boolean canWatch(final Entity entity) {
     return entity instanceof CountingOrderEntity
         || entity instanceof IronGolemEntity
         || entity instanceof VillagerEntity;
@@ -121,9 +126,7 @@ public final class HeistWatchers {
   }
 
   public static void forget(final Entity watcher) {
-    final Watcher key = Watcher.of(watcher);
-    CHANNEL.clear(key);
-    CrimeLog.shared().forget(key);
+    CHANNEL.clear(Watcher.of(watcher));
   }
 
   public static void blinded(final Entity watcher) {

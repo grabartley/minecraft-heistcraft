@@ -44,9 +44,10 @@ frag, flash, smoke and sleep gas grenades, and set off sticky bombs from afar wi
 - **Keep the heat down.** Nobody minds you walking around. Guards, villagers and iron golems take a moment to
 notice you, and a marker over their heads shows how close they are. Heat rises when one of them catches you
 trespassing, picking a lock, fighting or looting more than one box, and when you make noise. As it climbs a bell
-rings, the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Throw a noisemaker to draw guards off their posts, scatter
-caltrops to slow whoever follows, and wear a heist mask to hide your name tag from strangers. Wear a Counting Order
-uniform and guards take you for staff, until they grow suspicious or see a crime.
+rings, the guards come out, and in the end the vault's own trap starts, such as a flood or lava. Throw a noisemaker
+to draw guards off their posts, scatter caltrops to slow whoever follows, and wear a heist mask to hide your name
+tag from strangers. Wear a Counting Order uniform and guards take you for staff, until they grow suspicious or see
+a crime.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
 crewmates' names through walls, and whether each of them is still with you.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one. Carry

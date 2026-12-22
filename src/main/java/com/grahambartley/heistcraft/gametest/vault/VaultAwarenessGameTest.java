@@ -8,13 +8,17 @@ import com.grahambartley.heistcraft.awareness.Crime;
 import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.CrimeReports;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.awareness.Provocations;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
+import com.grahambartley.heistcraft.gametest.lock.LockTestSupport;
+import com.grahambartley.heistcraft.lock.DoorLock;
+import com.grahambartley.heistcraft.lock.LockItems;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.sight.Sight;
+import com.grahambartley.heistcraft.lock.pick.PickAttempts;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.enemy.BailiffEntity;
@@ -22,6 +26,7 @@ import com.grahambartley.heistcraft.vault.enemy.BailiffPursuitGoal;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultNoise;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.Watcher;
@@ -55,6 +60,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   private static final String HEAT_BATCH = "vault-awareness-heat";
   private static final String SPEED_BATCH = "vault-awareness-speed";
   private static final String INDICATOR_BATCH = "vault-awareness-indicators";
+  private static final String PICKING_BATCH = "vault-awareness-picking";
   private static final int LIMIT = 200;
   private static final float FACING_THE_MIDDLE = 90.0f;
   private static final float FACING_AWAY = -90.0f;
@@ -63,6 +69,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
   private static final BlockPos RIGHT = new BlockPos(7, 1, 2);
   private static final int STIRRING_HEAT = 30;
   private static final BlockPos WARD_LEFT = new BlockPos(1, 1, 7);
+  private static final BlockPos PICKED_DOOR = new BlockPos(4, 1, 1);
   private static final BlockPos BAILIFF_ONLY_FROM = new BlockPos(6, 0, 0);
   private static final BlockPos BAILIFF_ONLY_TO = new BlockPos(8, 7, 3);
   private static final int SETTLE_TICKS = 5;
@@ -301,7 +308,7 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
           Registries.BLOCK
               .get(Identifier.of(HeistCraft.MOD_ID, door))
               .getDefaultState()
-              .isIn(Sight.SEE_THROUGH),
+              .isIn(HeistWatchers.SEE_THROUGH),
           door + " should let a watcher see through it");
     }
     context.complete();
@@ -593,6 +600,93 @@ public final class VaultAwarenessGameTest implements FabricGameTest {
                 .isPresent(),
         "A villager that lost sight of a player turns to where it last saw them",
         () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void onlyGuardsWhoFightFollowAnAlertedPlayer(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    final CountingOrderEntity turnkey = guard(context, rig, VaultEnemies.TURNKEY, FACING_AWAY);
+    final CountingOrderEntity clerk = stationed(context, rig, VaultEnemies.CLERK, LEFT);
+    final CountingOrderEntity bellringer = stationed(context, rig, VaultEnemies.BELLRINGER, LEFT);
+    clerk.setAiDisabled(true);
+    bellringer.setAiDisabled(true);
+    rig.heatTo(STIRRING_HEAT);
+    for (final CountingOrderEntity member : List.of(turnkey, clerk, bellringer)) {
+      HeistWatchers.alert(member, player);
+    }
+    context.assertTrue(turnkey.followsWhileAlerted(player), "A Turnkey follows the player");
+    context.assertFalse(clerk.followsWhileAlerted(player), "A Clerk never follows the player");
+    context.assertFalse(
+        bellringer.followsWhileAlerted(player), "A Bellringer never follows the player");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void anExplosiveThrownInsideTheWardAlertsAndRaisesTheAlarm(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, VaultTestRig.INSIDE)
+            .player();
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, WARD_LEFT);
+    guard.setAiDisabled(true);
+    guard.setHeadYaw(FACING_AWAY);
+    context.assertTrue(
+        HeistWatchers.sighting(guard, player).isPresent(), "The guard sees the thrower");
+    Provocations.threw(player);
+    context.assertTrue(
+        HeistWatchers.alertedTo(guard, player), "A throw in the ward alerts at once");
+    when(
+        context,
+        (int) CrimeLog.NOTICE_TICKS,
+        () -> rig.site().run().band() == HeatBand.ALARM,
+        "A seen explosive raises the vault to alarm",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = HEAT_BATCH, tickLimit = LIMIT)
+  public void aVillagerWhoSeesATrespassAddsHeat(TestContext context) {
+    final VaultTestRig rig = rig(context).with(VaultFixture.BARRACKS, MIDDLE);
+    final ServerPlayerEntity player = player(context);
+    final LivingEntity villager = local(context, EntityType.VILLAGER);
+    when(
+        context,
+        LIMIT - SETTLE_TICKS,
+        () -> HeistWatchers.alertedTo(villager, player) && rig.site().run().heat() > 0,
+        "A villager who watches a trespass is alerted and adds heat",
+        () -> rig.finish(player));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PICKING_BATCH, tickLimit = LIMIT)
+  public void aGuardWhoSeesAPlayerPickingALockAddsHeat(TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context);
+    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(LockItems.lockpick()));
+    LockTestSupport.placeVanillaDoor(context, PICKED_DOOR);
+    final DoorLock lock = LockTestSupport.fit(context, PICKED_DOOR, true);
+    final CountingOrderEntity guard = guard(context, rig, VaultEnemies.TURNKEY, FACING_THE_MIDDLE);
+    context.assertTrue(
+        PickAttempts.shared()
+            .start(
+                player,
+                context.getAbsolutePos(PICKED_DOOR),
+                lock,
+                ServerConfigHolder.current().locks().picking().durations()),
+        "The player starts picking the lock");
+    when(
+        context,
+        LIMIT - SETTLE_TICKS,
+        () -> HeistWatchers.alertedTo(guard, player) && rig.site().run().heat() > 0,
+        "A guard who watches a player pick a lock is alerted and adds heat",
+        () -> {
+          context.assertTrue(
+              PickAttempts.shared().of(player.getUuid()).isPresent(),
+              "The pick was still going while the guard watched");
+          PickAttempts.shared().clear();
+          rig.finish(player);
+        });
   }
 
   private static void fire(final ServerPlayerEntity player) {

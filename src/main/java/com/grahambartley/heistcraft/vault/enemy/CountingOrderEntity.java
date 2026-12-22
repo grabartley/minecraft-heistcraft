@@ -182,7 +182,7 @@ public abstract class CountingOrderEntity extends IllagerEntity {
     return target instanceof ServerPlayerEntity player && HeistWatchers.alertedTo(this, player);
   }
 
-  protected boolean followsWhileAlerted(final ServerPlayerEntity player) {
+  public boolean followsWhileAlerted(final ServerPlayerEntity player) {
     return huntsOnSight(player);
   }
 

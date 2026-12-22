@@ -109,4 +109,16 @@ class CrimeLogTest {
     log.forget(GUARD);
     assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 100)));
   }
+
+  @Test
+  @DisplayName("a player who leaves takes their acts and alerts with them")
+  void forgettingAPlayerDropsTheirActsAndAlerts() {
+    final CrimeLog log = new CrimeLog();
+    log.commit(ANNA, Crime.TRESPASS, SITE, 100);
+    log.witness(GUARD, ANNA, 100);
+    log.forgetPlayer(ANNA);
+    assertEquals(Set.of(), log.players(100));
+    log.commit(ANNA, Crime.TRESPASS, SITE, 101);
+    assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 101)));
+  }
 }

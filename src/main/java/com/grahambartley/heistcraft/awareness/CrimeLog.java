@@ -80,6 +80,11 @@ public final class CrimeLog {
     seenThisAlert.keySet().removeIf(alert -> alert.watcher().equals(watcher));
   }
 
+  public void forgetPlayer(final UUID player) {
+    acts.remove(player);
+    seenThisAlert.keySet().removeIf(alert -> alert.player().equals(player));
+  }
+
   public void prune(final long now) {
     acts.values().forEach(list -> list.removeIf(act -> !fresh(act, now)));
     acts.values().removeIf(List::isEmpty);

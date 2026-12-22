@@ -47,7 +47,7 @@ public final class Provocations {
   }
 
   private static void died(final LivingEntity victim, final DamageSource source) {
-    if (!HeistWatchers.kind(victim)) {
+    if (!HeistWatchers.canWatch(victim)) {
       return;
     }
     culprit(source.getAttacker())

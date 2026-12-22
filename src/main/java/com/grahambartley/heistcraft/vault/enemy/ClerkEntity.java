@@ -13,6 +13,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
@@ -126,5 +127,10 @@ public final class ClerkEntity extends CountingOrderEntity {
   @Override
   public EnemyStride stride() {
     return STRIDE;
+  }
+
+  @Override
+  public boolean followsWhileAlerted(final ServerPlayerEntity player) {
+    return false;
   }
 }

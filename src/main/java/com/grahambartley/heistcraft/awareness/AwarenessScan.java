@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
@@ -53,6 +54,11 @@ public final class AwarenessScan {
           if (channel == CHANNEL) {
             CrimeLog.shared().newAlert(watcher, player.getUuid());
           }
+        });
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> {
+          NOTICED.remove(handler.player.getUuid());
+          CrimeLog.shared().forgetPlayer(handler.player.getUuid());
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(
         server -> {

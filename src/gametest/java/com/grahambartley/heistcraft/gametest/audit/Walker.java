@@ -66,15 +66,18 @@ public final class Walker {
   WalkMap untilReached(final List<int[]> cells, final List<Near> goals) {
     final List<Near> left = new ArrayList<>(goals);
     final LongOpenHashSet checked = new LongOpenHashSet();
-    return walk(
-        standings(cells),
-        node -> {
-          final long cell = cellOf(node);
-          if (checked.add(cell)) {
-            left.removeIf(goal -> goal.holds(cell));
-          }
-          return left.isEmpty();
-        });
+    final WalkMap map =
+        walk(
+            standings(cells),
+            node -> {
+              final long cell = cellOf(node);
+              if (checked.add(cell)) {
+                left.removeIf(goal -> goal.holds(cell));
+              }
+              return left.isEmpty();
+            });
+    map.keepOnlyCells();
+    return map;
   }
 
   private List<Long> standings(final List<int[]> cells) {
@@ -99,6 +102,7 @@ public final class Walker {
         expand(node, seen, queue, map);
       }
     }
+    map.forgetSettled();
     return map;
   }
 
@@ -115,9 +119,10 @@ public final class Walker {
       final long node = queue.dequeueLong();
       expand(node, seen, queue, map);
       if (done.test(node)) {
-        return map;
+        break;
       }
     }
+    map.forgetSettled();
     return map;
   }
 

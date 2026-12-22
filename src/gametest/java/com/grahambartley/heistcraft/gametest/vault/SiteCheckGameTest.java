@@ -48,6 +48,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -108,6 +109,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private final List<String> socketedSites = new ArrayList<>();
   private static HeistCraftConfig original;
   private static ExecutorService walkers;
+  private static Semaphore freeWalkers;
 
   private record Walk(String site, CompletableFuture<List<AuditFault>> faults) {}
 
@@ -121,6 +123,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
             .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
     world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = true;
     walkers = Executors.newFixedThreadPool(WALKS_AT_ONCE);
+    freeWalkers = new Semaphore(WALKS_AT_ONCE);
   }
 
   @AfterBatch(batchId = BATCH)
@@ -478,6 +481,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
       final BlockBox box,
       final List<PlacedPiece> placed,
       final List<StructurePiece> pieces) {
+    freeWalkers.acquireUninterruptibly();
     final AuditGrid grid =
         new AuditGrid(
             box.getMinX() - RING,
@@ -510,7 +514,11 @@ public final class SiteCheckGameTest implements FabricGameTest {
                 site.markBuilt(step.tread().getX(), y, step.tread().getZ());
               }
             });
-    walks.add(new Walk(name, CompletableFuture.supplyAsync(() -> walked(site), walkers)));
+    walks.add(
+        new Walk(
+            name,
+            CompletableFuture.supplyAsync(() -> walked(site), walkers)
+                .whenComplete((found, failure) -> freeWalkers.release())));
   }
 
   private static List<AuditFault> walked(final AuditSite site) {

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.crew;
 
+import com.grahambartley.heistcraft.lock.pick.PuzzleEvents;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
 import java.util.stream.StreamSupport;
 import net.minecraft.item.Item;
@@ -9,6 +10,12 @@ import net.minecraft.server.network.ServerPlayerEntity;
 public final class CrewRoles {
 
   private CrewRoles() {}
+
+  public static void register() {
+    PuzzleEvents.DIFFICULTY.register(
+        (player, difficulty) ->
+            perkApplies(player, Role.LOCKSMITH) ? difficulty.withLocksmithPerk() : difficulty);
+  }
 
   public static boolean perkApplies(final ServerPlayerEntity player, final Role role) {
     return VaultOccupants.siteOf(player)

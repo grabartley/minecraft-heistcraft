@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.frame.DoorOrientation;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.lock.SealedLock;
 import com.grahambartley.heistcraft.structure.DoorLeafSplit;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructurePlacer;
@@ -74,7 +75,7 @@ public final class SealedDoors {
   }
 
   public static boolean isSealed(final BlockState state) {
-    return state.getBlock() instanceof SealedVaultDoorBlock;
+    return SealedLock.on(state);
   }
 
   public static boolean isVaultProof(final BlockState state) {

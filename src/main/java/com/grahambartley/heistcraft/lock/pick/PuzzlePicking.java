@@ -3,9 +3,6 @@ package com.grahambartley.heistcraft.lock.pick;
 import com.grahambartley.heistcraft.config.LockConfig;
 import com.grahambartley.heistcraft.config.PickTier;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
-import com.grahambartley.heistcraft.crew.CrewRoles;
-import com.grahambartley.heistcraft.crew.Role;
-import com.grahambartley.heistcraft.fence.LockOil;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.TrapdoorLocks;
 import com.grahambartley.heistcraft.menu.LockpickingScreenData;
@@ -41,10 +38,7 @@ public final class PuzzlePicking {
 
   static PuzzleDifficulty difficulty(
       final ServerPlayerEntity player, final PickTier tier, final PickTier rating) {
-    final PuzzleDifficulty difficulty = PuzzleDifficulty.of(tier, rating);
-    return CrewRoles.perkApplies(player, Role.LOCKSMITH)
-        ? difficulty.withLocksmithPerk()
-        : difficulty;
+    return PuzzleEvents.DIFFICULTY.invoker().ease(player, PuzzleDifficulty.of(tier, rating));
   }
 
   public static boolean open(
@@ -159,7 +153,8 @@ public final class PuzzlePicking {
     report(player, PuzzleResolution.work(world, player, attempt, lock.get()));
     PuzzleAttempts.shared()
         .of(player.getUuid())
-        .ifPresent(worked -> easeStrain(player, LockOil.easing(player, worked)));
+        .ifPresent(
+            worked -> easeStrain(player, PuzzleEvents.STRAINED.invoker().easing(player, worked)));
   }
 
   private static void report(final ServerPlayerEntity player, final PuzzleStep step) {

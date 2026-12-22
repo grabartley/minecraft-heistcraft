@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.fence;
 
 import com.grahambartley.heistcraft.lock.pick.PuzzleAttempt;
+import com.grahambartley.heistcraft.lock.pick.PuzzleEvents;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -10,6 +11,10 @@ public final class LockOil {
   private static final float EASES_AT = 0.75f;
 
   private LockOil() {}
+
+  public static void register() {
+    PuzzleEvents.STRAINED.register(LockOil::easing);
+  }
 
   public static int easing(final ServerPlayerEntity player, final PuzzleAttempt attempt) {
     if (attempt.strainProgress() < EASES_AT) {

@@ -18,6 +18,8 @@ class NearTest {
     "13, 5, -3, false",
     "10, 5, -5, true",
     "10, 5, -6, false",
+    "12, 5, -5, true",
+    "12, 5, -6, false",
     "10, 2, -3, true",
     "10, 1, -3, false",
     "10, 6, -3, true",

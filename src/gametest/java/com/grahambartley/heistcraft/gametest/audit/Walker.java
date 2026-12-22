@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.concurrent.CancellationException;
 import java.util.function.LongPredicate;
 
 public final class Walker {
@@ -183,6 +184,9 @@ public final class Walker {
       final LongOpenHashSet seen,
       final LongArrayFIFOQueue queue,
       final WalkMap map) {
+    if (Thread.currentThread().isInterrupted()) {
+      throw new CancellationException("The walk was stopped");
+    }
     final int x = nodeX(from);
     final int z = nodeZ(from);
     final int feet = nodeFeet(from);

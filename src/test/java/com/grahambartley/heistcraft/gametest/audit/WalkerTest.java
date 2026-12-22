@@ -2,10 +2,12 @@ package com.grahambartley.heistcraft.gametest.audit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -229,5 +231,17 @@ class WalkerTest {
     assertEquals(
         new Walker(sketch.grid(), Body.PLAYER, Stride.WALK).from(0, 1, 1).cellsStood(),
         map.cellsStood());
+  }
+
+  @Test
+  @DisplayName("an interrupted walk fails instead of giving half an answer")
+  void anInterruptedWalkFails() {
+    final Sketch sketch = floor().layer(1, "#######", ".......", "#######");
+    Thread.currentThread().interrupt();
+    try {
+      assertThrows(CancellationException.class, () -> walks(sketch, Body.PLAYER, Stride.WALK));
+    } finally {
+      Thread.interrupted();
+    }
   }
 }

@@ -482,6 +482,23 @@ public final class SiteCheckGameTest implements FabricGameTest {
       final List<PlacedPiece> placed,
       final List<StructurePiece> pieces) {
     freeWalkers.acquireUninterruptibly();
+    final CompletableFuture<List<AuditFault>> found;
+    try {
+      final AuditSite site = copied(world, name, box, placed, pieces);
+      found = CompletableFuture.supplyAsync(() -> walked(site), walkers);
+    } catch (final RuntimeException failure) {
+      freeWalkers.release();
+      throw failure;
+    }
+    walks.add(new Walk(name, found.whenComplete((faults, failure) -> freeWalkers.release())));
+  }
+
+  private AuditSite copied(
+      final ServerWorld world,
+      final String name,
+      final BlockBox box,
+      final List<PlacedPiece> placed,
+      final List<StructurePiece> pieces) {
     final AuditGrid grid =
         new AuditGrid(
             box.getMinX() - RING,
@@ -514,11 +531,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
                 site.markBuilt(step.tread().getX(), y, step.tread().getZ());
               }
             });
-    walks.add(
-        new Walk(
-            name,
-            CompletableFuture.supplyAsync(() -> walked(site), walkers)
-                .whenComplete((found, failure) -> freeWalkers.release())));
+    return site;
   }
 
   private static List<AuditFault> walked(final AuditSite site) {

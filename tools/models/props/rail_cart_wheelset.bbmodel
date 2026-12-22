@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "efebf8a2-abd0-4f65-bd11-47fea01613d4",
+			"uuid": "d8da021d-1d9d-4198-a02e-c39b9b4af0a3",
 			"name": "axle",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "97ac63bd-935e-4d66-9981-e3c3f0d08e01",
+			"uuid": "7ff5318d-2507-4d44-ba8e-26c114ffdfa5",
 			"name": "wheel",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "961042cb-7cfa-4793-9e18-62a12e49fb47",
+			"uuid": "f12e71fd-8f29-4f95-918b-62f83649dcf7",
 			"name": "wheel",
 			"origin": [
 				0,
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "1aba6c01-4388-4652-9e43-851ec5f2a748",
+			"uuid": "7f70a4bd-4f33-41bf-897a-f9ce7fc25dc3",
 			"name": "wheel",
 			"origin": [
 				8,
@@ -355,7 +355,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "3c362deb-b3b4-4ac8-b9f4-688113b99262",
+			"uuid": "4320afe5-5eef-45d6-a14e-5a8128dbb3a0",
 			"name": "wheel",
 			"origin": [
 				8,
@@ -444,7 +444,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "0273bde0-38e7-409e-84f9-bfa6f2df4b8e",
+			"uuid": "9190cae6-c4b2-445d-8b33-c772866acda0",
 			"name": "flange",
 			"origin": [
 				0,
@@ -527,7 +527,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5bcf3c3e-11bd-46af-b283-45686059a7f9",
+			"uuid": "6eb3a016-a638-42a6-b63f-efbc687073e6",
 			"name": "flange",
 			"origin": [
 				0,
@@ -610,7 +610,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "014d46a1-e0f4-4942-9428-86ceef926d24",
+			"uuid": "1270de42-161e-49ac-8c02-6d930d314f86",
 			"name": "flange",
 			"origin": [
 				8,
@@ -699,7 +699,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "2c724c24-1bee-474c-b1ff-c0219974244e",
+			"uuid": "8508f199-c3ba-418c-90c6-15c849af2c44",
 			"name": "flange",
 			"origin": [
 				8,
@@ -788,7 +788,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "3b6f1d69-e366-45ce-8d52-9e2c7444c38b",
+			"uuid": "6e7dc77d-a789-4abd-a89a-2962a34efa14",
 			"name": "wheel",
 			"origin": [
 				0,
@@ -871,7 +871,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c19fa7f7-cc9a-471d-b5c7-ca1b4d2b8d67",
+			"uuid": "7063357c-cc2b-4f96-ad99-f897d5200fa8",
 			"name": "wheel",
 			"origin": [
 				0,
@@ -954,7 +954,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f8a716f5-d331-4296-975b-d21e74047b79",
+			"uuid": "7935e04d-aa54-4153-bcfe-3c26707fd083",
 			"name": "wheel",
 			"origin": [
 				8,
@@ -1043,7 +1043,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "c6de7abd-0f11-4dc4-a23b-97d9216ca35a",
+			"uuid": "e23160be-c617-4f0b-bb19-74b9e79bd556",
 			"name": "wheel",
 			"origin": [
 				8,
@@ -1132,7 +1132,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "d654610e-9bf9-473c-a41a-d2817737ca20",
+			"uuid": "0eaa9aaf-5c15-4515-b847-03fa4e26939d",
 			"name": "flange",
 			"origin": [
 				0,
@@ -1215,7 +1215,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4f96f9c6-b325-4e89-a808-896517997b8f",
+			"uuid": "966c8525-a3d5-4af4-892f-2c586ffbe7dd",
 			"name": "flange",
 			"origin": [
 				0,
@@ -1298,7 +1298,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7e1f9a76-cb7c-43e0-94b6-bf2ffdac47f2",
+			"uuid": "3a892c07-1516-4968-bee8-b2cf07d8dccf",
 			"name": "flange",
 			"origin": [
 				8,
@@ -1387,7 +1387,7 @@
 			"rotation_axis": "x"
 		},
 		{
-			"uuid": "8982ee9f-cb78-41b9-b1cb-ccfe4d4dd081",
+			"uuid": "07dec9fe-81b2-4890-9cde-7eb7b29df67b",
 			"name": "flange",
 			"origin": [
 				8,
@@ -1478,27 +1478,27 @@
 	],
 	"groups": [],
 	"outliner": [
-		"efebf8a2-abd0-4f65-bd11-47fea01613d4",
-		"97ac63bd-935e-4d66-9981-e3c3f0d08e01",
-		"961042cb-7cfa-4793-9e18-62a12e49fb47",
-		"1aba6c01-4388-4652-9e43-851ec5f2a748",
-		"3c362deb-b3b4-4ac8-b9f4-688113b99262",
-		"0273bde0-38e7-409e-84f9-bfa6f2df4b8e",
-		"5bcf3c3e-11bd-46af-b283-45686059a7f9",
-		"014d46a1-e0f4-4942-9428-86ceef926d24",
-		"2c724c24-1bee-474c-b1ff-c0219974244e",
-		"3b6f1d69-e366-45ce-8d52-9e2c7444c38b",
-		"c19fa7f7-cc9a-471d-b5c7-ca1b4d2b8d67",
-		"f8a716f5-d331-4296-975b-d21e74047b79",
-		"c6de7abd-0f11-4dc4-a23b-97d9216ca35a",
-		"d654610e-9bf9-473c-a41a-d2817737ca20",
-		"4f96f9c6-b325-4e89-a808-896517997b8f",
-		"7e1f9a76-cb7c-43e0-94b6-bf2ffdac47f2",
-		"8982ee9f-cb78-41b9-b1cb-ccfe4d4dd081"
+		"d8da021d-1d9d-4198-a02e-c39b9b4af0a3",
+		"7ff5318d-2507-4d44-ba8e-26c114ffdfa5",
+		"f12e71fd-8f29-4f95-918b-62f83649dcf7",
+		"7f70a4bd-4f33-41bf-897a-f9ce7fc25dc3",
+		"4320afe5-5eef-45d6-a14e-5a8128dbb3a0",
+		"9190cae6-c4b2-445d-8b33-c772866acda0",
+		"6eb3a016-a638-42a6-b63f-efbc687073e6",
+		"1270de42-161e-49ac-8c02-6d930d314f86",
+		"8508f199-c3ba-418c-90c6-15c849af2c44",
+		"6e7dc77d-a789-4abd-a89a-2962a34efa14",
+		"7063357c-cc2b-4f96-ad99-f897d5200fa8",
+		"7935e04d-aa54-4153-bcfe-3c26707fd083",
+		"e23160be-c617-4f0b-bb19-74b9e79bd556",
+		"0eaa9aaf-5c15-4515-b847-03fa4e26939d",
+		"966c8525-a3d5-4af4-892f-2c586ffbe7dd",
+		"3a892c07-1516-4968-bee8-b2cf07d8dccf",
+		"07dec9fe-81b2-4890-9cde-7eb7b29df67b"
 	],
 	"textures": [
 		{
-			"uuid": "eda1134e-c142-472e-9ba9-bef0534677c2",
+			"uuid": "caffee49-ccc6-46d4-97cc-185f12d3d11d",
 			"name": "steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAApklEQVR4nI1TwRHDIAxLfUzADIzZV14dkhm8Qnu6K5xi5AR9CLaxJRFe7/Pzdfej1nowsEf8DsgXFdxthJyNj7G21i5scPiOicXpqjg2XBgA0QMF1LCk6YEnFKO5vfdlWMkmP8WxoqHxFGaSecG10wP/F2dmRVkMU0GepA5zvii9T1fJNaZoj6vakWQqMQ7vGHz5E9VEpZv3y2PKNGcspoTYPcrJ8APmQH4bU5FCYQAAAABJRU5ErkJggg==",
 			"path": "",
@@ -1524,7 +1524,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "794e4c13-2b75-4dcb-98be-ac2ce53fa6aa",
+			"uuid": "3c1797f3-bed1-493a-a4c2-9769062360e0",
 			"name": "bright_steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nJVTQQ6DMAzrIl6wTX3D2Pt32mnvqYAvDHmaKxPSInwhbRy7TcPl9f58k8P9dk3TvKRSSso5132sn+PjlyNvYAIAmTHXCqxZDCA2Jkj2RR5qgBMYA93sQQ3qCaZ5OSxswVRNv0dH3wkoQFCSfw01GTaVAcEXeyNj0ALeXQFB8jdNbCHK6Z61GhUBzrhOs4n5f1cIRWLRSxnV/Aj3Gqdco1pvhLUAfDSWxvUKZyYRIjTeTWKE3g+2Auo2cFmbQ/moAAAAAElFTkSuQmCC",
 			"path": "",

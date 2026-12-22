@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "28df4f88-0620-4b0f-817f-4b92816cac7e",
+			"uuid": "efd7228c-4ca4-4501-a16f-86e3c6016408",
 			"name": "frame",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6bdaf156-2568-45b5-a04d-fa90e45b32a9",
+			"uuid": "33fe3720-8871-4acc-aecf-883a65dead01",
 			"name": "frame_2",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "15f0b4cb-7665-4587-9b5c-2760e06c7bc5",
+			"uuid": "17ba9f5e-d500-4b92-8d0a-587cfc3fe98d",
 			"name": "frame_3",
 			"origin": [
 				0,
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "cb8a2c44-2584-4848-8b1a-8858f2d985af",
+			"uuid": "309a82cd-8fb5-44f6-b5f2-6e6d4e82c8d2",
 			"name": "sole_bar",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5b97c7e3-6782-4e88-a7f3-27a3d3fd8bc8",
+			"uuid": "3d294a00-ccae-4ee8-8d32-f87a7cb19380",
 			"name": "sole_bar_2",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "175455fc-0fc5-4a6c-a5fe-06703a31170f",
+			"uuid": "82f22fd7-b41f-4329-a601-6bd00eba522b",
 			"name": "sole_bar_3",
 			"origin": [
 				0,
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "724972c5-1be4-4744-b573-1195bc968fe2",
+			"uuid": "d2fb5648-7a5e-4008-8eea-11549a01b77d",
 			"name": "sole_bar_4",
 			"origin": [
 				0,
@@ -598,7 +598,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d32570fb-826e-4bbc-9f79-3d123b229bd6",
+			"uuid": "b3e3d51a-c14c-4d00-8996-aa3740ab3567",
 			"name": "sole_bar_5",
 			"origin": [
 				0,
@@ -681,7 +681,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "56de9bf8-1cf4-4980-bf89-83cb9c92cf3e",
+			"uuid": "a70b1f0f-13c6-42f2-8df5-f6142074837a",
 			"name": "sole_bar_6",
 			"origin": [
 				0,
@@ -764,7 +764,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "bbc17cbb-436b-4f17-a877-d82227b24c59",
+			"uuid": "2c373deb-3a27-42d8-a8fe-268f2525ae23",
 			"name": "sole_bar",
 			"origin": [
 				0,
@@ -847,7 +847,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5335e342-3fd9-4504-86cf-6318a7680ba7",
+			"uuid": "d4217e85-2f38-47b1-a18b-319eae774751",
 			"name": "sole_bar_2",
 			"origin": [
 				0,
@@ -930,7 +930,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "028aa04a-5636-4d19-afd1-91fba7558efa",
+			"uuid": "a87c5dae-a252-4703-b3b9-5d2369b6a750",
 			"name": "sole_bar_3",
 			"origin": [
 				0,
@@ -1013,7 +1013,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e119bdf1-e5fc-426e-a109-1785d66c869d",
+			"uuid": "29a2563a-d502-4edf-8e04-e74d0b06c1d3",
 			"name": "sole_bar_4",
 			"origin": [
 				0,
@@ -1096,7 +1096,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d0616149-0542-4914-ba6c-d4933a601bf4",
+			"uuid": "61a194d8-f0ca-4d94-a5e5-37e364126a9a",
 			"name": "sole_bar_5",
 			"origin": [
 				0,
@@ -1179,7 +1179,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3b0283ad-3823-4d42-9439-f25760d4d7fd",
+			"uuid": "dbc1266c-9b9b-4779-8ec2-0bb622cb51ba",
 			"name": "sole_bar_6",
 			"origin": [
 				0,
@@ -1262,7 +1262,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d5a643b6-04f1-48c5-905c-7b3b35a48e24",
+			"uuid": "6478ff22-6359-43cf-88c4-171d34363833",
 			"name": "buffer_beam",
 			"origin": [
 				0,
@@ -1345,7 +1345,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "39bb6778-8629-4d3e-b1ec-4deb6734f8f4",
+			"uuid": "fa714107-a8fa-4d36-b91c-8147afe8e1ca",
 			"name": "buffer_beam",
 			"origin": [
 				0,
@@ -1428,7 +1428,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "eb9e2d55-f25d-489b-9fb0-e24c53b6e8cf",
+			"uuid": "bdb679c9-3c4b-40b9-bfd0-b63f3dbe68ff",
 			"name": "buffer",
 			"origin": [
 				0,
@@ -1511,7 +1511,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "85f12ec0-a81e-44d2-8525-0c2bb6abb5f8",
+			"uuid": "3181ba66-a76b-4f4a-8169-998d64267ddb",
 			"name": "buffer",
 			"origin": [
 				0,
@@ -1594,7 +1594,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0707d783-0366-45ea-bf1a-cb47443347c2",
+			"uuid": "54b41c9c-fd44-4dd8-b49a-48ee30ea0dd3",
 			"name": "buffer",
 			"origin": [
 				0,
@@ -1677,7 +1677,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "02d59b07-6180-4f0d-98a9-2e2b089e9e34",
+			"uuid": "1465607e-0d2f-41a7-8e1c-b1eaa197a8a2",
 			"name": "buffer",
 			"origin": [
 				0,
@@ -1760,7 +1760,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "de5f7821-bff3-4f03-9c53-6fde6e4d8f58",
+			"uuid": "925edc2b-0ab4-4856-acc2-f2922ef1a467",
 			"name": "coupler",
 			"origin": [
 				0,
@@ -1843,7 +1843,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4900f614-aca1-4a1f-9272-8e4a152ff7d3",
+			"uuid": "abb1f0da-f0ca-4014-8c93-99e99fd06563",
 			"name": "coupler",
 			"origin": [
 				0,
@@ -1926,7 +1926,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "de4a895f-1eb4-4946-a9d7-6d2b43a20d88",
+			"uuid": "f1553c34-b47a-4b31-8f02-db49a1c3c46e",
 			"name": "hull",
 			"origin": [
 				0,
@@ -2009,7 +2009,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a0511d9a-1075-443f-bbc1-611c865ae6e1",
+			"uuid": "98ffca4c-aa7b-46d8-a037-517144d13954",
 			"name": "hull_2",
 			"origin": [
 				0,
@@ -2092,7 +2092,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ae6f071f-4f3d-4c17-9a1f-3fe93160eee4",
+			"uuid": "0390c643-fe60-4b06-9dfc-d0561b6bf59f",
 			"name": "hull_3",
 			"origin": [
 				0,
@@ -2175,7 +2175,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0fb55273-6034-4ce2-bbce-4b3667ff4188",
+			"uuid": "dc0b6439-0622-4361-b2d9-a138ad81b880",
 			"name": "hull_4",
 			"origin": [
 				0,
@@ -2258,7 +2258,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "568d141a-d2b1-4c75-a3a6-144cb9a11763",
+			"uuid": "969efa46-0ed0-46be-92f5-eb789857b56d",
 			"name": "hull_5",
 			"origin": [
 				0,
@@ -2341,7 +2341,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f0758be2-d87c-481f-8a4a-324410580e8a",
+			"uuid": "5b67275a-0c65-4ae9-a317-1da60b946504",
 			"name": "hull_6",
 			"origin": [
 				0,
@@ -2424,7 +2424,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "32038190-379a-495c-a234-c14a7145ae56",
+			"uuid": "c06a2aed-0e74-4240-84b0-ee1a888b373a",
 			"name": "hull_7",
 			"origin": [
 				0,
@@ -2507,7 +2507,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "15aed766-8dc6-4e71-b9e0-d9d722882c9a",
+			"uuid": "554d99ea-e625-468e-b368-4b71eb444f43",
 			"name": "hull_8",
 			"origin": [
 				0,
@@ -2590,7 +2590,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0ac55d51-346f-48ce-90a8-d1ee6a1a49c9",
+			"uuid": "b91f03e1-33db-4508-bac6-65050be34c8b",
 			"name": "hull_9",
 			"origin": [
 				0,
@@ -2673,7 +2673,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b6647754-e521-4319-bd11-201e7c0d32e1",
+			"uuid": "1fbb1969-bb11-4ba7-8ce0-c2c27115a714",
 			"name": "hull_upper",
 			"origin": [
 				0,
@@ -2756,7 +2756,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a2b8ebe0-59b0-495d-8968-45883875e00b",
+			"uuid": "23ddad00-0e8c-4046-9806-9563b451a457",
 			"name": "hull_upper_2",
 			"origin": [
 				0,
@@ -2839,7 +2839,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "24e84128-b769-43ad-bda8-5fe7daba2ed5",
+			"uuid": "dba08e6b-c98e-448c-b501-1fa1ef1da940",
 			"name": "hull_upper_3",
 			"origin": [
 				0,
@@ -2922,7 +2922,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4f3f7eb8-6f4e-451d-95d7-6dc32350686f",
+			"uuid": "40ef3ed3-2740-4536-8fb3-882bfa67cdee",
 			"name": "hull_upper_4",
 			"origin": [
 				0,
@@ -3005,7 +3005,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "64a5ba7f-8881-4a1f-a749-2e1b1142012a",
+			"uuid": "6149dd2f-e3a6-493b-8eb6-6ef8e5823487",
 			"name": "hull_upper_5",
 			"origin": [
 				0,
@@ -3088,7 +3088,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0aaa3453-ba3f-436d-a37f-e0cb4e06a2b5",
+			"uuid": "f3af19e4-d07f-4098-ad93-88bef8c2131c",
 			"name": "hull_upper_6",
 			"origin": [
 				0,
@@ -3171,7 +3171,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b6209b4b-14f7-40c2-9f82-86d422740d3a",
+			"uuid": "96abd60f-8340-48ed-9722-520afc8d155b",
 			"name": "hull_upper_7",
 			"origin": [
 				0,
@@ -3254,7 +3254,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d16eb8e6-78d5-4b69-b204-00e5f725022f",
+			"uuid": "3edb1de9-ae70-4516-ad1a-bdd089d95c7d",
 			"name": "hull_upper_8",
 			"origin": [
 				0,
@@ -3337,7 +3337,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0eb17c63-ddf8-4eb5-8ffc-1c13a46318e4",
+			"uuid": "439a582d-e441-48dc-bad1-54a80116ea62",
 			"name": "hull_upper_9",
 			"origin": [
 				0,
@@ -3420,7 +3420,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c9054d12-cfe3-4816-9e1a-096e2532a811",
+			"uuid": "b9fd3525-4b91-483a-99d9-10300f05e90e",
 			"name": "roof",
 			"origin": [
 				0,
@@ -3503,7 +3503,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "12435d2a-886b-4e66-bca9-8250fd0be9a3",
+			"uuid": "277b295f-a9aa-4a4e-8aa7-f4fe9a6f3d41",
 			"name": "roof_2",
 			"origin": [
 				0,
@@ -3586,7 +3586,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f617576e-394f-424c-8e96-a101fb73527d",
+			"uuid": "3876129e-80db-4da8-9611-520ddc0b8803",
 			"name": "roof_3",
 			"origin": [
 				0,
@@ -3669,7 +3669,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "58265034-a5f6-470b-bb5a-d6d7ad733aa0",
+			"uuid": "d9be303f-ed74-4835-8965-5b8e824b7164",
 			"name": "rib",
 			"origin": [
 				0,
@@ -3752,7 +3752,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "97316f7c-656a-4325-be56-f3a772467fae",
+			"uuid": "83d3722a-fbf1-4ef8-93c0-e1a9ff06eb4f",
 			"name": "rib_2",
 			"origin": [
 				0,
@@ -3835,7 +3835,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9dbb9f26-995c-45ed-b2f8-21606195f8c5",
+			"uuid": "996446a1-e033-494d-b741-a2bbac4611f8",
 			"name": "rib",
 			"origin": [
 				0,
@@ -3918,7 +3918,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2e6e50fd-6c0d-4e81-b9e5-4045b643c0dc",
+			"uuid": "4018022e-e104-4d05-9a29-2412042bc7b1",
 			"name": "rib_2",
 			"origin": [
 				0,
@@ -4001,7 +4001,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "73a13b22-e2ab-4338-9abf-84077752b2ad",
+			"uuid": "65175d56-2d8f-451c-a7a1-97b5865a4be9",
 			"name": "rib_3",
 			"origin": [
 				0,
@@ -4084,7 +4084,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e95c0e5b-fe1a-4e7b-886d-49c75b94f5d7",
+			"uuid": "dbb8817f-ffc0-405a-8ba6-03562e019bba",
 			"name": "rib_4",
 			"origin": [
 				0,
@@ -4167,7 +4167,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4b23dae1-3493-45bf-982a-a9625cc01271",
+			"uuid": "b322f3ba-36fa-41c3-857a-3d0eab22bd67",
 			"name": "rib",
 			"origin": [
 				0,
@@ -4250,7 +4250,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a344a817-64a8-472b-96b8-6e560ff893ad",
+			"uuid": "10ec620e-f26a-4cee-8f8f-48dab7d04e3b",
 			"name": "rib_2",
 			"origin": [
 				0,
@@ -4333,7 +4333,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8a90ec9f-f3bc-4dc6-9ed6-021a93bdfbe5",
+			"uuid": "e15ac8e5-f82e-4af3-a889-1776a5b14e07",
 			"name": "rib",
 			"origin": [
 				0,
@@ -4416,7 +4416,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "75a6a3dd-f739-4593-88c9-9014b1feb6b6",
+			"uuid": "a7258dfa-9b73-4711-a125-c9777a175c95",
 			"name": "rib_2",
 			"origin": [
 				0,
@@ -4499,7 +4499,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "072f54df-2120-41b7-9b51-e16fec9e102c",
+			"uuid": "f9e436a3-0d68-4e6d-8dd1-7df5a7a3a85b",
 			"name": "rib_3",
 			"origin": [
 				0,
@@ -4582,7 +4582,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8d4d657b-5883-4962-b47e-59928a7441e4",
+			"uuid": "f7d05c3e-dc3b-4028-9dc9-388ec3f81c4d",
 			"name": "rib_4",
 			"origin": [
 				0,
@@ -4665,7 +4665,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "94cef359-3aca-4523-bbfe-aa519fa5a386",
+			"uuid": "2454f27c-44c4-4536-82b8-2e2b01b23464",
 			"name": "rib",
 			"origin": [
 				0,
@@ -4748,7 +4748,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "647838fa-2e96-4a78-9883-1d02f7db22c2",
+			"uuid": "02f9135d-34eb-47ce-b52c-cb9e1171abff",
 			"name": "rib_2",
 			"origin": [
 				0,
@@ -4831,7 +4831,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3cba6819-d8e5-4f09-b7e9-eaf4ea00460b",
+			"uuid": "078435fc-9fbd-4807-baf6-cbb26026d7fa",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -4914,7 +4914,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ee1d25c2-20a4-42cc-8b79-e4efff336fdf",
+			"uuid": "02d00cdb-dc44-49f8-b318-0f138fd40325",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -4997,7 +4997,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "600830f1-57bf-4ebe-8c28-7c4db5b0f76e",
+			"uuid": "49c505c6-4f02-4fe8-8fa6-d030e1822f7b",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5080,7 +5080,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "1328c925-69a8-4576-b971-1833b746a2a6",
+			"uuid": "847ddd55-0059-4756-b173-59986afa423f",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5163,7 +5163,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f26c5000-c22c-4a42-bf0c-a074491e51a3",
+			"uuid": "47211cc9-c404-4533-b521-fd1e240d5dba",
 			"name": "rivet_2",
 			"origin": [
 				0,
@@ -5246,7 +5246,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "07fe28f8-3085-4f9e-887a-22c006330daa",
+			"uuid": "24b3f0f3-0d7c-442d-b69e-052802497064",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5329,7 +5329,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "1d06fee2-438d-4ae5-9d38-4d83569b317f",
+			"uuid": "2882ba2c-94b1-4811-9208-c3d458f6b20a",
 			"name": "rivet_2",
 			"origin": [
 				0,
@@ -5412,7 +5412,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b294d726-509e-4c96-8f19-f1f4df1770ee",
+			"uuid": "fcfc1586-f834-4b5b-8034-045c71bac169",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5495,7 +5495,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "07f0c252-91c7-4643-a566-42a4b47d4a8b",
+			"uuid": "a312bf8a-d2f0-4f4b-b9b9-8db9c6038bcf",
 			"name": "rivet_2",
 			"origin": [
 				0,
@@ -5578,7 +5578,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "90bb2fbd-093d-4a8b-b99e-35b63e21753e",
+			"uuid": "813abf72-200b-4c7d-9118-543bcc82ed9b",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5661,7 +5661,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b88d9e6a-d2b7-425c-911d-efd98d1d3f1c",
+			"uuid": "6ec33e4a-bb48-4915-b432-452cb6dfe8c2",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5744,7 +5744,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "eb6dfd7c-1dde-40c0-8c3b-22a812355d97",
+			"uuid": "83777ee1-cde3-4bee-ab16-53f39661d14f",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5827,7 +5827,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "fb6ebcac-c01b-4313-9137-aed71994c3df",
+			"uuid": "4787871f-eefe-4ba0-8e83-1f620db45604",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -5910,7 +5910,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2a2ab519-0362-422e-901a-c818189b678e",
+			"uuid": "d93b92f6-7dd0-49a5-999f-557e75a78a31",
 			"name": "rivet_2",
 			"origin": [
 				0,
@@ -5993,7 +5993,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9d8549bd-46a6-4489-9eff-77940ac0d024",
+			"uuid": "5d2494c6-811b-42a9-9918-34874d66b6e6",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -6076,7 +6076,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e560adc0-09c8-4add-9add-7f81791a9b8e",
+			"uuid": "b5ef2ed1-a16f-420a-93a7-34f3d7b268f6",
 			"name": "rivet_2",
 			"origin": [
 				0,
@@ -6159,7 +6159,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b2516598-2176-40ca-908e-4e8abaa75cce",
+			"uuid": "89cba082-b25f-4edb-97ae-4c4b3e197611",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -6242,7 +6242,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "26b27223-0cd7-492e-a437-47cf8a3ca7fa",
+			"uuid": "278be644-9c93-4618-873e-9166f101ae39",
 			"name": "rivet_2",
 			"origin": [
 				0,
@@ -6325,7 +6325,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "73a17317-04be-4e35-9559-5f531211fcd0",
+			"uuid": "563696bf-cbb0-456e-8490-36b8b4ed886b",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -6408,7 +6408,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "1d34f8e1-6599-43cf-b803-a4b061f55590",
+			"uuid": "2937dde7-b4ac-40ae-a54f-8cba375a1e4f",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -6491,7 +6491,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "53b60320-7c8d-4b09-aa22-1e300cf598c8",
+			"uuid": "336f0a53-470f-4584-bc80-a187f3645e26",
 			"name": "rivet",
 			"origin": [
 				0,
@@ -6574,7 +6574,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "bcc36c57-75bb-4bad-b831-ab0301141c7a",
+			"uuid": "fe31e34d-24fd-4986-90b2-cf402996c831",
 			"name": "stripe",
 			"origin": [
 				0,
@@ -6657,7 +6657,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a300eb94-251e-4111-a407-1e3b54b2140e",
+			"uuid": "e57289c9-d331-4e5e-a911-e85577d624a8",
 			"name": "stripe_2",
 			"origin": [
 				0,
@@ -6740,7 +6740,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "569f3b68-0262-48ac-a72a-cb42526433a3",
+			"uuid": "ba279c05-fc83-4904-9922-d387ed25ca5f",
 			"name": "stripe_3",
 			"origin": [
 				0,
@@ -6823,7 +6823,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8350c6c5-4598-458e-8790-c78d71473d03",
+			"uuid": "bfad8d15-eaea-4502-9353-8cec91de15bc",
 			"name": "belt",
 			"origin": [
 				0,
@@ -6906,7 +6906,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "20a6e128-c01f-4a4b-b6c7-fcabb6e06ff8",
+			"uuid": "0c48d40e-ae74-4f6f-a0b2-5dc0bd9949c7",
 			"name": "belt_2",
 			"origin": [
 				0,
@@ -6989,7 +6989,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b34aa9cd-6271-4028-a127-9f9e6201e357",
+			"uuid": "1369273f-777d-436a-a12f-41a696b711e8",
 			"name": "belt_3",
 			"origin": [
 				0,
@@ -7072,7 +7072,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9210bc05-9fea-43ef-80f9-4d1ea0362e57",
+			"uuid": "1f9ca7cc-5cd1-49f8-876e-9c6d4546f09f",
 			"name": "belt_4",
 			"origin": [
 				0,
@@ -7155,7 +7155,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a0dd13f3-d1a0-4e29-8664-9b86d0415903",
+			"uuid": "0a2bf4c5-7c6a-47cf-9a04-e7223a0db5c6",
 			"name": "belt_5",
 			"origin": [
 				0,
@@ -7238,7 +7238,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c50fd5f4-000c-436b-bb71-e54960d39966",
+			"uuid": "beb2457e-191d-4896-ad0e-b8de1b7b7dd5",
 			"name": "belt_6",
 			"origin": [
 				0,
@@ -7321,7 +7321,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "99e743ff-ae26-4bee-9957-0faaca2e03c9",
+			"uuid": "171b1179-4beb-4c5a-985a-254429a4bf14",
 			"name": "gun_slit_frame",
 			"origin": [
 				0,
@@ -7404,7 +7404,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ba1892c6-0a3b-4a97-9237-7c3cd0f14fcf",
+			"uuid": "1ca705dd-c808-4d3f-a980-7f0e99b3aca0",
 			"name": "gun_slit",
 			"origin": [
 				0,
@@ -7487,7 +7487,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "385c3b6d-2354-40be-80ca-8e0ccd85692f",
+			"uuid": "8f32de5c-19bd-4049-b2d8-8aad001fe81f",
 			"name": "gun_slit_frame",
 			"origin": [
 				0,
@@ -7570,7 +7570,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5f5f0216-5c0c-4a8b-8699-66f1c526d85a",
+			"uuid": "65ef96e1-cea9-4b6c-9b2f-1f0169bb36a2",
 			"name": "gun_slit",
 			"origin": [
 				0,
@@ -7653,7 +7653,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "adc1f3c4-eeea-4ab6-a2c8-185cb6594ad0",
+			"uuid": "85a05490-97f7-45c4-85dc-49b6df357aa1",
 			"name": "gun_slit_frame",
 			"origin": [
 				0,
@@ -7736,7 +7736,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d6c04f2e-3311-4050-849f-b54a6b2cec52",
+			"uuid": "e54ee664-7c99-4ff0-bc1b-a84149509ac2",
 			"name": "gun_slit",
 			"origin": [
 				0,
@@ -7819,7 +7819,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "15c8e258-6fd5-49ec-b00a-bc6f9de208a3",
+			"uuid": "f53b7176-75bb-4992-bc85-ee8fcdf3c6f9",
 			"name": "crest_plate",
 			"origin": [
 				0,
@@ -7902,7 +7902,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "93b3689b-08c1-46d8-b874-e0ec211962a8",
+			"uuid": "a42ba6d5-d1e3-4c80-82a2-7abfe97e2362",
 			"name": "crest",
 			"origin": [
 				0,
@@ -7985,7 +7985,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ddbf23ea-47ca-432e-a163-0811806d8d30",
+			"uuid": "7d00a1b2-7248-4e0e-8c09-cd8c6110e296",
 			"name": "axle_box",
 			"origin": [
 				0,
@@ -8068,7 +8068,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b2b992cb-7c76-4717-b02c-b3e02d4a2942",
+			"uuid": "5d6733ec-77b1-470f-9e8b-17f2fb74c710",
 			"name": "axle_box",
 			"origin": [
 				0,
@@ -8151,7 +8151,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5177a848-6d35-475e-ae39-6b713844a84c",
+			"uuid": "1b25d004-863c-44f3-a7cb-40ca04ab002b",
 			"name": "rib_r",
 			"origin": [
 				0,
@@ -8234,7 +8234,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "eeabb266-b846-494d-9dad-ece7a01b5635",
+			"uuid": "7a576f17-2c5a-41cd-9495-2e5f3bc6ee50",
 			"name": "rib_2_r",
 			"origin": [
 				0,
@@ -8317,7 +8317,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "654d261c-a2db-4262-8578-afc712e3fb23",
+			"uuid": "621aa766-dc56-4a34-bdcc-b9dc07fc7a29",
 			"name": "rib_r",
 			"origin": [
 				0,
@@ -8400,7 +8400,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c549eff1-8da8-4ccb-b1ad-7d7e4a73e286",
+			"uuid": "1298db81-bf1b-4d97-b67f-707493a76623",
 			"name": "rib_2_r",
 			"origin": [
 				0,
@@ -8483,7 +8483,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e1f766d6-b1dc-4495-bad0-6aa8c09f3f57",
+			"uuid": "bc7699ea-52ac-4ee3-bea5-b3b95681e99b",
 			"name": "rib_3_r",
 			"origin": [
 				0,
@@ -8566,7 +8566,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "70a3cd75-c4c6-472b-83c7-bda1b55781a5",
+			"uuid": "4cea7c20-0605-41fe-b794-49e30016566d",
 			"name": "rib_4_r",
 			"origin": [
 				0,
@@ -8649,7 +8649,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5536e75c-900d-4665-b196-f664a4375d3b",
+			"uuid": "9cc27300-211a-4878-b07a-ff2728c2649c",
 			"name": "rib_r",
 			"origin": [
 				0,
@@ -8732,7 +8732,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "abe97352-8bed-4b2b-b72b-7be21d7c8954",
+			"uuid": "f1a5b1eb-da17-426e-b709-679123186d59",
 			"name": "rib_2_r",
 			"origin": [
 				0,
@@ -8815,7 +8815,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7f363969-4c44-48ef-a5cb-4792f321e083",
+			"uuid": "92fd3f8f-981b-463f-ba9d-509ab6ac9571",
 			"name": "rib_r",
 			"origin": [
 				0,
@@ -8898,7 +8898,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b274cf47-91b7-41c6-9e2b-f57a04287f37",
+			"uuid": "a802d107-f448-47c5-a67e-03f25c18b285",
 			"name": "rib_2_r",
 			"origin": [
 				0,
@@ -8981,7 +8981,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a86c5eee-846b-4bf3-bc47-0e659e9f6133",
+			"uuid": "9ed843ba-8249-4201-9e56-1859c835abeb",
 			"name": "rib_3_r",
 			"origin": [
 				0,
@@ -9064,7 +9064,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "513dbfd6-f9d8-499a-92d6-1558ed933a14",
+			"uuid": "f64f75c2-b25a-405e-816f-1f3b0bfd721e",
 			"name": "rib_4_r",
 			"origin": [
 				0,
@@ -9147,7 +9147,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6dbc93ab-2bad-4c5a-8f73-d84452437285",
+			"uuid": "9f0c5687-b87e-4539-ba22-1dc65baa5acb",
 			"name": "rib_r",
 			"origin": [
 				0,
@@ -9230,7 +9230,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "657bc3ef-b4e8-4f7d-983a-07eab97222fa",
+			"uuid": "074f5c25-2abf-49e3-ac94-2d6f747b2efe",
 			"name": "rib_2_r",
 			"origin": [
 				0,
@@ -9313,7 +9313,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3f1c676c-a16f-47bd-b9ce-e60d74133550",
+			"uuid": "3130f050-a691-48ca-8b1b-464f96fc7b64",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -9396,7 +9396,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "75cb1c15-66d1-4e25-994a-afbc5a8730c5",
+			"uuid": "2b92b1d5-4fae-47b1-9e53-66769cb66e51",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -9479,7 +9479,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7a0265d6-2d2e-4400-a828-11d39bef1e4d",
+			"uuid": "542e8630-7e3f-465c-a60a-a245635940c7",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -9562,7 +9562,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0d069891-acd0-49f7-bbda-df8d51da83ad",
+			"uuid": "3be75819-bdbb-4d49-8f70-deaeefce17e4",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -9645,7 +9645,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d3f8d623-40d5-422b-9dcb-faa199cce325",
+			"uuid": "56220785-3baf-4bc4-8379-3343c3e21945",
 			"name": "rivet_2_r",
 			"origin": [
 				0,
@@ -9728,7 +9728,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "40fa12bf-4502-4b88-a0ce-65692529a3d2",
+			"uuid": "ff22cfec-2654-4505-aaf5-dc7b3ab74bf9",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -9811,7 +9811,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7c52de28-7e7f-4ec7-ac49-176f8925e5a3",
+			"uuid": "3a7990c4-a186-4ae2-ae85-8670185c247b",
 			"name": "rivet_2_r",
 			"origin": [
 				0,
@@ -9894,7 +9894,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0e08ea52-734c-4099-b74c-d2fcda6d0eb7",
+			"uuid": "7d113729-233f-4de3-8c0f-50eeb370c415",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -9977,7 +9977,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9ff33d42-d006-42a7-8db5-8f016492f9ab",
+			"uuid": "569fd30d-3425-4ed8-a82d-3d1797f4b02a",
 			"name": "rivet_2_r",
 			"origin": [
 				0,
@@ -10060,7 +10060,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "747c6bd4-900d-4d9c-9461-db19918213fe",
+			"uuid": "8c8cbab5-f7cc-4b04-a678-f18c7f3e000b",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10143,7 +10143,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a0dba577-c8dd-4bf7-93f0-aa940623be13",
+			"uuid": "e2fb1426-c84c-4ef6-a51f-6f28d7efa86f",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10226,7 +10226,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "24a11b60-a105-4b84-902e-c0c3408ca097",
+			"uuid": "f1057d08-5198-4858-854b-52b7837168b8",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10309,7 +10309,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8d176a50-f62b-4419-8afb-898ccc708dd9",
+			"uuid": "5457a796-a8fe-4085-a8bd-88e2696e62d9",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10392,7 +10392,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6ea73d29-9155-446b-84cc-868b83d98c14",
+			"uuid": "162f134d-26cb-4c69-8dc1-fa8d33c447cf",
 			"name": "rivet_2_r",
 			"origin": [
 				0,
@@ -10475,7 +10475,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f1dae1bc-33a3-4acf-b510-bfd1051ee5e8",
+			"uuid": "7e6d2e19-afbe-4ce8-8618-6ce23d6b3ee7",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10558,7 +10558,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d0b82ba9-50e8-4c5c-b2f3-9b4e6444d636",
+			"uuid": "fa067817-e214-4769-ae35-c81393c32e11",
 			"name": "rivet_2_r",
 			"origin": [
 				0,
@@ -10641,7 +10641,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9cb8a08e-9395-446a-8668-9b487ed55e20",
+			"uuid": "087eb73b-159f-4106-b127-50913f4ead3b",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10724,7 +10724,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "af83e4a0-7c80-4368-9b5e-3478fdbda63a",
+			"uuid": "f0aae837-10fa-4295-9993-49aa15089fa5",
 			"name": "rivet_2_r",
 			"origin": [
 				0,
@@ -10807,7 +10807,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "90ee65b2-88bd-4d88-81c0-3155b0ed8cff",
+			"uuid": "b7ecc797-8586-480f-a25c-17725beadcb6",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10890,7 +10890,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2604cb8d-82d2-4497-8748-dee15396c34c",
+			"uuid": "ee8a4031-4c05-498f-a600-9d3f7ef5a631",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -10973,7 +10973,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "05448006-54ab-468b-b5ad-d99f022ac0f8",
+			"uuid": "cd3aa857-221a-4ead-8e3e-4771dca495fd",
 			"name": "rivet_r",
 			"origin": [
 				0,
@@ -11056,7 +11056,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e0734886-a841-43f2-8fff-a99f9049d333",
+			"uuid": "c23b8ef9-3f71-4ccc-b1dc-cee9015510da",
 			"name": "stripe_r",
 			"origin": [
 				0,
@@ -11139,7 +11139,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "85429505-35de-436a-8bc9-d313a3ac7749",
+			"uuid": "3f429b22-ebde-458e-9c90-0fdabc5fb974",
 			"name": "stripe_2_r",
 			"origin": [
 				0,
@@ -11222,7 +11222,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "fa6739d1-5e6b-4665-aaa3-1b6aeb2df97d",
+			"uuid": "4d352b4a-fe78-483d-b3af-4918c7476486",
 			"name": "stripe_3_r",
 			"origin": [
 				0,
@@ -11305,7 +11305,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d297e66c-b0b8-42fe-97c8-091496414d98",
+			"uuid": "838233df-7a77-4d6d-aee4-ae2b5b7d534e",
 			"name": "belt_r",
 			"origin": [
 				0,
@@ -11388,7 +11388,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3ed7ab51-31a1-4e38-800e-6d75f5c52470",
+			"uuid": "959ba5c7-bffc-489e-a1f3-8b602f0a2b10",
 			"name": "belt_2_r",
 			"origin": [
 				0,
@@ -11471,7 +11471,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5eb9cb76-f199-4d3f-8ff8-d57793decb4a",
+			"uuid": "51b40fc0-b59a-4394-9732-86c8154b9b48",
 			"name": "belt_3_r",
 			"origin": [
 				0,
@@ -11554,7 +11554,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ecf9d541-929e-42f4-b8c7-bf7d77aeebb8",
+			"uuid": "39ea7c56-3e42-4b50-b163-33df8f4f5bb4",
 			"name": "belt_4_r",
 			"origin": [
 				0,
@@ -11637,7 +11637,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "25672566-c89f-4de4-b6a8-14bc96238eaa",
+			"uuid": "1d535926-5734-4354-804c-ea4a42d96949",
 			"name": "belt_5_r",
 			"origin": [
 				0,
@@ -11720,7 +11720,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c4e318c7-2ff1-448d-b6ce-770fb26bf8c0",
+			"uuid": "b6e4fe35-0118-4f5a-ad2f-3ad0d258dc7b",
 			"name": "belt_6_r",
 			"origin": [
 				0,
@@ -11803,7 +11803,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2c095b05-51f8-4dd3-9aaf-2036e8c96155",
+			"uuid": "92211825-e7a0-401b-b29c-70ec9400521f",
 			"name": "gun_slit_frame_r",
 			"origin": [
 				0,
@@ -11886,7 +11886,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "1bcf0fd4-b4a8-4c3a-b1db-a6473aa676d5",
+			"uuid": "4688c0fe-9a99-44f4-a41e-8d5a0a8ab42f",
 			"name": "gun_slit_r",
 			"origin": [
 				0,
@@ -11969,7 +11969,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ee6d8c49-c20c-4828-91e2-dd01f068db6d",
+			"uuid": "21632015-d81f-4c02-a711-798dfc97caf6",
 			"name": "gun_slit_frame_r",
 			"origin": [
 				0,
@@ -12052,7 +12052,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "142aaffa-1dee-45f7-85f6-44bee3ae1688",
+			"uuid": "d2676e80-f00a-436c-8bcc-1a375e097d35",
 			"name": "gun_slit_r",
 			"origin": [
 				0,
@@ -12135,7 +12135,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "873e7f36-f4fb-4bd1-a184-11b0d34c8912",
+			"uuid": "f633ce89-f5a1-449e-9a39-a1d2cc338efc",
 			"name": "gun_slit_frame_r",
 			"origin": [
 				0,
@@ -12218,7 +12218,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3e2306ce-c315-424d-9a3e-281488470837",
+			"uuid": "1ee1daa0-3d58-417c-aa25-285a67925824",
 			"name": "gun_slit_r",
 			"origin": [
 				0,
@@ -12301,7 +12301,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7340f5de-5171-4b8f-acec-85834a2431d0",
+			"uuid": "e55ac6df-0049-4aac-b047-a37244189b09",
 			"name": "crest_plate_r",
 			"origin": [
 				0,
@@ -12384,7 +12384,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "af491801-9921-4eef-a978-c104336db186",
+			"uuid": "c60a16d2-9207-4d4a-9b0c-62c9b449361b",
 			"name": "crest_r",
 			"origin": [
 				0,
@@ -12467,7 +12467,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f2bb4603-736a-4c14-82f7-2fe9ab1612c0",
+			"uuid": "9ab31415-83a7-43d6-a13b-d14fb4b0a99e",
 			"name": "axle_box_r",
 			"origin": [
 				0,
@@ -12550,7 +12550,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9d2df169-b507-42b9-8cad-d5dd8868e6df",
+			"uuid": "23b5944a-e045-4dc2-9c6d-ae4a5df4a6d7",
 			"name": "axle_box_r",
 			"origin": [
 				0,
@@ -12633,7 +12633,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "817e399c-e299-4b05-a7eb-4327aae1578d",
+			"uuid": "4f19d3de-f010-45e7-baf5-d40ff600f520",
 			"name": "prow",
 			"origin": [
 				0,
@@ -12716,7 +12716,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b8d5655a-437e-4f7c-a54e-a5585496b937",
+			"uuid": "8da9e0fc-20be-4cda-9cbc-fba891f0c6a7",
 			"name": "prow_nose",
 			"origin": [
 				0,
@@ -12799,7 +12799,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4c76bcd3-0d29-4361-b62b-4668f2c91679",
+			"uuid": "5a7ca945-f147-4b7b-84e0-715c2a999817",
 			"name": "prow_stripe",
 			"origin": [
 				0,
@@ -12882,7 +12882,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "90118f95-396f-4b8b-a3d2-d835c7e3994e",
+			"uuid": "7612dae7-7d0f-400c-8881-cbd425a0031d",
 			"name": "prow_stripe_2",
 			"origin": [
 				0,
@@ -12965,7 +12965,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5e489d40-0e05-44b0-9836-cb216be12533",
+			"uuid": "6cdd9fc4-7b36-4ea5-8c77-19df38dc8eb5",
 			"name": "prow_stripe_3",
 			"origin": [
 				0,
@@ -13048,7 +13048,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ea3cb5d7-4802-472f-b062-9c92295a84ce",
+			"uuid": "ef41c688-610c-4bff-bc4e-2bc277a87fe7",
 			"name": "front_slit_frame",
 			"origin": [
 				0,
@@ -13131,7 +13131,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "43737f37-2682-408e-9b26-8195191c05a1",
+			"uuid": "cd8f9a20-9f72-40c5-b706-1ef95fb8f2a2",
 			"name": "front_slit",
 			"origin": [
 				0,
@@ -13214,7 +13214,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "afa74641-82e1-4d96-b5fc-fe72ad7e8ea9",
+			"uuid": "03ab262a-c746-4700-8b3b-78dbce339659",
 			"name": "lamp_case",
 			"origin": [
 				0,
@@ -13297,7 +13297,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d2794fee-6258-4006-a691-d4ca4a8fd733",
+			"uuid": "c633136f-f27f-4aff-8438-fb01c5c1a19c",
 			"name": "lamp_case_2",
 			"origin": [
 				0,
@@ -13380,7 +13380,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3c7f6da2-b5fd-40af-806b-4596a585633d",
+			"uuid": "ee0d13d3-9cee-4dc5-b746-bb6ca9637f4e",
 			"name": "lamp",
 			"origin": [
 				0,
@@ -13464,7 +13464,7 @@
 			"shade": false
 		},
 		{
-			"uuid": "e64297dc-30e9-41c8-865d-b58deb7855cf",
+			"uuid": "e4f3c026-5f71-45d4-b89e-4c2c07744e52",
 			"name": "hatch_ring",
 			"origin": [
 				0,
@@ -13547,7 +13547,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0c90c120-0bbf-4a59-b651-b6a9a63c6dd0",
+			"uuid": "8c792716-624e-439b-8653-51f24b7b6db4",
 			"name": "hatch",
 			"origin": [
 				0,
@@ -13630,7 +13630,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4e0eceb2-b5e4-49ea-a175-b9bfab51cc01",
+			"uuid": "b750a8b6-6151-4223-be28-97b95bdf827c",
 			"name": "hatch_wheel",
 			"origin": [
 				0,
@@ -13713,7 +13713,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b2c66415-8cf6-470f-8953-b5b60cd34381",
+			"uuid": "917f3e09-0d9f-4dd2-ae6b-d920510bf586",
 			"name": "hatch_wheel_cross",
 			"origin": [
 				0,
@@ -13796,7 +13796,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "58b9ad6a-1b42-4876-92a5-12015b8bd315",
+			"uuid": "df251b1a-26f6-437a-8b03-b9f9d4b1a058",
 			"name": "vent",
 			"origin": [
 				0,
@@ -13879,7 +13879,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8ff4e4c1-00f0-41dd-ab15-f41a6988aa53",
+			"uuid": "e075ebf9-3348-4d0b-9e90-52b711462220",
 			"name": "vent_2",
 			"origin": [
 				0,
@@ -13962,7 +13962,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ef3beeaa-d595-4fa2-a389-b8ba6d512236",
+			"uuid": "e63a16d2-c081-41ea-845b-6c04b833eb70",
 			"name": "door_frame",
 			"origin": [
 				0,
@@ -14045,7 +14045,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "dabae04d-693c-4f71-92f1-f5f156e07f87",
+			"uuid": "f09a3f08-f210-4341-896d-f3e9402a2a0f",
 			"name": "door_frame_2",
 			"origin": [
 				0,
@@ -14128,7 +14128,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b2b05f3f-4e30-4241-994c-2997f6cbe9dc",
+			"uuid": "23e496cd-50fa-407f-899e-a7150d1e79fe",
 			"name": "strongbox",
 			"origin": [
 				0,
@@ -14211,7 +14211,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e43ef7b8-44c5-4474-bf38-c95fa64708f5",
+			"uuid": "3aa64eb8-8a4c-446e-a91f-c50ff2e85356",
 			"name": "strongbox_2",
 			"origin": [
 				0,
@@ -14294,7 +14294,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ea959dba-b564-4f13-a215-acbcf008203c",
+			"uuid": "e79591c5-885c-48a3-9da3-8a46c8bb1a53",
 			"name": "strongbox_3",
 			"origin": [
 				0,
@@ -14377,7 +14377,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "449e1d42-95e0-49fe-aced-75dbffb908a4",
+			"uuid": "c97491f5-3a22-4e3c-8982-09fec06d796e",
 			"name": "strongbox_4",
 			"origin": [
 				0,
@@ -14460,7 +14460,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "bf591813-4c87-4163-9dc8-9bbbbcdf629c",
+			"uuid": "ce571360-d360-42f0-b1cb-4d35a4e2c26b",
 			"name": "strongbox_band",
 			"origin": [
 				0,
@@ -14543,7 +14543,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e870e03e-4696-461e-bc5d-1e5162d86c0d",
+			"uuid": "947711a1-0245-405c-b1d5-17fcb1f09c05",
 			"name": "strongbox_band",
 			"origin": [
 				0,
@@ -14626,7 +14626,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "96ee1588-bd89-4906-8141-8774467bc60c",
+			"uuid": "69c59ea1-2ec9-4d24-9b2a-f6e706146372",
 			"name": "lock_plate",
 			"origin": [
 				0,
@@ -14709,7 +14709,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "646ab319-efa1-4278-bc36-696fd7070f09",
+			"uuid": "9b1ab6f7-bf91-4cba-a57e-c36abaeba335",
 			"name": "lock_body",
 			"origin": [
 				0,
@@ -14792,7 +14792,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "eaf97cd1-deb4-407d-a71f-76e1c6ae0d4a",
+			"uuid": "8ef3b013-a432-489c-9691-f88bf4246705",
 			"name": "lock_keyhole",
 			"origin": [
 				0,
@@ -14875,7 +14875,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4114c0c2-b2c2-4dca-8578-368d3b499275",
+			"uuid": "99710fb7-013b-4a04-bff3-4e7356a7572c",
 			"name": "door_hinge",
 			"origin": [
 				0,
@@ -14958,7 +14958,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d275c8e5-ab32-4998-b357-35d9f7595f19",
+			"uuid": "4a8b1796-03a4-402c-ab31-aec9d5b467ff",
 			"name": "door_hinge",
 			"origin": [
 				0,
@@ -15041,7 +15041,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "847dc916-01ad-4085-8f53-6dff54d4fdf0",
+			"uuid": "73353254-5894-45d9-897c-e1e139206ede",
 			"name": "door_hinge",
 			"origin": [
 				0,
@@ -15124,7 +15124,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "38bc1fe7-8172-4946-9562-f67c03156e35",
+			"uuid": "29f09460-3f52-46af-82c4-103832bbb361",
 			"name": "door_hinge",
 			"origin": [
 				0,
@@ -15209,193 +15209,193 @@
 	],
 	"groups": [],
 	"outliner": [
-		"28df4f88-0620-4b0f-817f-4b92816cac7e",
-		"6bdaf156-2568-45b5-a04d-fa90e45b32a9",
-		"15f0b4cb-7665-4587-9b5c-2760e06c7bc5",
-		"cb8a2c44-2584-4848-8b1a-8858f2d985af",
-		"5b97c7e3-6782-4e88-a7f3-27a3d3fd8bc8",
-		"175455fc-0fc5-4a6c-a5fe-06703a31170f",
-		"724972c5-1be4-4744-b573-1195bc968fe2",
-		"d32570fb-826e-4bbc-9f79-3d123b229bd6",
-		"56de9bf8-1cf4-4980-bf89-83cb9c92cf3e",
-		"bbc17cbb-436b-4f17-a877-d82227b24c59",
-		"5335e342-3fd9-4504-86cf-6318a7680ba7",
-		"028aa04a-5636-4d19-afd1-91fba7558efa",
-		"e119bdf1-e5fc-426e-a109-1785d66c869d",
-		"d0616149-0542-4914-ba6c-d4933a601bf4",
-		"3b0283ad-3823-4d42-9439-f25760d4d7fd",
-		"d5a643b6-04f1-48c5-905c-7b3b35a48e24",
-		"39bb6778-8629-4d3e-b1ec-4deb6734f8f4",
-		"eb9e2d55-f25d-489b-9fb0-e24c53b6e8cf",
-		"85f12ec0-a81e-44d2-8525-0c2bb6abb5f8",
-		"0707d783-0366-45ea-bf1a-cb47443347c2",
-		"02d59b07-6180-4f0d-98a9-2e2b089e9e34",
-		"de5f7821-bff3-4f03-9c53-6fde6e4d8f58",
-		"4900f614-aca1-4a1f-9272-8e4a152ff7d3",
-		"de4a895f-1eb4-4946-a9d7-6d2b43a20d88",
-		"a0511d9a-1075-443f-bbc1-611c865ae6e1",
-		"ae6f071f-4f3d-4c17-9a1f-3fe93160eee4",
-		"0fb55273-6034-4ce2-bbce-4b3667ff4188",
-		"568d141a-d2b1-4c75-a3a6-144cb9a11763",
-		"f0758be2-d87c-481f-8a4a-324410580e8a",
-		"32038190-379a-495c-a234-c14a7145ae56",
-		"15aed766-8dc6-4e71-b9e0-d9d722882c9a",
-		"0ac55d51-346f-48ce-90a8-d1ee6a1a49c9",
-		"b6647754-e521-4319-bd11-201e7c0d32e1",
-		"a2b8ebe0-59b0-495d-8968-45883875e00b",
-		"24e84128-b769-43ad-bda8-5fe7daba2ed5",
-		"4f3f7eb8-6f4e-451d-95d7-6dc32350686f",
-		"64a5ba7f-8881-4a1f-a749-2e1b1142012a",
-		"0aaa3453-ba3f-436d-a37f-e0cb4e06a2b5",
-		"b6209b4b-14f7-40c2-9f82-86d422740d3a",
-		"d16eb8e6-78d5-4b69-b204-00e5f725022f",
-		"0eb17c63-ddf8-4eb5-8ffc-1c13a46318e4",
-		"c9054d12-cfe3-4816-9e1a-096e2532a811",
-		"12435d2a-886b-4e66-bca9-8250fd0be9a3",
-		"f617576e-394f-424c-8e96-a101fb73527d",
-		"58265034-a5f6-470b-bb5a-d6d7ad733aa0",
-		"97316f7c-656a-4325-be56-f3a772467fae",
-		"9dbb9f26-995c-45ed-b2f8-21606195f8c5",
-		"2e6e50fd-6c0d-4e81-b9e5-4045b643c0dc",
-		"73a13b22-e2ab-4338-9abf-84077752b2ad",
-		"e95c0e5b-fe1a-4e7b-886d-49c75b94f5d7",
-		"4b23dae1-3493-45bf-982a-a9625cc01271",
-		"a344a817-64a8-472b-96b8-6e560ff893ad",
-		"8a90ec9f-f3bc-4dc6-9ed6-021a93bdfbe5",
-		"75a6a3dd-f739-4593-88c9-9014b1feb6b6",
-		"072f54df-2120-41b7-9b51-e16fec9e102c",
-		"8d4d657b-5883-4962-b47e-59928a7441e4",
-		"94cef359-3aca-4523-bbfe-aa519fa5a386",
-		"647838fa-2e96-4a78-9883-1d02f7db22c2",
-		"3cba6819-d8e5-4f09-b7e9-eaf4ea00460b",
-		"ee1d25c2-20a4-42cc-8b79-e4efff336fdf",
-		"600830f1-57bf-4ebe-8c28-7c4db5b0f76e",
-		"1328c925-69a8-4576-b971-1833b746a2a6",
-		"f26c5000-c22c-4a42-bf0c-a074491e51a3",
-		"07fe28f8-3085-4f9e-887a-22c006330daa",
-		"1d06fee2-438d-4ae5-9d38-4d83569b317f",
-		"b294d726-509e-4c96-8f19-f1f4df1770ee",
-		"07f0c252-91c7-4643-a566-42a4b47d4a8b",
-		"90bb2fbd-093d-4a8b-b99e-35b63e21753e",
-		"b88d9e6a-d2b7-425c-911d-efd98d1d3f1c",
-		"eb6dfd7c-1dde-40c0-8c3b-22a812355d97",
-		"fb6ebcac-c01b-4313-9137-aed71994c3df",
-		"2a2ab519-0362-422e-901a-c818189b678e",
-		"9d8549bd-46a6-4489-9eff-77940ac0d024",
-		"e560adc0-09c8-4add-9add-7f81791a9b8e",
-		"b2516598-2176-40ca-908e-4e8abaa75cce",
-		"26b27223-0cd7-492e-a437-47cf8a3ca7fa",
-		"73a17317-04be-4e35-9559-5f531211fcd0",
-		"1d34f8e1-6599-43cf-b803-a4b061f55590",
-		"53b60320-7c8d-4b09-aa22-1e300cf598c8",
-		"bcc36c57-75bb-4bad-b831-ab0301141c7a",
-		"a300eb94-251e-4111-a407-1e3b54b2140e",
-		"569f3b68-0262-48ac-a72a-cb42526433a3",
-		"8350c6c5-4598-458e-8790-c78d71473d03",
-		"20a6e128-c01f-4a4b-b6c7-fcabb6e06ff8",
-		"b34aa9cd-6271-4028-a127-9f9e6201e357",
-		"9210bc05-9fea-43ef-80f9-4d1ea0362e57",
-		"a0dd13f3-d1a0-4e29-8664-9b86d0415903",
-		"c50fd5f4-000c-436b-bb71-e54960d39966",
-		"99e743ff-ae26-4bee-9957-0faaca2e03c9",
-		"ba1892c6-0a3b-4a97-9237-7c3cd0f14fcf",
-		"385c3b6d-2354-40be-80ca-8e0ccd85692f",
-		"5f5f0216-5c0c-4a8b-8699-66f1c526d85a",
-		"adc1f3c4-eeea-4ab6-a2c8-185cb6594ad0",
-		"d6c04f2e-3311-4050-849f-b54a6b2cec52",
-		"15c8e258-6fd5-49ec-b00a-bc6f9de208a3",
-		"93b3689b-08c1-46d8-b874-e0ec211962a8",
-		"ddbf23ea-47ca-432e-a163-0811806d8d30",
-		"b2b992cb-7c76-4717-b02c-b3e02d4a2942",
-		"5177a848-6d35-475e-ae39-6b713844a84c",
-		"eeabb266-b846-494d-9dad-ece7a01b5635",
-		"654d261c-a2db-4262-8578-afc712e3fb23",
-		"c549eff1-8da8-4ccb-b1ad-7d7e4a73e286",
-		"e1f766d6-b1dc-4495-bad0-6aa8c09f3f57",
-		"70a3cd75-c4c6-472b-83c7-bda1b55781a5",
-		"5536e75c-900d-4665-b196-f664a4375d3b",
-		"abe97352-8bed-4b2b-b72b-7be21d7c8954",
-		"7f363969-4c44-48ef-a5cb-4792f321e083",
-		"b274cf47-91b7-41c6-9e2b-f57a04287f37",
-		"a86c5eee-846b-4bf3-bc47-0e659e9f6133",
-		"513dbfd6-f9d8-499a-92d6-1558ed933a14",
-		"6dbc93ab-2bad-4c5a-8f73-d84452437285",
-		"657bc3ef-b4e8-4f7d-983a-07eab97222fa",
-		"3f1c676c-a16f-47bd-b9ce-e60d74133550",
-		"75cb1c15-66d1-4e25-994a-afbc5a8730c5",
-		"7a0265d6-2d2e-4400-a828-11d39bef1e4d",
-		"0d069891-acd0-49f7-bbda-df8d51da83ad",
-		"d3f8d623-40d5-422b-9dcb-faa199cce325",
-		"40fa12bf-4502-4b88-a0ce-65692529a3d2",
-		"7c52de28-7e7f-4ec7-ac49-176f8925e5a3",
-		"0e08ea52-734c-4099-b74c-d2fcda6d0eb7",
-		"9ff33d42-d006-42a7-8db5-8f016492f9ab",
-		"747c6bd4-900d-4d9c-9461-db19918213fe",
-		"a0dba577-c8dd-4bf7-93f0-aa940623be13",
-		"24a11b60-a105-4b84-902e-c0c3408ca097",
-		"8d176a50-f62b-4419-8afb-898ccc708dd9",
-		"6ea73d29-9155-446b-84cc-868b83d98c14",
-		"f1dae1bc-33a3-4acf-b510-bfd1051ee5e8",
-		"d0b82ba9-50e8-4c5c-b2f3-9b4e6444d636",
-		"9cb8a08e-9395-446a-8668-9b487ed55e20",
-		"af83e4a0-7c80-4368-9b5e-3478fdbda63a",
-		"90ee65b2-88bd-4d88-81c0-3155b0ed8cff",
-		"2604cb8d-82d2-4497-8748-dee15396c34c",
-		"05448006-54ab-468b-b5ad-d99f022ac0f8",
-		"e0734886-a841-43f2-8fff-a99f9049d333",
-		"85429505-35de-436a-8bc9-d313a3ac7749",
-		"fa6739d1-5e6b-4665-aaa3-1b6aeb2df97d",
-		"d297e66c-b0b8-42fe-97c8-091496414d98",
-		"3ed7ab51-31a1-4e38-800e-6d75f5c52470",
-		"5eb9cb76-f199-4d3f-8ff8-d57793decb4a",
-		"ecf9d541-929e-42f4-b8c7-bf7d77aeebb8",
-		"25672566-c89f-4de4-b6a8-14bc96238eaa",
-		"c4e318c7-2ff1-448d-b6ce-770fb26bf8c0",
-		"2c095b05-51f8-4dd3-9aaf-2036e8c96155",
-		"1bcf0fd4-b4a8-4c3a-b1db-a6473aa676d5",
-		"ee6d8c49-c20c-4828-91e2-dd01f068db6d",
-		"142aaffa-1dee-45f7-85f6-44bee3ae1688",
-		"873e7f36-f4fb-4bd1-a184-11b0d34c8912",
-		"3e2306ce-c315-424d-9a3e-281488470837",
-		"7340f5de-5171-4b8f-acec-85834a2431d0",
-		"af491801-9921-4eef-a978-c104336db186",
-		"f2bb4603-736a-4c14-82f7-2fe9ab1612c0",
-		"9d2df169-b507-42b9-8cad-d5dd8868e6df",
-		"817e399c-e299-4b05-a7eb-4327aae1578d",
-		"b8d5655a-437e-4f7c-a54e-a5585496b937",
-		"4c76bcd3-0d29-4361-b62b-4668f2c91679",
-		"90118f95-396f-4b8b-a3d2-d835c7e3994e",
-		"5e489d40-0e05-44b0-9836-cb216be12533",
-		"ea3cb5d7-4802-472f-b062-9c92295a84ce",
-		"43737f37-2682-408e-9b26-8195191c05a1",
-		"afa74641-82e1-4d96-b5fc-fe72ad7e8ea9",
-		"d2794fee-6258-4006-a691-d4ca4a8fd733",
-		"3c7f6da2-b5fd-40af-806b-4596a585633d",
-		"e64297dc-30e9-41c8-865d-b58deb7855cf",
-		"0c90c120-0bbf-4a59-b651-b6a9a63c6dd0",
-		"4e0eceb2-b5e4-49ea-a175-b9bfab51cc01",
-		"b2c66415-8cf6-470f-8953-b5b60cd34381",
-		"58b9ad6a-1b42-4876-92a5-12015b8bd315",
-		"8ff4e4c1-00f0-41dd-ab15-f41a6988aa53",
-		"ef3beeaa-d595-4fa2-a389-b8ba6d512236",
-		"dabae04d-693c-4f71-92f1-f5f156e07f87",
-		"b2b05f3f-4e30-4241-994c-2997f6cbe9dc",
-		"e43ef7b8-44c5-4474-bf38-c95fa64708f5",
-		"ea959dba-b564-4f13-a215-acbcf008203c",
-		"449e1d42-95e0-49fe-aced-75dbffb908a4",
-		"bf591813-4c87-4163-9dc8-9bbbbcdf629c",
-		"e870e03e-4696-461e-bc5d-1e5162d86c0d",
-		"96ee1588-bd89-4906-8141-8774467bc60c",
-		"646ab319-efa1-4278-bc36-696fd7070f09",
-		"eaf97cd1-deb4-407d-a71f-76e1c6ae0d4a",
-		"4114c0c2-b2c2-4dca-8578-368d3b499275",
-		"d275c8e5-ab32-4998-b357-35d9f7595f19",
-		"847dc916-01ad-4085-8f53-6dff54d4fdf0",
-		"38bc1fe7-8172-4946-9562-f67c03156e35"
+		"efd7228c-4ca4-4501-a16f-86e3c6016408",
+		"33fe3720-8871-4acc-aecf-883a65dead01",
+		"17ba9f5e-d500-4b92-8d0a-587cfc3fe98d",
+		"309a82cd-8fb5-44f6-b5f2-6e6d4e82c8d2",
+		"3d294a00-ccae-4ee8-8d32-f87a7cb19380",
+		"82f22fd7-b41f-4329-a601-6bd00eba522b",
+		"d2fb5648-7a5e-4008-8eea-11549a01b77d",
+		"b3e3d51a-c14c-4d00-8996-aa3740ab3567",
+		"a70b1f0f-13c6-42f2-8df5-f6142074837a",
+		"2c373deb-3a27-42d8-a8fe-268f2525ae23",
+		"d4217e85-2f38-47b1-a18b-319eae774751",
+		"a87c5dae-a252-4703-b3b9-5d2369b6a750",
+		"29a2563a-d502-4edf-8e04-e74d0b06c1d3",
+		"61a194d8-f0ca-4d94-a5e5-37e364126a9a",
+		"dbc1266c-9b9b-4779-8ec2-0bb622cb51ba",
+		"6478ff22-6359-43cf-88c4-171d34363833",
+		"fa714107-a8fa-4d36-b91c-8147afe8e1ca",
+		"bdb679c9-3c4b-40b9-bfd0-b63f3dbe68ff",
+		"3181ba66-a76b-4f4a-8169-998d64267ddb",
+		"54b41c9c-fd44-4dd8-b49a-48ee30ea0dd3",
+		"1465607e-0d2f-41a7-8e1c-b1eaa197a8a2",
+		"925edc2b-0ab4-4856-acc2-f2922ef1a467",
+		"abb1f0da-f0ca-4014-8c93-99e99fd06563",
+		"f1553c34-b47a-4b31-8f02-db49a1c3c46e",
+		"98ffca4c-aa7b-46d8-a037-517144d13954",
+		"0390c643-fe60-4b06-9dfc-d0561b6bf59f",
+		"dc0b6439-0622-4361-b2d9-a138ad81b880",
+		"969efa46-0ed0-46be-92f5-eb789857b56d",
+		"5b67275a-0c65-4ae9-a317-1da60b946504",
+		"c06a2aed-0e74-4240-84b0-ee1a888b373a",
+		"554d99ea-e625-468e-b368-4b71eb444f43",
+		"b91f03e1-33db-4508-bac6-65050be34c8b",
+		"1fbb1969-bb11-4ba7-8ce0-c2c27115a714",
+		"23ddad00-0e8c-4046-9806-9563b451a457",
+		"dba08e6b-c98e-448c-b501-1fa1ef1da940",
+		"40ef3ed3-2740-4536-8fb3-882bfa67cdee",
+		"6149dd2f-e3a6-493b-8eb6-6ef8e5823487",
+		"f3af19e4-d07f-4098-ad93-88bef8c2131c",
+		"96abd60f-8340-48ed-9722-520afc8d155b",
+		"3edb1de9-ae70-4516-ad1a-bdd089d95c7d",
+		"439a582d-e441-48dc-bad1-54a80116ea62",
+		"b9fd3525-4b91-483a-99d9-10300f05e90e",
+		"277b295f-a9aa-4a4e-8aa7-f4fe9a6f3d41",
+		"3876129e-80db-4da8-9611-520ddc0b8803",
+		"d9be303f-ed74-4835-8965-5b8e824b7164",
+		"83d3722a-fbf1-4ef8-93c0-e1a9ff06eb4f",
+		"996446a1-e033-494d-b741-a2bbac4611f8",
+		"4018022e-e104-4d05-9a29-2412042bc7b1",
+		"65175d56-2d8f-451c-a7a1-97b5865a4be9",
+		"dbb8817f-ffc0-405a-8ba6-03562e019bba",
+		"b322f3ba-36fa-41c3-857a-3d0eab22bd67",
+		"10ec620e-f26a-4cee-8f8f-48dab7d04e3b",
+		"e15ac8e5-f82e-4af3-a889-1776a5b14e07",
+		"a7258dfa-9b73-4711-a125-c9777a175c95",
+		"f9e436a3-0d68-4e6d-8dd1-7df5a7a3a85b",
+		"f7d05c3e-dc3b-4028-9dc9-388ec3f81c4d",
+		"2454f27c-44c4-4536-82b8-2e2b01b23464",
+		"02f9135d-34eb-47ce-b52c-cb9e1171abff",
+		"078435fc-9fbd-4807-baf6-cbb26026d7fa",
+		"02d00cdb-dc44-49f8-b318-0f138fd40325",
+		"49c505c6-4f02-4fe8-8fa6-d030e1822f7b",
+		"847ddd55-0059-4756-b173-59986afa423f",
+		"47211cc9-c404-4533-b521-fd1e240d5dba",
+		"24b3f0f3-0d7c-442d-b69e-052802497064",
+		"2882ba2c-94b1-4811-9208-c3d458f6b20a",
+		"fcfc1586-f834-4b5b-8034-045c71bac169",
+		"a312bf8a-d2f0-4f4b-b9b9-8db9c6038bcf",
+		"813abf72-200b-4c7d-9118-543bcc82ed9b",
+		"6ec33e4a-bb48-4915-b432-452cb6dfe8c2",
+		"83777ee1-cde3-4bee-ab16-53f39661d14f",
+		"4787871f-eefe-4ba0-8e83-1f620db45604",
+		"d93b92f6-7dd0-49a5-999f-557e75a78a31",
+		"5d2494c6-811b-42a9-9918-34874d66b6e6",
+		"b5ef2ed1-a16f-420a-93a7-34f3d7b268f6",
+		"89cba082-b25f-4edb-97ae-4c4b3e197611",
+		"278be644-9c93-4618-873e-9166f101ae39",
+		"563696bf-cbb0-456e-8490-36b8b4ed886b",
+		"2937dde7-b4ac-40ae-a54f-8cba375a1e4f",
+		"336f0a53-470f-4584-bc80-a187f3645e26",
+		"fe31e34d-24fd-4986-90b2-cf402996c831",
+		"e57289c9-d331-4e5e-a911-e85577d624a8",
+		"ba279c05-fc83-4904-9922-d387ed25ca5f",
+		"bfad8d15-eaea-4502-9353-8cec91de15bc",
+		"0c48d40e-ae74-4f6f-a0b2-5dc0bd9949c7",
+		"1369273f-777d-436a-a12f-41a696b711e8",
+		"1f9ca7cc-5cd1-49f8-876e-9c6d4546f09f",
+		"0a2bf4c5-7c6a-47cf-9a04-e7223a0db5c6",
+		"beb2457e-191d-4896-ad0e-b8de1b7b7dd5",
+		"171b1179-4beb-4c5a-985a-254429a4bf14",
+		"1ca705dd-c808-4d3f-a980-7f0e99b3aca0",
+		"8f32de5c-19bd-4049-b2d8-8aad001fe81f",
+		"65ef96e1-cea9-4b6c-9b2f-1f0169bb36a2",
+		"85a05490-97f7-45c4-85dc-49b6df357aa1",
+		"e54ee664-7c99-4ff0-bc1b-a84149509ac2",
+		"f53b7176-75bb-4992-bc85-ee8fcdf3c6f9",
+		"a42ba6d5-d1e3-4c80-82a2-7abfe97e2362",
+		"7d00a1b2-7248-4e0e-8c09-cd8c6110e296",
+		"5d6733ec-77b1-470f-9e8b-17f2fb74c710",
+		"1b25d004-863c-44f3-a7cb-40ca04ab002b",
+		"7a576f17-2c5a-41cd-9495-2e5f3bc6ee50",
+		"621aa766-dc56-4a34-bdcc-b9dc07fc7a29",
+		"1298db81-bf1b-4d97-b67f-707493a76623",
+		"bc7699ea-52ac-4ee3-bea5-b3b95681e99b",
+		"4cea7c20-0605-41fe-b794-49e30016566d",
+		"9cc27300-211a-4878-b07a-ff2728c2649c",
+		"f1a5b1eb-da17-426e-b709-679123186d59",
+		"92fd3f8f-981b-463f-ba9d-509ab6ac9571",
+		"a802d107-f448-47c5-a67e-03f25c18b285",
+		"9ed843ba-8249-4201-9e56-1859c835abeb",
+		"f64f75c2-b25a-405e-816f-1f3b0bfd721e",
+		"9f0c5687-b87e-4539-ba22-1dc65baa5acb",
+		"074f5c25-2abf-49e3-ac94-2d6f747b2efe",
+		"3130f050-a691-48ca-8b1b-464f96fc7b64",
+		"2b92b1d5-4fae-47b1-9e53-66769cb66e51",
+		"542e8630-7e3f-465c-a60a-a245635940c7",
+		"3be75819-bdbb-4d49-8f70-deaeefce17e4",
+		"56220785-3baf-4bc4-8379-3343c3e21945",
+		"ff22cfec-2654-4505-aaf5-dc7b3ab74bf9",
+		"3a7990c4-a186-4ae2-ae85-8670185c247b",
+		"7d113729-233f-4de3-8c0f-50eeb370c415",
+		"569fd30d-3425-4ed8-a82d-3d1797f4b02a",
+		"8c8cbab5-f7cc-4b04-a678-f18c7f3e000b",
+		"e2fb1426-c84c-4ef6-a51f-6f28d7efa86f",
+		"f1057d08-5198-4858-854b-52b7837168b8",
+		"5457a796-a8fe-4085-a8bd-88e2696e62d9",
+		"162f134d-26cb-4c69-8dc1-fa8d33c447cf",
+		"7e6d2e19-afbe-4ce8-8618-6ce23d6b3ee7",
+		"fa067817-e214-4769-ae35-c81393c32e11",
+		"087eb73b-159f-4106-b127-50913f4ead3b",
+		"f0aae837-10fa-4295-9993-49aa15089fa5",
+		"b7ecc797-8586-480f-a25c-17725beadcb6",
+		"ee8a4031-4c05-498f-a600-9d3f7ef5a631",
+		"cd3aa857-221a-4ead-8e3e-4771dca495fd",
+		"c23b8ef9-3f71-4ccc-b1dc-cee9015510da",
+		"3f429b22-ebde-458e-9c90-0fdabc5fb974",
+		"4d352b4a-fe78-483d-b3af-4918c7476486",
+		"838233df-7a77-4d6d-aee4-ae2b5b7d534e",
+		"959ba5c7-bffc-489e-a1f3-8b602f0a2b10",
+		"51b40fc0-b59a-4394-9732-86c8154b9b48",
+		"39ea7c56-3e42-4b50-b163-33df8f4f5bb4",
+		"1d535926-5734-4354-804c-ea4a42d96949",
+		"b6e4fe35-0118-4f5a-ad2f-3ad0d258dc7b",
+		"92211825-e7a0-401b-b29c-70ec9400521f",
+		"4688c0fe-9a99-44f4-a41e-8d5a0a8ab42f",
+		"21632015-d81f-4c02-a711-798dfc97caf6",
+		"d2676e80-f00a-436c-8bcc-1a375e097d35",
+		"f633ce89-f5a1-449e-9a39-a1d2cc338efc",
+		"1ee1daa0-3d58-417c-aa25-285a67925824",
+		"e55ac6df-0049-4aac-b047-a37244189b09",
+		"c60a16d2-9207-4d4a-9b0c-62c9b449361b",
+		"9ab31415-83a7-43d6-a13b-d14fb4b0a99e",
+		"23b5944a-e045-4dc2-9c6d-ae4a5df4a6d7",
+		"4f19d3de-f010-45e7-baf5-d40ff600f520",
+		"8da9e0fc-20be-4cda-9cbc-fba891f0c6a7",
+		"5a7ca945-f147-4b7b-84e0-715c2a999817",
+		"7612dae7-7d0f-400c-8881-cbd425a0031d",
+		"6cdd9fc4-7b36-4ea5-8c77-19df38dc8eb5",
+		"ef41c688-610c-4bff-bc4e-2bc277a87fe7",
+		"cd8f9a20-9f72-40c5-b706-1ef95fb8f2a2",
+		"03ab262a-c746-4700-8b3b-78dbce339659",
+		"c633136f-f27f-4aff-8438-fb01c5c1a19c",
+		"ee0d13d3-9cee-4dc5-b746-bb6ca9637f4e",
+		"e4f3c026-5f71-45d4-b89e-4c2c07744e52",
+		"8c792716-624e-439b-8653-51f24b7b6db4",
+		"b750a8b6-6151-4223-be28-97b95bdf827c",
+		"917f3e09-0d9f-4dd2-ae6b-d920510bf586",
+		"df251b1a-26f6-437a-8b03-b9f9d4b1a058",
+		"e075ebf9-3348-4d0b-9e90-52b711462220",
+		"e63a16d2-c081-41ea-845b-6c04b833eb70",
+		"f09a3f08-f210-4341-896d-f3e9402a2a0f",
+		"23e496cd-50fa-407f-899e-a7150d1e79fe",
+		"3aa64eb8-8a4c-446e-a91f-c50ff2e85356",
+		"e79591c5-885c-48a3-9da3-8a46c8bb1a53",
+		"c97491f5-3a22-4e3c-8982-09fec06d796e",
+		"ce571360-d360-42f0-b1cb-4d35a4e2c26b",
+		"947711a1-0245-405c-b1d5-17fcb1f09c05",
+		"69c59ea1-2ec9-4d24-9b2a-f6e706146372",
+		"9b1ab6f7-bf91-4cba-a57e-c36abaeba335",
+		"8ef3b013-a432-489c-9691-f88bf4246705",
+		"99710fb7-013b-4a04-bff3-4e7356a7572c",
+		"4a8b1796-03a4-402c-ab31-aec9d5b467ff",
+		"73353254-5894-45d9-897c-e1e139206ede",
+		"29f09460-3f52-46af-82c4-103832bbb361"
 	],
 	"textures": [
 		{
-			"uuid": "c04a80b2-1c22-4d48-a111-13c992b65c8a",
+			"uuid": "835e0377-f3b6-4cea-b43d-83dd4bf98220",
 			"name": "gunmetal.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nI1SsQpCQQyr5S3qoDiJ4A84uPj/XyOIk+igjkoO8gixp2a6a69Nmutktz+8prN5KJ6Pe6w32zifju2OPGI8A4vlKm7XSwxeDKAYSc3pmc2A/KiOGJn/QUKKy1fJzor3VINYQqqCyZ5kfY9Rs5KFAjCpcXhMIDeaGAVoYg/MtRFCuqqJOitjPhLy6TMyoSzuiY4z+C+4F9We6HiJCw1hkbKqmRXSTUGR7oFvZNkgZHY/99gZbw2++VCx6w+1VXbHf6HcA2dTVa6QxuL9GzHahs5LfXXIAAAAAElFTkSuQmCC",
 			"path": "",
@@ -15421,7 +15421,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "14823312-49d4-4636-a653-1db60c4bcc95",
+			"uuid": "38246216-3eeb-479b-8037-2b4eff2e779f",
 			"name": "steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAApklEQVR4nI1TwRHDIAxLfUzADIzZV14dkhm8Qnu6K5xi5AR9CLaxJRFe7/Pzdfej1nowsEf8DsgXFdxthJyNj7G21i5scPiOicXpqjg2XBgA0QMF1LCk6YEnFKO5vfdlWMkmP8WxoqHxFGaSecG10wP/F2dmRVkMU0GepA5zvii9T1fJNaZoj6vakWQqMQ7vGHz5E9VEpZv3y2PKNGcspoTYPcrJ8APmQH4bU5FCYQAAAABJRU5ErkJggg==",
 			"path": "",
@@ -15447,7 +15447,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "546e86a9-162b-4984-9425-676cdd71c097",
+			"uuid": "f45793d8-d74c-48e7-ad9e-9c4dda6e8a1e",
 			"name": "dark_oak_planks.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEVTOBpPMhhJLxc+KRI6JBEwHg4pGgyUw7h6AAAAcElEQVR42g3CARXDIAwFwM/DAAk1kGQCVoKDDQeAA+JfQnvvwAV4XyD9CSk5hMS8yYUxR6wTG+WLjKQ3hFtvQgwX/RCbI9aIWHOjJMWrgonMzTqSuqt6RcwRZ+xALqkiJ0DJ7WZWWONO5o6zz3+ciAdixhUFVj2uwQAAAABJRU5ErkJggg==",
 			"path": "",
@@ -15473,7 +15473,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "b3eaa303-7a3e-44fd-9566-5f27c6ccda0d",
+			"uuid": "df16407b-d39a-43f3-8e21-118e60224bdb",
 			"name": "anvil.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAcUlEQVR42i2OsQ1EUQjDGCuNm5S5jvLtP8jpAw2So8SiwE7ee687hsLpHuxJCpIMvZcOhT18GxeJr9LppoQT/7qTGFTD4I9taRzJnHRQMYlPnXXM3PeYwPZJmGDQi6gkgfCiNA0jcdPSJsPb0Gp3IP0BMSFEiD54mEoAAAAASUVORK5CYII=",
 			"path": "",
@@ -15499,7 +15499,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "5fe434f1-e5ef-44c5-9b55-7c1d21de3c6d",
+			"uuid": "00a23b6a-26fb-48ea-99df-83c8f0dfe85a",
 			"name": "bright_steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nJVTQQ6DMAzrIl6wTX3D2Pt32mnvqYAvDHmaKxPSInwhbRy7TcPl9f58k8P9dk3TvKRSSso5132sn+PjlyNvYAIAmTHXCqxZDCA2Jkj2RR5qgBMYA93sQQ3qCaZ5OSxswVRNv0dH3wkoQFCSfw01GTaVAcEXeyNj0ALeXQFB8jdNbCHK6Z61GhUBzrhOs4n5f1cIRWLRSxnV/Aj3Gqdco1pvhLUAfDSWxvUKZyYRIjTeTWKE3g+2Auo2cFmbQ/moAAAAAElFTkSuQmCC",
 			"path": "",
@@ -15525,7 +15525,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "338a96ee-ec17-4170-a913-4688e706edf4",
+			"uuid": "3450f46a-bee0-417d-a12a-aaf4bcb5a6e8",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
 			"path": "",
@@ -15551,7 +15551,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "0e33797a-66f5-4d6f-938e-b3896c9e7089",
+			"uuid": "d02a6841-fc2a-4fbe-8cd0-1abc8ef5b5e7",
 			"name": "black_paint.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nI2TsQ7CMAxEUw9FytRuwADi/z+OTpbIUmTEWackTusllV0/X87KdL3d93m+pChK+SSr55yTqjZ1GTVboM7NBjXgD5BOhDXUUADlDGCkUkaTepKHgGVZuxCWPASoqjvO0wHtKZkez9ceyT7aUKOAg5ttauSPdLP/JgTfv76CRIDINMuzGokAbJiddiUYim8HlIPVbdvbc1x3QG1YvUZeLf5t3gISNhWTIR15BkOVA+rX1jMSTaz6CxLcbtFQQYGOAAAAAElFTkSuQmCC",
 			"path": "",
@@ -15577,7 +15577,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "14c1d31f-8095-4d2e-ba88-71f6ce2a9fe7",
+			"uuid": "8095524c-74e2-4a05-830f-e42d3012774e",
 			"name": "counting_order_lacquer.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvklEQVR4nJVTbQ7CIAzFWcUs+6MH0CN4HO+/A8w/yyI6oynxESwUwksIW+nHey1sLtfbx/zwcrMZjmf/vT4Xv7/XhymBpMEt098/J93ZIbEx2E7xgXSUNtufkvNOO8iB2c33MTAIEpygXYJkSdJBY4MicXXfAysCamwwpcDANdDPFaAcrRYQgrZ0CMba5UnGyKB9H1bLaEnTVusNZJPmAEmaHPSqQybesUqBiQRk0rrPTJAs97BUCTkWCI5f4xfspVueZUEDNgAAAABJRU5ErkJggg==",
 			"path": "",
@@ -15603,7 +15603,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "29bfab8a-de26-4bde-88bd-6707dfc7be2f",
+			"uuid": "2ee83fb6-db38-4a07-8cf9-3f91aab6a313",
 			"name": "counting_order_crest.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABa0lEQVR4nGOU1w//zwAFv39+YeARlGNIU1zBgA1MvuqGIcaCzCkyOsaQ32HPwMBQyXD3yFIsRuwCk33nrMA0KzsPwoBc7V0MPj5yYI3unRoMDAwgjAp2lsNYx+CuYYFpzu+oZFDxPYui4c5mY4aJFe1wxSCDQd7cVwdxDUicBaYY4mSIrSADIWI3wAYzVLTDwwDkbGTABHM6xNkQzbPuR8AVwMICpBkkB3KBU5MMWA+IzwRTyM4lBBYAKfz57R2Y3rLlEUrog2hQQINiCu4CBigARR3IuTDnYwOwsEKOZhYYAxw1SAGGDYDloGp8fG6guoCDW4Rh2k0/BmYWDpwGIHsHwwUsbFxwwb9/foDDhBjAAjFxF8OmXEg8wwAoIHGBneU3wAEM8jYLNgWwgARFFbIGdOeD0gSjlIb3fxADlh5AAOYSUHiAvINsMwggG8YCS1kwr0AUYnc6eroAG4CsACGBPS3A5EGpEeYFAHLJnlMU/iv3AAAAAElFTkSuQmCC",
 			"path": "",
@@ -15629,7 +15629,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "544d68a0-622a-457d-9c91-91f669bc665e",
+			"uuid": "836c4251-b9f9-4a38-a775-637cfaa3c1a8",
 			"name": "ochre_froglight_side.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEX+/+z8+s3677L335LpzobZuG7XpljJnlFOdWAKAAAAZ0lEQVR42g3IsRGDQAxFwfePm3GIZDKHdODi3KdDIkjJpA6EZrPV7+K03Pblc9bx0q0ZEZXKGERmJdcMoGeZRZKiRlJFGwUINACD1YYSoMdMmLwHlwzvcSFnehfV45ur2Xx/+a97+AOIXCX3u5fK5AAAAABJRU5ErkJggg==",
 			"path": "",
@@ -15655,7 +15655,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "77ba6591-82aa-481e-8eee-c599a843afd5",
+			"uuid": "dcbe22e8-b45f-423f-9cfc-4fce0a47262e",
 			"name": "vent.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA2ElEQVR4nGPU0jP+r6SqwQACz58+BtOS0rI4+d+/fWVAVs9obGH3/9H9O2ABUXFJBk4ubgYYX05RBazh9cvncD4IIMszMeABIM0gA/HJMyELSEhBnEoKYELmfPzwjoFfQAjOB9mOzEcHIHkmdEGQIfj46F5gBAUiAwWAiRxNIJvhBnz/9hUcz7C4BgFcfJhGUDqAyTMipwNs8YzOBwXq5fOn4HwmZOegA2wxgB6oTPgSCsmB+B3NNdiiEN1VKAYQ4xp0QxlBuRGmEWQ6voSDDaCEAaFUhw0AAH8yZ2yetDSAAAAAAElFTkSuQmCC",
 			"path": "",
@@ -15681,7 +15681,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "7d2f3537-3632-4933-b8e9-127b1fecf54e",
+			"uuid": "ee17a29a-9b64-468c-befe-31383fc2f0ea",
 			"name": "netherite_block.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEVaV1pNSU1IRUhMQUNDQEM7OTs8MjIxKSovKCkkHh+pMMstAAAAg0lEQVR42g2KMQ6DMBAEjx9koYgoz8JClBY/cGz6IOyayqR1msgfiPyDyL/NTTXaWbqScKVCbxI6GuncGXZVInYFD15kMgb9tsjy4A7bTKezuCm9SHoCk5YPo2frJaFz1umZMoxzIUkaBn2E10h5V/6IVSSGWOv3TlkxGFiotF9pn9b+rZceswrqgj4AAAAASUVORK5CYII=",
 			"path": "",
@@ -15707,7 +15707,7 @@
 			"saved": true
 		},
 		{
-			"uuid": "f55d41a9-7fef-42f7-9a31-9d1e5b0661e4",
+			"uuid": "8912dd7f-41de-4ecd-9907-16f276379fef",
 			"name": "gold_block.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEX+/73//ZD/7E/+4Ej/2D71zCf5vSPTljLMjidMMDrkAAAAeklEQVR42hXLsRHCMBAEwPsf5dw5JxB0QAfMQAnUSStEhIALsF8iBj3D5msXKIz5Lp/rLmza3kueFuzrAkfOhnjRp6C4GhzNlE8dS4DxdcFhYK9oLloaMhxgYw642+jATcX42G/Gvw+X5hpuvTLE5nlQNq29TOycFOcf/6MxqUgMRiYAAAAASUVORK5CYII=",
 			"path": "",

@@ -14,6 +14,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -41,8 +42,6 @@ class HeistPropAssetsTest {
   private static final String ITEM_ENDING = "_item";
   private static final Set<Double> ANGLES = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
   private static final double ROUNDING = 0.001;
-  private static final List<String> ITEMS_OF_ONE_BLOCK =
-      List.of("contract_board", "gun_rack", "gunsmith_bench", "plan_board", "planning_table");
 
   static Stream<Path> projects() throws IOException {
     try (Stream<Path> files = Files.list(SOURCES)) {
@@ -67,8 +66,17 @@ class HeistPropAssetsTest {
     return Files.exists(block) ? block : MODELS.resolve("entity").resolve(name + ".json");
   }
 
-  static Stream<String> itemsOfOneBlock() {
-    return ITEMS_OF_ONE_BLOCK.stream();
+  static Stream<Path> itemsOfOneBlock() throws IOException {
+    final List<Path> items = new ArrayList<>();
+    for (final Path model : models().toList()) {
+      final Path item = MODELS.resolve("item").resolve(model.getFileName());
+      if (model.startsWith(MODELS.resolve("block"))
+          && Files.exists(item)
+          && !modelAt(item).has("elements")) {
+        items.add(item);
+      }
+    }
+    return items.stream();
   }
 
   private static List<JsonObject> cubesOf(final JsonObject model) {
@@ -194,11 +202,10 @@ class HeistPropAssetsTest {
   @ParameterizedTest(name = "{0}")
   @MethodSource("itemsOfOneBlock")
   @DisplayName("a prop made of one block is held as that block")
-  void aPropOfOneBlockIsHeldAsThatBlock(final String name) throws IOException {
-    final String parent =
-        modelAt(MODELS.resolve("item").resolve(name + ".json")).get("parent").getAsString();
+  void aPropOfOneBlockIsHeldAsThatBlock(final Path item) throws IOException {
+    final String name = item.getFileName().toString().replace(".json", "");
 
-    assertEquals(HeistCraft.MOD_ID + ":block/" + name, parent);
+    assertEquals(HeistCraft.MOD_ID + ":block/" + name, modelAt(item).get("parent").getAsString());
   }
 
   @ParameterizedTest(name = "{0}")

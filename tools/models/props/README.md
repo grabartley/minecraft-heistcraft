@@ -47,7 +47,7 @@ These export to `models/entity/`. The renderer loads them as extra models.
 
 ### Tax Wagon
 
-The ground is y 0. Wheels spin about their x axis. Draw the whole wagon at 1.25 times its size, positions included, so that it stands well beside vanilla horses. Each horse then stands 16.25 to the side of the pole, with its middle 59 in front of the wagon's.
+The ground is y 0. Wheels spin about their x axis. Draw the whole wagon at 1.25 times its size, positions included, so that it stands well beside vanilla horses. Each horse then stands 16.25 to the side of the pole, with its middle 59 in front of the wagon's. There the trace ends on the pole meet the rings at the back of the harness.
 
 | Part | Position | Turns |
 |---|---|---|

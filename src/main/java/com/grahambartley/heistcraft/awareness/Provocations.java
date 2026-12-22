@@ -26,7 +26,7 @@ public final class Provocations {
 
   static void register() {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
-        (entity, source, base, taken, blocked) -> hurt(entity, source));
+        (entity, source, base, taken, blocked) -> hurt(entity, source, base));
     ServerLivingEntityEvents.AFTER_DEATH.register(Provocations::died);
     GunEvents.FIRED.register(shot -> armed(shot.shooter(), Crime.FIRED_GUN));
     GunEvents.HIT.register(
@@ -40,12 +40,15 @@ public final class Provocations {
     armed(thrower, Crime.EXPLOSIVE);
   }
 
-  private static void hurt(final LivingEntity victim, final DamageSource source) {
+  private static void hurt(
+      final LivingEntity victim, final DamageSource source, final float dealt) {
     final Optional<ServerPlayerEntity> attacker = attacker(source);
     if (HeistWatchers.isWatcher(victim) && attacker.isPresent()) {
       final ServerPlayerEntity player = attacker.get();
-      Assaults.remember(victim, player.getUuid());
-      commitAgainst(player, victim, Crime.FIGHTING, Weapons.used(source));
+      if (dealt > 0.0f) {
+        Assaults.remember(victim, player.getUuid());
+      }
+      commitAgainst(player, victim, Crime.FIGHTING, Weapons.used(source, dealt));
       if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
         attackedLocal(player, victim);
       }

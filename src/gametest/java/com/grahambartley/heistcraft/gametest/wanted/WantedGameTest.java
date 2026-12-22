@@ -38,6 +38,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.thrown.SnowballEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
@@ -284,6 +286,30 @@ public final class WantedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aSnowballIsNoWeaponButAnArrowIs(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final VillagerEntity villager = villager(context);
+    villager.setHeadYaw(FACING_THE_PLAYER);
+    final SnowballEntity snowball = new SnowballEntity(player.getWorld(), player);
+    villager.damage(player.getDamageSources().thrown(snowball, player), 0.0f);
+    context.waitAndRun(
+        SETTLE_TICKS,
+        () -> {
+          context.assertEquals(WantedRecord.NONE, WantedLevels.of(player), "A snowball");
+          final ArrowEntity arrow =
+              new ArrowEntity(player.getWorld(), player, new ItemStack(Items.ARROW), null);
+          villager.timeUntilRegen = 0;
+          villager.damage(player.getDamageSources().arrow(arrow, player), 1.0f);
+          context.waitAndRun(
+              SETTLE_TICKS,
+              () -> {
+                context.assertEquals(WantedRecord.KNOWN, WantedLevels.of(player), "An arrow");
+                ConnectedTestPlayer.finish(context, player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void armourThatStingsBackIsNoCrime(final TestContext context) {
     final ServerPlayerEntity player = player(context);
     player.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
@@ -341,6 +367,21 @@ public final class WantedGameTest implements FabricGameTest {
     WantedPrices.raise(offers);
     context.assertEquals(
         2, offers.getFirst().getDisplayedFirstBuyItem().getCount(), "One emerald becomes two");
+    final TradeOffer sought =
+        new TradeOffer(
+            new TradedItem(Items.EMERALD, 20),
+            Optional.empty(),
+            new ItemStack(Items.BREAD),
+            0,
+            9,
+            1,
+            1.0f,
+            3);
+    sought.setSpecialPrice(-43);
+    offers.set(0, sought);
+    context.assertEquals(37, sought.getDisplayedFirstBuyItem().getCount(), "In high demand");
+    WantedPrices.raise(offers);
+    context.assertEquals(56, sought.getDisplayedFirstBuyItem().getCount(), "Half as much again");
     context.complete();
   }
 

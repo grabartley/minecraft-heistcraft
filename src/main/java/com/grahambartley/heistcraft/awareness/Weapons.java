@@ -13,9 +13,9 @@ final class Weapons {
 
   private Weapons() {}
 
-  static boolean used(final DamageSource source) {
+  static boolean used(final DamageSource source, final float dealt) {
     if (source.getSource() != source.getAttacker()) {
-      return true;
+      return dealt > 0.0f;
     }
     return source.getAttacker() instanceof LivingEntity attacker
         && isWeapon(attacker.getMainHandStack());

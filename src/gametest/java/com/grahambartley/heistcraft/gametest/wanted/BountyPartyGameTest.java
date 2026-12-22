@@ -1,12 +1,15 @@
 package com.grahambartley.heistcraft.gametest.wanted;
 
+import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
-import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
+import com.grahambartley.heistcraft.wanted.WantedLevels;
 import com.grahambartley.heistcraft.wanted.WantedLook;
+import com.grahambartley.heistcraft.wanted.WantedRecord;
 import com.grahambartley.heistcraft.wanted.WantedRecords;
 import com.grahambartley.heistcraft.wanted.bounty.BountyGround;
 import com.grahambartley.heistcraft.wanted.bounty.BountyParties;
@@ -37,7 +40,6 @@ public final class BountyPartyGameTest implements FabricGameTest {
   private static final BlockPos NEAR_HOME = new BlockPos(140_008, 0, 140_008);
   private static final int RING_CHUNKS = 7;
   private static final int CHUNKS_PER_TICK = 5;
-  private static final int LOAD_LIMIT = 400;
 
   private static void whenTicking(
       final TestContext context, final List<ChunkPos> chunks, final Runnable then) {
@@ -49,21 +51,19 @@ public final class BountyPartyGameTest implements FabricGameTest {
     }
     context.runAtTick(
         2L + chunks.size() / CHUNKS_PER_TICK,
-        () ->
-            TestWaits.when(
-                context,
-                LOAD_LIMIT,
-                () ->
-                    chunks.stream()
-                        .allMatch(chunk -> world.shouldTickEntity(chunk.getCenterAtY(0))),
-                "The country should load",
-                () -> {
-                  try {
-                    then.run();
-                  } finally {
-                    chunks.forEach(chunk -> world.setChunkForced(chunk.x, chunk.z, false));
-                  }
-                }));
+        () -> {
+          world
+              .getServer()
+              .runTasks(
+                  () ->
+                      chunks.stream()
+                          .allMatch(chunk -> world.shouldTickEntity(chunk.getCenterAtY(0))));
+          try {
+            then.run();
+          } finally {
+            chunks.forEach(chunk -> world.setChunkForced(chunk.x, chunk.z, false));
+          }
+        });
   }
 
   private static List<ChunkPos> chunksAround(final BlockPos middle, final int reach) {
@@ -120,7 +120,7 @@ public final class BountyPartyGameTest implements FabricGameTest {
     return partyAfter(player).orElseThrow();
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = "bounty-schedule", tickLimit = 600)
+  @GameTest(templateName = TEMPLATE, batchId = "bounty-schedule", tickLimit = 100)
   public void aPartyComesAFullIntervalAfterLevelThree(final TestContext context) {
     whenTicking(
         context,
@@ -154,7 +154,7 @@ public final class BountyPartyGameTest implements FabricGameTest {
         });
   }
 
-  @GameTest(templateName = TEMPLATE, batchId = "bounty-home", tickLimit = 600)
+  @GameTest(templateName = TEMPLATE, batchId = "bounty-home", tickLimit = 100)
   public void noPartyStartsNearWhereThePlayerRespawns(final TestContext context) {
     whenTicking(
         context,
@@ -200,6 +200,28 @@ public final class BountyPartyGameTest implements FabricGameTest {
     seconds(player, 59);
     context.assertTrue(partyAfter(player).isPresent(), "The minute starts again");
     members.forEach(Entity::discard);
+    ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "bounty-off", tickLimit = 40)
+  public void turningPartiesOffEndsOnlyTheParties(final TestContext context) {
+    final ServerPlayerEntity player = hunted(context);
+    final List<Entity> members = members(player, sendHere(context, player));
+    final WantedRecords records = WantedRecords.of(player.getServer());
+    seconds(player, 1);
+    context.assertEquals(1, records.of(player.getUuid()).huntedSeconds(), "The next is on its way");
+    final ServerConfigService service = ServerConfigHolder.service().orElseThrow();
+    final HeistCraftConfig config = service.get();
+    try {
+      service.update(config.withWanted(config.wanted().withBountyPartiesEnabled(false)));
+      seconds(player, 5);
+      context.assertTrue(members.stream().allMatch(Entity::isRemoved), "The party is gone");
+      context.assertEquals(WantedRecord.HUNTED, WantedLevels.of(player), "The level stays");
+      context.assertEquals(
+          1, records.of(player.getUuid()).huntedSeconds(), "No other party gets closer");
+    } finally {
+      service.update(config);
+    }
     ConnectedTestPlayer.finish(context, player);
   }
 

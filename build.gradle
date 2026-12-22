@@ -65,6 +65,7 @@ dependencies {
 
 test {
 	maxHeapSize = '2g'
+	maxParallelForks = 2
 }
 
 tasks.named('processGametestResources') {

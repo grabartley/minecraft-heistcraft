@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "9afe90f2-201c-444a-8252-ea30bcafadf2",
+			"uuid": "eae5a6a9-b401-4799-9ba2-779d3d2966e8",
 			"name": "rail_left",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "cf702348-60cc-4e42-bdd4-0139bcb62442",
+			"uuid": "cdf9fe40-6047-4eb1-be80-6274d75dac93",
 			"name": "rail_right",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f03c3fd8-3a6f-46ec-b205-72f2ff687334",
+			"uuid": "9b044cba-4187-40b7-9b73-fe1f48824414",
 			"name": "slats",
 			"origin": [
 				0,
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4406e16e-4ca7-43b0-a15c-d6eef287dfd5",
+			"uuid": "0c7f0b92-d4f6-47ef-ac42-a1e6e9cf9f10",
 			"name": "post_left",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9e8a87f9-8b03-46e1-a276-06d39572aceb",
+			"uuid": "53059490-ba10-4fcd-b7c0-654da67e8336",
 			"name": "post_right",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "47042cd5-7787-4da8-a275-970e17b464f8",
+			"uuid": "4de60250-cc3b-4257-bffd-cbc7ee81dc3a",
 			"name": "knob_left",
 			"origin": [
 				0,
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3684635e-4f2e-48d6-aae0-f808c8e32e59",
+			"uuid": "6183950e-42cc-4142-9795-906b6770b2d3",
 			"name": "knob_right",
 			"origin": [
 				0,
@@ -598,7 +598,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "532a6f0d-2443-48c1-90d6-5cf583dbea2a",
+			"uuid": "bd1d7a97-2b04-4889-998b-58a2cfa0bf1a",
 			"name": "headboard",
 			"origin": [
 				0,
@@ -681,7 +681,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9767a9c7-5dc7-4254-aed7-8669a89cc089",
+			"uuid": "721be79d-1056-4781-8c92-fb802b947b65",
 			"name": "head_cap",
 			"origin": [
 				0,
@@ -764,7 +764,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4dd45e1d-83c4-4ff0-87ca-8b9ef9e78e24",
+			"uuid": "e0bc423b-3bf5-4ae3-bc16-8edc4fdcb065",
 			"name": "hidden_door",
 			"origin": [
 				0,
@@ -847,7 +847,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "36f5b6c9-2b58-4866-8afb-364bed3dfa52",
+			"uuid": "d4e34e9b-698c-4005-bb8d-cd95945d0a42",
 			"name": "hidden_catch",
 			"origin": [
 				0,
@@ -930,7 +930,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "57a656c3-7daf-4e56-b35b-7ef3210d9498",
+			"uuid": "c9c6d967-5be0-46b4-ae7d-db3ba4e97721",
 			"name": "mattress",
 			"origin": [
 				0,
@@ -1013,7 +1013,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d2576f55-1669-4584-ac8b-5da67d9dddce",
+			"uuid": "2e60bd2d-5ffb-45a2-bc4e-3bbbf335e759",
 			"name": "pillow",
 			"origin": [
 				0,
@@ -1096,7 +1096,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "470b1fa0-fadf-41e2-baac-42ea8c3821bf",
+			"uuid": "1e96f74d-0d55-4dd4-b450-b949ddb16bd1",
 			"name": "pillow_dent",
 			"origin": [
 				0,
@@ -1179,7 +1179,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "16be7a49-7432-4053-bd99-d4334a6fd18c",
+			"uuid": "39ad631d-9da3-4c89-a6e7-de58e4aa6e46",
 			"name": "sheet_fold",
 			"origin": [
 				0,
@@ -1262,7 +1262,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "272e8b8d-f442-4730-8921-d267f6896030",
+			"uuid": "c60a546a-55c5-4a93-b049-0b196ad07b03",
 			"name": "blanket",
 			"origin": [
 				0,
@@ -1345,7 +1345,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2da88abb-7e4a-4f93-8225-bc77c50572bc",
+			"uuid": "7fed9512-465f-4efe-b63c-b1fce4e76a3d",
 			"name": "stash_box",
 			"origin": [
 				0,
@@ -1428,7 +1428,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2aa4c62e-4d10-4628-9b58-f6c862138886",
+			"uuid": "e9a00ad8-dbe7-41b6-99be-4df450805e2b",
 			"name": "stash_lid",
 			"origin": [
 				0,
@@ -1511,7 +1511,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "dce1ae6f-2f14-49f5-add2-570b0e33b0cc",
+			"uuid": "8dc41ab7-65c8-4e38-a64e-9d21ab2894f6",
 			"name": "stash_lock",
 			"origin": [
 				0,
@@ -1594,7 +1594,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a5cebdf7-5789-42b6-bfcd-c68dd7975d2d",
+			"uuid": "b1eaaca5-5ac9-4193-9fea-0c9ff9265cce",
 			"name": "crowbar",
 			"origin": [
 				0,
@@ -1679,33 +1679,33 @@
 	],
 	"groups": [],
 	"outliner": [
-		"9afe90f2-201c-444a-8252-ea30bcafadf2",
-		"cf702348-60cc-4e42-bdd4-0139bcb62442",
-		"f03c3fd8-3a6f-46ec-b205-72f2ff687334",
-		"4406e16e-4ca7-43b0-a15c-d6eef287dfd5",
-		"9e8a87f9-8b03-46e1-a276-06d39572aceb",
-		"47042cd5-7787-4da8-a275-970e17b464f8",
-		"3684635e-4f2e-48d6-aae0-f808c8e32e59",
-		"532a6f0d-2443-48c1-90d6-5cf583dbea2a",
-		"9767a9c7-5dc7-4254-aed7-8669a89cc089",
-		"4dd45e1d-83c4-4ff0-87ca-8b9ef9e78e24",
-		"36f5b6c9-2b58-4866-8afb-364bed3dfa52",
-		"57a656c3-7daf-4e56-b35b-7ef3210d9498",
-		"d2576f55-1669-4584-ac8b-5da67d9dddce",
-		"470b1fa0-fadf-41e2-baac-42ea8c3821bf",
-		"16be7a49-7432-4053-bd99-d4334a6fd18c",
-		"272e8b8d-f442-4730-8921-d267f6896030",
-		"2da88abb-7e4a-4f93-8225-bc77c50572bc",
-		"2aa4c62e-4d10-4628-9b58-f6c862138886",
-		"dce1ae6f-2f14-49f5-add2-570b0e33b0cc",
-		"a5cebdf7-5789-42b6-bfcd-c68dd7975d2d"
+		"eae5a6a9-b401-4799-9ba2-779d3d2966e8",
+		"cdf9fe40-6047-4eb1-be80-6274d75dac93",
+		"9b044cba-4187-40b7-9b73-fe1f48824414",
+		"0c7f0b92-d4f6-47ef-ac42-a1e6e9cf9f10",
+		"53059490-ba10-4fcd-b7c0-654da67e8336",
+		"4de60250-cc3b-4257-bffd-cbc7ee81dc3a",
+		"6183950e-42cc-4142-9795-906b6770b2d3",
+		"bd1d7a97-2b04-4889-998b-58a2cfa0bf1a",
+		"721be79d-1056-4781-8c92-fb802b947b65",
+		"e0bc423b-3bf5-4ae3-bc16-8edc4fdcb065",
+		"d4e34e9b-698c-4005-bb8d-cd95945d0a42",
+		"c9c6d967-5be0-46b4-ae7d-db3ba4e97721",
+		"2e60bd2d-5ffb-45a2-bc4e-3bbbf335e759",
+		"1e96f74d-0d55-4dd4-b450-b949ddb16bd1",
+		"39ad631d-9da3-4c89-a6e7-de58e4aa6e46",
+		"c60a546a-55c5-4a93-b049-0b196ad07b03",
+		"7fed9512-465f-4efe-b63c-b1fce4e76a3d",
+		"e9a00ad8-dbe7-41b6-99be-4df450805e2b",
+		"8dc41ab7-65c8-4e38-a64e-9d21ab2894f6",
+		"b1eaaca5-5ac9-4193-9fea-0c9ff9265cce"
 	],
 	"textures": [
 		{
-			"uuid": "d82517cb-f1bf-42e5-8f7c-d85436e4d72a",
+			"uuid": "329916b3-7cc9-46cf-b4ac-ae43ebc75371",
 			"name": "stripped_dark_oak_log.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEVSPydQPSZOPCVKOiRJOSRIOSRIOCRFNiM7MCDAZEHZAAAAhklEQVR42hXMuw7CIBgG0M9SwurSuHorrKYNymxi2pGQ+AIdnBHSwAOQ4GP7dzvTQfECtm8NfomvVl8N6kQYmUERp04OYkbRcn+/ESqX+HiVUUXAsB4JKu6WeJ5QL4Et0RFC043cJtSX6Bn3GcWrd8PThmSZPswEb+13C4ODT4Kep+vjo81/RBYi9o0OXaYAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/stripped_dark_oak_log.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1728,10 +1728,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "cc29da93-d64e-48dc-95d1-62a1ebd6c188",
+			"uuid": "31cbcb6f-74ad-4c0b-a15f-2686e1c3588b",
 			"name": "spruce_planks.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEWIZTmCYTp6WjRwUi5hSy5aRCRVOh/7MrZ8AAAAcElEQVR42g3CARXDIAwFwM/DAAk1kGQCVoKDDQeAA+JfQnvvwAV4XyD9CSk5hMS8yYUxR6wTG+WLjKQ3hFtvQgwX/RCbI9aIWHOjJMWrgonMzTqSuqt6RcwRZ+xALqkiJ0DJ7WZWWONO5o6zz3+ciAdixhUFVj2uwQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/spruce_planks.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1754,10 +1754,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "ab6e0b4a-3b16-4613-9758-80381b479281",
+			"uuid": "74b60055-c155-47df-94ec-fe5229db75ea",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1780,10 +1780,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "07787e0d-16fe-4cdc-b622-2dd45572bb3e",
+			"uuid": "d99e0f4e-b716-474e-875d-f4c665de9ebc",
 			"name": "dark_oak_planks.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEVTOBpPMhhJLxc+KRI6JBEwHg4pGgyUw7h6AAAAcElEQVR42g3CARXDIAwFwM/DAAk1kGQCVoKDDQeAA+JfQnvvwAV4XyD9CSk5hMS8yYUxR6wTG+WLjKQ3hFtvQgwX/RCbI9aIWHOjJMWrgonMzTqSuqt6RcwRZ+xALqkiJ0DJ7WZWWONO5o6zz3+ciAdixhUFVj2uwQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/dark_oak_planks.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1806,10 +1806,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "78ed815e-2280-4718-b25d-6222b4f4b0a9",
+			"uuid": "6c9593d4-78a3-49b7-9a20-95355dc513dc",
 			"name": "white_wool.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAeFBMVEX+/v79/f38/Pz6+/v6+vr5+vr4+fn3+Pj19/f19vbz9PXy9PTw8vLv8fLu8PHs7+/r7u7p7Ozo6+vm6erl6enk5+jj5ufh5ebh5OXg5OTe4uPc4eHb4OHa3+DZ3t/Y3d7X3N3W29zV2tvU2tvT2drS2NnR19jQ1tczQ8RuAAAAy0lEQVR42g3FWWKEIBAFwGemIcqiiILSYXBwIfe/YVI/hXf6FN9nNuo+nDtOzBaQKsRycvytaYWkuHQ0RUVad1AWcxoo7p5yIJoTBOya5364GzuufX/cqM8P5fZOuaV4cdkAfA/er07CBEBNSOk/Q6LwQMa+BJSuLEzeOfLlw6eCwybbHcZsgUUDEC+lQMq8ZHTWHzOOPI5p73XJbJ9ns9hTu0VXm++dBuwFbToI5WJbNK0LAd3XHMjZAZJ50nvBmcVUdurWZETJkv4AY2cRClVT2JcAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/white_wool.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1832,10 +1832,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "0ee8a0a3-8a76-482a-93cf-0ba8964eeec7",
+			"uuid": "a46c1eae-4932-46a3-bba5-a464a5c82a44",
 			"name": "gray_wool.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAbFBMVEVHT1JGTlFGTVBFTE9ES05DSk1DSUxCSUxCSEtBSEtBR0pARkk/RUg/REg+Q0c+Q0Y9QkY9QkU8QUU8QUQ8QEQ7QEM7P0M7P0I6P0I6PkI6PkE5PUE5PEA4PEA4PD84Oz83Oz83Oj42Oj42OT1QhdxMAAAAxUlEQVR42hXLS2KEIBAFwGe6o0CLKAyfgCNi7n/HZFa1KrT0bm6uxahxWnt2bAKw8qH1En57OsAU9onWoEjrCUqwpYVCdFQ90ZbAkKNu8zKebMs1z+dAHz9Un5bqk8Jd2gvA9+LcYRnGA2pFSv8Y4lYWMkIMpXtmU2MO5Xb+fSH7F4/hpQqwawBMSoE+KVhx54aziqQ461azjPESxDQGT9fjZqsBuaHNBFY2jF3TsRMwfW2erCzgklcdG3rltUWajmS4VaY/NdUO3P23YP0AAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/gray_wool.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1858,10 +1858,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "2c763a71-f81b-4dfb-a642-b7b6f88d7178",
+			"uuid": "3e132560-1b77-45ac-a609-1a09ad7c3229",
 			"name": "gunmetal.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nI1SsQpCQQyr5S3qoDiJ4A84uPj/XyOIk+igjkoO8gixp2a6a69Nmutktz+8prN5KJ6Pe6w32zifju2OPGI8A4vlKm7XSwxeDKAYSc3pmc2A/KiOGJn/QUKKy1fJzor3VINYQqqCyZ5kfY9Rs5KFAjCpcXhMIDeaGAVoYg/MtRFCuqqJOitjPhLy6TMyoSzuiY4z+C+4F9We6HiJCw1hkbKqmRXSTUGR7oFvZNkgZHY/99gZbw2++VCx6w+1VXbHf6HcA2dTVa6QxuL9GzHahs5LfXXIAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/gunmetal.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1884,10 +1884,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "ed1131d1-ed35-442a-bc7b-ad404bbb909d",
+			"uuid": "6593a452-426a-4e20-9b20-3e64dcd4af71",
 			"name": "steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAApklEQVR4nI1TwRHDIAxLfUzADIzZV14dkhm8Qnu6K5xi5AR9CLaxJRFe7/Pzdfej1nowsEf8DsgXFdxthJyNj7G21i5scPiOicXpqjg2XBgA0QMF1LCk6YEnFKO5vfdlWMkmP8WxoqHxFGaSecG10wP/F2dmRVkMU0GepA5zvii9T1fJNaZoj6vakWQqMQ7vGHz5E9VEpZv3y2PKNGcspoTYPcrJ8APmQH4bU5FCYQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/steel.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1910,10 +1910,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "cf01baae-ed5f-4c6e-a44e-22bded3ce6ab",
+			"uuid": "5b6ca1c2-0716-4fef-af68-499fab544f37",
 			"name": "red_paint.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAuElEQVR4nJVRQQrCQAzcBqHiQfBS+gTx4KN9kq8oeyl4ED1VBhzIpsluO1DYbJOZyWz3uN6W9MdwPqX8eqc9EA4C0fD0+dYJckP1Ply2ObBnAgJRT6cz2AusJq0GrYpaq4/Hvk6ABh0wak1eOJiCpG3Aui4cjIa9RUx34jWSDHea2HMn3NF7a2/YOhLuZN/aAv/wWSGxljwV4JnnVaBFBpF1uuKdJsH5EO1Iq2iqhbki8JRIhjUs0Q/sy2fhTpUQKQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/red_paint.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1943,7 +1943,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

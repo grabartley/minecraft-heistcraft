@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "ee6073fa-b6d5-4d94-8a0b-00b5b0628321",
+			"uuid": "18b87448-7302-474d-bdb0-fd9cd1937cf6",
 			"name": "pole",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7f11a71c-6192-4bc7-936e-3b1811e89f9d",
+			"uuid": "fd754cc6-e9fc-4d78-a0cb-fb117b075d84",
 			"name": "pole_2",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "26318258-a906-43ad-b14c-39a3800efbf5",
+			"uuid": "609da94a-da18-479f-8d58-fa7e705eab0f",
 			"name": "pole_3",
 			"origin": [
 				0,
@@ -200,7 +200,7 @@
 			"to": [
 				8.9,
 				8.8,
-				32
+				31.9
 			],
 			"box_uv": false,
 			"faces": {
@@ -215,7 +215,7 @@
 				},
 				"east": {
 					"uv": [
-						0,
+						0.1,
 						7.2,
 						16,
 						8.8
@@ -235,7 +235,7 @@
 					"uv": [
 						0,
 						7.2,
-						16,
+						15.9,
 						8.8
 					],
 					"texture": 0
@@ -245,14 +245,14 @@
 						7.1,
 						0,
 						8.9,
-						16
+						15.9
 					],
 					"texture": 0
 				},
 				"down": {
 					"uv": [
 						7.1,
-						0,
+						0.1,
 						8.9,
 						16
 					],
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e90dbd10-9115-456f-b27f-da52760e9ff6",
+			"uuid": "c739c544-0b4c-4153-ac9f-3c5f27eb705b",
 			"name": "pole_tip",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "75021a74-0b0e-4cc8-b112-2bbe0e52107c",
+			"uuid": "0e707da3-b46b-4e94-b2a0-2c13763e9a0f",
 			"name": "pole_ring",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "60f0dac6-da3d-4f4e-bda1-82d24a254084",
+			"uuid": "de86fc1a-e076-4d56-ba7a-baeee511cbbf",
 			"name": "pole_band",
 			"origin": [
 				0,
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "58e9dd17-9864-4db9-b457-8c20477ee782",
+			"uuid": "c2f86189-ed62-42a3-b472-99294d9a3acb",
 			"name": "pole_band",
 			"origin": [
 				0,
@@ -598,7 +598,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b13784f6-dfd1-4a45-a3e3-ceb58469c0af",
+			"uuid": "4c14b893-a104-46e9-87fe-49b8fe4469c0",
 			"name": "pole_band",
 			"origin": [
 				0,
@@ -681,7 +681,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "67d0c399-38f8-42e5-8855-a82af9a8c4c4",
+			"uuid": "8cde0427-08c2-4f52-b119-cb4730614a3c",
 			"name": "pole_root",
 			"origin": [
 				0,
@@ -764,7 +764,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "dffdc130-27e1-44e0-82f7-da159ab29bfd",
+			"uuid": "7f23c2cf-e0cc-4e32-8a3b-fb4b5447dec0",
 			"name": "evener",
 			"origin": [
 				0,
@@ -847,7 +847,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0a629ee6-e33e-4716-8a5d-94380133a3a1",
+			"uuid": "93992935-1c59-454a-9ab4-3735a1953239",
 			"name": "evener_2",
 			"origin": [
 				0,
@@ -930,7 +930,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0557f531-e3a8-426e-9fcd-6b53e0f8e9ff",
+			"uuid": "f501fe42-a292-4df8-95c1-be887b24f1e9",
 			"name": "evener_3",
 			"origin": [
 				0,
@@ -1013,7 +1013,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6c19b37f-ffa4-4992-849e-f91180f04913",
+			"uuid": "c7fb5062-fc1f-4362-97f2-986a767e1dfd",
 			"name": "evener_bolt",
 			"origin": [
 				0,
@@ -1096,7 +1096,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "154a4398-3851-46c9-bc24-5fcc1caeae61",
+			"uuid": "45d64732-b8d5-47c1-96d3-d29ae34c5642",
 			"name": "singletree",
 			"origin": [
 				0,
@@ -1179,7 +1179,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3d0d293e-1308-4cf6-b741-fcc2fabf1d8a",
+			"uuid": "4bc9aeed-ea19-405c-bf16-601a40f8a21e",
 			"name": "tree_link",
 			"origin": [
 				0,
@@ -1262,7 +1262,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7e261e40-1d57-4843-a565-c47d087009fa",
+			"uuid": "84ff4aaa-0869-45c8-8810-6e7d9902aed7",
 			"name": "tree_cap",
 			"origin": [
 				0,
@@ -1345,7 +1345,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9d175a61-886c-4991-889a-8f14d7ff49c1",
+			"uuid": "d3fbfb18-32ef-4a37-87cd-fd41898b1f68",
 			"name": "tree_cap",
 			"origin": [
 				0,
@@ -1428,7 +1428,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "16f95d3c-4591-424d-9c16-3e6a18fd92ff",
+			"uuid": "5efb7d2a-f578-4498-bbc3-fc32358b3f3b",
 			"name": "tree_cap_2",
 			"origin": [
 				0,
@@ -1511,7 +1511,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "1ddf508b-fdb1-4234-8328-7a9de5921b12",
+			"uuid": "2c6992d5-48de-4b6b-a8f8-c33be8b8dda2",
 			"name": "singletree",
 			"origin": [
 				0,
@@ -1594,7 +1594,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4078ab76-efae-419c-a76e-cdffda924c9e",
+			"uuid": "39863369-7df5-4378-bda1-5c72d6298972",
 			"name": "tree_link",
 			"origin": [
 				0,
@@ -1677,7 +1677,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "08acc5ec-6b28-4c60-b684-244f66891b6c",
+			"uuid": "4343335f-2eb7-4caf-9e35-bd93856ad7f0",
 			"name": "tree_cap",
 			"origin": [
 				0,
@@ -1760,7 +1760,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "86fe0cb2-2004-4407-afc2-e34ea66cfb83",
+			"uuid": "3f46c169-bf42-4722-9f13-1ad41ef5f5eb",
 			"name": "tree_cap_2",
 			"origin": [
 				0,
@@ -1843,7 +1843,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "34c98d36-614b-463a-ba95-8fe8f11c1d0d",
+			"uuid": "05044fd7-f2e8-41b5-8dd1-93890ab75aea",
 			"name": "tree_cap",
 			"origin": [
 				0,
@@ -1926,7 +1926,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "48b27eef-61d4-4db9-9bd1-1188672a5156",
+			"uuid": "fd3a2b53-200b-414f-8f8e-d524a4838409",
 			"name": "yoke_bar",
 			"origin": [
 				0,
@@ -2009,7 +2009,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0c4fac76-e968-4a5a-ac7c-969d51c7cbae",
+			"uuid": "687e9dcb-c0c1-47de-a3c9-52f0da4a20f7",
 			"name": "yoke_bar_2",
 			"origin": [
 				0,
@@ -2092,7 +2092,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b78f05be-55ad-4f8d-a034-c3979b67d85f",
+			"uuid": "a68f8b0f-0ec3-4d00-b44b-133578ab9f09",
 			"name": "yoke_bar_3",
 			"origin": [
 				0,
@@ -2175,7 +2175,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "38491236-364c-48c3-abe8-8e3b13f6034f",
+			"uuid": "eabdb6b6-8ece-4aad-b8f4-6e82fd0f501c",
 			"name": "yoke_cap",
 			"origin": [
 				0,
@@ -2258,7 +2258,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "50018f24-484c-4571-a076-8ae504848294",
+			"uuid": "f8802269-375c-4e02-85ce-e69715510072",
 			"name": "yoke_cap",
 			"origin": [
 				0,
@@ -2343,41 +2343,41 @@
 	],
 	"groups": [],
 	"outliner": [
-		"ee6073fa-b6d5-4d94-8a0b-00b5b0628321",
-		"7f11a71c-6192-4bc7-936e-3b1811e89f9d",
-		"26318258-a906-43ad-b14c-39a3800efbf5",
-		"e90dbd10-9115-456f-b27f-da52760e9ff6",
-		"75021a74-0b0e-4cc8-b112-2bbe0e52107c",
-		"60f0dac6-da3d-4f4e-bda1-82d24a254084",
-		"58e9dd17-9864-4db9-b457-8c20477ee782",
-		"b13784f6-dfd1-4a45-a3e3-ceb58469c0af",
-		"67d0c399-38f8-42e5-8855-a82af9a8c4c4",
-		"dffdc130-27e1-44e0-82f7-da159ab29bfd",
-		"0a629ee6-e33e-4716-8a5d-94380133a3a1",
-		"0557f531-e3a8-426e-9fcd-6b53e0f8e9ff",
-		"6c19b37f-ffa4-4992-849e-f91180f04913",
-		"154a4398-3851-46c9-bc24-5fcc1caeae61",
-		"3d0d293e-1308-4cf6-b741-fcc2fabf1d8a",
-		"7e261e40-1d57-4843-a565-c47d087009fa",
-		"9d175a61-886c-4991-889a-8f14d7ff49c1",
-		"16f95d3c-4591-424d-9c16-3e6a18fd92ff",
-		"1ddf508b-fdb1-4234-8328-7a9de5921b12",
-		"4078ab76-efae-419c-a76e-cdffda924c9e",
-		"08acc5ec-6b28-4c60-b684-244f66891b6c",
-		"86fe0cb2-2004-4407-afc2-e34ea66cfb83",
-		"34c98d36-614b-463a-ba95-8fe8f11c1d0d",
-		"48b27eef-61d4-4db9-9bd1-1188672a5156",
-		"0c4fac76-e968-4a5a-ac7c-969d51c7cbae",
-		"b78f05be-55ad-4f8d-a034-c3979b67d85f",
-		"38491236-364c-48c3-abe8-8e3b13f6034f",
-		"50018f24-484c-4571-a076-8ae504848294"
+		"18b87448-7302-474d-bdb0-fd9cd1937cf6",
+		"fd754cc6-e9fc-4d78-a0cb-fb117b075d84",
+		"609da94a-da18-479f-8d58-fa7e705eab0f",
+		"c739c544-0b4c-4153-ac9f-3c5f27eb705b",
+		"0e707da3-b46b-4e94-b2a0-2c13763e9a0f",
+		"de86fc1a-e076-4d56-ba7a-baeee511cbbf",
+		"c2f86189-ed62-42a3-b472-99294d9a3acb",
+		"4c14b893-a104-46e9-87fe-49b8fe4469c0",
+		"8cde0427-08c2-4f52-b119-cb4730614a3c",
+		"7f23c2cf-e0cc-4e32-8a3b-fb4b5447dec0",
+		"93992935-1c59-454a-9ab4-3735a1953239",
+		"f501fe42-a292-4df8-95c1-be887b24f1e9",
+		"c7fb5062-fc1f-4362-97f2-986a767e1dfd",
+		"45d64732-b8d5-47c1-96d3-d29ae34c5642",
+		"4bc9aeed-ea19-405c-bf16-601a40f8a21e",
+		"84ff4aaa-0869-45c8-8810-6e7d9902aed7",
+		"d3fbfb18-32ef-4a37-87cd-fd41898b1f68",
+		"5efb7d2a-f578-4498-bbc3-fc32358b3f3b",
+		"2c6992d5-48de-4b6b-a8f8-c33be8b8dda2",
+		"39863369-7df5-4378-bda1-5c72d6298972",
+		"4343335f-2eb7-4caf-9e35-bd93856ad7f0",
+		"3f46c169-bf42-4722-9f13-1ad41ef5f5eb",
+		"05044fd7-f2e8-41b5-8dd1-93890ab75aea",
+		"fd3a2b53-200b-414f-8f8e-d524a4838409",
+		"687e9dcb-c0c1-47de-a3c9-52f0da4a20f7",
+		"a68f8b0f-0ec3-4d00-b44b-133578ab9f09",
+		"eabdb6b6-8ece-4aad-b8f4-6e82fd0f501c",
+		"f8802269-375c-4e02-85ce-e69715510072"
 	],
 	"textures": [
 		{
-			"uuid": "7d24f6e5-796c-4de6-bc18-608990a0852f",
+			"uuid": "967920e4-ae44-4b2d-8854-4a56943e1373",
 			"name": "stripped_dark_oak_log.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEVSPydQPSZOPCVKOiRJOSRIOSRIOCRFNiM7MCDAZEHZAAAAhklEQVR42hXMuw7CIBgG0M9SwurSuHorrKYNymxi2pGQ+AIdnBHSwAOQ4GP7dzvTQfECtm8NfomvVl8N6kQYmUERp04OYkbRcn+/ESqX+HiVUUXAsB4JKu6WeJ5QL4Et0RFC043cJtSX6Bn3GcWrd8PThmSZPswEb+13C4ODT4Kep+vjo81/RBYi9o0OXaYAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/stripped_dark_oak_log.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2400,10 +2400,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "253a1600-e00c-4faa-b0cc-88b2314a8c9d",
+			"uuid": "e9826506-eca0-4993-90c1-310c9a9138aa",
 			"name": "steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAApklEQVR4nI1TwRHDIAxLfUzADIzZV14dkhm8Qnu6K5xi5AR9CLaxJRFe7/Pzdfej1nowsEf8DsgXFdxthJyNj7G21i5scPiOicXpqjg2XBgA0QMF1LCk6YEnFKO5vfdlWMkmP8WxoqHxFGaSecG10wP/F2dmRVkMU0GepA5zvii9T1fJNaZoj6vakWQqMQ7vGHz5E9VEpZv3y2PKNGcspoTYPcrJ8APmQH4bU5FCYQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/steel.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2426,10 +2426,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "a532c9d7-9bf7-4337-8679-5d9f6938b9fc",
+			"uuid": "3ee264ff-1d23-40aa-8ba6-d0840a82778d",
 			"name": "gunmetal.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nI1SsQpCQQyr5S3qoDiJ4A84uPj/XyOIk+igjkoO8gixp2a6a69Nmutktz+8prN5KJ6Pe6w32zifju2OPGI8A4vlKm7XSwxeDKAYSc3pmc2A/KiOGJn/QUKKy1fJzor3VINYQqqCyZ5kfY9Rs5KFAjCpcXhMIDeaGAVoYg/MtRFCuqqJOitjPhLy6TMyoSzuiY4z+C+4F9We6HiJCw1hkbKqmRXSTUGR7oFvZNkgZHY/99gZbw2++VCx6w+1VXbHf6HcA2dTVa6QxuL9GzHahs5LfXXIAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/gunmetal.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2452,10 +2452,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "4e8bbc5b-195e-4041-88fc-f2f8415b3923",
+			"uuid": "cf454d72-4fbe-46e5-8d94-43d0ad50add5",
 			"name": "dark_oak_planks.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAFVBMVEVTOBpPMhhJLxc+KRI6JBEwHg4pGgyUw7h6AAAAcElEQVR42g3CARXDIAwFwM/DAAk1kGQCVoKDDQeAA+JfQnvvwAV4XyD9CSk5hMS8yYUxR6wTG+WLjKQ3hFtvQgwX/RCbI9aIWHOjJMWrgonMzTqSuqt6RcwRZ+xALqkiJ0DJ7WZWWONO5o6zz3+ciAdixhUFVj2uwQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/dark_oak_planks.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2478,10 +2478,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "a2e6f1cd-baa5-464a-87dd-925eb3b64f84",
+			"uuid": "8ae773c5-68ef-4db2-bb7e-5b7503c018d8",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2510,7 +2510,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

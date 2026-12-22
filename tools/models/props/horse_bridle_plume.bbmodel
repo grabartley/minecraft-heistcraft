@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "28b5a203-4f76-494f-b503-b72cd1a4944f",
+			"uuid": "f74e1a9b-4646-4e1d-8e4f-c6e20da1bbca",
 			"name": "plume_stem",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6595dcdd-c81c-47c8-b474-960e7d6629c2",
+			"uuid": "8028c0fb-87c2-4d57-aecf-6d93e5a5cd66",
 			"name": "plume",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0b39a196-0917-43a0-93a6-8cb69cc48815",
+			"uuid": "49d14458-ed6a-4cf3-947e-aaa286cc3d9d",
 			"name": "plume_tip",
 			"origin": [
 				0,
@@ -268,16 +268,16 @@
 	],
 	"groups": [],
 	"outliner": [
-		"28b5a203-4f76-494f-b503-b72cd1a4944f",
-		"6595dcdd-c81c-47c8-b474-960e7d6629c2",
-		"0b39a196-0917-43a0-93a6-8cb69cc48815"
+		"f74e1a9b-4646-4e1d-8e4f-c6e20da1bbca",
+		"8028c0fb-87c2-4d57-aecf-6d93e5a5cd66",
+		"49d14458-ed6a-4cf3-947e-aaa286cc3d9d"
 	],
 	"textures": [
 		{
-			"uuid": "88e5a1cd-a65d-4647-b2e8-40b4abfe5aa3",
+			"uuid": "3a463770-3282-4be6-96a4-7e0d9876080e",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -300,10 +300,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "79381924-7452-4998-8f59-bf338c6568ae",
+			"uuid": "b5de3ddd-fe06-45f6-bfc7-eed3867e7ca9",
 			"name": "red_wool.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAbFBMVEW4NCyvLiavLSWuLSWtLCSsLCSsKySrKySqKyOpKiOoKiOnKSOmKSKlKCKkKCKjJyKiJyKhJyKfJiGdJSGcJSGbJCGaJCGZJCGYIyGXIyGWIyGVIiGUIiCTIiCSIiCSISCRISCQISCPICCOICAm0KgWAAAAxUlEQVR42g3FW2KDIBAF0JvUgSoPZQBHwKjQ/e+xOT8HTT6N51qc6WcI5wP2gDYpt6fkv1siNOX4pi0bsvYF48GyUBammohYoOBj5Xnp4wjlmuez4+6V6mhSh+SntB3A78Icg4ZLgNkg8s2RamUh5ycFY+9DuSpHLg+nz4Uj7Xr0tFYPRAtATcaAjJt0Dp5PxlnXVWS2rR6+991DZHT1vgbPwQL+gXUvKBPyiJZiJOD9w4mCX6DLsVlpeKramtArilOtavoHGXsQkBhgHNAAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/red_wool.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -332,7 +332,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

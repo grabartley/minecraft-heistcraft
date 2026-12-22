@@ -2,9 +2,17 @@
 
 These are the Blockbench projects for the heist props. [ADR 0099](../../../docs/adr/0099-heist-props-are-plain-models-in-parts.md) says why they are plain models in parts.
 
-Each project exports to one JSON file under `src/main/resources/assets/heistcraft/models/`. Edit the project with the bbmodel MCP, then export it with `bbmodel_export_java_block`, version `1.9.0`. Write vanilla textures with the `minecraft:` prefix. `HeistPropModelsTest` checks the result.
+Each project exports to one JSON file under `src/main/resources/assets/heistcraft/models/`. To change one:
 
-All numbers below are in model units, 16 to a block. North is the front of every model. A position is where the model's 8, 8, 8 goes.
+1. Copy the project into the bbmodel MCP workspace, `~/blockbench`. The MCP refuses files outside it.
+2. Edit the copy, then export it with `bbmodel_export_java_block`, version `1.9.0`.
+3. In the JSON, write vanilla textures with the `minecraft:` prefix.
+4. In the project, blank each texture's `path`, because it holds a path on your own computer. The images are stored inside the project.
+5. Copy both files back.
+
+`HeistPropAssetsTest` checks that every project matches its JSON, and that the JSON fits what the game allows. It finds the projects by listing this folder.
+
+All numbers below are in model units, 16 to a block. North is the front of every model. A position is where the model's 8, 8, 8 goes. Block models without a position sit in their block as they are.
 
 ## Blocks
 
@@ -18,13 +26,13 @@ These export to `models/block/`. A project ending in `_item` exports to `models/
 | Gun Rack | `gun_rack` | Eight upright slots, centred on x 1.875 and then every 1.75 |
 | Planning Table | `planning_table` | |
 | Safe House Bed | `safe_house_bed_head`, `safe_house_bed_foot` | The head block is north of the foot block |
-| Museum relic case | `relic_case_bottom`, `relic_case_top`, `relic_case_top_open` | The top needs the cutout render layer for its glass. The relic lies on the gold plate, at y 1.9 of the top block |
+| Museum relic case | `relic_case_bottom`, `relic_case_top`, `relic_case_top_open` | The top needs the cutout render layer for its glass. The relic lies on the gold plate, at y 1.9 of the top block. In `relic_case_top_open` the door is ajar and the empty plate has sunk to y 1.5 |
 | Combination safe | `combination_safe`, `combination_safe_door`, `combination_safe_dial`, `combination_safe_handle` | See below |
-| Ledger Eye | `ledger_eye`, `ledger_eye_head`, `ledger_eye_head_off` | The bracket hangs on the wall to its south. The head turns about 8, 8, 8 |
+| Ledger Eye | `ledger_eye`, `ledger_eye_yoke`, `ledger_eye_head`, `ledger_eye_head_off` | The bracket hangs on the wall to its south. The yoke and the head sweep together about the y axis through 8, 8, 8, up to 45 degrees each way. Only the head tilts, about the x axis through the same point, up to 30 degrees each way |
 
 ### Combination Safe
 
-The body is hollow. The door sits in the same space as the body and turns about x 14.4, z 1.5. The dial and the handle are full size models, so that their detail fits the grid, and are drawn smaller on the door. Both spin about their z axis and move with the door.
+The body is hollow. The door sits in the same space as the body and turns about x 14.4, z 1.5. It swings out to the north, which is a negative turn about the y axis. The dial and the handle are full size models, so that their detail fits the grid, and are drawn smaller on the door. Both spin about their z axis and move with the door.
 
 | Part | Position | Scale |
 |---|---|---|
@@ -39,7 +47,7 @@ These export to `models/entity/`. The renderer loads them as extra models.
 
 ### Tax Wagon
 
-The ground is y 0. Wheels spin about their x axis.
+The ground is y 0. Wheels spin about their x axis. Draw the whole wagon at 1.25 times its size, positions included, so that it stands well beside vanilla horses. Each horse then stands 16.25 to the side of the pole, with its middle 59 in front of the wagon's.
 
 | Part | Position | Turns |
 |---|---|---|

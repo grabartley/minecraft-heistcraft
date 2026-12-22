@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "f297fec6-fa41-44f0-9b54-31fb4ca6ef5d",
+			"uuid": "d03184c3-73dc-4712-9707-2ca61c0f54be",
 			"name": "face",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "20bcce27-478d-4d18-b33b-56e3c3a7d331",
+			"uuid": "59829276-fe6b-4ce9-af14-1709867ebd61",
 			"name": "face",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "92d67600-c4d6-4d4f-85f9-e20b39d0775c",
+			"uuid": "8e011f5c-26fd-407c-9459-c29c4a174876",
 			"name": "face",
 			"origin": [
 				0,
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6c2d2f82-569c-40f7-a3d1-28f77cc39798",
+			"uuid": "8943ed69-5ec6-47f2-a258-4b3deccb0f2c",
 			"name": "face",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "018bcc41-7db9-4d5d-961d-642783cdeef2",
+			"uuid": "13a86313-9934-4ec1-8ce0-1116462b1b81",
 			"name": "face",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6b237555-44b7-46cd-ab41-af3cd9232e52",
+			"uuid": "82475fd7-4a80-4a91-8a6d-ffac41c8fb88",
 			"name": "knob",
 			"origin": [
 				0,
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "cd91cd73-c73a-4e52-ab70-1ba9ebf0efd9",
+			"uuid": "906ba6e6-c565-4652-9706-072056341e3e",
 			"name": "knob_turned",
 			"origin": [
 				8,
@@ -604,7 +604,7 @@
 			"rotation_axis": "z"
 		},
 		{
-			"uuid": "b0c6067e-8779-4470-9c41-cee2b574cb39",
+			"uuid": "5d11abb4-6097-4885-a3e5-92c1dea7e489",
 			"name": "knob_cap",
 			"origin": [
 				0,
@@ -689,21 +689,21 @@
 	],
 	"groups": [],
 	"outliner": [
-		"f297fec6-fa41-44f0-9b54-31fb4ca6ef5d",
-		"20bcce27-478d-4d18-b33b-56e3c3a7d331",
-		"92d67600-c4d6-4d4f-85f9-e20b39d0775c",
-		"6c2d2f82-569c-40f7-a3d1-28f77cc39798",
-		"018bcc41-7db9-4d5d-961d-642783cdeef2",
-		"6b237555-44b7-46cd-ab41-af3cd9232e52",
-		"cd91cd73-c73a-4e52-ab70-1ba9ebf0efd9",
-		"b0c6067e-8779-4470-9c41-cee2b574cb39"
+		"d03184c3-73dc-4712-9707-2ca61c0f54be",
+		"59829276-fe6b-4ce9-af14-1709867ebd61",
+		"8e011f5c-26fd-407c-9459-c29c4a174876",
+		"8943ed69-5ec6-47f2-a258-4b3deccb0f2c",
+		"13a86313-9934-4ec1-8ce0-1116462b1b81",
+		"82475fd7-4a80-4a91-8a6d-ffac41c8fb88",
+		"906ba6e6-c565-4652-9706-072056341e3e",
+		"5d11abb4-6097-4885-a3e5-92c1dea7e489"
 	],
 	"textures": [
 		{
-			"uuid": "2c867252-6d74-4591-9720-bb688c11b9b7",
+			"uuid": "eec9708a-00fe-45da-bb28-df6d82fcb5ea",
 			"name": "safe_dial.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACPklEQVR4nMVXS0oDQRCdHrMR/BERkRA04NqVK0+gWXgP0QsEsshC8AKKKxciegDB6AGMK48giAsREV1owJVEavCNz56qyUzG6INkhunueq+qq6u7XaW60AtyoPv2mto+Nj6Rx1xQyks6O1eJ309HP6Ln+vtI/O3x4T6XmDALuZDKr7W9E33b2NxK9MM36YP+/aKVKkAGg1wjhPf+OwuCiDQhoUXOHu/v7UYG+enD6oOIWCKcn4QgZ080QuD66jxYXllT2/yxkh9+XjgWwORphvOCbfkiSpZqGWCJWK3XVaKLdjuVXGy3mg09Al3ynkPHBkDcueyoAu5ub6JneXpGJYdNjoITAZzt1nwLuUWsCYEIH+CAiJAbkcFFyAXztcXg5fnJJGc4RICXXBHyfpGIC1azEUWghPCDuN+yKwK2LZwyDW5yqtzjasfkRby3osA8IiDOgWF5rYG5QqvhL8gFcSGSNcuQ9XtydBhl9G/Aty+o1pa+BQjhMBNQK0iCeAq09T8sMJfDKuBGVigFZdBp0FaAvzuWpBjIi1WIfhNcaVGIHO8FmspBo2BVQX9DCq0ODDGEnW5QcmuvCeUP08Dl2F8+EJEmBO28HbNzEJHYjoMvYFPSzgIMbaeDyCwHEj4Ruf8+koXcEVMhYNX9jFvAWIs8IcAXwUkJY2mC/D6cdBq5IHEsB3CO56MaP0EgETg4PvtByE84Y13TQssbGeCvDgZ/s9rhddod0WW5HVuXU4GfrHkvp5kEWGI05L2efwLCzLzdPtiwiQAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/block/safe_dial.png",
+			"path": "",
 			"width": 32,
 			"height": 32,
 			"uv_width": 16,
@@ -726,10 +726,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "19eb8b62-92bd-42c1-9df6-ff13bf2aadd1",
+			"uuid": "4d17b07e-f020-452c-93f9-7bd3819098f5",
 			"name": "gunmetal.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nI1SsQpCQQyr5S3qoDiJ4A84uPj/XyOIk+igjkoO8gixp2a6a69Nmutktz+8prN5KJ6Pe6w32zifju2OPGI8A4vlKm7XSwxeDKAYSc3pmc2A/KiOGJn/QUKKy1fJzor3VINYQqqCyZ5kfY9Rs5KFAjCpcXhMIDeaGAVoYg/MtRFCuqqJOitjPhLy6TMyoSzuiY4z+C+4F9We6HiJCw1hkbKqmRXSTUGR7oFvZNkgZHY/99gZbw2++VCx6w+1VXbHf6HcA2dTVa6QxuL9GzHahs5LfXXIAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/gunmetal.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -752,10 +752,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "aa93d3ac-7692-46b9-a0f0-d21fe31aee27",
+			"uuid": "7ff96474-211a-480e-90da-b11cf785d77d",
 			"name": "knurl.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnklEQVR4nGP0Coz4/+TRAwYQkJFTYCCVzfTh/TuGj+/fwSVIZTN9+fyJQVvfiOHqxXNgU0llMxLrhTs3rzFwcHKR74WfP37Q2As8vHwMAoJCYFN/fP/GoKKuRVosCEA1g9gwzRTFAg8vH3Vj4cP7dwwgy8iOhaePHtApId25eY1BREwCHqgEYwFbgkGOEZj/ccYCMU7F502iYwFXjAAAlk9nNZis3n0AAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/knurl.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -778,10 +778,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "f02ddd0a-265d-41e0-8387-8a64bef612c2",
+			"uuid": "a256884b-0f94-425a-ba37-ac4abaebc15a",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -811,7 +811,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

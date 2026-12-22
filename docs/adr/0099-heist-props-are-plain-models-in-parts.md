@@ -13,13 +13,13 @@ GeckoLib was the other choice for the wagon and the carts. Its models draw one t
 
 **Every prop is a plain JSON model with `elements`, the wagon and carts included.** Blocks sit in `models/block/`. Parts drawn by an entity renderer sit in `models/entity/`, and the renderer loads them as extra baked models. Vanilla materials draw vanilla textures by name.
 
-**A part that moves on its own is its own model.** That is each wheel, the wagon's pole, the safe's door, dial and handle, the Ledger Eye's head and the bridle. Wheels, dial and handle are centred on 8, 8, 8, so code turns them about the middle of the block and then moves them into place.
+**A part that moves on its own is its own model.** That is each wheel, the wagon's pole, the safe's door, dial and handle, the Ledger Eye's yoke and head, and the bridle and its plume. Wheels, dial and handle are centred on 8, 8, 8, so code turns them about the middle of the block and then moves them into place.
 
 **A change of state is a second model, not a moving part,** when nothing has to be seen between the two: the Plan Board with a plan, the empty relic case and the Ledger Eye switched off.
 
 **North is the front of every model.** Blockstates and renderers turn it from there.
 
-**The sources are Blockbench projects in `tools/models/props/`.** The [README there](../../tools/models/props/README.md) lists every file with its pivot, position and scale.
+**The sources are Blockbench projects in `tools/models/props/`.** The [README there](../../tools/models/props/README.md) lists every file, and gives the position, pivot and scale of each part that is not drawn exactly where its block stands.
 
 ## Consequences
 
@@ -27,4 +27,4 @@ GeckoLib was the other choice for the wagon and the carts. Its models draw one t
 - A plain model cannot play a Blockbench clip. Wheels, dial and pole only turn about one point, so the code can turn them. A prop that needs a real animation would need another format.
 - A model has to stay between -16 and 32 on each axis, so the pole is a separate model placed in front of the wagon.
 - The coach is about 300 cubes, far more than a door may use. It is drawn by an entity, few at a time, and not baked into a chunk.
-- `HeistPropModelsTest` checks each file's limits, texture slots and source. It cannot check that a vanilla texture name exists, as [ADR 0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) records.
+- `HeistPropAssetsTest` checks each file's limits and texture slots, and that its cubes match its Blockbench project. It cannot check that a vanilla texture name exists, as [ADR 0040](0040-a-style-may-draw-vanilla-textures-by-reference.md) records.

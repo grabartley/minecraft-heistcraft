@@ -220,11 +220,11 @@ class VanillaMaterialTexturesTest {
         definition -> models.addAll(DoorStyleResources.forDefinition(definition).leafPieces()));
     ModHatches.DEFINITIONS.forEach(
         definition -> models.addAll(new DoorStyleResources(definition.name(), null).leafPieces()));
-    models.addAll(HeistPropModelsTest.models().toList());
+    models.addAll(HeistPropAssetsTest.models().toList());
     return models.stream();
   }
 
-  private static JsonObject modelAt(final Path file) throws IOException {
+  static JsonObject modelAt(final Path file) throws IOException {
     return new Gson().fromJson(Files.readString(file), JsonObject.class);
   }
 
@@ -256,7 +256,7 @@ class VanillaMaterialTexturesTest {
     };
   }
 
-  private static Stream<JsonElement> elementsOf(final JsonObject model) {
+  static Stream<JsonElement> elementsOf(final JsonObject model) {
     final JsonArray elements = model.getAsJsonArray("elements");
     return elements == null ? Stream.empty() : elements.asList().stream();
   }

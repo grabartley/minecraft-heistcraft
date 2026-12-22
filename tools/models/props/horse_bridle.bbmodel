@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "c4b1dedc-bd16-4139-8d6d-7ed3c3c13502",
+			"uuid": "8e7a9cec-c471-44e1-b12c-dd28ae031dec",
 			"name": "cheek",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e22ff2a0-ece1-4fac-bd98-dd38ff7f5123",
+			"uuid": "9524c1d2-252d-4359-bc8a-7f4f56c4e37c",
 			"name": "blinker",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "901f0920-f44d-4002-81c6-da600bf97ed8",
+			"uuid": "b7438580-9ef4-4c25-9730-2905bda98f0c",
 			"name": "rosette",
 			"origin": [
 				0,
@@ -198,7 +198,7 @@
 				-3
 			],
 			"to": [
-				4.95,
+				4.9,
 				31.3,
 				-1.9
 			],
@@ -206,7 +206,7 @@
 			"faces": {
 				"north": {
 					"uv": [
-						11.05,
+						11.1,
 						0.7,
 						11.7,
 						1.8
@@ -226,7 +226,7 @@
 					"uv": [
 						4.3,
 						0.7,
-						4.95,
+						4.9,
 						1.8
 					],
 					"texture": 1
@@ -244,7 +244,7 @@
 					"uv": [
 						4.3,
 						13,
-						4.95,
+						4.9,
 						14.1
 					],
 					"texture": 1
@@ -253,7 +253,7 @@
 					"uv": [
 						4.3,
 						1.9,
-						4.95,
+						4.9,
 						3
 					],
 					"texture": 1
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8e9e4b56-6739-4094-b2fd-fed7ad4db8bd",
+			"uuid": "4f55c8a6-b982-4d56-9cd1-c639f5b4f109",
 			"name": "cheek",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f3ab1258-d981-4c9f-b429-438d8cead82d",
+			"uuid": "4b9b494b-3970-4d7d-bdd3-7c4f4e337119",
 			"name": "blinker",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0048ddb3-c848-4d41-b8d5-07c0d2963402",
+			"uuid": "b05f8e42-8eba-45a1-84d1-a3a852da8343",
 			"name": "rosette",
 			"origin": [
 				0,
@@ -442,7 +442,7 @@
 			"color": 5,
 			"type": "cube",
 			"from": [
-				11.05,
+				11.1,
 				30.2,
 				-3
 			],
@@ -457,7 +457,7 @@
 					"uv": [
 						4.3,
 						0.7,
-						4.95,
+						4.9,
 						1.8
 					],
 					"texture": 1
@@ -473,7 +473,7 @@
 				},
 				"south": {
 					"uv": [
-						11.05,
+						11.1,
 						0.7,
 						11.7,
 						1.8
@@ -491,7 +491,7 @@
 				},
 				"up": {
 					"uv": [
-						11.05,
+						11.1,
 						13,
 						11.7,
 						14.1
@@ -500,7 +500,7 @@
 				},
 				"down": {
 					"uv": [
-						11.05,
+						11.1,
 						1.9,
 						11.7,
 						3
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "87b90931-4b89-43c8-b3aa-e43bcd816124",
+			"uuid": "6a2bf914-fd11-456f-bb59-4a762c68a356",
 			"name": "crown",
 			"origin": [
 				0,
@@ -598,7 +598,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "781a8a91-a0a2-4972-9b46-80dbbb2269e3",
+			"uuid": "c52be3c1-d349-4545-bc63-59b1583bc533",
 			"name": "browband",
 			"origin": [
 				0,
@@ -681,7 +681,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ad5da886-b091-496a-9342-db96043599c6",
+			"uuid": "b5a180c7-eb0c-4d39-9fb5-102883c855e1",
 			"name": "throat",
 			"origin": [
 				0,
@@ -764,7 +764,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "11e84657-6c2e-4abb-a2c1-75350310036c",
+			"uuid": "e7e28aea-978c-48c8-b8f6-8176ffe626f3",
 			"name": "noseband_top",
 			"origin": [
 				0,
@@ -847,7 +847,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "319b6968-811f-4fac-afcf-e085f8a2ea7b",
+			"uuid": "f58f7fcd-d32a-46a5-b405-d8ce7109c69b",
 			"name": "noseband_foot",
 			"origin": [
 				0,
@@ -930,7 +930,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "ef563213-6208-4193-918d-a4ddb8f1ec06",
+			"uuid": "8e9ccde8-d0dd-427d-a56a-b3d764d66e1d",
 			"name": "noseband_side",
 			"origin": [
 				0,
@@ -1013,7 +1013,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "08f6d573-adbd-42d0-9eee-1bb8e375b123",
+			"uuid": "6b54b886-5a5e-4227-b2bb-843bf597bcaa",
 			"name": "cheek_strap",
 			"origin": [
 				0,
@@ -1096,7 +1096,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "8d907187-db9f-4a7b-ba20-059dfb8d7752",
+			"uuid": "0261c391-c474-46e6-bb9a-43f446fc761e",
 			"name": "noseband_side",
 			"origin": [
 				0,
@@ -1179,7 +1179,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e2ac827f-76cd-43d1-ac2a-0ec59ff89e97",
+			"uuid": "069973b6-5d10-4393-87f1-76a86abe24e1",
 			"name": "cheek_strap",
 			"origin": [
 				0,
@@ -1262,7 +1262,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "dd2f4ca7-b745-4b78-acaf-17b11b35344a",
+			"uuid": "57c6b6c7-18e3-4271-b336-73914aa7fccb",
 			"name": "bit_ring",
 			"origin": [
 				0,
@@ -1345,7 +1345,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "45a0692e-44b9-4dfb-8bba-3c91fbb3c07a",
+			"uuid": "7de7cfbb-d010-4517-8a02-893696b7c054",
 			"name": "bit_ring",
 			"origin": [
 				0,
@@ -1428,7 +1428,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e4a86917-1993-4310-9253-2452a0ec4166",
+			"uuid": "75bbc432-b713-4b1c-abc4-1004415f8042",
 			"name": "plume_cup",
 			"origin": [
 				0,
@@ -1513,31 +1513,31 @@
 	],
 	"groups": [],
 	"outliner": [
-		"c4b1dedc-bd16-4139-8d6d-7ed3c3c13502",
-		"e22ff2a0-ece1-4fac-bd98-dd38ff7f5123",
-		"901f0920-f44d-4002-81c6-da600bf97ed8",
-		"8e9e4b56-6739-4094-b2fd-fed7ad4db8bd",
-		"f3ab1258-d981-4c9f-b429-438d8cead82d",
-		"0048ddb3-c848-4d41-b8d5-07c0d2963402",
-		"87b90931-4b89-43c8-b3aa-e43bcd816124",
-		"781a8a91-a0a2-4972-9b46-80dbbb2269e3",
-		"ad5da886-b091-496a-9342-db96043599c6",
-		"11e84657-6c2e-4abb-a2c1-75350310036c",
-		"319b6968-811f-4fac-afcf-e085f8a2ea7b",
-		"ef563213-6208-4193-918d-a4ddb8f1ec06",
-		"08f6d573-adbd-42d0-9eee-1bb8e375b123",
-		"8d907187-db9f-4a7b-ba20-059dfb8d7752",
-		"e2ac827f-76cd-43d1-ac2a-0ec59ff89e97",
-		"dd2f4ca7-b745-4b78-acaf-17b11b35344a",
-		"45a0692e-44b9-4dfb-8bba-3c91fbb3c07a",
-		"e4a86917-1993-4310-9253-2452a0ec4166"
+		"8e7a9cec-c471-44e1-b12c-dd28ae031dec",
+		"9524c1d2-252d-4359-bc8a-7f4f56c4e37c",
+		"b7438580-9ef4-4c25-9730-2905bda98f0c",
+		"4f55c8a6-b982-4d56-9cd1-c639f5b4f109",
+		"4b9b494b-3970-4d7d-bdd3-7c4f4e337119",
+		"b05f8e42-8eba-45a1-84d1-a3a852da8343",
+		"6a2bf914-fd11-456f-bb59-4a762c68a356",
+		"c52be3c1-d349-4545-bc63-59b1583bc533",
+		"b5a180c7-eb0c-4d39-9fb5-102883c855e1",
+		"e7e28aea-978c-48c8-b8f6-8176ffe626f3",
+		"f58f7fcd-d32a-46a5-b405-d8ce7109c69b",
+		"8e9ccde8-d0dd-427d-a56a-b3d764d66e1d",
+		"6b54b886-5a5e-4227-b2bb-843bf597bcaa",
+		"0261c391-c474-46e6-bb9a-43f446fc761e",
+		"069973b6-5d10-4393-87f1-76a86abe24e1",
+		"57c6b6c7-18e3-4271-b336-73914aa7fccb",
+		"7de7cfbb-d010-4517-8a02-893696b7c054",
+		"75bbc432-b713-4b1c-abc4-1004415f8042"
 	],
 	"textures": [
 		{
-			"uuid": "cd2a2f10-d5c0-444d-a0ed-27c58273e00d",
+			"uuid": "75dd869e-fb84-4f1e-a96e-fb8e784ce71d",
 			"name": "leather.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR4nKVSsQoCMQw9SxAR4XRycHPyL/wgf9jRxeFctCJSXDwSeUdIU6/og9K0TR55r5kc9tt3M4LVYib79ZGyt8CP8fkaLjjGArxCgPixnU+HCx1rlEhC8ydCTVIXkyx4AfA51BCs20/h8XzLZFFtqyBhaIOp+QHaaPr231rz6C90MYlGnajPTMY5FuRptG7DPJ3jSrBgotPl7hYC5M25jmEYnLeTKqPswRpYGnGRUOpCm+bNAZMKQamL3WaZEVsZPc2TZlbPWB62AAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/block/leather.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1560,10 +1560,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "20e2d682-3c28-4fad-96b2-9dfe7a6bec17",
+			"uuid": "e6ed9be3-5877-4d4e-bf65-599281886588",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1592,7 +1592,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

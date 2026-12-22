@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "36369503-9489-46aa-9ea8-03f65996fbea",
+			"uuid": "b1d6b696-7f9c-4d77-bf22-7fa822153c3d",
 			"name": "wall_plate",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e9293a49-4a7b-49c8-9a06-a9d89bbb01fd",
+			"uuid": "56da1640-1586-4f10-a2f3-afc01131bdb0",
 			"name": "wall_plate_2",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "7faaa920-cfe5-4380-9df1-afc4b94d17a3",
+			"uuid": "72c70fd2-3490-4ec7-8c13-54df433be658",
 			"name": "wall_plate_3",
 			"origin": [
 				0,
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4bfe2eaf-4dc7-43bb-a5b6-a6c015a409d5",
+			"uuid": "1a0dbce0-dd7c-4c12-9883-de6ecc20c026",
 			"name": "wall_plate_4",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "75f4b795-0f87-4a06-98d9-939021f33f32",
+			"uuid": "617cb3b6-5f8f-431e-b51a-bcd73cda3c43",
 			"name": "wall_plate_trim",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c4bab826-194c-4101-8c5e-70e10aa05daa",
+			"uuid": "8adc14ec-720b-4d23-92bf-02cdf90c389e",
 			"name": "wall_plate_field",
 			"origin": [
 				0,
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3aab0ba5-11d4-4692-80dc-5a9df1431cb2",
+			"uuid": "a0f81d35-2ced-4eec-9f43-545da41e4fbd",
 			"name": "stud",
 			"origin": [
 				0,
@@ -598,7 +598,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9597ad14-b6db-47a2-93dc-2984ae9ce0d2",
+			"uuid": "74a72572-b61b-4b4a-8e2d-7dea387c973b",
 			"name": "stud",
 			"origin": [
 				0,
@@ -681,7 +681,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "cd645320-7c20-4966-80a8-5e1df8ddae0c",
+			"uuid": "6b8c5b67-c3ac-4ae6-b208-fb4333b47414",
 			"name": "stud",
 			"origin": [
 				0,
@@ -764,7 +764,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "c63c2717-10f5-4e07-85d6-bb85921693f5",
+			"uuid": "d55229e7-63aa-4660-b4fb-7445736faef8",
 			"name": "stud",
 			"origin": [
 				0,
@@ -847,7 +847,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "bcd57df9-a72a-40d6-8c39-71999553d923",
+			"uuid": "20a0f93c-ac47-41c3-8943-b32deb8bdfc8",
 			"name": "arm",
 			"origin": [
 				0,
@@ -859,11 +859,11 @@
 			"from": [
 				7,
 				1.6,
-				8.8
+				6.8
 			],
 			"to": [
 				9,
-				3,
+				2.8,
 				15
 			],
 			"box_uv": false,
@@ -871,7 +871,7 @@
 				"north": {
 					"uv": [
 						7,
-						13,
+						13.2,
 						9,
 						14.4
 					],
@@ -880,8 +880,8 @@
 				"east": {
 					"uv": [
 						1,
-						13,
-						7.2,
+						13.2,
+						9.2,
 						14.4
 					],
 					"texture": 3
@@ -889,7 +889,7 @@
 				"south": {
 					"uv": [
 						7,
-						13,
+						13.2,
 						9,
 						14.4
 					],
@@ -897,8 +897,8 @@
 				},
 				"west": {
 					"uv": [
-						8.8,
-						13,
+						6.8,
+						13.2,
 						15,
 						14.4
 					],
@@ -907,7 +907,7 @@
 				"up": {
 					"uv": [
 						7,
-						8.8,
+						6.8,
 						9,
 						15
 					],
@@ -918,7 +918,7 @@
 						7,
 						1,
 						9,
-						7.2
+						9.2
 					],
 					"texture": 3
 				}
@@ -930,7 +930,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5866aa7a-ca24-4b9a-876d-de3e16fc01a0",
+			"uuid": "b75ddb6a-1c6f-4c00-b8cb-ad67101f7c60",
 			"name": "arm_root",
 			"origin": [
 				0,
@@ -947,7 +947,7 @@
 			"to": [
 				9.6,
 				4.4,
-				15
+				14.9
 			],
 			"box_uv": false,
 			"faces": {
@@ -962,7 +962,7 @@
 				},
 				"east": {
 					"uv": [
-						1,
+						1.1,
 						11.6,
 						2.8,
 						14.8
@@ -982,7 +982,7 @@
 					"uv": [
 						13.2,
 						11.6,
-						15,
+						14.9,
 						14.8
 					],
 					"texture": 3
@@ -992,14 +992,14 @@
 						6.4,
 						13.2,
 						9.6,
-						15
+						14.9
 					],
 					"texture": 3
 				},
 				"down": {
 					"uv": [
 						6.4,
-						1,
+						1.1,
 						9.6,
 						2.8
 					],
@@ -1013,7 +1013,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "db80ee81-5982-4418-a355-749919f8d64d",
+			"uuid": "978ebc63-4773-4eec-b980-007b790b4921",
 			"name": "yoke_foot",
 			"origin": [
 				0,
@@ -1024,12 +1024,12 @@
 			"type": "cube",
 			"from": [
 				3.6,
-				1.4,
+				0.4,
 				7
 			],
 			"to": [
 				12.4,
-				2.6,
+				1.6,
 				9
 			],
 			"box_uv": false,
@@ -1037,36 +1037,36 @@
 				"north": {
 					"uv": [
 						3.6,
-						13.4,
+						14.4,
 						12.4,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
 				"east": {
 					"uv": [
 						7,
-						13.4,
+						14.4,
 						9,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
 				"south": {
 					"uv": [
 						3.6,
-						13.4,
+						14.4,
 						12.4,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
 				"west": {
 					"uv": [
 						7,
-						13.4,
+						14.4,
 						9,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1096,7 +1096,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a55d61cd-3d84-4ec8-8571-00264e96c86c",
+			"uuid": "5c6a8d2a-32e9-4eb2-b68e-d0985aeb6eb5",
 			"name": "yoke_post",
 			"origin": [
 				0,
@@ -1107,12 +1107,12 @@
 			"type": "cube",
 			"from": [
 				7.2,
-				1,
+				0,
 				7.2
 			],
 			"to": [
 				8.8,
-				1.4,
+				0.4,
 				8.8
 			],
 			"box_uv": false,
@@ -1120,36 +1120,36 @@
 				"north": {
 					"uv": [
 						7.2,
-						14.6,
+						15.6,
 						8.8,
-						15
+						16
 					],
 					"texture": 3
 				},
 				"east": {
 					"uv": [
 						7.2,
-						14.6,
+						15.6,
 						8.8,
-						15
+						16
 					],
 					"texture": 3
 				},
 				"south": {
 					"uv": [
 						7.2,
-						14.6,
+						15.6,
 						8.8,
-						15
+						16
 					],
 					"texture": 3
 				},
 				"west": {
 					"uv": [
 						7.2,
-						14.6,
+						15.6,
 						8.8,
-						15
+						16
 					],
 					"texture": 3
 				},
@@ -1179,7 +1179,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "fa2e4a48-aadc-4a13-989e-b51c6f969655",
+			"uuid": "3030f45b-38e7-42cd-9309-c788596cbc36",
 			"name": "yoke_left",
 			"origin": [
 				0,
@@ -1190,7 +1190,7 @@
 			"type": "cube",
 			"from": [
 				2.4,
-				1.4,
+				0.4,
 				7
 			],
 			"to": [
@@ -1205,7 +1205,7 @@
 						12.4,
 						7,
 						13.6,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1214,7 +1214,7 @@
 						7,
 						7,
 						9,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1223,7 +1223,7 @@
 						2.4,
 						7,
 						3.6,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1232,7 +1232,7 @@
 						7,
 						7,
 						9,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1262,7 +1262,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "24a1682a-dd29-4303-81bc-7a9e87b0c8b8",
+			"uuid": "db387aec-bc6b-4953-a36b-50ed150095ee",
 			"name": "yoke_right",
 			"origin": [
 				0,
@@ -1273,7 +1273,7 @@
 			"type": "cube",
 			"from": [
 				12.4,
-				1.4,
+				0.4,
 				7
 			],
 			"to": [
@@ -1288,7 +1288,7 @@
 						2.4,
 						7,
 						3.6,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1297,7 +1297,7 @@
 						7,
 						7,
 						9,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1306,7 +1306,7 @@
 						12.4,
 						7,
 						13.6,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1315,7 +1315,7 @@
 						7,
 						7,
 						9,
-						14.6
+						15.6
 					],
 					"texture": 1
 				},
@@ -1345,7 +1345,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "4f6d8539-ee37-4b71-89b5-2ea9bd7bf8db",
+			"uuid": "f56e96cc-9130-49a6-973c-f9c364dcd15b",
 			"name": "pivot_left",
 			"origin": [
 				0,
@@ -1428,7 +1428,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a8860c7d-bdbe-421c-ad5d-087e5f5fb744",
+			"uuid": "fa86323d-b81d-45f4-b99c-5d420619ae47",
 			"name": "pivot_right",
 			"origin": [
 				0,
@@ -1511,7 +1511,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "e92c641d-d396-4507-9e37-ed8c6c079fc7",
+			"uuid": "1bd2536d-f213-4d2c-8296-de29474246d4",
 			"name": "shell",
 			"origin": [
 				0,
@@ -1594,7 +1594,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "47ba2a08-dcd4-4bf4-a53f-f8b1995a7122",
+			"uuid": "f66c76f4-82fe-42f5-a3c5-9d289527ca8e",
 			"name": "shell_tall",
 			"origin": [
 				0,
@@ -1677,7 +1677,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "afdd7639-252c-4345-8226-a5ceb9fd0ef6",
+			"uuid": "904e7113-60d6-4c9c-8bf8-f4ff6b292fb4",
 			"name": "shell_wide",
 			"origin": [
 				0,
@@ -1760,7 +1760,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b88d042c-cb8c-42f4-a72e-f6ff55d651f5",
+			"uuid": "f8406802-d9ef-441f-ad1c-ec4495e90ba4",
 			"name": "band",
 			"origin": [
 				0,
@@ -1843,7 +1843,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a1c54d03-b552-45ec-9cba-117fcc93f663",
+			"uuid": "c9584274-faa7-48f8-9200-a3202c0f3b1b",
 			"name": "shell_back",
 			"origin": [
 				0,
@@ -1926,7 +1926,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "a7a7373b-c696-4ba0-a546-ef749a9ba057",
+			"uuid": "ace5ce71-ddbe-4916-89d1-998584de2ae5",
 			"name": "lens_ring_top",
 			"origin": [
 				0,
@@ -2009,7 +2009,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "2138b963-d075-43c0-9044-86b2be2771e9",
+			"uuid": "c470b867-62d7-44b5-a826-a3eb30f44298",
 			"name": "lens_ring_foot",
 			"origin": [
 				0,
@@ -2092,7 +2092,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6a3ca467-71ee-4546-8e83-ff8b91a35203",
+			"uuid": "792ce671-e7ba-4d8d-a413-5a933c710680",
 			"name": "lens_ring_left",
 			"origin": [
 				0,
@@ -2175,7 +2175,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5c00b9ee-1154-4348-a619-1ad096e2d407",
+			"uuid": "3a1e5b23-aca1-46cd-a2fb-3c0a24775ea3",
 			"name": "lens_ring_right",
 			"origin": [
 				0,
@@ -2258,7 +2258,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "19eaf429-bf1f-47ae-9d3b-ff320bd661a3",
+			"uuid": "d87c37f4-f2a5-4346-9b56-88f3e09c5cfe",
 			"name": "iris",
 			"origin": [
 				0,
@@ -2342,7 +2342,7 @@
 			"shade": false
 		},
 		{
-			"uuid": "e72dc8c1-b906-4383-a270-32e170b8cb79",
+			"uuid": "2702e846-dd4b-4c65-ad80-14fad96766aa",
 			"name": "lid_top",
 			"origin": [
 				0,
@@ -2425,7 +2425,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "0fcbcac9-b2bd-4ae7-8810-0f54d4fce6d9",
+			"uuid": "fdb09e1b-2377-443d-833e-d4afeb07102b",
 			"name": "lid_foot",
 			"origin": [
 				0,
@@ -2508,7 +2508,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "644edf52-7002-47d3-9805-f452e1c2a319",
+			"uuid": "d9d786ae-1674-48aa-a08c-594d40252e0b",
 			"name": "brow",
 			"origin": [
 				0,
@@ -2591,7 +2591,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "f516dd9f-fc61-416f-b49d-15bbe99e5cf8",
+			"uuid": "ee5c0253-15ab-473b-a2ee-b882a5e8a1ae",
 			"name": "winder_stem",
 			"origin": [
 				0,
@@ -2674,7 +2674,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "d37eba77-cfa4-4e86-9c70-b01fdd3acae0",
+			"uuid": "bd1194a0-017b-46d4-897c-89d72f464dd9",
 			"name": "winder",
 			"origin": [
 				0,
@@ -2759,46 +2759,46 @@
 	],
 	"groups": [],
 	"outliner": [
-		"36369503-9489-46aa-9ea8-03f65996fbea",
-		"e9293a49-4a7b-49c8-9a06-a9d89bbb01fd",
-		"7faaa920-cfe5-4380-9df1-afc4b94d17a3",
-		"4bfe2eaf-4dc7-43bb-a5b6-a6c015a409d5",
-		"75f4b795-0f87-4a06-98d9-939021f33f32",
-		"c4bab826-194c-4101-8c5e-70e10aa05daa",
-		"3aab0ba5-11d4-4692-80dc-5a9df1431cb2",
-		"9597ad14-b6db-47a2-93dc-2984ae9ce0d2",
-		"cd645320-7c20-4966-80a8-5e1df8ddae0c",
-		"c63c2717-10f5-4e07-85d6-bb85921693f5",
-		"bcd57df9-a72a-40d6-8c39-71999553d923",
-		"5866aa7a-ca24-4b9a-876d-de3e16fc01a0",
-		"db80ee81-5982-4418-a355-749919f8d64d",
-		"a55d61cd-3d84-4ec8-8571-00264e96c86c",
-		"fa2e4a48-aadc-4a13-989e-b51c6f969655",
-		"24a1682a-dd29-4303-81bc-7a9e87b0c8b8",
-		"4f6d8539-ee37-4b71-89b5-2ea9bd7bf8db",
-		"a8860c7d-bdbe-421c-ad5d-087e5f5fb744",
-		"e92c641d-d396-4507-9e37-ed8c6c079fc7",
-		"47ba2a08-dcd4-4bf4-a53f-f8b1995a7122",
-		"afdd7639-252c-4345-8226-a5ceb9fd0ef6",
-		"b88d042c-cb8c-42f4-a72e-f6ff55d651f5",
-		"a1c54d03-b552-45ec-9cba-117fcc93f663",
-		"a7a7373b-c696-4ba0-a546-ef749a9ba057",
-		"2138b963-d075-43c0-9044-86b2be2771e9",
-		"6a3ca467-71ee-4546-8e83-ff8b91a35203",
-		"5c00b9ee-1154-4348-a619-1ad096e2d407",
-		"19eaf429-bf1f-47ae-9d3b-ff320bd661a3",
-		"e72dc8c1-b906-4383-a270-32e170b8cb79",
-		"0fcbcac9-b2bd-4ae7-8810-0f54d4fce6d9",
-		"644edf52-7002-47d3-9805-f452e1c2a319",
-		"f516dd9f-fc61-416f-b49d-15bbe99e5cf8",
-		"d37eba77-cfa4-4e86-9c70-b01fdd3acae0"
+		"b1d6b696-7f9c-4d77-bf22-7fa822153c3d",
+		"56da1640-1586-4f10-a2f3-afc01131bdb0",
+		"72c70fd2-3490-4ec7-8c13-54df433be658",
+		"1a0dbce0-dd7c-4c12-9883-de6ecc20c026",
+		"617cb3b6-5f8f-431e-b51a-bcd73cda3c43",
+		"8adc14ec-720b-4d23-92bf-02cdf90c389e",
+		"a0f81d35-2ced-4eec-9f43-545da41e4fbd",
+		"74a72572-b61b-4b4a-8e2d-7dea387c973b",
+		"6b8c5b67-c3ac-4ae6-b208-fb4333b47414",
+		"d55229e7-63aa-4660-b4fb-7445736faef8",
+		"20a0f93c-ac47-41c3-8943-b32deb8bdfc8",
+		"b75ddb6a-1c6f-4c00-b8cb-ad67101f7c60",
+		"978ebc63-4773-4eec-b980-007b790b4921",
+		"5c6a8d2a-32e9-4eb2-b68e-d0985aeb6eb5",
+		"3030f45b-38e7-42cd-9309-c788596cbc36",
+		"db387aec-bc6b-4953-a36b-50ed150095ee",
+		"f56e96cc-9130-49a6-973c-f9c364dcd15b",
+		"fa86323d-b81d-45f4-b99c-5d420619ae47",
+		"1bd2536d-f213-4d2c-8296-de29474246d4",
+		"f66c76f4-82fe-42f5-a3c5-9d289527ca8e",
+		"904e7113-60d6-4c9c-8bf8-f4ff6b292fb4",
+		"f8406802-d9ef-441f-ad1c-ec4495e90ba4",
+		"c9584274-faa7-48f8-9200-a3202c0f3b1b",
+		"ace5ce71-ddbe-4916-89d1-998584de2ae5",
+		"c470b867-62d7-44b5-a826-a3eb30f44298",
+		"792ce671-e7ba-4d8d-a413-5a933c710680",
+		"3a1e5b23-aca1-46cd-a2fb-3c0a24775ea3",
+		"d87c37f4-f2a5-4346-9b56-88f3e09c5cfe",
+		"2702e846-dd4b-4c65-ad80-14fad96766aa",
+		"fdb09e1b-2377-443d-833e-d4afeb07102b",
+		"d9d786ae-1674-48aa-a08c-594d40252e0b",
+		"ee5c0253-15ab-473b-a2ee-b882a5e8a1ae",
+		"bd1194a0-017b-46d4-897c-89d72f464dd9"
 	],
 	"textures": [
 		{
-			"uuid": "a5143da0-c8a1-4337-ad87-b76f6b99b193",
+			"uuid": "28794030-a366-4a59-89d3-9a55ca26e1ef",
 			"name": "polished_blackstone.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAElBMVEVOS1Q8OUcxLDYnIhwfEhsWDxCNZTTQAAAAaklEQVR42iXJwRHDMAhE0cUVwMq5G3AKCKiBWP33FM1k/vzTAxQqEEJcPcg3KIxSuwHnzifAKu5xwLgpYH8q6GUpIyeg3pb52nRZVpwQsZr2GThIT86ERHDkc+OwFfTvCbJ6Pp7I7tXd6wdftw4cw0sMHgAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/minecraft/textures/block/polished_blackstone.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2821,10 +2821,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "35f2fe8a-d6f4-445a-a58f-c28d21f8f3df",
+			"uuid": "8b45c8a1-7b69-4e72-b579-f27982ddcd21",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2847,10 +2847,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "47f69f28-6229-47c9-afef-3d9d8e2289a6",
+			"uuid": "41494682-32fd-443f-a024-11a028fc04d8",
 			"name": "counting_order_lacquer.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvklEQVR4nJVTbQ7CIAzFWcUs+6MH0CN4HO+/A8w/yyI6oynxESwUwksIW+nHey1sLtfbx/zwcrMZjmf/vT4Xv7/XhymBpMEt098/J93ZIbEx2E7xgXSUNtufkvNOO8iB2c33MTAIEpygXYJkSdJBY4MicXXfAysCamwwpcDANdDPFaAcrRYQgrZ0CMba5UnGyKB9H1bLaEnTVusNZJPmAEmaHPSqQybesUqBiQRk0rrPTJAs97BUCTkWCI5f4xfspVueZUEDNgAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/block/counting_order_lacquer.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2873,10 +2873,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "ebb3de98-44e1-4411-ae9f-b49aefd81fef",
+			"uuid": "daecddeb-e6c5-436c-aaa4-e20c9d39f3b6",
 			"name": "gunmetal.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nI1SsQpCQQyr5S3qoDiJ4A84uPj/XyOIk+igjkoO8gixp2a6a69Nmutktz+8prN5KJ6Pe6w32zifju2OPGI8A4vlKm7XSwxeDKAYSc3pmc2A/KiOGJn/QUKKy1fJzor3VINYQqqCyZ5kfY9Rs5KFAjCpcXhMIDeaGAVoYg/MtRFCuqqJOitjPhLy6TMyoSzuiY4z+C+4F9We6HiJCw1hkbKqmRXSTUGR7oFvZNkgZHY/99gZbw2++VCx6w+1VXbHf6HcA2dTVa6QxuL9GzHahs5LfXXIAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/gunmetal.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2899,10 +2899,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "69a7eea4-44a5-45ea-af30-3d48cc63a349",
+			"uuid": "f444a65a-63dc-4502-93c5-118a023d057c",
 			"name": "bright_steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nJVTQQ6DMAzrIl6wTX3D2Pt32mnvqYAvDHmaKxPSInwhbRy7TcPl9f58k8P9dk3TvKRSSso5132sn+PjlyNvYAIAmTHXCqxZDCA2Jkj2RR5qgBMYA93sQQ3qCaZ5OSxswVRNv0dH3wkoQFCSfw01GTaVAcEXeyNj0ALeXQFB8jdNbCHK6Z61GhUBzrhOs4n5f1cIRWLRSxnV/Aj3Gqdco1pvhLUAfDSWxvUKZyYRIjTeTWKE3g+2Auo2cFmbQ/moAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/bright_steel.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2925,10 +2925,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "5a41a475-70e9-4ea2-89d0-18f997debc5e",
+			"uuid": "f925739f-e771-4e88-9e38-8cd2ea5c1240",
 			"name": "ledger_eye_iris.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABLklEQVR4nGPU1jf+z4AD6DNdBdMX/2njUsLAgksTLjF0w1iwKfTT5GJQlOEAs+8/+QFnT9z9DqwG2RBGmBdAEvmuQnBNIOAbp8Hw+tEbhpd3vsDFQIaBDIIZwoRsM0xR+JxjYAwDOk4KDBYOInCXIOthgQmAbAcZIK7CA+YLixshee4Jw+PVBmDWiQNvwF7cdP0bwgUwALJBVE4ETTMEyIZegKtBdgkTsvNBtoP8jAuADAepgXkVpJcJp2o8hiADJuQoAYU2ugJkAHLdlX0P4F4A6WWCScIEQYpgAYYMMnwVwIaDnA/zAkosTNz9Dhy6MGee65UB0yADYTTMdpBauBcYkJInzBWbF90ARxcMgDSC+Mg2w/TAUyIIEJOUkTVjGIBsCC6ANzOhKyAmOwMA41CV0bPRON4AAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/block/ledger_eye_iris.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -2958,7 +2958,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

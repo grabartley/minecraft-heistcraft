@@ -17,7 +17,7 @@
 	},
 	"elements": [
 		{
-			"uuid": "278fda83-6bab-4b21-937c-7974cdc5b94c",
+			"uuid": "01c894e8-1b99-4e3d-aab7-abb3d16d75ba",
 			"name": "shell",
 			"origin": [
 				0,
@@ -100,7 +100,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "244cc543-1088-4419-9e04-de8ea0df4d41",
+			"uuid": "6d43d932-7037-472e-9a64-1beb1ef937db",
 			"name": "shell_tall",
 			"origin": [
 				0,
@@ -183,7 +183,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "85380a27-b6ec-4897-916b-0fdbddc2345e",
+			"uuid": "0689c6e8-09a9-4238-8437-cec5c5064b34",
 			"name": "shell_wide",
 			"origin": [
 				0,
@@ -266,7 +266,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b9f29cfd-e364-4e40-87bb-9bc5bf277afa",
+			"uuid": "c5bbec6c-c14e-41e5-88c8-a942bcfaa573",
 			"name": "band",
 			"origin": [
 				0,
@@ -349,7 +349,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "60cffbed-3e4d-4a20-b0aa-7e5e7f3e5167",
+			"uuid": "d0076ee3-1a87-4dc9-8958-0933836606ce",
 			"name": "shell_back",
 			"origin": [
 				0,
@@ -432,7 +432,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "9db21173-8391-4897-b7e2-607bc7bb9d01",
+			"uuid": "0b65712b-c587-4807-a377-4ada4d8d6915",
 			"name": "lens_ring_top",
 			"origin": [
 				0,
@@ -515,7 +515,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "02aea512-9cae-4534-8913-b39e5b709a1a",
+			"uuid": "faa453b7-eed4-4bf2-9ca3-fa15358b7d57",
 			"name": "lens_ring_foot",
 			"origin": [
 				0,
@@ -598,7 +598,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "6c097611-1e4c-44a5-b4fe-e11d42477b80",
+			"uuid": "397fbe07-ee75-47a5-9945-af8526feddce",
 			"name": "lens_ring_left",
 			"origin": [
 				0,
@@ -681,7 +681,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "5ec75d14-40fb-4842-928a-b7a44a39220c",
+			"uuid": "e19817e7-c3df-4f00-9e22-ae3d4ba0e504",
 			"name": "lens_ring_right",
 			"origin": [
 				0,
@@ -764,7 +764,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "b49d778f-f498-449e-a1cc-d0a1684775d7",
+			"uuid": "584b8e0d-32d7-4f90-9a4b-3020ec782cb4",
 			"name": "lid_top",
 			"origin": [
 				0,
@@ -847,7 +847,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "35cbd43c-4df3-4d60-be5e-9d36a88fd016",
+			"uuid": "42777234-90f1-4913-b4ec-0cc236f09c86",
 			"name": "lid_foot",
 			"origin": [
 				0,
@@ -930,7 +930,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "cdc389c2-37e2-415f-962c-defa21135250",
+			"uuid": "c3c75f13-0346-4e0d-bef7-f215695870c1",
 			"name": "lid_seam",
 			"origin": [
 				0,
@@ -1013,7 +1013,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "361fd201-69ed-485e-a45d-2ddea88cb483",
+			"uuid": "27f08a48-4f99-4ae5-bf0b-9507cce458a3",
 			"name": "brow",
 			"origin": [
 				0,
@@ -1096,7 +1096,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "da522c0f-cdd0-4cca-9a0d-b5dc9395c019",
+			"uuid": "44a6b2cd-3ac0-41b8-bc4b-cbd7b684f4e7",
 			"name": "winder_stem",
 			"origin": [
 				0,
@@ -1179,7 +1179,7 @@
 			"autouv": 0
 		},
 		{
-			"uuid": "3f0074d4-5e64-4f91-b06d-751a3d8d7d98",
+			"uuid": "366fdb00-983d-4b3d-8339-17f27589f3f7",
 			"name": "winder",
 			"origin": [
 				0,
@@ -1264,28 +1264,28 @@
 	],
 	"groups": [],
 	"outliner": [
-		"278fda83-6bab-4b21-937c-7974cdc5b94c",
-		"244cc543-1088-4419-9e04-de8ea0df4d41",
-		"85380a27-b6ec-4897-916b-0fdbddc2345e",
-		"b9f29cfd-e364-4e40-87bb-9bc5bf277afa",
-		"60cffbed-3e4d-4a20-b0aa-7e5e7f3e5167",
-		"9db21173-8391-4897-b7e2-607bc7bb9d01",
-		"02aea512-9cae-4534-8913-b39e5b709a1a",
-		"6c097611-1e4c-44a5-b4fe-e11d42477b80",
-		"5ec75d14-40fb-4842-928a-b7a44a39220c",
-		"b49d778f-f498-449e-a1cc-d0a1684775d7",
-		"35cbd43c-4df3-4d60-be5e-9d36a88fd016",
-		"cdc389c2-37e2-415f-962c-defa21135250",
-		"361fd201-69ed-485e-a45d-2ddea88cb483",
-		"da522c0f-cdd0-4cca-9a0d-b5dc9395c019",
-		"3f0074d4-5e64-4f91-b06d-751a3d8d7d98"
+		"01c894e8-1b99-4e3d-aab7-abb3d16d75ba",
+		"6d43d932-7037-472e-9a64-1beb1ef937db",
+		"0689c6e8-09a9-4238-8437-cec5c5064b34",
+		"c5bbec6c-c14e-41e5-88c8-a942bcfaa573",
+		"d0076ee3-1a87-4dc9-8958-0933836606ce",
+		"0b65712b-c587-4807-a377-4ada4d8d6915",
+		"faa453b7-eed4-4bf2-9ca3-fa15358b7d57",
+		"397fbe07-ee75-47a5-9945-af8526feddce",
+		"e19817e7-c3df-4f00-9e22-ae3d4ba0e504",
+		"584b8e0d-32d7-4f90-9a4b-3020ec782cb4",
+		"42777234-90f1-4913-b4ec-0cc236f09c86",
+		"c3c75f13-0346-4e0d-bef7-f215695870c1",
+		"27f08a48-4f99-4ae5-bf0b-9507cce458a3",
+		"44a6b2cd-3ac0-41b8-bc4b-cbd7b684f4e7",
+		"366fdb00-983d-4b3d-8339-17f27589f3f7"
 	],
 	"textures": [
 		{
-			"uuid": "7224b7c2-b073-4b60-87e5-82924f42271c",
+			"uuid": "cddf287e-4d4e-4098-81e2-4f8a646f01e0",
 			"name": "counting_order_lacquer.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvklEQVR4nJVTbQ7CIAzFWcUs+6MH0CN4HO+/A8w/yyI6oynxESwUwksIW+nHey1sLtfbx/zwcrMZjmf/vT4Xv7/XhymBpMEt098/J93ZIbEx2E7xgXSUNtufkvNOO8iB2c33MTAIEpygXYJkSdJBY4MicXXfAysCamwwpcDANdDPFaAcrRYQgrZ0CMba5UnGyKB9H1bLaEnTVusNZJPmAEmaHPSqQybesUqBiQRk0rrPTJAs97BUCTkWCI5f4xfspVueZUEDNgAAAABJRU5ErkJggg==",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/block/counting_order_lacquer.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1308,10 +1308,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "9422f65c-63fb-49c2-838b-701259298051",
+			"uuid": "183e4f65-59dd-409a-81a2-6ed5274a184a",
 			"name": "brass.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR4nI2SzQlCQQyE9+XuQdDFBkQ824D92cTrwSqsQMQGRAUPFvBkHswSwmRxYH8hyTfZHc6nw1TXi/J8fQvWqOVqUz7vR8lk3Khg6Ha9y6QtQRWBoOkl9kSmqmY0SsaKHusfkdIw7fbbGQuXHL0gT2neEy45QBQTeWsktgwRSbNeIJivYxluROaZ/6JZqAKLQm+ihfipzAezkd4GqyoaaLiMxynDjz0gISlwtsx/xGegt4B99xViZaU5gfKYJfNCTPtIEdlXVXus6NEPGLN1Kyw1dhMAAAAASUVORK5CYII=",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/brass.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1334,10 +1334,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "3ff4a732-0fcc-409a-849f-cd8204f8abb8",
+			"uuid": "381c71ac-ba35-44ab-b929-f1c0f78fb5c6",
 			"name": "gunmetal.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nI1SsQpCQQyr5S3qoDiJ4A84uPj/XyOIk+igjkoO8gixp2a6a69Nmutktz+8prN5KJ6Pe6w32zifju2OPGI8A4vlKm7XSwxeDKAYSc3pmc2A/KiOGJn/QUKKy1fJzor3VINYQqqCyZ5kfY9Rs5KFAjCpcXhMIDeaGAVoYg/MtRFCuqqJOitjPhLy6TMyoSzuiY4z+C+4F9We6HiJCw1hkbKqmRXSTUGR7oFvZNkgZHY/99gZbw2++VCx6w+1VXbHf6HcA2dTVa6QxuL9GzHahs5LfXXIAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/gunmetal.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1360,10 +1360,10 @@
 			"saved": true
 		},
 		{
-			"uuid": "d6f3430a-1047-4f27-88ab-f074e4869ebd",
+			"uuid": "abaeba97-9bc4-4f8e-a2d0-dbbf16317296",
 			"name": "bright_steel.png",
 			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nJVTQQ6DMAzrIl6wTX3D2Pt32mnvqYAvDHmaKxPSInwhbRy7TcPl9f58k8P9dk3TvKRSSso5132sn+PjlyNvYAIAmTHXCqxZDCA2Jkj2RR5qgBMYA93sQQ3qCaZ5OSxswVRNv0dH3wkoQFCSfw01GTaVAcEXeyNj0ALeXQFB8jdNbCHK6Z61GhUBzrhOs4n5f1cIRWLRSxnV/Aj3Gqdco1pvhLUAfDSWxvUKZyYRIjTeTWKE3g+2Auo2cFmbQ/moAAAAAElFTkSuQmCC",
-			"path": "/Users/gbartley/blockbench/heistcraft/job_art/pack/assets/heistcraft/textures/item/arms/bright_steel.png",
+			"path": "",
 			"width": 16,
 			"height": 16,
 			"uv_width": 16,
@@ -1393,7 +1393,5 @@
 	"timeline_setups": [],
 	"unhandled_root_fields": {
 		"format_version": "1.9.0"
-	},
-	"ai_used": true,
-	"ai_agents": "batch"
+	}
 }

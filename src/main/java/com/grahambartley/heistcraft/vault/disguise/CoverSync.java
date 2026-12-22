@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.network.CoverPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
@@ -18,7 +19,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.Box;
 
 public final class CoverSync {
 
@@ -38,7 +38,7 @@ public final class CoverSync {
 
   public static void refresh(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    send(player, reading(world, site, members(world, site), player));
+    send(player, reading(world, site, VaultGarrison.enemies(world, site), player));
   }
 
   private static CoverPayload reading(
@@ -56,7 +56,7 @@ public final class CoverSync {
 
   public static int suspicion(
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
-    return suspicion(members(world, site), player);
+    return suspicion(VaultGarrison.enemies(world, site), player);
   }
 
   private static int suspicion(
@@ -64,24 +64,15 @@ public final class CoverSync {
     return (int) Math.floor(HeistWatchers.highestOf(members, player));
   }
 
-  private static List<CountingOrderEntity> members(final ServerWorld world, final VaultSite site) {
-    return world.getEntitiesByClass(
-        CountingOrderEntity.class,
-        Box.from(site.bounds()),
-        member -> member.site().filter(home -> home.key() == site.key()).isPresent());
-  }
-
   private static void tick(final ServerWorld world) {
     if (world.getTime() % AwarenessChannel.SCAN_INTERVAL_TICKS != 0) {
       return;
     }
-    for (final VaultSite site : VaultSites.of(world).all()) {
-      if (!site.run().retired()) {
-        final List<ServerPlayerEntity> audience = VaultAudience.of(world, site);
-        if (!audience.isEmpty()) {
-          final List<CountingOrderEntity> members = members(world, site);
-          audience.forEach(player -> send(player, reading(world, site, members, player)));
-        }
+    for (final VaultSite site : VaultSites.of(world).active()) {
+      final List<ServerPlayerEntity> audience = VaultAudience.of(world, site);
+      if (!audience.isEmpty()) {
+        final List<CountingOrderEntity> members = VaultGarrison.enemies(world, site);
+        audience.forEach(player -> send(player, reading(world, site, members, player)));
       }
     }
   }

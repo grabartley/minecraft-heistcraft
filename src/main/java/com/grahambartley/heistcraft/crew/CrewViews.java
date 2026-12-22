@@ -1,6 +1,6 @@
 package com.grahambartley.heistcraft.crew;
 
-import com.grahambartley.heistcraft.vault.heat.VaultTicker;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
@@ -15,7 +15,7 @@ public final class CrewViews {
 
   public static List<CrewMate> matesOf(
       final MinecraftServer server, final Crew crew, final ServerPlayerEntity viewer) {
-    final Optional<DimensionKey> viewerSite = VaultTicker.siteOf(viewer);
+    final Optional<DimensionKey> viewerSite = VaultOccupants.siteOf(viewer);
     return crew.members().stream()
         .filter(member -> !member.equals(viewer.getUuid()))
         .map(member -> mate(server, member, viewerSite))
@@ -37,7 +37,9 @@ public final class CrewViews {
       final MinecraftServer server, final UUID member, final Optional<DimensionKey> viewerSite) {
     final ServerPlayerEntity online = server.getPlayerManager().getPlayer(member);
     final boolean shares =
-        online != null && viewerSite.isPresent() && VaultTicker.siteOf(online).equals(viewerSite);
+        online != null
+            && viewerSite.isPresent()
+            && VaultOccupants.siteOf(online).equals(viewerSite);
     return new CrewMate(
         member,
         nameOf(server, member),

@@ -30,7 +30,7 @@ public final class BoxTakings {
       return;
     }
     final VaultSites sites = VaultSites.of(world);
-    final Optional<VaultSite> found = sites.at(box).filter(site -> !site.run().retired());
+    final Optional<VaultSite> found = sites.activeAt(box);
     if (found.isEmpty()) {
       return;
     }

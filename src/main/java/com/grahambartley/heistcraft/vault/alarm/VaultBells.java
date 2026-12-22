@@ -77,7 +77,7 @@ public final class VaultBells {
 
   private static Optional<VaultSite> bellSite(final ServerWorld world, final BlockPos bell) {
     return VaultSites.of(world)
-        .at(bell)
-        .filter(site -> !site.run().retired() && site.fixtures(VaultFixture.BELL).contains(bell));
+        .activeAt(bell)
+        .filter(site -> site.fixtures(VaultFixture.BELL).contains(bell));
   }
 }

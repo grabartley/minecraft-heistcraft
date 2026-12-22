@@ -68,15 +68,15 @@ public final class VaultGarrison {
       final VaultSite site,
       final VaultFixture fixture,
       final BlockPos pos) {
-    if (POSTS.containsKey(fixture) && site.run().garrisoned() && !site.run().retired()) {
+    if (POSTS.containsKey(fixture) && site.run().garrisoned() && site.active()) {
       station(world, site, POSTS.get(fixture), pos);
     }
   }
 
   private static void garrison(final ServerWorld world, final long key) {
     final VaultSites sites = VaultSites.of(world);
-    final VaultSite site = sites.byKey(key).orElse(null);
-    if (site == null || site.run().retired() || site.run().garrisoned()) {
+    final VaultSite site = sites.activeByKey(key).orElse(null);
+    if (site == null || site.run().garrisoned()) {
       return;
     }
     POSTS.forEach(

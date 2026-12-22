@@ -17,8 +17,8 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.LockpickItem;
 import com.grahambartley.heistcraft.lock.pick.PuzzleDifficulty;
 import com.grahambartley.heistcraft.network.CrewSyncPayload;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.kit.DrillRules;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrillBlockEntity;
 import com.grahambartley.heistcraft.vault.kit.ThermalDrilling;
@@ -394,11 +394,12 @@ public final class CrewGameTest implements FabricGameTest {
         OCCUPIED_TICK,
         () -> {
           context.assertTrue(
-              VaultTicker.siteOf(player).equals(Optional.of(DimensionKey.of(world, site))),
+              VaultOccupants.siteOf(player).equals(Optional.of(DimensionKey.of(world, site))),
               "The player should be inside the vault before it retires");
           VaultSites.of(world).updateRun(site.key(), VaultRun::asRetired);
           context.assertTrue(
-              VaultTicker.siteOf(player).isEmpty(), "A retired vault should count nobody inside");
+              VaultOccupants.siteOf(player).isEmpty(),
+              "A retired vault should count nobody inside");
           VaultSites.of(world).remove(site.key());
           ConnectedTestPlayer.finish(context, player);
         });

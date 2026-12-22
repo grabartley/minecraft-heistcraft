@@ -131,7 +131,7 @@ public final class InteriorRebuild {
             world,
             world.getChunk(chunk.x, chunk.z),
             VaultSites.of(world),
-            VaultSites.of(world).byKey(site.key()).orElse(site),
+            VaultSites.of(world).latest(site),
             clip.get());
       }
     }

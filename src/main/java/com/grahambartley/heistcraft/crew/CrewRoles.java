@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.crew;
 
 import com.grahambartley.heistcraft.lock.pick.PuzzleEvents;
-import com.grahambartley.heistcraft.vault.heat.VaultTicker;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import java.util.stream.StreamSupport;
 import net.minecraft.item.Item;
 import net.minecraft.registry.tag.TagKey;
@@ -18,7 +18,7 @@ public final class CrewRoles {
   }
 
   public static boolean perkApplies(final ServerPlayerEntity player, final Role role) {
-    return VaultTicker.siteOf(player)
+    return VaultOccupants.siteOf(player)
             .flatMap(site -> Crews.of(player.getServer()).roster().roleOf(player.getUuid(), site))
             .filter(role::equals)
             .isPresent()

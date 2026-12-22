@@ -1,37 +1,39 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.grahambartley.heistcraft.vault.heat.HeatSource;
-import java.util.Optional;
+import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
+import java.util.List;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class VaultCrimesTest {
 
+  private static final VaultSite SITE =
+      VaultSite.fresh(
+              new ChunkPos(0, 0),
+              VaultTypes.BANK,
+              new BlockBox(0, 0, 0, 60, 10, 60),
+              List.of(new BlockBox(5, 1, 5, 10, 5, 10)),
+              new BlockPos(0, 1, 0))
+          .withFixture(VaultFixture.BARRACKS, new BlockPos(40, 1, 40));
+
   @Test
-  @DisplayName("simply being somewhere public is no crime")
-  void walkingAroundIsNoCrime() {
-    assertEquals(Optional.empty(), VaultCrimes.of(false, false, false));
+  @DisplayName("the ward and the ground by the barracks are for staff only")
+  void staffOnly() {
+    assertTrue(VaultCrimes.isStaffOnly(SITE, new BlockPos(7, 2, 7)));
+    assertTrue(VaultCrimes.isStaffOnly(SITE, new BlockPos(43, 1, 40)));
   }
 
   @Test
-  @DisplayName("standing in a staff only area is trespassing")
-  void trespassing() {
-    assertEquals(Optional.of(HeatSource.TRESPASS), VaultCrimes.of(false, true, false));
-  }
-
-  @Test
-  @DisplayName("a player in a uniform whose cover holds is not trespassing")
-  void disguisedIsNotTrespassing() {
-    assertEquals(Optional.empty(), VaultCrimes.of(false, true, true));
-  }
-
-  @Test
-  @DisplayName("working a lock is the crime wherever it happens, disguised or not")
-  void picking() {
-    assertEquals(Optional.of(HeatSource.PICKING_SEEN), VaultCrimes.of(true, false, false));
-    assertEquals(Optional.of(HeatSource.PICKING_SEEN), VaultCrimes.of(true, true, false));
-    assertEquals(Optional.of(HeatSource.PICKING_SEEN), VaultCrimes.of(true, true, true));
+  @DisplayName("the rest of the site is open to anyone")
+  void open() {
+    assertFalse(VaultCrimes.isStaffOnly(SITE, new BlockPos(20, 1, 20)));
   }
 }

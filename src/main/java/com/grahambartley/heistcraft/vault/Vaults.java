@@ -11,12 +11,12 @@ import com.grahambartley.heistcraft.vault.enemy.VaultDrowned;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.enemy.VaultPostings;
+import com.grahambartley.heistcraft.vault.failsafe.FailsafeClock;
 import com.grahambartley.heistcraft.vault.failsafe.ItemRescues;
 import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafeInstall;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.heat.VaultFootsteps;
 import com.grahambartley.heistcraft.vault.heat.VaultTamperHeat;
-import com.grahambartley.heistcraft.vault.heat.VaultTicker;
 import com.grahambartley.heistcraft.vault.kit.VaultKit;
 import com.grahambartley.heistcraft.vault.kit.gear.HeistGear;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
@@ -54,6 +54,8 @@ public final class Vaults {
   public static void register() {
     VaultAdoption.register();
     VaultTicker.register();
+    VaultOccupants.register();
+    FailsafeClock.register();
     VaultTamperHeat.register();
     VaultFootsteps.register();
     SealedDoorKeeper.register();

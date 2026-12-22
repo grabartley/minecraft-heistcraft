@@ -79,8 +79,7 @@ public final class AwarenessScan {
     final VaultSites sites = VaultSites.of(world);
     for (final ServerPlayerEntity player : world.getPlayers()) {
       final UUID id = player.getUuid();
-      final Optional<VaultSite> site =
-          sites.at(player.getBlockPos()).filter(found -> !found.run().retired());
+      final Optional<VaultSite> site = sites.activeAt(player.getBlockPos());
       if (!WatcherSight.seeable(player)
           || site.isEmpty() && !criminals.contains(id) && !NOTICED.contains(id)) {
         continue;

@@ -162,7 +162,7 @@ public final class VaultAdoption {
       final ServerWorld world, final WorldChunk chunk, final VaultSites sites) {
     final long[] starts = vaultStartsOf(chunk);
     for (final VaultSite site : sites.inChunk(chunk.getPos())) {
-      if (!site.run().retired()
+      if (site.active()
           && site.wards().stream().anyMatch(ward -> reaches(ward, chunk.getPos()))
           && LongStream.of(starts).noneMatch(start -> start == site.key())) {
         HeistCraft.LOGGER.info(

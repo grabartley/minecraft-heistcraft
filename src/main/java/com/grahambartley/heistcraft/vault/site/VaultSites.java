@@ -47,6 +47,22 @@ public final class VaultSites extends PersistentState {
     return List.copyOf(sites.values());
   }
 
+  public List<VaultSite> active() {
+    return sites.values().stream().filter(VaultSite::active).toList();
+  }
+
+  public Optional<VaultSite> activeByKey(final long key) {
+    return byKey(key).filter(VaultSite::active);
+  }
+
+  public Optional<VaultSite> activeAt(final BlockPos pos) {
+    return at(pos).filter(VaultSite::active);
+  }
+
+  public VaultSite latest(final VaultSite site) {
+    return byKey(site.key()).orElse(site);
+  }
+
   public Optional<VaultSite> byKey(final long key) {
     return Optional.ofNullable(sites.get(key));
   }

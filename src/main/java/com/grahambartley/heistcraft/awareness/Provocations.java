@@ -84,7 +84,7 @@ public final class Provocations {
   }
 
   private static Optional<VaultSite> siteAt(final ServerPlayerEntity player, final BlockPos at) {
-    return VaultSites.of(player.getServerWorld()).at(at).filter(site -> !site.run().retired());
+    return VaultSites.of(player.getServerWorld()).activeAt(at);
   }
 
   private static Optional<ServerPlayerEntity> culprit(final Entity entity) {

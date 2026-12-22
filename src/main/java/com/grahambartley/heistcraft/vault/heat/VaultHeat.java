@@ -71,12 +71,12 @@ public final class VaultHeat {
       final VaultSite site,
       final int heat,
       final Optional<HeatSource> source) {
-    if (site.run().retired()) {
+    if (!site.active()) {
       return;
     }
     final VaultSites sites = VaultSites.of(world);
     final VaultConfig config = ServerConfigHolder.current().vaults();
-    final VaultSite latest = sites.byKey(site.key()).orElse(site);
+    final VaultSite latest = sites.latest(site);
     final HeatBand from = latest.run().band();
     final int rise = heat - latest.run().heat();
     final HeatBand to = HeatBand.of(heat, config);
@@ -90,6 +90,6 @@ public final class VaultHeat {
   }
 
   private static Optional<VaultSite> siteAt(final ServerWorld world, final BlockPos pos) {
-    return VaultSites.of(world).at(pos).filter(site -> !site.run().retired());
+    return VaultSites.of(world).activeAt(pos);
   }
 }

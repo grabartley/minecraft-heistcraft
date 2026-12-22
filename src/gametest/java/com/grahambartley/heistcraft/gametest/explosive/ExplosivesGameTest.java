@@ -356,6 +356,34 @@ public final class ExplosivesGameTest implements FabricGameTest {
     ConnectedTestPlayer.finish(context, thrower);
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = PVP_OFF_BATCH, tickLimit = 20)
+  public void withPvpOffSleepGasSparesOtherPlayersButNotTheThrower(final TestContext context) {
+    final ServerPlayerEntity thrower =
+        ConnectedTestPlayer.join(context, "thrower")
+            .inSurvival()
+            .standingAt(context, CENTRE.east())
+            .player();
+    final ServerPlayerEntity other =
+        ConnectedTestPlayer.join(context, "other")
+            .inSurvival()
+            .standingAt(context, CENTRE.west())
+            .player();
+    final ExplosiveCloud gas =
+        ExplosiveCloud.opened(
+            ExplosiveCloud.Kind.SLEEP_GAS,
+            centreOf(context, CENTRE),
+            context.getWorld().getTime(),
+            thrower.getUuid());
+    ExplosiveClouds.affect(context.getWorld(), gas, thrower);
+    ExplosiveClouds.affect(context.getWorld(), gas, other);
+    context.assertTrue(
+        thrower.hasStatusEffect(StatusEffects.SLOWNESS), "A thrower in their own gas is slowed");
+    context.assertFalse(
+        other.hasStatusEffect(StatusEffects.SLOWNESS), "With PvP off, gas spares others");
+    ConnectedTestPlayer.leaveWithoutFinishing(context, other);
+    ConnectedTestPlayer.finish(context, thrower);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
   public void aStickyBombHoldsTheBlockItHitsAndFallsWhenTheBlockBreaks(final TestContext context) {
     final BlockPos target = CENTRE.up();

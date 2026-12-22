@@ -17,6 +17,10 @@ on:
         description: "Build and check the upload, but tag, release and upload nothing"
         type: boolean
         default: false
+      curseforge:
+        description: "Also upload to CurseForge, which needs curseforge_project_id in gradle.properties"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -44,3 +48,4 @@ jobs:
       bump: ${{ inputs.bump }}
       release-type: ${{ inputs.release_type }}
       dry-run: ${{ inputs.dry_run }}
+      curseforge: ${{ inputs.curseforge }}

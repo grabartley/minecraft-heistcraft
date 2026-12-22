@@ -35,7 +35,6 @@ import net.minecraft.world.GameMode;
 public final class LockPickingGameTest implements FabricGameTest {
 
   private static final String BATCH = "lock-picking";
-  private static final String PICKING_OFF_BATCH = "lock-picking-off";
   private static final int TICK_LIMIT = 80;
   private static final int START_TICK = 4;
   private static final int SETTLED_TICK = 40;
@@ -45,7 +44,7 @@ public final class LockPickingGameTest implements FabricGameTest {
 
   @BeforeBatch(batchId = BATCH)
   public void pickQuicklyAndNeverSnapByAccident(ServerWorld world) {
-    pickFast(true);
+    pickFast();
   }
 
   @AfterBatch(batchId = BATCH)
@@ -53,17 +52,7 @@ public final class LockPickingGameTest implements FabricGameTest {
     restorePickingDefaults();
   }
 
-  @BeforeBatch(batchId = PICKING_OFF_BATCH)
-  public void switchLockpickingOff(ServerWorld world) {
-    pickFast(false);
-  }
-
-  @AfterBatch(batchId = PICKING_OFF_BATCH)
-  public void switchLockpickingBackOn(ServerWorld world) {
-    restorePickingDefaults();
-  }
-
-  private static void pickFast(final boolean pickingEnabled) {
+  private static void pickFast() {
     PickAttempts.shared().clear();
     LockTestSupport.applyLockConfig(
         locks ->
@@ -73,7 +62,7 @@ public final class LockPickingGameTest implements FabricGameTest {
                         .picking()
                         .withDurations(LockTestSupport.FAST_PICKS)
                         .withMinigameEnabled(false))
-                .withLockpickingEnabled(pickingEnabled));
+                .withLockpickingEnabled(true));
   }
 
   private static void restorePickingDefaults() {

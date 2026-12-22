@@ -94,6 +94,12 @@ public final class LockApplicationGameTest implements FabricGameTest {
     ConnectedTestPlayer.finish(context, player);
   }
 
+  @GameTest(templateName = LockTestSupport.DOOR_TEMPLATE, batchId = BATCH, tickLimit = TICK_LIMIT)
+  public void aCreativePlayerWithAFullInventoryFindsTheKeyAtTheirFeet(TestContext context) {
+    assertKeyDropsFromAFullInventory(context, context.createMockCreativeServerPlayerInWorld());
+    context.complete();
+  }
+
   private static void assertKeyDropsFromAFullInventory(
       final TestContext context, final ServerPlayerEntity player) {
     Collections.fill(

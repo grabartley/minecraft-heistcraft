@@ -499,12 +499,6 @@ public final class VaultEnemyGameTest implements FabricGameTest {
         rig::finish);
   }
 
-  private static long bailiffs(final TestContext context, final VaultTestRig rig) {
-    return VaultGarrison.enemies(context.getWorld(), rig.site()).stream()
-        .filter(BailiffEntity.class::isInstance)
-        .count();
-  }
-
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void aTowerShieldStopsBlowsFromTheFrontOnly(TestContext context) {
     final VaultTestRig rig = rig(context);

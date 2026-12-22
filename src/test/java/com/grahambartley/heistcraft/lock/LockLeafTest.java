@@ -80,6 +80,13 @@ class LockLeafTest {
     };
   }
 
+  private static BlockView only(final BlockState state) {
+    final BlockView world = mock(BlockView.class);
+    when(world.getBlockState(any())).thenReturn(Blocks.AIR.getDefaultState());
+    when(world.getBlockState(BlockPos.ORIGIN)).thenReturn(state);
+    return world;
+  }
+
   @ParameterizedTest(name = "width {0}")
   @ValueSource(ints = {1, 2, 3, 4, 5})
   @DisplayName("a parting door's lock spans both halves, so its leaf is the whole doorway")
@@ -99,13 +106,6 @@ class LockLeafTest {
             BlockPos.ORIGIN, Direction.NORTH, width, 2, width, DoorMotion.SLIDE_TOWARD_FIRST);
 
     assertEquals(width, LockLeaf.widthAt(doorway(sliding, door), door.origin()));
-  }
-
-  private static BlockView only(final BlockState state) {
-    final BlockView world = mock(BlockView.class);
-    when(world.getBlockState(any())).thenReturn(Blocks.AIR.getDefaultState());
-    when(world.getBlockState(BlockPos.ORIGIN)).thenReturn(state);
-    return world;
   }
 
   @Test

@@ -34,11 +34,9 @@ class KeyAccessTest {
     PICK
   }
 
-  @ParameterizedTest
-  @CsvSource({"NOTHING,false", "KEY,true", "KEYRING,true", "LOCK,false", "PICK,false"})
-  @DisplayName("a loose key or a keyring in hand counts as holding a key")
-  void knowsAKeyInHand(final Held held, final boolean isKey) {
-    assertEquals(isKey, KeyAccess.isKey(stackOf(held)));
+  @BeforeAll
+  static void register() {
+    LockStacks.register();
   }
 
   private static ItemStack stackOf(final Held held) {
@@ -58,11 +56,6 @@ class KeyAccessTest {
     return stack;
   }
 
-  @BeforeAll
-  static void register() {
-    LockStacks.register();
-  }
-
   private static ItemStack goldKey() {
     return LockStacks.key(LockMetal.GOLD, LockStacks.FIRST);
   }
@@ -70,6 +63,13 @@ class KeyAccessTest {
   private static ItemStack holding(final ItemStack container, final ItemStack held) {
     container.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(List.of(held)));
     return container;
+  }
+
+  @ParameterizedTest
+  @CsvSource({"NOTHING,false", "KEY,true", "KEYRING,true", "LOCK,false", "PICK,false"})
+  @DisplayName("a loose key or a keyring in hand counts as holding a key")
+  void knowsAKeyInHand(final Held held, final boolean isKey) {
+    assertEquals(isKey, KeyAccess.isKey(stackOf(held)));
   }
 
   @Test

@@ -3,8 +3,11 @@ package com.grahambartley.heistcraft.registry;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.heistcraft.knock.KnockMaterial;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.block.Block;
 import net.minecraft.sound.BlockSoundGroup;
 import org.junit.jupiter.api.DisplayName;
@@ -81,6 +84,69 @@ class ModDoorsTest {
         new DoorRegistrar(new RecordingDoorRegistrations()).register(definitionNamed(style));
 
     assertEquals(expected, door.block().getDefaultState().getSoundGroup());
+  }
+
+  private static Map<KnockMaterial, Set<String>> stylesByKnock() {
+    return Map.ofEntries(
+        Map.entry(
+            KnockMaterial.WOOD,
+            Set.of(
+                "windowed_door",
+                "barn_door",
+                "screen_door",
+                "keep_door",
+                "porthole_door",
+                "mushroom_door",
+                "bookshelf_door",
+                "dutch_door",
+                "pet_door",
+                "saloon_door",
+                "shoji_door",
+                "drawbridge_door")),
+        Map.entry(
+            KnockMaterial.METAL,
+            Set.of(
+                "gold_door",
+                "netherite_door",
+                "barred_door",
+                "wrought_iron_door",
+                "portcullis_door",
+                "roller_shutter_door",
+                "vault_door")),
+        Map.entry(
+            KnockMaterial.GLASS,
+            Set.of("glass_door", "ice_door", "stained_glass_door", "automatic_door")),
+        Map.entry(
+            KnockMaterial.STONE,
+            Set.of(
+                "deepslate_door",
+                "quartz_door",
+                "tuff_brick_door",
+                "sandstone_door",
+                "prismarine_door",
+                "purpur_door",
+                "gilded_blackstone_door",
+                "bone_door",
+                "camouflage_door")),
+        Map.entry(KnockMaterial.AMETHYST, Set.of("amethyst_door")),
+        Map.entry(KnockMaterial.MUFFLED, Set.of("sculk_door", "curtain_door")));
+  }
+
+  @Test
+  @DisplayName("every style knocks like the material it is made of")
+  void everyStyleKnocksLikeItsMaterial() {
+    final DoorRegistrar registrar = new DoorRegistrar(new RecordingDoorRegistrations());
+
+    final Map<KnockMaterial, Set<String>> knocks =
+        ModDoors.DEFINITIONS.stream()
+            .collect(
+                Collectors.groupingBy(
+                    style ->
+                        KnockMaterial.of(
+                            registrar.register(style).block().getDefaultState().getSoundGroup()),
+                    Collectors.mapping(DoorDefinition::name, Collectors.toSet())));
+
+    assertEquals(stylesByKnock(), knocks);
   }
 
   private static DoorDefinition definitionNamed(final String style) {

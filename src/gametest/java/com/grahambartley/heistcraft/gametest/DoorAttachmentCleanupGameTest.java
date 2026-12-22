@@ -25,12 +25,8 @@ public final class DoorAttachmentCleanupGameTest implements FabricGameTest {
 
   private static final RecordedRemovals BROKEN = new RecordedRemovals();
   private static final DoorAttachmentType<String> BROKEN_LOCKS = register("cleanup_broken", BROKEN);
-  private static final RecordedRemovals REPLACED = new RecordedRemovals();
-  private static final RecordedRemovals OPENED = new RecordedRemovals();
-  private static final RecordedRemovals UNCLAIMED = new RecordedRemovals();
   private static final RecordedRemovals UPPER = new RecordedRemovals();
   private static final DoorAttachmentType<String> UPPER_LOCKS = register("cleanup_upper", UPPER);
-  private static final RecordedRemovals ISOLATED = new RecordedRemovals();
   private static final RecordedRemovals SAVED = new RecordedRemovals();
   private static final DoorAttachmentType<String> SAVED_LOCKS = register("cleanup_saved", SAVED);
 

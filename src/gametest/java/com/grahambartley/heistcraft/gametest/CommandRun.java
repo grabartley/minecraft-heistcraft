@@ -44,10 +44,6 @@ public final class CommandRun {
     return refusal == null && result > 0;
   }
 
-  public boolean refusedBySyntax() {
-    return refusal != null;
-  }
-
   public List<String> messages() {
     return source.messages();
   }

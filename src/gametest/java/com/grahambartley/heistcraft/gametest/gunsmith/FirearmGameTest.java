@@ -71,18 +71,6 @@ public final class FirearmGameTest implements FabricGameTest {
           new Target("turnkey", VaultEnemies.TURNKEY, 2, 0.0),
           new Target("bailiff", VaultEnemies.BAILIFF, 14, 4.0));
 
-  private static double statedDamage(final Firearm gun) {
-    return switch (gun) {
-      case SERVICE_PISTOL -> 6.0;
-      case POCKET_PISTOL -> 7.0;
-      case REVOLVER -> 10.0;
-      case PUMP_SHOTGUN -> 8 * 2.5;
-      case SUBMACHINE_GUN -> 3.0;
-      case CARBINE -> 8.0;
-      case MARKSMAN_RIFLE -> 18.0;
-    };
-  }
-
   private static GunOverrides previous = GunOverrides.NONE;
   private static int previousGunDamage = HeistCraftConfig.DEFAULT.guns().gunDamage();
 
@@ -212,10 +200,6 @@ public final class FirearmGameTest implements FabricGameTest {
   private static TestFunction test(
       final String batch, final String name, final Consumer<TestContext> body) {
     return new TestFunction(batch, "firearmgametest." + name, TEMPLATE, TICK_LIMIT, 0L, true, body);
-  }
-
-  private static String plain(final Firearm gun) {
-    return gun.id().replace("_", "");
   }
 
   @CustomTestProvider

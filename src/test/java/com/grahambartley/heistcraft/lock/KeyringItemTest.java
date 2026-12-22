@@ -24,17 +24,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(MinecraftBootstrapExtension.class)
 class KeyringItemTest {
 
-  @Test
-  @DisplayName("every tooltip line a keyring shows has English text to show")
-  void everyTooltipLineHasEnglishText() {
-    assertTrue(
-        EnglishText.hasTextFor(KeyringItem.EMPTY_KEY),
-        "No shipped text for " + KeyringItem.EMPTY_KEY);
-    assertTrue(
-        EnglishText.hasTextFor(KeyringItem.COUNT_KEY),
-        "No shipped text for " + KeyringItem.COUNT_KEY);
-  }
-
   @BeforeAll
   static void register() {
     LockStacks.register();
@@ -59,6 +48,17 @@ class KeyringItemTest {
             ClickType.RIGHT,
             mock(PlayerEntity.class),
             StackReference.EMPTY);
+  }
+
+  @Test
+  @DisplayName("every tooltip line a keyring shows has English text to show")
+  void everyTooltipLineHasEnglishText() {
+    assertTrue(
+        EnglishText.hasTextFor(KeyringItem.EMPTY_KEY),
+        "No shipped text for " + KeyringItem.EMPTY_KEY);
+    assertTrue(
+        EnglishText.hasTextFor(KeyringItem.COUNT_KEY),
+        "No shipped text for " + KeyringItem.COUNT_KEY);
   }
 
   @Test

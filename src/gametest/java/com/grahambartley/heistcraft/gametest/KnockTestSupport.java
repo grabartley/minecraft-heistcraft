@@ -16,7 +16,6 @@ public final class KnockTestSupport {
 
   public static final BlockPos DOOR = LockTestSupport.LOWER_HALF;
   public static final BlockPos BESIDE_THE_DOOR = DOOR.south();
-  public static final BlockPos ACROSS_THE_ROOM = DOOR.south(3);
 
   private KnockTestSupport() {}
 

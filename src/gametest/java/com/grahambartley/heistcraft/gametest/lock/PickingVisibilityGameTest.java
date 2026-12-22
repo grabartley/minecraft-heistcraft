@@ -15,7 +15,6 @@ import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 
 public final class PickingVisibilityGameTest implements FabricGameTest {
 
@@ -24,7 +23,6 @@ public final class PickingVisibilityGameTest implements FabricGameTest {
   private static final int TICK_LIMIT = 80;
   private static final int START_TICK = 4;
   private static final int SETTLED_TICK = 40;
-  private static final BlockPos STAND = new BlockPos(2, 1, 3);
   private static final double FAR_AWAY = 8.0;
 
   @BeforeBatch(batchId = TIMED_BATCH)

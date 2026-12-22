@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,18 +18,18 @@ public final class CrimeLog {
   private static final CrimeLog SHARED = new CrimeLog();
 
   private final Map<UUID, List<Act>> acts = new HashMap<>();
-  private final Map<Alert, Set<Crime>> seenThisAlert = new HashMap<>();
+  private final Map<Alert, AlertMemory> seenThisAlert = new HashMap<>();
 
   public static CrimeLog shared() {
     return SHARED;
   }
 
-  public void commit(final UUID player, final Crime crime, final long site, final long now) {
+  public void commit(final UUID player, final Act act) {
     final List<Act> list = acts.computeIfAbsent(player, id -> new ArrayList<>());
-    if (crime.goesOn()) {
-      list.removeIf(act -> act.crime() == crime && act.site() == site);
+    if (act.crime().goesOn()) {
+      list.removeIf(past -> past.crime() == act.crime() && past.site().equals(act.site()));
     }
-    list.add(new Act(crime, site, now));
+    list.add(act);
   }
 
   public boolean drawsNotice(final UUID player, final long now) {
@@ -46,27 +47,24 @@ public final class CrimeLog {
     return found;
   }
 
-  public List<Act> witness(final Watcher watcher, final UUID player, final long now) {
+  public List<Witnessed> witness(final Watcher watcher, final UUID player, final long now) {
     final List<Act> list = acts.get(player);
     if (list == null) {
       return List.of();
     }
-    final Set<Crime> seen =
-        seenThisAlert.computeIfAbsent(
-            new Alert(watcher, player), alert -> EnumSet.noneOf(Crime.class));
-    final List<Act> witnessed = new ArrayList<>();
+    final AlertMemory memory =
+        seenThisAlert.computeIfAbsent(new Alert(watcher, player), alert -> new AlertMemory());
+    final List<Witnessed> witnessed = new ArrayList<>();
     for (int i = 0; i < list.size(); i++) {
       final Act act = list.get(i);
       if (!fresh(act, now) || act.seen() && !act.crime().goesOn()) {
         continue;
       }
       if (act.crime().goesOn()) {
-        if (seen.add(act.crime())) {
-          witnessed.add(act);
-        }
+        memory.witness(act).ifPresent(witnessed::add);
       } else {
         list.set(i, act.asSeen());
-        witnessed.add(act);
+        witnessed.add(new Witnessed(act, true));
       }
     }
     return witnessed;
@@ -99,16 +97,31 @@ public final class CrimeLog {
     return now - act.tick() <= NOTICE_TICKS;
   }
 
-  public record Act(Crime crime, long site, long tick, boolean seen) {
+  public record Act(Crime crime, Optional<Long> site, long tick, boolean masked, boolean seen) {
 
-    public Act(final Crime crime, final long site, final long tick) {
-      this(crime, site, tick, false);
+    public Act(
+        final Crime crime, final Optional<Long> site, final long tick, final boolean masked) {
+      this(crime, site, tick, masked, false);
     }
 
     Act asSeen() {
-      return new Act(crime, site, tick, true);
+      return new Act(crime, site, tick, masked, true);
     }
   }
 
+  public record Witnessed(Act act, boolean news) {}
+
   private record Alert(Watcher watcher, UUID player) {}
+
+  private static final class AlertMemory {
+
+    private final Set<Crime> seen = EnumSet.noneOf(Crime.class);
+    private final Set<Crime> seenUnmasked = EnumSet.noneOf(Crime.class);
+
+    private Optional<Witnessed> witness(final Act act) {
+      final boolean news = seen.add(act.crime());
+      final boolean face = !act.masked() && seenUnmasked.add(act.crime());
+      return news || face ? Optional.of(new Witnessed(act, news)) : Optional.empty();
+    }
+  }
 }

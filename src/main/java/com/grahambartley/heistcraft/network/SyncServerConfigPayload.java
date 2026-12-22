@@ -23,6 +23,7 @@ import com.grahambartley.heistcraft.config.PickDurations;
 import com.grahambartley.heistcraft.config.PickingConfig;
 import com.grahambartley.heistcraft.config.SlidingDoorConfig;
 import com.grahambartley.heistcraft.config.SwitchConfig;
+import com.grahambartley.heistcraft.config.WantedConfig;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import java.util.List;
 import net.minecraft.network.PacketByteBuf;
@@ -214,6 +215,18 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           GunConfig::explosivesBreakBlocksInWard,
           GunConfig::new);
 
+  private static final PacketCodec<PacketByteBuf, WantedConfig> WANTED =
+      PacketCodec.tuple(
+          PacketCodecs.BOOL,
+          WantedConfig::wantedEnabled,
+          PacketCodecs.BOOL,
+          WantedConfig::bountyPartiesEnabled,
+          PacketCodecs.VAR_INT,
+          WantedConfig::wantedDecayDays,
+          PacketCodecs.VAR_INT,
+          WantedConfig::bountyIntervalMinutes,
+          WantedConfig::new);
+
   private static final PacketCodec<PacketByteBuf, FenceConfig> FENCE =
       PacketCodec.tuple(
           PacketCodecs.BOOL,
@@ -301,7 +314,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
               LOCKSMITH, HeistCraftConfig::locksmith, HeistCraftConfig::withLocksmith),
           new ConfigWireSection<>(FENCE, HeistCraftConfig::fence, HeistCraftConfig::withFence),
           new ConfigWireSection<>(HEISTS, HeistCraftConfig::heists, HeistCraftConfig::withHeists),
-          new ConfigWireSection<>(GUNS, HeistCraftConfig::guns, HeistCraftConfig::withGuns));
+          new ConfigWireSection<>(GUNS, HeistCraftConfig::guns, HeistCraftConfig::withGuns),
+          new ConfigWireSection<>(WANTED, HeistCraftConfig::wanted, HeistCraftConfig::withWanted));
 
   private static final PacketCodec<PacketByteBuf, HeistCraftConfig> CONFIG =
       PacketCodec.ofStatic(

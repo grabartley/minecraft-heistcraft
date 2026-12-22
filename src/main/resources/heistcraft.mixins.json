@@ -12,6 +12,7 @@
 		"KeyCuttingOfferMixin",
 		"LavaItemRescueMixin",
 		"LockBenchQuickMoveMixin",
+		"GolemGrudgeMixin",
 		"HideoutLimitMixin",
 		"LocksmithProfessionMixin",
 		"LocksmithQuickBuyMixin",
@@ -38,6 +39,7 @@
 		"VaultPostedMobMixin",
 		"VaultSculkSensorMixin",
 		"VaultTripwireMixin",
+		"WantedTradeMixin",
 		"WardFluidMixin"
 	],
 	"injectors": {

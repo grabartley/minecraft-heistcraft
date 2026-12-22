@@ -19,7 +19,7 @@ class NoticeRulesTest {
 
   private static Facts facts(
       final boolean crime, final boolean inStructure, final HeatBand band, final boolean intact) {
-    return new Facts(crime, inStructure, band, intact, true, false, Tells.NONE);
+    return new Facts(crime, inStructure, band, intact, true, false, false, Tells.NONE);
   }
 
   @Test
@@ -75,7 +75,14 @@ class NoticeRulesTest {
         sources,
         NoticeRules.sources(
             new Facts(
-                false, inStructure, HeatBand.QUIET, intact, true, bailiffsGround, Tells.NONE)));
+                false,
+                inStructure,
+                HeatBand.QUIET,
+                intact,
+                true,
+                bailiffsGround,
+                false,
+                Tells.NONE)));
   }
 
   @ParameterizedTest
@@ -104,7 +111,8 @@ class NoticeRulesTest {
   @Test
   @DisplayName("tells fill a member's awareness scaled by suspicion gain, not notice speed")
   void tellsScaleBySuspicionGain() {
-    final Facts disguised = new Facts(false, true, HeatBand.QUIET, true, true, false, ALL_TELLS);
+    final Facts disguised =
+        new Facts(false, true, HeatBand.QUIET, true, true, false, false, ALL_TELLS);
     assertEquals(48.0, NoticeRules.perSecond(disguised, RATE, 100, 100));
     assertEquals(48.0, NoticeRules.perSecond(disguised, RATE, 400, 100));
     assertEquals(96.0, NoticeRules.perSecond(disguised, RATE, 100, 200));
@@ -113,9 +121,11 @@ class NoticeRulesTest {
   @Test
   @DisplayName("only an intact disguise in front of a member shows tells")
   void tellsNeedAMemberAndAnIntactDisguise() {
-    final Facts villager = new Facts(false, true, HeatBand.QUIET, true, false, false, ALL_TELLS);
+    final Facts villager =
+        new Facts(false, true, HeatBand.QUIET, true, false, false, false, ALL_TELLS);
     assertEquals(0.0, NoticeRules.perSecond(villager, RATE, 100, 100));
-    final Facts burned = new Facts(false, false, HeatBand.QUIET, false, true, false, ALL_TELLS);
+    final Facts burned =
+        new Facts(false, false, HeatBand.QUIET, false, true, false, false, ALL_TELLS);
     assertEquals(0.0, NoticeRules.perSecond(burned, RATE, 100, 100));
   }
 
@@ -127,5 +137,14 @@ class NoticeRulesTest {
     assertFalse(NoticeRules.instant(facts(false, true, HeatBand.ALARM, true)));
     assertFalse(NoticeRules.instant(facts(false, false, HeatBand.ALARM, false)));
     assertFalse(NoticeRules.instant(facts(true, true, HeatBand.STIRRING, false)));
+  }
+
+  @Test
+  @DisplayName("a golem's grudge draws notice anywhere, disguised or not")
+  void aGrudgeDrawsNotice() {
+    final Facts grudge =
+        new Facts(false, false, HeatBand.QUIET, true, false, false, true, Tells.NONE);
+    assertEquals(1, NoticeRules.sources(grudge));
+    assertEquals(RATE, NoticeRules.perSecond(grudge, RATE, 100, 100));
   }
 }

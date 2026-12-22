@@ -26,13 +26,13 @@ class FencePlanTest {
   private static final VaultConfig OFF = VaultConfig.DEFAULT.withVaultsEnabled(false);
 
   private static List<FenceGood> goods(final int level, final VaultConfig vaults) {
-    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
         .map(FenceDeal::good)
         .toList();
   }
 
   private static List<String> sold(final int level, final VaultConfig vaults) {
-    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+    return FencePlan.deals(level, vaults, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
         .map(deal -> deal.gear().map(GearSale::name).orElse(deal.good().name()))
         .toList();
   }
@@ -72,7 +72,7 @@ class FencePlanTest {
   void fenceOff() {
     final List<FenceDeal> deals =
         FencePlan.deals(
-            5, ON, FenceConfig.DEFAULT.withFenceEnabled(false), ShippedVaultTypes.all());
+            5, ON, FenceConfig.DEFAULT.withFenceEnabled(false), ShippedVaultTypes.all(), 0);
     assertEquals(21, deals.size());
     assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -91,7 +91,7 @@ class FencePlanTest {
   @DisplayName("heist gear is sold at the PRD level and price, noisemakers and caltrops in packs")
   void gearLevels(final GearSale gear, final int level, final int count, final int emeralds) {
     final FenceDeal deal =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
             .filter(sold -> sold.gear().equals(Optional.of(gear)))
             .findFirst()
             .orElseThrow();
@@ -131,7 +131,8 @@ class FencePlanTest {
   @DisplayName("no laundering with the stolen rule off")
   void noLaundering() {
     assertTrue(
-        FencePlan.deals(1, ON, FenceConfig.DEFAULT.withStolenOnly(false), ShippedVaultTypes.all())
+        FencePlan.deals(
+                1, ON, FenceConfig.DEFAULT.withStolenOnly(false), ShippedVaultTypes.all(), 0)
             .stream()
             .noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
@@ -141,7 +142,7 @@ class FencePlanTest {
   void pricesScale() {
     final List<FenceDeal> dear =
         FencePlan.deals(
-            5, ON, FenceConfig.DEFAULT.withFencePriceScale(400), ShippedVaultTypes.all());
+            5, ON, FenceConfig.DEFAULT.withFencePriceScale(400), ShippedVaultTypes.all(), 0);
     assertTrue(
         dear.stream().allMatch(deal -> deal.emeralds() <= FencePlan.MOST_EMERALDS_IN_A_SLOT));
     assertEquals(FencePlan.STOLEN_PER_LAUNDERED_EMERALD, dear.get(0).emeralds());
@@ -151,7 +152,7 @@ class FencePlanTest {
   @DisplayName("the Bank map comes before the Deep Reserve map, and that before the Treasury")
   void mapsClimb() {
     final List<RegistryKey<VaultType>> maps =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
             .flatMap(deal -> deal.survey().stream())
             .toList();
     assertEquals(
@@ -168,7 +169,7 @@ class FencePlanTest {
   @DisplayName("within a level goods come before maps, so the Signet leads level 5")
   void goodsBeforeMaps() {
     final List<FenceDeal> top =
-        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all()).stream()
+        FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()
             .filter(deal -> deal.level() == 5)
             .toList();
     assertEquals(
@@ -186,8 +187,33 @@ class FencePlanTest {
     types.put(VaultTypes.MINT, mint);
     assertEquals(
         List.of(VaultTypes.MINT, VaultTypes.key("zinc_works")),
-        FencePlan.deals(1, ON, FenceConfig.DEFAULT, types).stream()
+        FencePlan.deals(1, ON, FenceConfig.DEFAULT, types, 0).stream()
             .flatMap(deal -> deal.survey().stream())
             .toList());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1,100,8", "2,100,16", "3,100,32", "3,50,16", "3,400,64"})
+  @DisplayName("a Novice lowers a wanted level for a price that climbs with it")
+  void wantedNotice(final int wantedLevel, final int priceScale, final int emeralds) {
+    final List<FenceDeal> notices =
+        FencePlan.deals(
+                1,
+                ON,
+                FenceConfig.DEFAULT.withFencePriceScale(priceScale),
+                ShippedVaultTypes.all(),
+                wantedLevel)
+            .stream()
+            .filter(deal -> deal.good() == FenceGood.WANTED_NOTICE)
+            .toList();
+    assertEquals(1, notices.size());
+    assertEquals(emeralds, notices.getFirst().emeralds());
+    assertEquals(1, notices.getFirst().stock());
+  }
+
+  @Test
+  @DisplayName("a player nobody wants is not offered a wanted notice")
+  void noNoticeForTheClean() {
+    assertFalse(goods(5, ON).contains(FenceGood.WANTED_NOTICE));
   }
 }

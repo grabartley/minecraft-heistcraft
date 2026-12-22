@@ -1131,5 +1131,18 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Si les grenades et les bombes collantes cassent les blocs hors de la protection d'un coffre, comme la TNT.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Les explosifs cassent les blocs sous protection",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Si les grenades et les bombes collantes cassent les blocs dans la protection d'un coffre. L'enveloppe et la porte scellée d'un coffre ne cassent jamais.",
+  "heistcraft.command.status.wanted": "Recherche : niveaux %s, chasseurs de primes %s, baisse tous les %s jours, un groupe toutes les %s minutes",
+  "heistcraft.config.section.wanted": "Recherche",
+  "heistcraft.config.section.wanted.description": "Comment les crimes vus sans masque poursuivent un joueur.",
+  "heistcraft.config.option.wanted.wantedEnabled": "Niveaux de recherche",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Si les crimes vus augmentent le niveau de recherche. Désactivé, les prix, les golems et les chasseurs de primes ignorent les actes des joueurs.",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled": "Groupes de chasseurs de primes",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Si des chasseurs traquent un joueur au niveau de recherche 3.",
+  "heistcraft.config.option.wanted.wantedDecayDays": "Jours avant la baisse",
+  "heistcraft.config.option.wanted.wantedDecayDays.description": "Jours de jeu sans nouveau crime vu avant que le niveau de recherche baisse d'un.",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes": "Minutes entre les groupes",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Minutes réelles entre les groupes envoyés contre un joueur au niveau de recherche 3.",
+  "heistcraft.fence.wanted_notice": "Avis de recherche déchiré",
+  "heistcraft.fence.wanted_notice.description": "L'acheter baisse votre niveau de recherche d'un",
   "heistcraft.hud.heat.source.explosive": "Quelque chose a explosé"
 }

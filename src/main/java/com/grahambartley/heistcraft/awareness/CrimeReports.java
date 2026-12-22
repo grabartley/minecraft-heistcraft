@@ -1,10 +1,13 @@
 package com.grahambartley.heistcraft.awareness;
 
 import com.grahambartley.heistcraft.awareness.CrimeLog.Act;
+import com.grahambartley.heistcraft.awareness.CrimeLog.Witnessed;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -18,25 +21,34 @@ public final class CrimeReports {
       final ServerWorld world,
       final LivingEntity watcher,
       final ServerPlayerEntity player,
-      final Act act) {
-    VaultSites.of(world)
-        .activeByKey(act.site())
-        .ifPresent(
-            site -> {
-              act.crime()
-                  .heat()
-                  .ifPresent(
-                      source -> {
-                        if (act.crime().raisesToAlarm()) {
-                          VaultHeat.raiseToBand(world, site, HeatBand.ALARM, source);
-                        } else {
-                          VaultHeat.add(world, site, source);
-                        }
-                        VaultEvents.NOISE.invoker().onNoise(world, site, player.getBlockPos());
-                        if (watcher instanceof CountingOrderEntity member) {
-                          member.witnessedCrime();
-                        }
-                      });
-            });
+      final Witnessed witnessed) {
+    final Act act = witnessed.act();
+    if (witnessed.news()) {
+      act.site()
+          .flatMap(VaultSites.of(world)::activeByKey)
+          .ifPresent(site -> heatUp(world, site, watcher, player, act.crime()));
+    }
+    CrimeSeen.EVENT.invoker().onCrimeSeen(world, watcher, player, act);
+  }
+
+  private static void heatUp(
+      final ServerWorld world,
+      final VaultSite site,
+      final LivingEntity watcher,
+      final ServerPlayerEntity player,
+      final Crime crime) {
+    if (crime.heat().isEmpty()) {
+      return;
+    }
+    final HeatSource source = crime.heat().get();
+    if (crime.raisesToAlarm()) {
+      VaultHeat.raiseToBand(world, site, HeatBand.ALARM, source);
+    } else {
+      VaultHeat.add(world, site, source);
+    }
+    VaultEvents.NOISE.invoker().onNoise(world, site, player.getBlockPos());
+    if (watcher instanceof CountingOrderEntity member) {
+      member.witnessedCrime();
+    }
   }
 }

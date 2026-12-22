@@ -34,7 +34,9 @@ public final class FailsafeClock {
       VaultSites.of(world)
           .updateRun(site.key(), run -> run.withFailsafeDelayedBy(TICKS_PER_SECOND));
     } else if (now >= site.run().failsafeAtTick()) {
-      VaultFailsafes.at(world, site).run(world, site, now - site.run().failsafeAtTick());
+      final long elapsed = now - site.run().failsafeAtTick();
+      VaultFailsafes.at(world, site).run(world, site, elapsed);
+      VaultEvents.FAILSAFE_RAN.invoker().onSiteChanged(world, site);
     }
   }
 

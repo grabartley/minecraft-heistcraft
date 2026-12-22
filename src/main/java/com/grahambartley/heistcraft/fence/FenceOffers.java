@@ -22,7 +22,7 @@ public final class FenceOffers {
 
   private FenceOffers() {}
 
-  public static void settle(final VillagerEntity fence) {
+  public static void settle(final VillagerEntity fence, final int wantedLevel) {
     if (fence.hasCustomer()) {
       return;
     }
@@ -32,7 +32,8 @@ public final class FenceOffers {
             fence.getVillagerData().getLevel(),
             config.vaults(),
             config.fence(),
-            VaultTypes.all(fence.getWorld().getRegistryManager()));
+            VaultTypes.all(fence.getWorld().getRegistryManager()),
+            wantedLevel);
     final TradeOfferList offers = fence.getOffers();
     final List<TradeOffer> wanted =
         deals.stream()
@@ -40,7 +41,9 @@ public final class FenceOffers {
                 deal ->
                     offer(deal, FencePlan.stolenMoneyRuleHolds(config.vaults(), config.fence())))
             .toList();
-    offers.removeIf(offer -> wanted.stream().noneMatch(want -> same(offer, want)));
+    offers.removeIf(
+        offer ->
+            FenceNotice.isSoldBy(offer) || wanted.stream().noneMatch(want -> same(offer, want)));
     for (final TradeOffer want : wanted) {
       if (offers.stream().noneMatch(offer -> same(offer, want))) {
         offers.add(want);
@@ -70,6 +73,9 @@ public final class FenceOffers {
   }
 
   private static ItemStack sold(final FenceDeal deal) {
+    if (deal.good() == FenceGood.WANTED_NOTICE) {
+      return FenceNotice.stack();
+    }
     final ItemStack stack = new ItemStack(item(deal), deal.count());
     deal.survey()
         .map(SurveyTarget::of)
@@ -81,6 +87,7 @@ public final class FenceOffers {
     return switch (deal.good()) {
       case LAUNDERED_EMERALDS -> Items.EMERALD;
       case ROPE_CUTTERS -> VaultKit.ropeCutters();
+      case WANTED_NOTICE -> Items.PAPER;
       case STEEL_PICK -> LockItems.steelPick();
       case MASTER_PICK -> LockItems.masterPick();
       case THERMAL_DRILL -> VaultKit.thermalDrill();

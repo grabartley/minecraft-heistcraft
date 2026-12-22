@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.disguise;
 
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.network.CoverPayload;
+import com.grahambartley.heistcraft.network.SyncLedger;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -9,10 +10,7 @@ import com.grahambartley.heistcraft.vault.enemy.VaultGarrison;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -24,7 +22,7 @@ public final class CoverSync {
 
   public static final int FULL = (int) AwarenessChannel.MAX;
 
-  private static final Map<UUID, CoverPayload> SENT = new HashMap<>();
+  private static final SyncLedger<CoverPayload> LEDGER = new SyncLedger<>();
 
   private CoverSync() {}
 
@@ -32,8 +30,8 @@ public final class CoverSync {
     ServerTickEvents.END_WORLD_TICK.register(CoverSync::tick);
     VaultEvents.LEFT.register((world, site, player) -> send(player, CoverPayload.NONE));
     ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> SENT.remove(handler.getPlayer().getUuid()));
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> SENT.clear());
+        (handler, server) -> LEDGER.forget(handler.getPlayer().getUuid()));
+    ServerLifecycleEvents.SERVER_STOPPED.register(server -> LEDGER.clear());
   }
 
   public static void refresh(
@@ -78,10 +76,10 @@ public final class CoverSync {
   }
 
   private static void send(final ServerPlayerEntity player, final CoverPayload payload) {
-    if (payload.equals(SENT.get(player.getUuid()))) {
+    if (!LEDGER.isNews(player.getUuid(), payload)) {
       return;
     }
-    SENT.put(player.getUuid(), payload);
+    LEDGER.sent(player.getUuid(), payload);
     if (ServerPlayNetworking.canSend(player, CoverPayload.ID)) {
       ServerPlayNetworking.send(player, payload);
     }

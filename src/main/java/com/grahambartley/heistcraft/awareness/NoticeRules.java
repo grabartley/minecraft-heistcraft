@@ -26,6 +26,9 @@ public final class NoticeRules {
     if (facts.bailiffsGround() && !facts.intact()) {
       sources++;
     }
+    if (facts.grudge()) {
+      sources++;
+    }
     return sources;
   }
 
@@ -66,6 +69,7 @@ public final class NoticeRules {
       boolean intact,
       boolean member,
       boolean bailiffsGround,
+      boolean grudge,
       Tells tells) {}
 
   public record Tells(

@@ -29,7 +29,8 @@ public final class ConfigSerializer {
           ConfigJsonSections.LOCKSMITH,
           ConfigJsonSections.VAULTS,
           ConfigJsonSections.HEISTS,
-          ConfigJsonSections.GUNS);
+          ConfigJsonSections.GUNS,
+          ConfigJsonSections.WANTED);
 
   private ConfigSerializer() {}
 

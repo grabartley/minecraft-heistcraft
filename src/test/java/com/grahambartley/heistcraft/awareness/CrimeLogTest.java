@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.awareness.CrimeLog.Act;
+import com.grahambartley.heistcraft.awareness.CrimeLog.Witnessed;
 import com.grahambartley.shared.awareness.api.Watcher;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -22,15 +24,23 @@ class CrimeLogTest {
   private static final Watcher OTHER_GUARD =
       new Watcher.EntityWatcher(UUID.fromString("00000000-0000-0000-0000-0000000000c2"));
 
-  private static List<Crime> crimes(final List<Act> acts) {
-    return acts.stream().map(Act::crime).toList();
+  private static Act act(final Crime crime, final long tick) {
+    return new Act(crime, Optional.of(SITE), tick, false);
+  }
+
+  private static Act maskedAct(final Crime crime, final long tick) {
+    return new Act(crime, Optional.of(SITE), tick, true);
+  }
+
+  private static List<Crime> crimes(final List<Witnessed> seen) {
+    return seen.stream().map(witnessed -> witnessed.act().crime()).toList();
   }
 
   @Test
   @DisplayName("an act draws notice for three seconds and then stops")
   void drawsNoticeForThreeSeconds() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.FIGHTING, SITE, 100);
+    log.commit(ANNA, act(Crime.FIGHTING, 100));
     assertTrue(log.drawsNotice(ANNA, 100));
     assertTrue(log.drawsNotice(ANNA, 100 + CrimeLog.NOTICE_TICKS));
     assertFalse(log.drawsNotice(ANNA, 101 + CrimeLog.NOTICE_TICKS));
@@ -41,8 +51,8 @@ class CrimeLogTest {
   @DisplayName("each separate act is seen once, whoever sees it")
   void actsAreSeenOnce() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.EXTRA_BOX, SITE, 100);
-    log.commit(ANNA, Crime.EXTRA_BOX, SITE, 110);
+    log.commit(ANNA, act(Crime.EXTRA_BOX, 100));
+    log.commit(ANNA, act(Crime.EXTRA_BOX, 110));
     assertEquals(List.of(Crime.EXTRA_BOX, Crime.EXTRA_BOX), crimes(log.witness(GUARD, ANNA, 120)));
     assertEquals(List.of(), log.witness(GUARD, ANNA, 121));
     assertEquals(List.of(), log.witness(OTHER_GUARD, ANNA, 121));
@@ -52,9 +62,9 @@ class CrimeLogTest {
   @DisplayName("a crime that goes on is seen once by each watcher each time it is alerted")
   void ongoingCrimeIsSeenOncePerAlert() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.TRESPASS, SITE, 100);
+    log.commit(ANNA, act(Crime.TRESPASS, 100));
     assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 100)));
-    log.commit(ANNA, Crime.TRESPASS, SITE, 102);
+    log.commit(ANNA, act(Crime.TRESPASS, 102));
     assertEquals(List.of(), log.witness(GUARD, ANNA, 102));
     assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(OTHER_GUARD, ANNA, 102)));
     log.newAlert(GUARD, ANNA);
@@ -65,8 +75,8 @@ class CrimeLogTest {
   @DisplayName("a crime that goes on keeps one act, refreshed while it goes on")
   void ongoingCrimeKeepsOneAct() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.PICKING, SITE, 100);
-    log.commit(ANNA, Crime.PICKING, SITE, 150);
+    log.commit(ANNA, act(Crime.PICKING, 100));
+    log.commit(ANNA, act(Crime.PICKING, 150));
     assertEquals(1, log.witness(GUARD, ANNA, 200).size());
     assertTrue(log.drawsNotice(ANNA, 150 + CrimeLog.NOTICE_TICKS));
   }
@@ -75,7 +85,7 @@ class CrimeLogTest {
   @DisplayName("a stale act is never seen")
   void staleActsAreNotSeen() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.SNAPPED_PICK, SITE, 100);
+    log.commit(ANNA, act(Crime.SNAPPED_PICK, 100));
     assertEquals(List.of(), log.witness(GUARD, ANNA, 161));
   }
 
@@ -83,8 +93,8 @@ class CrimeLogTest {
   @DisplayName("the players drawing notice are those with a fresh act")
   void playersWithFreshActs() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.FIGHTING, SITE, 100);
-    log.commit(BEN, Crime.FIGHTING, SITE, 10);
+    log.commit(ANNA, act(Crime.FIGHTING, 100));
+    log.commit(BEN, act(Crime.FIGHTING, 10));
     assertEquals(Set.of(ANNA), log.players(100));
   }
 
@@ -92,8 +102,8 @@ class CrimeLogTest {
   @DisplayName("pruning drops stale acts and clearing drops everything")
   void pruneAndClear() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.FIGHTING, SITE, 0);
-    log.commit(BEN, Crime.FIGHTING, SITE, 100);
+    log.commit(ANNA, act(Crime.FIGHTING, 0));
+    log.commit(BEN, act(Crime.FIGHTING, 100));
     log.prune(100);
     assertEquals(Set.of(BEN), log.players(0));
     log.clear();
@@ -104,7 +114,7 @@ class CrimeLogTest {
   @DisplayName("a forgotten watcher sees an ongoing crime afresh")
   void forgettingAWatcherResetsItsAlert() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.TRESPASS, SITE, 100);
+    log.commit(ANNA, act(Crime.TRESPASS, 100));
     log.witness(GUARD, ANNA, 100);
     log.forget(GUARD);
     assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 100)));
@@ -114,11 +124,37 @@ class CrimeLogTest {
   @DisplayName("a player who leaves takes their acts and alerts with them")
   void forgettingAPlayerDropsTheirActsAndAlerts() {
     final CrimeLog log = new CrimeLog();
-    log.commit(ANNA, Crime.TRESPASS, SITE, 100);
+    log.commit(ANNA, act(Crime.TRESPASS, 100));
     log.witness(GUARD, ANNA, 100);
     log.forgetPlayer(ANNA);
     assertEquals(Set.of(), log.players(100));
-    log.commit(ANNA, Crime.TRESPASS, SITE, 101);
+    log.commit(ANNA, act(Crime.TRESPASS, 101));
     assertEquals(List.of(Crime.TRESPASS), crimes(log.witness(GUARD, ANNA, 101)));
+  }
+
+  @Test
+  @DisplayName("a crime seen behind a mask is seen again, but is no news, once the mask comes off")
+  void takingTheMaskOffShowsTheFace() {
+    final CrimeLog log = new CrimeLog();
+    log.commit(ANNA, maskedAct(Crime.TRESPASS, 100));
+    assertEquals(
+        List.of(new Witnessed(maskedAct(Crime.TRESPASS, 100), true)),
+        log.witness(GUARD, ANNA, 100));
+    log.commit(ANNA, act(Crime.TRESPASS, 102));
+    assertEquals(
+        List.of(new Witnessed(act(Crime.TRESPASS, 102), false)), log.witness(GUARD, ANNA, 102));
+    log.commit(ANNA, maskedAct(Crime.TRESPASS, 104));
+    assertEquals(List.of(), log.witness(GUARD, ANNA, 104));
+  }
+
+  @Test
+  @DisplayName("a crime outside every ward is kept apart from one inside")
+  void crimesOutsideAWardAreKeptApart() {
+    final CrimeLog log = new CrimeLog();
+    log.commit(ANNA, act(Crime.PICKING, 100));
+    log.commit(ANNA, new Act(Crime.PICKING, Optional.empty(), 100, false));
+    log.commit(ANNA, new Act(Crime.FIGHTING, Optional.empty(), 100, false));
+    assertTrue(log.drawsNotice(ANNA, 100));
+    assertEquals(List.of(Crime.PICKING, Crime.FIGHTING), crimes(log.witness(GUARD, ANNA, 100)));
   }
 }

@@ -19,6 +19,7 @@ public final class ModNetworking {
     PayloadTypeRegistry.playS2C().register(CrewSyncPayload.ID, CrewSyncPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(CoverPayload.ID, CoverPayload.CODEC);
     PayloadTypeRegistry.playS2C().register(GuardMarksPayload.ID, GuardMarksPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(WantedLevelPayload.ID, WantedLevelPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(PickControlPayload.ID, PickControlPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ConfigEditPayload.ID, ConfigEditPayload.CODEC);
   }

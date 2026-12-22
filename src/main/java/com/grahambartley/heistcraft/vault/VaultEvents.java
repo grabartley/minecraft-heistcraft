@@ -53,6 +53,16 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<SiteChanged> FAILSAFE_RAN =
+      EventFactory.createArrayBacked(
+          SiteChanged.class,
+          listeners ->
+              (world, site) -> {
+                for (final SiteChanged listener : listeners) {
+                  listener.onSiteChanged(world, site);
+                }
+              });
+
   public static final Event<PlayerAtSite> ENTERED =
       EventFactory.createArrayBacked(
           PlayerAtSite.class,

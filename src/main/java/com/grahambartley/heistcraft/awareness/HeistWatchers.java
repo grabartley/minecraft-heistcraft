@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.awareness;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.awareness.CrimeLog.Act;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.stun.StunEvents;
@@ -60,7 +61,15 @@ public final class HeistWatchers {
 
   public static void committed(
       final ServerPlayerEntity player, final VaultSite site, final Crime crime) {
-    CrimeLog.shared().commit(player.getUuid(), crime, site.key(), player.getServer().getTicks());
+    committed(player, crime, Optional.of(site.key()));
+  }
+
+  static void committed(
+      final ServerPlayerEntity player, final Crime crime, final Optional<Long> site) {
+    CrimeLog.shared()
+        .commit(
+            player.getUuid(),
+            new Act(crime, site, player.getServer().getTicks(), HeistMasks.hides(player)));
   }
 
   public static double highestOf(
@@ -103,8 +112,18 @@ public final class HeistWatchers {
   }
 
   public static List<LivingEntity> near(final ServerWorld world, final ServerPlayerEntity player) {
+    return near(world, player, LivingEntity.class);
+  }
+
+  static List<IronGolemEntity> golemsNear(
+      final ServerWorld world, final ServerPlayerEntity player) {
+    return near(world, player, IronGolemEntity.class);
+  }
+
+  private static <T extends LivingEntity> List<T> near(
+      final ServerWorld world, final ServerPlayerEntity player, final Class<T> kind) {
     return world.getEntitiesByClass(
-        LivingEntity.class,
+        kind,
         Box.of(player.getEyePos(), 2 * SightRange.FULL, 2 * SightRange.FULL, 2 * SightRange.FULL),
         HeistWatchers::isWatcher);
   }
@@ -126,6 +145,10 @@ public final class HeistWatchers {
                 CHANNEL.saw(Watcher.of(watcher), player, seen.at());
               });
     }
+  }
+
+  public static boolean isSeen(final ServerWorld world, final ServerPlayerEntity player) {
+    return near(world, player).stream().anyMatch(watcher -> sighting(watcher, player).isPresent());
   }
 
   public static void forget(final Entity watcher) {

@@ -1131,5 +1131,18 @@
   "heistcraft.config.option.guns.explosivesBreakBlocks.description": "Ломают ли гранаты и липкие бомбы блоки вне защиты хранилища, как динамит.",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard": "Взрывчатка ломает блоки в защите",
   "heistcraft.config.option.guns.explosivesBreakBlocksInWard.description": "Ломают ли гранаты и липкие бомбы блоки внутри защиты хранилища. Оболочка и опечатанная дверь хранилища не ломаются никогда.",
+  "heistcraft.command.status.wanted": "Розыск: уровни %s, охотники за головами %s, спадает каждые %s дн. Отряды каждые %s мин.",
+  "heistcraft.config.section.wanted": "Розыск",
+  "heistcraft.config.section.wanted.description": "Как преступления, замеченные без маски, преследуют игрока.",
+  "heistcraft.config.option.wanted.wantedEnabled": "Уровни розыска",
+  "heistcraft.config.option.wanted.wantedEnabled.description": "Повышают ли замеченные преступления уровень розыска. Если выключить, цены, големы и охотники не обращают внимания на поступки игроков.",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled": "Отряды охотников за головами",
+  "heistcraft.config.option.wanted.bountyPartiesEnabled.description": "Преследуют ли охотники игрока с уровнем розыска 3.",
+  "heistcraft.config.option.wanted.wantedDecayDays": "Дней до снижения",
+  "heistcraft.config.option.wanted.wantedDecayDays.description": "Игровые дни без нового замеченного преступления, после которых уровень розыска падает на один.",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes": "Минут между отрядами",
+  "heistcraft.config.option.wanted.bountyIntervalMinutes.description": "Реальные минуты между отрядами, посланными за игроком с уровнем розыска 3.",
+  "heistcraft.fence.wanted_notice": "Сорванное объявление о розыске",
+  "heistcraft.fence.wanted_notice.description": "Покупка снижает ваш уровень розыска на один",
   "heistcraft.hud.heat.source.explosive": "Что-то взорвалось"
 }

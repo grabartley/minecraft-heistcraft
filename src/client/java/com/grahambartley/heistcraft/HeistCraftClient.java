@@ -15,6 +15,7 @@ import com.grahambartley.heistcraft.client.gui.LockpickingScreen;
 import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
 import com.grahambartley.heistcraft.client.gui.gunsmith.GunsmithScreen;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
+import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
 import com.grahambartley.heistcraft.client.lock.ClientDoorLocks;
 import com.grahambartley.heistcraft.client.lock.ClientLockUse;
 import com.grahambartley.heistcraft.client.lock.ClientPicking;
@@ -121,6 +122,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BlueprintViewer.install(
         hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));
     VaultHeatHud.register();
+    WantedHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);
     UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));

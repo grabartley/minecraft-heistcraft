@@ -88,6 +88,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
   private static final String BATCH = "site-check";
   private static final int LOAD_CHECK_TICKS = 10;
   private static final int SITES_AT_ONCE = 3;
+  private static final int WALKS_AT_ONCE = 3;
   private static final int TICK_LIMIT = 200_000;
   private static final int RING = 12;
   private static final int ABOVE = 12;
@@ -119,8 +120,7 @@ public final class SiteCheckGameTest implements FabricGameTest {
             .withVaults(original.vaults().withVaultsEnabled(true))
             .withFence(original.fence().withFenceEnabled(true).withHideoutChance(100)));
     world.getServer().getSaveProperties().getGeneratorOptions().generateStructures = true;
-    walkers =
-        Executors.newFixedThreadPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 1));
+    walkers = Executors.newFixedThreadPool(WALKS_AT_ONCE);
   }
 
   @AfterBatch(batchId = BATCH)

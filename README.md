@@ -154,7 +154,8 @@ vault steel.
 3. Craft a lockpick and look for a Waystation Strongroom by a road.
 
 HeistCraft works in singleplayer and on servers, on Minecraft `1.21.1`. A server needs it installed and so does every
-player. It adds no key binds.
+player. With a gun in your main hand, R reloads it, O uses what you are looking at, such as a door or a villager, and Y
+hits with the gun. You can change these keys under Guns in the controls screen.
 
 ## Settings
 

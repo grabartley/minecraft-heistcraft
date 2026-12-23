@@ -67,7 +67,7 @@ public final class CoverSync {
       return;
     }
     for (final VaultSite site : VaultSites.of(world).active()) {
-      final List<ServerPlayerEntity> audience = VaultAudience.of(world, site);
+      final List<ServerPlayerEntity> audience = VaultAudience.alive(world, site);
       if (!audience.isEmpty()) {
         final List<CountingOrderEntity> members = VaultGarrison.enemies(world, site);
         audience.forEach(player -> send(player, reading(world, site, members, player)));

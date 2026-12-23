@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.lock.LockMetal;
-import com.grahambartley.heistcraft.vault.VaultType;
+import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.roll.InteriorRoll;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.ArrayList;
@@ -24,7 +24,6 @@ import net.minecraft.util.math.Vec3d;
 public final class VaultLootRoll {
 
   private static final String TABLE_PREFIX = "chests/vault_";
-  private static final String PRIZE_PREFIX = "gameplay/vault_prize/";
   private static final long PRIZE_SALT = 0x5DEECE66DL;
   public static final RegistryKey<LootTable> LOCKER_TABLE =
       RegistryKey.of(
@@ -39,12 +38,6 @@ public final class VaultLootRoll {
   public static RegistryKey<LootTable> tableFor(final LockMetal metal) {
     return RegistryKey.of(
         RegistryKeys.LOOT_TABLE, Identifier.of(HeistCraft.MOD_ID, TABLE_PREFIX + metal.metal()));
-  }
-
-  public static RegistryKey<LootTable> prizeFor(final RegistryKey<VaultType> type) {
-    return RegistryKey.of(
-        RegistryKeys.LOOT_TABLE,
-        Identifier.of(type.getValue().getNamespace(), PRIZE_PREFIX + type.getValue().getPath()));
   }
 
   public static List<ItemStack> roll(
@@ -69,8 +62,12 @@ public final class VaultLootRoll {
     final List<ItemStack> rolled =
         new ArrayList<>(
             table.generateLoot(
-                VaultLootContexts.shared(
-                    world, Vec3d.ofCenter(box), player, player.getLuck(), percent),
+                VaultLootContexts.box(
+                    world,
+                    Vec3d.ofCenter(box),
+                    player,
+                    percent,
+                    VaultTypes.of(world, site.type()).boxRolls()),
                 ShareSeed.of(site.key(), site.runs(), box.asLong(), owner)));
     if (kind == DepositBoxKind.TOP) {
       rolled.addAll(prize(world, site, box, player));
@@ -87,7 +84,7 @@ public final class VaultLootRoll {
     return world
         .getServer()
         .getReloadableRegistries()
-        .getLootTable(prizeFor(site.type()))
+        .getLootTable(VaultTables.prizeFor(site.type()))
         .generateLoot(
             new LootContextParameterSet.Builder(world)
                 .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(box))

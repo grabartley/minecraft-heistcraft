@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:gift",
+  "type": "minecraft:chest",
   "pools": [
     {
       "rolls": 1,
@@ -7,48 +7,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:emerald",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "heistcraft:crew_share",
-                "value": {
-                  "type": "minecraft:uniform",
-                  "min": 8,
-                  "max": 16
-                }
-              }
-            },
-            {
-              "function": "minecraft:limit_count",
-              "limit": {
-                "min": 1
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": {
-        "type": "heistcraft:crew_share",
-        "value": {
-          "type": "minecraft:uniform",
-          "min": 1,
-          "max": 2
-        }
-      },
-      "bonus_rolls": {
-        "type": "heistcraft:crew_share",
-        "value": 1.0
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:emerald",
           "weight": 30,
-          "quality": -2,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -64,7 +23,6 @@
           "type": "minecraft:item",
           "name": "minecraft:gold_ingot",
           "weight": 18,
-          "quality": -1,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -95,7 +53,6 @@
           "type": "minecraft:item",
           "name": "minecraft:diamond",
           "weight": 12,
-          "quality": 1,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -126,7 +83,6 @@
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
           "weight": 8,
-          "quality": 1,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -141,14 +97,12 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:netherite_scrap",
-          "weight": 3,
-          "quality": 2
+          "weight": 4
         },
         {
           "type": "minecraft:item",
           "name": "minecraft:enchanted_golden_apple",
-          "weight": 1,
-          "quality": 3
+          "weight": 2
         }
       ]
     }

@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-03
 - **Amends:** [ADR 0005](0005-unlocking-and-opening-are-separate.md), [ADR 0034](0034-a-sliding-door-is-drawn-by-one-block-entity-and-felt-in-quarters.md) and [ADR 0079](0079-a-crime-needs-a-witness-and-a-full-bar-breaks-the-pick.md)
+- **Superseded in part by [ADR 0109](0109-each-vault-has-its-own-pay.md):** each vault has its own getaway table, and dying inside no longer loses the getaway.
 
 ## Context
 

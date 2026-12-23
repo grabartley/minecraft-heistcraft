@@ -37,7 +37,8 @@ public record VaultRun(
     Map<UUID, Integer> wardSeconds,
     Map<UUID, Set<UUID>> workedWith,
     Map<UUID, HeistClock> clocks,
-    Set<UUID> shownOut) {
+    Set<UUID> shownOut,
+    Set<UUID> bonusesPaid) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_STARTED = -1L;
@@ -119,6 +120,7 @@ public record VaultRun(
                               Map.of(),
                               Map.of(),
                               Map.of(),
+                              Set.of(),
                               Set.of())));
 
   public static final Codec<VaultRun> CODEC =
@@ -138,7 +140,10 @@ public record VaultRun(
                           .forGetter(VaultRun::clocks),
                       Uuids.SET_CODEC
                           .optionalFieldOf("shown_out", Set.of())
-                          .forGetter(VaultRun::shownOut))
+                          .forGetter(VaultRun::shownOut),
+                      Uuids.SET_CODEC
+                          .optionalFieldOf("bonuses_paid", Set.of())
+                          .forGetter(VaultRun::bonusesPaid))
                   .apply(instance, VaultRun::withLaterFields));
 
   public static VaultRun quiet() {
@@ -162,6 +167,7 @@ public record VaultRun(
         Map.of(),
         Map.of(),
         Map.of(),
+        Set.of(),
         Set.of());
   }
 
@@ -342,6 +348,14 @@ public record VaultRun(
     return edited(edit -> edit.cutBells = added(cutBells, bell.toImmutable()));
   }
 
+  public VaultRun withBonusPaid(final UUID owner) {
+    return edited(edit -> edit.bonusesPaid = added(bonusesPaid, owner));
+  }
+
+  public boolean paidBonus(final UUID owner) {
+    return bonusesPaid.contains(owner);
+  }
+
   public VaultRun withQuietPrize(final UUID player) {
     return edited(edit -> edit.quietPrizes = added(quietPrizes, player));
   }
@@ -387,13 +401,15 @@ public record VaultRun(
       final Map<UUID, Integer> seconds,
       final Map<UUID, Set<UUID>> teams,
       final Map<UUID, HeistClock> times,
-      final Set<UUID> out) {
+      final Set<UUID> out,
+      final Set<UUID> paid) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
           edit.workedWith = teams;
           edit.clocks = times;
           edit.shownOut = out;
+          edit.bonusesPaid = paid;
         });
   }
 
@@ -422,6 +438,7 @@ public record VaultRun(
           edit.boxesLooted = Map.of();
           edit.cutBells = Set.of();
           edit.quietPrizes = Set.of();
+          edit.bonusesPaid = Set.of();
         });
   }
 

@@ -127,6 +127,7 @@ class VaultTypeTest {
     assertEquals(VaultType.Milestones.NONE, vault.milestones());
     assertFalse(vault.furnacesMaskFootsteps());
     assertEquals(0, vault.depositBoxes());
+    assertEquals(Optional.empty(), vault.boxRolls());
   }
 
   @ParameterizedTest
@@ -141,6 +142,38 @@ class VaultTypeTest {
   @DisplayName("each shipped vault states how many ordinary boxes a roll centres on")
   void depositBoxes(final String name, final int boxes) {
     assertEquals(boxes, shipped(name).depositBoxes());
+  }
+
+  @Test
+  @DisplayName("only the Deep Reserve sets its own box rolls, from 8 to 11")
+  void boxRolls() {
+    ShippedVaultTypes.all()
+        .forEach(
+            (key, type) ->
+                assertEquals(
+                    key == VaultTypes.DEEP_RESERVE
+                        ? Optional.of(new VaultType.BoxRolls(8, 11))
+                        : Optional.empty(),
+                    type.boxRolls()));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"1,1,false", "3,16,false", "0,4,true", "3,17,true", "5,4,true"})
+  @DisplayName("box rolls run from 1 to 16, smallest first, or the vault type does not load")
+  void boxRollLimits(final int min, final int max, final boolean refused) {
+    assertEquals(
+        refused,
+        VaultType.CODEC
+            .parse(
+                JsonOps.INSTANCE,
+                JsonParser.parseString(
+                    "{\"metals\": [\"iron\"], \"survey\": {\"kit_emeralds\": 9},"
+                        + " \"box_rolls\": {\"min\": "
+                        + min
+                        + ", \"max\": "
+                        + max
+                        + "}}"))
+            .isError());
   }
 
   @Test

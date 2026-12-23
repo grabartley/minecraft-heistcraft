@@ -68,10 +68,11 @@ left standing, everyone who is down dies. Two of you turning a pair of keyholes 
 which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
 each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
-heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Carry the top prize out of
-the building and a cut of the haul is yours.
+heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Take the top prize and get
+out alive to be paid once more, and the harder the vault, the more it pays. If you die first, go back in and walk out.
 - **Stay quiet for more.** Take the top prize while the vault is calm, and never set off the alarm, and a bonus box
-opens for you. Raise the alarm, and the guards' barracks footlockers open instead.
+opens for you. Raise the alarm, and the guards' barracks footlockers open instead, with the same bonus in the first one
+you open.
 - **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
 Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
 there are and where the guards stand.

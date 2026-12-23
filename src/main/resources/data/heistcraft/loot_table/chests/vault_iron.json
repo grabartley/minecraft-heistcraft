@@ -5,9 +5,12 @@
       "rolls": {
         "type": "heistcraft:vault_rolls",
         "rolls": {
-          "type": "minecraft:uniform",
-          "min": 4,
-          "max": 6
+          "type": "heistcraft:box_rolls",
+          "rolls": {
+            "type": "minecraft:uniform",
+            "min": 4,
+            "max": 6
+          }
         }
       },
       "bonus_rolls": {
@@ -115,61 +118,6 @@
           "type": "minecraft:item",
           "name": "heistcraft:lockpick",
           "weight": 1
-        }
-      ]
-    },
-    {
-      "rolls": {
-        "type": "heistcraft:vault_rolls",
-        "rolls": {
-          "type": "minecraft:uniform",
-          "min": 1,
-          "max": 2
-        }
-      },
-      "bonus_rolls": {
-        "type": "heistcraft:crew_share",
-        "value": 0.5
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:diamond",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "#minecraft:on_random_loot"
-            }
-          ]
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:location_check",
-          "predicate": {
-            "block": {
-              "blocks": "heistcraft:deposit_box",
-              "state": {
-                "kind": "bonus"
-              }
-            }
-          }
         }
       ]
     },

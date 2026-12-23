@@ -16,6 +16,12 @@ public final class VaultLootTypes {
       new LootNumberProviderType(ScaledRolls.CODEC);
   public static final LootNumberProviderType CREW_SHARE =
       new LootNumberProviderType(CrewShareNumber.CODEC);
+  public static final LootNumberProviderType BOX_ROLLS =
+      new LootNumberProviderType(BoxRollsNumber.CODEC);
+
+  public static final LootNumberProviderType GETAWAY_ROLLS =
+      new LootNumberProviderType(GetawayRollsNumber.CODEC);
+
   public static final LootNumberProviderType SEALS_PER_SHARE =
       new LootNumberProviderType(SealsPerShare.CODEC);
   public static final LootConditionType SEAL_DUE = new LootConditionType(SealDueCondition.CODEC);
@@ -30,6 +36,8 @@ public final class VaultLootTypes {
   public static void register() {
     Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("vault_rolls"), SCALED_ROLLS);
     Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("crew_share"), CREW_SHARE);
+    Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("box_rolls"), BOX_ROLLS);
+    Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("getaway_rolls"), GETAWAY_ROLLS);
     Registry.register(Registries.LOOT_NUMBER_PROVIDER_TYPE, id("seals_per_share"), SEALS_PER_SHARE);
     Registry.register(Registries.LOOT_CONDITION_TYPE, id("seal_due"), SEAL_DUE);
     Registry.register(

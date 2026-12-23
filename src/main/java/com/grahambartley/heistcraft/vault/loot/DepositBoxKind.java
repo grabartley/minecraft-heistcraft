@@ -23,6 +23,10 @@ public enum DepositBoxKind implements StringIdentifiable {
   }
 
   public boolean isShared() {
+    return waitsForShare() || this == LOCKER;
+  }
+
+  public boolean waitsForShare() {
     return this == ORDINARY || this == TOP || this == BONUS;
   }
 

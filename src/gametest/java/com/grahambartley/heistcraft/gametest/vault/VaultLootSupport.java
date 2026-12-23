@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
 import com.grahambartley.heistcraft.config.VaultConfig;
+import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.loot.BoxScreenSize;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
@@ -11,6 +12,7 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxScreenHandler;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.TestContext;
@@ -142,5 +145,20 @@ final class VaultLootSupport {
     } finally {
       service.update(original);
     }
+  }
+
+  static VaultSite inRun(final VaultSite site, final RegistryKey<VaultType> type, final int run) {
+    return new VaultSite(
+        site.key(),
+        type,
+        site.bounds(),
+        site.wards(),
+        site.entrance(),
+        site.fixtures(),
+        site.run(),
+        site.shift(),
+        run,
+        site.rooms(),
+        site.sockets());
   }
 }

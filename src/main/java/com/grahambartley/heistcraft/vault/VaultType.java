@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.fence.FencePlan;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.vault.failsafe.VaultFailsafes;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +21,8 @@ public record VaultType(
     Optional<Identifier> failsafe,
     Milestones milestones,
     boolean furnacesMaskFootsteps,
-    int depositBoxes) {
+    int depositBoxes,
+    Optional<BoxRolls> boxRolls) {
 
   private static final int DEFAULT_RARITY_PERCENT = 100;
   private static final int MOST_DEPOSIT_BOXES = 64;
@@ -50,7 +52,8 @@ public record VaultType(
                           .forGetter(VaultType::furnacesMaskFootsteps),
                       Codec.intRange(0, MOST_DEPOSIT_BOXES)
                           .optionalFieldOf("deposit_boxes", 0)
-                          .forGetter(VaultType::depositBoxes))
+                          .forGetter(VaultType::depositBoxes),
+                      BoxRolls.CODEC.optionalFieldOf("box_rolls").forGetter(VaultType::boxRolls))
                   .apply(instance, VaultType::new));
 
   public LockMetal topMetal() {
@@ -67,6 +70,25 @@ public record VaultType(
 
   public boolean dropsSeals(final VaultConfig config) {
     return seals.map(found -> found.dueWith(config)).orElse(false);
+  }
+
+  public record BoxRolls(int min, int max) {
+    public static final int MOST = 16;
+
+    static final Codec<BoxRolls> CODEC =
+        RecordCodecBuilder.<BoxRolls>create(
+                instance ->
+                    instance
+                        .group(
+                            Codec.intRange(1, MOST).fieldOf("min").forGetter(BoxRolls::min),
+                            Codec.intRange(1, MOST).fieldOf("max").forGetter(BoxRolls::max))
+                        .apply(instance, BoxRolls::new))
+            .validate(
+                rolls ->
+                    rolls.min() <= rolls.max()
+                        ? DataResult.success(rolls)
+                        : DataResult.error(
+                            () -> "box_rolls min " + rolls.min() + " is over max " + rolls.max()));
   }
 
   public record Survey(int kitEmeralds, boolean kitSellsBesideFence, Optional<FenceSurvey> fence) {

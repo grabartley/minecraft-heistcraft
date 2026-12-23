@@ -28,6 +28,7 @@ final class VaultRunEdit {
   Map<UUID, Set<UUID>> workedWith;
   Map<UUID, HeistClock> clocks;
   Set<UUID> shownOut;
+  Set<UUID> bonusesPaid;
 
   VaultRunEdit(final VaultRun run) {
     this.heat = run.heat();
@@ -50,6 +51,7 @@ final class VaultRunEdit {
     this.workedWith = run.workedWith();
     this.clocks = run.clocks();
     this.shownOut = run.shownOut();
+    this.bonusesPaid = run.bonusesPaid();
   }
 
   VaultRun toRun() {
@@ -73,6 +75,7 @@ final class VaultRunEdit {
         wardSeconds,
         workedWith,
         clocks,
-        shownOut);
+        shownOut,
+        bonusesPaid);
   }
 }

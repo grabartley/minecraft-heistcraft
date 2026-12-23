@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Superseded in part by [ADR 0109](0109-each-vault-has-its-own-pay.md):** a death no longer cancels the getaway payout.
 
 ## Context
 

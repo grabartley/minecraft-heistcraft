@@ -32,7 +32,7 @@ The mod fits Minecraft's own story. Illagers raid villages, and the Counting Ord
 
 Villagers are its victims. They never punish a player for robbing or fighting the Order. They refuse stolen emeralds because those carry the Order's stamp and they fear being caught with them.
 
-A Fence is a shady villager with ties to the Counting Order, who plays both sides. Other villagers are afraid of the Fence, and the Fence hides from the Order too, which is why they live in a hidden room. Nobody knows what a Fence really wants, and the mod never says.
+A Fence is a shady illager with ties to the Counting Order, who plays both sides. Villagers are afraid of the Fence, and the Fence hides from the Order too, which is why they live in a hidden room. Nobody knows what a Fence really wants, and the mod never says.
 
 ### What Makes It Different
 
@@ -195,7 +195,7 @@ Every heist rule in this document holds to these.
 | **Reputation** | A player's standing with the Fence, which only rises, and unlocks the Fence's contacts |
 | **Hideout upgrade** | A block bought from the Fence that works only inside a hideout |
 | **Stolen emeralds** | Emeralds paid by a deposit box, stamped as stolen, which only a Fence takes |
-| **Fence** | A villager profession that trades in stolen emeralds. A shady go-between with ties to the Counting Order, feared by villagers and in hiding from the Order |
+| **Fence** | An illager who trades in stolen emeralds, in the way a villager trades. A shady go-between with ties to the Counting Order, feared by villagers and in hiding from the Order |
 | **Hideout** | A hidden room under a village building, home to one Fence |
 | **Key** | An item carrying a UUID. Any key whose UUID matches a lock operates that lock |
 | **Locksmith** | A villager profession that sells locks and picks and copies keys |
@@ -556,7 +556,7 @@ Each level also sells the gear, guns, ammo and mods listed under Gear And Guns b
 
 | Requirement | Statement |
 |---|---|
-| FENCE-1 | A trade with any villager but a Fence refuses a stolen stack, in the trade screen and through autofill |
+| FENCE-1 | A trade with any villager refuses a stolen stack, in the trade screen and through autofill |
 | FENCE-2 | A Fence is paid in stolen emeralds only, and pays in them for the loot they buy (FENCE-12). Goods they sell are never stamped |
 | FENCE-3 | A Fence launders stolen emeralds into ordinary ones at a poor rate, so a player is never stuck with them |
 | FENCE-4 | A Fence levels by selling gear. What a sale teaches is set from what vaults pay, so a level takes about two raids of the tier below. Laundering teaches nothing. `fencePriceScale` scales their prices, not how fast they learn |
@@ -568,7 +568,8 @@ Each level also sells the gear, guns, ammo and mods listed under Gear And Guns b
 | FENCE-10 | With vaults or the Fence off, a new village has no reachable hideout and no Fence. Fences already in the world keep trading |
 | FENCE-11 | Hideouts are added without overriding vanilla's village data, and a data pack can change them |
 | FENCE-12 | What a Fence trades follows the structures a player has robbed, as well as the Fence's level. The goods of a level are sold to a player who has done what its Comes after column says, or has taken the top prize of a harder structure. A Fence also buys each structure's own loot, which is listed as data, from a player who has taken that structure's top prize. Novice goods are open to everyone. This is remembered per player and holds at every Fence |
-| FENCE-13 | Every text about a Fence, in the guidebook and elsewhere in the game, fits their lore: ties to the Counting Order, feared by villagers, and in hiding from the Order. It can hint at why they do it, and never gives an answer |
+| FENCE-13 | Every text about a Fence, in the guidebook and elsewhere in the game, fits their lore: ties to the Counting Order, feared by villagers, and in hiding from the Order. It can hint at why they do it, and never gives an answer. The fear is told in the writing only, and villagers do not act differently near a Fence |
+| FENCE-14 | A Fence looks like an illager and uses illager voices for every sound they make, trading included. Only the look and the voice are an illager's. In everything else, a Fence behaves as a villager trader does: they never attack, illagers and iron golems treat them as they treat a villager, and they do not count as a raider |
 
 #### Gear And Guns
 

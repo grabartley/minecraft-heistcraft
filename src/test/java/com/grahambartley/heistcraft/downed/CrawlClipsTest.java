@@ -1,0 +1,47 @@
+package com.grahambartley.heistcraft.downed;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.shared.animation.api.Clip;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import net.minecraft.util.math.Vec3d;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+@ExtendWith(MinecraftBootstrapExtension.class)
+class CrawlClipsTest {
+
+  @ParameterizedTest(name = "moved {0} blocks")
+  @CsvSource({"0.0, false", "0.02, false", "0.3, true"})
+  @DisplayName("a downed player crawls while they move and lies still while they do not")
+  void crawlsWhileMoving(final double moved, final boolean crawls) {
+    final Vec3d before = new Vec3d(10.0, 64.0, -5.0);
+    final Clip expected = crawls ? CrawlClips.CRAWL : CrawlClips.LIE;
+    assertEquals(expected, CrawlClips.clipFor(before, before.add(moved, 0.0, 0.0)));
+  }
+
+  @Test
+  @DisplayName("both clips ship in the mod's animation file")
+  void clipsShip() throws IOException {
+    final String path =
+        "/assets/%s/animations/%s.animation.json"
+            .formatted(CrawlClips.FILE.getNamespace(), CrawlClips.FILE.getPath());
+    try (Reader reader =
+        new InputStreamReader(CrawlClips.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
+      final JsonObject clips =
+          JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
+      assertTrue(clips.has(CrawlClips.CRAWL.name()));
+      assertTrue(clips.has(CrawlClips.LIE.name()));
+    }
+  }
+}

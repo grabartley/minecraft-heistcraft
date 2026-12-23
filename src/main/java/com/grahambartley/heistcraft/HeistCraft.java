@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.crew.CrewRoles;
 import com.grahambartley.heistcraft.crew.CrewSync;
 import com.grahambartley.heistcraft.door.DoorEntityAdoption;
 import com.grahambartley.heistcraft.door.DoorOperationGates;
+import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.dye.DoorDyeRecipes;
 import com.grahambartley.heistcraft.explosive.ExplosiveClouds;
 import com.grahambartley.heistcraft.explosive.Explosives;
@@ -192,6 +193,7 @@ public class HeistCraft implements ModInitializer {
     PlanCommit.register();
     HeistWatchers.register();
     BodyCarrying.register();
+    Downed.register();
     EffectRounds.register();
     StealthWeapons.registerBehaviour();
     Gadgets.registerBehaviour();

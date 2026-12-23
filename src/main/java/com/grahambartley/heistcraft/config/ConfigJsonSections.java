@@ -51,6 +51,7 @@ public final class ConfigJsonSections {
   static final String KEY_INTERIOR_REROLL_ENABLED = "interiorRerollEnabled";
   static final String KEY_PLAN_BONUS = "planBonus";
   static final String KEY_CREW_SHARE_SCALE = "crewShareScale";
+  static final String KEY_DOWNED_ENABLED = "downedEnabled";
   static final String KEY_SWITCHES = "switches";
   static final String KEY_ALARMS = "alarms";
   static final String KEY_LOCKSMITH = "locksmith";
@@ -506,6 +507,7 @@ public final class ConfigJsonSections {
     section.addProperty(KEY_INTERIOR_REROLL_ENABLED, config.interiorRerollEnabled());
     section.addProperty(KEY_PLAN_BONUS, config.planBonus());
     section.add(KEY_CREW_SHARE_SCALE, writeInts(config.crewShares().percents()));
+    section.addProperty(KEY_DOWNED_ENABLED, config.downedEnabled());
     return section;
   }
 
@@ -519,7 +521,8 @@ public final class ConfigJsonSections {
         readBoolean(
             object, KEY_INTERIOR_REROLL_ENABLED, HeistConfig.DEFAULT_INTERIOR_REROLL_ENABLED),
         readInt(object, KEY_PLAN_BONUS, HeistConfig.DEFAULT_PLAN_BONUS),
-        new CrewShares(readInts(object, KEY_CREW_SHARE_SCALE, CrewShares.DEFAULT.percents())));
+        new CrewShares(readInts(object, KEY_CREW_SHARE_SCALE, CrewShares.DEFAULT.percents())),
+        readBoolean(object, KEY_DOWNED_ENABLED, HeistConfig.DEFAULT_DOWNED_ENABLED));
   }
 
   private static FenceConfig readFence(final JsonObject object) {

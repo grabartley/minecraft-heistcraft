@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "heistcraft:garrotted"
+    "heistcraft:garrotted",
+    "heistcraft:bled_out"
   ]
 }

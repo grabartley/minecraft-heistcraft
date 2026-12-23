@@ -26,5 +26,7 @@ public final class ModNetworking {
     PayloadTypeRegistry.playC2S().register(PickControlPayload.ID, PickControlPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(ConfigEditPayload.ID, ConfigEditPayload.CODEC);
     PayloadTypeRegistry.playC2S().register(PutBodyDownPayload.ID, PutBodyDownPayload.CODEC);
+    PayloadTypeRegistry.playS2C().register(DownedPayload.ID, DownedPayload.CODEC);
+    PayloadTypeRegistry.playC2S().register(ReviveHoldPayload.ID, ReviveHoldPayload.CODEC);
   }
 }

@@ -941,6 +941,28 @@
       }
     ]
   },
+  "player.downed": {
+    "subtitle": "heistcraft.subtitles.player.downed",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.big_fall",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "player.revived": {
+    "subtitle": "heistcraft.subtitles.player.revived",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.2
+      }
+    ]
+  },
   "item.redstone_jammer.shot": {
     "subtitle": "heistcraft.subtitles.redstone_jammer.shot",
     "sounds": [

@@ -8,7 +8,8 @@ public record HeistConfig(
     int markSeconds,
     boolean interiorRerollEnabled,
     int planBonus,
-    CrewShares crewShares) {
+    CrewShares crewShares,
+    boolean downedEnabled) {
 
   public static final int DEFAULT_CREW_MAX_SIZE = 4;
   public static final int LOWEST_CREW_MAX_SIZE = 2;
@@ -27,6 +28,7 @@ public record HeistConfig(
   public static final int DEFAULT_PLAN_BONUS = 15;
   public static final int LOWEST_PLAN_BONUS = 0;
   public static final int HIGHEST_PLAN_BONUS = 100;
+  public static final boolean DEFAULT_DOWNED_ENABLED = true;
 
   public static final HeistConfig DEFAULT =
       new HeistConfig(
@@ -37,7 +39,8 @@ public record HeistConfig(
           DEFAULT_MARK_SECONDS,
           DEFAULT_INTERIOR_REROLL_ENABLED,
           DEFAULT_PLAN_BONUS,
-          CrewShares.DEFAULT);
+          CrewShares.DEFAULT,
+          DEFAULT_DOWNED_ENABLED);
 
   public HeistConfig {
     crewMaxSize = Math.clamp(crewMaxSize, LOWEST_CREW_MAX_SIZE, HIGHEST_CREW_MAX_SIZE);
@@ -57,7 +60,8 @@ public record HeistConfig(
         markSeconds,
         interiorRerollEnabled,
         planBonus,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withSuspicionGain(final int updated) {
@@ -69,7 +73,8 @@ public record HeistConfig(
         markSeconds,
         interiorRerollEnabled,
         planBonus,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withNoticeSpeed(final int updated) {
@@ -81,7 +86,8 @@ public record HeistConfig(
         markSeconds,
         interiorRerollEnabled,
         planBonus,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withAwarenessIndicators(final boolean updated) {
@@ -93,7 +99,8 @@ public record HeistConfig(
         markSeconds,
         interiorRerollEnabled,
         planBonus,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withMarkSeconds(final int updated) {
@@ -105,7 +112,8 @@ public record HeistConfig(
         updated,
         interiorRerollEnabled,
         planBonus,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withInteriorRerollEnabled(final boolean updated) {
@@ -117,7 +125,8 @@ public record HeistConfig(
         markSeconds,
         updated,
         planBonus,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withPlanBonus(final int updated) {
@@ -129,7 +138,8 @@ public record HeistConfig(
         markSeconds,
         interiorRerollEnabled,
         updated,
-        crewShares);
+        crewShares,
+        downedEnabled);
   }
 
   public HeistConfig withCrewShares(final CrewShares updated) {
@@ -141,6 +151,20 @@ public record HeistConfig(
         markSeconds,
         interiorRerollEnabled,
         planBonus,
+        updated,
+        downedEnabled);
+  }
+
+  public HeistConfig withDownedEnabled(final boolean updated) {
+    return new HeistConfig(
+        crewMaxSize,
+        suspicionGain,
+        noticeSpeed,
+        awarenessIndicators,
+        markSeconds,
+        interiorRerollEnabled,
+        planBonus,
+        crewShares,
         updated);
   }
 }

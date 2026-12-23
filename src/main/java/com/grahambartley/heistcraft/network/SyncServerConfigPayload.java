@@ -202,6 +202,7 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
             buf.writeBoolean(heists.interiorRerollEnabled());
             buf.writeVarInt(heists.planBonus());
             heists.crewShares().percents().forEach(buf::writeVarInt);
+            buf.writeBoolean(heists.downedEnabled());
           },
           buf ->
               new HeistConfig(
@@ -213,7 +214,8 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
                   buf.readBoolean(),
                   buf.readVarInt(),
                   new CrewShares(
-                      CrewShares.listedSizes().stream().map(size -> buf.readVarInt()).toList())));
+                      CrewShares.listedSizes().stream().map(size -> buf.readVarInt()).toList()),
+                  buf.readBoolean()));
 
   private static final PacketCodec<PacketByteBuf, GunConfig> GUNS =
       PacketCodec.tuple(

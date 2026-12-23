@@ -16,7 +16,15 @@ class HeistOptionsTest {
   private static final HeistCraftConfig CHANGED =
       HeistCraftConfig.DEFAULT.withHeists(
           new HeistConfig(
-              6, 250, 300, false, 120, false, 30, new CrewShares(List.of(90, 80, 70, 60, 20))));
+              6,
+              250,
+              300,
+              false,
+              120,
+              false,
+              30,
+              new CrewShares(List.of(90, 80, 70, 60, 20)),
+              false));
 
   private static ConfigOption<HeistCraftConfig> option(final String id) {
     return HeistOptions.section().option(id).orElseThrow();
@@ -32,11 +40,14 @@ class HeistOptionsTest {
     assertEquals("120", option(HeistOptions.MARK_SECONDS).displayValue(CHANGED));
     assertEquals("false", option(HeistOptions.INTERIOR_REROLL_ENABLED).displayValue(CHANGED));
     assertEquals("30", option(HeistOptions.PLAN_BONUS).displayValue(CHANGED));
+    assertEquals("false", option(HeistOptions.DOWNED_ENABLED).displayValue(CHANGED));
   }
 
   @Test
   @DisplayName("each option defaults as the table says")
   void defaultsAsTheTableSays() {
+    assertEquals(
+        "true", option(HeistOptions.DOWNED_ENABLED).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("15", option(HeistOptions.PLAN_BONUS).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("4", option(HeistOptions.CREW_MAX_SIZE).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("100", option(HeistOptions.SUSPICION_GAIN).displayValue(HeistCraftConfig.DEFAULT));
@@ -60,7 +71,8 @@ class HeistOptionsTest {
     assertTrue(HeistOptions.options().contains(option(HeistOptions.MARK_SECONDS)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.INTERIOR_REROLL_ENABLED)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.PLAN_BONUS)));
-    assertEquals(12, HeistOptions.options().size());
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.DOWNED_ENABLED)));
+    assertEquals(13, HeistOptions.options().size());
   }
 
   @Test

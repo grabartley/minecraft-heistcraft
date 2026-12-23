@@ -218,6 +218,7 @@ class ServerConfigOptionsTest {
             "heists.markSeconds",
             "heists.interiorRerollEnabled",
             "heists.planBonus",
+            "heists.downedEnabled",
             "heists.crewShareScale.1",
             "heists.crewShareScale.2",
             "heists.crewShareScale.3",

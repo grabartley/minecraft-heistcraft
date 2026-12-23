@@ -44,7 +44,7 @@ class CrawlClipsTest {
   void clipsShip() throws IOException {
     final String path =
         "/assets/%s/animations/%s.animation.json"
-            .formatted(CrawlClips.FILE.getNamespace(), CrawlClips.FILE.getPath());
+            .formatted(CrawlClips.SET.getNamespace(), CrawlClips.SET.getPath());
     try (Reader reader =
         new InputStreamReader(CrawlClips.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
       final JsonObject clips =

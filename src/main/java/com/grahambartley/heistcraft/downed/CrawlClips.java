@@ -14,9 +14,9 @@ import net.minecraft.util.math.Vec3d;
 
 public final class CrawlClips {
 
-  public static final Identifier FILE = Identifier.of(HeistCraft.MOD_ID, "downed");
-  public static final Clip CRAWL = new Clip(FILE, "downed_crawl");
-  public static final Clip LIE = new Clip(FILE, "downed_still");
+  public static final Identifier SET = Identifier.of(HeistCraft.MOD_ID, "downed");
+  public static final Clip CRAWL = new Clip(SET, "downed_crawl");
+  public static final Clip LIE = new Clip(SET, "downed_still");
 
   private static final int BLEND_TICKS = 4;
   private static final int LOOK_EVERY = 5;
@@ -51,7 +51,7 @@ public final class CrawlClips {
   static void stop(final ServerPlayerEntity player) {
     LAST_SEEN.remove(player.getUuid());
     PlayerClips.playing(player, ClipChannel.POSE)
-        .filter(play -> play.clip().file().equals(FILE))
+        .filter(play -> play.clip().set().equals(SET))
         .ifPresent(play -> PlayerClips.stop(player, ClipChannel.POSE));
   }
 

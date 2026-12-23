@@ -20,6 +20,8 @@ import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.shared.animation.api.ClipChannel;
+import com.grahambartley.shared.animation.api.PlayerClips;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -175,6 +177,9 @@ public final class DownedGameTest implements FabricGameTest {
         () -> {
           context.assertTrue(!Downed.isDown(pair.hurt()), "Three seconds should revive them");
           context.assertEquals(pair.hurt().getHealth(), 6.0f, "health after a revive");
+          context.assertTrue(
+              PlayerClips.playing(pair.hurt(), ClipChannel.POSE).isEmpty(),
+              "They should stop lying down");
           pair.finish();
         });
   }

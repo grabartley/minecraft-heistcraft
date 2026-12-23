@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.crew.Role;
 import com.grahambartley.heistcraft.plan.board.PlanRefusal;
 import com.grahambartley.heistcraft.plan.follow.PlanVerdict;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
+import java.util.Optional;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
@@ -31,8 +32,8 @@ public final class PlanText {
     return of("way." + way.asString());
   }
 
-  public static Text role(final Role role) {
-    return of("role." + role.asString());
+  public static Text role(final Optional<Role> role) {
+    return of(role.map(given -> "role." + given.asString()).orElse("screen.no_role"));
   }
 
   public static Text refused(final PlanRefusal refusal) {

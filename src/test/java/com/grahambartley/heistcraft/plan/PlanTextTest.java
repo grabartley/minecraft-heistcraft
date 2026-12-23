@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
@@ -30,7 +31,10 @@ class PlanTextTest {
             Arrays.stream(Approach.values())
                 .flatMap(way -> Stream.of(PlanText.approach(way), PlanText.approachHint(way))),
             Arrays.stream(VaultWay.values()).map(PlanText::way),
-            Arrays.stream(Role.values()).map(PlanText::role),
+            Stream.concat(
+                    Stream.of(Optional.<Role>empty()),
+                    Arrays.stream(Role.values()).map(Optional::of))
+                .map(PlanText::role),
             Arrays.stream(PlanRefusal.values()).map(PlanText::refused),
             Arrays.stream(PlanVerdict.values()).map(PlanText::verdict),
             Stream.of(PlanText.bonus(3)))

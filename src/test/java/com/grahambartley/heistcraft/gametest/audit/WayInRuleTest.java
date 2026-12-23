@@ -82,9 +82,70 @@ class WayInRuleTest {
   }
 
   @Test
-  @DisplayName("a site with no entrance is not a vault and is left alone")
-  void aSiteWithNoEntranceIsSkipped() {
-    assertTrue(faultsIn(hall().fixture(VaultFixture.DEPOSIT_BOX, 3, 1, 0)).isEmpty());
+  @DisplayName("boxes with no way in marked at all are a fault")
+  void aSiteWithNoMarkersFails() {
+    assertEquals(
+        List.of(AuditRule.WAY_IN), faultsIn(hall().fixture(VaultFixture.DEPOSIT_BOX, 3, 1, 0)));
+  }
+
+  @Test
+  @DisplayName("a site with no boxes is left alone")
+  void aSiteWithNoBoxesIsSkipped() {
+    assertTrue(faultsIn(hall()).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a side way in only reached past the entrance is a fault")
+  void aSideWayBehindTheEntranceFails() {
+    assertEquals(
+        List.of(AuditRule.WAY_IN),
+        faultsIn(
+            hall()
+                .fixture(VaultFixture.ENTRANCE, 3, 1, 1)
+                .fixture(VaultFixture.VENT_WAY, 13, 1, 1)
+                .fixture(VaultFixture.DEPOSIT_BOX, 14, 1, 0)));
+  }
+
+  @Test
+  @DisplayName("a roof hatch is come in by from the roof, and a shaft with no hatch is a fault")
+  void aRoofHatchIsReachedFromTheRoof() {
+    assertTrue(faultsIn(underTheRoof("#############T#")).isEmpty());
+    assertEquals(List.of(AuditRule.WAY_IN), faultsIn(underTheRoof(WALL)));
+  }
+
+  @Test
+  @DisplayName("a box at the foot of the ladder is reached before the roof hatch marker is seen")
+  void aBoxInTheShaftFails() {
+    assertEquals(
+        List.of(AuditRule.WAY_IN),
+        faultsIn(underTheRoof("#############T#").fixture(VaultFixture.DEPOSIT_BOX, 14, 6, 3)));
+  }
+
+  private static Sketch underTheRoof(final String roof) {
+    final Sketch sketch =
+        new Sketch()
+            .use(
+                'T',
+                Sketch.cell(
+                    "minecraft:iron_trapdoor",
+                    "facing",
+                    "south",
+                    "half",
+                    "bottom",
+                    "open",
+                    "false"))
+            .layer(0, WALL, WALL, WALL, WALL, WALL)
+            .layer(1, WALL, HALL, WALL, "#............H#", WALL)
+            .layer(2, WALL, HALL, WALL, "#............H#", WALL);
+    for (int y = 3; y <= 7; y++) {
+      sketch.layer(y, WALL, WALL, WALL, "#############H#", WALL);
+    }
+    return sketch
+        .layer(8, WALL, WALL, WALL, roof, WALL)
+        .way(0, 1, 1)
+        .fixture(VaultFixture.ENTRANCE, 5, 1, 1)
+        .fixture(VaultFixture.ROOF_HATCH_WAY, 11, 1, 3)
+        .fixture(VaultFixture.DEPOSIT_BOX, 3, 1, 4);
   }
 
   private static Sketch twoHalls() {

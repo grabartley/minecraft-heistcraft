@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 final class WayInRule {
 
   private static final int SEEN_WITHIN = VaultWay.REACH - 1;
+  private static final int ROOF_REACH = 3;
   private static final double EYE_HEIGHT = 1.62;
   private static final int SIGHT_STEPS = 64;
   private static final AuditCell SEEN =
@@ -20,14 +22,19 @@ final class WayInRule {
   private WayInRule() {}
 
   static void check(final AuditSite site) {
-    if (site.waysIn().isEmpty() || site.fixtures(VaultFixture.ENTRANCE).isEmpty()) {
-      return;
-    }
-    final AuditGrid watched = site.openScene().with(grid -> endAtMarkers(site, grid));
-    final Walker walker = new Walker(watched, Body.PLAYER, Stride.WALK);
-    final List<WalkMap> unseen = site.waysIn().stream().map(walker::from).toList();
     final List<AuditFixture> boxes = new ArrayList<>(site.fixtures(VaultFixture.DEPOSIT_BOX));
     boxes.addAll(site.fixtures(VaultFixture.LOCKER));
+    if (site.waysIn().isEmpty() || boxes.isEmpty()) {
+      return;
+    }
+    everyBoxIsPastAMarker(site, boxes);
+    Arrays.stream(VaultWay.values())
+        .filter(way -> way != VaultWay.MAIN && !markers(site, way).isEmpty())
+        .forEach(way -> canComeInBy(site, way));
+  }
+
+  private static void everyBoxIsPastAMarker(final AuditSite site, final List<AuditFixture> boxes) {
+    final List<WalkMap> unseen = walksEndingAt(site, Arrays.asList(VaultWay.values()));
     for (final AuditFixture box : boxes) {
       if (unseen.stream().anyMatch(map -> Near.around(box, 1).reachedBy(map))) {
         site.report(
@@ -40,13 +47,74 @@ final class WayInRule {
     }
   }
 
-  private static void endAtMarkers(final AuditSite site, final AuditGrid grid) {
-    final AuditGrid open = site.openScene();
-    Stream.concat(
-            Stream.of(VaultFixture.ENTRANCE),
-            Arrays.stream(VaultWay.values()).map(VaultWay::marker))
-        .flatMap(kind -> site.fixtures(kind).stream())
-        .forEach(marker -> endWhereSeen(site, open, grid, marker));
+  private static void canComeInBy(final AuditSite site, final VaultWay way) {
+    final List<WalkMap> walks =
+        walksEndingAt(
+            site, Arrays.stream(VaultWay.values()).filter(other -> other != way).toList());
+    for (final AuditFixture marker : markers(site, way)) {
+      if (walks.stream().noneMatch(map -> Near.around(marker, 1).reachedBy(map))) {
+        site.report(
+            AuditRule.WAY_IN,
+            marker.x(),
+            marker.y(),
+            marker.z(),
+            "no walk from outside reaches this way in before passing another");
+      }
+    }
+  }
+
+  private static List<WalkMap> walksEndingAt(final AuditSite site, final List<VaultWay> ways) {
+    final AuditGrid open = site.openScene().with(grid -> openRoofHatches(site, grid));
+    final AuditGrid watched =
+        open.with(
+            grid ->
+                ways.stream()
+                    .flatMap(way -> markers(site, way).stream())
+                    .forEach(marker -> endWhereSeen(site, open, grid, marker)));
+    final Walker walker = new Walker(watched, Body.PLAYER, Stride.WALK);
+    return Stream.concat(
+            site.waysIn().stream(),
+            markers(site, VaultWay.ROOF_HATCH).stream().map(marker -> roofOver(open, marker)))
+        .map(walker::from)
+        .toList();
+  }
+
+  private static void openRoofHatches(final AuditSite site, final AuditGrid grid) {
+    for (final AuditFixture marker : markers(site, VaultWay.ROOF_HATCH)) {
+      for (final int[] cell : roofOver(grid, marker)) {
+        final AuditCell hatch = grid.at(cell[0], cell[1], cell[2]);
+        if (hatch.named("_trapdoor") && grid.at(cell[0], cell[1] - 1, cell[2]).climbable()) {
+          final Map<String, String> lifted = new HashMap<>(hatch.properties());
+          lifted.put("open", "true");
+          grid.put(cell[0], cell[1], cell[2], site.cells().cell(hatch.block(), lifted));
+        }
+      }
+    }
+  }
+
+  private static List<int[]> roofOver(final AuditGrid grid, final AuditFixture marker) {
+    final List<int[]> roof = new ArrayList<>();
+    for (int x = marker.x() - ROOF_REACH; x <= marker.x() + ROOF_REACH; x++) {
+      for (int z = marker.z() - ROOF_REACH; z <= marker.z() + ROOF_REACH; z++) {
+        int y = grid.maxY();
+        while (y > marker.y() && !grid.at(x, y, z).hasBody()) {
+          y--;
+        }
+        if (y > marker.y()) {
+          roof.add(new int[] {x, y, z});
+          roof.add(new int[] {x, y + 1, z});
+        }
+      }
+    }
+    return roof;
+  }
+
+  private static List<AuditFixture> markers(final AuditSite site, final VaultWay way) {
+    final List<AuditFixture> markers = new ArrayList<>(site.fixtures(way.marker()));
+    if (way == VaultWay.MAIN) {
+      markers.addAll(site.fixtures(VaultFixture.ENTRANCE));
+    }
+    return markers;
   }
 
   private static void endWhereSeen(

@@ -42,12 +42,12 @@ public final class PlanScreen extends Screen {
   private static final int WAY_IN_TOP = 91;
   private static final int WAY_OUT_TOP = 122;
   private static final int GRID_STEP = 8;
-  private static final int GEAR_IN_ROW = 16;
 
   private final PlanSheet sheet;
   private final PlanDraft draft;
   private final List<ChalkButton> buttons = new ArrayList<>();
   private final List<GearToggle> gear = new ArrayList<>();
+  private GearShelf shelf = new GearShelf(0);
   private int left;
   private int top;
 
@@ -127,14 +127,15 @@ public final class PlanScreen extends Screen {
   }
 
   private void addGear() {
+    shelf = new GearShelf(Registries.ITEM.getOrCreateEntryList(PlanBoards.GEAR).size());
     int index = 0;
     for (final RegistryEntry<Item> entry : Registries.ITEM.iterateEntries(PlanBoards.GEAR)) {
       final Item item = entry.value();
       final Identifier id = Registries.ITEM.getId(item);
       final GearToggle toggle =
           new GearToggle(
-              left + INSET + index % GEAR_IN_ROW * GearToggle.SIZE,
-              top + GEAR_TOP + LABEL + index / GEAR_IN_ROW * GearToggle.SIZE,
+              left + INSET + shelf.columnOf(index) * GearToggle.SIZE,
+              top + GEAR_TOP + LABEL,
               item,
               () -> draft.brings(id),
               () -> carries(item),
@@ -143,6 +144,22 @@ public final class PlanScreen extends Screen {
       gear.add(addDrawableChild(toggle));
       index++;
     }
+    stockShelf();
+  }
+
+  private void stockShelf() {
+    for (int index = 0; index < gear.size(); index++) {
+      final GearToggle toggle = gear.get(index);
+      toggle.visible = shelf.shows(index);
+      toggle.setY(top + GEAR_TOP + LABEL + shelf.rowOf(index) * GearToggle.SIZE);
+    }
+  }
+
+  private boolean overGear(final double mouseX, final double mouseY) {
+    return mouseX >= left + INSET
+        && mouseX < left + INSET + GearShelf.IN_ROW * GearToggle.SIZE
+        && mouseY >= top + GEAR_TOP
+        && mouseY < top + GEAR_TOP + LABEL + GearShelf.ROWS * GearToggle.SIZE;
   }
 
   private void add(final ChalkButton button) {
@@ -164,6 +181,10 @@ public final class PlanScreen extends Screen {
   @Override
   public boolean mouseScrolled(
       final double mouseX, final double mouseY, final double horizontal, final double vertical) {
+    if (overGear(mouseX, mouseY) && shelf.scroll(-(int) Math.signum(vertical))) {
+      stockShelf();
+      return true;
+    }
     if (super.mouseScrolled(mouseX, mouseY, horizontal, vertical)) {
       ClientSoundPlayer.of(client).playInterface(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f);
       return true;
@@ -211,6 +232,16 @@ public final class PlanScreen extends Screen {
     label(context, "screen.way_out", left + INSET, top + WAY_OUT_TOP);
     label(context, "screen.crew", rightColumn(), top + BODY);
     label(context, "screen.gear", left + INSET, top + GEAR_TOP);
+    if (shelf.overflows()) {
+      final String page = shelf.position() + "/" + shelf.positions();
+      context.drawText(
+          textRenderer,
+          page,
+          left + WIDTH - INSET - textRenderer.getWidth(page),
+          top + GEAR_TOP,
+          BlueprintScreen.LINE,
+          false);
+    }
     for (int row = 0; row < sheet.members().size(); row++) {
       ChalkButton.drawTrimmed(
           context,
@@ -233,8 +264,11 @@ public final class PlanScreen extends Screen {
   }
 
   private Text footer() {
-    return sheet.crewInside()
-        ? PlanText.of("screen.crew_inside")
+    if (sheet.crewInside()) {
+      return PlanText.of("screen.crew_inside");
+    }
+    return sheet.takeWaiting() && sheet.leading()
+        ? PlanText.of("screen.take_waiting")
         : PlanText.of("screen.bonus", sheet.bonusPercent());
   }
 
@@ -253,7 +287,7 @@ public final class PlanScreen extends Screen {
 
   private void tooltip(final DrawContext context, final int mouseX, final int mouseY) {
     gear.stream()
-        .filter(toggle -> under(toggle, mouseX, mouseY))
+        .filter(toggle -> toggle.visible && under(toggle, mouseX, mouseY))
         .findFirst()
         .map(GearToggle::lines)
         .or(

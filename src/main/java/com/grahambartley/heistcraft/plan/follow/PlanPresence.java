@@ -10,8 +10,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
 
 public final class PlanPresence {
+
+  private static final int SKY_REACH = 2;
 
   private PlanPresence() {}
 
@@ -24,6 +27,15 @@ public final class PlanPresence {
 
   static boolean inside(final VaultSite site, final ServerPlayerEntity player) {
     return player.isAlive() && !VaultWards.isExempt(player) && site.contains(player.getBlockPos());
+  }
+
+  static boolean underOpenSky(final ServerWorld world, final BlockPos pos) {
+    return BlockPos.stream(pos.add(-SKY_REACH, 0, -SKY_REACH), pos.add(SKY_REACH, 0, SKY_REACH))
+        .allMatch(
+            column ->
+                world.getTopY(
+                        Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ())
+                    <= pos.getY() + SKY_REACH);
   }
 
   static Optional<VaultWay> wayBeside(

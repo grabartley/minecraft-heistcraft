@@ -8,6 +8,7 @@ public enum PlanRefusal {
   OTHER_CREW("other_crew"),
   NOT_LEADER("not_leader"),
   CREW_INSIDE("crew_inside"),
+  COVER_BLOWN("cover_blown"),
   WAY_UNKNOWN("way_unknown"),
   ROLE_MISSING("role_missing"),
   ROLE_FOR_STRANGER("role_for_stranger"),

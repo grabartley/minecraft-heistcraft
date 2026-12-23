@@ -6,52 +6,116 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.Set;
 import net.minecraft.nbt.NbtOps;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class PlanVisitTest {
 
-  private static final PlanVisit BEGUN = PlanVisit.begun(new UUID(4, 4));
+  private static final Optional<VaultWay> NOWHERE = Optional.empty();
+  private static final PlanVisit WALKED_IN = PlanVisit.begun(true);
+
+  private static PlanVisit passing(final PlanVisit visit, final VaultWay way) {
+    return visit.walkedOn(Optional.of(way), false);
+  }
 
   @Test
   @DisplayName("a visit begins inside with nothing seen and nothing taken")
   void begun() {
-    assertEquals(new PlanVisit(new UUID(4, 4), Optional.empty(), 0, false, false, true), BEGUN);
+    assertEquals(
+        new PlanVisit(true, true, NOWHERE, Set.of(), false, 0, 0, false, false), WALKED_IN);
   }
 
   @Test
-  @DisplayName("only the first way in counts")
-  void firstWayStays() {
-    assertEquals(
-        Optional.of(VaultWay.VENT), BEGUN.cameInBy(VaultWay.VENT).cameInBy(VaultWay.MAIN).wayIn());
+  @DisplayName("the first marker passed under cover is the way in, whatever is passed after it")
+  void firstMarkerInside() {
+    final PlanVisit visit = passing(passing(WALKED_IN, VaultWay.VENT), VaultWay.MAIN);
+
+    assertTrue(visit.cameOnlyBy(VaultWay.VENT));
+    assertFalse(visit.cameOnlyBy(VaultWay.MAIN));
+  }
+
+  @Test
+  @DisplayName("looking in at one way and then coming in by another counts the other")
+  void peeking() {
+    final PlanVisit underTheSky =
+        passing(WALKED_IN, VaultWay.MAIN).walkedOn(NOWHERE, true).walkedOn(NOWHERE, false);
+    assertTrue(passing(underTheSky, VaultWay.ROOF_HATCH).cameOnlyBy(VaultWay.ROOF_HATCH));
+
+    final PlanVisit pastTheEdge = passing(WALKED_IN, VaultWay.MAIN).left().cameBack();
+    assertTrue(passing(pastTheEdge, VaultWay.VENT).cameOnlyBy(VaultWay.VENT));
+  }
+
+  @Test
+  @DisplayName("a marker under open sky counts until another is passed")
+  void markerInTheOpen() {
+    final PlanVisit atTheGate = WALKED_IN.walkedOn(Optional.of(VaultWay.MAIN), true);
+
+    assertTrue(atTheGate.cameOnlyBy(VaultWay.MAIN));
+    assertTrue(passing(atTheGate, VaultWay.VENT).cameOnlyBy(VaultWay.VENT));
+  }
+
+  @Test
+  @DisplayName("every way used to reach the vault room counts")
+  void everyTripCounts() {
+    final PlanVisit once = passing(WALKED_IN, VaultWay.MAIN).reachedTheVault();
+    final PlanVisit lookedElsewhere = passing(once.left().cameBack(), VaultWay.VENT);
+    assertTrue(lookedElsewhere.cameOnlyBy(VaultWay.MAIN));
+
+    final PlanVisit twice = lookedElsewhere.reachedTheVault();
+    assertFalse(twice.cameOnlyBy(VaultWay.MAIN));
+    assertFalse(twice.cameOnlyBy(VaultWay.VENT));
+  }
+
+  @Test
+  @DisplayName("a player who was never seen outside came in by no way at all")
+  void startedInside() {
+    final PlanVisit visit = passing(PlanVisit.begun(false), VaultWay.MAIN);
+    assertFalse(visit.cameOnlyBy(VaultWay.MAIN));
+
+    final PlanVisit later = passing(visit.reachedTheVault().left().cameBack(), VaultWay.MAIN);
+    assertFalse(later.reachedTheVault().cameOnlyBy(VaultWay.MAIN));
+  }
+
+  @Test
+  @DisplayName("loot paid on the way out never changes the way in")
+  void paidOnTheWayOut() {
+    final PlanVisit out =
+        passing(WALKED_IN, VaultWay.MAIN)
+            .reachedTheVault()
+            .walkedOn(Optional.of(VaultWay.ROOF_HATCH), true)
+            .left()
+            .taking(5);
+
+    assertTrue(out.cameOnlyBy(VaultWay.MAIN));
+    assertEquals(5, out.banked());
   }
 
   @Test
   @DisplayName("an alarm or blown cover is never forgotten")
   void seenStaysSeen() {
-    final PlanVisit seen = BEGUN.seeing(true, false).seeing(false, true).seeing(false, false);
+    final PlanVisit seen = WALKED_IN.seeing(true, false).seeing(false, true).seeing(false, false);
 
     assertTrue(seen.alarmed());
     assertTrue(seen.coverBlown());
-    assertFalse(BEGUN.seeing(false, false).alarmed());
+    assertFalse(WALKED_IN.seeing(false, false).alarmed());
   }
 
   @Test
-  @DisplayName("the take adds up until a death loses it")
-  void take() {
-    final PlanVisit taken = BEGUN.taking(5).taking(7);
+  @DisplayName("a death loses only what had not been carried out yet")
+  void death() {
+    final PlanVisit secondTrip = WALKED_IN.taking(5).left().cameBack().taking(7);
 
-    assertEquals(12, taken.emeralds());
-    assertEquals(0, taken.withoutTake().emeralds());
+    assertEquals(12, secondTrip.emeralds());
+    assertEquals(5, secondTrip.lostTake().emeralds());
   }
 
   @Test
   @DisplayName("a visit survives a save")
   void codec() {
     final PlanVisit visit =
-        BEGUN.cameInBy(VaultWay.SEA_DOOR).taking(9).seeing(true, true).withInside(false);
+        passing(WALKED_IN, VaultWay.SEA_DOOR).taking(9).left().cameBack().taking(2);
 
     assertEquals(
         visit,

@@ -17,6 +17,12 @@ public final class CrewTestSupport {
     }
   }
 
+  public static void join(final ServerPlayerEntity leader, final ServerPlayerEntity member) {
+    final Crews crews = Crews.of(leader.getServer());
+    crews.change(roster -> roster.invite(leader.getUuid(), member.getUuid(), Integer.MAX_VALUE));
+    crews.change(roster -> roster.join(member.getUuid(), leader.getUuid(), Integer.MAX_VALUE));
+  }
+
   public static void disband(final MinecraftServer server, final ServerPlayerEntity... players) {
     for (final ServerPlayerEntity player : players) {
       Crews.of(server).change(roster -> roster.leave(player.getUuid()));

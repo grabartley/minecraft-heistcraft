@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.plan.follow;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewPlan;
@@ -14,44 +15,93 @@ import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.GameRules;
 
 public final class PlanRunTicker {
 
   static final int WATCH_TICKS = 4;
   static final int SETTLE_TICKS = 20;
 
+  private static final Identifier AFTER_VAULTS = Identifier.of(HeistCraft.MOD_ID, "after_vaults");
+
   private PlanRunTicker() {}
 
   public static void register() {
-    ServerTickEvents.END_WORLD_TICK.register(PlanRunTicker::tick);
-    VaultEvents.EMERALDS_TAKEN.register(
-        (world, site, player, emeralds) ->
+    ServerTickEvents.END_WORLD_TICK.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_VAULTS);
+    ServerTickEvents.END_WORLD_TICK.register(AFTER_VAULTS, PlanRunTicker::tick);
+    VaultEvents.EMERALDS_TAKEN.register(PlanRunTicker::took);
+    VaultEvents.BAND_CHANGED.register(
+        (world, site, from, to) -> {
+          if (to.atLeast(HeatBand.ALARM)) {
             PlanRuns.of(world.getServer())
                 .change(
                     book ->
-                        book.update(
-                            DimensionKey.of(world, site),
-                            player.getUuid(),
-                            visit -> visit.taking(emeralds))));
+                        book.updateInside(
+                            DimensionKey.of(world, site), visit -> visit.seeing(true, false)));
+          }
+        });
     VaultEvents.ARMED.register(
-        (world, site) ->
-            PlanRuns.of(world.getServer())
-                .change(book -> book.forget(DimensionKey.of(world, site))));
+        (world, site) -> {
+          final DimensionKey key = DimensionKey.of(world, site);
+          PlanRuns.of(world.getServer()).change(book -> book.forget(key));
+          Crews.of(world.getServer()).dropPlans(key);
+        });
     ServerLivingEntityEvents.AFTER_DEATH.register(
         (entity, source) -> {
-          if (entity instanceof ServerPlayerEntity player) {
+          if (entity instanceof ServerPlayerEntity player && !keepsItems(player)) {
             lostTake(player);
           }
         });
+  }
+
+  private static boolean keepsItems(final ServerPlayerEntity player) {
+    return player.getServerWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY);
+  }
+
+  private static void took(
+      final ServerWorld world,
+      final VaultSite site,
+      final ServerPlayerEntity player,
+      final int emeralds) {
+    crewOf(player)
+        .ifPresent(
+            crew ->
+                PlanRuns.of(world.getServer())
+                    .change(
+                        book ->
+                            book.update(
+                                DimensionKey.of(world, site),
+                                new PlanVisitor(crew.id(), player.getUuid()),
+                                visit -> visit.taking(emeralds))));
+  }
+
+  private static void lostTake(final ServerPlayerEntity player) {
+    PlanRuns.of(player.getServer())
+        .change(
+            book ->
+                book.sites()
+                    .forEach(
+                        site ->
+                            book.visitsTo(site).keySet().stream()
+                                .filter(visitor -> visitor.player().equals(player.getUuid()))
+                                .forEach(
+                                    visitor -> book.update(site, visitor, PlanVisit::lostTake))));
+  }
+
+  private static Optional<Crew> crewOf(final ServerPlayerEntity player) {
+    return Crews.of(player.getServer()).roster().crewOf(player.getUuid());
   }
 
   private static void tick(final ServerWorld world) {
@@ -70,23 +120,37 @@ public final class PlanRunTicker {
   }
 
   private static void watch(final ServerWorld world, final PlanRunBook book) {
-    final CrewRoster roster = Crews.of(world.getServer()).roster();
-    for (final DimensionKey key : book.sites()) {
-      if (key.dimension().equals(world.getRegistryKey())) {
-        VaultSites.of(world)
-            .byKey(key.key())
-            .ifPresentOrElse(site -> markLeavers(world, book, key, site), () -> book.forget(key));
-      }
+    for (final DimensionKey key : sitesIn(world, book)) {
+      VaultSites.of(world)
+          .byKey(key.key())
+          .ifPresentOrElse(site -> markLeavers(world, book, key, site), () -> book.forget(key));
     }
     for (final ServerPlayerEntity player : world.getPlayers()) {
-      roster
-          .crewOf(player.getUuid())
+      crewOf(player)
           .ifPresent(
               crew ->
                   crew.plans().values().stream()
                       .filter(plan -> plan.site().dimension().equals(world.getRegistryKey()))
-                      .forEach(plan -> observe(world, book, crew, plan, player)));
+                      .forEach(
+                          plan ->
+                              VaultSites.of(world)
+                                  .byKey(plan.site().key())
+                                  .filter(site -> site.runs() == plan.run())
+                                  .ifPresent(
+                                      site ->
+                                          observe(
+                                              world,
+                                              book,
+                                              site,
+                                              new PlanVisitor(crew.id(), player.getUuid()),
+                                              player))));
     }
+  }
+
+  private static List<DimensionKey> sitesIn(final ServerWorld world, final PlanRunBook book) {
+    return book.sites().stream()
+        .filter(key -> key.dimension().equals(world.getRegistryKey()))
+        .toList();
   }
 
   private static void markLeavers(
@@ -96,9 +160,9 @@ public final class PlanRunTicker {
       final VaultSite site) {
     book.visitsTo(key)
         .forEach(
-            (player, visit) -> {
-              if (visit.inside() && !PlanPresence.inside(world, site, player)) {
-                book.update(key, player, current -> current.withInside(false));
+            (visitor, visit) -> {
+              if (visit.inside() && !PlanPresence.inside(world, site, visitor.player())) {
+                book.update(key, visitor, PlanVisit::left);
               }
             });
   }
@@ -106,37 +170,37 @@ public final class PlanRunTicker {
   private static void observe(
       final ServerWorld world,
       final PlanRunBook book,
-      final Crew crew,
-      final CrewPlan plan,
+      final VaultSite site,
+      final PlanVisitor visitor,
       final ServerPlayerEntity player) {
-    final Optional<VaultSite> found =
-        VaultSites.of(world)
-            .byKey(plan.site().key())
-            .filter(site -> site.runs() == plan.run())
-            .filter(site -> PlanPresence.inside(site, player));
-    if (found.isEmpty()) {
+    final DimensionKey key = DimensionKey.of(world, site);
+    if (!site.contains(player.getBlockPos())) {
+      book.seenOutside(key, visitor);
       return;
     }
-    final VaultSite site = found.get();
-    final UUID id = player.getUuid();
-    book.enter(plan.site(), crew.id(), id);
-    final boolean alarm = site.run().band().atLeast(HeatBand.ALARM);
-    final boolean blown = CoverLedger.of(world).burned(site.key(), id);
-    book.update(plan.site(), id, visit -> visit.seeing(alarm, blown));
-    if (book.visit(plan.site(), id).flatMap(PlanVisit::wayIn).isEmpty()) {
-      final Optional<VaultWay> way = PlanPresence.wayBeside(world, site, player);
-      way.ifPresent(by -> book.update(plan.site(), id, visit -> visit.cameInBy(by)));
+    if (!PlanPresence.inside(site, player)) {
+      return;
     }
+    final boolean alarm = site.run().band().atLeast(HeatBand.ALARM);
+    final boolean blown = CoverLedger.of(world).burned(site.key(), player.getUuid());
+    final Optional<VaultWay> beside = PlanPresence.wayBeside(world, site, player);
+    final boolean openSky = PlanPresence.underOpenSky(world, player.getBlockPos());
+    final boolean atTheVault = site.warded(player.getBlockPos());
+    book.enter(key, visitor);
+    book.update(
+        key,
+        visitor,
+        visit -> {
+          final PlanVisit walked = visit.seeing(alarm, blown).walkedOn(beside, openSky);
+          return atTheVault ? walked.reachedTheVault() : walked;
+        });
   }
 
   private static void settle(final ServerWorld world, final PlanRunBook book) {
     final CrewRoster roster = Crews.of(world.getServer()).roster();
-    for (final DimensionKey key : book.sites()) {
-      if (!key.dimension().equals(world.getRegistryKey())) {
-        continue;
-      }
-      book.visitsTo(key).values().stream()
-          .map(PlanVisit::crew)
+    for (final DimensionKey key : sitesIn(world, book)) {
+      book.visitsTo(key).keySet().stream()
+          .map(PlanVisitor::crew)
           .distinct()
           .map(roster::byId)
           .flatMap(Optional::stream)
@@ -146,27 +210,40 @@ public final class PlanRunTicker {
                       .ifPresent(
                           plan ->
                               book.settle(key, crew)
-                                  .ifPresent(visits -> judge(world, book, plan, visits))));
+                                  .ifPresent(visits -> judge(world, book, crew, plan, visits))));
     }
   }
 
   private static void judge(
       final ServerWorld world,
       final PlanRunBook book,
+      final Crew crew,
       final CrewPlan plan,
       final Map<UUID, PlanVisit> visits) {
-    final PlanVerdict verdict = PlanVerdict.of(plan.choices(), visits.values());
     final int percent = ServerConfigHolder.current().heists().planBonus();
-    visits.forEach(
-        (member, visit) -> {
-          final int bonus =
-              verdict == PlanVerdict.FOLLOWED ? PlanVerdict.bonusOn(visit.emeralds(), percent) : 0;
-          book.owe(member, bonus);
-          final ServerPlayerEntity online = world.getServer().getPlayerManager().getPlayer(member);
-          if (bonus == 0 && online != null) {
-            online.sendMessage(PlanText.verdict(verdict), false);
-          }
-        });
+    if (percent == 0) {
+      return;
+    }
+    final CoverLedger covers = CoverLedger.of(world);
+    final PlanVerdict verdict =
+        PlanVerdict.of(
+            plan.choices(),
+            visits.entrySet().stream()
+                .map(
+                    entry ->
+                        entry
+                            .getValue()
+                            .seeing(false, covers.burned(plan.site().key(), entry.getKey())))
+                .toList());
+    for (final UUID member : crew.members()) {
+      final int take = visits.get(member).emeralds();
+      if (verdict == PlanVerdict.FOLLOWED && take > 0) {
+        book.reward(plan.site(), member, take, percent);
+      } else if (world.getServer().getPlayerManager().getPlayer(member)
+          instanceof ServerPlayerEntity online) {
+        online.sendMessage(PlanText.verdict(verdict), false);
+      }
+    }
   }
 
   private static void pay(final ServerWorld world, final PlanRunBook book) {
@@ -188,20 +265,5 @@ public final class PlanRunTicker {
       StolenStamp.stampLoot(stack);
       player.getInventory().offerOrDrop(stack);
     }
-  }
-
-  private static void lostTake(final ServerPlayerEntity player) {
-    PlanRuns.of(player.getServerWorld().getServer())
-        .change(
-            book ->
-                book.sites()
-                    .forEach(
-                        site ->
-                            book.visit(site, player.getUuid())
-                                .filter(PlanVisit::inside)
-                                .ifPresent(
-                                    visit ->
-                                        book.update(
-                                            site, player.getUuid(), PlanVisit::withoutTake))));
   }
 }

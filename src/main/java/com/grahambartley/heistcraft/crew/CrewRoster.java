@@ -124,6 +124,13 @@ public final class CrewRoster {
     return CrewOutcome.COMMITTED;
   }
 
+  public boolean dropPlans(final DimensionKey site) {
+    final List<Crew> planned =
+        crews.values().stream().filter(crew -> crew.planFor(site).isPresent()).toList();
+    planned.forEach(crew -> put(crew.withoutPlan(site)));
+    return !planned.isEmpty();
+  }
+
   private Optional<Crew> led(final UUID leader) {
     return crewOf(leader).filter(crew -> crew.leader().equals(leader));
   }

@@ -49,6 +49,7 @@ class PlanSheetPayloadTest {
                 VaultTypes.CUSTOMS_HOUSE,
                 true,
                 false,
+                true,
                 15,
                 List.of(VaultWay.MAIN, VaultWay.SEA_DOOR),
                 List.of(new PlanSheet.Member(ADA, "Ada")),

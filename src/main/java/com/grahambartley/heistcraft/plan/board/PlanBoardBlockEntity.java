@@ -13,9 +13,11 @@ public final class PlanBoardBlockEntity extends BlockEntity {
 
   private static final String KEY_BLUEPRINT = "blueprint";
   private static final String KEY_PINNED_BY = "pinned_by";
+  private static final String KEY_CREW = "crew";
 
   private ItemStack blueprint = ItemStack.EMPTY;
   private UUID pinnedBy;
+  private UUID crew;
 
   public PlanBoardBlockEntity(final BlockPos pos, final BlockState state) {
     super(PlanBoards.blockEntity(), pos, state);
@@ -29,9 +31,19 @@ public final class PlanBoardBlockEntity extends BlockEntity {
     return Optional.ofNullable(pinnedBy);
   }
 
-  public void pin(final ItemStack stack, final UUID player) {
+  public Optional<UUID> crew() {
+    return Optional.ofNullable(crew);
+  }
+
+  public void handTo(final UUID newCrew) {
+    crew = newCrew;
+    markDirty();
+  }
+
+  public void pin(final ItemStack stack, final UUID player, final UUID playersCrew) {
     blueprint = stack;
     pinnedBy = player;
+    crew = playersCrew;
     markDirty();
   }
 
@@ -39,6 +51,7 @@ public final class PlanBoardBlockEntity extends BlockEntity {
     final ItemStack taken = blueprint;
     blueprint = ItemStack.EMPTY;
     pinnedBy = null;
+    crew = null;
     markDirty();
     return taken;
   }
@@ -52,6 +65,9 @@ public final class PlanBoardBlockEntity extends BlockEntity {
     if (pinnedBy != null) {
       nbt.putUuid(KEY_PINNED_BY, pinnedBy);
     }
+    if (crew != null) {
+      nbt.putUuid(KEY_CREW, crew);
+    }
   }
 
   @Override
@@ -59,5 +75,6 @@ public final class PlanBoardBlockEntity extends BlockEntity {
     super.readNbt(nbt, registries);
     blueprint = ItemStack.fromNbtOrEmpty(registries, nbt.getCompound(KEY_BLUEPRINT));
     pinnedBy = nbt.containsUuid(KEY_PINNED_BY) ? nbt.getUuid(KEY_PINNED_BY) : null;
+    crew = nbt.containsUuid(KEY_CREW) ? nbt.getUuid(KEY_CREW) : null;
   }
 }

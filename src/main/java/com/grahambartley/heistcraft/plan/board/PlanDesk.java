@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.plan.board;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.crew.Approach;
 import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewNotices;
 import com.grahambartley.heistcraft.crew.CrewOutcome;
@@ -17,8 +18,10 @@ import com.grahambartley.heistcraft.plan.BlueprintText;
 import com.grahambartley.heistcraft.plan.PlanText;
 import com.grahambartley.heistcraft.plan.follow.PlanPresence;
 import com.grahambartley.heistcraft.plan.follow.PlanRuns;
+import com.grahambartley.heistcraft.plan.follow.PlanVisitor;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.heistcraft.vault.disguise.CoverLedger;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.Optional;
 import java.util.UUID;
@@ -61,21 +64,26 @@ public final class PlanDesk {
       refuse(player, PlanRefusal.OUT_OF_DATE);
       return;
     }
-    board.pin(stack.splitUnlessCreative(1, player), player.getUuid());
+    final UUID crew = crewOrNewCrewOf(player);
+    board.pin(stack.splitUnlessCreative(1, player), player.getUuid(), crew);
     show(board, true, SoundEvents.ENTITY_ITEM_FRAME_ADD_ITEM);
-    if (Crews.of(server).change(roster -> roster.create(player.getUuid())) == CrewOutcome.CREATED) {
-      player.sendMessage(CrewNotices.founded(), false);
-    }
     open(player, board);
   }
 
+  private static UUID crewOrNewCrewOf(final ServerPlayerEntity player) {
+    final Crews crews = Crews.of(player.getServer());
+    if (crews.change(roster -> roster.create(player.getUuid())) == CrewOutcome.CREATED) {
+      player.sendMessage(CrewNotices.founded(), false);
+    }
+    return crews.roster().crewOf(player.getUuid()).orElseThrow().id();
+  }
+
   public static void takeBack(final ServerPlayerEntity player, final PlanBoardBlockEntity board) {
-    final Optional<UUID> pinner = board.pinnedBy();
-    if (pinner.isEmpty()) {
+    if (board.blueprint().isEmpty()) {
       refuse(player, PlanRefusal.BOARD_EMPTY);
       return;
     }
-    if (!sharesBoard(player, pinner.get())) {
+    if (!pinned(player, board) && crewSharing(player, board).isEmpty()) {
       refuse(player, PlanRefusal.OTHER_CREW);
       return;
     }
@@ -84,6 +92,9 @@ public final class PlanDesk {
   }
 
   public static void open(final ServerPlayerEntity player, final PlanBoardBlockEntity board) {
+    if (pinned(player, board) && crewOn(player.getServer(), board).isEmpty()) {
+      board.handTo(crewOrNewCrewOf(player));
+    }
     final Desk desk = deskFor(player, board);
     if (desk.refusal().isPresent()) {
       refuse(player, desk.refusal().get());
@@ -116,6 +127,12 @@ public final class PlanDesk {
                 () ->
                     crewInside(player.getServerWorld().getServer(), desk)
                         ? Optional.of(PlanRefusal.CREW_INSIDE)
+                        : Optional.empty())
+            .or(
+                () ->
+                    choices.approach() == Approach.CON
+                            && coverBlown(player.getServerWorld().getServer(), desk)
+                        ? Optional.of(PlanRefusal.COVER_BLOWN)
                         : Optional.empty());
     if (refusal.isPresent()) {
       refuse(player, refusal.get());
@@ -127,7 +144,13 @@ public final class PlanDesk {
     Crews.of(server).change(roster -> roster.commit(player.getUuid(), plan));
     PlanRuns.of(server)
         .change(
-            book -> desk.crew().members().forEach(member -> book.forget(binding.site(), member)));
+            book -> {
+              book.forget(binding.site(), desk.crew().id());
+              desk.crew().members().stream()
+                  .filter(member -> server.getPlayerManager().getPlayer(member) != null)
+                  .map(member -> new PlanVisitor(desk.crew().id(), member))
+                  .forEach(visitor -> book.seenOutside(binding.site(), visitor));
+            });
     CrewNotices.announce(
         server,
         desk.crew(),
@@ -150,6 +173,7 @@ public final class PlanDesk {
         binding.type(),
         desk.crew().leader().equals(player.getUuid()),
         crewInside(server, desk),
+        PlanRuns.of(server).book().holdsTake(binding.site(), desk.crew().id()),
         ServerConfigHolder.current().heists().planBonus(),
         PlanCheck.waysOffered(desk.site(), desk.record()),
         desk.crew().members().stream()
@@ -162,15 +186,14 @@ public final class PlanDesk {
   }
 
   private static Desk deskFor(final ServerPlayerEntity player, final PlanBoardBlockEntity board) {
-    final Optional<UUID> pinner = board.pinnedBy();
-    if (pinner.isEmpty()) {
+    if (board.blueprint().isEmpty()) {
       return Desk.refused(PlanRefusal.BOARD_EMPTY);
     }
-    final MinecraftServer server = player.getServerWorld().getServer();
-    final Optional<Crew> crew = Crews.of(server).roster().crewOf(pinner.get());
-    if (crew.filter(found -> found.has(player.getUuid())).isEmpty()) {
+    final Optional<Crew> crew = crewSharing(player, board);
+    if (crew.isEmpty()) {
       return Desk.refused(PlanRefusal.OTHER_CREW);
     }
+    final MinecraftServer server = player.getServerWorld().getServer();
     BlueprintItem.refresh(server, board.blueprint());
     final BlueprintRecord record = BlueprintItem.recordOf(board.blueprint());
     final Optional<VaultSite> site = BlueprintItem.siteOf(server, record);
@@ -187,13 +210,25 @@ public final class PlanDesk {
         .anyMatch(member -> PlanPresence.inside(world, desk.site(), member));
   }
 
-  private static boolean sharesBoard(final ServerPlayerEntity player, final UUID pinner) {
-    return player.getUuid().equals(pinner)
-        || Crews.of(player.getServerWorld().getServer())
-            .roster()
-            .crewOf(pinner)
-            .filter(crew -> crew.has(player.getUuid()))
-            .isPresent();
+  private static boolean coverBlown(final MinecraftServer server, final Desk desk) {
+    final CoverLedger covers =
+        CoverLedger.of(server.getWorld(desk.record().binding().orElseThrow().site().dimension()));
+    return desk.crew().members().stream()
+        .anyMatch(member -> covers.burned(desk.site().key(), member));
+  }
+
+  private static boolean pinned(final ServerPlayerEntity player, final PlanBoardBlockEntity board) {
+    return board.pinnedBy().filter(player.getUuid()::equals).isPresent();
+  }
+
+  private static Optional<Crew> crewOn(
+      final MinecraftServer server, final PlanBoardBlockEntity board) {
+    return board.crew().flatMap(Crews.of(server).roster()::byId);
+  }
+
+  private static Optional<Crew> crewSharing(
+      final ServerPlayerEntity player, final PlanBoardBlockEntity board) {
+    return crewOn(player.getServer(), board).filter(crew -> crew.has(player.getUuid()));
   }
 
   private static boolean isPlanGear(final Identifier id) {

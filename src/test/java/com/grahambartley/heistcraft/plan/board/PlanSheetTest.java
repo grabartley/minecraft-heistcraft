@@ -24,6 +24,7 @@ class PlanSheetTest {
             VaultTypes.BANK,
             leading,
             inside,
+            false,
             15,
             List.of(VaultWay.MAIN),
             List.of(new PlanSheet.Member(new UUID(0, 1), "Ada")),

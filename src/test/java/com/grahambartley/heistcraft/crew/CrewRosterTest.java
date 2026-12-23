@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,6 +44,11 @@ class CrewRosterTest {
       assertEquals(CrewOutcome.INVITED, roster.invite(leader, member, MAX));
       assertEquals(CrewOutcome.JOINED, roster.join(member, leader, MAX));
     }
+  }
+
+  private static CrewPlan plan(final DimensionKey site, final Map<UUID, Role> roles) {
+    return new CrewPlan(
+        site, 0, new PlanChoices(Approach.GHOST, VaultWay.MAIN, VaultWay.MAIN, roles, List.of()));
   }
 
   @Test
@@ -286,5 +292,22 @@ class CrewRosterTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> roster.restore(new Crew(new UUID(2, 3), List.of(BEN, ADA), Set.of(), Map.of())));
+  }
+
+  @Test
+  @DisplayName("a re-armed vault drops every crew's plan for it and keeps the rest")
+  void dropPlans() {
+    crewOf(ADA);
+    crewOf(CAL);
+    roster.commit(ADA, plan(BANK, Map.of(ADA, Role.MUSCLE)));
+    roster.commit(ADA, plan(MINT, Map.of(ADA, Role.LOOKOUT)));
+    roster.commit(CAL, plan(BANK, Map.of(CAL, Role.MUSCLE)));
+
+    assertTrue(roster.dropPlans(BANK));
+
+    assertEquals(Optional.empty(), roster.roleOf(ADA, BANK));
+    assertEquals(Optional.empty(), roster.roleOf(CAL, BANK));
+    assertEquals(Optional.of(Role.LOOKOUT), roster.roleOf(ADA, MINT));
+    assertFalse(roster.dropPlans(BANK));
   }
 }

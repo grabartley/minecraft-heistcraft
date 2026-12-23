@@ -40,6 +40,7 @@ class PlanDraftTest {
             VaultTypes.MINT,
             leading,
             false,
+            false,
             15,
             ways,
             List.of(new PlanSheet.Member(ADA, "Ada"), new PlanSheet.Member(BEN, "Ben")),
@@ -85,12 +86,22 @@ class PlanDraftTest {
     draft.turnRole(ADA, -1);
     assertEquals(VaultWay.VENT, draft.wayIn());
     assertEquals(VaultWay.VENT, draft.wayOut());
-    assertEquals(Role.values()[Role.values().length - 1], draft.roleOf(ADA));
+    assertEquals(Role.values()[Role.values().length - 1], draft.roleOf(ADA).orElseThrow());
 
     draft.turnWayIn(1);
     draft.turnRole(ADA, 1);
     assertEquals(VaultWay.MAIN, draft.wayIn());
-    assertEquals(Role.values()[0], draft.roleOf(ADA));
+    assertEquals(Role.values()[0], draft.roleOf(ADA).orElseThrow());
+  }
+
+  @Test
+  @DisplayName("a member the plan gave no role shows none, until the leader plans again")
+  void roleNotGiven() {
+    final PlanChoices withoutBen = COMMITTED.without(BEN);
+
+    assertEquals(Optional.empty(), draft(false, List.of(VaultWay.MAIN), withoutBen).roleOf(BEN));
+    assertEquals(
+        Optional.of(Role.values()[1]), draft(true, List.of(VaultWay.MAIN), withoutBen).roleOf(BEN));
   }
 
   @Test

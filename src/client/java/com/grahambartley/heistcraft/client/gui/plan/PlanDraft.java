@@ -35,7 +35,12 @@ public final class PlanDraft {
     final Map<UUID, Role> chosen = plan.map(PlanChoices::roles).orElse(Map.of());
     for (int index = 0; index < sheet.members().size(); index++) {
       final UUID member = sheet.members().get(index).id();
-      roles.put(member, chosen.getOrDefault(member, Role.values()[index % Role.values().length]));
+      final Role role = chosen.get(member);
+      if (role != null) {
+        roles.put(member, role);
+      } else if (sheet.editable()) {
+        roles.put(member, Role.values()[index % Role.values().length]);
+      }
     }
   }
 
@@ -60,8 +65,8 @@ public final class PlanDraft {
     return wayOut;
   }
 
-  public Role roleOf(final UUID member) {
-    return roles.get(member);
+  public Optional<Role> roleOf(final UUID member) {
+    return Optional.ofNullable(roles.get(member));
   }
 
   public boolean brings(final Identifier item) {

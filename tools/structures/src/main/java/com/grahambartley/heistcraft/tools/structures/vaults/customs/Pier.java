@@ -14,11 +14,14 @@ final class Pier {
   static final int D = 26;
   static final int DECK = 12 + PILINGS;
 
+  private static final int LANDING = 5;
+
   private Pier() {}
 
   static Template build(final String variant) {
     final Template t = new Template("vault/customs_house/pier_" + variant, W, H, D);
     deck(t);
+    boatLadder(t);
     if (variant.equals("a")) {
       t.fill(2, DECK + 1, 2, 3, DECK + 1, 4, "barrel");
       t.set(2, DECK + 2, 3, "barrel");
@@ -70,6 +73,11 @@ final class Pier {
     t.air(4, DECK + 1, 0, 6, DECK + 1, 0);
     t.set(1, DECK + 1, 0, "spruce_fence");
     t.set(9, DECK + 1, 0, "spruce_fence");
+  }
+
+  private static void boatLadder(final Template t) {
+    t.fill(LANDING, 0, 1, LANDING, DECK - 1, 1, of("spruce_log", "axis", "y"));
+    t.fill(LANDING, 0, 0, LANDING, DECK, 0, of("ladder", "facing", "north"));
   }
 
   private static void tollHouse(final Template t) {

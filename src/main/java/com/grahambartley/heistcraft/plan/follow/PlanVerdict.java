@@ -10,8 +10,6 @@ public enum PlanVerdict {
   ALARM_RAISED("broken.alarm"),
   COVER_BLOWN("broken.cover");
 
-  private static final int WHOLE = 100;
-
   private final String key;
 
   PlanVerdict(final String key) {
@@ -19,8 +17,7 @@ public enum PlanVerdict {
   }
 
   public static PlanVerdict of(final PlanChoices plan, final Collection<PlanVisit> visits) {
-    if (!visits.stream()
-        .allMatch(visit -> visit.wayIn().filter(plan.wayIn()::equals).isPresent())) {
+    if (!visits.stream().allMatch(visit -> visit.cameOnlyBy(plan.wayIn()))) {
       return WRONG_WAY;
     }
     if (plan.approach() == Approach.GHOST && visits.stream().anyMatch(PlanVisit::alarmed)) {
@@ -30,10 +27,6 @@ public enum PlanVerdict {
       return COVER_BLOWN;
     }
     return FOLLOWED;
-  }
-
-  public static int bonusOn(final int take, final int percent) {
-    return (int) Math.ceilDiv((long) take * percent, WHOLE);
   }
 
   public String key() {

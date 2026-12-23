@@ -3,11 +3,15 @@
   "values": [
     "heistcraft:lockpick",
     "heistcraft:steel_pick",
+    "heistcraft:whisper_pick",
+    "heistcraft:master_pick",
     "heistcraft:stethoscope",
     "heistcraft:thermal_drill",
     "heistcraft:rope_cutters",
     "heistcraft:crowbar",
     "heistcraft:breaching_charge",
+    "heistcraft:sticky_bomb",
+    "heistcraft:detonator",
     "heistcraft:noisemaker",
     "heistcraft:caltrops",
     "heistcraft:wax_tablet",
@@ -16,6 +20,15 @@
     "heistcraft:heist_mask",
     "heistcraft:smoke_grenade",
     "heistcraft:flashbang",
-    "minecraft:spyglass"
+    "heistcraft:sleep_gas_grenade",
+    "heistcraft:frag_grenade",
+    "minecraft:spyglass",
+    "heistcraft:pocket_pistol",
+    "heistcraft:service_pistol",
+    "heistcraft:revolver",
+    "heistcraft:submachine_gun",
+    "heistcraft:pump_shotgun",
+    "heistcraft:carbine",
+    "heistcraft:marksman_rifle"
   ]
 }

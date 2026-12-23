@@ -48,6 +48,6 @@ public final class CrewViews {
             online != null,
             online != null && online.isAlive(),
             shares,
-            online != null && Downed.isDown(online)));
+            shares && !Downed.canHelp(online)));
   }
 }

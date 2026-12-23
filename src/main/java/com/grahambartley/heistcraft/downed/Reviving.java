@@ -7,8 +7,8 @@ import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -34,7 +34,6 @@ public final class Reviving {
                     && mayRevive(reviver, target)
                 ? ActionResult.SUCCESS
                 : ActionResult.PASS);
-    ServerTickEvents.END_SERVER_TICK.register(Reviving::tick);
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> HOLDS.clear());
   }
 
@@ -96,13 +95,13 @@ public final class Reviving {
         other == null ? "" : other.getGameProfile().getName());
   }
 
-  private static void tick(final MinecraftServer server) {
+  static void tick(final MinecraftServer server, final Predicate<ServerPlayerEntity> canHelp) {
     for (final ReviveHolds.Hold hold : HOLDS.all()) {
       final ServerPlayerEntity reviver = online(server, hold.reviver());
       final ServerPlayerEntity target = online(server, hold.target());
       if (reviver == null) {
         HOLDS.stop(hold.reviver());
-      } else if (target == null || !mayRevive(reviver, target)) {
+      } else if (target == null || !mayRevive(reviver, target, canHelp)) {
         stop(reviver);
       } else if (HOLDS.advance(hold).done()) {
         Downed.revive(target);
@@ -112,6 +111,13 @@ public final class Reviving {
 
   private static boolean mayRevive(
       final ServerPlayerEntity reviver, final ServerPlayerEntity target) {
+    return mayRevive(reviver, target, Downed::canHelp);
+  }
+
+  private static boolean mayRevive(
+      final ServerPlayerEntity reviver,
+      final ServerPlayerEntity target,
+      final Predicate<ServerPlayerEntity> canHelp) {
     return reviver != target
         && !reviver.isSpectator()
         && !BodyCarrying.isCarrying(reviver)
@@ -125,7 +131,7 @@ public final class Reviving {
             .contains(target.getUuid())
         && reviver.canInteractWithEntity(target, REACH_MARGIN)
         && reviver.canSee(target)
-        && Downed.canHelp(reviver);
+        && canHelp.test(reviver);
   }
 
   private static ServerPlayerEntity online(final MinecraftServer server, final UUID player) {

@@ -13,7 +13,6 @@ import com.grahambartley.heistcraft.sound.DownedSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.Garrotting;
-import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
@@ -23,6 +22,7 @@ import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -92,7 +92,7 @@ public final class Downed {
       return false;
     }
     final Optional<DimensionKey> ward =
-        wardOf(player).filter(inside -> hasCrewmateStandingIn(inside, player));
+        wardOf(player).filter(inside -> hasCrewmateStandingIn(inside, player, Downed::canHelp));
     ward.ifPresent(inside -> goDown(player, inside, source.getAttacker()));
     return ward.isPresent();
   }
@@ -111,7 +111,9 @@ public final class Downed {
   }
 
   private static boolean hasCrewmateStandingIn(
-      final DimensionKey ward, final ServerPlayerEntity player) {
+      final DimensionKey ward,
+      final ServerPlayerEntity player,
+      final Predicate<ServerPlayerEntity> canHelp) {
     final MinecraftServer server = player.getServer();
     return Crews.of(server).roster().membersWith(player.getUuid()).stream()
         .filter(member -> !member.equals(player.getUuid()))
@@ -119,13 +121,16 @@ public final class Downed {
         .filter(Objects::nonNull)
         .filter(mate -> !VaultWards.isExempt(mate))
         .filter(mate -> wardOf(mate).filter(ward::equals).isPresent())
-        .anyMatch(Downed::canHelp);
+        .anyMatch(canHelp);
   }
 
-  static boolean canHelp(final ServerPlayerEntity player) {
-    return player.isAlive()
-        && bleeding(player).isEmpty()
-        && !PlayerPredicate.HELPLESS.matches(player);
+  public static boolean canHelp(final ServerPlayerEntity player) {
+    return canHelp(player, PlayerPredicate.HELPLESS::matches);
+  }
+
+  private static boolean canHelp(
+      final ServerPlayerEntity player, final Predicate<ServerPlayerEntity> helpless) {
+    return player.isAlive() && bleeding(player).isEmpty() && !helpless.test(player);
   }
 
   private static void goDown(
@@ -183,27 +188,28 @@ public final class Downed {
 
   public static void leave(final ServerPlayerEntity player) {
     Reviving.stop(player);
-    bleeding(player)
-        .ifPresent(
-            bleed -> {
-              bleedOut(player, bleed);
-              VaultOccupants.giveUpPlace(player);
-            });
+    bleeding(player).ifPresent(bleed -> bleedOut(player, bleed));
     CrawlClips.forget(player);
   }
 
   private static void tick(final MinecraftServer server) {
+    final Predicate<ServerPlayerEntity> helpless = PlayerPredicate.HELPLESS.askedOncePerPlayer();
+    final Predicate<ServerPlayerEntity> canHelp = player -> canHelp(player, helpless);
+    Reviving.tick(server, canHelp);
     for (final ServerPlayerEntity player : List.copyOf(server.getPlayerManager().getPlayerList())) {
-      bleeding(player).ifPresent(bleed -> carryOn(player, bleed));
+      bleeding(player).ifPresent(bleed -> carryOn(player, bleed, canHelp));
     }
   }
 
-  private static void carryOn(final ServerPlayerEntity player, final BleedOut bleed) {
+  private static void carryOn(
+      final ServerPlayerEntity player,
+      final BleedOut bleed,
+      final Predicate<ServerPlayerEntity> canHelp) {
     if (VaultWards.isExempt(player)) {
       stand(player);
       return;
     }
-    if (!hasCrewmateStandingIn(bleed.ward(), player)) {
+    if (!hasCrewmateStandingIn(bleed.ward(), player, canHelp)) {
       bleedOut(player, bleed);
       return;
     }

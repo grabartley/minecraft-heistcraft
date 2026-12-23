@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "Prime de plan",
   "heistcraft.config.option.heists.planBonus.description": "Ce que gagne chaque membre de l'équipe en plus de son butin quand toute l'équipe suit le plan validé, en pourcentage de ce butin. Arrondi à l'émeraude supérieure.",
   "heistcraft.config.option.heists.downedEnabled": "À terre avant de mourir",
-  "heistcraft.config.option.heists.downedEnabled.description": "Dans un coffre, un joueur qui devrait mourir tombe à terre et se vide de son sang si un coéquipier debout peut le réanimer. Désactivé, il meurt aussitôt.",
+  "heistcraft.config.option.heists.downedEnabled.description": "Dans un coffre, un joueur qui devrait mourir tombe à terre et se vide de son sang si un coéquipier debout à l'intérieur peut le réanimer. Désactivé, il meurt aussitôt.",
   "heistcraft.config.option.heists.crewShareScale.1": "Part : en solo",
   "heistcraft.config.option.heists.crewShareScale.1.description": "Ce qu'un joueur seul reçoit de chaque coffre de dépôt et de la fuite, en pourcentage d'un butin complet.",
   "heistcraft.config.option.heists.crewShareScale.2": "Part : équipe de 2",

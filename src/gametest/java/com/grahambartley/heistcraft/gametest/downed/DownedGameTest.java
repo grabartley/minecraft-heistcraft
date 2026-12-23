@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.downed;
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.config.ServerConfigService;
+import com.grahambartley.heistcraft.crew.Crew;
 import com.grahambartley.heistcraft.crew.CrewOutcome;
 import com.grahambartley.heistcraft.crew.CrewState;
 import com.grahambartley.heistcraft.crew.CrewViews;
@@ -30,7 +31,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -87,18 +87,7 @@ public final class DownedGameTest implements FabricGameTest {
         () -> {
           hurt.playerTick();
           context.assertEquals(hurt.getPose(), EntityPose.SWIMMING, "pose of a crawling player");
-          context.assertEquals(
-              CrewViews.matesOf(
-                      hurt.getServer(),
-                      Crews.of(hurt.getServer())
-                          .roster()
-                          .crewOf(pair.mate().getUuid())
-                          .orElseThrow(),
-                      pair.mate())
-                  .getFirst()
-                  .state(),
-              CrewState.DOWNED,
-              "state the crew sees");
+          context.assertEquals(shownTo(pair.mate()), CrewState.DOWNED, "state the crew sees");
           pair.finish();
         });
   }
@@ -481,7 +470,9 @@ public final class DownedGameTest implements FabricGameTest {
     pair.at(
         DownedPair.CAN_BE_HURT,
         () -> {
+          context.assertEquals(shownTo(pair.hurt()), CrewState.FINE, "state while standing");
           pair.mate().setAttached(NIGHTBORN_DOWNED, nightbornPhase("downed"));
+          context.assertEquals(shownTo(pair.hurt()), CrewState.DOWNED, "state while helpless");
           pair.kill();
           pair.assertDead("A helpless crewmate should save nobody");
           pair.finish();
@@ -572,13 +563,11 @@ public final class DownedGameTest implements FabricGameTest {
         () -> {
           pair.kill();
           pair.assertDown();
-          ServerPlayConnectionEvents.DISCONNECT
-              .invoker()
-              .onPlayDisconnect(pair.hurt().networkHandler, context.getWorld().getServer());
-          context.assertTrue(holdsAPlace(pair), "The server holds a place for whoever drops out");
           ConnectedTestPlayer.leaveWithoutFinishing(context, pair.hurt());
           pair.assertDead("Leaving should not save them");
-          context.assertTrue(!holdsAPlace(pair), "The dead should hold no place");
+          context.assertTrue(!holdsAPlace(pair, pair.hurt()), "The dead should hold no place");
+          ConnectedTestPlayer.leaveWithoutFinishing(context, pair.mate());
+          context.assertTrue(holdsAPlace(pair, pair.mate()), "The living should keep theirs");
           pair.finish();
         });
   }
@@ -613,6 +602,11 @@ public final class DownedGameTest implements FabricGameTest {
         });
   }
 
+  private static CrewState shownTo(final ServerPlayerEntity viewer) {
+    final Crew crew = Crews.of(viewer.getServer()).roster().crewOf(viewer.getUuid()).orElseThrow();
+    return CrewViews.matesOf(viewer.getServer(), crew, viewer).getFirst().state();
+  }
+
   private static NbtCompound nightbornPhase(final String phase) {
     final NbtCompound state = new NbtCompound();
     state.putString("phase", phase);
@@ -620,7 +614,7 @@ public final class DownedGameTest implements FabricGameTest {
     return state;
   }
 
-  private static boolean holdsAPlace(final DownedPair pair) {
-    return pair.rig().site().run().heldUntil().containsKey(pair.hurt().getUuid());
+  private static boolean holdsAPlace(final DownedPair pair, final ServerPlayerEntity player) {
+    return pair.rig().site().run().heldUntil().containsKey(player.getUuid());
   }
 }

@@ -1,7 +1,11 @@
 package com.grahambartley.heistcraft.downed;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameterSet;
@@ -21,6 +25,11 @@ enum PlayerPredicate {
 
   PlayerPredicate(final String name) {
     this.key = RegistryKey.of(RegistryKeys.PREDICATE, Identifier.of(HeistCraft.MOD_ID, name));
+  }
+
+  Predicate<ServerPlayerEntity> askedOncePerPlayer() {
+    final Map<UUID, Boolean> answers = new HashMap<>();
+    return player -> answers.computeIfAbsent(player.getUuid(), id -> matches(player));
   }
 
   boolean matches(final ServerPlayerEntity player) {

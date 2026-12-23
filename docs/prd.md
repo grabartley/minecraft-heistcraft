@@ -304,7 +304,7 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 | HEIST-17 | A vault's top prize raises heat to alarm if a watcher sees it taken (AWARE-7). A quiet run is judged on heat as it stood just before |
 | HEIST-18 | Levels of one structure share one heat value |
 
-Each act adds this much heat, scaled by `heatGain`. An act in the first group adds it only when a watcher sees the act (AWARE-7). What a gunshot, a body or blood adds is in 5.10.
+Each act adds this much heat, scaled by `heatGain`. An act in the first group adds it only when a watcher sees the act (AWARE-7). At alarm or above, HEIST-78 limits what still counts. What a gunshot, a body or blood adds is in 5.10.
 
 | Act | Heat |
 |---|---|
@@ -359,7 +359,7 @@ No watcher reacts the moment it sees something. Each one has its own awareness o
 | HEIST-21 | Fluids from a failsafe stay inside the vault's ward |
 | HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a rescue box at the structure's entrance that only their owner can open |
 | HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was. A held place stops heat resetting, and does not let it cool |
-| HEIST-78 | The alarm raises the stakes and never means certain death. At alarm, shots, fighting and killing add no more heat, so shooting the way out never starts the failsafe by itself. Tripwires and looting still add heat. Release check: in playtests, a lone player in iron armour, carrying only what a Fence sells at that vault's level (5.3), gets out alive after at least 7 of 10 alarms |
+| HEIST-78 | The alarm raises the stakes and never means certain death. At alarm or above, only a tripwire and seen looting add heat. Nothing else does, a found body, sprinting, trespassing, sculk and hounds included, so running or shooting the way out never starts the failsafe by itself. Release check: in playtests, a lone player in iron armour, carrying only what a Fence sells at that vault's level (5.3), gets out alive after at least 7 of 10 alarms |
 | HEIST-79 | Every vault structure gives something to a player who finds it with only starter gear. One locker outside the vault room is always open, and rolls `gameplay/vault_locker` once per player, with no bonus pool (WAYS-8). A notice on a wall outside the vault room, which anyone can read, names the metal of the vault door, the picks, drill or key that open it, and the Fence level or structure each one comes from |
 
 #### Getting In
@@ -394,7 +394,7 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 
 | Requirement | Statement |
 |---|---|
-| HEIST-28 | Loot scales with the difficulty of the structure, in its deposit boxes, its top prize and its getaway payout alike, as the table below says. Box loot follows the metal of the lock, across gold, copper, iron, diamond, and netherite |
+| HEIST-28 | Loot scales with the difficulty of the structure: a whole run of each structure in the table below pays more than one of the structure above it. Box loot follows the metal of the lock, across gold, copper, iron, diamond, and netherite |
 | HEIST-29 | Each player gets their own share of a vault once per run, however many others robbed it, as SHARE-7 says |
 | HEIST-30 | A structure re-arms after seven in-game days by default, for every player: guards, bells, and traps return, its doors lock again, and a new run begins. A re-arm waits for any restore still in progress, and until no player is nearby (ROLL-12) |
 | HEIST-31 | A quiet run, judged as HEIST-17 says, opens a bonus deposit box. It rolls the vault's box table, and the vault's bonus pool on top. A loud run gets the same bonus pool from the lockers (WAYS-8). A player gets the bonus pool once per run, whichever way they reach it |
@@ -413,24 +413,28 @@ Mixing is allowed. A run can start as a con and go loud when cover is blown.
 | HEIST-55 | A survey map skips vaults its holder has taken a share from since it last re-armed, and is bought for one structure type |
 | HEIST-49 | The Whisper Pick is a lockpick that makes no scrape |
 | HEIST-50 | The Vault Crown is worn in the head slot, as a trophy with no armour value |
-| HEIST-58 | Vault loot pays about one lockpick per ten shares. A deposit box pays emeralds as stolen emeralds, and only emeralds carry the stolen mark, so other loot stacks with ordinary items |
-| HEIST-74 | Some deposit boxes carry a lock that must be picked before the box opens. The prize chest and the bonus box always do, and about a third of ordinary boxes do. The prize chest and the bonus box take the vault's hardest metal, and an ordinary box one of the vault's own metals. A box lock is never netherite, so it can always be picked |
+| HEIST-58 | Vault loot pays about one lockpick per ten shares. A deposit box pays emeralds as stolen emeralds and never as emerald blocks, and only emeralds carry the stolen mark, so other loot stacks with ordinary items |
+| HEIST-74 | Some deposit boxes carry a lock that must be picked before the box opens. The prize chest and the bonus box always do, and about a third of ordinary boxes do. The prize chest and the bonus box take the vault's hardest metal, and an ordinary box one of the vault's own metals. A box lock is never netherite, so it can always be picked. In the Black Treasury every box lock is diamond |
 | HEIST-75 | A box lock is drawn on the box as a padlock in its metal, so its tier can be read before trying it. Picking it removes the padlock and leaves the box open to everyone |
 | HEIST-76 | A player who took the top prize is paid once more when they leave the structure alive, at the moment the heat panel hides. The payment is rolled from the data-driven `gameplay/vault_getaway/<vault>` table: the stolen emeralds and extra rolls below. A clean run with all the loot (REWARD-2) gets one more roll, whichever approach was used. The success moment plays with it (REWARD-3) |
 | HEIST-77 | Each vault's facts, its lock metals, survey map prices, Seals, failsafe and advancements, are data. A data pack can add a vault from its structure, placement, pools and one heist definition (SCALE-1), using the failsafes the mod ships |
 
-What one player earns alone from one run that takes all the loot. The whole run column is an average over every box, the top prize and the payout, before bonuses, and counts emeralds only.
+What one player earns alone from one run. The last two columns are averages for a run that takes all the loot (REWARD-2), with the payout and no bonuses.
 
-| Structure | Bonus pool, 1 or 2 rolls | Getaway payout, in stolen emeralds | Getaway extra rolls | Whole run, in stolen emeralds |
-|---|---|---|---|---|
-| Waystation Strongroom | 3 to 6 stolen emeralds, or a golden apple | 4 to 8 | 1 | 20 |
-| Tidewatch Customs House | 4 to 8 stolen emeralds, or a trident | 6 to 10 | 1 | 36 |
-| The Old Mint | 2 to 4 diamonds, or an enchanted book | 8 to 14 | 1 or 2 | 45 |
-| The Bank | The pool of its hardest level | 12 to 20 | 1 or 2 | 107 |
-| The Deep Reserve | 3 to 6 diamonds, or a netherite scrap | 24 to 36 | 2 | 86, and netherite scrap |
-| The Black Treasury | 1 to 3 netherite scrap, or a netherite ingot | 48 to 64 | 2 or 3 | 110, and netherite |
+| Structure | Bonus pool, 1 or 2 rolls | Getaway payout, in stolen emeralds | Getaway extra rolls | Whole run, stolen emeralds | Whole run, total value |
+|---|---|---|---|---|---|
+| Waystation Strongroom | 80% 3 to 6 stolen emeralds, 20% a golden apple | 4 to 8 | 1 | 18 | 49 |
+| Tidewatch Customs House | 80% 4 to 8 stolen emeralds, 20% a trident | 6 to 10 | 1 | 33 | 73 |
+| The Old Mint | 60% 2 to 4 diamonds, 40% an enchanted book | 8 to 14 | 1 or 2 | 41 | 149 |
+| The Bank | As the Deep Reserve | 12 to 20 | 1 or 2 | 102 | 385 |
+| The Deep Reserve | 70% 3 to 6 diamonds, 30% a netherite scrap | 36 to 48 | 2 | 120 | 395 |
+| The Black Treasury | 75% 1 to 3 netherite scrap, 25% a netherite ingot | 68 to 84 | 2 or 3 | 122 | 616 |
 
-An extra roll gives one of: 6 to 14 stolen emeralds, 4 to 9 gold ingots, 4 to 8 bottles o' enchanting, 1 to 3 diamonds, 2 to 4 ender pearls, 1 or 2 golden apples, a netherite scrap, or rarely an enchanted golden apple.
+Total value is in stolen emeralds. It counts a gold ingot as 1, a diamond as 3, 4 iron ingots as 3, a netherite scrap or ancient debris as 12, a netherite ingot as 52, and a block as what it is made of. Other items count as nothing. A Deep Reserve run also pays a Seal (HEIST-26).
+
+A box rolls its metal's table 3 to 5 times for gold, 3 to 6 for copper, 4 to 6 for iron, 4 to 7 for diamond and 5 to 8 for netherite. A Deep Reserve box rolls 8 to 11 times, since that structure has few boxes.
+
+An extra roll gives one of: 6 to 14 stolen emeralds (30%), 4 to 9 gold ingots (18%), 4 to 8 bottles o' enchanting (16%), 1 to 3 diamonds (12%), 2 to 4 ender pearls (10%), 1 or 2 golden apples (8%), a netherite scrap (4%), or an enchanted golden apple (2%).
 
 #### Pulling It Off
 
@@ -471,12 +475,12 @@ The prize chest gives players a reason to rob a structure again.
 |---|---|---|---|
 | Waystation Strongroom | **Toll Keeper's Cap.** A head item for looks | **Road Warden's Cosh.** A cosh (GUN-13) that knocks out for 180 seconds instead of 120, with 400 durability | **Pocket Watch.** Carried, it shows the time spent in the current run and that vault's time limit (COOP-11) under the heat panel |
 | Tidewatch Customs House | **Harbour Master's Coat.** A chest item for looks | **Smuggler's Case.** A loot bag that looks like luggage, so carrying it is no tell for a disguised player (WAYS-5) | **Boarding Hook.** A grappling hook (KIT-5) that reaches 32 blocks instead of 24, with 256 uses |
-| The Old Mint | **Engraver's Loupe.** Held in the other hand while picking, it adds 20% to the pick's hint reach | **Recut Die.** Carried, it strikes the Order's stamp off, so a Fence launders 2 stolen emeralds into 1 instead of 3 | **Gilding Kit.** Fitted to any gun, it plates the metal in gold. It takes no mod slot, changes only its looks and comes off again |
+| The Old Mint | **Engraver's Loupe.** Held in the other hand while picking, it adds 20% to the pick's hint reach | **Recut Die.** Carried, it strikes the Order's stamp off, so a Fence launders 2 stolen emeralds into 1 instead of 3 | **Gilding Kit.** Fitted to any gun, it plates the metal in gold, the only way to get a gold gun. It takes no mod slot, changes only its looks and comes off again |
 | The Bank | **Banker's Waistcoat.** A chest item for looks | **Diamond Drill Bit.** Carried by the player who places a thermal drill, it cuts the drill's time by a third. 4 uses | **Cashier's Pistol.** A pocket pistol with a suppressor built in, which takes no slot and never wears out |
 | The Deep Reserve | **Reserve Mask.** A dark mask with a sculk pattern, which works as a heist mask (KIT-3) | **Padded Haul Bag.** A loot bag that holds 150 weight, and slows its carrier at 100 and 130 instead of 50 and 80 | **Drill Muffler.** Carried by the player who places a thermal drill, it makes the drill raise heat to stirring instead of alarm, and take half as long again. 3 uses |
 | The Black Treasury | **Skeleton Key** (HEIST-36) | **Whisper Pick** (HEIST-49) | **Vault Crown** (HEIST-50) |
 
-The cap, the coat and the waistcoat give the armour of the same leather piece and can be dyed. The Vault Crown gives none (HEIST-50). The mask works as KIT-3 says. A unique that a setting rules out gives its share to the structure's other two. A Fence buys uniques (FENCE-12), so a second copy is still worth finding.
+The cap, the coat and the waistcoat give the armour of the same leather piece and can be dyed. The mask works as KIT-3 says. The Drill Bit and the Drill Muffler work together, so a drill with both takes its usual time and raises heat only to stirring. Both work on a safe (COOP-9) as on a door, and each drill placed spends one use of each one carried. A unique that a setting rules out gives its share to the structure's other two. A Fence buys uniques (FENCE-12), so a second copy is still worth finding.
 
 #### Keeping A Vault
 
@@ -515,7 +519,7 @@ These fill the gaps between planning and payout: getting a downed friend out, ne
 | COOP-6 | **Watcher eyes.** A Ledger Eye is a wall block that watches for crimes as AWARE-2 says, sweeping 90° every 4 seconds. A wire kit turns it off in 3 seconds as Engineer or 6 without, and a redstone jammer turns it off while jammed. Breaking one is a crime. It has no recipe and drops nothing |
 | COOP-7 | **Guard hounds.** Bank, Deep Reserve and Black Treasury runs hold 1 to 2 Counting Order hounds. A hound smells a player within 6 blocks through walls and barks, adding 10 noise heat at most once every 5 seconds. Cooked meat thrown near it distracts it for 20 seconds, and a sleep dart puts it to sleep |
 | COOP-8 | **Pings.** A rebindable key, the middle mouse button by default, marks the block or creature the player looks at within 128 blocks for their crew for 10 seconds, at most once a second |
-| COOP-9 | **Safes.** Bank, Deep Reserve and Black Treasury runs hold one combination safe. Its dial has 3 numbers from 0 to 39. Turning it with a stethoscope in the other hand gives a click at each right number. Without one, a thermal drill opens it in 90 seconds and raises heat to alarm. It rolls `gameplay/vault_safe` once per player: 8 to 14 stolen emeralds and 2 rolls of the vault's hardest box table |
+| COOP-9 | **Safes.** Bank, Deep Reserve and Black Treasury runs hold one combination safe. Its dial has 3 numbers from 0 to 39. Turning it with a stethoscope in the other hand gives a click at each right number. Without one, a thermal drill opens it in 90 seconds and raises heat as it does on a door (HEIST-24). It rolls `gameplay/vault_safe` once per player: 8 to 14 stolen emeralds and 2 rolls of the vault's hardest box table |
 | COOP-10 | **Heist summary.** When a player leaves a ward having taken anything, a vanilla-style screen shows the time inside, the approach (REWARD-5), the result (REWARD-2), any unique found, times downed, kills, knock-outs, boxes opened, emeralds taken, plan bonus, contract bonus and crew cuts. The approach is shown as a style and never as a grade. The total counts up as a moment of its own (REWARD-6). It opens once the success visual has played. Any key closes it |
 | COOP-11 | **Elite challenges.** Each vault has 3: under its time limit (Waystation 6 minutes, Customs House 8, Mint 10, Bank 14, Deep Reserve 16, Black Treasury 20), nobody downed or killed, and all the loot (REWARD-2). Each one met pays 10% more of that run's emeralds. All three in one run grant that vault's elite advancement |
 | COOP-12 | **Records.** The game keeps each player's best time and best take per vault type as statistics, shown on the summary screen |
@@ -547,7 +551,7 @@ The building stays where it is, but its insides change every run, so casing and 
 | ROLL-8 | A structure re-rolls when it re-arms (HEIST-30), and only while no player is nearby (ROLL-12). It rebuilds its interior through the restore path HEIST-51 already uses, after the rest of the restore, and moves any dropped items and anything stashed in a container inside to the rescue box at its entrance (HEIST-35), or to its entrance where it has none. Items left at the entrance never despawn |
 | ROLL-9 | Every room variant, in every socket it can fill, passes the structure audit twice: with every spot kept, and with every box, every post and all but one route of each patrol dropped. The audit also draws 256 whole rolls per vault type and walks each distinct choice of rooms among them, and walks every other arrangement of the vault's own pieces once with a rolled interior. The real-terrain site check (#210) walks one roll for each socket the vault room can stand in. Every room in a socket shows the same outside face, so only the vault room's place changes what meets the terrain or the rest of the vault. All of it runs in `./gradlew check` |
 | ROLL-10 | `interiorRerollEnabled` turns re-rolling off, so a structure keeps its first layout |
-| ROLL-11 | Every structure the mod generates repairs itself, so every job can be run again however it was left: its outer building and grounds as well as its interior. A vault, bank or other ward structure repairs when it re-arms, with its re-roll (ROLL-8), and still repairs at re-arm when `interiorRerollEnabled` is off. Any other generated structure, such as a hideout, a Locksmith's shop, a museum or a bullion station, repairs `structureRepairMinutes` after it last lost a block, 10 by default. A repair puts back every block of the structure's template that was broken, burned, blown up or changed, removes blocks players placed in its footprint, and moves their items and any dropped items to the rescue box at its entrance (HEIST-35), or to its entrance where it has none |
+| ROLL-11 | Every structure the mod generates repairs itself, so every job can be run again however it was left: its outer building and grounds as well as its interior. A vault, bank or other ward structure repairs when it re-arms, with its re-roll (ROLL-8), and still repairs at re-arm when `interiorRerollEnabled` is off. Any other generated structure, such as a hideout, a Locksmith's shop, a museum or a bullion station, repairs `structureRepairMinutes` after it last lost a block, 10 by default. A repair puts back every block of the structure's template that was broken, burned, blown up or changed, removes blocks players placed in its footprint, and moves their items and any dropped items to the rescue box at its entrance (HEIST-35), or to its entrance where it has none. A museum's case and relic are not part of this repair, and come back only as JOB-7 says |
 | ROLL-12 | A repair never happens while a player is nearby, meaning within the structure's footprint or 32 blocks of it. Then it is put off and tried again every 30 seconds until no player is nearby, so a repair is never seen happening. It carries on after a restart |
 | ROLL-13 | `structureRepairEnabled` turns repairs off. A retired structure (HEIST-39) never repairs |
 
@@ -613,7 +617,7 @@ Honest villagers are afraid to be caught with the stamped emeralds a vault pays,
 | Apprentice | A Customs House or Mint |
 | Journeyman | A Bank |
 | Expert | A Deep Reserve |
-| Master | A second Deep Reserve |
+| Master | Two Deep Reserve top prizes, from one structure or two |
 
 What each level sells is under The Fence's Shelf below. The Fence's contacts and hideout upgrades are in 5.12.
 
@@ -630,7 +634,7 @@ What each level sells is under The Fence's Shelf below. The Fence's contacts and
 | FENCE-9 | A hideout holds one persistent Fence, who never despawns, and their job site block, which has no recipe, sits in the creative tab, and drops nothing when broken |
 | FENCE-10 | With vaults or the Fence off, a new village has no reachable hideout and no Fence. Fences already in the world keep trading |
 | FENCE-11 | Hideouts are added without overriding vanilla's village data, and a data pack can change them |
-| FENCE-12 | A Fence sells the goods of a level once they have reached that level (FENCE-4) and the player has taken the top prize of a structure named beside it, or of a harder one. Novice goods are open to everyone. A Fence also buys what only a heist can bring: a museum relic for 24, and a unique (UNIQUE-2) for 16 if common, 32 if uncommon and 64 if rare, from a player who has taken a top prize from that unique's structure. What a player has robbed is remembered for them and holds at every Fence |
+| FENCE-12 | A Fence sells the goods of a level once they have reached that level (FENCE-4) and the player has taken the top prize of a structure named beside it, or of a harder one, which is any lower in the structure table in 5.1. A level whose named structures are all turned off, or any level with `vaultsEnabled` off, needs only the Fence's own level. Novice goods are open to everyone. A Fence also buys what only a heist can bring: a museum relic for 24, and a unique (UNIQUE-2) for 16 if common, 32 if uncommon and 64 if rare, from a player who has taken a top prize from that unique's structure. What a player has robbed is remembered for them and holds at every Fence |
 | FENCE-13 | Every text about a Fence, in the guidebook and elsewhere in the game, fits their lore: ties to the Counting Order, feared by villagers, and in hiding from the Order. It can hint at why they do it, and never gives an answer. The fear is told in the writing only, and villagers do not act differently near a Fence |
 | FENCE-14 | A Fence looks like an illager and uses illager voices for every sound they make, trading included. Only the look and the voice are an illager's. In everything else, a Fence behaves as a villager trader does: they never attack, illagers and iron golems treat them as they treat a villager, and they do not count as a raider |
 
@@ -685,9 +689,9 @@ Prices are in stolen emeralds, scaled by `fencePriceScale`. A Fence restocks as 
 | Master | 8x scope, sculk lens | 24 each |
 | Master | Precision bolt | 20 |
 
-Each deposit box roll has a 5% chance of one Fence-only mod from the vault's tier or below, and each top prize a 25% chance of one Fence-only part. Vault tiers match Fence levels: Waystation Novice, Customs House and Mint Apprentice, Bank Journeyman, Deep Reserve Expert, Black Treasury Master.
+Each deposit box, except in a Waystation, has a 5% chance to hold one mod that only the Fence sells, each as likely, from the vault's Fence level or below: Apprentice for a Customs House or Mint, Journeyman for a Bank, Expert for a Deep Reserve and Master for a Black Treasury. Each top prize in a Mint, Bank or Deep Reserve has a 25% chance of one Fence-only part, each as likely, from the parts 5.9 lists for that structure.
 
-**Not supported:** hideouts in existing villages; a Fence taken up by a villager outside a hideout; a stolen stamp on goods a player did not steal.
+**Not supported:** hideouts in existing villages; a villager becoming a Fence; a stolen stamp on goods a player did not steal.
 
 **Enforcement:** the server owns trades and the stolen stamp.
 
@@ -1039,8 +1043,7 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 | Stock | Folding | The gun is concealed: holding it adds no suspicion (WAYS-5) until it is fired or aimed | Service pistol, shotgun, SMG | Bench-made: 2 iron ingots |
 | Stock | Padded | 70% recoil | Shotgun, carbine, marksman rifle | Bench-made: a stock, a wool |
 | Stock | Marksman | Aimed spread 70%, aim zoom plus 0.5 | Carbine, marksman rifle | Fence |
-| Finish | Gold, netherite, camo, engraved | Looks only | All | Bench-made: 4 of the material, or a green and a brown dye for camo, an amethyst shard for engraved |
-| Finish | Vault Crown | Looks only. Gold with the crown's crest | All | The Black Treasury only |
+| Finish | Netherite, camo, engraved | Looks only | All | Bench-made: 4 of the material, or a green and a brown dye for camo, an amethyst shard for engraved |
 
 #### The Gunsmith's Bench
 
@@ -1106,15 +1109,15 @@ Quiet weapons are Ghost tools. Heat still follows HEIST-11: only what is seen or
 
 | Requirement | Statement |
 |---|---|
-| QUIET-1 | An unsuppressed shot always gets a response from whoever hears it, seen or not, and from nobody else. A shot is heard only within its heard-at range, measured from where it was fired. Every Counting Order member within that range reacts at once: Turnkeys run to where it came from, a Bellringer runs for his pull, a Bailiff turns toward it and readies himself, and a Clerk takes cover. Nobody reacts to the sound of a suppressed shot, however close they are |
-| QUIET-2 | An unsuppressed shot heard by any Counting Order member inside a ward raises that ward's heat to at least stirring at once, wherever it was fired from. Each heard shot fired inside the ward then adds noise heat without a witness, as loud movement does: 10 from a pistol, revolver or submachine gun, at most 10 a second, and 15 from a shotgun, carbine or rifle. In the Deep Reserve, which has no guards, the sculk hears shots the same way. A shot nothing hears adds no heat, and neither does the sound of a suppressed shot. A breaching shell that is heard, or any explosion, raises heat to alarm. At alarm or above, shots add no more heat (HEIST-78) |
+| QUIET-1 | An unsuppressed shot always gets a response from whoever hears it, seen or not, and from nobody else. A shot is heard only within its heard-at range, measured from where it was fired. Every Counting Order member within that range reacts at once: Turnkeys run to where it came from, a Bellringer runs for his pull, a Bailiff turns toward it and readies himself, and a Clerk takes cover. Nothing reacts to the sound of a suppressed shot, anywhere, however close |
+| QUIET-2 | An unsuppressed shot heard by any Counting Order member inside a ward raises that ward's heat to at least stirring at once, wherever it was fired from. Each heard shot fired inside the ward then adds noise heat without a witness, as loud movement does: 10 from a pistol, revolver or submachine gun, at most 10 a second, and 15 from a shotgun, carbine or rifle. In the Deep Reserve, which has no guards, the sculk hears shots the same way. A shot nothing hears adds no heat. A breaching shell that is heard, or any explosion, raises heat to alarm. At alarm or above, shots add no more heat (HEIST-78) |
 | QUIET-3 | A Counting Order member killed inside a ward leaves a body that lasts until the structure re-arms. One knocked out or asleep lies as a body until he wakes |
 | QUIET-4 | Sneak and use on a body picks it up. Carrying one, a player moves at 60% speed, cannot sprint, and holds nothing. Sneak and use again puts it down |
 | QUIET-5 | A body is hidden when it lies in a space closed by solid blocks on at least 4 of its 6 sides, or under at least 2 blocks of water. A hidden body is never found |
 | QUIET-6 | A guard who sees (AWARE-3) a body that is not hidden raises heat by 20 for a dead one or 10 for one knocked out, once per body |
 | QUIET-7 | A guard who wakes from a knock-out or sleep raises heat to at least stirring |
 | QUIET-8 | A guard who sees (AWARE-3) blood splatter less than 60 seconds old within 8 blocks raises heat to at least stirring |
-| QUIET-9 | Anywhere in the world, an unsuppressed shot sends villagers within its heard-at range running for cover and makes passive animals bolt. Iron golems within that range turn toward it, and hostile mobs within it come to look. Nothing further away reacts, and nothing reacts to the sound of a suppressed shot |
+| QUIET-9 | Anywhere in the world, an unsuppressed shot sends villagers within its heard-at range running for cover and makes passive animals bolt. Iron golems within that range turn toward it, and hostile mobs within it come to look. Nothing further away reacts |
 
 A suppressor stops the reaction to the sound, not to what is seen. A guard who sees the shot fired, is hit by it, or finds a body or blood still reacts (AWARE-6, QUIET-6, QUIET-8). A suppressed shot's heard-at range is only how far players hear it. A worn suppressor does nothing (AMMO-8), so its shots count as unsuppressed. A gadget gun or a dart draws no reaction by sound.
 
@@ -1157,11 +1160,11 @@ For the success rules in 5.1, a job's strongbox or relic counts as its top prize
 | JOB-1 | **Tax caravan.** Every `caravanIntervalDays` in-game days, 3 by default, a tax wagon leaves a village that has a hideout for another village within 512 blocks, at 0.15 blocks a tick. A Clerk drives it and 4 Turnkeys walk beside it. Its ward is 32 blocks around the wagon and moves with it |
 | JOB-2 | When a caravan's heat reaches stirring, the Clerk rings a hand bell. 60 seconds later 4 Turnkeys and a Bailiff arrive from the direction it came |
 | JOB-3 | A caravan stops when one of its 2 horses dies or is netted, its path is blocked, or a sticky bomb fires on the wagon. Its strongbox has an iron box lock and rolls `gameplay/caravan_strongbox` once per player: 10 to 16 stolen emeralds and 2 rolls of the iron box table. The Duty Roster (PLAN-9) is in the Clerk's satchel |
-| JOB-4 | **Village museum.** `museumChance` of new plains, desert, savanna, snowy and taiga villages, 10% by default, hold a museum. It shows one relic in a glass case, which can be seen from outside through a window. No Counting Order member works there. By day a villager curator stands by the case and visitors are welcome. By night a villager watchman walks the rooms with a lantern, an iron golem stands guard, and being inside is trespassing |
+| JOB-4 | **Village museum.** Its ward is the building and 8 blocks around it. `museumChance` of new plains, desert, savanna, snowy and taiga villages, 10% by default, hold a museum. It shows one relic in a glass case, which can be seen from outside through a window. No Counting Order member works there. By day a villager curator stands by the case and visitors are welcome. By night a villager watchman walks the rooms with a lantern, an iron golem stands guard, and being inside is trespassing |
 | JOB-5 | Smashing or cutting the case, breaking any block of the museum, and taking the relic are crimes there too. Villagers who are awake and iron golems are the watchers for every crime in a museum. The case can be opened the two ways below. Under the relic is a pressure plate: lifting the relic trips it and raises heat to alarm, unless the player uses the relic while holding a stack that weighs 25 or more (SHARE-5), such as 25 cobblestone, which is left on the plate in its place |
 | JOB-6 | At stirring, the curator or watchman goes to look at the last noise. At alarm, or when a watcher sees the relic taken, which raises heat to alarm, he rings the village bell, and steel shutters drop over every museum door and window but the way out HEIST-19 keeps, for 30 seconds. The museum's golem attacks a thief it is alerted to. A Counting Order uniform is no disguise here. An unsuppressed shot that a villager or golem inside the museum hears adds heat as QUIET-2 says |
-| JOB-7 | A relic is one of four, each as likely: a gilded idol, a cracked bell, a painted urn or a founder's sceptre. It is a block a player can put on show at home, or sell (FENCE-12). It is heavy loot, so it needs a loot bag (SHARE-5). A museum restocks its case and relic after `rearmDays` |
-| JOB-8 | **Minecart bullion run.** Two Counting Order stations generate as a pair, 200 to 400 blocks apart and joined by powered rail, at a spacing of 80 chunks and a separation of 24. An armoured cart runs between them every 12000 ticks at 0.4 blocks a tick, with 2 Turnkeys in guard carts behind it |
+| JOB-7 | A relic is one of four, each as likely: a gilded idol, a cracked bell, a painted urn or a founder's sceptre. It is a block a player can put on show at home, or sell (FENCE-12). It is heavy loot, so it needs a loot bag (SHARE-5). When a crew member gets away with the relic, it is a success (REWARD-1) for every crew member who was in the ward for at least 60 seconds and leaves it alive. A museum restocks its case and relic after `rearmDays` |
+| JOB-8 | **Minecart bullion run.** Its ward is 32 blocks around the cart and moves with it. Two Counting Order stations generate as a pair, 200 to 400 blocks apart and joined by powered rail, at a spacing of 80 chunks and a separation of 24. An armoured cart runs between them every 12000 ticks at 0.4 blocks a tick, with 2 Turnkeys in guard carts behind it |
 | JOB-9 | A bullion cart stops when its rail is broken, its power is jammed (GUN-14), or a sticky bomb fires on it. Its strongbox has a gold box lock and rolls `gameplay/bullion_cart` once per player: 4 gold blocks, which are heavy loot (SHARE-5), and 2 breaching charges |
 
 | Opening the case | What it needs | How long | What hears it |
@@ -1181,10 +1184,10 @@ A **grudge** is a number from 0 to 200 that one village holds against one player
 |---|---|
 | VILLAGE-1 | A chest that a village generates with loot in it belongs to that village until it has been emptied and nothing can be given back to it (VILLAGE-6). After that it is an ordinary chest. A chest a player placed never belongs to a village. In a village that already exists, a chest nobody has opened yet belongs to it |
 | VILLAGE-2 | Taking an item out of a village's chest, breaking that chest, and the museum crimes JOB-5 names are thefts from a village. Looking inside a chest is not. Villagers who are awake and iron golems are watchers for these acts, by the rules in AWARE-2 to AWARE-11, with the same markers and wedges. A player is caught when one of them is alerted (AWARE-7). The whole village then knows |
-| VILLAGE-3 | Being caught adds to the grudge as the table below says. Vanilla's own rules do the rest: villagers charge more, and iron golems attack a player whose reputation is -100 or lower. Villagers never refuse to trade. However much is taken, one visit to a chest counts as one theft |
-| VILLAGE-4 | A player nobody caught pays no price, even after the loot is missed. One caught wearing a heist mask is not recognised, so the village holds no grudge, though a museum's golem still attacks |
+| VILLAGE-3 | Being caught adds to the grudge as the table below says. Vanilla's own rules do the rest: villagers charge more, and iron golems attack a player whose reputation is -100 or lower. Villagers never refuse to trade. However much is taken, one visit to a chest counts as one theft. A visit to a chest runs from the first item taken until 60 seconds after the last, and a visit to a museum from entering its ward to leaving it |
+| VILLAGE-4 | A player nobody caught pays no price, even after the loot is missed. One caught wearing a heist mask is not recognised, so the village holds no grudge. Instead the nearest villager who is awake rings the village bell, and every iron golem of the village attacks the masked player for 60 seconds, or until they are 64 blocks away. If no golem is within 48 blocks of the bell, one comes, at most once a day in each village |
 | VILLAGE-5 | A grudge falls by `grudgeFadePerDay`, 20 by default, each in-game day, whether or not anyone is near the village. One chest is forgotten after 2 days. A relic is forgotten after 7, and golems stop attacking over it after 2. The worst grudge there can be is gone after 10 |
-| VILLAGE-6 | A caught thief has 10 minutes to give the loot back: into the chest it came from, onto the relic's plate, or by using it on any villager of that village. The same items in the same number count, even if they are not the same ones. Giving everything back removes what that theft added to the grudge, and golems chasing the player over it stop at once |
+| VILLAGE-6 | A caught thief has 10 minutes to give the loot back: into the chest it came from, onto the relic's plate, or by using it on any villager of that village. The same items in the same number count, even if they are not the same ones. Giving everything back removes what that theft added to the grudge, except the 25 for a museum's case or walls, and golems chasing the player over it, masked or not, stop at once |
 | VILLAGE-7 | Good deeds in a village lower its grudge as the table below says. Each villager within 16 blocks shows vanilla's green sparkle when one counts. A grudge never goes below 0, so good deeds cannot be saved up for a later theft. They still earn what vanilla gives for them |
 | VILLAGE-8 | The player always knows where they stand. Being caught shows "The village knows what you did", with a villager's refusing sound and angry particles over whoever saw. Golems turning on them shows "The village's golems are after you". A grudge reaching 0 shows "The village has forgiven you", with a villager's agreeing sound. Each shows above the hotbar |
 | VILLAGE-9 | A theft from a village never raises a wanted level, since the Order does not care about it |
@@ -1220,7 +1223,7 @@ A contract board, reputation and hideout upgrades give a reason to keep robbing.
 |---|---|
 | CONTRACT-1 | Every hideout has a contract board block, which has no recipe, sits in the creative tab and drops nothing when broken. It shows 3 contracts and replaces any that are finished or expired at each in-game dawn |
 | CONTRACT-2 | A contract names one job within 2000 blocks and one modifier: No kills, no Counting Order member dies. Fast, ward entry to exit in under 10 minutes. Clean name, the player's wanted level stays 0. The ledger, bring out the Clerk's ledger, an extra item in that run. Ghost, heat never reaches stirring. Loud, survive the failsafe. A modifier is offered only for a job that can meet it |
-| CONTRACT-3 | A finished contract pays 50% of that run's stolen emeralds again, from the Fence, and 3 reputation |
+| CONTRACT-3 | A finished contract pays 50% of that run's stolen emeralds again, from the Fence, and 3 reputation. A museum and a bullion run pay no stolen emeralds, so their contracts pay 12 and 18. `contractBonus` scales all three |
 | REP-1 | Each player has reputation, starting at 0. Any heist they take a share from gives 1, and a contract gives 3. It never falls |
 | REP-2 | Reputation unlocks contacts at the Fence. At 10, the Forger: a staff key for a named structure without an impression for 12 stolen emeralds, or forged papers for 8, which halve suspicion gain (WAYS-5) for one run. At 25, the Inside Man: for 16, one staff door of a named structure stands unlocked on its next run. At 40, the Armourer: Fence-only mods cost 20% less |
 | HIDE-1 | Hideout upgrades are blocks bought from the Fence, which work only inside a hideout. The Gun Rack, 32 stolen emeralds, holds 8 guns and clears their wear each in-game night. The Planning Table, 24, shows every crew member's Blueprints of one structure merged into one map. The Safe House Bed, 20, sets a respawn point, and wanted levels fall twice as fast while its owner sleeps in it |
@@ -1366,7 +1369,7 @@ A villager working a Locksmith's Bench sells lockpicks and locks, and copies key
 | SMITH-10 | A locksmith offers every trade of a level, not a random two |
 | SMITH-11 | One shift click on a result buys one lock with one key, or one copied key. A full inventory refuses a lock and gives no key |
 | SMITH-12 | Key copying takes a key of any metal, and the copy is the same metal. A key not cut to any lock cannot be copied |
-| SMITH-13 | With vaults off, the master level sells only the picks PICK-17 names, and buys diamonds. With `vaultsEnabled` on, it sells the kit the table lists. With `fenceEnabled` off as well, it also sells rope cutters, a thermal drill while `drillEnabled` is on, one survey map for each structure type that generates, the picks PICK-17 names, and the heist gear the Fence sells. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
+| SMITH-13 | With vaults off, the master level sells only the picks PICK-17 names, and buys diamonds. With `vaultsEnabled` on, it sells the kit the table lists. With `fenceEnabled` off as well, it also sells rope cutters, a thermal drill while `drillEnabled` is on, one survey map for each structure type that generates, the picks PICK-17 names, and the heist gear the Fence sells, none of which needs a robbery first. These offers follow the settings each time a trade opens. Master Craftsman is earned by any trade with a master locksmith |
 | SMITH-14 | `locksmithShopsEnabled` and `locksmithEnabled` apply to chunks generated after a change, with no restart |
 
 **Not supported:** a villager that copies a key it has not been handed; shops in existing villages; a locksmith who picks locks for the player.
@@ -1982,7 +1985,7 @@ Every feature below has one settings section, following the same shape: one type
 
 | Requirement | Statement |
 |---|---|
-| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heat and pay tables in 5.1, the AWARE, REWARD, UNIQUE, WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, FENCE, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, VILLAGE, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Shelf table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heat and pay tables in 5.1, the HEIST, AWARE, REWARD, UNIQUE, WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, FENCE, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, VILLAGE, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Shelf table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
 | CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
 | CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
@@ -2355,7 +2358,7 @@ A new heist should be data, not code. This extends HEIST-77 to every job.
 
 | Requirement | Statement |
 |---|---|
-| SCALE-1 | Every job, the six vaults and the three new jobs, is one heist definition in `heistcraft:heists/<job>.json`: its structure or spawn rule, favoured approach, side entry sockets, room pools, guard roster, loot tables, failsafe, elite challenge time and Fence tier. Code reads these files and holds no per-job facts |
+| SCALE-1 | Every job, the six vaults and the three new jobs, is one heist definition in `heistcraft:heists/<job>.json`: its structure or spawn rule, favoured approach, side entry sockets, room pools, guard roster and loot tables, and for a vault its failsafe, elite challenge time and Fence level. Code reads these files and holds no per-job facts |
 | SCALE-2 | A data pack can add a heist with a new definition, templates and loot tables, and no code |
 | SCALE-3 | Prep jobs, contract modifiers, gear, guns and mods are data too, so a data pack or another mod can add them |
 

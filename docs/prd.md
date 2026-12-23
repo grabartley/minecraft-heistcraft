@@ -268,7 +268,7 @@ Vaults are on by default. They can be turned off with `vaultsEnabled`, each stru
 |---|---|
 | HEIST-9 | Each structure holds one heat value from 0 to 100, shared by everyone inside |
 | HEIST-10 | Heat bands are quiet from 0, stirring from 25, alarm from 60, and failsafe from 90 |
-| HEIST-11 | Being seen is not a crime. A watcher adds heat only when it sees a crime (AWARE-7). A crime is trespassing in a vault room or barracks, except in disguise as WAYS-4 says, picking a lock, pickpocketing, fighting, firing a gun, throwing an explosive, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, loud movement, and unsuppressed shots (QUIET-2) add heat without a witness. A guard also adds heat for a body, fresh blood, or waking from a takedown (QUIET-6 to QUIET-8), and for a lamp he sees go dark (GUN-14) |
+| HEIST-11 | Being seen is not a crime. A watcher adds heat only when it sees a crime (AWARE-7). A crime is trespassing in a vault room or barracks, except in disguise as WAYS-4 says, picking a lock, pickpocketing, fighting, firing a gun, throwing an explosive, or looting. A snapped pick or a lock given up adds heat only if seen. Tripwires, sculk noise, loud movement, and unsuppressed shots that are heard (QUIET-2) add heat without a witness. A guard also adds heat for a body, fresh blood, or waking from a takedown (QUIET-6 to QUIET-8), and for a lamp he sees go dark (GUN-14) |
 | HEIST-73 | Killing an NPC adds no heat unless a watcher sees it (AWARE-7), or a guard later finds the body (QUIET-6). Guards attack on sight only once a structure is at stirring or above, and only once their awareness of the player is full (AWARE-7). A struck guard fights back alone, and does not call others who did not see it |
 | HEIST-12 | Heat cools while quiet, and while stirring with no Bellringer running. It stops cooling at alarm |
 | HEIST-13 | Heat is shown through bells, the klaxon, lamps, music, enemy behaviour, and the heat panel |
@@ -887,7 +887,7 @@ Modern guns keep Nightborn's model of ammo and wear on the item, without priming
 | Ammo | Fits | Effect against standard |
 |---|---|---|
 | Standard | All | As the gun's stats |
-| Subsonic | Pistol and rifle rounds | 80% damage. Heard at half the gun's range, or 4 blocks with a suppressor |
+| Subsonic | Pistol and rifle rounds | 80% damage. Heard at half the gun's range. With a suppressor, players hear it at 4 blocks and nobody reacts (QUIET-1) |
 | Hollow point | Pistol and rifle rounds | 125% damage to a target with no armour, 75% to one with any. Twice the limb roll chance |
 | Armour piercing | Rifle rounds | The target's armour counts as a quarter. Shields do not block it |
 | Rubber | Pistol rounds and shells | 50% damage. A mob brought to 0 health is knocked out for 120 seconds instead of dying. A player cannot be killed by it and is left at 1 health |
@@ -933,8 +933,8 @@ Every gun has mod slots. A fitted mod shows on the gun's model in first and thir
 
 | Slot | Mod | Effect | Fits | Source |
 |---|---|---|---|---|
-| Muzzle | Suppressor | Heard at 8 blocks, or 12 from a rifle. 95% damage. Wears out after 150 shots | Service pistol, SMG, carbine, marksman rifle | Fence |
-| Muzzle | Heavy suppressor | Heard at 4 blocks, or 6 from a rifle. 90% damage. Wears out after 300 shots | Carbine, marksman rifle | Fence |
+| Muzzle | Suppressor | No reaction to the sound (QUIET-1). Players hear it at 8 blocks, or 12 from a rifle. 95% damage. Wears out after 150 shots | Service pistol, SMG, carbine, marksman rifle | Fence |
+| Muzzle | Heavy suppressor | No reaction to the sound (QUIET-1). Players hear it at 4 blocks, or 6 from a rifle. 90% damage. Wears out after 300 shots | Carbine, marksman rifle | Fence |
 | Muzzle | Compensator | 60% recoil. Heard 8 blocks further | Service pistol, shotgun, SMG, carbine | Bench-made: 2 iron ingots, a copper ingot |
 | Muzzle | Flash hider | No muzzle flash, so a guard more than 16 blocks away who did not see the shooter cannot place them | Carbine, marksman rifle | Bench-made: 2 iron ingots, a coal |
 | Muzzle | Choke | Pellet cone 60%, aimed, hip and moving | Shotgun | Bench-made: 2 iron ingots |
@@ -1022,27 +1022,28 @@ Quiet weapons are Ghost tools. Heat still follows HEIST-11: only what is seen or
 
 | Requirement | Statement |
 |---|---|
-| QUIET-1 | A shot always gets a response from whoever hears it, seen or not. Every Counting Order member within an unsuppressed shot's heard-at range reacts at once, wherever it was fired from: Turnkeys run to where it came from, a Bellringer runs for his pull, a Bailiff turns toward it and readies himself, and a Clerk takes cover. A guard who hears a suppressed shot walks over to check, as he does for noise at stirring (HEIST-14) |
-| QUIET-2 | An unsuppressed shot heard by any Counting Order member inside a ward raises that ward's heat to at least stirring at once, wherever it was fired from. Each unsuppressed shot fired inside the ward then adds noise heat without a witness, as loud movement does: 10 from a pistol, revolver or submachine gun, at most 10 a second, and 15 from a shotgun, carbine or rifle. A suppressed shot adds none. An explosion raises heat to alarm. At alarm or above, shots add no more heat (HEIST-78) |
+| QUIET-1 | An unsuppressed shot always gets a response from whoever hears it, seen or not, and from nobody else. A shot is heard only within its heard-at range, measured from where it was fired. Every Counting Order member within that range reacts at once: Turnkeys run to where it came from, a Bellringer runs for his pull, a Bailiff turns toward it and readies himself, and a Clerk takes cover. Nobody reacts to the sound of a suppressed shot, however close they are |
+| QUIET-2 | An unsuppressed shot heard by any Counting Order member inside a ward raises that ward's heat to at least stirring at once, wherever it was fired from. Each heard shot fired inside the ward then adds noise heat without a witness, as loud movement does: 10 from a pistol, revolver or submachine gun, at most 10 a second, and 15 from a shotgun, carbine or rifle. In the Deep Reserve, which has no guards, the sculk hears shots the same way. A shot nothing hears adds no heat, and neither does the sound of a suppressed shot. A breaching shell that is heard, or any explosion, raises heat to alarm. At alarm or above, shots add no more heat (HEIST-78) |
 | QUIET-3 | A Counting Order member killed inside a ward leaves a body that lasts until the structure re-arms. One knocked out or asleep lies as a body until he wakes |
 | QUIET-4 | Sneak and use on a body picks it up. Carrying one, a player moves at 60% speed, cannot sprint, and holds nothing. Sneak and use again puts it down |
 | QUIET-5 | A body is hidden when it lies in a space closed by solid blocks on at least 4 of its 6 sides, or under at least 2 blocks of water. A hidden body is never found |
 | QUIET-6 | A guard who sees (AWARE-3) a body that is not hidden raises heat by 20 for a dead one or 10 for one knocked out, once per body |
 | QUIET-7 | A guard who wakes from a knock-out or sleep raises heat to at least stirring |
 | QUIET-8 | A guard who sees (AWARE-3) blood splatter less than 60 seconds old within 8 blocks raises heat to at least stirring |
-| QUIET-9 | Anywhere in the world, an unsuppressed shot sends villagers within its heard-at range running for cover and makes passive animals bolt. Iron golems turn toward it, and hostile mobs that hear it come to look |
+| QUIET-9 | Anywhere in the world, an unsuppressed shot sends villagers within its heard-at range running for cover and makes passive animals bolt. Iron golems within that range turn toward it, and hostile mobs within it come to look. Nothing further away reacts, and nothing reacts to the sound of a suppressed shot |
 
-A suppressed shot or a dart adds no noise heat. An unsuppressed shot always adds its noise heat, as QUIET-2 and the table below say, whether or not a guard hears it.
+A suppressor stops the reaction to the sound, not to what is seen. A guard who sees the shot fired, is hit by it, or finds a body or blood still reacts (AWARE-6, QUIET-6, QUIET-8). A suppressed shot's heard-at range is only how far players hear it. A worn suppressor does nothing (AMMO-8), so its shots count as unsuppressed. A gadget gun or a dart draws no reaction by sound.
 
 | Action | Heard at | Heat inside a ward |
 |---|---|---|
 | Fibre wire, cosh, throwing knife, sleep dart | Not heard | None unless seen |
-| Suppressed shot with subsonic rounds | 4 blocks | None unless seen |
-| Suppressed shot | 8 blocks, 12 from a rifle | None unless seen |
+| Suppressed shot with subsonic rounds | 4 blocks, by players only | None unless seen |
+| Suppressed shot | 8 blocks, or 12 from a rifle, by players only. With a heavy suppressor, 4 or 6 | None unless seen |
 | A gadget gun, GUN-14 to GUN-19 | 8 to 32 blocks, per gun | None unless seen |
-| Unsuppressed pistol, revolver or submachine gun | 40 to 56 blocks, per gun | At least stirring if heard, then 10 a shot, at most 10 a second |
-| Shotgun, carbine or marksman rifle | 64 to 80 blocks, per gun | At least stirring if heard, then 15 a shot |
-| Breaching shell, any explosion | 64 to 80 blocks | Straight to alarm |
+| Unsuppressed pistol, revolver or submachine gun | 40 to 56 blocks, per gun | If heard, at least stirring, then 10 a shot, at most 10 a second |
+| Shotgun, carbine or marksman rifle | 64 to 80 blocks, per gun | If heard, at least stirring, then 15 a shot |
+| Breaching shell | 80 blocks | Straight to alarm if heard |
+| Any explosion | 64 to 80 blocks | Straight to alarm |
 
 #### Gore And Dismemberment
 

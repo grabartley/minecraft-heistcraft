@@ -56,6 +56,11 @@ public class LootBagEntity extends RecoverablePropEntity implements Reelable {
   }
 
   @Override
+  protected Vec3d spentVelocity(final Vec3d flying) {
+    return Vec3d.ZERO;
+  }
+
+  @Override
   protected boolean canHit(final Entity entity) {
     return false;
   }
@@ -95,7 +100,6 @@ public class LootBagEntity extends RecoverablePropEntity implements Reelable {
       sound(SoundEvents.BLOCK_WOOL_FALL);
     } else {
       spend();
-      setVelocity(Vec3d.ZERO);
     }
   }
 

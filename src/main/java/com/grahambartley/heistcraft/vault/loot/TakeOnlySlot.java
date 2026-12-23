@@ -5,11 +5,16 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.util.math.BlockPos;
 
 final class TakeOnlySlot extends Slot {
 
-  TakeOnlySlot(final Inventory inventory, final int index, final int x, final int y) {
+  private final BlockPos box;
+
+  TakeOnlySlot(
+      final BlockPos box, final Inventory inventory, final int index, final int x, final int y) {
     super(inventory, index, x, y);
+    this.box = box;
   }
 
   @Override
@@ -19,6 +24,6 @@ final class TakeOnlySlot extends Slot {
 
   @Override
   public boolean canTakeItems(final PlayerEntity player) {
-    return !HeavyLoot.needsBag(player, getStack());
+    return !HeavyLoot.needsBagAt(box, player, getStack());
   }
 }

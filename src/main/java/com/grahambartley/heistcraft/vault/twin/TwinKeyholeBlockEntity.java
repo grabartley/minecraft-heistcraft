@@ -5,9 +5,11 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.pick.PickTarget;
 import com.grahambartley.heistcraft.vault.loot.BoxPicking;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -49,9 +51,9 @@ public final class TwinKeyholeBlockEntity extends BlockEntity implements PickTar
   }
 
   @Override
-  public void spring() {
+  public void spring(final ServerPlayerEntity picker) {
     if (world instanceof ServerWorld server) {
-      TwinKeyholeUse.open(server, pos);
+      TwinKeyholeUse.open(server, pos, Set.of(picker.getUuid()));
     }
   }
 }

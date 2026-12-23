@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -34,9 +35,13 @@ public final class PickTargets {
     return DoorLocks.stillLocked(world, anchor, lockId);
   }
 
-  static void sprung(final ServerWorld world, final BlockPos anchor, final DoorLock lock) {
+  static void sprung(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final DoorLock lock,
+      final ServerPlayerEntity picker) {
     if (world.getBlockEntity(anchor) instanceof PickTarget target) {
-      target.spring();
+      target.spring(picker);
       return;
     }
     DoorLocks.put(world, anchor, lock.toggled());

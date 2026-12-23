@@ -22,8 +22,13 @@ public record CrewShareNumber(LootNumberProvider value) implements LootNumberPro
                   .apply(instance, CrewShareNumber::new));
 
   @Override
-  public float nextFloat(final LootContext context) {
+  public int nextInt(final LootContext context) {
     return VaultLootContexts.shared(context, value.nextInt(context));
+  }
+
+  @Override
+  public float nextFloat(final LootContext context) {
+    return VaultLootContexts.shared(context, 1) * value.nextFloat(context);
   }
 
   @Override

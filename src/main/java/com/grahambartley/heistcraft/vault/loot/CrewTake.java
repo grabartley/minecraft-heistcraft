@@ -5,6 +5,8 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.network.ServerPlayerEntity;
 
@@ -19,10 +21,12 @@ public record CrewTake(int percent, int secondsLeft) {
       final UUID player,
       final Collection<UUID> members,
       final CrewShares shares) {
+    final Set<UUID> team = new HashSet<>(run.teamOf(player));
+    team.addAll(members);
     final int counted =
-        (int) members.stream().filter(member -> run.wardSecondsOf(member) >= WARD_SECONDS).count();
+        (int) team.stream().filter(member -> run.wardSecondsOf(member) >= WARD_SECONDS).count();
     final int secondsLeft =
-        members.size() > 1 ? Math.max(0, WARD_SECONDS - run.wardSecondsOf(player)) : 0;
+        team.size() > 1 ? Math.max(0, WARD_SECONDS - run.wardSecondsOf(player)) : 0;
     return new CrewTake(shares.percentFor(Math.max(1, counted)), secondsLeft);
   }
 

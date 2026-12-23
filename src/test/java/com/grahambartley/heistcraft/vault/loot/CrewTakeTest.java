@@ -65,6 +65,15 @@ class CrewTakeTest {
   }
 
   @Test
+  @DisplayName("leaving the crew part way through a run changes neither the share nor the wait")
+  void leavingTheCrewChangesNothing() {
+    final VaultRun run = warded(warded(VaultRun.quiet(), ADA, 60), BEN, 60).withTeam(PAIR);
+
+    assertEquals(75, take(run, ADA, List.of(ADA)).percent());
+    assertFalse(take(VaultRun.quiet().withTeam(PAIR), ADA, List.of(ADA)).earned());
+  }
+
+  @Test
   @DisplayName("a player on their own takes the full share at once")
   void aloneThereIsNoWait() {
     assertEquals(CrewTake.FULL, take(VaultRun.quiet(), ADA, List.of(ADA)));

@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.structure.DoorStructureDismantler;
 import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.thrown.RecoverablePropEntity;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
@@ -187,6 +188,22 @@ public final class InteriorRebuild {
         world.getEntitiesByClass(ItemEntity.class, Box.from(clip), ItemEntity::isAlive)) {
       rescue(world, site, item);
     }
+    for (final RecoverablePropEntity prop :
+        world.getEntitiesByClass(
+            RecoverablePropEntity.class, Box.from(clip), RecoverablePropEntity::isAlive)) {
+      rescue(world, site, prop);
+    }
+  }
+
+  public static void rescue(
+      final ServerWorld world, final VaultSite site, final RecoverablePropEntity prop) {
+    final Optional<UUID> owner = DroppedItemOwners.of(world, prop);
+    prop.takeBack()
+        .ifPresent(
+            stack ->
+                owner.ifPresentOrElse(
+                    id -> RescueBoxes.deposit(world, site, id, stack),
+                    () -> RescueBoxes.leaveAtEntrance(world, site, stack)));
   }
 
   public static void rescue(final ServerWorld world, final VaultSite site, final ItemEntity item) {

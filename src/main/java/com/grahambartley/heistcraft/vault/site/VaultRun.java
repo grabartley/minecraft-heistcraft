@@ -32,7 +32,8 @@ public record VaultRun(
     Map<UUID, Long> heldUntil,
     Set<BlockPos> cutBells,
     Set<UUID> cleanRuns,
-    Map<UUID, Integer> wardSeconds) {
+    Map<UUID, Integer> wardSeconds,
+    Map<UUID, Set<UUID>> workedWith) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_ROBBED = -1L;
@@ -111,6 +112,7 @@ public record VaultRun(
                               held,
                               Set.copyOf(bells),
                               Set.copyOf(clean),
+                              Map.of(),
                               Map.of())));
 
   public static final Codec<VaultRun> CODEC =
@@ -121,8 +123,11 @@ public record VaultRun(
                       SETTLED_CODEC.forGetter(run -> run),
                       Codec.unboundedMap(Uuids.CODEC, Codec.INT)
                           .optionalFieldOf("ward_seconds", Map.of())
-                          .forGetter(VaultRun::wardSeconds))
-                  .apply(instance, VaultRun::withWardSeconds));
+                          .forGetter(VaultRun::wardSeconds),
+                      Codec.unboundedMap(Uuids.CODEC, Uuids.SET_CODEC)
+                          .optionalFieldOf("worked_with", Map.of())
+                          .forGetter(VaultRun::workedWith))
+                  .apply(instance, VaultRun::withCrewRecord));
 
   public static VaultRun quiet() {
     return new VaultRun(
@@ -142,6 +147,7 @@ public record VaultRun(
         Map.of(),
         Set.of(),
         Set.of(),
+        Map.of(),
         Map.of());
   }
 
@@ -180,6 +186,13 @@ public record VaultRun(
 
   public VaultRun withLastRobbedDay(final long day) {
     return edited(edit -> edit.lastRobbedDay = day);
+  }
+
+  public boolean rearmDue(final long today, final int days) {
+    if (days == 0) {
+      return false;
+    }
+    return lastRobbedDay == NEVER_ROBBED ? !sharesTaken.isEmpty() : today - lastRobbedDay >= days;
   }
 
   public VaultRun asRetired() {
@@ -235,8 +248,31 @@ public record VaultRun(
         });
   }
 
-  private VaultRun withWardSeconds(final Map<UUID, Integer> seconds) {
-    return edited(edit -> edit.wardSeconds = seconds);
+  public VaultRun withTeam(final Collection<UUID> team) {
+    if (team.size() < 2 || team.stream().allMatch(player -> teamOf(player).containsAll(team))) {
+      return this;
+    }
+    final Map<UUID, Set<UUID>> grown = new HashMap<>(workedWith);
+    for (final UUID player : team) {
+      final Set<UUID> others = new HashSet<>(teamOf(player));
+      others.addAll(team);
+      others.remove(player);
+      grown.put(player, Set.copyOf(others));
+    }
+    return edited(edit -> edit.workedWith = Map.copyOf(grown));
+  }
+
+  public Set<UUID> teamOf(final UUID player) {
+    return added(workedWith.getOrDefault(player, Set.of()), player);
+  }
+
+  private VaultRun withCrewRecord(
+      final Map<UUID, Integer> seconds, final Map<UUID, Set<UUID>> teams) {
+    return edited(
+        edit -> {
+          edit.wardSeconds = seconds;
+          edit.workedWith = teams;
+        });
   }
 
   public int wardSecondsOf(final UUID player) {
@@ -250,6 +286,7 @@ public record VaultRun(
           edit.garrisoned = false;
           edit.sharesTaken = Set.of();
           edit.wardSeconds = Map.of();
+          edit.workedWith = Map.of();
           edit.boxesLooted = Map.of();
           edit.cutBells = Set.of();
           edit.cleanRuns = Set.of();

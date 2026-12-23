@@ -7,7 +7,6 @@ import com.grahambartley.heistcraft.vault.alarm.VaultLamps;
 import com.grahambartley.heistcraft.vault.alarm.VaultShutters;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.SiteChunks;
-import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
@@ -46,14 +45,10 @@ public final class VaultRestoration {
 
   public static void rearmWhenDue(final ServerWorld world, final VaultSite site) {
     final int days = ServerConfigHolder.current().vaults().rearmDays();
-    final long robbed = site.run().lastRobbedDay();
-    if (days == 0
-        || robbed == VaultRun.NEVER_ROBBED
-        || world.getTimeOfDay() / TICKS_PER_DAY - robbed < days
-        || VaultRestores.of(world).isRunning(site.key())) {
-      return;
+    if (site.run().rearmDue(world.getTimeOfDay() / TICKS_PER_DAY, days)
+        && !VaultRestores.of(world).isRunning(site.key())) {
+      rearm(world, site);
     }
-    rearm(world, site);
   }
 
   private static void step(final ServerWorld world) {

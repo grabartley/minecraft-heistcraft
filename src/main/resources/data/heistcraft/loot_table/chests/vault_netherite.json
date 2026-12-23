@@ -10,7 +10,10 @@
           "max": 8
         }
       },
-      "bonus_rolls": 0.5,
+      "bonus_rolls": {
+        "type": "heistcraft:crew_share",
+        "value": 0.5
+      },
       "entries": [
         {
           "type": "minecraft:item",
@@ -110,7 +113,10 @@
           "max": 2
         }
       },
-      "bonus_rolls": 0.5,
+      "bonus_rolls": {
+        "type": "heistcraft:crew_share",
+        "value": 0.5
+      },
       "entries": [
         {
           "type": "minecraft:item",

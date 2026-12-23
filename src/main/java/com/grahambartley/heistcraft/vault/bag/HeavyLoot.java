@@ -7,6 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 
 public final class HeavyLoot {
 
@@ -15,17 +16,17 @@ public final class HeavyLoot {
 
   private HeavyLoot() {}
 
-  public static boolean needsBag(final PlayerEntity player, final ItemStack stack) {
+  public static boolean needsBagAt(
+      final BlockPos place, final PlayerEntity player, final ItemStack stack) {
     return player.getWorld() instanceof ServerWorld world
         && !player.isInCreativeMode()
         && !stack.isEmpty()
-        && BagLoad.isHeavy(LootWeights.each(world.getRegistryManager(), stack));
+        && BagLoad.isHeavy(LootWeights.each(world.getRegistryManager(), stack))
+        && VaultSites.of(world).activeAt(place).isPresent();
   }
 
-  public static boolean needsBagHere(final PlayerEntity player, final ItemStack stack) {
-    return needsBag(player, stack)
-        && player.getWorld() instanceof ServerWorld world
-        && VaultSites.of(world).activeAt(player.getBlockPos()).isPresent();
+  static boolean needsBagHere(final PlayerEntity player, final ItemStack stack) {
+    return needsBagAt(player.getBlockPos(), player, stack);
   }
 
   static boolean keepsIn(final ItemStack bag, final PlayerEntity player) {

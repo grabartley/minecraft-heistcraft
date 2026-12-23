@@ -11,7 +11,9 @@
 
 ## Decision
 
-**The share is worked out when a box is first opened.** `CrewTake` counts the crew members with 60 seconds in the ward and looks up the percent. Nothing is stored, so a member who earns their minute later makes the share smaller for boxes opened after that, not for boxes already rolled. A crew member with less than a minute is refused with the seconds left. Letting them open the box at no share would have spent it.
+**The share is worked out when a box is first opened.** `CrewTake` counts the crew members with 60 seconds in the ward and looks up the percent. A member who earns their minute later makes the share smaller for boxes opened after that, not for boxes already rolled. A crew member with less than a minute is refused with the seconds left. Letting them open the box at no share would have spent it.
+
+**The run remembers who worked together.** Each second in the ward, `VaultRun` records which crewmates were there with a player. They count towards that player's share until the next re-arm, even after someone leaves the crew. Counting only the crew as it stands would have paid a full share to anyone who left it just before opening a box.
 
 **The percent travels as a loot context value.** Boxes and the getaway pass `heistcraft:crew_share`, and the mod's own number providers read it. Pools another mod adds use vanilla numbers, so they are never cut (HEIST-45). The odds of the extra roll come from the table's seeded random, so a box still shows the same items every time.
 
@@ -19,7 +21,7 @@
 
 **The re-arm resets boxes, not the next opening.** `FixtureReset` runs as the vault arms. It empties each box, sends what a player left in a box they had started to their rescue box, and lets each block set itself up as it does when a site is first found. Resetting on the next opening would have left the lids and locks looking robbed until then.
 
-**The crew box holds every roll from its first opening.** That is the moment SHARE-4 names. Someone who arrives later is told there is nothing for them, which also stops a crew from cycling members through it.
+**The crew box belongs to whoever opened its lock.** It remembers who turned the keyholes or picked one. The first opening rolls for them, their crews and anyone they worked with this run, if they are inside the ward. That is the moment SHARE-4 names, and someone who arrives later is told there is nothing for them. A stranger gets the same answer and does not start the rolls, so nobody can walk in and spend another crew's box. Two players without a crew who turn the keyholes together count as a crew for the rest of the run, or working together without one would pay more.
 
 **Two hands means two players.** One player can reach both keyholes within 20 ticks with an ender pearl or a well placed door, so a turn remembers who made it.
 
@@ -27,4 +29,5 @@
 
 - Every vault template carries a crew box and two keyholes, so a data pack that replaces a vault room must add its own or go without.
 - With `perPlayerLoot` off there is one shared roll at full share, and the minute inside is not asked for.
-- Leaving a crew before opening a box pays a full share. The others in the ward still count each other, and `/heistcraft crew leave` gives up the plan bonus, the crew box and the crew's marks.
+- A vault generated before this change has no crew box. The Waystation gains one when a re-arm rebuilds its vault room, but the other vaults have no room pools to rebuild from.
+- A world saved before this change can hold shares that were spent under the old rule in a vault that was never marked as robbed. Such a vault arms again the next time a re-arm is due, so those shares are not lost for ever.

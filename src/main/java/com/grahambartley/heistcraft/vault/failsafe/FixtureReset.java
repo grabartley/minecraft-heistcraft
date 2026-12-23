@@ -24,7 +24,9 @@ final class FixtureReset {
   private FixtureReset() {}
 
   static Stream<ChunkPos> chunks(final VaultSite site) {
-    return places(site).map(ChunkPos::new).distinct();
+    return Stream.concat(places(site), site.fixtures(VaultFixture.RESCUE_BOX).stream())
+        .map(ChunkPos::new)
+        .distinct();
   }
 
   static void reset(final ServerWorld world, final VaultSite site) {

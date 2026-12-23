@@ -311,7 +311,7 @@ A run, for Bank Job, lasts from entering a structure until leaving it or until i
 
 ### Rewards
 
-Each player gets their own share once per run, so friends never fight over a box. The bigger the crew, the smaller each share: `crewShareScale` sets it, and a crew of four takes twice what one player takes. A structure that re-arms starts a new run, and every player can rob it again (PRD SHARE-7).
+Each player gets their own share once per run, so friends never fight over a box. The bigger the crew, the smaller each share: `crewShareScale` sets it, and a crew of four takes twice what one player takes. Leaving the crew mid run does not raise your share. A structure that re-arms starts a new run, and every player can rob it again (PRD SHARE-7).
 
 **Gold.** Iron, gold, emeralds, lock sets.
 
@@ -411,7 +411,7 @@ A deposit box has no inventory of its own. It keeps one list of items for each p
 
 **Footlockers.** Each barracks holds two Barracks Footlockers, a deposit box kind of its own. One stays shut until the site reaches Alarm, then rolls `heistcraft:gameplay/vault_locker` for each player like any other box: modest coin, arrows, food and the odd uniform. Taking from one counts as a box taken. Shutters close some barracks at Alarm, so those keep their footlockers in the hall outside the door, where the way out stays open. Footlockers are their own fixture, so they never count toward a vault's deposit boxes.
 
-**Crew boxes.** Every vault holds one crew box, a kind and a fixture of its own. It stands between two keyholes, 6 blocks apart and one block higher. Two different players must turn them within 20 ticks of each other, or a turned keyhole springs back. One player can pick either keyhole instead, as a diamond lock that takes two picks in a row. The first opening rolls `heistcraft:gameplay/vault_crew` at full share for the opener and each crewmate in the ward. With locks or lockpicking off, the box is simply open. A crew box in a data pack's room needs its two keyholes at those spots, and the structure audit checks that each can be reached.
+**Crew boxes.** Every vault holds one crew box, a kind and a fixture of its own. It stands between two keyholes, 6 blocks apart and one block higher. Two different players must turn them within 20 ticks of each other, or a turned keyhole springs back. One player can pick either keyhole instead, as a diamond lock that takes two picks in a row. The first opening rolls `heistcraft:gameplay/vault_crew` at full share for the players who opened the lock and their crews, if they are in the ward. Anyone else finds nothing in it. With locks or lockpicking off, the box is simply open. A crew box in a data pack's room needs its two keyholes at those spots, and the structure audit checks that each can be reached.
 
 **When a vault re-arms.** Every deposit box, footlocker and crew box is emptied and rolls its lock again, and the keyholes turn back. What a player left behind in a box they had started on goes to their rescue box. See [ADR 0105](../adr/0105-shares-and-re-arms-belong-to-the-run.md).
 

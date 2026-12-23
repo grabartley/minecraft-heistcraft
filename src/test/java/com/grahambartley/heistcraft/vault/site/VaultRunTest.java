@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.vault.site;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -12,10 +13,13 @@ import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class VaultRunTest {
 
   private static final UUID PLAYER = UUID.fromString("11111111-2222-3333-4444-555555555555");
+  private static final UUID FRIEND = UUID.randomUUID();
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
 
   @Test
@@ -80,6 +84,7 @@ class VaultRunTest {
             .withHeat(30, HeatBand.STIRRING)
             .withShare(PLAYER)
             .withWardSecond(Set.of(PLAYER))
+            .withTeam(Set.of(PLAYER, FRIEND))
             .withBoxLooted(PLAYER)
             .withCutBell(BELL)
             .withCleanRun(PLAYER)
@@ -88,6 +93,7 @@ class VaultRunTest {
             .rearmed();
     assertTrue(rearmed.sharesTaken().isEmpty());
     assertEquals(0, rearmed.wardSecondsOf(PLAYER));
+    assertEquals(Set.of(PLAYER), rearmed.teamOf(PLAYER));
     assertEquals(30, rearmed.heat());
     assertEquals(0, rearmed.boxesLootedBy(PLAYER));
     assertTrue(rearmed.cutBells().isEmpty());
@@ -110,6 +116,7 @@ class VaultRunTest {
             .withCutBell(BELL)
             .withCleanRun(PLAYER)
             .withWardSecond(Set.of(PLAYER))
+            .withTeam(Set.of(PLAYER, FRIEND))
             .asRetired();
     final JsonElement saved = VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow();
     assertEquals(run, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
@@ -136,11 +143,52 @@ class VaultRunTest {
   }
 
   @Test
-  @DisplayName("a run saved before ward time was counted still loads")
-  void loadsWithoutWardTime() {
+  @DisplayName("everyone a player worked with is remembered, and nobody they did not")
+  void teams() {
+    final UUID third = UUID.randomUUID();
+    final VaultRun run =
+        VaultRun.quiet().withTeam(Set.of(PLAYER, FRIEND)).withTeam(Set.of(PLAYER, third));
+    assertEquals(Set.of(PLAYER, FRIEND, third), run.teamOf(PLAYER));
+    assertEquals(Set.of(FRIEND, PLAYER), run.teamOf(FRIEND));
+    assertEquals(Set.of(third, PLAYER), run.teamOf(third));
+  }
+
+  @Test
+  @DisplayName("a player alone is a team of one, and a known team changes nothing")
+  void teamsThatChangeNothing() {
+    final VaultRun quiet = VaultRun.quiet();
+    assertEquals(Set.of(PLAYER), quiet.teamOf(PLAYER));
+    assertSame(quiet, quiet.withTeam(Set.of(PLAYER)));
+    final VaultRun paired = quiet.withTeam(Set.of(PLAYER, FRIEND));
+    assertSame(paired, paired.withTeam(Set.of(PLAYER, FRIEND)));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"4,6,3,false", "4,7,3,true", "4,9,3,true", "4,9,0,false"})
+  @DisplayName("a robbed vault re-arms once enough days have passed, unless re-arming is off")
+  void rearmsAfterItsDays(
+      final long robbed, final long today, final int days, final boolean expected) {
+    final VaultRun run = VaultRun.quiet().withShare(PLAYER).withLastRobbedDay(robbed);
+    assertEquals(expected, run.rearmDue(today, days));
+  }
+
+  @Test
+  @DisplayName("a vault that armed but still holds old shares arms again at once")
+  void sharesLeftByAnOlderVersion() {
+    final VaultRun stuck = VaultRun.quiet().withShare(PLAYER);
+    assertTrue(stuck.rearmDue(0L, 3));
+    assertFalse(stuck.rearmDue(0L, 0));
+    assertFalse(stuck.rearmed().rearmDue(100L, 3));
+    assertFalse(VaultRun.quiet().rearmDue(100L, 3));
+  }
+
+  @Test
+  @DisplayName("a run saved before crews were tracked still loads")
+  void loadsWithoutCrewRecords() {
     final JsonElement saved =
         VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, VaultRun.quiet()).getOrThrow();
     saved.getAsJsonObject().remove("ward_seconds");
+    saved.getAsJsonObject().remove("worked_with");
     assertEquals(VaultRun.quiet(), VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }
 }

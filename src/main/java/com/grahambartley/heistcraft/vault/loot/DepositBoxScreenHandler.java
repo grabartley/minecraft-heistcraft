@@ -36,7 +36,7 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
     this.boxSlots = share.rows() * BoxScreenSize.SLOTS_PER_ROW;
     for (int index = 0; index < boxSlots; index++) {
       final Slot plain = slots.get(index);
-      final Slot takeOnly = new TakeOnlySlot(share.shown(), index, plain.x, plain.y);
+      final Slot takeOnly = new TakeOnlySlot(box.getPos(), share.shown(), index, plain.x, plain.y);
       takeOnly.id = index;
       slots.set(index, takeOnly);
     }
@@ -73,7 +73,9 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
       final int slot, final int button, final SlotActionType action, final PlayerEntity player) {
     final int before = share.total();
     final int emeralds = share.emeralds();
-    if (slot >= 0 && slot < boxSlots && HeavyLoot.needsBag(player, slots.get(slot).getStack())) {
+    if (slot >= 0
+        && slot < boxSlots
+        && HeavyLoot.needsBagAt(box.getPos(), player, slots.get(slot).getStack())) {
       bagHeavyLoot(slots.get(slot).getStack(), action, player);
     } else {
       super.onSlotClick(slot, button, action, player);

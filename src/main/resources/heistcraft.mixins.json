@@ -37,6 +37,7 @@
 		"PinnedRidingMixin",
 		"PistonMoveMixin",
 		"PortcullisProjectileMixin",
+		"ProjectileOwnerAccessor",
 		"QuietBlowMixin",
 		"QuietEntityMixin",
 		"QuietItemMixin",

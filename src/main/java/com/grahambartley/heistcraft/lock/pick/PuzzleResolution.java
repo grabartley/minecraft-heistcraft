@@ -82,7 +82,7 @@ public final class PuzzleResolution {
     }
     PuzzleAttempts.shared().close(player.getUuid());
     LockFeedback.give(world, attempt.anchor(), player, LockOutcome.PICKED);
-    PickTargets.sprung(world, attempt.anchor(), lock);
+    PickTargets.sprung(world, attempt.anchor(), lock, player);
     if (Lockpicks.chip(player, attempt.leftoverWear())) {
       LockTamperEvents.TAMPERED
           .invoker()

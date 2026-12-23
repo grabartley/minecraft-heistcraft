@@ -134,7 +134,7 @@ public final class BoxPickingGameTest implements FabricGameTest {
     final DepositBoxBlockEntity box = lockedBox(context);
     final ServerPlayerEntity player = survivor(context);
 
-    box.spring();
+    box.spring(player);
     VaultLootSupport.use(context, player, BOX);
 
     context.assertTrue(lockOn(context) == BoxLock.NONE, "A picked lock comes off the box");

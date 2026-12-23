@@ -9,9 +9,11 @@ import com.grahambartley.heistcraft.vault.bag.HeavyLoot;
 import com.grahambartley.heistcraft.vault.bag.LootBagEntity;
 import com.grahambartley.heistcraft.vault.bag.LootBags;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
+import com.grahambartley.heistcraft.vault.loot.DroppedItemOwners;
 import com.grahambartley.heistcraft.vault.loot.StolenStamp;
 import com.grahambartley.shared.menus.api.ItemStore;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
@@ -21,7 +23,9 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -38,6 +42,7 @@ public final class LootBagGameTest implements FabricGameTest {
   private static final BlockPos BOX = new BlockPos(6, 1, 7);
   private static final BlockPos STAND = new BlockPos(5, 1, 7);
   private static final double CLOSE = 1.0e-6;
+  private static final double HIGH_UP = 60.0;
 
   private static VaultTestRig rig(final TestContext context) {
     return VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
@@ -169,6 +174,68 @@ public final class LootBagGameTest implements FabricGameTest {
                 context.assertTrue(
                     held(back, Items.GOLD_BLOCK) == 2 && held(back, Items.BREAD) == 5,
                     "Nothing should be lost in the throw");
+                ConnectedTestPlayer.finish(context, thrower);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aThrowInOpenAirGoesNoFurtherThanEightBlocks(final TestContext context) {
+    final ServerPlayerEntity thrower = survivor(context, STAND).player();
+    final ServerWorld world = context.getWorld();
+    for (final float pitch : List.of(0.0f, -20.0f, -45.0f, -70.0f)) {
+      final LootBagEntity bag =
+          LootBagEntity.thrown(world, thrower, new ItemStack(LootBags.item()));
+      final NbtCompound high = bag.writeNbt(new NbtCompound());
+      final Vec3d start = bag.getPos().add(0.0, HIGH_UP, 0.0);
+      high.putDouble("from_y", start.y);
+      bag.readNbt(high);
+      bag.setPosition(start);
+      bag.setVelocity(Vec3d.fromPolar(pitch, 0.0f).multiply(LootBagEntity.RANGE / 10.0));
+      double furthest = 0.0;
+      while (bag.getY() > start.y - HIGH_UP / 2) {
+        bag.tick();
+        furthest = Math.max(furthest, bag.getPos().subtract(start).horizontalLength());
+      }
+      context.assertTrue(
+          furthest <= LootBagEntity.RANGE + CLOSE, "Thrown at " + pitch + " it went " + furthest);
+      context.assertTrue(furthest > 1.0, "Thrown at " + pitch + " it should leave the thrower");
+    }
+    ConnectedTestPlayer.finish(context, thrower);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBagWhoseFloorGoesDropsAsItsThrowersItem(final TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final ServerPlayerEntity thrower = survivor(context, new BlockPos(1, 1, 2)).player();
+    final LootBagEntity thrown =
+        thrownBy(context, thrower, bagOf(new ItemStack(Items.GOLD_BLOCK, 2)));
+    TestWaits.when(
+        context,
+        LANDS_WITHIN,
+        thrown::stuck,
+        "The bag should come to rest",
+        () -> {
+          world.removeBlock(thrown.stuckBlock().orElseThrow(), false);
+          TestWaits.when(
+              context,
+              LANDS_WITHIN,
+              () -> !thrown.isAlive(),
+              "The bag should drop with its floor gone",
+              () -> {
+                final List<ItemEntity> dropped =
+                    world.getEntitiesByClass(
+                        ItemEntity.class,
+                        context.getTestBox().expand(1.0),
+                        item -> LootBags.isBag(item.getStack()));
+                context.assertTrue(
+                    dropped.size() == 1
+                        && held(dropped.getFirst().getStack(), Items.GOLD_BLOCK) == 2,
+                    "One bag should drop with its gold");
+                context.assertTrue(
+                    DroppedItemOwners.of(world, dropped.getFirst())
+                        .equals(Optional.of(thrower.getUuid())),
+                    "It should still be the thrower's");
                 ConnectedTestPlayer.finish(context, thrower);
               });
         });

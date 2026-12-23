@@ -21,6 +21,7 @@ import com.grahambartley.heistcraft.vault.twin.TwinKeyholeUse;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import com.grahambartley.heistcraft.vault.twin.TwinTurn;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -97,6 +98,32 @@ public final class CrewBoxGameTest implements FabricGameTest {
           second.closeHandledScreen();
           rig.finish(first, second);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void theCrewBoxPaysThoseWhoOpenedItAndNoStranger(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity first = survivor(context).player();
+    final ServerPlayerEntity second = survivor(context).player();
+    final ConnectedTestPlayer stranger = survivor(context);
+    VaultLootSupport.use(context, first, LEFT);
+    VaultLootSupport.use(context, second, RIGHT);
+    VaultLootSupport.use(context, stranger.player(), BOX);
+    context.assertFalse(
+        VaultLootSupport.isViewing(stranger.player()), "A stranger should not open the box");
+    context.assertTrue(
+        stranger.receivedMessageKeys().contains("heistcraft.deposit_box.nothing_for_you"),
+        "The stranger should be told why");
+    for (final ServerPlayerEntity hand : List.of(first, second)) {
+      VaultLootSupport.use(context, hand, BOX);
+      context.assertTrue(
+          VaultLootSupport.isViewing(hand), "Both who turned a keyhole should be paid");
+      hand.closeHandledScreen();
+    }
+    context.assertTrue(
+        rig.site().run().teamOf(first.getUuid()).equals(Set.of(first.getUuid(), second.getUuid())),
+        "Turning the keyholes together should make them a crew for the run");
+    rig.finish(first, second, stranger.player());
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

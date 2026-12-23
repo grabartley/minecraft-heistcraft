@@ -10,8 +10,12 @@ import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
+import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.block.BlockState;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -61,7 +65,7 @@ public final class TwinKeyholeUse {
             .map(TwinKeyholeBlockEntity.class::cast)
             .flatMap(other -> other.turnAt(turn.tick()));
     if (partner.filter(turn::opensWith).isPresent()) {
-      open(world, pos);
+      open(world, pos, Set.of(turn.player(), partner.get().player()));
       player.sendMessage(Text.translatable(OPENED_KEY), true);
       return;
     }
@@ -72,14 +76,19 @@ public final class TwinKeyholeUse {
     player.sendMessage(Text.translatable(partner.isPresent() ? SAME_HAND_KEY : WAITING_KEY), true);
   }
 
-  static void open(final ServerWorld world, final BlockPos pos) {
+  static void open(final ServerWorld world, final BlockPos pos, final Set<UUID> hands) {
     lockedBox(world, pos)
         .ifPresent(
             box -> {
               show(world, pos, true);
               show(world, TwinLayout.partnerOf(pos, box), true);
-              world.setBlockState(
-                  box, world.getBlockState(box).with(DepositBoxBlock.LOCK, BoxLock.NONE));
+              if (world.getBlockEntity(box) instanceof DepositBoxBlockEntity unlocked) {
+                unlocked.unlock(hands);
+              }
+              final VaultSites sites = VaultSites.of(world);
+              sites
+                  .activeAt(box)
+                  .ifPresent(site -> sites.updateRun(site.key(), run -> run.withTeam(hands)));
               click(world, box, ModSounds.unlock());
             });
   }

@@ -45,6 +45,11 @@ public final class LootBagItem extends Item {
   }
 
   @Override
+  public boolean canBeNested() {
+    return false;
+  }
+
+  @Override
   public boolean onStackClicked(
       final ItemStack bag, final Slot slot, final ClickType click, final PlayerEntity player) {
     return click == ClickType.RIGHT && !slot.hasStack() && HeavyLoot.keepsIn(bag, player)

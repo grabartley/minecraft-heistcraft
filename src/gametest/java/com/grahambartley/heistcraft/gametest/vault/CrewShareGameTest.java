@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -36,6 +38,7 @@ public final class CrewShareGameTest implements FabricGameTest {
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-crew-share";
   private static final String REARM_BATCH = "vault-crew-share-rearm";
+  private static final String LEFTOVERS_BATCH = "vault-crew-share-leftovers";
   private static final int LIMIT = 120;
   private static final BlockPos BOX = new BlockPos(6, 1, 7);
   private static final BlockPos CREW_BOX = new BlockPos(3, 1, 7);
@@ -143,11 +146,14 @@ public final class CrewShareGameTest implements FabricGameTest {
             List.of(new BlockBox(corner)),
             corner);
     final ServerPlayerEntity player = survivor(context).player();
-    final int full = stacksOver(context, site, player, CrewTake.FULL_PERCENT);
-    final int half = stacksOver(context, site, player, HALF);
-    context.assertTrue(
-        half * 2 > full * 0.9 && half * 2 < full * 1.1,
-        "Half a share rolled " + half + " stacks against " + full);
+    for (final double luck : List.of(0.0, 20.0)) {
+      player.getAttributeInstance(EntityAttributes.GENERIC_LUCK).setBaseValue(luck);
+      final int full = stacksOver(context, site, player, CrewTake.FULL_PERCENT);
+      final int half = stacksOver(context, site, player, HALF);
+      context.assertTrue(
+          half * 2 > full * 0.9 && half * 2 < full * 1.1,
+          "With luck " + luck + " half a share rolled " + half + " stacks against " + full);
+    }
     ConnectedTestPlayer.finish(context, player);
   }
 
@@ -187,6 +193,43 @@ public final class CrewShareGameTest implements FabricGameTest {
     context.assertTrue(
         least >= 1 && least <= MOST_TENTH_GETAWAY, "A tenth of a getaway paid " + least);
     ConnectedTestPlayer.finish(context, player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = LEFTOVERS_BATCH, tickLimit = LIMIT)
+  public void whatARobberLeftBehindWaitsInTheirRescueBox(final TestContext context) {
+    final VaultTestRig rig =
+        rig(context).with(VaultFixture.DEPOSIT_BOX, BOX).with(VaultFixture.RESCUE_BOX, CREW_BOX);
+    final DepositBoxBlockEntity box = VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
+    final DepositBoxBlockEntity rescue =
+        VaultLootSupport.place(context, CREW_BOX, DepositBoxKind.RESCUE);
+    final ServerPlayerEntity player = survivor(context).player();
+    box.hold(
+        player.getUuid(), List.of(new ItemStack(Items.BREAD, 5), new ItemStack(Items.EMERALD, 9)));
+    box.hold(FIXED_PLAYER, List.of(new ItemStack(Items.BREAD, 7)));
+    VaultLootSupport.use(context, player, BOX);
+    VaultLootSupport.click(player, 0);
+    player.closeHandledScreen();
+    player.refreshPositionAndAngles(
+        player.getX() + FAR_AWAY, player.getY(), player.getZ(), 0.0f, 0.0f);
+    VaultRestoration.rearm(context.getWorld(), rig.site());
+    TestWaits.when(
+        context,
+        LIMIT - 20,
+        () -> !box.isRolled(),
+        "The re-arm should empty the box",
+        () -> {
+          final List<ItemStack> waiting = rescue.share(player.getUuid()).orElseThrow().stacks();
+          context.assertTrue(
+              waiting.size() == 1
+                  && waiting.getFirst().isOf(Items.EMERALD)
+                  && waiting.getFirst().getCount() == 9,
+              "The emeralds left behind should wait in the rescue box, not " + waiting);
+          context.assertTrue(
+              player.getInventory().count(Items.BREAD) == 5, "What was taken stays taken");
+          context.assertTrue(
+              rescue.share(FIXED_PLAYER).isEmpty(), "A share nobody started is not owed");
+          rig.finish(player);
+        });
   }
 
   @GameTest(templateName = TEMPLATE, batchId = REARM_BATCH, tickLimit = LIMIT)

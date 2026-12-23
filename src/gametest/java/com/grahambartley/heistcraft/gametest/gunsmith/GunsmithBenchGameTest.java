@@ -105,6 +105,10 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     return gun;
   }
 
+  private static List<Item> listed(final GunsmithScreenHandler handler) {
+    return handler.choices().stream().map(ItemStack::getItem).toList();
+  }
+
   private static void roundParts(final GunsmithScreenHandler handler, final int each) {
     put(handler, GRID, new ItemStack(Items.IRON_NUGGET, each));
     put(handler, GRID + 3, new ItemStack(Items.COPPER_INGOT, each));
@@ -152,6 +156,9 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     context.assertTrue(
         slot(handler, GunsmithScreenHandler.RESULT).isOf(pistol),
         "A frame, short barrel and trigger group should show a pocket pistol");
+    context.assertTrue(
+        listed(handler).equals(List.of(pistol, Gunsmithing.gun(Firearm.TRANQUILLISER_PISTOL))),
+        "The tranquilliser pistol takes the same parts, so it should be listed too");
     handler.quickMove(player, GunsmithScreenHandler.RESULT);
     context.assertTrue(carried(player, pistol) == 1, "Taking the result gives one pocket pistol");
     context.assertTrue(
@@ -186,7 +193,7 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     final Item rifle = Gunsmithing.round(Round.RIFLE);
     roundParts(handler, 1);
     context.assertTrue(
-        handler.choices().stream().map(ItemStack::getItem).toList().equals(List.of(pistol, rifle)),
+        listed(handler).equals(List.of(pistol, rifle)),
         "Pistol and rifle rounds should both be listed");
     context.assertTrue(
         handler.picked() == 0 && result(handler).isOf(pistol) && result(handler).getCount() == 12,
@@ -268,9 +275,11 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     put(handler, GRID + 4, gun);
     context.assertEquals(handler.choices().size(), 2, "the mods listed");
     context.assertTrue(result(handler).isEmpty(), "A gun with mods makes nothing by itself");
-    final List<Item> listed = handler.choices().stream().map(ItemStack::getItem).toList();
-    context.assertTrue(
-        handler.onButtonClick(player, listed.indexOf(Items.SPYGLASS)), "Picking a mod works");
+    final int spyglass = handler.button(listed(handler).indexOf(Items.SPYGLASS));
+    context.assertTrue(handler.onButtonClick(player, spyglass), "Picking a mod works");
+    context.assertFalse(
+        handler.onButtonClick(player, spyglass),
+        "A second click sent before the list changed should not take off another mod");
     context.assertEquals(carried(player, Items.SPYGLASS), 1, "spyglasses given back");
     context.assertTrue(
         handler.choices().size() == 1 && handler.choices().getFirst().isOf(Items.BUNDLE),
@@ -293,6 +302,52 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aGunWithModsIsNeverUsedUpByARecipe(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    grid(handler, TestPistol.ITEM, Items.BLAZE_POWDER);
+    context.assertTrue(result(handler).isOf(Items.IRON_BLOCK), "A bare gun can be an ingredient");
+    put(handler, GRID, pistolWith(player, Items.SPYGLASS));
+    context.assertTrue(result(handler).isEmpty(), "A gun with a mod on it cannot");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void containersComeBackWhenTheirContentsAreUsed(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    put(handler, GRID, new ItemStack(Items.WATER_BUCKET));
+    put(handler, GRID + 1, new ItemStack(Items.HONEY_BOTTLE, 3));
+    handler.onSlotClick(GunsmithScreenHandler.RESULT, 0, SlotActionType.PICKUP, player);
+    context.assertTrue(
+        slot(handler, GRID).isOf(Items.BUCKET) && slot(handler, GRID).getCount() == 1,
+        "The empty bucket should be left in its slot");
+    context.assertTrue(
+        slot(handler, GRID + 1).isOf(Items.HONEY_BOTTLE) && slot(handler, GRID + 1).getCount() == 2,
+        "Two honey bottles should be left in their slot");
+    context.assertEquals(
+        carried(player, Items.GLASS_BOTTLE), 1, "empty bottles given to the player");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void shiftClickingMakesEveryFixedBatchTheRoundsAllow(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    put(handler, GRID, new ItemStack(Gunsmithing.round(Round.RIFLE), 30));
+    put(handler, GRID + 1, new ItemStack(Items.DIAMOND, 3));
+    handler.onSlotClick(GunsmithScreenHandler.RESULT, 0, SlotActionType.QUICK_MOVE, player);
+    context.assertEquals(
+        carried(player, Gunsmithing.round(Round.ARMOUR_PIERCING_RIFLE)),
+        24,
+        "armour piercing rounds from two batches of 12");
+    context.assertTrue(
+        slot(handler, GRID).getCount() == 6 && slot(handler, GRID + 1).getCount() == 1,
+        "Six rounds and one diamond should be left");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
   public void aModAndItsSpareRoundsDropWhenTheInventoryIsFull(final TestContext context) {
     final ServerPlayerEntity player = player(context);
     player.changeGameMode(GameMode.SURVIVAL);
@@ -303,7 +358,7 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
     for (int slot = 0; slot < PlayerInventory.MAIN_SIZE; slot++) {
       player.getInventory().setStack(slot, new ItemStack(Items.DIRT, 64));
     }
-    handler.onButtonClick(player, 0);
+    handler.onButtonClick(player, handler.button(0));
     context.assertTrue(handler.choices().isEmpty(), "The magazine should be off the gun");
     context.assertEquals(
         GunContents.of(slot(handler, GRID)).count(), 4, "the rounds the gun keeps without it");

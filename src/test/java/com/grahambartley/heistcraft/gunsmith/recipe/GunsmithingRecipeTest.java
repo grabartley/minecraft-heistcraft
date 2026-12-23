@@ -29,6 +29,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import net.minecraft.component.ComponentChanges;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -36,6 +39,7 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
+import net.minecraft.text.Text;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -290,6 +294,49 @@ class GunsmithingRecipeTest {
     assertTrue(spring.batch(input(nugget, nugget, nugget)).isEmpty());
     assertTrue(spring.batch(input(nugget, new ItemStack(Items.STICK))).isEmpty());
     assertTrue(spring.batch(input(nugget, nugget)).isPresent());
+  }
+
+  private static ItemStack named(final Item item, final String name) {
+    final ItemStack stack = new ItemStack(item);
+    stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal(name));
+    return stack;
+  }
+
+  private static Ingredient onlyNamed(final Item item, final String name) {
+    return DefaultCustomIngredients.components(
+        Ingredient.ofItems(item),
+        ComponentChanges.builder().add(DataComponentTypes.CUSTOM_NAME, Text.literal(name)).build());
+  }
+
+  @Test
+  @DisplayName("an ingredient that asks for components takes only items that have them")
+  void componentIngredients() {
+    final GunsmithingRecipe recipe =
+        new GunsmithingRecipe(
+            List.of(onlyNamed(Items.PAPER, "Permit"), Ingredient.ofItems(Items.PAPER)),
+            Optional.empty(),
+            new ItemStack(Items.BOOK));
+    final ItemStack permit = named(Items.PAPER, "Permit");
+    final ItemStack paper = new ItemStack(Items.PAPER);
+    assertTrue(recipe.batch(input(permit, paper)).isPresent());
+    assertTrue(recipe.batch(input(paper, permit)).isPresent());
+    assertTrue(recipe.batch(input(paper, paper)).isEmpty());
+    assertTrue(recipe.batch(input(named(Items.PAPER, "Receipt"), paper)).isEmpty());
+  }
+
+  @Test
+  @DisplayName(
+      "a lone ingredient that asks for components, and rounds beside it, work the same way")
+  void componentIngredientWithRounds() {
+    final GunsmithingRecipe recipe =
+        new GunsmithingRecipe(
+            List.of(onlyNamed(Items.PAPER, "Permit")),
+            Optional.of(
+                new RoundsUsed(
+                    Ingredient.ofItems(Gunsmithing.round(Round.PISTOL)), Optional.empty())),
+            new ItemStack(Items.ARROW, 24));
+    assertTrue(recipe.batch(input(rounds(5), named(Items.PAPER, "Permit"))).isPresent());
+    assertTrue(recipe.batch(input(rounds(5), new ItemStack(Items.PAPER))).isEmpty());
   }
 
   @ParameterizedTest

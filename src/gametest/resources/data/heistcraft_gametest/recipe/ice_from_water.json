@@ -1,0 +1,14 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "ingredients": [
+    {
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    }
+  ],
+  "result": {
+    "id": "minecraft:ice"
+  }
+}

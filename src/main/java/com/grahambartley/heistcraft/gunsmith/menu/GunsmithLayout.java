@@ -15,15 +15,5 @@ public final class GunsmithLayout {
   public static final Point GRID = new Point(8, 17);
   public static final Point RESULT = new Point(97, 35);
 
-  public static final Point CHOICES = new Point(123, 16);
-  public static final int CHOICE_WIDTH = 16;
-  public static final int CHOICE_HEIGHT = 18;
-  public static final int CHOICE_COLUMNS = 2;
-  public static final int CHOICE_ROWS = 3;
-  public static final Point SCROLLER = new Point(156, 16);
-  public static final int SCROLLER_WIDTH = 12;
-  public static final int SCROLLER_HEIGHT = 15;
-  public static final int SCROLL_TRACK = CHOICE_ROWS * CHOICE_HEIGHT;
-
   private GunsmithLayout() {}
 }

@@ -22,17 +22,11 @@ class GunsmithLayoutTest {
   }
 
   @Test
-  @DisplayName("the grid, output, list and scroller sit left to right without touching")
+  @DisplayName("the grid and output sit left to right without touching")
   void leftToRight() {
     final int gridRight = GunsmithLayout.GRID.x() + 3 * SLOT;
     final int frameLeft = GunsmithLayout.RESULT.x() - (RESULT_FRAME - 16) / 2;
-    final int listRight =
-        GunsmithLayout.CHOICES.x() + GunsmithLayout.CHOICE_COLUMNS * GunsmithLayout.CHOICE_WIDTH;
     assertTrue(gridRight < frameLeft);
-    assertTrue(frameLeft + RESULT_FRAME < GunsmithLayout.CHOICES.x());
-    assertTrue(listRight < GunsmithLayout.SCROLLER.x());
-    assertTrue(
-        GunsmithLayout.SCROLLER.x() + GunsmithLayout.SCROLLER_WIDTH <= GunsmithLayout.WIDTH - 7);
   }
 
   @Test
@@ -41,9 +35,5 @@ class GunsmithLayoutTest {
   void topToBottom() {
     assertEquals(GunsmithLayout.GRID.y() + SLOT, GunsmithLayout.RESULT.y());
     assertTrue(GunsmithLayout.GRID.y() + 3 * SLOT < GunsmithLayout.INVENTORY_LABEL_Y);
-    assertTrue(
-        GunsmithLayout.CHOICES.y() + GunsmithLayout.SCROLL_TRACK
-            < GunsmithLayout.INVENTORY_LABEL_Y);
-    assertEquals(GunsmithLayout.CHOICES.y(), GunsmithLayout.SCROLLER.y());
   }
 }

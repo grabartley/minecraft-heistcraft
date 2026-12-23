@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
@@ -42,7 +43,7 @@ public class GunsmithScreenHandler extends ScreenHandler {
   private final SimpleInventory grid = new SimpleInventory(GunsmithingInput.GRID_SIZE);
   private final CraftingResultInventory result = new CraftingResultInventory();
   private List<RecipeEntry<GunsmithingRecipe>> matches = List.of();
-  private List<ItemStack> fittedMods = List.of();
+  private List<BenchChoice> choices = List.of();
 
   public GunsmithScreenHandler(final int syncId, final PlayerInventory inventory) {
     this(syncId, inventory, ScreenHandlerContext.EMPTY);
@@ -85,14 +86,11 @@ public class GunsmithScreenHandler extends ScreenHandler {
   }
 
   public List<ItemStack> choices() {
-    if (!fittedMods.isEmpty()) {
-      return fittedMods;
-    }
-    return matches.size() > 1
-        ? matches.stream()
-            .map(match -> match.value().craft(input(), world.getRegistryManager()))
-            .toList()
-        : List.of();
+    return choices.stream().map(BenchChoice::shown).toList();
+  }
+
+  public int button(final int choice) {
+    return choices.get(choice).button();
   }
 
   public int picked() {
@@ -101,13 +99,13 @@ public class GunsmithScreenHandler extends ScreenHandler {
 
   @Override
   public boolean onButtonClick(final PlayerEntity clicker, final int id) {
-    if (id < 0 || id >= choices().size()) {
+    if (choices.stream().noneMatch(choice -> choice.button() == id)) {
       return false;
     }
     if (world.isClient()) {
       return true;
     }
-    if (!fittedMods.isEmpty()) {
+    if (matches.isEmpty()) {
       return takeOff(clicker, id);
     }
     pick.set(id);
@@ -115,10 +113,10 @@ public class GunsmithScreenHandler extends ScreenHandler {
     return true;
   }
 
-  private boolean takeOff(final PlayerEntity clicker, final int index) {
+  private boolean takeOff(final PlayerEntity clicker, final int button) {
     final ItemStack removed =
         LoneGun.in(grid.getHeldStacks())
-            .map(gun -> gun.takeOff(clicker, index))
+            .map(gun -> gun.takeOff(clicker, button))
             .orElse(ItemStack.EMPTY);
     if (removed.isEmpty()) {
       return false;
@@ -131,15 +129,31 @@ public class GunsmithScreenHandler extends ScreenHandler {
 
   @Override
   public void onContentChanged(final Inventory changed) {
-    fittedMods = LoneGun.in(grid.getHeldStacks()).map(LoneGun::mods).orElse(List.of());
-    final List<RecipeEntry<GunsmithingRecipe>> found =
-        fittedMods.isEmpty() ? BenchRecipes.matching(world, input()) : List.of();
+    final List<RecipeEntry<GunsmithingRecipe>> found = BenchRecipes.matching(world, input());
     if (!world.isClient()) {
       pick.set(BenchRecipes.keepPick(matches, pick.get(), found));
     }
     matches = found;
+    choices =
+        LoneGun.in(grid.getHeldStacks())
+            .map(gun -> gun.mods(world))
+            .filter(mods -> !mods.isEmpty())
+            .orElseGet(this::matchesToPickFrom);
     showResult();
     super.onContentChanged(changed);
+  }
+
+  private List<BenchChoice> matchesToPickFrom() {
+    if (matches.size() < 2) {
+      return List.of();
+    }
+    final GunsmithingInput input = input();
+    return IntStream.range(0, matches.size())
+        .mapToObj(
+            index ->
+                new BenchChoice(
+                    index, matches.get(index).value().craft(input, world.getRegistryManager())))
+        .toList();
   }
 
   private GunsmithingInput input() {

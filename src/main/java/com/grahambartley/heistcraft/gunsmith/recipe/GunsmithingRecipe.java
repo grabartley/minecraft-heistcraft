@@ -14,9 +14,11 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeMatcher;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.ShapelessRecipe;
+import net.minecraft.recipe.book.CraftingRecipeCategory;
+import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
@@ -67,8 +69,8 @@ public record GunsmithingRecipe(
 
   public Optional<BenchBatch> batch(final GunsmithingInput input) {
     final List<Integer> taken = new ArrayList<>(Collections.nCopies(input.getSize(), 0));
-    final RecipeMatcher matcher = new RecipeMatcher();
-    int filled = 0;
+    final List<ItemStack> others =
+        new ArrayList<>(Collections.nCopies(GunsmithingInput.GRID_SIZE, ItemStack.EMPTY));
     int present = 0;
     for (int slot = 0; slot < input.getSize(); slot++) {
       final ItemStack stack = input.getStackInSlot(slot);
@@ -78,12 +80,11 @@ public record GunsmithingRecipe(
       if (isRound(stack)) {
         present += stack.getCount();
       } else {
-        filled++;
-        matcher.addInput(stack, 1);
+        others.set(slot, stack);
         taken.set(slot, 1);
       }
     }
-    if (filled != ingredients.size() || !matcher.match(this, null)) {
+    if (!holdsTheIngredients(others)) {
       return Optional.empty();
     }
     if (rounds.isEmpty()) {
@@ -96,6 +97,14 @@ public record GunsmithingRecipe(
     takeRounds(input, taken, used);
     return Optional.of(
         new BenchBatch(taken, result.copyWithCount(rounds.get().made(used, result.getCount()))));
+  }
+
+  private boolean holdsTheIngredients(final List<ItemStack> stacks) {
+    final CraftingRecipeInput grid =
+        CraftingRecipeInput.create(
+            GunsmithingInput.GRID_WIDTH, GunsmithingInput.GRID_WIDTH, stacks);
+    return new ShapelessRecipe("", CraftingRecipeCategory.MISC, result, getIngredients())
+        .matches(grid, null);
   }
 
   private boolean isRound(final ItemStack stack) {

@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gunsmith.menu;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingInput;
 import com.grahambartley.heistcraft.gunsmith.recipe.GunsmithingRecipe;
+import com.grahambartley.shared.guns.api.FittedMods;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.item.ItemStack;
@@ -15,7 +16,8 @@ public final class BenchRecipes {
 
   public static List<RecipeEntry<GunsmithingRecipe>> matching(
       final World world, final GunsmithingInput input) {
-    if (input.grid().stream().allMatch(ItemStack::isEmpty)) {
+    if (input.grid().stream().allMatch(ItemStack::isEmpty)
+        || input.grid().stream().anyMatch(stack -> !FittedMods.list(stack).isEmpty())) {
       return List.of();
     }
     return world.getRecipeManager().getAllMatches(Gunsmithing.recipeType(), input, world).stream()

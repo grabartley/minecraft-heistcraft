@@ -1,10 +1,13 @@
 package com.grahambartley.heistcraft.vault.heat;
 
 import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import com.grahambartley.heistcraft.vault.kit.gear.BreachingChargeEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
 public final class BlastNoise {
 
@@ -12,11 +15,17 @@ public final class BlastNoise {
 
   private BlastNoise() {}
 
-  public static void burst(final ServerWorld world, final Vec3d at) {
+  public static void burst(final ServerWorld world, final Vec3d at, @Nullable final Entity source) {
     final BlockPos from = BlockPos.ofFloored(at);
     if (VaultSites.of(world).activeAt(from).isPresent()) {
       GuardLures.lure(world, from, HEARD_AT);
-      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, HeatSource.EXPLOSIVE);
+      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, sourceOf(source));
     }
+  }
+
+  private static HeatSource sourceOf(@Nullable final Entity source) {
+    return source instanceof BreachingChargeEntity
+        ? HeatSource.BREACHING_CHARGE
+        : HeatSource.EXPLOSIVE;
   }
 }

@@ -20,6 +20,10 @@ public final class LockBreakListener implements DoorAttachmentListener<DoorLock>
       final DoorLock lock,
       final DoorRemovalCause cause) {
     DoorLockBroadcaster.shared().lockChanged(world, pos, Optional.empty());
+    if (lock.locked()) {
+      LockBreakers.breakerIn(world)
+          .ifPresent(player -> LockUseEvents.OPENED.invoker().onOpened(world, pos, player));
+    }
     final boolean creative = LockBreakers.consumeCreativeAt(world, pos);
     final HeistCraftConfig config = ServerConfigHolder.current();
     if (BuiltInLocks.isBuiltIn(removed.getBlock(), config)) {

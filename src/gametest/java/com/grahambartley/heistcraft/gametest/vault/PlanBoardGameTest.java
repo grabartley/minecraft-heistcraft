@@ -31,6 +31,7 @@ import com.grahambartley.heistcraft.plan.follow.PlanVisitor;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
 import com.grahambartley.heistcraft.vault.disguise.CoverLedger;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -195,6 +196,7 @@ public final class PlanBoardGameTest implements FabricGameTest {
 
   private static void take(
       final VaultTestRig rig, final ServerPlayerEntity player, final int emeralds) {
+    HeistClocks.start(player.getServerWorld(), rig.site().entrance(), player);
     VaultEvents.EMERALDS_TAKEN
         .invoker()
         .onEmeraldsTaken(player.getServerWorld(), rig.site(), player, emeralds);
@@ -328,23 +330,15 @@ public final class PlanBoardGameTest implements FabricGameTest {
           rig.heatTo(100);
           context.assertTrue(
               rig.site().run().band().atLeast(HeatBand.ALARM), "Full heat should be an alarm");
-          TestWaits.when(
+          joined.standingAt(context, ABOVE_THE_SITE);
+          whenTold(
               context,
-              WAIT_TICKS,
-              () -> visit(rig, player).filter(PlanVisit::alarmed).isPresent(),
-              "The alarm should be noted against the plan",
+              joined,
+              "heistcraft.plan.broken.alarm",
               () -> {
-                joined.standingAt(context, ABOVE_THE_SITE);
-                TestWaits.when(
-                    context,
-                    WAIT_TICKS,
-                    () -> joined.receivedMessageKeys().contains("heistcraft.plan.broken.alarm"),
-                    "The crew should hear why the plan paid nothing",
-                    () -> {
-                      context.assertTrue(
-                          VaultItems.stolenCount(player) == 0, "A broken plan pays no bonus");
-                      end(context, rig, player);
-                    });
+                context.assertTrue(
+                    VaultItems.stolenCount(player) == 0, "A broken plan pays no bonus");
+                end(context, rig, player);
               });
         });
   }

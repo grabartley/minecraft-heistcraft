@@ -206,6 +206,8 @@ public final class BlueprintGameTest implements FabricGameTest {
           context.assertTrue(
               rig.site().run().heat() == heatBefore,
               "Casing from outside the ward should add no heat");
+          context.assertTrue(
+              rig.site().run().clocks().isEmpty(), "Casing should not start the heist clock");
           rig.finish(player);
         });
   }

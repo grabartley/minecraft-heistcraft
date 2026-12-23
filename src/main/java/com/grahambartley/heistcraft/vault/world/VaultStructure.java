@@ -301,6 +301,10 @@ public final class VaultStructure extends Structure {
     return pieces;
   }
 
+  Optional<VaultThreshold> mainDoor(final List<StructurePiece> pieces) {
+    return rules.siting().flatMap(siting -> siting.mainDoor(pieces));
+  }
+
   private Optional<StructurePosition> onItsGround(
       final Context context, final VaultColumns blocks, final StructurePosition position) {
     return rules.siting().isPresent()

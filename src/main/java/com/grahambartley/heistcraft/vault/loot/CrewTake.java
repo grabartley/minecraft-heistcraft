@@ -27,20 +27,6 @@ public record CrewTake(int percent, int secondsLeft) {
     return new CrewTake(shares.percentFor(run.crewSize(team)), secondsLeft);
   }
 
-  public static int getawayPercent(
-      final VaultRun run,
-      final UUID player,
-      final Collection<UUID> members,
-      final CrewShares shares) {
-    return run.owedCrewOf(player)
-        .map(shares::percentFor)
-        .orElseGet(() -> of(run, player, members, shares).percent());
-  }
-
-  public static int getawayPercent(final VaultRun run, final ServerPlayerEntity player) {
-    return getawayPercent(run, player.getUuid(), membersWith(player), shares());
-  }
-
   public static CrewTake of(final VaultRun run, final ServerPlayerEntity player) {
     return of(run, player.getUuid(), membersWith(player), shares());
   }

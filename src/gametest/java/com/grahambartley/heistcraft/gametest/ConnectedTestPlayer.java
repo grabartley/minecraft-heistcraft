@@ -4,13 +4,20 @@ import com.grahambartley.heistcraft.config.HeistCraftConfig;
 import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
 import com.grahambartley.heistcraft.network.SyncServerConfigPayload;
+import com.grahambartley.heistcraft.network.VaultBandPayload;
+import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
@@ -31,6 +38,7 @@ import net.minecraft.world.GameMode;
 public final class ConnectedTestPlayer implements AutoCloseable {
 
   private static final String PLAYER_NAME = "sync-test-player";
+  private static final Identifier CHANNEL_ANNOUNCEMENT = Identifier.ofVanilla("register");
 
   private final MinecraftServer server;
   private final ServerPlayerEntity player;
@@ -50,8 +58,11 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public static ConnectedTestPlayer join(final TestContext context, final String name) {
+    return join(context, new GameProfile(UUID.randomUUID(), name));
+  }
+
+  public static ConnectedTestPlayer join(final TestContext context, final GameProfile profile) {
     final MinecraftServer server = context.getWorld().getServer();
-    final GameProfile profile = new GameProfile(UUID.randomUUID(), name);
     final ServerPlayerEntity player =
         new ServerPlayerEntity(
             server, context.getWorld(), profile, SyncedClientOptions.createDefault());
@@ -67,6 +78,27 @@ public final class ConnectedTestPlayer implements AutoCloseable {
 
   public ServerPlayerEntity player() {
     return player;
+  }
+
+  public ConnectedTestPlayer listeningTo(final CustomPayload.Id<?> payload) {
+    final RegistryByteBuf announcement =
+        new RegistryByteBuf(Unpooled.buffer(), server.getRegistryManager());
+    announcement.writeIdentifier(CHANNEL_ANNOUNCEMENT);
+    announcement.writeBytes(payload.id().toString().getBytes(StandardCharsets.US_ASCII));
+    player.networkHandler.onCustomPayload(CustomPayloadC2SPacket.CODEC.decode(announcement));
+    return this;
+  }
+
+  public List<HeatBand> receivedBands() {
+    channel.flushOutbound();
+    final List<HeatBand> bands = new ArrayList<>();
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof CustomPayloadS2CPacket packet
+          && packet.payload() instanceof VaultBandPayload payload) {
+        bands.add(payload.band());
+      }
+    }
+    return bands;
   }
 
   public List<HeistCraftConfig> receivedConfigs() {
@@ -144,11 +176,16 @@ public final class ConnectedTestPlayer implements AutoCloseable {
   }
 
   public ConnectedTestPlayer standingAt(final TestContext context, final BlockPos relativePos) {
+    stand(context, player, relativePos);
+    return this;
+  }
+
+  public static void stand(
+      final TestContext context, final ServerPlayerEntity player, final BlockPos relativePos) {
     final Vec3d feet = Vec3d.ofBottomCenter(context.getAbsolutePos(relativePos));
     player.refreshPositionAndAngles(feet.x, feet.y, feet.z, 0.0f, 0.0f);
     player.setVelocity(Vec3d.ZERO);
     player.setOnGround(true);
-    return this;
   }
 
   public ConnectedTestPlayer inSurvival() {

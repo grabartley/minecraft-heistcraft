@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockUseEvents;
 import com.grahambartley.heistcraft.structure.DoorStructureToggle;
 import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
@@ -31,8 +32,21 @@ public final class SealedDoorExits {
     if (letThrough(world, anchor, state, player)) {
       return true;
     }
+    if (SealedDoors.isSealed(state) && isOpeningFromOutside(world, anchor, state, player)) {
+      HeistClocks.start(world, anchor, player);
+    }
     freeFor(world, anchor, state, player);
     return false;
+  }
+
+  private static boolean isOpeningFromOutside(
+      final ServerWorld world,
+      final BlockPos anchor,
+      final BlockState state,
+      final PlayerEntity player) {
+    return !state.get(DoorBlock.OPEN)
+        && DoorLocks.store(world).get(anchor).filter(DoorLock::locked).isEmpty()
+        && !isLeaving(world, anchor, state, player);
   }
 
   public static void freeFor(

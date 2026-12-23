@@ -68,7 +68,7 @@ public final class LockUse {
           act(world, anchor, player, LockApplication.apply(world, anchor, player, held, decided));
       case PICKING -> act(world, anchor, player, beginPicking(anchor, player, fitted.get(), locks));
       case LOCKED, UNLOCKED ->
-          act(world, anchor, player, toggle(world, anchor, fitted.get(), decided));
+          act(world, anchor, player, toggle(world, anchor, player, fitted.get(), decided));
       default -> act(world, anchor, player, decided);
     };
   }
@@ -76,8 +76,12 @@ public final class LockUse {
   private static LockOutcome toggle(
       final ServerWorld world,
       final BlockPos anchor,
+      final PlayerEntity player,
       final DoorLock lock,
       final LockOutcome decided) {
+    if (decided == LockOutcome.UNLOCKED) {
+      LockUseEvents.OPENED.invoker().onOpened(world, anchor, player);
+    }
     DoorLocks.put(world, anchor, lock.toggled());
     if (decided == LockOutcome.UNLOCKED) {
       DoorPowerSettling.settle(world, anchor);

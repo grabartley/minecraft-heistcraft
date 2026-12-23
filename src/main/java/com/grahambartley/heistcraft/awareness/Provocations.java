@@ -2,6 +2,8 @@ package com.grahambartley.heistcraft.awareness;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
+import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.WatcherSight;
@@ -123,6 +125,9 @@ public final class Provocations {
       final boolean armed) {
     final Optional<VaultSite> site = siteAt(player, victim.getBlockPos());
     if (site.isPresent()) {
+      if (victim instanceof CountingOrderEntity) {
+        HeistClocks.start(player.getServerWorld(), victim.getBlockPos(), player);
+      }
       HeistWatchers.committed(player, site.get(), crime);
     } else if (armed && isLocal(victim) && ServerConfigHolder.current().wanted().wantedEnabled()) {
       HeistWatchers.committed(player, crime, Optional.empty());

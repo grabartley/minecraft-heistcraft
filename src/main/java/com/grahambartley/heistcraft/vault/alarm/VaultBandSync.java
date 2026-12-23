@@ -12,7 +12,7 @@ public final class VaultBandSync {
   private VaultBandSync() {}
 
   public static void send(final ServerWorld world, final VaultSite site, final HeatBand band) {
-    VaultAudience.of(world, site).forEach(player -> send(player, band));
+    VaultAudience.alive(world, site).forEach(player -> send(player, band));
   }
 
   public static void send(final ServerPlayerEntity player, final HeatBand band) {

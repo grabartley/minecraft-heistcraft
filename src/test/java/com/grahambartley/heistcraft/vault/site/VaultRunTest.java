@@ -6,9 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.mojang.serialization.JsonOps;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
@@ -21,6 +22,7 @@ class VaultRunTest {
 
   private static final UUID PLAYER = UUID.fromString("11111111-2222-3333-4444-555555555555");
   private static final UUID FRIEND = UUID.randomUUID();
+  private static final Set<UUID> CREW = Set.of(PLAYER, FRIEND);
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
 
   @Test
@@ -30,7 +32,7 @@ class VaultRunTest {
     assertEquals(0, run.heat());
     assertEquals(HeatBand.QUIET, run.band());
     assertFalse(run.failsafeRunning());
-    assertEquals(VaultRun.NEVER_ROBBED, run.lastRobbedDay());
+    assertEquals(VaultRun.NEVER_STARTED, run.clockStartedDay());
   }
 
   @Test
@@ -62,6 +64,19 @@ class VaultRunTest {
   }
 
   @Test
+  @DisplayName(
+      "a getaway is awaited from the prize until the clock stops, even if the payout is lost")
+  void awaitedGetaways() {
+    final VaultRun started = VaultRun.quiet().withClocksStarted(CREW, CREW, 0L, 0L);
+    assertFalse(started.awaitsGetaway(PLAYER));
+    final VaultRun unpaid = started.withGetawayOwed(PLAYER).withoutGetaway(PLAYER);
+    assertTrue(unpaid.awaitsGetaway(PLAYER));
+    assertFalse(unpaid.awaitsGetaway(FRIEND));
+    assertFalse(unpaid.withClockStopped(PLAYER, 50L).awaitsGetaway(PLAYER));
+    assertTrue(VaultRun.quiet().withGetawayOwed(PLAYER).awaitsGetaway(PLAYER));
+  }
+
+  @Test
   @DisplayName("boxes are counted per player")
   void boxes() {
     final VaultRun run = VaultRun.quiet().withBoxLooted(PLAYER).withBoxLooted(PLAYER);
@@ -78,7 +93,7 @@ class VaultRunTest {
   }
 
   @Test
-  @DisplayName("re-arming keeps heat and clears everything the last run counted, shares included")
+  @DisplayName("re-arming keeps heat and clears everything the last run counted")
   void rearmed() {
     final VaultRun rearmed =
         VaultRun.quiet()
@@ -88,9 +103,10 @@ class VaultRunTest {
             .withTeam(Set.of(PLAYER, FRIEND))
             .withBoxLooted(PLAYER)
             .withCutBell(BELL)
-            .withCleanRun(PLAYER)
+            .withQuietPrize(PLAYER)
+            .withGetawayOwed(PLAYER)
+            .withClocksStarted(CREW, CREW, 5L, 4L)
             .withGarrisoned(true)
-            .withLastRobbedDay(4L)
             .rearmed();
     assertTrue(rearmed.sharesTaken().isEmpty());
     assertEquals(0, rearmed.wardSecondsOf(PLAYER));
@@ -98,9 +114,11 @@ class VaultRunTest {
     assertEquals(30, rearmed.heat());
     assertEquals(0, rearmed.boxesLootedBy(PLAYER));
     assertTrue(rearmed.cutBells().isEmpty());
-    assertTrue(rearmed.cleanRuns().isEmpty());
+    assertTrue(rearmed.quietPrizes().isEmpty());
+    assertFalse(rearmed.owesGetaway(PLAYER));
+    assertTrue(rearmed.clocks().isEmpty());
     assertFalse(rearmed.garrisoned());
-    assertEquals(VaultRun.NEVER_ROBBED, rearmed.lastRobbedDay());
+    assertEquals(VaultRun.NEVER_STARTED, rearmed.clockStartedDay());
   }
 
   @Test
@@ -115,16 +133,19 @@ class VaultRunTest {
             .withBoxLooted(PLAYER)
             .withHeldUntil(PLAYER, 77L)
             .withCutBell(BELL)
-            .withCleanRun(PLAYER)
+            .withQuietPrize(PLAYER)
             .withWardSecond(Set.of(PLAYER))
             .withTeam(Set.of(PLAYER, FRIEND))
             .rearmed()
             .withShare(PLAYER)
             .withBoxLooted(PLAYER)
             .withCutBell(BELL)
-            .withCleanRun(PLAYER)
+            .withQuietPrize(PLAYER)
             .withWardSecond(Set.of(PLAYER))
             .withTeam(Set.of(PLAYER, FRIEND))
+            .withClocksStarted(CREW, Set.of(PLAYER), 40L, 3L)
+            .withHeldUntil(FRIEND, 50L)
+            .withHoldsExpired(Set.of(), 50L)
             .asRetired();
     final JsonElement saved = VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow();
     assertEquals(run, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
@@ -173,10 +194,12 @@ class VaultRunTest {
 
   @ParameterizedTest
   @CsvSource({"4,6,3,false", "4,7,3,true", "4,9,3,true", "4,9,0,false"})
-  @DisplayName("a robbed vault re-arms once enough days have passed, unless re-arming is off")
+  @DisplayName(
+      "a vault re-arms once enough days have passed since the clock started, unless re-arming is off")
   void rearmsAfterItsDays(
-      final long robbed, final long today, final int days, final boolean expected) {
-    final VaultRun run = VaultRun.quiet().withShare(PLAYER).withLastRobbedDay(robbed);
+      final long started, final long today, final int days, final boolean expected) {
+    final VaultRun run =
+        VaultRun.quiet().withShare(PLAYER).withClocksStarted(Set.of(), Set.of(), 0L, started);
     assertEquals(expected, run.rearmDue(today, days));
   }
 
@@ -190,29 +213,16 @@ class VaultRunTest {
     assertFalse(VaultRun.quiet().rearmDue(100L, 3));
   }
 
-  @Test
-  @DisplayName("a re-arm remembers how big a crew each getaway still owed was earned with")
-  void owedCrews() {
-    VaultRun run = VaultRun.quiet().withTeam(Set.of(PLAYER, FRIEND)).withGetawayOwed(PLAYER);
-    for (int second = 0; second < VaultRun.EARNING_SECONDS; second++) {
-      run = run.withWardSecond(Set.of(PLAYER, FRIEND));
-    }
-    assertEquals(Optional.empty(), run.owedCrewOf(PLAYER));
-    final VaultRun rearmed = run.rearmed();
-    assertEquals(Optional.of(2), rearmed.owedCrewOf(PLAYER));
-    assertEquals(Optional.empty(), rearmed.owedCrewOf(FRIEND));
-    assertEquals(Optional.of(2), rearmed.rearmed().owedCrewOf(PLAYER));
-    assertEquals(Optional.empty(), rearmed.withoutGetaway(PLAYER).owedCrewOf(PLAYER));
-    assertEquals(Optional.empty(), rearmed.withGetawayOwed(PLAYER).owedCrewOf(PLAYER));
-  }
-
   @ParameterizedTest
   @CsvSource({"99,100,-1,false", "100,100,-1,true", "100,0,-1,false", "100,100,2,false"})
-  @DisplayName("an unrobbed vault forgets its crews once it has stood empty for long enough")
+  @DisplayName(
+      "a vault nobody has touched forgets its crews once it has stood empty for long enough")
   void forgetsCrews(
-      final long now, final long ticksEmpty, final long robbedDay, final boolean forgotten) {
+      final long now, final long ticksEmpty, final long startedDay, final boolean forgotten) {
     final VaultRun run =
-        VaultRun.quiet().withWardSecond(Set.of(PLAYER)).withLastRobbedDay(robbedDay);
+        VaultRun.quiet()
+            .withWardSecond(Set.of(PLAYER))
+            .withClocksStarted(Set.of(), Set.of(), 0L, startedDay);
     assertEquals(forgotten, run.crewsForgotten(now, ticksEmpty));
     assertFalse(run.withoutCrews().crewsForgotten(now, ticksEmpty));
     assertEquals(0, run.withoutCrews().wardSecondsOf(PLAYER));
@@ -225,7 +235,162 @@ class VaultRunTest {
         VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, VaultRun.quiet()).getOrThrow();
     saved.getAsJsonObject().remove("ward_seconds");
     saved.getAsJsonObject().remove("worked_with");
-    saved.getAsJsonObject().remove("owed_crews");
+    saved.getAsJsonObject().remove("clocks");
+    saved.getAsJsonObject().remove("shown_out");
     assertEquals(VaultRun.quiet(), VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
+  }
+
+  @Test
+  @DisplayName("a run saved under the old names keeps its day, its quiet prizes and its getaways")
+  void loadsTheOldNames() {
+    final VaultRun run =
+        VaultRun.quiet()
+            .withClocksStarted(Set.of(), Set.of(), 0L, 4L)
+            .withQuietPrize(PLAYER)
+            .withGetawayOwed(PLAYER)
+            .withBoxLooted(PLAYER);
+    final JsonObject saved =
+        VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow().getAsJsonObject();
+    saved.add("last_robbed_day", saved.remove("clock_started_day"));
+    saved.add("clean_runs", saved.remove("quiet_runs"));
+    saved.add("owed_crews", new JsonObject());
+    saved.remove("clocks");
+    saved.remove("shown_out");
+
+    final VaultRun loaded = VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+
+    assertEquals(run, loaded);
+    assertTrue(loaded.quietRun(PLAYER));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"9,false", "10,true"})
+  @DisplayName("a vault started on day 3 re-arms on day 10, even when a box is taken on day 6")
+  void theDayNeverMoves(final long today, final boolean due) {
+    final int days = VaultConfig.DEFAULT.rearmDays();
+    final VaultRun run =
+        VaultRun.quiet()
+            .withClocksStarted(Set.of(PLAYER), CREW, 72_000L, 3L)
+            .withClocksStarted(Set.of(FRIEND), CREW, 144_000L, 6L)
+            .withBoxLooted(FRIEND)
+            .withShare(FRIEND);
+
+    assertEquals(7, days);
+    assertEquals(3L, run.clockStartedDay());
+    assertEquals(due, run.rearmDue(today, days));
+  }
+
+  @Test
+  @DisplayName("starting the clock again leaves a running clock and a stopped one as they were")
+  void startingTwice() {
+    final VaultRun run =
+        VaultRun.quiet().withClocksStarted(CREW, CREW, 100L, 0L).withClockStopped(FRIEND, 150L);
+    final VaultRun again = run.withClocksStarted(CREW, CREW, 300L, 1L);
+
+    assertEquals(run, again);
+  }
+
+  @Test
+  @DisplayName("a disconnect pauses only that player's clock, and it goes on when they return")
+  void pausing() {
+    final VaultRun run =
+        VaultRun.quiet()
+            .withClocksStarted(CREW, CREW, 100L, 0L)
+            .withClockPaused(PLAYER, 130L)
+            .withClocksCounted(Set.of(FRIEND), 200L)
+            .withClockResumed(PLAYER, 500L)
+            .withClocksCounted(CREW, 510L);
+
+    assertEquals(40L, run.clockOf(PLAYER).orElseThrow().ticks());
+    assertEquals(410L, run.clockOf(FRIEND).orElseThrow().ticks());
+  }
+
+  @Test
+  @DisplayName("an alarm marks the clocks that are running, and blown cover the crew's")
+  void marks() {
+    final VaultRun run =
+        VaultRun.quiet()
+            .withClocksStarted(CREW, CREW, 0L, 0L)
+            .withClockStopped(FRIEND, 10L)
+            .withHeat(70, HeatBand.ALARM)
+            .withCoverBlown(CREW);
+
+    assertTrue(run.clockOf(PLAYER).orElseThrow().alarmed());
+    assertTrue(run.clockOf(PLAYER).orElseThrow().coverBlown());
+    assertFalse(run.clockOf(FRIEND).orElseThrow().alarmed());
+    assertFalse(run.clockOf(FRIEND).orElseThrow().coverBlown());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "true,NONE,true",
+    "false,NONE,false",
+    "true,BEFORE,true",
+    "true,ACROSS,true",
+    "true,WHILE_AWAY,true",
+    "true,DURING,false",
+    "true,AFTER,true"
+  })
+  @DisplayName(
+      "a quiet run needs a quiet prize, and heat must not reach alarm while the clock runs")
+  void quietRuns(final boolean quietPrize, final Alarm alarm, final boolean expected) {
+    VaultRun run = VaultRun.quiet();
+    run = alarm == Alarm.BEFORE ? rung(run) : run;
+    run = alarm == Alarm.ACROSS ? run.withHeat(70, HeatBand.ALARM) : run;
+    run = run.withClocksStarted(Set.of(PLAYER), CREW, 0L, 0L);
+    run = alarm == Alarm.WHILE_AWAY ? run.withClockPaused(PLAYER, 10L) : run;
+    run = alarm == Alarm.WHILE_AWAY ? run.withHeat(70, HeatBand.ALARM) : run;
+    run = alarm == Alarm.WHILE_AWAY ? run.withClockResumed(PLAYER, 20L) : run;
+    run = run.band() == HeatBand.ALARM ? run.withHeat(95, HeatBand.FAILSAFE) : run;
+    run = run.withHeat(0, HeatBand.QUIET);
+    run = alarm == Alarm.DURING ? rung(run) : run;
+    run = run.withGetawayOwed(PLAYER);
+    run = quietPrize ? run.withQuietPrize(PLAYER) : run;
+    run = run.withClockStopped(PLAYER, 50L);
+    run = alarm == Alarm.AFTER ? rung(run) : run;
+
+    assertEquals(expected, run.quietRun(PLAYER));
+    assertTrue(run.tookTopPrize(PLAYER));
+    assertFalse(run.quietRun(FRIEND));
+    assertFalse(run.tookTopPrize(FRIEND));
+  }
+
+  private enum Alarm {
+    NONE,
+    BEFORE,
+    ACROSS,
+    WHILE_AWAY,
+    DURING,
+    AFTER
+  }
+
+  private static VaultRun rung(final VaultRun run) {
+    return run.withHeat(70, HeatBand.ALARM).withHeat(0, HeatBand.QUIET);
+  }
+
+  @Test
+  @DisplayName("a hold that runs out shows its player out, unless they are back")
+  void holdsRunOut() {
+    final VaultRun run =
+        VaultRun.quiet()
+            .withGetawayOwed(PLAYER)
+            .withHeldUntil(PLAYER, 90L)
+            .withHeldUntil(FRIEND, 90L);
+
+    assertSame(run, run.withHoldsExpired(Set.of(), 89L));
+    final VaultRun ended = run.withHoldsExpired(Set.of(FRIEND), 90L);
+    assertTrue(ended.heldUntil().isEmpty());
+    assertEquals(Set.of(PLAYER), ended.shownOut());
+    assertTrue(ended.owesGetaway(PLAYER));
+    assertTrue(ended.withoutShownOut(PLAYER).shownOut().isEmpty());
+  }
+
+  @Test
+  @DisplayName("a re-arm ends every hold and shows its player out")
+  void rearmEndsHolds() {
+    final VaultRun rearmed = VaultRun.quiet().withHeldUntil(PLAYER, 90L).rearmed();
+
+    assertTrue(rearmed.heldUntil().isEmpty());
+    assertEquals(Set.of(PLAYER), rearmed.shownOut());
   }
 }

@@ -14,6 +14,10 @@ public final class VaultAudience {
     return world.getPlayers(player -> site.contains(player.getBlockPos()));
   }
 
+  public static List<ServerPlayerEntity> alive(final ServerWorld world, final VaultSite site) {
+    return of(world, site).stream().filter(ServerPlayerEntity::isAlive).toList();
+  }
+
   public static List<ServerPlayerEntity> robbing(final ServerWorld world, final VaultSite site) {
     return of(world, site).stream().filter(player -> !VaultWards.isExempt(player)).toList();
   }

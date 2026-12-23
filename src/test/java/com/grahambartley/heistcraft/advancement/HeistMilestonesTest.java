@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.heistcraft.vault.ShippedVaultTypes;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -41,21 +40,26 @@ class HeistMilestonesTest {
   }
 
   @Test
-  @DisplayName("a top prize taken at alarm earns nothing")
+  @DisplayName("a top prize taken above quiet heat earns nothing")
   void loud() {
     for (final VaultType type : ShippedVaultTypes.all().values()) {
-      assertEquals(List.of(), HeistMilestones.ofTopPrize(type, false));
+      assertEquals(Optional.empty(), HeistMilestones.ofTopPrize(type, false));
     }
   }
 
   @Test
-  @DisplayName("a clean top prize is a clean run, and a clean Reserve is more")
-  void clean() {
+  @DisplayName("only the Reserve marks a top prize taken at quiet heat")
+  void quietPrize() {
+    assertEquals(Optional.empty(), HeistMilestones.ofTopPrize(shipped("mint"), true));
     assertEquals(
-        List.of(DoorMilestone.VAULT_ROBBED_CLEAN),
-        HeistMilestones.ofTopPrize(shipped("mint"), true));
-    assertEquals(
-        List.of(DoorMilestone.VAULT_ROBBED_CLEAN, DoorMilestone.RESERVE_ROBBED_QUIET),
+        Optional.of(DoorMilestone.RESERVE_ROBBED_QUIET),
         HeistMilestones.ofTopPrize(shipped("deep_reserve"), true));
+  }
+
+  @Test
+  @DisplayName("only a getaway after a quiet run is marked")
+  void getaway() {
+    assertEquals(Optional.of(DoorMilestone.VAULT_ROBBED_QUIET), HeistMilestones.ofGetaway(true));
+    assertEquals(Optional.empty(), HeistMilestones.ofGetaway(false));
   }
 }

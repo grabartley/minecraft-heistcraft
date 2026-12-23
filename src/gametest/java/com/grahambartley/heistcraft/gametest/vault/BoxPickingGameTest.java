@@ -16,6 +16,7 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxes;
+import com.grahambartley.heistcraft.vault.site.HeistClock;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
@@ -66,12 +67,20 @@ public final class BoxPickingGameTest implements FabricGameTest {
 
     context.runAtTick(START_TICK, () -> VaultLootSupport.use(context, player, BOX));
     context.runAtTick(
+        START_TICK + 1,
+        () ->
+            context.assertTrue(
+                rig.site().run().clocks().isEmpty(), "Putting a pick in a lock starts nothing"));
+    context.runAtTick(
         START_TICK + LockTestSupport.FAST_PICKS.ticksFor(PickTier.GOLD) + SETTLE_TICKS,
         () -> {
           context.assertTrue(lockOn(context) == BoxLock.NONE, "A finished pick removes the lock");
           context.assertTrue(
               AdvancementTestSupport.earned(context, player, "sweet_spot"),
               "Picking a box counts as picking a lock");
+          context.assertTrue(
+              rig.site().run().clockOf(player.getUuid()).filter(HeistClock::running).isPresent(),
+              "Picking a lock should start the heist clock");
           VaultLootSupport.use(context, player, BOX);
           context.assertTrue(VaultLootSupport.isViewing(player), "A picked box opens");
           rig.finish(player);

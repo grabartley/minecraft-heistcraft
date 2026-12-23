@@ -13,6 +13,7 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -27,10 +28,13 @@ import net.minecraft.util.math.ChunkPos;
 
 public final class VaultChunkGameTest implements FabricGameTest {
 
+  private static final long LONG_AGO = -100L;
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-chunks";
   private static final int FAR_CHUNK = 900_000;
   private static final int WATCH_TICKS = 45;
+  private static final long HEAT_RESET_TICKS = 72_000L;
+  private static final long LONG_HOLD = 288_000L;
   private static final Set<Long> LOADED = ConcurrentHashMap.newKeySet();
   private static boolean listening;
 
@@ -110,7 +114,7 @@ public final class VaultChunkGameTest implements FabricGameTest {
             site.run()
                 .withHeat(70, HeatBand.ALARM)
                 .withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L)
-                .withLastRobbedDay(-100L)));
+                .withClocksStarted(List.of(), Set.of(), 0L, LONG_AGO)));
     VaultRestoration.afterFailsafe(world, site);
     final int walk =
         VaultRestores.of(world).jobs().stream()
@@ -132,7 +136,36 @@ public final class VaultChunkGameTest implements FabricGameTest {
                   .size();
           sites.remove(site.key());
           context.assertTrue(left == walk, "A restore should not run through an alarm");
-          context.assertTrue(run.lastRobbedDay() == -100L, "No re-arm while a restore is open");
+          context.assertTrue(
+              run.clockStartedDay() == LONG_AGO, "No re-arm while a restore is open");
+          context.complete();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 200)
+  public void aHeldPlaceDoesNotDelayTheReArmEvenAfterAnAlarm(TestContext context) {
+    final ServerWorld world = context.getWorld();
+    final VaultSite site = farSite(world, FAR_CHUNK + 60);
+    final VaultSites sites = VaultSites.of(world);
+    final UUID away = UUID.randomUUID();
+    sites.put(
+        site.withRun(
+            VaultRun.quiet()
+                .withClocksStarted(List.of(away), Set.of(), 0L, LONG_AGO)
+                .withHeat(70, HeatBand.ALARM)
+                .withLastInside(world.getTime() - HEAT_RESET_TICKS)
+                .withHeldUntil(away, world.getTime() + LONG_HOLD)));
+    TestWaits.when(
+        context,
+        180,
+        () -> sites.byKey(site.key()).orElseThrow().run().shownOut().contains(away),
+        "The re-arm should end the hold",
+        () -> {
+          final VaultRun run = sites.byKey(site.key()).orElseThrow().run();
+          sites.remove(site.key());
+          context.assertTrue(run.heldUntil().isEmpty(), "No place should be held");
+          context.assertTrue(run.clocks().isEmpty(), "A new run should have no clocks");
+          context.assertTrue(run.heat() == 0, "A new run should start quiet");
           context.complete();
         });
   }

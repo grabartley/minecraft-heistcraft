@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.lock.pick;
 import com.grahambartley.heistcraft.door.DoorPowerSettling;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
+import com.grahambartley.heistcraft.lock.LockUseEvents;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -40,6 +41,7 @@ public final class PickTargets {
       final BlockPos anchor,
       final DoorLock lock,
       final ServerPlayerEntity picker) {
+    LockUseEvents.OPENED.invoker().onOpened(world, anchor, picker);
     if (world.getBlockEntity(anchor) instanceof PickTarget target) {
       target.spring(picker);
       return;

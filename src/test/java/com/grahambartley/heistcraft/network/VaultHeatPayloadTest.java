@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
-import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.QuietRun;
 import io.netty.buffer.Unpooled;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -24,7 +24,7 @@ class VaultHeatPayloadTest {
     return Stream.of(
         VaultHeatPayload.OUTSIDE,
         new VaultHeatPayload(
-            true, 33, HeatBand.STIRRING, 25, 60, 90, CleanRun.SLIPPING, Optional.empty(), 0),
+            true, 33, HeatBand.STIRRING, 25, 60, 90, QuietRun.SLIPPING, Optional.empty(), 0),
         new VaultHeatPayload(
             true,
             60,
@@ -32,7 +32,7 @@ class VaultHeatPayloadTest {
             25,
             60,
             90,
-            CleanRun.BANKED,
+            QuietRun.BANKED,
             Optional.of(HeatSource.TOP_PRIZE),
             27));
   }

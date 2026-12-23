@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.vault;
 
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarm;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
+import com.grahambartley.heistcraft.vault.clock.HeldPlaces;
 import com.grahambartley.heistcraft.vault.failsafe.FailsafeClock;
 import com.grahambartley.heistcraft.vault.failsafe.VaultRestoration;
 import com.grahambartley.heistcraft.vault.heat.HeatCooling;
@@ -30,9 +32,13 @@ final class VaultTicker {
   private static void second(final ServerWorld world, final VaultSite site) {
     final VaultSites sites = VaultSites.of(world);
     final long now = world.getTime();
+    HeistClocks.second(world, site);
+    HeldPlaces.second(world, site);
     final boolean present = VaultOccupants.track(world, site);
+    final VaultSite tracked = sites.latest(site);
     final boolean anyoneInside =
-        HeatRules.countsAsInside(present, sites.latest(site).run().heldUntil(), now);
+        HeatRules.countsAsInside(
+            present, tracked.run().heldUntil(), now, VaultRestoration.isRearmDue(world, tracked));
     if (anyoneInside) {
       sites.updateRun(site.key(), run -> run.withLastInside(now));
     }

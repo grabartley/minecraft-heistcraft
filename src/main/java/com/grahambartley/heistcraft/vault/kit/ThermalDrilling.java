@@ -12,6 +12,7 @@ import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.vault.VaultEvents;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
@@ -101,6 +102,7 @@ public final class ThermalDrilling {
       final DoorLock lock,
       final VaultSite site,
       final List<ServerPlayerEntity> guards) {
+    HeistClocks.start(world, door, guards.stream().map(ServerPlayerEntity::getUuid).toList());
     DoorLocks.put(world, door, lock.toggled());
     DoorPowerSettling.settle(world, door);
     world.setBlockState(pos, Blocks.AIR.getDefaultState());

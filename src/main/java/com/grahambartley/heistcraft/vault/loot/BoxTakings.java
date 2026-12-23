@@ -17,8 +17,6 @@ import net.minecraft.util.math.BlockPos;
 
 public final class BoxTakings {
 
-  private static final long TICKS_PER_DAY = 24000L;
-
   private BoxTakings() {}
 
   static void taken(
@@ -38,7 +36,7 @@ public final class BoxTakings {
     final UUID id = player.getUuid();
     final BoxTakeRules rules =
         BoxTakeRules.of(kind, before.run().band(), before.run().boxesLootedBy(id));
-    sites.updateRun(before.key(), run -> recorded(run, id, rules, world));
+    sites.updateRun(before.key(), run -> recorded(run, id, rules));
     crimesOf(rules).forEach(crime -> HeistWatchers.committed(player, before, crime));
     VaultEvents.BOX_TAKEN
         .invoker()
@@ -77,11 +75,9 @@ public final class BoxTakings {
     return List.copyOf(crimes);
   }
 
-  private static VaultRun recorded(
-      final VaultRun run, final UUID id, final BoxTakeRules rules, final ServerWorld world) {
-    final VaultRun robbed =
-        run.withShare(id).withBoxLooted(id).withLastRobbedDay(world.getTimeOfDay() / TICKS_PER_DAY);
+  private static VaultRun recorded(final VaultRun run, final UUID id, final BoxTakeRules rules) {
+    final VaultRun robbed = run.withShare(id).withBoxLooted(id);
     final VaultRun prized = rules.topPrize() ? robbed.withGetawayOwed(id) : robbed;
-    return rules.cleanRun() ? prized.withCleanRun(id) : prized;
+    return rules.quietPrize() ? prized.withQuietPrize(id) : prized;
   }
 }

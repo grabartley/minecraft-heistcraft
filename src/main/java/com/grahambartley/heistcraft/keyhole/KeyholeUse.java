@@ -9,6 +9,7 @@ import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockIdentity;
 import com.grahambartley.heistcraft.lock.LockOutcome;
 import com.grahambartley.heistcraft.lock.LockUse;
+import com.grahambartley.heistcraft.lock.LockUseEvents;
 import com.grahambartley.heistcraft.lock.pick.Lockpicks;
 import com.grahambartley.heistcraft.lock.pick.PickTiers;
 import com.grahambartley.heistcraft.sound.ModSounds;
@@ -86,11 +87,13 @@ public final class KeyholeUse {
         click(world, pos, ModSounds.lock());
       }
       case PULSE -> {
+        LockUseEvents.OPENED.invoker().onOpened(world, pos, player);
         KeyholeCredits.shared().used(world, pos, player);
         KeyholeSignal.pulse(world, pos);
         click(world, pos, ModSounds.unlock());
       }
       case LATCH -> {
+        LockUseEvents.OPENED.invoker().onOpened(world, pos, player);
         KeyholeCredits.shared().used(world, pos, player);
         KeyholeSignal.latch(world, pos);
         click(world, pos, ModSounds.unlock());

@@ -17,9 +17,7 @@ public record PlanVisit(
     Set<VaultWay> ways,
     boolean strayed,
     int carried,
-    int banked,
-    boolean alarmed,
-    boolean coverBlown) {
+    int banked) {
 
   public static final Codec<PlanVisit> CODEC =
       RecordCodecBuilder.create(
@@ -38,9 +36,7 @@ public record PlanVisit(
                           .forGetter(PlanVisit::ways),
                       Codec.BOOL.fieldOf("strayed").forGetter(PlanVisit::strayed),
                       Codec.INT.fieldOf("carried").forGetter(PlanVisit::carried),
-                      Codec.INT.fieldOf("banked").forGetter(PlanVisit::banked),
-                      Codec.BOOL.fieldOf("alarmed").forGetter(PlanVisit::alarmed),
-                      Codec.BOOL.fieldOf("cover_blown").forGetter(PlanVisit::coverBlown))
+                      Codec.INT.fieldOf("banked").forGetter(PlanVisit::banked))
                   .apply(instance, PlanVisit::new));
 
   public PlanVisit {
@@ -57,8 +53,7 @@ public record PlanVisit(
       final boolean outdoors,
       final Optional<VaultWay> entry,
       final Optional<VaultWay> wentInBy) {
-    return new PlanVisit(
-        inside, away, outdoors, entry, wentInBy, Set.of(), false, 0, 0, false, false);
+    return new PlanVisit(inside, away, outdoors, entry, wentInBy, Set.of(), false, 0, 0);
   }
 
   public int emeralds() {
@@ -92,26 +87,14 @@ public record PlanVisit(
         ways,
         strayed,
         carried,
-        banked,
-        alarmed,
-        coverBlown);
+        banked);
   }
 
   public PlanVisit reachedTheVault() {
     final Set<VaultWay> used = new HashSet<>(ways);
     entry.ifPresent(used::add);
     return new PlanVisit(
-        inside,
-        away,
-        outdoors,
-        entry,
-        wentInBy,
-        used,
-        strayed || entry.isEmpty(),
-        carried,
-        banked,
-        alarmed,
-        coverBlown);
+        inside, away, outdoors, entry, wentInBy, used, strayed || entry.isEmpty(), carried, banked);
   }
 
   public PlanVisit taking(final int more) {
@@ -119,21 +102,6 @@ public record PlanVisit(
     return inside
         ? settled.withTake(carried + more, banked)
         : settled.withTake(carried, banked + more);
-  }
-
-  public PlanVisit seeing(final boolean alarm, final boolean blown) {
-    return new PlanVisit(
-        inside,
-        away,
-        outdoors,
-        entry,
-        wentInBy,
-        ways,
-        strayed,
-        carried,
-        banked,
-        alarmed || alarm,
-        coverBlown || blown);
   }
 
   public PlanVisit cameBack() {
@@ -148,8 +116,12 @@ public record PlanVisit(
     return placed(false, false, true).withTake(0, emeralds());
   }
 
-  public PlanVisit startedOver() {
-    return begun(inside, away, outdoors, entry, wentInBy);
+  public PlanVisit onlyCasedSoFar() {
+    return outdoors ? begun(inside, away, true, entry, Optional.empty()) : this;
+  }
+
+  public PlanVisit settled() {
+    return withTake(0, 0);
   }
 
   public PlanVisit lostTake() {
@@ -159,31 +131,11 @@ public record PlanVisit(
   private PlanVisit placed(
       final boolean nowInside, final boolean nowAway, final boolean nowOutdoors) {
     return new PlanVisit(
-        nowInside,
-        nowAway,
-        nowOutdoors,
-        entry,
-        wentInBy,
-        ways,
-        strayed,
-        carried,
-        banked,
-        alarmed,
-        coverBlown);
+        nowInside, nowAway, nowOutdoors, entry, wentInBy, ways, strayed, carried, banked);
   }
 
   private PlanVisit withTake(final int nowCarried, final int nowBanked) {
     return new PlanVisit(
-        inside,
-        away,
-        outdoors,
-        entry,
-        wentInBy,
-        ways,
-        strayed,
-        nowCarried,
-        nowBanked,
-        alarmed,
-        coverBlown);
+        inside, away, outdoors, entry, wentInBy, ways, strayed, nowCarried, nowBanked);
   }
 }

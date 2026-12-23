@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.structure.DoorStructure;
 import com.grahambartley.heistcraft.structure.DoorStructures;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
@@ -86,6 +87,7 @@ public final class ThermalDrillItem extends Item implements SealedDoorTool {
       drill.aimAt(anchor);
     }
     held.decrementUnlessCreative(1, player);
+    HeistClocks.start(world, anchor, player);
     VaultHeat.raiseToBand(world, site.get(), HeatBand.ALARM, HeatSource.DRILL);
     SoundPlayer.shared()
         .atBlock(world, spot, SoundCue.block(KitSoundEvents.DRILL_MOUNT, VOLUME, PITCH));

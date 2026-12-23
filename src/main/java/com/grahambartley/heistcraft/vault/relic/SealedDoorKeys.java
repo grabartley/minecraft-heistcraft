@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockFeedback;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.lock.LockOutcome;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.item.ItemStack;
@@ -34,6 +35,7 @@ final class SealedDoorKeys {
       player.sendMessage(Text.translatable(refusalKey), true);
       return ActionResult.SUCCESS;
     }
+    HeistClocks.start(world, anchor, player);
     DoorLocks.put(world, anchor, lock.get().toggled());
     DoorPowerSettling.settle(world, anchor);
     key.decrementUnlessCreative(1, player);

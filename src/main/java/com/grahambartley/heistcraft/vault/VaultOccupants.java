@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.vault;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.crew.CrewRoster;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
@@ -15,19 +14,26 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public final class VaultOccupants {
 
-  private static final long TICKS_PER_MINUTE = 1200L;
   private static final Map<DimensionKey, Set<UUID>> OCCUPANTS = new HashMap<>();
 
   private VaultOccupants() {}
 
   static void register() {
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
+    ServerLivingEntityEvents.AFTER_DEATH.register(
+        (entity, source) -> {
+          if (entity instanceof ServerPlayerEntity player) {
+            endVisit(player);
+          }
+        });
   }
 
   public static List<ServerPlayerEntity> of(final ServerWorld world, final VaultSite site) {
@@ -47,13 +53,24 @@ public final class VaultOccupants {
         .findFirst();
   }
 
+  private static void endVisit(final ServerPlayerEntity player) {
+    final ServerWorld world = player.getServerWorld();
+    siteOf(player)
+        .flatMap(occupied -> VaultSites.of(world).byKey(occupied.key()))
+        .ifPresent(
+            site -> {
+              forget(world, site, player.getUuid());
+              VaultEvents.LEFT.invoker().onPlayerAtSite(world, site, player);
+            });
+  }
+
   static boolean track(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
     final DimensionKey occupied = DimensionKey.of(world, site);
     final Set<UUID> warded = new HashSet<>();
     final Set<UUID> before = OCCUPANTS.getOrDefault(occupied, Set.of());
     for (final ServerPlayerEntity player : world.getPlayers()) {
-      if (site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
+      if (player.isAlive() && site.contains(player.getBlockPos()) && !VaultWards.isExempt(player)) {
         inside.add(player.getUuid());
         if (site.warded(player.getBlockPos())) {
           warded.add(player.getUuid());
@@ -87,20 +104,10 @@ public final class VaultOccupants {
     return worked;
   }
 
-  public static void holdPlace(final ServerPlayerEntity player) {
-    if (!player.isAlive()) {
-      return;
-    }
-    final ServerWorld world = player.getServerWorld();
-    final long hold =
-        ServerConfigHolder.current().vaults().disconnectHoldMinutes() * TICKS_PER_MINUTE;
-    final VaultSites sites = VaultSites.of(world);
-    sites
-        .at(player.getBlockPos())
-        .ifPresent(
-            site ->
-                sites.updateRun(
-                    site.key(),
-                    run -> run.withHeldUntil(player.getUuid(), world.getTime() + hold)));
+  public static void forget(final ServerWorld world, final VaultSite site, final UUID player) {
+    OCCUPANTS.computeIfPresent(
+        DimensionKey.of(world, site),
+        (occupied, inside) ->
+            inside.stream().filter(id -> !id.equals(player)).collect(Collectors.toSet()));
   }
 }

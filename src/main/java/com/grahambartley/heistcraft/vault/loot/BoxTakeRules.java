@@ -2,7 +2,7 @@ package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 
-public record BoxTakeRules(boolean extraBox, boolean topPrize, boolean cleanRun) {
+public record BoxTakeRules(boolean extraBox, boolean topPrize, boolean quietPrize) {
 
   public static BoxTakeRules of(
       final DepositBoxKind kind, final HeatBand bandBefore, final int boxesBefore) {

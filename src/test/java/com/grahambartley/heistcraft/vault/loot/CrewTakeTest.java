@@ -74,17 +74,6 @@ class CrewTakeTest {
   }
 
   @Test
-  @DisplayName("a getaway owed from before a re-arm keeps the size of the crew that earned it")
-  void aGetawayKeepsItsCrew() {
-    final VaultRun robbed =
-        warded(warded(VaultRun.quiet(), ADA, 60), BEN, 60).withTeam(PAIR).withGetawayOwed(ADA);
-
-    assertEquals(75, CrewTake.getawayPercent(robbed, ADA, List.of(ADA), CrewShares.DEFAULT));
-    assertEquals(
-        75, CrewTake.getawayPercent(robbed.rearmed(), ADA, List.of(ADA), CrewShares.DEFAULT));
-  }
-
-  @Test
   @DisplayName("a player on their own takes the full share at once")
   void aloneThereIsNoWait() {
     assertEquals(CrewTake.FULL, take(VaultRun.quiet(), ADA, List.of(ADA)));

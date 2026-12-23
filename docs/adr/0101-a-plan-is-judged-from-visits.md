@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Superseded in part by [ADR 0108](0108-the-heist-clock-judges-the-run.md):** a plan is judged from the visit in which the heist clock started. An alarm or a blown cover comes from the clock, not from the visit.
 
 ## Context
 

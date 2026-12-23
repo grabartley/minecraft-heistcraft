@@ -21,7 +21,7 @@ public final class GetawayLootRoll {
   public static List<ItemStack> roll(
       final ServerWorld world,
       final ServerPlayerEntity player,
-      final boolean cleanRun,
+      final boolean quietRun,
       final int percent) {
     final LootTable table = world.getServer().getReloadableRegistries().getLootTable(TABLE);
     final List<ItemStack> rolled =
@@ -30,7 +30,7 @@ public final class GetawayLootRoll {
                 world,
                 player.getPos(),
                 player,
-                GetawayRules.luck(player.getLuck(), cleanRun),
+                GetawayRules.luck(player.getLuck(), quietRun),
                 percent));
     rolled.forEach(StolenStamp::stampLoot);
     return rolled;

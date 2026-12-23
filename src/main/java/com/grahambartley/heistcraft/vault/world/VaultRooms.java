@@ -6,7 +6,6 @@ import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
@@ -34,11 +33,7 @@ public final class VaultRooms {
       return site;
     }
     CHECKED.add(key);
-    return chunk.getStructureStarts().entrySet().stream()
-        .filter(entry -> entry.getKey() instanceof VaultStructure)
-        .map(Map.Entry::getValue)
-        .filter(found -> found.hasChildren() && found.getPos().toLong() == site.key())
-        .findFirst()
+    return VaultStarts.in(chunk, site)
         .map(VaultAdoption::roomsOf)
         .filter(rooms -> !rooms.isEmpty())
         .map(rooms -> rooms(world, site, rooms))

@@ -15,7 +15,7 @@ final class VaultRunEdit {
   long failsafeAtTick;
   int failsafeStage;
   long failsafeProgress;
-  long lastRobbedDay;
+  long clockStartedDay;
   boolean retired;
   boolean garrisoned;
   Set<UUID> sharesTaken;
@@ -23,10 +23,11 @@ final class VaultRunEdit {
   Map<UUID, Integer> boxesLooted;
   Map<UUID, Long> heldUntil;
   Set<BlockPos> cutBells;
-  Set<UUID> cleanRuns;
+  Set<UUID> quietPrizes;
   Map<UUID, Integer> wardSeconds;
   Map<UUID, Set<UUID>> workedWith;
-  Map<UUID, Integer> owedCrews;
+  Map<UUID, HeistClock> clocks;
+  Set<UUID> shownOut;
 
   VaultRunEdit(final VaultRun run) {
     this.heat = run.heat();
@@ -36,7 +37,7 @@ final class VaultRunEdit {
     this.failsafeAtTick = run.failsafeAtTick();
     this.failsafeStage = run.failsafeStage();
     this.failsafeProgress = run.failsafeProgress();
-    this.lastRobbedDay = run.lastRobbedDay();
+    this.clockStartedDay = run.clockStartedDay();
     this.retired = run.retired();
     this.garrisoned = run.garrisoned();
     this.sharesTaken = run.sharesTaken();
@@ -44,10 +45,11 @@ final class VaultRunEdit {
     this.boxesLooted = run.boxesLooted();
     this.heldUntil = run.heldUntil();
     this.cutBells = run.cutBells();
-    this.cleanRuns = run.cleanRuns();
+    this.quietPrizes = run.quietPrizes();
     this.wardSeconds = run.wardSeconds();
     this.workedWith = run.workedWith();
-    this.owedCrews = run.owedCrews();
+    this.clocks = run.clocks();
+    this.shownOut = run.shownOut();
   }
 
   VaultRun toRun() {
@@ -59,7 +61,7 @@ final class VaultRunEdit {
         failsafeAtTick,
         failsafeStage,
         failsafeProgress,
-        lastRobbedDay,
+        clockStartedDay,
         retired,
         garrisoned,
         sharesTaken,
@@ -67,9 +69,10 @@ final class VaultRunEdit {
         boxesLooted,
         heldUntil,
         cutBells,
-        cleanRuns,
+        quietPrizes,
         wardSeconds,
         workedWith,
-        owedCrews);
+        clocks,
+        shownOut);
   }
 }

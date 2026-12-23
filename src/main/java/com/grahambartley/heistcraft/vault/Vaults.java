@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.plan.Blueprints;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarm;
 import com.grahambartley.heistcraft.vault.alarm.VaultAlarmBlocks;
 import com.grahambartley.heistcraft.vault.bag.LootBags;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.decor.VaultDecorBlocks;
 import com.grahambartley.heistcraft.vault.deed.VaultRetirement;
 import com.grahambartley.heistcraft.vault.disguise.CoverBlowing;
@@ -59,6 +60,7 @@ public final class Vaults {
     VaultAdoption.register();
     VaultTicker.register();
     VaultOccupants.register();
+    HeistClocks.register();
     FailsafeClock.register();
     VaultTamperHeat.register();
     VaultFootsteps.register();

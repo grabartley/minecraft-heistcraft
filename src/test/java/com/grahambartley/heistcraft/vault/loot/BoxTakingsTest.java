@@ -22,8 +22,11 @@ class BoxTakingsTest {
   })
   @DisplayName("taking a box commits every crime its rules name")
   void crimesOfABoxTaking(
-      final boolean extraBox, final boolean topPrize, final boolean cleanRun, final String crimes) {
+      final boolean extraBox,
+      final boolean topPrize,
+      final boolean quietPrize,
+      final String crimes) {
     final List<Crime> expected = Arrays.stream(crimes.split(" ")).map(Crime::valueOf).toList();
-    assertEquals(expected, BoxTakings.crimesOf(new BoxTakeRules(extraBox, topPrize, cleanRun)));
+    assertEquals(expected, BoxTakings.crimesOf(new BoxTakeRules(extraBox, topPrize, quietPrize)));
   }
 }

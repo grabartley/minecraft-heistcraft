@@ -32,11 +32,26 @@ public final class LockUseEvents {
                 }
               });
 
+  public static final Event<Opened> OPENED =
+      EventFactory.createArrayBacked(
+          Opened.class,
+          listeners ->
+              (world, pos, opener) -> {
+                for (final Opened listener : listeners) {
+                  listener.onOpened(world, pos, opener);
+                }
+              });
+
   private LockUseEvents() {}
 
   @FunctionalInterface
   public interface BeforeUse {
     boolean handles(ServerWorld world, BlockPos anchor, BlockState state, PlayerEntity player);
+  }
+
+  @FunctionalInterface
+  public interface Opened {
+    void onOpened(ServerWorld world, BlockPos pos, PlayerEntity opener);
   }
 
   @FunctionalInterface

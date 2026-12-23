@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 
@@ -24,7 +25,7 @@ public record VaultRun(
     long failsafeAtTick,
     int failsafeStage,
     long failsafeProgress,
-    long lastRobbedDay,
+    long clockStartedDay,
     boolean retired,
     boolean garrisoned,
     Set<UUID> sharesTaken,
@@ -32,13 +33,14 @@ public record VaultRun(
     Map<UUID, Integer> boxesLooted,
     Map<UUID, Long> heldUntil,
     Set<BlockPos> cutBells,
-    Set<UUID> cleanRuns,
+    Set<UUID> quietPrizes,
     Map<UUID, Integer> wardSeconds,
     Map<UUID, Set<UUID>> workedWith,
-    Map<UUID, Integer> owedCrews) {
+    Map<UUID, HeistClock> clocks,
+    Set<UUID> shownOut) {
 
   public static final long NO_FAILSAFE = -1L;
-  public static final long NEVER_ROBBED = -1L;
+  public static final long NEVER_STARTED = -1L;
   public static final int EARNING_SECONDS = 60;
 
   private static final MapCodec<VaultRun> SETTLED_CODEC =
@@ -55,7 +57,8 @@ public record VaultRun(
                       Codec.LONG.fieldOf("failsafe_at").forGetter(VaultRun::failsafeAtTick),
                       Codec.INT.fieldOf("failsafe_stage").forGetter(VaultRun::failsafeStage),
                       Codec.LONG.fieldOf("failsafe_progress").forGetter(VaultRun::failsafeProgress),
-                      Codec.LONG.fieldOf("last_robbed_day").forGetter(VaultRun::lastRobbedDay),
+                      RenamedField.of(Codec.LONG, "clock_started_day", "last_robbed_day")
+                          .forGetter(VaultRun::clockStartedDay),
                       Codec.BOOL.fieldOf("retired").forGetter(VaultRun::retired),
                       Codec.BOOL.fieldOf("garrisoned").forGetter(VaultRun::garrisoned),
                       Uuids.CODEC
@@ -76,10 +79,8 @@ public record VaultRun(
                           .listOf()
                           .fieldOf("cut_bells")
                           .forGetter((VaultRun run) -> list(run.cutBells())),
-                      Uuids.CODEC
-                          .listOf()
-                          .fieldOf("clean_runs")
-                          .forGetter((VaultRun run) -> list(run.cleanRuns())))
+                      RenamedField.of(Uuids.CODEC.listOf(), "quiet_runs", "clean_runs")
+                          .forGetter((VaultRun run) -> list(run.quietPrizes())))
                   .apply(
                       instance,
                       (heat,
@@ -89,7 +90,7 @@ public record VaultRun(
                           at,
                           stage,
                           progress,
-                          robbed,
+                          startedDay,
                           retired,
                           garrisoned,
                           shares,
@@ -97,7 +98,7 @@ public record VaultRun(
                           boxes,
                           held,
                           bells,
-                          clean) ->
+                          quiet) ->
                           new VaultRun(
                               heat,
                               cooling,
@@ -106,7 +107,7 @@ public record VaultRun(
                               at,
                               stage,
                               progress,
-                              robbed,
+                              startedDay,
                               retired,
                               garrisoned,
                               Set.copyOf(shares),
@@ -114,10 +115,11 @@ public record VaultRun(
                               boxes,
                               held,
                               Set.copyOf(bells),
-                              Set.copyOf(clean),
+                              Set.copyOf(quiet),
                               Map.of(),
                               Map.of(),
-                              Map.of())));
+                              Map.of(),
+                              Set.of())));
 
   public static final Codec<VaultRun> CODEC =
       RecordCodecBuilder.create(
@@ -131,10 +133,13 @@ public record VaultRun(
                       Codec.unboundedMap(Uuids.CODEC, Uuids.SET_CODEC)
                           .optionalFieldOf("worked_with", Map.of())
                           .forGetter(VaultRun::workedWith),
-                      Codec.unboundedMap(Uuids.CODEC, Codec.INT)
-                          .optionalFieldOf("owed_crews", Map.of())
-                          .forGetter(VaultRun::owedCrews))
-                  .apply(instance, VaultRun::withCrewRecord));
+                      Codec.unboundedMap(Uuids.CODEC, HeistClock.CODEC)
+                          .optionalFieldOf("clocks", Map.of())
+                          .forGetter(VaultRun::clocks),
+                      Uuids.SET_CODEC
+                          .optionalFieldOf("shown_out", Set.of())
+                          .forGetter(VaultRun::shownOut))
+                  .apply(instance, VaultRun::withLaterFields));
 
   public static VaultRun quiet() {
     return new VaultRun(
@@ -145,7 +150,7 @@ public record VaultRun(
         NO_FAILSAFE,
         0,
         0L,
-        NEVER_ROBBED,
+        NEVER_STARTED,
         false,
         false,
         Set.of(),
@@ -156,7 +161,8 @@ public record VaultRun(
         Set.of(),
         Map.of(),
         Map.of(),
-        Map.of());
+        Map.of(),
+        Set.of());
   }
 
   public boolean failsafeRunning() {
@@ -168,6 +174,9 @@ public record VaultRun(
         edit -> {
           edit.heat = updatedHeat;
           edit.band = updatedBand;
+          if (updatedBand.atLeast(HeatBand.ALARM)) {
+            edit.clocks = each(clocks, HeistClock::withAlarm);
+          }
         });
   }
 
@@ -192,26 +201,84 @@ public record VaultRun(
     return withFailsafe(failsafeAtTick + ticks, failsafeStage, failsafeProgress);
   }
 
-  public VaultRun withLastRobbedDay(final long day) {
-    return edited(edit -> edit.lastRobbedDay = day);
+  public VaultRun withClocksStarted(
+      final Collection<UUID> crew, final Set<UUID> online, final long now, final long today) {
+    final Map<UUID, HeistClock> grown = new HashMap<>(clocks);
+    for (final UUID player : crew) {
+      grown.computeIfAbsent(player, id -> startedClock(online.contains(id), now));
+    }
+    return edited(
+        edit -> {
+          edit.clocks = Map.copyOf(grown);
+          if (clockStartedDay == NEVER_STARTED) {
+            edit.clockStartedDay = today;
+          }
+        });
+  }
+
+  private HeistClock startedClock(final boolean online, final long now) {
+    final HeistClock clock = HeistClock.started(now, online);
+    return band.atLeast(HeatBand.ALARM) ? clock.withAlarm() : clock;
+  }
+
+  public VaultRun withClocksCounted(final Set<UUID> online, final long now) {
+    final Map<UUID, HeistClock> counted = new HashMap<>(clocks);
+    counted.replaceAll((player, clock) -> clock.countedTo(now, online.contains(player)));
+    return counted.equals(clocks) ? this : edited(edit -> edit.clocks = Map.copyOf(counted));
+  }
+
+  public VaultRun withClockPaused(final UUID player, final long now) {
+    return withClock(player, clock -> clock.pausedAt(now));
+  }
+
+  public VaultRun withClockResumed(final UUID player, final long now) {
+    return withClock(player, clock -> clock.countedTo(now, true));
+  }
+
+  public VaultRun withClockStopped(final UUID player, final long now) {
+    return withClock(player, clock -> clock.stoppedAt(now));
+  }
+
+  public VaultRun withCoverBlown(final Collection<UUID> crew) {
+    VaultRun blown = this;
+    for (final UUID player : crew) {
+      blown = blown.withClock(player, HeistClock::withCoverBlown);
+    }
+    return blown;
+  }
+
+  private VaultRun withClock(final UUID player, final UnaryOperator<HeistClock> change) {
+    final Map<UUID, HeistClock> changed = new HashMap<>(clocks);
+    changed.computeIfPresent(player, (id, clock) -> change.apply(clock));
+    return changed.equals(clocks) ? this : edited(edit -> edit.clocks = Map.copyOf(changed));
+  }
+
+  public Optional<HeistClock> clockOf(final UUID player) {
+    return Optional.ofNullable(clocks.get(player));
   }
 
   public boolean rearmDue(final long today, final int days) {
     if (days == 0) {
       return false;
     }
-    return lastRobbedDay == NEVER_ROBBED ? !sharesTaken.isEmpty() : today - lastRobbedDay >= days;
+    return clockStartedDay == NEVER_STARTED
+        ? !sharesTaken.isEmpty()
+        : today - clockStartedDay >= days;
   }
 
   public boolean crewsForgotten(final long now, final long ticksEmpty) {
     return ticksEmpty > 0
-        && lastRobbedDay == NEVER_ROBBED
+        && clockStartedDay == NEVER_STARTED
         && !(wardSeconds.isEmpty() && workedWith.isEmpty())
         && now - lastInsideTick >= ticksEmpty;
   }
 
   public VaultRun withoutCrews() {
-    return withCrewRecord(Map.of(), Map.of(), owedCrews);
+    return edited(
+        edit -> {
+          edit.wardSeconds = Map.of();
+          edit.workedWith = Map.of();
+        });
   }
 
   public VaultRun asRetired() {
@@ -227,11 +294,8 @@ public record VaultRun(
   }
 
   public VaultRun withGetawayOwed(final UUID player) {
-    return edited(
-        edit -> {
-          edit.getawaysOwed = added(getawaysOwed, player);
-          edit.owedCrews = without(owedCrews, player);
-        });
+    return withClock(player, HeistClock::withPrizeTaken)
+        .edited(edit -> edit.getawaysOwed = added(getawaysOwed, player));
   }
 
   public boolean owesGetaway(final UUID player) {
@@ -239,11 +303,7 @@ public record VaultRun(
   }
 
   public VaultRun withoutGetaway(final UUID player) {
-    return edited(
-        edit -> {
-          edit.getawaysOwed = removed(getawaysOwed, player);
-          edit.owedCrews = without(owedCrews, player);
-        });
+    return edited(edit -> edit.getawaysOwed = removed(getawaysOwed, player));
   }
 
   public VaultRun withBoxLooted(final UUID player) {
@@ -258,12 +318,42 @@ public record VaultRun(
     return edited(edit -> edit.heldUntil = without(heldUntil, player));
   }
 
+  public VaultRun withHoldsExpired(final Set<UUID> online, final long now) {
+    if (heldUntil.values().stream().noneMatch(until -> until <= now)) {
+      return this;
+    }
+    final Map<UUID, Long> kept = new HashMap<>(heldUntil);
+    kept.values().removeIf(until -> until <= now);
+    final Set<UUID> ended = new HashSet<>(heldUntil.keySet());
+    ended.removeAll(kept.keySet());
+    ended.removeAll(online);
+    return edited(
+        edit -> {
+          edit.heldUntil = Map.copyOf(kept);
+          edit.shownOut = joined(shownOut, ended);
+        });
+  }
+
+  public VaultRun withoutShownOut(final UUID player) {
+    return edited(edit -> edit.shownOut = removed(shownOut, player));
+  }
+
   public VaultRun withCutBell(final BlockPos bell) {
     return edited(edit -> edit.cutBells = added(cutBells, bell.toImmutable()));
   }
 
-  public VaultRun withCleanRun(final UUID player) {
-    return edited(edit -> edit.cleanRuns = added(cleanRuns, player));
+  public VaultRun withQuietPrize(final UUID player) {
+    return edited(edit -> edit.quietPrizes = added(quietPrizes, player));
+  }
+
+  public boolean quietRun(final UUID player) {
+    return quietPrizes.contains(player) && clockOf(player).filter(HeistClock::alarmed).isEmpty();
+  }
+
+  public boolean tookTopPrize(final UUID player) {
+    return owesGetaway(player)
+        || quietPrizes.contains(player)
+        || clockOf(player).filter(HeistClock::prizeTaken).isPresent();
   }
 
   public VaultRun withWardSecond(final Collection<UUID> warded) {
@@ -293,15 +383,17 @@ public record VaultRun(
     return added(workedWith.getOrDefault(player, Set.of()), player);
   }
 
-  private VaultRun withCrewRecord(
+  private VaultRun withLaterFields(
       final Map<UUID, Integer> seconds,
       final Map<UUID, Set<UUID>> teams,
-      final Map<UUID, Integer> owed) {
+      final Map<UUID, HeistClock> times,
+      final Set<UUID> out) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
           edit.workedWith = teams;
-          edit.owedCrews = owed;
+          edit.clocks = times;
+          edit.shownOut = out;
         });
   }
 
@@ -315,28 +407,21 @@ public record VaultRun(
     return Math.max(1, (int) earned);
   }
 
-  public Optional<Integer> owedCrewOf(final UUID player) {
-    return Optional.ofNullable(owedCrews.get(player));
-  }
-
-  private Map<UUID, Integer> settledCrews() {
-    final Map<UUID, Integer> settled = new HashMap<>(owedCrews);
-    getawaysOwed.forEach(player -> settled.putIfAbsent(player, crewSize(teamOf(player))));
-    return Map.copyOf(settled);
-  }
-
   public VaultRun rearmed() {
     return edited(
         edit -> {
-          edit.lastRobbedDay = NEVER_ROBBED;
+          edit.clockStartedDay = NEVER_STARTED;
           edit.garrisoned = false;
           edit.sharesTaken = Set.of();
-          edit.owedCrews = settledCrews();
+          edit.getawaysOwed = Set.of();
+          edit.heldUntil = Map.of();
+          edit.shownOut = joined(shownOut, heldUntil.keySet());
+          edit.clocks = Map.of();
           edit.wardSeconds = Map.of();
           edit.workedWith = Map.of();
           edit.boxesLooted = Map.of();
           edit.cutBells = Set.of();
-          edit.cleanRuns = Set.of();
+          edit.quietPrizes = Set.of();
         });
   }
 
@@ -354,6 +439,18 @@ public record VaultRun(
     final Set<T> grown = new HashSet<>(set);
     grown.add(value);
     return Set.copyOf(grown);
+  }
+
+  private static <T> Set<T> joined(final Set<T> set, final Set<T> more) {
+    final Set<T> grown = new HashSet<>(set);
+    grown.addAll(more);
+    return Set.copyOf(grown);
+  }
+
+  private static <T> Map<UUID, T> each(final Map<UUID, T> kept, final UnaryOperator<T> change) {
+    final Map<UUID, T> changed = new HashMap<>(kept);
+    changed.replaceAll((player, value) -> change.apply(value));
+    return Map.copyOf(changed);
   }
 
   private static <T> Set<T> removed(final Set<T> set, final T value) {

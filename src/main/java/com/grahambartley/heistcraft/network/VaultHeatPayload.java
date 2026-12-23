@@ -1,9 +1,9 @@
 package com.grahambartley.heistcraft.network;
 
 import com.grahambartley.heistcraft.HeistCraft;
-import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.QuietRun;
 import java.util.Optional;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -17,7 +17,7 @@ public record VaultHeatPayload(
     int stirring,
     int alarm,
     int failsafe,
-    CleanRun cleanRun,
+    QuietRun quietRun,
     Optional<HeatSource> source,
     int rise)
     implements CustomPayload {
@@ -26,7 +26,7 @@ public record VaultHeatPayload(
       new CustomPayload.Id<>(Identifier.of(HeistCraft.MOD_ID, "vault_heat"));
 
   public static final VaultHeatPayload OUTSIDE =
-      new VaultHeatPayload(false, 0, HeatBand.QUIET, 0, 0, 0, CleanRun.ON, Optional.empty(), 0);
+      new VaultHeatPayload(false, 0, HeatBand.QUIET, 0, 0, 0, QuietRun.ON, Optional.empty(), 0);
 
   public static final PacketCodec<PacketByteBuf, VaultHeatPayload> CODEC =
       PacketCodec.of(VaultHeatPayload::write, VaultHeatPayload::read);
@@ -38,7 +38,7 @@ public record VaultHeatPayload(
     buf.writeVarInt(stirring);
     buf.writeVarInt(alarm);
     buf.writeVarInt(failsafe);
-    buf.writeEnumConstant(cleanRun);
+    buf.writeEnumConstant(quietRun);
     buf.writeOptional(source, PacketByteBuf::writeEnumConstant);
     buf.writeVarInt(rise);
   }
@@ -51,7 +51,7 @@ public record VaultHeatPayload(
         buf.readVarInt(),
         buf.readVarInt(),
         buf.readVarInt(),
-        buf.readEnumConstant(CleanRun.class),
+        buf.readEnumConstant(QuietRun.class),
         buf.readOptional(reader -> reader.readEnumConstant(HeatSource.class)),
         buf.readVarInt());
   }

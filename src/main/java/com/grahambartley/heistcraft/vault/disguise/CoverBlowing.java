@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.disguise;
 
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
+import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
@@ -11,6 +12,8 @@ import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.awareness.api.AwarenessChannel;
 import com.grahambartley.shared.awareness.api.AwarenessEvents;
 import com.grahambartley.shared.awareness.api.Watcher;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -32,6 +35,9 @@ public final class CoverBlowing {
       final ServerWorld world, final VaultSite site, final ServerPlayerEntity player) {
     CoverLedger.of(world).burn(site.key(), player.getUuid());
     final VaultSites sites = VaultSites.of(world);
+    final Set<UUID> crew =
+        Set.copyOf(Crews.of(world.getServer()).roster().membersWith(player.getUuid()));
+    sites.updateRun(site.key(), run -> run.withCoverBlown(crew));
     VaultHeat.raiseToBand(world, sites.latest(site), HeatBand.ALARM, HeatSource.COVER_BLOWN);
     player.sendMessage(Text.translatable(BLOWN_KEY), true);
     CoverSync.refresh(world, sites.latest(site), player);

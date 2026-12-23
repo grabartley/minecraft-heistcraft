@@ -83,6 +83,16 @@ public final class VaultEvents {
                 }
               });
 
+  public static final Event<PlayerAtSite> GOT_AWAY =
+      EventFactory.createArrayBacked(
+          PlayerAtSite.class,
+          listeners ->
+              (world, site, player) -> {
+                for (final PlayerAtSite listener : listeners) {
+                  listener.onPlayerAtSite(world, site, player);
+                }
+              });
+
   public static final Event<PlayerAtSite> DOOR_DRILLED =
       EventFactory.createArrayBacked(
           PlayerAtSite.class,

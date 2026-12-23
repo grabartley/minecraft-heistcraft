@@ -1,7 +1,7 @@
 package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.downed.Downed;
-import com.grahambartley.heistcraft.vault.VaultOccupants;
+import com.grahambartley.heistcraft.vault.clock.HeldPlaces;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,6 +16,6 @@ public abstract class LeavingPlayerMixin {
   private void heistcraft$settleBeforeLeaving(
       final ServerPlayerEntity player, final CallbackInfo ci) {
     Downed.leave(player);
-    VaultOccupants.holdPlace(player);
+    HeldPlaces.leave(player);
   }
 }

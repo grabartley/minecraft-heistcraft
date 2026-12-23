@@ -26,13 +26,17 @@ import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultSocket;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import com.grahambartley.heistcraft.vault.twin.TwinLayout;
+import com.grahambartley.heistcraft.vault.world.Doorstep;
 import com.grahambartley.heistcraft.vault.world.VaultBasin;
 import com.grahambartley.heistcraft.vault.world.VaultStructure;
+import com.grahambartley.heistcraft.vault.world.VaultThreshold;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.HopperBlockEntity;
@@ -55,6 +59,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 public final class VaultStructureGameTest implements FabricGameTest {
@@ -69,6 +74,8 @@ public final class VaultStructureGameTest implements FabricGameTest {
   private static final float BLAST = 10.0f;
   private static final int CHAINS = 8;
   private static final int VAULT_TICKS = 5;
+  private static final int DOORSTEP_REACH = 5;
+  private static final int QUIETLY = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
   private static final int LOCKERS_PER_BARRACKS = 2;
   private static final int MOST_LOCKERS_PER_BARRACKS = 4;
@@ -180,6 +187,7 @@ public final class VaultStructureGameTest implements FabricGameTest {
       final VaultSite site = rig.adoptAll();
       proves(context, spec, site);
       provesItsOwnFittings(context, spec, site);
+      mainDoorLeadsOutside(context, spec, site);
       shortcutsFail(context, site);
     } finally {
       rig.remove();
@@ -304,6 +312,37 @@ public final class VaultStructureGameTest implements FabricGameTest {
         .forEach(
             bell ->
                 context.assertTrue(world.getBlockState(bell).isOf(Blocks.BELL), name + "no bell"));
+  }
+
+  private static void mainDoorLeadsOutside(
+      final TestContext context, final Spec spec, final VaultSite site) {
+    final ServerWorld world = context.getWorld();
+    final Optional<VaultThreshold> door = Doorstep.threshold(world, site);
+    final List<BlockPos> ground = door.map(found -> groundOutside(world, found)).orElse(List.of());
+    ground.forEach(pos -> world.setBlockState(pos, Blocks.STONE.getDefaultState(), QUIETLY));
+    final Optional<BlockPos> doorstep = Doorstep.walkedTo(world, site);
+    ground.forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState(), QUIETLY));
+    final BlockPos from = door.map(VaultThreshold::floor).orElse(site.entrance());
+    context.assertTrue(
+        doorstep
+            .filter(pos -> !site.warded(pos) && pos.isWithinDistance(from, DOORSTEP_REACH))
+            .isPresent(),
+        spec.structure() + " walks out from its main door at " + from + " to " + doorstep);
+    context.assertTrue(
+        world.getTopY(
+                Heightmap.Type.MOTION_BLOCKING,
+                doorstep.orElseThrow().getX(),
+                doorstep.orElseThrow().getZ())
+            <= doorstep.orElseThrow().getY(),
+        spec.structure() + " doorstep " + doorstep + " is under a roof");
+  }
+
+  private static List<BlockPos> groundOutside(final ServerWorld world, final VaultThreshold door) {
+    final BlockPos step = door.floor().offset(door.out());
+    return BlockPos.stream(step.add(-1, 0, -1), step.add(1, 0, 1))
+        .filter(pos -> world.getBlockState(pos).isAir())
+        .map(BlockPos::toImmutable)
+        .toList();
   }
 
   private static void provesItsOwnFittings(

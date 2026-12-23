@@ -10,10 +10,9 @@ import com.grahambartley.heistcraft.crew.CrewViews;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.plan.PlanText;
 import com.grahambartley.heistcraft.vault.VaultEvents;
-import com.grahambartley.heistcraft.vault.disguise.CoverLedger;
-import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.loot.StolenStamp;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.HeistClock;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.site.VaultWay;
@@ -22,6 +21,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -45,16 +46,6 @@ public final class PlanRunTicker {
     ServerTickEvents.END_WORLD_TICK.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_VAULTS);
     ServerTickEvents.END_WORLD_TICK.register(AFTER_VAULTS, PlanRunTicker::tick);
     VaultEvents.EMERALDS_TAKEN.register(PlanRunTicker::took);
-    VaultEvents.BAND_CHANGED.register(
-        (world, site, from, to) -> {
-          if (to.atLeast(HeatBand.ALARM)) {
-            PlanRuns.of(world.getServer())
-                .change(
-                    book ->
-                        book.updateInside(
-                            DimensionKey.of(world, site), visit -> visit.seeing(true, false)));
-          }
-        });
     VaultEvents.ARMED.register(
         (world, site) -> {
           final DimensionKey key = DimensionKey.of(world, site);
@@ -151,6 +142,33 @@ public final class PlanRunTicker {
                                               new PlanVisitor(crew.id(), player.getUuid()),
                                               player))));
     }
+    forgetCasing(world, book);
+  }
+
+  private static void forgetCasing(final ServerWorld world, final PlanRunBook book) {
+    final CrewRoster roster = Crews.of(world.getServer()).roster();
+    for (final DimensionKey key : sitesIn(world, book)) {
+      VaultSites.of(world)
+          .byKey(key.key())
+          .ifPresent(
+              site ->
+                  crewsAt(book, roster, key)
+                      .filter(crew -> !clockStarted(site, crew))
+                      .forEach(crew -> book.forgetCasing(key, crew.id())));
+    }
+  }
+
+  private static boolean clockStarted(final VaultSite site, final Crew crew) {
+    return crew.members().stream().anyMatch(member -> site.run().clockOf(member).isPresent());
+  }
+
+  private static Stream<Crew> crewsAt(
+      final PlanRunBook book, final CrewRoster roster, final DimensionKey key) {
+    return book.visitsTo(key).keySet().stream()
+        .map(PlanVisitor::crew)
+        .distinct()
+        .map(roster::byId)
+        .flatMap(Optional::stream);
   }
 
   private static List<DimensionKey> sitesIn(final ServerWorld world, final PlanRunBook book) {
@@ -187,8 +205,6 @@ public final class PlanRunTicker {
     if (!PlanPresence.inside(site, player)) {
       return;
     }
-    final boolean alarm = site.run().band().atLeast(HeatBand.ALARM);
-    final boolean blown = CoverLedger.of(world).burned(site.key(), player.getUuid());
     final Optional<VaultWay> beside = PlanPresence.wayBeside(world, site, player);
     final boolean outOfDoors = PlanPresence.outOfDoors(world, site, player.getBlockPos());
     final boolean atTheVault = site.warded(player.getBlockPos());
@@ -197,7 +213,7 @@ public final class PlanRunTicker {
         key,
         visitor,
         visit -> {
-          final PlanVisit walked = visit.seeing(alarm, blown).walkedOn(beside, outOfDoors);
+          final PlanVisit walked = visit.walkedOn(beside, outOfDoors);
           return atTheVault ? walked.reachedTheVault() : walked;
         });
   }
@@ -205,11 +221,7 @@ public final class PlanRunTicker {
   private static void settle(final ServerWorld world, final PlanRunBook book) {
     final CrewRoster roster = Crews.of(world.getServer()).roster();
     for (final DimensionKey key : sitesIn(world, book)) {
-      book.visitsTo(key).keySet().stream()
-          .map(PlanVisitor::crew)
-          .distinct()
-          .map(roster::byId)
-          .flatMap(Optional::stream)
+      crewsAt(book, roster, key)
           .forEach(
               crew ->
                   crew.planFor(key)
@@ -247,17 +259,12 @@ public final class PlanRunTicker {
     if (percent == 0) {
       return;
     }
-    final CoverLedger covers = CoverLedger.of(world);
     final PlanVerdict verdict =
         PlanVerdict.of(
             plan.choices(),
-            visits.entrySet().stream()
-                .map(
-                    entry ->
-                        entry
-                            .getValue()
-                            .seeing(false, covers.burned(plan.site().key(), entry.getKey())))
-                .toList());
+            visits.values(),
+            anyClock(world, plan, visits.keySet(), HeistClock::alarmed),
+            anyClock(world, plan, visits.keySet(), HeistClock::coverBlown));
     for (final UUID member : crew.members()) {
       final int bonus =
           verdict == PlanVerdict.FOLLOWED
@@ -269,6 +276,17 @@ public final class PlanRunTicker {
         online.sendMessage(PlanText.verdict(verdict), false);
       }
     }
+  }
+
+  private static boolean anyClock(
+      final ServerWorld world,
+      final CrewPlan plan,
+      final Set<UUID> players,
+      final Predicate<HeistClock> fact) {
+    return VaultSites.of(world).byKey(plan.site().key()).stream()
+        .anyMatch(
+            site ->
+                players.stream().map(site.run()::clockOf).flatMap(Optional::stream).anyMatch(fact));
   }
 
   private static void pay(final ServerWorld world, final PlanRunBook book) {

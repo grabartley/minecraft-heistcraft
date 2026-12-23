@@ -6,7 +6,7 @@
 
 ## Context
 
-Playtesters could not finish a clean run, because any guard that saw them raised heat. A slip cost a little wear and let the player keep forcing the lock, so strain carried little risk. Picks also could not stack, because the game refuses items that are both damageable and stackable.
+Playtesters could not finish a quiet run, because any guard that saw them raised heat. A slip cost a little wear and let the player keep forcing the lock, so strain carried little risk. Picks also could not stack, because the game refuses items that are both damageable and stackable.
 
 ## Decision
 

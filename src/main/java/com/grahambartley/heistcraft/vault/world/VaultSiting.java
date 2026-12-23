@@ -207,6 +207,11 @@ public record VaultSiting(
 
   private record Lifted(StructurePiece piece, ColumnPos outside, int lift) {}
 
+  Optional<VaultThreshold> mainDoor(final List<StructurePiece> pieces) {
+    return entrance.flatMap(
+        door -> pieces.stream().flatMap(piece -> door.on(piece).stream()).findFirst());
+  }
+
   private Optional<Lifted> meetEntrance(final List<StructurePiece> pieces, final Heights heights) {
     for (final StructurePiece piece : pieces) {
       final Optional<VaultThreshold> door = entrance.orElseThrow().on(piece);

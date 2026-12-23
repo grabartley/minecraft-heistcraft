@@ -15,6 +15,7 @@ import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.block.Block;
@@ -48,6 +49,7 @@ import net.minecraft.world.GameMode;
 
 public final class VaultSealGameTest implements FabricGameTest {
 
+  private static final long LONG_AGO = -100L;
   private static final BlockPos OUT_OF_REACH = BlockPos.ORIGIN.north(VaultSite.NEARBY + 1);
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-seal";
@@ -492,7 +494,8 @@ public final class VaultSealGameTest implements FabricGameTest {
     final VaultTestRig rig = rig(context);
     DoorLocks.put(context.getWorld(), rig.door().origin(), rig.lock().toggled());
     VaultSites.of(context.getWorld())
-        .updateRun(rig.site().key(), run -> run.withLastRobbedDay(-100L));
+        .updateRun(
+            rig.site().key(), run -> run.withClocksStarted(List.of(), Set.of(), 0L, LONG_AGO));
     final ServerPlayerEntity player = survivor(context, VaultTestRig.INSIDE);
     context.waitAndRun(
         30,

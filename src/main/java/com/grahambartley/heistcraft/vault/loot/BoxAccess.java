@@ -3,7 +3,7 @@ package com.grahambartley.heistcraft.vault.loot;
 public enum BoxAccess {
   OPEN(null),
   EMPTY_SHELL("heistcraft.deposit_box.no_vault"),
-  NEEDS_CLEAN_RUN("heistcraft.deposit_box.needs_clean_run"),
+  NEEDS_QUIET_RUN("heistcraft.deposit_box.needs_quiet_run"),
   LOCKER_SHUT("heistcraft.deposit_box.locker_shut");
 
   private final String refusalKey;
@@ -29,9 +29,9 @@ public enum BoxAccess {
     if (viewer.retired()) {
       return EMPTY_SHELL;
     }
-    return kind == DepositBoxKind.BONUS && !viewer.cleanRun() ? NEEDS_CLEAN_RUN : OPEN;
+    return kind == DepositBoxKind.BONUS && !viewer.quietRun() ? NEEDS_QUIET_RUN : OPEN;
   }
 
   public record Viewer(
-      boolean ownRoll, boolean exempt, boolean retired, boolean cleanRun, boolean alarmed) {}
+      boolean ownRoll, boolean exempt, boolean retired, boolean quietRun, boolean alarmed) {}
 }

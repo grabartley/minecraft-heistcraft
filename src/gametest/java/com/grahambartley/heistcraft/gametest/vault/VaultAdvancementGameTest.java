@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.DoorLock;
 import com.grahambartley.heistcraft.lock.DoorLocks;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultType;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.deed.DeedRecord;
@@ -61,6 +62,11 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
     player.closeHandledScreen();
   }
 
+  private static void getAway(
+      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
+    VaultEvents.LEFT.invoker().onPlayerAtSite(context.getWorld(), rig.site(), player);
+  }
+
   private static void moveTo(
       final TestContext context, final ServerPlayerEntity player, final BlockPos relative) {
     final BlockPos to = context.getAbsolutePos(relative);
@@ -90,12 +96,14 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void aQuietTopPrizeIsASmoothRun(TestContext context) {
+  public void leavingAfterAQuietTopPrizeIsASmoothRun(TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
     final ServerPlayerEntity player = survivor(context, INSIDE);
 
     loot(context, player, BOX, DepositBoxKind.TOP);
 
+    assertNotEarned(context, player, "smooth_criminal");
+    getAway(context, rig, player);
     assertEarned(context, player, "smooth_criminal");
     assertNotEarned(context, player, "quiet_as_a_mouse");
     rig.finish(player);
@@ -121,6 +129,7 @@ public final class VaultAdvancementGameTest implements FabricGameTest {
     rig.heatTo(ALARM_HEAT);
 
     loot(context, player, BOX, DepositBoxKind.TOP);
+    getAway(context, rig, player);
 
     assertNotEarned(context, player, "quiet_as_a_mouse");
     assertNotEarned(context, player, "smooth_criminal");

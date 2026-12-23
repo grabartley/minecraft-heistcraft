@@ -7,8 +7,8 @@ import com.grahambartley.heistcraft.crew.CrewState;
 import com.grahambartley.heistcraft.network.CoverPayload;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.disguise.CoverState;
-import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.heat.QuietRun;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -31,9 +31,11 @@ public final class VaultHeatHud {
   private static final int ICON_SPACE = 20;
   private static final int MIN_TEXT_WIDTH = 100;
   private static final int PANEL_HEIGHT = 30;
+  private static final int SHORT_PANEL_HEIGHT = 16;
+  private static final int ICON_TOP = 3;
   private static final int BAR_TOP = 11;
   private static final int BAR_HEIGHT = 4;
-  private static final int CLEAN_TOP = 19;
+  private static final int QUIET_TOP = 19;
   private static final int LINE_HEIGHT = 10;
   private static final int LINES_TOP = 8;
   private static final int CREW_TEXT_GAP = 2;
@@ -75,19 +77,19 @@ public final class VaultHeatHud {
     final Text title =
         Text.translatable("heistcraft.hud.heat.band." + reading.band().asString())
             .formatted(titleFormat(reading.band()));
-    final Text clean =
-        Text.translatable("heistcraft.hud.heat.clean." + reading.cleanRun().key())
-            .formatted(cleanFormat(reading.cleanRun()));
+    final Text quiet = quietLine(reading.quietRun());
+    final boolean tall = reading.quietRun().isShown();
+    final int height = tall ? PANEL_HEIGHT : SHORT_PANEL_HEIGHT;
     final int textWidth =
-        Math.max(MIN_TEXT_WIDTH, Math.max(font.getWidth(title), font.getWidth(clean)));
+        Math.max(MIN_TEXT_WIDTH, Math.max(font.getWidth(title), font.getWidth(quiet)));
     final int x = LEFT + READOUT.joltAt(now);
-    TooltipBackgroundRenderer.render(context, x, TOP, ICON_SPACE + textWidth, PANEL_HEIGHT, 0);
-    context.drawItem(icon(reading.band()), x, TOP + 3);
+    TooltipBackgroundRenderer.render(context, x, TOP, ICON_SPACE + textWidth, height, 0);
+    context.drawItem(icon(reading.band()), x, tall ? TOP + ICON_TOP : TOP);
     final int textLeft = x + ICON_SPACE;
     context.drawText(font, title, textLeft, TOP, WHITE, true);
     drawBar(context, reading, textLeft, TOP + BAR_TOP, textWidth);
-    context.drawText(font, clean, textLeft, TOP + CLEAN_TOP, WHITE, true);
-    final int coverBottom = drawCover(context, font, TOP + PANEL_HEIGHT + LINES_TOP);
+    context.drawText(font, quiet, textLeft, TOP + QUIET_TOP, WHITE, true);
+    final int coverBottom = drawCover(context, font, TOP + height + LINES_TOP);
     final int crewBottom = drawCrew(context, font, coverBottom);
     drawLines(context, font, crewBottom, now, counter.getTickDelta(false));
   }
@@ -203,12 +205,17 @@ public final class VaultHeatHud {
     };
   }
 
-  private static Formatting cleanFormat(final CleanRun cleanRun) {
-    return switch (cleanRun) {
-      case ON -> Formatting.GRAY;
-      case SLIPPING -> Formatting.GOLD;
-      case BLOWN -> Formatting.DARK_GRAY;
-      case BANKED -> Formatting.AQUA;
+  private static Text quietLine(final QuietRun quietRun) {
+    return switch (quietRun) {
+      case GONE -> Text.empty();
+      case ON -> quietLine(quietRun, Formatting.GRAY);
+      case SLIPPING -> quietLine(quietRun, Formatting.GOLD);
+      case BANKED -> quietLine(quietRun, Formatting.AQUA);
+      case LOCKERS_OPEN -> quietLine(quietRun, Formatting.YELLOW);
     };
+  }
+
+  private static Text quietLine(final QuietRun quietRun, final Formatting color) {
+    return Text.translatable("heistcraft.hud.heat.quiet." + quietRun.key()).formatted(color);
   }
 }

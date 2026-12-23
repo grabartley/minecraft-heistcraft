@@ -10,8 +10,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 class BoxAccessTest {
 
   private static BoxAccess.Viewer viewer(
-      final boolean rolled, final boolean exempt, final boolean retired, final boolean clean) {
-    return new BoxAccess.Viewer(rolled, exempt, retired, clean, false);
+      final boolean rolled, final boolean exempt, final boolean retired, final boolean quietRun) {
+    return new BoxAccess.Viewer(rolled, exempt, retired, quietRun, false);
   }
 
   private static BoxAccess.Viewer atAlarm(final boolean rolled, final boolean exempt) {
@@ -25,7 +25,7 @@ class BoxAccessTest {
         Arguments.of(
             viewer(false, false, true, false), DepositBoxKind.ORDINARY, BoxAccess.EMPTY_SHELL),
         Arguments.of(
-            viewer(false, false, false, false), DepositBoxKind.BONUS, BoxAccess.NEEDS_CLEAN_RUN),
+            viewer(false, false, false, false), DepositBoxKind.BONUS, BoxAccess.NEEDS_QUIET_RUN),
         Arguments.of(viewer(false, false, false, true), DepositBoxKind.BONUS, BoxAccess.OPEN),
         Arguments.of(viewer(false, true, false, false), DepositBoxKind.BONUS, BoxAccess.OPEN),
         Arguments.of(

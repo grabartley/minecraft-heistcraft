@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import com.grahambartley.heistcraft.config.ServerConfigHolder;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
@@ -95,7 +96,7 @@ public final class DepositBoxOpening {
         ownRoll,
         VaultWards.isExempt(player),
         run.retired(),
-        run.cleanRuns().contains(id),
+        run.quietRun(id),
         run.band().atLeast(HeatBand.ALARM));
   }
 
@@ -113,6 +114,9 @@ public final class DepositBoxOpening {
       final BoxShare share,
       final DepositBoxKind kind,
       final ServerPlayerEntity player) {
+    if (kind != DepositBoxKind.RESCUE) {
+      HeistClocks.start(player.getServerWorld(), box.getPos(), player);
+    }
     player.openHandledScreen(
         new SimpleNamedScreenHandlerFactory(
             (syncId, inventory, viewer) ->

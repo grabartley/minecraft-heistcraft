@@ -42,15 +42,16 @@ public final class GetawayReward {
     if (!GetawayRules.pays(run, id, gotAway)) {
       return;
     }
-    sites.updateRun(site.key(), current -> current.withoutGetaway(id));
+    sites.updateRun(
+        site.key(), current -> current.withoutGetaway(id).withClockStopped(id, world.getTime()));
     final List<ItemStack> haul =
-        GetawayLootRoll.roll(
-            world, player, run.cleanRuns().contains(id), CrewTake.getawayPercent(run, player));
+        GetawayLootRoll.roll(world, player, run.quietRun(id), CrewTake.of(run, player).percent());
     final int emeralds = StolenStamp.emeraldsIn(haul);
     haul.forEach(stack -> player.getInventory().offerOrDrop(stack));
     if (emeralds > 0) {
       VaultEvents.EMERALDS_TAKEN.invoker().onEmeraldsTaken(world, site, player, emeralds);
     }
     GetawayCelebration.celebrate(world, player);
+    VaultEvents.GOT_AWAY.invoker().onPlayerAtSite(world, sites.latest(site), player);
   }
 }

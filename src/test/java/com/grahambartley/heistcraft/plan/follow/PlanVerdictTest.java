@@ -42,8 +42,7 @@ class PlanVerdictTest {
       final boolean alarm,
       final boolean blown,
       final PlanVerdict expected) {
-    assertEquals(
-        expected, PlanVerdict.of(plan(approach), List.of(BY_VENT, BY_VENT.seeing(alarm, blown))));
+    assertEquals(expected, PlanVerdict.of(plan(approach), List.of(BY_VENT, BY_VENT), alarm, blown));
   }
 
   @ParameterizedTest
@@ -52,13 +51,16 @@ class PlanVerdictTest {
   void wrongWay(final Approach approach) {
     final PlanVisit byDoor = inBy(VaultWay.MAIN);
 
-    assertEquals(PlanVerdict.WRONG_WAY, PlanVerdict.of(plan(approach), List.of(BY_VENT, byDoor)));
+    assertEquals(
+        PlanVerdict.WRONG_WAY,
+        PlanVerdict.of(plan(approach), List.of(BY_VENT, byDoor), false, false));
   }
 
   @Test
   @DisplayName("a member never seen at any way in breaks the plan")
   void unseen() {
     assertEquals(
-        PlanVerdict.WRONG_WAY, PlanVerdict.of(plan(Approach.LOUD), List.of(PlanVisit.begun(true))));
+        PlanVerdict.WRONG_WAY,
+        PlanVerdict.of(plan(Approach.LOUD), List.of(PlanVisit.begun(true)), false, false));
   }
 }

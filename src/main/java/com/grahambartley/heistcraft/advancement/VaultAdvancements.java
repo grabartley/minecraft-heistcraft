@@ -36,6 +36,10 @@ public final class VaultAdvancements {
             ModCriteria.MILESTONE.trigger(player, DoorMilestone.VAULT_RETIRED));
     VaultEvents.BOX_TAKEN.register(VaultAdvancements::onBoxTaken);
     VaultEvents.LEFT.register(VaultAdvancements::onLeft);
+    VaultEvents.GOT_AWAY.register(
+        (world, site, player) ->
+            HeistMilestones.ofGetaway(site.run().quietRun(player.getUuid()))
+                .ifPresent(milestone -> ModCriteria.MILESTONE.trigger(player, milestone)));
     VaultEvents.ARMED.register((world, site) -> HeistLedger.of(world).closeAll(site.key()));
     ServerLivingEntityEvents.AFTER_DEATH.register(VaultAdvancements::onDeath);
   }
@@ -48,8 +52,8 @@ public final class VaultAdvancements {
       final boolean topPrize) {
     final VaultType type = VaultTypes.of(world, site.type());
     if (topPrize) {
-      HeistMilestones.ofTopPrize(type, site.run().cleanRuns().contains(player.getUuid()))
-          .forEach(milestone -> ModCriteria.MILESTONE.trigger(player, milestone));
+      HeistMilestones.ofTopPrize(type, site.run().quietPrizes().contains(player.getUuid()))
+          .ifPresent(milestone -> ModCriteria.MILESTONE.trigger(player, milestone));
     }
     type.milestones()
         .everyMetal()

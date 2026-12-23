@@ -5,8 +5,8 @@ import com.grahambartley.heistcraft.config.VaultConfig;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
-import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.QuietRun;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.Optional;
@@ -22,6 +22,9 @@ public final class VaultHeatSync {
     VaultEvents.HEAT_CHANGED.register(VaultHeatSync::onHeatChanged);
     VaultEvents.ENTERED.register(
         (world, site, player) -> send(player, reading(site, player, Optional.empty(), 0)));
+    VaultEvents.BOX_TAKEN.register(
+        (world, site, player, box, topPrize) ->
+            send(player, reading(site, player, Optional.empty(), 0)));
     VaultEvents.LEFT.register((world, site, player) -> send(player, VaultHeatPayload.OUTSIDE));
     VaultEvents.RETIRED.register(
         (world, site) ->
@@ -52,7 +55,7 @@ public final class VaultHeatSync {
         config.heatStirring(),
         config.heatAlarm(),
         config.heatFailsafe(),
-        CleanRun.of(run.band(), run.cleanRuns().contains(player.getUuid())),
+        QuietRun.of(run, player.getUuid()),
         source,
         rise);
   }

@@ -22,10 +22,10 @@ class GetawayRulesTest {
     assertEquals(pays, GetawayRules.pays(run, PLAYER, gotAway));
   }
 
-  @ParameterizedTest(name = "luck {0}, clean {1}, rolled with {2}")
+  @ParameterizedTest(name = "luck {0}, quiet run {1}, rolled with {2}")
   @CsvSource({"0.0,false,0.0", "0.0,true,1.0", "2.0,true,3.0", "-1.0,false,-1.0"})
-  @DisplayName("a clean run rolls the getaway with extra luck")
-  void aCleanRunAddsLuck(final float luck, final boolean clean, final float rolled) {
-    assertEquals(rolled, GetawayRules.luck(luck, clean));
+  @DisplayName("a quiet run rolls the getaway with extra luck")
+  void aQuietRunAddsLuck(final float luck, final boolean quietRun, final float rolled) {
+    assertEquals(rolled, GetawayRules.luck(luck, quietRun));
   }
 }

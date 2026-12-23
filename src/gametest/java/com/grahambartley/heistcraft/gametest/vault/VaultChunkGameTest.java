@@ -27,6 +27,7 @@ import net.minecraft.util.math.ChunkPos;
 
 public final class VaultChunkGameTest implements FabricGameTest {
 
+  private static final long LONG_AGO = -100L;
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-chunks";
   private static final int FAR_CHUNK = 900_000;
@@ -110,7 +111,7 @@ public final class VaultChunkGameTest implements FabricGameTest {
             site.run()
                 .withHeat(70, HeatBand.ALARM)
                 .withFailsafe(VaultRun.NO_FAILSAFE, 0, 0L)
-                .withLastRobbedDay(-100L)));
+                .withClocksStarted(List.of(), Set.of(), 0L, LONG_AGO)));
     VaultRestoration.afterFailsafe(world, site);
     final int walk =
         VaultRestores.of(world).jobs().stream()
@@ -132,7 +133,8 @@ public final class VaultChunkGameTest implements FabricGameTest {
                   .size();
           sites.remove(site.key());
           context.assertTrue(left == walk, "A restore should not run through an alarm");
-          context.assertTrue(run.lastRobbedDay() == -100L, "No re-arm while a restore is open");
+          context.assertTrue(
+              run.clockStartedDay() == LONG_AGO, "No re-arm while a restore is open");
           context.complete();
         });
   }

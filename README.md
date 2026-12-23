@@ -69,7 +69,9 @@ which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
 each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
 heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Carry the top prize out of
-the building and a cut of the haul is yours. Once the alarm rings, the guards' barracks footlockers open too.
+the building and a cut of the haul is yours.
+- **Stay quiet for more.** Take the top prize while the vault is calm, and never set off the alarm, and a bonus box
+opens for you. Raise the alarm, and the guards' barracks footlockers open instead.
 - **Come back later.** A robbed vault locks up and fills again after a while, and you can rob it for the full take. The
 Waystation also lays out its back rooms afresh: where the vault room sits, which rooms stand around it, how many boxes
 there are and where the guards stand.
@@ -244,7 +246,7 @@ straight away with no restart.
 | `waystationRarity`, `customsHouseRarity`, `mintRarity`, `bankRarity`, `deepReserveRarity`, `blackTreasuryRarity` | 100 | The same for one structure, from 25 to 400%, on top of `vaultRarity` |
 | `heatStirring`, `heatAlarm`, `heatFailsafe` | 25, 60, 90 | The heat each stage starts at, from 1 to 100, in that order |
 | `heatResetMinutes` | 5 | Minutes after the last player leaves before a vault falls back to quiet, from 1 to 60 |
-| `disconnectHoldMinutes` | 60 | How long heat holds after you log out, from 0 to 240 minutes |
+| `disconnectHoldMinutes` | 60 | How long your place inside is kept after you log out, from 0 to 240 minutes. After that you come back outside the main door |
 | `sealsPerReserve` | 1 | Seals each player gets from a Deep Reserve, from 1 to 3 |
 | `heatGain` | 100 | How fast heat rises, from 10 to 500% |
 | `heatCooling` | 100 | How fast heat falls, from 0 to 500% |
@@ -252,7 +254,7 @@ straight away with no restart.
 | `failsafesEnabled` | On | Off stops the traps. Bells still ring |
 | `failsafeWarningSeconds` | 30 | The warning before a trap starts, from 5 to 120 seconds |
 | `failsafeLavaDestroysItems` | On | Off moves items caught in failsafe lava to a box only their owner can open |
-| `rearmDays` | 7 | Days until a robbed vault re-arms, from 0 to 100, where 0 never re-arms. It waits until no player is within 32 blocks |
+| `rearmDays` | 7 | Days until a vault re-arms, counted from when the first lock, box or guard was touched, from 0 to 100, where 0 never re-arms. It waits until no player is within 32 blocks |
 | `perPlayerLoot` | On | Off gives each box one shared roll |
 | `vaultLootScale` | 100 | How much vault boxes pay, from 25 to 400% |
 | `drillEnabled` | On | Off stops thermal drills working and stops them being sold |

@@ -16,14 +16,18 @@ public enum PlanVerdict {
     this.key = key;
   }
 
-  public static PlanVerdict of(final PlanChoices plan, final Collection<PlanVisit> visits) {
+  public static PlanVerdict of(
+      final PlanChoices plan,
+      final Collection<PlanVisit> visits,
+      final boolean alarmed,
+      final boolean coverBlown) {
     if (!visits.stream().allMatch(visit -> visit.cameOnlyBy(plan.wayIn()))) {
       return WRONG_WAY;
     }
-    if (plan.approach() == Approach.GHOST && visits.stream().anyMatch(PlanVisit::alarmed)) {
+    if (plan.approach() == Approach.GHOST && alarmed) {
       return ALARM_RAISED;
     }
-    if (plan.approach() == Approach.CON && visits.stream().anyMatch(PlanVisit::coverBlown)) {
+    if (plan.approach() == Approach.CON && coverBlown) {
       return COVER_BLOWN;
     }
     return FOLLOWED;

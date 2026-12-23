@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.minecraft.util.Uuids;
@@ -72,12 +73,18 @@ public final class PlanRunBook {
     visit(site, visitor).ifPresent(visit -> write(site, visitor, change.apply(visit)));
   }
 
-  public void updateInside(final DimensionKey site, final UnaryOperator<PlanVisit> change) {
-    visitsTo(site)
+  public void forgetCasing(final DimensionKey site, final UUID crew) {
+    if (holdsTake(site, crew)) {
+      return;
+    }
+    visitsOf(site, crew)
         .forEach(
-            (visitor, visit) -> {
-              if (visit.present()) {
-                write(site, visitor, change.apply(visit));
+            (player, visit) -> {
+              final PlanVisitor visitor = new PlanVisitor(crew, player);
+              if (visit.inside()) {
+                write(site, visitor, visit.onlyCasedSoFar());
+              } else {
+                forget(site, visitor);
               }
             });
   }
@@ -110,32 +117,26 @@ public final class PlanRunBook {
 
   public Optional<Map<UUID, PlanVisit>> settle(final DimensionKey site, final Crew crew) {
     final Map<UUID, PlanVisit> ours = visitsOf(site, crew.id());
-    if (ours.isEmpty() || anyoneInside(crew, ours)) {
+    if (!holdsTake(site, crew.id())
+        || anyoneInside(crew, ours)
+        || !notBeenIn(site, crew).isEmpty()) {
       return Optional.empty();
     }
-    final boolean tookSomething = holdsTake(site, crew.id());
-    if (tookSomething && !notBeenIn(site, crew).isEmpty()) {
-      return Optional.empty();
-    }
-    startOver(site, crew);
-    return tookSomething
-        ? Optional.of(
-            ours.entrySet().stream()
-                .filter(entry -> entry.getValue().beenIn())
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)))
-        : Optional.empty();
+    ours.forEach((player, visit) -> closeOff(site, crew, player, visit));
+    return Optional.of(
+        ours.entrySet().stream()
+            .filter(entry -> entry.getValue().beenIn())
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
   }
 
-  private void startOver(final DimensionKey site, final Crew crew) {
-    final Map<UUID, PlanVisit> stillThere =
-        visitsOf(site, crew.id()).entrySet().stream()
-            .filter(entry -> crew.has(entry.getKey()) && entry.getValue().inside())
-            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-    if (stillThere.size() < visitsOf(site, crew.id()).size()) {
-      forget(site, crew.id());
+  private void closeOff(
+      final DimensionKey site, final Crew crew, final UUID player, final PlanVisit visit) {
+    final PlanVisitor visitor = new PlanVisitor(crew.id(), player);
+    if (crew.has(player)) {
+      write(site, visitor, visit.settled());
+    } else {
+      forget(site, visitor);
     }
-    stillThere.forEach(
-        (member, visit) -> write(site, new PlanVisitor(crew.id(), member), visit.startedOver()));
   }
 
   public int reward(final DimensionKey site, final UUID player, final int take, final int percent) {
@@ -153,8 +154,16 @@ public final class PlanRunBook {
   }
 
   public void forget(final DimensionKey site, final UUID crew) {
+    forget(site, (PlanVisitor visitor) -> visitor.crew().equals(crew));
+  }
+
+  private void forget(final DimensionKey site, final PlanVisitor gone) {
+    forget(site, gone::equals);
+  }
+
+  private void forget(final DimensionKey site, final Predicate<PlanVisitor> gone) {
     final Map<PlanVisitor, PlanVisit> here = visits.get(site);
-    if (here != null && here.keySet().removeIf(visitor -> visitor.crew().equals(crew))) {
+    if (here != null && here.keySet().removeIf(gone)) {
       changed = true;
       if (here.isEmpty()) {
         visits.remove(site);

@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.lock.pick.Lockpicks;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
+import com.grahambartley.heistcraft.vault.clock.HeistClocks;
 import com.grahambartley.heistcraft.vault.loot.BoxLock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
@@ -80,6 +81,7 @@ public final class TwinKeyholeUse {
     lockedBox(world, pos)
         .ifPresent(
             box -> {
+              HeistClocks.start(world, box, hands);
               show(world, pos, true);
               show(world, TwinLayout.partnerOf(pos, box), true);
               if (world.getBlockEntity(box) instanceof DepositBoxBlockEntity unlocked) {

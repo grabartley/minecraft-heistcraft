@@ -22,7 +22,7 @@ public enum DoorMilestone implements StringIdentifiable {
   BIG_HATCH_PLACED("big_hatch_placed"),
   FELL_THROUGH_HATCH("fell_through_hatch"),
   VAULT_ENTERED("vault_entered"),
-  VAULT_ROBBED_CLEAN("vault_robbed_clean"),
+  VAULT_ROBBED_QUIET("vault_robbed_quiet"),
   VAULT_DOOR_DRILLED("vault_door_drilled"),
   BANK_LEVELS_LOOTED("bank_levels_looted"),
   FLOOD_ESCAPED("flood_escaped"),

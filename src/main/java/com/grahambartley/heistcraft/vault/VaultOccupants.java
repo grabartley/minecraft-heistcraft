@@ -1,6 +1,5 @@
 package com.grahambartley.heistcraft.vault;
 
-import com.grahambartley.heistcraft.config.ServerConfigHolder;
 import com.grahambartley.heistcraft.crew.CrewRoster;
 import com.grahambartley.heistcraft.crew.Crews;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
@@ -15,13 +14,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
 public final class VaultOccupants {
 
-  private static final long TICKS_PER_MINUTE = 1200L;
   private static final Map<DimensionKey, Set<UUID>> OCCUPANTS = new HashMap<>();
 
   private VaultOccupants() {}
@@ -87,20 +86,10 @@ public final class VaultOccupants {
     return worked;
   }
 
-  public static void holdPlace(final ServerPlayerEntity player) {
-    if (!player.isAlive()) {
-      return;
-    }
-    final ServerWorld world = player.getServerWorld();
-    final long hold =
-        ServerConfigHolder.current().vaults().disconnectHoldMinutes() * TICKS_PER_MINUTE;
-    final VaultSites sites = VaultSites.of(world);
-    sites
-        .at(player.getBlockPos())
-        .ifPresent(
-            site ->
-                sites.updateRun(
-                    site.key(),
-                    run -> run.withHeldUntil(player.getUuid(), world.getTime() + hold)));
+  public static void forget(final ServerWorld world, final VaultSite site, final UUID player) {
+    OCCUPANTS.computeIfPresent(
+        DimensionKey.of(world, site),
+        (occupied, inside) ->
+            inside.stream().filter(id -> !id.equals(player)).collect(Collectors.toSet()));
   }
 }

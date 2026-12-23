@@ -293,7 +293,7 @@ public final class VaultLootGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void unseenGreedAddsNoHeatAndACleanTopPrizeOpensTheBonus(TestContext context) {
+  public void unseenGreedAddsNoHeatAndAQuietTopPrizeOpensTheBonus(TestContext context) {
     final VaultTestRig rig = rig(context);
     VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
     VaultLootSupport.place(context, SECOND_BOX, DepositBoxKind.ORDINARY);
@@ -312,14 +312,14 @@ public final class VaultLootGameTest implements FabricGameTest {
         });
     VaultLootSupport.use(context, player, FOURTH_BOX);
     context.assertFalse(
-        VaultLootSupport.isViewing(player), "The bonus box is shut before a clean run");
+        VaultLootSupport.isViewing(player), "The bonus box is shut before a quiet run");
     VaultLootSupport.use(context, player, BOX);
     VaultLootSupport.takeOne(player);
     VaultLootSupport.takeOne(player);
     player.closeHandledScreen();
     context.assertTrue(rig.site().run().heat() == 0, "The first box should be free");
     context.assertTrue(taken.get() == 1, "One box should fire BOX_TAKEN once");
-    context.assertTrue(rig.site().run().lastRobbedDay() >= 0, "The robbery should be dated");
+    context.assertTrue(rig.site().run().clockStartedDay() >= 0, "The run should be dated");
     context.assertTrue(
         rig.site().run().sharesTaken().contains(player.getUuid()), "The share should be recorded");
     VaultLootSupport.use(context, player, SECOND_BOX);
@@ -332,13 +332,13 @@ public final class VaultLootGameTest implements FabricGameTest {
     player.closeHandledScreen();
     context.assertTrue(rig.site().run().band() == HeatBand.QUIET, "An unseen prize stays quiet");
     context.assertTrue(
-        rig.site().run().cleanRuns().contains(player.getUuid()),
+        rig.site().run().quietPrizes().contains(player.getUuid()),
         "Heat is judged as it stood before the prize");
     context.assertTrue(
         rig.site().run().getawaysOwed().contains(player.getUuid()), "The prize is recorded");
     context.assertTrue(prizes.get() == 1, "The top prize should say so on BOX_TAKEN");
     VaultLootSupport.use(context, player, FOURTH_BOX);
-    context.assertTrue(VaultLootSupport.isViewing(player), "A clean run opens the bonus box");
+    context.assertTrue(VaultLootSupport.isViewing(player), "A quiet run opens the bonus box");
     player.closeHandledScreen();
     rig.finish(player);
   }

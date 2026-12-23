@@ -16,8 +16,9 @@ class VaultRunEditTest {
   private static final UUID PRIZE = new UUID(0L, 2L);
   private static final UUID BOX = new UUID(0L, 3L);
   private static final UUID HELD = new UUID(0L, 4L);
-  private static final UUID CLEAN = new UUID(0L, 5L);
+  private static final UUID QUIET = new UUID(0L, 5L);
   private static final UUID WARDED = new UUID(0L, 6L);
+  private static final HeistClock CLOCK = new HeistClock(11L, 12L, false, true, false, true);
   private static final BlockPos BELL = new BlockPos(1, 2, 3);
 
   private static VaultRun distinctRun() {
@@ -37,10 +38,11 @@ class VaultRunEditTest {
         Map.of(BOX, 8),
         Map.of(HELD, 9L),
         Set.of(BELL),
-        Set.of(CLEAN),
+        Set.of(QUIET),
         Map.of(WARDED, 10),
         Map.of(WARDED, Set.of(HELD)),
-        Map.of(PRIZE, 11));
+        Map.of(PRIZE, CLOCK),
+        Set.of(HELD));
   }
 
   @Test
@@ -55,7 +57,7 @@ class VaultRunEditTest {
     assertEquals(4L, run.failsafeAtTick());
     assertEquals(5, run.failsafeStage());
     assertEquals(6L, run.failsafeProgress());
-    assertEquals(7L, run.lastRobbedDay());
+    assertEquals(7L, run.clockStartedDay());
     assertEquals(true, run.retired());
     assertEquals(true, run.garrisoned());
     assertEquals(Set.of(SHARE), run.sharesTaken());
@@ -63,10 +65,11 @@ class VaultRunEditTest {
     assertEquals(Map.of(BOX, 8), run.boxesLooted());
     assertEquals(Map.of(HELD, 9L), run.heldUntil());
     assertEquals(Set.of(BELL), run.cutBells());
-    assertEquals(Set.of(CLEAN), run.cleanRuns());
+    assertEquals(Set.of(QUIET), run.quietPrizes());
     assertEquals(Map.of(WARDED, 10), run.wardSeconds());
     assertEquals(Map.of(WARDED, Set.of(HELD)), run.workedWith());
-    assertEquals(Map.of(PRIZE, 11), run.owedCrews());
+    assertEquals(Map.of(PRIZE, CLOCK), run.clocks());
+    assertEquals(Set.of(HELD), run.shownOut());
   }
 
   @Test
@@ -74,10 +77,10 @@ class VaultRunEditTest {
   void editChangesOnlyItsField() {
     final VaultRunEdit edit = new VaultRunEdit(distinctRun());
 
-    edit.lastRobbedDay = 70L;
+    edit.clockStartedDay = 70L;
 
     final VaultRun run = edit.toRun();
-    assertEquals(70L, run.lastRobbedDay());
+    assertEquals(70L, run.clockStartedDay());
     assertEquals(3L, run.lastInsideTick());
     assertEquals(4L, run.failsafeAtTick());
     assertEquals(6L, run.failsafeProgress());

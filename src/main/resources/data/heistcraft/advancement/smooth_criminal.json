@@ -17,7 +17,7 @@
     "done": {
       "trigger": "heistcraft:milestone",
       "conditions": {
-        "milestone": "vault_robbed_clean"
+        "milestone": "vault_robbed_quiet"
       }
     }
   },

@@ -18,12 +18,10 @@ import com.grahambartley.heistcraft.vault.loot.VaultLootRoll;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
-import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholeBlock;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholes;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
@@ -62,17 +60,6 @@ public final class CrewShareGameTest implements FabricGameTest {
     return ConnectedTestPlayer.join(context).inSurvival().standingAt(context, STAND);
   }
 
-  private static void spendInside(
-      final TestContext context,
-      final VaultTestRig rig,
-      final int seconds,
-      final ServerPlayerEntity... players) {
-    final List<UUID> ids = Stream.of(players).map(ServerPlayerEntity::getUuid).toList();
-    for (int second = 0; second < seconds; second++) {
-      VaultSites.of(context.getWorld()).updateRun(rig.site().key(), run -> run.withWardSecond(ids));
-    }
-  }
-
   private static List<ItemStack> expected(
       final TestContext context,
       final VaultTestRig rig,
@@ -95,7 +82,7 @@ public final class CrewShareGameTest implements FabricGameTest {
     final ServerPlayerEntity leader = survivor(context).player();
     final ServerPlayerEntity member = survivor(context).player();
     CrewTestSupport.crewOf(leader, member);
-    spendInside(context, rig, VaultRun.EARNING_SECONDS, leader, member);
+    rig.spendInside(VaultRun.EARNING_SECONDS, leader, member);
     for (final ServerPlayerEntity player : List.of(leader, member)) {
       VaultLootSupport.use(context, player, BOX);
       context.assertTrue(
@@ -114,8 +101,8 @@ public final class CrewShareGameTest implements FabricGameTest {
     final ServerPlayerEntity leader = survivor(context).player();
     final ConnectedTestPlayer late = survivor(context);
     CrewTestSupport.crewOf(leader, late.player());
-    spendInside(context, rig, VaultRun.EARNING_SECONDS, leader);
-    spendInside(context, rig, VaultRun.EARNING_SECONDS - 1, late.player());
+    rig.spendInside(VaultRun.EARNING_SECONDS, leader);
+    rig.spendInside(VaultRun.EARNING_SECONDS - 1, late.player());
     VaultLootSupport.use(context, late.player(), BOX);
     context.assertFalse(
         VaultLootSupport.isViewing(late.player()), "59 seconds inside is not enough");
@@ -128,7 +115,7 @@ public final class CrewShareGameTest implements FabricGameTest {
             VaultLootSupport.shown(leader), expected(context, rig, leader, CrewTake.FULL_PERCENT)),
         "Only members with a minute inside make the crew bigger");
     leader.closeHandledScreen();
-    spendInside(context, rig, 1, late.player());
+    rig.spendInside(1, late.player());
     VaultLootSupport.use(context, late.player(), BOX);
     context.assertTrue(
         VaultLootSupport.isViewing(late.player()), "A full minute inside opens the box");

@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.grahambartley.heistcraft.network.CoverPayload;
 import com.grahambartley.heistcraft.network.VaultHeatPayload;
 import com.grahambartley.heistcraft.vault.disguise.CoverState;
-import com.grahambartley.heistcraft.vault.heat.CleanRun;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
+import com.grahambartley.heistcraft.vault.heat.QuietRun;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -20,12 +20,12 @@ class HeatReadoutTest {
 
   private static VaultHeatPayload rise(final HeatSource source, final int rise) {
     return new VaultHeatPayload(
-        true, 40, HeatBand.STIRRING, 25, 60, 90, CleanRun.SLIPPING, Optional.of(source), rise);
+        true, 40, HeatBand.STIRRING, 25, 60, 90, QuietRun.SLIPPING, Optional.of(source), rise);
   }
 
   private static VaultHeatPayload cooled() {
     return new VaultHeatPayload(
-        true, 39, HeatBand.STIRRING, 25, 60, 90, CleanRun.SLIPPING, Optional.empty(), -1);
+        true, 39, HeatBand.STIRRING, 25, 60, 90, QuietRun.SLIPPING, Optional.empty(), -1);
   }
 
   @Test

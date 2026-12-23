@@ -18,7 +18,9 @@ import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Stream;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.RegistryKey;
@@ -119,6 +121,13 @@ public final class VaultTestRig {
 
   public void heatTo(final int heat) {
     VaultHeat.setHeat(context.getWorld(), site(), heat);
+  }
+
+  public void spendInside(final int seconds, final ServerPlayerEntity... players) {
+    final List<UUID> ids = Stream.of(players).map(ServerPlayerEntity::getUuid).toList();
+    for (int second = 0; second < seconds; second++) {
+      VaultSites.of(context.getWorld()).updateRun(key, run -> run.withWardSecond(ids));
+    }
   }
 
   public void remove() {

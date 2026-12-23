@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Superseded in part by [ADR 0108](0108-the-heist-clock-judges-the-run.md):** a re-arm ends the visit of a player who logged off inside, so no getaway is owed across a re-arm and no crew is kept for one.
 
 ## Context
 

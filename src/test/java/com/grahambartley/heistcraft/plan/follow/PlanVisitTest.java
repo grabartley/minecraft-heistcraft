@@ -24,8 +24,7 @@ class PlanVisitTest {
   @DisplayName("a visit begins inside with nothing seen and nothing taken")
   void begun() {
     assertEquals(
-        new PlanVisit(true, false, true, NOWHERE, NOWHERE, Set.of(), false, 0, 0, false, false),
-        WALKED_IN);
+        new PlanVisit(true, false, true, NOWHERE, NOWHERE, Set.of(), false, 0, 0), WALKED_IN);
     assertFalse(WALKED_IN.beenIn());
   }
 
@@ -144,30 +143,26 @@ class PlanVisitTest {
   }
 
   @Test
-  @DisplayName("starting over keeps where the player is and drops what they did")
-  void startedOver() {
-    final PlanVisit again =
-        passing(WALKED_IN, VaultWay.VENT)
-            .reachedTheVault()
-            .taking(5)
-            .seeing(true, true)
-            .startedOver();
+  @DisplayName("before the clock starts, coming back out of doors forgets the ways used so far")
+  void onlyCased() {
+    final PlanVisit cased = passing(WALKED_IN, VaultWay.MAIN).walkedOn(NOWHERE, false);
+    assertEquals(cased.reachedTheVault(), cased.reachedTheVault().onlyCasedSoFar());
 
-    assertTrue(again.inside());
-    assertEquals(Optional.of(VaultWay.VENT), again.entry());
-    assertEquals(0, again.emeralds());
-    assertFalse(again.alarmed() || again.coverBlown());
-    assertTrue(again.taking(1).cameOnlyBy(VaultWay.VENT));
+    final PlanVisit inTheYard = cased.reachedTheVault().walkedOn(NOWHERE, true).onlyCasedSoFar();
+    assertTrue(inTheYard.inside());
+    assertFalse(inTheYard.beenIn());
+    assertTrue(
+        passing(inTheYard, VaultWay.VENT).reachedTheVault().taking(5).cameOnlyBy(VaultWay.VENT));
   }
 
   @Test
-  @DisplayName("an alarm or blown cover is never forgotten")
-  void seenStaysSeen() {
-    final PlanVisit seen = WALKED_IN.seeing(true, false).seeing(false, true).seeing(false, false);
+  @DisplayName("a settled visit keeps its ways and drops only the take")
+  void settled() {
+    final PlanVisit out = passing(WALKED_IN, VaultWay.VENT).taking(5).left();
 
-    assertTrue(seen.alarmed());
-    assertTrue(seen.coverBlown());
-    assertFalse(WALKED_IN.seeing(false, false).alarmed());
+    assertEquals(0, out.settled().emeralds());
+    assertTrue(out.settled().cameOnlyBy(VaultWay.VENT));
+    assertTrue(out.settled().beenIn());
   }
 
   @Test

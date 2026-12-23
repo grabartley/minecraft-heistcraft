@@ -21,13 +21,20 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.ReviveHoldPayload;
 import com.grahambartley.heistcraft.vault.VaultTypes;
+import com.grahambartley.heistcraft.vault.bag.LootBagEntity;
+import com.grahambartley.heistcraft.vault.bag.LootBags;
+import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
+import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
@@ -69,7 +76,7 @@ public final class DownedGameTest implements FabricGameTest {
       return new Pair(context, rig, hurt, mate);
     }
 
-    private static ServerPlayerEntity standing(
+    static ServerPlayerEntity standing(
         final TestContext context, final String name, final BlockPos at) {
       return ConnectedTestPlayer.join(context, name).inSurvival().standingAt(context, at).player();
     }
@@ -336,6 +343,159 @@ public final class DownedGameTest implements FabricGameTest {
           context.assertEquals(hurt.getHealth(), Downed.HEALTH, "health after healing");
           context.assertEquals(
               hurt.getInventory().getStack(slot).getCount(), 5, "stones they still carry");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSecondHitAtOnceDoesNotFinishThem(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    pair.at(
+        CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          pair.hurt().timeUntilRegen = 0;
+          pair.kill();
+          pair.assertDown();
+          context.assertEquals(pair.hurt().getHealth(), Downed.HEALTH, "health after both hits");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardStillAttacksADownedPlayer(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    final CountingOrderEntity guard =
+        context.spawnEntity(VaultEnemies.TURNKEY, VaultTestRig.INSIDE.east());
+    guard.setAiDisabled(true);
+    pair.at(CAN_BE_HURT, pair::kill);
+    pair.at(
+        LATER_BLOW,
+        () -> {
+          pair.assertDown();
+          context.assertTrue(guard.canTarget(pair.hurt()), "A guard should pick them as a target");
+          context.assertTrue(guard.tryAttack(pair.hurt()), "A guard's blow should land");
+          context.assertTrue(pair.hurt().getHealth() < Downed.HEALTH, "The blow should hurt");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void theLastOfACrewToFallGoesDownToo(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    pair.at(
+        CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          pair.mate().damage(pair.mate().getDamageSources().generic(), LETHAL);
+          pair.assertDown();
+          context.assertTrue(Downed.isDown(pair.mate()), "The crewmate should be downed as well");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void theKillCommandKillsOutright(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    pair.at(
+        CAN_BE_HURT,
+        () -> {
+          pair.hurt().kill();
+          pair.assertDead("The kill command should not put anyone down");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void leavingAndComingBackDoesNotGetThemUp(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    final int back = CAN_BE_HURT + 10;
+    final AtomicReference<ServerPlayerEntity> returned = new AtomicReference<>();
+    pair.at(CAN_BE_HURT, pair::kill);
+    pair.at(back, () -> returned.set(ConnectedTestPlayer.rejoin(context, pair.hurt()).player()));
+    pair.at(
+        back + 2,
+        () -> {
+          final ServerPlayerEntity hurt = returned.get();
+          context.assertTrue(Downed.isDown(hurt), "They should still be downed");
+          context.assertTrue(
+              Downed.bleeding(hurt).orElseThrow().left() <= BleedOut.TICKS - 10,
+              "The time already spent should still be gone");
+          CrewTestSupport.disband(context.getWorld().getServer(), hurt, pair.mate());
+          pair.rig().finish(hurt, pair.mate());
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void twoCrewmatesRevivingAtOnceGetThemUpOnce(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    final ServerPlayerEntity other =
+        Pair.standing(context, "downed-other", VaultTestRig.INSIDE.east());
+    CrewTestSupport.join(pair.hurt(), other);
+    pair.at(
+        CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          Reviving.hold(pair.mate(), pair.hurt().getId());
+          Reviving.hold(other, pair.hurt().getId());
+        });
+    pair.at(CAN_BE_HURT + ReviveHolds.TICKS - 1, pair::assertDown);
+    pair.at(
+        CAN_BE_HURT + ReviveHolds.TICKS,
+        () -> {
+          context.assertTrue(!Downed.isDown(pair.hurt()), "They should be up");
+          pair.kill();
+        });
+    pair.at(
+        CAN_BE_HURT + ReviveHolds.TICKS + 2,
+        () -> {
+          pair.assertDown();
+          CrewTestSupport.disband(context.getWorld().getServer(), other);
+          ConnectedTestPlayer.leaveWithoutFinishing(context, other);
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerPicksNothingUp(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    final ServerPlayerEntity hurt = pair.hurt();
+    final LootBagEntity bag =
+        LootBagEntity.thrown(context.getWorld(), pair.mate(), new ItemStack(LootBags.item()));
+    final ItemEntity bread =
+        new ItemEntity(
+            context.getWorld(), hurt.getX(), hurt.getY(), hurt.getZ(), new ItemStack(Items.BREAD));
+    bread.resetPickupDelay();
+    pair.at(
+        CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          bag.setPosition(hurt.getPos());
+          context.getWorld().spawnEntity(bag);
+          context.getWorld().spawnEntity(bread);
+          hurt.playerTick();
+          context.assertTrue(hurt.getInventory().isEmpty(), "They should pick nothing up");
+          context.assertTrue(!bag.isRemoved() && !bread.isRemoved(), "Both should still lie there");
+          bag.discard();
+          bread.discard();
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerCannotClimbOrGlide(TestContext context) {
+    final Pair pair = Pair.inside(context);
+    final ServerPlayerEntity hurt = pair.hurt();
+    context.setBlockState(VaultTestRig.INSIDE, Blocks.VINE.getDefaultState());
+    hurt.equipStack(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+    pair.at(
+        CAN_BE_HURT,
+        () -> {
+          context.assertTrue(hurt.isClimbing(), "The vine should be climbable at first");
+          hurt.setOnGround(false);
+          pair.kill();
+          context.assertTrue(!hurt.isClimbing(), "A downed player should not climb");
+          context.assertTrue(!hurt.checkFallFlying(), "A downed player should not glide");
           pair.finish();
         });
   }

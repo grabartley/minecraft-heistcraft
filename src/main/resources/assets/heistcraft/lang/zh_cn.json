@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "计划奖励",
   "heistcraft.config.option.heists.planBonus.description": "全团伙按既定计划行动时，每名成员在所得之外额外获得的奖励，按所得的百分比计算，向上取整到整颗绿宝石。",
   "heistcraft.config.option.heists.downedEnabled": "死亡前先倒地",
-  "heistcraft.config.option.heists.downedEnabled.description": "在金库内，若有团伙成员同在其中，本应死亡的玩家会倒地。倒地者只能爬行，30 秒内无人救起便会失血而死。关闭后会立即死亡。",
+  "heistcraft.config.option.heists.downedEnabled.description": "在金库内，若有团伙成员同在其中，本应死亡的玩家会倒地。倒地者只能爬行，30 秒（打手为 45 秒）内无人救起便会失血而死。关闭后会立即死亡。",
   "heistcraft.config.option.heists.crewShareScale.1": "分成：单人",
   "heistcraft.config.option.heists.crewShareScale.1.description": "单独行动的玩家从每个保管箱和逃脱奖励中获得的份额，以完整收获的百分比表示。",
   "heistcraft.config.option.heists.crewShareScale.2": "分成：2 人团伙",

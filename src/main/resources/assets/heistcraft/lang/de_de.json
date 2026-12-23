@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "Planbonus",
   "heistcraft.config.option.heists.planBonus.description": "Was jedes Crewmitglied zusätzlich zu seiner Beute verdient, wenn die ganze Crew ihren festgelegten Plan einhält, in Prozent dieser Beute. Auf ganze Smaragde aufgerundet.",
   "heistcraft.config.option.heists.downedEnabled": "Zu Boden gehen statt sterben",
-  "heistcraft.config.option.heists.downedEnabled.description": "Wer in einem Tresor sterben würde, geht stattdessen zu Boden, solange ein Crewmitglied mit drin ist. Er kriecht und verblutet nach 30 Sekunden, wenn ihn niemand aus der Crew wiederbelebt. Aus bedeutet sofortiger Tod.",
+  "heistcraft.config.option.heists.downedEnabled.description": "Wer in einem Tresor sterben würde, geht stattdessen zu Boden, solange ein Crewmitglied mit drin ist. Er kriecht und verblutet nach 30 Sekunden, als Schläger nach 45, wenn ihn niemand aus der Crew wiederbelebt. Aus bedeutet sofortiger Tod.",
   "heistcraft.config.option.heists.crewShareScale.1": "Anteil: allein",
   "heistcraft.config.option.heists.crewShareScale.1.description": "Was jemand allein aus jedem Schließfach und für die Flucht bekommt, in Prozent der vollen Beute.",
   "heistcraft.config.option.heists.crewShareScale.2": "Anteil: 2er-Crew",

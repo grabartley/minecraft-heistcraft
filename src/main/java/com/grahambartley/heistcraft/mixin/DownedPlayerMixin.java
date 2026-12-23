@@ -20,6 +20,13 @@ public abstract class DownedPlayerMixin {
     }
   }
 
+  @Inject(method = "checkFallFlying", at = @At("HEAD"), cancellable = true)
+  private void heistcraft$glideNowhere(final CallbackInfoReturnable<Boolean> cir) {
+    if (Downed.isDown((PlayerEntity) (Object) this)) {
+      cir.setReturnValue(false);
+    }
+  }
+
   @Inject(method = "canFoodHeal", at = @At("HEAD"), cancellable = true)
   private void heistcraft$spendNoFoodOnHealing(final CallbackInfoReturnable<Boolean> cir) {
     if (Downed.isDown((PlayerEntity) (Object) this)) {

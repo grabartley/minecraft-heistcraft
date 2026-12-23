@@ -96,7 +96,8 @@ public final class Downed {
 
   private static boolean hasCrewmateInWard(final ServerPlayerEntity player) {
     final ServerWorld world = player.getServerWorld();
-    final Optional<VaultSite> site = wardOf(player);
+    final VaultSites sites = VaultSites.of(world);
+    final Optional<VaultSite> site = sites.wardAt(player.getBlockPos());
     return site.isPresent()
         && Crews.of(world.getServer()).roster().membersWith(player.getUuid()).stream()
             .filter(member -> !member.equals(player.getUuid()))
@@ -106,15 +107,10 @@ public final class Downed {
                     mate instanceof ServerPlayerEntity beside
                         && beside.isAlive()
                         && !VaultWards.isExempt(beside)
-                        && wardOf(beside)
+                        && sites
+                            .wardAt(beside.getBlockPos())
                             .filter(ward -> ward.key() == site.get().key())
                             .isPresent());
-  }
-
-  private static Optional<VaultSite> wardOf(final ServerPlayerEntity player) {
-    return VaultSites.of(player.getServerWorld())
-        .activeAt(player.getBlockPos())
-        .filter(site -> site.warded(player.getBlockPos()));
   }
 
   private static void goDown(final ServerPlayerEntity player, final Entity attacker) {

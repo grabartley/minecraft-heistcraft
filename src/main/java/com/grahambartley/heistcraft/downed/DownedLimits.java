@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.downed;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.thrown.RecoverablePropEntity;
 import com.grahambartley.shared.gore.api.GoreEvents;
 import com.grahambartley.shared.guns.api.GunEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -59,7 +60,8 @@ public final class DownedLimits {
     return Downed.isDown(player)
         && (touched instanceof ItemEntity
             || touched instanceof ExperienceOrbEntity
-            || touched instanceof PersistentProjectileEntity);
+            || touched instanceof PersistentProjectileEntity
+            || touched instanceof RecoverablePropEntity);
   }
 
   private static ActionResult refused(final PlayerEntity player) {

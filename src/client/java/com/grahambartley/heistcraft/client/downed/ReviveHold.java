@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.client.downed;
 
 import com.grahambartley.heistcraft.client.body.InteractHeld;
+import com.grahambartley.heistcraft.client.body.UsePress;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.downed.DownedLimits;
@@ -22,6 +23,7 @@ import net.minecraft.util.ActionResult;
 public final class ReviveHold {
 
   private static final HoldReports REPORTS = new HoldReports();
+  private static final UsePress USE = new UsePress();
 
   private ReviveHold() {}
 
@@ -38,6 +40,18 @@ public final class ReviveHold {
     return client.player != null && canRevive(client.player, client.targetedEntity)
         ? Optional.of((PlayerEntity) client.targetedEntity)
         : Optional.empty();
+  }
+
+  public static boolean takesUse(final MinecraftClient client) {
+    if (client.player == null || holdsGun(client.player)) {
+      return false;
+    }
+    USE.observe(false, client.options.useKey.isPressed());
+    if (aimedAt(client).isPresent()) {
+      USE.spend();
+      return false;
+    }
+    return USE.spent();
   }
 
   public static String key(final PlayerEntity player) {
@@ -58,6 +72,7 @@ public final class ReviveHold {
     if (player == null) {
       return;
     }
+    USE.observe(false, client.options.useKey.isPressed());
     final int target =
         held(client, player)
             ? aimedAt(client).map(Entity::getId).orElse(ReviveHoldPayload.NOBODY)

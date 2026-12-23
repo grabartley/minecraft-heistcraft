@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -79,9 +81,15 @@ public final class ShotNoise {
   }
 
   private static HeatSource sourceOf(final ServerWorld world, final GunEvents.Shot shot) {
+    final ItemStack gun = firedFrom(shot);
     return sourceOf(
-        Gunsmithing.firearmOf(shot.gun().getItem()),
-        GunInfo.of(world, shot.gun()).map(GunInfo::hands));
+        Gunsmithing.firearmOf(gun.getItem()), GunInfo.of(world, gun).map(GunInfo::hands));
+  }
+
+  private static ItemStack firedFrom(final GunEvents.Shot shot) {
+    return shot.gun().isEmpty() && shot.projectile() instanceof PersistentProjectileEntity bullet
+        ? bullet.getWeaponStack()
+        : shot.gun();
   }
 
   private static boolean suppressed(final GunEvents.Shot shot) {

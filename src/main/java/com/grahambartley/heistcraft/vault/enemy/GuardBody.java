@@ -42,6 +42,7 @@ public final class GuardBody {
   }
 
   public void pickUp(final ServerPlayerEntity player) {
+    guard.stopRiding();
     carrier = player;
     guard.noClip = true;
     guard.setCarrierId(player.getId());

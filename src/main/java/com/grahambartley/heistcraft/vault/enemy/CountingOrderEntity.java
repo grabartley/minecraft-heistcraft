@@ -426,7 +426,10 @@ public abstract class CountingOrderEntity extends IllagerEntity {
   }
 
   private void standDownWhenDue() {
-    if (posting != null && age % TICKS_PER_SECOND == 0 && posting.standsDown(site())) {
+    if (posting == null || age % TICKS_PER_SECOND != 0) {
+      return;
+    }
+    if (isLying() ? posting.isOver(site()) : posting.standsDown(site())) {
       discard();
     }
   }

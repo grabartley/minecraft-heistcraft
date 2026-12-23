@@ -7,6 +7,8 @@ import com.grahambartley.shared.animation.api.Clip;
 import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.ClipPlay;
 import com.grahambartley.shared.animation.api.PlayerClips;
+import com.grahambartley.shared.guns.api.GunItem;
+import com.grahambartley.shared.guns.api.GunKeyNames;
 import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.HashMap;
 import java.util.List;
@@ -85,7 +87,13 @@ public final class BodyCarrying {
     }
     if (!player.isSneaking()) {
       if (player instanceof ServerPlayerEntity) {
-        player.sendMessage(hint("heistcraft.body.pick_up"), true);
+        player.sendMessage(
+            hint(
+                "heistcraft.body.pick_up",
+                player.getMainHandStack().getItem() instanceof GunItem
+                    ? GunKeyNames.INTERACT
+                    : GunKeyNames.USE),
+            true);
       }
       return ActionResult.PASS;
     }
@@ -106,7 +114,7 @@ public final class BodyCarrying {
         player, ClipPlay.held(CARRY, ClipChannel.POSE).blending(BLEND_TICKS, BLEND_TICKS));
     player.playSoundToPlayer(
         SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), player.getSoundCategory(), 0.8f, 0.7f);
-    player.sendMessage(hint("heistcraft.body.put_down"), true);
+    player.sendMessage(hint("heistcraft.body.put_down", GunKeyNames.USE), true);
   }
 
   public static void putDown(final ServerPlayerEntity player) {
@@ -139,7 +147,7 @@ public final class BodyCarrying {
     return isCarrying(player) ? ActionResult.FAIL : ActionResult.PASS;
   }
 
-  private static Text hint(final String key) {
-    return Text.translatable(key, Text.keybind("key.use"));
+  private static Text hint(final String key, final String button) {
+    return Text.translatable(key, Text.keybind(button));
   }
 }

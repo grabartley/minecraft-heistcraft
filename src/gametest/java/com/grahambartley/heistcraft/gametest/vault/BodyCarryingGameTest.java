@@ -5,6 +5,7 @@ import static com.grahambartley.heistcraft.gametest.vault.VaultEnemySupport.stat
 
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.lock.LockMetal;
+import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.body.BodyState;
@@ -20,6 +21,7 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
@@ -42,6 +44,8 @@ public final class BodyCarryingGameTest implements FabricGameTest {
   private static final String BATCH = "body-carrying";
   private static final int LIMIT = 100;
   private static final int SOON = 25;
+  private static final int SHORT_SLEEP = 10;
+  private static final int LONG_SLEEP = 1000;
   private static final float FACING_THE_MIDDLE = 90.0f;
   private static final BlockPos LEFT = new BlockPos(1, 1, 2);
   private static final BlockPos MIDDLE = new BlockPos(4, 1, 2);
@@ -247,5 +251,79 @@ public final class BodyCarryingGameTest implements FabricGameTest {
 
   private static boolean hidden(final TestContext context, final CountingOrderEntity body) {
     return HidingPlace.hides(context.getWorld(), HidingPlace.cellOf(body));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aSquadGuardLiesThereUntilHeWakes(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
+    guard.setAiDisabled(true);
+    guard.callOut();
+    Stuns.knockOut(guard, LONG_SLEEP);
+    VaultSites.of(context.getWorld())
+        .update(rig.site().key(), site -> site.withShift(site.shift().nextAlarm()));
+    context.waitAndRun(
+        SOON,
+        () -> {
+          context.assertFalse(guard.isRemoved(), "He should still be lying there");
+          rig.finish();
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGuardWhoWakesFreesHisCarrier(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context, LEFT);
+    final CountingOrderEntity guard = stationed(context, rig, VaultEnemies.TURNKEY, MIDDLE);
+    guard.setAiDisabled(true);
+    Stuns.knockOut(guard, SHORT_SLEEP);
+    when(
+        context,
+        SHORT_SLEEP,
+        guard::isLying,
+        "A knocked out guard should lie down",
+        () -> {
+          BodyCarrying.pickUp(player, guard);
+          when(
+              context,
+              SOON,
+              () -> !guard.isLying(),
+              "He should wake",
+              () -> {
+                context.assertFalse(guard.isCarried(), "He should be on his own feet");
+                context.assertFalse(BodyCarrying.isCarrying(player), "The player should be free");
+                rig.finish(player);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBodyIsLiftedOutOfACart(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context, LEFT);
+    final CountingOrderEntity body = body(context, rig);
+    body.startRiding(context.spawnEntity(EntityType.MINECART, MIDDLE), true);
+    BodyCarrying.pickUp(player, body);
+    context.assertFalse(body.hasVehicle(), "The body should leave the cart");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aBodyGoesWhereThePlayerLooksUnlessThereIsNoRoom(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context, MIDDLE);
+    final CountingOrderEntity body = body(context, rig);
+    final BlockPos beside = context.getAbsolutePos(MIDDLE.east(2));
+    BodyCarrying.pickUp(player, body);
+    player.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, Vec3d.ofBottomCenter(beside));
+    BodyCarrying.putDown(player);
+    context.assertEquals(body.getBlockPos(), beside, "where a body is put down");
+    BodyCarrying.pickUp(player, body);
+    context.setBlockState(MIDDLE.east(), Blocks.STONE);
+    context.setBlockState(MIDDLE.east().up(), Blocks.STONE);
+    BodyCarrying.putDown(player);
+    context.assertTrue(
+        context.getWorld().isSpaceEmpty(body), "A body should never be put inside a block");
+    rig.finish(player);
   }
 }

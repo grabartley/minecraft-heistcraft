@@ -29,10 +29,11 @@ public record VaultPosting(long site, VaultShift shift, boolean calledOut) {
   }
 
   public boolean standsDown(final Optional<VaultSite> home) {
-    return home.map(found -> !found.active() || isStale(found.shift())).orElse(true);
+    return isOver(home)
+        || calledOut && home.filter(found -> found.shift().alarm() != shift.alarm()).isPresent();
   }
 
-  private boolean isStale(final VaultShift current) {
-    return current.armed() != shift.armed() || (calledOut && current.alarm() != shift.alarm());
+  public boolean isOver(final Optional<VaultSite> home) {
+    return home.filter(found -> found.active() && found.shift().armed() == shift.armed()).isEmpty();
   }
 }

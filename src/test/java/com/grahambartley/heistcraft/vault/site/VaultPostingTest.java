@@ -45,6 +45,16 @@ class VaultPostingTest {
   }
 
   @Test
+  @DisplayName("a posting is over when the vault re-arms or closes, not when an alarm ends")
+  void overOnlyWithTheVault() {
+    final VaultPosting posting = VaultPosting.calledOutAt(SITE);
+    assertFalse(posting.isOver(Optional.of(SITE.withShift(SITE.shift().nextAlarm()))));
+    assertTrue(posting.isOver(Optional.of(SITE.withShift(SITE.shift().nextArming()))));
+    assertTrue(posting.isOver(Optional.of(SITE.withRun(SITE.run().asRetired()))));
+    assertTrue(posting.isOver(Optional.empty()));
+  }
+
+  @Test
   @DisplayName("nobody stays at a site that is retired or gone")
   void aRetiredOrMissingSiteStandsEveryoneDown() {
     final VaultPosting posting = VaultPosting.at(SITE);

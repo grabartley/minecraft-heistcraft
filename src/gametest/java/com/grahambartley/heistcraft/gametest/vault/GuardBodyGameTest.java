@@ -11,7 +11,6 @@ import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.body.BloodTraces;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.body.BodyState;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
@@ -27,7 +26,9 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -38,6 +39,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 
 public final class GuardBodyGameTest implements FabricGameTest {
@@ -89,6 +91,12 @@ public final class GuardBodyGameTest implements FabricGameTest {
     return guard;
   }
 
+  private static ItemStack suppressedPistol() {
+    final ItemStack gun = FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL);
+    gun.set(DataComponentTypes.CUSTOM_NAME, Text.literal(SUPPRESSED));
+    return gun;
+  }
+
   private static int heat(final VaultTestRig rig) {
     return rig.site().run().heat();
   }
@@ -131,9 +139,7 @@ public final class GuardBodyGameTest implements FabricGameTest {
     final CountingOrderEntity far = guard(context, rig, RIGHT);
     near.setHeadYaw(-FACING_THE_MIDDLE);
     far.setHeadYaw(-FACING_THE_MIDDLE);
-    final ItemStack gun = FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL);
-    gun.set(DataComponentTypes.CUSTOM_NAME, Text.literal(SUPPRESSED));
-    player.setStackInHand(Hand.MAIN_HAND, gun);
+    player.setStackInHand(Hand.MAIN_HAND, suppressedPistol());
     player.setPitch(-90.0f);
     context.assertEquals(
         GunShooting.fire(context.getWorld(), player, Hand.MAIN_HAND, 0.0f, null),
@@ -142,6 +148,20 @@ public final class GuardBodyGameTest implements FabricGameTest {
     context.assertEquals(heat(rig), 0, "heat from a suppressed shot");
     context.assertTrue(GuardLures.of(near).isPresent(), "A guard in earshot should come");
     context.assertTrue(GuardLures.of(far).isEmpty(), "A guard out of earshot should not");
+    rig.finish(player);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aGunThatBreaksIsAsLoudAsItWas(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final ServerPlayerEntity player = player(context, LEFT);
+    final ItemStack gun = FirearmTestSupport.loaded(Firearm.SERVICE_PISTOL);
+    gun.setDamage(gun.getMaxDamage() - 1);
+    player.setStackInHand(Hand.MAIN_HAND, gun);
+    player.setPitch(-90.0f);
+    GunShooting.fire(context.getWorld(), player, Hand.MAIN_HAND, 0.0f, null);
+    context.assertTrue(player.getMainHandStack().isEmpty(), "The last shot should break the gun");
+    context.assertEquals(heat(rig), 10, "heat from a pistol's last shot");
     rig.finish(player);
   }
 
@@ -299,14 +319,25 @@ public final class GuardBodyGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void freshBloodStirsAGuardWhoSeesIt(final TestContext context) {
     final VaultTestRig rig = rig(context);
-    final ServerPlayerEntity player = player(context, MIDDLE);
-    guard(context, rig, RIGHT);
-    BloodTraces.spill(player);
+    final ServerPlayerEntity player = player(context, LEFT);
+    final CowEntity victim = context.spawnEntity(EntityType.COW, MIDDLE);
+    victim.setAiDisabled(true);
+    FirearmTestSupport.fireAt(context, player, suppressedPistol(), victim, FirearmTestSupport.BODY);
     when(
         context,
         SEARCH_TICKS,
-        () -> rig.site().run().band().atLeast(HeatBand.STIRRING),
-        "A guard who sees fresh blood should raise heat to stirring",
-        () -> rig.finish(player));
+        () -> victim.getHealth() < victim.getMaxHealth(),
+        "The bullet should hit",
+        () -> {
+          player.changeGameMode(GameMode.SPECTATOR);
+          context.assertEquals(heat(rig), 0, "heat before anyone sees the blood");
+          guard(context, rig, RIGHT);
+          when(
+              context,
+              SEARCH_TICKS,
+              () -> rig.site().run().band().atLeast(HeatBand.STIRRING),
+              "A guard who sees fresh blood should raise heat to stirring",
+              () -> rig.finish(player));
+        });
   }
 }

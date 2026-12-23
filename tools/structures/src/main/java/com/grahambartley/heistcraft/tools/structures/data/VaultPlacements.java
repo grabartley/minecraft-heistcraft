@@ -242,6 +242,7 @@ final class VaultPlacements {
         "deep_reserve",
         object(
             "deposit_boxes", 6,
+            "box_rolls", object("min", 8, "max", 11),
             "metals", array("diamond"),
             "switches", "deep_reserve",
             "survey", object("kit_emeralds", 28, "fence", fence(3, 44)),

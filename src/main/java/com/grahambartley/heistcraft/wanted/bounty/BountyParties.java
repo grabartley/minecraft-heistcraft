@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.StreamSupport;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.Entity;
@@ -56,6 +57,18 @@ public final class BountyParties {
               && reason != null
               && reason.shouldDestroy()) {
             member.bountyParty().ifPresent(id -> leave(world.getServer(), id, member.getUuid()));
+          }
+        });
+    ServerLivingEntityEvents.AFTER_DEATH.register(
+        (entity, source) -> {
+          if (entity instanceof CountingOrderEntity member) {
+            member
+                .bountyParty()
+                .ifPresent(
+                    id -> {
+                      leave(member.getServer(), id, member.getUuid());
+                      member.leaveBountyParty();
+                    });
           }
         });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> STRAGGLERS.clear());

@@ -38,5 +38,15 @@
     "0.0": [
       "coin_scatter"
     ]
+  },
+  "knocked_out": {
+    "0.7": [
+      "coin_clink"
+    ]
+  },
+  "sleeping": {
+    "1.5": [
+      "coin_clink"
+    ]
   }
 }

@@ -182,6 +182,7 @@ public final class AuditorEntity extends CountingOrderEntity {
   @Override
   public void onDeath(final DamageSource source) {
     super.onDeath(source);
+    bar.clearPlayers();
     if (getWorld() instanceof ServerWorld world) {
       site().ifPresent(site -> settle(world, site));
     }

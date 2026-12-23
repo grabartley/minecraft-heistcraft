@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.vault.body.BodyState;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
@@ -9,8 +10,11 @@ public final class ClipChooser {
   private ClipChooser() {}
 
   public static Set<EnemyClip> playing(final EnemyCues cues, final Optional<EnemyClip> gesture) {
-    if (cues.dead()) {
-      return EnumSet.of(EnemyClip.DEATH);
+    if (cues.carried()) {
+      return EnumSet.of(EnemyClip.CARRIED);
+    }
+    if (cues.body().lying()) {
+      return EnumSet.of(lying(cues.body()));
     }
     final Set<EnemyClip> playing = EnumSet.noneOf(EnemyClip.class);
     if (cues.moving()) {
@@ -33,5 +37,13 @@ public final class ClipChooser {
       playing.add(EnemyClip.HIT);
     }
     return playing;
+  }
+
+  private static EnemyClip lying(final BodyState body) {
+    return switch (body) {
+      case DEAD -> EnemyClip.DEATH;
+      case KNOCKED_OUT -> EnemyClip.KNOCKED_OUT;
+      default -> EnemyClip.SLEEPING;
+    };
   }
 }

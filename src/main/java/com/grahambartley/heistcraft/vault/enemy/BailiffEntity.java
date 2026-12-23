@@ -76,13 +76,16 @@ public final class BailiffEntity extends CountingOrderEntity {
     final float yaw = prevBodyYaw;
     final float head = prevHeadYaw;
     super.tick();
+    if (isLying()) {
+      return;
+    }
     bodyYaw = MathHelper.stepUnwrappedAngleTowards(yaw, bodyYaw, TURN_PER_TICK);
     headYaw = MathHelper.stepUnwrappedAngleTowards(head, headYaw, TURN_PER_TICK);
     setYaw(bodyYaw);
   }
 
   public boolean isShieldUp() {
-    return getWorld().getTime() >= shieldDownUntil;
+    return !isLying() && getWorld().getTime() >= shieldDownUntil;
   }
 
   @Override

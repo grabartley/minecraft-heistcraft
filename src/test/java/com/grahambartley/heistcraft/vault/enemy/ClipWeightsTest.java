@@ -43,4 +43,13 @@ class ClipWeightsTest {
     tick(weights, NOTHING, 4);
     assertTrue(weights.isSilent(EnemyClip.WALK));
   }
+
+  @Test
+  void aGuardGetsUpSlowerThanAClipFades() {
+    final ClipWeights weights = new ClipWeights();
+    weights.settle(EnumSet.of(EnemyClip.SLEEPING));
+    tick(weights, WALKING, 5);
+    assertEquals(0.5f, weights.at(EnemyClip.SLEEPING, 1.0f), CLOSE);
+    assertEquals(1.0f, weights.at(EnemyClip.WALK, 1.0f), CLOSE);
+  }
 }

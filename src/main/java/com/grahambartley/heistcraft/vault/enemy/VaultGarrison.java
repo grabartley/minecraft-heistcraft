@@ -92,7 +92,8 @@ public final class VaultGarrison {
   private static void onBandChanged(
       final ServerWorld world, final VaultSite site, final HeatBand from, final HeatBand to) {
     if (to == HeatBand.QUIET) {
-      dismiss(world, site, guard -> guard.getCommandTags().contains(CALLED_OUT));
+      dismiss(
+          world, site, guard -> !guard.isLying() && guard.getCommandTags().contains(CALLED_OUT));
     }
     if (!to.atLeast(HeatBand.ALARM) || from.atLeast(HeatBand.ALARM)) {
       return;

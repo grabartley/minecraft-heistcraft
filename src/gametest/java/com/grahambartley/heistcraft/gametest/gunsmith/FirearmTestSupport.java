@@ -44,6 +44,7 @@ public final class FirearmTestSupport {
                     .with(GunStat.AIMED_SPREAD, 0.0)
                     .with(GunStat.HIP_SPREAD, 0.0)
                     .with(GunStat.MOVING_SPREAD, 0.0)
+                    .with(GunStat.CONE, 0.0)
                 : stats);
   }
 

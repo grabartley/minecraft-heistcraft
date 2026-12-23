@@ -47,7 +47,7 @@ loom {
 }
 
 dependencies {
-	['guns', 'controls', 'awareness', 'config', 'chunks', 'gore'].each { module ->
+	['guns', 'controls', 'awareness', 'config', 'chunks', 'gore', 'animation'].each { module ->
 		modImplementation "com.grahambartley.shared:${module}:${project.shared_version}"
 		include "com.grahambartley.shared:${module}:${project.shared_version}"
 	}

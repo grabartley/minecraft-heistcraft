@@ -4,6 +4,11 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"AdvancementExperienceMixin",
+		"BlastNoiseMixin",
+		"CarryingDropMixin",
+		"CarryingHandsMixin",
+		"CarryingRideMixin",
+		"CarryingSprintMixin",
 		"ChorusFruitWardMixin",
 		"ChunkRegionVaultGuardMixin",
 		"DoorOpeningMixin",

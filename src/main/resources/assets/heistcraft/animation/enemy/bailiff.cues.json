@@ -8,5 +8,15 @@
       "heavy_step",
       "armour_clank"
     ]
+  },
+  "knocked_out": {
+    "0.7": [
+      "armour_clank"
+    ]
+  },
+  "sleeping": {
+    "1.5": [
+      "armour_clank"
+    ]
   }
 }

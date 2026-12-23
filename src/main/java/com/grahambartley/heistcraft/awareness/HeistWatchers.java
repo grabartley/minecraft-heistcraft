@@ -55,6 +55,7 @@ public final class HeistWatchers {
     AwarenessScan.register();
     Provocations.register();
     StunEvents.SLEPT.register(HeistWatchers::forget);
+    StunEvents.KNOCKED_OUT.register(HeistWatchers::forget);
     StunEvents.BLINDED.register(HeistWatchers::blinded);
     AwarenessEvents.WATCHER_REMOVED.register(CrimeLog.shared()::forget);
   }
@@ -91,10 +92,7 @@ public final class HeistWatchers {
 
   public static double rangeOf(final LivingEntity watcher, final ServerPlayerEntity player) {
     final double base =
-        watcher instanceof CountingOrderEntity
-                && SightRange.nightOutdoors(watcher.getWorld(), watcher.getEyePos())
-            ? SightRange.NIGHT
-            : SightRange.FULL;
+        watcher instanceof CountingOrderEntity guard ? GuardSight.rangeOf(guard) : SightRange.FULL;
     return SightRange.of(base, player);
   }
 

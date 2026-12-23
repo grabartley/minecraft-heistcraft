@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.stun;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.shared.guns.api.GunEvents;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -25,9 +26,11 @@ public final class Stuns {
   private static final int SEDATED_MOB_TICKS = 1200;
   private static final int SEDATED_PLAYER_TICKS = 100;
   private static final int SLOWNESS_IV = 3;
+  public static final int SUBDUED_TICKS = 2400;
 
   private static volatile AttachmentType<Long> asleepUntil;
   private static volatile AttachmentType<Long> blindUntil;
+  private static volatile AttachmentType<Long> knockedOutUntil;
 
   private Stuns() {}
 
@@ -37,6 +40,13 @@ public final class Stuns {
     }
     asleepUntil = clock("asleep_until");
     blindUntil = clock("blind_until");
+    knockedOutUntil = clock("knocked_out_until");
+    GunEvents.SUBDUED.register(
+        (target, source) -> {
+          if (target instanceof MobEntity mob) {
+            knockOut(mob, SUBDUED_TICKS);
+          }
+        });
   }
 
   public static boolean sleep(final MobEntity mob, final int ticks) {
@@ -47,6 +57,19 @@ public final class Stuns {
     hold(mob);
     if (!mob.getWorld().isClient) {
       StunEvents.SLEPT.invoker().onStunned(mob);
+    }
+    return true;
+  }
+
+  public static boolean knockOut(final MobEntity mob, final int ticks) {
+    if (isBoss(mob)) {
+      return false;
+    }
+    final boolean already = isKnockedOut(mob);
+    stamp(mob, require(knockedOutUntil), ticks);
+    hold(mob);
+    if (!already && !mob.getWorld().isClient) {
+      StunEvents.KNOCKED_OUT.invoker().onStunned(mob);
     }
     return true;
   }
@@ -78,6 +101,14 @@ public final class Stuns {
     return active(entity, asleepUntil);
   }
 
+  public static boolean isKnockedOut(final Entity entity) {
+    return active(entity, knockedOutUntil);
+  }
+
+  public static boolean isOut(final Entity entity) {
+    return isAsleep(entity) || isKnockedOut(entity);
+  }
+
   public static boolean isBlind(final Entity entity) {
     return active(entity, blindUntil);
   }
@@ -91,7 +122,7 @@ public final class Stuns {
   }
 
   public static boolean seesNothing(final Entity entity) {
-    return isAsleep(entity) || isBlind(entity);
+    return isOut(entity) || isBlind(entity);
   }
 
   public static void hold(final MobEntity mob) {

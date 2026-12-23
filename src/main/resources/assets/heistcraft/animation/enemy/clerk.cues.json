@@ -28,5 +28,15 @@
     "0.0": [
       "paper_scatter"
     ]
+  },
+  "knocked_out": {
+    "0.7": [
+      "paper_rustle"
+    ]
+  },
+  "sleeping": {
+    "1.5": [
+      "paper_rustle"
+    ]
   }
 }

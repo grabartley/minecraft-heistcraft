@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft;
 
 import com.grahambartley.heistcraft.block.entity.ModBlockEntities;
 import com.grahambartley.heistcraft.camouflage.CamouflageAppearance;
+import com.grahambartley.heistcraft.client.body.BodyHandling;
 import com.grahambartley.heistcraft.client.camouflage.CamouflageModels;
 import com.grahambartley.heistcraft.client.camouflage.CamouflageTints;
 import com.grahambartley.heistcraft.client.camouflage.ClientCamouflage;
@@ -118,6 +119,7 @@ public class HeistCraftClient implements ClientModInitializer {
     BlockEntityRendererFactories.register(VaultAlarmBlocks.lampEntity(), VaultLampRenderer::new);
     VaultSiren.register();
     CrewClient.register();
+    BodyHandling.register();
     MarkedGuards.register();
     BlueprintViewer.install(
         hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));

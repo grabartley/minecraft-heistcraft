@@ -240,4 +240,17 @@ public final class BountyPartyGameTest implements FabricGameTest {
     context.assertFalse(guard.isRemoved(), "An ordinary guard stays");
     context.complete();
   }
+
+  @GameTest(templateName = TEMPLATE, batchId = "bounty-bodies", tickLimit = 40)
+  public void aKilledHunterLeavesTheParty(final TestContext context) {
+    final ServerPlayerEntity player = hunted(context);
+    final CountingOrderEntity killed =
+        (CountingOrderEntity) members(player, sendHere(context, player)).getFirst();
+    killed.damage(killed.getDamageSources().generic(), Float.MAX_VALUE);
+    context.assertFalse(
+        partyAfter(player).orElseThrow().members().contains(killed.getUuid()),
+        "He is off the party's list");
+    context.assertTrue(killed.bountyParty().isEmpty(), "He hunts no more");
+    ConnectedTestPlayer.finish(context, player);
+  }
 }

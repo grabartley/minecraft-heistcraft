@@ -14,5 +14,15 @@
     "0.3": [
       "footstep"
     ]
+  },
+  "knocked_out": {
+    "0.7": [
+      "footstep"
+    ]
+  },
+  "sleeping": {
+    "1.5": [
+      "footstep"
+    ]
   }
 }

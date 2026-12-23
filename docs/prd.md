@@ -34,6 +34,8 @@ Villagers are its victims. They never punish a player for robbing or fighting th
 
 A Fence is a shady illager with ties to the Counting Order, who plays both sides. Villagers are afraid of the Fence, and the Fence hides from the Order too, which is why they live in a hidden room. Nobody knows what a Fence really wants, and the mod never says.
 
+Not every job is a clean one. A village museum shows a relic that belongs to the village, with the Order's people guarding it, and a player who steals it is not giving it back. The job is morally grey on purpose, and the mod never says whether it was right.
+
 ### What Makes It Different
 
 | Claim | Why it holds |

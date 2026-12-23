@@ -13,8 +13,10 @@ import com.grahambartley.heistcraft.vault.loot.DepositBoxBlock;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxBlockEntity;
 import com.grahambartley.heistcraft.vault.loot.DepositBoxKind;
 import com.grahambartley.heistcraft.vault.loot.GetawayLootRoll;
+import com.grahambartley.heistcraft.vault.loot.RescueBoxes;
 import com.grahambartley.heistcraft.vault.loot.VaultLootRoll;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.heistcraft.vault.twin.TwinKeyholeBlock;
@@ -93,7 +95,7 @@ public final class CrewShareGameTest implements FabricGameTest {
     final ServerPlayerEntity leader = survivor(context).player();
     final ServerPlayerEntity member = survivor(context).player();
     CrewTestSupport.crewOf(leader, member);
-    spendInside(context, rig, CrewTake.WARD_SECONDS, leader, member);
+    spendInside(context, rig, VaultRun.EARNING_SECONDS, leader, member);
     for (final ServerPlayerEntity player : List.of(leader, member)) {
       VaultLootSupport.use(context, player, BOX);
       context.assertTrue(
@@ -112,8 +114,8 @@ public final class CrewShareGameTest implements FabricGameTest {
     final ServerPlayerEntity leader = survivor(context).player();
     final ConnectedTestPlayer late = survivor(context);
     CrewTestSupport.crewOf(leader, late.player());
-    spendInside(context, rig, CrewTake.WARD_SECONDS, leader);
-    spendInside(context, rig, CrewTake.WARD_SECONDS - 1, late.player());
+    spendInside(context, rig, VaultRun.EARNING_SECONDS, leader);
+    spendInside(context, rig, VaultRun.EARNING_SECONDS - 1, late.player());
     VaultLootSupport.use(context, late.player(), BOX);
     context.assertFalse(
         VaultLootSupport.isViewing(late.player()), "59 seconds inside is not enough");
@@ -215,7 +217,7 @@ public final class CrewShareGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         LIMIT - 20,
-        () -> !box.isRolled(),
+        () -> box.share(player.getUuid()).isEmpty(),
         "The re-arm should empty the box",
         () -> {
           final List<ItemStack> waiting = rescue.share(player.getUuid()).orElseThrow().stacks();
@@ -230,6 +232,41 @@ public final class CrewShareGameTest implements FabricGameTest {
               rescue.share(FIXED_PLAYER).isEmpty(), "A share nobody started is not owed");
           rig.finish(player);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = LEFTOVERS_BATCH, tickLimit = LIMIT)
+  public void sharedLootLeftBehindGoesToWhoeverTookLast(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final DepositBoxBlockEntity box = VaultLootSupport.place(context, BOX, DepositBoxKind.ORDINARY);
+    final DepositBoxBlockEntity rescue =
+        VaultLootSupport.place(context, CREW_BOX, DepositBoxKind.RESCUE);
+    rig.with(VaultFixture.DEPOSIT_BOX, BOX).with(VaultFixture.RESCUE_BOX, CREW_BOX);
+    final ServerPlayerEntity first = survivor(context).player();
+    final ServerPlayerEntity last = survivor(context).player();
+    box.hold(
+        DepositBoxBlockEntity.SHARED_SHARE,
+        List.of(
+            new ItemStack(Items.BREAD),
+            new ItemStack(Items.APPLE),
+            new ItemStack(Items.CARROT),
+            new ItemStack(Items.EMERALD, 9)));
+    VaultLootSupport.withVaults(
+        vaults -> vaults.withPerPlayerLoot(false),
+        () -> {
+          int slot = 0;
+          for (final ServerPlayerEntity taker : List.of(last, first, last)) {
+            VaultLootSupport.use(context, taker, BOX);
+            VaultLootSupport.click(taker, slot++);
+            taker.closeHandledScreen();
+          }
+        });
+    RescueBoxes.depositLeftovers(context.getWorld(), rig.site(), box);
+    context.assertTrue(
+        rescue.share(first.getUuid()).isEmpty(), "Shared loot should wait for one player only");
+    context.assertTrue(
+        rescue.share(last.getUuid()).orElseThrow().stacks().getFirst().getCount() == 9,
+        "The emeralds left should wait for whoever took last");
+    rig.finish(first, last);
   }
 
   @GameTest(templateName = TEMPLATE, batchId = REARM_BATCH, tickLimit = LIMIT)
@@ -256,7 +293,7 @@ public final class CrewShareGameTest implements FabricGameTest {
     TestWaits.when(
         context,
         LIMIT - 20,
-        () -> !box.isRolled(),
+        () -> box.share(player.getUuid()).isEmpty(),
         "The re-arm should empty the boxes for a new run",
         () -> {
           context.assertTrue(

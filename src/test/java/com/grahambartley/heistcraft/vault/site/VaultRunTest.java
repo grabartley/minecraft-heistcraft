@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonElement;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.mojang.serialization.JsonOps;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.util.math.BlockPos;
@@ -117,6 +118,13 @@ class VaultRunTest {
             .withCleanRun(PLAYER)
             .withWardSecond(Set.of(PLAYER))
             .withTeam(Set.of(PLAYER, FRIEND))
+            .rearmed()
+            .withShare(PLAYER)
+            .withBoxLooted(PLAYER)
+            .withCutBell(BELL)
+            .withCleanRun(PLAYER)
+            .withWardSecond(Set.of(PLAYER))
+            .withTeam(Set.of(PLAYER, FRIEND))
             .asRetired();
     final JsonElement saved = VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, run).getOrThrow();
     assertEquals(run, VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
@@ -183,12 +191,29 @@ class VaultRunTest {
   }
 
   @Test
+  @DisplayName("a re-arm remembers how big a crew each getaway still owed was earned with")
+  void owedCrews() {
+    VaultRun run = VaultRun.quiet().withTeam(Set.of(PLAYER, FRIEND)).withGetawayOwed(PLAYER);
+    for (int second = 0; second < VaultRun.EARNING_SECONDS; second++) {
+      run = run.withWardSecond(Set.of(PLAYER, FRIEND));
+    }
+    assertEquals(Optional.empty(), run.owedCrewOf(PLAYER));
+    final VaultRun rearmed = run.rearmed();
+    assertEquals(Optional.of(2), rearmed.owedCrewOf(PLAYER));
+    assertEquals(Optional.empty(), rearmed.owedCrewOf(FRIEND));
+    assertEquals(Optional.of(2), rearmed.rearmed().owedCrewOf(PLAYER));
+    assertEquals(Optional.empty(), rearmed.withoutGetaway(PLAYER).owedCrewOf(PLAYER));
+    assertEquals(Optional.empty(), rearmed.withGetawayOwed(PLAYER).owedCrewOf(PLAYER));
+  }
+
+  @Test
   @DisplayName("a run saved before crews were tracked still loads")
   void loadsWithoutCrewRecords() {
     final JsonElement saved =
         VaultRun.CODEC.encodeStart(JsonOps.INSTANCE, VaultRun.quiet()).getOrThrow();
     saved.getAsJsonObject().remove("ward_seconds");
     saved.getAsJsonObject().remove("worked_with");
+    saved.getAsJsonObject().remove("owed_crews");
     assertEquals(VaultRun.quiet(), VaultRun.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
   }
 }

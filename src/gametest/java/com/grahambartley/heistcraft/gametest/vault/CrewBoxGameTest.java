@@ -32,6 +32,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
 
 public final class CrewBoxGameTest implements FabricGameTest {
 
@@ -124,6 +125,33 @@ public final class CrewBoxGameTest implements FabricGameTest {
         rig.site().run().teamOf(first.getUuid()).equals(Set.of(first.getUuid(), second.getUuid())),
         "Turning the keyholes together should make them a crew for the run");
     rig.finish(first, second, stranger.player());
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCreativePlayerCannotSpendTheCrewBox(final TestContext context) {
+    final VaultTestRig rig = rig(context);
+    final DepositBoxBlockEntity box = VaultLootSupport.box(context, BOX);
+    final ServerPlayerEntity builder = survivor(context).player();
+    final ServerPlayerEntity visitor = survivor(context).player();
+    final ServerPlayerEntity first = survivor(context).player();
+    final ServerPlayerEntity second = survivor(context).player();
+    builder.changeGameMode(GameMode.CREATIVE);
+    visitor.changeGameMode(GameMode.CREATIVE);
+    opensTheBox(context, builder);
+    VaultLootSupport.use(context, first, LEFT);
+    VaultLootSupport.use(context, second, RIGHT);
+    opensTheBox(context, visitor);
+    context.assertFalse(box.isTeamRolled(), "Creative players should not start the crew's rolls");
+    opensTheBox(context, first);
+    opensTheBox(context, second);
+    context.assertTrue(box.isTeamRolled(), "The crew's rolls are spent once the crew opens it");
+    rig.finish(builder, visitor, first, second);
+  }
+
+  private static void opensTheBox(final TestContext context, final ServerPlayerEntity player) {
+    VaultLootSupport.use(context, player, BOX);
+    context.assertTrue(VaultLootSupport.isViewing(player), "The box should open for this player");
+    player.closeHandledScreen();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = LIMIT)

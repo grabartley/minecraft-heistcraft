@@ -22,8 +22,12 @@ final class CrewBoxRoll {
       final BlockPos pos,
       final DepositBoxBlockEntity box,
       final ServerPlayerEntity opener) {
+    if (VaultWards.isExempt(opener)) {
+      holdFor(world, site, pos, box, opener);
+      return true;
+    }
     final Set<UUID> team = team(world, site, box, opener);
-    if (!team.contains(opener.getUuid()) && !VaultWards.isExempt(opener)) {
+    if (box.isTeamRolled() || !team.contains(opener.getUuid())) {
       return false;
     }
     final Set<ServerPlayerEntity> sharers = new LinkedHashSet<>(Set.of(opener));
@@ -31,13 +35,25 @@ final class CrewBoxRoll {
         world.getPlayers(
             player -> team.contains(player.getUuid()) && site.warded(player.getBlockPos())));
     for (final ServerPlayerEntity member : sharers) {
-      final UUID id = member.getUuid();
-      box.hold(
-          id,
-          VaultLootRoll.roll(
-              world, site, pos, DepositBoxKind.CREW, member, id, CrewTake.FULL_PERCENT));
+      if (box.share(member.getUuid()).isEmpty()) {
+        holdFor(world, site, pos, box, member);
+      }
     }
+    box.markTeamRolled();
     return true;
+  }
+
+  private static void holdFor(
+      final ServerWorld world,
+      final VaultSite site,
+      final BlockPos pos,
+      final DepositBoxBlockEntity box,
+      final ServerPlayerEntity member) {
+    final UUID id = member.getUuid();
+    box.hold(
+        id,
+        VaultLootRoll.roll(
+            world, site, pos, DepositBoxKind.CREW, member, id, CrewTake.FULL_PERCENT));
   }
 
   private static Set<UUID> team(

@@ -26,6 +26,7 @@ final class VaultRunEdit {
   Set<UUID> cleanRuns;
   Map<UUID, Integer> wardSeconds;
   Map<UUID, Set<UUID>> workedWith;
+  Map<UUID, Integer> owedCrews;
 
   VaultRunEdit(final VaultRun run) {
     this.heat = run.heat();
@@ -46,6 +47,7 @@ final class VaultRunEdit {
     this.cleanRuns = run.cleanRuns();
     this.wardSeconds = run.wardSeconds();
     this.workedWith = run.workedWith();
+    this.owedCrews = run.owedCrews();
   }
 
   VaultRun toRun() {
@@ -67,6 +69,7 @@ final class VaultRunEdit {
         cutBells,
         cleanRuns,
         wardSeconds,
-        workedWith);
+        workedWith,
+        owedCrews);
   }
 }

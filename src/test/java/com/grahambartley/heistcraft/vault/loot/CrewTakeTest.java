@@ -39,7 +39,7 @@ class CrewTakeTest {
     final List<UUID> members = IntStream.range(0, size).mapToObj(id -> new UUID(1, id)).toList();
     VaultRun run = VaultRun.quiet();
     for (final UUID member : members) {
-      run = warded(run, member, CrewTake.WARD_SECONDS);
+      run = warded(run, member, VaultRun.EARNING_SECONDS);
     }
 
     assertEquals(new CrewTake(percent, 0), take(run, members.getFirst(), members));
@@ -71,6 +71,17 @@ class CrewTakeTest {
 
     assertEquals(75, take(run, ADA, List.of(ADA)).percent());
     assertFalse(take(VaultRun.quiet().withTeam(PAIR), ADA, List.of(ADA)).earned());
+  }
+
+  @Test
+  @DisplayName("a getaway owed from before a re-arm keeps the size of the crew that earned it")
+  void aGetawayKeepsItsCrew() {
+    final VaultRun robbed =
+        warded(warded(VaultRun.quiet(), ADA, 60), BEN, 60).withTeam(PAIR).withGetawayOwed(ADA);
+
+    assertEquals(75, CrewTake.getawayPercent(robbed, ADA, List.of(ADA), CrewShares.DEFAULT));
+    assertEquals(
+        75, CrewTake.getawayPercent(robbed.rearmed(), ADA, List.of(ADA), CrewShares.DEFAULT));
   }
 
   @Test

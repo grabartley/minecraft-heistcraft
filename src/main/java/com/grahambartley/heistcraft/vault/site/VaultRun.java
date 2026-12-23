@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -33,10 +34,12 @@ public record VaultRun(
     Set<BlockPos> cutBells,
     Set<UUID> cleanRuns,
     Map<UUID, Integer> wardSeconds,
-    Map<UUID, Set<UUID>> workedWith) {
+    Map<UUID, Set<UUID>> workedWith,
+    Map<UUID, Integer> owedCrews) {
 
   public static final long NO_FAILSAFE = -1L;
   public static final long NEVER_ROBBED = -1L;
+  public static final int EARNING_SECONDS = 60;
 
   private static final MapCodec<VaultRun> SETTLED_CODEC =
       RecordCodecBuilder.mapCodec(
@@ -113,6 +116,7 @@ public record VaultRun(
                               Set.copyOf(bells),
                               Set.copyOf(clean),
                               Map.of(),
+                              Map.of(),
                               Map.of())));
 
   public static final Codec<VaultRun> CODEC =
@@ -126,7 +130,10 @@ public record VaultRun(
                           .forGetter(VaultRun::wardSeconds),
                       Codec.unboundedMap(Uuids.CODEC, Uuids.SET_CODEC)
                           .optionalFieldOf("worked_with", Map.of())
-                          .forGetter(VaultRun::workedWith))
+                          .forGetter(VaultRun::workedWith),
+                      Codec.unboundedMap(Uuids.CODEC, Codec.INT)
+                          .optionalFieldOf("owed_crews", Map.of())
+                          .forGetter(VaultRun::owedCrews))
                   .apply(instance, VaultRun::withCrewRecord));
 
   public static VaultRun quiet() {
@@ -147,6 +154,7 @@ public record VaultRun(
         Map.of(),
         Set.of(),
         Set.of(),
+        Map.of(),
         Map.of(),
         Map.of());
   }
@@ -208,7 +216,11 @@ public record VaultRun(
   }
 
   public VaultRun withGetawayOwed(final UUID player) {
-    return edited(edit -> edit.getawaysOwed = added(getawaysOwed, player));
+    return edited(
+        edit -> {
+          edit.getawaysOwed = added(getawaysOwed, player);
+          edit.owedCrews = without(owedCrews, player);
+        });
   }
 
   public boolean owesGetaway(final UUID player) {
@@ -216,7 +228,11 @@ public record VaultRun(
   }
 
   public VaultRun withoutGetaway(final UUID player) {
-    return edited(edit -> edit.getawaysOwed = removed(getawaysOwed, player));
+    return edited(
+        edit -> {
+          edit.getawaysOwed = removed(getawaysOwed, player);
+          edit.owedCrews = without(owedCrews, player);
+        });
   }
 
   public VaultRun withBoxLooted(final UUID player) {
@@ -228,7 +244,7 @@ public record VaultRun(
   }
 
   public VaultRun withoutHold(final UUID player) {
-    return edited(edit -> edit.heldUntil = released(heldUntil, player));
+    return edited(edit -> edit.heldUntil = without(heldUntil, player));
   }
 
   public VaultRun withCutBell(final BlockPos bell) {
@@ -267,16 +283,35 @@ public record VaultRun(
   }
 
   private VaultRun withCrewRecord(
-      final Map<UUID, Integer> seconds, final Map<UUID, Set<UUID>> teams) {
+      final Map<UUID, Integer> seconds,
+      final Map<UUID, Set<UUID>> teams,
+      final Map<UUID, Integer> owed) {
     return edited(
         edit -> {
           edit.wardSeconds = seconds;
           edit.workedWith = teams;
+          edit.owedCrews = owed;
         });
   }
 
   public int wardSecondsOf(final UUID player) {
     return wardSeconds.getOrDefault(player, 0);
+  }
+
+  public int crewSize(final Collection<UUID> team) {
+    final long earned =
+        team.stream().filter(member -> wardSecondsOf(member) >= EARNING_SECONDS).count();
+    return Math.max(1, (int) earned);
+  }
+
+  public Optional<Integer> owedCrewOf(final UUID player) {
+    return Optional.ofNullable(owedCrews.get(player));
+  }
+
+  private Map<UUID, Integer> settledCrews() {
+    final Map<UUID, Integer> settled = new HashMap<>(owedCrews);
+    getawaysOwed.forEach(player -> settled.putIfAbsent(player, crewSize(teamOf(player))));
+    return Map.copyOf(settled);
   }
 
   public VaultRun rearmed() {
@@ -285,6 +320,7 @@ public record VaultRun(
           edit.lastRobbedDay = NEVER_ROBBED;
           edit.garrisoned = false;
           edit.sharesTaken = Set.of();
+          edit.owedCrews = settledCrews();
           edit.wardSeconds = Map.of();
           edit.workedWith = Map.of();
           edit.boxesLooted = Map.of();
@@ -328,8 +364,8 @@ public record VaultRun(
     return Map.copyOf(grown);
   }
 
-  private static Map<UUID, Long> released(final Map<UUID, Long> holds, final UUID player) {
-    final Map<UUID, Long> shrunk = new HashMap<>(holds);
+  private static <T> Map<UUID, T> without(final Map<UUID, T> kept, final UUID player) {
+    final Map<UUID, T> shrunk = new HashMap<>(kept);
     shrunk.remove(player);
     return Map.copyOf(shrunk);
   }

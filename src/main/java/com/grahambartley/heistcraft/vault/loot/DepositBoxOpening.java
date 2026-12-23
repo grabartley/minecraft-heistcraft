@@ -81,7 +81,7 @@ public final class DepositBoxOpening {
       final BlockPos pos,
       final DepositBoxBlockEntity box,
       final ServerPlayerEntity player) {
-    if (box.isRolled() || !CrewBoxRoll.hold(world, site, pos, box, player)) {
+    if (!CrewBoxRoll.hold(world, site, pos, box, player)) {
       player.sendMessage(Text.translatable(NOTHING_FOR_YOU_KEY), true);
       return;
     }

@@ -12,8 +12,10 @@ import com.grahambartley.heistcraft.client.config.ClientStatePaths;
 import com.grahambartley.heistcraft.client.config.SettingsHint;
 import com.grahambartley.heistcraft.client.config.SyncedServerConfig;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
+import com.grahambartley.heistcraft.client.downed.ReviveHold;
 import com.grahambartley.heistcraft.client.gui.LockpickingScreen;
 import com.grahambartley.heistcraft.client.gui.blueprint.BlueprintScreen;
+import com.grahambartley.heistcraft.client.gui.downed.DownedHud;
 import com.grahambartley.heistcraft.client.gui.gunsmith.GunsmithScreen;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
 import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
@@ -126,11 +128,13 @@ public class HeistCraftClient implements ClientModInitializer {
     VaultSiren.register();
     CrewClient.register();
     BodyHandling.register();
+    ReviveHold.register();
     MarkedGuards.register();
     BlueprintViewer.install(
         hand -> MinecraftClient.getInstance().setScreen(new BlueprintScreen(hand)));
     VaultHeatHud.register();
     WantedHud.register();
+    DownedHud.register();
     BlockEntityRendererFactories.register(GateLevers.blockEntity(), GateLeverRenderer::new);
     BlockEntityRendererFactories.register(VaultKit.drillBlockEntity(), ThermalDrillRenderer::new);
     UseBlockCallback.EVENT.register(new ClientCamouflagePick(doorLocks, serverConfig::get));

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.mixin.client;
 
 import com.grahambartley.heistcraft.client.body.BodyHandling;
+import com.grahambartley.heistcraft.client.downed.ReviveHold;
 import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,7 +13,8 @@ public abstract class BodyUseMixin {
 
   @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
   private void heistcraft$handleBodies(final CallbackInfo ci) {
-    if (BodyHandling.takesUse((MinecraftClient) (Object) this)) {
+    final MinecraftClient client = (MinecraftClient) (Object) this;
+    if (BodyHandling.takesUse(client) || ReviveHold.takesUse(client)) {
       ci.cancel();
     }
   }

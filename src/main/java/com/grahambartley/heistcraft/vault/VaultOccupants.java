@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -28,8 +27,6 @@ public final class VaultOccupants {
   private VaultOccupants() {}
 
   static void register() {
-    ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> holdPlace(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> OCCUPANTS.clear());
   }
 
@@ -90,7 +87,10 @@ public final class VaultOccupants {
     return worked;
   }
 
-  private static void holdPlace(final ServerPlayerEntity player) {
+  public static void holdPlace(final ServerPlayerEntity player) {
+    if (!player.isAlive()) {
+      return;
+    }
     final ServerWorld world = player.getServerWorld();
     final long hold =
         ServerConfigHolder.current().vaults().disconnectHoldMinutes() * TICKS_PER_MINUTE;

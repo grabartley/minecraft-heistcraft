@@ -1,20 +1,20 @@
 package com.grahambartley.heistcraft.client.body;
 
-final class UsePress {
+public final class UsePress {
 
   private boolean spent;
   private boolean carrying;
 
-  void observe(final boolean nowCarrying, final boolean down) {
+  public void observe(final boolean nowCarrying, final boolean down) {
     spent = down && (spent || nowCarrying != carrying);
     carrying = nowCarrying;
   }
 
-  void spend() {
+  public void spend() {
     spent = true;
   }
 
-  boolean spent() {
+  public boolean spent() {
     return spent;
   }
 }

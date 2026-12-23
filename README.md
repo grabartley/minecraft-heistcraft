@@ -61,9 +61,11 @@ a crime.
 - **Mind your name.** Commit a crime where someone can see your face and you become wanted, shown by small bells beside your hotbar. Villagers
 raise their prices, then refuse to trade, iron golems come after you, and in the end bounty parties hunt you down. Lie
 low, change your clothes out of sight or pay a Fence to clear your name.
-- **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your
-crewmates' names through walls, and whether each of them is still with you. Two of you turning a pair of keyholes at the
-same moment opens the crew box, which pays each of your crew inside.
+- **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your crewmates' names
+through walls, and whether each of them is still with you. A player who would die there goes down instead while a
+crewmate is still standing inside, and can crawl and fire a one-handed gun until someone gets them up. If nobody is
+left standing, everyone who is down dies. Two of you turning a pair of keyholes at the same moment opens the crew box,
+which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
 each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
 heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Carry the top prize out of
@@ -271,6 +273,7 @@ straight away with no restart.
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
 | `planBonus` | 15 | What a crew that follows its plan earns on top of each member's take, from 0 to 100% |
 | `crewShareScale` | 100, 75, 60, 50, 45 | What each player gets from a box and the getaway in a crew of 1, 2, 3, 4, and 5 or more, from 10 to 100%. A bigger crew can never get more each |
+| `downedEnabled` | On | Off means a player in a crew dies in a vault as anywhere else, and is never downed |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
@@ -401,6 +404,7 @@ leader can invite and kick.
 /heistcraft heists interiorRerollEnabled <true|false>
 /heistcraft heists planBonus <0..100>
 /heistcraft heists crewShareScale <1|2|3|4|5> <10..100>
+/heistcraft heists downedEnabled <true|false>
 /heistcraft guns gunDamage <10..500>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>

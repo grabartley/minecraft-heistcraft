@@ -128,7 +128,7 @@ public final class Garrotting {
     }
   }
 
-  private static void leave(final ServerPlayerEntity player) {
+  public static void leave(final ServerPlayerEntity player) {
     letGo(player);
     List.copyOf(STRUGGLES.values()).stream()
         .filter(struggle -> struggle.victim() == player)

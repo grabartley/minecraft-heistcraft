@@ -79,7 +79,8 @@ class ConfigJsonSectionsTest {
                     45,
                     false,
                     25,
-                    new CrewShares(List.of(90, 80, 70, 60, 20))))),
+                    new CrewShares(List.of(90, 80, 70, 60, 20)),
+                    false))),
         Arguments.of(
             ConfigJsonSections.GUNS,
             HeistCraftConfig.DEFAULT.withGuns(new GunConfig(250, false, true))),

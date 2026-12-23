@@ -142,6 +142,8 @@
       "com.grahambartley.heistcraft.gametest.AdvancementDoorKindGameTest",
       "com.grahambartley.heistcraft.gametest.AdvancementExperienceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.WorldLootGameTest",
+      "com.grahambartley.heistcraft.gametest.downed.DownedGameTest",
+      "com.grahambartley.heistcraft.gametest.downed.DownedLimitsGameTest",
       "com.grahambartley.heistcraft.gametest.wanted.BountyPartyGameTest",
       "com.grahambartley.heistcraft.gametest.wanted.WantedGameTest"
     ]

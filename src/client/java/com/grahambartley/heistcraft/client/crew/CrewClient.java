@@ -27,7 +27,7 @@ public final class CrewClient {
     mates = payload.mates();
     beside =
         mates.stream()
-            .filter(mate -> mate.state() == CrewState.FINE)
+            .filter(mate -> mate.state() != CrewState.OUT)
             .map(CrewMate::id)
             .collect(Collectors.toUnmodifiableSet());
   }

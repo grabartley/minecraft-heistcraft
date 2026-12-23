@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.crew;
 
+import com.grahambartley.heistcraft.downed.Downed;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.mojang.authlib.GameProfile;
@@ -43,6 +44,10 @@ public final class CrewViews {
     return new CrewMate(
         member,
         nameOf(server, member),
-        CrewState.of(online != null, online != null && online.isAlive(), shares));
+        CrewState.of(
+            online != null,
+            online != null && online.isAlive(),
+            shares,
+            shares && !Downed.canHelp(online)));
   }
 }

@@ -23,6 +23,7 @@ class HeistConfigTest {
     assertEquals(60, HeistConfig.DEFAULT.markSeconds());
     assertTrue(HeistConfig.DEFAULT.interiorRerollEnabled());
     assertEquals(CrewShares.DEFAULT, HeistConfig.DEFAULT.crewShares());
+    assertTrue(HeistConfig.DEFAULT.downedEnabled());
   }
 
   @ParameterizedTest
@@ -63,32 +64,36 @@ class HeistConfigTest {
   @Test
   @DisplayName("changing one setting keeps the others")
   void withersKeepTheOtherField() {
-    final HeistConfig config = new HeistConfig(6, 300, 200, true, 90, true, 15, SHARES);
+    final HeistConfig config = new HeistConfig(6, 300, 200, true, 90, true, 15, SHARES, true);
     assertEquals(
-        new HeistConfig(3, 300, 200, true, 90, true, 15, SHARES), config.withCrewMaxSize(3));
+        new HeistConfig(3, 300, 200, true, 90, true, 15, SHARES, true), config.withCrewMaxSize(3));
     assertEquals(
-        new HeistConfig(6, 50, 200, true, 90, true, 15, SHARES), config.withSuspicionGain(50));
+        new HeistConfig(6, 50, 200, true, 90, true, 15, SHARES, true),
+        config.withSuspicionGain(50));
     assertEquals(
-        new HeistConfig(6, 300, 50, true, 90, true, 15, SHARES), config.withNoticeSpeed(50));
+        new HeistConfig(6, 300, 50, true, 90, true, 15, SHARES, true), config.withNoticeSpeed(50));
     assertEquals(
-        new HeistConfig(6, 300, 200, false, 90, true, 15, SHARES),
+        new HeistConfig(6, 300, 200, false, 90, true, 15, SHARES, true),
         config.withAwarenessIndicators(false));
     assertEquals(
-        new HeistConfig(6, 300, 200, true, 30, true, 15, SHARES), config.withMarkSeconds(30));
+        new HeistConfig(6, 300, 200, true, 30, true, 15, SHARES, true), config.withMarkSeconds(30));
     assertEquals(
-        new HeistConfig(6, 300, 200, true, 90, false, 15, SHARES),
+        new HeistConfig(6, 300, 200, true, 90, false, 15, SHARES, true),
         config.withInteriorRerollEnabled(false));
     assertEquals(
-        new HeistConfig(6, 300, 200, true, 90, true, 40, SHARES), config.withPlanBonus(40));
+        new HeistConfig(6, 300, 200, true, 90, true, 40, SHARES, true), config.withPlanBonus(40));
     assertEquals(
-        new HeistConfig(6, 300, 200, true, 90, true, 15, CrewShares.DEFAULT),
+        new HeistConfig(6, 300, 200, true, 90, true, 15, CrewShares.DEFAULT, true),
         config.withCrewShares(CrewShares.DEFAULT));
+    assertEquals(
+        new HeistConfig(6, 300, 200, true, 90, true, 15, SHARES, false),
+        config.withDownedEnabled(false));
   }
 
   @Test
   @DisplayName("building a config clamps every setting")
   void constructorClamps() {
-    final HeistConfig config = new HeistConfig(99, 1, 1, true, 9999, true, 999, SHARES);
+    final HeistConfig config = new HeistConfig(99, 1, 1, true, 9999, true, 999, SHARES, true);
     assertEquals(8, config.crewMaxSize());
     assertEquals(10, config.suspicionGain());
     assertEquals(25, config.noticeSpeed());

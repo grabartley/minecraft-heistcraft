@@ -2,15 +2,10 @@ package com.grahambartley.heistcraft.client.body;
 
 import com.grahambartley.heistcraft.network.PutBodyDownPayload;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
-import com.grahambartley.shared.guns.api.GunKeyNames;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import org.lwjgl.glfw.GLFW;
 
 public final class BodyHandling {
 
@@ -51,7 +46,7 @@ public final class BodyHandling {
     }
     final boolean carrying = BodyCarrying.isCarrying(player);
     USE.observe(carrying, client.options.useKey.isPressed());
-    final boolean held = client.currentScreen == null && interactIsDown(client);
+    final boolean held = InteractHeld.now(client);
     if (held && !interactHeld && carrying && player.isSneaking()) {
       putDown();
     }
@@ -60,23 +55,5 @@ public final class BodyHandling {
 
   private static void putDown() {
     ClientPlayNetworking.send(PutBodyDownPayload.INSTANCE);
-  }
-
-  private static boolean interactIsDown(final MinecraftClient client) {
-    for (final KeyBinding binding : client.options.allKeys) {
-      if (binding.getTranslationKey().equals(GunKeyNames.INTERACT)) {
-        return isDown(client.getWindow().getHandle(), KeyBindingHelper.getBoundKeyOf(binding));
-      }
-    }
-    return false;
-  }
-
-  private static boolean isDown(final long window, final InputUtil.Key key) {
-    if (key.equals(InputUtil.UNKNOWN_KEY)) {
-      return false;
-    }
-    return key.getCategory() == InputUtil.Type.MOUSE
-        ? GLFW.glfwGetMouseButton(window, key.getCode()) == GLFW.GLFW_PRESS
-        : InputUtil.isKeyPressed(window, key.getCode());
   }
 }

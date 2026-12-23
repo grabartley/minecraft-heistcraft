@@ -107,6 +107,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0104](0104-the-gunsmiths-bench-is-one-shapeless-grid.md) | The Gunsmith's Bench is one shapeless grid |
 | [0105](0105-shares-and-re-arms-belong-to-the-run.md) | Crew shares and re-arms belong to the run |
 | [0106](0106-heavy-loot-is-a-rule-of-the-vault.md) | Heavy loot is a rule of the vault, not of the item |
+| [0107](0107-going-down-replaces-a-death.md) | Going down replaces a death |
 
 ## Writing A New Record
 

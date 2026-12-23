@@ -198,6 +198,7 @@ public final class VaultHeatHud {
   private static Formatting crewFormat(final CrewState state) {
     return switch (state) {
       case FINE -> Formatting.GREEN;
+      case DOWNED -> Formatting.RED;
       case OUT -> Formatting.GRAY;
     };
   }

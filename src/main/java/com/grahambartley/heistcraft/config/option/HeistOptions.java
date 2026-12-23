@@ -18,6 +18,7 @@ public final class HeistOptions {
   public static final String INTERIOR_REROLL_ENABLED =
       OptionIds.of(SECTION, "interiorRerollEnabled");
   public static final String PLAN_BONUS = OptionIds.of(SECTION, "planBonus");
+  public static final String DOWNED_ENABLED = OptionIds.of(SECTION, "downedEnabled");
 
   private static final String CREW_SHARE_SEGMENT = "crewShareScale";
 
@@ -67,7 +68,11 @@ public final class HeistOptions {
               HeistConfig.HIGHEST_PLAN_BONUS,
               config -> config.heists().planBonus(),
               (config, value) ->
-                  ConfigChange.accepted(config.withHeists(config.heists().withPlanBonus(value)))));
+                  ConfigChange.accepted(config.withHeists(config.heists().withPlanBonus(value)))),
+          new BooleanOption<>(
+              DOWNED_ENABLED,
+              config -> config.heists().downedEnabled(),
+              (config, value) -> config.withHeists(config.heists().withDownedEnabled(value))));
 
   private static final List<ConfigOption<HeistCraftConfig>> OPTIONS =
       Stream.concat(

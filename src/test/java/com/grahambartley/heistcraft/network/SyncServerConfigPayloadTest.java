@@ -86,7 +86,15 @@ class SyncServerConfigPayloadTest {
             .withLocksmith(new LocksmithConfig(false, false, false, 4))
             .withHeists(
                 new HeistConfig(
-                    7, 250, 150, false, 45, false, 25, new CrewShares(List.of(90, 80, 70, 60, 20))))
+                    7,
+                    250,
+                    150,
+                    false,
+                    45,
+                    false,
+                    25,
+                    new CrewShares(List.of(90, 80, 70, 60, 20)),
+                    false))
             .withGuns(new GunConfig(250, false, true))
             .withWanted(new WantedConfig(false, false, 9, 45))
             .withGore(new GoreConfig(false, false)));

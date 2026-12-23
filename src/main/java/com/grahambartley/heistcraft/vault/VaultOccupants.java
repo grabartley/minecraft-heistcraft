@@ -50,6 +50,13 @@ public final class VaultOccupants {
         .findFirst();
   }
 
+  public static void giveUpPlace(final ServerPlayerEntity player) {
+    final VaultSites sites = VaultSites.of(player.getServerWorld());
+    sites
+        .at(player.getBlockPos())
+        .ifPresent(site -> sites.updateRun(site.key(), run -> run.withoutHold(player.getUuid())));
+  }
+
   static boolean track(final ServerWorld world, final VaultSite site) {
     final Set<UUID> inside = new HashSet<>();
     final DimensionKey occupied = DimensionKey.of(world, site);

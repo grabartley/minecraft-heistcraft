@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "Премия за план",
   "heistcraft.config.option.heists.planBonus.description": "Сколько каждый участник банды получает сверх своей добычи, если вся банда выполнила утверждённый план, в процентах от этой добычи. Округляется вверх до целых изумрудов.",
   "heistcraft.config.option.heists.downedEnabled": "Падать раненым вместо смерти",
-  "heistcraft.config.option.heists.downedEnabled.description": "Игрок, который должен погибнуть в хранилище, падает раненым, если внутри ещё держится на ногах напарник по банде. Он ползёт и истекает кровью за 30 секунд (Громила за 45), если его не поднимут. Если выключено, он умирает сразу.",
+  "heistcraft.config.option.heists.downedEnabled.description": "В хранилище игрок вместо смерти падает и истекает кровью, пока внутри стоит напарник, способный его поднять. Выключено: умирает сразу.",
   "heistcraft.config.option.heists.crewShareScale.1": "Доля: в одиночку",
   "heistcraft.config.option.heists.crewShareScale.1.description": "Сколько игрок-одиночка получает из каждой ячейки и за побег, в процентах от полной добычи.",
   "heistcraft.config.option.heists.crewShareScale.2": "Доля: банда из 2",

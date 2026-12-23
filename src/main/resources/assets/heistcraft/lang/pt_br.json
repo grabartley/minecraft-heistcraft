@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "Bônus do plano",
   "heistcraft.config.option.heists.planBonus.description": "O que cada membro da equipe ganha além do seu saque quando toda a equipe segue o plano fechado, como porcentagem desse saque. Arredondado para cima em esmeraldas inteiras.",
   "heistcraft.config.option.heists.downedEnabled": "Cair antes de morrer",
-  "heistcraft.config.option.heists.downedEnabled.description": "Dentro de um cofre, quem morreria cai no chão se houver um colega de equipe ainda de pé lá dentro. A pessoa rasteja e sangra até morrer em 30 segundos, ou 45 se for o Capanga, se ninguém da equipe a reanimar. Desligado, ela morre na hora.",
+  "heistcraft.config.option.heists.downedEnabled.description": "Em um cofre, quem morreria cai e sangra enquanto houver lá dentro um colega de pé para reanimar. Desligado, a pessoa morre na hora.",
   "heistcraft.config.option.heists.crewShareScale.1": "Parte: sozinho",
   "heistcraft.config.option.heists.crewShareScale.1.description": "O que quem rouba sozinho recebe de cada caixa de depósito e da fuga, em porcentagem de um saque completo.",
   "heistcraft.config.option.heists.crewShareScale.2": "Parte: equipe de 2",

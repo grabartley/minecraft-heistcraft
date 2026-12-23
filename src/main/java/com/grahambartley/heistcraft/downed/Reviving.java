@@ -10,7 +10,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
@@ -36,7 +35,6 @@ public final class Reviving {
                 ? ActionResult.SUCCESS
                 : ActionResult.PASS);
     ServerTickEvents.END_SERVER_TICK.register(Reviving::tick);
-    ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> stop(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> HOLDS.clear());
   }
 
@@ -115,9 +113,7 @@ public final class Reviving {
   private static boolean mayRevive(
       final ServerPlayerEntity reviver, final ServerPlayerEntity target) {
     return reviver != target
-        && reviver.isAlive()
         && !reviver.isSpectator()
-        && !Downed.isDown(reviver)
         && !BodyCarrying.isCarrying(reviver)
         && !Garrotting.isHeldStill(reviver)
         && Downed.isDown(target)
@@ -128,7 +124,8 @@ public final class Reviving {
             .membersWith(reviver.getUuid())
             .contains(target.getUuid())
         && reviver.canInteractWithEntity(target, REACH_MARGIN)
-        && reviver.canSee(target);
+        && reviver.canSee(target)
+        && Downed.canHelp(reviver);
   }
 
   private static ServerPlayerEntity online(final MinecraftServer server, final UUID player) {

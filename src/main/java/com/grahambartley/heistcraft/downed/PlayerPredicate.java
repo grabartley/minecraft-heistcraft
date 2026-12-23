@@ -13,21 +13,24 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 
-final class NeverDowned {
+enum PlayerPredicate {
+  NEVER_DOWNED("never_downed"),
+  HELPLESS("helpless");
 
-  private static final RegistryKey<LootCondition> PREDICATE =
-      RegistryKey.of(RegistryKeys.PREDICATE, Identifier.of(HeistCraft.MOD_ID, "never_downed"));
+  private final RegistryKey<LootCondition> key;
 
-  private NeverDowned() {}
+  PlayerPredicate(final String name) {
+    this.key = RegistryKey.of(RegistryKeys.PREDICATE, Identifier.of(HeistCraft.MOD_ID, name));
+  }
 
-  static boolean matches(final ServerPlayerEntity player) {
+  boolean matches(final ServerPlayerEntity player) {
     final ServerWorld world = player.getServerWorld();
     return world
         .getServer()
         .getReloadableRegistries()
         .getRegistryManager()
         .get(RegistryKeys.PREDICATE)
-        .getOrEmpty(PREDICATE)
+        .getOrEmpty(key)
         .filter(predicate -> predicate.test(contextOf(player, world)))
         .isPresent();
   }

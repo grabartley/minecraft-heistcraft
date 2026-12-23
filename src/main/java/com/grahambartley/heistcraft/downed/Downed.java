@@ -13,6 +13,7 @@ import com.grahambartley.heistcraft.sound.DownedSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.Garrotting;
+import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
@@ -87,7 +88,7 @@ public final class Downed {
         || !ServerConfigHolder.current().heists().downedEnabled()
         || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
         || bleeding(player).isPresent()
-        || NeverDowned.matches(player)) {
+        || PlayerPredicate.NEVER_DOWNED.matches(player)) {
       return false;
     }
     final Optional<DimensionKey> ward =
@@ -116,11 +117,15 @@ public final class Downed {
         .filter(member -> !member.equals(player.getUuid()))
         .map(server.getPlayerManager()::getPlayer)
         .filter(Objects::nonNull)
-        .anyMatch(mate -> stands(mate) && wardOf(mate).filter(ward::equals).isPresent());
+        .filter(mate -> !VaultWards.isExempt(mate))
+        .filter(mate -> wardOf(mate).filter(ward::equals).isPresent())
+        .anyMatch(Downed::canHelp);
   }
 
-  private static boolean stands(final ServerPlayerEntity player) {
-    return player.isAlive() && !VaultWards.isExempt(player) && bleeding(player).isEmpty();
+  static boolean canHelp(final ServerPlayerEntity player) {
+    return player.isAlive()
+        && bleeding(player).isEmpty()
+        && !PlayerPredicate.HELPLESS.matches(player);
   }
 
   private static void goDown(
@@ -177,7 +182,13 @@ public final class Downed {
   }
 
   public static void leave(final ServerPlayerEntity player) {
-    bleeding(player).ifPresent(bleed -> bleedOut(player, bleed));
+    Reviving.stop(player);
+    bleeding(player)
+        .ifPresent(
+            bleed -> {
+              bleedOut(player, bleed);
+              VaultOccupants.giveUpPlace(player);
+            });
     CrawlClips.forget(player);
   }
 
@@ -207,7 +218,7 @@ public final class Downed {
     }
     CrawlClips.tick(player, next.left());
     if (next.left() % TICKS_PER_SECOND == 0) {
-      if (NeverDowned.matches(player)) {
+      if (PlayerPredicate.NEVER_DOWNED.matches(player)) {
         stand(player);
         return;
       }

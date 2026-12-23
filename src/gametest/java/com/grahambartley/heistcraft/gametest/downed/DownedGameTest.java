@@ -30,6 +30,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -38,6 +39,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
@@ -53,6 +55,9 @@ public final class DownedGameTest implements FabricGameTest {
   private static final AttachmentType<String> NIGHTBORN_FACTION =
       AttachmentRegistry.create(
           Identifier.of("nightborn", "faction"), builder -> builder.persistent(Codec.STRING));
+  private static final AttachmentType<NbtCompound> NIGHTBORN_DOWNED =
+      AttachmentRegistry.create(
+          Identifier.of("nightborn", "downed"), builder -> builder.persistent(NbtCompound.CODEC));
   private static final int LIMIT = 200;
   private static final int LONG_LIMIT = 800;
   private static final int LATER_BLOW = DownedPair.CAN_BE_HURT + 20;
@@ -453,6 +458,101 @@ public final class DownedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void whenTheLastOneStandingLogsOutTheyDie(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          pair.assertDown();
+          ConnectedTestPlayer.leaveWithoutFinishing(context, pair.mate());
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 1,
+        () -> {
+          pair.assertDead("Nobody is left on the server to revive them");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCrewmateHelplessUnderNightbornIsNotStanding(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.mate().setAttached(NIGHTBORN_DOWNED, nightbornPhase("downed"));
+          pair.kill();
+          pair.assertDead("A helpless crewmate should save nobody");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCrewmateEscapingUnderNightbornIsStanding(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.mate().setAttached(NIGHTBORN_DOWNED, nightbornPhase("escaping"));
+          pair.kill();
+          pair.assertDown();
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aCrewmateHelplessUnderNightbornCannotRevive(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    final ServerPlayerEntity other =
+        DownedPair.standing(context, "downed-other", VaultTestRig.INSIDE.east());
+    CrewTestSupport.join(pair.hurt(), other);
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          Reviving.hold(pair.mate(), pair.hurt().getId());
+          pair.mate().setAttached(NIGHTBORN_DOWNED, nightbornPhase("downed"));
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + ReviveHolds.TICKS + 2,
+        () -> {
+          pair.assertDown();
+          CrewTestSupport.disband(context.getWorld().getServer(), other);
+          ConnectedTestPlayer.leaveWithoutFinishing(context, other);
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void aDownedPlayerLoadedFromASaveIsStillDown(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    final ServerPlayerEntity hurt = pair.hurt();
+    final NbtCompound saved = new NbtCompound();
+    pair.at(
+        DownedPair.CAN_BE_HURT,
+        () -> {
+          pair.kill();
+          hurt.writeNbt(saved);
+          hurt.changeGameMode(GameMode.CREATIVE);
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 1,
+        () -> {
+          context.assertTrue(Downed.bleeding(hurt).isEmpty(), "Creative should stand them up");
+          hurt.changeGameMode(GameMode.SURVIVAL);
+          hurt.readNbt(saved);
+          context.assertTrue(!Downed.isDown(hurt), "A save does not hold the slowdown");
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 2,
+        () -> {
+          pair.assertDown();
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
   public void theKillCommandKillsOutright(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
     pair.at(
@@ -472,8 +572,13 @@ public final class DownedGameTest implements FabricGameTest {
         () -> {
           pair.kill();
           pair.assertDown();
+          ServerPlayConnectionEvents.DISCONNECT
+              .invoker()
+              .onPlayDisconnect(pair.hurt().networkHandler, context.getWorld().getServer());
+          context.assertTrue(holdsAPlace(pair), "The server holds a place for whoever drops out");
           ConnectedTestPlayer.leaveWithoutFinishing(context, pair.hurt());
           pair.assertDead("Leaving should not save them");
+          context.assertTrue(!holdsAPlace(pair), "The dead should hold no place");
           pair.finish();
         });
   }
@@ -506,5 +611,16 @@ public final class DownedGameTest implements FabricGameTest {
           ConnectedTestPlayer.leaveWithoutFinishing(context, other);
           pair.finish();
         });
+  }
+
+  private static NbtCompound nightbornPhase(final String phase) {
+    final NbtCompound state = new NbtCompound();
+    state.putString("phase", phase);
+    state.putInt("ticksLeft", 600);
+    return state;
+  }
+
+  private static boolean holdsAPlace(final DownedPair pair) {
+    return pair.rig().site().run().heldUntil().containsKey(pair.hurt().getUuid());
   }
 }

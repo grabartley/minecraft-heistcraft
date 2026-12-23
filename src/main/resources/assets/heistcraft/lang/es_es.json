@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "Bonificación del plan",
   "heistcraft.config.option.heists.planBonus.description": "Lo que gana cada miembro de la banda además de su botín cuando toda la banda sigue su plan acordado, como porcentaje de ese botín. Se redondea hacia arriba a esmeraldas enteras.",
   "heistcraft.config.option.heists.downedEnabled": "Caer abatido antes de morir",
-  "heistcraft.config.option.heists.downedEnabled.description": "Dentro de una cámara, quien fuera a morir cae abatido si dentro queda un compañero de banda en pie. Se arrastra y se desangra en 30 segundos, o 45 si es el Matón, si nadie de la banda lo reanima. Desactivado, muere al instante.",
+  "heistcraft.config.option.heists.downedEnabled.description": "En una cámara, quien fuera a morir cae y se desangra si dentro queda en pie un compañero que pueda reanimarlo. Desactivado, muere al instante.",
   "heistcraft.config.option.heists.crewShareScale.1": "Parte: en solitario",
   "heistcraft.config.option.heists.crewShareScale.1.description": "Lo que recibe quien roba en solitario de cada caja de depósito y de la huida, como porcentaje de un botín completo.",
   "heistcraft.config.option.heists.crewShareScale.2": "Parte: banda de 2",

@@ -65,6 +65,10 @@ public abstract class RangedPropEntity extends StickingPropEntity {
     return Math.max(0.0, range - flown);
   }
 
+  static boolean stalled(final double flightGravity, final double speed) {
+    return flightGravity == 0.0 && speed < SPENT_SPEED;
+  }
+
   @Override
   public boolean liesOnItsSide() {
     return false;
@@ -91,7 +95,8 @@ public abstract class RangedPropEntity extends StickingPropEntity {
       }
       return;
     }
-    final boolean lastFlight = !getWorld().isClient && !spent() && reachesItsRange();
+    final boolean lastFlight =
+        !getWorld().isClient && !spent() && (hasStalled() || reachesItsRange());
     super.tick();
     if (lastFlight && !stuck() && !isRemoved()) {
       spend();
@@ -99,6 +104,10 @@ public abstract class RangedPropEntity extends StickingPropEntity {
     if (stuckFacing().isEmpty()) {
       spinSinceLastTick(false);
     }
+  }
+
+  private boolean hasStalled() {
+    return stalled(flightGravity(), getVelocity().length());
   }
 
   private boolean reachesItsRange() {

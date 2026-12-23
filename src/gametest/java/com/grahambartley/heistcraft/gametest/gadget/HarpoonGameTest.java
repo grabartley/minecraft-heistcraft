@@ -124,6 +124,88 @@ public final class HarpoonGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aHarpoonThatLosesItsSpeedFallsAndIsPickedBackUp(final TestContext context) {
+    final ServerPlayerEntity shooter = survivor(context);
+    fireAt(
+        context,
+        shooter,
+        Firearm.HARPOON_GUN,
+        ACROSS_THE_PAD,
+        () -> {
+          final HarpoonEntity harpoon = flying(context, HarpoonEntity.class).getFirst();
+          harpoon.setVelocity(0.0, 0.0, 0.1);
+          TestWaits.when(
+              context,
+              40,
+              harpoon::stuck,
+              "The harpoon should fall and stick in the ground",
+              () -> {
+                context.assertFalse(harpoon.tethered(), "The rope should be gone");
+                harpoon.onPlayerCollision(shooter);
+                context.assertEquals(
+                    shooter.getInventory().count(Gunsmithing.round(Round.HARPOON)),
+                    1,
+                    "harpoons in hand");
+                ConnectedTestPlayer.finish(context, shooter);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aWallBetweenTwoHarpoonsStopsTheZipline(final TestContext context) {
+    final ConnectedTestPlayer connected =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, FirearmTestSupport.SHOOTER);
+    final ServerPlayerEntity shooter = connected.player();
+    wallAcrossTheLine(context, 4);
+    fireAtBothPosts(
+        context,
+        shooter,
+        () ->
+            TestWaits.when(
+                context,
+                FLIGHT,
+                () ->
+                    flying(context, HarpoonEntity.class).stream()
+                            .filter(HarpoonEntity::stuck)
+                            .count()
+                        == 2,
+                "Both harpoons should stick",
+                () -> {
+                  context.assertEquals(strung(context).size(), 0, "ends strung through a wall");
+                  context.assertTrue(
+                      connected.receivedMessageKeys().contains(HarpoonEntity.BLOCKED_KEY),
+                      "The shooter should be told something is in the way");
+                  ConnectedTestPlayer.finish(context, shooter);
+                }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 120)
+  public void aBlockInTheWayDropsTheRider(final TestContext context) {
+    final ServerPlayerEntity shooter = survivor(context);
+    stringALine(
+        context,
+        shooter,
+        () -> {
+          eastEnd(context).interact(shooter, Hand.MAIN_HAND);
+          context.assertTrue(shooter.hasVehicle(), "The player should hang from the line");
+          wallAcrossTheLine(context, 2);
+          TestWaits.when(
+              context,
+              20,
+              () -> !shooter.hasVehicle(),
+              "The ride should end at the wall",
+              () -> {
+                context.assertTrue(
+                    context.getRelative(shooter.getPos()).x > 3.0,
+                    "The rider should be dropped before the wall");
+                ConnectedTestPlayer.finish(context, shooter);
+              });
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
   public void aSavedZiplineComesDownWhenItsTimeIsUp(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
     stringALine(
@@ -133,9 +215,9 @@ public final class HarpoonGameTest implements FabricGameTest {
           for (final HarpoonEntity harpoon : strung(context)) {
             final NbtCompound saved = harpoon.writeNbt(new NbtCompound());
             context.assertEquals(
-                saved.getLong("strung_until") / 20L,
-                (context.getWorld().getTime() + HarpoonEntity.STRUNG_TICKS) / 20L,
-                "seconds the line hangs until");
+                saved.getLong("strung_until"),
+                context.getWorld().getTime() + HarpoonEntity.STRUNG_TICKS,
+                "the tick the line hangs until");
             saved.putLong("strung_until", context.getWorld().getTime() + 3L);
             harpoon.readNbt(saved);
           }
@@ -170,7 +252,33 @@ public final class HarpoonGameTest implements FabricGameTest {
                 () -> ConnectedTestPlayer.finish(context, shooter)));
   }
 
+  private static void wallAcrossTheLine(final TestContext context, final int x) {
+    BlockPos.stream(new BlockPos(x, 1, 3), new BlockPos(x, 6, 4))
+        .forEach(pos -> context.setBlockState(pos, Blocks.STONE));
+  }
+
+  private static HarpoonEntity eastEnd(final TestContext context) {
+    return strung(context).stream()
+        .filter(harpoon -> harpoon.rope().x < 0.0)
+        .findFirst()
+        .orElseThrow();
+  }
+
   private static void stringALine(
+      final TestContext context, final ServerPlayerEntity shooter, final Runnable then) {
+    fireAtBothPosts(
+        context,
+        shooter,
+        () ->
+            TestWaits.when(
+                context,
+                FLIGHT,
+                () -> strung(context).size() == 2,
+                "Two harpoons should string a line",
+                then));
+  }
+
+  private static void fireAtBothPosts(
       final TestContext context, final ServerPlayerEntity shooter, final Runnable then) {
     context.setBlockState(WEST_POST, Blocks.STONE);
     context.setBlockState(EAST_POST, Blocks.STONE);
@@ -185,19 +293,7 @@ public final class HarpoonGameTest implements FabricGameTest {
                 FLIGHT,
                 () -> flying(context, HarpoonEntity.class).stream().anyMatch(HarpoonEntity::stuck),
                 "The first harpoon should stick in the post",
-                () ->
-                    fireAt(
-                        context,
-                        shooter,
-                        Firearm.HARPOON_GUN,
-                        EAST_POST,
-                        () ->
-                            TestWaits.when(
-                                context,
-                                FLIGHT,
-                                () -> strung(context).size() == 2,
-                                "Two harpoons should string a line",
-                                then))));
+                () -> fireAt(context, shooter, Firearm.HARPOON_GUN, EAST_POST, then)));
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 200)
@@ -207,11 +303,7 @@ public final class HarpoonGameTest implements FabricGameTest {
         context,
         shooter,
         () -> {
-          final HarpoonEntity east =
-              strung(context).stream()
-                  .filter(harpoon -> harpoon.rope().x < 0.0)
-                  .findFirst()
-                  .orElseThrow();
+          final HarpoonEntity east = eastEnd(context);
           final Vec3d far = east.ropePoint().add(east.rope());
           east.interact(shooter, Hand.MAIN_HAND);
           context.assertTrue(shooter.hasVehicle(), "The player should hang from the line");

@@ -1276,7 +1276,7 @@
   "heistcraft.info.harpoon_gun": "Reaches 24 blocks. Hit a creature up to 2 blocks wide or an item to reel it in. Hit two blocks within 24 of each other to string a zipline for 2 minutes, then use either end to ride it. Walk over a harpoon to pick it back up.",
   "heistcraft.info.paint_marker": "Its pellets do no harm. A creature they hit is outlined through walls for your crew, for 60 seconds by default.",
   "heistcraft.info.flare_gun": "Its flare lights the spot where it lands for 30 seconds and makes creatures within 6 blocks glow. A guard who sees it from within 8 blocks is blinded for 2 seconds.",
-  "heistcraft.info.gas_launcher": "Loads sleep gas grenades and throws them up to 32 blocks. Aim high for the longest throw.",
+  "heistcraft.info.gas_launcher": "Loads sleep gas grenades and throws them up to 32 blocks. Aim a little above the target for the longest throw.",
   "heistcraft.info.ledger_gun": "A golden revolver that deals 12 damage. The Auditor drops one for each player who beat him. Each hostile mob it kills drops 1 stolen emerald. It cannot be made or bought.",
   "heistcraft.info.round_gadget": "Fits only its own gun. Made in the Assemble tab of the Gunsmith's Bench.",
   "heistcraft.subtitles.redstone_jammer.shot": "Jammer fires",

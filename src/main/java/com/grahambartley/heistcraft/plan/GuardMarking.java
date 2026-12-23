@@ -78,7 +78,6 @@ public final class GuardMarking {
             world.getRegistryKey(),
             marker.getUuid(),
             world.getServer().getTicks() + ticks));
-    SENT.clear();
   }
 
   public static Set<Integer> seenBy(final ServerPlayerEntity player) {

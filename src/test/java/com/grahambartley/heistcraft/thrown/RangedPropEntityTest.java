@@ -14,4 +14,11 @@ class RangedPropEntityTest {
   void rangeLeft(final double range, final double flown, final double left) {
     assertEquals(left, RangedPropEntity.rangeLeft(range, flown));
   }
+
+  @ParameterizedTest(name = "with gravity {0} at speed {1}, stalled is {2}")
+  @CsvSource({"0, 3, false", "0, 0.2, false", "0, 0.19, true", "0, 0, true", "0.03, 0.1, false"})
+  @DisplayName("a prop that flies level stalls once it has lost its speed")
+  void stalled(final double flightGravity, final double speed, final boolean stalled) {
+    assertEquals(stalled, RangedPropEntity.stalled(flightGravity, speed));
+  }
 }

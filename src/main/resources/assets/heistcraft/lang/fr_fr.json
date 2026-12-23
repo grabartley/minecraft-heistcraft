@@ -1276,7 +1276,7 @@
   "heistcraft.info.harpoon_gun": "Porte à 24 blocs. Touchez une créature de 2 blocs de large au plus ou un objet pour le ramener. Touchez deux blocs distants de 24 au plus pour tendre une tyrolienne pendant 2 minutes, puis utilisez une extrémité pour glisser. Marchez sur un harpon pour le récupérer.",
   "heistcraft.info.paint_marker": "Ses billes ne blessent pas. La créature touchée est entourée à travers les murs pour votre équipe, 60 secondes par défaut.",
   "heistcraft.info.flare_gun": "Sa fusée éclaire son point de chute pendant 30 secondes et fait briller les créatures à 6 blocs. Un garde qui la voit à 8 blocs ou moins est aveuglé pendant 2 secondes.",
-  "heistcraft.info.gas_launcher": "Se charge de grenades à gaz soporifique et les tire jusqu'à 32 blocs. Visez haut pour tirer plus loin.",
+  "heistcraft.info.gas_launcher": "Se charge de grenades à gaz soporifique et les tire jusqu'à 32 blocs. Visez un peu au-dessus de la cible pour tirer plus loin.",
   "heistcraft.info.ledger_gun": "Un revolver doré qui inflige 12 dégâts. L'Auditeur en lâche un pour chaque joueur qui l'a vaincu. Chaque monstre tué lâche 1 émeraude volée. Il ne peut être ni fabriqué ni acheté.",
   "heistcraft.info.round_gadget": "Ne va que dans sa propre arme. Se fabrique dans l'onglet Assembler de l'établi d'armurier.",
   "heistcraft.subtitles.redstone_jammer.shot": "Brouilleur tire",

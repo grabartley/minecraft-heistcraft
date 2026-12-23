@@ -17,6 +17,7 @@ import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
+import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.plan.GuardMarking;
 import com.grahambartley.heistcraft.sound.GadgetSoundEvents;
 import com.grahambartley.heistcraft.stun.Pins;
@@ -58,6 +59,9 @@ public final class UtilityGunsGameTest implements FabricGameTest {
   private static final int JOIN_PROTECTION_TICKS = 62;
   private static final double BESIDE_THE_LINE = 1.0;
   private static final double BEHIND_THE_WALL = 1.14;
+  private static final double CLEAR_SKY = 60.0;
+  private static final double EYES_ABOVE_GROUND = 1.52;
+  private static final float LONGEST_THROW_PITCH = -28.0f;
   private static final BlockPos BACKSTOP = new BlockPos(4, 2, 5);
 
   @BeforeBatch(batchId = BATCH)
@@ -109,6 +113,59 @@ public final class UtilityGunsGameTest implements FabricGameTest {
                             });
                       });
                 }));
+  }
+
+  private static void netABailiff(
+      final TestContext context, final float yaw, final boolean caught) {
+    final ServerPlayerEntity shooter = survivor(context);
+    final MobEntity bailiff =
+        FirearmTestSupport.roomy(context, VaultEnemies.BAILIFF, ACROSS_THE_PAD);
+    bailiff.setYaw(yaw);
+    bailiff.setBodyYaw(yaw);
+    bailiff.setHeadYaw(yaw);
+    fireAt(
+        context,
+        shooter,
+        Firearm.NET_LAUNCHER,
+        bailiff,
+        () ->
+            context.waitAndRun(
+                FLIGHT,
+                () -> {
+                  context.assertEquals(
+                      Pins.holds(bailiff), caught, "whether the net caught the Bailiff");
+                  ConnectedTestPlayer.finish(context, shooter);
+                }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aBailiffsShieldStopsANetFromTheFront(final TestContext context) {
+    netABailiff(context, 180.0f, false);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aNetCatchesABailiffFromBehind(final TestContext context) {
+    netABailiff(context, 0.0f, true);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aNetThatLosesItsSpeedIsLost(final TestContext context) {
+    final ServerPlayerEntity shooter = survivor(context);
+    fireAt(
+        context,
+        shooter,
+        Firearm.NET_LAUNCHER,
+        ACROSS_THE_PAD,
+        () -> {
+          final NetEntity net = flying(context, NetEntity.class).getFirst();
+          net.setVelocity(0.0, 0.0, 0.1);
+          TestWaits.when(
+              context,
+              40,
+              net::isRemoved,
+              "The net should fall and be gone",
+              () -> ConnectedTestPlayer.finish(context, shooter));
+        });
   }
 
   private static void netPastACow(
@@ -231,6 +288,29 @@ public final class UtilityGunsGameTest implements FabricGameTest {
                 }));
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
+  public void aMarkRenewedJustBeforeItsMobGoesIsTakenOffTheScreen(final TestContext context) {
+    final ConnectedTestPlayer marker = ConnectedTestPlayer.join(context);
+    final MobEntity cow = FirearmTestSupport.roomy(context, EntityType.COW, ACROSS_THE_PAD);
+    GuardMarking.mark(context.getWorld(), marker.player(), cow);
+    TestWaits.when(
+        context,
+        10,
+        () -> !marker.receivedMarks().isEmpty(),
+        "The mark should be sent",
+        () -> {
+          marker.forgetReceived();
+          GuardMarking.mark(context.getWorld(), marker.player(), cow);
+          cow.discard();
+          TestWaits.when(
+              context,
+              10,
+              () -> marker.receivedMarks().contains(GuardMarksPayload.NONE),
+              "The outline should be taken off",
+              () -> ConnectedTestPlayer.finish(context, marker.player()));
+        });
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
   public void paintSplatsOnItsTarget(final TestContext context) {
     final ConnectedTestPlayer painter =
@@ -256,6 +336,17 @@ public final class UtilityGunsGameTest implements FabricGameTest {
                 () -> ConnectedTestPlayer.finish(context, painter.player())));
   }
 
+  private static double groundCovered(final GrenadeEntity grenade) {
+    final Vec3d start = grenade.getPos().add(0.0, CLEAR_SKY, 0.0);
+    grenade.setPosition(start);
+    grenade.setVelocity(
+        Vec3d.fromPolar(LONGEST_THROW_PITCH, 0.0f).multiply(grenade.getVelocity().length()));
+    while (!grenade.isRemoved() && grenade.getY() > start.y - EYES_ABOVE_GROUND) {
+      grenade.tick();
+    }
+    return grenade.isRemoved() ? 0.0 : grenade.getPos().subtract(start).horizontalLength();
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aGasLauncherLobsASleepGasGrenade(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
@@ -271,8 +362,10 @@ public final class UtilityGunsGameTest implements FabricGameTest {
           context.assertEquals(grenades.size(), 1, "grenades in the air");
           final GrenadeEntity grenade = grenades.getFirst();
           context.assertEquals(grenade.grenade().orElseThrow(), Grenade.SLEEP_GAS, "the grenade");
-          context.assertTrue(grenade.getVelocity().z > 1.0, "The launcher should throw it hard");
+          final double thrown = groundCovered(grenade);
           grenade.discard();
+          context.assertTrue(
+              thrown > 31.0 && thrown < 33.0, "It should fly 32 blocks, not " + thrown);
           ConnectedTestPlayer.finish(context, shooter);
         });
   }

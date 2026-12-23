@@ -63,8 +63,9 @@ raise their prices, then refuse to trade, iron golems come after you, and in the
 low, change your clothes out of sight or pay a Fence to clear your name.
 - **Bring a crew.** Form a crew with a command and invite your friends. Inside a vault you see your crewmates' names
 through walls, and whether each of them is still with you. A player who would die there goes down instead while a
-crewmate is inside, and can crawl and fire a one-handed gun until someone gets them up. Two of you turning a pair of
-keyholes at the same moment opens the crew box, which pays each of your crew inside.
+crewmate is still standing inside, and can crawl and fire a one-handed gun until someone gets them up. If nobody is
+left standing, everyone who is down dies. Two of you turning a pair of keyholes at the same moment opens the crew box,
+which pays each of your crew inside.
 - **Take your share.** Every player rolls their own loot from each deposit box, so a crew never fights over one, and
 each share shrinks as the crew grows, down to just under half for five or more. Gold blocks, top prizes and relics are
 heavy, so bring a loot bag. A full one slows you down, and you can throw it to a crewmate. Carry the top prize out of

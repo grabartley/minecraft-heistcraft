@@ -10,6 +10,7 @@
 		"ChunkRegionVaultGuardMixin",
 		"DoorOpeningMixin",
 		"DoorRemovalMixin",
+		"DownedLeaverMixin",
 		"DownedMovementMixin",
 		"DownedNotDeadMixin",
 		"DownedPacketsMixin",

@@ -27,7 +27,6 @@ import com.grahambartley.shared.animation.api.ClipChannel;
 import com.grahambartley.shared.animation.api.PlayerClips;
 import com.mojang.serialization.Codec;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -44,6 +43,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
 public final class DownedGameTest implements FabricGameTest {
@@ -67,7 +67,7 @@ public final class DownedGameTest implements FabricGameTest {
         () -> {
           pair.kill();
           pair.assertDown();
-          context.assertEquals(hurt.getHealth(), 6.0f, "health while downed");
+          context.assertEquals(hurt.getHealth(), 10.0f, "health while downed");
           context.assertEquals(
               Downed.bleeding(hurt).map(BleedOut::left).orElse(0), 600, "ticks to live");
           context.assertTrue(
@@ -181,7 +181,7 @@ public final class DownedGameTest implements FabricGameTest {
         LATER_BLOW,
         () -> {
           pair.hurt().damage(pair.hurt().getDamageSources().generic(), 3.0f);
-          context.assertTrue(pair.hurt().getHealth() < 6.0f, "The blow should take health");
+          context.assertTrue(pair.hurt().getHealth() < 10.0f, "The blow should take health");
         });
     pair.at(DownedPair.CAN_BE_HURT + ReviveHolds.TICKS - 1, pair::assertDown);
     pair.at(
@@ -415,15 +415,39 @@ public final class DownedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void theLastOfACrewToFallGoesDownToo(TestContext context) {
+  public void whenTheLastOneStandingFallsEveryoneDies(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
     pair.at(
         DownedPair.CAN_BE_HURT,
         () -> {
           pair.kill();
-          pair.mate().damage(pair.mate().getDamageSources().generic(), DownedPair.LETHAL);
           pair.assertDown();
-          context.assertTrue(Downed.isDown(pair.mate()), "The crewmate should be downed as well");
+          pair.mate().damage(pair.mate().getDamageSources().generic(), DownedPair.LETHAL);
+          context.assertTrue(pair.mate().isDead(), "The last one standing should die");
+        });
+    pair.at(
+        DownedPair.CAN_BE_HURT + 1,
+        () -> {
+          pair.assertDead("Nobody is left standing to revive them");
+          pair.finish();
+        });
+  }
+
+  @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
+  public void whenTheLastOneStandingLeavesTheWardTheyDie(TestContext context) {
+    final DownedPair pair = DownedPair.inside(context);
+    pair.at(DownedPair.CAN_BE_HURT, pair::kill);
+    pair.at(
+        LATER_BLOW,
+        () -> {
+          pair.assertDown();
+          pair.mate()
+              .setPosition(Vec3d.ofBottomCenter(context.getAbsolutePos(VaultTestRig.OUTSIDE)));
+        });
+    pair.at(
+        LATER_BLOW + 1,
+        () -> {
+          pair.assertDead("Nobody is left standing in the ward");
           pair.finish();
         });
   }
@@ -441,22 +465,16 @@ public final class DownedGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = BATCH, tickLimit = LIMIT)
-  public void leavingAndComingBackDoesNotGetThemUp(TestContext context) {
+  public void disconnectingWhileDownedIsADeath(TestContext context) {
     final DownedPair pair = DownedPair.inside(context);
-    final int back = DownedPair.CAN_BE_HURT + 10;
-    final AtomicReference<ServerPlayerEntity> returned = new AtomicReference<>();
-    pair.at(DownedPair.CAN_BE_HURT, pair::kill);
-    pair.at(back, () -> returned.set(ConnectedTestPlayer.rejoin(context, pair.hurt()).player()));
     pair.at(
-        back + 2,
+        DownedPair.CAN_BE_HURT,
         () -> {
-          final ServerPlayerEntity hurt = returned.get();
-          context.assertTrue(Downed.isDown(hurt), "They should still be downed");
-          context.assertTrue(
-              Downed.bleeding(hurt).orElseThrow().left() <= BleedOut.TICKS - 10,
-              "The time already spent should still be gone");
-          CrewTestSupport.disband(context.getWorld().getServer(), hurt, pair.mate());
-          pair.rig().finish(hurt, pair.mate());
+          pair.kill();
+          pair.assertDown();
+          ConnectedTestPlayer.leaveWithoutFinishing(context, pair.hurt());
+          pair.assertDead("Leaving should not save them");
+          pair.finish();
         });
   }
 

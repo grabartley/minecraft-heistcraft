@@ -462,7 +462,7 @@
   "heistcraft.config.option.heists.planBonus": "Plan bonus",
   "heistcraft.config.option.heists.planBonus.description": "What each crew member earns on top of their take when the whole crew follows its committed plan, as a percentage of that take. Rounded up to whole emeralds.",
   "heistcraft.config.option.heists.downedEnabled": "Go down before dying",
-  "heistcraft.config.option.heists.downedEnabled.description": "Inside a vault, a player who would die goes down instead while a crewmate is inside with them. They crawl and bleed out in 30 seconds, or 45 as Muscle, unless a crewmate revives them. Off means they die at once.",
+  "heistcraft.config.option.heists.downedEnabled.description": "Inside a vault, a player who would die goes down instead while a crewmate is still standing inside with them. They crawl and bleed out in 30 seconds, or 45 as Muscle, unless a crewmate revives them. Off means they die at once.",
   "heistcraft.config.option.heists.crewShareScale.1": "Share: alone",
   "heistcraft.config.option.heists.crewShareScale.1.description": "What a player robbing alone gets from each deposit box and the getaway, as a percentage of a full take.",
   "heistcraft.config.option.heists.crewShareScale.2": "Share: crew of 2",

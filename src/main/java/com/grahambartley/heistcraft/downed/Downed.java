@@ -15,18 +15,18 @@ import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.vault.body.BodyCarrying;
 import com.grahambartley.heistcraft.vault.seal.VaultWards;
-import com.grahambartley.heistcraft.vault.site.VaultSite;
+import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import com.grahambartley.shared.gore.api.Wounds;
 import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -43,7 +43,8 @@ import net.minecraft.util.Identifier;
 
 public final class Downed {
 
-  public static final float HEALTH = 6.0f;
+  public static final float HEALTH = 10.0f;
+  public static final float REVIVED_HEALTH = 6.0f;
   public static final double SPEED_LOST = -0.7;
   public static final RegistryKey<DamageType> BLED_OUT =
       RegistryKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of(HeistCraft.MOD_ID, "bled_out"));
@@ -66,8 +67,6 @@ public final class Downed {
           }
         });
     ServerTickEvents.END_SERVER_TICK.register(Downed::tick);
-    ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> CrawlClips.forget(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> CrawlClips.clear());
   }
 
@@ -88,12 +87,13 @@ public final class Downed {
         || !ServerConfigHolder.current().heists().downedEnabled()
         || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)
         || bleeding(player).isPresent()
-        || !hasCrewmateInWard(player)
         || NeverDowned.matches(player)) {
       return false;
     }
-    goDown(player, source.getAttacker());
-    return true;
+    final Optional<DimensionKey> ward =
+        wardOf(player).filter(inside -> hasCrewmateStandingIn(inside, player));
+    ward.ifPresent(inside -> goDown(player, inside, source.getAttacker()));
+    return ward.isPresent();
   }
 
   private static boolean spares(final LivingEntity victim, final DamageSource source) {
@@ -102,26 +102,29 @@ public final class Downed {
         && bleeding(player).filter(BleedOut::settling).isPresent();
   }
 
-  private static boolean hasCrewmateInWard(final ServerPlayerEntity player) {
+  private static Optional<DimensionKey> wardOf(final ServerPlayerEntity player) {
     final ServerWorld world = player.getServerWorld();
-    final VaultSites sites = VaultSites.of(world);
-    final Optional<VaultSite> site = sites.wardAt(player.getBlockPos());
-    return site.isPresent()
-        && Crews.of(world.getServer()).roster().membersWith(player.getUuid()).stream()
-            .filter(member -> !member.equals(player.getUuid()))
-            .map(world::getPlayerByUuid)
-            .anyMatch(
-                mate ->
-                    mate instanceof ServerPlayerEntity beside
-                        && beside.isAlive()
-                        && !VaultWards.isExempt(beside)
-                        && sites
-                            .wardAt(beside.getBlockPos())
-                            .filter(ward -> ward.key() == site.get().key())
-                            .isPresent());
+    return VaultSites.of(world)
+        .wardAt(player.getBlockPos())
+        .map(site -> DimensionKey.of(world, site));
   }
 
-  private static void goDown(final ServerPlayerEntity player, final Entity attacker) {
+  private static boolean hasCrewmateStandingIn(
+      final DimensionKey ward, final ServerPlayerEntity player) {
+    final MinecraftServer server = player.getServer();
+    return Crews.of(server).roster().membersWith(player.getUuid()).stream()
+        .filter(member -> !member.equals(player.getUuid()))
+        .map(server.getPlayerManager()::getPlayer)
+        .filter(Objects::nonNull)
+        .anyMatch(mate -> stands(mate) && wardOf(mate).filter(ward::equals).isPresent());
+  }
+
+  private static boolean stands(final ServerPlayerEntity player) {
+    return player.isAlive() && !VaultWards.isExempt(player) && bleeding(player).isEmpty();
+  }
+
+  private static void goDown(
+      final ServerPlayerEntity player, final DimensionKey ward, final Entity attacker) {
     BodyCarrying.putDown(player);
     Garrotting.leave(player);
     Reviving.stop(player);
@@ -137,6 +140,7 @@ public final class Downed {
         BLEEDING,
         BleedOut.start(
             CrewRoles.perkApplies(player, Role.MUSCLE),
+            ward,
             Optional.ofNullable(attacker).map(Entity::getUuid)));
     lieDown(player);
     SoundPlayer.shared()
@@ -154,7 +158,7 @@ public final class Downed {
   }
 
   static void revive(final ServerPlayerEntity player) {
-    player.setHealth(HEALTH);
+    player.setHealth(REVIVED_HEALTH);
     stand(player);
     SoundPlayer.shared()
         .at(
@@ -172,6 +176,11 @@ public final class Downed {
     CrewSync.refresh(player.getServer());
   }
 
+  public static void leave(final ServerPlayerEntity player) {
+    bleeding(player).ifPresent(bleed -> bleedOut(player, bleed));
+    CrawlClips.forget(player);
+  }
+
   private static void tick(final MinecraftServer server) {
     for (final ServerPlayerEntity player : List.copyOf(server.getPlayerManager().getPlayerList())) {
       bleeding(player).ifPresent(bleed -> carryOn(player, bleed));
@@ -181,6 +190,10 @@ public final class Downed {
   private static void carryOn(final ServerPlayerEntity player, final BleedOut bleed) {
     if (VaultWards.isExempt(player)) {
       stand(player);
+      return;
+    }
+    if (!hasCrewmateStandingIn(bleed.ward(), player)) {
+      bleedOut(player, bleed);
       return;
     }
     if (!isDown(player)) {

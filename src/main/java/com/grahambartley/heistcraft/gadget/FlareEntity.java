@@ -34,6 +34,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -116,21 +117,31 @@ public class FlareEntity extends LandingPropEntity {
   }
 
   private void shine(final ServerWorld world) {
-    final BlockPos spot = spotBlock();
-    if (lit.filter(spot::equals).isEmpty()) {
+    final Direction outward = Direction.getFacing(facing().x, facing().y, facing().z);
+    final Optional<BlockPos> spot =
+        FlareSpot.of(spotBlock(), outward, pos -> isMine(world, pos) || holdsLight(world, pos));
+    if (!spot.equals(lit)) {
       putOut(world);
     }
-    final BlockState there = world.getBlockState(spot);
-    final boolean water = there.isOf(Blocks.WATER) && there.getFluidState().isOf(Fluids.WATER);
-    if (there.isAir() || water) {
-      world.setBlockState(
-          spot,
-          Blocks.LIGHT
-              .getDefaultState()
-              .with(LightBlock.LEVEL_15, LIGHT_LEVEL)
-              .with(LightBlock.WATERLOGGED, water));
-      lit = Optional.of(spot);
-    }
+    spot.filter(pos -> !isMine(world, pos))
+        .ifPresent(
+            pos ->
+                world.setBlockState(
+                    pos,
+                    Blocks.LIGHT
+                        .getDefaultState()
+                        .with(LightBlock.LEVEL_15, LIGHT_LEVEL)
+                        .with(LightBlock.WATERLOGGED, !world.getBlockState(pos).isAir())));
+    lit = spot;
+  }
+
+  private boolean isMine(final ServerWorld world, final BlockPos pos) {
+    return lit.filter(pos::equals).isPresent() && world.getBlockState(pos).isOf(Blocks.LIGHT);
+  }
+
+  private static boolean holdsLight(final ServerWorld world, final BlockPos pos) {
+    final BlockState there = world.getBlockState(pos);
+    return there.isAir() || there.isOf(Blocks.WATER) && there.getFluidState().isOf(Fluids.WATER);
   }
 
   private void putOut(final ServerWorld world) {

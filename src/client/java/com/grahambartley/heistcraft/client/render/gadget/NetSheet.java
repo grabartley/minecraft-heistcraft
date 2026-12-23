@@ -1,14 +1,11 @@
 package com.grahambartley.heistcraft.client.render.gadget;
 
-import net.minecraft.util.math.MathHelper;
+import com.grahambartley.heistcraft.gadget.NetReach;
 import net.minecraft.util.math.Vec3d;
 
 @FunctionalInterface
 interface NetSheet {
 
-  float OPENS_TICKS = 4.0f;
-  double FOLDED = 0.25;
-  double OPEN = 0.95;
   double BOWL = 0.45;
   double LOOSE = 0.12;
   double TOP_SHARE = 0.4;
@@ -17,8 +14,7 @@ interface NetSheet {
   Vec3d at(double across, double along);
 
   static NetSheet flying(final float age) {
-    final double half =
-        MathHelper.lerp(MathHelper.clamp(age / OPENS_TICKS, 0.0f, 1.0f), FOLDED, OPEN);
+    final double half = NetReach.halfWidth(age);
     return (across, along) ->
         new Vec3d(
             across * half, BOWL * half * (across * across + along * along - 1.0), along * half);

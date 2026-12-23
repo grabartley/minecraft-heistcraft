@@ -7,6 +7,8 @@ import com.grahambartley.heistcraft.sound.GadgetSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.StealthTargets;
+import com.grahambartley.shared.guns.api.GunEvents;
+import com.grahambartley.shared.guns.api.GunShooting;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.particle.DustParticleEffect;
@@ -36,7 +38,7 @@ public final class PaintPellets {
     if (source.getAttacker() instanceof ServerPlayerEntity shooter) {
       GuardMarking.mark(world, shooter, target);
     }
-    final Vec3d at = source.getSource() == null ? target.getEyePos() : source.getSource().getPos();
+    final Vec3d at = GunShooting.hit(source).map(GunEvents.Hit::at).orElseGet(target::getEyePos);
     world.spawnParticles(PAINT, at.x, at.y, at.z, DROPS, SPLASH, SPLASH, SPLASH, 0.0);
     SoundPlayer.shared()
         .at(

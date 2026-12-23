@@ -128,11 +128,11 @@ class FirearmTest {
   @ParameterizedTest
   @CsvSource({
     "REDSTONE_JAMMER, ONE, MUZZLE, 1, 4, 5, 8, 200",
-    "NET_LAUNCHER, TWO, MUZZLE, 1, 16, 12, 16, 200",
-    "HARPOON_GUN, TWO, MUZZLE, 1, 16, 12, 16, 200",
+    "NET_LAUNCHER, TWO, MUZZLE, 1, 16, 4, 16, 200",
+    "HARPOON_GUN, TWO, MUZZLE, 1, 16, 4, 16, 200",
     "PAINT_MARKER, ONE, MAGAZINE, 16, 4, 5, 8, 400",
     "FLARE_GUN, ONE, MUZZLE, 1, 4, 5, 32, 150",
-    "GAS_LAUNCHER, TWO, MUZZLE, 1, 16, 12, 24, 200"
+    "GAS_LAUNCHER, TWO, MUZZLE, 1, 16, 4, 24, 200"
   })
   @DisplayName("a utility gun does no damage itself, reloads in 2 seconds and has the PRD's stats")
   void utilityGuns(
@@ -164,9 +164,9 @@ class FirearmTest {
     "REDSTONE_JAMMER, 1, 3, 4, 1, 3, 6",
     "PAINT_MARKER, 1, 3, 4, 1, 3, 6",
     "FLARE_GUN, 1, 3, 4, 1, 3, 6",
-    "NET_LAUNCHER, 6, 8, 6, 0.6, 4, 10",
-    "HARPOON_GUN, 6, 8, 6, 0.6, 4, 10",
-    "GAS_LAUNCHER, 6, 8, 6, 0.6, 4, 10"
+    "NET_LAUNCHER, 0, 0, 6, 0.6, 4, 10",
+    "HARPOON_GUN, 0, 0, 6, 0.6, 4, 10",
+    "GAS_LAUNCHER, 0, 0, 6, 0.6, 4, 10"
   })
   @DisplayName("a utility gun aims like the service pistol, or the pump shotgun when two-handed")
   void utilityGunsAim(

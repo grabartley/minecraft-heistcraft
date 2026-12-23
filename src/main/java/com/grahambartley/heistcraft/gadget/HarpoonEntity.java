@@ -8,6 +8,7 @@ import com.grahambartley.heistcraft.sound.GadgetSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.StealthTargets;
+import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.thrown.RecoverablePropEntity;
 import java.util.Comparator;
 import java.util.List;
@@ -25,6 +26,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -42,7 +44,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-public class HarpoonEntity extends RecoverablePropEntity {
+public class HarpoonEntity extends RecoverablePropEntity implements Snare {
 
   public static final double RANGE = 24.0;
   public static final int STRUNG_TICKS = 2400;
@@ -53,6 +55,7 @@ public class HarpoonEntity extends RecoverablePropEntity {
   private static final float GRAB_MARGIN = 0.6f;
   private static final int HEARD_WITHIN = 16;
   private static final String KEY_PARTNER = "partner";
+  private static final String KEY_PARTNER_AT = "partner_at";
   private static final String KEY_UNTIL = "strung_until";
   private static final String KEY_ROPE_X = "rope_x";
   private static final String KEY_ROPE_Y = "rope_y";
@@ -63,6 +66,7 @@ public class HarpoonEntity extends RecoverablePropEntity {
       DataTracker.registerData(HarpoonEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
   @Nullable private UUID partner;
+  private BlockPos partnerAt = BlockPos.ORIGIN;
   private long strungUntil;
   @Nullable private HarpoonReel reel;
 
@@ -166,14 +170,26 @@ public class HarpoonEntity extends RecoverablePropEntity {
       return;
     }
     if (struck instanceof LivingEntity creature) {
-      if (shooter instanceof ServerPlayerEntity attacker) {
-        Provocations.struck(attacker, creature);
-      }
-      creature.damage(world.getDamageSources().thrown(this, shooter), 0.0f);
-      creature.stopRiding();
+      Snare.touch(creature, getDamageSources().thrown(this, shooter));
+    } else {
+      startReel(struck, shooter);
     }
+  }
+
+  @Override
+  public void snare(final LivingEntity target) {
+    final Entity shooter = getOwner();
+    if (shooter instanceof ServerPlayerEntity attacker) {
+      Provocations.struck(attacker, target);
+    }
+    target.damage(getDamageSources().thrown(this, shooter), 0.0f);
+    target.stopRiding();
+    startReel(target, shooter);
+  }
+
+  private void startReel(final Entity load, final Entity shooter) {
     getDataTracker().set(REELING, true);
-    reel = new HarpoonReel(struck, shooter);
+    reel = new HarpoonReel(load, shooter);
     sound(GadgetSoundEvents.HARPOON_HOOK);
   }
 
@@ -255,6 +271,7 @@ public class HarpoonEntity extends RecoverablePropEntity {
 
   private void tie(final HarpoonEntity other, final long until) {
     partner = other.getUuid();
+    partnerAt = other.getBlockPos();
     strungUntil = until;
     getDataTracker().set(ROPE, other.ropePoint().subtract(ropePoint()).toVector3f());
   }
@@ -269,8 +286,7 @@ public class HarpoonEntity extends RecoverablePropEntity {
   }
 
   private boolean partnerGone(final ServerWorld world) {
-    final BlockPos far = BlockPos.ofFloored(ropePoint().add(rope()));
-    return world.isChunkLoaded(ChunkPos.toLong(far))
+    return world.isChunkLoaded(ChunkPos.toLong(partnerAt))
         && !(partner != null
             && world.getEntity(partner) instanceof HarpoonEntity other
             && other.strung());
@@ -278,7 +294,11 @@ public class HarpoonEntity extends RecoverablePropEntity {
 
   @Override
   public ActionResult interact(final PlayerEntity player, final Hand hand) {
-    if (!strung() || player.hasVehicle() || player.isSpectator() || player.isSneaking()) {
+    if (!strung()
+        || player.hasVehicle()
+        || player.isSpectator()
+        || player.isSneaking()
+        || Pins.isHeldStill(player)) {
       return ActionResult.PASS;
     }
     if (getWorld() instanceof ServerWorld world) {
@@ -304,6 +324,7 @@ public class HarpoonEntity extends RecoverablePropEntity {
     super.writeCustomDataToNbt(nbt);
     if (partner != null) {
       nbt.putUuid(KEY_PARTNER, partner);
+      nbt.put(KEY_PARTNER_AT, NbtHelper.fromBlockPos(partnerAt));
       nbt.putLong(KEY_UNTIL, strungUntil);
       nbt.putDouble(KEY_ROPE_X, rope().x);
       nbt.putDouble(KEY_ROPE_Y, rope().y);
@@ -316,6 +337,7 @@ public class HarpoonEntity extends RecoverablePropEntity {
     super.readCustomDataFromNbt(nbt);
     if (nbt.containsUuid(KEY_PARTNER)) {
       partner = nbt.getUuid(KEY_PARTNER);
+      partnerAt = NbtHelper.toBlockPos(nbt, KEY_PARTNER_AT).orElse(getBlockPos());
       strungUntil = nbt.getLong(KEY_UNTIL);
       getDataTracker()
           .set(

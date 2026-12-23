@@ -40,6 +40,7 @@ public final class Pins {
       return;
     }
     target.stopRiding();
+    target.removeAllPassengers();
     target.setVelocity(0.0, Math.min(0.0, target.getVelocity().y), 0.0);
     target.velocityModified = true;
     if (target instanceof ServerPlayerEntity player) {

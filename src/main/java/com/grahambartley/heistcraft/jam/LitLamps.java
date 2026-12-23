@@ -1,15 +1,21 @@
 package com.grahambartley.heistcraft.jam;
 
+import com.grahambartley.heistcraft.HeistCraft;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
 final class LitLamps {
 
+  static final TagKey<Block> LAMPS =
+      TagKey.of(RegistryKeys.BLOCK, Identifier.of(HeistCraft.MOD_ID, "redstone_lamps"));
   static final int WATCHED_TICKS = 20;
 
   private final Map<BlockPos, Block> lit = new HashMap<>();
@@ -26,7 +32,7 @@ final class LitLamps {
         .forEach(
             pos -> {
               final BlockState state = world.getBlockState(pos);
-              if (state.getLuminance() > 0) {
+              if (state.isIn(LAMPS) && state.getLuminance() > 0) {
                 lamps.lit.put(pos.toImmutable(), state.getBlock());
               }
             });

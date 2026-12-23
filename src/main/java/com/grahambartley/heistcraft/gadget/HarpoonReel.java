@@ -1,6 +1,8 @@
 package com.grahambartley.heistcraft.gadget;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MovementType;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 
 final class HarpoonReel {
@@ -44,8 +46,14 @@ final class HarpoonReel {
     stalled = pulled > 0 && load.getPos().distanceTo(last) < BARELY_MOVED ? stalled + 1 : 0;
     last = load.getPos();
     pulled++;
-    load.setVelocity(step(load.getPos(), shooter.getPos()));
-    load.velocityModified = true;
+    final Vec3d step = step(load.getPos(), shooter.getPos());
+    if (load instanceof PlayerEntity) {
+      load.setVelocity(step);
+      load.velocityModified = true;
+    } else {
+      load.setVelocity(Vec3d.ZERO);
+      load.move(MovementType.SELF, step);
+    }
     load.fallDistance = 0.0f;
     return true;
   }

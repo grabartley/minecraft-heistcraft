@@ -16,14 +16,18 @@ import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.RedstoneLampBlock;
+import net.minecraft.block.RepeaterBlock;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public final class RedstoneJamGameTest implements FabricGameTest {
@@ -133,5 +137,42 @@ public final class RedstoneJamGameTest implements FabricGameTest {
   @GameTest(templateName = TEMPLATE, batchId = "jam-unseen", tickLimit = 80)
   public void aLampGoingDarkBehindAGuardGoesUnnoticed(final TestContext context) {
     jamALampBesideAGuard(context, 180.0f, HeatBand.QUIET);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "jam-circuit", tickLimit = 80)
+  public void aJamStopsRailsAndSignalsAndThenGivesThemBack(final TestContext context) {
+    final BlockPos rail = new BlockPos(6, 1, 3);
+    final BlockPos source = new BlockPos(1, 1, 3);
+    final BlockPos repeater = source.east(2);
+    final BlockPos far = repeater.east(2);
+    BlockPos.stream(source.down(), rail.east().down())
+        .forEach(floor -> context.setBlockState(floor, Blocks.STONE));
+    context.setBlockState(rail, Blocks.POWERED_RAIL);
+    context.setBlockState(rail.east(), Blocks.REDSTONE_BLOCK);
+    context.setBlockState(source.east(), Blocks.REDSTONE_WIRE);
+    context.setBlockState(
+        repeater, Blocks.REPEATER.getDefaultState().with(RepeaterBlock.FACING, Direction.WEST));
+    context.setBlockState(repeater.east(), Blocks.STONE);
+    context.setBlockState(far, Blocks.REDSTONE_LAMP);
+    context.setBlockState(source, Blocks.REDSTONE_BLOCK);
+    final Predicate<Boolean> powered =
+        on ->
+            context.getBlockState(rail).get(PoweredRailBlock.POWERED) == on
+                && context.getBlockState(far).get(RedstoneLampBlock.LIT) == on;
+    context.waitAndRun(
+        LAMP_SETTLES,
+        () -> {
+          context.assertTrue(powered.test(true), "The rail and the lamp start powered");
+          RedstoneJams.start(context.getWorld(), context.getAbsolutePos(repeater), SHORT_JAM);
+        });
+    context.waitAndRun(
+        SHORT_JAM,
+        () -> context.assertTrue(powered.test(false), "The jam should cut the rail and the lamp"));
+    context.waitAndRun(
+        LAMP_SETTLES + SHORT_JAM + 10,
+        () -> {
+          context.assertTrue(powered.test(true), "The circuit should come back as it was");
+          context.complete();
+        });
   }
 }

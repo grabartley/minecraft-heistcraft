@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Provocations;
 import com.grahambartley.heistcraft.movement.SpeedModifiers;
+import com.grahambartley.heistcraft.protection.AfterProtection;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.sound.StealthSoundEvents;
@@ -12,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -39,9 +39,8 @@ public final class Garrotting {
   private Garrotting() {}
 
   static void register() {
-    UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, StealthWeapons.AFTER_PROTECTION);
-    UseEntityCallback.EVENT.register(
-        StealthWeapons.AFTER_PROTECTION,
+    AfterProtection.register(
+        UseEntityCallback.EVENT,
         (player, world, hand, entity, hit) ->
             player.getStackInHand(hand).getItem() instanceof FibreWireItem
                     && !player.isSpectator()

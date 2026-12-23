@@ -17,10 +17,6 @@ public class JammedPowerMixin {
       at = @At("RETURN"))
   private int heistcraft$cutJammedPower(
       final int power, final BlockView world, final BlockPos pos, final Direction direction) {
-    return power > 0
-            && (RedstoneJams.jammed(world, pos)
-                || RedstoneJams.jammed(world, pos.offset(direction.getOpposite())))
-        ? 0
-        : power;
+    return RedstoneJams.powerLeft(world, pos, direction, power);
   }
 }

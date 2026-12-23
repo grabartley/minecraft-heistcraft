@@ -12,6 +12,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
@@ -35,6 +36,15 @@ public final class RedstoneJams {
 
   public static boolean jammed(final BlockView view, final BlockPos pos) {
     return ticksLeft(view, pos) > 0L;
+  }
+
+  public static int powerLeft(
+      final BlockView view, final BlockPos pos, final Direction direction, final int power) {
+    return power > 0
+            && !JAMMED.isEmpty()
+            && (jammed(view, pos) || jammed(view, pos.offset(direction.getOpposite())))
+        ? 0
+        : power;
   }
 
   public static long ticksLeft(final BlockView view, final BlockPos pos) {

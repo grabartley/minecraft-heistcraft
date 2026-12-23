@@ -38,8 +38,8 @@ public class ZiplineRideEntity extends Entity {
     ride.line = harpoon.getUuid();
     final Optional<Vec3d> hold = ride.hold(player, 0.0);
     ride.setPosition(hold.orElse(player.getPos()));
-    if (world.spawnEntity(ride)) {
-      player.startRiding(ride, true);
+    if (world.spawnEntity(ride) && !player.startRiding(ride, true)) {
+      ride.discard();
     }
   }
 

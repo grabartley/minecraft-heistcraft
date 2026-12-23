@@ -10,10 +10,12 @@ import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stealth.StealthTargets;
 import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.thrown.RangedPropEntity;
+import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -25,10 +27,12 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
-public class NetEntity extends RangedPropEntity {
+public class NetEntity extends RangedPropEntity implements Snare {
 
   public static final double RANGE = 16.0;
   public static final int PINNED_TICKS = 80;
@@ -76,6 +80,9 @@ public class NetEntity extends RangedPropEntity {
 
   @Override
   public void tick() {
+    if (!holdsSomething() && getWorld() instanceof ServerWorld world && !spent()) {
+      brushedOnTheWay(world).ifPresent(this::cast);
+    }
     if (!holdsSomething()) {
       super.tick();
       return;
@@ -88,15 +95,62 @@ public class NetEntity extends RangedPropEntity {
     }
   }
 
+  private Optional<LivingEntity> brushedOnTheWay(final ServerWorld world) {
+    final Vec3d start = getPos();
+    final double step =
+        Math.min(getVelocity().length(), rangeLeft(RANGE, from().distanceTo(start)));
+    final Vec3d end = lineTo(world, start, start.add(getVelocity().normalize().multiply(step)));
+    final double reach = NetReach.halfWidth(age);
+    return world
+        .getEntitiesByClass(
+            LivingEntity.class,
+            new Box(start, end).expand(reach),
+            target ->
+                NetReach.sweeps(target.getBoundingBox(), start, end, reach)
+                    && canHit(target)
+                    && catches(world, target)
+                    && inTheOpen(world, start, end, target))
+        .stream()
+        .min(Comparator.comparingDouble(target -> target.squaredDistanceTo(start)));
+  }
+
+  private Vec3d lineTo(final ServerWorld world, final Vec3d from, final Vec3d to) {
+    return world
+        .raycast(
+            new RaycastContext(
+                from,
+                to,
+                RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE,
+                this))
+        .getPos();
+  }
+
+  private boolean inTheOpen(
+      final ServerWorld world, final Vec3d start, final Vec3d end, final LivingEntity target) {
+    final Vec3d middle = target.getBoundingBox().getCenter();
+    final Vec3d nearest = NetReach.nearestOnPath(start, end, middle);
+    return lineTo(world, nearest, middle).equals(middle);
+  }
+
   @Override
   protected void onEntityHit(final EntityHitResult hit) {
     super.onEntityHit(hit);
     if (!(getWorld() instanceof ServerWorld world)) {
       return;
     }
-    if (hit.getEntity() instanceof LivingEntity target && catches(world, target)) {
-      wrap(world, target);
+    final Entity struck =
+        hit.getEntity() instanceof EnderDragonPart part ? part.owner : hit.getEntity();
+    if (struck instanceof LivingEntity target && catches(world, target)) {
+      cast(target);
     } else {
+      spend();
+    }
+  }
+
+  private void cast(final LivingEntity target) {
+    Snare.touch(target, getDamageSources().thrown(this, getOwner()));
+    if (!holdsSomething()) {
       spend();
     }
   }
@@ -109,11 +163,12 @@ public class NetEntity extends RangedPropEntity {
     return StealthTargets.creature(target) && target.isAttackable() && !target.isInvulnerable();
   }
 
-  private void wrap(final ServerWorld world, final LivingEntity target) {
+  @Override
+  public void snare(final LivingEntity target) {
     if (getOwner() instanceof ServerPlayerEntity shooter) {
       Provocations.struck(shooter, target);
     }
-    target.damage(world.getDamageSources().thrown(this, getOwner()), 0.0f);
+    target.damage(getDamageSources().thrown(this, getOwner()), 0.0f);
     Pins.pin(target, PINNED_TICKS);
     getDataTracker().set(CAUGHT, target.getId());
     setVelocity(Vec3d.ZERO);

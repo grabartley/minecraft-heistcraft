@@ -746,7 +746,7 @@ These are the mechanics modern shooters share, as Call of Duty, Battlefield, Ape
 | Carbine | 6 ticks | 50% | 5 ticks | 10 ticks |
 | Marksman rifle | 8 ticks | 40% | 6 ticks | 14 ticks |
 
-The tranquilliser pistol, paint marker, flare gun and redstone jammer use the service pistol's row and spread. The net launcher, harpoon gun and gas launcher use the pump shotgun's row and its spread. The Ledger Gun is a revolver.
+The tranquilliser pistol, paint marker, flare gun and redstone jammer use the service pistol's row and spread. The net launcher, harpoon gun and gas launcher use the pump shotgun's row and its spread. They fire one projectile, so the shotgun's 8° pellet cone does not apply to them. What is left is 0° when still, aimed or not, and up to 4° on the move. The Ledger Gun is a revolver.
 
 | Requirement | Statement |
 |---|---|
@@ -810,7 +810,7 @@ Each fires one round and reloads in 2 seconds unless stated.
 | ID | Gun | Ammo, at the bench | What it does | Fence |
 |---|---|---|---|---|
 | GUN-14 | Redstone jammer | Jammer dart: a redstone, a copper ingot and an arrow make 2 | Cuts all redstone power within 6 blocks of where the dart lands for 600 ticks: lamps go dark, shutters and tripwires stop, powered rails carry nothing. A shutter that is due to fall falls once the jam ends. A guard who sees a lit lamp go dark (AWARE-3) raises heat to stirring | Journeyman |
-| GUN-15 | Net launcher | Net: 4 string and a slimeball | Pins a target for 80 ticks within 16 blocks. A pinned creature cannot move or act. A pinned player cannot move, but can still fight. A boss is slowed by 50% instead. A net that hits nothing is lost | Expert |
+| GUN-15 | Net launcher | Net: 4 string and a slimeball | Pins a target for 80 ticks within 16 blocks. A pinned creature cannot move or act. A pinned player cannot move or climb on anything, but can still fight. A Bailiff's raised shield stops a net from the front, as it stops a bullet. A boss is slowed by 50% instead. The net opens as it flies, and catches anything it touches that no wall is in the way of. A net that hits nothing is lost | Expert |
 | GUN-16 | Harpoon gun | Harpoon: an iron ingot and a string, picked back up | Within 24 blocks, pulls a creature no wider than 2 blocks, an item or a loot bag towards the shooter at 0.8 blocks a tick. Fired at a block, then at a second block within 24, it strings a zipline that carries a player at 0.6 blocks a tick for 120 seconds. Use either end to ride. The line needs a clear path between the two harpoons, and both drop when it comes down | Expert |
 | GUN-17 | Paint marker | A dye makes 8 paint pellets. Holds 16 | Marks a creature for `markSeconds` (PLAN-5) | Apprentice |
 | GUN-18 | Flare gun | Flare: a paper, a gunpowder and a glowstone dust make 2 | The flare lights its landing spot at level 15 for 30 seconds and gives Glowing to creatures within 6 blocks. A watcher that sees it (AWARE-3) from within 8 blocks is blinded for 2 seconds (AWARE-10). The light goes when the flare does | Novice |

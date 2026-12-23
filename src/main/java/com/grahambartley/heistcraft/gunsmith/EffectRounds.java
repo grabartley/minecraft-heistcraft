@@ -1,12 +1,12 @@
 package com.grahambartley.heistcraft.gunsmith;
 
+import com.grahambartley.heistcraft.protection.AfterProtection;
 import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunShooting;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -32,8 +32,7 @@ public final class EffectRounds {
             effectOf(hit.round())
                 .map(loaded -> loaded.affects().test(hit.target()) ? TOUCH : 0.0)
                 .orElse(damage));
-    ServerLivingEntityEvents.ALLOW_DAMAGE.register(
-        (target, source, amount) -> !landed(target, source));
+    AfterProtection.onDamage((target, source, amount) -> !landed(target, source));
   }
 
   public static void add(final Round round, final Predicate<Entity> affects, final Effect effect) {

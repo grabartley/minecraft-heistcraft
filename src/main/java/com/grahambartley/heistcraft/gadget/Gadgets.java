@@ -35,6 +35,7 @@ public final class Gadgets {
 
   public static void registerBehaviour() {
     GadgetLaunches.register();
+    Snare.register();
     PaintPellets.register();
   }
 

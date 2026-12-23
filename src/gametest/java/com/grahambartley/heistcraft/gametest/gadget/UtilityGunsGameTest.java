@@ -1,53 +1,64 @@
 package com.grahambartley.heistcraft.gametest.gadget;
 
+import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.ACROSS_THE_PAD;
+import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.FLIGHT;
+import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.fireAt;
+import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.flying;
+import static com.grahambartley.heistcraft.gametest.gadget.GadgetTestSupport.survivor;
+
 import com.grahambartley.heistcraft.explosive.Explosives;
 import com.grahambartley.heistcraft.explosive.Grenade;
 import com.grahambartley.heistcraft.explosive.GrenadeEntity;
 import com.grahambartley.heistcraft.gadget.FlareEntity;
-import com.grahambartley.heistcraft.gadget.HarpoonEntity;
+import com.grahambartley.heistcraft.gadget.Gadgets;
 import com.grahambartley.heistcraft.gadget.NetEntity;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
-import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.plan.GuardMarking;
+import com.grahambartley.heistcraft.sound.GadgetSoundEvents;
 import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.stun.Stuns;
 import com.grahambartley.heistcraft.vault.enemy.VaultEnemies;
 import com.grahambartley.shared.guns.api.GunContents;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LightBlock;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.AfterBatch;
 import net.minecraft.test.BeforeBatch;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public final class UtilityGunsGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = FirearmTestSupport.TEMPLATE;
   private static final String BATCH = "utility-guns";
-  private static final int FLIGHT = 20;
-  private static final BlockPos ACROSS_THE_PAD = new BlockPos(4, 1, 7);
+  private static final int JOIN_PROTECTION_TICKS = 62;
+  private static final double BESIDE_THE_LINE = 1.0;
+  private static final double BEHIND_THE_WALL = 1.14;
   private static final BlockPos BACKSTOP = new BlockPos(4, 2, 5);
-  private static final BlockPos WEST_POST = new BlockPos(0, 4, 4);
-  private static final BlockPos EAST_POST = new BlockPos(8, 4, 4);
 
   @BeforeBatch(batchId = BATCH)
   public void holdSteady(final ServerWorld world) {
@@ -57,54 +68,6 @@ public final class UtilityGunsGameTest implements FabricGameTest {
   @AfterBatch(batchId = BATCH)
   public void letGo(final ServerWorld world) {
     FirearmTestSupport.letGo();
-  }
-
-  private static ServerPlayerEntity survivor(final TestContext context) {
-    return ConnectedTestPlayer.join(context, "gadget-shooter")
-        .inSurvival()
-        .standingAt(context, FirearmTestSupport.SHOOTER)
-        .player();
-  }
-
-  private static void fireAt(
-      final TestContext context,
-      final ServerPlayerEntity shooter,
-      final Firearm gun,
-      final Entity target,
-      final Runnable then) {
-    FirearmTestSupport.drawThenFire(
-        context,
-        shooter,
-        FirearmTestSupport.loaded(gun),
-        () -> target.getBoundingBox().getCenter(),
-        then);
-  }
-
-  private static void fireAt(
-      final TestContext context,
-      final ServerPlayerEntity shooter,
-      final Firearm gun,
-      final BlockPos target,
-      final Runnable then) {
-    FirearmTestSupport.drawThenFire(
-        context,
-        shooter,
-        FirearmTestSupport.loaded(gun),
-        () -> context.getAbsolute(Vec3d.ofCenter(target)),
-        then);
-  }
-
-  private static <E extends Entity> List<E> flying(final TestContext context, final Class<E> type) {
-    return context
-        .getWorld()
-        .getEntitiesByClass(type, context.getTestBox().expand(1.0), Entity::isAlive);
-  }
-
-  private static int lying(final TestContext context, final Round round) {
-    return (int)
-        flying(context, ItemEntity.class).stream()
-            .filter(drop -> drop.getStack().isOf(Gunsmithing.round(round)))
-            .count();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 160)
@@ -148,6 +111,44 @@ public final class UtilityGunsGameTest implements FabricGameTest {
                 }));
   }
 
+  private static void netPastACow(
+      final TestContext context, final double beside, final boolean caught) {
+    final ServerPlayerEntity shooter = survivor(context);
+    final MobEntity cow = FirearmTestSupport.roomy(context, EntityType.COW, ACROSS_THE_PAD);
+    cow.setPosition(cow.getPos().add(beside, 0.0, 0.0));
+    FirearmTestSupport.drawThenFire(
+        context,
+        shooter,
+        FirearmTestSupport.loaded(Firearm.NET_LAUNCHER),
+        () -> shooter.getEyePos().add(0.0, 0.0, NetEntity.RANGE),
+        () ->
+            context.waitAndRun(
+                FLIGHT,
+                () -> {
+                  context.assertEquals(Pins.holds(cow), caught, "whether the net caught the cow");
+                  ConnectedTestPlayer.finish(context, shooter);
+                }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void anOpenNetCatchesACowItsEdgeTouches(final TestContext context) {
+    netPastACow(context, BESIDE_THE_LINE, true);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aNetDoesNotReachThroughAThinWall(final TestContext context) {
+    final BlockState wall =
+        Blocks.IRON_TRAPDOOR
+            .getDefaultState()
+            .with(TrapdoorBlock.OPEN, true)
+            .with(TrapdoorBlock.FACING, Direction.EAST);
+    for (int z = 5; z <= 8; z++) {
+      context.setBlockState(new BlockPos(5, 1, z), wall);
+      context.setBlockState(new BlockPos(5, 2, z), wall);
+    }
+    netPastACow(context, BEHIND_THE_WALL, false);
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
   public void aNettedBossIsSlowedByHalfInstead(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
@@ -174,112 +175,6 @@ public final class UtilityGunsGameTest implements FabricGameTest {
                           + (auditor.getX() - before));
                   ConnectedTestPlayer.finish(context, shooter);
                 }));
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
-  public void aHarpoonReelsAMobToTheShooter(final TestContext context) {
-    final ServerPlayerEntity shooter = survivor(context);
-    final MobEntity cow = FirearmTestSupport.roomy(context, EntityType.COW, ACROSS_THE_PAD);
-    context.runAtEveryTick(() -> cow.move(MovementType.SELF, cow.getVelocity()));
-    fireAt(
-        context,
-        shooter,
-        Firearm.HARPOON_GUN,
-        cow,
-        () ->
-            TestWaits.when(
-                context,
-                FLIGHT + 20,
-                () -> cow.distanceTo(shooter) <= 2.0,
-                "The cow should be pulled in",
-                () -> {
-                  context.assertEquals(cow.getHealth(), FirearmTestSupport.ROOMY_HEALTH, "health");
-                  TestWaits.when(
-                      context,
-                      5,
-                      () -> lying(context, Round.HARPOON) == 1,
-                      "The harpoon should drop at the end of the pull",
-                      () -> ConnectedTestPlayer.finish(context, shooter));
-                }));
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
-  public void aHarpoonFetchesADroppedItem(final TestContext context) {
-    final ServerPlayerEntity shooter = survivor(context);
-    final ItemEntity gold = context.spawnItem(Items.GOLD_INGOT, ACROSS_THE_PAD);
-    gold.setVelocity(Vec3d.ZERO);
-    gold.setPickupDelayInfinite();
-    fireAt(
-        context,
-        shooter,
-        Firearm.HARPOON_GUN,
-        gold,
-        () ->
-            TestWaits.when(
-                context,
-                FLIGHT + 25,
-                () -> gold.distanceTo(shooter) <= 2.0,
-                "The gold should be pulled in",
-                () -> ConnectedTestPlayer.finish(context, shooter)));
-  }
-
-  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 200)
-  public void twoHarpoonsStringALineThatCarriesAPlayer(final TestContext context) {
-    final ServerPlayerEntity shooter = survivor(context);
-    context.setBlockState(WEST_POST, Blocks.STONE);
-    context.setBlockState(EAST_POST, Blocks.STONE);
-    fireAt(
-        context,
-        shooter,
-        Firearm.HARPOON_GUN,
-        WEST_POST,
-        () ->
-            TestWaits.when(
-                context,
-                FLIGHT,
-                () -> flying(context, HarpoonEntity.class).stream().anyMatch(HarpoonEntity::stuck),
-                "The first harpoon should stick in the post",
-                () ->
-                    fireAt(
-                        context,
-                        shooter,
-                        Firearm.HARPOON_GUN,
-                        EAST_POST,
-                        () ->
-                            TestWaits.when(
-                                context,
-                                FLIGHT,
-                                () -> strung(context).size() == 2,
-                                "Two harpoons should string a line",
-                                () -> {
-                                  final HarpoonEntity east =
-                                      strung(context).stream()
-                                          .filter(harpoon -> harpoon.rope().x < 0.0)
-                                          .findFirst()
-                                          .orElseThrow();
-                                  final Vec3d far = east.ropePoint().add(east.rope());
-                                  east.interact(shooter, Hand.MAIN_HAND);
-                                  context.assertTrue(
-                                      shooter.hasVehicle(), "The player should hang from the line");
-                                  TestWaits.when(
-                                      context,
-                                      40,
-                                      () -> !shooter.hasVehicle(),
-                                      "The ride should end",
-                                      () -> {
-                                        context.assertTrue(
-                                            shooter.getPos().subtract(far).horizontalLength() < 0.7,
-                                            "The player should reach the far end, not "
-                                                + shooter.getPos()
-                                                + " of "
-                                                + far);
-                                        ConnectedTestPlayer.finish(context, shooter);
-                                      });
-                                }))));
-  }
-
-  private static List<HarpoonEntity> strung(final TestContext context) {
-    return flying(context, HarpoonEntity.class).stream().filter(HarpoonEntity::strung).toList();
   }
 
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
@@ -336,6 +231,31 @@ public final class UtilityGunsGameTest implements FabricGameTest {
                 }));
   }
 
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void paintSplatsOnItsTarget(final TestContext context) {
+    final ConnectedTestPlayer painter =
+        ConnectedTestPlayer.join(context)
+            .inSurvival()
+            .standingAt(context, FirearmTestSupport.SHOOTER);
+    final MobEntity cow = FirearmTestSupport.roomy(context, EntityType.COW, ACROSS_THE_PAD);
+    fireAt(
+        context,
+        painter.player(),
+        Firearm.PAINT_MARKER,
+        cow,
+        () ->
+            TestWaits.when(
+                context,
+                FLIGHT,
+                () ->
+                    painter.receivedSounds().stream()
+                        .filter(
+                            heard -> heard.sound().equals(GadgetSoundEvents.PAINT_SPLAT.getId()))
+                        .anyMatch(heard -> cow.getBoundingBox().expand(0.5).contains(heard.pos())),
+                "The paint should splat on the cow",
+                () -> ConnectedTestPlayer.finish(context, painter.player())));
+  }
+
   @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 40)
   public void aGasLauncherLobsASleepGasGrenade(final TestContext context) {
     final ServerPlayerEntity shooter = survivor(context);
@@ -355,5 +275,143 @@ public final class UtilityGunsGameTest implements FabricGameTest {
           grenade.discard();
           ConnectedTestPlayer.finish(context, shooter);
         });
+  }
+
+  private static final Set<Entity> PROTECTED = ConcurrentHashMap.newKeySet();
+
+  static {
+    ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+        (target, source, amount) -> !PROTECTED.contains(target));
+  }
+
+  private static void refuse(
+      final TestContext context, final Firearm gun, final Predicate<LivingEntity> untouched) {
+    final ServerPlayerEntity shooter = survivor(context);
+    final MobEntity cow = FirearmTestSupport.roomy(context, EntityType.COW, ACROSS_THE_PAD);
+    final Vec3d stood = cow.getPos();
+    PROTECTED.add(cow);
+    fireAt(
+        context,
+        shooter,
+        gun,
+        cow,
+        () ->
+            context.waitAndRun(
+                FLIGHT,
+                () -> {
+                  PROTECTED.remove(cow);
+                  context.assertTrue(untouched.test(cow), "A protected cow should be left alone");
+                  context.assertEquals(cow.getPos(), stood, "where the cow stands");
+                  ConnectedTestPlayer.finish(context, shooter);
+                }));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void aNetLeavesAProtectedMobAlone(final TestContext context) {
+    refuse(context, Firearm.NET_LAUNCHER, cow -> !Pins.isPinned(cow));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void aHarpoonLeavesAProtectedMobAlone(final TestContext context) {
+    refuse(context, Firearm.HARPOON_GUN, cow -> true);
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 60)
+  public void paintLeavesAProtectedMobAlone(final TestContext context) {
+    refuse(
+        context,
+        Firearm.PAINT_MARKER,
+        cow ->
+            context.getWorld().getPlayers().stream()
+                .noneMatch(player -> GuardMarking.seenBy(player).contains(cow.getId())));
+  }
+
+  private static void netAPlayer(
+      final TestContext context, final boolean guarded, final Consumer<ServerPlayerEntity> after) {
+    final ServerPlayerEntity shooter = survivor(context);
+    final ServerPlayerEntity victim =
+        ConnectedTestPlayer.join(context, "gadget-victim")
+            .inSurvival()
+            .standingAt(context, ACROSS_THE_PAD)
+            .player();
+    if (guarded) {
+      PROTECTED.add(victim);
+    }
+    context.waitAndRun(
+        JOIN_PROTECTION_TICKS,
+        () -> {
+          FirearmTestSupport.setPvp(context.getWorld(), true);
+          fireAt(
+              context,
+              shooter,
+              Firearm.NET_LAUNCHER,
+              victim,
+              () ->
+                  context.waitAndRun(
+                      FLIGHT,
+                      () -> {
+                        PROTECTED.remove(victim);
+                        FirearmTestSupport.restorePvp(context.getWorld());
+                        after.accept(victim);
+                        ConnectedTestPlayer.leaveWithoutFinishing(context, victim);
+                        ConnectedTestPlayer.finish(context, shooter);
+                      }));
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "net-player", tickLimit = 140)
+  public void aNettedPlayerIsHeldAndCannotClimbOnAnything(final TestContext context) {
+    final Entity boat = context.spawnEntity(EntityType.BOAT, new BlockPos(1, 1, 7));
+    netAPlayer(
+        context,
+        false,
+        victim -> {
+          context.assertTrue(Pins.isHeldStill(victim), "The net should hold the player");
+          context.assertFalse(victim.startRiding(boat), "A held player cannot get in a boat");
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = "net-guarded", tickLimit = 140)
+  public void aNetLeavesAProtectedPlayerAlone(final TestContext context) {
+    netAPlayer(
+        context,
+        true,
+        victim ->
+            context.assertFalse(Pins.isPinned(victim), "A protected player should stay free"));
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 700)
+  public void aFlareOnCarpetLightsTheRoomUntilItBurnsOut(final TestContext context) {
+    final ServerPlayerEntity shooter = survivor(context);
+    final BlockPos carpet = BACKSTOP.up();
+    context.setBlockState(BACKSTOP, Blocks.STONE);
+    context.setBlockState(carpet, Blocks.RED_CARPET);
+    final FlareEntity flare = new FlareEntity(Gadgets.flare(), context.getWorld());
+    flare.setOwner(shooter);
+    flare.setPosition(context.getAbsolute(Vec3d.ofCenter(carpet.up())));
+    flare.setVelocity(0.0, -1.0, 0.0);
+    context.getWorld().spawnEntity(flare);
+    TestWaits.when(
+        context,
+        FLIGHT,
+        () -> context.getBlockState(carpet.up()).isOf(Blocks.LIGHT),
+        "The light should go above the carpet",
+        () ->
+            context.waitAndRun(
+                FlareEntity.WORKS_FOR_TICKS - 2,
+                () -> {
+                  context.assertTrue(
+                      context.getBlockState(carpet.up()).isOf(Blocks.LIGHT),
+                      "The flare should burn its full time");
+                  context.waitAndRun(
+                      4,
+                      () -> {
+                        context.assertTrue(
+                            context.getBlockState(carpet.up()).isAir(),
+                            "The light should go with the flare");
+                        context.expectBlock(Blocks.RED_CARPET, carpet);
+                        ConnectedTestPlayer.finish(context, shooter);
+                      });
+                }));
   }
 }

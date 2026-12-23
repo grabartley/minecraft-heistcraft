@@ -11,8 +11,4 @@ public final class KnifeRules {
   public static float damage(final boolean unaware) {
     return unaware ? UNAWARE_DAMAGE : DAMAGE;
   }
-
-  public static double rangeLeft(final double flown) {
-    return Math.max(0.0, RANGE - flown);
-  }
 }

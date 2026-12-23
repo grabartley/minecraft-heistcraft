@@ -4,7 +4,6 @@ import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
-import com.grahambartley.heistcraft.gunsmith.RoundKind;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.item.Item;
@@ -23,6 +22,7 @@ public final class GunsmithInfo {
   public static final String SPEEDLOADER_KEY = KEY_PREFIX + "speedloader";
   public static final String ROUND_KEY = KEY_PREFIX + "round";
   public static final String DART_KEY = KEY_PREFIX + "round_dart";
+  public static final String GADGET_ROUND_KEY = KEY_PREFIX + "round_gadget";
   public static final String VARIANT_KEY = KEY_PREFIX + "round_variant";
   public static final String SILVER_KEY = KEY_PREFIX + "round_silver";
 
@@ -54,15 +54,24 @@ public final class GunsmithInfo {
   }
 
   public static List<String> keysFor(final Firearm gun) {
-    return gun == Firearm.TRANQUILLISER_PISTOL
-        ? List.of(DART_GUN_KEY, GUN_KEY, GUN_FEED_KEY)
-        : List.of(GUN_KEY, GUN_FEED_KEY);
+    return switch (gun) {
+      case TRANQUILLISER_PISTOL -> List.of(DART_GUN_KEY, GUN_KEY, GUN_FEED_KEY);
+      case REDSTONE_JAMMER, NET_LAUNCHER, HARPOON_GUN, PAINT_MARKER, FLARE_GUN, GAS_LAUNCHER ->
+          List.of(KEY_PREFIX + gun.id(), GUN_KEY, GUN_FEED_KEY);
+      case LEDGER_GUN -> List.of(KEY_PREFIX + gun.id(), GUN_FEED_KEY);
+      default -> List.of(GUN_KEY, GUN_FEED_KEY);
+    };
   }
 
   public static List<String> keysFor(final Round round) {
-    if (round.kind() == RoundKind.DART) {
-      return List.of(DART_KEY);
-    }
+    return switch (round.kind()) {
+      case DART -> List.of(DART_KEY);
+      case JAMMER_DART, NET, HARPOON, PAINT, FLARE -> List.of(GADGET_ROUND_KEY);
+      default -> loadedKeys(round);
+    };
+  }
+
+  private static List<String> loadedKeys(final Round round) {
     final List<String> keys = new ArrayList<>();
     keys.add(round.standard() ? ROUND_KEY : VARIANT_KEY);
     if (round.silver()) {

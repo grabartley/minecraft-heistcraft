@@ -33,6 +33,13 @@
     "heistcraft:cosh",
     "heistcraft:throwing_knife",
     "heistcraft:tranquilliser_pistol",
-    "heistcraft:fibre_wire"
+    "heistcraft:fibre_wire",
+    "heistcraft:redstone_jammer",
+    "heistcraft:net_launcher",
+    "heistcraft:harpoon_gun",
+    "heistcraft:paint_marker",
+    "heistcraft:flare_gun",
+    "heistcraft:gas_launcher",
+    "heistcraft:ledger_gun"
   ]
 }

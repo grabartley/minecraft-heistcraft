@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.vault.alarm;
 
+import com.grahambartley.heistcraft.jam.RedstoneJams;
 import com.grahambartley.heistcraft.sound.ModSounds;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
@@ -55,6 +56,11 @@ public final class VaultShutterBlock extends HorizontalFacingBlock implements Va
   @Override
   protected void scheduledTick(
       final BlockState state, final ServerWorld world, final BlockPos pos, final Random random) {
+    final long jammedFor = RedstoneJams.ticksLeft(world, pos);
+    if (jammedFor > 0L) {
+      world.scheduleBlockTick(pos, this, (int) jammedFor);
+      return;
+    }
     final boolean shut = state.get(SHUT);
     if (state.get(LOWERED) != shut) {
       world.setBlockState(pos, state.with(LOWERED, shut));

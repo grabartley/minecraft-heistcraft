@@ -7,6 +7,7 @@ import com.grahambartley.heistcraft.gunsmith.GunPart;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -23,14 +24,45 @@ class GunsmithInfoTest {
   }
 
   @ParameterizedTest
-  @EnumSource(Firearm.class)
-  @DisplayName("every gun says how it is fed, and the dart gun first says what a dart does")
+  @EnumSource(
+      value = Firearm.class,
+      names = {
+        "SERVICE_PISTOL",
+        "POCKET_PISTOL",
+        "REVOLVER",
+        "PUMP_SHOTGUN",
+        "SUBMACHINE_GUN",
+        "CARBINE",
+        "MARKSMAN_RIFLE"
+      })
+  @DisplayName("an ordinary gun says how it is built and fed")
   void guns(final Firearm gun) {
     assertEquals(
-        gun == Firearm.TRANQUILLISER_PISTOL
-            ? List.of(GunsmithInfo.DART_GUN_KEY, GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY)
-            : List.of(GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY),
-        GunsmithInfo.keysFor(gun));
+        List.of(GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY), GunsmithInfo.keysFor(gun));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "TRANQUILLISER_PISTOL, heistcraft.info.dart_gun",
+    "REDSTONE_JAMMER, heistcraft.info.redstone_jammer",
+    "NET_LAUNCHER, heistcraft.info.net_launcher",
+    "HARPOON_GUN, heistcraft.info.harpoon_gun",
+    "PAINT_MARKER, heistcraft.info.paint_marker",
+    "FLARE_GUN, heistcraft.info.flare_gun",
+    "GAS_LAUNCHER, heistcraft.info.gas_launcher"
+  })
+  @DisplayName("a utility gun first says what it does")
+  void utilityGuns(final Firearm gun, final String key) {
+    assertEquals(
+        List.of(key, GunsmithInfo.GUN_KEY, GunsmithInfo.GUN_FEED_KEY), GunsmithInfo.keysFor(gun));
+  }
+
+  @Test
+  @DisplayName("the Ledger Gun never claims to be built from parts")
+  void ledgerGun() {
+    assertEquals(
+        List.of("heistcraft.info.ledger_gun", GunsmithInfo.GUN_FEED_KEY),
+        GunsmithInfo.keysFor(Firearm.LEDGER_GUN));
   }
 
   @ParameterizedTest
@@ -39,6 +71,8 @@ class GunsmithInfoTest {
     "RIFLE, heistcraft.info.round",
     "SHELL, heistcraft.info.round",
     "SLEEP_DART, heistcraft.info.round_dart",
+    "JAMMER_DART, heistcraft.info.round_gadget",
+    "NET, heistcraft.info.round_gadget",
     "SUBSONIC_PISTOL, heistcraft.info.round_variant",
     "ARMOUR_PIERCING_RIFLE, heistcraft.info.round_variant",
     "BREACHING_SHELL, heistcraft.info.round_variant"

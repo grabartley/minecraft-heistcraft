@@ -1,0 +1,21 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "item": "heistcraft:gun_frame"
+    },
+    {
+      "item": "heistcraft:short_barrel"
+    },
+    {
+      "item": "heistcraft:trigger_group"
+    },
+    {
+      "item": "minecraft:comparator"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:redstone_jammer"
+  }
+}

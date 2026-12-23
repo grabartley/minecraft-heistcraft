@@ -19,6 +19,7 @@ public enum HeatSource {
   FOUND_OPEN(6),
   GUARD_WOKE(0),
   BLOOD(0),
+  LAMP_OUT(0),
   BELL_RUNG(0),
   DRILL(0),
   TOP_PRIZE(0),

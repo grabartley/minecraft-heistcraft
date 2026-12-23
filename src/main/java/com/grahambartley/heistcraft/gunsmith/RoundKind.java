@@ -10,7 +10,13 @@ public enum RoundKind {
   PISTOL("pistol_rounds"),
   RIFLE("rifle_rounds"),
   SHELL("shotgun_shells"),
-  DART("sleep_darts");
+  DART("sleep_darts"),
+  JAMMER_DART("jammer_darts"),
+  NET("nets"),
+  HARPOON("harpoons"),
+  PAINT("paint_pellets"),
+  FLARE("flares"),
+  GAS("gas_grenades");
 
   private final TagKey<Item> tag;
 

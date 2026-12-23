@@ -58,7 +58,8 @@ public final class DoorSoundEvents {
                       EnemySoundEvents.ALL,
                       KitSoundEvents.ALL,
                       ExplosiveSoundEvents.ALL,
-                      StealthSoundEvents.ALL)
+                      StealthSoundEvents.ALL,
+                      GadgetSoundEvents.ALL)
                   .flatMap(List::stream))
           .toList();
 

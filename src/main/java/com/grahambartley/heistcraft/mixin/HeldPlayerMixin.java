@@ -2,6 +2,7 @@ package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.stealth.Hush;
+import com.grahambartley.heistcraft.stun.Pins;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +16,8 @@ public class HeldPlayerMixin {
 
   @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
   private void heistcraft$standStillWhileHeld(final CallbackInfoReturnable<Boolean> cir) {
-    if (Garrotting.isHeldStill((PlayerEntity) (Object) this)) {
+    final PlayerEntity player = (PlayerEntity) (Object) this;
+    if (Garrotting.isHeldStill(player) || Pins.isHeldStill(player)) {
       cir.setReturnValue(true);
     }
   }

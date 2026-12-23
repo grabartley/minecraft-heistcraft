@@ -1,16 +1,28 @@
 {
   "variants": {
-    "band=quiet": {
+    "band=quiet,dark=false": {
       "model": "heistcraft:block/vault_lamp_quiet"
     },
-    "band=stirring": {
+    "band=quiet,dark=true": {
+      "model": "heistcraft:block/vault_lamp_dark"
+    },
+    "band=stirring,dark=false": {
       "model": "heistcraft:block/vault_lamp_stirring"
     },
-    "band=alarm": {
+    "band=stirring,dark=true": {
+      "model": "heistcraft:block/vault_lamp_dark"
+    },
+    "band=alarm,dark=false": {
       "model": "heistcraft:block/vault_lamp_alarm"
     },
-    "band=failsafe": {
+    "band=alarm,dark=true": {
+      "model": "heistcraft:block/vault_lamp_dark"
+    },
+    "band=failsafe,dark=false": {
       "model": "heistcraft:block/vault_lamp_failsafe"
+    },
+    "band=failsafe,dark=true": {
+      "model": "heistcraft:block/vault_lamp_dark"
     }
   }
 }

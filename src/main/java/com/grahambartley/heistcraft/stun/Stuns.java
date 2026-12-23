@@ -2,9 +2,6 @@ package com.grahambartley.heistcraft.stun;
 
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.shared.guns.api.GunEvents;
-import com.mojang.serialization.Codec;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -28,9 +25,9 @@ public final class Stuns {
   private static final int SLOWNESS_IV = 3;
   public static final int SUBDUED_TICKS = 2400;
 
-  private static volatile AttachmentType<Long> asleepUntil;
-  private static volatile AttachmentType<Long> blindUntil;
-  private static volatile AttachmentType<Long> knockedOutUntil;
+  private static volatile EntityClock asleepUntil;
+  private static volatile EntityClock blindUntil;
+  private static volatile EntityClock knockedOutUntil;
 
   private Stuns() {}
 
@@ -38,9 +35,9 @@ public final class Stuns {
     if (asleepUntil != null) {
       return;
     }
-    asleepUntil = clock("asleep_until");
-    blindUntil = clock("blind_until");
-    knockedOutUntil = clock("knocked_out_until");
+    asleepUntil = EntityClock.register("asleep_until");
+    blindUntil = EntityClock.register("blind_until");
+    knockedOutUntil = EntityClock.register("knocked_out_until");
     GunEvents.SUBDUED.register(
         (target, source) -> {
           if (target instanceof MobEntity) {
@@ -53,7 +50,7 @@ public final class Stuns {
     if (isBoss(mob)) {
       return false;
     }
-    stamp(mob, require(asleepUntil), ticks);
+    require(asleepUntil).run(mob, ticks);
     hold(mob);
     if (!mob.getWorld().isClient) {
       StunEvents.SLEPT.invoker().onStunned(mob);
@@ -74,7 +71,7 @@ public final class Stuns {
       return false;
     }
     final boolean already = isKnockedOut(mob);
-    stamp(mob, require(knockedOutUntil), ticks);
+    require(knockedOutUntil).run(mob, ticks);
     hold(mob);
     if (!already && !mob.getWorld().isClient) {
       StunEvents.KNOCKED_OUT.invoker().onStunned(mob);
@@ -98,7 +95,7 @@ public final class Stuns {
   }
 
   public static void blind(final MobEntity mob, final int ticks) {
-    stamp(mob, require(blindUntil), ticks);
+    require(blindUntil).run(mob, ticks);
     forgetTarget(mob);
     if (!mob.getWorld().isClient) {
       StunEvents.BLINDED.invoker().onStunned(mob);
@@ -138,8 +135,12 @@ public final class Stuns {
   }
 
   public static void hold(final MobEntity mob) {
-    mob.getNavigation().stop();
     forgetTarget(mob);
+    stop(mob);
+  }
+
+  public static void stop(final MobEntity mob) {
+    mob.getNavigation().stop();
     mob.setJumping(false);
     mob.forwardSpeed = 0.0f;
     mob.sidewaysSpeed = 0.0f;
@@ -155,33 +156,12 @@ public final class Stuns {
     mob.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
   }
 
-  private static void stamp(final MobEntity mob, final AttachmentType<Long> type, final int ticks) {
-    final long now = mob.getWorld().getTime();
-    mob.setAttached(type, StunClock.until(now, ticks, mob.getAttachedOrElse(type, now)));
+  private static boolean active(final Entity entity, final EntityClock clock) {
+    return clock != null && clock.running(entity);
   }
 
-  private static boolean active(final Entity entity, final AttachmentType<Long> type) {
-    if (type == null || !entity.hasAttached(type)) {
-      return false;
-    }
-    final long now = entity.getWorld().getTime();
-    if (StunClock.active(now, entity.getAttachedOrElse(type, now))) {
-      return true;
-    }
-    entity.removeAttached(type);
-    return false;
-  }
-
-  private static long left(final Entity entity, final AttachmentType<Long> type) {
-    if (!active(entity, type)) {
-      return 0L;
-    }
-    return entity.getAttachedOrElse(type, 0L) - entity.getWorld().getTime();
-  }
-
-  private static AttachmentType<Long> clock(final String name) {
-    return AttachmentRegistry.create(
-        Identifier.of(HeistCraft.MOD_ID, name), builder -> builder.persistent(Codec.LONG));
+  private static long left(final Entity entity, final EntityClock clock) {
+    return clock == null ? 0L : clock.left(entity);
   }
 
   private static <T> T require(final T value) {

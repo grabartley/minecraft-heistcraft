@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
@@ -67,13 +68,13 @@ public final class GuardMarking {
   }
 
   public static void mark(
-      final ServerWorld world, final ServerPlayerEntity marker, final CountingOrderEntity guard) {
+      final ServerWorld world, final ServerPlayerEntity marker, final LivingEntity marked) {
     final long ticks =
         ServerConfigHolder.current().heists().markSeconds() * (long) TICKS_PER_SECOND;
     BOOK.mark(
-        guard.getUuid(),
+        marked.getUuid(),
         new GuardMark(
-            guard.getId(),
+            marked.getId(),
             world.getRegistryKey(),
             marker.getUuid(),
             world.getServer().getTicks() + ticks));

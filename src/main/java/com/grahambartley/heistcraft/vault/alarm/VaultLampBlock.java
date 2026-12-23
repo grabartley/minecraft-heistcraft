@@ -16,15 +16,20 @@ public final class VaultLampBlock extends Block implements VaultFixtureBlock, Bl
 
   public static final EnumProperty<HeatBand> BAND = EnumProperty.of("band", HeatBand.class);
   public static final BooleanProperty DIMMED = BooleanProperty.of("dimmed");
+  public static final BooleanProperty DARK = BooleanProperty.of("dark");
 
   private static final int DIMMED_BY = 4;
 
   public VaultLampBlock(final Settings settings) {
     super(settings);
-    setDefaultState(getDefaultState().with(BAND, HeatBand.QUIET).with(DIMMED, false));
+    setDefaultState(
+        getDefaultState().with(BAND, HeatBand.QUIET).with(DIMMED, false).with(DARK, false));
   }
 
   public static int lightOf(final BlockState state) {
+    if (state.get(DARK)) {
+      return 0;
+    }
     final int bright =
         switch (state.get(BAND)) {
           case QUIET -> 3;
@@ -36,7 +41,7 @@ public final class VaultLampBlock extends Block implements VaultFixtureBlock, Bl
   }
 
   public static boolean sirens(final BlockState state) {
-    return state.get(BAND).atLeast(HeatBand.ALARM);
+    return state.get(BAND).atLeast(HeatBand.ALARM) && !state.get(DARK);
   }
 
   @Override
@@ -46,7 +51,7 @@ public final class VaultLampBlock extends Block implements VaultFixtureBlock, Bl
 
   @Override
   protected void appendProperties(final StateManager.Builder<Block, BlockState> builder) {
-    builder.add(BAND, DIMMED);
+    builder.add(BAND, DIMMED, DARK);
   }
 
   @Override

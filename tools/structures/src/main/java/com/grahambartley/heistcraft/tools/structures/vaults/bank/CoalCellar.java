@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.tools.structures.vaults.bank;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.NAMESPACE;
 import static com.grahambartley.heistcraft.tools.structures.template.BlockState.of;
 
+import com.grahambartley.heistcraft.tools.structures.decor.VaultFixtures;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
 
 final class CoalCellar {
@@ -28,6 +29,7 @@ final class CoalCellar {
       t.fill(2, 3, 1, 2, 3, 1, "coal_block");
     }
     t.set(4, 7, 3, of("lantern", "hanging", "true"));
+    VaultFixtures.marker(t, 6, 3, 3, "coal_cellar_way");
     t.jigsaw(
         0,
         2,

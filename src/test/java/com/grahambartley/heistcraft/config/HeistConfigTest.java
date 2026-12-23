@@ -49,27 +49,36 @@ class HeistConfigTest {
     assertEquals(kept, HeistConfig.DEFAULT.withMarkSeconds(given).markSeconds());
   }
 
+  @ParameterizedTest
+  @CsvSource({"-1,0", "0,0", "15,15", "100,100", "101,100"})
+  @DisplayName("the plan bonus is held between 0 and 100 percent")
+  void planBonusIsHeld(final int given, final int kept) {
+    assertEquals(kept, HeistConfig.DEFAULT.withPlanBonus(given).planBonus());
+  }
+
   @Test
   @DisplayName("changing one setting keeps the others")
   void withersKeepTheOtherField() {
-    final HeistConfig config = new HeistConfig(6, 300, 200, true, 90, true);
-    assertEquals(new HeistConfig(3, 300, 200, true, 90, true), config.withCrewMaxSize(3));
-    assertEquals(new HeistConfig(6, 50, 200, true, 90, true), config.withSuspicionGain(50));
-    assertEquals(new HeistConfig(6, 300, 50, true, 90, true), config.withNoticeSpeed(50));
+    final HeistConfig config = new HeistConfig(6, 300, 200, true, 90, true, 15);
+    assertEquals(new HeistConfig(3, 300, 200, true, 90, true, 15), config.withCrewMaxSize(3));
+    assertEquals(new HeistConfig(6, 50, 200, true, 90, true, 15), config.withSuspicionGain(50));
+    assertEquals(new HeistConfig(6, 300, 50, true, 90, true, 15), config.withNoticeSpeed(50));
     assertEquals(
-        new HeistConfig(6, 300, 200, false, 90, true), config.withAwarenessIndicators(false));
-    assertEquals(new HeistConfig(6, 300, 200, true, 30, true), config.withMarkSeconds(30));
+        new HeistConfig(6, 300, 200, false, 90, true, 15), config.withAwarenessIndicators(false));
+    assertEquals(new HeistConfig(6, 300, 200, true, 30, true, 15), config.withMarkSeconds(30));
     assertEquals(
-        new HeistConfig(6, 300, 200, true, 90, false), config.withInteriorRerollEnabled(false));
+        new HeistConfig(6, 300, 200, true, 90, false, 15), config.withInteriorRerollEnabled(false));
+    assertEquals(new HeistConfig(6, 300, 200, true, 90, true, 40), config.withPlanBonus(40));
   }
 
   @Test
   @DisplayName("building a config clamps every setting")
   void constructorClamps() {
-    final HeistConfig config = new HeistConfig(99, 1, 1, true, 9999, true);
+    final HeistConfig config = new HeistConfig(99, 1, 1, true, 9999, true, 999);
     assertEquals(8, config.crewMaxSize());
     assertEquals(10, config.suspicionGain());
     assertEquals(25, config.noticeSpeed());
     assertEquals(600, config.markSeconds());
+    assertEquals(100, config.planBonus());
   }
 }

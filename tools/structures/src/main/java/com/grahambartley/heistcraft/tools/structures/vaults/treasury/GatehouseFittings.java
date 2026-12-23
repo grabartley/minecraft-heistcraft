@@ -53,6 +53,7 @@ final class GatehouseFittings {
     VaultFixtures.marker(t, x(10), DECK + 1, z(22), "route");
     VaultFixtures.marker(t, x(18), DECK + 1, z(22), "route");
     VaultFixtures.marker(t, x(4), DECK + 1, z(12), "entrance");
+    VaultFixtures.marker(t, x(24), DECK + 1, z(12), "main_way");
     VaultFixtures.box(t, x(3), DECK + 1, z(15), "east", "rescue");
     VaultFixtures.marker(t, x(14), DECK + 1, z(22), "way_out");
   }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.grahambartley.heistcraft.tools.structures.template.Fixture;
 import com.grahambartley.heistcraft.tools.structures.template.Pos;
 import com.grahambartley.heistcraft.tools.structures.template.Template;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -56,5 +57,15 @@ class GatehouseFittingsTest {
     final Template t = fittings();
     assertEquals("minecraft:air", t.get(18, 15, 29));
     assertEquals("minecraft:gilded_blackstone", t.get(16, 19, 29));
+  }
+
+  @Test
+  void marksTheSecondGateAsAMainWayIn() {
+    assertEquals(
+        List.of(new Pos(GatehouseGrid.x(24), GatehouseGrid.DECK + 1, GatehouseGrid.z(12))),
+        fittings().fixtures().stream()
+            .filter(f -> f.kind().equals("main_way"))
+            .map(Fixture::pos)
+            .toList());
   }
 }

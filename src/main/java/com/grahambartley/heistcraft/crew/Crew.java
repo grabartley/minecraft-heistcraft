@@ -106,6 +106,12 @@ public record Crew(
     return new Crew(id, members, invited, updated);
   }
 
+  public Crew withoutPlan(final DimensionKey site) {
+    final Map<DimensionKey, CrewPlan> updated = new HashMap<>(plans);
+    updated.remove(site);
+    return new Crew(id, members, invited, updated);
+  }
+
   private static Map<DimensionKey, CrewPlan> bySite(final List<CrewPlan> list) {
     final Map<DimensionKey, CrewPlan> map = new HashMap<>();
     list.forEach(plan -> map.put(plan.site(), plan));

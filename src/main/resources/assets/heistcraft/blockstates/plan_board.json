@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,planned=false": {
+      "model": "heistcraft:block/plan_board"
+    },
+    "facing=north,planned=true": {
+      "model": "heistcraft:block/plan_board_planned"
+    },
+    "facing=east,planned=false": {
+      "model": "heistcraft:block/plan_board",
+      "y": 90
+    },
+    "facing=east,planned=true": {
+      "model": "heistcraft:block/plan_board_planned",
+      "y": 90
+    },
+    "facing=south,planned=false": {
+      "model": "heistcraft:block/plan_board",
+      "y": 180
+    },
+    "facing=south,planned=true": {
+      "model": "heistcraft:block/plan_board_planned",
+      "y": 180
+    },
+    "facing=west,planned=false": {
+      "model": "heistcraft:block/plan_board",
+      "y": 270
+    },
+    "facing=west,planned=true": {
+      "model": "heistcraft:block/plan_board_planned",
+      "y": 270
+    }
+  }
+}

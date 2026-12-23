@@ -8,6 +8,7 @@ public enum AuditRule {
   LADDER,
   MOB_REACH,
   WAY_OUT,
+  WAY_IN,
   STAIR_RISE,
   STAIR_HEADROOM,
   STAIR_DEAD_END,

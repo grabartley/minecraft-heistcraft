@@ -14,6 +14,7 @@ public final class HeistOptions {
   public static final String MARK_SECONDS = OptionIds.of(SECTION, "markSeconds");
   public static final String INTERIOR_REROLL_ENABLED =
       OptionIds.of(SECTION, "interiorRerollEnabled");
+  public static final String PLAN_BONUS = OptionIds.of(SECTION, "planBonus");
 
   private static final List<ConfigOption<HeistCraftConfig>> OPTIONS =
       List.of(
@@ -54,7 +55,14 @@ public final class HeistOptions {
               INTERIOR_REROLL_ENABLED,
               config -> config.heists().interiorRerollEnabled(),
               (config, value) ->
-                  config.withHeists(config.heists().withInteriorRerollEnabled(value))));
+                  config.withHeists(config.heists().withInteriorRerollEnabled(value))),
+          new IntOption<>(
+              PLAN_BONUS,
+              HeistConfig.LOWEST_PLAN_BONUS,
+              HeistConfig.HIGHEST_PLAN_BONUS,
+              config -> config.heists().planBonus(),
+              (config, value) ->
+                  ConfigChange.accepted(config.withHeists(config.heists().withPlanBonus(value)))));
 
   private static final ConfigSection<HeistCraftConfig> HEISTS_SECTION =
       new ConfigSection<>(SECTION, OPTIONS);

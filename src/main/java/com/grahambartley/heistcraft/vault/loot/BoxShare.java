@@ -53,6 +53,10 @@ public final class BoxShare {
     return stacks().stream().mapToInt(ItemStack::getCount).sum();
   }
 
+  public int emeralds() {
+    return StolenStamp.emeraldsIn(stacks());
+  }
+
   public boolean isEmpty() {
     return total() == 0;
   }

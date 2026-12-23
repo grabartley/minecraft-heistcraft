@@ -56,6 +56,9 @@ import com.grahambartley.heistcraft.menu.ModScreenHandlers;
 import com.grahambartley.heistcraft.network.ModNetworking;
 import com.grahambartley.heistcraft.network.ServerConfigSync;
 import com.grahambartley.heistcraft.plan.Blueprints;
+import com.grahambartley.heistcraft.plan.board.PlanBoards;
+import com.grahambartley.heistcraft.plan.board.PlanCommit;
+import com.grahambartley.heistcraft.plan.follow.PlanRunTicker;
 import com.grahambartley.heistcraft.registry.DoorItemGroup;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.sound.ModSounds;
@@ -93,6 +96,7 @@ public class HeistCraft implements ModInitializer {
     SaloonRests.register();
     ModDoors.register();
     Vaults.registerBlocks();
+    PlanBoards.register();
     ModBlockEntities.register(ModDoors.doors());
     ModHatches.register();
     ModBlockEntities.registerHatches(ModHatches.hatches());
@@ -161,7 +165,7 @@ public class HeistCraft implements ModInitializer {
                     HeistGear.all(),
                     Gunsmithing.all(),
                     Explosives.all(),
-                    List.<Item>of(Blueprints.blueprint()),
+                    List.<Item>of(Blueprints.blueprint(), PlanBoards.item()),
                     VaultDecorBlocks.items(),
                     Fences.items())
                 .flatMap(List::stream)
@@ -171,6 +175,8 @@ public class HeistCraft implements ModInitializer {
     CamouflageSync.register();
     PickingSync.register();
     Vaults.register();
+    PlanRunTicker.register();
+    PlanCommit.register();
     HeistWatchers.register();
     BodyCarrying.register();
     BloodTraces.register();

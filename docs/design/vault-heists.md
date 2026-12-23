@@ -140,7 +140,7 @@ The clerk works behind a counter in the corner of the cabin, with the toll box, 
 
 A damp government office by the sea, a green-roofed hall and pier where smuggled goods get taxed. An inspection hall, a seized goods cage, tagged crates, tide charts, ropes and nets, a drying rack, salt stains and a harbour master's desk. The vault sits under the sea bed, and that is the trap.
 
-1. **Pier and hall.** Patrols watch the water. You can come by boat to the hall's sea door, or walk in the front.
+1. **Pier and hall.** Patrols watch the water. You can come by boat, climb the ladder at the end of the pier and take the hall's sea door, or walk in the front.
 2. **Stairwell.** The only dry route down, and a choke point on the way out.
 3. **Copper vault door.** Picked in a low tunnel with guards above you.
 4. **The vault.** Crates of seized cargo. Rare tridents sit behind the last row.
@@ -275,6 +275,10 @@ The tags under `heistcraft:` that these read ship empty until the side entries t
 
 **Blueprint.** Crafted from a map, a feather and an ink sac, or bought from a level 1 Fence for 2 emeralds. It binds to the first vault whose ward its holder enters while holding it. Facing a room's middle from within 12 blocks for 2 seconds cases it: the room goes on the map with its doors and box locks and their metals (a trapdoor only when it carries a lock), its boxes, guard posts, bell pulls and tripwires. Using it opens the map, drawn in light blue lines on blue paper, one floor at a time. With a Blueprint in the other hand, watching a guard through a spyglass for a second marks him: he is outlined through walls for the whole crew for `markSeconds`, and his route goes on that Blueprint's map. When the vault re-arms the Blueprint is out of date until it is used again, which clears it. See [ADR 0090](../adr/0090-a-blueprint-carries-its-own-plan.md).
 
+**Plan Board.** Crafted from paper, sticks and a map. Using a Blueprint with at least one cased room on it pins the Blueprint and opens the plan screen, and starts a crew for a player who has none. Using the board again opens the screen, and sneaking and using it with both hands empty takes the Blueprint back. The board belongs to the crew that pinned the Blueprint. The leader picks the approach, the way in, the way out, a role for each member and the gear to bring, then commits. Everyone else in the crew can read the plan but not change it. The main door is always offered, and a side way once the room it opens into is cased. A plan cannot be committed while a crew member is at the vault, or for a retired vault, and a Con plan cannot be committed once a member's cover is blown there. A new plan gives up a bonus that is still waiting, and the screen warns the leader first.
+
+**Plan bonus.** A crew member has been in once they walk on indoors past a way in, reach the vault room or take loot. Waiting outside does not count. A run is judged once every current crew member has been in and is out again, and the crew took some emeralds. If someone has not been in yet, the crew is told who. A member who logs out inside is waited for until the disconnect hold runs out. A player who left the crew part way is still judged on what they did, but is not waited for or paid. The run followed its plan when every member came in by the planned way and, for Ghost, heat never reached Alarm while a member was inside, or, for Con, no member's cover was blown. Loud asks only for the way in. A player came in by the last way they passed before reaching the vault room or taking loot, so looking in at the door first does no harm. Each member is then paid `planBonus` percent of the emeralds they took from boxes, lockers and the getaway, rounded up over the whole run and stolen like the rest. Dying inside loses what that member was carrying, so it earns no bonus. Emeralds already carried out still count. The way out is there to agree on and is not judged. See [ADR 0101](../adr/0101-a-plan-is-judged-from-visits.md).
+
 A pick is quiet and takes skill. A drill is loud and takes a strong team. A player with no good pick is never locked out, just pushed to a louder way in.
 
 ### Picks
@@ -381,6 +385,7 @@ A template check runs in the unit suite, and a person finishes the job.
 - **Stairs.** One rise per run, with headroom, leading somewhere.
 - **Doors.** A door joins two spaces, a pair has no cell between its leaves, and none opens into a wall.
 - **Barriers.** With shutters and cages shut, what they guard cannot be reached by the route they guard. A fence, wall or bar stands on something and sits on a drop, a pen, a window or a counter.
+- **Ways in.** No walk from outside reaches a deposit box or locker without passing within sight of a way in marker, so the plan always knows which way a player came. Every side way can be reached from outside, or from the roof for a hatch, before passing another way.
 - **Floating.** Nothing floats, and a block out from a wall has support.
 - **Enclosure.** A hidden shell block never shows above ground without a building around it.
 

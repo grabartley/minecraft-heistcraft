@@ -191,20 +191,25 @@ public record SyncServerConfigPayload(HeistCraftConfig config) implements Custom
           BuiltInLockConfig::new);
 
   private static final PacketCodec<PacketByteBuf, HeistConfig> HEISTS =
-      PacketCodec.tuple(
-          PacketCodecs.VAR_INT,
-          HeistConfig::crewMaxSize,
-          PacketCodecs.VAR_INT,
-          HeistConfig::suspicionGain,
-          PacketCodecs.VAR_INT,
-          HeistConfig::noticeSpeed,
-          PacketCodecs.BOOL,
-          HeistConfig::awarenessIndicators,
-          PacketCodecs.VAR_INT,
-          HeistConfig::markSeconds,
-          PacketCodecs.BOOL,
-          HeistConfig::interiorRerollEnabled,
-          HeistConfig::new);
+      PacketCodec.ofStatic(
+          (buf, heists) -> {
+            buf.writeVarInt(heists.crewMaxSize());
+            buf.writeVarInt(heists.suspicionGain());
+            buf.writeVarInt(heists.noticeSpeed());
+            buf.writeBoolean(heists.awarenessIndicators());
+            buf.writeVarInt(heists.markSeconds());
+            buf.writeBoolean(heists.interiorRerollEnabled());
+            buf.writeVarInt(heists.planBonus());
+          },
+          buf ->
+              new HeistConfig(
+                  buf.readVarInt(),
+                  buf.readVarInt(),
+                  buf.readVarInt(),
+                  buf.readBoolean(),
+                  buf.readVarInt(),
+                  buf.readBoolean(),
+                  buf.readVarInt()));
 
   private static final PacketCodec<PacketByteBuf, GunConfig> GUNS =
       PacketCodec.tuple(

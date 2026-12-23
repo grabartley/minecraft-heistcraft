@@ -45,6 +45,24 @@ public final class BoxTakings {
         .onBoxTaken(world, sites.byKey(before.key()).orElseThrow(), player, box, rules.topPrize());
   }
 
+  static void emeraldsTaken(
+      final ServerWorld world,
+      final BlockPos box,
+      final DepositBoxKind kind,
+      final ServerPlayerEntity player,
+      final int emeralds) {
+    if (emeralds <= 0 || kind == DepositBoxKind.RESCUE || VaultWards.isExempt(player)) {
+      return;
+    }
+    VaultSites.of(world)
+        .activeAt(box)
+        .ifPresent(
+            site ->
+                VaultEvents.EMERALDS_TAKEN
+                    .invoker()
+                    .onEmeraldsTaken(world, site, player, emeralds));
+  }
+
   static List<Crime> crimesOf(final BoxTakeRules rules) {
     if (!rules.extraBox() && !rules.topPrize()) {
       return List.of(Crime.LOOTED);

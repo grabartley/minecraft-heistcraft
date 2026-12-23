@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraftClient;
 import com.grahambartley.heistcraft.client.camouflage.CamouflageRebuilds;
 import com.grahambartley.heistcraft.client.crew.CrewClient;
 import com.grahambartley.heistcraft.client.gui.heat.VaultHeatHud;
+import com.grahambartley.heistcraft.client.gui.plan.PlanScreen;
 import com.grahambartley.heistcraft.client.gui.wanted.WantedHud;
 import com.grahambartley.heistcraft.client.plan.MarkedGuards;
 import com.grahambartley.heistcraft.client.render.siren.VaultSiren;
@@ -51,6 +52,16 @@ public final class ModNetworkingClient {
         WantedLevelPayload.ID, (payload, context) -> WantedHud.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(
         CrewSyncPayload.ID, (payload, context) -> CrewClient.receive(payload));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PlanSheetPayload.ID,
+        (payload, context) -> context.client().setScreen(new PlanScreen(payload.sheet())));
+    ClientPlayNetworking.registerGlobalReceiver(
+        PlanAnswerPayload.ID,
+        (payload, context) -> {
+          if (context.client().currentScreen instanceof PlanScreen screen) {
+            screen.answered(payload.refusal());
+          }
+        });
     ClientPlayNetworking.registerGlobalReceiver(
         GuardMarksPayload.ID, (payload, context) -> MarkedGuards.receive(payload));
     ClientPlayNetworking.registerGlobalReceiver(

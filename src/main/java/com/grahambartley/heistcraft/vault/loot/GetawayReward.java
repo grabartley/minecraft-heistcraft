@@ -5,10 +5,12 @@ import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -41,8 +43,12 @@ public final class GetawayReward {
       return;
     }
     sites.updateRun(site.key(), current -> current.withoutGetaway(id));
-    GetawayLootRoll.roll(world, player, run.cleanRuns().contains(id))
-        .forEach(stack -> player.getInventory().offerOrDrop(stack));
+    final List<ItemStack> haul = GetawayLootRoll.roll(world, player, run.cleanRuns().contains(id));
+    final int emeralds = StolenStamp.emeraldsIn(haul);
+    haul.forEach(stack -> player.getInventory().offerOrDrop(stack));
+    if (emeralds > 0) {
+      VaultEvents.EMERALDS_TAKEN.invoker().onEmeraldsTaken(world, site, player, emeralds);
+    }
     GetawayCelebration.celebrate(world, player);
   }
 }

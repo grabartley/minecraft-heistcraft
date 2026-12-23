@@ -15,6 +15,7 @@
     "heistcraft:dutch_door",
     "heistcraft:pet_door",
     "heistcraft:curtain_door",
-    "heistcraft:drawbridge_door"
+    "heistcraft:drawbridge_door",
+    "heistcraft:plan_board"
   ]
 }

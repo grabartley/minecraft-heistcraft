@@ -28,6 +28,23 @@
           "output_state": {
             "Name": "minecraft:air"
           }
+        },
+        {
+          "input_predicate": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:ladder"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:water"
+          },
+          "output_state": {
+            "Name": "minecraft:ladder",
+            "Properties": {
+              "facing": "north",
+              "waterlogged": "true"
+            }
+          }
         }
       ]
     }

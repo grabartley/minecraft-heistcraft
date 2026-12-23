@@ -30,6 +30,7 @@ public final class StructureAudit {
     ReachRule.check(site);
     MobReachRule.check(site);
     WayOutRule.check(site);
+    WayInRule.check(site);
     StairRule.check(site);
     DoorRule.check(site);
     BarrierRule.check(site);

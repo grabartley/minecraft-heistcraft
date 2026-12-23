@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.grahambartley.heistcraft.gametest.crew.CrewPlans;
 import com.grahambartley.heistcraft.vault.site.DimensionKey;
+import com.grahambartley.heistcraft.vault.site.VaultWay;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,6 +44,11 @@ class CrewRosterTest {
       assertEquals(CrewOutcome.INVITED, roster.invite(leader, member, MAX));
       assertEquals(CrewOutcome.JOINED, roster.join(member, leader, MAX));
     }
+  }
+
+  private static CrewPlan plan(final DimensionKey site, final Map<UUID, Role> roles) {
+    return new CrewPlan(
+        site, 0, new PlanChoices(Approach.GHOST, VaultWay.MAIN, VaultWay.MAIN, roles, List.of()));
   }
 
   @Test
@@ -213,7 +220,7 @@ class CrewRosterTest {
   @DisplayName("a kicked member leaves the crew and its plans")
   void kick() {
     crewOf(ADA, BEN, CAL);
-    roster.commit(ADA, BANK, Map.of(BEN, Role.LOCKSMITH, CAL, Role.LOOKOUT));
+    roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(BEN, Role.LOCKSMITH, CAL, Role.LOOKOUT)));
 
     assertEquals(CrewOutcome.KICKED, roster.kick(ADA, BEN));
 
@@ -228,9 +235,15 @@ class CrewRosterTest {
   void onePlanPerStructure() {
     crewOf(ADA, BEN);
 
-    assertEquals(CrewOutcome.COMMITTED, roster.commit(ADA, BANK, Map.of(BEN, Role.MUSCLE)));
-    assertEquals(CrewOutcome.COMMITTED, roster.commit(ADA, MINT, Map.of(BEN, Role.WHEELMAN)));
-    assertEquals(CrewOutcome.COMMITTED, roster.commit(ADA, BANK, Map.of(BEN, Role.ENGINEER)));
+    assertEquals(
+        CrewOutcome.COMMITTED,
+        roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(BEN, Role.MUSCLE))));
+    assertEquals(
+        CrewOutcome.COMMITTED,
+        roster.commit(ADA, CrewPlans.withRoles(MINT, Map.of(BEN, Role.WHEELMAN))));
+    assertEquals(
+        CrewOutcome.COMMITTED,
+        roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(BEN, Role.ENGINEER))));
 
     assertEquals(2, roster.crewOf(ADA).orElseThrow().plans().size());
     assertEquals(Optional.of(Role.ENGINEER), roster.roleOf(BEN, BANK));
@@ -243,9 +256,13 @@ class CrewRosterTest {
   void commitRules() {
     crewOf(ADA, BEN);
 
-    assertEquals(CrewOutcome.NOT_LEADER, roster.commit(BEN, BANK, Map.of(BEN, Role.MUSCLE)));
-    assertEquals(CrewOutcome.NOT_IN_CREW, roster.commit(CAL, BANK, Map.of()));
-    assertEquals(CrewOutcome.ROLE_FOR_STRANGER, roster.commit(ADA, BANK, Map.of(CAL, Role.MUSCLE)));
+    assertEquals(
+        CrewOutcome.NOT_LEADER,
+        roster.commit(BEN, CrewPlans.withRoles(BANK, Map.of(BEN, Role.MUSCLE))));
+    assertEquals(CrewOutcome.NOT_IN_CREW, roster.commit(CAL, CrewPlans.withRoles(BANK, Map.of())));
+    assertEquals(
+        CrewOutcome.ROLE_FOR_STRANGER,
+        roster.commit(ADA, CrewPlans.withRoles(BANK, Map.of(CAL, Role.MUSCLE))));
     assertTrue(roster.crewOf(ADA).orElseThrow().plans().isEmpty());
   }
 
@@ -275,5 +292,22 @@ class CrewRosterTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> roster.restore(new Crew(new UUID(2, 3), List.of(BEN, ADA), Set.of(), Map.of())));
+  }
+
+  @Test
+  @DisplayName("a re-armed vault drops every crew's plan for it and keeps the rest")
+  void dropPlans() {
+    crewOf(ADA);
+    crewOf(CAL);
+    roster.commit(ADA, plan(BANK, Map.of(ADA, Role.MUSCLE)));
+    roster.commit(ADA, plan(MINT, Map.of(ADA, Role.LOOKOUT)));
+    roster.commit(CAL, plan(BANK, Map.of(CAL, Role.MUSCLE)));
+
+    assertTrue(roster.dropPlans(BANK));
+
+    assertEquals(Optional.empty(), roster.roleOf(ADA, BANK));
+    assertEquals(Optional.empty(), roster.roleOf(CAL, BANK));
+    assertEquals(Optional.of(Role.LOOKOUT), roster.roleOf(ADA, MINT));
+    assertFalse(roster.dropPlans(BANK));
   }
 }

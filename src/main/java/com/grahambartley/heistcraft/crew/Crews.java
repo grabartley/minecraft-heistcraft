@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.crew;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.vault.site.DimensionKey;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.datafixer.DataFixTypes;
@@ -36,6 +37,12 @@ public final class Crews extends PersistentState {
       markDirty();
     }
     return outcome;
+  }
+
+  public void dropPlans(final DimensionKey site) {
+    if (roster.dropPlans(site)) {
+      markDirty();
+    }
   }
 
   @Override

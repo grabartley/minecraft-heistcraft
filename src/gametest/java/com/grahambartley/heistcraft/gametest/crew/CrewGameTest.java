@@ -122,7 +122,9 @@ public final class CrewGameTest implements FabricGameTest {
     crews.change(roster -> roster.create(player.getUuid()));
     final CrewOutcome committed =
         crews.change(
-            roster -> roster.commit(player.getUuid(), site, Map.of(player.getUuid(), role)));
+            roster ->
+                roster.commit(
+                    player.getUuid(), CrewPlans.withRoles(site, Map.of(player.getUuid(), role))));
     if (committed != CrewOutcome.COMMITTED) {
       throw new IllegalStateException("The plan was not committed: " + committed);
     }
@@ -310,7 +312,8 @@ public final class CrewGameTest implements FabricGameTest {
     crews.change(roster -> roster.create(leader));
     crews.change(roster -> roster.invite(leader, friend, 4));
     crews.change(roster -> roster.join(friend, leader, 4));
-    crews.change(roster -> roster.commit(leader, site, Map.of(friend, Role.LOCKSMITH)));
+    crews.change(
+        roster -> roster.commit(leader, CrewPlans.withRoles(site, Map.of(friend, Role.LOCKSMITH))));
     final Crew before = crews.roster().crewOf(leader).orElseThrow();
 
     final Crews loaded =

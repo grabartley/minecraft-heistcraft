@@ -15,6 +15,7 @@
       "com.grahambartley.heistcraft.gametest.gunsmith.FirearmGameTest",
       "com.grahambartley.heistcraft.gametest.gunsmith.GunsmithBenchGameTest",
       "com.grahambartley.heistcraft.gametest.vault.BlueprintGameTest",
+      "com.grahambartley.heistcraft.gametest.vault.PlanBoardGameTest",
       "com.grahambartley.heistcraft.gametest.vault.FenceGameTest",
       "com.grahambartley.heistcraft.gametest.vault.HeistGearGameTest",
       "com.grahambartley.heistcraft.gametest.vault.VaultFootingGameTest",

@@ -62,10 +62,11 @@ public final class DepositBoxScreenHandler extends GenericContainerScreenHandler
   public void onSlotClick(
       final int slot, final int button, final SlotActionType action, final PlayerEntity player) {
     final int before = share.total();
+    final int emeralds = share.emeralds();
     super.onSlotClick(slot, button, action, player);
     if (share.total() < before) {
       share.refill();
-      box.taken(player);
+      box.taken(player, emeralds - share.emeralds());
     }
   }
 

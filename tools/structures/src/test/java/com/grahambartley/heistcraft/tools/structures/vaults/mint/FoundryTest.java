@@ -36,4 +36,24 @@ class FoundryTest {
   void keepsThePourLog() {
     assertEquals(Foundry.PAY, Foundry.build("a").blockData().get(new Pos(12, 2, 8)).get("Book"));
   }
+
+  @Test
+  void marksTheAdit() {
+    assertEquals(
+        List.of(new Pos(3, 2, 11)),
+        Foundry.build("a").fixtures().stream()
+            .filter(f -> f.kind().equals("entrance"))
+            .map(Fixture::pos)
+            .toList());
+  }
+
+  @Test
+  void marksTheWayInByTheVent() {
+    assertEquals(
+        List.of(new Pos(3, 2, 3)),
+        Foundry.build("a").fixtures().stream()
+            .filter(f -> f.kind().equals("vent_way"))
+            .map(Fixture::pos)
+            .toList());
+  }
 }

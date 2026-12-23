@@ -34,7 +34,8 @@ Strongroom, the Tidewatch Customs House on the coast, the Old Mint inside a moun
 underground and the Black Treasury in the Nether.
 - **Case the job.** Carry a Blueprint into a vault and it draws each room you look over: its doors and their locks,
 its boxes, guard posts, bells and tripwires. Watch a guard through a spyglass to mark him for your whole crew and put
-his route on the map.
+his route on the map. Pin the Blueprint on a Plan Board to choose your approach, your way in and out, and who
+does what. Stick to the plan and everyone in the crew earns a bonus.
 - **Get in.** The vault room cannot be mined or blown open. Pick the lock on its door, or mount a thermal drill on it
 and hold the room until it cuts through. The Black Treasury opens only to a Sovereign Key, forged from Seals found in
 the Deep Reserve.
@@ -258,6 +259,7 @@ straight away with no restart.
 | `awarenessIndicators` | On | Off sends no awareness to players: no markers, wedges or sounds |
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
+| `planBonus` | 15 | What a crew that follows its plan earns on top of each member's take, from 0 to 100% |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |
 | `explosivesBreakBlocksInWard` | Off | On lets grenades and sticky bombs break blocks inside a vault. The vault room and its door never break |
@@ -386,6 +388,7 @@ leader can invite and kick.
 /heistcraft heists awarenessIndicators <true|false>
 /heistcraft heists markSeconds <10..600>
 /heistcraft heists interiorRerollEnabled <true|false>
+/heistcraft heists planBonus <0..100>
 /heistcraft guns gunDamage <10..500>
 /heistcraft guns explosivesBreakBlocks <true|false>
 /heistcraft guns explosivesBreakBlocksInWard <true|false>

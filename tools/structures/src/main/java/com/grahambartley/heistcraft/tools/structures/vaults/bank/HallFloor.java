@@ -65,6 +65,7 @@ final class HallFloor {
     VaultFixtures.marker(t, 17, 3, 7, "route");
     VaultFixtures.marker(t, 24, 3, 12, "route");
     VaultFixtures.marker(t, 17, 3, 22, "entrance");
+    VaultFixtures.marker(t, 28, 3, 20, "roof_hatch_way");
   }
 
   static void lobby(final Template t, final BankPalette p) {

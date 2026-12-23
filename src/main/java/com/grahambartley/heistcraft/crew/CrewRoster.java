@@ -112,17 +112,23 @@ public final class CrewRoster {
     return CrewOutcome.KICKED;
   }
 
-  public CrewOutcome commit(
-      final UUID leader, final DimensionKey site, final Map<UUID, Role> roles) {
+  public CrewOutcome commit(final UUID leader, final CrewPlan plan) {
     final Optional<Crew> led = led(leader);
     if (led.isEmpty()) {
       return notLeading(leader);
     }
-    if (!led.get().members().containsAll(roles.keySet())) {
+    if (!led.get().members().containsAll(plan.choices().roles().keySet())) {
       return CrewOutcome.ROLE_FOR_STRANGER;
     }
-    put(led.get().withPlan(new CrewPlan(site, roles)));
+    put(led.get().withPlan(plan));
     return CrewOutcome.COMMITTED;
+  }
+
+  public boolean dropPlans(final DimensionKey site) {
+    final List<Crew> planned =
+        crews.values().stream().filter(crew -> crew.planFor(site).isPresent()).toList();
+    planned.forEach(crew -> put(crew.withoutPlan(site)));
+    return !planned.isEmpty();
   }
 
   private Optional<Crew> led(final UUID leader) {

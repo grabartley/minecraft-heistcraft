@@ -120,20 +120,39 @@ public final class WorldgenData {
         object("replace", false, "values", array(values)));
   }
 
-  record Rule(String block, String output, double probability) {}
+  record Rule(Map<String, Object> input, Map<String, Object> location, Map<String, Object> output) {
+
+    Rule(final String block, final String output, final double probability) {
+      this(
+          object(
+              "predicate_type", MC + "random_block_match",
+              "block", MC + block,
+              "probability", probability),
+          object("predicate_type", MC + "always_true"),
+          object("Name", MC + output));
+    }
+
+    static Rule waterlogged(final String block, final String facing) {
+      return new Rule(
+          is(block),
+          is("water"),
+          object(
+              "Name", MC + block, "Properties", object("facing", facing, "waterlogged", "true")));
+    }
+
+    private static Map<String, Object> is(final String block) {
+      return object("predicate_type", MC + "block_match", "block", MC + block);
+    }
+  }
 
   void processors(final String name, final Rule... rules) {
     final List<Object> json = new ArrayList<>();
     for (final Rule rule : rules) {
       json.add(
           object(
-              "input_predicate",
-                  object(
-                      "predicate_type", MC + "random_block_match",
-                      "block", MC + rule.block(),
-                      "probability", rule.probability()),
-              "location_predicate", object("predicate_type", MC + "always_true"),
-              "output_state", object("Name", MC + rule.output())));
+              "input_predicate", rule.input(),
+              "location_predicate", rule.location(),
+              "output_state", rule.output()));
     }
     write(
         "worldgen/processor_list/vault/" + name,

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class HeistOptionsTest {
 
   private static final HeistCraftConfig CHANGED =
-      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250, 300, false, 120, false));
+      HeistCraftConfig.DEFAULT.withHeists(new HeistConfig(6, 250, 300, false, 120, false, 30));
 
   private static ConfigOption<HeistCraftConfig> option(final String id) {
     return HeistOptions.section().option(id).orElseThrow();
@@ -26,11 +26,13 @@ class HeistOptionsTest {
     assertEquals("false", option(HeistOptions.AWARENESS_INDICATORS).displayValue(CHANGED));
     assertEquals("120", option(HeistOptions.MARK_SECONDS).displayValue(CHANGED));
     assertEquals("false", option(HeistOptions.INTERIOR_REROLL_ENABLED).displayValue(CHANGED));
+    assertEquals("30", option(HeistOptions.PLAN_BONUS).displayValue(CHANGED));
   }
 
   @Test
   @DisplayName("each option defaults as the table says")
   void defaultsAsTheTableSays() {
+    assertEquals("15", option(HeistOptions.PLAN_BONUS).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("4", option(HeistOptions.CREW_MAX_SIZE).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("100", option(HeistOptions.SUSPICION_GAIN).displayValue(HeistCraftConfig.DEFAULT));
     assertEquals("100", option(HeistOptions.NOTICE_SPEED).displayValue(HeistCraftConfig.DEFAULT));
@@ -52,6 +54,7 @@ class HeistOptionsTest {
     assertTrue(HeistOptions.options().contains(option(HeistOptions.AWARENESS_INDICATORS)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.MARK_SECONDS)));
     assertTrue(HeistOptions.options().contains(option(HeistOptions.INTERIOR_REROLL_ENABLED)));
-    assertEquals(6, HeistOptions.options().size());
+    assertTrue(HeistOptions.options().contains(option(HeistOptions.PLAN_BONUS)));
+    assertEquals(7, HeistOptions.options().size());
   }
 }

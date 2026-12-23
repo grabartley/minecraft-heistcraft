@@ -104,8 +104,11 @@ public final class VaultPayGameTest implements FabricGameTest {
             tick++,
             () -> {
               player.setUuid(FIXED_PLAYER);
-              rob(context.getWorld(), vault, player, first, tally);
-              player.setUuid(joinedAs);
+              try {
+                rob(context.getWorld(), vault, player, first, tally);
+              } finally {
+                player.setUuid(joinedAs);
+              }
             });
       }
     }

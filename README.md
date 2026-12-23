@@ -275,7 +275,7 @@ straight away with no restart.
 | `markSeconds` | 60 | How long a guard marked through a spyglass stays outlined for the crew, from 10 to 600 seconds |
 | `interiorRerollEnabled` | On | Off keeps each vault's rooms, boxes and guard posts as they are when it re-arms |
 | `planBonus` | 15 | What a crew that follows its plan earns on top of each member's take, from 0 to 100% |
-| `crewShareScale` | 100, 75, 60, 50, 45 | What each player gets from a box and the getaway in a crew of 1, 2, 3, 4, and 5 or more, from 10 to 100%. A bigger crew can never get more each |
+| `crewShareScale` | 100, 75, 60, 50, 45 | What each player gets from a box, a footlocker, the bonus and the getaway in a crew of 1, 2, 3, 4, and 5 or more, from 10 to 100%. A bigger crew can never get more each |
 | `downedEnabled` | On | Off means a player in a crew dies in a vault as anywhere else, and is never downed |
 | `gunDamage` | 100 | How hard HeistCraft's guns hit, from 10 to 500% |
 | `explosivesBreakBlocks` | On | Off stops grenades and sticky bombs breaking blocks outside a vault |

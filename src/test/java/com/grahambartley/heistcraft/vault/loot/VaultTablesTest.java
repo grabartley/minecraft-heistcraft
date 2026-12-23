@@ -65,6 +65,18 @@ class VaultTablesTest {
     return range(provider.get(provider.has("rolls") ? "rolls" : "value"));
   }
 
+  private static void assertProviders(
+      final JsonElement number, final String outer, final String inner) {
+    final JsonObject provider = number.getAsJsonObject();
+    assertEquals(outer, provider.get("type").getAsString());
+    assertEquals(
+        inner,
+        provider
+            .getAsJsonObject(provider.has("rolls") ? "rolls" : "value")
+            .get("type")
+            .getAsString());
+  }
+
   private static String count(final JsonObject entry) {
     if (entry.has("functions")) {
       for (final JsonElement function : entry.getAsJsonArray("functions")) {
@@ -145,6 +157,7 @@ class VaultTablesTest {
   void bonusPools(final String vault, final String expected) throws IOException {
     final Path table = file(VaultTables.bonusFor(VaultTypes.key(vault)));
     assertEquals(1, pools(table).size());
+    assertProviders(pool(table, 0).get("rolls"), "heistcraft:vault_rolls", "minecraft:uniform");
     assertEquals("1-2", range(pool(table, 0).get("rolls")));
     assertEquals(expected, listed(pool(table, 0)));
   }
@@ -180,7 +193,12 @@ class VaultTablesTest {
     assertEquals("1-1", range(coin.get("rolls")));
     assertEquals("minecraft:emerald", entry(coin, 0).get("name").getAsString());
     assertEquals(emeralds, count(entry(coin, 0)));
+    assertProviders(
+        entry(coin, 0).getAsJsonArray("functions").get(0).getAsJsonObject().get("count"),
+        "heistcraft:crew_share",
+        "minecraft:uniform");
     final JsonObject more = pool(table, 1);
+    assertProviders(more.get("rolls"), "heistcraft:crew_share", "heistcraft:getaway_rolls");
     assertEquals(extra, range(more.get("rolls")));
     assertEquals(
         "heistcraft:gameplay/vault_getaway_extra", entry(more, 0).get("value").getAsString());
@@ -200,11 +218,9 @@ class VaultTablesTest {
   @CsvSource({"gold,3-5", "copper,3-6", "iron,4-6", "diamond,4-7", "netherite,5-8"})
   @DisplayName("each metal's box rolls its own number of times, unless the vault sets another")
   void boxRolls(final String metal, final String rolls) throws IOException {
-    final JsonObject provider =
-        pool(TABLES.resolve("chests/vault_" + metal + ".json"), 0).getAsJsonObject("rolls");
-    assertEquals("heistcraft:vault_rolls", provider.get("type").getAsString());
-    assertEquals(
-        "heistcraft:box_rolls", provider.getAsJsonObject("rolls").get("type").getAsString());
+    final JsonElement provider =
+        pool(TABLES.resolve("chests/vault_" + metal + ".json"), 0).get("rolls");
+    assertProviders(provider, "heistcraft:vault_rolls", "heistcraft:box_rolls");
     assertEquals(rolls, range(provider));
   }
 

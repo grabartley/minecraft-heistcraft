@@ -14,7 +14,7 @@
 
 **The run remembers who had the bonus.** The bonus box and a locker opened at alarm make the same call, and it pays only if the run has not paid that player yet. It is marked when the box first rolls, because the box then keeps those items for them. With `perPlayerLoot` off there is one shared roll, so the bonus is paid once for the vault.
 
-**Lockers follow the crew share, but nobody waits for one yet.** The PRD scales lockers and the bonus pool by crew size, so both use the player's real share. The minute inside before a locker opens is part of [issue #421](https://github.com/grabartley/minecraft-heistcraft/issues/421), with the locker's own contents.
+**Lockers follow the crew share like any other box.** The PRD scales lockers and the bonus pool by crew size, so both use the player's share. A crewmate has to spend a minute inside before a locker opens, as with a deposit box. Without that wait, a crew that raised the alarm at once would count as one player each and all be paid in full.
 
 **A vault can set how many times its boxes roll.** The Deep Reserve and the Bank's lowest level share the diamond table. The Deep Reserve needs 8 to 11 rolls and the Bank 4 to 7. A second diamond table would be a copy to keep in step, so the vault type has an optional `box_rolls`, and the box tables read it.
 

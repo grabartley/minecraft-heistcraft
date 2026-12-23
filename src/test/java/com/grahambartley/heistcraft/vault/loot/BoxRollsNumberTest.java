@@ -1,15 +1,15 @@
 package com.grahambartley.heistcraft.vault.loot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
 import com.grahambartley.heistcraft.vault.VaultType;
-import java.util.Set;
-import java.util.TreeSet;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
+import net.minecraft.loot.provider.number.UniformLootNumberProvider;
 import net.minecraft.util.math.random.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,14 +30,15 @@ class BoxRollsNumberTest {
   }
 
   @Test
-  @DisplayName("a vault that sets its rolls gets every count in its range and no other")
+  @DisplayName("a vault that sets its rolls spreads them as a table's own uniform rolls are")
   void usesTheVaultsRolls() {
     when(context.get(VaultLootContexts.BOX_ROLLS)).thenReturn(new VaultType.BoxRolls(8, 11));
-    when(context.getRandom()).thenReturn(Random.create(410L));
-    final Set<Float> seen = new TreeSet<>();
-    for (int roll = 0; roll < 200; roll++) {
-      seen.add(ROLLS.nextFloat(context));
+    for (long seed = 0; seed < 50; seed++) {
+      when(context.getRandom()).thenReturn(Random.create(seed));
+      final float rolled = ROLLS.nextFloat(context);
+      when(context.getRandom()).thenReturn(Random.create(seed));
+      assertEquals(UniformLootNumberProvider.create(8.0f, 11.0f).nextFloat(context), rolled);
+      assertTrue(rolled >= 8.0f && rolled <= 11.0f);
     }
-    assertEquals(Set.of(8.0f, 9.0f, 10.0f, 11.0f), seen);
   }
 }

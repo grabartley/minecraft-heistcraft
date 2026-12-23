@@ -63,10 +63,7 @@ public final class DepositBoxOpening {
     }
     final CrewTake take =
         personal && kind.isShared() ? CrewTake.of(site.get().run(), player) : CrewTake.FULL;
-    if (kind.waitsForShare()
-        && !take.earned()
-        && rolled.isEmpty()
-        && !VaultWards.isExempt(player)) {
+    if (!take.earned() && rolled.isEmpty() && !VaultWards.isExempt(player)) {
       player.sendMessage(Text.translatable(NOT_EARNED_KEY, take.secondsLeft()), true);
       return;
     }

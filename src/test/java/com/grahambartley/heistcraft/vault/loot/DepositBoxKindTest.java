@@ -10,17 +10,15 @@ class DepositBoxKindTest {
 
   @ParameterizedTest
   @CsvSource({
-    "ORDINARY,true,true",
-    "TOP,true,true",
-    "BONUS,true,true",
-    "LOCKER,true,false",
-    "CREW,false,false",
-    "RESCUE,false,false"
+    "ORDINARY,true",
+    "TOP,true",
+    "BONUS,true",
+    "LOCKER,true",
+    "CREW,false",
+    "RESCUE,false"
   })
-  @DisplayName(
-      "deposit boxes and lockers are cut by crew size, and only deposit boxes make you wait")
-  void sharing(final DepositBoxKind kind, final boolean shared, final boolean waits) {
+  @DisplayName("deposit boxes and lockers are cut by crew size, and crew and rescue boxes are not")
+  void sharing(final DepositBoxKind kind, final boolean shared) {
     assertEquals(shared, kind.isShared());
-    assertEquals(waits, kind.waitsForShare());
   }
 }

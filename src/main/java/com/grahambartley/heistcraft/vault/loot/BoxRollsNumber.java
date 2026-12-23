@@ -9,6 +9,7 @@ import net.minecraft.loot.context.LootContextParameter;
 import net.minecraft.loot.provider.number.LootNumberProvider;
 import net.minecraft.loot.provider.number.LootNumberProviderType;
 import net.minecraft.loot.provider.number.LootNumberProviderTypes;
+import net.minecraft.util.math.MathHelper;
 
 public record BoxRollsNumber(LootNumberProvider rolls) implements LootNumberProvider {
 
@@ -27,7 +28,7 @@ public record BoxRollsNumber(LootNumberProvider rolls) implements LootNumberProv
     final VaultType.BoxRolls set = context.get(VaultLootContexts.BOX_ROLLS);
     return set == null
         ? rolls.nextFloat(context)
-        : context.getRandom().nextBetween(set.min(), set.max());
+        : MathHelper.nextFloat(context.getRandom(), set.min(), set.max());
   }
 
   @Override

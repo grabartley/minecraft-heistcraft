@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.stealth;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -66,5 +67,47 @@ class HushTest {
     Hush.clear();
     assertFalse(Hush.shakesNothing(guard));
     assertFalse(Hush.mutes(guard));
+  }
+
+  @Test
+  @DisplayName("a quiet blow hushes its target only while it lands")
+  void quietly() {
+    Hush.quietly(guard, () -> assertTrue(Hush.shakesNothing(guard)));
+    assertFalse(Hush.shakesNothing(guard));
+  }
+
+  @Test
+  @DisplayName("a quiet blow leaves a hush that was already there alone")
+  void quietlyDuringAStruggle() {
+    Hush.mute(guard);
+    Hush.quietly(guard, () -> {});
+    assertTrue(Hush.shakesNothing(guard));
+    assertTrue(Hush.mutes(guard));
+  }
+
+  @Test
+  @DisplayName("what a quiet blow knocks loose lands unheard, and what falls later does not")
+  void knockedLoose() {
+    final Entity later = entity();
+    Hush.quietly(guard, () -> Hush.spawned(bystander));
+    Hush.spawned(later);
+    assertTrue(Hush.shakesNothing(bystander));
+    assertFalse(Hush.shakesNothing(later));
+  }
+
+  @Test
+  @DisplayName("a blow that throws still gives the noise back")
+  void quietlyThrowing() {
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            Hush.quietly(
+                guard,
+                () -> {
+                  throw new IllegalStateException();
+                }));
+    Hush.spawned(bystander);
+    assertFalse(Hush.shakesNothing(guard));
+    assertFalse(Hush.shakesNothing(bystander));
   }
 }

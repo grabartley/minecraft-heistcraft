@@ -1230,7 +1230,7 @@
   "heistcraft.info.cosh": "Deja inconsciente de un golpe durante 120 segundos a un objetivo que no te ha detectado. Uno que sí te ha detectado recibe 3 de daño.",
   "heistcraft.info.throwing_knife": "Vuela 20 bloques e inflige 6 de daño, o 12 a un objetivo que no te ha detectado. No hace ruido. Pasa por encima para recogerlo.",
   "heistcraft.info.fibre_wire": "Mantén usar durante 2 segundos a 2 bloques o menos de un objetivo que no te ha detectado. Los dos quedáis inmóviles y luego el objetivo muere sin hacer ruido. Un jugador recibe 20 de daño en su lugar. Si sueltas antes, el objetivo escapa. No funciona con los jefes.",
-  "heistcraft.info.stealth_unaware": "Un objetivo no te ha detectado si lo atacas por la espalda, a 60 grados o menos de la línea justo detrás de él, si es un guardia u otro vigilante que no está alertado de ti, o si no te ha visto en los últimos 5 segundos.",
+  "heistcraft.info.stealth_unaware": "Un objetivo no te ha detectado si lo atacas a 60 grados o menos de la línea justo detrás de él y no sabe que estás ahí. Un guardia u otro vigilante lo sabe en cuanto está alertado de ti. Los demás lo saben si te han visto en los últimos 5 segundos.",
   "heistcraft.info.dart_gun": "Su dardo duerme a una criatura durante 60 segundos. Un jugador recibe Ceguera y Lentitud IV durante 5 segundos. Los jefes no se duermen.",
   "heistcraft.info.round_dart": "Munición para la pistola tranquilizante, fabricada en la pestaña Montar del banco de armero.",
   "death.attack.heistcraft.thrown_knife": "%1$s fue alcanzado por un cuchillo arrojadizo",

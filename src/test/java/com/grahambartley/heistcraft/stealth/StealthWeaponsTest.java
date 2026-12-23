@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.EnglishText;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
+import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
@@ -128,5 +130,14 @@ class StealthWeaponsTest {
     assertTrue(
         values("heistcraft/tags/item/draws_suspicion.json").contains("heistcraft:" + name),
         "draws suspicion");
+  }
+
+  @ParameterizedTest
+  @EnumSource(Firearm.class)
+  @DisplayName("a disguise is spoiled by every gun but the pocket pistol")
+  void gunsThatDrawSuspicion(final Firearm gun) throws IOException {
+    assertEquals(
+        gun != Firearm.POCKET_PISTOL,
+        values("heistcraft/tags/item/draws_suspicion.json").contains("heistcraft:" + gun.id()));
   }
 }

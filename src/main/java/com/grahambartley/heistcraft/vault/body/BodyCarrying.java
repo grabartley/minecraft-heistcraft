@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.body;
 
 import com.grahambartley.heistcraft.HeistCraft;
+import com.grahambartley.heistcraft.movement.SpeedModifiers;
 import com.grahambartley.heistcraft.network.PutBodyDownPayload;
 import com.grahambartley.heistcraft.vault.enemy.CountingOrderEntity;
 import com.grahambartley.shared.animation.api.Clip;
@@ -66,12 +67,7 @@ public final class BodyCarrying {
   }
 
   public static boolean isCarrying(final LivingEntity entity) {
-    if (!(entity instanceof PlayerEntity) || entity.getAttributes() == null) {
-      return false;
-    }
-    final EntityAttributeInstance speed =
-        entity.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-    return speed != null && speed.hasModifier(BURDEN);
+    return entity instanceof PlayerEntity && SpeedModifiers.has(entity, BURDEN);
   }
 
   public static boolean canPickUp(final PlayerEntity player, final Entity entity) {

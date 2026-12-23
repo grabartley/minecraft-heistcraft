@@ -6,6 +6,7 @@ import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.sound.StealthSoundEvents;
 import com.grahambartley.heistcraft.stun.Stuns;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -26,7 +27,10 @@ public class CoshItem extends ClubItem {
   }
 
   static void register() {
+    AttackEntityCallback.EVENT.addPhaseOrdering(
+        Event.DEFAULT_PHASE, StealthWeapons.AFTER_PROTECTION);
     AttackEntityCallback.EVENT.register(
+        StealthWeapons.AFTER_PROTECTION,
         (player, world, hand, entity, hit) ->
             player instanceof ServerPlayerEntity attacker
                     && hand == Hand.MAIN_HAND

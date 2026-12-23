@@ -52,6 +52,10 @@ public final class Unaware {
         || sees(target, attacker);
   }
 
+  static void noticed(final LivingEntity target, final ServerPlayerEntity attacker) {
+    SIGHTINGS.saw(target.getUuid(), attacker.getUuid(), attacker.getServerWorld().getTime());
+  }
+
   private static float facing(final LivingEntity target) {
     return target instanceof PlayerEntity ? target.getYaw() : target.getBodyYaw();
   }

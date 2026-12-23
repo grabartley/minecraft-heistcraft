@@ -1230,7 +1230,7 @@
   "heistcraft.info.cosh": "Assomme d'un seul coup, pendant 120 secondes, une cible qui ne vous a pas remarqué. Une cible qui vous a remarqué subit 3 dégâts.",
   "heistcraft.info.throwing_knife": "Vole sur 20 blocs et inflige 6 dégâts, ou 12 à une cible qui ne vous a pas remarqué. Il ne fait pas de bruit. Marchez dessus pour le ramasser.",
   "heistcraft.info.fibre_wire": "Maintenez utiliser pendant 2 secondes à 2 blocs ou moins d'une cible qui ne vous a pas remarqué. Vous êtes tous deux immobilisés, puis la cible meurt sans un bruit. Un joueur subit 20 dégâts à la place. Si vous lâchez trop tôt, la cible s'échappe. Les boss ne peuvent pas être saisis.",
-  "heistcraft.info.stealth_unaware": "Une cible ne vous a pas remarqué si vous frappez par derrière, à 60 degrés au plus de l'axe de son dos, si c'est un garde ou un autre guetteur qui n'est pas en alerte contre vous, ou si elle ne vous a pas vu depuis 5 secondes.",
+  "heistcraft.info.stealth_unaware": "Une cible ne vous a pas remarqué si vous frappez à 60 degrés au plus de l'axe de son dos et si elle ignore que vous êtes là. Un garde ou un autre guetteur le sait dès qu'il est en alerte contre vous. Les autres le savent s'ils vous ont vu dans les 5 dernières secondes.",
   "heistcraft.info.dart_gun": "Sa fléchette endort une créature pendant 60 secondes. Un joueur reçoit Cécité et Lenteur IV pendant 5 secondes. Les boss ne s'endorment pas.",
   "heistcraft.info.round_dart": "Munitions du pistolet tranquillisant, fabriquées dans l'onglet Assembler de l'établi d'armurier.",
   "death.attack.heistcraft.thrown_knife": "%1$s a été touché par un couteau de lancer",

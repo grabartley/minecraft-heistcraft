@@ -12,12 +12,16 @@ import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
+import com.grahambartley.heistcraft.stealth.Garrotting;
+import com.grahambartley.heistcraft.stealth.Hush;
 import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -151,6 +155,87 @@ public final class StealthPlayersGameTest implements FabricGameTest {
           context.assertEquals(victim.getHealth(), ROOMY_HEALTH - 20.0f, "the player's health");
           finish(context, attacker, victim);
         });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = TICK_LIMIT)
+  public void aPlayerCaughtWhileWiringSomeoneLosesTheirOwnVictim(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final ServerPlayerEntity caught = victim(context);
+    final CowEntity cow = context.spawnEntity(EntityType.COW, VICTIM.south(2));
+    cow.setAiDisabled(true);
+    turn(cow, BACK_TURNED);
+    hold(caught, StealthWeapons.fibreWire());
+    context.runAtTick(
+        READY,
+        () -> {
+          pullWire(caught, cow);
+          context.assertTrue(Garrotting.grips(cow), "The cow is caught");
+          pullWire(attacker, caught);
+          context.assertFalse(Garrotting.grips(cow), "The cow goes free");
+          context.assertTrue(Garrotting.grips(caught), "Its attacker is the one caught");
+        });
+    context.runAtTick(
+        READY + STRUGGLE_TICKS / 2,
+        () -> {
+          context.assertTrue(Garrotting.isHeldStill(caught), "The caught player stays held");
+          context.assertTrue(Hush.mutes(caught), "The caught player stays silent");
+        });
+    context.runAtTick(
+        READY + STRUGGLE_TICKS + 2,
+        () -> {
+          context.assertEquals(caught.getHealth(), ROOMY_HEALTH - 20.0f, "the player's health");
+          context.assertTrue(cow.isAlive(), "The cow is unhurt");
+          assertFree(context, attacker);
+          assertFree(context, caught);
+          pullWire(attacker, caught);
+          context.assertFalse(Garrotting.grips(caught), "A survivor is not caught again at once");
+          finish(context, attacker, caught);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = TICK_LIMIT)
+  public void aVictimGoesFreeWhenTheAttackerLeaves(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final ServerPlayerEntity victim = victim(context);
+    context.runAtTick(
+        READY,
+        () -> {
+          pullWire(attacker, victim);
+          context.assertTrue(Garrotting.isHeldStill(victim), "The victim is held");
+          ConnectedTestPlayer.leaveWithoutFinishing(context, attacker);
+        });
+    context.runAtTick(
+        READY + 2,
+        () -> {
+          assertFree(context, victim);
+          context.assertEquals(victim.getHealth(), ROOMY_HEALTH, "the player's health");
+          ConnectedTestPlayer.finish(context, victim);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = PVP_ON_BATCH, tickLimit = TICK_LIMIT)
+  public void aVictimPulledOutOfReachGoesFree(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.fibreWire());
+    final ServerPlayerEntity victim = victim(context);
+    context.runAtTick(
+        READY,
+        () -> {
+          pullWire(attacker, victim);
+          victim.requestTeleport(victim.getX(), victim.getY(), victim.getZ() + 4.0);
+        });
+    context.runAtTick(
+        READY + 2,
+        () -> {
+          assertFree(context, victim);
+          assertFree(context, attacker);
+          context.assertEquals(attacker.getMainHandStack().getDamage(), 0, "wear on the wire");
+          finish(context, attacker, victim);
+        });
+  }
+
+  private static void assertFree(final TestContext context, final ServerPlayerEntity player) {
+    context.assertFalse(Garrotting.isHeldStill(player), "The player can walk again");
+    context.assertFalse(Hush.shakesNothing(player), "The player can be heard again");
   }
 
   @GameTest(templateName = TEMPLATE, batchId = PVP_OFF_BATCH, tickLimit = TICK_LIMIT)

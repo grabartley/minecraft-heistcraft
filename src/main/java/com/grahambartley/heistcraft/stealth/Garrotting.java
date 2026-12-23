@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.stealth;
 import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Provocations;
+import com.grahambartley.heistcraft.movement.SpeedModifiers;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.sound.StealthSoundEvents;
@@ -11,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -22,6 +24,7 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -41,7 +44,9 @@ public final class Garrotting {
   private Garrotting() {}
 
   static void register() {
+    UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, StealthWeapons.AFTER_PROTECTION);
     UseEntityCallback.EVENT.register(
+        StealthWeapons.AFTER_PROTECTION,
         (player, world, hand, entity, hit) ->
             player.getStackInHand(hand).getItem() instanceof FibreWireItem
                     && !player.isSpectator()
@@ -56,12 +61,7 @@ public final class Garrotting {
   }
 
   public static boolean isHeldStill(final PlayerEntity player) {
-    if (player.getAttributes() == null) {
-      return false;
-    }
-    final EntityAttributeInstance speed =
-        player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-    return speed != null && speed.hasModifier(HELD);
+    return SpeedModifiers.has(player, HELD);
   }
 
   public static boolean grips(final Entity victim) {
@@ -87,6 +87,9 @@ public final class Garrotting {
     if (!Unaware.of(victim, attacker, attacker.getEyePos())) {
       attacker.sendMessage(Text.translatable(AWARE_KEY), true);
       return false;
+    }
+    if (victim instanceof ServerPlayerEntity caught) {
+      letGo(caught);
     }
     final Struggle struggle = new Struggle(attacker, victim, hand);
     STRUGGLES.put(attacker.getUuid(), struggle);
@@ -142,15 +145,23 @@ public final class Garrotting {
     final ServerPlayerEntity attacker = struggle.attacker();
     final LivingEntity victim = struggle.victim();
     STRUGGLES.remove(attacker.getUuid());
-    attacker
-        .getStackInHand(struggle.hand())
-        .damage(1, attacker, LivingEntity.getSlotForHand(struggle.hand()));
-    victim.damage(
-        attacker.getServerWorld().getDamageSources().create(StealthWeapons.GARROTTED, attacker),
-        victim instanceof PlayerEntity
-            ? PLAYER_DAMAGE
-            : victim.getHealth() + victim.getAbsorptionAmount());
-    end(struggle);
+    Hush.quietly(victim, () -> choke(struggle));
+    breakOff(struggle);
+  }
+
+  private static void choke(final Struggle struggle) {
+    final ServerPlayerEntity attacker = struggle.attacker();
+    final LivingEntity victim = struggle.victim();
+    final ItemStack wire = attacker.getStackInHand(struggle.hand());
+    final boolean choked =
+        victim.damage(
+            attacker.getServerWorld().getDamageSources().create(StealthWeapons.GARROTTED, attacker),
+            victim instanceof PlayerEntity
+                ? PLAYER_DAMAGE
+                : victim.getHealth() + victim.getAbsorptionAmount());
+    if (choked) {
+      wire.damage(1, attacker, LivingEntity.getSlotForHand(struggle.hand()));
+    }
   }
 
   private static void breakOff(final Struggle struggle) {
@@ -161,6 +172,7 @@ public final class Garrotting {
       return;
     }
     victim.setAttacker(attacker);
+    Unaware.noticed(victim, attacker);
     if (HeistWatchers.isWatcher(victim) && HeistWatchers.notices(victim, attacker)) {
       HeistWatchers.alert(victim, attacker);
     }

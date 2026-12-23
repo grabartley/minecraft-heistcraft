@@ -4,7 +4,6 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import java.util.List;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.damage.DamageType;
@@ -26,6 +25,7 @@ public final class StealthWeapons {
   public static final String WIRE_NAME = "fibre_wire";
   public static final RegistryKey<DamageType> THROWN_KNIFE = damage("thrown_knife");
   public static final RegistryKey<DamageType> GARROTTED = damage("garrotted");
+  static final Identifier AFTER_PROTECTION = id("after_protection");
   private static final int TRACKING_RANGE = 8;
 
   private static volatile Item cosh;
@@ -56,11 +56,11 @@ public final class StealthWeapons {
   }
 
   public static void registerBehaviour() {
+    Hush.register();
     Unaware.register();
     SleepDarts.register();
     CoshItem.register();
     Garrotting.register();
-    ServerLifecycleEvents.SERVER_STOPPED.register(server -> Hush.clear());
   }
 
   public static List<Item> all() {

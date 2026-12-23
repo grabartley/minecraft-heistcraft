@@ -1230,7 +1230,7 @@
   "heistcraft.info.cosh": "Knocks a target who is unaware of you out for 120 seconds in one blow. A target who is aware of you takes 3 damage.",
   "heistcraft.info.throwing_knife": "Flies 20 blocks and deals 6 damage, or 12 to a target who is unaware of you. It makes no noise. Walk over it to pick it back up.",
   "heistcraft.info.fibre_wire": "Hold use within 2 blocks of a target who is unaware of you for 2 seconds. You are both held still, then the target dies without a sound. A player takes 20 damage instead. Let go early and the target gets away. Bosses cannot be caught.",
-  "heistcraft.info.stealth_unaware": "A target is unaware of you when you strike from behind, within 60 degrees of straight behind them, when they are a guard or another watcher who is not alerted to you, or when they have not seen you in the last 5 seconds.",
+  "heistcraft.info.stealth_unaware": "A target is unaware of you when you strike from within 60 degrees of straight behind them and they do not know you are there. A guard or other watcher knows once they are alerted to you. Anyone else knows if they saw you in the last 5 seconds.",
   "heistcraft.info.dart_gun": "Its dart puts a creature to sleep for 60 seconds. A player gets Blindness and Slowness IV for 5 seconds. Bosses do not sleep.",
   "heistcraft.info.round_dart": "Ammunition for the tranquilliser pistol, made in the Assemble tab of the Gunsmith's Bench.",
   "death.attack.heistcraft.thrown_knife": "%1$s was struck by a throwing knife",

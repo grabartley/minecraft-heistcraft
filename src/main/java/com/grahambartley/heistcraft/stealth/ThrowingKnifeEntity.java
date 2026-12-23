@@ -16,6 +16,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.ItemPickupAnimationS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -162,12 +163,7 @@ public class ThrowingKnifeEntity extends StickingPropEntity {
             && Unaware.of(target, attacker, from);
     final DamageSource source =
         world.getDamageSources().create(StealthWeapons.THROWN_KNIFE, this, thrower);
-    Hush.still(struck);
-    try {
-      struck.damage(source, KnifeRules.damage(unaware));
-    } finally {
-      Hush.lift(struck);
-    }
+    Hush.quietly(struck, () -> struck.damage(source, KnifeRules.damage(unaware)));
     hush(StealthSoundEvents.THROWING_KNIFE_HIT);
     dropAndVanish();
   }
@@ -189,20 +185,26 @@ public class ThrowingKnifeEntity extends StickingPropEntity {
 
   private void dropAndVanish() {
     if (!conjured) {
-      dropStack(getStack());
+      Hush.quietly(this, () -> dropStack(getStack()));
     }
     discard();
   }
 
   @Override
   public void onPlayerCollision(final PlayerEntity player) {
-    if (getWorld().isClient || !stuck() || !player.isAlive() || player.isSpectator()) {
+    if (!(getWorld() instanceof ServerWorld world)
+        || !stuck()
+        || !player.isAlive()
+        || player.isSpectator()) {
       return;
     }
     if (conjured
         ? player.isInCreativeMode()
         : player.getInventory().insertStack(getStack().copy())) {
-      player.sendPickup(this, 1);
+      world
+          .getChunkManager()
+          .sendToOtherNearbyPlayers(
+              this, new ItemPickupAnimationS2CPacket(getId(), player.getId(), 1));
       discard();
     }
   }

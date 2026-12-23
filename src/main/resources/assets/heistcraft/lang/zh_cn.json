@@ -1230,7 +1230,7 @@
   "heistcraft.info.cosh": "一击让没有察觉你的目标昏迷 120 秒。已察觉你的目标受到 3 点伤害。",
   "heistcraft.info.throwing_knife": "飞行 20 格，造成 6 点伤害，对没有察觉你的目标造成 12 点。它不发出噪音。走过去即可捡回。",
   "heistcraft.info.fibre_wire": "在没有察觉你的目标 2 格以内按住使用键 2 秒。你们都无法移动，随后目标无声死去。玩家则受到 20 点伤害。提前松手，目标就会挣脱。对首领无效。",
-  "heistcraft.info.stealth_unaware": "以下情况目标没有察觉你：你从背后攻击，且与其正后方的夹角不超过 60 度；目标是尚未对你警觉的守卫或其他监视者；或者目标在过去 5 秒内没有看见你。",
+  "heistcraft.info.stealth_unaware": "当你从目标正后方 60 度以内攻击，并且目标不知道你在那里时，目标就没有察觉你。守卫或其他监视者一旦对你警觉就会知道你在。其他目标如果在过去 5 秒内看见过你，也会知道你在。",
   "heistcraft.info.dart_gun": "它的镖让生物沉睡 60 秒。玩家会获得 5 秒的失明和缓慢 IV。首领不会入睡。",
   "heistcraft.info.round_dart": "麻醉手枪的弹药，在枪匠工作台的组装页制作。",
   "death.attack.heistcraft.thrown_knife": "%1$s 被飞刀击中身亡",

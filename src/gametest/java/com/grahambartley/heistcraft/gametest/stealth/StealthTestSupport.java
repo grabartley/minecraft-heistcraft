@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.gametest.stealth;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.stealth.ThrowingKnifeEntity;
 import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -75,10 +76,21 @@ final class StealthTestSupport {
   }
 
   static int lying(final TestContext context, final Item item) {
+    return count(context, item, drop -> true);
+  }
+
+  static int landed(final TestContext context, final Item item) {
+    return count(context, item, ItemEntity::isOnGround);
+  }
+
+  private static int count(
+      final TestContext context, final Item item, final Predicate<ItemEntity> which) {
     return context
         .getWorld()
         .getEntitiesByClass(
-            ItemEntity.class, context.getTestBox(), drop -> drop.getStack().isOf(item))
+            ItemEntity.class,
+            context.getTestBox().expand(1.0),
+            drop -> drop.getStack().isOf(item) && which.test(drop))
         .stream()
         .mapToInt(drop -> drop.getStack().getCount())
         .sum();

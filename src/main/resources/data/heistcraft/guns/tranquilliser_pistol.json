@@ -47,6 +47,16 @@
   },
   "sounds": {
     "shot": "heistcraft:item.tranquilliser_pistol.shot",
-    "suppressed_shot": "heistcraft:item.tranquilliser_pistol.shot"
+    "suppressed_shot": "heistcraft:item.tranquilliser_pistol.shot",
+    "near_miss": "minecraft:intentionally_empty",
+    "impacts": {
+      "stone": "minecraft:intentionally_empty",
+      "wood": "minecraft:intentionally_empty",
+      "metal": "minecraft:intentionally_empty",
+      "ricochet": "minecraft:intentionally_empty",
+      "glass": "minecraft:intentionally_empty",
+      "dirt": "minecraft:intentionally_empty",
+      "water": "minecraft:intentionally_empty"
+    }
   }
 }

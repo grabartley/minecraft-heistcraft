@@ -31,12 +31,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class FirearmTest {
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
   private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
+
+  private static final String NO_SOUND = "minecraft:intentionally_empty";
 
   @BeforeAll
   static void register() {
@@ -46,6 +49,10 @@ class FirearmTest {
   private static JsonObject file(final Firearm gun) throws IOException {
     final String json = Files.readString(GUNS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
     return JsonParser.parseString(json).getAsJsonObject();
+  }
+
+  private static JsonObject sounds(final Firearm gun) throws IOException {
+    return file(gun).getAsJsonObject("sounds");
   }
 
   private static GunInfo info(final Firearm gun) throws IOException {
@@ -137,6 +144,22 @@ class FirearmTest {
     assertEquals(1, stats.integer(GunStat.CAPACITY));
     assertEquals(1.0, stats.get(GunStat.SUPPRESSED));
     assertEquals(0.0, stats.get(GunStat.FLASH));
+    assertEquals(0.0, stats.get(GunStat.SMOKE));
+    assertEquals(0.0, stats.get(GunStat.SPARKS));
+  }
+
+  @Test
+  @DisplayName("a dart makes no crack as it passes a player")
+  void dartPassesUnheard() throws IOException {
+    assertEquals(NO_SOUND, sounds(Firearm.TRANQUILLISER_PISTOL).get("near_miss").getAsString());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"stone", "wood", "metal", "ricochet", "glass", "dirt", "water"})
+  @DisplayName("a dart that hits a block makes no bullet impact sound")
+  void dartLandsUnheard(final String kind) throws IOException {
+    final JsonObject impacts = sounds(Firearm.TRANQUILLISER_PISTOL).getAsJsonObject("impacts");
+    assertEquals(NO_SOUND, impacts.get(kind).getAsString());
   }
 
   @ParameterizedTest

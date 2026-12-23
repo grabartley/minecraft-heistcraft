@@ -13,7 +13,7 @@ Vanilla has a silent flag on entities. It is saved with the mob, so a server tha
 
 **A hush is kept in memory and read where an entity makes its noise.** `Hush` holds the entities that are quiet right now. Mixins on `Entity` stop their sounds, their game events and their vibrations. It is lifted when the struggle or the hit ends, and cleared when the server stops. Whatever a silent hit makes a target drop is hushed too, so loot and a knife that falls to the floor land unheard.
 
-**A sleep dart is a round of the shared guns module.** The tranquilliser pistol is an ordinary gun data file that does no damage. The dart is handled through the module's hit event and Fabric's damage event, so aiming, spread, range, PvP and shields are the ones every other gun has.
+**A sleep dart is a round of the shared guns module.** The tranquilliser pistol is an ordinary gun data file that does no damage. The dart is handled through the module's hit event and Fabric's damage event, so aiming, spread, range, PvP and shields are the ones every other gun has. Its data turns off the module's near-miss and impact sounds.
 
 **Watchers answer from the awareness module, everyone else from a list of sightings.** Guards, villagers and golems already track who they have noticed. For any other creature, `Unaware` looks ten times a second for who can see a player that carries one of these weapons, and remembers it for 5 seconds. A target that gets out of the wire, watcher or not, counts as having seen its attacker. Players who carry none are never looked for.
 

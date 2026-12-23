@@ -775,10 +775,10 @@ Every gun should be satisfying to fire. All of this lives in the shared `guns` m
 |---|---|
 | FEEL-1 | Each shot shows a muzzle flash at the barrel, in first and third person, sized by the gun. A flash hider or suppressor removes it |
 | FEEL-2 | A gun that ejects a casing throws one to the side on each shot, or on each pump or bolt for those guns, and a revolver drops its spent casings on reload. A casing bounces, clinks on the block it lands on and fades after 3 seconds |
-| FEEL-3 | A shot that hits a block plays an impact sound and throws particles that fit the block's material: stone chips, wood splinters, metal sparks with a ricochet, glass, dirt or sand puffs, and a splash on water |
+| FEEL-3 | A shot that hits a block plays an impact sound and throws particles that fit the block's material: stone chips, wood splinters, metal sparks with a ricochet, glass, dirt or sand puffs, and a splash on water. A sleep dart throws the particles but plays none of these impact sounds |
 | FEEL-4 | A hit on a creature or player plays a short hit confirm sound to the shooter and marks the crosshair for 6 ticks, with a stronger version for a headshot and another for a kill. While aiming, the mark shows at the centre of the screen |
 | FEEL-5 | Each shot shakes the shooter's view a little, scaled by the gun's recoil, on top of the kick in GUN-5. Explosions shake the view of players near them. `cameraShake` (UI-6) sets how strong it is |
-| FEEL-6 | A shot passing within 2 blocks of a player who did not fire it plays a near-miss crack to that player |
+| FEEL-6 | A shot passing within 2 blocks of a player who did not fire it plays a near-miss crack to that player. A sleep dart makes no crack |
 | FEEL-7 | A shot fired under a roof has a short, tight echo. One fired in the open has a long tail. The far fire sound (ART-3) is what players beyond 32 blocks hear |
 
 **Enforcement:** the server decides every shot, hit and kill, and tells clients which effects to draw. Clients draw flashes, casings, particles, shake and sounds only.

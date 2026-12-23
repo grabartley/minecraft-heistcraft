@@ -1,0 +1,21 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:cosh"
+  }
+}

@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.vault.kit.gear;
 
 import com.grahambartley.heistcraft.plan.Blueprints;
+import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import java.util.Arrays;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -9,10 +10,14 @@ public enum GearSale {
   HEIST_MASK(1, 4, 1, false),
   CROWBAR(1, 4, 1, false),
   NOISEMAKER(1, 4, 4, false),
+  COSH(1, 4, 1, false),
   WAX_TABLET(2, 6, 1, false),
+  THROWING_KNIFE(2, 6, 8, false),
+  TRANQUILLISER_PISTOL(2, 10, 1, false),
   BREACHING_CHARGE(3, 6, 1, false),
   CALTROPS(3, 6, 8, false),
   WIRE_KIT(3, 6, 1, false),
+  FIBRE_WIRE(3, 14, 1, false),
   BLUEPRINT(1, 2, 1, true);
 
   public static final int STOCK = 4;
@@ -46,6 +51,10 @@ public enum GearSale {
       case HEIST_MASK -> HeistGear.heistMask();
       case CROWBAR -> HeistGear.crowbar();
       case NOISEMAKER -> HeistGear.noisemaker();
+      case COSH -> StealthWeapons.cosh();
+      case THROWING_KNIFE -> StealthWeapons.throwingKnife();
+      case TRANQUILLISER_PISTOL -> StealthWeapons.tranquilliserPistol();
+      case FIBRE_WIRE -> StealthWeapons.fibreWire();
       case WAX_TABLET -> HeistGear.waxTablet();
       case BREACHING_CHARGE -> HeistGear.breachingCharge();
       case CALTROPS -> HeistGear.caltrops();

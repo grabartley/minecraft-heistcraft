@@ -102,6 +102,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0099](0099-heist-props-are-plain-models-in-parts.md) | Heist props are plain models in parts |
 | [0100](0100-a-body-is-the-guard-himself.md) | A body is the guard himself, not a new entity |
 | [0101](0101-a-plan-is-judged-from-visits.md) | A plan is judged from each member's visit |
+| [0102](0102-silent-weapons-are-silenced-at-the-entity.md) | Silent weapons are silenced at the entity |
 
 ## Writing A New Record
 

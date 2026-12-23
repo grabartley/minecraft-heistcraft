@@ -31,6 +31,10 @@ public abstract class ThrownPropEntity extends ThrownItemEntity {
 
   public abstract Optional<Vec3d> stuckFacing();
 
+  public double sunkIn() {
+    return 0.0;
+  }
+
   protected final void spinSinceLastTick(final boolean supported) {
     if (getWorld().isClient) {
       spin.advance(getPos().subtract(prevX, prevY, prevZ), supported);

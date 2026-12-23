@@ -5,6 +5,16 @@
     "minecraft:trident",
     "minecraft:mace",
     "minecraft:bow",
-    "minecraft:crossbow"
+    "minecraft:crossbow",
+    "heistcraft:service_pistol",
+    "heistcraft:revolver",
+    "heistcraft:submachine_gun",
+    "heistcraft:pump_shotgun",
+    "heistcraft:carbine",
+    "heistcraft:marksman_rifle",
+    "heistcraft:cosh",
+    "heistcraft:throwing_knife",
+    "heistcraft:tranquilliser_pistol",
+    "heistcraft:fibre_wire"
   ]
 }

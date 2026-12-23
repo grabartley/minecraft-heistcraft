@@ -7,7 +7,8 @@ public enum Firearm {
   PUMP_SHOTGUN("pump_shotgun", 500, RoundKind.SHELL),
   SUBMACHINE_GUN("submachine_gun", 900, RoundKind.PISTOL),
   CARBINE("carbine", 900, RoundKind.RIFLE),
-  MARKSMAN_RIFLE("marksman_rifle", 500, RoundKind.RIFLE);
+  MARKSMAN_RIFLE("marksman_rifle", 500, RoundKind.RIFLE),
+  TRANQUILLISER_PISTOL("tranquilliser_pistol", 300, RoundKind.DART);
 
   private final String id;
   private final int durability;

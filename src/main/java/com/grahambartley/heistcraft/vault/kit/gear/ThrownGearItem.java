@@ -37,7 +37,7 @@ public class ThrownGearItem extends Item {
         stack,
         THROW_SPEED,
         THROW_SPREAD,
-        THROW_PITCH / (world.getRandom().nextFloat() * PITCH_SPREAD + LOWEST_PITCH),
+        Throws.toss(THROW_PITCH / (world.getRandom().nextFloat() * PITCH_SPREAD + LOWEST_PITCH)),
         one -> {
           final ThrownItemEntity entity = thrown.apply(world, user);
           entity.setItem(one);

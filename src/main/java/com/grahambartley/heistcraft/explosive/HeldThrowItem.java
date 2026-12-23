@@ -54,7 +54,7 @@ public abstract class HeldThrowItem extends Item {
         stack,
         THROW_SPEED,
         0.0f,
-        THROW_PITCH,
+        Throws.toss(THROW_PITCH),
         one -> thrown((ServerWorld) world, user, one, held));
     if (!world.isClient) {
       Provocations.threw(user);

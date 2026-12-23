@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.mixin;
 
+import com.grahambartley.heistcraft.stealth.Garrotting;
 import com.grahambartley.heistcraft.stun.Stuns;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -14,7 +15,7 @@ public class StunnedMobMixin {
   @Inject(method = "tickNewAi", at = @At("HEAD"), cancellable = true)
   private void heistcraft$sleepThroughAi(final CallbackInfo ci) {
     final MobEntity mob = (MobEntity) (Object) this;
-    if (Stuns.isOut(mob)) {
+    if (Stuns.isOut(mob) || Garrotting.grips(mob)) {
       Stuns.hold(mob);
       ci.cancel();
     }

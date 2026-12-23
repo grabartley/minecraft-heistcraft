@@ -12,7 +12,9 @@
       "action": "insert_round"
     }
   ],
+  "barrel": [8, 11.9, -10.1],
   "stats": {
+    "sparks": 0,
     "head_damage": 1.5,
     "clean_shots": 60,
     "fouled_shots": 0,

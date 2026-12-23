@@ -62,6 +62,7 @@ import com.grahambartley.heistcraft.plan.follow.PlanRunTicker;
 import com.grahambartley.heistcraft.registry.DoorItemGroup;
 import com.grahambartley.heistcraft.registry.ModDoors;
 import com.grahambartley.heistcraft.sound.ModSounds;
+import com.grahambartley.heistcraft.stealth.StealthWeapons;
 import com.grahambartley.heistcraft.structure.DoorOpenings;
 import com.grahambartley.heistcraft.structure.DoorStructures;
 import com.grahambartley.heistcraft.stun.Stuns;
@@ -133,6 +134,7 @@ public class HeistCraft implements ModInitializer {
     Stuns.register();
     Explosives.register();
     ExplosiveClouds.register();
+    StealthWeapons.register();
     Dismemberment.register();
     Fences.register();
     LockOil.register();
@@ -164,6 +166,7 @@ public class HeistCraft implements ModInitializer {
                     VaultKit.all(),
                     HeistGear.all(),
                     Gunsmithing.all(),
+                    StealthWeapons.all(),
                     Explosives.all(),
                     List.<Item>of(Blueprints.blueprint(), PlanBoards.item()),
                     VaultDecorBlocks.items(),
@@ -179,6 +182,7 @@ public class HeistCraft implements ModInitializer {
     PlanCommit.register();
     HeistWatchers.register();
     BodyCarrying.register();
+    StealthWeapons.registerBehaviour();
     BloodTraces.register();
     ShotNoise.register();
     WantedLevels.register();

@@ -38,7 +38,7 @@ class FencePlanTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"1,8", "2,11", "3,18", "4,20", "5,22"})
+  @CsvSource({"1,9", "2,14", "3,22", "4,24", "5,26"})
   @DisplayName("each level adds to what a Fence sells")
   void levelsAdd(final int level, final int deals) {
     assertEquals(deals, goods(level, ON).size());
@@ -54,13 +54,17 @@ class FencePlanTest {
             "HEIST_MASK",
             "CROWBAR",
             "NOISEMAKER",
+            "COSH",
             "STEEL_PICK",
             "WAX_TABLET",
+            "THROWING_KNIFE",
+            "TRANQUILLISER_PISTOL",
             "MASTER_PICK",
             "LOCK_OIL",
             "BREACHING_CHARGE",
             "CALTROPS",
             "WIRE_KIT",
+            "FIBRE_WIRE",
             "SOFT_BOOTS",
             "MANACLES",
             "SIGNET"),
@@ -73,7 +77,7 @@ class FencePlanTest {
     final List<FenceDeal> deals =
         FencePlan.deals(
             5, ON, FenceConfig.DEFAULT.withFenceEnabled(false), ShippedVaultTypes.all(), 0);
-    assertEquals(21, deals.size());
+    assertEquals(25, deals.size());
     assertTrue(deals.stream().noneMatch(deal -> deal.good() == FenceGood.LAUNDERED_EMERALDS));
   }
 
@@ -82,13 +86,17 @@ class FencePlanTest {
     "HEIST_MASK,1,1,4",
     "CROWBAR,1,1,4",
     "NOISEMAKER,1,4,4",
+    "COSH,1,1,4",
     "WAX_TABLET,2,1,6",
+    "THROWING_KNIFE,2,8,6",
+    "TRANQUILLISER_PISTOL,2,1,10",
     "BREACHING_CHARGE,3,1,6",
     "CALTROPS,3,8,6",
     "WIRE_KIT,3,1,6",
+    "FIBRE_WIRE,3,1,14",
     "BLUEPRINT,1,1,2"
   })
-  @DisplayName("heist gear is sold at the PRD level and price, noisemakers and caltrops in packs")
+  @DisplayName("heist gear is sold at the PRD level and price, throwables in packs")
   void gearLevels(final GearSale gear, final int level, final int count, final int emeralds) {
     final FenceDeal deal =
         FencePlan.deals(5, ON, FenceConfig.DEFAULT, ShippedVaultTypes.all(), 0).stream()

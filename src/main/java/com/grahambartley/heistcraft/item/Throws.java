@@ -17,16 +17,18 @@ public final class Throws {
 
   private Throws() {}
 
+  public static SoundCue toss(final float pitch) {
+    return SoundCue.player(SoundEvents.ENTITY_SNOWBALL_THROW, THROW_VOLUME, pitch);
+  }
+
   public static void launch(
       final World world,
       final LivingEntity user,
       final ItemStack stack,
       final float speed,
       final float spread,
-      final float soundPitch,
+      final SoundCue sound,
       final Function<ItemStack, ThrownItemEntity> thrown) {
-    final SoundCue sound =
-        SoundCue.player(SoundEvents.ENTITY_SNOWBALL_THROW, THROW_VOLUME, soundPitch);
     if (user instanceof PlayerEntity player) {
       SoundPlayer.shared().atEntity(player, sound);
       player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));

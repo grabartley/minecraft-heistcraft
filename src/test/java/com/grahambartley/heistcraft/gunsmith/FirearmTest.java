@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.grahambartley.heistcraft.MinecraftBootstrapExtension;
@@ -29,11 +31,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(MinecraftBootstrapExtension.class)
 class FirearmTest {
 
   private static final Path GUNS = Path.of("src/main/resources/data/heistcraft/guns");
+  private static final Path MODELS = Path.of("src/main/resources/assets/heistcraft/models/item");
+
+  private static final String NO_SOUND = "minecraft:intentionally_empty";
 
   @BeforeAll
   static void register() {
@@ -43,6 +49,10 @@ class FirearmTest {
   private static JsonObject file(final Firearm gun) throws IOException {
     final String json = Files.readString(GUNS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
     return JsonParser.parseString(json).getAsJsonObject();
+  }
+
+  private static JsonObject sounds(final Firearm gun) throws IOException {
+    return file(gun).getAsJsonObject("sounds");
   }
 
   private static GunInfo info(final Firearm gun) throws IOException {
@@ -71,6 +81,7 @@ class FirearmTest {
     "PUMP_SHOTGUN, TWO, PUMP, BY_HAND, 2.5, 16, 6, 20, 0, 4, 8, 14, 0, 64, 500",
     "SUBMACHINE_GUN, TWO, AUTOMATIC, MAGAZINE, 3, 2, 16, 32, 3, 8, 1, 36, 48, 56, 900",
     "CARBINE, TWO, BURST, MAGAZINE, 8, 8, 40, 80, 0.5, 4, 2, 40, 52, 64, 900",
+    "TRANQUILLISER_PISTOL, ONE, SEMI, MUZZLE, 0, 4, 24, 48, 1, 5, 2, 30, 0, 0, 300",
     "MARKSMAN_RIFLE, TWO, BOLT, MAGAZINE, 18, 30, 96, 192, 0.1, 6, 10, 50, 64, 80, 500"
   })
   @DisplayName("each gun file carries the PRD's stats for that gun")
@@ -124,6 +135,31 @@ class FirearmTest {
   @DisplayName("magazine-fed guns hold as many rounds as the PRD gives their magazine")
   void magazineCapacity(final Firearm gun, final int rounds) throws IOException {
     assertEquals(rounds, info(gun).stats().integer(GunStat.CAPACITY));
+  }
+
+  @Test
+  @DisplayName("the tranquilliser pistol holds one dart, and no loud shot can come out of it")
+  void oneQuietDart() throws IOException {
+    final GunStats stats = info(Firearm.TRANQUILLISER_PISTOL).stats();
+    assertEquals(1, stats.integer(GunStat.CAPACITY));
+    assertEquals(1.0, stats.get(GunStat.SUPPRESSED));
+    assertEquals(0.0, stats.get(GunStat.FLASH));
+    assertEquals(0.0, stats.get(GunStat.SMOKE));
+    assertEquals(0.0, stats.get(GunStat.SPARKS));
+  }
+
+  @Test
+  @DisplayName("a dart makes no crack as it passes a player")
+  void dartPassesUnheard() throws IOException {
+    assertEquals(NO_SOUND, sounds(Firearm.TRANQUILLISER_PISTOL).get("near_miss").getAsString());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"stone", "wood", "metal", "ricochet", "glass", "dirt", "water"})
+  @DisplayName("a dart that hits a block makes no bullet impact sound")
+  void dartLandsUnheard(final String kind) throws IOException {
+    final JsonObject impacts = sounds(Firearm.TRANQUILLISER_PISTOL).getAsJsonObject("impacts");
+    assertEquals(NO_SOUND, impacts.get(kind).getAsString());
   }
 
   @ParameterizedTest
@@ -223,5 +259,38 @@ class FirearmTest {
   void modSlotsAreKnown(final Firearm gun) throws IOException {
     assertTrue(GunModSlots.ALL.containsAll(info(gun).modSlots()));
     assertTrue(info(gun).modSlots().contains(GunModSlots.FINISH));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @EnumSource(value = Firearm.class, names = "TRANQUILLISER_PISTOL", mode = EnumSource.Mode.EXCLUDE)
+  @DisplayName("the muzzle flash sits at the end of the bore on the gun's model")
+  void barrel(final Firearm gun) throws IOException {
+    final JsonObject bore = bore(gun);
+    final JsonArray from = bore.getAsJsonArray("from");
+    final JsonArray to = bore.getAsJsonArray("to");
+    final JsonArray barrel = file(gun).getAsJsonArray("barrel");
+    assertEquals(
+        (from.get(0).getAsDouble() + to.get(0).getAsDouble()) / 2,
+        barrel.get(0).getAsDouble(),
+        1e-6);
+    assertEquals(
+        (from.get(1).getAsDouble() + to.get(1).getAsDouble()) / 2,
+        barrel.get(1).getAsDouble(),
+        1e-6);
+    assertEquals(from.get(2).getAsDouble(), barrel.get(2).getAsDouble(), 1e-6);
+  }
+
+  private static JsonObject bore(final Firearm gun) throws IOException {
+    final String json =
+        Files.readString(MODELS.resolve(gun.id() + ".json"), StandardCharsets.UTF_8);
+    return JsonParser.parseString(json)
+        .getAsJsonObject()
+        .getAsJsonArray("elements")
+        .asList()
+        .stream()
+        .map(JsonElement::getAsJsonObject)
+        .filter(part -> "bore".equals(part.get("name").getAsString()))
+        .findFirst()
+        .orElseThrow();
   }
 }

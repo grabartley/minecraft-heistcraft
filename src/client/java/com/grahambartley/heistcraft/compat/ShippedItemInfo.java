@@ -18,7 +18,8 @@ public final class ShippedItemInfo {
             VaultDecorInfo.forShippedItems(),
             FenceInfo.forShippedItems(),
             GunsmithInfo.forShippedItems(),
-            ExplosiveInfo.forShippedItems())
+            ExplosiveInfo.forShippedItems(),
+            StealthInfo.forShippedItems())
         .flatMap(List::stream)
         .toList();
   }

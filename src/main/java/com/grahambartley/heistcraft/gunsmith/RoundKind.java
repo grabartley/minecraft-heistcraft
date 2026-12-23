@@ -9,7 +9,8 @@ import net.minecraft.util.Identifier;
 public enum RoundKind {
   PISTOL("pistol_rounds"),
   RIFLE("rifle_rounds"),
-  SHELL("shotgun_shells");
+  SHELL("shotgun_shells"),
+  DART("sleep_darts");
 
   private final TagKey<Item> tag;
 

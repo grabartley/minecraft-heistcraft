@@ -6,7 +6,6 @@ import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.heistcraft.network.VaultBandPayload;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
-import com.grahambartley.heistcraft.vault.alarm.VaultAudience;
 import com.grahambartley.heistcraft.vault.alarm.VaultBandSync;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
@@ -75,21 +74,29 @@ public final class VaultBandSyncGameTest implements FabricGameTest {
   @GameTest(templateName = VaultTestRig.TEMPLATE, batchId = "vault-band-death", tickLimit = 20)
   public void aDeadPlayerIsNoLongerToldOfTheAlarm(final TestContext context) {
     final VaultTestRig rig = VaultTestRig.build(context, VaultTypes.WAYSTATION, LockMetal.GOLD);
-    final ServerPlayerEntity player =
-        ConnectedTestPlayer.join(context).inSurvival().standingAt(context, INSIDE).player();
-    context.assertTrue(isTold(context, rig, player), "A living player should be told");
+    final ConnectedTestPlayer robber =
+        ConnectedTestPlayer.join(context)
+            .listeningTo(VaultBandPayload.ID)
+            .inSurvival()
+            .standingAt(context, INSIDE);
+    robber.forgetReceived();
+    VaultHeat.raiseToBand(context.getWorld(), rig.site(), HeatBand.STIRRING, HeatSource.TRIPWIRE);
+    context.assertTrue(
+        robber.receivedBands().equals(List.of(HeatBand.STIRRING)),
+        "A living player should be told, got " + robber.receivedBands());
+    robber.forgetReceived();
 
-    player.kill();
+    robber.player().kill();
+    VaultHeat.raiseToBand(context.getWorld(), rig.site(), HeatBand.ALARM, HeatSource.TRIPWIRE);
 
     context.assertTrue(
-        rig.site().contains(player.getBlockPos()), "The body should still lie inside");
-    context.assertFalse(isTold(context, rig, player), "A dead player should not be told");
-    rig.finish(player);
-  }
-
-  private static boolean isTold(
-      final TestContext context, final VaultTestRig rig, final ServerPlayerEntity player) {
-    return VaultAudience.alive(context.getWorld(), rig.site()).contains(player);
+        rig.site().contains(robber.player().getBlockPos()), "The body should still lie inside");
+    context.assertTrue(
+        rig.site().run().band() == HeatBand.ALARM, "The alarm should ring after the death");
+    context.assertFalse(
+        robber.receivedBands().contains(HeatBand.ALARM),
+        "A dead player should not be told, got " + robber.receivedBands());
+    rig.finish(robber.player());
   }
 
   @GameTest(templateName = LockTestSupport.FRAME_TEMPLATE, tickLimit = 20)

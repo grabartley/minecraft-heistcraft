@@ -23,7 +23,7 @@ public final class DoorstepGameTest implements FabricGameTest {
 
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "doorsteps";
-  private static final int FAR = 7000;
+  private static final int FAR = 8000;
   private static final int GAP = 40;
   private static final int HIGH = 120;
   private static final int REACH = 5;

@@ -34,7 +34,7 @@ Villagers are its victims. They never punish a player for robbing or fighting th
 
 A Fence is a shady illager with ties to the Counting Order, who plays both sides. Villagers are afraid of the Fence, and the Fence hides from the Order too, which is why they live in a hidden room. Nobody knows what a Fence really wants, and the mod never says.
 
-Not every job is a clean one. A village museum shows a relic that belongs to the village, with the Order's people guarding it, and a player who steals it is not giving it back. The job is morally grey on purpose, and the mod never says whether it was right.
+Most jobs rob the Counting Order. A few rob villages instead, and those are morally grey on purpose. The player chooses which kind of thief to be, and the mod never says whether it was right. The Order has no part in a village's own places. Villagers and their iron golems look after them, so they are guarded in a different way and need a different plan, and a village that catches a thief remembers it.
 
 ### What Makes It Different
 
@@ -66,7 +66,7 @@ The first release is an alpha, and it is the heist from end to end. All six vaul
 
 It ships with the heist around the vault: three ways into every vault, guards who notice a player over time and show it above their heads and on screen, an inside that changes every run, planning with a Blueprint and a Plan Board, crews with roles and fair shares, downing, pickpocketing, watcher eyes, hounds, safes, and a heist summary, and a wanted level that follows a thief home.
 
-It ships with heist gear, modern guns with their ammo, mods and Gunsmith's Bench, stealth weapons, explosives, quiet takedowns and gore, shared with Nightborn through one library. It ships with three more jobs, the tax caravan, the village museum and the minecart bullion run, with contracts, reputation and hideout upgrades, and with every heist defined as data. Every model, animation and sound it needs ships with it.
+It ships with heist gear, modern guns with their ammo, mods and Gunsmith's Bench, stealth weapons, explosives, quiet takedowns and gore, shared with Nightborn through one library. It ships with three more jobs, the tax caravan, the village museum and the minecart bullion run, with village chests that have to be stolen from, with contracts, reputation and hideout upgrades, and with every heist defined as data. Every model, animation and sound it needs ships with it.
 
 It ships with everything a heist is made of, which a builder can use with no vault in sight: locks and keys on every door, a way through for a player without the key, doors that fill their openings, doors that slide, rise, lower, and open themselves as well as swing, and knocking and doorbells. It is configurable end to end by an operator with no client mod.
 
@@ -171,7 +171,7 @@ Every heist rule in this document holds to these.
 | **Crew** | One to `crewMaxSize` players who plan and rob together |
 | **Role** | A crew member's job in a committed plan, whose perk applies while they carry its kit |
 | **Loot bag** | A carried item that holds heavy loot |
-| **Witness** | A Counting Order member who sees a crime (WANTED-1). A Ledger Eye sees crimes for heat only |
+| **Witness** | A Counting Order member who sees a crime (WANTED-1). A Ledger Eye sees crimes for heat only. For a theft from a village, a villager or iron golem who sees it (VILLAGE-2) |
 | **Wanted level** | A player's level from 0 to 3, raised by crimes a witness saw, which follows them out of the vault |
 | **Top prize** | What the prize chest pays: the main loot of a structure |
 | **Prize chest** | The last container in a vault room, furthest from that room's door, and the hardest in the structure to reach and open. It holds the top prize, and is where a unique can be found. Boxes in other rolled rooms are not behind the vault door, so they are never the prize chest |
@@ -293,7 +293,7 @@ No watcher reacts the moment it sees something. Each one has its own awareness o
 
 | Requirement | Statement |
 |---|---|
-| AWARE-1 | Watchers are Counting Order members and Ledger Eyes (COOP-6). Counting Order hounds are not watchers (COOP-7), and neither are villagers and iron golems, who do not mind who robs the Order. Each watcher holds one awareness value from 0 to 100 for each player, kept on the server. It is calm at 0, suspicious while it is above 0 and rising or held, searching while it is above 0 and falling, and alerted at 100 |
+| AWARE-1 | Watchers are Counting Order members and Ledger Eyes (COOP-6). Counting Order hounds are not watchers (COOP-7), and neither are villagers and iron golems, who do not mind who robs the Order. They are watchers only for a theft from a village (VILLAGE-2). Each watcher holds one awareness value from 0 to 100 for each player, kept on the server. It is calm at 0, suspicious while it is above 0 and rising or held, searching while it is above 0 and falling, and alerted at 100 |
 | AWARE-2 | A watcher's sight range is 16 blocks. It is 12 for a Counting Order member who can see the sky from his eyes while the world's time of day is from 13000 to 23000, 8 while the player sneaks, and 3 while the player has the Invisibility effect, whatever they wear. When more than one applies, the shortest counts, except that a player with the Glowing effect is seen at 16. A watcher sees a player within its sight range when the player's eyes or feet are within 80° left or right of the watcher's head facing and 60° above or below it, or 30° left or right and 30° above or below for a Ledger Eye's lens, and the line from the watcher's eyes to that point is clear. A line is clear when it passes through no block's collision shape, except blocks in the `heistcraft:see_through` tag: glass, every stained glass, every glass pane, iron bars, and this mod's glass, barred and portcullis doors and hatches. Tinted glass blocks sight. A smoke cloud (BOOM-3) that the line passes through, or that holds either end, blocks sight. A blinded watcher sees nothing (AWARE-10). Creative and spectator players are never seen |
 | AWARE-3 | A watcher sees a thing that is not a player, such as a body (QUIET-6), blood (QUIET-8), a lamp going dark (GUN-14), a flare (GUN-18), a tracer's path or a laser's beam, when the thing's centre, or for a tracer's path or a laser's beam any point along it, passes the tests in AWARE-2 at a range of 16 blocks, or 12 at night as AWARE-2 says. What it then does happens at once, with no awareness |
 | AWARE-4 | A seen player draws notice while they commit a crime (HEIST-11, WANTED-1) and for 3 seconds after each criminal act; while they are disguised and show a tell (WAYS-5); inside a structure at stirring or above, whenever they are not in an intact disguise; and from a Bailiff, whenever they are not in an intact disguise, at any heat. An intact disguise is a Counting Order uniform worn in the chest slot that is not burned for that structure (WAYS-4, WAYS-7). Anything else draws no notice, so awareness does not rise |
@@ -410,7 +410,7 @@ The prize chest gives players a reason to rob a structure again.
 | Requirement | Statement |
 |---|---|
 | UNIQUE-1 | Every vault structure has at least one prize chest, and it is the hardest thing in the structure to get. In a structure with several vault rooms, it is in the one with the hardest lock. Each player rolls their own top prize from it, with a chance of a unique |
-| UNIQUE-2 | Every vault structure has several uniques of its own. They have different rarities, and each does something different. Each fits Minecraft's story and the structure it comes from |
+| UNIQUE-2 | Every vault structure has several uniques of its own. They have different rarities and different uses. Some are tools or weapons that work the way a real one could, and some are only for looks. One for looks is still something a thief would want to wear or show. Each fits Minecraft's story and the structure it comes from |
 | UNIQUE-3 | A run that finds no unique still gets the structure's ordinary top prize |
 | UNIQUE-4 | Once its lock is open and before it is opened, coloured light moves around the prize chest and tells the player what to expect: white for an ordinary prize, another colour for a unique or a Deed. The light surrounds the chest and is not a beam. The two also differ in movement and sound, so the news never rests on colour alone (A11Y-1) |
 | UNIQUE-5 | Opening the prize chest plays an opening animation, then a loot screen that shows the item. A unique gets a grander one than an ordinary prize |
@@ -716,7 +716,7 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. I
 | WANTED-8 | Wanted levels are per player. A crewmate's crimes never raise another player's level |
 | WANTED-9 | The level shows as 1 to 3 small bell icons beside the hotbar, and nothing at 0. A raised level plays the klaxon once, quietly |
 | WANTED-10 | `wantedEnabled` turns it all off, and `bountyPartiesEnabled` turns off only the parties. The server owns every level |
-| WANTED-11 | Robbing or fighting the Counting Order never costs a player anything with villagers or iron golems: no higher prices, no refused trades and no attacks. Hurting a villager or an iron golem is answered as vanilla answers it, and never changes a wanted level |
+| WANTED-11 | Robbing or fighting the Counting Order never costs a player anything with villagers or iron golems: no higher prices, no refused trades and no attacks. Stealing from a village is another matter (VILLAGE-3). Hurting a villager or an iron golem is answered as vanilla answers it, and never changes a wanted level |
 
 **Enforcement:** the server owns every wanted level and every bounty party.
 
@@ -1070,7 +1070,7 @@ Gore and dismemberment follow Nightborn's GORE-1 to GORE-17: blood from where a 
 
 **Actor:** the player without the key.
 
-Three more jobs join the six vaults. Every job has its own heat value, ward, witnesses and share rules, as a vault does. Where a heist rule says structure, it holds for every job.
+Three more jobs join the six vaults. The tax caravan and the bullion run belong to the Counting Order, and the museum belongs to its village. Every job has its own heat value, ward, witnesses and share rules, as a vault does. Where a heist rule says structure, it holds for every job.
 
 For the success rules in 5.1, a job's strongbox or relic counts as its top prize. These jobs have no prize chest and no uniques.
 
@@ -1079,16 +1079,29 @@ For the success rules in 5.1, a job's strongbox or relic counts as its top prize
 | JOB-1 | **Tax caravan.** Every `caravanIntervalDays` in-game days, 3 by default, a tax wagon leaves a village that has a hideout for another village within 512 blocks, at 0.15 blocks a tick. A Clerk drives it and 4 Turnkeys walk beside it. Its ward is 32 blocks around the wagon and moves with it |
 | JOB-2 | When a caravan's heat reaches stirring, the Clerk rings a hand bell. 60 seconds later 4 Turnkeys and a Bailiff arrive from the direction it came |
 | JOB-3 | A caravan stops when one of its 2 horses dies or is netted, its path is blocked, or a sticky bomb fires on the wagon. Its strongbox has an iron box lock and rolls `gameplay/caravan_strongbox` once per player. The Duty Roster (PLAN-9) is in the Clerk's satchel |
-| JOB-4 | **Village museum.** `museumChance` of new plains, desert, savanna, snowy and taiga villages, 10% by default, hold a museum. It shows one relic from `gameplay/museum_relic` in a glass case on a pressure plate. A Clerk curator stands inside by day, and 2 Turnkeys watch by night |
-| JOB-5 | If a witness sees the relic taken, steel shutters drop over every museum door and window for 30 seconds and heat rises to alarm. The relic sells to the Fence for 24 stolen emeralds. A museum restocks after `rearmDays` |
+| JOB-4 | **Village museum.** `museumChance` of new plains, desert, savanna, snowy and taiga villages, 10% by default, hold a museum. It shows one relic from `gameplay/museum_relic` in a glass case on a pressure plate. No Counting Order member works there. A villager curator stands inside by day. By night a villager watchman walks the rooms with a lantern, and an iron golem stands guard |
+| JOB-5 | If a witness sees the relic taken, steel shutters drop over every museum door and window for 30 seconds and heat rises to alarm. At stirring the watchman goes to look at the last noise. At alarm the curator or watchman rings the village bell, the museum's golem attacks the thief, and the village's other golems come to help. A Counting Order uniform is no disguise here. An unsuppressed shot that a villager or golem inside the museum hears adds heat as QUIET-2 says. The relic sells to the Fence for 24 stolen emeralds. A museum restocks after `rearmDays` |
 | JOB-6 | **Minecart bullion run.** Two Counting Order stations generate as a pair, 200 to 400 blocks apart and joined by powered rail, at a spacing of 80 chunks and a separation of 24. An armoured cart runs between them every 12000 ticks at 0.4 blocks a tick, with 2 Turnkeys in guard carts behind it |
 | JOB-7 | A bullion cart stops when its rail is broken, its power is jammed (GUN-14), or a sticky bomb fires on it. Its strongbox has a gold box lock and rolls `gameplay/bullion_cart` once per player: 4 gold blocks, which are heavy loot (SHARE-5), and 2 breaching charges |
 
 `caravanEnabled`, `museumEnabled` and `bullionRunEnabled` turn each job off, and `bullionRarity` scales the bullion run's spacing and separation.
 
-**Not supported:** museums and bullion stations in chunks that already exist.
+#### Stealing From Villages
 
-**Enforcement:** the server owns each job's heat, its route, and each player's roll.
+Houses in a vanilla village have chests with loot in them. They belong to the villagers, so taking what is inside is theft, and a player who wants it has to do it without being caught.
+
+| Requirement | Statement |
+|---|---|
+| VILLAGE-1 | A chest that a village generates with loot in it belongs to that village until it has been emptied. After that it is an ordinary chest. A chest a player placed never belongs to a village. In a village that already exists, a chest nobody has opened yet belongs to it |
+| VILLAGE-2 | Taking an item out of a village's chest, breaking that chest, and any crime inside a museum are thefts from a village. Looking inside a chest is not. Villagers who are awake and iron golems are watchers for these acts, by the rules in AWARE-2 to AWARE-11, with the same markers and wedges. A player is caught when one of them is alerted (AWARE-7) |
+| VILLAGE-3 | A village treats a thief it caught as vanilla treats a player who hurt one of its villagers, through vanilla gossip: villagers are unhappy with them and charge more, word spreads from villager to villager, and it fades with time. However much is taken, one visit to a chest counts as one theft. Being seen taking a museum's relic counts as killing a villager, so the village's golems turn on them too |
+| VILLAGE-4 | A player nobody caught pays no price, even after the loot is missed. One caught wearing a heist mask is not recognised, so the village never holds it against them, though a museum's golem still attacks |
+| VILLAGE-5 | A theft from a village never raises a wanted level, since the Order does not care about it |
+| VILLAGE-6 | `villageChestsOwned` turns the chest rule off, and every village chest is then free to take from, as in vanilla. It leaves the museum as it is |
+
+**Not supported:** museums and bullion stations in chunks that already exist; villagers noticing what a hopper takes out of a chest.
+
+**Enforcement:** the server owns each job's heat, its route, and each player's roll, which chests belong to a village, and who was caught.
 
 ### 5.12 Take A Contract And Build A Name
 
@@ -1855,12 +1868,13 @@ Every feature below has one settings section, following the same shape: one type
 | `jobs` | `caravanIntervalDays` | 3 | 1 to 30 |
 | `jobs` | `museumChance` | 10% | 0 to 100% |
 | `jobs` | `bullionRarity` | 100% | 25 to 400%, of a spacing of 80 chunks and a separation of 24 |
+| `jobs` | `villageChestsOwned` | On | Off leaves village chests as vanilla has them |
 | `jobs` | `contractsEnabled` | On | |
 | `jobs` | `contractBonus` | 50% | 0 to 200% |
 
 | Requirement | Statement |
 |---|---|
-| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the AWARE, WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Gear And Guns table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
+| CFG-14 | Every on or off choice, number, chance, duration, and radius in a feature's rules is an option, with the default this document states. Structure layouts and advancement criteria are data, changed by a data pack. The heist rules, the AWARE, WAYS, PLAN, CREW, SHARE, WANTED, ROLL, COOP, KIT, GUN, BOOM, AMMO, MOD, BENCH, QUIET, GORE, JOB, VILLAGE, CONTRACT, REP, and HIDE requirements with their tables, the Fence's Gear And Guns table and its vault box chances, and a Muscle's drill range in HEIST-24, are the exception: only the options in the `heists`, `wanted`, `guns`, `gore`, and `jobs` sections, and the existing options they name, are settings, and every other number in them is a fixed design value. A gun's stats are the defaults in its data file, and a job's facts are in its heist definition (SCALE-1), both data a pack can change |
 | CFG-15 | Each feature has one settings section, and adding a section takes no change to the command tree or the screen beyond naming it |
 | CFG-16 | Every option has a label and a tooltip, shown on the screen and in the command's feedback |
 | CFG-17 | An option that picks a metal is a choice from the five metal tiers, in both the command and the screen |
@@ -1987,7 +2001,7 @@ A player reads the Crew's Notebook to learn how to do anything in the mod. It is
 |---|---|
 | GUIDE-1 | The guide is one book, the Crew's Notebook, built on Patchouli through the shared `journal` module (LINK-8). Its cover, pages and fonts are in the mod's style |
 | GUIDE-2 | Every player is given one the first time they join a world with the mod. It is also crafted at a crafting table from a book and an iron nugget, shapeless, and a Fence sells it at Novice (FENCE stock in 5.3) |
-| GUIDE-3 | It covers every mechanic in this document: doors and their styles, locks, keys and keyrings, picking and the minigame, alarms and knocking, the Locksmith, vaults and heat, the three ways in, guards and awareness, crews and fair loot, planning, the Fence and laundering, wanted levels, contracts and reputation, the other jobs, gear, guns and controls, ammo, mods, the bench, explosives, stealth weapons and gore |
+| GUIDE-3 | It covers every mechanic in this document: doors and their styles, locks, keys and keyrings, picking and the minigame, alarms and knocking, the Locksmith, vaults and heat, the three ways in, guards and awareness, crews and fair loot, planning, the Fence and laundering, wanted levels, contracts and reputation, the other jobs, stealing from villages, gear, guns and controls, ammo, mods, the bench, explosives, stealth weapons and gore |
 | GUIDE-4 | An entry about something the player has not met yet stays hidden until the advancement behind it is earned. Controls, doors, locks and guns are open from the start |
 | GUIDE-5 | It is written by people who live in the world: a notebook added to by several crews, in a heist voice, with notes in the margin, warnings underlined and lines struck out. It names controls by the player's own keys and never speaks of players, settings or mods |
 | GUIDE-6 | Most entries carry a pencil sketch on the page after their first, drawn from the mod's own models in a blueprint and graphite style, as Nightborn's plates are drawn from its models (its GUIDE-6) |
@@ -2063,7 +2077,7 @@ Operator permission carries no authority over locks. An operator holds no master
 | Each run's result, each prize chest roll, and the uniques a player has found | Draws the prize chest's light, its opening and the loot screen, and plays the success and first find moments, from what it is sent |
 | Suspicion, casing, plans, crews, roles, shares, wanted levels, and each run's interior | Draws the suspicion reading, the Blueprint map, the plan screen, pings, the wanted bells, and the heist summary from what it is sent |
 | Every shot, hit, jam, reload, explosion, fitted mod, and limb roll, every bench recipe, and every structure repair | Draws the gun, its pose and mods, the view kick, zoom, sway and crosshair spread, shots, smoke, muzzle flash, casings, impacts, hit marks, shake, the ammo counter, and gore at its `goreLevel`, and sends when it starts and stops aiming |
-| Each job's route and heat, contracts, and reputation | Draws the contract board and the Fence's contacts from what it is sent |
+| Each job's route and heat, who owns a village's chests, contracts, and reputation | Draws the contract board and the Fence's contacts from what it is sent |
 
 | Requirement | Statement |
 |---|---|
@@ -2134,7 +2148,7 @@ Concurrency exists whatever the player count. A hopper and a hand-opened contain
 | PERF-11 | A camouflage door costs no more to draw than the blocks it copies |
 | PERF-12 | Advancements add no per-tick cost, except one distance check per tick for the five seconds after a player rings a doorbell |
 | PERF-13 | Vault lamps cost nothing to draw while their structure is quiet, and a lamp's light changes on its beat and never between. Six active lamps in a room, or thirty enemies in view, stay close to normal frame time |
-| PERF-14 | Awareness is worked out every 2 ticks, and only for watcher and player pairs within sight range (AWARE-2). Outside a ward it costs nothing for a player who is not committing a crime. A shot or a blow is checked once, when it happens. With 4 players and 30 watchers in one ward it adds under 0.2 ms to the server tick, and drawing 8 markers and 8 wedges adds under 0.5 ms to the client frame, both read from the debug profiler |
+| PERF-14 | Awareness is worked out every 2 ticks, and only for watcher and player pairs within sight range (AWARE-2). Outside a ward it costs nothing for a player who is not committing a crime or stealing from a village's chest. A shot or a blow is checked once, when it happens. With 4 players and 30 watchers in one ward it adds under 0.2 ms to the server tick, and drawing 8 markers and 8 wedges adds under 0.5 ms to the client frame, both read from the debug profiler |
 
 ### Persistence
 
@@ -2156,6 +2170,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | A structure's run counter and its rolled interior | Survives | Survives | Survives | Unaffected |
 | A crew and its committed plans | Unaffected | Survives | Survives | Survives |
 | A player's wanted level | Unaffected | Survives | Survives | Survives |
+| Whether a chest belongs to a village | Survives | Survives | Survives | Unaffected |
 | The uniques a player has found, and the structures they have robbed | Unaffected | Survives | Survives | Survives |
 | A player's reputation, and a hideout's contracts | Unaffected | Survives | Survives | Survives |
 | A gun's rounds, wear, and fitted mods | Survives, on the item | Survives, on the item | Survives, on the item | Stays on the item wherever it goes |
@@ -2207,6 +2222,7 @@ Rows are what must survive; columns are the ways a world can interrupt it.
 | COMPAT-14 | A camouflage door draws through the Fabric renderer API only, and tells connected texture mods what it looks like through Fabric's block appearance call. A renderer without that API draws it as plain stone |
 | COMPAT-13 | Mods that add items through loot tables, such as Artifacts, work with vault boxes with no integration written for them |
 | COMPAT-15 | Siren light reads correctly with Sodium, and with Iris and a common shader pack. No dynamic lights mod is needed |
+| COMPAT-16 | The mod adds to vanilla and leaves vanilla's own mechanics alone. Where it does change one, such as who owns a village's chests (VILLAGE-1), a server setting turns the change off |
 
 ### Compatibility With Nightborn
 

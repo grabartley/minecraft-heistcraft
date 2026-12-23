@@ -12,6 +12,7 @@ import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultTypes;
 import com.grahambartley.heistcraft.vault.seal.SealedDoorKeeper;
 import com.grahambartley.heistcraft.vault.seal.VaultBlocks;
+import com.grahambartley.heistcraft.vault.site.VaultSite;
 import com.grahambartley.heistcraft.vault.site.VaultSites;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -47,6 +48,7 @@ import net.minecraft.world.GameMode;
 
 public final class VaultSealGameTest implements FabricGameTest {
 
+  private static final BlockPos OUT_OF_REACH = BlockPos.ORIGIN.north(VaultSite.NEARBY + 1);
   private static final String TEMPLATE = VaultTestRig.TEMPLATE;
   private static final String BATCH = "vault-seal";
   private static final int FAST = 40;
@@ -486,7 +488,7 @@ public final class VaultSealGameTest implements FabricGameTest {
   }
 
   @GameTest(templateName = TEMPLATE, batchId = "vault-seal-rearm", tickLimit = SLOW)
-  public void aReArmWaitsForTheVaultToEmpty(TestContext context) {
+  public void aReArmWaitsForThePlayerToGoAway(TestContext context) {
     final VaultTestRig rig = rig(context);
     DoorLocks.put(context.getWorld(), rig.door().origin(), rig.lock().toggled());
     VaultSites.of(context.getWorld())
@@ -496,12 +498,13 @@ public final class VaultSealGameTest implements FabricGameTest {
         30,
         () -> {
           context.assertTrue(!rig.lock().locked(), "A vault with a player inside should not lock");
-          ConnectedTestPlayer.leaveWithoutFinishing(context, player);
+          player.setPosition(Vec3d.ofBottomCenter(context.getAbsolutePos(OUT_OF_REACH)));
           context.waitAndRun(
               30,
               () -> {
-                context.assertTrue(rig.lock().locked(), "An empty vault should lock again");
-                rig.finish();
+                context.assertTrue(
+                    rig.lock().locked(), "A vault with nobody near should lock again");
+                rig.finish(player);
               });
         });
   }

@@ -6,9 +6,13 @@ import com.grahambartley.heistcraft.gunsmith.GunsmithBenchBlock;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
 import com.grahambartley.heistcraft.gunsmith.menu.GunsmithScreenHandler;
+import com.grahambartley.heistcraft.lock.LockIdentity;
+import com.grahambartley.heistcraft.lock.LockItems;
+import com.grahambartley.heistcraft.lock.LockMetal;
 import com.grahambartley.shared.guns.api.FittedMods;
 import com.grahambartley.shared.guns.api.GunContents;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -81,6 +85,14 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
       }
     }
     return count;
+  }
+
+  private static UUID identityOf(final ServerPlayerEntity player, final Item item) {
+    return player.getInventory().main.stream()
+        .filter(stack -> stack.isOf(item))
+        .findFirst()
+        .flatMap(LockIdentity::of)
+        .orElseThrow();
   }
 
   private static int droppedAt(final TestContext context, final BlockPos where, final Item item) {
@@ -327,6 +339,37 @@ public final class GunsmithBenchGameTest implements FabricGameTest {
         "Two honey bottles should be left in their slot");
     context.assertEquals(
         carried(player, Items.GLASS_BOTTLE), 1, "empty bottles given to the player");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aToolUsedInARecipeComesBackMoreWorn(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    final ItemStack cutters = new ItemStack(TestCutters.ITEM);
+    cutters.setDamage(40);
+    put(handler, GRID, cutters);
+    put(handler, GRID + 1, new ItemStack(Items.WHITE_WOOL, 2));
+    handler.onSlotClick(GunsmithScreenHandler.RESULT, 0, SlotActionType.QUICK_MOVE, player);
+    context.assertEquals(carried(player, Items.STRING), 2, "string from two wool");
+    context.assertTrue(
+        slot(handler, GRID).isOf(TestCutters.ITEM), "The cutters should be left in their slot");
+    context.assertEquals(slot(handler, GRID).getDamage(), 42, "damage after two batches");
+    context.complete();
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH)
+  public void aShiftClickedLockComesWithOneKeyThatFitsIt(final TestContext context) {
+    final ServerPlayerEntity player = player(context);
+    final GunsmithScreenHandler handler = bench(context, player);
+    put(handler, GRID, new ItemStack(Items.CHAIN));
+    handler.onSlotClick(GunsmithScreenHandler.RESULT, 0, SlotActionType.QUICK_MOVE, player);
+    final Item key = LockItems.key(LockMetal.IRON);
+    context.assertEquals(carried(player, key), 1, "keys given with the lock");
+    context.assertEquals(
+        identityOf(player, key),
+        identityOf(player, LockItems.lock(LockMetal.IRON)),
+        "the key's lock");
     context.complete();
   }
 

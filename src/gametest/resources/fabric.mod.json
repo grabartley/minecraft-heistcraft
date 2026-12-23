@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.grahambartley.heistcraft.gametest.gunsmith.TestPistol"
+      "com.grahambartley.heistcraft.gametest.gunsmith.TestPistol",
+      "com.grahambartley.heistcraft.gametest.gunsmith.TestCutters"
     ],
     "fabric-gametest": [
       "com.grahambartley.heistcraft.gametest.crew.CrewGameTest",

@@ -31,5 +31,5 @@
 
 - A data pack written for the old shapes, with `tab`, `mode`, `casing`, `powder`, `bullet`, `modifier` or `converts`, must move to the new one. No release has shipped the old ones.
 - Pistol and rifle rounds share the same four items, and so do the pocket pistol and the tranquilliser pistol. Each pair is listed together.
-- A worn suppressor needs no code of its own. It is one recipe with the worn suppressor and two iron ingots, which ships with the suppressors in [issue #292](https://github.com/grabartley/minecraft-heistcraft/issues/292).
+- A worn suppressor needs no code of its own. It is one recipe with the worn suppressor and two iron ingots, which ships with gun wear (AMMO-8) in [issue #291](https://github.com/grabartley/minecraft-heistcraft/issues/291).
 - When a mod with a bigger magazine comes off, the library gives the spare rounds back first. In a full inventory the rounds and the mod drop at the player's feet.

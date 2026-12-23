@@ -233,9 +233,11 @@ public class GunsmithScreenHandler extends ScreenHandler {
       return ItemStack.EMPTY;
     }
     final ItemStack moving = slot.getStack();
+    if (index == RESULT) {
+      moving.getItem().onCraftByPlayer(moving, mover.getWorld(), mover);
+    }
     final ItemStack before = moving.copy();
     if (index == RESULT) {
-      moving.getItem().onCraft(moving, mover.getWorld());
       if (!insertItem(moving, INVENTORY_START, SLOTS_END, true)) {
         return ItemStack.EMPTY;
       }

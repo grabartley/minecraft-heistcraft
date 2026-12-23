@@ -2162,7 +2162,7 @@ Guns, gore and awareness are written once, in the shared library repo, `grabartl
 | LINK-5 | Neither mod needs the other to load, and neither mod's code refers to the other's classes |
 | LINK-8 | The shared `journal` module holds the Patchouli guidebook plumbing both mods use: giving a book, hiding an entry until its advancement is earned, live pages, and the plate style. It moves out of Nightborn, which keeps its two journals as content on it. HeistCraft's notebook (5.36) is content on it too |
 | LINK-9 | The shared `animation` module plays player clips in first and third person, blends them, and syncs them to other clients. It moves out of Nightborn, whose player clips become content on it. Guns, explosives and gear in both mods use it |
-| LINK-10 | The shared `menus` module holds the scrolling list of items the Gunsmith's Bench shows beside its output (BENCH-3), which Volley's fletching station has too |
+| LINK-10 | The shared `menus` module holds the scrolling list of items the Gunsmith's Bench shows beside its output (BENCH-3), and the output slot itself. Volley's fletching station has both too |
 | LINK-7 | The shared `awareness` module holds the per-watcher, per-player awareness value and its four states, its sync to the client, the marker and wedge drawing, their sounds, and their client options. Each mod supplies its own watchers and what draws their notice, as HeistCraft does in AWARE-1 to AWARE-11 |
 
 ### Heists As Data

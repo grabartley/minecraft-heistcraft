@@ -1,0 +1,22 @@
+package com.grahambartley.heistcraft.vault.heat;
+
+import com.grahambartley.heistcraft.vault.enemy.GuardLures;
+import com.grahambartley.heistcraft.vault.site.VaultSites;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+public final class BlastNoise {
+
+  private static final double HEARD_AT = 80.0;
+
+  private BlastNoise() {}
+
+  public static void burst(final ServerWorld world, final Vec3d at) {
+    final BlockPos from = BlockPos.ofFloored(at);
+    if (VaultSites.of(world).activeAt(from).isPresent()) {
+      GuardLures.lure(world, from, HEARD_AT);
+      VaultHeat.raiseToBandAt(world, from, HeatBand.ALARM, HeatSource.EXPLOSIVE);
+    }
+  }
+}

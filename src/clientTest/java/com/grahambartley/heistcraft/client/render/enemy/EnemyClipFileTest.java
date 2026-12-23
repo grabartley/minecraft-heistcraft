@@ -92,6 +92,18 @@ class EnemyClipFileTest {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = {"turnkey", "bellringer", "clerk", "bailiff", "auditor"})
+  void everyGuardCanLieAndBeCarried(final String enemy) {
+    final Map<EnemyClip, Animation> clips = EnemyClipFile.read(enemy);
+    for (final EnemyClip clip : EnemyClip.values()) {
+      if (clip.lies()) {
+        assertTrue(clips.containsKey(clip), clip.clipName());
+        assertFalse(clips.get(clip).looping(), clip.clipName());
+      }
+    }
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = {"bailiff", "bellringer"})
   void aDeathEndsBeforeTheBodyIsRemoved(final String enemy) {
     assertTrue(EnemyClipFile.read(enemy).get(EnemyClip.DEATH).lengthInSeconds() <= 1.0f);

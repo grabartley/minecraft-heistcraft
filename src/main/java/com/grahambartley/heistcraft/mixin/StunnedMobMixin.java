@@ -14,7 +14,7 @@ public class StunnedMobMixin {
   @Inject(method = "tickNewAi", at = @At("HEAD"), cancellable = true)
   private void heistcraft$sleepThroughAi(final CallbackInfo ci) {
     final MobEntity mob = (MobEntity) (Object) this;
-    if (Stuns.isAsleep(mob)) {
+    if (Stuns.isOut(mob)) {
       Stuns.hold(mob);
       ci.cancel();
     }

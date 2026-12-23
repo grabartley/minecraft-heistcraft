@@ -1,0 +1,11 @@
+{
+  "items": "heistcraft:rubber_pistol_round",
+  "changes": {
+    "damage": {
+      "multiply": 0.5
+    }
+  },
+  "effects": {
+    "non_lethal": true
+  }
+}

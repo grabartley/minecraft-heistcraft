@@ -100,6 +100,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0097](0097-wanted-levels-are-a-record-per-player-fed-by-witnesses.md) | Wanted levels are a record per player, fed by witnesses |
 | [0098](0098-lost-parts-roll-on-the-shared-gore-module.md) | Lost parts roll by HeistCraft's own chances on the shared gore module |
 | [0099](0099-heist-props-are-plain-models-in-parts.md) | Heist props are plain models in parts |
+| [0100](0100-a-body-is-the-guard-himself.md) | A body is the guard himself, not a new entity |
 
 ## Writing A New Record
 

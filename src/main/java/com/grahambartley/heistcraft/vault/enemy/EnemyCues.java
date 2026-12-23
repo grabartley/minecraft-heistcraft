@@ -1,7 +1,10 @@
 package com.grahambartley.heistcraft.vault.enemy;
 
+import com.grahambartley.heistcraft.vault.body.BodyState;
+
 public record EnemyCues(
-    boolean dead,
+    BodyState body,
+    boolean carried,
     boolean hurt,
     boolean windingUp,
     boolean acting,

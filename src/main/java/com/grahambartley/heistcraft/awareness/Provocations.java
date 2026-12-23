@@ -52,7 +52,7 @@ public final class Provocations {
       if (source.isIn(DamageTypeTags.IS_EXPLOSION)) {
         attackedLocal(player, victim);
       }
-      if (!Stuns.isAsleep(victim) && HeistWatchers.notices(victim, player)) {
+      if (!Stuns.isOut(victim) && HeistWatchers.notices(victim, player)) {
         HeistWatchers.alert(victim, player);
       }
     }

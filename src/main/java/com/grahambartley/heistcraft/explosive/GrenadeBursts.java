@@ -5,6 +5,7 @@ import com.grahambartley.heistcraft.sound.ExplosiveSoundEvents;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.stun.Stuns;
+import com.grahambartley.heistcraft.vault.heat.BlastNoise;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
@@ -92,7 +93,7 @@ public final class GrenadeBursts {
     world.spawnParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
     play(world, at, ExplosiveSoundEvents.FLASHBANG_BURST, LOUD_RADIUS);
-    Blasts.raiseAlarm(world, at);
+    BlastNoise.burst(world, at);
     final UUID thrower = owner == null ? null : owner.getUuid();
     for (final LivingEntity seen :
         world.getEntitiesByClass(

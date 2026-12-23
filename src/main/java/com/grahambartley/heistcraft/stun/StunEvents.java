@@ -8,6 +8,7 @@ public final class StunEvents {
 
   public static final Event<Stunned> SLEPT = event();
   public static final Event<Stunned> BLINDED = event();
+  public static final Event<Stunned> KNOCKED_OUT = event();
 
   private StunEvents() {}
 

@@ -13,7 +13,10 @@ public enum EnemyClip {
   ACTION,
   REACT,
   HIT,
-  DEATH;
+  DEATH,
+  KNOCKED_OUT,
+  SLEEPING,
+  CARRIED;
 
   public String clipName() {
     return name().toLowerCase(Locale.ROOT);
@@ -21,6 +24,10 @@ public enum EnemyClip {
 
   public boolean followsFeet() {
     return this == WALK || this == RUN;
+  }
+
+  public boolean lies() {
+    return this == DEATH || this == KNOCKED_OUT || this == SLEEPING || this == CARRIED;
   }
 
   public static EnemyClip named(final String clipName) {

@@ -29,5 +29,15 @@
     "0.0": [
       "key_scatter"
     ]
+  },
+  "knocked_out": {
+    "0.7": [
+      "key_jingle"
+    ]
+  },
+  "sleeping": {
+    "1.5": [
+      "key_jingle"
+    ]
   }
 }

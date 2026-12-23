@@ -173,8 +173,8 @@ Every heist rule in this document holds to these.
 | **Prize chest** | The last container in a vault room, furthest from that room's door, and the hardest in the structure to reach and open. It holds the top prize, and is where a unique can be found. Boxes in other rolled rooms are not behind the vault door, so they are never the prize chest |
 | **Unique** | An item found only in one structure's prize chest, with its own rarity and its own use (UNIQUE-2) |
 | **Successful heist** | A run in which a player took the top prize and left the structure alive (REWARD-1) |
-| **Clean run** | A successful heist in which nobody in the crew was downed or killed. It says nothing about being seen or heard |
-| **Quiet run** | A run whose heat stayed below stirring until the top prize was taken |
+| **Clean run** | A successful heist in which nobody in the crew was downed or killed in that structure since it last re-armed. For a player alone, a totem of undying used there counts as being downed. It says nothing about being seen or heard |
+| **Quiet run** | A run whose heat was below stirring just before the top prize was taken (HEIST-17) |
 | **Share** | What one player takes from one deposit box |
 | **Crew share** | The part of a full roll each crew member's boxes pay, set by the crew's size (SHARE-1) |
 | **Deposit box** | A vault block that shows each player their own rolled items |
@@ -293,7 +293,7 @@ No watcher reacts the moment it sees something. Each one has its own awareness o
 | AWARE-2 | A watcher's sight range is 16 blocks. It is 12 for a Counting Order member who can see the sky from his eyes while the world's time of day is from 13000 to 23000, 8 while the player sneaks, and 3 while the player has the Invisibility effect, whatever they wear. When more than one applies, the shortest counts, except that a player with the Glowing effect is seen at 16. A watcher sees a player within its sight range when the player's eyes or feet are within 80° left or right of the watcher's head facing and 60° above or below it, or 30° left or right and 30° above or below for a Ledger Eye's lens, and the line from the watcher's eyes to that point is clear. A line is clear when it passes through no block's collision shape, except blocks in the `heistcraft:see_through` tag: glass, every stained glass, every glass pane, iron bars, and this mod's glass, barred and portcullis doors and hatches. Tinted glass blocks sight. A smoke cloud (BOOM-3) that the line passes through, or that holds either end, blocks sight. A blinded watcher sees nothing (AWARE-10). Creative and spectator players are never seen |
 | AWARE-3 | A watcher sees a thing that is not a player, such as a body (QUIET-6), blood (QUIET-8), a lamp going dark (GUN-14), a flare (GUN-18), a tracer's path or a laser's beam, when the thing's centre, or for a tracer's path or a laser's beam any point along it, passes the tests in AWARE-2 at a range of 16 blocks, or 12 at night as AWARE-2 says. What it then does happens at once, with no awareness |
 | AWARE-4 | A seen player draws notice while they commit a crime (HEIST-11, WANTED-1) and for 3 seconds after each criminal act; while they are disguised and show a tell (WAYS-5); inside a structure at stirring or above, whenever they are not in an intact disguise; and from a Bailiff, whenever they are not in an intact disguise, at any heat. An intact disguise is a Counting Order uniform worn in the chest slot that is not burned for that structure (WAYS-4, WAYS-7). Anything else draws no notice, so awareness does not rise |
-| AWARE-5 | Every notice in AWARE-4 that is not a tell fills awareness at 100 a second divided by a reaction time: 0.5 seconds at a quarter of the watcher's sight range or closer, rising evenly to 3 seconds at its full sight range. The rate is halved while the player is more than 30° left or right of the watcher's head facing, and halved again while the light at the player's eyes is 4 or less, where the light is the larger of the block light and the sky light less the world's current sky darkening, as vanilla works it out for mob spawning. It is scaled by `noticeSpeed`. Tells fill it at the rates WAYS-5 gives, scaled by `suspicionGain` and by nothing in this requirement. Every source that applies at once adds up |
+| AWARE-5 | Every notice in AWARE-4 that is not a tell fills awareness at 100 a second divided by a reaction time: 0.5 seconds at a quarter of the watcher's sight range or closer, rising evenly to 3 seconds at its full sight range. The rate is halved while the player is more than 30° left or right of the watcher's head facing, and halved again while the light at the player's eyes is 4 or less, where the light is the larger of the block light and the sky light less the world's current sky darkening, as vanilla works it out for mob spawning. It is doubled for a player the Order recognises (5.6), and scaled by `noticeSpeed`. Tells fill it at the rates WAYS-5 gives, scaled by `suspicionGain` and by nothing in this requirement. Every source that applies at once adds up |
 | AWARE-6 | Awareness goes to 100 at once when the player damages the watcher in any way, seen or not, with a melee blow, a shot, an arrow, a thrown weapon, a dart, or an explosion they set off, unless that damage kills it, knocks it out or puts it to sleep, when AWARE-10 applies instead. It also goes to 100 at once when the watcher sees the player fire a gun or throw an explosive inside a job's ward, or sees a tracer's path or a laser's beam that starts at the player's gun; inside a structure at alarm or above, whenever it sees a player who is not in an intact disguise; and for a bounty party member, toward its target from the moment it spawns until its party gives up (WANTED-6) |
 | AWARE-7 | At 100 the watcher is alerted to that player. It sees a crime when it reaches 100, or is already at 100, while that crime draws notice (AWARE-4), that is while it goes on or within 3 seconds of its last act. A crime that goes on, such as trespassing or picking a lock, is seen once each time the watcher becomes alerted, and each separate act, such as looting a box, is seen once. Then it acts on what drew notice: a crime is seen (HEIST-11, WANTED-1), a disguise is seen through (WAYS-7), a guard at stirring or above attacks (HEIST-73), a struck Counting Order member fights back at any heat (HEIST-73), a Bailiff walks after the player (HEIST-60), and a bounty party member attacks its target (WANTED-6). A crime a Ledger Eye sees adds heat as a guard's does, and never a wanted level. An alert that none of these covers leads to a search (AWARE-9) and nothing else. Awareness stays at 100 while the watcher can still see the player and for 10 seconds after, for a Bailiff for as long as he walks after them, and for a bounty party member for as long as its party hunts |
 | AWARE-8 | When nothing has drawn notice for 2 seconds, and any alerted hold has run out, awareness falls by 10 a second to 0 |
@@ -325,8 +325,8 @@ No watcher reacts the moment it sees something. Each one has its own awareness o
 | HEIST-21 | Fluids from a failsafe stay inside the vault's ward |
 | HEIST-35 | Lava from a failsafe destroys dropped items as lava always does. A world setting, on by default, controls this. Off, items that would burn go to a rescue box at the structure's entrance that only their owner can open |
 | HEIST-22 | A player who disconnects mid-heist returns where they were, and heat stays as it was. A held place stops heat resetting, and does not let it cool |
-| HEIST-78 | The alarm raises the stakes and never means certain death. It should bring panic, determination and adrenaline. A lone player with the gear that vault's Fence level sells can fight their way out through alarm, and has time to do it without running straight for the door |
-| HEIST-79 | Every structure gives something to a player who finds it with only starter gear: loot they can reach outside the vault room, and a clue to the pick, key or tool its vault needs and where to get it |
+| HEIST-78 | The alarm raises the stakes and never means certain death. It should bring panic, determination and adrenaline. A lone player with the gear that vault's Fence level sells can fight their way out through alarm, and has time to do it without running straight for the door. At alarm, shots, fighting and killing add no more heat, so shooting the way out never starts the failsafe by itself. Tripwires and looting still add heat |
+| HEIST-79 | Every vault structure gives something to a player who finds it with only starter gear: loot they can reach outside the vault room, and a clue to the pick, key or tool its vault needs and where to get it |
 
 #### Getting In
 
@@ -392,26 +392,26 @@ A successful heist should feel great every time, and make the player feel like a
 | Requirement | Statement |
 |---|---|
 | REWARD-1 | A heist succeeds when a player who took the top prize leaves the structure alive. Being seen, raising the alarm, firing guns and killing guards never make a success count for less |
-| REWARD-2 | How well it went is judged on three things: whether the player got all the loot, how many times anyone in the crew was downed or killed, and whether the player found a unique. All the loot means every deposit box and the prize chest. Boxes that only one approach can reach (HEIST-31, WAYS-8) and boxes only a crew can open (SHARE-4) do not count toward it |
+| REWARD-2 | How well it went is judged on three things: whether the player got all the loot, how many times anyone in the crew was downed or killed, and whether the player found a unique. All the loot means every deposit box and the prize chest. The bonus box (HEIST-31), barracks lockers (WAYS-8) and the crew box (SHARE-4) do not count toward it, and neither do safes, footlockers and pickpocketed items |
 | REWARD-3 | On a success, as the player gets out, a success sound and an animated visual on screen play together. Both change with how it went: all the loot or not, clean or not, with a unique or without. Even the plainest version is a satisfying win, and the best outcome is a celebration |
 | REWARD-4 | Each approach has its own version of the sound and the visual, equal in length and weight. Ghost feels like a silent ghost and a clever planner, Con like a professional who fooled everyone, and Loud like the hero of an action film |
-| REWARD-5 | A run counts as Loud once heat reached alarm. Below that it is Con if the player wore a uniform inside in disguise, and Ghost if not |
+| REWARD-5 | A run counts as Loud once heat reached alarm or the player fired an unsuppressed gun inside. Otherwise it is Con if the player wore a uniform inside in disguise, and Ghost if not |
 | REWARD-6 | Opening the vault door, opening the prize chest, getting out, and seeing the total are each a big moment with its own sound and visual. None is made dull so that another stands out |
 | REWARD-7 | Each player sees and hears the result of their own run. The visual never takes the controls away or hides a threat while the player can still be attacked |
 
 #### Uniques
 
-The prize chest is the reason to rob a structure again. What it might hold is worth hoping for.
+The prize chest gives players a reason to rob a structure again.
 
 | Requirement | Statement |
 |---|---|
-| UNIQUE-1 | Every structure has at least one prize chest, and it is the hardest thing in the structure to get. Each player rolls their own top prize from it, with a chance of a unique |
-| UNIQUE-2 | Every structure has several uniques of its own. They have different rarities, and each does something different. Each fits Minecraft's story and the structure it comes from |
+| UNIQUE-1 | Every vault structure has at least one prize chest, and it is the hardest thing in the structure to get. In a structure with several vault rooms, it is in the one with the hardest lock. Each player rolls their own top prize from it, with a chance of a unique |
+| UNIQUE-2 | Every vault structure has several uniques of its own. They have different rarities, and each does something different. Each fits Minecraft's story and the structure it comes from |
 | UNIQUE-3 | A run that finds no unique still gets the structure's ordinary top prize |
-| UNIQUE-4 | Once its lock is open and before it is opened, coloured light moves around the prize chest and tells the player what to expect: white for an ordinary prize, another colour for a unique. The light surrounds the chest and is not a beam. The two also differ in movement and sound, so the news never rests on colour alone (A11Y-1) |
+| UNIQUE-4 | Once its lock is open and before it is opened, coloured light moves around the prize chest and tells the player what to expect: white for an ordinary prize, another colour for a unique or a Deed. The light surrounds the chest and is not a beam. The two also differ in movement and sound, so the news never rests on colour alone (A11Y-1) |
 | UNIQUE-5 | Opening the prize chest plays an opening animation, then a loot screen that shows the item. A unique gets a grander one than an ordinary prize |
-| UNIQUE-6 | The first time a player finds each unique is a moment of its own: a distinct sound, and an animated notice on screen with the item, its name, and how many of the mod's uniques they have found. It plays once per unique for each player. Later finds keep the light, the animation and the loot screen |
-| UNIQUE-7 | The chest holds the same roll however often it is looked at, as any box does (HEIST-46). The roll is made when its lock opens, or for each other player when they first come near it unlocked, and each player sees the light for their own roll |
+| UNIQUE-6 | The first time a player finds each unique is a moment of its own: a distinct sound, and an animated notice on screen with the item, its name, and how many of the mod's uniques they have found. It plays once per unique for each player. Later finds keep the light, the animation and the loot screen. A Deed, a Seal and a Fence-only part each get the same moment the first time, and are not counted as uniques |
+| UNIQUE-7 | The chest holds the same roll however often it is looked at, as any box does (HEIST-46). The roll is made when its lock opens, or for each other player when they first come within 16 blocks of it unlocked, and each player sees the light for their own roll |
 
 #### Keeping A Vault
 
@@ -462,7 +462,7 @@ These fill the gaps between planning and payout: getting a downed friend out, ne
 | HEIST-64 | In every variant, biome, and rotation, every room and fixture can be reached on foot from a way in, apart from an alarm lamp hung out of reach, and guards can walk every route a player can |
 | HEIST-65 | A stair rises one block per run and meets the ground at any site. A door joins two different spaces, unless the building has another way in round it, and a pair of leaves has nothing between them |
 | HEIST-66 | A shut shutter or cage closes what it guards, so no walkable route gets round it. The way out HEIST-19 keeps is the one exception |
-| HEIST-67 | Nothing floats, no barrier stands without a reason, and no shell or jacket shows above ground without a building around it. Every fixture is visibly held up by something real: a lamp by a bracket, chain or mounting that meets it and the wall or ceiling, and a bell rope by the bell, ring or pulley it hangs from, with no gap at either end |
+| HEIST-67 | Every structure looks like a real building its owners could use. Nothing floats, no barrier stands without a reason, and no shell or jacket shows above ground without a building around it. Every fixture is visibly held up by something real: a lamp by a bracket, chain or mounting that meets it and the wall or ceiling, and a bell rope by the bell, ring or pulley it hangs from, with no gap at either end |
 | HEIST-68 | Every room can be named by looking at it, and every structure holds lore books and a room built around a story |
 | HEIST-69 | A structure's decorative blocks, which do not include bell pulls, have no effect on play, sit in the creative tab, and drop nothing when broken |
 
@@ -548,14 +548,14 @@ Honest villagers are afraid to be caught with the stamped emeralds a vault pays,
 | Apprentice | A Customs House or Mint | Steel Picks, Bank survey maps |
 | Journeyman | A Bank | Master Picks, thermal drills, Deep Reserve survey maps, a one use item that eases strain on a lock |
 | Expert | A Deep Reserve | Quiet footwear that lowers noise heat, a tool that holds a Bellringer back |
-| Master | A second Deep Reserve | Black Treasury survey maps, and a unique trophy |
+| Master | A second Deep Reserve | Black Treasury survey maps, and a trophy signet |
 
 Each level also sells the gear, guns, ammo and mods listed under Gear And Guns below. His contacts and hideout upgrades are in 5.12.
 
 | Requirement | Statement |
 |---|---|
 | FENCE-1 | A trade with any villager but a Fence refuses a stolen stack, in the trade screen and through autofill |
-| FENCE-2 | A Fence trades in stolen emeralds only, and goods he sells are never stamped |
+| FENCE-2 | A Fence is paid in stolen emeralds only, and pays in them for the loot he buys (FENCE-12). Goods he sells are never stamped |
 | FENCE-3 | A Fence launders stolen emeralds into ordinary ones at a poor rate, so a player is never stuck with them |
 | FENCE-4 | A Fence levels by selling gear. What a sale teaches is set from what vaults pay, so a level takes about two raids of the tier below. Laundering teaches nothing. `fencePriceScale` scales his prices, not how fast he learns |
 | FENCE-5 | With `vaultsEnabled`, `stolenOnly` or `fenceEnabled` off, stolen emeralds spend anywhere, and a Fence still standing takes both kinds |
@@ -565,7 +565,7 @@ Each level also sells the gear, guns, ammo and mods listed under Gear And Guns b
 | FENCE-9 | A hideout holds one persistent Fence, who never despawns, and his job site block, which has no recipe, sits in the creative tab, and drops nothing when broken |
 | FENCE-10 | With vaults or the Fence off, a new village has no reachable hideout and no Fence. Fences already in the world keep trading |
 | FENCE-11 | Hideouts are added without overriding vanilla's village data, and a data pack can change them |
-| FENCE-12 | What a Fence trades follows the structures a player has robbed, as well as his level. The goods of a level are sold to a player who has taken the top prize of a structure named in its Comes after column, or of a harder one, and goods from a structure are bought on the same terms. Novice goods are open to everyone. This is remembered per player and holds at every Fence |
+| FENCE-12 | What a Fence trades follows the structures a player has robbed, as well as his level. The goods of a level are sold to a player who has done what its Comes after column says, or has taken the top prize of a harder structure. He also buys each structure's own loot, which is listed as data, from a player who has taken that structure's top prize. Novice goods are open to everyone. This is remembered per player and holds at every Fence |
 
 #### Gear And Guns
 
@@ -694,9 +694,9 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. I
 | Level | Earned by | What happens to that player |
 |---|---|---|
 | 0 | Nothing seen, or every crime done masked | Nothing |
-| 1 | Any crime seen by a witness while unmasked | The Order knows their face. Outside a disguise, its members' awareness of them fills twice as fast (AWARE-5), in every structure |
-| 2 | Seen taking a top prize, or seen killing a guard | As level 1, and small bounty parties hunt them |
-| 3 | A failsafe ran while they were in the ward, or a level 2 offence while already at 2 | As level 1, and full bounty parties hunt them |
+| 1 | Any crime seen by a witness while unmasked | The Order knows their face. Unless they wear a heist mask or an intact disguise, its members' awareness of them fills twice as fast (AWARE-5), in every structure |
+| 2 | Seen taking a top prize, or seen killing a guard | As level 1, and each squad that answers an alarm they raise has one more Turnkey |
+| 3 | A failsafe ran while they were in the ward, or a level 2 offence while already at 2 | As level 2, and bounty parties hunt them |
 
 | Requirement | Statement |
 |---|---|
@@ -705,7 +705,7 @@ Each player has a wanted level from 0 to 3 that follows them out of the vault. I
 | WANTED-3 | A level falls by one after `wantedDecayDays`, 2 in-game days by default, with no new seen crime. It falls twice as fast while the player is more than 1000 blocks from where the level was last raised, or while they sleep in their Safe House Bed (HIDE-1) |
 | WANTED-4 | Identification records the player's 4 armour slots and their mount. Changing at least 2 of the 4 armour items, out of sight of every witness, lowers the level by one, once per level |
 | WANTED-5 | A Fence lowers the level by one for 8 stolen emeralds at level 1, 16 at level 2 and 32 at level 3 |
-| WANTED-6 | At level 2 and above, every `bountyIntervalMinutes` of real time, 20 by default, a bounty party spawns on the surface 64 to 96 blocks from the player and hunts them. It is 2 Turnkeys at level 2, and 1 Bailiff and 3 Turnkeys at level 3. A party gives up when the player is more than 160 blocks away for 60 seconds, or when the level falls |
+| WANTED-6 | At level 3, every `bountyIntervalMinutes` of real time, 20 by default, a bounty party of 1 Bailiff and 3 Turnkeys spawns on the surface 64 to 96 blocks from the player and hunts them. A party gives up when the player is more than 160 blocks away for 60 seconds, or when the level falls |
 | WANTED-7 | No bounty party spawns within 48 blocks of the player's respawn point, in the Nether or the End, or on Peaceful difficulty |
 | WANTED-8 | Wanted levels are per player. A crewmate's crimes never raise another player's level |
 | WANTED-9 | The level shows as 1 to 3 small bell icons beside the hotbar, and nothing at 0. A raised level plays the klaxon once, quietly |
@@ -754,7 +754,7 @@ Guns, stealth weapons and explosives work on every living mob in the game, vanil
 
 #### Guns
 
-HeistCraft's guns are modern: cartridges and quick reloads, on the same model as Nightborn's guns. They handle the way guns do in modern shooters and in the leading Minecraft gun mods: attack fires, holding use aims down the sights, and R reloads. A gun can be fired from the hip or aimed, and each looks, moves and shoots differently. Every stat below is the default in that gun's data file, `heistcraft:guns/<gun>.json`, so the data file is the one place a gun is defined.
+HeistCraft's guns are modern: cartridges and quick reloads, on the same model as Nightborn's guns. They handle the way players expect of a modern gun: attack fires, holding use aims down the sights, and R reloads. A gun can be fired from the hip or aimed, and each looks, moves and shoots differently. Every stat below is the default in that gun's data file, `heistcraft:guns/<gun>.json`, so the data file is the one place a gun is defined.
 
 | Requirement | Statement |
 |---|---|
@@ -1022,15 +1022,15 @@ Quiet weapons are Ghost tools. Heat still follows HEIST-11: only what is seen or
 
 | Requirement | Statement |
 |---|---|
-| QUIET-1 | A shot always gets a response from whoever hears it, seen or not. Inside a ward, every Counting Order member within an unsuppressed shot's heard-at range reacts at once: Turnkeys run to where it came from, a Bellringer runs for his pull, a Bailiff turns toward it and readies himself, and a Clerk takes cover. A guard who hears a suppressed shot walks over to check, as he does for noise at stirring (HEIST-14) |
-| QUIET-2 | Inside a ward, an unsuppressed shot heard by any Counting Order member raises heat to at least stirring at once. Each unsuppressed shot then adds noise heat without a witness, as loud movement does: 10 from a pistol, revolver or submachine gun, at most 10 a second, and 15 from a shotgun, carbine or rifle. A suppressed shot adds none. An explosion raises heat to alarm |
+| QUIET-1 | A shot always gets a response from whoever hears it, seen or not. Every Counting Order member within an unsuppressed shot's heard-at range reacts at once, wherever it was fired from: Turnkeys run to where it came from, a Bellringer runs for his pull, a Bailiff turns toward it and readies himself, and a Clerk takes cover. A guard who hears a suppressed shot walks over to check, as he does for noise at stirring (HEIST-14) |
+| QUIET-2 | An unsuppressed shot heard by any Counting Order member inside a ward raises that ward's heat to at least stirring at once, wherever it was fired from. Each unsuppressed shot fired inside the ward then adds noise heat without a witness, as loud movement does: 10 from a pistol, revolver or submachine gun, at most 10 a second, and 15 from a shotgun, carbine or rifle. A suppressed shot adds none. An explosion raises heat to alarm. At alarm or above, shots add no more heat (HEIST-78) |
 | QUIET-3 | A Counting Order member killed inside a ward leaves a body that lasts until the structure re-arms. One knocked out or asleep lies as a body until he wakes |
 | QUIET-4 | Sneak and use on a body picks it up. Carrying one, a player moves at 60% speed, cannot sprint, and holds nothing. Sneak and use again puts it down |
 | QUIET-5 | A body is hidden when it lies in a space closed by solid blocks on at least 4 of its 6 sides, or under at least 2 blocks of water. A hidden body is never found |
 | QUIET-6 | A guard who sees (AWARE-3) a body that is not hidden raises heat by 20 for a dead one or 10 for one knocked out, once per body |
 | QUIET-7 | A guard who wakes from a knock-out or sleep raises heat to at least stirring |
 | QUIET-8 | A guard who sees (AWARE-3) blood splatter less than 60 seconds old within 8 blocks raises heat to at least stirring |
-| QUIET-9 | Anywhere in the world, an unsuppressed shot sends villagers within its heard-at range running for cover and makes passive animals bolt |
+| QUIET-9 | Anywhere in the world, an unsuppressed shot sends villagers within its heard-at range running for cover and makes passive animals bolt. Iron golems turn toward it, and hostile mobs that hear it come to look |
 
 A suppressed shot or a dart adds no noise heat. An unsuppressed shot always adds its noise heat, as QUIET-2 and the table below say, whether or not a guard hears it.
 
@@ -1064,6 +1064,8 @@ Gore and dismemberment follow Nightborn's GORE-1 to GORE-17: blood from where a 
 **Actor:** the player without the key.
 
 Three more jobs join the six vaults. Every job has its own heat value, ward, witnesses and share rules, as a vault does. Where a heist rule says structure, it holds for every job.
+
+For the success rules in 5.1, a job's strongbox or relic counts as its top prize. These jobs have no prize chest and no uniques.
 
 | Requirement | Statement |
 |---|---|

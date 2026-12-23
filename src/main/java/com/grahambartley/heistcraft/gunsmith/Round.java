@@ -18,7 +18,12 @@ public enum Round {
   RUBBER_SHELL("rubber_shotgun_shell", RoundKind.SHELL),
   BREACHING_SHELL("breaching_shotgun_shell", RoundKind.SHELL),
   SILVER_SHELL("silver_shotgun_shell", RoundKind.SHELL),
-  SLEEP_DART("sleep_dart", RoundKind.DART);
+  SLEEP_DART("sleep_dart", RoundKind.DART),
+  JAMMER_DART("jammer_dart", RoundKind.JAMMER_DART),
+  NET("net", RoundKind.NET),
+  HARPOON("harpoon", RoundKind.HARPOON),
+  PAINT_PELLET("paint_pellet", RoundKind.PAINT),
+  FLARE("flare", RoundKind.FLARE);
 
   private final String id;
   private final RoundKind kind;
@@ -37,7 +42,7 @@ public enum Round {
   }
 
   public boolean standard() {
-    return this == PISTOL || this == RIFLE || this == SHELL || this == SLEEP_DART;
+    return of(kind).getFirst() == this;
   }
 
   public boolean silver() {

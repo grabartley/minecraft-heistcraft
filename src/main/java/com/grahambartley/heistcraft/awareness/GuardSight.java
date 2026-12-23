@@ -7,6 +7,7 @@ import com.grahambartley.shared.awareness.api.SightRange;
 import com.grahambartley.shared.awareness.api.ViewCone;
 import com.grahambartley.shared.awareness.api.WatcherSight;
 import java.util.Optional;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -26,23 +27,22 @@ public final class GuardSight {
         .findFirst();
   }
 
-  public static double rangeOf(final CountingOrderEntity guard) {
-    return SightRange.nightOutdoors(guard.getWorld(), guard.getEyePos())
+  public static double rangeOf(final LivingEntity watcher) {
+    return SightRange.nightOutdoors(watcher.getWorld(), watcher.getEyePos())
         ? SightRange.NIGHT
         : SightRange.FULL;
   }
 
-  private static boolean sees(
-      final CountingOrderEntity guard, final Vec3d point, final double within) {
-    return guard.isAlive()
-        && !Stuns.seesNothing(guard)
+  public static boolean sees(final LivingEntity watcher, final Vec3d point, final double within) {
+    return watcher.isAlive()
+        && !Stuns.seesNothing(watcher)
         && WatcherSight.point(
                 HeistWatchers.CHANNEL,
-                guard.getWorld(),
-                Gaze.of(guard),
+                watcher.getWorld(),
+                Gaze.of(watcher),
                 ViewCone.EYES,
                 point,
-                Math.min(within, rangeOf(guard)))
+                Math.min(within, rangeOf(watcher)))
             .isPresent();
   }
 }

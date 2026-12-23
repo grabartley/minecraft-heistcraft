@@ -20,6 +20,7 @@ import com.grahambartley.heistcraft.awareness.CrimeLog;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.gametest.ConnectedTestPlayer;
 import com.grahambartley.heistcraft.gametest.TestWaits;
+import com.grahambartley.heistcraft.gametest.WaterTank;
 import com.grahambartley.heistcraft.gametest.gunsmith.FirearmTestSupport;
 import com.grahambartley.heistcraft.gametest.vault.VaultTestRig;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
@@ -189,6 +190,26 @@ public final class StealthWeaponsGameTest implements FabricGameTest {
           context.assertEquals(attacker.getMainHandStack().getCount(), 1, "knives in the hand");
           context.assertEquals(
               lying(context, StealthWeapons.throwingKnife()), 0, "spare knives on the ground");
+          ConnectedTestPlayer.finish(context, attacker);
+        });
+  }
+
+  @GameTest(templateName = TEMPLATE, batchId = BATCH, tickLimit = 80)
+  public void aKnifeSlowedByWaterSinksAndIsPickedBackUp(final TestContext context) {
+    final ServerPlayerEntity attacker = attacker(context, StealthWeapons.throwingKnife());
+    attacker.getMainHandStack().use(context.getWorld(), attacker, Hand.MAIN_HAND);
+    final ThrowingKnifeEntity knife = knives(context).getFirst();
+    WaterTank.sendThrough(context, knife);
+    TestWaits.when(
+        context,
+        40,
+        knife::stuck,
+        "The knife should sink and stick in the bottom",
+        () -> {
+          context.assertTrue(knife.spent(), "A knife slowed by water hurts nobody");
+          knife.onPlayerCollision(attacker);
+          context.assertEquals(
+              attacker.getInventory().count(StealthWeapons.throwingKnife()), 1, "knives in hand");
           ConnectedTestPlayer.finish(context, attacker);
         });
   }

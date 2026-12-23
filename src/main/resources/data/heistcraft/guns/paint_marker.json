@@ -1,0 +1,77 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "feed": "magazine",
+  "ammo": "#heistcraft:paint_pellets",
+  "water": "jam",
+  "failure": "jam",
+  "repair": "minecraft:iron_ingot",
+  "reload_steps": [
+    {
+      "name": "drop"
+    },
+    {
+      "name": "insert",
+      "action": "swap_magazine"
+    },
+    {
+      "name": "rack",
+      "action": "chamber",
+      "only_when_chamber_empty": true
+    }
+  ],
+  "barrel": [8.0, 9.6, -9.9],
+  "stats": {
+    "head_damage": 1.5,
+    "clean_shots": 60,
+    "fouled_shots": 0,
+    "failure_start": 2,
+    "failure_step": 1,
+    "failure_max": 15,
+    "clear_ticks": 20,
+    "cleaning_ticks": 60,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "recoil_settle_ticks": 6,
+    "gravity": 0.01,
+    "zoom": 1.25,
+    "damage": 0,
+    "fire_interval": 4,
+    "true_range": 24,
+    "spent_range": 48,
+    "speed": 8,
+    "moving_spread": 5,
+    "recoil": 2,
+    "capacity": 16,
+    "reload_ticks": 40,
+    "heard_at": 8,
+    "suppressed": 1,
+    "flash": 0,
+    "smoke": 0,
+    "sparks": 0,
+    "aimed_spread": 1,
+    "hip_spread": 3,
+    "aim_ticks": 4,
+    "aimed_speed": 1,
+    "sprint_to_fire_ticks": 3,
+    "draw_ticks": 6,
+    "empty_reload_ticks": 40
+  },
+  "mod_slots": {
+    "finish": []
+  },
+  "sounds": {
+    "shot": "heistcraft:item.paint_marker.shot",
+    "suppressed_shot": "heistcraft:item.paint_marker.shot",
+    "near_miss": "minecraft:intentionally_empty",
+    "impacts": {
+      "stone": "heistcraft:entity.paint_pellet.splat",
+      "wood": "heistcraft:entity.paint_pellet.splat",
+      "metal": "heistcraft:entity.paint_pellet.splat",
+      "ricochet": "heistcraft:entity.paint_pellet.splat",
+      "glass": "heistcraft:entity.paint_pellet.splat",
+      "dirt": "heistcraft:entity.paint_pellet.splat",
+      "water": "heistcraft:entity.paint_pellet.splat"
+    }
+  }
+}

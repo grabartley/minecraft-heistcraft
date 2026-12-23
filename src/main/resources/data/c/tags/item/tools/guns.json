@@ -7,6 +7,13 @@
     "heistcraft:submachine_gun",
     "heistcraft:carbine",
     "heistcraft:marksman_rifle",
-    "heistcraft:tranquilliser_pistol"
+    "heistcraft:tranquilliser_pistol",
+    "heistcraft:redstone_jammer",
+    "heistcraft:net_launcher",
+    "heistcraft:harpoon_gun",
+    "heistcraft:paint_marker",
+    "heistcraft:flare_gun",
+    "heistcraft:gas_launcher",
+    "heistcraft:ledger_gun"
   ]
 }

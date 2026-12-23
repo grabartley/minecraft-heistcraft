@@ -101,7 +101,7 @@ class GunsmithingRecipeTest {
   void oneRecipePerItem() {
     final List<String> expected = new ArrayList<>();
     Stream.of(GunPart.values()).filter(GunPart::crafted).map(GunPart::id).forEach(expected::add);
-    Stream.of(Firearm.values()).map(Firearm::id).forEach(expected::add);
+    Stream.of(Firearm.values()).filter(gun -> !gun.prize()).map(Firearm::id).forEach(expected::add);
     expected.add(Gunsmithing.SPEEDLOADER_NAME);
     Stream.of(Round.values()).map(Round::id).forEach(expected::add);
     Stream.of(Grenade.values()).map(Grenade::id).forEach(expected::add);
@@ -144,7 +144,18 @@ class GunsmithingRecipeTest {
         "sleep_dart | minecraft:arrow minecraft:fermented_spider_eye | 4",
         "throwing_knife | minecraft:iron_ingot minecraft:stick | 4",
         "fibre_wire | minecraft:string minecraft:string minecraft:string minecraft:string minecraft:iron_nugget minecraft:iron_nugget | 1",
-        "cosh | minecraft:leather minecraft:leather minecraft:iron_ingot minecraft:stick | 1"
+        "cosh | minecraft:leather minecraft:leather minecraft:iron_ingot minecraft:stick | 1",
+        "redstone_jammer | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group minecraft:comparator | 1",
+        "net_launcher | heistcraft:gun_frame heistcraft:long_barrel heistcraft:trigger_group heistcraft:gun_spring minecraft:lead | 1",
+        "harpoon_gun | heistcraft:gun_frame heistcraft:long_barrel heistcraft:trigger_group heistcraft:gun_stock minecraft:lead | 1",
+        "paint_marker | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group heistcraft:gun_spring minecraft:glass_bottle | 1",
+        "flare_gun | heistcraft:gun_frame heistcraft:short_barrel heistcraft:trigger_group minecraft:flint | 1",
+        "gas_launcher | heistcraft:gun_frame heistcraft:long_barrel heistcraft:trigger_group heistcraft:gun_stock minecraft:copper_ingot minecraft:copper_ingot | 1",
+        "jammer_dart | minecraft:redstone minecraft:copper_ingot minecraft:arrow | 2",
+        "net | minecraft:string minecraft:string minecraft:string minecraft:string minecraft:slime_ball | 1",
+        "harpoon | minecraft:iron_ingot minecraft:string | 1",
+        "paint_pellet | #c:dyes | 8",
+        "flare | minecraft:paper minecraft:gunpowder minecraft:glowstone_dust | 2"
       })
   @DisplayName("each assemble recipe takes the PRD's parts and makes the PRD's amount")
   void assembleMatchesThePrd(final String name, final String parts, final int made) {

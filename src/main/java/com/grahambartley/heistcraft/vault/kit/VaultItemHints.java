@@ -26,7 +26,14 @@ public final class VaultItemHints {
           "cosh",
           "throwing_knife",
           "fibre_wire",
-          "tranquilliser_pistol");
+          "tranquilliser_pistol",
+          "redstone_jammer",
+          "net_launcher",
+          "harpoon_gun",
+          "paint_marker",
+          "flare_gun",
+          "gas_launcher",
+          "ledger_gun");
 
   private VaultItemHints() {}
 

@@ -1,5 +1,6 @@
 package com.grahambartley.heistcraft.gametest.gunsmith;
 
+import com.grahambartley.heistcraft.gametest.TestWaits;
 import com.grahambartley.heistcraft.gunsmith.Firearm;
 import com.grahambartley.heistcraft.gunsmith.Gunsmithing;
 import com.grahambartley.heistcraft.gunsmith.Round;
@@ -8,6 +9,7 @@ import com.grahambartley.shared.guns.api.GunEvents;
 import com.grahambartley.shared.guns.api.GunShooting;
 import com.grahambartley.shared.guns.api.GunStat;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -29,6 +31,7 @@ public final class FirearmTestSupport {
   public static final BlockPos TARGET = new BlockPos(4, 1, 3);
   public static final float ROOMY_HEALTH = 1000.0F;
   public static final int FLIGHT_TICKS = 5;
+  private static final int LONGEST_DRAW_TICKS = 20;
   public static final double LEG = 0.2;
   public static final double BODY = 0.5;
   public static final double HEAD = 0.9;
@@ -133,5 +136,27 @@ public final class FirearmTestSupport {
         GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
         GunShooting.Outcome.FIRED,
         "the outcome of a clean loaded shot from " + gun);
+  }
+
+  public static void drawThenFire(
+      final TestContext context,
+      final ServerPlayerEntity shooter,
+      final ItemStack gun,
+      final Supplier<Vec3d> at,
+      final Runnable then) {
+    shooter.setStackInHand(Hand.MAIN_HAND, gun);
+    TestWaits.when(
+        context,
+        LONGEST_DRAW_TICKS,
+        () -> GunShooting.ready(shooter, Hand.MAIN_HAND),
+        "The gun should be ready once it is drawn: " + gun,
+        () -> {
+          shooter.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, at.get());
+          context.assertEquals(
+              GunShooting.fire(context.getWorld(), shooter, Hand.MAIN_HAND, 0.0F, null),
+              GunShooting.Outcome.FIRED,
+              "the outcome of a clean shot from " + gun);
+          then.run();
+        });
   }
 }

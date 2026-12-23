@@ -1,5 +1,8 @@
 package com.grahambartley.heistcraft.vault.alarm;
 
+import com.grahambartley.heistcraft.jam.JamEvents;
+import com.grahambartley.heistcraft.jam.JamField;
+import com.grahambartley.heistcraft.jam.RedstoneJams;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.site.VaultFixture;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
@@ -15,6 +18,26 @@ import net.minecraft.util.math.ChunkPos;
 public final class VaultLamps {
 
   private VaultLamps() {}
+
+  public static void register() {
+    JamEvents.CHANGED.register(VaultLamps::darken);
+  }
+
+  private static void darken(final ServerWorld world, final JamField field) {
+    BlockPos.stream(field.box())
+        .filter(field::covers)
+        .filter(world::isChunkLoaded)
+        .forEach(
+            pos -> {
+              final BlockState state = world.getBlockState(pos);
+              if (state.getBlock() instanceof VaultLampBlock) {
+                world.setBlockState(
+                    pos,
+                    state.with(VaultLampBlock.DARK, RedstoneJams.jammed(world, pos)),
+                    Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+              }
+            });
+  }
 
   public static void show(final ServerWorld world, final VaultSite site, final HeatBand band) {
     for (final BlockPos pos : site.fixtures(VaultFixture.LAMP)) {

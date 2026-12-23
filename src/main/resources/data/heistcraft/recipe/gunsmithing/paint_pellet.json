@@ -1,0 +1,13 @@
+{
+  "type": "heistcraft:gunsmithing",
+  "tab": "assemble",
+  "ingredients": [
+    {
+      "tag": "c:dyes"
+    }
+  ],
+  "result": {
+    "id": "heistcraft:paint_pellet",
+    "count": 8
+  }
+}

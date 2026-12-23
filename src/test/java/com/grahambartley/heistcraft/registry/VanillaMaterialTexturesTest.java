@@ -82,6 +82,7 @@ class VanillaMaterialTexturesTest {
           "safe_dial",
           "vault_bell_pull",
           "vault_lamp_alarm",
+          "vault_lamp_dark",
           "vault_lamp_failsafe",
           "vault_lamp_quiet",
           "vault_lamp_stirring",

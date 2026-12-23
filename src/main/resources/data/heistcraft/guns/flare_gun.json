@@ -1,0 +1,68 @@
+{
+  "hands": "one",
+  "action": "semi",
+  "feed": "muzzle",
+  "ammo": "#heistcraft:flares",
+  "water": "jam",
+  "failure": "jam",
+  "repair": "minecraft:iron_ingot",
+  "reload_steps": [
+    {
+      "name": "seat",
+      "action": "seat_round"
+    }
+  ],
+  "barrel": [8.0, 10.0, -6],
+  "stats": {
+    "head_damage": 1.5,
+    "clean_shots": 60,
+    "fouled_shots": 0,
+    "failure_start": 2,
+    "failure_step": 1,
+    "failure_max": 15,
+    "clear_ticks": 20,
+    "cleaning_ticks": 60,
+    "settle_ticks": 10,
+    "shaken_ticks": 20,
+    "recoil_settle_ticks": 6,
+    "gravity": 0.01,
+    "zoom": 1.25,
+    "damage": 0,
+    "fire_interval": 4,
+    "true_range": 64,
+    "spent_range": 128,
+    "speed": 2,
+    "moving_spread": 5,
+    "recoil": 2,
+    "capacity": 1,
+    "reload_ticks": 40,
+    "heard_at": 32,
+    "suppressed": 1,
+    "flash": 1,
+    "smoke": 1,
+    "sparks": 4,
+    "aimed_spread": 1,
+    "hip_spread": 3,
+    "aim_ticks": 4,
+    "aimed_speed": 1,
+    "sprint_to_fire_ticks": 3,
+    "draw_ticks": 6
+  },
+  "mod_slots": {
+    "finish": []
+  },
+  "sounds": {
+    "shot": "heistcraft:item.flare_gun.shot",
+    "suppressed_shot": "heistcraft:item.flare_gun.shot",
+    "near_miss": "minecraft:intentionally_empty",
+    "impacts": {
+      "stone": "minecraft:intentionally_empty",
+      "wood": "minecraft:intentionally_empty",
+      "metal": "minecraft:intentionally_empty",
+      "ricochet": "minecraft:intentionally_empty",
+      "glass": "minecraft:intentionally_empty",
+      "dirt": "minecraft:intentionally_empty",
+      "water": "minecraft:intentionally_empty"
+    }
+  }
+}

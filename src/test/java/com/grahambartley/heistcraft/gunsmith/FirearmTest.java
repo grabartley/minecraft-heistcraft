@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -82,6 +83,7 @@ class FirearmTest {
     "SUBMACHINE_GUN, TWO, AUTOMATIC, MAGAZINE, 3, 2, 16, 32, 3, 8, 1, 36, 48, 56, 900",
     "CARBINE, TWO, BURST, MAGAZINE, 8, 8, 40, 80, 0.5, 4, 2, 40, 52, 64, 900",
     "TRANQUILLISER_PISTOL, ONE, SEMI, MUZZLE, 0, 4, 24, 48, 1, 5, 2, 30, 0, 0, 300",
+    "LEDGER_GUN, ONE, SEMI, BY_HAND, 12, 10, 28, 56, 0.5, 5, 6, 12, 0, 56, 800",
     "MARKSMAN_RIFLE, TWO, BOLT, MAGAZINE, 18, 30, 96, 192, 0.1, 6, 10, 50, 64, 80, 500"
   })
   @DisplayName("each gun file carries the PRD's stats for that gun")
@@ -121,6 +123,79 @@ class FirearmTest {
     }
     assertEquals(heardAt, stats.get(GunStat.HEARD_AT));
     assertEquals(durability, gun.durability());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "REDSTONE_JAMMER, ONE, MUZZLE, 1, 4, 5, 8, 200",
+    "NET_LAUNCHER, TWO, MUZZLE, 1, 16, 4, 16, 200",
+    "HARPOON_GUN, TWO, MUZZLE, 1, 16, 4, 16, 200",
+    "PAINT_MARKER, ONE, MAGAZINE, 16, 4, 5, 8, 400",
+    "FLARE_GUN, ONE, MUZZLE, 1, 4, 5, 32, 150",
+    "GAS_LAUNCHER, TWO, MUZZLE, 1, 16, 4, 24, 200"
+  })
+  @DisplayName("a utility gun does no damage itself, reloads in 2 seconds and has the PRD's stats")
+  void utilityGuns(
+      final Firearm gun,
+      final Hands hands,
+      final Feed feed,
+      final int holds,
+      final double interval,
+      final double moving,
+      final double heardAt,
+      final int durability)
+      throws IOException {
+    final GunInfo info = info(gun);
+    final GunStats stats = info.stats();
+    assertEquals(hands, info.hands());
+    assertEquals(FireAction.SEMI, info.action());
+    assertEquals(feed, info.feed());
+    assertEquals(holds, stats.integer(GunStat.CAPACITY));
+    assertEquals(0.0, stats.get(GunStat.DAMAGE));
+    assertEquals(interval, stats.get(GunStat.FIRE_INTERVAL));
+    assertEquals(moving, stats.get(GunStat.MOVING_SPREAD));
+    assertEquals(40.0, stats.get(GunStat.RELOAD_TICKS));
+    assertEquals(heardAt, stats.get(GunStat.HEARD_AT));
+    assertEquals(durability, gun.durability());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "REDSTONE_JAMMER, 1, 3, 4, 1, 3, 6",
+    "PAINT_MARKER, 1, 3, 4, 1, 3, 6",
+    "FLARE_GUN, 1, 3, 4, 1, 3, 6",
+    "NET_LAUNCHER, 0, 0, 6, 0.6, 4, 10",
+    "HARPOON_GUN, 0, 0, 6, 0.6, 4, 10",
+    "GAS_LAUNCHER, 0, 0, 6, 0.6, 4, 10"
+  })
+  @DisplayName("a utility gun aims like the service pistol, or the pump shotgun when two-handed")
+  void utilityGunsAim(
+      final Firearm gun,
+      final double aimed,
+      final double hip,
+      final double aimTicks,
+      final double aimedSpeed,
+      final double sprintToFire,
+      final double draw)
+      throws IOException {
+    final GunStats stats = info(gun).stats();
+    assertEquals(aimed, stats.get(GunStat.AIMED_SPREAD));
+    assertEquals(hip, stats.get(GunStat.HIP_SPREAD));
+    assertEquals(aimTicks, stats.get(GunStat.AIM_TICKS));
+    assertEquals(aimedSpeed, stats.get(GunStat.AIMED_SPEED));
+    assertEquals(sprintToFire, stats.get(GunStat.SPRINT_TO_FIRE_TICKS));
+    assertEquals(draw, stats.get(GunStat.DRAW_TICKS));
+    assertEquals(1.25, stats.get(GunStat.ZOOM));
+  }
+
+  @Test
+  @DisplayName("the Ledger Gun is a revolver in everything but its damage")
+  void ledgerGunIsARevolver() throws IOException {
+    final JsonObject revolver = file(Firearm.REVOLVER);
+    revolver.getAsJsonObject("stats").addProperty("damage", 12);
+    assertEquals(revolver, file(Firearm.LEDGER_GUN));
+    assertEquals(
+        List.of(Firearm.LEDGER_GUN), Stream.of(Firearm.values()).filter(Firearm::prize).toList());
   }
 
   @ParameterizedTest
@@ -223,7 +298,17 @@ class FirearmTest {
   }
 
   @ParameterizedTest
-  @EnumSource(Firearm.class)
+  @EnumSource(
+      value = Firearm.class,
+      names = {
+        "REDSTONE_JAMMER",
+        "NET_LAUNCHER",
+        "HARPOON_GUN",
+        "PAINT_MARKER",
+        "FLARE_GUN",
+        "GAS_LAUNCHER"
+      },
+      mode = EnumSource.Mode.EXCLUDE)
   @DisplayName("shots fly at 12 blocks a tick from rifles, 8 from pistols, and fall 0.01 a tick")
   void shotSpeed(final Firearm gun) throws IOException {
     final GunStats stats = info(gun).stats();
@@ -246,7 +331,14 @@ class FirearmTest {
     "PUMP_SHOTGUN, muzzle optic underbarrel barrel stock finish",
     "SUBMACHINE_GUN, muzzle optic underbarrel magazine stock finish",
     "CARBINE, muzzle optic underbarrel magazine barrel stock finish",
-    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish"
+    "MARKSMAN_RIFLE, muzzle optic magazine barrel stock finish",
+    "LEDGER_GUN, optic barrel finish",
+    "REDSTONE_JAMMER, finish",
+    "NET_LAUNCHER, finish",
+    "HARPOON_GUN, finish",
+    "PAINT_MARKER, finish",
+    "FLARE_GUN, finish",
+    "GAS_LAUNCHER, finish"
   })
   @DisplayName("each gun has the mod slots of the mods that fit it in the PRD table")
   void modSlotsMatchThePrd(final Firearm gun, final String slots) throws IOException {

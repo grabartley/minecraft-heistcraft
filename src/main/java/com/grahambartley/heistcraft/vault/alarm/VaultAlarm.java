@@ -3,6 +3,7 @@ package com.grahambartley.heistcraft.vault.alarm;
 import com.grahambartley.heistcraft.vault.VaultEvents;
 import com.grahambartley.heistcraft.vault.VaultOccupants;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
+import com.grahambartley.heistcraft.vault.heat.LampOuts;
 import com.grahambartley.heistcraft.vault.site.VaultRun;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -24,6 +25,8 @@ public final class VaultAlarm {
     VaultEvents.RETIRED.register(
         (world, site) -> VaultOccupants.of(world, site).forEach(VaultBandSync::left));
     VaultHeatSync.register();
+    VaultLamps.register();
+    LampOuts.register();
   }
 
   private static void onBandChanged(

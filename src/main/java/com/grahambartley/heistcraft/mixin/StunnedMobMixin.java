@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.mixin;
 
 import com.grahambartley.heistcraft.stealth.Garrotting;
+import com.grahambartley.heistcraft.stun.Pins;
 import com.grahambartley.heistcraft.stun.Stuns;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -17,6 +18,9 @@ public class StunnedMobMixin {
     final MobEntity mob = (MobEntity) (Object) this;
     if (Stuns.isOut(mob) || Garrotting.grips(mob)) {
       Stuns.hold(mob);
+      ci.cancel();
+    } else if (Pins.holds(mob)) {
+      Stuns.stop(mob);
       ci.cancel();
     }
   }

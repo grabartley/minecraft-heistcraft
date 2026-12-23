@@ -746,7 +746,7 @@ These are the mechanics modern shooters share, as Call of Duty, Battlefield, Ape
 | Carbine | 6 ticks | 50% | 5 ticks | 10 ticks |
 | Marksman rifle | 8 ticks | 40% | 6 ticks | 14 ticks |
 
-The tranquilliser pistol, paint marker, flare gun and redstone jammer use the service pistol's row and spread. The net launcher, harpoon gun and gas launcher use the pump shotgun's row and its spread. The Ledger Gun is a revolver.
+The tranquilliser pistol, paint marker, flare gun and redstone jammer use the service pistol's row and spread. The net launcher, harpoon gun and gas launcher use the pump shotgun's row and its spread. They fire one projectile, so the shotgun's 8° pellet cone does not apply to them. What is left is 0° when still, aimed or not, and up to 4° on the move. The Ledger Gun is a revolver.
 
 | Requirement | Statement |
 |---|---|
@@ -790,7 +790,7 @@ Every gun should be satisfying to fire. All of this lives in the shared `guns` m
 | ID | Weapon | Made from, at the bench | What it does | Fence |
 |---|---|---|---|---|
 | GUN-10 | Fibre wire | 4 string and 2 iron nuggets | Hold use within 2 blocks of an unaware target for 40 ticks. Both are held still, then the target dies with no sound. Letting go sooner frees the target unhurt and costs no use. A target the wire does not kill, such as one saved by a Totem of Undying, goes free. Either way the target now knows you are there: a guard or other watcher is alerted, and anyone else stays aware of you for 5 seconds. The struggle is fighting, a crime (HEIST-11). On a player it deals 20 damage. 32 uses | Journeyman |
-| GUN-11 | Throwing knife | An iron ingot and a stick make 4 | Thrown 20 blocks. Deals 6, or 12 to an unaware target. Silent, stacks to 8, and is picked back up. After 20 blocks it drops to the ground and hurts nobody | Apprentice |
+| GUN-11 | Throwing knife | An iron ingot and a stick make 4 | Thrown 20 blocks. Deals 6, or 12 to an unaware target. Silent, stacks to 8, and is picked back up. After 20 blocks it drops to the ground and hurts nobody. A knife slowed by water sinks, hurts nobody and can be picked up | Apprentice |
 | GUN-12 | Tranquilliser pistol | Frame, short barrel, trigger group | One dart, 24 blocks true range, 1.5 second reload. A mob sleeps for 60 seconds. A player gets Blindness and Slowness IV for 5 seconds. Darts: an arrow and a fermented spider eye make 4 | Apprentice |
 | GUN-13 | Cosh | 2 leather, an iron ingot and a stick | One blow knocks an unaware target out for 120 seconds. An aware target takes 3. 200 durability | Novice |
 
@@ -798,13 +798,22 @@ Every gun should be satisfying to fire. All of this lives in the shared `guns` m
 
 Each fires one round and reloads in 2 seconds unless stated.
 
+| Gun | Made from, at the bench | Heard at | Durability |
+|---|---|---|---|
+| Redstone jammer | Frame, short barrel, trigger group, a comparator | 8 blocks | 200 |
+| Net launcher | Frame, long barrel, trigger group, spring, a lead | 16 blocks | 200 |
+| Harpoon gun | Frame, long barrel, trigger group, stock, a lead | 16 blocks | 200 |
+| Paint marker | Frame, short barrel, trigger group, spring, a glass bottle | 8 blocks | 400 |
+| Flare gun | Frame, short barrel, trigger group, a flint | 32 blocks | 150 |
+| Gas launcher | Frame, long barrel, trigger group, stock, 2 copper ingots | 24 blocks | 200 |
+
 | ID | Gun | Ammo, at the bench | What it does | Fence |
 |---|---|---|---|---|
-| GUN-14 | Redstone jammer | Jammer dart: a redstone, a copper ingot and an arrow make 2 | Cuts all redstone power within 6 blocks of where the dart lands for 600 ticks: lamps go dark, shutters and tripwires stop. A guard who sees a lit lamp go dark (AWARE-3) raises heat to stirring | Journeyman |
-| GUN-15 | Net launcher | Net: 4 string and a slimeball | Pins a target for 80 ticks within 16 blocks. A boss is slowed by 50% instead | Expert |
-| GUN-16 | Harpoon gun | Harpoon: an iron ingot and a string, picked back up | Within 24 blocks, pulls a creature no wider than 2 blocks, an item or a loot bag towards the shooter at 0.8 blocks a tick. Fired at a block, then at a second block within 24, it strings a zipline that carries a player at 0.6 blocks a tick for 120 seconds | Expert |
+| GUN-14 | Redstone jammer | Jammer dart: a redstone, a copper ingot and an arrow make 2 | Cuts all redstone power within 6 blocks of where the dart lands for 600 ticks: lamps go dark, shutters and tripwires stop, powered rails carry nothing. A shutter that is due to fall falls once the jam ends. A guard who sees a lit lamp go dark (AWARE-3) raises heat to stirring | Journeyman |
+| GUN-15 | Net launcher | Net: 4 string and a slimeball | Pins a target for 80 ticks within 16 blocks. A pinned creature cannot move or act. A pinned player cannot move or climb on anything, but can still fight. A Bailiff's raised shield stops a net from the front, as it stops a bullet. A boss is slowed by 50% instead. The net opens as it flies, and catches anything it touches that no wall is in the way of. A net that hits nothing is lost, and so is a net slowed by water | Expert |
+| GUN-16 | Harpoon gun | Harpoon: an iron ingot and a string, picked back up | Within 24 blocks, pulls a creature no wider than 2 blocks, an item or a loot bag towards the shooter at 0.8 blocks a tick. Fired at a block, then at a second block within 24, it strings a zipline that carries a player at 0.6 blocks a tick for 120 seconds. Use either end to ride. The line needs a clear path between the two harpoons, and both drop when it comes down. A harpoon slowed by water sinks and can be picked up | Expert |
 | GUN-17 | Paint marker | A dye makes 8 paint pellets. Holds 16 | Marks a creature for `markSeconds` (PLAN-5) | Apprentice |
-| GUN-18 | Flare gun | Flare: a paper, a gunpowder and a glowstone dust make 2 | The flare lights its landing spot at level 15 for 30 seconds and gives Glowing to creatures within 6 blocks. A watcher that sees it (AWARE-3) from within 8 blocks is blinded for 2 seconds (AWARE-10) | Novice |
+| GUN-18 | Flare gun | Flare: a paper, a gunpowder and a glowstone dust make 2 | The flare lights its landing spot at level 15 for 30 seconds and gives Glowing to creatures within 6 blocks. A watcher that sees it (AWARE-3) from within 8 blocks is blinded for 2 seconds (AWARE-10). The light goes when the flare does | Novice |
 | GUN-19 | Gas launcher | Sleep gas grenades (BOOM-4) | Throws a grenade 32 blocks | Expert |
 | GUN-20 | The Auditor's Ledger Gun | Pistol rounds | A golden revolver, dropped by the Auditor, one per player per kill. Damage 12, otherwise a revolver. Each kill of a hostile mob with it drops 1 stolen emerald. Has no recipe | Never sold |
 
@@ -982,6 +991,7 @@ QUIET-1 covers a shot that QUIET-2 gives no noise heat, such as a suppressed sho
 | Fibre wire, cosh, throwing knife, sleep dart | Not heard | None unless seen |
 | Suppressed shot with subsonic rounds | 4 blocks | None unless seen |
 | Suppressed shot | 8 blocks, 12 from a rifle | None unless seen |
+| A gadget gun, GUN-14 to GUN-19 | 8 to 32 blocks, per gun | None unless seen |
 | Unsuppressed pistol, revolver or submachine gun | 40 to 56 blocks, per gun | 10 a shot, at most 10 a second |
 | Shotgun, carbine or marksman rifle | 64 to 80 blocks, per gun | 15 a shot |
 | Breaching shell, any explosion | 64 to 80 blocks | Straight to alarm |

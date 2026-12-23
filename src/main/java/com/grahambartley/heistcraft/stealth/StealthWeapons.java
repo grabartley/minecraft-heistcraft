@@ -25,7 +25,6 @@ public final class StealthWeapons {
   public static final String WIRE_NAME = "fibre_wire";
   public static final RegistryKey<DamageType> THROWN_KNIFE = damage("thrown_knife");
   public static final RegistryKey<DamageType> GARROTTED = damage("garrotted");
-  static final Identifier AFTER_PROTECTION = id("after_protection");
   private static final int TRACKING_RANGE = 8;
 
   private static volatile Item cosh;

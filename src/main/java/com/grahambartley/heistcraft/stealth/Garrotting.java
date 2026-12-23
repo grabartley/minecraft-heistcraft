@@ -4,6 +4,7 @@ import com.grahambartley.heistcraft.HeistCraft;
 import com.grahambartley.heistcraft.awareness.HeistWatchers;
 import com.grahambartley.heistcraft.awareness.Provocations;
 import com.grahambartley.heistcraft.movement.SpeedModifiers;
+import com.grahambartley.heistcraft.protection.AfterProtection;
 import com.grahambartley.heistcraft.sound.SoundCue;
 import com.grahambartley.heistcraft.sound.SoundPlayer;
 import com.grahambartley.heistcraft.sound.StealthSoundEvents;
@@ -12,16 +13,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -37,16 +34,13 @@ public final class Garrotting {
   public static final String AWARE_KEY = "heistcraft.fibre_wire.aware";
   private static final int HEARD_WITHIN = 6;
   private static final Identifier HELD = Identifier.of(HeistCraft.MOD_ID, "held_still");
-  private static final EntityAttributeModifier STILL =
-      new EntityAttributeModifier(HELD, 0.0, EntityAttributeModifier.Operation.ADD_VALUE);
   private static final Map<UUID, Struggle> STRUGGLES = new HashMap<>();
 
   private Garrotting() {}
 
   static void register() {
-    UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, StealthWeapons.AFTER_PROTECTION);
-    UseEntityCallback.EVENT.register(
-        StealthWeapons.AFTER_PROTECTION,
+    AfterProtection.register(
+        UseEntityCallback.EVENT,
         (player, world, hand, entity, hit) ->
             player.getStackInHand(hand).getItem() instanceof FibreWireItem
                     && !player.isSpectator()
@@ -193,19 +187,14 @@ public final class Garrotting {
     entity.setSprinting(false);
     if (entity instanceof ServerPlayerEntity player) {
       player.velocityModified = true;
-      speed(player).removeModifier(HELD);
-      speed(player).addTemporaryModifier(STILL);
+      SpeedModifiers.mark(player, HELD);
     }
   }
 
   private static void release(final LivingEntity entity) {
     Hush.lift(entity);
     if (entity instanceof ServerPlayerEntity player) {
-      speed(player).removeModifier(HELD);
+      SpeedModifiers.clear(player, HELD);
     }
-  }
-
-  private static EntityAttributeInstance speed(final ServerPlayerEntity player) {
-    return player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
   }
 }

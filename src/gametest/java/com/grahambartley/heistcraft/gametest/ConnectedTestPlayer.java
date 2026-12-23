@@ -1,6 +1,7 @@
 package com.grahambartley.heistcraft.gametest;
 
 import com.grahambartley.heistcraft.config.HeistCraftConfig;
+import com.grahambartley.heistcraft.network.GuardMarksPayload;
 import com.grahambartley.heistcraft.network.RangedSoundPayload;
 import com.grahambartley.heistcraft.network.SyncServerConfigPayload;
 import com.mojang.authlib.GameProfile;
@@ -89,6 +90,18 @@ public final class ConnectedTestPlayer implements AutoCloseable {
       }
     }
     return sounds;
+  }
+
+  public List<GuardMarksPayload> receivedMarks() {
+    channel.flushOutbound();
+    final List<GuardMarksPayload> marks = new ArrayList<>();
+    for (final Object message : channel.outboundMessages()) {
+      if (message instanceof CustomPayloadS2CPacket packet
+          && packet.payload() instanceof GuardMarksPayload payload) {
+        marks.add(payload);
+      }
+    }
+    return marks;
   }
 
   public List<Identifier> receivedStops() {

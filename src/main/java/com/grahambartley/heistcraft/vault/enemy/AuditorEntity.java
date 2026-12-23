@@ -9,7 +9,6 @@ import com.grahambartley.heistcraft.vault.failsafe.TreasuryChains;
 import com.grahambartley.heistcraft.vault.heat.HeatBand;
 import com.grahambartley.heistcraft.vault.heat.HeatSource;
 import com.grahambartley.heistcraft.vault.heat.VaultHeat;
-import com.grahambartley.heistcraft.vault.seal.VaultWards;
 import com.grahambartley.heistcraft.vault.site.VaultSite;
 import java.util.List;
 import net.minecraft.entity.EntityType;
@@ -117,8 +116,7 @@ public final class AuditorEntity extends CountingOrderEntity {
 
   private void readTheRoom(final VaultSite site) {
     final ServerWorld world = (ServerWorld) getWorld();
-    final List<ServerPlayerEntity> players =
-        VaultAudience.of(world, site).stream().filter(p -> !VaultWards.isExempt(p)).toList();
+    final List<ServerPlayerEntity> players = VaultAudience.robbing(world, site);
     showBarTo(players);
     if (players.isEmpty()) {
       standDownAfterWaiting();
@@ -190,8 +188,7 @@ public final class AuditorEntity extends CountingOrderEntity {
 
   private void settle(final ServerWorld world, final VaultSite site) {
     TreasuryChains.cutAll(world, site);
-    VaultAudience.of(world, site).stream()
-        .filter(player -> !VaultWards.isExempt(player))
+    VaultAudience.robbing(world, site)
         .forEach(
             player -> VaultEvents.AUDITOR_DEFEATED.invoker().onPlayerAtSite(world, site, player));
   }

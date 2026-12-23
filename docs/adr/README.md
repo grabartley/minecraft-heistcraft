@@ -103,6 +103,7 @@ Shared engineering standards across all the mods in this family live in [`../sta
 | [0100](0100-a-body-is-the-guard-himself.md) | A body is the guard himself, not a new entity |
 | [0101](0101-a-plan-is-judged-from-visits.md) | A plan is judged from each member's visit |
 | [0102](0102-silent-weapons-are-silenced-at-the-entity.md) | Silent weapons are silenced at the entity |
+| [0103](0103-gadget-guns-launch-their-own-projectiles.md) | Gadget guns launch their own projectiles |
 
 ## Writing A New Record
 

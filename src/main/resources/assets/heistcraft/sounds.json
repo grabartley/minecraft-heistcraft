@@ -940,5 +940,176 @@
         "pitch": 1.6
       }
     ]
+  },
+  "item.redstone_jammer.shot": {
+    "subtitle": "heistcraft.subtitles.redstone_jammer.shot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.shoot",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:block.redstone_torch.burnout",
+        "type": "event",
+        "volume": 0.25,
+        "pitch": 1.8
+      }
+    ]
+  },
+  "entity.jammer_dart.activate": {
+    "subtitle": "heistcraft.subtitles.jammer_dart.activate",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "item.net_launcher.shot": {
+    "subtitle": "heistcraft.subtitles.net_launcher.shot",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.shoot",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.net.catch": {
+    "subtitle": "heistcraft.subtitles.net.catch",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "entity.net.miss": {
+    "subtitle": "heistcraft.subtitles.net.miss",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.fall",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "item.harpoon_gun.shot": {
+    "subtitle": "heistcraft.subtitles.harpoon_gun.shot",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.harpoon.hook": {
+    "subtitle": "heistcraft.subtitles.harpoon.hook",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "entity.harpoon.stick": {
+    "subtitle": "heistcraft.subtitles.harpoon.stick",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit_ground",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.harpoon.string": {
+    "subtitle": "heistcraft.subtitles.harpoon.string",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "entity.harpoon.ride": {
+    "subtitle": "heistcraft.subtitles.harpoon.ride",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.riptide_1",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "item.paint_marker.shot": {
+    "subtitle": "heistcraft.subtitles.paint_marker.shot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_out",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "entity.paint_pellet.splat": {
+    "subtitle": "heistcraft.subtitles.paint_pellet.splat",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.break",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "item.flare_gun.shot": {
+    "subtitle": "heistcraft.subtitles.flare_gun.shot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.launch",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.flare.burn": {
+    "subtitle": "heistcraft.subtitles.flare.burn",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "item.gas_launcher.shot": {
+    "subtitle": "heistcraft.subtitles.gas_launcher.shot",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.launch",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.55
+      }
+    ]
   }
 }

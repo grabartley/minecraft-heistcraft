@@ -55,11 +55,7 @@ public final class Gunsmithing {
       PARTS.put(part, item(part.id(), new Item(new Item.Settings())));
     }
     for (final Firearm gun : Firearm.values()) {
-      GUNS.put(
-          gun,
-          item(
-              gun.id(),
-              new GunItem(id(gun.id()), new Item.Settings().maxDamage(gun.durability()))));
+      GUNS.put(gun, item(gun.id(), new GunItem(id(gun.id()), gun.settings())));
     }
     speedloader = item(SPEEDLOADER_NAME, new Item(new Item.Settings().maxCount(SPEEDLOADER_STACK)));
     for (final Round round : Round.values()) {

@@ -3,6 +3,11 @@
     "#heistcraft:pistol_rounds",
     "#heistcraft:rifle_rounds",
     "#heistcraft:shotgun_shells",
-    "#heistcraft:sleep_darts"
+    "#heistcraft:sleep_darts",
+    "#heistcraft:jammer_darts",
+    "#heistcraft:nets",
+    "#heistcraft:harpoons",
+    "#heistcraft:paint_pellets",
+    "#heistcraft:flares"
   ]
 }

@@ -19,7 +19,8 @@ class RoundTest {
     assertEquals(Round.SHELL, Round.of(RoundKind.SHELL).get(0));
     assertEquals(Round.SLEEP_DART, Round.of(RoundKind.DART).get(0));
     for (final RoundKind kind : RoundKind.values()) {
-      assertEquals(1, Round.of(kind).stream().filter(Round::standard).count());
+      final long expected = kind == RoundKind.GAS ? 0 : 1;
+      assertEquals(expected, Round.of(kind).stream().filter(Round::standard).count());
     }
   }
 
@@ -39,6 +40,17 @@ class RoundTest {
         List.of(Round.SHELL, Round.RUBBER_SHELL, Round.BREACHING_SHELL, Round.SILVER_SHELL),
         Round.of(RoundKind.SHELL));
     assertEquals(List.of(Round.SLEEP_DART), Round.of(RoundKind.DART));
+    assertEquals(List.of(Round.JAMMER_DART), Round.of(RoundKind.JAMMER_DART));
+    assertEquals(List.of(Round.NET), Round.of(RoundKind.NET));
+    assertEquals(List.of(Round.HARPOON), Round.of(RoundKind.HARPOON));
+    assertEquals(List.of(Round.PAINT_PELLET), Round.of(RoundKind.PAINT));
+    assertEquals(List.of(Round.FLARE), Round.of(RoundKind.FLARE));
+  }
+
+  @Test
+  @DisplayName("the gas launcher has no round of its own, since it throws sleep gas grenades")
+  void gasHasNoRound() {
+    assertEquals(List.of(), Round.of(RoundKind.GAS));
   }
 
   @ParameterizedTest
@@ -62,7 +74,11 @@ class RoundTest {
     final String suffix =
         switch (round.kind()) {
           case SHELL -> "_shell";
-          case DART -> "_dart";
+          case DART, JAMMER_DART -> "_dart";
+          case NET -> "net";
+          case HARPOON -> "harpoon";
+          case PAINT -> "_pellet";
+          case FLARE -> "flare";
           default -> "_round";
         };
     assertTrue(round.id().endsWith(suffix));
